@@ -367,6 +367,7 @@ func servicePortPublicCmd() *cobra.Command {
 func servicePortPublicEnableCmd() *cobra.Command {
 	var deployment string
 	var publicPort int
+	var preserveClientIP bool
 	c := &cobra.Command{
 		Use:   "enable <service-id> <port-id>",
 		Short: "Expose a single service port publicly",
@@ -381,11 +382,18 @@ func servicePortPublicEnableCmd() *cobra.Command {
 				return err
 			}
 			var body any
-			if cmd.Flags().Changed("port") {
-				if publicPort < 1 || publicPort > 65535 {
-					return &exitcode.UsageError{Err: fmt.Errorf("--port must be from 1 to 65535, got %d", publicPort)}
+			if cmd.Flags().Changed("port") || cmd.Flags().Changed("preserve-client-ip") {
+				payload := map[string]any{}
+				if cmd.Flags().Changed("port") {
+					if publicPort < 1 || publicPort > 65535 {
+						return &exitcode.UsageError{Err: fmt.Errorf("--port must be from 1 to 65535, got %d", publicPort)}
+					}
+					payload["port"] = publicPort
 				}
-				body = map[string]any{"port": publicPort}
+				if cmd.Flags().Changed("preserve-client-ip") {
+					payload["preserveClientIp"] = preserveClientIP
+				}
+				body = payload
 			}
 			var res map[string]any
 			if err := cl.Send(cmd.Context(), http.MethodPost, servicesPath(dep, args[0], "ports", args[1], "public"), body, &res); err != nil {
@@ -408,6 +416,7 @@ func servicePortPublicEnableCmd() *cobra.Command {
 	}
 	serviceDeploymentFlag(c, &deployment)
 	c.Flags().IntVar(&publicPort, "port", 0, "public port number to use, when the instance lets you choose (inside its allowed range)")
+	c.Flags().BoolVar(&preserveClientIP, "preserve-client-ip", false, "let the app see real client addresses; only nodes running a replica serve the port")
 	return c
 }
 

@@ -4260,6 +4260,7 @@ orchard service port public enable <service-id> <port-id>
 | --- | --- | --- | --- |
 | `-d`, `--deployment` | string |  | deployment id |
 | `--port` | int | `0` | public port number to use, when the instance lets you choose (inside its allowed range) |
+| `--preserve-client-ip` | bool | `false` | let the app see real client addresses; only nodes running a replica serve the port |
 
 ### `orchard service update`
 
