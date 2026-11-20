@@ -4371,7 +4371,13 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     const priorPublic = new Map<
       string,
-      { publicEnabled: boolean; publicPort: number | null; targetPort: number; protocol: string }
+      {
+        publicEnabled: boolean;
+        publicPort: number | null;
+        targetPort: number;
+        protocol: string;
+        preserveClientIp: boolean;
+      }
     >();
     const priorReserved = new Map<string, number>();
     if (portsPayload) {
@@ -4381,7 +4387,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             publicEnabled: true,
             publicPort: p.publicPort,
             targetPort: p.targetPort,
-            protocol: p.protocol
+            protocol: p.protocol,
+            preserveClientIp: p.preserveClientIp
           };
           priorPublic.set(publicKey({ port: p.port, protocol: p.protocol }), entry);
           if (p.name) priorPublic.set(publicKey(p), entry);
@@ -4444,7 +4451,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
                 publicPort: prior ? prior.publicPort : null,
                 reservedPublicPort: prior
                   ? null
-                  : (priorReserved.get(named) ?? priorReserved.get(numbered) ?? null)
+                  : (priorReserved.get(named) ?? priorReserved.get(numbered) ?? null),
+                preserveClientIp: prior ? prior.preserveClientIp : false
               };
             })
           });
@@ -4476,7 +4484,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
                     loadBalancerIp: ip,
                     publicPort: prior.publicPort,
                     targetPort: kept.containerPort,
-                    protocol: prior.protocol
+                    protocol: prior.protocol,
+                    preserveClientIp: prior.preserveClientIp
                   });
                 }
               } catch (e: any) {
@@ -4801,7 +4810,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
               nodePort: port.nodePort,
               publicEnabled: prior ? prior.publicEnabled : false,
               publicPort: prior ? prior.publicPort : null,
-              reservedPublicPort: prior ? null : (priorReserved.get(key) ?? null)
+              reservedPublicPort: prior ? null : (priorReserved.get(key) ?? null),
+              preserveClientIp: prior ? prior.preserveClientIp : false
             };
           })
         });
@@ -5654,7 +5664,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     portId: string,
     clerkId: string,
     userData?: any,
-    options: { port?: unknown } = {}
+    options: { port?: unknown; preserveClientIp?: boolean } = {}
   ) {
     const { user, port, deployment } = await this.access.assertServicePortEditor(
       deploymentId,
@@ -5691,13 +5701,42 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         );
       }
       const host = this.k8sNetwork.publicDeploymentBaseDomain();
+      const preserveClientIp = options.preserveClientIp ?? port.preserveClientIp;
+      if (preserveClientIp !== port.preserveClientIp) {
+        await this.k8sNetwork.exposeDeploymentPortPublic({
+          namespace: deployment.namespace,
+          deploymentName: deployment.name,
+          loadBalancerIp: ip,
+          publicPort: port.publicPort,
+          targetPort: port.targetPort,
+          protocol: port.protocol,
+          preserveClientIp
+        });
+        await this.prisma.servicePort.update({
+          where: { id: port.id },
+          data: { preserveClientIp }
+        });
+        void this.audit.log({
+          action: 'service.port.public_updated',
+          actorUserId: user.id,
+          actorEmail: user.email,
+          organizationId: deployment.project.organizationId,
+          projectId: deployment.projectId,
+          deploymentId: deployment.id,
+          targetType: 'service_port',
+          targetId: port.id,
+          targetLabel: `${deployment.name}:${port.targetPort}`,
+          metadata: { publicPort: port.publicPort, protocol: port.protocol, ip, preserveClientIp }
+        });
+      }
       return {
         enabled: true,
         host,
         ip,
         port: port.publicPort,
         protocol: port.protocol,
-        previousPortTaken: false
+        previousPortTaken: false,
+        preserveClientIp
       };
     }
 
@@ -5744,6 +5783,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       previousPortTaken = previousPort !== null;
       publicPort = this.pickFreePublicDeploymentPort(taken);
     }
+    const preserveClientIp = options.preserveClientIp ?? false;
 
     await this.k8sNetwork.exposeDeploymentPortPublic({
       namespace: deployment.namespace,
@@ -5751,12 +5791,13 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       loadBalancerIp: ip,
       publicPort,
       targetPort: port.targetPort,
-      protocol: port.protocol
+      protocol: port.protocol,
+      preserveClientIp
     });
 
     await this.prisma.servicePort.update({
       where: { id: port.id },
-      data: { publicEnabled: true, publicPort, reservedPublicPort: null }
+      data: { publicEnabled: true, publicPort, reservedPublicPort: null, preserveClientIp }
     });
 
     await this.syncPublicDeploymentNetworkPolicy(
@@ -5779,6 +5820,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         publicPort,
         protocol: port.protocol,
         ip,
+        preserveClientIp,
         ...(chosen !== null ? { chosen: true } : {}),
         ...(previousPortTaken ? { previousPort } : {})
       }
@@ -5792,7 +5834,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       port: publicPort,
       protocol: port.protocol,
       previousPortTaken,
-      ...(previousPortTaken ? { previousPort } : {})
+      ...(previousPortTaken ? { previousPort } : {}),
+      preserveClientIp
     };
   }
 
@@ -5835,6 +5878,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       data: {
         publicEnabled: false,
         publicPort: null,
+        preserveClientIp: false,
         ...(reservedPort !== null ? { reservedPublicPort: reservedPort } : {})
       }
     });

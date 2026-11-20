@@ -2069,9 +2069,11 @@ export class DeploymentsController {
     @Param('deploymentId') deploymentId: string,
     @Param('serviceId') serviceId: string,
     @Param('portId') portId: string,
-    @Body() body: { port?: unknown } | undefined,
+    @Body() body: { port?: unknown; preserveClientIp?: boolean } | undefined,
     @Request() req
   ) {
+    const preserveClientIp =
+      typeof body?.preserveClientIp === 'boolean' ? body.preserveClientIp : undefined;
     return this.deployments.enableServicePortPublic(
       deploymentId,
       serviceId,
@@ -2084,7 +2086,7 @@ export class DeploymentsController {
         lastName: req.user.lastName,
         imageUrl: req.user.imageUrl
       },
-      { port: body?.port }
+      { port: body?.port, preserveClientIp }
     );
   }
 
