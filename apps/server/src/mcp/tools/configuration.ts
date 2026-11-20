@@ -631,13 +631,22 @@ To change whether a service is external use \`set_service_exposure\`, not this.`
           .optional()
           .describe(
             'Public port number to expose on, only with public=true. The instance admin has to allow choosing port numbers, and the number must be inside the allowed range (default 30000-32767); otherwise the call fails and says why. Leave it out for a free port.'
+          ),
+        preserveClientIp: z
+          .boolean()
+          .optional()
+          .describe(
+            "With public true: let the app see the real client address (externalTrafficPolicy Local) instead of a node address. Needed by mail servers and anything that filters or rate-limits by client IP. Traffic is only served by nodes that run a replica. Omit to keep the port's current setting"
           )
       }
     },
-    async ({ deploymentId, serviceId, portId, public: isPublic, port }) => {
+    async ({ deploymentId, serviceId, portId, public: isPublic, port, preserveClientIp }) => {
       const route = path`/deployments/${deploymentId}/services/${serviceId}/ports/${portId}/public`;
+      const body: { port?: number; preserveClientIp?: boolean } = {};
+      if (port !== undefined) body.port = port;
+      if (preserveClientIp !== undefined) body.preserveClientIp = preserveClientIp;
       const result = isPublic
-        ? await client.post(route, port === undefined ? undefined : { port })
+        ? await client.post(route, Object.keys(body).length > 0 ? body : undefined)
         : await client.delete(route);
       return json(result);
     }
