@@ -291,19 +291,24 @@ export class ServicesController {
 		serviceId: string,
 		portId: string,
 		currentlyEnabled: boolean,
-		publicPort: number | null = null
+		publicPort: number | null = null,
+		preserveClientIp?: boolean
 	): Promise<boolean> {
 		this.portPublicBusyId = portId;
 		try {
 			const method = currentlyEnabled ? 'DELETE' : 'POST';
-			const withPort = !currentlyEnabled && publicPort !== null;
+			const payload: { port?: number; preserveClientIp?: boolean } = {};
+			if (!currentlyEnabled && publicPort !== null) payload.port = publicPort;
+			if (!currentlyEnabled && preserveClientIp !== undefined)
+				payload.preserveClientIp = preserveClientIp;
+			const withBody = Object.keys(payload).length > 0;
 			const response = await apiFetch(
 				`/apiv1/deployments/${this.#deps.deploymentId()}/services/${serviceId}/ports/${portId}/public`,
-				withPort
+				withBody
 					? {
 							method,
 							headers: { 'Content-Type': 'application/json' },
-							body: JSON.stringify({ port: publicPort })
+							body: JSON.stringify(payload)
 						}
 					: { method }
 			);
@@ -323,7 +328,11 @@ export class ServicesController {
 				});
 			} else {
 				toasts.add({
-					title: currentlyEnabled ? 'Port is private' : 'Port is public',
+					title: currentlyEnabled
+						? 'Port is private'
+						: preserveClientIp !== undefined && res?.preserveClientIp
+							? 'Port keeps client addresses'
+							: 'Port is public',
 					description: currentlyEnabled
 						? res?.reservedPort
 							? `It keeps port ${res.reservedPort} for when it's public again.`

@@ -5,6 +5,7 @@
 	import { Plug } from 'lucide-svelte';
 	import { Alert, Button, Field, Input, Modal, ModalIntro } from '$lib/components/ui';
 	import { publicPortOptions } from '$lib/stores';
+	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import DomainsCard from './network/DomainsCard.svelte';
 	import PortsCard from './network/PortsCard.svelte';
 	import DomainModal from './network/DomainModal.svelte';
@@ -106,7 +107,8 @@
 			serviceId: string,
 			portId: string,
 			currentlyEnabled: boolean,
-			publicPort?: number | null
+			publicPort?: number | null,
+			preserveClientIp?: boolean
 		) => unknown;
 		onResetNewServiceForm: () => void;
 		onUpdateNewServicePort: (index: number, changes: Partial<ServicePortForm>) => void;
@@ -188,6 +190,7 @@
 	let editingServiceId = $state<string | null>(null);
 	let openPortFor = $state<PortEntry | null>(null);
 	let openPortOpen = $state(false);
+	let openPortPreserveClientIp = $state(false);
 
 	const webPorts = $derived(
 		entries.filter((e) => (e.port.protocol || 'TCP').toUpperCase() !== 'UDP')
@@ -215,6 +218,7 @@
 		if (on) {
 			openPortFor = entry;
 			publicPortText = '';
+			openPortPreserveClientIp = false;
 			openPortOpen = true;
 		} else {
 			unexposeFor = entry;
@@ -228,7 +232,12 @@
 		const text = publicPortText.trim();
 		const chosen = $publicPortOptions.choice && text ? Number(text) : null;
 		openPortOpen = false;
-		if (entry?.port.id) onTogglePortPublic(entry.service.id, entry.port.id, false, chosen);
+		if (entry?.port.id)
+			onTogglePortPublic(entry.service.id, entry.port.id, false, chosen, openPortPreserveClientIp);
+	}
+
+	function setPreserveClientIp(entry: PortEntry, on: boolean) {
+		if (entry.port.id) onTogglePortPublic(entry.service.id, entry.port.id, false, null, on);
 	}
 
 	const editForm = $derived(editingServiceId ? serviceEditForms[editingServiceId] : undefined);
@@ -350,6 +359,7 @@
 		deletingServiceId={serviceDeletingId}
 		onAdd={openAddPort}
 		onPublic={setPublic}
+		onPreserveClientIp={setPreserveClientIp}
 		onEdit={openEditPort}
 		onRemove={(entry) => {
 			removePortFor = entry;
@@ -385,6 +395,11 @@
 				/>
 			</Field>
 		{/if}
+		<Checkbox
+			bind:checked={openPortPreserveClientIp}
+			label="Keep client addresses"
+			hint="The app sees each visitor's real IP, which mail servers and IP rate limits need. Only nodes running the app answer on this port."
+		/>
 	</div>
 	{#snippet footer()}
 		<Button variant="ghost" onclick={() => (openPortOpen = false)}>Cancel</Button>
