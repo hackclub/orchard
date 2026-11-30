@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.45.0](https://github.com/hackclub/orchard/compare/cli/v0.44.0...cli/v0.45.0) (2026-11-30)
+
+
+### Features
+
+* **cli:** add --port to service port public ([9f306ea](https://github.com/hackclub/orchard/commit/9f306ea9c4bfc255f9fbbf383c95643fcdd98e61))
+* **cli:** add deploy image-update commands ([473c250](https://github.com/hackclub/orchard/commit/473c250503464b1a9ca54a019858162ae12a34d2))
+* **server:** attach gpus and host devices to apps ([#35](https://github.com/hackclub/orchard/issues/35)) ([acf186d](https://github.com/hackclub/orchard/commit/acf186d8de5312146dc0d359f7c6f66173f76e22))
+* **server:** let tailscale join a self-hosted control server ([#19](https://github.com/hackclub/orchard/issues/19)) ([a1c7894](https://github.com/hackclub/orchard/commit/a1c7894b2ee75cc1aa626171d19ca6b1d3feb7ad))
+
 ## [0.44.0](https://github.com/hackclub/orchard/compare/cli/v0.43.0...cli/v0.44.0) (2026-11-23)
 
 
