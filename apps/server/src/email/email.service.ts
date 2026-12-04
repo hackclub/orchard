@@ -322,7 +322,7 @@ export class EmailService {
     const role = capitalize(data.role);
     const subject = `You've been invited to join ${data.organizationName} on Orchard`;
     console.log(
-      `[EmailService] Sending organization invite email to=${data.recipientEmail} from="${this.fromName}" <${this.fromEmail}> subject="${subject}"`
+      `[EmailService] Sending organization invite email to=${oneLine(data.recipientEmail)} from="${this.fromName}" <${this.fromEmail}> subject="${oneLine(subject)}"`
     );
 
     try {
@@ -383,7 +383,7 @@ export class EmailService {
     const role = capitalize(data.role);
     const subject = `You've been invited to ${data.projectName} on Orchard`;
     console.log(
-      `[EmailService] Sending project invite email to=${data.recipientEmail} from="${this.fromName}" <${this.fromEmail}> subject="${subject}"`
+      `[EmailService] Sending project invite email to=${oneLine(data.recipientEmail)} from="${this.fromName}" <${this.fromEmail}> subject="${oneLine(subject)}"`
     );
 
     try {
@@ -420,7 +420,7 @@ export class EmailService {
     const role = capitalize(data.role);
     const subject = `You've been invited to ${data.workspaceName}`;
     console.log(
-      `[EmailService] Sending workspace invite email to=${data.recipientEmail} from="${this.fromName}" <${this.fromEmail}> subject="${subject}"`
+      `[EmailService] Sending workspace invite email to=${oneLine(data.recipientEmail)} from="${this.fromName}" <${this.fromEmail}> subject="${oneLine(subject)}"`
     );
 
     try {
@@ -452,13 +452,13 @@ export class EmailService {
     if (!this.isConfigured()) {
       console.warn('Email service not configured. Skipping OTP email.');
       if (process.env.NODE_ENV !== 'production') {
-        console.log(`[DEV] OTP code for ${data.recipientEmail}: ${data.otpCode}`);
+        console.log(`[DEV] OTP code for ${oneLine(data.recipientEmail)}: ${data.otpCode}`);
       }
       return false;
     }
 
     console.log(
-      `[EmailService] Sending OTP email to=${data.recipientEmail} from="${this.fromName}" <${this.fromEmail}>`
+      `[EmailService] Sending OTP email to=${oneLine(data.recipientEmail)} from="${this.fromName}" <${this.fromEmail}>`
     );
 
     try {
@@ -483,6 +483,11 @@ export class EmailService {
   }
 }
 
-function capitalize(value: string): string {
+function capitalize(value: unknown): string {
+  if (typeof value !== 'string') return '';
   return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function oneLine(value: unknown): string {
+  return String(value).replace(/\n|\r/g, '');
 }

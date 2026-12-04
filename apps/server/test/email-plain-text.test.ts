@@ -108,3 +108,21 @@ test('plain text bodies carry the values without html escaping or markers', () =
     /^123456$/m
   );
 });
+
+test('a tampered role or a line break in an address cannot break the email or the log', async (t) => {
+  const { svc, sent } = service([]);
+  const logged: string[] = [];
+  t.mock.method(console, 'log', (line: string) => logged.push(line));
+  const ok = await svc.sendOrganizationInviteEmail({
+    recipientEmail: 'a@example.com\n[EmailService] forged line',
+    recipientName: 'A',
+    organizationName: 'Hack Club',
+    inviterName: 'Echo',
+    role: ['admin'] as unknown as string,
+    loginUrl: 'https://orchard.example.com/login'
+  });
+  assert.equal(ok, true);
+  assert.equal(sent.length, 1);
+  assert.ok(logged.length > 0);
+  for (const line of logged) assert.doesNotMatch(line, /[\r\n]/);
+});
