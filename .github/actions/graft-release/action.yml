@@ -18,7 +18,7 @@ inputs:
   node-version:
     description: Node.js version used to build the graft.
     required: false
-    default: '22'
+    default: '24'
   sdk-version:
     description: >-
       Version of @orchardlabs/graft-sdk to pack with when the graft does not
