@@ -1,6 +1,6 @@
 {
-  "apps/server": "2.98.0",
-  "apps/frontend": "1.90.0",
+  "apps/server": "2.99.0",
+  "apps/frontend": "1.91.0",
   "apps/gateway": "0.2.2",
   "apps/cli": "0.45.0",
   "apps/r2-proxy": "0.8.1",
