@@ -105,7 +105,8 @@ export class UsersService {
         const previous = user;
         const adopting = user;
         user = await this.prisma.$transaction(async (tx) => {
-          if (!adopting.emailVerified) await discardUnverifiedCredentials(tx as any, adopting.id);
+          if (!adopting.emailVerified)
+            await discardUnverifiedCredentials(tx as any, adopting.id, adopting.isSuperAdmin);
           return tx.user.update({
             where: { id: adopting.id },
             data: {

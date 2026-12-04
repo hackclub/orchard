@@ -195,10 +195,10 @@ export class OtpService {
     await this.prisma.$transaction(async (tx) => {
       const unverified = await tx.user.findUnique({
         where: accountEmail(normalizedEmail),
-        select: { id: true, emailVerified: true }
+        select: { id: true, emailVerified: true, isSuperAdmin: true }
       });
       if (!unverified || unverified.emailVerified) return;
-      await discardUnverifiedCredentials(tx as any, unverified.id);
+      await discardUnverifiedCredentials(tx as any, unverified.id, unverified.isSuperAdmin);
       await tx.user.update({
         where: { id: unverified.id },
         data: { emailVerified: true, emailVerifiedAt: new Date() }
