@@ -298,6 +298,7 @@ export class OAuthController {
       ...(user.homeOrganizationId ? { homeOrganizationId: user.homeOrganizationId } : {}),
       ...(req.user.orgScope ? { sessionOrganizationId: req.user.orgScope } : {}),
       ...(user.passkeyOnly ? { passkeyOnly: true } : {}),
+      plainTextEmail: user.plainTextEmail,
       ...(await this.sessionGrants(req.user.sessionId, req.user.orgScope)),
       ...(!user.homeOrganizationId && !req.user.orgScope
         ? await this.emailDomainOwner(user.email)
@@ -357,6 +358,7 @@ export class OAuthController {
       username?: string;
       setupCompleted?: boolean;
       passkeyOnly?: boolean;
+      plainTextEmail?: boolean;
     }
   ) {
     const userId = req.user.sub;
@@ -393,7 +395,8 @@ export class OAuthController {
         lastName: body.lastName,
         username: body.username,
         setupCompleted: body.setupCompleted,
-        ...(typeof body.passkeyOnly === 'boolean' ? { passkeyOnly: body.passkeyOnly } : {})
+        ...(typeof body.passkeyOnly === 'boolean' ? { passkeyOnly: body.passkeyOnly } : {}),
+        ...(typeof body.plainTextEmail === 'boolean' ? { plainTextEmail: body.plainTextEmail } : {})
       });
 
       return updatedUser;

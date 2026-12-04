@@ -2,10 +2,20 @@ import { InstanceConfigService } from '../instance-config/instance-config.servic
 import { EMAIL } from '../instance-config/instance-config.sections';
 import { Injectable } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
-import { Transporter } from 'nodemailer';
+import { SentMessageInfo, Transporter } from 'nodemailer';
 import * as fs from 'fs';
 import * as path from 'path';
+import { PrismaService } from '../prisma/prisma.service';
+import { DARK_MODE_HEAD } from './dark-mode';
 import { fillTemplate } from './render-template';
+import {
+  notificationText,
+  organizationAddedText,
+  organizationInviteText,
+  otpText,
+  projectInviteText,
+  workspaceInviteText
+} from './plain-text';
 
 export interface OrganizationAddedEmailData {
   recipientEmail: string;
@@ -85,7 +95,10 @@ export class EmailService {
 
   private readonly templatesDir: string;
 
-  constructor(private readonly config: InstanceConfigService) {
+  constructor(
+    private readonly config: InstanceConfigService,
+    private readonly prisma: PrismaService
+  ) {
     this.frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
     this.templatesDir = path.join(__dirname, 'templates');
   }
@@ -207,7 +220,7 @@ export class EmailService {
         `Email template ${templateName} left ${unresolved.join(', ')} unfilled; the recipient would see the raw marker`
       );
     }
-    mjmlContent = output;
+    mjmlContent = output.replace('</mj-head>', `${DARK_MODE_HEAD}</mj-head>`);
 
     const mjml2html = (await import('mjml')).default;
     const { html, errors } = await mjml2html(mjmlContent);
@@ -217,29 +230,82 @@ export class EmailService {
     return html;
   }
 
+  async plainTextRecipients(addresses: string[]): Promise<Set<string>> {
+    if (addresses.length === 0) return new Set();
+    try {
+      const users = await this.prisma.user.findMany({
+        where: {
+          plainTextEmail: true,
+          OR: addresses.map((address) => ({ email: { equals: address, mode: 'insensitive' } }))
+        },
+        select: { email: true }
+      });
+      const wanted = new Set(users.map((u) => u.email.toLowerCase()));
+      return new Set(addresses.filter((a) => wanted.has(a.toLowerCase())));
+    } catch (error) {
+      console.warn('[EmailService] Could not read plain text email preferences:', error);
+      return new Set();
+    }
+  }
+
+  private async send(message: {
+    to: string[];
+    subject: string;
+    html: () => Promise<string>;
+    text: string;
+  }): Promise<SentMessageInfo[]> {
+    const plain = await this.plainTextRecipients(message.to);
+    const htmlTo = message.to.filter((address) => !plain.has(address));
+    const textTo = message.to.filter((address) => plain.has(address));
+    const from = `"${this.fromName}" <${this.fromEmail}>`;
+    const sent: SentMessageInfo[] = [];
+    if (htmlTo.length > 0) {
+      sent.push(
+        await this.transporter!.sendMail({
+          from,
+          to: htmlTo.join(', '),
+          subject: message.subject,
+          html: await message.html()
+        })
+      );
+    }
+    if (textTo.length > 0) {
+      sent.push(
+        await this.transporter!.sendMail({
+          from,
+          to: textTo.join(', '),
+          subject: message.subject,
+          text: message.text
+        })
+      );
+    }
+    return sent;
+  }
+
+  private describe(sent: SentMessageInfo[]): string {
+    return sent.map((info) => `messageId=${info.messageId} response="${info.response}"`).join('; ');
+  }
+
   async sendNotificationEmail(data: NotificationEmailData): Promise<boolean> {
     if (!this.isConfigured()) {
       console.warn('Email service not configured. Skipping notification email.');
       return false;
     }
 
-    const html = await this.renderTemplate('notification', {
-      title: data.title,
-      body: data.body,
-      contextLine: data.contextLine,
-      ctaUrl: data.ctaUrl,
-      frontendUrl: this.frontendUrl
-    });
-
-    const mailOptions = {
-      from: `"${this.fromName}" <${this.fromEmail}>`,
-      to: data.recipients.join(', '),
-      subject: data.subject,
-      html
-    };
-
     try {
-      await this.transporter!.sendMail(mailOptions);
+      await this.send({
+        to: data.recipients,
+        subject: data.subject,
+        html: () =>
+          this.renderTemplate('notification', {
+            title: data.title,
+            body: data.body,
+            contextLine: data.contextLine,
+            ctaUrl: data.ctaUrl,
+            frontendUrl: this.frontendUrl
+          }),
+        text: notificationText(data)
+      });
       return true;
     } catch (error) {
       console.error('[EmailService] Failed to send notification email:', error);
@@ -253,30 +319,30 @@ export class EmailService {
       return false;
     }
 
-    const html = await this.renderTemplate('organization-invite', {
-      recipientEmail: data.recipientEmail,
-      recipientName: data.recipientName,
-      organizationName: data.organizationName,
-      inviterName: data.inviterName,
-      role: data.role.charAt(0).toUpperCase() + data.role.slice(1),
-      loginUrl: data.loginUrl,
-      frontendUrl: this.frontendUrl
-    });
-
-    const mailOptions = {
-      from: `"${this.fromName}" <${this.fromEmail}>`,
-      to: data.recipientEmail,
-      subject: `You've been invited to join ${data.organizationName} on Orchard`,
-      html
-    };
+    const role = capitalize(data.role);
+    const subject = `You've been invited to join ${data.organizationName} on Orchard`;
     console.log(
-      `[EmailService] Sending organization invite email to=${data.recipientEmail} from=${mailOptions.from} subject="${mailOptions.subject}"`
+      `[EmailService] Sending organization invite email to=${data.recipientEmail} from="${this.fromName}" <${this.fromEmail}> subject="${subject}"`
     );
 
     try {
-      const info = await this.transporter!.sendMail(mailOptions);
+      const sent = await this.send({
+        to: [data.recipientEmail],
+        subject,
+        html: () =>
+          this.renderTemplate('organization-invite', {
+            recipientEmail: data.recipientEmail,
+            recipientName: data.recipientName,
+            organizationName: data.organizationName,
+            inviterName: data.inviterName,
+            role,
+            loginUrl: data.loginUrl,
+            frontendUrl: this.frontendUrl
+          }),
+        text: organizationInviteText({ ...data, role })
+      });
       console.log(
-        `[EmailService] Organization invite email sent successfully messageId=${info.messageId} response="${info.response}"`
+        `[EmailService] Organization invite email sent successfully ${this.describe(sent)}`
       );
       return true;
     } catch (error) {
@@ -288,19 +354,18 @@ export class EmailService {
   async sendOrganizationAddedEmail(data: OrganizationAddedEmailData): Promise<boolean> {
     if (!this.isConfigured()) return false;
 
-    const html = await this.renderTemplate('organization-added', {
-      recipientEmail: data.recipientEmail,
-      recipientName: data.recipientName,
-      organizationName: data.organizationName,
-      frontendUrl: this.frontendUrl
-    });
-
     try {
-      await this.transporter!.sendMail({
-        from: `"${this.fromName}" <${this.fromEmail}>`,
-        to: data.recipientEmail,
+      await this.send({
+        to: [data.recipientEmail],
         subject: `${data.organizationName} added you on Orchard`,
-        html
+        html: () =>
+          this.renderTemplate('organization-added', {
+            recipientEmail: data.recipientEmail,
+            recipientName: data.recipientName,
+            organizationName: data.organizationName,
+            frontendUrl: this.frontendUrl
+          }),
+        text: organizationAddedText({ ...data, frontendUrl: this.frontendUrl })
       });
       return true;
     } catch (error) {
@@ -315,32 +380,30 @@ export class EmailService {
       return false;
     }
 
-    const html = await this.renderTemplate('project-invite', {
-      recipientEmail: data.recipientEmail,
-      recipientName: data.recipientName,
-      organizationName: data.organizationName,
-      projectName: data.projectName,
-      inviterName: data.inviterName,
-      role: data.role.charAt(0).toUpperCase() + data.role.slice(1),
-      loginUrl: data.loginUrl,
-      frontendUrl: this.frontendUrl
-    });
-
-    const mailOptions = {
-      from: `"${this.fromName}" <${this.fromEmail}>`,
-      to: data.recipientEmail,
-      subject: `You've been invited to ${data.projectName} on Orchard`,
-      html
-    };
+    const role = capitalize(data.role);
+    const subject = `You've been invited to ${data.projectName} on Orchard`;
     console.log(
-      `[EmailService] Sending project invite email to=${data.recipientEmail} from=${mailOptions.from} subject="${mailOptions.subject}"`
+      `[EmailService] Sending project invite email to=${data.recipientEmail} from="${this.fromName}" <${this.fromEmail}> subject="${subject}"`
     );
 
     try {
-      const info = await this.transporter!.sendMail(mailOptions);
-      console.log(
-        `[EmailService] Project invite email sent successfully messageId=${info.messageId} response="${info.response}"`
-      );
+      const sent = await this.send({
+        to: [data.recipientEmail],
+        subject,
+        html: () =>
+          this.renderTemplate('project-invite', {
+            recipientEmail: data.recipientEmail,
+            recipientName: data.recipientName,
+            organizationName: data.organizationName,
+            projectName: data.projectName,
+            inviterName: data.inviterName,
+            role,
+            loginUrl: data.loginUrl,
+            frontendUrl: this.frontendUrl
+          }),
+        text: projectInviteText({ ...data, role })
+      });
+      console.log(`[EmailService] Project invite email sent successfully ${this.describe(sent)}`);
       return true;
     } catch (error) {
       console.error('[EmailService] Failed to send project invite email:', error);
@@ -354,32 +417,30 @@ export class EmailService {
       return false;
     }
 
-    const html = await this.renderTemplate('workspace-invite', {
-      recipientEmail: data.recipientEmail,
-      recipientName: data.recipientName,
-      workspaceName: data.workspaceName,
-      organizationName: data.organizationName,
-      inviterName: data.inviterName,
-      role: data.role.charAt(0).toUpperCase() + data.role.slice(1),
-      inviteUrl: data.inviteUrl,
-      frontendUrl: this.frontendUrl
-    });
-
-    const mailOptions = {
-      from: `"${this.fromName}" <${this.fromEmail}>`,
-      to: data.recipientEmail,
-      subject: `You've been invited to ${data.workspaceName}`,
-      html
-    };
+    const role = capitalize(data.role);
+    const subject = `You've been invited to ${data.workspaceName}`;
     console.log(
-      `[EmailService] Sending workspace invite email to=${data.recipientEmail} from=${mailOptions.from} subject="${mailOptions.subject}"`
+      `[EmailService] Sending workspace invite email to=${data.recipientEmail} from="${this.fromName}" <${this.fromEmail}> subject="${subject}"`
     );
 
     try {
-      const info = await this.transporter!.sendMail(mailOptions);
-      console.log(
-        `[EmailService] Workspace invite email sent successfully messageId=${info.messageId} response="${info.response}"`
-      );
+      const sent = await this.send({
+        to: [data.recipientEmail],
+        subject,
+        html: () =>
+          this.renderTemplate('workspace-invite', {
+            recipientEmail: data.recipientEmail,
+            recipientName: data.recipientName,
+            workspaceName: data.workspaceName,
+            organizationName: data.organizationName,
+            inviterName: data.inviterName,
+            role,
+            inviteUrl: data.inviteUrl,
+            frontendUrl: this.frontendUrl
+          }),
+        text: workspaceInviteText({ ...data, role })
+      });
+      console.log(`[EmailService] Workspace invite email sent successfully ${this.describe(sent)}`);
       return true;
     } catch (error) {
       console.error('[EmailService] Failed to send workspace invite email:', error);
@@ -396,32 +457,32 @@ export class EmailService {
       return false;
     }
 
-    const html = await this.renderTemplate('otp', {
-      recipientEmail: data.recipientEmail,
-      otpCode: data.otpCode,
-      expiryMinutes: String(data.expiryMinutes),
-      frontendUrl: this.frontendUrl
-    });
-
-    const mailOptions = {
-      from: `"${this.fromName}" <${this.fromEmail}>`,
-      to: data.recipientEmail,
-      subject: 'Your Orchard verification code',
-      html
-    };
     console.log(
-      `[EmailService] Sending OTP email to=${data.recipientEmail} from=${mailOptions.from}`
+      `[EmailService] Sending OTP email to=${data.recipientEmail} from="${this.fromName}" <${this.fromEmail}>`
     );
 
     try {
-      const info = await this.transporter!.sendMail(mailOptions);
-      console.log(
-        `[EmailService] OTP email sent successfully messageId=${info.messageId} response="${info.response}"`
-      );
+      const sent = await this.send({
+        to: [data.recipientEmail],
+        subject: 'Your Orchard verification code',
+        html: () =>
+          this.renderTemplate('otp', {
+            recipientEmail: data.recipientEmail,
+            otpCode: data.otpCode,
+            expiryMinutes: String(data.expiryMinutes),
+            frontendUrl: this.frontendUrl
+          }),
+        text: otpText(data)
+      });
+      console.log(`[EmailService] OTP email sent successfully ${this.describe(sent)}`);
       return true;
     } catch (error) {
       console.error('[EmailService] Failed to send OTP email:', error);
       return false;
     }
   }
+}
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }

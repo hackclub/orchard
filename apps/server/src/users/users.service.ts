@@ -336,6 +336,7 @@ export class UsersService {
       imageUrl?: string | null;
       imageSource?: string | null;
       passkeyOnly?: boolean;
+      plainTextEmail?: boolean;
     }
   ) {
     if (data.passkeyOnly === true) {
@@ -368,7 +369,8 @@ export class UsersService {
         ...(data.setupCompleted !== undefined && { setupCompleted: data.setupCompleted }),
         ...(data.imageUrl !== undefined && { imageUrl: data.imageUrl }),
         ...(data.imageSource !== undefined && { imageSource: data.imageSource }),
-        ...(data.passkeyOnly !== undefined && { passkeyOnly: data.passkeyOnly })
+        ...(data.passkeyOnly !== undefined && { passkeyOnly: data.passkeyOnly }),
+        ...(data.plainTextEmail !== undefined && { plainTextEmail: data.plainTextEmail })
       },
       select: {
         id: true,
@@ -380,7 +382,8 @@ export class UsersService {
         imageSource: true,
         externalAuthId: true,
         setupCompleted: true,
-        seenUpdates: true
+        seenUpdates: true,
+        plainTextEmail: true
       }
     });
     this.invalidateUserCache(updated);

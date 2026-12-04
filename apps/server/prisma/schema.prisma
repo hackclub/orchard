@@ -39,6 +39,7 @@ model User {
   disabledReason              String?   @map("disabled_reason") @db.VarChar(255)
   scimExternalId              String?   @map("scim_external_id") @db.VarChar(255)
   passkeyOnly                 Boolean   @default(false) @map("passkey_only")
+  plainTextEmail              Boolean   @default(false) @map("plain_text_email")
   seenUpdates                 String[]  @default([]) @map("seen_updates")
   setupSkipped                String[]  @default([]) @map("setup_skipped")
   createdAt                   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)

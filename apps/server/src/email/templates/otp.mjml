@@ -4,7 +4,7 @@
       <mj-all
         font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
       />
-      <mj-text font-size="15px" color="#3f3f46" line-height="160%" padding="0" />
+      <mj-text css-class="email-body" font-size="15px" color="#3f3f46" line-height="160%" padding="0" />
       <mj-section padding="0" />
     </mj-attributes>
     <mj-style>
@@ -31,11 +31,11 @@
       }
     </mj-style>
   </mj-head>
-  <mj-body background-color="#fafafa" width="520px">
+  <mj-body background-color="#ffffff" css-class="email-page" width="520px">
     <mj-section padding="40px 0 24px 0">
       <mj-column>
         <mj-image
-          src="{{frontendUrl}}/logo/logocolor.svg"
+          src="{{frontendUrl}}/logo/email.svg"
           alt="Orchard"
           width="140px"
           padding="0"
@@ -44,13 +44,13 @@
     </mj-section>
 
     <mj-section
-      background-color="#ffffff"
+      css-class="email-card"
       border-radius="12px"
       padding="40px 36px 36px 36px"
       border="1px solid #e4e4e7"
     >
       <mj-column>
-        <mj-text
+        <mj-text css-class="email-title"
           align="center"
           font-size="22px"
           font-weight="600"
@@ -61,7 +61,7 @@
           Your verification code
         </mj-text>
 
-        <mj-text align="center" font-size="15px" color="#71717a" padding-bottom="28px">
+        <mj-text css-class="email-muted" align="center" font-size="15px" color="#71717a" padding-bottom="28px">
           Enter this code to sign in to your Orchard account.
         </mj-text>
 
@@ -69,13 +69,13 @@
           <div class="otp-code">{{ otpCode }}</div>
         </mj-text>
 
-        <mj-text align="center" font-size="13px" color="#71717a" padding-bottom="24px">
+        <mj-text css-class="email-muted" align="center" font-size="13px" color="#71717a" padding-bottom="24px">
           This code expires in <strong style="color: #18181b">{{ expiryMinutes }} minutes</strong>.
         </mj-text>
 
-        <mj-divider border-color="#e4e4e7" border-width="1px" padding="0 0 24px 0" />
+        <mj-divider css-class="email-divider" border-color="#e4e4e7" border-width="1px" padding="0 0 24px 0" />
 
-        <mj-text font-size="13px" color="#71717a" line-height="150%">
+        <mj-text css-class="email-muted" font-size="13px" color="#71717a" line-height="150%">
           <strong style="color: #3f3f46">Security tip:</strong> Never share this code with anyone.
           Orchard will never ask for this code via phone, text, or another email.
         </mj-text>
@@ -84,7 +84,7 @@
 
     <mj-section padding="24px 0 40px 0">
       <mj-column>
-        <mj-text align="center" font-size="12px" color="#a1a1aa">
+        <mj-text css-class="email-faint" align="center" font-size="12px" color="#a1a1aa">
           Sent to {{ recipientEmail }}. If you didn't request this code, you can safely ignore this
           email.
         </mj-text>
