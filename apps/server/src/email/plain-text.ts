@@ -111,10 +111,8 @@ export function otpText(data: {
   expiryMinutes: number;
 }): string {
   return paragraphs(
-    'Your verification code',
-    'Enter this code to sign in to your Orchard account.',
-    data.otpCode,
-    `This code expires in ${data.expiryMinutes} minutes.`,
+    `Your Orchard sign-in code is ${data.otpCode}`,
+    `Enter it to sign in to your Orchard account. It expires in ${data.expiryMinutes} minutes.`,
     'Security tip: never share this code with anyone. Orchard will never ask for this code via phone, text, or another email.',
     `Sent to ${data.recipientEmail}. If you didn't request this code, you can safely ignore this email.`
   );
