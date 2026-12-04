@@ -7,6 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
 import { DARK_MODE_HEAD } from './dark-mode';
+import { otpTokenHeader } from './otp-token';
 import { fillTemplate } from './render-template';
 import {
   notificationText,
@@ -253,6 +254,7 @@ export class EmailService {
     subject: string;
     html: () => Promise<string>;
     text: string;
+    headers?: Record<string, string>;
   }): Promise<SentMessageInfo[]> {
     const plain = await this.plainTextRecipients(message.to);
     const htmlTo = message.to.filter((address) => !plain.has(address));
@@ -265,7 +267,9 @@ export class EmailService {
           from,
           to: htmlTo.join(', '),
           subject: message.subject,
-          html: await message.html()
+          html: await message.html(),
+          text: message.text,
+          headers: message.headers
         })
       );
     }
@@ -275,7 +279,8 @@ export class EmailService {
           from,
           to: textTo.join(', '),
           subject: message.subject,
-          text: message.text
+          text: message.text,
+          headers: message.headers
         })
       );
     }
@@ -464,7 +469,7 @@ export class EmailService {
     try {
       const sent = await this.send({
         to: [data.recipientEmail],
-        subject: 'Your Orchard verification code',
+        subject: 'Your Orchard sign-in code',
         html: () =>
           this.renderTemplate('otp', {
             recipientEmail: data.recipientEmail,
@@ -472,7 +477,8 @@ export class EmailService {
             expiryMinutes: String(data.expiryMinutes),
             frontendUrl: this.frontendUrl
           }),
-        text: otpText(data)
+        text: otpText(data),
+        headers: otpHeaders(data.otpCode, this.frontendUrl)
       });
       console.log(`[EmailService] OTP email sent successfully ${this.describe(sent)}`);
       return true;
@@ -486,6 +492,11 @@ export class EmailService {
 function capitalize(value: unknown): string {
   if (typeof value !== 'string') return '';
   return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function otpHeaders(code: string, frontendUrl: string): Record<string, string> | undefined {
+  const value = otpTokenHeader(code, frontendUrl);
+  return value ? { 'OTP-Token': value } : undefined;
 }
 
 function oneLine(value: unknown): string {

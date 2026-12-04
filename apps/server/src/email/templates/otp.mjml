@@ -58,7 +58,7 @@
           letter-spacing="-0.5px"
           padding-bottom="8px"
         >
-          Your verification code
+          Your sign-in code
         </mj-text>
 
         <mj-text css-class="email-muted" align="center" font-size="15px" color="#71717a" padding-bottom="28px">
