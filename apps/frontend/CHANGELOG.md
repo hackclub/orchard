@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.91.0](https://github.com/hackclub/orchard/compare/frontend/v1.90.0...frontend/v1.91.0) (2026-12-04)
+
+
+### Features
+
+* **server:** plain text email option and dark theme html email ([#62](https://github.com/hackclub/orchard/issues/62)) ([b7f25fe](https://github.com/hackclub/orchard/commit/b7f25fe7efb1bdb64946f8ce35876faea1fbe028))
+
 ## [1.90.0](https://github.com/hackclub/orchard/compare/frontend/v1.89.0...frontend/v1.90.0) (2026-11-30)
 
 
