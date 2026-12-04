@@ -203,7 +203,7 @@
     "@types/express": "^5.0.5",
     "@types/js-yaml": "^4.0.9",
     "@types/mjml": "^5.0.0",
-    "@types/node": "^20.11.0",
+    "@types/node": "^24.0.0",
     "@types/nodemailer": "^8.0.1",
     "@types/ua-parser-js": "^0.7.39",
     "@types/uuid": "^11.0.0",

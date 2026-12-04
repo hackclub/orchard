@@ -25,8 +25,8 @@
 				placeholder: 'import os\n\nprint("hello from orchard")'
 			},
 			node: {
-				label: 'Node 22',
-				image: 'node:22-slim',
+				label: 'Node 24',
+				image: 'node:24-slim',
 				placeholder: 'console.log("hello from orchard");'
 			}
 		};
