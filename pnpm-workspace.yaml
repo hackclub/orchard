@@ -69,7 +69,7 @@ overrides:
   rollup: ^4.63.1
   tar: ^7.5.22
   uuid@13: ^13.0.2
-  ws: ^8.21.3
+  ws: ^8.23.0
   devalue: ^5.9.3
   fflate@0.4: ^0.4.9
   js-yaml@4: ^4.3.2
