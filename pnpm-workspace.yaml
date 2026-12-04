@@ -41,7 +41,7 @@ overrides:
   deepmerge-ts: ^8.0.2
   defu: ^6.1.7
   diff@4: ^4.0.4
-  dompurify: ^3.4.16
+  dompurify: ^3.5.0
   effect: ^3.22.1
   fast-uri@3: ^3.1.8
   glob@10: ^14.0.6
@@ -53,8 +53,8 @@ overrides:
   jsonpath-plus: ^10.4.0
   lodash: ^4.18.1
   minimatch@3: ^3.1.5
-  minimatch@9: ^11.0.4
-  minimatch@10: ^11.0.4
+  minimatch@9: ^11.0.8
+  minimatch@10: ^11.0.8
   nanoid@3: ^3.3.18
   picomatch@2: ^2.3.2
   picomatch@4: ^4.0.7
@@ -67,9 +67,10 @@ overrides:
   qs: ^6.16.1
   request>tough-cookie: ^4.1.4
   rollup: ^4.63.1
-  tar: ^7.5.22
+  tar: ^8.0.0
+  terser: ^5.51.3
   uuid@13: ^13.0.2
-  ws: ^8.21.3
+  ws: ^8.23.0
   devalue: ^5.9.3
   fflate@0.4: ^0.4.9
   js-yaml@4: ^4.3.2
