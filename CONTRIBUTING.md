@@ -2,7 +2,7 @@
 
 ## Getting set up
 
-You will want Node 22.13+, pnpm 11, Go 1.26 and Docker.
+You will want Node 24, pnpm 11, Go 1.26 and Docker.
 
 ```bash
 pnpm install
