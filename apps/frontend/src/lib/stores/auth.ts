@@ -18,6 +18,7 @@ export interface User {
 	homeOrganizationId?: string;
 	sessionOrganizationId?: string;
 	passkeyOnly?: boolean;
+	plainTextEmail?: boolean;
 	emailDomainOwner?: { domain: string; organization: string };
 	ssoGrants?: Array<{ organizationId: string; name: string; slug: string; expiresAt: string }>;
 }

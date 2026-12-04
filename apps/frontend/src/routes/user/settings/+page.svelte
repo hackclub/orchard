@@ -10,6 +10,7 @@
 		organizations,
 		instanceFeatures,
 		earlyAccessFlag,
+		emailEnabled,
 		type PendingInvitation
 	} from '$lib/stores';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -41,6 +42,7 @@
 		UserApiTokens,
 		UserMcp,
 		UserAppearance,
+		UserEmailFormat,
 		UserNotifications,
 		UserLogs
 	} from '$lib/components/user-settings';
@@ -920,6 +922,9 @@
 
 	{#if activeTab === 'appearance'}
 		<UserAppearance />
+		{#if $emailEnabled}
+			<UserEmailFormat />
+		{/if}
 	{/if}
 
 	{#if activeTab === 'accessibility'}
