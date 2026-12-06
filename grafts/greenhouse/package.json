@@ -25,7 +25,7 @@
     "@wterm/ghostty": "^0.5.4",
     "@jis3r/icons": "^2.7.0",
     "cuelume": "0.2.2",
-    "dompurify": "^3.4.14",
+    "dompurify": "^3.5.0",
     "ioredis": "^5.4.1",
     "jose": "^5.2.0",
     "lib0": "^0.2.119",
