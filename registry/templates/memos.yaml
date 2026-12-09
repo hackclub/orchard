@@ -5,7 +5,7 @@ metadata:
   displayName: 'Memos'
   description: 'A lightweight note-taking service. Markdown, tags, a timeline, and nothing else.'
   icon: https://github.com/usememos.png?size=256
-  version: '1.1.0'
+  version: '1.1.1'
   category: docs
   tags: ['notes', 'markdown', 'journal']
   keywords: ['flomo', 'microblog', 'daily notes', 'second brain']
@@ -44,7 +44,7 @@ resources:
       resources:
         cpu: 250m
         memory: 256Mi
-      image: neosmemo/memos:stable
+      image: neosmemo/memos:26.11.3
       replicas: 1
       ports:
         - name: http

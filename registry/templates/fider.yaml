@@ -5,7 +5,7 @@ metadata:
   displayName: 'Fider'
   description: 'A feedback board where users post ideas and vote. Sign-in is by email link, so SMTP is required.'
   icon: https://github.com/getfider.png?size=256
-  version: '1.1.0'
+  version: '1.1.1'
   category: community
   tags: ['feedback', 'voting', 'roadmap']
   keywords: ['canny', 'feature requests', 'ideas board', 'upvote']
@@ -78,7 +78,7 @@ resources:
       resources:
         cpu: 250m
         memory: 256Mi
-      image: getfider/fider:stable
+      image: getfider/fider:v0.42.0
       replicas: 1
       ports:
         - name: http

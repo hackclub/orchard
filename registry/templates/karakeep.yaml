@@ -5,7 +5,7 @@ metadata:
   displayName: 'Karakeep'
   description: 'A bookmark-everything app with AI tagging and full-page archives. Brings its own Meilisearch and headless Chrome.'
   icon: https://github.com/karakeep-app.png?size=256
-  version: '1.1.1'
+  version: '1.1.2'
   category: reader
   tags: ['bookmarks', 'archive', 'ai']
   keywords: ['hoarder', 'pocket', 'raindrop', 'read later', 'ai tagging']
@@ -117,7 +117,7 @@ resources:
       resources:
         cpu: 500m
         memory: 1Gi
-      image: ghcr.io/karakeep-app/karakeep:release
+      image: ghcr.io/karakeep-app/karakeep:0.36.0
       replicas: 1
       ports:
         - name: http
