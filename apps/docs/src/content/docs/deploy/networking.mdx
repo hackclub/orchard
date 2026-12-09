@@ -118,9 +118,7 @@ The environment variables `PUBLIC_PORT_KEEP`, `PUBLIC_PORT_CHOICE`, and `PUBLIC_
 
 ### Keep client addresses
 
-By default, a public port uses `externalTrafficPolicy: Cluster`. Any node accepts the connection and forwards it with source NAT, so the app sees a node address instead of the visitor's. Turn on **Keep client addresses** when the app needs the real address, for example a mail server that checks SPF and blocklists, or an app that rate-limits per IP. Orchard then sets `externalTrafficPolicy: Local`.
-
-With the setting on, only nodes that run a replica of the app accept traffic on the port. On a single node, or with a load balancer that announces from those nodes only (k3s ServiceLB, MetalLB in L2 mode, Cilium L2 announcements or BGP), this needs no other change. A load balancer that sends traffic to every node drops the connections that reach a node without a replica.
+A public port forwards connections with source NAT by default, so the app sees a node address instead of the visitor's. Turn on **Keep client addresses** for an app that needs the real address, such as a mail server that checks SPF and blocklists, or an app that rate-limits per IP.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -134,10 +132,12 @@ Select **Keep client addresses** in the **Make public** dialog. For a port that 
 orchard service port public enable <service-id> <port-id> --deployment <id> --preserve-client-ip
 ```
 
-Run the same command with `--preserve-client-ip=false` to turn it off. The port keeps its public port number either way.
+Run the same command with `--preserve-client-ip=false` to turn it off.
 
 </TabItem>
 </Tabs>
+
+The option only appears when the instance allows it, because whether it is safe depends on the cluster's load balancer. The installer allows it. For other clusters, refer to [Rate limits and client addresses](/operate/client-addresses/#public-ports).
 
 ### Troubleshoot a public address
 

@@ -1,0 +1,146 @@
+---
+title: Rate limits and client addresses
+description: Make the real client address reach Orchard, HTTP apps and public ports, for every way traffic can reach the cluster.
+sidebar:
+  order: 3
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Three things depend on the address of whoever connects:
+
+- **Orchard itself.** Sign-in rate limits, audit logs and sign-in locations use it.
+- **HTTP apps.** Apps behind a domain read it from request headers that the ingress controller adds.
+- **Public ports.** Apps on a raw TCP or UDP port see it as the source address of the connection.
+
+Each one breaks in its own way when a proxy or a load balancer replaces the address with its own. This page shows how to get the real address to each of them, for each way traffic can reach the cluster.
+
+## Share the counters
+
+Set `REDIS_URL` on the server, so that one limit covers the whole instance. Without Redis, some counters are held per pod, and those limits multiply by the number of replicas. The server logs this when it starts:
+
+```txt
+REDIS_URL not set: attempt counters are per-pod, so every limit multiplies by replica count
+```
+
+## Orchard
+
+Orchard starts at the address of the connection and walks `X-Forwarded-For` from the right, skipping the proxy hops you configured. The first address after those hops is the client. Orchard does not read `X-Real-IP`, and it does not treat an address as a proxy because the address is private.
+
+| Variable                | Chart value                   | Effect                                                                                                                                                                             |
+| ----------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TRUST_PROXY`           | `clientIp.trustProxy`         | The number of hops to trust, such as `1` for one ingress or `2` for a load balancer and an ingress, or a list of CIDRs. Unset trusts nothing. The chart and the installer set `1`. |
+| `TRUSTED_PROXY_RANGES`  | `clientIp.trustedProxyRanges` | Extra proxy CIDRs, trusted at any position.                                                                                                                                        |
+| `TRUST_CLOUDFLARE`      | `clientIp.trustCloudflare`    | Set `false` to stop skipping Cloudflare's published address ranges.                                                                                                                |
+| `CLIENT_IP_HEADER`      | `clientIp.header`             | A header that carries the client address, such as `cf-connecting-ip`.                                                                                                              |
+| `CLIENT_IP_HEADER_FROM` | `clientIp.headerFrom`         | The CIDRs of the hop that may supply that header. Without a match, Orchard ignores the header.                                                                                     |
+
+When every hop after the trusted ones is a Cloudflare address, Orchard reads `CF-Connecting-IP` instead.
+
+These settings only help if the ingress controller sees the visitor's address in the first place. The ingress controller's own Service needs the same care as a public port: refer to [The ingress controller's address](#the-ingress-controllers-address).
+
+### Settings for each setup
+
+| Setup                                       | Settings                                                                                                                                                                                                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The installer, public or LAN mode           | `TRUST_PROXY=1`. The installer sets it, and sets Traefik's Service to `externalTrafficPolicy: Local`.                                                                                                                 |
+| The installer, Cloudflare Tunnel mode       | The installer sets `TRUST_PROXY=1`, `CLIENT_IP_HEADER=cf-connecting-ip`, and `CLIENT_IP_HEADER_FROM`, and adds a NetworkPolicy so that only the `cloudflared` and `orchard` namespaces can reach Traefik's web ports. |
+| Your own Cloudflare Tunnel                  | Use the same settings, and apply an equivalent NetworkPolicy before you set them.                                                                                                                                     |
+| Cloudflare proxy in front of the ingress    | `TRUST_PROXY=1`. Orchard skips Cloudflare's ranges. Allow only Cloudflare's ranges to reach the origin.                                                                                                               |
+| Another CDN in front of the ingress         | `TRUST_PROXY=1` and the CDN's ranges in `TRUSTED_PROXY_RANGES`. Allow only the CDN's ranges to reach the origin.                                                                                                      |
+| A load balancer that adds `X-Forwarded-For` | `TRUST_PROXY=2`, or `TRUST_PROXY=1` with the balancer's addresses in `TRUSTED_PROXY_RANGES`.                                                                                                                          |
+| A TCP load balancer with the proxy protocol | Turn on the proxy protocol on the ingress controller's entry points for the balancer's addresses only, then `TRUST_PROXY=1`.                                                                                          |
+| Traefik or HAProxy directly on the internet | `TRUST_PROXY=1`, and an ingress Service that keeps addresses.                                                                                                                                                         |
+
+To check the result, run the `client-ip-trust` check in [Check isolation](/operate/doctor/#client-ip-trust). It warns when every request seems to come from the same private address.
+
+## HTTP apps
+
+The ingress controller terminates the connection, so an app behind a domain never sees the visitor as the source address. It reads the address from a header instead. Which header to trust depends on what is in front of the ingress controller.
+
+| In front of the ingress controller | Read                                                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nothing                            | `X-Real-IP`. The ingress sets it to the peer of the connection and overwrites any value from the client.                                                |
+| Cloudflare proxy                   | `CF-Connecting-IP`, but only when `X-Real-IP` is one of Cloudflare's ranges. Otherwise the request did not come through Cloudflare, so use `X-Real-IP`. |
+| Cloudflare Tunnel                  | `CF-Connecting-IP`. With the installer's NetworkPolicy, only `cloudflared` can reach Traefik, so nothing else can set it.                               |
+| A CDN or a load balancer           | Walk `X-Forwarded-For` from the right, skipping one entry for each hop Orchard adds and then the CDN's or balancer's addresses, the way Orchard does.   |
+
+Orchard adds one hop for the ingress, and one more on a domain with [protection](/deploy/protection/). Never read the first entry of `X-Forwarded-For`. A visitor can send any value there, and proxies append to it rather than replace it. For every header the ingress sets, refer to [Request headers](/deploy/networking/#request-headers).
+
+If every visitor appears with the same private address, such as `10.42.0.1`, the ingress controller does not see the real address. Fix [the ingress controller's address](#the-ingress-controllers-address) first.
+
+## Public ports
+
+A [public port](/deploy/networking/#publish-a-tcp-or-udp-port) carries raw TCP or UDP, with no headers. The app sees whatever source address reaches its pod. By default a public port uses `externalTrafficPolicy: Cluster`: any node accepts the connection and forwards it with source NAT, so the app sees a node or CNI address.
+
+### Keep client addresses
+
+A port with **Keep client addresses** on uses `externalTrafficPolicy: Local`. Only nodes that run the app accept its traffic, and they deliver it without source NAT, so the app sees the visitor's address.
+
+Whether that is safe depends on the load balancer, and Orchard cannot tell which one the cluster uses. So a superadmin decides for the whole instance with **Instance admin** > **Networking** > **Public ports** > **Let ports keep client addresses**:
+
+| Variable                        | Chart value                 | Effect                                                                                               |
+| ------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `PUBLIC_PORT_CLIENT_IP_DEFAULT` | `tenant.publicPortClientIp` | What the switch starts as, until a superadmin changes it. Off by default. The installer turns it on. |
+| `PUBLIC_PORT_CLIENT_IP`         |                             | Pins the switch to `true` or `false`, and locks it in the admin panel.                               |
+
+While the switch is off, people can't turn the option on for a port, and templates that ask for it publish their ports without it. Ports that already keep client addresses stay that way until someone turns it off for them, which works with the switch off too.
+
+### Choose a method for your load balancer
+
+Every public port of an organization shares one address. That is what makes some load balancers unsafe with `Local`.
+
+| Load balancer                                      | Client addresses                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| k3s ServiceLB on one node (the installer)          | Turn the switch on. The installer does.                                                                                                                                                                                                                                                                             |
+| k3s ServiceLB on several nodes                     | Turn the switch on, and pin each app that keeps client addresses to the node that owns the organization's address with a [node pool](/operate/nodes/). Otherwise the port stops answering whenever the app runs on another node.                                                                                    |
+| Cilium with direct server return (DSR)             | Leave the switch off. With `loadBalancer.mode: dsr`, Cilium keeps the client address with the default policy, on every node and for every port. `hybrid` uses DSR for TCP only, so UDP ports still lose the address. DSR needs native routing, or `tunnelProtocol: geneve` with `loadBalancer.dsrDispatch: geneve`. |
+| Cilium L2 announcements                            | Leave the switch off, and use DSR. Cilium elects the node that answers for an address separately for each Service. A port that keeps client addresses can be announced from a different node than the other ports on the same address, and take the address away from them.                                         |
+| Cilium BGP                                         | Leave the switch off, and use DSR. With `Local`, the routers still send the shared address's traffic to nodes that run other apps, and those nodes drop the connections for this port.                                                                                                                              |
+| MetalLB                                            | Leave the switch off. MetalLB only shares an address between Services that all use `Cluster`, or all use `Local` with the same pods, so a port that keeps client addresses can't share the organization's address.                                                                                                  |
+| A cloud load balancer that health-checks nodes     | Turn the switch on. The balancer probes the Service's health check node port and sends traffic only to nodes that run the app.                                                                                                                                                                                      |
+| A router or firewall that forwards ports to a node | Turn the switch on if it forwards to the node that runs the app. Port forwarding keeps the source address, but the node only accepts it if it runs the app.                                                                                                                                                         |
+| A TCP proxy in front of the cluster                | The proxy replaces the address. Use one that speaks the proxy protocol, and an app that reads it, or accept the proxy's address.                                                                                                                                                                                    |
+| Cloudflare Tunnel                                  | Public ports are not available. A tunnel carries HTTP only.                                                                                                                                                                                                                                                         |
+
+### Turn it on for a port
+
+<Tabs syncKey="dashPlusCli">
+<TabItem label="Dashboard">
+
+Select **Keep client addresses** in the **Make public** dialog. For a port that is already public, open the port's menu and select **Keep client addresses** or **Stop keeping client addresses**. A port with the setting on shows a **Client IP** badge. The option only appears while the instance switch is on.
+
+</TabItem>
+<TabItem label="CLI">
+
+```sh
+orchard service port public enable <service-id> <port-id> --deployment <id> --preserve-client-ip
+```
+
+Run the same command with `--preserve-client-ip=false` to turn it off. The port keeps its public port number either way.
+
+</TabItem>
+</Tabs>
+
+The port keeps the setting while public access is off, and gets it back when you make it public again, as long as the instance switch is still on.
+
+## The ingress controller's address
+
+The ingress controller is a public port of its own. If its Service uses `externalTrafficPolicy: Cluster` behind a load balancer that uses source NAT, every request reaches it from a node or CNI address, and so does every header it writes. Orchard's sign-in limits then treat every visitor as one, and HTTP apps can't tell visitors apart.
+
+Use the same methods as for [public ports](#choose-a-method-for-your-load-balancer): `externalTrafficPolicy: Local` on the ingress controller's Service where that is safe, DSR, or the proxy protocol from an external balancer. The installer sets `Local` on Traefik's Service, because it runs on one node. An instance installed before this change gets it the next time you run the installer.
+
+## Security
+
+- **Nothing else changes for tenants.** Only the Orchard server can create a public port's Service, set its traffic policy, or pin its address. The tenant admission policies refuse those from anyone else. A port's NetworkPolicy allows the internet on that port only, with or without client addresses.
+- **UDP source addresses can be forged.** A TCP connection proves the visitor can receive packets at its address. A UDP packet proves nothing, so an app must not use a UDP source address to authenticate or to allow access.
+- **The health check node port is public.** Kubernetes gives every Service that uses `Local` a health check node port, from the same range as public ports, and every node answers it. Anyone who reaches it learns the Service's namespace and name and whether the app runs on that node. The installer's firewall opens that whole range for public ports. If that matters to you, allow only the public ports you use in your provider's firewall.
+- **Headers are only as trustworthy as the hop that wrote them.** Trust a header only from a proxy that replaces it, and only when nothing else can reach that proxy. That is why the Cloudflare Tunnel setups lock Traefik to `cloudflared`, and why a CDN setup locks the origin to the CDN's ranges.
+- **Rate limits follow the address.** Behind a carrier-grade NAT or a corporate proxy, many people share one address and share its limits. That is expected, and it is not a sign of a broken setup.
+
+## Related resources
+
+- [Go to production](/operate/production/) - Prepare an instance for real users.
+- [Turn on bot protection](/operate/bot-protection/) - Add a Turnstile challenge to the sign-in pages.
+- [Scale the control plane](/operate/scale-control-plane/) - Run more than one server pod.
+- [Public ports](/deploy/networking/#publish-a-tcp-or-udp-port) - Publish raw TCP and UDP from an app.
