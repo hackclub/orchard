@@ -1,61 +1,47 @@
 import { writable, get } from 'svelte/store';
 import { browser } from '$app/environment';
-import { pruneStalePins, type PinnedItem } from '$lib/utils/pinned-items';
+import {
+	PINS_KEY,
+	changePins,
+	readPins,
+	stalePinIds,
+	withoutPins,
+	type PinnedItem
+} from '$lib/utils/pinned-items';
 
 export type { PinnedItem };
 
-const STORAGE_KEY = 'pinned-sidebar-items';
-const STORAGE_VERSION_KEY = 'pinned-sidebar-version';
-const CURRENT_VERSION = 2; // Bumped for org-slug URL migration
+const store = writable<PinnedItem[]>(browser ? readPins(localStorage) : []);
 
-function loadFromStorage(): PinnedItem[] {
-	if (!browser) return [];
-	try {
-		const version = localStorage.getItem(STORAGE_VERSION_KEY);
-		if (version !== String(CURRENT_VERSION)) {
-			// Clear stale pinned items from old URL format
-			localStorage.removeItem(STORAGE_KEY);
-			localStorage.setItem(STORAGE_VERSION_KEY, String(CURRENT_VERSION));
-			return [];
-		}
-		const stored = localStorage.getItem(STORAGE_KEY);
-		return stored ? JSON.parse(stored) : [];
-	} catch {
-		return [];
+function change(update: (items: PinnedItem[]) => PinnedItem[]) {
+	if (!browser) {
+		store.update(update);
+		return;
 	}
+	store.set(changePins(localStorage, update));
 }
 
-function saveToStorage(items: PinnedItem[]) {
-	if (!browser) return;
-	localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-	localStorage.setItem(STORAGE_VERSION_KEY, String(CURRENT_VERSION));
+if (browser) {
+	window.addEventListener('storage', (event) => {
+		if (event.storageArea !== localStorage) return;
+		if (event.key !== null && event.key !== PINS_KEY) return;
+		store.set(readPins(localStorage));
+	});
 }
-
-const store = writable<PinnedItem[]>(loadFromStorage());
 
 export const pinnedItems = {
 	subscribe: store.subscribe,
 
 	pin(item: PinnedItem) {
-		store.update((items) => {
-			if (items.some((i) => i.id === item.id)) return items;
-			const updated = [...items, item];
-			saveToStorage(updated);
-			return updated;
-		});
+		change((items) => (items.some((i) => i.id === item.id) ? items : [...items, item]));
 	},
 
 	unpin(id: string) {
-		store.update((items) => {
-			const updated = items.filter((i) => i.id !== id);
-			saveToStorage(updated);
-			return updated;
-		});
+		change((items) => withoutPins(items, new Set([id])));
 	},
 
 	toggle(item: PinnedItem) {
-		const items = get(store);
-		if (items.some((i) => i.id === item.id)) {
+		if (get(store).some((i) => i.id === item.id)) {
 			this.unpin(item.id);
 		} else {
 			this.pin(item);
@@ -63,12 +49,9 @@ export const pinnedItems = {
 	},
 
 	pruneStale(orgSlug: string, deploymentIds: Iterable<string>, projectIds: Iterable<string>) {
-		store.update((items) => {
-			const updated = pruneStalePins(items, orgSlug, deploymentIds, projectIds);
-			if (updated.length === items.length) return items;
-			saveToStorage(updated);
-			return updated;
-		});
+		const stale = stalePinIds(get(store), orgSlug, deploymentIds, projectIds);
+		if (stale.size === 0) return;
+		change((items) => withoutPins(items, stale));
 	},
 
 	isPinned(id: string): boolean {
