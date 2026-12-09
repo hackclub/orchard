@@ -1111,6 +1111,11 @@
         }
        },
        {
+        "ipBlock": {
+         "cidr": "::/0"
+        }
+       },
+       {
         "namespaceSelector": {}
        }
       ],

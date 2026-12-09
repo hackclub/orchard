@@ -593,7 +593,11 @@ export function publicDeploymentPolicy(
       policyTypes: ['Ingress'],
       ingress: [
         {
-          from: [{ ipBlock: { cidr: '0.0.0.0/0' } }, { namespaceSelector: {} }],
+          from: [
+            { ipBlock: { cidr: '0.0.0.0/0' } },
+            { ipBlock: { cidr: '::/0' } },
+            { namespaceSelector: {} }
+          ],
           ports: ports.map((p) => ({
             protocol: p.protocol.toUpperCase() === 'UDP' ? 'UDP' : 'TCP',
             port: p.port

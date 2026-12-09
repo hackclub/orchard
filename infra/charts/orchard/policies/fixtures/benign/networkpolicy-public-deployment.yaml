@@ -17,6 +17,8 @@ spec:
     - from:
         - ipBlock:
             cidr: 0.0.0.0/0
+        - ipBlock:
+            cidr: '::/0'
         - namespaceSelector: {}
       ports:
         - protocol: TCP
