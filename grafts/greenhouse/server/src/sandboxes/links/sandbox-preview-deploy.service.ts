@@ -302,7 +302,7 @@ export class SandboxPreviewDeployService implements OnModuleInit {
     userData: { email: string } | undefined
   ): Promise<void> {
     if (deployment.githubBranch !== branch) {
-      await services.setDeploymentBranch(deployment.id, branch);
+      await services.setDeploymentBranch(deployment.id, branch, actor.clerkId);
     }
     await services.deployments.rebuildDeployment(deployment.id, actor.clerkId, userData);
   }

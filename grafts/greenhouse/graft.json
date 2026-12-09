@@ -6,7 +6,7 @@
   "description": "Cloud dev sandboxes with coding agents, live editing, previews and share links.",
   "homepage": "https://docs.orchard.hackclub.com/greenhouse/",
   "engines": {
-    "platform": ">=2.67.0 <3",
+    "platform": ">=2.98.1 <3",
     "sdk": "^1.0.0"
   },
   "requires": {

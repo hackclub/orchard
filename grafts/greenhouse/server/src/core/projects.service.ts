@@ -67,8 +67,8 @@ export class ProjectsService {
     }
   };
 
-  setDeploymentBranch(deploymentId: string, branch: string): Promise<void> {
-    return this.projects.setDeploymentBranch(deploymentId, branch);
+  setDeploymentBranch(deploymentId: string, branch: string, userId: string): Promise<void> {
+    return this.projects.setDeploymentBranch(deploymentId, branch, userId);
   }
 
   onEnvironmentEnvChanged(listener: (change: EnvironmentEnvChange) => void): () => void {
