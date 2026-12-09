@@ -8,7 +8,11 @@ interface AdoptionClient {
   user: { update(args: any): Promise<unknown> };
 }
 
-export async function discardUnverifiedCredentials(db: AdoptionClient, userId: string) {
+export async function discardUnverifiedCredentials(
+  db: AdoptionClient,
+  userId: string,
+  isSuperAdmin: boolean
+) {
   await db.session.updateMany({
     where: { userId, revokedAt: null },
     data: { revokedAt: new Date() }
@@ -22,6 +26,7 @@ export async function discardUnverifiedCredentials(db: AdoptionClient, userId: s
     where: { id: userId },
     data: {
       passwordHash: null,
+      ...(isSuperAdmin ? { setupCompleted: false } : {}),
       githubId: null,
       githubUsername: null,
       githubAccessToken: null,

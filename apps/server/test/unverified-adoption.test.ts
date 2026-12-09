@@ -7,7 +7,7 @@ import { ConflictException } from '@nestjs/common';
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 
-function makeDb(email: string, emailVerified: boolean) {
+function makeDb(email: string, emailVerified: boolean, isSuperAdmin = true) {
   const state = {
     user: {
       id: 'u1',
@@ -17,6 +17,8 @@ function makeDb(email: string, emailVerified: boolean) {
       externalAuthId: null as string | null,
       passwordHash: 'admin-chosen-hash' as string | null,
       githubId: 'gh-1' as string | null,
+      isSuperAdmin,
+      setupCompleted: true,
       githubUsername: 'planted' as string | null,
       githubAccessToken: 'tok' as string | null,
       githubTokenExpiresAt: null,
@@ -72,6 +74,7 @@ function makeDb(email: string, emailVerified: boolean) {
 
 function assertWiped(state: ReturnType<typeof makeDb>['state']) {
   assert.equal(state.user.passwordHash, null);
+  assert.equal(state.user.setupCompleted, !state.user.isSuperAdmin);
   assert.equal(state.user.githubId, null);
   assert.equal(state.user.githubAccessToken, null);
   assert.ok(state.sessions.every((s) => s.revokedAt !== null));
@@ -83,25 +86,27 @@ function assertWiped(state: ReturnType<typeof makeDb>['state']) {
   assert.equal(state.user.emailVerified, true);
 }
 
-test('OAuth sign-in adopting an unverified row discards every prior credential', async () => {
-  const { db, state } = makeDb('victim@example.com', false);
-  const users = new UsersService(
-    db,
-    { log: async () => {} } as any,
-    {
-      ensureImageUrl: async () => {}
-    } as any
-  );
-  (users as any).ensureImageUrl = async () => {};
-  const found = await users.findOrCreateByExternalAuthId({
-    id: 'ext-1',
-    email: 'victim@example.com',
-    name: 'Victim',
-    emailVerified: true
+for (const isSuperAdmin of [true, false]) {
+  test(`OAuth sign-in adopting an unverified ${isSuperAdmin ? 'superadmin' : 'member'} clears credentials but only reopens superadmin setup`, async () => {
+    const { db, state } = makeDb('victim@example.com', false, isSuperAdmin);
+    const users = new UsersService(
+      db,
+      { log: async () => {} } as any,
+      {
+        ensureImageUrl: async () => {}
+      } as any
+    );
+    (users as any).ensureImageUrl = async () => {};
+    const found = await users.findOrCreateByExternalAuthId({
+      id: 'ext-1',
+      email: 'victim@example.com',
+      name: 'Victim',
+      emailVerified: true
+    });
+    assert.equal(found.externalAuthId, 'ext-1');
+    assertWiped(state);
   });
-  assert.equal(found.externalAuthId, 'ext-1');
-  assertWiped(state);
-});
+}
 
 test('OAuth sign-in on an already verified row keeps its credentials', async () => {
   const { db, state } = makeDb('victim@example.com', true);
@@ -114,6 +119,7 @@ test('OAuth sign-in on an already verified row keeps its credentials', async () 
     emailVerified: true
   });
   assert.equal(state.user.passwordHash, 'admin-chosen-hash');
+  assert.equal(state.user.setupCompleted, true);
   assert.equal(state.passkeys.length, 1);
   assert.equal(state.identities.length, 1);
   assert.ok(state.sessions.every((s) => s.revokedAt === null));
@@ -196,22 +202,24 @@ test('a linked identity whose email changes keeps verification only if the provi
   assert.equal(updated[0].emailVerified, undefined);
 });
 
-test('OTP verification of an unverified row discards every prior credential', async () => {
-  const { db, state } = makeDb('victim@example.com', false);
-  const otp = new OtpService(
-    db,
-    {} as any,
-    {
-      checkRateLimit: async () => {},
-      checkRateLimits: async () => ({ pressured: false }),
-      slowDown: async () => {},
-      resetRateLimit: async () => {}
-    } as any
-  );
-  const result = await otp.verifyOtp('victim@example.com', '123456', '1.1.1.1');
-  assert.equal(result.valid, true);
-  assertWiped(state);
-});
+for (const isSuperAdmin of [true, false]) {
+  test(`OTP verification of an unverified ${isSuperAdmin ? 'superadmin' : 'member'} clears credentials but only reopens superadmin setup`, async () => {
+    const { db, state } = makeDb('victim@example.com', false, isSuperAdmin);
+    const otp = new OtpService(
+      db,
+      {} as any,
+      {
+        checkRateLimit: async () => {},
+        checkRateLimits: async () => ({ pressured: false }),
+        slowDown: async () => {},
+        resetRateLimit: async () => {}
+      } as any
+    );
+    const result = await otp.verifyOtp('victim@example.com', '123456', '1.1.1.1');
+    assert.equal(result.valid, true);
+    assertWiped(state);
+  });
+}
 
 test('OTP verification of a verified row leaves credentials alone', async () => {
   const { db, state } = makeDb('victim@example.com', true);
@@ -227,5 +235,6 @@ test('OTP verification of a verified row leaves credentials alone', async () => 
   );
   await otp.verifyOtp('victim@example.com', '123456', '1.1.1.1');
   assert.equal(state.user.passwordHash, 'admin-chosen-hash');
+  assert.equal(state.user.setupCompleted, true);
   assert.equal(state.apiTokens.length, 1);
 });
