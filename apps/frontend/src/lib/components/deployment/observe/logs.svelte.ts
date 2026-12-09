@@ -1,6 +1,7 @@
 import { apiFetch } from '$lib/stores';
 import { ansiToHtml } from '$lib/utils/format';
 import { htmlToText, podBadge, type LogFilters, type LogLine } from '$lib/utils/log-lines';
+import { stripLeadingTime } from './log-text';
 
 export type LogEntry = {
 	timestamp?: string;
@@ -24,15 +25,6 @@ const LEVEL_OF: Record<string, LogLine['level']> = {
 	error: 'error',
 	fatal: 'error'
 };
-
-function stripLeadingTime(line: string): string {
-	return (
-		line
-			.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\s*/g, '')
-			// oxlint-disable-next-line no-control-regex
-			.replace(/^(?:\x1b\[[0-9;]*m|\s)*\d{1,2}:\d{2}:\d{2}(?:[.,]\d{1,6})?\s+/, '')
-	);
-}
 
 function clock(ts?: string): string {
 	if (!ts) return '';
