@@ -139,6 +139,7 @@ tenant:
   # Most public ports (NodePorts, app public ports, public databases) one
   # organization may hold. Empty keeps the server default of 20; 0 is unlimited.
   maxPublicPortsPerOrg: ""
+  publicPortClientIp: false
   # Caps each tenant pod's outbound bandwidth through the standard
   # kubernetes.io/egress-bandwidth annotation, as TENANT_EGRESS_BANDWIDTH (for
   # example "50M"). Empty sets nothing. It only takes effect where the CNI
