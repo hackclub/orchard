@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@prisma/client';
 import { countLimit, INSTANCE_LIMITS, nodePortExposureEnabled } from '../quotas/instance-limits';
 
 export { nodePortExposureEnabled };
@@ -10,37 +10,53 @@ export function maxPublicPortsPerOrg(env: NodeJS.ProcessEnv = process.env): numb
   return countLimit('publicPortsPerOrg', env);
 }
 
-export function assertWithinPublicPortLimit(used: number, limit = maxPublicPortsPerOrg()): void {
+export function assertWithinPublicPortLimit(
+  used: number,
+  limit = maxPublicPortsPerOrg(),
+  countsKeptNumbers = false
+): void {
   if (limit > 0 && used >= limit) {
+    if (countsKeptNumbers) {
+      throw new BadRequestException(
+        `This organization already uses ${used} public ports (limit ${limit}), counting private ports that keep their number. Close one, or remove a port you no longer need, before opening another.`
+      );
+    }
     throw new BadRequestException(
       `This organization already exposes ${used} public ports (limit ${limit}). Close one before opening another.`
     );
   }
 }
 
+type QuotaDb = Pick<Prisma.TransactionClient, 'service' | 'servicePort' | 'database'>;
+
 export async function assertOrgCanExposePublicPort(
-  prisma: PrismaService,
-  organizationId: string
+  prisma: QuotaDb,
+  organizationId: string,
+  opts: { keptNumbers?: boolean; exceptServicePortId?: string } = {}
 ): Promise<void> {
   const limit = maxPublicPortsPerOrg();
   if (limit === 0) return;
+  const held: Prisma.ServicePortWhereInput = opts.keptNumbers
+    ? { OR: [{ publicEnabled: true }, { reservedPublicPort: { not: null } }] }
+    : { publicEnabled: true };
   const [external, published, databases] = await Promise.all([
     prisma.service.count({
       where: { type: 'external', deployment: { project: { organizationId } } }
     }),
     prisma.servicePort.count({
       where: {
-        publicEnabled: true,
-        service: { deployment: { project: { organizationId } } }
+        ...held,
+        service: { deployment: { project: { organizationId } } },
+        ...(opts.exceptServicePortId ? { id: { not: opts.exceptServicePortId } } : {})
       }
     }),
     prisma.database.count({ where: { publicEnabled: true, project: { organizationId } } })
   ]);
-  assertWithinPublicPortLimit(external + published + databases, limit);
+  assertWithinPublicPortLimit(external + published + databases, limit, opts.keptNumbers === true);
 }
 
 export async function assertOrgCanExposeNodePort(
-  prisma: PrismaService,
+  prisma: QuotaDb,
   organizationId: string
 ): Promise<void> {
   if (!nodePortExposureEnabled()) {

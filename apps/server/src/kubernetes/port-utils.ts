@@ -98,6 +98,10 @@ export function publicPortKey(port: number, protocol: string | null | undefined)
   return `${port}:${(protocol || 'TCP').toUpperCase()}`;
 }
 
+export function publicPortProtocol(protocol: string | null | undefined): 'TCP' | 'UDP' {
+  return (protocol || '').toUpperCase() === 'UDP' ? 'UDP' : 'TCP';
+}
+
 export function snapshotPublicPortState(
   ports: {
     port: number;

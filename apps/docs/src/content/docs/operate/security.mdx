@@ -167,7 +167,7 @@ tenant:
 
 A tenant cannot ask for a specific node port. The cluster assigns one, and an update keeps the one the Service already has. The address Orchard shows for a NodePort is `PUBLIC_EXPOSURE_IP` (`tenant.publicIp`) when you set it, and the first node's address otherwise.
 
-One organization can hold at most 20 public ports in total, counting NodePorts, app public ports and public databases. Change the limit with `tenant.maxPublicPortsPerOrg` (`MAX_PUBLIC_PORTS_PER_ORG`; `0` is unlimited). On a self-hosted install, a firewall rule for the node-port range is your responsibility on anything other than `ufw`.
+One organization can hold at most 20 public ports in total, counting NodePorts, app public ports and public databases. While **Keep port numbers** is on, a private port that holds its number counts too. Change the limit with `tenant.maxPublicPortsPerOrg` (`MAX_PUBLIC_PORTS_PER_ORG`; `0` is unlimited). On a self-hosted install, a firewall rule for the node-port range is your responsibility on anything other than `ufw`.
 
 ### Host firewalls
 
@@ -316,7 +316,8 @@ The guard refuses the following:
 - `externalIPs` and `ExternalName` Services.
 - LoadBalancer Services, or load-balancer IP pinning, from anyone but the server.
 - Ingress annotations outside the allowlist, and a cert-manager issuer that is not configured.
-- PersistentVolumeClaim hijacking, and NetworkPolicy egress that is open.
+- PersistentVolumeClaim hijacking.
+- NetworkPolicy egress to an IPv4 or IPv6 block that contains private, link-local, CGNAT, ULA, IPv4-mapped or NAT64 ranges and does not except each of them, egress into those ranges wider than one address, and ingress from anywhere or from a wide or private block without named ports.
 - Unsafe CloudNativePG cluster settings.
 
 The policies are safe to install. Every policy fails open (`failurePolicy: Ignore`), every parameter is optional, and cert-manager, CloudNativePG and the Kubernetes controllers are recognised by the labels on what they create, not by a username that differs on every install.

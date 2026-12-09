@@ -11,9 +11,17 @@ import {
   parsePortRange
 } from '../src/instance-settings/instance-settings.service';
 import { isPortCollision } from '../src/kubernetes/public-endpoint';
+import {
+  hostReservedPorts,
+  matchPriorPorts,
+  orgIdsOnIp,
+  pickFreePublicPort,
+  takenPublicPorts
+} from '../src/projects/public-port-pool';
 
 interface PortRow {
   id: string;
+  orgId: string;
   publicEnabled: boolean;
   publicPort: number | null;
   reservedPublicPort: number | null;
@@ -22,20 +30,30 @@ interface PortRow {
   preserveClientIp: boolean;
 }
 
+interface OrgRow {
+  id: string;
+  databasePublicIp: string | null;
+}
+
 interface Setup {
   settings?: Record<string, string>;
   port?: Partial<PortRow>;
   others?: Partial<PortRow>[];
+  orgs?: OrgRow[];
+  defaultIp?: string;
   databasePorts?: number[];
-  live?: number[];
+  live?: (number | { port: number; protocol: string })[];
   collision?: boolean;
+  exposeFails?: boolean;
 }
 
 const IP = '203.0.113.10';
+const OTHER_IP = '198.51.100.5';
 
 function portRow(id: string, partial: Partial<PortRow> = {}): PortRow {
   return {
     id,
+    orgId: 'org1',
     publicEnabled: false,
     publicPort: null,
     reservedPublicPort: null,
@@ -48,12 +66,26 @@ function portRow(id: string, partial: Partial<PortRow> = {}): PortRow {
 
 function matches(row: PortRow, where: any): boolean {
   if (!where) return true;
-  if (where.service) return false;
+  if (where.OR && !where.OR.some((w: any) => matches(row, w))) return false;
+  if (where.service) {
+    const org = where.service.deployment?.project?.organizationId;
+    if (org === undefined) return false;
+    if (typeof org === 'string' ? row.orgId !== org : !org.in.includes(row.orgId)) return false;
+  }
   if (where.publicEnabled !== undefined && row.publicEnabled !== where.publicEnabled) return false;
   if (where.publicPort?.not === null && row.publicPort === null) return false;
   if (where.reservedPublicPort?.not === null && row.reservedPublicPort === null) return false;
   if (where.id?.not !== undefined && row.id === where.id.not) return false;
   return true;
+}
+
+function serialized() {
+  let tail: Promise<unknown> = Promise.resolve();
+  return <T>(fn: () => Promise<T>): Promise<T> => {
+    const run = tail.then(fn, fn);
+    tail = run.catch(() => undefined);
+    return run;
+  };
 }
 
 function harness(setup: Setup = {}) {
@@ -70,48 +102,74 @@ function harness(setup: Setup = {}) {
 
   const port = portRow('p1', setup.port);
   const rows = [port, ...(setup.others ?? []).map((o, i) => portRow(`other-${i}`, o))];
+  const orgs = setup.orgs ?? [{ id: 'org1', databasePublicIp: IP }];
   const exposed: number[] = [];
   const policies: boolean[] = [];
   const unexposed: number[] = [];
   const statusReads: string[] = [];
+  const locks: string[] = [];
+  const events: string[] = [];
+  const lock = serialized();
 
   const service = Object.create(DeploymentsService.prototype) as any;
   service.instanceSettings = settings;
   service.access = {
-    assertServicePortEditor: async () => ({
-      user: { id: 'u1', email: 'seb@example.com' },
-      port,
-      deployment: {
-        id: 'd1',
-        name: 'game',
-        namespace: 'acme-production',
-        projectId: 'proj1',
-        project: { organizationId: 'org1' }
-      }
-    })
+    assertServicePortEditor: async (_d: string, _s: string, portId: string) => {
+      const row = rows.find((r) => r.id === portId)!;
+      return {
+        user: { id: 'u1', email: 'seb@example.com' },
+        port: { ...row },
+        deployment: {
+          id: 'd1',
+          name: 'game',
+          namespace: 'acme-production',
+          projectId: 'proj1',
+          project: { organizationId: row.orgId }
+        }
+      };
+    }
   };
   service.prisma = {
-    organization: { findUnique: async () => ({ databasePublicIp: IP }) },
+    $transaction: (fn: (tx: any) => Promise<unknown>) => lock(() => fn(service.prisma)),
+    $executeRaw: async (_strings: TemplateStringsArray, ...values: unknown[]) => {
+      locks.push(String(values[0]));
+      return 0;
+    },
+    organization: {
+      findUnique: async ({ where }: any) => orgs.find((o) => o.id === where.id) ?? null,
+      findMany: async ({ where }: any = {}) =>
+        orgs.filter((o) => where?.databasePublicIp?.not !== null || o.databasePublicIp !== null)
+    },
     database: {
-      findMany: async () => (setup.databasePorts ?? []).map((publicPort) => ({ publicPort })),
+      findMany: async ({ where }: any) =>
+        where.publicIp === IP
+          ? (setup.databasePorts ?? []).map((publicPort) => ({ publicPort }))
+          : [],
       count: async () => 0
     },
     service: { count: async () => 0 },
     servicePort: {
-      count: async () => 0,
+      count: async ({ where }: any) => rows.filter((r) => matches(r, where)).length,
       findMany: async ({ where }: any) => rows.filter((r) => matches(r, where)),
       update: async ({ where, data }: any) => {
         const row = rows.find((r) => r.id === where.id)!;
         Object.assign(row, data);
+        events.push(`write:${row.id}:${row.publicPort}`);
         return row;
       }
     }
   };
-  service.instanceConfig = { defaultPublicIp: () => '' };
+  service.instanceConfig = { defaultPublicIp: () => setup.defaultIp ?? '' };
   service.audit = { log: async () => undefined };
   service.k8sNetwork = {
-    listInUsePortsOnIp: async () => setup.live ?? [],
+    listInUsePortsOnIp: async (_ip: string, protocol?: string) =>
+      (setup.live ?? [])
+        .map((l) => (typeof l === 'number' ? { port: l, protocol: 'TCP' } : l))
+        .filter((l) => !protocol || l.protocol === protocol)
+        .map((l) => l.port),
     exposeDeploymentPortPublic: async (args: any) => {
+      events.push(`expose:${args.publicPort}`);
+      if (setup.exposeFails) throw new Error('apiserver said no');
       exposed.push(args.publicPort);
       policies.push(args.preserveClientIp === true);
     },
@@ -140,8 +198,8 @@ function harness(setup: Setup = {}) {
     }
   };
 
-  const enable = (body: { port?: unknown; preserveClientIp?: boolean } = {}) =>
-    service.enableServicePortPublic('d1', 's1', 'p1', 'clerk', undefined, body);
+  const enable = (body: { port?: unknown; preserveClientIp?: boolean } = {}, portId = 'p1') =>
+    service.enableServicePortPublic('d1', 's1', portId, 'clerk', undefined, body);
   const disable = () => service.disableServicePortPublic('d1', 's1', 'p1', 'clerk');
   return {
     service,
@@ -152,6 +210,8 @@ function harness(setup: Setup = {}) {
     policies,
     unexposed,
     statusReads,
+    locks,
+    events,
     enable,
     disable,
     stored
@@ -539,3 +599,436 @@ test(
     })();
   })
 );
+
+const choice = { public_port_choice: 'true' };
+
+test(
+  'ports held by an organization on another address never block this one',
+  withEnv(clean, async () => {
+    const orgs = [
+      { id: 'org1', databasePublicIp: IP },
+      { id: 'org2', databasePublicIp: OTHER_IP }
+    ];
+    const others = [
+      { orgId: 'org2', publicEnabled: true, publicPort: 31000 },
+      { orgId: 'org2', reservedPublicPort: 31001 }
+    ];
+    for (const n of [31000, 31001]) {
+      const h = harness({ settings: choice, orgs, others });
+      assert.equal((await h.enable({ port: n })).port, n);
+    }
+    const picked = harness({ orgs, others });
+    assert.equal((await rolling([31001], () => picked.enable())).port, 31001);
+  })
+);
+
+test(
+  'organizations on the same address, including the instance default, share the pool',
+  withEnv(clean, async () => {
+    const others = [{ orgId: 'org2', reservedPublicPort: 31000 }];
+    const layouts: { orgs: OrgRow[]; defaultIp?: string }[] = [
+      {
+        orgs: [
+          { id: 'org1', databasePublicIp: IP },
+          { id: 'org2', databasePublicIp: ` ${IP} ` }
+        ]
+      },
+      {
+        orgs: [
+          { id: 'org1', databasePublicIp: null },
+          { id: 'org2', databasePublicIp: '' }
+        ],
+        defaultIp: IP
+      },
+      {
+        orgs: [
+          { id: 'org1', databasePublicIp: null },
+          { id: 'org2', databasePublicIp: IP }
+        ],
+        defaultIp: IP
+      }
+    ];
+    for (const layout of layouts) {
+      const h = harness({ settings: choice, others, ...layout });
+      await assert.rejects(h.enable({ port: 31000 }), (e: any) => e.getStatus() === 409);
+    }
+    const apart = harness({
+      settings: choice,
+      others,
+      orgs: [
+        { id: 'org1', databasePublicIp: null },
+        { id: 'org2', databasePublicIp: OTHER_IP }
+      ],
+      defaultIp: IP
+    });
+    assert.equal((await apart.enable({ port: 31000 })).port, 31000);
+  })
+);
+
+test(
+  'a private port that keeps its number uses a slot of the organization limit',
+  withEnv({ ...clean, MAX_PUBLIC_PORTS_PER_ORG: '2' }, async () => {
+    const others = [{ reservedPublicPort: 31001 }, { reservedPublicPort: 31002 }];
+    const h = harness({ others });
+    await assert.rejects(h.enable(), (e: any) => {
+      assert.equal(e.getStatus(), 400);
+      assert.match(e.message, /limit 2\), counting private ports that keep their number/);
+      return true;
+    });
+    assert.deepEqual(h.exposed, []);
+    assert.equal(h.port.publicEnabled, false);
+
+    const keepOff = harness({ settings: { public_port_keep: 'false' }, others });
+    assert.equal((await keepOff.enable()).enabled, true);
+
+    const own = harness({
+      port: { reservedPublicPort: 31000 },
+      others: [{ reservedPublicPort: 31001 }]
+    });
+    assert.equal((await own.enable()).port, 31000, 'its own kept number is not counted twice');
+
+    const elsewhere = harness({ others: [{ orgId: 'org2', reservedPublicPort: 31001 }] });
+    await withEnv({ MAX_PUBLIC_PORTS_PER_ORG: '1' }, async () => {
+      assert.equal((await elsewhere.enable()).enabled, true);
+    })();
+  })
+);
+
+test(
+  'TCP and UDP on the same number do not collide',
+  withEnv(clean, async () => {
+    const udp = harness({
+      settings: choice,
+      port: { protocol: 'UDP' },
+      others: [{ publicEnabled: true, publicPort: 31000, protocol: 'TCP' }],
+      databasePorts: [31000],
+      live: [31000]
+    });
+    assert.equal((await udp.enable({ port: 31000 })).port, 31000);
+
+    const clash = [
+      { others: [{ publicEnabled: true, publicPort: 31000, protocol: 'UDP' }] },
+      { others: [{ reservedPublicPort: 31000, protocol: 'UDP' }] },
+      { live: [{ port: 31000, protocol: 'UDP' }] }
+    ];
+    for (const c of clash) {
+      const h = harness({ settings: choice, port: { protocol: 'UDP' }, ...c });
+      await assert.rejects(h.enable({ port: 31000 }), (e: any) => e.getStatus() === 409);
+    }
+  })
+);
+
+test(
+  'the number is claimed in the row under a lock on the address before the Service exists',
+  withEnv(clean, async () => {
+    const h = harness({ settings: choice });
+    await h.enable({ port: 31000 });
+    assert.deepEqual(h.locks, [`orchard:public-port:${IP}`]);
+    assert.deepEqual(h.events.slice(0, 2), ['write:p1:31000', 'expose:31000']);
+  })
+);
+
+test(
+  'two people choosing the same number at once get it once',
+  withEnv(clean, async () => {
+    const h = harness({ settings: choice, others: [{}] });
+    const results = await Promise.allSettled([
+      h.enable({ port: 31000 }),
+      h.enable({ port: 31000 }, 'other-0')
+    ]);
+    const won = results.filter((r) => r.status === 'fulfilled');
+    const lost = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
+    assert.equal(won.length, 1);
+    assert.equal(lost.length, 1);
+    assert.equal(lost[0].reason.getStatus(), 409);
+    assert.equal(h.rows.filter((r) => r.publicPort === 31000).length, 1);
+  })
+);
+
+test(
+  'a failed expose gives the number back and keeps the old reservation',
+  withEnv(clean, async () => {
+    const h = harness({
+      settings: choice,
+      port: { reservedPublicPort: 31000, preserveClientIp: false },
+      exposeFails: true
+    });
+    await assert.rejects(h.enable({ port: 32000 }), /apiserver said no/);
+    assert.equal(h.port.publicEnabled, false);
+    assert.equal(h.port.publicPort, null);
+    assert.equal(h.port.reservedPublicPort, 31000);
+  })
+);
+
+test(
+  'ports the server itself uses cannot be chosen, even inside a wide range',
+  withEnv({ ...clean, PUBLIC_HTTP_PORT: '8080', PUBLIC_HTTPS_PORT: undefined }, async () => {
+    const settings = { ...choice, public_port_range: '1-65535' };
+    for (const n of [22, 53, 80, 443, 2379, 6443, 8472, 10250, 51820, 8080]) {
+      const h = harness({ settings });
+      await assert.rejects(h.enable({ port: n }), (e: any) => {
+        assert.equal(e.getStatus(), 400);
+        assert.equal(
+          e.message,
+          `Port ${n} belongs to the server itself, so apps can't use it. Pick another.`
+        );
+        return true;
+      });
+      assert.deepEqual(h.exposed, []);
+    }
+    const ok = harness({ settings });
+    assert.equal((await ok.enable({ port: 8081 })).port, 8081);
+  })
+);
+
+test(
+  'the random picker skips a server port inside its range',
+  withEnv({ ...clean, PUBLIC_HTTPS_PORT: '30443' }, async () => {
+    assert.ok(hostReservedPorts().has(30443));
+    const h = harness();
+    assert.equal((await rolling([30443, 30444], () => h.enable())).port, 30444);
+  })
+);
+
+test('the picker falls back to a scan once random tries keep landing on taken ports', () => {
+  const taken = new Set<number>();
+  for (let p = 30000; p <= 32767; p++) if (p !== 32000) taken.add(p);
+  assert.equal(pickFreePublicPort(taken), 32000);
+  taken.add(32000);
+  assert.throws(() => pickFreePublicPort(taken), /Every public port on this address is in use/);
+});
+
+test('each prior port hands its state to at most one new port, by name first', () => {
+  const prior = [
+    { name: 'a', port: 8080, protocol: 'TCP', tag: 'A' },
+    { name: 'c', port: 7000, protocol: 'TCP', tag: 'C' }
+  ];
+  const tags = (next: { name?: string; servicePort: number; protocol: string }[]) =>
+    matchPriorPorts(prior, next).map((p) => p?.tag ?? null);
+
+  assert.deepEqual(
+    tags([
+      { name: 'a', servicePort: 9000, protocol: 'TCP' },
+      { name: 'b', servicePort: 8080, protocol: 'TCP' }
+    ]),
+    ['A', null]
+  );
+  assert.deepEqual(
+    tags([
+      { name: 'b', servicePort: 8080, protocol: 'TCP' },
+      { name: 'a', servicePort: 9000, protocol: 'TCP' }
+    ]),
+    [null, 'A'],
+    'a later name match beats an earlier number match'
+  );
+  assert.deepEqual(
+    tags([
+      { name: 'x', servicePort: 8080, protocol: 'TCP' },
+      { name: 'y', servicePort: 8080, protocol: 'TCP' }
+    ]),
+    ['A', null]
+  );
+  assert.deepEqual(tags([{ name: 'a', servicePort: 8080, protocol: 'UDP' }]), [null]);
+  assert.deepEqual(tags([{ servicePort: 7000, protocol: 'tcp' }]), ['C']);
+});
+
+test(
+  'rewriting ports copies a kept or public number onto one port only',
+  withEnv(clean, async () => {
+    const created: any[] = [];
+    const unexposed: number[] = [];
+    const reexposed: { publicPort: number; targetPort: number }[] = [];
+    const prior = [
+      {
+        name: 'a',
+        port: 8080,
+        targetPort: 8080,
+        protocol: 'TCP',
+        nodePort: null,
+        publicEnabled: false,
+        publicPort: null,
+        reservedPublicPort: 31000,
+        preserveClientIp: true
+      },
+      {
+        name: 'web',
+        port: 80,
+        targetPort: 3000,
+        protocol: 'TCP',
+        nodePort: null,
+        publicEnabled: true,
+        publicPort: 31500,
+        reservedPublicPort: null,
+        preserveClientIp: false
+      },
+      {
+        name: 'api',
+        port: 81,
+        targetPort: 4000,
+        protocol: 'TCP',
+        nodePort: null,
+        publicEnabled: true,
+        publicPort: 31600,
+        reservedPublicPort: null,
+        preserveClientIp: false
+      },
+      {
+        name: 'old',
+        port: 82,
+        targetPort: 5000,
+        protocol: 'TCP',
+        nodePort: null,
+        publicEnabled: true,
+        publicPort: 31700,
+        reservedPublicPort: null,
+        preserveClientIp: false
+      }
+    ];
+    const next = [
+      { name: 'a', servicePort: 9000, containerPort: 9000, protocol: 'TCP' },
+      { name: 'b', servicePort: 8080, containerPort: 8080, protocol: 'TCP' },
+      { name: 'web', servicePort: 8000, containerPort: 3000, protocol: 'TCP' },
+      { name: 'web2', servicePort: 80, containerPort: 3000, protocol: 'TCP' },
+      { name: 'api', servicePort: 81, containerPort: 4001, protocol: 'TCP' }
+    ];
+    const service = Object.create(DeploymentsService.prototype) as any;
+    const record = {
+      id: 's1',
+      name: 'game',
+      type: 'internal',
+      port: 8080,
+      targetPort: 8080,
+      protocol: 'TCP',
+      nodePort: null,
+      externalIp: null,
+      ports: prior,
+      deployment: {
+        id: 'd1',
+        name: 'game',
+        namespace: 'acme-production',
+        project: { id: 'proj1', organizationId: 'org1' }
+      }
+    };
+    service.usersService = { findOrCreateByClerkId: async () => ({ id: 'u1' }) };
+    service.authz = { requireProjectEdit: async () => undefined };
+    service.instanceConfig = { defaultPublicIp: () => '' };
+    service.syncIngressesForService = async () => undefined;
+    service.syncPublicDeploymentNetworkPolicy = async () => undefined;
+    service.reapplyEnvForResource = async () => undefined;
+    service.addInternalUrlsToDeployment = (r: unknown) => r;
+    service.prisma = {
+      $transaction: (fn: (tx: any) => Promise<unknown>) => fn(service.prisma),
+      organization: { findUnique: async () => ({ databasePublicIp: IP }) },
+      deployment: { findUnique: async () => ({ id: 'd1' }) },
+      service: {
+        findFirst: async () => record,
+        update: async () => record
+      },
+      servicePort: {
+        deleteMany: async () => ({ count: prior.length }),
+        createMany: async ({ data }: any) => {
+          created.push(...data);
+          return { count: data.length };
+        }
+      }
+    };
+    service.k8sNetwork = {
+      updateServicePorts: async () => ({ type: 'ClusterIP', externalIp: null, ports: next }),
+      unexposeDeploymentPortPublic: async (args: any) => {
+        unexposed.push(args.publicPort);
+      },
+      exposeDeploymentPortPublic: async (args: any) => {
+        reexposed.push({ publicPort: args.publicPort, targetPort: args.targetPort });
+      }
+    };
+
+    await service.updateServiceConfiguration(
+      'd1',
+      's1',
+      { ports: next.map((p) => ({ ...p })) },
+      'clerk'
+    );
+
+    assert.deepEqual(
+      created.map((c) => [
+        c.name,
+        c.publicEnabled,
+        c.publicPort,
+        c.reservedPublicPort,
+        c.preserveClientIp
+      ]),
+      [
+        ['a', false, null, 31000, true],
+        ['b', false, null, null, false],
+        ['web', true, 31500, null, false],
+        ['web2', false, null, null, false],
+        ['api', true, 31600, null, false]
+      ]
+    );
+    assert.deepEqual(unexposed, [31700], 'a renumbered named port stays public');
+    assert.deepEqual(reexposed, [{ publicPort: 31600, targetPort: 4001 }]);
+  })
+);
+
+test('taken ports for a database ignore UDP and other addresses', async () => {
+  const db = {
+    organization: {
+      findMany: async () => [
+        { id: 'org1', databasePublicIp: IP },
+        { id: 'org2', databasePublicIp: OTHER_IP }
+      ]
+    },
+    database: {
+      findMany: async ({ where }: any) => {
+        assert.deepEqual(where.id, { not: 'db1' });
+        return where.publicIp === IP ? [{ publicPort: 31005 }] : [];
+      }
+    },
+    servicePort: {
+      findMany: async ({ where }: any) => {
+        assert.deepEqual(where.service.deployment.project.organizationId, { in: ['org1'] });
+        return [
+          { publicEnabled: true, publicPort: 31001, reservedPublicPort: null, protocol: 'TCP' },
+          { publicEnabled: true, publicPort: 31002, reservedPublicPort: null, protocol: 'UDP' },
+          { publicEnabled: false, publicPort: null, reservedPublicPort: 31003, protocol: 'TCP' }
+        ];
+      }
+    }
+  } as any;
+  const taken = await takenPublicPorts(db, {
+    ip: IP,
+    defaultIp: '',
+    protocol: 'TCP',
+    reservations: true,
+    live: [31009],
+    exceptDatabaseId: 'db1'
+  });
+  assert.deepEqual([...taken].sort(), [31001, 31003, 31005, 31009]);
+  const noKeep = await takenPublicPorts(db, {
+    ip: IP,
+    defaultIp: '',
+    protocol: 'TCP',
+    reservations: false,
+    live: [],
+    exceptDatabaseId: 'db1'
+  });
+  assert.deepEqual([...noKeep].sort(), [31001, 31005]);
+});
+
+test('organizations resolve to the address they publish on', async () => {
+  const db = {
+    organization: {
+      findMany: async () => [
+        { id: 'a', databasePublicIp: null },
+        { id: 'b', databasePublicIp: '  ' },
+        { id: 'c', databasePublicIp: IP },
+        { id: 'd', databasePublicIp: OTHER_IP },
+        { id: 'e', databasePublicIp: '2001:db8:0:0::1' }
+      ]
+    }
+  } as any;
+  assert.deepEqual(await orgIdsOnIp(db, IP, IP), ['a', 'b', 'c']);
+  assert.deepEqual(await orgIdsOnIp(db, IP, OTHER_IP), ['c']);
+  assert.deepEqual(await orgIdsOnIp(db, OTHER_IP, ''), ['d']);
+  assert.deepEqual(await orgIdsOnIp(db, '2001:db8::1', ''), ['e']);
+});

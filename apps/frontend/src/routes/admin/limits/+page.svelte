@@ -49,7 +49,7 @@
 	const COPY: Record<string, { label: string; hint: string; unit?: string }> = {
 		publicPortsPerOrg: {
 			label: 'Public ports per organization',
-			hint: 'Node ports, app public ports and public databases, counted together.',
+			hint: 'Node ports, app public ports, kept port numbers and public databases, counted together.',
 			unit: 'ports'
 		},
 		customDomainsPerOrg: {

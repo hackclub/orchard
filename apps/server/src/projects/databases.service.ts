@@ -1,4 +1,5 @@
 import { assertOrgCanExposePublicPort } from './public-exposure-quota';
+import { pickFreePublicPort, takenPublicPorts, withPublicPortLock } from './public-port-pool';
 import { UNKNOWN_PUBLIC_ENDPOINT, type PublicEndpointStatus } from '../kubernetes/public-endpoint';
 import { INSTANCE_LIMITS, resolveLimit } from '../quotas/instance-limits';
 import { assertValidVolumeSize } from '../kubernetes/pvc-limits';
@@ -2999,51 +3000,22 @@ export class DatabasesService {
     };
   }
 
-  private readonly PUBLIC_PORT_MIN = 30000;
-
-  private readonly PUBLIC_PORT_MAX = 32767;
-
-  private async reservedAppPorts(): Promise<number[]> {
+  private async keepsPublicPortNumbers(): Promise<boolean> {
     try {
       const settings = this.moduleRef?.get(InstanceSettingsService, { strict: false });
-      if (!(await settings?.isPublicPortKeepEnabled())) return [];
-      const rows = await this.prisma.servicePort.findMany({
-        where: { reservedPublicPort: { not: null } },
-        select: { reservedPublicPort: true }
-      });
-      return rows
-        .map((r) => r.reservedPublicPort)
-        .filter((n): n is number => typeof n === 'number');
+      return (await settings?.isPublicPortKeepEnabled()) === true;
     } catch {
-      return [];
+      return false;
     }
   }
 
-  private async pickFreePublicPort(ip: string): Promise<number> {
-    const dbPortsRaw = await this.prisma.database.findMany({
-      where: { publicIp: ip, publicPort: { not: null } },
-      select: { publicPort: true }
-    });
-    const dbPorts = new Set(
-      dbPortsRaw.map((r) => r.publicPort).filter((n): n is number => typeof n === 'number')
-    );
-
-    let livePorts = new Set<number>();
+  private async livePublicPorts(ip: string): Promise<number[]> {
     try {
-      livePorts = new Set(await this.k8sNetwork.listInUsePortsOnIp(ip));
+      return await this.k8sNetwork.listInUsePortsOnIp(ip, 'TCP');
     } catch (e: any) {
       console.error(`[DB/public] Failed to list in-use ports on ${ip}: ${e?.message}`);
+      return [];
     }
-    for (const port of await this.reservedAppPorts()) livePorts.add(port);
-
-    for (let i = 0; i < 200; i++) {
-      const port =
-        Math.floor(Math.random() * (this.PUBLIC_PORT_MAX - this.PUBLIC_PORT_MIN + 1)) +
-        this.PUBLIC_PORT_MIN;
-      if (dbPorts.has(port) || livePorts.has(port)) continue;
-      return port;
-    }
-    throw new BadRequestException("Couldn't find a free public port after 200 attempts");
   }
 
   async enableDatabasePublic(databaseId: string, clerkId: string, userData?: any) {
@@ -3079,19 +3051,52 @@ export class DatabasesService {
       };
     }
 
-    await assertOrgCanExposePublicPort(this.prisma, database.project.organizationId);
-
-    const port =
-      database.publicIp === ip && database.publicPort
-        ? database.publicPort
-        : await this.pickFreePublicPort(ip);
-
-    await this.k8sNetwork.exposeCnpgClusterPublic({
-      namespace: database.namespace,
-      clusterName: database.clusterName,
-      loadBalancerIp: ip,
-      port
+    const organizationId = database.project.organizationId;
+    const keep = await this.keepsPublicPortNumbers();
+    const reuse = database.publicIp === ip && database.publicPort ? database.publicPort : null;
+    const previous = { publicIp: database.publicIp, publicPort: database.publicPort };
+    const live = reuse === null ? await this.livePublicPorts(ip) : [];
+    const port = await withPublicPortLock(this.prisma, ip, async (tx) => {
+      await assertOrgCanExposePublicPort(tx, organizationId, { keptNumbers: keep });
+      if (reuse !== null) return reuse;
+      const taken = await takenPublicPorts(tx, {
+        ip,
+        defaultIp: this.instanceConfig.defaultPublicIp(),
+        protocol: 'TCP',
+        reservations: keep,
+        live,
+        exceptDatabaseId: database.id
+      });
+      const picked = pickFreePublicPort(taken);
+      await tx.database.update({
+        where: { id: database.id },
+        data: { publicIp: ip, publicPort: picked }
+      });
+      return picked;
     });
+
+    try {
+      await this.k8sNetwork.exposeCnpgClusterPublic({
+        namespace: database.namespace,
+        clusterName: database.clusterName,
+        loadBalancerIp: ip,
+        port
+      });
+    } catch (e) {
+      if (reuse === null) {
+        await this.prisma.database
+          .update({
+            where: { id: database.id },
+            data: previous
+          })
+          .catch((err: any) => {
+            console.error(
+              `[DB/public] Failed to release port ${port} after a failed expose: ${err?.message}`
+            );
+          });
+      }
+      throw e;
+    }
 
     // Punch a hole in the namespace's default-deny-all NetworkPolicy so external
     // clients can actually reach port 5432 on the primary pod.

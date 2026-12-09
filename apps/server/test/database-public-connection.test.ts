@@ -30,9 +30,14 @@ function service(
   Object.assign(svc, {
     access: { assertDatabaseEditor: async () => ({ database: row }) },
     prisma: {
-      organization: { findUnique: async () => ({ databasePublicIp: null }) },
+      $transaction: (fn: (tx: any) => Promise<unknown>) => fn(svc.prisma),
+      $executeRaw: async () => 0,
+      organization: {
+        findUnique: async () => ({ databasePublicIp: null }),
+        findMany: async () => [{ id: 'o1', databasePublicIp: null }]
+      },
       service: { count: async () => 0 },
-      servicePort: { count: async () => 0 },
+      servicePort: { count: async () => 0, findMany: async () => [] },
       database: {
         count: async () => 0,
         findUnique: async () => row,
@@ -43,6 +48,7 @@ function service(
     instanceConfig: { defaultPublicIp: () => '203.0.113.7' },
     crypto: { open: () => 'pw' },
     k8sNetwork: {
+      listInUsePortsOnIp: async () => [],
       exposeCnpgClusterPublic: async () => undefined,
       upsertPublicDatabaseNetworkPolicy: async () => undefined
     },
@@ -55,9 +61,16 @@ function service(
       patchCnpgClusterTls: async () => undefined
     }
   });
-  svc.pickFreePublicPort = async () => 31881;
   return svc;
 }
+
+const random = Math.random;
+test.before(() => {
+  Math.random = () => (31881 - 30000 + 0.5) / (32767 - 30000 + 1);
+});
+test.after(() => {
+  Math.random = random;
+});
 
 test('with no TLS hostname the address is the public IP, with a mode that connects', async () => {
   const svc = service('');
@@ -89,4 +102,32 @@ test('turning it on twice gives the same answer', async () => {
   });
   const result = await svc.enableDatabasePublic('db1', 'clerk');
   assert.match(result.connectionString, /@203\.0\.113\.7:31881\/a\?sslmode=require$/);
+});
+
+test('a database claims its number in the row first and gives it back if the Service fails', async () => {
+  const svc = service('');
+  const row = (await svc.access.assertDatabaseEditor()).database;
+  const order: string[] = [];
+  svc.prisma.$executeRaw = async (_s: TemplateStringsArray, key: string) => {
+    order.push(`lock:${key}`);
+    return 0;
+  };
+  svc.prisma.database.update = async ({ data }: any) => {
+    order.push(`write:${data.publicPort}`);
+    return Object.assign(row, data);
+  };
+  svc.k8sNetwork.exposeCnpgClusterPublic = async () => {
+    order.push('expose');
+    throw new Error('apiserver said no');
+  };
+  await assert.rejects(svc.enableDatabasePublic('db1', 'clerk'), /apiserver said no/);
+  assert.deepEqual(order, [
+    'lock:orchard:public-port:203.0.113.7',
+    'write:31881',
+    'expose',
+    'write:null'
+  ]);
+  assert.equal(row.publicIp, null);
+  assert.equal(row.publicPort, null);
+  assert.equal(row.publicEnabled, false);
 });

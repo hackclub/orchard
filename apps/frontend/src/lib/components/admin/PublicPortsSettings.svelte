@@ -165,7 +165,7 @@
 					<ToggleRow
 						checked={state.keep.dbValue}
 						label="Keep port numbers"
-						hint="A port keeps its number while public access is off, and gets it back when it's turned on again."
+						hint="A port keeps its number while public access is off, and gets it back when it's turned on again. Kept numbers count toward each organization's public port limit."
 						disabled={saving}
 						onchange={toggleKeep}
 					/>
@@ -221,7 +221,7 @@
 								{:else}
 									<span class:warn={outsideDefault}>
 										Ports outside {state?.range.default.min}-{state?.range.default.max} can collide with
-										services on the server, such as SSH or the Kubernetes API.
+										services on the server. Well-known ones such as SSH and the Kubernetes API are refused.
 									</span>
 								{/if}
 							{/snippet}
