@@ -218,7 +218,7 @@
 		if (on) {
 			openPortFor = entry;
 			publicPortText = '';
-			openPortPreserveClientIp = false;
+			openPortPreserveClientIp = !!entry.port.preserveClientIp;
 			openPortOpen = true;
 		} else {
 			unexposeFor = entry;
@@ -233,7 +233,13 @@
 		const chosen = $publicPortOptions.choice && text ? Number(text) : null;
 		openPortOpen = false;
 		if (entry?.port.id)
-			onTogglePortPublic(entry.service.id, entry.port.id, false, chosen, openPortPreserveClientIp);
+			onTogglePortPublic(
+				entry.service.id,
+				entry.port.id,
+				false,
+				chosen,
+				$publicPortOptions.clientIp ? openPortPreserveClientIp : undefined
+			);
 	}
 
 	function setPreserveClientIp(entry: PortEntry, on: boolean) {
@@ -360,6 +366,7 @@
 		onAdd={openAddPort}
 		onPublic={setPublic}
 		onPreserveClientIp={setPreserveClientIp}
+		clientIpAllowed={$publicPortOptions.clientIp}
 		onEdit={openEditPort}
 		onRemove={(entry) => {
 			removePortFor = entry;
@@ -395,11 +402,13 @@
 				/>
 			</Field>
 		{/if}
-		<Checkbox
-			bind:checked={openPortPreserveClientIp}
-			label="Keep client addresses"
-			hint="The app sees each visitor's real IP, which mail servers and IP rate limits need. Only nodes running the app answer on this port."
-		/>
+		{#if $publicPortOptions.clientIp}
+			<Checkbox
+				bind:checked={openPortPreserveClientIp}
+				label="Keep client addresses"
+				hint="The app sees each visitor's real IP, which mail servers and IP rate limits need. Only nodes running the app answer on this port."
+			/>
+		{/if}
 	</div>
 	{#snippet footer()}
 		<Button variant="ghost" onclick={() => (openPortOpen = false)}>Cancel</Button>

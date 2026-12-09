@@ -26,6 +26,7 @@
 	interface State {
 		keep: Toggle;
 		choice: Toggle;
+		clientIp: Toggle;
 		range: {
 			value: Range;
 			dbValue: Range | null;
@@ -124,6 +125,15 @@
 		);
 	}
 
+	function toggleClientIp() {
+		if (!state || state.clientIp.envOverride !== null) return;
+		const next = !state.clientIp.dbValue;
+		patch(
+			{ clientIp: next },
+			next ? 'Ports can keep client addresses' : 'Ports no longer keep client addresses'
+		);
+	}
+
 	function saveRange() {
 		if (rangeError) return;
 		patch(
@@ -175,6 +185,23 @@
 						hint="People can pick the number when they make a port public."
 						disabled={saving}
 						onchange={toggleChoice}
+					/>
+				{/if}
+				{#if state.clientIp.envOverride !== null}
+					<SettingRow label="Let ports keep client addresses">
+						{#snippet hint()}{@render pinned(
+								'PUBLIC_PORT_CLIENT_IP',
+								!!state?.clientIp.envOverride
+							)}{/snippet}
+						<Badge>env override</Badge>
+					</SettingRow>
+				{:else}
+					<ToggleRow
+						checked={state.clientIp.dbValue}
+						label="Let ports keep client addresses"
+						hint="Apps can see who connects to their public ports. Turn on only when the load balancer sends a port's traffic to the node running the app."
+						disabled={saving}
+						onchange={toggleClientIp}
 					/>
 				{/if}
 				{#if state.choice.enabled}

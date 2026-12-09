@@ -13,6 +13,7 @@ export interface InstanceFeatures {
 	fastBuilderRouting: 'all' | 'per_app' | 'off' | 'flag';
 	publicPortKeep: boolean;
 	publicPortChoice: boolean;
+	publicPortClientIp: boolean;
 	publicPortRange: { min: number; max: number };
 	devices: { resource: string; label: string; max: number }[];
 	storage: {
@@ -43,6 +44,7 @@ const features = writable<InstanceFeatures>({
 	fastBuilderRouting: 'flag',
 	publicPortKeep: true,
 	publicPortChoice: false,
+	publicPortClientIp: false,
 	publicPortRange: PUBLIC_PORT_RANGE_DEFAULT,
 	devices: [],
 	storage: STORAGE_DEFAULT
@@ -67,6 +69,7 @@ export const instanceFeatures = {
 			fastBuilderRouting: 'flag' as const,
 			publicPortKeep: true,
 			publicPortChoice: false,
+			publicPortClientIp: false,
 			publicPortRange: PUBLIC_PORT_RANGE_DEFAULT,
 			devices: [],
 			storage: STORAGE_DEFAULT,
@@ -100,6 +103,7 @@ export const publicPortOptions = loadedOnUse(
 	derived(features, ($features) => ({
 		keep: $features.publicPortKeep,
 		choice: $features.publicPortChoice,
+		clientIp: $features.publicPortClientIp,
 		range: $features.publicPortRange
 	}))
 );
