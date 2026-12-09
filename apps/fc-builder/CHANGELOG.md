@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/hackclub/orchard/compare/fc-builder/v1.1.0...fc-builder/v1.1.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **fc-builder:** refuse vms when free memory is unknown ([e1160aa](https://github.com/hackclub/orchard/commit/e1160aa51af04c9659dc0d2e3ff68c8cfaea20ee))
+
 ## [1.1.0](https://github.com/hackclub/orchard/compare/fc-builder/v1.0.4...fc-builder/v1.1.0) (2026-11-09)
 
 

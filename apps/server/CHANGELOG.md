@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.99.0](https://github.com/hackclub/orchard/compare/server/v2.98.0...server/v2.99.0) (2026-12-09)
+
+
+### Features
+
+* **server:** add OTP-Token header and a plain text part to html email ([#63](https://github.com/hackclub/orchard/issues/63)) ([89a0320](https://github.com/hackclub/orchard/commit/89a0320451e6cbca5c9665796b91ee65bab2bd1c))
+* **server:** allow opt-in databases.clientNamespaces on CNPG 5432 ([#73](https://github.com/hackclub/orchard/issues/73)) ([1daf7dd](https://github.com/hackclub/orchard/commit/1daf7dd55d55f8ded6eca02cbb53afd135003b63))
+* **server:** let public ports keep client addresses ([8a3fed8](https://github.com/hackclub/orchard/commit/8a3fed8e06790a41caf33b56a9c55ee5e5e6496b))
+* **server:** plain text email option and dark theme html email ([#62](https://github.com/hackclub/orchard/issues/62)) ([b7f25fe](https://github.com/hackclub/orchard/commit/b7f25fe7efb1bdb64946f8ce35876faea1fbe028))
+
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn to 7.1.2 ([0e36e4f](https://github.com/hackclub/orchard/commit/0e36e4f8e76c4bb565b33405887927079ef37a4f))
+* **deps:** bump glob to 14.0.7 ([8daf8ec](https://github.com/hackclub/orchard/commit/8daf8ecd54f5ed3cee950f2a58d1bcb4cd8e4393))
+* **deps:** roll up minimatch, ws, tar, dompurify and terser security updates ([#64](https://github.com/hackclub/orchard/issues/64)) ([5c406ae](https://github.com/hackclub/orchard/commit/5c406ae2505fe3c527c3ff847d0659ebf86ef8db))
+* **hostctl:** rebuild addon chart values on upgrade ([#52](https://github.com/hackclub/orchard/issues/52)) ([ca08f84](https://github.com/hackclub/orchard/commit/ca08f848aff463456aa9bdf62eb8506db7713f86))
+* **hostctl:** size the fast builder around running vms ([51dc599](https://github.com/hackclub/orchard/commit/51dc59969f1885af7937800e6963e6904717c75b))
+* **server:** check device capacity before attaching ([b725549](https://github.com/hackclub/orchard/commit/b72554919015c76aa18df5635e02021c25484316))
+* **server:** check the user on graft door pod methods ([47850ab](https://github.com/hackclub/orchard/commit/47850ab864e48dcd53d5f5463c8fe24334217949))
+* **server:** fix JSON pod log printing ([#46](https://github.com/hackclub/orchard/issues/46)) ([83ccb41](https://github.com/hackclub/orchard/commit/83ccb41707ce74461ed3d7527e88af6fa4dee87b))
+* **server:** gate client addresses behind an instance switch ([2592147](https://github.com/hackclub/orchard/commit/2592147394281d000147317a947e47b3b2f551f3))
+* **server:** keep image auto-update from breaking apps ([d5ca4bc](https://github.com/hackclub/orchard/commit/d5ca4bcff2bc351aab75886cf3434d4ea419c497))
+* **server:** keep json log fields in the log line ([#16](https://github.com/hackclub/orchard/issues/16)) ([98bcaa0](https://github.com/hackclub/orchard/commit/98bcaa038d2c77b0b2617b52e1c3bada44b5a32d))
+* **server:** keep NET_BIND_SERVICE so images with file capabilities start ([832b5db](https://github.com/hackclub/orchard/commit/832b5dbeb0870fef21070dee46f1bc00ec6be680))
+* **server:** let ipv6 clients reach public ports ([33730b3](https://github.com/hackclub/orchard/commit/33730b35eb9325a315a5211d85ce72c0ba1ba0fa))
+* **server:** never treat managed namespaces as database clients ([422f237](https://github.com/hackclub/orchard/commit/422f2377a31c341d7126acb4ebbe31f54abd3d32))
+* **server:** parse json log timestamps and read raw pod logs ([7960df9](https://github.com/hackclub/orchard/commit/7960df9a518c658a1ac63a7f6400892e721a92f7))
+* **server:** reopen setup after credential invalidation ([#61](https://github.com/hackclub/orchard/issues/61)) ([614bb5d](https://github.com/hackclub/orchard/commit/614bb5de17b758e0d501eb8cd73b65e03778cada))
+* **server:** scope public port numbers to their ip ([e67be59](https://github.com/hackclub/orchard/commit/e67be593aeff747484548c979b8d25cd493d1abe))
+* **server:** send each email group only once ([833ccec](https://github.com/hackclub/orchard/commit/833ccec4cf049c9133a352bfa6aedcf37a165d6c))
+* **server:** stop json log lines repeating themselves ([6a36ea2](https://github.com/hackclub/orchard/commit/6a36ea29a1663de5e3c42e75e69a34ac0ea98bc6))
+* **server:** time out status pages and unstick backup alerts ([1190906](https://github.com/hackclub/orchard/commit/119090663149e7205673c596a405b37c31178ab9))
+* **server:** type quota counts and image ref filter ([088ee13](https://github.com/hackclub/orchard/commit/088ee13f5fd34bbea555088ec0ffeb7295d2bdd6))
+* upgrade node to 24 ([#65](https://github.com/hackclub/orchard/issues/65)) ([171f598](https://github.com/hackclub/orchard/commit/171f59890ed35c1746d8ecb3e083b869f2c9038d))
+
 ## [2.98.0](https://github.com/hackclub/orchard/compare/server/v2.97.1...server/v2.98.0) (2026-11-30)
 
 

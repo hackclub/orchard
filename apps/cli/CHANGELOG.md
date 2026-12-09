@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.46.0](https://github.com/hackclub/orchard/compare/cli/v0.45.0...cli/v0.46.0) (2026-12-09)
+
+
+### Features
+
+* **cli:** add --preserve-client-ip to service port public enable ([7b3fe9d](https://github.com/hackclub/orchard/commit/7b3fe9dd6e7700dcf301bfe8e77d9bdd9cd4d627))
+
+
+### Bug Fixes
+
+* **cli:** show why image updates are paused ([5499964](https://github.com/hackclub/orchard/commit/54999642c114cf0a626e56b1c1ee8055796c1e3d))
+
 ## [0.45.0](https://github.com/hackclub/orchard/compare/cli/v0.44.0...cli/v0.45.0) (2026-11-30)
 
 

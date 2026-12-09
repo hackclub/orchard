@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/hackclub/orchard/compare/sandbox/v1.1.1...sandbox/v1.1.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* upgrade node to 24 ([#65](https://github.com/hackclub/orchard/issues/65)) ([171f598](https://github.com/hackclub/orchard/commit/171f59890ed35c1746d8ecb3e083b869f2c9038d))
+
 ## [1.1.1](https://github.com/hackclub/orchard/compare/sandbox/v1.1.0...sandbox/v1.1.1) (2026-10-21)
 
 

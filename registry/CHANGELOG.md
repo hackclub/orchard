@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/hackclub/orchard/compare/templates/v0.7.1...templates/v0.8.0) (2026-12-09)
+
+
+### Features
+
+* **templates:** add stalwart ([02bb7f5](https://github.com/hackclub/orchard/commit/02bb7f535fc5e512af0eecbac4e0da4f14d254ec))
+
+
+### Bug Fixes
+
+* **registry:** reject floating image tags ([fdc0a72](https://github.com/hackclub/orchard/commit/fdc0a723805768523125c25efe6fd4a5a76c708b))
+* **templates:** pin floating image tags ([274de78](https://github.com/hackclub/orchard/commit/274de786f05caed689a645cd3f1810ce876448d7))
+* **templates:** say when stalwart sees sender addresses ([9dd9836](https://github.com/hackclub/orchard/commit/9dd98369b764e7a62aaac331ff0c6a83b70b5e52))
+
 ## [0.7.1](https://github.com/hackclub/orchard/compare/templates/v0.7.0...templates/v0.7.1) (2026-11-30)
 
 

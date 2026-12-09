@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.4](https://github.com/hackclub/orchard/compare/registry/v0.8.3...registry/v0.8.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **registry:** reject floating image tags ([fdc0a72](https://github.com/hackclub/orchard/commit/fdc0a723805768523125c25efe6fd4a5a76c708b))
+
 ## [0.8.3](https://github.com/hackclub/orchard/compare/registry/v0.8.2...registry/v0.8.3) (2026-11-30)
 
 

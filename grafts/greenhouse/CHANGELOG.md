@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.8](https://github.com/hackclub/orchard/compare/greenhouse/v1.5.7...greenhouse/v1.5.8) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** roll up minimatch, ws, tar, dompurify and terser security updates ([#64](https://github.com/hackclub/orchard/issues/64)) ([5c406ae](https://github.com/hackclub/orchard/commit/5c406ae2505fe3c527c3ff847d0659ebf86ef8db))
+* **greenhouse:** use the projects@2 door ([388055f](https://github.com/hackclub/orchard/commit/388055fcdde354ac7f012b716e10b1bd15b84519))
+
 ## [1.5.7](https://github.com/hackclub/orchard/compare/greenhouse/v1.5.6...greenhouse/v1.5.7) (2026-11-17)
 
 
