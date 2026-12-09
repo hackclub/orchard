@@ -3170,12 +3170,14 @@ install_operators() {
   # inside the cluster, so claiming the host ports would only pick a fight with
   # whatever else is on them.
   local traefik_service=LoadBalancer
-  if [ "$INGRESS_MODE" = tunnel ]; then traefik_service=ClusterIP; fi
+  local traefik_policy=(--set service.spec.externalTrafficPolicy=Local)
+  if [ "$INGRESS_MODE" = tunnel ]; then traefik_service=ClusterIP traefik_policy=(); fi
 
   run_step "Traefik" 1m30s helm upgrade --install traefik traefik/traefik \
     --namespace traefik --create-namespace \
     --set gateway.enabled=false \
     --set service.spec.type="$traefik_service" \
+    ${traefik_policy[@]+"${traefik_policy[@]}"} \
     --set ports.web.exposedPort="$HTTP_PORT" \
     --set ports.websecure.exposedPort="$HTTPS_PORT" \
     --set accessLog.enabled=true \
@@ -3931,6 +3933,9 @@ render_values() {
   publicIp: \"$public_ip_pin\""
   fi
 
+  local public_port_client_ip=true
+  if [ "$INGRESS_MODE" = tunnel ]; then public_port_client_ip=false; fi
+
   local builder_ingress_egress=''
   if [ "$INGRESS_MODE" != tunnel ]; then
     builder_ingress_egress="
@@ -4074,7 +4079,8 @@ tenant:
   ingressNamespaces: "traefik,orchard"
   storageClass: local-path
   ingressClass: traefik
-  certClusterIssuer: "$CERT_ISSUER"$public_ip_pin
+  certClusterIssuer: "$CERT_ISSUER"
+  publicPortClientIp: $public_port_client_ip$public_ip_pin
 
 ingress:
   enabled: true
