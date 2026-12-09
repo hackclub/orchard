@@ -82,17 +82,21 @@ const { code, caption } = Astro.props;
         text: read("--sl-color-white", dark ? "#ededed" : "#1f1f1f"),
         accent: read("--o-accent", "#5173c5"),
         tint: dark ? "#172137" : "#eef0f5",
+        font: read("--sl-font", "'Allo', ui-sans-serif, system-ui, sans-serif"),
       };
     };
 
     const render = async () => {
       const { default: mermaid } = await import("mermaid");
       const p = palette();
+      await document.fonts
+        .load(`1em ${p.font}`, [...sources.values()].join(""))
+        .catch(() => undefined);
 
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: "strict",
-        fontFamily: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+        fontFamily: p.font,
         htmlLabels: false,
         flowchart: { htmlLabels: false },
         theme: "base",
