@@ -160,7 +160,12 @@ test('the graft door refuses to store a hostile branch', async () => {
     } as unknown as GraftRecord
   ]);
   registerOwnedClasses('g', [Parent]);
-  const prisma = { deployment: { update: async (args: unknown) => updates.push(args) } };
+  const prisma = {
+    deployment: {
+      findUnique: async () => ({ id: 'dep', namespace: 'ns', projectId: 'p', createdByGraft: 'g' }),
+      update: async (args: unknown) => updates.push(args)
+    }
+  };
   const door = new ProjectsDoorV1(new Parent(), {} as never, prisma as never);
   for (const branch of HOSTILE) {
     await assert.rejects(() => door.setDeploymentBranch('dep', branch), /Invalid branch name/);

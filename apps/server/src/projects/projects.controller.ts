@@ -58,7 +58,12 @@ import { detectedBuildFor } from './detected-build';
 
 function withoutOwnerRefs<T extends object>(body: T): T {
   const safe = { ...body } as T & Record<string, unknown>;
-  for (const key of ['composeStackId', 'composeServiceName', 'templateInstanceId']) {
+  for (const key of [
+    'composeStackId',
+    'composeServiceName',
+    'templateInstanceId',
+    'createdByGraft'
+  ]) {
     delete safe[key];
   }
   return safe;

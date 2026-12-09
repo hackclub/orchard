@@ -14,7 +14,7 @@ import { HttpDoorV1 } from './http.door';
 import { KubeDoorV1 } from './kube.door';
 import { MetricsDoorV1 } from './metrics.door';
 import { NotificationsDoorV1 } from './notifications.door';
-import { ProjectsDoorV1 } from './projects.door';
+import { ProjectsDoorV1, ProjectsDoorV2 } from './projects.door';
 import { RateLimitDoorV1 } from './rate-limit.door';
 import { SecretsDoorV1 } from './secrets.door';
 import { SettingsDoorV1 } from './settings.door';
@@ -38,6 +38,7 @@ export const DOOR_CLASSES: DoorClass[] = [
   ApplyDoorV1,
   ExecDoorV1,
   ProjectsDoorV1,
+  ProjectsDoorV2,
   NotificationsDoorV1,
   RateLimitDoorV1,
   MetricsDoorV1,

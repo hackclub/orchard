@@ -1,5 +1,5 @@
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
-import type { Duplex } from 'node:stream';
+import type { Duplex, Readable, Writable } from 'node:stream';
 
 export const door = (name: string, version: number): symbol =>
   Symbol.for(`orchard.graft.door.${name}@${version}`);
@@ -18,7 +18,7 @@ export const Doors = {
   kube: door('kube', 1),
   apply: door('apply', 1),
   exec: door('exec', 1),
-  projects: door('projects', 1),
+  projects: door('projects', 2),
   notifications: door('notifications', 1),
   rateLimit: door('rateLimit', 1),
   metrics: door('metrics', 1),
@@ -342,7 +342,39 @@ export interface ExecDoor {
   register(hooks: Record<string, unknown> & { route: RegExp }): void;
 }
 
-export interface ProjectsDoor {
+export type PodExecResult = { exitCode: number; stdout: string; stderr: string };
+export type PodFileEntry = { name: string; type: 'file' | 'dir' | 'other'; size: number };
+export type PodLogOptions = {
+  container?: string;
+  tailLines?: number;
+  previous?: boolean;
+  sinceSeconds?: number;
+};
+export type PodExecOptions = { container?: string; timeoutMs?: number; stdin?: string | Buffer };
+export type PodAttachOptions = { container?: string; tty?: boolean };
+
+export interface PtyHandle {
+  stdin: Writable;
+  output: Readable;
+  resize(cols: number, rows: number): void;
+  pause(): void;
+  resume(): void;
+  close(): void;
+  exited: Promise<{ ok: boolean; message: string | null }>;
+}
+
+export type DeploymentEnvWrite = { key: string; value?: string | null; secret?: boolean | null }[];
+
+export type DeploymentVolumeInput = {
+  name: string;
+  type: 'pvc' | 'emptyDir';
+  mountPath: string;
+  pvcName?: string;
+  storageSize?: string;
+  readOnly?: boolean;
+}[];
+
+export interface ProjectsDoorShared {
   onEnvironmentEnvChanged(
     listener: (change: { environmentId: string; [key: string]: unknown }) => void
   ): () => void;
@@ -351,17 +383,38 @@ export interface ProjectsDoor {
     data: Record<string, unknown>,
     ...rest: unknown[]
   ): Promise<any>;
-  rebuildDeployment(
+  createDeployment(
+    projectId: string,
+    data: Record<string, unknown>,
+    ...rest: unknown[]
+  ): Promise<any>;
+  listOwnDeployments(): Promise<{ id: string; projectId: string; name: string }[]>;
+  startDeployment(deploymentId: string, userId: string): Promise<any>;
+  stopDeployment(deploymentId: string, userId: string): Promise<any>;
+  restartDeployment(deploymentId: string, userId: string): Promise<any>;
+  scaleDeployment(deploymentId: string, replicas: number, userId: string): Promise<any>;
+  deleteDeployment(deploymentId: string, userId: string): Promise<any>;
+  updateDeploymentImage(deploymentId: string, image: string, userId: string): Promise<any>;
+  updateStartCommand(
     deploymentId: string,
-    clerkId: string,
-    userData?: Record<string, unknown>
+    startCommand: string | null,
+    userId: string
+  ): Promise<any>;
+  updateDeploymentEnvVars(
+    deploymentId: string,
+    env: DeploymentEnvWrite,
+    userId: string
+  ): Promise<any>;
+  updateDeploymentVolumes(
+    deploymentId: string,
+    volumes: DeploymentVolumeInput,
+    userId: string
   ): Promise<any>;
   createAutoIngressForDeployment(
     deploymentId: string,
     clerkId: string,
     userData?: Record<string, unknown>
   ): Promise<any>;
-  setDeploymentBranch(deploymentId: string, branch: string): Promise<void>;
   createEnvironment(
     projectId: string,
     input: { name: string; slug?: string },
@@ -376,6 +429,109 @@ export interface ProjectsDoor {
     environmentId: string,
     cause: { reason: string; source: string; namespace: string }
   ): Promise<any>;
+}
+
+export interface ProjectsDoor extends ProjectsDoorShared {
+  getDeployment(deploymentId: string, userId: string): Promise<any>;
+  getDeploymentPods(deploymentId: string, userId: string): Promise<any>;
+  getPodLogs(
+    deploymentId: string,
+    podName: string,
+    userId: string,
+    opts?: PodLogOptions
+  ): Promise<any>;
+  execInPod(
+    deploymentId: string,
+    podName: string,
+    command: string | string[],
+    userId: string,
+    opts?: PodExecOptions
+  ): Promise<PodExecResult>;
+  listPodFiles(
+    deploymentId: string,
+    podName: string,
+    dir: string,
+    userId: string,
+    container?: string
+  ): Promise<PodFileEntry[]>;
+  readPodFile(
+    deploymentId: string,
+    podName: string,
+    path: string,
+    userId: string,
+    container?: string
+  ): Promise<Buffer>;
+  writePodFile(
+    deploymentId: string,
+    podName: string,
+    path: string,
+    content: string | Buffer,
+    userId: string,
+    container?: string
+  ): Promise<void>;
+  deletePodFile(
+    deploymentId: string,
+    podName: string,
+    path: string,
+    userId: string,
+    container?: string
+  ): Promise<void>;
+  attachConsole(
+    deploymentId: string,
+    podName: string,
+    userId: string,
+    opts?: PodAttachOptions
+  ): Promise<PtyHandle>;
+  rebuildDeployment(
+    deploymentId: string,
+    userId: string,
+    userData?: Record<string, unknown>
+  ): Promise<any>;
+  setDeploymentBranch(deploymentId: string, branch: string, userId: string): Promise<void>;
+}
+
+export interface ProjectsDoorV1 extends ProjectsDoorShared {
+  getDeployment(deploymentId: string): Promise<any>;
+  getDeploymentPods(deploymentId: string): Promise<any>;
+  getPodLogs(deploymentId: string, podName: string, opts?: PodLogOptions): Promise<any>;
+  execInPod(
+    deploymentId: string,
+    podName: string,
+    command: string | string[],
+    opts?: PodExecOptions
+  ): Promise<PodExecResult>;
+  listPodFiles(
+    deploymentId: string,
+    podName: string,
+    dir: string,
+    container?: string
+  ): Promise<PodFileEntry[]>;
+  readPodFile(
+    deploymentId: string,
+    podName: string,
+    path: string,
+    container?: string
+  ): Promise<Buffer>;
+  writePodFile(
+    deploymentId: string,
+    podName: string,
+    path: string,
+    content: string | Buffer,
+    container?: string
+  ): Promise<void>;
+  deletePodFile(
+    deploymentId: string,
+    podName: string,
+    path: string,
+    container?: string
+  ): Promise<void>;
+  attachConsole(deploymentId: string, podName: string, opts?: PodAttachOptions): Promise<PtyHandle>;
+  rebuildDeployment(
+    deploymentId: string,
+    clerkId: string,
+    userData?: Record<string, unknown>
+  ): Promise<any>;
+  setDeploymentBranch(deploymentId: string, branch: string): Promise<void>;
 }
 
 export type NotificationSettingValue = 'off' | 'inbox' | 'email' | string;

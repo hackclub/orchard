@@ -143,7 +143,8 @@
       "properties": []
     },
     "projects@1": {
-      "status": "stable",
+      "status": "deprecated",
+      "removeIn": "3.0.0",
       "capability": "projects.read",
       "methods": {
         "attachConsole": 2,
@@ -174,6 +175,41 @@
         "updateDeploymentVolumes": 3,
         "updateStartCommand": 3,
         "writePodFile": 5
+      },
+      "properties": []
+    },
+    "projects@2": {
+      "status": "stable",
+      "capability": "projects.read",
+      "methods": {
+        "attachConsole": 3,
+        "createAutoIngressForDeployment": 0,
+        "createDeployment": 0,
+        "createDeploymentFromGitHub": 0,
+        "createEnvironment": 0,
+        "deleteDeployment": 2,
+        "deleteEnvironment": 0,
+        "deleteEnvironmentFromCluster": 0,
+        "deletePodFile": 5,
+        "execInPod": 4,
+        "getDeployment": 2,
+        "getDeploymentPods": 2,
+        "getPodLogs": 3,
+        "listOwnDeployments": 0,
+        "listPodFiles": 5,
+        "onEnvironmentEnvChanged": 1,
+        "readPodFile": 5,
+        "rebuildDeployment": 3,
+        "restartDeployment": 2,
+        "scaleDeployment": 3,
+        "setDeploymentBranch": 3,
+        "startDeployment": 2,
+        "stopDeployment": 2,
+        "updateDeploymentEnvVars": 3,
+        "updateDeploymentImage": 3,
+        "updateDeploymentVolumes": 3,
+        "updateStartCommand": 3,
+        "writePodFile": 6
       },
       "properties": []
     },
