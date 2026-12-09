@@ -2460,33 +2460,10 @@ Copyright (c) 2015 NodeRedis
 The rest of LICENSE is word for word the text printed under @borewit/text-codec 0.1.1.
 
 ================================================================================
-@isaacs/fs-minipass 4.0.1
-Ships in: API server
-Project: https://github.com/npm/fs-minipass
-Source for this version: https://registry.npmjs.org/@isaacs/fs-minipass/-/fs-minipass-4.0.1.tgz
-License: ISC
-
-The ISC License
-
-Copyright (c) Isaac Z. Schlueter and Contributors
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
-IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
-================================================================================
-@isaacs/nonrecursive-glob-match 1.0.3
+@isaacs/nonrecursive-glob-match 1.1.0
 Ships in: API server
 Project: https://www.npmjs.com/package/@isaacs/nonrecursive-glob-match
-Source for this version: https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.0.3.tgz
+Source for this version: https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz
 License: BlueOak-1.0.0
 
 # Blue Oak Model License
@@ -2544,15 +2521,6 @@ No contributor can revoke this license.
 without any warranty or condition, and no contributor
 will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
-
-================================================================================
-@isaacs/nonrecursive-glob-match 1.1.0
-Ships in: API server
-Project: https://www.npmjs.com/package/@isaacs/nonrecursive-glob-match
-Source for this version: https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz
-License: BlueOak-1.0.0
-
-The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.0.3.
 
 ================================================================================
 @jis3r/icons 2.7.0
@@ -4207,6 +4175,16 @@ The rest of LICENSE is word for word the text printed under @types/body-parser 1
 Ships in: API server
 Project: https://github.com/DefinitelyTyped/DefinitelyTyped
 Source for this version: https://registry.npmjs.org/@types/node/-/node-20.19.24.tgz
+License: MIT
+
+Copyright (c) Microsoft Corporation.
+The rest of LICENSE is word for word the text printed under @types/body-parser 1.19.6.
+
+================================================================================
+@types/node 24.13.3
+Ships in: API server
+Project: https://github.com/DefinitelyTyped/DefinitelyTyped
+Source for this version: https://registry.npmjs.org/@types/node/-/node-24.13.3.tgz
 License: MIT
 
 Copyright (c) Microsoft Corporation.
@@ -6266,77 +6244,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-chownr 3.0.0
-Ships in: API server
-Project: https://github.com/isaacs/chownr
-Source for this version: https://registry.npmjs.org/chownr/-/chownr-3.0.0.tgz
-License: BlueOak-1.0.0
-
-All packages under `src/` are licensed according to the terms in
-their respective `LICENSE` or `LICENSE.md` files.
-
-The remainder of this project is licensed under the Blue Oak
-Model License, as follows:
-
------
-
-# Blue Oak Model License
-
-Version 1.0.0
-
-## Purpose
-
-This license gives everyone as much permission to work with
-this software as possible, while protecting contributors
-from liability.
-
-## Acceptance
-
-In order to receive this license, you must agree to its
-rules.  The rules of this license are both obligations
-under that agreement and conditions to your license.
-You must not do anything with this software that triggers
-a rule that you cannot or will not follow.
-
-## Copyright
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe that contributor's
-copyright in it.
-
-## Notices
-
-You must ensure that everyone who gets a copy of
-any part of this software from you, with or without
-changes, also gets the text of this license or a link to
-<https://blueoakcouncil.org/license/1.0.0>.
-
-## Excuse
-
-If anyone notifies you in writing that you have not
-complied with [Notices](#notices), you can keep your
-license by taking all practical steps to comply within 30
-days after the notice.  If you do not do so, your license
-ends immediately.
-
-## Patent
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe any patent claims
-they can license or become able to license.
-
-## Reliability
-
-No contributor can revoke this license.
-
-## No Liability
-
-***As far as the law allows, this software comes as is,
-without any warranty or condition, and no contributor
-will be liable to anyone for any damages related to this
-software or this license, under any kind of legal claim.***
-
-================================================================================
 citty 0.1.6
 Ships in: API server
 Project: https://github.com/unjs/citty
@@ -7710,10 +7617,10 @@ Copyright (c) Felix Böhm
 The rest of LICENSE is word for word the text printed under cheerio-select 2.1.0.
 
 ================================================================================
-dompurify 3.4.17
+dompurify 3.5.1
 Ships in: Docs
 Project: https://github.com/cure53/DOMPurify
-Source for this version: https://registry.npmjs.org/dompurify/-/dompurify-3.4.17.tgz
+Source for this version: https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz
 License: MPL-2.0 OR Apache-2.0
 
 The rest of LICENSE is word for word the text printed under @datadog/libdatadog-extras 0.21.0.
@@ -10617,7 +10524,69 @@ Project: https://github.com/isaacs/node-glob
 Source for this version: https://registry.npmjs.org/glob/-/glob-14.0.7.tgz
 License: BlueOak-1.0.0
 
-The rest of LICENSE.md is word for word the text printed under chownr 3.0.0.
+All packages under `src/` are licensed according to the terms in
+their respective `LICENSE` or `LICENSE.md` files.
+
+The remainder of this project is licensed under the Blue Oak
+Model License, as follows:
+
+-----
+
+# Blue Oak Model License
+
+Version 1.0.0
+
+## Purpose
+
+This license gives everyone as much permission to work with
+this software as possible, while protecting contributors
+from liability.
+
+## Acceptance
+
+In order to receive this license, you must agree to its
+rules.  The rules of this license are both obligations
+under that agreement and conditions to your license.
+You must not do anything with this software that triggers
+a rule that you cannot or will not follow.
+
+## Copyright
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe that contributor's
+copyright in it.
+
+## Notices
+
+You must ensure that everyone who gets a copy of
+any part of this software from you, with or without
+changes, also gets the text of this license or a link to
+<https://blueoakcouncil.org/license/1.0.0>.
+
+## Excuse
+
+If anyone notifies you in writing that you have not
+complied with [Notices](#notices), you can keep your
+license by taking all practical steps to comply within 30
+days after the notice.  If you do not do so, your license
+ends immediately.
+
+## Patent
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe any patent claims
+they can license or become able to license.
+
+## Reliability
+
+No contributor can revoke this license.
+
+## No Liability
+
+***As far as the law allows, this software comes as is,
+without any warranty or condition, and no contributor
+will be liable to anyone for any damages related to this
+software or this license, under any kind of legal claim.***
 
 ================================================================================
 Go standard library 1.26.11
@@ -11030,8 +10999,21 @@ Project: https://github.com/isaacs/inherits
 Source for this version: https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz
 License: ISC
 
+The ISC License
+
 Copyright (c) Isaac Z. Schlueter
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
 
 ================================================================================
 ini 1.3.8
@@ -11041,7 +11023,7 @@ Source for this version: https://registry.npmjs.org/ini/-/ini-1.3.8.tgz
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 internmap 2.0.3
@@ -11101,7 +11083,7 @@ Source for this version: https://registry.npmjs.org/is-json/-/is-json-2.0.1.tgz
 License: ISC
 
 Copyright (c) Joaquim José F. Serafim
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 is-promise 4.0.0
@@ -11694,7 +11676,7 @@ Source for this version: https://registry.npmjs.org/json-stringify-safe/-/json-s
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 jsonpath-plus 10.4.0
@@ -11953,7 +11935,7 @@ Source for this version: https://registry.npmjs.org/lru-cache/-/lru-cache-6.0.0.
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 lru-cache 7.18.3
@@ -11963,7 +11945,7 @@ Source for this version: https://registry.npmjs.org/lru-cache/-/lru-cache-7.18.3
 License: ISC
 
 Copyright (c) 2010-2023 Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 lru-cache 11.5.3
@@ -11972,7 +11954,7 @@ Project: https://github.com/isaacs/node-lru-cache
 Source for this version: https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.3.tgz
 License: BlueOak-1.0.0
 
-The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.0.3.
+The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.1.0.
 
 ================================================================================
 lucide-svelte 0.510.0
@@ -12337,10 +12319,10 @@ Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
 The rest of LICENSE is word for word the text printed under @nestjs/common 11.2.3.
 
 ================================================================================
-minimatch 11.0.4
+minimatch 11.0.9
 Ships in: API server
 Project: https://github.com/isaacs/minimatch
-Source for this version: https://registry.npmjs.org/minimatch/-/minimatch-11.0.4.tgz
+Source for this version: https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz
 License: BlueOak-1.0.0
 
 # Blue Oak Model License
@@ -12400,56 +12382,13 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim._**
 
 ================================================================================
-minimatch 11.0.9
-Ships in: API server
-Project: https://github.com/isaacs/minimatch
-Source for this version: https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz
-License: BlueOak-1.0.0
-
-The rest of LICENSE.md is word for word the text printed under minimatch 11.0.4.
-
-================================================================================
 minipass 7.1.3
 Ships in: API server
 Project: https://github.com/isaacs/minipass
 Source for this version: https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz
 License: BlueOak-1.0.0
 
-The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.0.3.
-
-================================================================================
-minizlib 3.1.0
-Ships in: API server
-Project: https://github.com/isaacs/minizlib
-Source for this version: https://registry.npmjs.org/minizlib/-/minizlib-3.1.0.tgz
-License: MIT
-
-Minizlib was created by Isaac Z. Schlueter.
-It is a derivative work of the Node.js project.
-
-"""
-Copyright (c) 2017-2023 Isaac Z. Schlueter and Contributors
-Copyright (c) 2017-2023 Node.js contributors. All rights reserved.
-Copyright (c) 2017-2023 Joyent, Inc. and other Node contributors. All rights reserved.
-
-Permission is hereby granted, free of charge, to any person obtaining a
-copy of this software and associated documentation files (the "Software"),
-to deal in the Software without restriction, including without limitation
-the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-"""
+The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.1.0.
 
 ================================================================================
 mjml 5.4.0
@@ -13077,7 +13016,7 @@ Source for this version: https://registry.npmjs.org/nopt/-/nopt-7.2.1.tgz
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 nth-check 2.1.1
@@ -13207,7 +13146,7 @@ Source for this version: https://registry.npmjs.org/once/-/once-1.4.0.tgz
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 OpenDyslexic
@@ -13428,7 +13367,7 @@ Project: https://github.com/isaacs/path-scurry
 Source for this version: https://registry.npmjs.org/path-scurry/-/path-scurry-3.0.0.tgz
 License: BlueOak-1.0.0
 
-The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.0.3.
+The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.1.0.
 
 ================================================================================
 path-to-regexp 8.4.2
@@ -13703,7 +13642,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
 Plus Jakarta Sans
-Ships in: Web app, Docs, Website
+Ships in: Web app, Website
 Project: https://github.com/tokotype/PlusJakartaSans
 License: OFL-1.1
 
@@ -14514,7 +14453,7 @@ Source for this version: https://registry.npmjs.org/proto-list/-/proto-list-1.2.
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 proxy-addr 2.0.8
@@ -14853,7 +14792,7 @@ Project: https://github.com/isaacs/sax-js
 Source for this version: https://registry.npmjs.org/sax/-/sax-1.6.1.tgz
 License: BlueOak-1.0.0
 
-The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.0.3.
+The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.1.0.
 
 ================================================================================
 scimmy 1.3.5
@@ -14873,7 +14812,7 @@ Source for this version: https://registry.npmjs.org/semver/-/semver-7.8.5.tgz
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 send 1.2.1
@@ -15234,19 +15173,19 @@ Copyright (c) Tailwind Labs, Inc.
 The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
 
 ================================================================================
-tar 7.5.22
+tar 8.1.0
 Ships in: API server
 Project: https://github.com/isaacs/node-tar
-Source for this version: https://registry.npmjs.org/tar/-/tar-7.5.22.tgz
+Source for this version: https://registry.npmjs.org/tar/-/tar-8.1.0.tgz
 License: BlueOak-1.0.0
 
-The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.0.3.
+The rest of LICENSE.md is word for word the text printed under @isaacs/nonrecursive-glob-match 1.1.0.
 
 ================================================================================
-terser 5.44.0
+terser 5.51.4
 Ships in: API server
 Project: https://github.com/terser/terser
-Source for this version: https://registry.npmjs.org/terser/-/terser-5.44.0.tgz
+Source for this version: https://registry.npmjs.org/terser/-/terser-5.51.4.tgz
 License: BSD-2-Clause
 
 Copyright 2012-2018 (c) Mihai Bazon <mihai.bazon@gmail.com>
@@ -16174,6 +16113,16 @@ Copyright (c) Matteo Collina and Undici contributors
 The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
 
 ================================================================================
+undici-types 7.18.2
+Ships in: API server
+Project: https://github.com/nodejs/undici
+Source for this version: https://registry.npmjs.org/undici-types/-/undici-types-7.18.2.tgz
+License: MIT
+
+Copyright (c) Matteo Collina and Undici contributors
+The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
+
+================================================================================
 universalify 0.2.0
 Ships in: API server
 Project: https://github.com/RyanZim/universalify
@@ -16254,9 +16203,19 @@ The rest of LICENSE.md is word for word the text printed under @borewit/text-cod
 
 ================================================================================
 uuid 13.0.2
-Ships in: API server, Docs
+Ships in: Docs
 Project: https://github.com/uuidjs/uuid
 Source for this version: https://registry.npmjs.org/uuid/-/uuid-13.0.2.tgz
+License: MIT
+
+Copyright (c) 2010-2020 Robert Kieffer and other contributors
+The rest of LICENSE.md is word for word the text printed under @borewit/text-codec 0.1.1.
+
+================================================================================
+uuid 14.0.0
+Ships in: API server
+Project: https://github.com/uuidjs/uuid
+Source for this version: https://registry.npmjs.org/uuid/-/uuid-14.0.0.tgz
 License: MIT
 
 Copyright (c) 2010-2020 Robert Kieffer and other contributors
@@ -16340,13 +16299,13 @@ Source for this version: https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
-ws 8.21.3
+ws 8.23.1
 Ships in: API server
 Project: https://github.com/websockets/ws
-Source for this version: https://registry.npmjs.org/ws/-/ws-8.21.3.tgz
+Source for this version: https://registry.npmjs.org/ws/-/ws-8.23.1.tgz
 License: MIT
 
 Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
@@ -16462,16 +16421,7 @@ Source for this version: https://registry.npmjs.org/yallist/-/yallist-4.0.0.tgz
 License: ISC
 
 Copyright (c) Isaac Z. Schlueter and Contributors
-The rest of LICENSE is word for word the text printed under @isaacs/fs-minipass 4.0.1.
-
-================================================================================
-yallist 5.0.0
-Ships in: API server
-Project: https://github.com/isaacs/yallist
-Source for this version: https://registry.npmjs.org/yallist/-/yallist-5.0.0.tgz
-License: BlueOak-1.0.0
-
-The rest of LICENSE.md is word for word the text printed under chownr 3.0.0.
+The rest of LICENSE is word for word the text printed under inherits 2.0.4.
 
 ================================================================================
 yargs 17.7.2

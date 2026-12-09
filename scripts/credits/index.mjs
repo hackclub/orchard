@@ -117,7 +117,7 @@ const FONTS = [
     name: 'Plus Jakarta Sans',
     file: 'apps/frontend/static/fonts/Plus_Jakarta_Sans/OFL.txt',
     url: 'https://github.com/tokotype/PlusJakartaSans',
-    in: ['web', 'docs', 'site']
+    in: ['web', 'site']
   },
   {
     name: 'Space Mono',

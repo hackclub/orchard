@@ -643,9 +643,9 @@ Copyright (c) 2018-present, iamkun
 The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
 
 ================================================================================
-dompurify 3.4.17
+dompurify 3.5.1
 Project: https://github.com/cure53/DOMPurify
-Source for this version: https://registry.npmjs.org/dompurify/-/dompurify-3.4.17.tgz
+Source for this version: https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz
 License: MPL-2.0 OR Apache-2.0
 
 [LICENSE]
@@ -1454,11 +1454,20 @@ No license file ships with this package. It declares MIT in its package.json.
 Copyright Pagefind
 
 ================================================================================
-Plus Jakarta Sans
-Project: https://github.com/tokotype/PlusJakartaSans
+roughjs 4.6.6
+Project: https://github.com/pshihn/rough
+Source for this version: https://registry.npmjs.org/roughjs/-/roughjs-4.6.6.tgz
+License: MIT
+
+Copyright (c) 2019 Preet Shihn
+The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
+
+================================================================================
+Space Mono
+Project: https://github.com/googlefonts/spacemono
 License: OFL-1.1
 
-Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -1550,23 +1559,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-
-================================================================================
-roughjs 4.6.6
-Project: https://github.com/pshihn/rough
-Source for this version: https://registry.npmjs.org/roughjs/-/roughjs-4.6.6.tgz
-License: MIT
-
-Copyright (c) 2019 Preet Shihn
-The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
-
-================================================================================
-Space Mono
-Project: https://github.com/googlefonts/spacemono
-License: OFL-1.1
-
-Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)
-The rest of OFL.txt is word for word the text printed under Plus Jakarta Sans.
 
 ================================================================================
 starlight-openapi 0.27.1
