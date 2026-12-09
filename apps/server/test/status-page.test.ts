@@ -310,13 +310,17 @@ test('a noisy app cannot push a quiet app out of its own outage history', async 
   assert.equal(Date.parse(quietIncidents[0].startedAt), now - 10 * 24 * 3_600_000);
 });
 
-function countingPrisma(deploymentIds: string[], opts: { failFirst?: boolean } = {}) {
+function countingPrisma(
+  deploymentIds: string[],
+  opts: { failFirst?: boolean; hangFirst?: Promise<void> } = {}
+) {
   const calls = { builds: 0, transitionsInFlight: 0, transitionsPeak: 0 };
   const none = async () => [];
   const prisma = {
     statusPage: {
       findUnique: async () => {
         calls.builds++;
+        if (opts.hangFirst && calls.builds === 1) await opts.hangFirst;
         await new Promise((r) => setTimeout(r, 20));
         if (opts.failFirst && calls.builds === 1) throw new Error('pool timeout');
         return {
@@ -380,5 +384,34 @@ test('a failed status page build is not cached, so the next visitor retries it',
   assert.equal(calls.builds, 1);
   const page = await service.render('acme');
   assert.equal(page?.components.length, 2);
+  assert.equal(calls.builds, 2);
+});
+
+test('a hung build answers 503 after the timeout and stops blocking the next visitor', async (t) => {
+  let release!: () => void;
+  const hung = new Promise<void>((r) => (release = r));
+  const { prisma, calls } = countingPrisma(ids(2), { hangFirst: hung });
+  const service = new StatusPagesService(prisma as any, {} as any, {} as any);
+  const logged: string[] = [];
+  (service as any).logger = { error() {}, warn: (m: string) => logged.push(m) };
+  (service as any).renderTimeoutMs = 50;
+  const keepAlive = setInterval(() => {}, 1000);
+  t.after(() => clearInterval(keepAlive));
+
+  const waiting = await Promise.allSettled([service.render('acme'), service.render('acme')]);
+  assert.ok(waiting.every((r) => r.status === 'rejected'));
+  assert.equal((waiting[0] as PromiseRejectedResult).reason.getStatus(), 503);
+  assert.equal(calls.builds, 1);
+  assert.equal(logged.length, 1);
+  assert.equal((service as any).inflight.size, 0);
+
+  const page = await service.render('acme');
+  assert.equal(page?.components.length, 2);
+  assert.equal(calls.builds, 2);
+
+  release();
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal((service as any).cache.get('acme').payload, page);
+  assert.equal(await service.render('acme'), page);
   assert.equal(calls.builds, 2);
 });

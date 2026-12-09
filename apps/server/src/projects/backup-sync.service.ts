@@ -137,7 +137,9 @@ export class BackupSyncService {
       this.k8sCnpg.listAllCnpgBackups(),
       this.k8sCnpg.listAllScheduledBackups()
     ]);
-    for (const g of backupFleetGauges(clusters, backups)) gauge(g.metric, g.value, g.tags);
+    for (const g of backupFleetGauges(clusters, backups, Date.now(), schedules)) {
+      gauge(g.metric, g.value, g.tags);
+    }
     await this.sweepOrphans(clusters, backups, schedules);
   }
 

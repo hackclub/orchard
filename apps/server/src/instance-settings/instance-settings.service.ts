@@ -540,8 +540,9 @@ export class InstanceSettingsService implements OnModuleInit {
     return { value: dbValue ?? fallback, dbValue, fallback };
   }
 
-  async setFastBuilderRouting(value: FastBuilderRouting): Promise<void> {
-    await this.set(FAST_BUILDER_ROUTING_KEY, value);
+  async setFastBuilderRouting(value: FastBuilderRouting | null): Promise<void> {
+    if (value === null) await this.delete(FAST_BUILDER_ROUTING_KEY);
+    else await this.set(FAST_BUILDER_ROUTING_KEY, value);
   }
 
   async getImageScannerState(

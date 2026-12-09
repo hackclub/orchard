@@ -118,9 +118,14 @@ export class InstanceSettingsController {
 
   @Patch('fast-builder')
   async setFastBuilder(@Body() body: { value?: unknown }) {
-    const value = parseFastBuilderRouting(typeof body?.value === 'string' ? body.value : null);
-    if (!value)
-      throw new BadRequestException(`value must be one of ${FAST_BUILDER_ROUTINGS.join(', ')}`);
+    const value =
+      body?.value === null
+        ? null
+        : parseFastBuilderRouting(typeof body?.value === 'string' ? body.value : null);
+    if (value === null && body?.value !== null)
+      throw new BadRequestException(
+        `value must be one of ${FAST_BUILDER_ROUTINGS.join(', ')}, or null for the default`
+      );
     await this.settings.setFastBuilderRouting(value);
     return this.fastBuilderView();
   }

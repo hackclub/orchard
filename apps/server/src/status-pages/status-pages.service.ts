@@ -3,7 +3,8 @@ import {
   ConflictException,
   Injectable,
   Logger,
-  NotFoundException
+  NotFoundException,
+  ServiceUnavailableException
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -48,6 +49,7 @@ interface Actor {
 
 const RESERVED_SLUGS = new Set(['new', 'edit', 'resolve', 'api', 'admin']);
 const RENDER_CACHE_MS = 15_000;
+const RENDER_TIMEOUT_MS = 10_000;
 const HISTORY_DAYS = 30;
 const MAX_INCIDENTS = 20;
 const TRANSITIONS_PER_DEPLOYMENT = 2000;
@@ -117,7 +119,12 @@ export class StatusPagesService {
 
   private readonly cache = new Map<string, Rendered>();
 
-  private readonly inflight = new Map<string, Promise<PublicStatusPage | null>>();
+  private readonly inflight = new Map<
+    string,
+    { ticket: object; pending: Promise<PublicStatusPage | null> }
+  >();
+
+  private renderTimeoutMs = RENDER_TIMEOUT_MS;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -317,7 +324,7 @@ export class StatusPagesService {
   async render(slug: string): Promise<PublicStatusPage | null> {
     const cached = this.cache.get(slug);
     if (cached && Date.now() - cached.at < RENDER_CACHE_MS) return cached.payload;
-    return this.inflight.get(slug) ?? this.rebuild(slug);
+    return this.inflight.get(slug)?.pending ?? this.rebuild(slug);
   }
 
   private forget(slug: string) {
@@ -327,9 +334,26 @@ export class StatusPagesService {
 
   private rebuild(slug: string): Promise<PublicStatusPage | null> {
     const started = Date.now();
-    const pending: Promise<PublicStatusPage | null> = this.build(slug).then(
+    const ticket = {};
+    const current = () => this.inflight.get(slug)?.ticket === ticket;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        if (current()) this.inflight.delete(slug);
+        this.logger.warn(
+          `status page ${JSON.stringify(slug)} took over ${this.renderTimeoutMs}ms, answering 503 and letting the build finish uncached`
+        );
+        reject(
+          new ServiceUnavailableException(
+            'This status page is taking too long to load. Try again in a moment.'
+          )
+        );
+      }, this.renderTimeoutMs);
+      timer.unref?.();
+    });
+    const built: Promise<PublicStatusPage | null> = this.build(slug).then(
       (payload) => {
-        if (this.inflight.get(slug) !== pending) return payload;
+        if (!current()) return payload;
         this.inflight.delete(slug);
         this.cache.set(slug, { at: Date.now(), payload });
         if (this.cache.size > 500) {
@@ -339,14 +363,17 @@ export class StatusPagesService {
         return payload;
       },
       (error) => {
-        if (this.inflight.get(slug) === pending) this.inflight.delete(slug);
+        if (current()) this.inflight.delete(slug);
         this.logger.error(
           `status page ${JSON.stringify(slug)} failed after ${Date.now() - started}ms: ${(error as Error)?.message ?? error}`
         );
         throw error;
       }
     );
-    this.inflight.set(slug, pending);
+    const pending: Promise<PublicStatusPage | null> = Promise.race([built, timedOut]).finally(() =>
+      clearTimeout(timer)
+    );
+    this.inflight.set(slug, { ticket, pending });
     return pending;
   }
 
