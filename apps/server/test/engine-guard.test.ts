@@ -11,6 +11,8 @@ import { PrismaGuardDesired } from '../src/engine/guard/desired';
 import { RestoreLimiter } from '../src/engine/guard/restore-limiter';
 import { buildEngineShards } from '../src/engine/shards';
 import {
+  CNPG_POSTGRES_PORT,
+  DATABASE_CLIENT_LABEL,
   DATABASE_PLATFORM_POLICY,
   basicAuthEnvoyConfig,
   databasePlatformPolicy,
@@ -404,6 +406,69 @@ test('desired: the database platform policy only opens up without Cilium, and a 
     ).desired(key, null),
     /apiserver unreachable/
   );
+});
+
+test('guard restores drift on allow-database-platform when DATABASE_CLIENT_NAMESPACES is set', async () => {
+  const previous = process.env.DATABASE_CLIENT_NAMESPACES;
+  process.env.DATABASE_CLIENT_NAMESPACES = 'analytics,db-gateway';
+  try {
+    const key: GuardKey = {
+      kind: 'NetworkPolicy',
+      namespace: 'acme',
+      name: DATABASE_PLATFORM_POLICY
+    };
+    const prisma = fakePrisma({});
+    prisma.database.count = async () => 1;
+    const desired = new PrismaGuardDesired(prisma, async () => true, new FakeCluster());
+    const expected = await desired.desired(key, null);
+    assert.ok(expected);
+    const clientRule = expected.manifest.spec.ingress.find((r: any) =>
+      r.ports?.some((p: any) => p.port === CNPG_POSTGRES_PORT)
+    );
+    assert.deepEqual(clientRule, {
+      from: [
+        {
+          namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'analytics' } },
+          podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
+        },
+        {
+          namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'db-gateway' } },
+          podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
+        }
+      ],
+      ports: [{ protocol: 'TCP', port: CNPG_POSTGRES_PORT }]
+    });
+
+    const { consumer, cluster, audits, advance } = build(
+      (k) => (k.name === DATABASE_PLATFORM_POLICY ? expected.manifest : null),
+      [key]
+    );
+    const drifted = databasePlatformPolicy('acme', {
+      storage: null,
+      clientNamespaces: []
+    }) as GuardManifest;
+    drifted.metadata!.resourceVersion = '19';
+    cluster.put(key, drifted);
+
+    await assert.rejects(consumer.onEvent('NetworkPolicy', 'update', drifted as any));
+    advance(11_000);
+    await consumer.onEvent('NetworkPolicy', 'update', drifted as any);
+
+    assert.equal(cluster.writes.length, 1);
+    assert.equal(cluster.writes[0].op, 'replace');
+    assert.equal(cluster.writes[0].manifest.metadata?.resourceVersion, '19');
+    assert.deepEqual(audits[0].metadata.changed, ['spec.ingress']);
+    const live = (await cluster.read(key)) as { state: 'present'; obj: GuardManifest };
+    assert.ok(
+      live.obj.spec.ingress.some((r: any) =>
+        r.ports?.some((p: any) => p.port === CNPG_POSTGRES_PORT)
+      )
+    );
+    consumer.onModuleDestroy();
+  } finally {
+    if (previous === undefined) delete process.env.DATABASE_CLIENT_NAMESPACES;
+    else process.env.DATABASE_CLIENT_NAMESPACES = previous;
+  }
 });
 
 test('desired: nothing for a namespace orchard does not own', async () => {

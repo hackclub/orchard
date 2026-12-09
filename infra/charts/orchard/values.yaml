@@ -1010,6 +1010,12 @@ admissionPolicies:
 databases:
   runtimeClassName: ""
   runtimeClassFailurePolicy: Ignore
+  # Cluster-operator namespaces allowed to connect to managed tenant CNPG
+  # databases on TCP 5432 from pods labeled `orchard.my/database-client=true`
+  # (e.g. a private BI proxy, backup worker, or WireGuard/Tailscale gateway).
+  # Empty by default. Listed namespaces are automatically treated as untrusted
+  # by `networkPolicy.platform` so they cannot reach Orchard's control plane.
+  clientNamespaces: []
 
 # Builder pod sandboxing. Image-build jobs need `privileged: true` for
 # BuildKit, which gVisor refuses. Kata Containers wraps the pod in a

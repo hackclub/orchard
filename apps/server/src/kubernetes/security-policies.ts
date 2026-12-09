@@ -22,6 +22,16 @@ export function tenantIngressNamespaces(): string[] {
   return configured.length ? configured : ['network', 'orchard'];
 }
 
+const K8S_NAMESPACE_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+export function databaseClientNamespaces(): string[] {
+  const configured = (process.env.DATABASE_CLIENT_NAMESPACES || '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => K8S_NAMESPACE_NAME.test(entry));
+  return [...new Set(configured)];
+}
+
 export const TENANT_INGRESS_SERVING_PORTS = [80, 443, 8000, 8080, 8443];
 
 export const TENANT_PRIVATE_EGRESS_EXCEPT = [
@@ -160,6 +170,8 @@ export function objectStorageEgress(
 export const TENANT_DENY_POLICY = 'default-deny-all';
 export const DATABASE_PLATFORM_POLICY = 'allow-database-platform';
 export const CNPG_METRICS_PORT = 9187;
+export const CNPG_POSTGRES_PORT = 5432;
+export const DATABASE_CLIENT_LABEL = 'orchard.my/database-client';
 export const PROJECT_DATABASES_POLICY = 'allow-project-databases';
 export const CILIUM_INGRESS_POLICY = 'allow-cilium-ingress';
 export const CILIUM_DENY_POLICY = 'deny-platform-egress';
@@ -346,10 +358,12 @@ export function databasePlatformPolicy(
     storage?: StorageEgress | null;
     apiserver?: ApiserverEndpoints | null;
     operatorNamespace?: string | null;
+    clientNamespaces?: string[];
   } = {}
 ): k8s.V1NetworkPolicy {
   const metricsNamespace = opts.metricsNamespace ?? platformMetricsNamespace();
   const storage = opts.storage === undefined ? objectStorageEgress() : opts.storage;
+  const clientNamespaces = opts.clientNamespaces ?? databaseClientNamespaces();
   const egress: k8s.V1NetworkPolicyEgressRule[] = [];
   if (storage) {
     egress.push({
@@ -382,6 +396,15 @@ export function databasePlatformPolicy(
         }
       ],
       ports: [{ protocol: 'TCP', port: 8000 }]
+    });
+  }
+  if (clientNamespaces.length) {
+    ingress.push({
+      from: clientNamespaces.map((name) => ({
+        namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': name } },
+        podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
+      })),
+      ports: [{ protocol: 'TCP', port: CNPG_POSTGRES_PORT }]
     });
   }
   return {

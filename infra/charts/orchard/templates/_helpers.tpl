@@ -293,6 +293,9 @@ true
             {{- if and .Values.tenant.cnpgOperatorNamespace (not (include "orchard.serverEnvHas" (dict "root" . "key" "CNPG_OPERATOR_NAMESPACE"))) }}
             - { name: CNPG_OPERATOR_NAMESPACE, value: {{ .Values.tenant.cnpgOperatorNamespace | quote }} }
             {{- end }}
+            {{- if and .Values.databases.clientNamespaces (not (include "orchard.serverEnvHas" (dict "root" . "key" "DATABASE_CLIENT_NAMESPACES"))) }}
+            - { name: DATABASE_CLIENT_NAMESPACES, value: {{ join "," .Values.databases.clientNamespaces | quote }} }
+            {{- end }}
             {{- if .Values.tenantSandbox.enabled }}
             - { name: TENANT_RUNTIME_CLASS, value: {{ .Values.tenantSandbox.runtimeClassName | quote }} }
             {{- end }}
@@ -899,12 +902,14 @@ otherwise the CRD being installed at render time is enough.
 
 {{/*
 Namespaces whose pods are not trusted with the control plane: the builders,
-sandbox, fc-builder and image-scan namespaces, plus tenant.untrustedNamespaces.
+sandbox, fc-builder and image-scan namespaces, plus
+networkPolicy.platform.untrustedNamespaces and databases.clientNamespaces.
 Managed tenant namespaces are matched by label instead.
 */}}
 {{- define "orchard.untrustedNamespaces" -}}
 {{- $names := list .Values.builders.namespace .Values.sandbox.namespace .Values.fcBuilder.namespace .Values.trivy.namespace -}}
 {{- $names = concat $names (.Values.networkPolicy.platform.untrustedNamespaces | default list) -}}
+{{- $names = concat $names (.Values.databases.clientNamespaces | default list) -}}
 {{- toJson (uniq (compact $names)) -}}
 {{- end -}}
 

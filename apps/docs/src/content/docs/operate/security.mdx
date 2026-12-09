@@ -135,6 +135,8 @@ There are a few exact exceptions:
 - Redis accepts only the server, and requires a password that the chart generates.
 - The backup proxy (`r2-proxy`) accepts only tenant namespaces, the server, and the CloudNativePG operator.
 
+To allow a cluster-operator service (such as a private BI proxy, backup worker, or VPN gateway) to connect to managed tenant CNPG databases without publishing them, list its namespace in `databases.clientNamespaces` (`DATABASE_CLIENT_NAMESPACES`). Orchard adds a TCP 5432 ingress rule to `allow-database-platform` matching only pods in those namespaces that carry the label `orchard.my/database-client: "true"`, and automatically adds the listed namespaces to `networkPolicy.platform`'s untrusted list so they cannot reach Orchard's control plane.
+
 Do not apply `infra/k8s/orchard-metrics/30-network-policies.yaml` on a shared cluster. It lets every namespace query the metrics store, and the chart's control-plane policies replace it.
 
 ### Images from other projects

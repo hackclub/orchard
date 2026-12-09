@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {
   apiserverEndpointsFrom,
   CNPG_METRICS_PORT,
+  CNPG_POSTGRES_PORT,
+  DATABASE_CLIENT_LABEL,
   DATABASE_PLATFORM_POLICY,
+  databaseClientNamespaces,
   databasePlatformPolicy,
   objectStorageEgress,
   tenantDenyPolicy
@@ -160,5 +163,67 @@ test('the tenant policy follows the configured r2-proxy namespace', () => {
   });
   withEnv({ PLATFORM_R2_PROXY_NAMESPACE: 'backup-proxy' }, () => {
     assert.deepEqual(tenantDenyPolicy('ns').spec?.egress?.at(-1), peer('backup-proxy'));
+  });
+});
+
+test('database client namespaces default to empty and leave allow-database-platform unchanged', () => {
+  withEnv({ DATABASE_CLIENT_NAMESPACES: undefined }, () => {
+    assert.deepEqual(databaseClientNamespaces(), []);
+    const policy = databasePlatformPolicy('acme-web', {
+      metricsNamespace: 'orchard-metrics',
+      storage: null
+    });
+    assert.deepEqual(policy.spec?.ingress, [
+      {
+        from: [
+          {
+            namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'orchard-metrics' } }
+          }
+        ],
+        ports: [{ protocol: 'TCP', port: CNPG_METRICS_PORT }]
+      }
+    ]);
+  });
+});
+
+test('database client namespaces are trimmed, deduplicated, and validated as DNS labels', () => {
+  withEnv(
+    { DATABASE_CLIENT_NAMESPACES: ' analytics, db-gateway , analytics, Invalid_NS, -bad, , a ' },
+    () => {
+      assert.deepEqual(databaseClientNamespaces(), ['analytics', 'db-gateway', 'a']);
+    }
+  );
+});
+
+test('database pods admit labeled pods from DATABASE_CLIENT_NAMESPACES on TCP 5432', () => {
+  withEnv({ DATABASE_CLIENT_NAMESPACES: 'analytics,db-gateway' }, () => {
+    const policy = databasePlatformPolicy('acme-web', {
+      metricsNamespace: 'orchard-metrics',
+      storage: null
+    });
+    assert.deepEqual(policy.spec?.policyTypes, ['Ingress']);
+    assert.deepEqual(policy.spec?.ingress, [
+      {
+        from: [
+          {
+            namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'orchard-metrics' } }
+          }
+        ],
+        ports: [{ protocol: 'TCP', port: CNPG_METRICS_PORT }]
+      },
+      {
+        from: [
+          {
+            namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'analytics' } },
+            podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
+          },
+          {
+            namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'db-gateway' } },
+            podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
+          }
+        ],
+        ports: [{ protocol: 'TCP', port: CNPG_POSTGRES_PORT }]
+      }
+    ]);
   });
 });
