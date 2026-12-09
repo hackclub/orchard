@@ -1,0 +1,15 @@
+# user: system:serviceaccount:orchard:orchard-server
+# denied-by: link-local or NAT64
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: evil
+  namespace: orchard-policy-test
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 'fe80::1/128'

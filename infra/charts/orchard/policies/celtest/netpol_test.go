@@ -47,6 +47,10 @@ func TestNetworkPolicyEdges(t *testing.T) {
 		{"wide public ingress", `{"ingress":[{"from":[{"ipBlock":{"cidr":"64.0.0.0/8"}}]}]}`, false},
 		{"ingress port range", `{"ingress":[{"from":[{"ipBlock":{"cidr":"0.0.0.0/0"}}],"ports":[{"port":1,"endPort":65535}]}]}`, false},
 		{"ingress empty from", `{"ingress":[{"from":[],"ports":[]}]}`, false},
+		{"cloud metadata host", `{"egress":[{"to":[{"ipBlock":{"cidr":"169.254.169.254/32"}}]}]}`, false},
+		{"link-local v6 host", `{"egress":[{"to":[{"ipBlock":{"cidr":"fe80::1/128"}}]}]}`, false},
+		{"metadata through nat64", `{"egress":[{"to":[{"ipBlock":{"cidr":"64:ff9b::a9fe:a9fe/128"}}]}]}`, false},
+		{"private ipv4 host", `{"egress":[{"to":[{"ipBlock":{"cidr":"10.0.0.1/32"}}]}]}`, true},
 	}
 	env := newEnv(t)
 	pol := []map[string]any{netpolPolicy(t)}

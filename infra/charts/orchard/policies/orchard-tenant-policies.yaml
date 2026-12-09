@@ -324,6 +324,8 @@ spec:
          '169.254.0.0/16': '169.254.0.0/16', '100.64.0.0/10': '100.64.0.0/10',
          'fc00::/7': 'fc00::/7', 'fe80::/10': 'fe80::/10', '::fffe:0:0/95': '::ffff:0:0/96',
          '64:ff9b::/96': '64:ff9b::/96', '64:ff9b:1::/48': '64:ff9b:1::/48'}
+    - name: unreachable
+      expression: "['169.254.0.0/16', 'fe80::/10', '64:ff9b::/96', '64:ff9b:1::/48']"
   validations:
     - message: "a NetworkPolicy may have at most 32 rules per direction, 32 peers per rule and 1024 except entries"
       expression: "variables.small"
@@ -343,6 +345,11 @@ spec:
           !has(p.ipBlock) || !isCIDR(p.ipBlock.cidr) || variables.private.all(k,
             !cidr(k).containsCIDR(p.ipBlock.cidr) ||
             cidr(p.ipBlock.cidr).prefixLength() == (cidr(p.ipBlock.cidr).ip().family() == 4 ? 32 : 128))))
+    - message: "egress may not target link-local or NAT64 addresses, which reach cloud metadata and the node itself"
+      expression: >-
+        !variables.small || !has(object.spec.egress) || object.spec.egress.all(r, !has(r.to) || r.to.all(p,
+          !has(p.ipBlock) || !isCIDR(p.ipBlock.cidr) || variables.unreachable.all(k,
+            !cidr(k).containsCIDR(p.ipBlock.cidr))))
     - message: "an egress rule with no destination (any peer) is only allowed for DNS port 53"
       expression: >-
         !variables.small || !has(object.spec.egress) || object.spec.egress.all(r, (has(r.to) && size(r.to) > 0) ||
