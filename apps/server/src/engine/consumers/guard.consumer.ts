@@ -14,6 +14,8 @@ export const GUARD_AUDIT_ACTION = 'security.policy.restored';
 
 const SETTLE_MS = 10_000;
 const CONFLICT_RETRY_MS = 5_000;
+export const FULL_VERIFY_INTERVAL_MS = 30 * 60 * 1000;
+export const ROLLOUT_DEFER_ALERT_MS = 20 * 60 * 1000;
 
 type Outcome = 'ok' | 'pending';
 
@@ -45,11 +47,27 @@ export class GuardConsumer implements OnModuleDestroy {
 
   protected settleMs = SETTLE_MS;
 
+  protected fullVerifyIntervalMs = FULL_VERIFY_INTERVAL_MS;
+
+  protected rolloutDeferAlertMs = ROLLOUT_DEFER_ALERT_MS;
+
   protected now: () => number = () => Date.now();
 
   protected clusterAddresses: () => Promise<string[]>;
 
   private lastAddresses: string | null = null;
+
+  private lastFullVerifyAt: number | null = null;
+
+  private deferredSince: number | null = null;
+
+  private verificationEpoch = 0;
+
+  private checkInFlight: {
+    promise: Promise<void>;
+    rollForwardReady: boolean;
+    epoch: number;
+  } | null = null;
 
   private readonly firstDrift = new Map<string, number>();
 
@@ -113,24 +131,98 @@ export class GuardConsumer implements OnModuleDestroy {
     }
   }
 
-  async checkTenantPolicies(): Promise<void> {
-    const addresses = (await this.clusterAddresses()).join(',');
-    const first = this.lastAddresses === null;
-    const changed = !first && this.lastAddresses !== addresses;
-    this.lastAddresses = addresses;
-    if (first) {
-      await this.verifyEverything();
-      return;
+  onLeaderAcquired(): void {
+    this.verificationEpoch += 1;
+    this.lastFullVerifyAt = null;
+    this.lastAddresses = null;
+    this.deferredSince = null;
+  }
+
+  async checkTenantPolicies(
+    opts: { rollForwardReady?: boolean; mismatchedReplicas?: string[] } = {}
+  ): Promise<void> {
+    const rollForwardReady = opts.rollForwardReady ?? true;
+    while (this.checkInFlight) {
+      const active = this.checkInFlight;
+      await active.promise.catch(() => {});
+      if (
+        active.epoch === this.verificationEpoch &&
+        (active.rollForwardReady || !rollForwardReady)
+      ) {
+        return;
+      }
     }
-    const expected = await this.desired.expected('NetworkPolicy');
-    if (changed) {
-      const keys = expected.filter((key) => ADDRESS_BOUND_POLICIES.has(key.name));
-      this.logger.log(
-        `cluster addresses changed; rolling ${keys.length} address-bound polic${keys.length === 1 ? 'y' : 'ies'} forward`
+    const epoch = this.verificationEpoch;
+    const promise = this.runCheckTenantPolicies(rollForwardReady, epoch, opts.mismatchedReplicas);
+    this.checkInFlight = { promise, rollForwardReady, epoch };
+    try {
+      await promise;
+    } finally {
+      if (this.checkInFlight?.promise === promise) this.checkInFlight = null;
+    }
+  }
+
+  private logRollForwardDeferred(
+    scope: 'full policy verification' | 'address-bound policy roll-forward',
+    now: number,
+    mismatchedReplicas?: string[]
+  ): void {
+    if (this.deferredSince === null) this.deferredSince = now;
+    const elapsedMs = now - this.deferredSince;
+    const detail = mismatchedReplicas?.length ? ` (${mismatchedReplicas.join(', ')})` : '';
+    if (elapsedMs >= this.rolloutDeferAlertMs) {
+      const mins = Math.round(elapsedMs / 60_000);
+      this.logger.error(
+        `still deferring ${scope} after ${mins}m because replicas disagree on policy config${detail}; check server and worker env parity`
       );
-      await this.rollForward(keys);
       return;
     }
+    this.logger.log(`deferring ${scope} while replicas run different policy configs${detail}`);
+  }
+
+  private async runCheckTenantPolicies(
+    rollForwardReady: boolean,
+    epoch: number,
+    mismatchedReplicas?: string[]
+  ): Promise<void> {
+    const addresses = (await this.clusterAddresses()).join(',');
+    const now = this.now();
+    if (rollForwardReady) this.deferredSince = null;
+    const isPeriodic = this.lastFullVerifyAt !== null;
+    const fullVerifyDue =
+      this.lastFullVerifyAt === null || now - this.lastFullVerifyAt >= this.fullVerifyIntervalMs;
+    const addressesChanged = this.lastAddresses !== null && this.lastAddresses !== addresses;
+
+    if (fullVerifyDue) {
+      if (rollForwardReady) {
+        const ok = await this.verifyEverything(isPeriodic);
+        if (ok && this.verificationEpoch === epoch) {
+          this.lastFullVerifyAt = this.now();
+          this.lastAddresses = addresses;
+        }
+        return;
+      }
+      this.logRollForwardDeferred('full policy verification', now, mismatchedReplicas);
+    }
+
+    const expected = await this.desired.expected('NetworkPolicy');
+    if (addressesChanged) {
+      if (rollForwardReady) {
+        const keys = expected.filter((key) => ADDRESS_BOUND_POLICIES.has(key.name));
+        this.logger.log(
+          `cluster addresses changed; rolling ${keys.length} address-bound polic${keys.length === 1 ? 'y' : 'ies'} forward`
+        );
+        const ok = await this.rollForward(keys, false);
+        if (ok && this.verificationEpoch === epoch) {
+          this.lastAddresses = addresses;
+        }
+        return;
+      }
+      if (!fullVerifyDue) {
+        this.logRollForwardDeferred('address-bound policy roll-forward', now, mismatchedReplicas);
+      }
+    }
+
     const live = await this.liveDenyPolicies();
     for (const key of expected) {
       if (key.name !== TENANT_DENY_POLICY || live?.has(key.namespace)) continue;
@@ -140,21 +232,27 @@ export class GuardConsumer implements OnModuleDestroy {
     }
   }
 
-  private async verifyEverything(): Promise<void> {
+  private async verifyEverything(periodic = false): Promise<boolean> {
     const keys: GuardKey[] = [];
     for (const kind of VERIFIED_KINDS) {
       keys.push(...(await this.desired.expected(kind)).filter((key) => key.kind === kind));
     }
     this.logger.log(`checking ${keys.length} guarded policies against what this server enforces`);
-    await this.rollForward(keys);
+    return this.rollForward(keys, periodic);
   }
 
-  private async rollForward(keys: GuardKey[]): Promise<void> {
+  private async rollForward(keys: GuardKey[], periodic = false): Promise<boolean> {
+    let ok = true;
     for (const key of keys) {
-      await this.enforce(key, null, true).catch((err) =>
-        this.logger.warn(`could not check ${idOf(key)}: ${(err as Error)?.message ?? err}`)
-      );
+      try {
+        const outcome = await this.enforce(key, null, true, periodic);
+        if (outcome !== 'ok') ok = false;
+      } catch (err) {
+        ok = false;
+        this.logger.warn(`could not check ${idOf(key)}: ${(err as Error)?.message ?? err}`);
+      }
     }
+    return ok;
   }
 
   protected async liveDenyPolicies(): Promise<Set<string> | null> {
@@ -163,12 +261,17 @@ export class GuardConsumer implements OnModuleDestroy {
       : null;
   }
 
-  enforce(key: GuardKey, hint: GuardManifest | null, rollForward = false): Promise<Outcome> {
+  enforce(
+    key: GuardKey,
+    hint: GuardManifest | null,
+    rollForward = false,
+    periodic = false
+  ): Promise<Outcome> {
     const id = idOf(key);
     const prev = this.chains.get(id) ?? Promise.resolve<Outcome>('ok');
     const next = prev.then(
-      () => this.runEnforce(key, hint, rollForward),
-      () => this.runEnforce(key, hint, rollForward)
+      () => this.runEnforce(key, hint, rollForward, periodic),
+      () => this.runEnforce(key, hint, rollForward, periodic)
     );
     this.chains.set(id, next);
     const clear = () => {
@@ -181,7 +284,8 @@ export class GuardConsumer implements OnModuleDestroy {
   private async runEnforce(
     key: GuardKey,
     hint: GuardManifest | null,
-    rollForward = false
+    rollForward = false,
+    periodic = false
   ): Promise<Outcome> {
     const id = idOf(key);
     if (hint) this.hints.set(id, hint);
@@ -249,7 +353,7 @@ export class GuardConsumer implements OnModuleDestroy {
     } catch (err) {
       const code = statusOf(err);
       if (code === 409 || code === 404) {
-        this.schedule(key, CONFLICT_RETRY_MS);
+        if (!rollForward) this.schedule(key, CONFLICT_RETRY_MS);
         return 'pending';
       }
       throw err;
@@ -258,7 +362,13 @@ export class GuardConsumer implements OnModuleDestroy {
     this.firstDrift.delete(id);
     this.rememberNormalisation(key, want.manifest, written);
     if (rollForward && !missingDeny) {
-      this.logger.log(`brought ${id} up to date with what this server enforces`);
+      if (periodic && verdict.specChanges.length > 0) {
+        this.logger.warn(
+          `periodic verification reconciled drifted ${id} (${verdict.specChanges.join(', ')})`
+        );
+      } else {
+        this.logger.log(`brought ${id} up to date with what this server enforces`);
+      }
       return 'ok';
     }
     const state = this.limiter.record(id);

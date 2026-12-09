@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import * as k8s from '@kubernetes/client-node';
 import { KubernetesService } from '../kubernetes/kubernetes.service';
+import { policyConfigFingerprint } from '../kubernetes/security-policies';
 import { engineDisabled } from './engine-disabled';
 import { CLUSTER_IDENTITY_NAMESPACE, PrismaEngineStore } from './prisma-store';
 import { PrismaService } from '../prisma/prisma.service';
@@ -91,6 +92,8 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
   private timers: ReturnType<typeof setInterval>[] = [];
 
   private presentReplicas = 1;
+
+  private policyRollForwardDeferred = false;
 
   private lastStale = false;
 
@@ -230,7 +233,9 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
       }, TENANT_POLICY_CHECK_INTERVAL_MS)
     ];
     this.lease.onAcquired(GLOBAL_LEADER_LEASE, () => {
+      this.guardConsumer.onLeaderAcquired();
       void this.rebuildPodRows().then(() => this.sweepVolumes());
+      void this.checkTenantPolicies();
     });
     for (const t of this.timers) t.unref?.();
     this.logger.log(
@@ -459,32 +464,98 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
   private async upsertPresence(): Promise<void> {
     if (!this.enabled) return;
     const shard = PRESENCE_PREFIX + this.lease.replicaIdentity;
+    const policyFingerprint = policyConfigFingerprint();
     await this.prisma.k8sMirrorHeartbeat
       .upsert({
         where: { shard },
-        create: { shard, holder: this.lease.replicaIdentity },
-        update: { holder: this.lease.replicaIdentity }
+        create: { shard, holder: this.lease.replicaIdentity, resourceVersion: policyFingerprint },
+        update: { holder: this.lease.replicaIdentity, resourceVersion: policyFingerprint }
       })
       .catch(() => {});
   }
 
-  private async refreshPresence(): Promise<void> {
+  private policyConfigMismatches(
+    rows: { shard: string; resourceVersion?: string | null }[],
+    guardHolder?: string | null
+  ): string[] {
+    const selfShard = PRESENCE_PREFIX + this.lease.replicaIdentity;
+    const mine = policyConfigFingerprint();
+    const mismatches: string[] = [];
+    const matchedHolders = new Set<string>([this.lease.replicaIdentity]);
+    for (const row of rows) {
+      if (row.shard === selfShard) continue;
+      const replicaId = row.shard.slice(PRESENCE_PREFIX.length);
+      if (row.resourceVersion === mine) {
+        matchedHolders.add(replicaId);
+      } else {
+        mismatches.push(`${replicaId}=${row.resourceVersion ?? 'none'}`);
+      }
+    }
+    if (guardHolder && !matchedHolders.has(guardHolder)) {
+      const alreadyListed = mismatches.some((entry) => entry.startsWith(`${guardHolder}=`));
+      if (!alreadyListed) mismatches.push(`guard:${guardHolder}=stale`);
+    }
+    return mismatches;
+  }
+
+  private async readGuardShardHolder(): Promise<string | null> {
+    if (typeof this.prisma.k8sMirrorHeartbeat?.findUnique !== 'function') return null;
+    const row = await this.prisma.k8sMirrorHeartbeat.findUnique({
+      where: { shard: 'guard' },
+      select: { holder: true }
+    });
+    return row?.holder ?? null;
+  }
+
+  private async checkPolicyConfigParity(): Promise<{
+    ready: boolean;
+    mismatchedReplicas: string[];
+  }> {
     try {
       const cutoff = new Date(Date.now() - PRESENCE_FRESH_MS);
-      const rows = await this.prisma.k8sMirrorHeartbeat.findMany({
-        where: { shard: { startsWith: PRESENCE_PREFIX }, updatedAt: { gte: cutoff } },
-        select: { shard: true }
-      });
+      const [rows, guardHolder] = await Promise.all([
+        this.prisma.k8sMirrorHeartbeat.findMany({
+          where: { shard: { startsWith: PRESENCE_PREFIX }, updatedAt: { gte: cutoff } },
+          select: { shard: true, resourceVersion: true }
+        }),
+        this.readGuardShardHolder()
+      ]);
+      const mismatchedReplicas = this.policyConfigMismatches(rows, guardHolder);
+      return { ready: mismatchedReplicas.length === 0, mismatchedReplicas };
+    } catch {
+      return { ready: false, mismatchedReplicas: ['presence-read-failed'] };
+    }
+  }
+
+  private async refreshPresence(): Promise<boolean> {
+    try {
+      const cutoff = new Date(Date.now() - PRESENCE_FRESH_MS);
+      const [rows, guardHolder] = await Promise.all([
+        this.prisma.k8sMirrorHeartbeat.findMany({
+          where: { shard: { startsWith: PRESENCE_PREFIX }, updatedAt: { gte: cutoff } },
+          select: { shard: true, resourceVersion: true }
+        }),
+        this.readGuardShardHolder()
+      ]);
       const others = rows.map((r) => r.shard.slice(PRESENCE_PREFIX.length));
       this.presentReplicas = new Set([...others, this.lease.replicaIdentity]).size;
+      return this.policyConfigMismatches(rows, guardHolder).length === 0;
     } catch {
       this.presentReplicas = Math.max(1, this.presentReplicas);
+      return false;
     }
   }
 
   private async balance(): Promise<void> {
     if (!this.enabled) return;
-    await this.refreshPresence();
+    const policyConverged = await this.refreshPresence();
+    if (
+      this.policyRollForwardDeferred &&
+      policyConverged &&
+      this.lease.isHolder(GLOBAL_LEADER_LEASE)
+    ) {
+      void this.checkTenantPolicies();
+    }
     const now = Date.now();
     for (const runtime of this.shards.values()) {
       if (!runtime.elector.isHolder()) continue;
@@ -591,7 +662,12 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
   private async checkTenantPolicies(): Promise<void> {
     if (!this.enabled) return;
     if (!this.lease.isHolder(GLOBAL_LEADER_LEASE)) return;
-    await this.guardConsumer.checkTenantPolicies().catch((err) => {
+    const parity = await this.checkPolicyConfigParity();
+    this.policyRollForwardDeferred = !parity.ready;
+    const opts = parity.ready
+      ? { rollForwardReady: true }
+      : { rollForwardReady: false, mismatchedReplicas: parity.mismatchedReplicas };
+    await this.guardConsumer.checkTenantPolicies(opts).catch((err) => {
       this.logger.warn(`tenant policy check failed: ${(err as Error)?.message ?? err}`);
     });
   }
