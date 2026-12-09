@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.99.1](https://github.com/hackclub/orchard/compare/server/v2.99.0...server/v2.99.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** defer guard roll-forward during mixed rollouts ([#75](https://github.com/hackclub/orchard/issues/75)) ([31ba0bd](https://github.com/hackclub/orchard/commit/31ba0bde2983ab0be35f7dc204c7302f17e71162))
+
 ## [2.99.0](https://github.com/hackclub/orchard/compare/server/v2.98.0...server/v2.99.0) (2026-12-09)
 
 

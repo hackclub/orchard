@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/hackclub/orchard/compare/templates/v0.8.0...templates/v0.8.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **templates:** bump librechat and open-webui ([7bfbb3a](https://github.com/hackclub/orchard/commit/7bfbb3adc5a1a692d95c6f1df83b4fa7e689c5fa))
+
 ## [0.8.0](https://github.com/hackclub/orchard/compare/templates/v0.7.1...templates/v0.8.0) (2026-12-09)
 
 
