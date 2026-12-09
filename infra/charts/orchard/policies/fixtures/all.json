@@ -614,6 +614,16 @@
       "from": [
        {
         "namespaceSelector": {
+         "matchExpressions": [
+          {
+           "key": "orchard.my/managed",
+           "operator": "DoesNotExist"
+          },
+          {
+           "key": "orchard.dev/managed",
+           "operator": "DoesNotExist"
+          }
+         ],
          "matchLabels": {
           "kubernetes.io/metadata.name": "db-gateway"
          }

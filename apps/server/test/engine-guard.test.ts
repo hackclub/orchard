@@ -428,11 +428,23 @@ test('guard restores drift on allow-database-platform when DATABASE_CLIENT_NAMES
     assert.deepEqual(clientRule, {
       from: [
         {
-          namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'analytics' } },
+          namespaceSelector: {
+            matchLabels: { 'kubernetes.io/metadata.name': 'analytics' },
+            matchExpressions: [
+              { key: 'orchard.my/managed', operator: 'DoesNotExist' },
+              { key: 'orchard.dev/managed', operator: 'DoesNotExist' }
+            ]
+          },
           podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
         },
         {
-          namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'db-gateway' } },
+          namespaceSelector: {
+            matchLabels: { 'kubernetes.io/metadata.name': 'db-gateway' },
+            matchExpressions: [
+              { key: 'orchard.my/managed', operator: 'DoesNotExist' },
+              { key: 'orchard.dev/managed', operator: 'DoesNotExist' }
+            ]
+          },
           podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
         }
       ],

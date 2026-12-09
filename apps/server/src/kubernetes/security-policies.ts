@@ -172,6 +172,7 @@ export const DATABASE_PLATFORM_POLICY = 'allow-database-platform';
 export const CNPG_METRICS_PORT = 9187;
 export const CNPG_POSTGRES_PORT = 5432;
 export const DATABASE_CLIENT_LABEL = 'orchard.my/database-client';
+export const MANAGED_NAMESPACE_LABELS = ['orchard.my/managed', 'orchard.dev/managed'];
 export const PROJECT_DATABASES_POLICY = 'allow-project-databases';
 export const CILIUM_INGRESS_POLICY = 'allow-cilium-ingress';
 export const CILIUM_DENY_POLICY = 'deny-platform-egress';
@@ -401,7 +402,13 @@ export function databasePlatformPolicy(
   if (clientNamespaces.length) {
     ingress.push({
       from: clientNamespaces.map((name) => ({
-        namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': name } },
+        namespaceSelector: {
+          matchLabels: { 'kubernetes.io/metadata.name': name },
+          matchExpressions: MANAGED_NAMESPACE_LABELS.map((key) => ({
+            key,
+            operator: 'DoesNotExist'
+          }))
+        },
         podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
       })),
       ports: [{ protocol: 'TCP', port: CNPG_POSTGRES_PORT }]

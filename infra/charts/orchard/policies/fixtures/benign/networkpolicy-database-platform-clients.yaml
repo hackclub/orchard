@@ -26,6 +26,11 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: db-gateway
+            matchExpressions:
+              - key: orchard.my/managed
+                operator: DoesNotExist
+              - key: orchard.dev/managed
+                operator: DoesNotExist
           podSelector:
             matchLabels:
               orchard.my/database-client: 'true'

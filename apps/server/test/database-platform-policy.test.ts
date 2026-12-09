@@ -214,11 +214,23 @@ test('database pods admit labeled pods from DATABASE_CLIENT_NAMESPACES on TCP 54
       {
         from: [
           {
-            namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'analytics' } },
+            namespaceSelector: {
+              matchLabels: { 'kubernetes.io/metadata.name': 'analytics' },
+              matchExpressions: [
+                { key: 'orchard.my/managed', operator: 'DoesNotExist' },
+                { key: 'orchard.dev/managed', operator: 'DoesNotExist' }
+              ]
+            },
             podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
           },
           {
-            namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'db-gateway' } },
+            namespaceSelector: {
+              matchLabels: { 'kubernetes.io/metadata.name': 'db-gateway' },
+              matchExpressions: [
+                { key: 'orchard.my/managed', operator: 'DoesNotExist' },
+                { key: 'orchard.dev/managed', operator: 'DoesNotExist' }
+              ]
+            },
             podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
           }
         ],
