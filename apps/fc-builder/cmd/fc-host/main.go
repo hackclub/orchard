@@ -175,7 +175,10 @@ func roomCheck(tree *cgroups.Tree, perVM, minFree int64) func() bool {
 	return func() bool {
 		avail, err := cgroups.MemAvailable("/proc/meminfo")
 		if err != nil {
-			return true
+			if !short.Swap(true) {
+				log.Printf("[fc-builder] cannot read free memory (%v), refusing new VMs", err)
+			}
+			return false
 		}
 		var pending int64
 		if tree != nil {

@@ -119,17 +119,34 @@ func MemAvailable(meminfo string) (int64, error) {
 		return 0, err
 	}
 	defer f.Close()
+	free := int64(-1)
 	s := bufio.NewScanner(f)
 	for s.Scan() {
-		if rest, ok := strings.CutPrefix(s.Text(), "MemAvailable:"); ok {
-			kb, err := strconv.ParseInt(strings.TrimSuffix(strings.TrimSpace(rest), " kB"), 10, 64)
-			if err != nil {
-				return 0, err
+		line := s.Text()
+		if rest, ok := strings.CutPrefix(line, "MemAvailable:"); ok {
+			return meminfoBytes(rest)
+		}
+		if rest, ok := strings.CutPrefix(line, "MemFree:"); ok {
+			if b, err := meminfoBytes(rest); err == nil {
+				free = b
 			}
-			return kb * 1024, nil
 		}
 	}
-	return 0, errors.New("MemAvailable missing from " + meminfo)
+	if err := s.Err(); err != nil {
+		return 0, err
+	}
+	if free >= 0 {
+		return free, nil
+	}
+	return 0, errors.New("MemAvailable and MemFree missing from " + meminfo)
+}
+
+func meminfoBytes(rest string) (int64, error) {
+	kb, err := strconv.ParseInt(strings.TrimSuffix(strings.TrimSpace(rest), " kB"), 10, 64)
+	if err != nil {
+		return 0, err
+	}
+	return kb * 1024, nil
 }
 
 func FitVMs(want int, podMax, perVM, reserve int64) int {
