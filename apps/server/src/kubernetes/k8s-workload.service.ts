@@ -2164,17 +2164,22 @@ export class K8sWorkloadService {
             }
           });
 
-          const priorPublic = snapshotPublicPortState(
-            await this.prisma.servicePort.findMany({
-              where: { serviceId: serviceRecord.id },
-              select: {
-                port: true,
-                protocol: true,
-                publicEnabled: true,
-                publicPort: true,
-                preserveClientIp: true
-              }
-            })
+          const priorRows = await this.prisma.servicePort.findMany({
+            where: { serviceId: serviceRecord.id },
+            select: {
+              port: true,
+              protocol: true,
+              publicEnabled: true,
+              publicPort: true,
+              reservedPublicPort: true,
+              preserveClientIp: true
+            }
+          });
+          const priorPublic = snapshotPublicPortState(priorRows);
+          const priorPrivate = new Map(
+            priorRows
+              .filter((row) => !row.publicEnabled)
+              .map((row) => [publicPortKey(row.port, row.protocol), row])
           );
 
           await this.prisma.servicePort.deleteMany({
@@ -2183,7 +2188,9 @@ export class K8sWorkloadService {
 
           await this.prisma.servicePort.createMany({
             data: sanitizedServicePorts.map((port) => {
-              const prior = priorPublic.get(publicPortKey(port.servicePort, port.protocol));
+              const key = publicPortKey(port.servicePort, port.protocol);
+              const prior = priorPublic.get(key);
+              const parked = priorPrivate.get(key);
               return {
                 serviceId: serviceRecord.id,
                 name: port.name,
@@ -2194,7 +2201,10 @@ export class K8sWorkloadService {
                   port.nodePort !== undefined && port.nodePort !== null ? port.nodePort : null,
                 publicEnabled: prior ? prior.publicEnabled : false,
                 publicPort: prior ? prior.publicPort : null,
-                preserveClientIp: prior ? prior.preserveClientIp : false
+                reservedPublicPort: prior ? null : (parked?.reservedPublicPort ?? null),
+                preserveClientIp: prior
+                  ? prior.preserveClientIp
+                  : (parked?.preserveClientIp ?? false)
               };
             })
           });

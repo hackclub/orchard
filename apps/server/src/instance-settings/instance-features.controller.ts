@@ -33,6 +33,7 @@ export class InstanceFeaturesController {
       fastBuilderRouting: (await this.settings.getFastBuilderRoutingState()).value,
       publicPortKeep: await this.settings.isPublicPortKeepEnabled(),
       publicPortChoice: await this.settings.isPublicPortChoiceEnabled(),
+      publicPortClientIp: await this.settings.isPublicPortClientIpEnabled(),
       publicPortRange: await this.settings.getPublicPortRange(),
       devices: deviceClasses().map(({ resource, label, max }) => ({ resource, label, max }))
     };

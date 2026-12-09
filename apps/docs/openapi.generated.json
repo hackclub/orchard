@@ -19814,6 +19814,10 @@
                   "port": {
                     "description": "Public port number to use. Only accepted when the instance lets people choose port numbers, and must be inside its allowed range (instance features publicPortRange). Leave it out for a free port, or, when the instance keeps port numbers, the number this port had when it was last public.",
                     "type": "integer"
+                  },
+                  "preserveClientIp": {
+                    "description": "Let the app see the real client address (externalTrafficPolicy Local). Only accepted when the instance allows it (instance features publicPortClientIp). On a port that is already public it switches the setting in place. Leave it out to keep the current setting.",
+                    "type": "boolean"
                   }
                 },
                 "type": "object"
@@ -19839,6 +19843,9 @@
                     },
                     "port": {
                       "type": "number"
+                    },
+                    "preserveClientIp": {
+                      "type": "boolean"
                     },
                     "previousPort": {
                       "type": "number"

@@ -686,7 +686,8 @@ export class TemplatesService implements OnModuleInit, OnModuleDestroy {
                 userData,
                 {
                   preserveClientIp:
-                    want.preserveClientIp === true || want.preserveClientIp === 'true'
+                    (want.preserveClientIp === true || want.preserveClientIp === 'true') &&
+                    (await this.deployments.publicPortClientIpAllowed())
                 }
               );
               if (!('publicPort' in published)) {

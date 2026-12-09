@@ -1086,6 +1086,12 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
         .optional()
         .describe(
           'Public port number to use. Only accepted when the instance lets people choose port numbers, and must be inside its allowed range (instance features publicPortRange). Leave it out for a free port, or, when the instance keeps port numbers, the number this port had when it was last public.'
+        ),
+      preserveClientIp: z
+        .boolean()
+        .optional()
+        .describe(
+          'Let the app see the real client address (externalTrafficPolicy Local). Only accepted when the instance allows it (instance features publicPortClientIp). On a port that is already public it switches the setting in place. Leave it out to keep the current setting.'
         )
     }),
     response: z
@@ -1099,7 +1105,8 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
           .boolean()
           .optional()
           .describe('The number this port had before was taken, so it got a new one'),
-        previousPort: z.number().optional()
+        previousPort: z.number().optional(),
+        preserveClientIp: z.boolean().optional()
       })
       .passthrough()
   },
