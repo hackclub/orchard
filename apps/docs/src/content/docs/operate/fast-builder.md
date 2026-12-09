@@ -30,7 +30,7 @@ The command does these steps:
 2. It reads the memory, CPUs and free disk space of the server, and sizes the fast builder to fit. The next section shows how.
 3. It points the fast builder at the registry that your builds already push to.
 4. It labels this node `orchard-fc-builder=true`, so that the fast builder runs on it.
-5. It sets the routing to **All builds**, so that every app uses the fast builder unless its own settings say otherwise.
+5. The first time, it sets the routing to **All builds**, so that every app uses the fast builder unless its own settings say otherwise.
 6. With `--apply`, it upgrades Orchard. Without `--apply`, run `sudo orchardctl update` when you are ready.
 
 The first build of each app starts a new VM and fills an empty cache, so it is not faster than the standard builder. The builds after it are.
@@ -54,7 +54,9 @@ To see what is set and whether the fast builder is running, run `sudo orchardctl
 
 Each VM also uses about 1.5 GiB more than its memory setting, for Firecracker and the cache disk.
 
-Free memory is the memory that Orchard and your apps are not using when you run `enable`. If `enable` cannot fit one VM in it, it stops and tells you how much memory it needs. If your apps use more memory later, fewer VMs can start. `sudo orchardctl fast-builder status` shows whether a new VM can start now.
+Free memory is the memory that Orchard and your apps are not using when you run `enable`. Memory that the fast builder's own running VMs hold counts as free, so running `enable` again right after a build sizes the same as before. If `enable` cannot fit one VM in it, it stops and tells you how much memory it needs. If your apps use more memory later, fewer VMs can start. `sudo orchardctl fast-builder status` shows whether a new VM can start now.
+
+On an old kernel that does not report `MemAvailable` in `/proc/meminfo`, `enable` counts only `MemFree`, which leaves out cache the kernel could free, so it sizes low. The fast builder then cannot check free memory before it starts a VM either, so keep `--max-vms` to what fits next to your apps.
 
 Without limits, the fast builder still cannot use up the server:
 
@@ -69,7 +71,11 @@ sudo orchardctl fast-builder enable --cpu-limit 8 --memory-limit 32Gi --apply
 
 ## Change the sizes
 
-Run `enable` again with the flags that you want to change. Values without a flag are chosen again from the server, except the disk for all build caches and its StorageClass. Kubernetes cannot change those after the disk exists, so `enable` keeps them. To change them, turn the fast builder off with `--apply`, which deletes the caches, then run `enable` with `--storage-size` or `--storage-class`.
+Run `enable` again with the flags that you want to change. VM sizes without a flag are chosen again from the server. The routing and the resource limits keep what is set unless you pass the flag. To remove a limit, pass `--cpu-limit none` or `--memory-limit none`.
+
+The disk for all build caches and its StorageClass also stay. Kubernetes cannot change those after the disk exists. To change them, turn the fast builder off with `--apply`, which deletes the caches, then run `enable` with `--storage-size` or `--storage-class`.
+
+Deploying a change restarts the fast builder, which stops any build that runs on it at that moment. When nothing changes, `enable` writes nothing and `--apply` deploys nothing.
 
 ```bash
 sudo orchardctl fast-builder enable --memory 8Gi --max-vms 2 --apply
@@ -94,7 +100,9 @@ The routing decides which builds use the fast builder. To change it, go to **Ins
 | Off                   | Every build uses the standard builder, including apps that turned the fast builder on.        |
 | PostHog flag          | Apps set to **Auto** follow the `firecracker-builder` feature flag.                           |
 
-`orchardctl fast-builder enable` sets **All builds**. To start with another one, add `--routing per_app`, `--routing off` or `--routing flag`. A choice in **Instance admin** replaces it.
+`orchardctl fast-builder enable` sets **All builds** the first time, and keeps the routing after that. To set another one, add `--routing per_app`, `--routing off` or `--routing flag`.
+
+A choice in **Instance admin** overrides `--routing`. To go back to the routing from `enable`, select **Use the default** there. `sudo orchardctl fast-builder status` shows the routing in effect.
 
 Each app can also choose for itself. In the app, go to **Settings** > **Source & build** > **Fast builder** and select **Auto**, **On** or **Off**. **Auto** follows the routing.
 
@@ -150,6 +158,10 @@ kubectl label node <node> orchard-fc-builder=true
 
 **Builds still use the standard builder.** Check the routing in **Instance admin** > **Configuration** > **Fast builder**, and the app's own setting. If the build log says "The fast builder is unavailable right now", no fast builder host took the build: check that the fast builder pod is ready, and read its log.
 
-**`status` says "new VM right now: no", or the fast builder log says "node memory low ... refusing new VMs".** Starting another VM would leave less free memory than `fcBuilder.vm.minNodeFreeMiB`, so builds that cannot use a running VM go to the standard builder. Run `enable` again to size the fast builder to the memory that is free now, or lower `--memory`, or lower `--min-free` if your apps can spare the memory.
+**`status` says "new VM right now: no", or the fast builder log says "node memory low ... refusing new VMs".** Starting another VM would leave less free memory than `fcBuilder.vm.minNodeFreeMiB`, so builds that cannot use a running VM go to the standard builder.
+
+Each VM stays up for 5 minutes after its last build (`fcBuilder.vm.idleSeconds`), and builds of the same app reuse it. While VMs are up, they hold memory, so "no" right after builds is expected. `status` says how much memory the running VMs hold and whether a new VM fits once they stop. If it fits, there is nothing to change.
+
+If a new VM does not fit even with no VMs running, your apps use more memory than when you ran `enable`. Run `enable` again to size the fast builder to the memory that is free now, or lower `--memory`, or lower `--min-free` if your apps can spare the memory.
 
 **Pushes fail.** Check `fcBuilder.registry.upstream` and `fcBuilder.registryEgress`. They must name the registry that your standard builds push to. Run `sudo kubectl -n orchard-fc-builders logs statefulset/fc-builder --tail=50` to see the error.

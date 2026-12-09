@@ -80,6 +80,9 @@ func TestSizeFastBuilder(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.facts.AvailableMiB == 0 {
+				tc.facts.AvailableMiB = tc.facts.MemoryMiB
+			}
 			got, err := sizeFastBuilder(tc.facts, tc.over)
 			if err != nil {
 				t.Fatal(err)
@@ -103,6 +106,9 @@ func TestSizeFastBuilderRefusesAMachineTooSmallForOneVM(t *testing.T) {
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
+			if tc.facts.AvailableMiB == 0 {
+				tc.facts.AvailableMiB = tc.facts.MemoryMiB
+			}
 			_, err := sizeFastBuilder(tc.facts, tc.over)
 			if err == nil {
 				t.Fatal("one VM can't fit in the free memory with these sizes; this should refuse")
@@ -130,7 +136,7 @@ func TestParseFastBuilderFlags(t *testing.T) {
 	if o.StorageClass == nil || *o.StorageClass != "" {
 		t.Fatal("an explicit empty --storage-class means the cluster default and must be kept apart from no flag")
 	}
-	if o.CPULimit != "8" || o.MemoryLimitMiB != 32768 || o.Routing != "per_app" {
+	if o.CPULimit == nil || *o.CPULimit != "8" || o.MemoryLimitMiB == nil || *o.MemoryLimitMiB != 32768 || o.Routing != "per_app" {
 		t.Fatalf("got %+v", o)
 	}
 
@@ -138,8 +144,16 @@ func TestParseFastBuilderFlags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if defaults.Routing != "all" || defaults.StorageClass != nil {
-		t.Fatalf("got %+v", defaults)
+	if defaults.Routing != "" || defaults.StorageClass != nil || defaults.CPULimit != nil || defaults.MemoryLimitMiB != nil {
+		t.Fatalf("no flag must read as unset so a rerun keeps what is there, got %+v", defaults)
+	}
+
+	cleared, err := parseFastBuilderFlags([]string{"--cpu-limit", "none", "--memory-limit", "none"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cleared.CPULimit == nil || *cleared.CPULimit != "" || cleared.MemoryLimitMiB == nil || *cleared.MemoryLimitMiB != 0 {
+		t.Fatalf("none clears a limit, got %+v", cleared)
 	}
 
 	for _, bad := range [][]string{
@@ -149,6 +163,7 @@ func TestParseFastBuilderFlags(t *testing.T) {
 		{"--vcpus", "0"},
 		{"--max-vm", "3"},
 		{"--memory"},
+		{"--cpu-limit", ""},
 	} {
 		if _, err := parseFastBuilderFlags(bad); err == nil {
 			t.Fatalf("%v should be refused", bad)
@@ -200,6 +215,7 @@ type fcFixture struct {
 	host   fcHost
 	values string
 	calls  *[]string
+	dir    string
 }
 
 func newFCFixture(t *testing.T, body string, memKiB int, cores int, freeGiB uint64) fcFixture {
@@ -223,10 +239,12 @@ func newFCFixture(t *testing.T, body string, memKiB int, cores int, freeGiB uint
 		c:      &cli.Context{Env: cli.Env{Values: valuesPath, Namespace: "orchard"}, Stdout: out, Stderr: out},
 		values: valuesPath,
 		calls:  calls,
+		dir:    dir,
 		host: fcHost{
 			KVM:               write("kvm", ""),
 			CgroupControllers: write("cgroup.controllers", "cpu memory\n"),
-			Meminfo:           write("meminfo", "MemTotal:       "+strconv.Itoa(memKiB)+" kB\nMemFree: 1 kB\n"),
+			Meminfo:           write("meminfo", "MemTotal:       "+strconv.Itoa(memKiB)+" kB\nMemFree: 1 kB\nMemAvailable:   "+strconv.Itoa(memKiB)+" kB\n"),
+			Proc:              filepath.Join(dir, "proc"),
 			StorageDirs:       []string{filepath.Join(dir, "missing"), storage},
 			Cores:             func() int { return cores },
 			FreeDisk:          func(string) (uint64, bool) { return freeGiB << 30, true },
@@ -243,6 +261,28 @@ func newFCFixture(t *testing.T, body string, memKiB int, cores int, freeGiB uint
 	}
 }
 
+func (f fcFixture) meminfo(t *testing.T, body string) {
+	t.Helper()
+	if err := os.WriteFile(f.host.Meminfo, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (f fcFixture) process(t *testing.T, pid int, comm string, rssKiB int) {
+	t.Helper()
+	dir := filepath.Join(f.host.Proc, strconv.Itoa(pid))
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "comm"), []byte(comm+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	status := "Name:\t" + comm + "\nVmPeak:\t 99999999 kB\nVmRSS:\t  " + strconv.Itoa(rssKiB) + " kB\n"
+	if err := os.WriteFile(filepath.Join(dir, "status"), []byte(status), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func (f fcFixture) load(t *testing.T) *cli.Values {
 	t.Helper()
 	values, err := cli.LoadValues(f.values)
@@ -254,7 +294,7 @@ func (f fcFixture) load(t *testing.T) *cli.Values {
 
 func TestEnableFastBuilderWritesValuesSizedToTheHost(t *testing.T) {
 	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
-	if err := enableFastBuilder(f.c, f.host, nil); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, nil); err != nil {
 		t.Fatal(err)
 	}
 	values := f.load(t)
@@ -309,7 +349,7 @@ func TestEnableFastBuilderFlagsOverride(t *testing.T) {
 		"--cache-size", "30", "--storage-size", "120Gi", "--storage-class", "fast-ssd",
 		"--memory-limit", "16Gi", "--routing", "flag",
 	}
-	if err := enableFastBuilder(f.c, f.host, args); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, args); err != nil {
 		t.Fatal(err)
 	}
 	values := f.load(t)
@@ -334,7 +374,7 @@ func TestEnableFastBuilderFlagsOverride(t *testing.T) {
 func TestEnableFastBuilderUsesHTTPSForARegistryNotListedAsHTTP(t *testing.T) {
 	body := "builders:\n  harbor:\n    hosts: [registry.example.com]\n"
 	f := newFCFixture(t, body, 16*1024*1024, 8, 500)
-	if err := enableFastBuilder(f.c, f.host, nil); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, nil); err != nil {
 		t.Fatal(err)
 	}
 	values := f.load(t)
@@ -352,7 +392,7 @@ func TestEnableFastBuilderUsesHTTPSForARegistryNotListedAsHTTP(t *testing.T) {
 func TestEnableFastBuilderLeavesUpstreamAloneWithoutHarborHosts(t *testing.T) {
 	body := "fcBuilder:\n  registry:\n    upstream: http://mine.example:5000\n"
 	f := newFCFixture(t, body, 16*1024*1024, 8, 500)
-	if err := enableFastBuilder(f.c, f.host, nil); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, nil); err != nil {
 		t.Fatal(err)
 	}
 	if got := f.load(t).Get("fcBuilder.registry.upstream"); got != "http://mine.example:5000" {
@@ -362,11 +402,11 @@ func TestEnableFastBuilderLeavesUpstreamAloneWithoutHarborHosts(t *testing.T) {
 
 func TestEnableFastBuilderKeepsTheCacheVolumeOnRerun(t *testing.T) {
 	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
-	if err := enableFastBuilder(f.c, f.host, nil); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, nil); err != nil {
 		t.Fatal(err)
 	}
 	f.host.FreeDisk = func(string) (uint64, bool) { return 100 << 30, true }
-	if err := enableFastBuilder(f.c, f.host, []string{"--memory", "2Gi"}); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, []string{"--memory", "2Gi"}); err != nil {
 		t.Fatal(err)
 	}
 	values := f.load(t)
@@ -380,7 +420,7 @@ func TestEnableFastBuilderKeepsTheCacheVolumeOnRerun(t *testing.T) {
 		t.Fatalf("smaller VMs fit more of them, got %v", got)
 	}
 
-	if err := enableFastBuilder(f.c, f.host, []string{"--storage-size", "300"}); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, []string{"--storage-size", "300"}); err != nil {
 		t.Fatal(err)
 	}
 	if got := f.load(t).Get("fcBuilder.storage.size"); got != "300Gi" {
@@ -391,14 +431,14 @@ func TestEnableFastBuilderKeepsTheCacheVolumeOnRerun(t *testing.T) {
 func TestEnableFastBuilderRefusesWithoutKVMOrCgroupV2(t *testing.T) {
 	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
 	f.host.KVM = filepath.Join(t.TempDir(), "kvm")
-	err := enableFastBuilder(f.c, f.host, nil)
+	_, err := enableFastBuilder(f.c, f.host, nil)
 	if err == nil || !strings.Contains(err.Error(), "doesn't exist") {
 		t.Fatalf("got %v", err)
 	}
 
 	f = newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
 	f.host.CgroupControllers = filepath.Join(t.TempDir(), "cgroup.controllers")
-	err = enableFastBuilder(f.c, f.host, nil)
+	_, err = enableFastBuilder(f.c, f.host, nil)
 	if err == nil || !strings.Contains(err.Error(), "cgroup v2") {
 		t.Fatalf("got %v", err)
 	}
@@ -412,20 +452,20 @@ func TestEnableFastBuilderRefusesWithoutKVMOrCgroupV2(t *testing.T) {
 
 func TestEnableFastBuilderRefusesASmallMachineBeforeChangingAnything(t *testing.T) {
 	f := newFCFixture(t, installerValues, 4*1024*1024, 2, 100)
-	if err := enableFastBuilder(f.c, f.host, nil); err == nil {
+	if _, err := enableFastBuilder(f.c, f.host, nil); err == nil {
 		t.Fatal("4 GiB can't hold one VM with the defaults")
 	}
 	if len(*f.calls) != 0 || f.load(t).Get("fcBuilder") != nil {
 		t.Fatal("a refusal must not label the node or write values")
 	}
-	if err := enableFastBuilder(f.c, f.host, []string{"--memory", "1024", "--min-free", "1Gi"}); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, []string{"--memory", "1024", "--min-free", "1Gi"}); err != nil {
 		t.Fatalf("overrides that fit should be accepted: %v", err)
 	}
 }
 
 func TestEnableFastBuilderRefusesAMemoryLimitThatHoldsNoVM(t *testing.T) {
 	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
-	err := enableFastBuilder(f.c, f.host, []string{"--memory-limit", "4Gi"})
+	_, err := enableFastBuilder(f.c, f.host, []string{"--memory-limit", "4Gi"})
 	if err == nil || !strings.Contains(err.Error(), "--memory-limit") {
 		t.Fatalf("fc-host exits when its limit can't hold one VM; got %v", err)
 	}
@@ -433,7 +473,7 @@ func TestEnableFastBuilderRefusesAMemoryLimitThatHoldsNoVM(t *testing.T) {
 
 func TestDisableFastBuilderKeepsTheSizes(t *testing.T) {
 	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
-	if err := enableFastBuilder(f.c, f.host, nil); err != nil {
+	if _, err := enableFastBuilder(f.c, f.host, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := disableFastBuilder(f.c); err != nil {
@@ -472,13 +512,227 @@ func TestFastBuilderIsRegistered(t *testing.T) {
 }
 
 func TestVMRoomLine(t *testing.T) {
-	if got := vmRoomLine(5235, 2048, 2048); !strings.Contains(got, "no (5235 MiB free, a VM needs 5632 MiB)") {
+	free := func(mib int) fcMemNow {
+		return fcMemNow{AvailableMiB: mib, Source: fcMemAvailable, IdleSeconds: 300}
+	}
+	if got := vmRoomLine(free(5235), 2048, 2048); !strings.Contains(got, "no (5235 MiB free, a VM needs 5632 MiB)") || !strings.Contains(got, "Run enable again") {
 		t.Fatalf("the box this was found on should say no, got %q", got)
 	}
-	if got := vmRoomLine(5235, 2048, 1162); !strings.HasPrefix(got, "new VM right now: yes") {
+	if got := vmRoomLine(free(5235), 2048, 1162); !strings.HasPrefix(got, "new VM right now: yes") {
 		t.Fatalf("after resizing it should say yes, got %q", got)
 	}
-	if got := vmRoomLine(0, 2048, 1162); got != "new VM right now: unknown" {
+	if got := vmRoomLine(fcMemNow{}, 2048, 1162); got != "new VM right now: unknown" {
 		t.Fatalf("got %q", got)
+	}
+
+	warm := free(2000)
+	warm.HeldVMs, warm.HeldMiB = 1, 3500
+	got := vmRoomLine(warm, 2048, 1162)
+	if !strings.Contains(got, "1 fast builder VM holds 3500 MiB") || !strings.Contains(got, "5 minutes") || !strings.Contains(got, "nothing to change") {
+		t.Fatalf("a warm VM holding the memory is expected and must not send anyone to resize, got %q", got)
+	}
+	if strings.Contains(got, "Run enable again") {
+		t.Fatalf("resizing while a VM is warm would shrink the builder for nothing, got %q", got)
+	}
+
+	tight := free(500)
+	tight.HeldVMs, tight.HeldMiB = 2, 1000
+	if got := vmRoomLine(tight, 2048, 1162); !strings.Contains(got, "Even with them stopped") {
+		t.Fatalf("got %q", got)
+	}
+
+	if got := vmRoomLine(fcMemNow{AvailableMiB: 9000, Source: fcMemFree}, 2048, 1162); !strings.Contains(got, "doesn't report MemAvailable") || !strings.Contains(got, "unknown") {
+		t.Fatalf("without MemAvailable the runtime check can't hold VMs back and status must say so, got %q", got)
+	}
+}
+
+func TestSizeFastBuilderCountsItsOwnVMsAsFree(t *testing.T) {
+	idle := fcFacts{MemoryMiB: 16384, AvailableMiB: 14000, Cores: 8, FreeDiskGiB: 500}
+	want, err := sizeFastBuilder(idle, fcSizing{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	warm := idle
+	warm.AvailableMiB, warm.HeldVMs, warm.HeldMiB = 8500, 2, 5500
+	got, err := sizeFastBuilder(warm, fcSizing{})
+	if err != nil {
+		t.Fatalf("warm VMs must not make enable refuse: %v", err)
+	}
+	if got != want {
+		t.Fatalf("warm VMs changed the sizing: got %+v want %+v", got, want)
+	}
+
+	if _, err := sizeFastBuilder(fcFacts{MemoryMiB: 16384, AvailableMiB: 0, Cores: 8, FreeDiskGiB: 500}, fcSizing{}); err == nil {
+		t.Fatal("no free memory is no free memory, not the whole machine")
+	}
+}
+
+func TestFastBuilderVMMemoryReadsOnlyFirecracker(t *testing.T) {
+	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
+	if vms, mib := fastBuilderVMMemory(f.host.Proc); vms != 0 || mib != 0 {
+		t.Fatalf("a missing proc dir holds nothing, got %d %d", vms, mib)
+	}
+	f.process(t, 101, "firecracker", 2048*1024)
+	f.process(t, 102, "firecracker", 1024*1024)
+	f.process(t, 103, "postgres", 4096*1024)
+	if err := os.MkdirAll(filepath.Join(f.host.Proc, "self"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if vms, mib := fastBuilderVMMemory(f.host.Proc); vms != 2 || mib != 3072 {
+		t.Fatalf("got %d VMs holding %d MiB", vms, mib)
+	}
+}
+
+func TestEnableFastBuilderRerunWithWarmVMsChangesNothing(t *testing.T) {
+	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
+	f.meminfo(t, "MemTotal: 16777216 kB\nMemFree: 1 kB\nMemAvailable: 14336000 kB\n")
+	if changed, err := enableFastBuilder(f.c, f.host, nil); err != nil || !changed {
+		t.Fatalf("first enable should write, got %v %v", changed, err)
+	}
+	first, err := os.ReadFile(f.values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(f.values)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	f.meminfo(t, "MemTotal: 16777216 kB\nMemFree: 1 kB\nMemAvailable: 8704000 kB\n")
+	f.process(t, 4242, "firecracker", 5632000)
+	changed, err := enableFastBuilder(f.c, f.host, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if changed {
+		t.Fatal("a rerun while a VM is warm must size the same, or --apply restarts the pod and kills the build")
+	}
+	again, err := os.ReadFile(f.values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(again) != string(first) {
+		t.Fatalf("the values file changed:\n%s\nvs\n%s", first, again)
+	}
+	if after, _ := os.Stat(f.values); !after.ModTime().Equal(info.ModTime()) {
+		t.Fatal("an unchanged plan must not rewrite the file")
+	}
+}
+
+func TestEnableFastBuilderKeepsRoutingAndLimitsOnRerun(t *testing.T) {
+	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
+	if _, err := enableFastBuilder(f.c, f.host, []string{"--routing", "per_app", "--cpu-limit", "8", "--memory-limit", "32Gi"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := enableFastBuilder(f.c, f.host, []string{"--memory", "2Gi"}); err != nil {
+		t.Fatal(err)
+	}
+	values := f.load(t)
+	if got := values.Get("fcBuilder.routing"); got != "per_app" {
+		t.Fatalf("a rerun without --routing must keep it, got %v", got)
+	}
+	if got := values.Get("fcBuilder.resources.limits"); !reflect.DeepEqual(got, map[string]any{"cpu": "8", "memory": "32Gi"}) {
+		t.Fatalf("a rerun without limit flags must keep them, got %#v", got)
+	}
+
+	if _, err := enableFastBuilder(f.c, f.host, []string{"--cpu-limit", "none"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.load(t).Get("fcBuilder.resources.limits"); !reflect.DeepEqual(got, map[string]any{"cpu": nil, "memory": "32Gi"}) {
+		t.Fatalf("--cpu-limit none drops only the CPU limit, got %#v", got)
+	}
+	if _, err := enableFastBuilder(f.c, f.host, []string{"--memory-limit", "none", "--routing", "all"}); err != nil {
+		t.Fatal(err)
+	}
+	values = f.load(t)
+	if got := values.Get("fcBuilder.resources"); got.(map[string]any)["limits"] != nil {
+		t.Fatalf("no limits left must write null so helm drops the chart default, got %#v", got)
+	}
+	if got := values.Get("fcBuilder.routing"); got != "all" {
+		t.Fatalf("an explicit --routing still wins, got %v", got)
+	}
+}
+
+func TestEnableFastBuilderChecksAKeptMemoryLimit(t *testing.T) {
+	body := installerValues + "fcBuilder:\n  resources:\n    limits:\n      memory: 4Gi\n"
+	f := newFCFixture(t, body, 16*1024*1024, 8, 500)
+	_, err := enableFastBuilder(f.c, f.host, nil)
+	if err == nil || !strings.Contains(err.Error(), "4Gi can't hold one") {
+		t.Fatalf("a kept limit too small for the new VM size must be refused like a flag, got %v", err)
+	}
+	f = newFCFixture(t, installerValues+"fcBuilder:\n  resources:\n    limits:\n      memory: \"68719476736\"\n", 16*1024*1024, 8, 500)
+	if _, err := enableFastBuilder(f.c, f.host, nil); err != nil {
+		t.Fatalf("a limit in plain bytes is 64Gi and fits, got %v", err)
+	}
+	if got := f.load(t).Get("fcBuilder.resources.limits.memory"); got != "68719476736" {
+		t.Fatalf("the kept limit is written back as it was, got %#v", got)
+	}
+}
+
+func TestEnableFastBuilderWithoutMemAvailable(t *testing.T) {
+	f := newFCFixture(t, installerValues, 16*1024*1024, 8, 500)
+	f.meminfo(t, "MemTotal: 16777216 kB\nMemFree: 1 kB\n")
+	_, err := enableFastBuilder(f.c, f.host, nil)
+	if err == nil || !strings.Contains(err.Error(), "MemFree") {
+		t.Fatalf("without MemAvailable, sizing must use MemFree and refuse when that is too little, got %v", err)
+	}
+	if f.load(t).Get("fcBuilder") != nil {
+		t.Fatal("a refusal must not write values")
+	}
+
+	f.meminfo(t, "MemTotal: 16777216 kB\nMemFree: 8388608 kB\n")
+	if _, err := enableFastBuilder(f.c, f.host, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.load(t).Get("fcBuilder.vm.maxVms"); got != 1 {
+		t.Fatalf("8 GiB in MemFree fits one VM, not what the whole machine would, got %v", got)
+	}
+
+	f.meminfo(t, "MemTotal: 16777216 kB\n")
+	if _, err := enableFastBuilder(f.c, f.host, nil); err == nil || !strings.Contains(err.Error(), "neither MemAvailable nor MemFree") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestRoutingInEffect(t *testing.T) {
+	values, err := cli.ParseValues([]byte("fcBuilder:\n  routing: all\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := routingInEffect(values, routingLookup{Known: true}); got != "all" {
+		t.Fatalf("got %q", got)
+	}
+	if got := routingInEffect(values, routingLookup{Known: true, Value: "off"}); !strings.HasPrefix(got, "off, picked in Instance admin") || !strings.Contains(got, "(all)") {
+		t.Fatalf("a stored choice is what runs, got %q", got)
+	}
+	if got := routingInEffect(values, routingLookup{}); !strings.HasPrefix(got, "all, unless Instance admin") {
+		t.Fatalf("an unreadable database must say the admin panel may override it, got %q", got)
+	}
+	empty, _ := cli.ParseValues([]byte("{}"))
+	if got := routingInEffect(empty, routingLookup{Known: true}); got != "flag" {
+		t.Fatalf("no chart routing is the server's flag default, got %q", got)
+	}
+}
+
+func TestStoredFastBuilderRouting(t *testing.T) {
+	values, _ := cli.ParseValues([]byte("{}"))
+	var calls []string
+	h := fcHost{Capture: func(name string, args ...string) (string, error) {
+		call := name + " " + strings.Join(args, " ")
+		calls = append(calls, call)
+		switch {
+		case strings.Contains(call, "get pod") && strings.Contains(call, "instanceRole=primary"):
+			return "orchard-db-1", nil
+		case strings.Contains(call, "exec orchard-db-1") && strings.Contains(call, "fast_builder_routing"):
+			return "per-app\n", nil
+		}
+		return "", os.ErrNotExist
+	}}
+	if got := storedFastBuilderRouting(h, "orchard", values); got != (routingLookup{Value: "per_app", Known: true}) {
+		t.Fatalf("got %+v, calls %v", got, calls)
+	}
+	h.Capture = func(string, ...string) (string, error) { return "", os.ErrNotExist }
+	if got := storedFastBuilderRouting(h, "orchard", values); got.Known {
+		t.Fatalf("no database pod is unknown, got %+v", got)
 	}
 }

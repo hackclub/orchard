@@ -1,16 +1,19 @@
 package commands
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/hackclub/orchard/orchardctl/internal/cli"
+	"gopkg.in/yaml.v3"
 )
 
 const (
@@ -21,6 +24,11 @@ const (
 	fcRequestCPU      = "250m"
 	fcRequestMemory   = "256Mi"
 	fcDefaultRouting  = "all"
+	fcServerFallback  = "flag"
+	fcRoutingKey      = "fast_builder_routing"
+	fcIdleSeconds     = 300
+	fcMemFree         = "MemFree"
+	fcMemAvailable    = "MemAvailable"
 	fcStorageSizePath = "fcBuilder.storage.size"
 	fcStorageClass    = "fcBuilder.storage.storageClass"
 )
@@ -35,6 +43,9 @@ var fcEnableFlags = []string{
 type fcFacts struct {
 	MemoryMiB    int
 	AvailableMiB int
+	FreeSource   string
+	HeldVMs      int
+	HeldMiB      int
 	Cores        int
 	FreeDiskGiB  int
 }
@@ -51,8 +62,8 @@ type fcSizing struct {
 type fcOptions struct {
 	Overrides      fcSizing
 	StorageClass   *string
-	CPULimit       string
-	MemoryLimitMiB int
+	CPULimit       *string
+	MemoryLimitMiB *int
 	Routing        string
 	Node           string
 }
@@ -61,6 +72,7 @@ type fcHost struct {
 	KVM               string
 	CgroupControllers string
 	Meminfo           string
+	Proc              string
 	StorageDirs       []string
 	Cores             func() int
 	FreeDisk          func(string) (uint64, bool)
@@ -74,6 +86,7 @@ func realFCHost(c *cli.Context) fcHost {
 		KVM:               "/dev/kvm",
 		CgroupControllers: "/sys/fs/cgroup/cgroup.controllers",
 		Meminfo:           "/proc/meminfo",
+		Proc:              "/proc",
 		StorageDirs:       []string{"/var/lib/rancher/k3s/storage", "/var/lib/rancher", "/"},
 		Cores:             runtime.NumCPU,
 		FreeDisk: func(path string) (uint64, bool) {
@@ -94,8 +107,8 @@ func orDefault(override, computed int) int {
 }
 
 func sizeFastBuilder(f fcFacts, o fcSizing) (fcSizing, error) {
-	available := f.AvailableMiB
-	if available <= 0 || available > f.MemoryMiB {
+	available := max(f.AvailableMiB, 0) + max(f.HeldMiB, 0)
+	if available > f.MemoryMiB {
 		available = f.MemoryMiB
 	}
 	s := fcSizing{
@@ -108,10 +121,17 @@ func sizeFastBuilder(f fcFacts, o fcSizing) (fcSizing, error) {
 	s.CacheGiB = orDefault(o.CacheGiB, clamp(s.StorageGiB/4, 10, 50))
 	perVM := s.MemoryMiB + fcVMOverheadMiB
 	if need := s.MinFreeMiB + perVM; available < need {
-		return s, fmt.Errorf("this machine has %d MiB of memory free right now (%d MiB in total), and the fast builder needs %d MiB free to start one VM: "+
+		counted := ""
+		if f.HeldMiB > 0 {
+			counted = fmt.Sprintf(", counting the %d MiB the fast builder's own VMs hold", f.HeldMiB)
+		}
+		if f.FreeSource == fcMemFree {
+			counted += ", read from MemFree because this kernel doesn't report MemAvailable"
+		}
+		return s, fmt.Errorf("this machine has %d MiB of memory free right now (%d MiB in total%s), and the fast builder needs %d MiB free to start one VM: "+
 			"%d MiB kept free for apps, %d MiB for the VM and %d MiB for Firecracker and its cache disk. "+
 			"Free some memory or add more, or pass a smaller --memory and --min-free if your apps can spare it",
-			available, f.MemoryMiB, need, s.MinFreeMiB, s.MemoryMiB, fcVMOverheadMiB)
+			available, f.MemoryMiB, counted, need, s.MinFreeMiB, s.MemoryMiB, fcVMOverheadMiB)
 	}
 	s.MaxVMs = orDefault(o.MaxVMs, clamp(budget/perVM, 1, 6))
 	return s, nil
@@ -171,7 +191,7 @@ func positiveInt(raw string) (int, error) {
 }
 
 func parseFastBuilderFlags(args []string) (fcOptions, error) {
-	o := fcOptions{Routing: fcDefaultRouting}
+	o := fcOptions{}
 	for i := 0; i < len(args); i += 2 {
 		flag := args[i]
 		if !slices.Contains(fcEnableFlags, flag) {
@@ -192,7 +212,11 @@ func parseFastBuilderFlags(args []string) (fcOptions, error) {
 		case "--min-free":
 			o.Overrides.MinFreeMiB, err = parseMiB(value)
 		case "--memory-limit":
-			o.MemoryLimitMiB, err = parseMiB(value)
+			var mib int
+			if strings.TrimSpace(value) != "none" {
+				mib, err = parseMiB(value)
+			}
+			o.MemoryLimitMiB = &mib
 		case "--cache-size":
 			o.Overrides.CacheGiB, err = parseGiB(value)
 		case "--storage-size":
@@ -201,7 +225,13 @@ func parseFastBuilderFlags(args []string) (fcOptions, error) {
 			class := strings.TrimSpace(value)
 			o.StorageClass = &class
 		case "--cpu-limit":
-			o.CPULimit = strings.TrimSpace(value)
+			cpu := strings.TrimSpace(value)
+			if cpu == "none" {
+				cpu = ""
+			} else if cpu == "" {
+				err = fmt.Errorf("takes a CPU amount such as 8 or 500m, or none")
+			}
+			o.CPULimit = &cpu
 		case "--routing":
 			if !slices.Contains(fcRoutingModes, value) {
 				err = fmt.Errorf("takes one of %s, not %q", strings.Join(fcRoutingModes, ", "), value)
@@ -242,19 +272,86 @@ func fastBuilderPreflight(h fcHost) error {
 	return nil
 }
 
-func meminfoMiB(path, key string) int {
+func meminfoMiB(path, key string) (int, bool) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
-		return 0
+		return 0, false
 	}
 	for _, line := range strings.Split(string(raw), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) >= 2 && fields[0] == key {
-			kb, _ := strconv.Atoi(fields[1])
-			return kb / 1024
+			kb, err := strconv.Atoi(fields[1])
+			if err != nil {
+				return 0, false
+			}
+			return kb / 1024, true
 		}
 	}
-	return 0
+	return 0, false
+}
+
+func freeMemory(path string) (int, string) {
+	if mib, ok := meminfoMiB(path, fcMemAvailable+":"); ok {
+		return mib, fcMemAvailable
+	}
+	if mib, ok := meminfoMiB(path, fcMemFree+":"); ok {
+		return mib, fcMemFree
+	}
+	return 0, ""
+}
+
+func fastBuilderVMMemory(proc string) (vms, mib int) {
+	if proc == "" {
+		return 0, 0
+	}
+	entries, err := os.ReadDir(proc)
+	if err != nil {
+		return 0, 0
+	}
+	for _, e := range entries {
+		if _, err := strconv.Atoi(e.Name()); err != nil {
+			continue
+		}
+		comm, err := os.ReadFile(filepath.Join(proc, e.Name(), "comm"))
+		if err != nil || strings.TrimSpace(string(comm)) != "firecracker" {
+			continue
+		}
+		rss, ok := meminfoMiB(filepath.Join(proc, e.Name(), "status"), "VmRSS:")
+		if !ok {
+			continue
+		}
+		vms++
+		mib += rss
+	}
+	return vms, mib
+}
+
+type fcMemNow struct {
+	AvailableMiB int
+	Source       string
+	HeldVMs      int
+	HeldMiB      int
+	IdleSeconds  int
+}
+
+func readMemNow(h fcHost, values *cli.Values) fcMemNow {
+	m := fcMemNow{IdleSeconds: fcIdleSeconds}
+	m.AvailableMiB, m.Source = freeMemory(h.Meminfo)
+	m.HeldVMs, m.HeldMiB = fastBuilderVMMemory(h.Proc)
+	if idle := valueInt(values.Get("fcBuilder.vm.idleSeconds")); idle > 0 {
+		m.IdleSeconds = idle
+	}
+	return m
+}
+
+func idleText(seconds int) string {
+	if seconds%60 == 0 {
+		if seconds == 60 {
+			return "1 minute"
+		}
+		return fmt.Sprintf("%d minutes", seconds/60)
+	}
+	return fmt.Sprintf("%d seconds", seconds)
 }
 
 func valueInt(v any) int {
@@ -272,24 +369,40 @@ func valueInt(v any) int {
 	return 0
 }
 
-func vmRoomLine(availableMiB, memoryMiB, minFreeMiB int) string {
-	if availableMiB <= 0 || memoryMiB <= 0 {
+func vmRoomLine(m fcMemNow, memoryMiB, minFreeMiB int) string {
+	if m.Source == fcMemFree {
+		return "new VM right now: unknown. this kernel doesn't report MemAvailable, so the fast builder can't tell how much memory is free " +
+			"and never holds back a VM for low memory. Keep fcBuilder.vm.maxVms to what fits next to your apps"
+	}
+	if m.Source == "" || memoryMiB <= 0 {
 		return "new VM right now: unknown"
 	}
 	need := memoryMiB + fcVMOverheadMiB + minFreeMiB
-	if availableMiB >= need {
-		return fmt.Sprintf("new VM right now: yes (%d MiB free, a VM needs %d MiB)", availableMiB, need)
+	if m.AvailableMiB >= need {
+		return fmt.Sprintf("new VM right now: yes (%d MiB free, a VM needs %d MiB)", m.AvailableMiB, need)
 	}
-	return fmt.Sprintf("new VM right now: no (%d MiB free, a VM needs %d MiB), so builds that can't use a running VM go to the standard builder. "+
-		"Lower --memory or --min-free, or free some memory", availableMiB, need)
+	line := fmt.Sprintf("new VM right now: no (%d MiB free, a VM needs %d MiB), so builds that can't use a running VM go to the standard builder", m.AvailableMiB, need)
+	if m.HeldVMs > 0 {
+		vms := "VMs hold"
+		if m.HeldVMs == 1 {
+			vms = "VM holds"
+		}
+		line += fmt.Sprintf(". %d fast builder %s %d MiB; builds reuse them, and each stops after %s without a build", m.HeldVMs, vms, m.HeldMiB, idleText(m.IdleSeconds))
+		if m.AvailableMiB+m.HeldMiB >= need {
+			return line + ", so this clears on its own and there is nothing to change"
+		}
+		return line + ". Even with them stopped a new VM wouldn't fit: run enable again to size it to the memory free now, lower --memory or --min-free, or free some memory"
+	}
+	return line + ". Run enable again to size it to the memory free now, lower --memory or --min-free, or free some memory"
 }
 
 func readFastBuilderFacts(h fcHost) (fcFacts, string) {
 	facts := fcFacts{
-		MemoryMiB:    memTotalMiB(h.Meminfo),
-		AvailableMiB: meminfoMiB(h.Meminfo, "MemAvailable:"),
-		Cores:        h.Cores(),
+		MemoryMiB: memTotalMiB(h.Meminfo),
+		Cores:     h.Cores(),
 	}
+	facts.AvailableMiB, facts.FreeSource = freeMemory(h.Meminfo)
+	facts.HeldVMs, facts.HeldMiB = fastBuilderVMMemory(h.Proc)
 	for _, dir := range h.StorageDirs {
 		if _, err := os.Stat(dir); err != nil {
 			continue
@@ -353,22 +466,54 @@ func fastBuilderUpstream(values *cli.Values) string {
 	return "https://" + host
 }
 
-func fastBuilderResources(o fcOptions) map[string]any {
+func fastBuilderResources(p fcPlan) map[string]any {
 	resources := map[string]any{
 		"requests": map[string]any{"cpu": fcRequestCPU, "memory": fcRequestMemory},
 		"limits":   nil,
 	}
-	if o.CPULimit != "" || o.MemoryLimitMiB > 0 {
-		limits := map[string]any{"cpu": nil, "memory": nil}
-		if o.CPULimit != "" {
-			limits["cpu"] = o.CPULimit
-		}
-		if o.MemoryLimitMiB > 0 {
-			limits["memory"] = formatMiB(o.MemoryLimitMiB)
-		}
-		resources["limits"] = limits
+	if p.CPULimit != nil || p.MemoryLimit != nil {
+		resources["limits"] = map[string]any{"cpu": p.CPULimit, "memory": p.MemoryLimit}
 	}
 	return resources
+}
+
+func emptyLimit(v any) bool {
+	if v == nil {
+		return true
+	}
+	s, ok := v.(string)
+	return ok && strings.TrimSpace(s) == ""
+}
+
+func quantityMiB(raw string) (int, bool) {
+	s := strings.TrimSpace(raw)
+	units := []struct {
+		suffix string
+		bytes  float64
+	}{
+		{"Ki", 1 << 10}, {"Mi", 1 << 20}, {"Gi", 1 << 30}, {"Ti", 1 << 40},
+		{"k", 1e3}, {"M", 1e6}, {"G", 1e9}, {"T", 1e12}, {"", 1},
+	}
+	for _, u := range units {
+		n, ok := strings.CutSuffix(s, u.suffix)
+		if !ok {
+			continue
+		}
+		f, err := strconv.ParseFloat(n, 64)
+		if err != nil || f <= 0 {
+			return 0, false
+		}
+		return int(f * u.bytes / (1 << 20)), true
+	}
+	return 0, false
+}
+
+func storedRouting(raw string) string {
+	v := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(raw)), "-", "_")
+	if slices.Contains(fcRoutingModes, v) {
+		return v
+	}
+	return ""
 }
 
 type valuePut struct {
@@ -379,6 +524,9 @@ type valuePut struct {
 type fcPlan struct {
 	Sizing       fcSizing
 	Options      fcOptions
+	Routing      string
+	CPULimit     any
+	MemoryLimit  any
 	StorageClass string
 	KeepSize     bool
 	KeepClass    bool
@@ -401,10 +549,39 @@ func planFastBuilder(values *cli.Values, facts fcFacts, o fcOptions) (fcPlan, er
 		return p, err
 	}
 	p.Sizing = sizing
-	if o.MemoryLimitMiB > 0 {
-		if need := sizing.MemoryMiB + fcVMOverheadMiB + fcHostReserveMiB; o.MemoryLimitMiB < need {
-			return p, fmt.Errorf("--memory-limit %s can't hold one %d MiB VM; the fast builder needs at least %s with that VM size",
-				formatMiB(o.MemoryLimitMiB), sizing.MemoryMiB, formatMiB(need))
+	p.Routing = o.Routing
+	if p.Routing == "" {
+		p.Routing = storedRouting(stringAt(values, "fcBuilder.routing"))
+	}
+	if p.Routing == "" {
+		p.Routing = fcDefaultRouting
+	}
+	if limits, ok := values.Get("fcBuilder.resources.limits").(map[string]any); ok {
+		if !emptyLimit(limits["cpu"]) {
+			p.CPULimit = limits["cpu"]
+		}
+		if !emptyLimit(limits["memory"]) {
+			p.MemoryLimit = limits["memory"]
+		}
+	}
+	if o.CPULimit != nil {
+		p.CPULimit = nil
+		if *o.CPULimit != "" {
+			p.CPULimit = *o.CPULimit
+		}
+	}
+	if o.MemoryLimitMiB != nil {
+		p.MemoryLimit = nil
+		if *o.MemoryLimitMiB > 0 {
+			p.MemoryLimit = formatMiB(*o.MemoryLimitMiB)
+		}
+	}
+	if p.MemoryLimit != nil {
+		if limitMiB, ok := quantityMiB(cli.Render(p.MemoryLimit)); ok {
+			if need := sizing.MemoryMiB + fcVMOverheadMiB + fcHostReserveMiB; limitMiB < need {
+				return p, fmt.Errorf("--memory-limit %s can't hold one %d MiB VM; the fast builder needs at least %s with that VM size",
+					cli.Render(p.MemoryLimit), sizing.MemoryMiB, formatMiB(need))
+			}
 		}
 	}
 	switch {
@@ -426,8 +603,8 @@ func writeFastBuilder(values *cli.Values, p fcPlan) error {
 		{"fcBuilder.enabled", true},
 		{"fcBuilder.serverEnabled", true},
 		{"fcBuilder.replicas", 1},
-		{"fcBuilder.routing", p.Options.Routing},
-		{"fcBuilder.resources", fastBuilderResources(p.Options)},
+		{"fcBuilder.routing", p.Routing},
+		{"fcBuilder.resources", fastBuilderResources(p)},
 		{"fcBuilder.vm.vcpus", s.VCPUs},
 		{"fcBuilder.vm.memoryMiB", s.MemoryMiB},
 		{"fcBuilder.vm.maxVms", s.MaxVMs},
@@ -454,45 +631,70 @@ func writeFastBuilder(values *cli.Values, p fcPlan) error {
 	return nil
 }
 
-func enableFastBuilder(c *cli.Context, h fcHost, args []string) error {
+func valuesSnapshot(values *cli.Values) []byte {
+	out, err := yaml.Marshal(values.Root())
+	if err != nil {
+		return nil
+	}
+	return out
+}
+
+func enableFastBuilder(c *cli.Context, h fcHost, args []string) (bool, error) {
 	o, err := parseFastBuilderFlags(args)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if err := fastBuilderPreflight(h); err != nil {
-		return err
+		return false, err
 	}
 	facts, diskDir := readFastBuilderFacts(h)
 	if facts.MemoryMiB == 0 {
-		return fmt.Errorf("couldn't read this machine's memory from %s", h.Meminfo)
+		return false, fmt.Errorf("couldn't read this machine's memory from %s", h.Meminfo)
+	}
+	if facts.FreeSource == "" {
+		return false, fmt.Errorf("couldn't read free memory from %s: it has neither MemAvailable nor MemFree", h.Meminfo)
+	}
+	if facts.FreeSource == fcMemFree {
+		c.Warnf("this kernel doesn't report MemAvailable, so enable counts only MemFree (%d MiB), which leaves out cache the kernel could free. "+
+			"The fast builder also can't check free memory before it starts a VM, so VMs start up to --max-vms whatever your apps use\n", facts.AvailableMiB)
 	}
 
 	values, err := cli.LoadValues(c.Env.Values)
 	if err != nil {
-		return err
+		return false, err
 	}
+	wasOn := values.Get("fcBuilder.enabled") == true
 	plan, err := planFastBuilder(values, facts, o)
 	if err != nil {
-		return err
+		return false, err
 	}
 
 	node, err := fastBuilderNode(h, o.Node)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if err := h.Run("kubectl", "label", "node", node, fcNodeLabel+"=true", "--overwrite"); err != nil {
-		return fmt.Errorf("couldn't label node %s, so nothing was changed: %w", node, err)
+		return false, fmt.Errorf("couldn't label node %s, so nothing was changed: %w", node, err)
 	}
 
+	before := valuesSnapshot(values)
 	if err := writeFastBuilder(values, plan); err != nil {
-		return err
+		return false, err
 	}
-	if err := values.Save(); err != nil {
-		return err
+	changed := before == nil || !bytes.Equal(before, valuesSnapshot(values))
+	if changed {
+		if err := values.Save(); err != nil {
+			return false, err
+		}
 	}
 
 	printFastBuilderPlan(c, plan, facts, diskDir)
-	return nil
+	if !changed {
+		c.Printf("\nnothing changed: the values file already has all of this, so there is nothing to deploy\n")
+	} else if wasOn {
+		c.Printf("\ndeploying this restarts the fast builder pod, which stops any build running on it\n")
+	}
+	return changed, nil
 }
 
 func printFastBuilderPlan(c *cli.Context, p fcPlan, facts fcFacts, diskDir string) {
@@ -502,17 +704,24 @@ func printFastBuilderPlan(c *cli.Context, p fcPlan, facts fcFacts, diskDir strin
 		class = "the cluster's default StorageClass"
 	}
 	size := fmt.Sprintf("%dGi", s.StorageGiB)
-	c.Printf("fast builder on, sized for %d CPUs and %d MiB of memory, %d MiB of it free now:\n", facts.Cores, facts.MemoryMiB, facts.AvailableMiB)
+	free := fmt.Sprintf("%d MiB of it free now", facts.AvailableMiB)
+	if facts.FreeSource == fcMemFree {
+		free = fmt.Sprintf("%d MiB of it in MemFree now", facts.AvailableMiB)
+	}
+	if facts.HeldVMs > 0 {
+		free += fmt.Sprintf(" plus %d MiB held by %d running fast builder VMs", facts.HeldMiB, facts.HeldVMs)
+	}
+	c.Printf("fast builder on, sized for %d CPUs and %d MiB of memory, %s:\n", facts.Cores, facts.MemoryMiB, free)
 	c.Printf("  up to %d VMs at once, each %d vCPUs and %d MiB\n", s.MaxVMs, s.VCPUs, s.MemoryMiB)
 	c.Printf("  %d MiB kept free for apps; no new VM starts below that\n", s.MinFreeMiB)
 	c.Printf("  %s for build caches on %s, up to %dG per app\n", size, class, s.CacheGiB)
-	if p.Options.CPULimit != "" || p.Options.MemoryLimitMiB > 0 {
-		c.Printf("  limits: cpu %s, memory %s\n", orNone(p.Options.CPULimit), orNone(limitText(p.Options.MemoryLimitMiB)))
+	if p.CPULimit != nil || p.MemoryLimit != nil {
+		c.Printf("  limits: cpu %s, memory %s\n", limitText(p.CPULimit), limitText(p.MemoryLimit))
 	}
 	if p.Upstream != "" {
 		c.Printf("  pushes to %s\n", p.Upstream)
 	}
-	c.Printf("  routing: %s\n", p.Options.Routing)
+	c.Printf("  routing: %s, unless Instance admin > Configuration > Fast builder picked another\n", p.Routing)
 	if p.KeepSize || p.KeepClass {
 		c.Printf("kept the cache disk's size and StorageClass from last time, because the volume can't change once it exists\n")
 	}
@@ -525,18 +734,11 @@ func printFastBuilderPlan(c *cli.Context, p fcPlan, facts fcFacts, diskDir strin
 	c.Printf("or one value with: orchardctl config set fcBuilder.vm.maxVms 3\n")
 }
 
-func orNone(s string) string {
-	if s == "" {
+func limitText(v any) string {
+	if v == nil {
 		return "none"
 	}
-	return s
-}
-
-func limitText(mib int) string {
-	if mib <= 0 {
-		return ""
-	}
-	return formatMiB(mib)
+	return cli.Render(v)
 }
 
 func disableFastBuilder(c *cli.Context) error {
@@ -581,8 +783,8 @@ func fastBuilderStatus(c *cli.Context, h fcHost) error {
 	default:
 		c.Printf("fast builder: off. turn it on with: orchardctl fast-builder enable --apply\n")
 	}
+	c.Printf("  %-20s %s\n", "routing", routingInEffect(values, storedFastBuilderRouting(h, c.Env.Namespace, values)))
 	for _, row := range []struct{ label, path string }{
-		{"routing", "fcBuilder.routing"},
 		{"vcpus per VM", "fcBuilder.vm.vcpus"},
 		{"memory per VM (MiB)", "fcBuilder.vm.memoryMiB"},
 		{"VMs at once", "fcBuilder.vm.maxVms"},
@@ -620,7 +822,7 @@ func fastBuilderStatus(c *cli.Context, h fcHost) error {
 		c.Printf("\n/dev/kvm: usable\n")
 	}
 	if enabled {
-		c.Printf("%s\n", vmRoomLine(meminfoMiB(h.Meminfo, "MemAvailable:"), valueInt(values.Get("fcBuilder.vm.memoryMiB")), valueInt(values.Get("fcBuilder.vm.minNodeFreeMiB"))))
+		c.Printf("%s\n", vmRoomLine(readMemNow(h, values), valueInt(values.Get("fcBuilder.vm.memoryMiB")), valueInt(values.Get("fcBuilder.vm.minNodeFreeMiB"))))
 	}
 
 	if out, err := h.Capture("kubectl", "-n", fastBuilderNamespace(values), "get", "pods"); err == nil && strings.TrimSpace(out) != "" {
@@ -630,6 +832,49 @@ func fastBuilderStatus(c *cli.Context, h fcHost) error {
 		}
 	}
 	return nil
+}
+
+type routingLookup struct {
+	Value string
+	Known bool
+}
+
+func storedFastBuilderRouting(h fcHost, namespace string, values *cli.Values) routingLookup {
+	cluster := envOr(stringAt(values, "postgres.name"), "orchard-db")
+	database := envOr(stringAt(values, "postgres.database"), "orchard")
+	pod := ""
+	for _, selector := range []string{"cnpg.io/instanceRole=primary", "role=primary"} {
+		out, err := h.Capture("kubectl", "-n", namespace, "get", "pod", "-l", "cnpg.io/cluster="+cluster+","+selector, "-o", "jsonpath={.items[0].metadata.name}")
+		if err == nil && strings.TrimSpace(out) != "" {
+			pod = strings.TrimSpace(out)
+			break
+		}
+	}
+	if pod == "" {
+		return routingLookup{}
+	}
+	out, err := h.Capture("kubectl", "-n", namespace, "exec", pod, "-c", "postgres", "--", "psql", "-d", database, "-tAc",
+		"select value from instance_settings where key = '"+fcRoutingKey+"'")
+	if err != nil {
+		return routingLookup{}
+	}
+	return routingLookup{Value: storedRouting(out), Known: true}
+}
+
+func routingInEffect(values *cli.Values, stored routingLookup) string {
+	chart := storedRouting(stringAt(values, "fcBuilder.routing"))
+	fallback := chart
+	if fallback == "" {
+		fallback = fcServerFallback
+	}
+	switch {
+	case stored.Known && stored.Value != "":
+		return fmt.Sprintf("%s, picked in Instance admin > Configuration > Fast builder. It overrides fcBuilder.routing (%s) until someone picks Use the default there", stored.Value, fallback)
+	case stored.Known:
+		return fallback
+	default:
+		return fmt.Sprintf("%s, unless Instance admin > Configuration > Fast builder picked another (couldn't read the database to check)", fallback)
+	}
 }
 
 func FastBuilder() *cli.Command {
@@ -660,9 +905,9 @@ Every size has a default from this machine and a flag to override it:
   --storage-size <size>   disk for all caches   40% of free disk, 20Gi to 1Ti
   --cache-size <size>     cache per app         a quarter of that disk, 10G to 50G
   --storage-class <name>  StorageClass for it   builders.localCache.storageClass
-  --cpu-limit <cpu>       pod CPU limit         none
-  --memory-limit <size>   pod memory limit      none
-  --routing <mode>        which builds use it   all | per_app | off | flag
+  --cpu-limit <cpu>       pod CPU limit         none, or what is set
+  --memory-limit <size>   pod memory limit      none, or what is set
+  --routing <mode>        which builds use it   all, or what is set: all | per_app | off | flag
   --node <name>           node to label         this machine
 
 Memory sizes take a number of MiB or a size such as 8Gi. Disk sizes take a
@@ -671,11 +916,18 @@ its memory. Without limits the pod still can't take over the machine: each VM
 has its own memory cap, and no new VM starts if it would leave less free than
 --min-free.
 
-Running enable again sizes everything you don't pass a flag for from scratch,
-so pass the same flags again, or change single values with
+Running enable again sizes the VM values you don't pass a flag for again from
+this machine, and counts the memory the fast builder's own running VMs hold as
+free. Pass the same flags again, or change single values with
   orchardctl config set fcBuilder.vm.maxVms 3
-The cache disk's size and StorageClass are the exception: once the volume
-exists they can't change, so enable keeps them unless you pass the flag.
+The routing and the limits keep what is set unless you pass the flag; pass
+--cpu-limit none or --memory-limit none to remove a limit. The cache disk's
+size and StorageClass also stay: once the volume exists they can't change, so
+enable keeps them unless you pass the flag. When nothing changes, enable writes
+nothing and --apply deploys nothing, so running builds keep going.
+
+A routing picked in Instance admin > Configuration > Fast builder overrides
+--routing until someone picks Use the default there.
 
 Changes are written but not deployed. Add --apply to upgrade afterwards, or
 run orchardctl update yourself.
@@ -697,8 +949,12 @@ every build cache in it. The sizes stay in the values file.
 			case "status":
 				return fastBuilderStatus(c, h)
 			case "enable":
-				if err := enableFastBuilder(c, h, args); err != nil {
+				changed, err := enableFastBuilder(c, h, args)
+				if err != nil {
 					return err
+				}
+				if !changed {
+					return nil
 				}
 			case "disable":
 				if len(args) > 0 {
