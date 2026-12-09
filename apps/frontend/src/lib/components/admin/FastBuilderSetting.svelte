@@ -70,8 +70,8 @@
 		}
 	}
 
-	async function choose(next: string) {
-		if (!state || next === state.value) return;
+	async function save(next: Routing | null) {
+		if (!state) return;
 		saving = true;
 		try {
 			const res = await apiFetch('/apiv1/admin/instance-settings/fast-builder', {
@@ -84,13 +84,18 @@
 			state = body;
 			picked = body.value;
 			await instanceFeatures.load(true);
-			toasts.add({ title: COPY[next as Routing].saved, color: 'success' });
+			toasts.add({ title: COPY[body.value as Routing].saved, color: 'success' });
 		} catch (e) {
 			picked = state.value;
 			toasts.add({ title: e instanceof Error ? e.message : 'Request failed', color: 'error' });
 		} finally {
 			saving = false;
 		}
+	}
+
+	function choose(next: string) {
+		if (!state || next === state.value) return;
+		void save(next as Routing);
 	}
 
 	onMount(load);
@@ -130,6 +135,13 @@
 					{/if}
 				{/snippet}
 			</RadioGroup>
+			{#if state.dbValue !== null}
+				<div class="reset">
+					<Button size="sm" variant="ghost" disabled={saving} onclick={() => save(null)}>
+						Use the default
+					</Button>
+				</div>
+			{/if}
 		</div>
 	</SectionCard>
 {/if}
@@ -139,5 +151,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
+	}
+
+	.reset {
+		display: flex;
+		justify-content: flex-end;
 	}
 </style>

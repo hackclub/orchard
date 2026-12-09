@@ -90,12 +90,25 @@ export const STATUS_UNREACHABLE = "Couldn't reach the status service, retryingâ€
 export const STATUS_FAILING = 'The status service had a problem, retryingâ€¦';
 export const STATUS_MISSING = 'There is no status page here.';
 export const STATUS_RETRY_DELAYS_MS = [1_000, 3_000];
+export const STATUS_SERVER_RETRY_DELAYS_MS = [5_000];
+export const STATUS_RETRY_AFTER_CAP_MS = 30_000;
 export const STATUS_ATTEMPT_TIMEOUT_MS = 10_000;
 
 export class StatusHttpError extends Error {
-	constructor(readonly status: number) {
+	constructor(
+		readonly status: number,
+		readonly retryAfterMs: number | null = null
+	) {
 		super(`status ${status}`);
 	}
+}
+
+export function retryAfterMs(header: string | null, now = Date.now()): number | null {
+	if (!header) return null;
+	const trimmed = header.trim();
+	if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000;
+	const at = Date.parse(trimmed);
+	return Number.isNaN(at) ? null : Math.max(0, at - now);
 }
 
 export type StatusLoadResult =
@@ -105,7 +118,7 @@ export type StatusLoadResult =
 
 export function isTransientStatusError(e: unknown): boolean {
 	if (!(e instanceof StatusHttpError)) return true;
-	return e.status >= 500 || e.status === 429;
+	return e.status >= 500;
 }
 
 function isUnreachable(e: unknown): boolean {
@@ -124,27 +137,45 @@ export async function loadStatusPage(
 		fetch?: typeof fetch;
 		sleep?: (ms: number) => Promise<void>;
 		delays?: readonly number[];
+		serverDelays?: readonly number[];
 		timeoutMs?: number;
+		random?: () => number;
 	} = {}
 ): Promise<StatusLoadResult> {
 	const doFetch = opts.fetch ?? fetch;
 	const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 	const delays = opts.delays ?? STATUS_RETRY_DELAYS_MS;
+	const serverDelays = opts.serverDelays ?? STATUS_SERVER_RETRY_DELAYS_MS;
 	const timeoutMs = opts.timeoutMs ?? STATUS_ATTEMPT_TIMEOUT_MS;
+	const random = opts.random ?? Math.random;
 	let last: unknown;
-	for (let attempt = 0; attempt <= delays.length; attempt++) {
+	let networkRetries = 0;
+	let serverRetries = 0;
+	for (;;) {
 		try {
 			const res = await doFetch(url, {
 				credentials: 'omit',
 				signal: AbortSignal.timeout(timeoutMs)
 			});
 			if (res.status === 404) return { kind: 'missing' };
-			if (!res.ok) throw new StatusHttpError(res.status);
+			if (!res.ok) {
+				throw new StatusHttpError(res.status, retryAfterMs(res.headers.get('retry-after')));
+			}
 			return { kind: 'ok', page: (await res.json()) as PublicStatusPage };
 		} catch (e) {
 			last = e;
-			if (!isTransientStatusError(e) || attempt === delays.length) break;
-			await sleep(delays[attempt]);
+			if (!isTransientStatusError(e)) break;
+			if (networkRetries + serverRetries >= delays.length) break;
+			let wait: number;
+			if (e instanceof StatusHttpError) {
+				if (serverRetries >= serverDelays.length) break;
+				const base = serverDelays[serverRetries++];
+				if ((e.retryAfterMs ?? 0) > STATUS_RETRY_AFTER_CAP_MS) break;
+				wait = Math.max(base + Math.round(base * 0.5 * random()), e.retryAfterMs ?? 0);
+			} else {
+				wait = delays[networkRetries++];
+			}
+			await sleep(wait);
 		}
 	}
 	return { kind: 'failed', message: statusErrorMessage(last), cause: last };

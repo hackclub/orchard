@@ -5,6 +5,7 @@ import {
 	durationLabel,
 	loadStatusPage,
 	overallCopy,
+	retryAfterMs,
 	STATUS_FAILING,
 	STATUS_UNREACHABLE,
 	statusApiUrl,
@@ -168,4 +169,64 @@ test('a 200 with a body that is not json is retried like an outage', async () =>
 	const result = await loadStatusPage('/x', { fetch, sleep: async () => {}, delays: [1, 1] });
 	assert.equal(result.kind, 'ok');
 	assert.equal(calls.length, 2);
+});
+
+test('a 429 is not retried, so a throttled page does not knock again at once', async () => {
+	const { fetch, calls } = scripted([() => json({}, 429), () => json({ slug: 'acme' })]);
+	const result = await loadStatusPage('/x', { fetch, sleep: async () => {}, delays: [1, 1] });
+	assert.equal(result.kind, 'failed');
+	assert.equal(result.kind === 'failed' && result.message, STATUS_FAILING);
+	assert.equal(calls.length, 1);
+});
+
+test('a server error retries once after a long, jittered backoff instead of tripling the load', async () => {
+	const waits: number[] = [];
+	const { fetch, calls } = scripted([
+		() => json({}, 503),
+		() => json({}, 503),
+		() => json({ slug: 'acme' })
+	]);
+	const result = await loadStatusPage('/x', {
+		fetch,
+		sleep: async (ms) => {
+			waits.push(ms);
+		},
+		random: () => 1
+	});
+	assert.equal(result.kind, 'failed');
+	assert.equal(calls.length, 2);
+	assert.deepEqual(waits, [7_500]);
+});
+
+test('a server error waits as long as Retry-After asks, and gives up on a long one', async () => {
+	const waits: number[] = [];
+	const asked = scripted([
+		() => new Response('{}', { status: 503, headers: { 'retry-after': '12' } }),
+		() => json({ slug: 'acme' })
+	]);
+	const ok = await loadStatusPage('/x', {
+		fetch: asked.fetch,
+		sleep: async (ms) => {
+			waits.push(ms);
+		},
+		random: () => 0
+	});
+	assert.equal(ok.kind, 'ok');
+	assert.deepEqual(waits, [12_000]);
+
+	const long = scripted([
+		() => new Response('{}', { status: 503, headers: { 'retry-after': '120' } }),
+		() => json({ slug: 'acme' })
+	]);
+	const failed = await loadStatusPage('/x', { fetch: long.fetch, sleep: async () => {} });
+	assert.equal(failed.kind, 'failed');
+	assert.equal(long.calls.length, 1);
+});
+
+test('Retry-After reads seconds or a date', () => {
+	const now = Date.parse('2026-12-08T12:00:00Z');
+	assert.equal(retryAfterMs('5', now), 5_000);
+	assert.equal(retryAfterMs('Tue, 08 Dec 2026 12:00:30 GMT', now), 30_000);
+	assert.equal(retryAfterMs('soon', now), null);
+	assert.equal(retryAfterMs(null, now), null);
 });
