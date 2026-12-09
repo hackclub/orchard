@@ -25,19 +25,22 @@ build with `node build`.
 - `src/lib/credits.generated.json`: written by `pnpm credits` at the repo root. Don't edit it by
   hand.
 - `static/`: logos, brand art, Hack Club imagery, fonts, favicons and `og.png`.
+- `src/lib/assets/fonts/Allo/`: the Allo files come from `scripts/fonts/subset-allo.py`. Don't edit
+  them by hand; the [frontend README](../frontend/README.md#fonts) says how to regenerate them.
 
 ## Environment
 
-All of these are optional.
-
-- `REGISTRY_URL`: where `/templates` and `/extensions` read from. Defaults to
+- `REGISTRY_URL`: optional. Where `/templates` and `/extensions` read from. Defaults to
   `https://assets.orchard.my/registry`.
-- `GITHUB_TOKEN`: used by `/credits` when it asks the GitHub API for contributors, to avoid the
-  unauthenticated rate limit.
-- `ADDRESS_HEADER` and `XFF_DEPTH`: adapter-node settings for finding the visitor's address behind
-  a proxy, for example `X-Forwarded-For` and `1` behind one ingress. With `ADDRESS_HEADER` set, the
-  `/relay` analytics proxy sends PostHog only that address. Without it, the relay passes the
-  incoming `X-Forwarded-For` through, which a visitor can fake.
+- `GITHUB_TOKEN`: optional. Used by `/credits` when it asks the GitHub API for contributors, to
+  avoid the unauthenticated rate limit.
+
+The `/relay` analytics proxy sends PostHog the visitor's address from `X-Real-IP` as
+`X-Forwarded-For`, and never passes on what the visitor sent. The site runs behind Orchard's
+ingress, which always overwrites `X-Real-IP` with the connection's client address (Traefik on an
+install; on Hack Club's cluster, HAProxy fills it from Cloudflare's `CF-Connecting-IP`). If the
+header is missing or isn't a single IPv4 or IPv6 address, the relay still forwards the event, with
+no address.
 
 ## Shipping
 

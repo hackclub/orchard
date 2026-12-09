@@ -1,5 +1,5 @@
+import { isIP } from 'node:net';
 import type { Handle, RequestEvent } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
 
 const RELAY = '/relay';
 const API_HOST = 'us.i.posthog.com';
@@ -9,6 +9,7 @@ const REMOTE_CONFIG = /^\/array\/[\w-]+\/config(\.js)?$/;
 const STATIC_ASSET = /^\/static\/[\w./-]+\.js$/;
 const API_PATH = /^\/(e|s|i\/v0\/e|flags|decide)\/?$/;
 const BLOCKLISTED_ENDPOINT = /"\/i\/v0\/e\/"/g;
+const MAPPED_IPV4 = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i;
 const ALLOW = 'GET, POST, OPTIONS';
 const REQUEST_HEADERS = [
 	'accept',
@@ -48,6 +49,13 @@ function pick(source: Headers, names: readonly string[]): Headers {
 	return headers;
 }
 
+function clientAddress(event: RequestEvent): string | null {
+	const raw = event.request.headers.get('x-real-ip')?.trim();
+	if (!raw) return null;
+	const address = MAPPED_IPV4.exec(raw)?.[1] ?? raw;
+	return isIP(address) ? address : null;
+}
+
 async function relay(event: RequestEvent): Promise<Response> {
 	const path = event.url.pathname.slice(RELAY.length) || '/';
 	const method = event.request.method;
@@ -59,14 +67,8 @@ async function relay(event: RequestEvent): Promise<Response> {
 	}
 
 	const headers = pick(event.request.headers, REQUEST_HEADERS);
-	const forwarded = event.request.headers.get('x-forwarded-for');
-	if (env.ADDRESS_HEADER) {
-		try {
-			headers.set('x-forwarded-for', event.getClientAddress());
-		} catch {}
-	} else if (forwarded) {
-		headers.set('x-forwarded-for', forwarded);
-	}
+	const address = clientAddress(event);
+	if (address) headers.set('x-forwarded-for', address);
 
 	const hasBody = method === 'POST';
 	const upstream = await fetch(`https://${target.host}${path}${event.url.search}`, {
