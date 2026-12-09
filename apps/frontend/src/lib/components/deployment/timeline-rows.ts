@@ -278,7 +278,11 @@ export function seedFromImageHistory(
 						imageUrl: null
 					}
 				: null,
-			title: commit ?? h.image.split(':').pop() ?? h.image,
+			title:
+				commit ??
+				(h.digest
+					? `${h.image.split('@')[0].split(':').pop()} @ ${h.digest.replace(/^sha256:/, '').slice(0, 12)}`
+					: (h.image.split(':').pop() ?? h.image)),
 			detail: [h.branch, sha].filter(Boolean).join(' · ') || h.image,
 			status: 'success',
 			href: repo && h.commitSha ? `${repo}/commit/${h.commitSha}` : null,
@@ -416,6 +420,7 @@ export function originLabel(entry: TimelineEntry): string {
 	if (entry.kind === 'release' || entry.kind === 'build') {
 		if (entry.meta.triggerType === 'auto') return who ? `push by ${who}` : 'via GitHub';
 		if (entry.meta.triggerType === 'initial') return who ? `by ${who}` : 'first deploy';
+		if (entry.meta.triggerType === 'image_update') return 'by auto-update';
 		return who ? `by ${who}` : 'manual';
 	}
 	return who ? `by ${who}` : 'by the platform';

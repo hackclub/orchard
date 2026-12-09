@@ -78,6 +78,7 @@ export interface Ingress {
 export interface ImageHistory {
 	id: string;
 	image: string;
+	digest?: string | null;
 	branch?: string;
 	commitSha?: string;
 	commitMessage?: string;

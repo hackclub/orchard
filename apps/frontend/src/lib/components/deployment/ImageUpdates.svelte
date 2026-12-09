@@ -10,6 +10,7 @@
 		tracked: boolean;
 		blocker: Blocker | null;
 		autoUpdate: boolean;
+		autoUpdatePaused: Blocker | 'recreate' | null;
 		runningDigest: string | null;
 		latestDigest: string | null;
 		updateAvailable: boolean;
@@ -70,7 +71,14 @@
 		void effectivePullPolicy;
 		if (!deploymentId) return;
 		request('')
-			.then((next) => (status = next))
+			.then((next) => {
+				status = next;
+				if (next.tracked && !next.checkedAt && !stopped) {
+					request('/check', { method: 'POST' })
+						.then((checked) => (status = checked))
+						.catch(() => {});
+				}
+			})
 			.catch(() => (status = null));
 	});
 
@@ -140,6 +148,10 @@
 {#snippet autoHint()}
 	{#if !status}
 		Checking the registry
+	{:else if status.autoUpdatePaused === 'recreate'}
+		Paused. This app stops its pod before starting the new one, so use Update now
+	{:else if status.autoUpdate && status.autoUpdatePaused}
+		Paused. {BLOCKERS[status.autoUpdatePaused]}
 	{:else if !status.tracked && status.blocker}
 		{BLOCKERS[status.blocker]}
 	{:else if status.autoUpdate}
@@ -175,7 +187,7 @@
 		id="{uid}-auto"
 		label="Auto-update the image"
 		checked={status?.autoUpdate ?? false}
-		disabled={!status?.tracked || toggling}
+		disabled={(!status?.tracked && !status?.autoUpdate) || toggling}
 		onchange={toggle}
 	/>
 </SettingRow>
