@@ -27,7 +27,13 @@ export function assertWithinPublicPortLimit(
   }
 }
 
-type QuotaDb = Pick<Prisma.TransactionClient, 'service' | 'servicePort' | 'database'>;
+type Counter<Where> = { count(args: { where: Where }): PromiseLike<number> };
+
+type QuotaDb = {
+  service: Counter<Prisma.ServiceWhereInput>;
+  servicePort: Counter<Prisma.ServicePortWhereInput>;
+  database: Counter<Prisma.DatabaseWhereInput>;
+};
 
 export async function assertOrgCanExposePublicPort(
   prisma: QuotaDb,

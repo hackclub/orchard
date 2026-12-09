@@ -137,7 +137,7 @@ export class ImageUpdatesService {
             {
               AND: [
                 { imageCheckedRef: { not: null } },
-                { imageCheckedRef: { not: this.prisma.deployment.fields.image } }
+                { imageCheckedRef: { not: { equals: this.prisma.deployment.fields.image } } }
               ]
             }
           ]
