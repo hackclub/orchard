@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  FULL_VERIFY_INTERVAL_MS,
   GuardConsumer,
   GUARD_AUDIT_ACTION,
-  GUARD_REASON
+  GUARD_REASON,
+  ROLLOUT_DEFER_ALERT_MS
 } from '../src/engine/consumers/guard.consumer';
 import { GuardManifest, specDrift } from '../src/engine/guard/compare';
 import { GuardCluster, GuardKey, LiveRead } from '../src/engine/guard/cluster';
@@ -14,8 +16,10 @@ import {
   CNPG_POSTGRES_PORT,
   DATABASE_CLIENT_LABEL,
   DATABASE_PLATFORM_POLICY,
+  TENANT_DENY_POLICY,
   basicAuthEnvoyConfig,
   databasePlatformPolicy,
+  policyConfigFingerprint,
   publicDeploymentPolicy,
   tenantDenyPolicy
 } from '../src/kubernetes/security-policies';
@@ -572,4 +576,476 @@ test('the guard shard watches cilium kinds only when they can be watched', () =>
     ['NetworkPolicy', 'CiliumNetworkPolicy', 'CiliumEnvoyConfig']
   );
   assert.equal(on.resources[2].labelSelector, 'orchard.my/type=basic-auth');
+});
+
+test('mixed-config rollout defers full verification until replicas converge while still restoring missing default-deny', async () => {
+  const platformKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'acme',
+    name: DATABASE_PLATFORM_POLICY
+  };
+  const missingDenyKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'beta',
+    name: TENANT_DENY_POLICY
+  };
+  const desiredPlatform = () =>
+    databasePlatformPolicy('acme', {
+      storage: null,
+      clientNamespaces: ['analytics']
+    }) as GuardManifest;
+  const oldPlatform = databasePlatformPolicy('acme', {
+    storage: null,
+    clientNamespaces: []
+  }) as GuardManifest;
+  oldPlatform.metadata!.resourceVersion = '11';
+
+  const { consumer, cluster, audits } = build(
+    (k) => {
+      if (k.name === DATABASE_PLATFORM_POLICY && k.namespace === 'acme') return desiredPlatform();
+      if (k.name === TENANT_DENY_POLICY && k.namespace === 'acme') return deny();
+      if (k.name === TENANT_DENY_POLICY && k.namespace === 'beta') {
+        return tenantDenyPolicy('beta', { ingressNamespaces: ['network', 'orchard'] });
+      }
+      return null;
+    },
+    [DENY, platformKey, missingDenyKey]
+  );
+  (consumer as any).clusterAddresses = async () => ['203.0.113.10/32'];
+  (cluster as any).namespacesWithPolicy = async () => new Set(['acme']);
+  cluster.put(DENY, deny());
+  cluster.put(platformKey, oldPlatform);
+
+  await consumer.checkTenantPolicies({ rollForwardReady: false });
+
+  assert.equal(cluster.writes.length, 1);
+  assert.equal(cluster.writes[0].key.namespace, 'beta');
+  assert.equal(cluster.writes[0].key.name, TENANT_DENY_POLICY);
+  assert.equal(cluster.writes[0].op, 'create');
+  assert.equal(audits.length, 1);
+  const stillOld = (await cluster.read(platformKey)) as { state: 'present'; obj: GuardManifest };
+  assert.equal(stillOld.obj.spec.ingress.length, 1);
+
+  (cluster as any).namespacesWithPolicy = async () => new Set(['acme', 'beta']);
+  await consumer.checkTenantPolicies({ rollForwardReady: false });
+  assert.equal(cluster.writes.length, 1);
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+
+  assert.equal(cluster.writes.length, 2);
+  assert.equal(cluster.writes[1].key.name, DATABASE_PLATFORM_POLICY);
+  assert.equal(cluster.writes[1].op, 'replace');
+  assert.equal(audits.length, 1);
+  const updated = (await cluster.read(platformKey)) as { state: 'present'; obj: GuardManifest };
+  assert.ok(
+    updated.obj.spec.ingress.some((r: any) =>
+      r.ports?.some((p: any) => p.port === CNPG_POSTGRES_PORT)
+    )
+  );
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(cluster.writes.length, 2);
+  consumer.onModuleDestroy();
+});
+
+test('periodic full re-verification self-heals a silently reverted database platform policy', async () => {
+  const platformKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'acme',
+    name: DATABASE_PLATFORM_POLICY
+  };
+  const desiredPlatform = () =>
+    databasePlatformPolicy('acme', {
+      storage: null,
+      clientNamespaces: ['analytics']
+    }) as GuardManifest;
+  const revertedPlatform = () => {
+    const obj = databasePlatformPolicy('acme', {
+      storage: null,
+      clientNamespaces: []
+    }) as GuardManifest;
+    obj.metadata!.resourceVersion = '25';
+    return obj;
+  };
+
+  const { consumer, cluster, audits, advance } = build(
+    (k) => (k.name === DATABASE_PLATFORM_POLICY ? desiredPlatform() : null),
+    [platformKey]
+  );
+  (consumer as any).clusterAddresses = async () => ['203.0.113.10/32'];
+  cluster.put(platformKey, desiredPlatform());
+
+  await consumer.checkTenantPolicies();
+  assert.equal(cluster.writes.length, 0);
+
+  cluster.put(platformKey, revertedPlatform());
+  advance(10 * 60 * 1000);
+  await consumer.checkTenantPolicies();
+  assert.equal(cluster.writes.length, 0);
+
+  advance(FULL_VERIFY_INTERVAL_MS);
+  await consumer.checkTenantPolicies();
+
+  assert.equal(cluster.writes.length, 1);
+  assert.equal(cluster.writes[0].op, 'replace');
+  assert.equal(cluster.writes[0].key.name, DATABASE_PLATFORM_POLICY);
+  assert.equal(audits.length, 0);
+
+  await consumer.checkTenantPolicies();
+  assert.equal(cluster.writes.length, 1);
+  consumer.onModuleDestroy();
+});
+
+test('acquiring leadership resets verification state so the next check re-verifies all policies', async () => {
+  const platformKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'acme',
+    name: DATABASE_PLATFORM_POLICY
+  };
+  const desiredPlatform = () =>
+    databasePlatformPolicy('acme', {
+      storage: null,
+      clientNamespaces: ['analytics']
+    }) as GuardManifest;
+
+  const { consumer, cluster, audits } = build(
+    (k) => (k.name === DATABASE_PLATFORM_POLICY ? desiredPlatform() : null),
+    [platformKey]
+  );
+  (consumer as any).clusterAddresses = async () => ['203.0.113.10/32'];
+  cluster.put(platformKey, desiredPlatform());
+
+  await consumer.checkTenantPolicies();
+  assert.equal(cluster.writes.length, 0);
+
+  const reverted = databasePlatformPolicy('acme', {
+    storage: null,
+    clientNamespaces: []
+  }) as GuardManifest;
+  reverted.metadata!.resourceVersion = '31';
+  cluster.put(platformKey, reverted);
+
+  await consumer.checkTenantPolicies();
+  assert.equal(cluster.writes.length, 0);
+
+  consumer.onLeaderAcquired();
+  await consumer.checkTenantPolicies();
+
+  assert.equal(cluster.writes.length, 1);
+  assert.equal(cluster.writes[0].op, 'replace');
+  assert.equal(audits.length, 0);
+  consumer.onModuleDestroy();
+});
+
+test('a partial failure during full verification retries on the next check until it converges', async () => {
+  const platformKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'acme',
+    name: DATABASE_PLATFORM_POLICY
+  };
+  const desiredPlatform = () =>
+    databasePlatformPolicy('acme', {
+      storage: null,
+      clientNamespaces: ['analytics']
+    }) as GuardManifest;
+  const oldPlatform = databasePlatformPolicy('acme', {
+    storage: null,
+    clientNamespaces: []
+  }) as GuardManifest;
+  oldPlatform.metadata!.resourceVersion = '4';
+
+  const { consumer, cluster } = build(
+    (k) => (k.name === DATABASE_PLATFORM_POLICY ? desiredPlatform() : null),
+    [platformKey]
+  );
+  (consumer as any).clusterAddresses = async () => ['203.0.113.10/32'];
+  cluster.put(platformKey, oldPlatform);
+
+  const realReplace = cluster.replace.bind(cluster);
+  let failOnce = true;
+  cluster.replace = async (key, manifest) => {
+    if (failOnce) {
+      failOnce = false;
+      throw new Error('temporary apiserver error');
+    }
+    return realReplace(key, manifest);
+  };
+
+  await consumer.checkTenantPolicies();
+  assert.equal(cluster.writes.length, 0);
+
+  await consumer.checkTenantPolicies();
+  assert.equal(cluster.writes.length, 1);
+  assert.equal(cluster.writes[0].op, 'replace');
+
+  await consumer.checkTenantPolicies();
+  assert.equal(cluster.writes.length, 1);
+  consumer.onModuleDestroy();
+});
+
+test('address-bound roll-forward is deferred during mixed rollouts and runs once replicas converge', async () => {
+  let cidrs = ['203.0.113.10/32'];
+  const currentDeny = () =>
+    tenantDenyPolicy('acme', {
+      ingressNamespaces: ['network', 'orchard'],
+      clusterExcepts: cidrs
+    }) as GuardManifest;
+  const { consumer, cluster } = build(
+    (k) => (k.name === TENANT_DENY_POLICY ? currentDeny() : null),
+    [DENY]
+  );
+  (consumer as any).clusterAddresses = async () => cidrs;
+  (cluster as any).namespacesWithPolicy = async () => new Set(['acme']);
+  cluster.put(DENY, currentDeny());
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(cluster.writes.length, 0);
+
+  cidrs = ['203.0.113.10/32', '203.0.113.11/32'];
+  await consumer.checkTenantPolicies({ rollForwardReady: false });
+  assert.equal(cluster.writes.length, 0);
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(cluster.writes.length, 1);
+  assert.equal(cluster.writes[0].op, 'replace');
+  consumer.onModuleDestroy();
+});
+
+test('policyConfigFingerprint tracks policy-shaping env vars and ignores unrelated env vars', () => {
+  const keys = [
+    'DATABASE_CLIENT_NAMESPACES',
+    'TENANT_INGRESS_NAMESPACES',
+    'TENANT_EGRESS_NAMESPACES',
+    'TENANT_INGRESS_PORTS',
+    'TENANT_EGRESS_BLOCK_PORTS',
+    'TENANT_DENY_ENTITIES',
+    'PLATFORM_METRICS_NAMESPACE',
+    'PLATFORM_R2_PROXY_NAMESPACE',
+    'PLATFORM_EXTRA_DENY_CIDRS',
+    'OBJECT_STORAGE_NAMESPACE',
+    'OBJECT_STORAGE_PORT',
+    'CNPG_OPERATOR_NAMESPACE',
+    'CILIUM_ENABLED',
+    'UNRELATED_GUARD_TEST_VAR'
+  ];
+  const saved: Record<string, string | undefined> = {};
+  for (const k of keys) saved[k] = process.env[k];
+  try {
+    const base = policyConfigFingerprint();
+    assert.ok(base.length > 0 && base.length <= 30);
+
+    process.env.UNRELATED_GUARD_TEST_VAR = 'changed-value';
+    assert.equal(policyConfigFingerprint(), base);
+
+    process.env.DATABASE_CLIENT_NAMESPACES = 'analytics,db-gateway';
+    const withClients = policyConfigFingerprint();
+    assert.notEqual(withClients, base);
+
+    process.env.DATABASE_CLIENT_NAMESPACES = ' db-gateway , analytics ';
+    assert.equal(policyConfigFingerprint(), withClients);
+
+    process.env.PLATFORM_EXTRA_DENY_CIDRS = '203.0.113.0/24';
+    const withExtraCidrs = policyConfigFingerprint();
+    assert.notEqual(withExtraCidrs, withClients);
+
+    process.env.TENANT_INGRESS_PORTS = '80,443,9000';
+    const withPorts = policyConfigFingerprint();
+    assert.notEqual(withPorts, withExtraCidrs);
+
+    process.env.OBJECT_STORAGE_NAMESPACE = 'custom-storage';
+    process.env.OBJECT_STORAGE_PORT = '9443';
+    assert.notEqual(policyConfigFingerprint(), withPorts);
+  } finally {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});
+
+test('prolonged roll-forward deferral escalates to error level naming mismatching replicas', async () => {
+  const platformKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'acme',
+    name: DATABASE_PLATFORM_POLICY
+  };
+  const { consumer, cluster, advance } = build(
+    (k) =>
+      k.name === DATABASE_PLATFORM_POLICY
+        ? (databasePlatformPolicy('acme', {
+            storage: null,
+            clientNamespaces: ['analytics']
+          }) as GuardManifest)
+        : null,
+    [platformKey]
+  );
+  (consumer as any).clusterAddresses = async () => ['203.0.113.10/32'];
+  (cluster as any).namespacesWithPolicy = async () => new Set(['acme']);
+  cluster.put(
+    platformKey,
+    databasePlatformPolicy('acme', { storage: null, clientNamespaces: [] }) as GuardManifest
+  );
+
+  const errors: string[] = [];
+  const infos: string[] = [];
+  (consumer as any).logger = {
+    log: (msg: string) => infos.push(msg),
+    warn: () => {},
+    error: (msg: string) => errors.push(msg)
+  };
+
+  await consumer.checkTenantPolicies({
+    rollForwardReady: false,
+    mismatchedReplicas: ['worker-1=none']
+  });
+  assert.equal(errors.length, 0);
+  assert.ok(infos.some((m) => m.includes('worker-1=none')));
+
+  advance(ROLLOUT_DEFER_ALERT_MS);
+  await consumer.checkTenantPolicies({
+    rollForwardReady: false,
+    mismatchedReplicas: ['worker-1=none']
+  });
+  assert.equal(errors.length, 1);
+  assert.ok(errors[0].includes('worker-1=none'));
+  assert.ok(errors[0].includes('20m'));
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(cluster.writes.length, 1);
+  consumer.onModuleDestroy();
+});
+
+test('a ready check queued behind a not-ready check after leader acquisition is never folded away', async () => {
+  const platformKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'acme',
+    name: DATABASE_PLATFORM_POLICY
+  };
+  const { consumer, cluster } = build(
+    (k) =>
+      k.name === DATABASE_PLATFORM_POLICY
+        ? (databasePlatformPolicy('acme', {
+            storage: null,
+            clientNamespaces: ['analytics']
+          }) as GuardManifest)
+        : null,
+    [platformKey]
+  );
+  (cluster as any).namespacesWithPolicy = async () => new Set(['acme']);
+  cluster.put(
+    platformKey,
+    databasePlatformPolicy('acme', { storage: null, clientNamespaces: [] }) as GuardManifest
+  );
+
+  let releaseFirst!: () => void;
+  let calls = 0;
+  (consumer as any).clusterAddresses = async () => {
+    calls += 1;
+    if (calls === 1) {
+      await new Promise<void>((resolve) => {
+        releaseFirst = resolve;
+      });
+    }
+    return ['203.0.113.10/32'];
+  };
+
+  const first = consumer.checkTenantPolicies({ rollForwardReady: false });
+  while (!releaseFirst) await new Promise((r) => setTimeout(r, 1));
+  consumer.onLeaderAcquired();
+  const secondNotReady = consumer.checkTenantPolicies({ rollForwardReady: false });
+  const thirdReady = consumer.checkTenantPolicies({ rollForwardReady: true });
+  releaseFirst();
+  await Promise.all([first, secondNotReady, thirdReady]);
+
+  assert.equal(cluster.writes.length, 1);
+  assert.equal(cluster.writes[0].op, 'replace');
+  consumer.onModuleDestroy();
+});
+
+test('a 409 conflict during roll-forward does not schedule an audited non-roll-forward retry', async () => {
+  const platformKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'acme',
+    name: DATABASE_PLATFORM_POLICY
+  };
+  const { consumer, cluster, audits } = build(
+    (k) =>
+      k.name === DATABASE_PLATFORM_POLICY
+        ? (databasePlatformPolicy('acme', {
+            storage: null,
+            clientNamespaces: ['analytics']
+          }) as GuardManifest)
+        : null,
+    [platformKey]
+  );
+  (consumer as any).clusterAddresses = async () => ['203.0.113.10/32'];
+  const old = databasePlatformPolicy('acme', {
+    storage: null,
+    clientNamespaces: []
+  }) as GuardManifest;
+  old.metadata!.resourceVersion = '7';
+  cluster.put(platformKey, old);
+
+  const realReplace = cluster.replace.bind(cluster);
+  let conflictOnce = true;
+  cluster.replace = async (key, manifest) => {
+    if (conflictOnce) {
+      conflictOnce = false;
+      const err: any = new Error('conflict');
+      err.statusCode = 409;
+      throw err;
+    }
+    return realReplace(key, manifest);
+  };
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(cluster.writes.length, 0);
+  assert.equal((consumer as any).timers.size, 0);
+  assert.equal(audits.length, 0);
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(cluster.writes.length, 1);
+  assert.equal(audits.length, 0);
+  consumer.onModuleDestroy();
+});
+
+test('periodic full verification logs a warning when it reconciles drifted policy specs', async () => {
+  const platformKey: GuardKey = {
+    kind: 'NetworkPolicy',
+    namespace: 'acme',
+    name: DATABASE_PLATFORM_POLICY
+  };
+  const desired = databasePlatformPolicy('acme', {
+    storage: null,
+    clientNamespaces: ['analytics']
+  }) as GuardManifest;
+  const drifted = databasePlatformPolicy('acme', {
+    storage: null,
+    clientNamespaces: []
+  }) as GuardManifest;
+  const { consumer, cluster, advance } = build(
+    (k) => (k.name === DATABASE_PLATFORM_POLICY ? desired : null),
+    [platformKey]
+  );
+  (consumer as any).clusterAddresses = async () => ['203.0.113.10/32'];
+  cluster.put(platformKey, desired);
+
+  const warns: string[] = [];
+  (consumer as any).logger = {
+    log: () => {},
+    warn: (msg: string) => warns.push(msg),
+    error: () => {}
+  };
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(warns.length, 0);
+
+  cluster.put(platformKey, drifted);
+  advance(FULL_VERIFY_INTERVAL_MS);
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(cluster.writes.length, 1);
+  assert.equal(warns.length, 1);
+  assert.ok(warns[0].includes('periodic verification reconciled drifted'));
+  assert.ok(warns[0].includes('spec.ingress'));
+  consumer.onModuleDestroy();
 });

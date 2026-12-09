@@ -4,6 +4,7 @@ import { EventEmitter } from 'node:events';
 import * as k8s from '@kubernetes/client-node';
 import { EngineService } from '../src/engine/engine.service';
 import { GLOBAL_LEADER_LEASE } from '../src/coordination/lease.service';
+import { policyConfigFingerprint } from '../src/kubernetes/security-policies';
 
 const ME = 'replica-a';
 
@@ -35,12 +36,16 @@ class FakeElector extends EventEmitter {
   }
 }
 
+type PresenceRow = { shard: string; updatedAt: Date; resourceVersion?: string | null };
+
 type Opts = {
   kc?: boolean;
   canCoordinate?: boolean;
   globalLeader?: boolean;
   clusterUid?: () => Promise<string>;
   otherReplicas?: string[];
+  presenceRows?: () => PresenceRow[];
+  guardHolder?: () => string | null;
 };
 
 function harness(opts: Opts = {}) {
@@ -52,10 +57,12 @@ function harness(opts: Opts = {}) {
     heartbeatDeletes: [] as any[],
     transitionsPruned: 0,
     consumer: [] as string[],
+    consumerArgs: [] as { call: string; args: any[] }[],
     k8s: [] as string[],
     transactions: 0
   };
   const electors = new Map<string, FakeElector>();
+  const acquiredListeners = new Map<string, (() => void)[]>();
   const lease = {
     get canCoordinate() {
       return opts.canCoordinate ?? true;
@@ -71,8 +78,11 @@ function harness(opts: Opts = {}) {
       name === GLOBAL_LEADER_LEASE
         ? Boolean(opts.globalLeader)
         : (electors.get(name)?.isHolder() ?? false),
-    onAcquired: (name: string) => {
+    onAcquired: (name: string, listener: () => void) => {
       calls.onAcquired.push(name);
+      const list = acquiredListeners.get(name) ?? [];
+      list.push(listener);
+      acquiredListeners.set(name, list);
     }
   };
   const fresh = new Date();
@@ -87,11 +97,24 @@ function harness(opts: Opts = {}) {
         calls.heartbeats.push(args);
         return {};
       },
-      findMany: async () =>
-        [ME, ...(opts.otherReplicas ?? [])].map((r) => ({
-          shard: `replica:${r}`,
-          updatedAt: fresh
-        })),
+      findMany: async (args?: any) => {
+        const rows = opts.presenceRows
+          ? opts.presenceRows()
+          : [ME, ...(opts.otherReplicas ?? [])].map((r) => ({
+              shard: `replica:${r}`,
+              updatedAt: fresh,
+              resourceVersion: policyConfigFingerprint()
+            }));
+        const gte = args?.where?.updatedAt?.gte as Date | undefined;
+        return gte ? rows.filter((row) => row.updatedAt >= gte) : rows;
+      },
+      findUnique: async (args?: any) => {
+        if (args?.where?.shard === 'guard' && opts.guardHolder) {
+          const holder = opts.guardHolder();
+          return holder ? { holder } : null;
+        }
+        return null;
+      },
       updateMany: async (args: any) => {
         calls.heartbeatUpdates.push(args);
         return { count: 1 };
@@ -124,9 +147,12 @@ function harness(opts: Opts = {}) {
     new Proxy(
       {},
       {
-        get: (_t, method: string) => async () => {
-          calls.consumer.push(`${name}.${method}`);
-        }
+        get:
+          (_t, method: string) =>
+          async (...args: any[]) => {
+            calls.consumer.push(`${name}.${method}`);
+            calls.consumerArgs.push({ call: `${name}.${method}`, args });
+          }
       }
     );
   const orgEvents = { watchedOrgIds: () => [], emitLocal: () => {} };
@@ -149,7 +175,16 @@ function harness(opts: Opts = {}) {
     consumer('scans') as any
   );
   if (opts.clusterUid) (svc as any).clusterUid = opts.clusterUid;
-  return { svc, calls, electors, prisma, opts };
+  return {
+    svc,
+    calls,
+    electors,
+    prisma,
+    opts,
+    emitAcquired: (name: string) => {
+      for (const listener of acquiredListeners.get(name) ?? []) listener();
+    }
+  };
 }
 
 const flush = async () => {
@@ -468,4 +503,91 @@ test('shutting down stops every running shard', async () => {
   assert.equal(log.length, electors.size);
   assert.deepEqual(svc.heldShards().length, electors.size);
   for (const r of runtimes.values()) assert.deepEqual(r.informers, []);
+});
+
+test('presence heartbeat records the replica policy config fingerprint in resourceVersion', async () => {
+  const { svc, calls } = await booted();
+  const presence = calls.heartbeats.find((h) => h.where.shard === `replica:${ME}`);
+  assert.ok(presence);
+  assert.equal(presence.create.resourceVersion, policyConfigFingerprint());
+  assert.equal(presence.update.resourceVersion, policyConfigFingerprint());
+  await svc.onModuleDestroy();
+});
+
+test('tenant policy roll-forward is deferred while another fresh replica has a missing or mismatched policy fingerprint', async () => {
+  const mine = policyConfigFingerprint();
+  let rows: PresenceRow[] = [
+    { shard: `replica:${ME}`, updatedAt: new Date(), resourceVersion: mine },
+    { shard: 'replica:old-blue', updatedAt: new Date(), resourceVersion: null }
+  ];
+  const { svc, calls } = harness({
+    globalLeader: true,
+    presenceRows: () => rows
+  });
+  (svc as any).enabled = true;
+
+  await (svc as any).checkTenantPolicies();
+  assert.deepEqual(calls.consumerArgs.at(-1), {
+    call: 'guard.checkTenantPolicies',
+    args: [{ rollForwardReady: false, mismatchedReplicas: ['old-blue=none'] }]
+  });
+
+  rows = [
+    { shard: `replica:${ME}`, updatedAt: new Date(), resourceVersion: mine },
+    { shard: 'replica:other-config', updatedAt: new Date(), resourceVersion: '0000000000000000' }
+  ];
+  await (svc as any).checkTenantPolicies();
+  assert.deepEqual(calls.consumerArgs.at(-1), {
+    call: 'guard.checkTenantPolicies',
+    args: [{ rollForwardReady: false, mismatchedReplicas: ['other-config=0000000000000000'] }]
+  });
+
+  rows = [
+    { shard: `replica:${ME}`, updatedAt: new Date(), resourceVersion: mine },
+    { shard: 'replica:old-blue', updatedAt: new Date(Date.now() - 60_000), resourceVersion: null },
+    { shard: 'replica:green-2', updatedAt: new Date(), resourceVersion: mine }
+  ];
+  await (svc as any).balance();
+  await flush();
+  assert.deepEqual(calls.consumerArgs.at(-1), {
+    call: 'guard.checkTenantPolicies',
+    args: [{ rollForwardReady: true }]
+  });
+});
+
+test('tenant policy roll-forward is deferred when the guard shard holder lacks a fresh matching presence row', async () => {
+  const mine = policyConfigFingerprint();
+  let guardHolder: string | null = 'stale-blue';
+  const rows: PresenceRow[] = [
+    { shard: `replica:${ME}`, updatedAt: new Date(), resourceVersion: mine }
+  ];
+  const { svc, calls } = harness({
+    globalLeader: true,
+    presenceRows: () => rows,
+    guardHolder: () => guardHolder
+  });
+  (svc as any).enabled = true;
+
+  await (svc as any).checkTenantPolicies();
+  assert.deepEqual(calls.consumerArgs.at(-1), {
+    call: 'guard.checkTenantPolicies',
+    args: [{ rollForwardReady: false, mismatchedReplicas: ['guard:stale-blue=stale'] }]
+  });
+
+  guardHolder = ME;
+  await (svc as any).balance();
+  await flush();
+  assert.deepEqual(calls.consumerArgs.at(-1), {
+    call: 'guard.checkTenantPolicies',
+    args: [{ rollForwardReady: true }]
+  });
+});
+
+test('acquiring the global leader lease notifies the guard consumer and runs a policy check', async () => {
+  const { svc, calls, emitAcquired } = await booted({ globalLeader: true });
+  emitAcquired(GLOBAL_LEADER_LEASE);
+  await flush();
+  assert.ok(calls.consumer.includes('guard.onLeaderAcquired'));
+  assert.ok(calls.consumer.includes('guard.checkTenantPolicies'));
+  await svc.onModuleDestroy();
 });
