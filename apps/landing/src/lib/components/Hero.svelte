@@ -12,6 +12,7 @@
 	import { links } from '$lib/links';
 	import { transition } from '$lib/motion.svelte';
 	import { finishIntro, introMode } from '$lib/intro';
+	import boldOblique from '$lib/assets/fonts/Allo/Allo-BoldOblique.woff2?url';
 
 	let root = $state<HTMLElement | null>(null);
 	let box = $state<{ size: number; left: number; top: number } | null>(null);
@@ -92,6 +93,10 @@
 		).finished.then(finishIntro);
 	}
 </script>
+
+<svelte:head>
+	<link rel="preload" href={boldOblique} as="font" type="font/woff2" crossorigin="anonymous" />
+</svelte:head>
 
 <header
 	id="hero"

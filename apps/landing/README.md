@@ -28,12 +28,16 @@ build with `node build`.
 
 ## Environment
 
-Both variables are optional.
+All of these are optional.
 
 - `REGISTRY_URL`: where `/templates` and `/extensions` read from. Defaults to
   `https://assets.orchard.my/registry`.
 - `GITHUB_TOKEN`: used by `/credits` when it asks the GitHub API for contributors, to avoid the
   unauthenticated rate limit.
+- `ADDRESS_HEADER` and `XFF_DEPTH`: adapter-node settings for finding the visitor's address behind
+  a proxy, for example `X-Forwarded-For` and `1` behind one ingress. With `ADDRESS_HEADER` set, the
+  `/relay` analytics proxy sends PostHog only that address. Without it, the relay passes the
+  incoming `X-Forwarded-For` through, which a visitor can fake.
 
 ## Shipping
 

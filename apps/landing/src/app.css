@@ -11,7 +11,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-LightOblique.woff2') format('woff2');
-	font-weight: 300;
+	font-weight: 100 399;
 	font-style: italic;
 	font-display: swap;
 }
@@ -19,7 +19,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-Oblique.woff2') format('woff2');
-	font-weight: 400;
+	font-weight: 400 499;
 	font-style: italic;
 	font-display: swap;
 }
@@ -27,7 +27,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-MediumOblique.woff2') format('woff2');
-	font-weight: 500;
+	font-weight: 500 599;
 	font-style: italic;
 	font-display: swap;
 }
@@ -35,7 +35,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-SemiBoldOblique.woff2') format('woff2');
-	font-weight: 600;
+	font-weight: 600 699;
 	font-style: italic;
 	font-display: swap;
 }
@@ -43,7 +43,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-BoldOblique.woff2') format('woff2');
-	font-weight: 700;
+	font-weight: 700 900;
 	font-style: italic;
 	font-display: swap;
 }
