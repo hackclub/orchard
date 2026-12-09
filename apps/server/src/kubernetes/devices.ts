@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import type * as k8s from '@kubernetes/client-node';
 import { tenantRuntimeClassName } from './trusted-images';
 
 export interface DeviceClass {
@@ -248,4 +249,181 @@ export function sameDevices(a: DeviceRequest, b: DeviceRequest): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   for (const key of keys) if ((a[key] ?? 0) !== (b[key] ?? 0)) return false;
   return true;
+}
+
+const DEVICE_TOLERATION_EFFECT = 'NoSchedule';
+
+export const deviceToleration = (resource: string): k8s.V1Toleration => ({
+  key: resource,
+  operator: 'Exists',
+  effect: DEVICE_TOLERATION_EFFECT
+});
+
+const isDeviceToleration = (t: k8s.V1Toleration, resource: string): boolean =>
+  t.key === resource &&
+  t.operator === 'Exists' &&
+  t.effect === DEVICE_TOLERATION_EFFECT &&
+  t.value == null &&
+  t.tolerationSeconds == null;
+
+export function withDeviceTolerations(
+  tolerations: k8s.V1Toleration[] | undefined,
+  resources: Iterable<string>
+): k8s.V1Toleration[] | undefined {
+  const out = [...(tolerations ?? [])];
+  for (const resource of resources) {
+    if (!out.some((t) => isDeviceToleration(t, resource))) out.push(deviceToleration(resource));
+  }
+  return out.length > 0 ? out : undefined;
+}
+
+export function swapDeviceTolerations(
+  tolerations: k8s.V1Toleration[] | undefined,
+  previous: Iterable<string>,
+  desired: Iterable<string>
+): k8s.V1Toleration[] {
+  const want = new Set(desired);
+  const dropped = [...previous].filter((resource) => !want.has(resource));
+  const kept = (tolerations ?? []).filter(
+    (t) => !dropped.some((resource) => isDeviceToleration(t, resource))
+  );
+  return withDeviceTolerations(kept, want) ?? [];
+}
+
+export interface DevicePlacement {
+  nodeSelector?: Record<string, string>;
+  affinity?: k8s.V1Affinity;
+  tolerations?: k8s.V1Toleration[];
+}
+
+const tolerates = (tolerations: k8s.V1Toleration[], taint: k8s.V1Taint): boolean =>
+  tolerations.some((t) => {
+    if (t.effect && t.effect !== taint.effect) return false;
+    if (!t.key) return t.operator === 'Exists';
+    if (t.key !== taint.key) return false;
+    if (t.operator === 'Exists') return true;
+    return (t.value ?? '') === (taint.value ?? '');
+  });
+
+const matchesRequirement = (
+  values: Record<string, string>,
+  req: k8s.V1NodeSelectorRequirement
+): boolean => {
+  const has = Object.prototype.hasOwnProperty.call(values, req.key);
+  const value = values[req.key];
+  switch (req.operator) {
+    case 'In':
+      return has && (req.values ?? []).includes(value);
+    case 'NotIn':
+      return !has || !(req.values ?? []).includes(value);
+    case 'Exists':
+      return has;
+    case 'DoesNotExist':
+      return !has;
+    case 'Gt':
+    case 'Lt': {
+      const left = Number.parseInt(value ?? '', 10);
+      const right = Number.parseInt(req.values?.[0] ?? '', 10);
+      if (!has || Number.isNaN(left) || Number.isNaN(right)) return false;
+      return req.operator === 'Gt' ? left > right : left < right;
+    }
+    default:
+      return false;
+  }
+};
+
+const matchesTerm = (node: k8s.V1Node, term: k8s.V1NodeSelectorTerm): boolean => {
+  const exprs = term.matchExpressions ?? [];
+  const fields = term.matchFields ?? [];
+  if (exprs.length === 0 && fields.length === 0) return false;
+  const labels = node.metadata?.labels ?? {};
+  const nodeFields = { 'metadata.name': node.metadata?.name ?? '' };
+  return (
+    exprs.every((req) => matchesRequirement(labels, req)) &&
+    fields.every((req) => matchesRequirement(nodeFields, req))
+  );
+};
+
+export function nodeAccepts(node: k8s.V1Node, placement: DevicePlacement): boolean {
+  if (node.spec?.unschedulable) return false;
+  const ready = (node.status?.conditions ?? []).find((c) => c.type === 'Ready');
+  if (ready?.status !== 'True') return false;
+  const labels = node.metadata?.labels ?? {};
+  for (const [key, value] of Object.entries(placement.nodeSelector ?? {})) {
+    if (labels[key] !== value) return false;
+  }
+  const terms =
+    placement.affinity?.nodeAffinity?.requiredDuringSchedulingIgnoredDuringExecution
+      ?.nodeSelectorTerms;
+  if (terms && terms.length > 0 && !terms.some((term) => matchesTerm(node, term))) return false;
+  const tolerations = placement.tolerations ?? [];
+  return (node.spec?.taints ?? []).every(
+    (taint) =>
+      (taint.effect !== 'NoSchedule' && taint.effect !== 'NoExecute') ||
+      tolerates(tolerations, taint)
+  );
+}
+
+const deviceCount = (value: unknown): number => {
+  const count = Math.floor(Number(value));
+  return Number.isFinite(count) && count > 0 ? count : 0;
+};
+
+const containerUse = (container: k8s.V1Container, resource: string): number =>
+  deviceCount(container.resources?.requests?.[resource] ?? container.resources?.limits?.[resource]);
+
+export function podDeviceUse(pod: k8s.V1Pod, resource: string): number {
+  const running = (pod.spec?.containers ?? []).reduce((n, c) => n + containerUse(c, resource), 0);
+  const init = Math.max(
+    0,
+    ...(pod.spec?.initContainers ?? []).map((c) => containerUse(c, resource))
+  );
+  return Math.max(running, init);
+}
+
+export const podHoldsNode = (pod: k8s.V1Pod): boolean =>
+  pod.status?.phase !== 'Succeeded' && pod.status?.phase !== 'Failed';
+
+export function deviceRoom(input: {
+  devices: DeviceRequest;
+  nodes: k8s.V1Node[];
+  pods: k8s.V1Pod[];
+  placement: DevicePlacement;
+}): number {
+  const wanted = Object.entries(input.devices).filter(([, count]) => count > 0);
+  if (wanted.length === 0) return Number.POSITIVE_INFINITY;
+  let room = 0;
+  for (const node of input.nodes) {
+    if (!nodeAccepts(node, input.placement)) continue;
+    const name = node.metadata?.name;
+    const onNode = input.pods.filter((p) => p.spec?.nodeName === name && podHoldsNode(p));
+    let fits = Number.POSITIVE_INFINITY;
+    for (const [resource, count] of wanted) {
+      const allocatable = deviceCount(node.status?.allocatable?.[resource]);
+      const used = onNode.reduce((n, p) => n + podDeviceUse(p, resource), 0);
+      fits = Math.min(fits, Math.floor(Math.max(0, allocatable - used) / count));
+    }
+    room += fits;
+  }
+  return room;
+}
+
+export function deviceShortfallMessage(
+  devices: DeviceRequest,
+  replicas: number,
+  room: number,
+  classes: DeviceClass[] = deviceClasses()
+): string {
+  const ask = Object.entries(devices)
+    .filter(([, count]) => count > 0)
+    .map(([resource, count]) => {
+      const label = classes.find((c) => c.resource === resource)?.label ?? resource;
+      return `${count} ${label}`;
+    })
+    .join(' and ');
+  const fix = 'Free a device or add a node with one, then try again.';
+  if (replicas <= 1 || room === 0) {
+    return `No node this app can run on has ${ask} free, so attaching it would stop the app and leave it waiting. ${fix}`;
+  }
+  return `This app runs ${replicas} replicas and each needs ${ask}, but the nodes it can run on only have room for ${room}. Lower the replicas, or ${fix.charAt(0).toLowerCase()}${fix.slice(1)}`;
 }

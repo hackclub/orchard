@@ -4,6 +4,10 @@ import { Logger } from '@nestjs/common';
 import {
   DeviceNotOfferedError,
   deviceClasses,
+  deviceRoom,
+  deviceShortfallMessage,
+  nodeAccepts,
+  swapDeviceTolerations,
   deviceResourcesPatch,
   deviceRuntimeClassName,
   deviceRuntimeClassPatch,
@@ -318,6 +322,7 @@ function gpuWorkload() {
   };
   const service = Object.create(K8sWorkloadService.prototype) as any;
   service.kubernetes = { kc: { makeApiClient: () => api }, ensureKubeConfig: () => undefined };
+  service.logger = { warn: () => undefined };
   service.prisma = {
     project: { findFirst: async () => null },
     deployment: { updateMany: async () => ({}) }
@@ -437,6 +442,9 @@ test(
     });
     assert.equal(created[0].spec.strategy.type, 'Recreate');
     assert.equal(created[0].spec.template.spec.runtimeClassName, 'nvidia');
+    assert.deepEqual(created[0].spec.template.spec.tolerations, [
+      { key: 'nvidia.com/gpu', operator: 'Exists', effect: 'NoSchedule' }
+    ]);
   })
 );
 
@@ -707,3 +715,225 @@ test('devices that need different runtimes are refused together', () => {
     'nvidia.com/gpu': 1
   });
 });
+
+const READY = [{ type: 'Ready', status: 'True' }];
+
+function gpuNode(name: string, gpus: number, extra: Record<string, any> = {}) {
+  return {
+    metadata: { name, labels: { 'kubernetes.io/hostname': name, ...(extra.labels ?? {}) } },
+    spec: { taints: extra.taints ?? [], unschedulable: extra.unschedulable ?? false },
+    status: {
+      conditions: extra.conditions ?? READY,
+      allocatable: { cpu: '8', 'nvidia.com/gpu': String(gpus) }
+    }
+  } as any;
+}
+
+function gpuPod(nodeName: string, gpus: number, extra: Record<string, any> = {}) {
+  return {
+    metadata: {
+      name: `p-${Math.random()}`,
+      namespace: extra.namespace ?? 'other',
+      labels: extra.labels ?? {}
+    },
+    spec: {
+      nodeName,
+      containers: [{ name: 'c', resources: { limits: { 'nvidia.com/gpu': String(gpus) } } }]
+    },
+    status: { phase: extra.phase ?? 'Running' }
+  } as any;
+}
+
+const GPU_TAINT = { key: 'nvidia.com/gpu', value: 'present', effect: 'NoSchedule' };
+
+test('a GPU node tainted for its device takes a pod that attaches it, and nothing else', () => {
+  const node = gpuNode('gpu-1', 1, { taints: [GPU_TAINT] });
+  assert.equal(nodeAccepts(node, {}), false);
+  const tolerations = swapDeviceTolerations(undefined, [], ['nvidia.com/gpu']);
+  assert.deepEqual(tolerations, [
+    { key: 'nvidia.com/gpu', operator: 'Exists', effect: 'NoSchedule' }
+  ]);
+  assert.equal(nodeAccepts(node, { tolerations }), true);
+  assert.equal(
+    nodeAccepts(
+      gpuNode('gpu-2', 1, { taints: [{ key: 'dedicated', value: 'ml', effect: 'NoSchedule' }] }),
+      {
+        tolerations
+      }
+    ),
+    false
+  );
+});
+
+test('detaching drops only the device toleration and keeps the pool ones', () => {
+  const pool = { key: 'pool', operator: 'Equal', value: 'gpu', effect: 'NoSchedule' };
+  const attached = swapDeviceTolerations([pool], [], ['nvidia.com/gpu']);
+  assert.equal(attached.length, 2);
+  assert.deepEqual(swapDeviceTolerations(attached, ['nvidia.com/gpu'], []), [pool]);
+  assert.deepEqual(
+    swapDeviceTolerations(attached, ['nvidia.com/gpu'], ['nvidia.com/gpu']),
+    attached
+  );
+});
+
+test('nodes that are cordoned, not ready or outside the placement do not count', () => {
+  const placement = {
+    affinity: {
+      nodeAffinity: {
+        requiredDuringSchedulingIgnoredDuringExecution: {
+          nodeSelectorTerms: [
+            { matchExpressions: [{ key: 'pool', operator: 'In', values: ['ml'] }] }
+          ]
+        }
+      }
+    }
+  } as any;
+  assert.equal(nodeAccepts(gpuNode('a', 1, { labels: { pool: 'ml' } }), placement), true);
+  assert.equal(nodeAccepts(gpuNode('b', 1, { labels: { pool: 'web' } }), placement), false);
+  assert.equal(
+    nodeAccepts(gpuNode('c', 1, { labels: { pool: 'ml' }, unschedulable: true }), placement),
+    false
+  );
+  assert.equal(
+    nodeAccepts(
+      gpuNode('d', 1, { labels: { pool: 'ml' }, conditions: [{ type: 'Ready', status: 'False' }] }),
+      placement
+    ),
+    false
+  );
+  assert.equal(nodeAccepts(gpuNode('e', 1), { nodeSelector: { pool: 'ml' } }), false);
+});
+
+test('room counts free devices per node, minus what running pods hold', () => {
+  const nodes = [gpuNode('a', 2), gpuNode('b', 1)];
+  const devices = { 'nvidia.com/gpu': 1 };
+  assert.equal(deviceRoom({ devices, nodes, pods: [], placement: {} }), 3);
+  assert.equal(
+    deviceRoom({
+      devices,
+      nodes,
+      pods: [gpuPod('a', 1), gpuPod('b', 1), gpuPod('b', 1, { phase: 'Succeeded' })],
+      placement: {}
+    }),
+    1
+  );
+  assert.equal(deviceRoom({ devices: { 'nvidia.com/gpu': 2 }, nodes, pods: [], placement: {} }), 1);
+});
+
+test('the refusal says how many replicas need a device and how many fit', () => {
+  const classes = [{ resource: 'nvidia.com/gpu', label: 'NVIDIA GPU', max: 1 }];
+  assert.match(
+    deviceShortfallMessage({ 'nvidia.com/gpu': 1 }, 1, 0, classes),
+    /^No node this app can run on has 1 NVIDIA GPU free/
+  );
+  assert.match(
+    deviceShortfallMessage({ 'nvidia.com/gpu': 1 }, 3, 1, classes),
+    /runs 3 replicas and each needs 1 NVIDIA GPU, but the nodes it can run on only have room for 1/
+  );
+});
+
+function attachWorkload(options: {
+  nodes: any[];
+  pods?: any[];
+  replicas?: number;
+  tolerations?: any[];
+  failList?: boolean;
+}) {
+  const patches: any[] = [];
+  const api = {
+    readNamespacedDeployment: async () => ({
+      body: {
+        metadata: { name: 'web', namespace: 'project' },
+        spec: {
+          replicas: options.replicas ?? 1,
+          selector: { matchLabels: { app: 'web' } },
+          strategy: { type: 'RollingUpdate' },
+          template: {
+            spec: {
+              tolerations: options.tolerations,
+              containers: [{ name: 'web', resources: { limits: { cpu: '1' } } }]
+            }
+          }
+        }
+      }
+    }),
+    listNode: async () => {
+      if (options.failList) throw new Error('connection reset');
+      return { body: { items: options.nodes } };
+    },
+    listPodForAllNamespaces: async (_a: unknown, _b: unknown, field: string) => ({
+      body: {
+        items: (options.pods ?? []).filter((p) => field === `spec.nodeName=${p.spec.nodeName}`)
+      }
+    }),
+    readRuntimeClass: async () => ({ body: { handler: 'nvidia' } }),
+    patchNamespacedDeployment: async (_n: string, _ns: string, patch: any) => {
+      patches.push(patch);
+    }
+  };
+  const service = Object.create(K8sWorkloadService.prototype) as any;
+  service.kubernetes = { kc: { makeApiClient: () => api }, ensureKubeConfig: () => undefined };
+  service.logger = { warn: () => undefined };
+  return { service, patches };
+}
+
+test(
+  'attaching a GPU with none free is refused before the app is touched',
+  withDeviceEnv(async () => {
+    const { service, patches } = attachWorkload({
+      nodes: [gpuNode('gpu-1', 1)],
+      pods: [gpuPod('gpu-1', 1)]
+    });
+    await assert.rejects(
+      service.updateDeploymentDevices('web', 'project', { 'nvidia.com/gpu': 1 }),
+      (e: any) =>
+        e.getStatus() === 409 && /No node this app can run on/.test(e.getResponse().message)
+    );
+    assert.equal(patches.length, 0);
+  })
+);
+
+test(
+  "the app's own pods do not count against the GPU it is about to take",
+  withDeviceEnv(async () => {
+    const { service, patches } = attachWorkload({
+      nodes: [gpuNode('gpu-1', 1, { taints: [GPU_TAINT] })],
+      pods: [gpuPod('gpu-1', 1, { namespace: 'project', labels: { app: 'web' } })]
+    });
+    await service.updateDeploymentDevices('web', 'project', { 'nvidia.com/gpu': 1 });
+    assert.equal(patches.length, 1);
+    assert.deepEqual(patches[0].spec.template.spec.tolerations, [
+      { key: 'nvidia.com/gpu', operator: 'Exists', effect: 'NoSchedule' }
+    ]);
+  })
+);
+
+test(
+  'every replica needs its own GPU',
+  withDeviceEnv(async () => {
+    const { service, patches } = attachWorkload({ nodes: [gpuNode('gpu-1', 1)], replicas: 2 });
+    await assert.rejects(
+      service.updateDeploymentDevices('web', 'project', { 'nvidia.com/gpu': 1 }),
+      (e: any) => /runs 2 replicas/.test(e.getResponse().message)
+    );
+    assert.equal(patches.length, 0);
+  })
+);
+
+test(
+  'a capacity read that fails does not block attaching',
+  withDeviceEnv(async () => {
+    const { service, patches } = attachWorkload({ nodes: [], failList: true });
+    await service.updateDeploymentDevices('web', 'project', { 'nvidia.com/gpu': 1 });
+    assert.equal(patches.length, 1);
+  })
+);
+
+test(
+  'a stopped app can attach a GPU without one being free',
+  withDeviceEnv(async () => {
+    const { service, patches } = attachWorkload({ nodes: [], replicas: 0 });
+    await service.updateDeploymentDevices('web', 'project', { 'nvidia.com/gpu': 1 });
+    assert.equal(patches.length, 1);
+  })
+);

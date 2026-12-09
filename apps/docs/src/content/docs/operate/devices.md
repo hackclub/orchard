@@ -17,6 +17,8 @@ Install the plugin for your hardware on every node that has the device:
 - **Intel:** Install the [Intel GPU device plugin](https://github.com/intel/intel-device-plugins-for-kubernetes), which advertises `gpu.intel.com/i915` or `gpu.intel.com/xe`.
 - **Any `/dev` path:** Install the [generic device plugin](https://github.com/squat/generic-device-plugin), and configure it to advertise the path, for example `/dev/dri` as `squat.ai/dri`.
 
+If you taint device nodes to keep other pods off them, use the resource name as the taint key with the `NoSchedule` effect, for example `nvidia.com/gpu=present:NoSchedule`. Pods that attach the device tolerate that taint.
+
 Confirm that the node advertises the resource:
 
 ```sh
@@ -38,16 +40,16 @@ devices:
       label: Intel GPU
 ```
 
-| Field              | Description                                                                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resource`         | The extended resource that the plugin advertises.                                                                                                                         |
-| `label`            | The name that people see in the dashboard. It defaults to `resource`.                                                                                                     |
-| `runtimeClassName` | The RuntimeClass for pods that attach this device. Set `nvidia` for NVIDIA GPUs on k3s. Omit it to keep the default. An app can only attach devices that share a runtime. |
-| `max`              | The most of this device that one pod can attach. It defaults to 1 and is at most 16.                                                                                      |
+| Field              | Description                                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resource`         | The extended resource that the plugin advertises.                                                                                                                           |
+| `label`            | The name that people see in the dashboard. It defaults to `resource`.                                                                                                       |
+| `runtimeClassName` | The RuntimeClass for pods that attach this device. Set `nvidia` for NVIDIA GPUs on k3s. Omit it to keep the default. An app can only attach devices that share a runtime.   |
+| `max`              | The most of this device that one pod can attach. Each replica of an app takes its own, so an app with 2 replicas and 1 GPU uses 2 GPUs. It defaults to 1 and is at most 16. |
 
 Without Helm, set `DEVICE_CLASSES` on the server to the same list as JSON. The server logs a warning that names any entry it cannot use, such as an invalid resource or RuntimeClass name, and leaves that entry out. If the value is not a JSON array, no devices are offered.
 
-People who can edit an app can then attach the device in **Settings** > **Resources**, with `orchard deploy devices set`, or through MCP. Orchard does not count devices against [quotas](/teams/quotas/), so anyone who can edit an app can take a device that another app is waiting for.
+People who can edit an app can then attach the device in **Settings** > **Resources**, with `orchard deploy devices set`, or through MCP. Before it changes a running app, Orchard checks that the nodes the app can run on have a free device for every replica, and refuses if they do not, so the app is not stopped to wait for a device. Orchard does not count devices against [quotas](/teams/quotas/), so anyone who can edit an app can take a device that another app is waiting for.
 
 ## Devices and the tenant sandbox
 
@@ -61,6 +63,7 @@ When you remove a class from `devices.classes`, apps that still have the device 
 
 ## Troubleshoot
 
+- **Attaching fails with `No node this app can run on has 1 NVIDIA GPU free`:** every device on the nodes the app may use is held by another pod, or the app's node pool has no node with the device. Free a device, or move the app to a pool that has one.
 - **The pod stays in Pending with `Insufficient nvidia.com/gpu`:** every device is in use, or no node advertises it. Check the allocatable count on the node, and scale down the app that holds the device.
 - **The pod fails with `no runtime for "nvidia" is configured`:** the node does not have the NVIDIA runtime. Install the NVIDIA Container Toolkit, and restart k3s.
 - **The app starts but finds no device:** check the app's documentation for the group it needs. For `/dev/dri`, the process must be root or belong to the `render` group of the node.

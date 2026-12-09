@@ -6,7 +6,7 @@ import {
   NotFoundException
 } from '@nestjs/common';
 import { parseKubeletSummary, type VolumeUsage } from './volume-stats';
-import { podLogText } from './pod-log-text';
+import { podLogText, readPodLog } from './pod-log-text';
 import * as k8s from '@kubernetes/client-node';
 import * as https from 'https';
 import { isDeepStrictEqual } from 'node:util';
@@ -40,9 +40,14 @@ import {
 import {
   deviceQuantities,
   deviceResourcesPatch,
+  deviceRoom,
   deviceRuntimeClassName,
   deviceRuntimeClassPatch,
+  deviceShortfallMessage,
   liveDeviceQuantities,
+  storedDevices,
+  swapDeviceTolerations,
+  withDeviceTolerations,
   withDevices,
   type DeviceRequest
 } from './devices';
@@ -569,7 +574,8 @@ export class K8sWorkloadService {
               previous
             )
           : (
-              await api.readNamespacedPodLog(
+              await readPodLog(
+                api,
                 cleanPodName,
                 cleanNamespace,
                 targetContainer,
@@ -1065,7 +1071,7 @@ export class K8sWorkloadService {
                 : undefined,
               volumes: k8sVolumes.length > 0 ? k8sVolumes : undefined,
               affinity: affinity || undefined,
-              tolerations: placement.tolerations
+              tolerations: withDeviceTolerations(placement.tolerations, Object.keys(devices))
             }
           }
         }
@@ -2527,6 +2533,76 @@ export class K8sWorkloadService {
     return { success: true, deployment: cleanName, namespace: cleanNamespace, policy };
   }
 
+  private async assertDeviceRoom(
+    deployment: k8s.V1Deployment,
+    devices: DeviceRequest,
+    live: DeviceRequest,
+    pod: { tolerations: k8s.V1Toleration[]; runtimeClassName?: string | null }
+  ) {
+    const adding = Object.entries(devices).some(
+      ([resource, count]) => count > (live[resource] ?? 0)
+    );
+    const replicas = deployment.spec?.replicas ?? 1;
+    if (!adding || replicas <= 0) return;
+    let room: number;
+    try {
+      room = await this.deviceRoomFor(deployment, devices, pod);
+    } catch (error) {
+      this.logger.warn(
+        `Could not check device capacity for ${deployment.metadata?.name}, attaching anyway: ${(error as Error)?.message ?? error}`
+      );
+      return;
+    }
+    if (room >= replicas) return;
+    throw new ConflictException({
+      error: 'No room for this device',
+      message: deviceShortfallMessage(devices, replicas, room)
+    });
+  }
+
+  private async deviceRoomFor(
+    deployment: k8s.V1Deployment,
+    devices: DeviceRequest,
+    pod: { tolerations: k8s.V1Toleration[]; runtimeClassName?: string | null }
+  ): Promise<number> {
+    const core = this.kc!.makeApiClient(k8s.CoreV1Api);
+    const resources = Object.keys(devices);
+    const nodes = (await core.listNode()).body.items.filter((node) =>
+      resources.every((resource) => Number(node.status?.allocatable?.[resource] ?? 0) > 0)
+    );
+    const selector = Object.entries(deployment.spec?.selector?.matchLabels ?? {});
+    const own = (p: k8s.V1Pod) =>
+      selector.length > 0 &&
+      p.metadata?.namespace === deployment.metadata?.namespace &&
+      selector.every(([key, value]) => p.metadata?.labels?.[key] === value);
+    const pods: k8s.V1Pod[] = [];
+    for (const node of nodes) {
+      const name = node.metadata?.name;
+      if (!name) continue;
+      const listed = await core.listPodForAllNamespaces(
+        undefined,
+        undefined,
+        `spec.nodeName=${name}`
+      );
+      pods.push(...listed.body.items.filter((p) => !own(p)));
+    }
+    const scheduling = pod.runtimeClassName
+      ? (await this.kc!.makeApiClient(k8s.NodeV1Api).readRuntimeClass(pod.runtimeClassName)).body
+          .scheduling
+      : undefined;
+    const spec = deployment.spec?.template?.spec;
+    return deviceRoom({
+      devices,
+      nodes,
+      pods,
+      placement: {
+        nodeSelector: { ...(spec?.nodeSelector ?? {}), ...(scheduling?.nodeSelector ?? {}) },
+        affinity: spec?.affinity,
+        tolerations: [...pod.tolerations, ...(scheduling?.tolerations ?? [])]
+      }
+    });
+  }
+
   async updateDeploymentDevices(deploymentName: string, namespace: string, devices: DeviceRequest) {
     this.ensureKubeConfig();
     const api = this.kc.makeApiClient(k8s.AppsV1Api);
@@ -2542,6 +2618,22 @@ export class K8sWorkloadService {
         throw new NotFoundException(`Deployment ${cleanName} has no app container`);
       }
       const attaching = Object.keys(devices).length > 0;
+      const liveDevices = liveDeviceQuantities(container.resources);
+      const podSpec = live.body.spec?.template?.spec;
+      const runtimeClassPatch = deviceRuntimeClassPatch(Object.keys(devices));
+      const tolerations = swapDeviceTolerations(
+        podSpec?.tolerations,
+        Object.keys(liveDevices),
+        Object.keys(devices)
+      );
+      await this.assertDeviceRoom(live.body, devices, storedDevices(liveDevices), {
+        tolerations,
+        runtimeClassName:
+          'runtimeClassName' in runtimeClassPatch
+            ? runtimeClassPatch.runtimeClassName
+            : podSpec?.runtimeClassName
+      });
+      const tolerationsChanged = !isDeepStrictEqual(tolerations, podSpec?.tolerations ?? []);
       const patch = {
         spec: {
           ...(attaching && live.body.spec?.strategy?.type !== 'Recreate'
@@ -2549,7 +2641,10 @@ export class K8sWorkloadService {
             : {}),
           template: {
             spec: {
-              ...deviceRuntimeClassPatch(Object.keys(devices)),
+              ...runtimeClassPatch,
+              ...(tolerationsChanged
+                ? { tolerations: tolerations.length > 0 ? tolerations : null }
+                : {}),
               containers: [
                 {
                   name: cleanName,
@@ -2575,7 +2670,7 @@ export class K8sWorkloadService {
         { headers: { 'Content-Type': 'application/strategic-merge-patch+json' } }
       );
     } catch (error) {
-      if (error instanceof NotFoundException) throw error;
+      if (error instanceof NotFoundException || error instanceof ConflictException) throw error;
       if (error.response?.statusCode === 404) {
         throw new NotFoundException({
           error: 'Deployment not found',
@@ -3419,41 +3514,6 @@ export class K8sWorkloadService {
     return result;
   }
 
-  async runningImageDigests(deploymentName: string, namespace: string): Promise<string[] | null> {
-    this.ensureKubeConfig();
-    const appsApi = this.kc.makeApiClient(k8s.AppsV1Api);
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
-    let selector: k8s.V1LabelSelector | undefined;
-    try {
-      selector = (await appsApi.readNamespacedDeployment(deploymentName, namespace)).body.spec
-        ?.selector;
-    } catch (err: any) {
-      if ((err?.statusCode ?? err?.response?.statusCode) === 404) return null;
-      throw err;
-    }
-    const labels = selector?.matchLabels ?? { app: deploymentName };
-    const labelSelector = Object.entries(labels)
-      .map(([key, value]) => `${key}=${value}`)
-      .join(',');
-    const pods = await coreApi.listNamespacedPod(
-      namespace,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      labelSelector
-    );
-    const digests = new Set<string>();
-    for (const pod of pods.body.items) {
-      if (pod.metadata?.deletionTimestamp) continue;
-      const statuses = pod.status?.containerStatuses ?? [];
-      const status = statuses.find((s) => s.name === deploymentName) ?? statuses[0];
-      const digest = status?.imageID?.match(/@(sha256:[a-f0-9]{64})$/)?.[1];
-      if (digest) digests.add(digest);
-    }
-    return [...digests];
-  }
-
   async getDeploymentPods(deploymentName: string, namespace = 'midnight-staging') {
     this.ensureKubeConfig();
 
@@ -3928,7 +3988,9 @@ export class K8sWorkloadService {
       const ips = subsets.flatMap((s) => (s.addresses ?? []).map((a) => a.ip));
       const ports = subsets.flatMap((s) => (s.ports ?? []).map((p) => p.port));
       if (ips.length && ports.length) {
-        apiServerPeers = ips.map((ip) => ({ ipBlock: { cidr: `${ip}/32` } }));
+        apiServerPeers = ips.map((ip) => ({
+          ipBlock: { cidr: ip.includes(':') ? `${ip}/128` : `${ip}/32` }
+        }));
         apiServerPorts = [...new Set(ports)].map((port) => ({
           port: port as any,
           protocol: 'TCP' as any
