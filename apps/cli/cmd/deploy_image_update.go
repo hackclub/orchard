@@ -26,7 +26,8 @@ func deployImageUpdateCmd() *cobra.Command {
 Orchard checks the registry for apps that run a moving tag (such as :latest or a
 major tag like :2, with the pull policy Always) and reports when the tag points
 at a newer image. Apply the update yourself, or turn on auto-update to restart
-the app onto it as soon as it is found.`,
+the app onto it as soon as it is found. Auto-update waits for you on apps that
+stop their pod before starting a new one (apps with a volume or a device).`,
 	}
 	c.AddCommand(
 		deployImageUpdateStatusCmd(),
@@ -42,9 +43,20 @@ func imageUpdateRender(raw map[string]any) error {
 		return output.JSON(raw)
 	}
 	tracked := pick(raw, "tracked") == "true"
+	auto := pick(raw, "autoUpdate")
+	if paused := pick(raw, "autoUpdatePaused"); paused != "" {
+		reason := imageUpdateBlockers[paused]
+		if paused == "recreate" {
+			reason = "the app stops its pod before starting a new one; run apply to update it"
+		}
+		if reason == "" {
+			reason = paused
+		}
+		auto = "paused: " + reason
+	}
 	pairs := [][2]string{
 		{"image", pick(raw, "image")},
-		{"auto-update", pick(raw, "autoUpdate")},
+		{"auto-update", auto},
 	}
 	if !tracked {
 		reason := imageUpdateBlockers[pick(raw, "blocker")]
