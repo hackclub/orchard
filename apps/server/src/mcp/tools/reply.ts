@@ -121,7 +121,11 @@ export function capLines(
   const lines: string[] = [];
   let size = 0;
   for (let i = 0; i < entries.length; i++) {
-    const line = logLine(entries[i]);
+    let line = logLine(entries[i]);
+    if (lines.length === 0 && line.length + 1 > cap) {
+      const marker = ` [line truncated, ${line.length} chars]`;
+      line = `${line.slice(0, Math.max(0, cap - 1 - marker.length))}${marker}`;
+    }
     if (size + line.length + 1 > cap) {
       return { lines, truncated: true, cursor: cursorBefore(entries[i - 1]?.timestamp) };
     }

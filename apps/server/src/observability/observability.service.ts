@@ -113,6 +113,7 @@ export interface LogEntry {
   lines: string[];
   raw: string;
   metadata?: Record<string, any>;
+  structuredLevel?: boolean;
 }
 
 export interface DetectedRuntime {
@@ -832,10 +833,7 @@ export class ObservabilityService {
     }[] = [];
 
     for (const entry of windowEntries) {
-      const isError =
-        entry.level === 'ERROR' || entry.level === 'FATAL' || hasStackTraceStart(entry.raw);
-
-      if (!isError) continue;
+      if (!isErrorEntry(entry)) continue;
 
       const { type, message: errMsg } = extractErrorInfo(entry.message);
 
@@ -1098,52 +1096,89 @@ const RESERVED_METADATA_KEYS = new Set([
   'source'
 ]);
 
+const LEVEL_KEYS = ['level', 'severity', 'lvl', 'log_level'];
+const MESSAGE_KEYS = ['msg', 'message', 'text'];
+const TIMESTAMP_KEYS = ['timestamp', 'time', 'ts', '@timestamp'];
+const UNSHOWN_FIELD_KEYS = new Set(['pid', 'hostname']);
+const NUMERIC_TS_RE = /^\d+(?:\.\d+)?$/;
+
+function jsonLevel(value: unknown): string | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) return normalizeLevel(String(value));
+  if (typeof value === 'string' && value.trim() !== '') return normalizeLevel(value.trim());
+  return undefined;
+}
+
+function epochToIso(n: number): string | undefined {
+  if (!Number.isFinite(n) || n <= 0) return undefined;
+  const ms = n < 1e11 ? n * 1e3 : n < 1e14 ? n : n < 1e17 ? n / 1e3 : n / 1e6;
+  const d = new Date(Math.round(ms));
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
+export function normalizeLogTimestamp(value: unknown): string | undefined {
+  if (typeof value === 'number') return epochToIso(value);
+  if (typeof value !== 'string') return undefined;
+  const s = value.trim();
+  if (NUMERIC_TS_RE.test(s)) return epochToIso(Number(s));
+  return s !== '' && !Number.isNaN(Date.parse(s)) ? value : undefined;
+}
+
+function jsonEntry(header: RawLine, trimmed: string): LogEntry | null {
+  let obj: unknown;
+  try {
+    obj = JSON.parse(trimmed);
+  } catch {
+    return null;
+  }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const source = obj as Record<string, unknown>;
+  const rest: Record<string, unknown> = { ...source };
+  const has = (k: string) => Object.hasOwn(source, k);
+
+  const levelKey = LEVEL_KEYS.find((k) => has(k) && jsonLevel(source[k]) !== undefined);
+  const level = levelKey ? jsonLevel(source[levelKey]) : undefined;
+  if (levelKey) delete rest[levelKey];
+
+  const messageKey = MESSAGE_KEYS.find((k) => has(k) && source[k] != null);
+  const found = messageKey ? source[messageKey] : undefined;
+  if (messageKey) delete rest[messageKey];
+  const message =
+    found == null ? trimmed : typeof found === 'string' ? found : JSON.stringify(found);
+
+  let timestamp = header.ts;
+  for (const k of TIMESTAMP_KEYS) {
+    const iso = has(k) ? normalizeLogTimestamp(source[k]) : undefined;
+    if (iso) {
+      timestamp = iso;
+      delete rest[k];
+      break;
+    }
+  }
+
+  const pairs = Object.entries(rest);
+  const metadata: Record<string, any> = Object.fromEntries(
+    pairs.filter(([k]) => !RESERVED_METADATA_KEYS.has(k))
+  );
+  const fields = Object.fromEntries(pairs.filter(([k]) => !UNSHOWN_FIELD_KEYS.has(k)));
+  const shown = Object.keys(fields).length > 0 ? JSON.stringify(fields) : '';
+  const text = found == null || !shown ? message : message ? `${message} ${shown}` : shown;
+  return {
+    timestamp,
+    level,
+    ...(level ? { structuredLevel: true } : {}),
+    message,
+    lines: [text],
+    raw: text,
+    metadata: Object.keys(metadata).length > 0 ? metadata : undefined
+  };
+}
+
 function buildEntry(header: RawLine, lines: RawLine[]): LogEntry {
-  // Single-line JSON log: surface its own level/message/timestamp.
   if (lines.length === 1) {
     const trimmed = header.clean.trim();
     if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-      try {
-        const obj = JSON.parse(trimmed);
-        if (obj && typeof obj === 'object') {
-          const level = obj.level ?? obj.severity ?? obj.lvl ?? obj.log_level;
-          const found = obj.msg ?? obj.message ?? obj.text;
-          const message =
-            found == null ? trimmed : typeof found === 'string' ? found : JSON.stringify(found);
-          const timestamp = obj.timestamp ?? obj.time ?? obj.ts ?? obj['@timestamp'] ?? header.ts;
-          const {
-            level: _l,
-            severity: _s,
-            lvl: _v,
-            log_level: _ll,
-            msg: _m,
-            message: _ms,
-            text: _t,
-            timestamp: _ts,
-            time: _ti,
-            ts: _tss,
-            '@timestamp': _at,
-            ...tenantMetadata
-          } = obj;
-          const metadata: Record<string, any> = {};
-          for (const [k, v] of Object.entries(tenantMetadata)) {
-            if (!RESERVED_METADATA_KEYS.has(k)) metadata[k] = v;
-          }
-          const { pid: _p, hostname: _h, ...fields } = metadata;
-          const text =
-            found != null && Object.keys(fields).length > 0
-              ? `${message} ${JSON.stringify(fields)}`
-              : message;
-          return {
-            timestamp: timestamp != null ? String(timestamp) : undefined,
-            level: level != null ? normalizeLevel(String(level)) : undefined,
-            message,
-            lines: [text],
-            raw: text,
-            metadata: Object.keys(metadata).length > 0 ? metadata : undefined
-          };
-        }
-      } catch {}
+      const entry = jsonEntry(header, trimmed);
+      if (entry) return entry;
     }
   }
 
@@ -1571,6 +1606,22 @@ function detectFromDockerfilePath(path: string | null): DetectedRuntime | null {
     }
   }
   return null;
+}
+
+const ERROR_LEVELS = new Set([
+  'ERROR',
+  'FATAL',
+  'CRITICAL',
+  'ALERT',
+  'EMERGENCY',
+  'PANIC',
+  'DPANIC'
+]);
+
+export function isErrorEntry(entry: Pick<LogEntry, 'level' | 'raw' | 'structuredLevel'>): boolean {
+  if (entry.level && ERROR_LEVELS.has(entry.level)) return true;
+  if (entry.structuredLevel) return false;
+  return hasStackTraceStart(entry.raw);
 }
 
 function hasStackTraceStart(line: string): boolean {

@@ -124,3 +124,23 @@ test('a line keeps one timestamp even when the raw text starts with its own', ()
   ).lines[0];
   assert.equal(line, '2026-10-29T07:47:21.635760109Z attend-1 INFO Completed 200 OK');
 });
+
+test('one oversized log line is cut down so paging still moves on', () => {
+  const huge = { ...entry(0), raw: 'z'.repeat(OUTPUT_CAP * 2) };
+  const alone = capLines([huge, entry(1)], null);
+  assert.equal(alone.lines.length, 1);
+  assert.ok(alone.lines[0].length + 1 <= OUTPUT_CAP);
+  assert.match(alone.lines[0], /\[line truncated, \d+ chars\]$/);
+  assert.equal(alone.truncated, true);
+  const end = JSON.parse(Buffer.from(alone.cursor!, 'base64url').toString()).end;
+  assert.equal(end, Date.parse(huge.timestamp) - 1);
+
+  const last = capLines([huge], 'next');
+  assert.equal(last.lines.length, 1);
+  assert.equal(last.cursor, 'next');
+
+  const after = capLines([entry(0), huge], null);
+  assert.equal(after.lines.length, 1);
+  const before = JSON.parse(Buffer.from(after.cursor!, 'base64url').toString()).end;
+  assert.equal(before, Date.parse(entry(0).timestamp) - 1);
+});

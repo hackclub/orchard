@@ -107,7 +107,7 @@ import { daemonTenantLabel, TENANT_KEY_LABEL } from './buildkit-daemon-policy';
 import { depotOutputFlags, depotScriptTail, depotSessionAuths } from './depot-session';
 import { BuildJobInformerService } from './build-job-informer.service';
 import { isUnseenTerminalSignal, remainingIntervalMs } from './build-poll-pacing';
-import { podLogText } from '../kubernetes/pod-log-text';
+import { readPodLog } from '../kubernetes/pod-log-text';
 import { platformRegistryApi } from './registry-api';
 import { deleteTags, platformImage } from './registry-prune.service';
 import {
@@ -2973,7 +2973,8 @@ fi
     this.railpackInfoFetched.add(jobName);
 
     try {
-      const res = await coreApi.readNamespacedPodLog(
+      const res = await readPodLog(
+        coreApi,
         podName,
         this.builderNamespace,
         'railpack-prepare',
@@ -2991,7 +2992,7 @@ fi
         // ever appears.
         400
       );
-      return podLogText(res.body);
+      return res.body;
     } catch (error) {
       console.warn(
         `[ImageBuilder] Could not read railpack-prepare logs for ${podName}:`,
@@ -3252,7 +3253,8 @@ fi
 
           if (podName) {
             try {
-              const logResponse = await coreApi.readNamespacedPodLog(
+              const logResponse = await readPodLog(
+                coreApi,
                 podName,
                 this.builderNamespace,
                 this.mainContainerName(containerStatuses),
@@ -3264,12 +3266,13 @@ fi
                 undefined,
                 5000
               );
-              logs += podLogText(logResponse.body);
+              logs += logResponse.body;
 
               const hasPusherContainer = containerStatuses?.some((cs) => cs.name === 'pusher');
               if (hasPusherContainer && status !== 'pending') {
                 try {
-                  const pusherLog = await coreApi.readNamespacedPodLog(
+                  const pusherLog = await readPodLog(
+                    coreApi,
                     podName,
                     this.builderNamespace,
                     'pusher',
@@ -3281,7 +3284,7 @@ fi
                     undefined,
                     5000
                   );
-                  const pusherText = podLogText(pusherLog.body);
+                  const pusherText = pusherLog.body;
                   if (pusherText.trim().length > 0) {
                     pusherLogs = pusherText;
                   }
@@ -3304,7 +3307,8 @@ fi
                 if (initContainerStatuses) {
                   for (const ics of initContainerStatuses) {
                     try {
-                      const initLogResponse = await coreApi.readNamespacedPodLog(
+                      const initLogResponse = await readPodLog(
+                        coreApi,
                         podName,
                         this.builderNamespace,
                         ics.name,
@@ -3317,7 +3321,7 @@ fi
                         1000
                       );
                       allContainerLogs.push(
-                        `\n=== Init Container: ${ics.name} ===\n${podLogText(initLogResponse.body)}`
+                        `\n=== Init Container: ${ics.name} ===\n${initLogResponse.body}`
                       );
                     } catch (initLogErr) {
                       console.warn(

@@ -14,7 +14,7 @@ import {
   tenantRuntimeClassName
 } from '../kubernetes/trusted-images';
 import { containerResources, type PodSizing } from '../kubernetes/resource-spec';
-import { podLogText } from '../kubernetes/pod-log-text';
+import { readPodLog } from '../kubernetes/pod-log-text';
 import { QuotasService } from '../quotas/quotas.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NodesService } from '../nodes/nodes.service';
@@ -1135,7 +1135,8 @@ export class JobsOrchestratorService {
           pod.status?.containerStatuses?.[0]?.lastState?.terminated;
         if (term?.exitCode != null) exitCode = term.exitCode;
         try {
-          const res = await core.readNamespacedPodLog(
+          const { body: text } = await readPodLog(
+            core,
             podName,
             namespace,
             'step',
@@ -1143,7 +1144,6 @@ export class JobsOrchestratorService {
             undefined,
             MAX_LOG_BYTES
           );
-          const text = podLogText(res.body);
           if (items.length > 1) {
             combined += `${combined ? '\n' : ''}--- attempt ${podName} ---\n${text}`;
           } else {
@@ -1190,7 +1190,8 @@ export class JobsOrchestratorService {
     const pod = items[0];
     if (!pod.metadata?.name) return null;
     try {
-      const res = await core.readNamespacedPodLog(
+      const res = await readPodLog(
+        core,
         pod.metadata.name,
         namespace,
         'step',
@@ -1198,7 +1199,7 @@ export class JobsOrchestratorService {
         undefined,
         MAX_LOG_BYTES
       );
-      return podLogText(res.body);
+      return res.body;
     } catch {
       return null;
     }

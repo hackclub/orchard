@@ -22,7 +22,7 @@ import { createHash } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { KubernetesService, ResolvedPlacement } from './kubernetes.service';
 import { parseMemory } from './quantity';
-import { podLogText } from './pod-log-text';
+import { readPodLog } from './pod-log-text';
 import { containerResources, databaseSizing, type PodSizing } from './resource-spec';
 import { deriveDbTuning, walSlotKeepSize } from './db-tuning';
 import { appliedSharedBuffers, clusterRestartPatch, sharedBuffersStamp } from './cnpg-spec-sync';
@@ -2229,7 +2229,8 @@ export class K8sCnpgService implements OnApplicationBootstrap {
 
         if (opts?.fetchImportLogs && importPod.metadata?.name) {
           try {
-            const { body } = await coreApi.readNamespacedPodLog(
+            const { body } = await readPodLog(
+              coreApi,
               importPod.metadata.name,
               namespace,
               undefined,
@@ -2241,7 +2242,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
               undefined,
               500
             );
-            importLogs = podLogText(body);
+            importLogs = body;
           } catch {
             /* ignore */
           }
@@ -2424,20 +2425,20 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     const containers = [...(pod.spec?.initContainers ?? []), ...(pod.spec?.containers ?? [])];
     const logs = await Promise.all(
       containers.map((container) =>
-        coreApi
-          .readNamespacedPodLog(
-            pod.metadata!.name!,
-            namespace,
-            container.name,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            40
-          )
-          .then((res) => podLogText(res.body))
+        readPodLog(
+          coreApi,
+          pod.metadata!.name!,
+          namespace,
+          container.name,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          40
+        )
+          .then((res) => res.body)
           .catch(() => '')
       )
     );
@@ -2448,7 +2449,8 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     this.ensureKubeConfig();
     const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
     const pod = await this.findCnpgPrimaryPod(namespace, clusterName);
-    const { body } = await coreApi.readNamespacedPodLog(
+    const { body } = await readPodLog(
+      coreApi,
       pod,
       namespace,
       'postgres',
@@ -2460,7 +2462,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       undefined,
       Math.max(1, Math.min(lines, 500))
     );
-    return podLogText(body);
+    return body;
   }
 
   async namespaceMemoryHeadroom(namespace: string): Promise<number | null> {

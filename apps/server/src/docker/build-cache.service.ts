@@ -10,7 +10,7 @@ import * as k8s from '@kubernetes/client-node';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { KubernetesService } from '../kubernetes/kubernetes.service';
-import { podLogText } from '../kubernetes/pod-log-text';
+import { readPodLog } from '../kubernetes/pod-log-text';
 import { BUILDER_NAMESPACE } from './builder-namespace';
 import {
   BUILD_CACHE_SETTINGS_KEY,
@@ -220,8 +220,7 @@ export class BuildCacheService implements OnModuleInit, OnModuleDestroy {
     try {
       await core.createNamespacedPod(BUILDER_NAMESPACE, pod);
       const phase = await this.waitForPod(core, name, timeoutMs);
-      const { body: log } = await core.readNamespacedPodLog(name, BUILDER_NAMESPACE, 'task');
-      const logText = podLogText(log);
+      const { body: logText } = await readPodLog(core, name, BUILDER_NAMESPACE, 'task');
       if (phase !== 'Succeeded') {
         throw new ServiceUnavailableException(
           `The build cache task did not finish (${phase}). ${logText.slice(-300)}`
