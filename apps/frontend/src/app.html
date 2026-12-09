@@ -24,13 +24,26 @@
 		/>
 		<link rel="manifest" href="%sveltekit.assets%/favicon/site.webmanifest" />
 		<title>Orchard Dashboard</title>
-		<link
-			rel="preload"
-			href="%orchard.font.sans%"
-			as="font"
-			type="font/woff2"
-			crossorigin="anonymous"
-		/>
+		<script>
+			(function () {
+				var fonts = %orchard.fonts%;
+				var font = 'default';
+				try {
+					var stored = JSON.parse(localStorage.getItem('orchard-theme') || 'null');
+					if (stored && Object.prototype.hasOwnProperty.call(fonts, stored.font)) {
+						font = stored.font;
+					}
+				} catch (e) {}
+				if (!fonts[font]) return;
+				var link = document.createElement('link');
+				link.rel = 'preload';
+				link.as = 'font';
+				link.type = 'font/woff2';
+				link.crossOrigin = 'anonymous';
+				link.href = fonts[font];
+				document.head.appendChild(link);
+			})();
+		</script>
 		<script>
 			(function () {
 				try {

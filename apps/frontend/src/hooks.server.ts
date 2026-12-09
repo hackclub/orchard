@@ -1,6 +1,6 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { env } from '$env/dynamic/public';
-import sansFont from '$lib/assets/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2';
+import { FONT_OPTIONS } from '$lib/theme/fonts';
 import { loadGraftRegistry } from '$lib/server/grafts';
 import { setGraftRegistry } from '$lib/grafts/registry';
 
@@ -14,6 +14,10 @@ function platformHost(): string {
 		return '';
 	}
 }
+
+const FONT_PRELOADS = JSON.stringify(
+	Object.fromEntries(FONT_OPTIONS.map((font) => [font.id, font.preload ?? null]))
+).replace(/</g, '\\u003c');
 
 const CONSENT_PAGE = /^\/(mcp\/authorize|cli\/auth)\/?$/;
 
@@ -62,7 +66,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const graftScript = `<script>window.__ORCHARD_GRAFTS__=${JSON.stringify(grafts).replace(/</g, '\\u003c')}</script>`;
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
-			html.replace('%orchard.font.sans%', sansFont).replace('%orchard.grafts%', graftScript)
+			html.replace('%orchard.fonts%', () => FONT_PRELOADS).replace('%orchard.grafts%', graftScript)
 	});
 	if (CONSENT_PAGE.test(pathname)) {
 		response.headers.set('X-Frame-Options', 'DENY');

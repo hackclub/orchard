@@ -1,3 +1,10 @@
+import alloFont from '$lib/assets/fonts/Allo/Allo-Variable.woff2';
+import jakartaFont from '$lib/assets/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2';
+import serifFont from '$lib/assets/fonts/Source_Serif_4/SourceSerif4-VariableFont_opsz,wght.woff2';
+import monoFont from '$lib/assets/fonts/JetBrains_Mono/JetBrainsMono-Regular.woff2';
+import hyperlegibleFont from '$lib/assets/fonts/Atkinson_Hyperlegible/AtkinsonHyperlegibleNext-VariableFont_wght.woff2';
+import dyslexicFont from '$lib/assets/fonts/OpenDyslexic/OpenDyslexic-Regular.woff2';
+
 export type FontId =
 	| 'default'
 	| 'jakarta'
@@ -13,6 +20,23 @@ export type FontOption = {
 	hint: string;
 	stack: string;
 	preview: string;
+	preload?: string;
+	tokens?: Record<string, string>;
+};
+
+const CLASSIC_TOKENS: Record<string, string> = {
+	'--text-display--letter-spacing': '-0.022em',
+	'--text-title-1--letter-spacing': '-0.018em',
+	'--text-title-2--letter-spacing': '-0.014em',
+	'--text-title-3--letter-spacing': '-0.01em',
+	'--weight-regular': '450',
+	'--weight-medium': '550',
+	'--weight-semibold': '650',
+	'--weight-display': '800',
+	'--font-weight-normal': '450',
+	'--font-weight-medium': '550',
+	'--font-weight-semibold': '650',
+	'--font-features-body': "'cv02', 'cv03', 'cv04', 'cv11'"
 };
 
 const SYSTEM =
@@ -24,14 +48,17 @@ export const FONT_OPTIONS: FontOption[] = [
 		name: 'Allo',
 		hint: 'Orchard default',
 		stack: `'Allo', ${SYSTEM}`,
-		preview: "'Allo', sans-serif"
+		preview: "'Allo', sans-serif",
+		preload: alloFont
 	},
 	{
 		id: 'jakarta',
 		name: 'Jakarta',
 		hint: 'Plus Jakarta Sans',
 		stack: `'Plus Jakarta Sans', ${SYSTEM}`,
-		preview: "'Plus Jakarta Sans', sans-serif"
+		preview: "'Plus Jakarta Sans', sans-serif",
+		preload: jakartaFont,
+		tokens: CLASSIC_TOKENS
 	},
 	{
 		id: 'system',
@@ -45,32 +72,40 @@ export const FONT_OPTIONS: FontOption[] = [
 		name: 'Serif',
 		hint: 'Source Serif 4',
 		stack: `'Source Serif 4', Georgia, 'Times New Roman', serif`,
-		preview: "'Source Serif 4', serif"
+		preview: "'Source Serif 4', serif",
+		preload: serifFont
 	},
 	{
 		id: 'mono',
 		name: 'Mono',
 		hint: 'JetBrains Mono',
 		stack: `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace`,
-		preview: "'JetBrains Mono', monospace"
+		preview: "'JetBrains Mono', monospace",
+		preload: monoFont
 	},
 	{
 		id: 'hyperlegible',
 		name: 'Hyperlegible',
 		hint: 'Built for low vision',
 		stack: `'Atkinson Hyperlegible Next', ${SYSTEM}`,
-		preview: "'Atkinson Hyperlegible Next', sans-serif"
+		preview: "'Atkinson Hyperlegible Next', sans-serif",
+		preload: hyperlegibleFont
 	},
 	{
 		id: 'dyslexic',
 		name: 'Dyslexic',
 		hint: 'Weighted letterforms',
 		stack: `'OpenDyslexic', ${SYSTEM}`,
-		preview: "'OpenDyslexic', sans-serif"
+		preview: "'OpenDyslexic', sans-serif",
+		preload: dyslexicFont
 	}
 ];
 
 export const DEFAULT_FONT: FontId = 'default';
+
+export const FONT_TOKEN_NAMES = [
+	...new Set(FONT_OPTIONS.flatMap((font) => Object.keys(font.tokens ?? {})))
+];
 
 export function fontById(id: string | null | undefined): FontOption {
 	return FONT_OPTIONS.find((f) => f.id === id) ?? FONT_OPTIONS[0];

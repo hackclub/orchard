@@ -19,7 +19,7 @@ import {
 	type ThemeColors
 } from '$lib/theme/generate';
 import { hexToOklch } from '$lib/theme/color';
-import { DEFAULT_FONT, fontById, type FontId } from '$lib/theme/fonts';
+import { DEFAULT_FONT, FONT_TOKEN_NAMES, fontById, type FontId } from '$lib/theme/fonts';
 import { legacyById, LEGACY_THEMES } from '$lib/theme/legacy';
 
 export type { SimpleThemeColors, ThemeColors };
@@ -319,6 +319,7 @@ function themeVars(state: ThemeState, scheme: Scheme): [string, string][] {
 		['--theme-grain', chrome.grain],
 		['--theme-accent-glow', chrome.accentGlow],
 		['--font-sans', fontById(state.font).stack],
+		...Object.entries(fontById(state.font).tokens ?? {}),
 		['color-scheme', scheme]
 	);
 	return vars;
@@ -349,6 +350,7 @@ function createThemeStore() {
 		document.getElementById('theme-boot')?.remove();
 		const active = resolveScheme(next.mode, prefersDark());
 		const root = document.documentElement;
+		for (const name of FONT_TOKEN_NAMES) root.style.removeProperty(name);
 		for (const [name, value] of themeVars(next, active)) root.style.setProperty(name, value);
 		root.classList.toggle('dark', active === 'dark');
 	}

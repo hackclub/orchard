@@ -16,7 +16,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-LightOblique.woff2') format('woff2');
-	font-weight: 300;
+	font-weight: 100 399;
 	font-style: italic;
 	font-display: swap;
 }
@@ -24,7 +24,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-Oblique.woff2') format('woff2');
-	font-weight: 400;
+	font-weight: 400 499;
 	font-style: italic;
 	font-display: swap;
 }
@@ -32,7 +32,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-MediumOblique.woff2') format('woff2');
-	font-weight: 500;
+	font-weight: 500 599;
 	font-style: italic;
 	font-display: swap;
 }
@@ -40,7 +40,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-SemiBoldOblique.woff2') format('woff2');
-	font-weight: 600;
+	font-weight: 600 699;
 	font-style: italic;
 	font-display: swap;
 }
@@ -48,7 +48,7 @@
 @font-face {
 	font-family: 'Allo';
 	src: url('./lib/assets/fonts/Allo/Allo-BoldOblique.woff2') format('woff2');
-	font-weight: 700;
+	font-weight: 700 900;
 	font-style: italic;
 	font-display: swap;
 }
@@ -346,29 +346,41 @@
 	--info-text: #93c5fd;
 }
 
-html {
-	--rond: var(--rond-body);
-}
+@layer base {
+	html {
+		--rond: var(--rond-body);
+	}
 
-:where(*) {
-	font-variation-settings: 'ROND' var(--rond);
-}
+	:where(*),
+	html,
+	code,
+	kbd,
+	samp,
+	pre,
+	button,
+	input,
+	select,
+	optgroup,
+	textarea {
+		font-variation-settings: 'ROND' var(--rond);
+	}
 
-:where(h1, h2, h3, h4) {
-	--rond: var(--rond-heading);
-}
+	:where(h1, h2, h3, h4) {
+		--rond: var(--rond-heading);
+	}
 
-:where(button, [role='button'], [role='tab'], [role='menuitem'], [role='option'], kbd) {
-	--rond: var(--rond-control);
-}
+	:where(button, [role='button'], [role='tab'], [role='menuitem'], [role='option'], kbd) {
+		--rond: var(--rond-control);
+	}
 
-:where(
-	[aria-selected='true'],
-	[aria-current='page'],
-	[aria-checked='true'],
-	[aria-pressed='true']
-) {
-	--rond: var(--rond-selected);
+	:where(
+		[aria-selected='true'],
+		[aria-current='page'],
+		[aria-checked='true'],
+		[aria-pressed='true']
+	) {
+		--rond: var(--rond-selected);
+	}
 }
 
 body {
