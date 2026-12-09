@@ -23,7 +23,7 @@ const DEFAULTS: Record<ScriptRuntime, ScriptRuntimeSpec> = {
   },
   node: {
     image:
-      'node:22.23.5-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee',
+      'node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f',
     extension: 'js',
     interpreter: ['node']
   }

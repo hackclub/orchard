@@ -34,7 +34,7 @@
   "devDependencies": {
     "@nestjs/common": "^11.2.3",
     "@nestjs/core": "^11.2.3",
-    "@types/node": "^20.11.0",
+    "@types/node": "^24.0.0",
     "reflect-metadata": "^0.2.1",
     "rxjs": "^7.8.1",
     "svelte": "^5.57.0"
