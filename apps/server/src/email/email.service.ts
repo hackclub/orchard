@@ -22,6 +22,7 @@ import {
 export interface OrganizationAddedEmailData {
   recipientEmail: string;
   recipientName: string;
+  recipientUserId?: string;
   organizationName: string;
 }
 
@@ -419,7 +420,7 @@ export class EmailService {
 
     try {
       await this.send({
-        to: [data.recipientEmail],
+        to: [{ email: data.recipientEmail, userId: data.recipientUserId }],
         subject: `${data.organizationName} added you on Orchard`,
         html: () =>
           this.renderTemplate('organization-added', {

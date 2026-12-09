@@ -411,7 +411,11 @@ export class ScimService implements OnModuleInit {
   // SCIM identity in a tombstone under the same id so the resource stays
   // readable and reactivatable. The global account is untouched: the person
   // may belong to other orgs.
-  private async notifyAdded(email: string, name: string, organizationId: string) {
+  private async notifyAdded(
+    recipient: { email: string; name: string; userId: string },
+    organizationId: string
+  ) {
+    const { email, name } = recipient;
     try {
       const organization = await this.prisma.organization.findUnique({
         where: { id: organizationId },
@@ -426,6 +430,7 @@ export class ScimService implements OnModuleInit {
       await this.email.sendOrganizationAddedEmail({
         recipientEmail: email,
         recipientName: name,
+        recipientUserId: recipient.userId,
         organizationName: organization.name
       });
     } catch (err) {
@@ -705,8 +710,11 @@ export class ScimService implements OnModuleInit {
       await this.domains?.isVerifiedFor(ctx.organizationId, result.user.email.split('@')[1] || '')
     ) {
       await this.notifyAdded(
-        result.user.email,
-        result.user.firstName || result.user.username || result.user.email,
+        {
+          email: result.user.email,
+          name: result.user.firstName || result.user.username || result.user.email,
+          userId: result.userId
+        },
         ctx.organizationId
       );
     }
