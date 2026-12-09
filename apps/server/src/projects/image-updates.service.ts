@@ -6,6 +6,7 @@ import {
   NotFoundException
 } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
+import type * as k8s from '@kubernetes/client-node';
 import { AuditService, type AuditMetadataValue } from '../audit/audit.service';
 import { GLOBAL_LEADER_LEASE, LeaseService } from '../coordination/lease.service';
 import { K8sWorkloadService } from '../kubernetes/k8s-workload.service';
@@ -14,19 +15,26 @@ import { QuotasService } from '../quotas/quotas.service';
 import { resolveImageDigest } from './image-ports';
 import {
   IMAGE_CHECK_INTERVAL_MS,
+  autoUpdateHeldBy,
   imageTrackingBlocker,
   imageUpdateStatus,
+  mirroredWorkload,
+  rolloutPending,
   runningDigestAgainst,
   shouldAutoUpdate,
   type ImageUpdateRow,
-  type ImageUpdateStatus
+  type ImageUpdateStatus,
+  type MirroredWorkload
 } from './image-updates';
 import { RegistryCredentialsService } from './registry-credentials.service';
+import { ReleasesService } from './releases.service';
+import { imageTagOf } from './rollback-target';
 
 const SWEEP_MS = 15 * 60 * 1000;
 const SWEEP_BATCH = 50;
 const SWEEP_PAGE = 200;
 const SWEEP_MAX_PAGES = 25;
+const HISTORY_KEEP = 10;
 
 const CANDIDATE_WHERE = {
   image: { not: null },
@@ -61,6 +69,7 @@ const ROW_SELECT = {
   replicas: true,
   cpuRequestMilli: true,
   memoryRequestBytes: true,
+  deployStrategy: true,
   imageAutoUpdate: true,
   imageCheckedRef: true,
   imageRunningDigest: true,
@@ -79,6 +88,7 @@ type Row = ImageUpdateRow & {
   replicas: number;
   cpuRequestMilli: number | null;
   memoryRequestBytes: bigint | null;
+  deployStrategy: string | null;
 };
 
 @Injectable()
@@ -87,15 +97,14 @@ export class ImageUpdatesService {
 
   private running = false;
 
-  private readonly rollingOut = new Set<string>();
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly lease: LeaseService,
     private readonly k8sWorkload: K8sWorkloadService,
     private readonly quotas: QuotasService,
     private readonly registryCredentials: RegistryCredentialsService,
-    private readonly audit: AuditService
+    private readonly audit: AuditService,
+    private readonly releases: ReleasesService
   ) {}
 
   @Interval(SWEEP_MS)
@@ -122,7 +131,16 @@ export class ImageUpdatesService {
         where: {
           ...CANDIDATE_WHERE,
           id: { notIn: [...seen] },
-          OR: [{ imageCheckedAt: null }, { imageCheckedAt: { lt: cutoff } }]
+          OR: [
+            { imageCheckedAt: null },
+            { imageCheckedAt: { lt: cutoff } },
+            {
+              AND: [
+                { imageCheckedRef: { not: null } },
+                { imageCheckedRef: { not: this.prisma.deployment.fields.image } }
+              ]
+            }
+          ]
         },
         select: ROW_SELECT,
         orderBy: { imageCheckedAt: { sort: 'asc', nulls: 'first' } },
@@ -164,21 +182,23 @@ export class ImageUpdatesService {
         imageCheckedRef: null,
         imageLatestDigest: null,
         imageRunningDigest: null,
-        imageCheckError: null,
-        imageAutoUpdate: false
+        imageCheckError: null
       }
     });
   }
 
   private async applyAutoUpdates(): Promise<void> {
     const rows = (await this.prisma.deployment.findMany({
-      where: { imageAutoUpdate: true },
+      where: { ...CANDIDATE_WHERE, imageAutoUpdate: true },
       select: ROW_SELECT
     })) as Row[];
-    const blocked = rows.filter((row) => imageTrackingBlocker(row));
-    await this.parkBlocked(blocked);
     for (const row of rows) {
-      if (!shouldAutoUpdate(row) || this.rollingOut.has(row.id)) continue;
+      if (!shouldAutoUpdate(row)) continue;
+      const held = autoUpdateHeldBy(await this.mirror(row).catch(() => null));
+      if (held) {
+        this.logger.debug(`image auto-update for ${row.id} waits: ${held}`);
+        continue;
+      }
       await this.rollout(row, null).catch((err: any) =>
         this.logger.warn(`image auto-update for ${row.id} failed: ${err?.message ?? err}`)
       );
@@ -186,37 +206,57 @@ export class ImageUpdatesService {
   }
 
   async status(deploymentId: string): Promise<ImageUpdateStatus> {
-    let row = await this.load(deploymentId);
-    if (row.imageAutoUpdate && imageTrackingBlocker(row)) {
-      row = (await this.prisma.deployment.update({
-        where: { id: row.id },
-        data: { imageAutoUpdate: false },
-        select: ROW_SELECT
-      })) as Row;
-    }
-    if (!imageTrackingBlocker(row) && !row.stopped && row.imageCheckedRef !== row.image) {
-      row = await this.check(row);
-    }
-    return imageUpdateStatus(row);
+    const row = await this.load(deploymentId);
+    return this.present(row);
   }
 
   async checkNow(deploymentId: string): Promise<ImageUpdateStatus> {
     const row = await this.load(deploymentId);
     this.assertTracked(row);
-    return imageUpdateStatus(await this.check(row));
+    return this.present(await this.check(row));
   }
 
   async updateNow(deploymentId: string, userId: string): Promise<ImageUpdateStatus> {
     let row = await this.load(deploymentId);
     this.assertTracked(row);
     if (row.stopped) throw new BadRequestException('Start the app before updating its image');
+    if (rolloutPending(row)) {
+      throw new ConflictException('This app is already pulling a new image');
+    }
     row = await this.check(row);
     if (row.imageCheckError && !row.imageLatestDigest) {
       throw new BadRequestException(
         `Couldn't reach the registry for ${row.image} (${row.imageCheckError})`
       );
     }
-    return imageUpdateStatus(await this.rollout(row, userId));
+    return this.present(await this.rollout(row, userId));
+  }
+
+  private async present(row: Row): Promise<ImageUpdateStatus> {
+    const workload = row.imageAutoUpdate ? await this.mirror(row).catch(() => null) : null;
+    return imageUpdateStatus(row, workload);
+  }
+
+  private async mirror(row: Row): Promise<MirroredWorkload | null> {
+    if (!row.image || !row.name || !row.namespace) return null;
+    const objects = await this.prisma.k8sObject.findMany({
+      where: {
+        OR: [
+          { kind: 'Deployment', apiVersion: 'apps/v1', namespace: row.namespace, name: row.name },
+          { kind: 'ReplicaSet', deploymentId: row.id },
+          { kind: 'Pod', deploymentId: row.id }
+        ]
+      },
+      select: { kind: true, name: true, manifest: true }
+    });
+    const deployment = objects.find((o) => o.kind === 'Deployment' && o.name === row.name);
+    return mirroredWorkload(
+      row.name,
+      row.image,
+      (deployment?.manifest as k8s.V1Deployment | undefined) ?? null,
+      objects.filter((o) => o.kind === 'ReplicaSet').map((o) => o.manifest as k8s.V1ReplicaSet),
+      objects.filter((o) => o.kind === 'Pod').map((o) => o.manifest as k8s.V1Pod)
+    );
   }
 
   async setAutoUpdate(
@@ -240,7 +280,7 @@ export class ImageUpdatesService {
         { image: row.image }
       );
     }
-    return imageUpdateStatus(updated);
+    return this.present(updated);
   }
 
   private async load(deploymentId: string): Promise<Row> {
@@ -267,20 +307,28 @@ export class ImageUpdatesService {
         failure = reason;
       }
     });
-    const running = await this.k8sWorkload
-      .runningImageDigests(row.name, row.namespace)
-      .catch((err: any) => {
-        this.logger.debug(`running digest read for ${row.id} failed: ${err?.message ?? err}`);
-        return null;
-      });
+    const workload = await this.mirror(row).catch((err: any) => {
+      this.logger.debug(`mirror read for ${row.id} failed: ${err?.message ?? err}`);
+      return null;
+    });
+    const running = workload?.runningDigests ?? [];
     const sameImage = row.imageCheckedRef === image;
     const latestDigest = latest ?? (sameImage ? row.imageLatestDigest : null);
     const runningDigest =
-      running && running.length > 0
+      running.length > 0
         ? runningDigestAgainst(running, latestDigest)
         : sameImage
           ? row.imageRunningDigest
           : null;
+    const settling = workload?.rollingOut === true && rolloutPending(row);
+    if (workload && !workload.rollingOut && running.length === 1) {
+      await this.prisma.imageHistory
+        .updateMany({
+          where: { deploymentId: row.id, isActive: true, image, digest: null },
+          data: { digest: running[0] }
+        })
+        .catch(() => undefined);
+    }
     const restartFailed =
       sameImage &&
       row.imageCheckError?.startsWith('restart_failed') &&
@@ -291,8 +339,8 @@ export class ImageUpdatesService {
       data: {
         imageCheckedRef: image,
         imageLatestDigest: latestDigest,
-        imageRunningDigest: runningDigest,
-        imageCheckedAt: new Date(),
+        imageRunningDigest: settling ? row.imageRunningDigest : runningDigest,
+        imageCheckedAt: settling ? row.imageCheckedAt : new Date(),
         imageCheckError: restartFailed
           ? row.imageCheckError
           : latest
@@ -315,23 +363,25 @@ export class ImageUpdatesService {
   }
 
   private async rollout(row: Row, userId: string | null): Promise<Row> {
-    if (this.rollingOut.has(row.id)) {
+    if (rolloutPending(row)) {
       throw new ConflictException('This app is already pulling a new image');
     }
-    this.rollingOut.add(row.id);
-    try {
-      return await this.restartOnLatest(row, userId);
-    } finally {
-      this.rollingOut.delete(row.id);
-    }
-  }
-
-  private async restartOnLatest(row: Row, userId: string | null): Promise<Row> {
+    const latest = row.imageLatestDigest;
     const before = row.imageRunningDigest;
-    await this.prisma.deployment.update({
-      where: { id: row.id },
-      data: { imageAttemptedDigest: row.imageLatestDigest }
+    const claimedAt = new Date();
+    const claim = await this.prisma.deployment.updateMany({
+      where: {
+        id: row.id,
+        image: row.image,
+        stopped: false,
+        imageUpdatedAt: row.imageUpdatedAt,
+        imageCheckedAt: row.imageCheckedAt
+      },
+      data: { imageAttemptedDigest: latest, imageUpdatedAt: claimedAt, imageCheckedAt: null }
     });
+    if (claim.count === 0) {
+      throw new ConflictException('This app is already pulling a new image');
+    }
     try {
       await this.k8sWorkload.restartDeployment(
         row.name,
@@ -341,13 +391,10 @@ export class ImageUpdatesService {
     } catch (err) {
       await this.prisma.deployment
         .updateMany({
-          where: {
-            id: row.id,
-            image: row.image,
-            imageAttemptedDigest: row.imageLatestDigest
-          },
+          where: { id: row.id, imageUpdatedAt: claimedAt, imageAttemptedDigest: latest },
           data: {
             imageAttemptedDigest: row.imageAttemptedDigest ?? null,
+            imageUpdatedAt: row.imageUpdatedAt,
             imageCheckedAt: new Date(),
             imageCheckError: clipError(`restart_failed: ${String((err as any)?.message ?? err)}`)
           }
@@ -355,17 +402,90 @@ export class ImageUpdatesService {
         .catch(() => undefined);
       throw err;
     }
-    const updated = (await this.prisma.deployment.update({
-      where: { id: row.id },
-      data: { imageUpdatedAt: new Date(), imageCheckedAt: null, imageCheckError: null },
-      select: ROW_SELECT
-    })) as Row;
+    await this.prisma.deployment.updateMany({
+      where: { id: row.id, imageUpdatedAt: claimedAt },
+      data: { imageCheckedAt: null, imageCheckError: null }
+    });
+    const historyId = await this.recordHistory(row, before, latest, userId).catch((err: any) => {
+      this.logger.warn(`image history for ${row.id} failed: ${err?.message ?? err}`);
+      return null;
+    });
+    await this.releases.record(row.id, {
+      image: row.image as string,
+      imageHistoryId: historyId,
+      strategy:
+        (row.deployStrategy as 'rollingUpdate' | 'recreate' | 'blueGreen') ?? 'rollingUpdate',
+      status: 'live',
+      reason: userId ? 'image update' : 'image auto-update',
+      createdById: userId
+    });
     void this.log(row, 'deployment.image.pulled', userId, {
       image: row.image,
-      digest: [shortDigest(before), shortDigest(row.imageLatestDigest)],
+      digest: [shortDigest(before), shortDigest(latest)],
       automatic: userId == null
     });
-    return updated;
+    return this.load(row.id);
+  }
+
+  private async recordHistory(
+    row: Row,
+    before: string | null,
+    latest: string | null,
+    userId: string | null
+  ): Promise<string> {
+    const image = row.image as string;
+    const tag = imageTagOf(image);
+    const now = Date.now();
+    return this.prisma.$transaction(async (tx) => {
+      const active = await tx.imageHistory.findFirst({
+        where: { deploymentId: row.id, isActive: true },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, image: true, digest: true }
+      });
+      if (before && active?.image === image && active.digest == null) {
+        await tx.imageHistory.update({ where: { id: active.id }, data: { digest: before } });
+      } else if (before && (active?.image !== image || active.digest !== before)) {
+        await tx.imageHistory.create({
+          data: {
+            deploymentId: row.id,
+            image,
+            tag,
+            digest: before,
+            isActive: false,
+            createdAt: new Date(now - 1)
+          }
+        });
+      }
+      await tx.imageHistory.updateMany({
+        where: { deploymentId: row.id, isActive: true },
+        data: { isActive: false }
+      });
+      const entry = await tx.imageHistory.create({
+        data: {
+          deploymentId: row.id,
+          image,
+          tag,
+          digest: latest,
+          triggerType: userId ? 'manual' : 'image_update',
+          triggeredById: userId,
+          buildCompletedAt: new Date(now),
+          isActive: true,
+          createdAt: new Date(now)
+        },
+        select: { id: true }
+      });
+      const all = await tx.imageHistory.findMany({
+        where: { deploymentId: row.id },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true }
+      });
+      if (all.length > HISTORY_KEEP) {
+        await tx.imageHistory.deleteMany({
+          where: { id: { in: all.slice(HISTORY_KEEP).map((h) => h.id) } }
+        });
+      }
+      return entry.id;
+    });
   }
 
   private async log(

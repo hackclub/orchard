@@ -8,12 +8,14 @@ import {
   imageTrackingBlocker,
   imageUpdateStatus,
   isUpdateAvailable,
+  mirroredWorkload,
   needsCheck,
   runningDigestAgainst,
   shouldAutoUpdate,
   type ImageUpdateRow
 } from '../src/projects/image-updates';
 import { ImageUpdatesService } from '../src/projects/image-updates.service';
+import { pickPreviousImage, rollbackImageFor } from '../src/projects/rollback-target';
 
 const OLD = `sha256:${'a'.repeat(64)}`;
 const NEW = `sha256:${'b'.repeat(64)}`;
@@ -176,7 +178,10 @@ type FakeRow = ImageUpdateRow & {
   replicas: number;
   cpuRequestMilli: number | null;
   memoryRequestBytes: bigint | null;
+  deployStrategy: string | null;
 };
+
+const IMAGE_FIELD = { __field: 'image' };
 
 function matches(value: Record<string, any>, where: Record<string, any> | undefined): boolean {
   if (!where) return true;
@@ -188,7 +193,11 @@ function matches(value: Record<string, any>, where: Record<string, any> | undefi
     if (cond === null || typeof cond !== 'object' || cond instanceof Date) {
       return cond instanceof Date ? field?.getTime() === cond.getTime() : field === cond;
     }
-    if ('not' in cond && (cond.not === null ? field == null : field === cond.not)) return false;
+    if ('not' in cond) {
+      if (cond.not === IMAGE_FIELD) {
+        if (field == null || field === value.image) return false;
+      } else if (cond.not === null ? field == null : field === cond.not) return false;
+    }
     if ('in' in cond && !cond.in.includes(field)) return false;
     if ('notIn' in cond && cond.notIn.includes(field)) return false;
     if ('contains' in cond && !(typeof field === 'string' && field.includes(cond.contains)))
@@ -198,10 +207,71 @@ function matches(value: Record<string, any>, where: Record<string, any> | undefi
   });
 }
 
-function fakePrisma(rows: FakeRow[]) {
+type Workload = {
+  strategy?: 'Recreate' | 'RollingUpdate';
+  rollingOut?: boolean;
+  digests?: string[];
+  image?: string;
+};
+
+type History = {
+  id: string;
+  deploymentId: string;
+  image: string;
+  tag: string;
+  digest: string | null;
+  isActive: boolean;
+  triggerType: string | null;
+  triggeredById: string | null;
+  createdAt: Date;
+};
+
+function manifests(row: FakeRow, w: Workload) {
+  const deployment = {
+    kind: 'Deployment',
+    apiVersion: 'apps/v1',
+    name: row.name,
+    namespace: row.namespace,
+    deploymentId: row.id,
+    manifest: {
+      metadata: { name: row.name, generation: w.rollingOut ? 2 : 1 },
+      spec: { replicas: 1, strategy: { type: w.strategy ?? 'RollingUpdate' } },
+      status: {
+        observedGeneration: 1,
+        replicas: 1,
+        updatedReplicas: 1,
+        readyReplicas: 1,
+        availableReplicas: 1,
+        conditions: [{ type: 'Progressing', status: 'True', reason: 'NewReplicaSetAvailable' }]
+      }
+    }
+  };
+  const pods = (w.digests ?? []).map((digest, i) => ({
+    kind: 'Pod',
+    name: `${row.name}-${i}`,
+    namespace: row.namespace,
+    deploymentId: row.id,
+    manifest: {
+      metadata: { name: `${row.name}-${i}` },
+      spec: { containers: [{ name: row.name, image: w.image ?? row.image }] },
+      status: {
+        containerStatuses: [{ name: row.name, imageID: `docker.io/n8nio/n8n@${digest}` }]
+      }
+    }
+  }));
+  return [deployment, ...pods];
+}
+
+function fakePrisma(rows: FakeRow[], workloads: Map<string, Workload>) {
   const byId = new Map(rows.map((r) => [r.id, r]));
-  return {
+  const history: History[] = [];
+  const writes: string[] = [];
+  let seq = 0;
+  const client: any = {
+    writes,
+    history,
     deployment: {
+      fields: { image: IMAGE_FIELD },
       findMany: async ({ where, orderBy, take }: any) => {
         let found = rows.filter((r) => matches(r, where));
         if (orderBy?.imageCheckedAt) {
@@ -216,18 +286,76 @@ function fakePrisma(rows: FakeRow[]) {
         return r ? { ...r } : null;
       },
       update: async ({ where, data }: any) => {
+        writes.push(`deployment.update:${where.id}`);
         const r = byId.get(where.id)!;
         Object.assign(r, data);
         return { ...r };
       },
       updateMany: async ({ where, data }: any) => {
+        writes.push('deployment.updateMany');
         const hit = rows.filter((r) => matches(r, where));
         for (const r of hit) Object.assign(r, data);
         return { count: hit.length };
       }
     },
+    k8sObject: {
+      findMany: async ({ where }: any) => {
+        const out: any[] = [];
+        for (const row of rows) {
+          const w = workloads.get(row.id);
+          if (!w) continue;
+          for (const obj of manifests(row, w)) {
+            if (where.OR.some((c: any) => matches(obj, c))) out.push(obj);
+          }
+        }
+        return out;
+      }
+    },
+    imageHistory: {
+      findFirst: async ({ where }: any) =>
+        history
+          .filter((h) => matches(h, where))
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0] ?? null,
+      findMany: async ({ where }: any) =>
+        history
+          .filter((h) => matches(h, where))
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+      create: async ({ data }: any) => {
+        writes.push('imageHistory.create');
+        const entry: History = {
+          id: `h${++seq}`,
+          digest: null,
+          triggerType: null,
+          triggeredById: null,
+          isActive: false,
+          createdAt: new Date(),
+          ...data
+        };
+        history.push(entry);
+        return { ...entry };
+      },
+      update: async ({ where, data }: any) => {
+        writes.push('imageHistory.update');
+        const h = history.find((e) => e.id === where.id)!;
+        Object.assign(h, data);
+        return { ...h };
+      },
+      updateMany: async ({ where, data }: any) => {
+        writes.push('imageHistory.updateMany');
+        const hit = history.filter((h) => matches(h, where));
+        for (const h of hit) Object.assign(h, data);
+        return { count: hit.length };
+      },
+      deleteMany: async ({ where }: any) => {
+        const drop = new Set(where.id.in);
+        history.splice(0, history.length, ...history.filter((h) => !drop.has(h.id)));
+        return { count: drop.size };
+      }
+    },
     project: { findUnique: async () => ({ organizationId: 'org' }) }
   };
+  client.$transaction = async (fn: (tx: any) => Promise<unknown>) => fn(client);
+  return client;
 }
 
 function fakeRow(id: string, overrides: Partial<FakeRow> = {}): FakeRow {
@@ -245,6 +373,7 @@ function fakeRow(id: string, overrides: Partial<FakeRow> = {}): FakeRow {
     replicas: 1,
     cpuRequestMilli: null,
     memoryRequestBytes: null,
+    deployStrategy: 'rollingUpdate',
     ...overrides
   };
 }
@@ -257,13 +386,20 @@ class TestImageUpdates extends ImageUpdatesService {
   }
 }
 
-function service(rows: FakeRow[], restart: () => Promise<unknown> = async () => ({})) {
+function service(
+  rows: FakeRow[],
+  restart: () => Promise<unknown> = async () => ({}),
+  options: { workloads?: Map<string, Workload>; prisma?: any; leader?: boolean } = {}
+) {
   const restarts: string[] = [];
+  const releases: any[] = [];
+  const workloads =
+    options.workloads ?? new Map(rows.map((r) => [r.id, { digests: [OLD] } as Workload]));
+  const prisma = options.prisma ?? fakePrisma(rows, workloads);
   const svc = new TestImageUpdates(
-    fakePrisma(rows) as any,
-    { canCoordinate: true, isHolder: () => true } as any,
+    prisma,
+    { canCoordinate: true, isHolder: () => options.leader ?? true } as any,
     {
-      runningImageDigests: async () => [OLD],
       restartDeployment: async (name: string) => {
         restarts.push(name);
         return restart();
@@ -271,9 +407,15 @@ function service(rows: FakeRow[], restart: () => Promise<unknown> = async () => 
     } as any,
     { prepareRollout: async () => undefined } as any,
     { pullCredential: async () => null } as any,
-    { log: async () => undefined } as any
+    { log: async () => undefined } as any,
+    {
+      record: async (deploymentId: string, input: any) => {
+        releases.push({ deploymentId, ...input });
+        return null;
+      }
+    } as any
   );
-  return { svc, restarts };
+  return { svc, restarts, releases, workloads, prisma };
 }
 
 test('hundreds of pinned apps ahead of a tracked one do not starve it', async () => {
@@ -287,13 +429,21 @@ test('hundreds of pinned apps ahead of a tracked one do not starve it', async ()
   }
   const tracked = fakeRow('tracked', { imageCheckedAt: new Date(0) });
   rows.push(tracked);
-  const { svc } = service(rows);
+  const { svc, restarts } = service(rows);
   await svc.sweep();
   assert.deepEqual(svc.resolved, ['n8nio/n8n:latest']);
   assert.equal(tracked.imageLatestDigest, NEW);
   assert.equal(tracked.imageRunningDigest, OLD);
   assert.ok(rows.filter((r) => r.id.startsWith('pinned')).every((r) => r.imageCheckedAt));
-  assert.ok(rows.filter((r) => r.id !== 'tracked').every((r) => !r.imageAutoUpdate));
+  assert.deepEqual(restarts, []);
+});
+
+test('only the leader sweeps', async () => {
+  const tracked = fakeRow('tracked', { imageAutoUpdate: true });
+  const { svc, restarts } = service([tracked], undefined, { leader: false });
+  await svc.sweep();
+  assert.deepEqual(svc.resolved, []);
+  assert.deepEqual(restarts, []);
 });
 
 test('auto-update restarts once per new digest and skips a rollout already running', async () => {
@@ -312,6 +462,36 @@ test('auto-update restarts once per new digest and skips a rollout already runni
   tracked.imageRunningDigest = OLD;
   await svc.sweep();
   assert.deepEqual(restarts, ['tracked']);
+});
+
+test('two replicas updating the same app restart it once', async () => {
+  const tracked = fakeRow('tracked');
+  const first = service([tracked]);
+  const second = service([tracked], undefined, { prisma: first.prisma });
+  const results = await Promise.allSettled([
+    first.svc.updateNow('tracked', 'a'),
+    second.svc.updateNow('tracked', 'b')
+  ]);
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+  assert.equal(first.restarts.length + second.restarts.length, 1);
+});
+
+test('a replica whose check lost to another replica restart does not restart again', async () => {
+  const tracked = fakeRow('tracked');
+  const first = service([tracked]);
+  const second = service([tracked], undefined, { prisma: first.prisma });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  (second.svc as any).resolveDigest = async () => {
+    await gate;
+    return NEW;
+  };
+  const slow = second.svc.updateNow('tracked', 'b');
+  await new Promise((resolve) => setImmediate(resolve));
+  await first.svc.updateNow('tracked', 'a');
+  release();
+  await assert.rejects(slow, /already pulling/);
+  assert.equal(first.restarts.length + second.restarts.length, 1);
 });
 
 test('a failed auto-update restart is not retried until the tag moves or a manual update', async () => {
@@ -404,13 +584,149 @@ test('a long error still fits the column in both the sweep and a rollout', async
 
 test('a restart failure clears once the pods run the latest digest', async () => {
   const tracked = fakeRow('tracked', { imageAutoUpdate: true });
-  const { svc } = service([tracked], async () => {
+  const { svc, workloads } = service([tracked], async () => {
     throw new Error('quota exceeded');
   });
   await svc.sweep();
   assert.match(tracked.imageCheckError ?? '', /^restart_failed/);
-  (svc as any).k8sWorkload.runningImageDigests = async () => [NEW];
+  workloads.set('tracked', { digests: [NEW] });
   const status = await svc.checkNow('tracked');
   assert.equal(status.error, null);
   assert.equal(status.updateAvailable, false);
+});
+
+test('reading the status never writes, resolves or flips auto-update', async () => {
+  const tracked = fakeRow('tracked', {
+    imageAutoUpdate: true,
+    imagePullPolicy: 'IfNotPresent',
+    imageCheckedRef: 'n8nio/n8n:1'
+  });
+  const { svc, prisma } = service([tracked]);
+  const status = await svc.status('tracked');
+  assert.equal(status.autoUpdate, true);
+  assert.equal(status.autoUpdatePaused, 'pull_policy');
+  assert.deepEqual(svc.resolved, []);
+  assert.deepEqual(prisma.writes, []);
+  assert.equal(tracked.imageAutoUpdate, true);
+});
+
+test('a blocked app keeps auto-update on, paused, and resumes when the block clears', async () => {
+  const tracked = fakeRow('tracked', { imageAutoUpdate: true, imagePullPolicy: 'IfNotPresent' });
+  const { svc, restarts } = service([tracked]);
+  await svc.sweep();
+  assert.equal(tracked.imageAutoUpdate, true);
+  assert.deepEqual(restarts, []);
+  tracked.imagePullPolicy = 'Always';
+  tracked.imageCheckedAt = new Date(0);
+  await svc.sweep();
+  assert.deepEqual(restarts, ['tracked']);
+});
+
+test('a new image is checked by the sweep without waiting for the interval', async () => {
+  const tracked = fakeRow('tracked', {
+    image: 'n8nio/n8n:2',
+    imageCheckedRef: 'n8nio/n8n:latest',
+    imageCheckedAt: new Date()
+  });
+  const { svc } = service([tracked], undefined, {
+    workloads: new Map([['tracked', { digests: [OLD] }]])
+  });
+  await svc.sweep();
+  assert.deepEqual(svc.resolved, ['n8nio/n8n:2']);
+  assert.equal(tracked.imageCheckedRef, 'n8nio/n8n:2');
+});
+
+test('an app that replaces its pod in place is never restarted automatically', async () => {
+  const tracked = fakeRow('tracked', { imageAutoUpdate: true });
+  const { svc, restarts } = service([tracked], undefined, {
+    workloads: new Map([['tracked', { strategy: 'Recreate', digests: [OLD] }]])
+  });
+  await svc.sweep();
+  assert.deepEqual(restarts, []);
+  const status = await svc.status('tracked');
+  assert.equal(status.updateAvailable, true);
+  assert.equal(status.autoUpdatePaused, 'recreate');
+  await svc.updateNow('tracked', 'user');
+  assert.deepEqual(restarts, ['tracked']);
+});
+
+test('auto-update waits while a rollout is in progress', async () => {
+  const tracked = fakeRow('tracked', { imageAutoUpdate: true });
+  const workloads = new Map<string, Workload>([['tracked', { rollingOut: true, digests: [OLD] }]]);
+  const { svc, restarts } = service([tracked], undefined, { workloads });
+  await svc.sweep();
+  assert.deepEqual(restarts, []);
+  workloads.set('tracked', { digests: [OLD] });
+  await svc.sweep();
+  assert.deepEqual(restarts, ['tracked']);
+});
+
+test('pods still on the image the user just replaced do not count as running', async () => {
+  const tracked = fakeRow('tracked', { imageAutoUpdate: true });
+  const { svc, restarts } = service([tracked], undefined, {
+    workloads: new Map([['tracked', { digests: [OLD], image: 'n8nio/n8n:1.0.0' }]])
+  });
+  await svc.sweep();
+  assert.equal(tracked.imageRunningDigest, null);
+  assert.deepEqual(restarts, []);
+});
+
+test('an update records history with digests, a release, and rolls back to the old digest', async () => {
+  const tracked = fakeRow('tracked', { imageAutoUpdate: true });
+  const { svc, prisma, releases } = service([tracked]);
+  await svc.sweep();
+  const history: History[] = prisma.history;
+  assert.equal(history.length, 2);
+  const active = history.find((h) => h.isActive)!;
+  assert.equal(active.digest, NEW);
+  assert.equal(active.triggerType, 'image_update');
+  assert.equal(active.tag, 'latest');
+  const baseline = history.find((h) => !h.isActive)!;
+  assert.equal(baseline.digest, OLD);
+  assert.ok(baseline.createdAt < active.createdAt);
+  assert.equal(releases.length, 1);
+  assert.equal(releases[0].imageHistoryId, active.id);
+  assert.equal(releases[0].status, 'live');
+  const target = pickPreviousImage(history, tracked.image);
+  assert.equal(rollbackImageFor(target!), `n8nio/n8n:latest@${OLD}`);
+});
+
+test('the active history entry learns the digest its pods run', async () => {
+  const tracked = fakeRow('tracked');
+  const { svc, prisma } = service([tracked]);
+  await prisma.imageHistory.create({
+    data: { deploymentId: 'tracked', image: 'n8nio/n8n:latest', tag: 'latest', isActive: true }
+  });
+  await svc.checkNow('tracked');
+  assert.equal(prisma.history[0].digest, OLD);
+});
+
+test('the mirror reports strategy, rollout and the digests of pods on the current image', () => {
+  const deployment: any = {
+    metadata: { name: 'web', generation: 1 },
+    spec: { replicas: 1, strategy: { type: 'Recreate' } },
+    status: {
+      observedGeneration: 1,
+      replicas: 1,
+      updatedReplicas: 1,
+      availableReplicas: 1,
+      conditions: [{ type: 'Progressing', status: 'True', reason: 'NewReplicaSetAvailable' }]
+    }
+  };
+  const pod = (image: string, digest: string, deleting = false): any => ({
+    metadata: { name: 'p', ...(deleting && { deletionTimestamp: '2026-01-01T00:00:00Z' }) },
+    spec: { containers: [{ name: 'web', image }] },
+    status: { containerStatuses: [{ name: 'web', imageID: `docker.io/x/web@${digest}` }] }
+  });
+  const state = mirroredWorkload(
+    'web',
+    'x/web:latest',
+    deployment,
+    [],
+    [pod('x/web:latest', NEW), pod('x/web:1', OLD), pod('x/web:latest', OLD, true)]
+  );
+  assert.deepEqual(state, { recreate: true, rollingOut: false, runningDigests: [NEW] });
+  assert.equal(mirroredWorkload('web', 'x/web:latest', null, [], []), null);
+  const behind = { ...deployment, metadata: { name: 'web', generation: 2 } };
+  assert.equal(mirroredWorkload('web', 'x/web:latest', behind, [], [])?.rollingOut, true);
 });

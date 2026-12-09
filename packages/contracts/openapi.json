@@ -20458,6 +20458,13 @@
                           "deploymentId": {
                             "type": "string"
                           },
+                          "digest": {
+                            "description": "The digest the tag resolved to. A rollback to this entry runs this digest.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "id": {
                             "type": "string"
                           },
@@ -25437,6 +25444,13 @@
                           "deploymentId": {
                             "type": "string"
                           },
+                          "digest": {
+                            "description": "The digest the tag resolved to. A rollback to this entry runs this digest.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "id": {
                             "type": "string"
                           },
@@ -29560,6 +29574,13 @@
                           "deploymentId": {
                             "type": "string"
                           },
+                          "digest": {
+                            "description": "The digest the tag resolved to. A rollback to this entry runs this digest.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "id": {
                             "type": "string"
                           },
@@ -31736,6 +31757,13 @@
                       "deploymentId": {
                         "type": "string"
                       },
+                      "digest": {
+                        "description": "The digest the tag resolved to. A rollback to this entry runs this digest.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "id": {
                         "type": "string"
                       },
@@ -31903,6 +31931,22 @@
                     "autoUpdate": {
                       "type": "boolean"
                     },
+                    "autoUpdatePaused": {
+                      "description": "Why auto-update is on but waiting: a blocker, or recreate for an app that stops its pod before starting the new one.",
+                      "enum": [
+                        "no_image",
+                        "source",
+                        "platform",
+                        "digest",
+                        "pull_policy",
+                        "recreate",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "blocker": {
                       "enum": [
                         "no_image",
@@ -31974,6 +32018,7 @@
                     "tracked",
                     "blocker",
                     "autoUpdate",
+                    "autoUpdatePaused",
                     "runningDigest",
                     "latestDigest",
                     "updateAvailable",
@@ -32042,6 +32087,22 @@
                     "autoUpdate": {
                       "type": "boolean"
                     },
+                    "autoUpdatePaused": {
+                      "description": "Why auto-update is on but waiting: a blocker, or recreate for an app that stops its pod before starting the new one.",
+                      "enum": [
+                        "no_image",
+                        "source",
+                        "platform",
+                        "digest",
+                        "pull_policy",
+                        "recreate",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "blocker": {
                       "enum": [
                         "no_image",
@@ -32113,6 +32174,7 @@
                     "tracked",
                     "blocker",
                     "autoUpdate",
+                    "autoUpdatePaused",
                     "runningDigest",
                     "latestDigest",
                     "updateAvailable",
@@ -32174,6 +32236,22 @@
                     "autoUpdate": {
                       "type": "boolean"
                     },
+                    "autoUpdatePaused": {
+                      "description": "Why auto-update is on but waiting: a blocker, or recreate for an app that stops its pod before starting the new one.",
+                      "enum": [
+                        "no_image",
+                        "source",
+                        "platform",
+                        "digest",
+                        "pull_policy",
+                        "recreate",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "blocker": {
                       "enum": [
                         "no_image",
@@ -32245,6 +32323,7 @@
                     "tracked",
                     "blocker",
                     "autoUpdate",
+                    "autoUpdatePaused",
                     "runningDigest",
                     "latestDigest",
                     "updateAvailable",
@@ -32308,6 +32387,22 @@
                     "autoUpdate": {
                       "type": "boolean"
                     },
+                    "autoUpdatePaused": {
+                      "description": "Why auto-update is on but waiting: a blocker, or recreate for an app that stops its pod before starting the new one.",
+                      "enum": [
+                        "no_image",
+                        "source",
+                        "platform",
+                        "digest",
+                        "pull_policy",
+                        "recreate",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "blocker": {
                       "enum": [
                         "no_image",
@@ -32379,6 +32474,7 @@
                     "tracked",
                     "blocker",
                     "autoUpdate",
+                    "autoUpdatePaused",
                     "runningDigest",
                     "latestDigest",
                     "updateAvailable",

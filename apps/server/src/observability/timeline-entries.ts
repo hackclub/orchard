@@ -305,12 +305,16 @@ export function describeBuildRun(run: {
 export function describeRelease(history: {
   tag: string;
   image: string;
+  digest?: string | null;
   branch: string | null;
   commitSha: string | null;
   commitMessage: string | null;
 }): Described {
   const commit = firstLine(history.commitMessage);
-  const title = commit ?? history.tag;
+  const pinned = history.digest
+    ? `${history.tag} @ ${history.digest.replace(/^sha256:/, '').slice(0, 12)}`
+    : null;
+  const title = commit ?? pinned ?? history.tag;
   const sha = history.commitSha ? history.commitSha.slice(0, 7) : null;
   const detail = [history.branch, sha].filter(Boolean).join(' · ') || history.image;
   return { title: clip(title) ?? title, detail: clip(detail), status: 'success' };

@@ -254,6 +254,11 @@ const imageHistoryRecord = z
     deploymentId: z.string().optional(),
     image: z.string(),
     tag: z.string().optional(),
+    digest: z
+      .string()
+      .nullable()
+      .optional()
+      .describe('The digest the tag resolved to. A rollback to this entry runs this digest.'),
     commitSha: z.string().nullable().optional(),
     commitMessage: z.string().nullable().optional(),
     commitAuthorName: z.string().nullable().optional(),
@@ -284,6 +289,12 @@ const imageUpdateStatus = z.object({
   tracked: z.boolean().describe('False when the app cannot follow its tag; blocker says why.'),
   blocker: z.enum(['no_image', 'source', 'platform', 'digest', 'pull_policy']).nullable(),
   autoUpdate: z.boolean(),
+  autoUpdatePaused: z
+    .enum(['no_image', 'source', 'platform', 'digest', 'pull_policy', 'recreate'])
+    .nullable()
+    .describe(
+      'Why auto-update is on but waiting: a blocker, or recreate for an app that stops its pod before starting the new one.'
+    ),
   runningDigest: z.string().nullable().describe('The digest the pods run.'),
   latestDigest: z.string().nullable().describe('The digest the tag points at in the registry.'),
   updateAvailable: z.boolean(),
