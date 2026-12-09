@@ -4,7 +4,7 @@
 
 ## Before you deploy
 
-- **A public IP, and a load balancer that keeps client addresses.** Public ports need a public IP for the organization or an instance default. A single node, k3s ServiceLB, MetalLB in L2 mode or Cilium L2/BGP all keep client addresses. On a multi-node cluster, the ports answer only on the node that runs Stalwart.
+- **A public IP, and an instance that lets ports keep client addresses.** Public ports need a public IP for the organization or an instance default. Instances from the installer allow keeping client addresses. On other clusters a superadmin decides, because it depends on the load balancer: see [Rate limits and client addresses](https://docs.orchard.hackclub.com/operate/client-addresses/#public-ports). Where it is off, the ports are published without it, and Stalwart sees a node address for every sender.
 - **Port 25 open in both directions.** Many cloud providers and some home ISPs block outbound port 25. Without it, Stalwart can receive mail but cannot deliver it.
 - **Two host names.** The admin domain in the form goes through Orchard's ingress. The mail host, such as `mail.example.com`, is the name your MX record points at. It needs a plain A record to the public IP. Cloudflare's proxy does not carry SMTP, so on Cloudflare the record must be **DNS only**.
 
