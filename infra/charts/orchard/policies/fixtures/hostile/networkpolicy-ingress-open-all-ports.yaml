@@ -1,5 +1,5 @@
 # user: system:serviceaccount:orchard:orchard-server
-# denied-by: ingress from 0.0.0.0/0
+# denied-by: ingress from anywhere
 "apiVersion": "networking.k8s.io/v1"
 "kind": "NetworkPolicy"
 "metadata":

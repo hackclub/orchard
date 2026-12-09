@@ -309,21 +309,54 @@ spec:
         apiVersions: ["v1"]
         operations: ["CREATE", "UPDATE"]
         resources: ["networkpolicies"]
-  validations:
-    - message: "egress to 0.0.0.0/0 must except RFC1918, link-local and CGNAT"
+  variables:
+    - name: small
       expression: >-
-        !has(object.spec.egress) || object.spec.egress.all(r, !has(r.to) || r.to.all(peer,
-          !has(peer.ipBlock) || peer.ipBlock.cidr != '0.0.0.0/0' ||
-          (has(peer.ipBlock.except) && ['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','169.254.0.0/16','100.64.0.0/10']
-             .all(x, x in peer.ipBlock.except))))
+        (!has(object.spec.egress) || (size(object.spec.egress) <= 32 &&
+          object.spec.egress.all(r, !has(r.to) || size(r.to) <= 32) &&
+          object.spec.egress.map(r, !has(r.to) ? 0 : r.to.map(p,
+            has(p.ipBlock) && has(p.ipBlock.except) ? size(p.ipBlock.except) : 0).sum()).sum() <= 1024)) &&
+        (!has(object.spec.ingress) || (size(object.spec.ingress) <= 32 &&
+          object.spec.ingress.all(r, !has(r.from) || size(r.from) <= 32)))
+    - name: private
+      expression: >-
+        {'10.0.0.0/8': '10.0.0.0/8', '172.16.0.0/12': '172.16.0.0/12', '192.168.0.0/16': '192.168.0.0/16',
+         '169.254.0.0/16': '169.254.0.0/16', '100.64.0.0/10': '100.64.0.0/10',
+         'fc00::/7': 'fc00::/7', 'fe80::/10': 'fe80::/10', '::fffe:0:0/95': '::ffff:0:0/96',
+         '64:ff9b::/96': '64:ff9b::/96', '64:ff9b:1::/48': '64:ff9b:1::/48'}
+  validations:
+    - message: "a NetworkPolicy may have at most 32 rules per direction, 32 peers per rule and 1024 except entries"
+      expression: "variables.small"
+    - message: "egress ipBlock CIDRs must be plain IPv4 or IPv6 CIDRs without leading zeros, zones or IPv4-mapped addresses"
+      expression: >-
+        !variables.small || !has(object.spec.egress) || object.spec.egress.all(r, !has(r.to) || r.to.all(p,
+          !has(p.ipBlock) || isCIDR(p.ipBlock.cidr)))
+    - message: "egress to a block containing private, link-local, CGNAT, ULA, IPv4-mapped or NAT64 ranges must except each of them"
+      expression: >-
+        !variables.small || !has(object.spec.egress) || object.spec.egress.all(r, !has(r.to) || r.to.all(p,
+          !has(p.ipBlock) || !isCIDR(p.ipBlock.cidr) || variables.private.all(k,
+            cidr(k).containsCIDR(p.ipBlock.cidr) || !cidr(p.ipBlock.cidr).containsCIDR(k) ||
+            (has(p.ipBlock.except) && variables.private[k] in p.ipBlock.except))))
+    - message: "egress into private, link-local, CGNAT, ULA, IPv4-mapped or NAT64 ranges must name single addresses"
+      expression: >-
+        !variables.small || !has(object.spec.egress) || object.spec.egress.all(r, !has(r.to) || r.to.all(p,
+          !has(p.ipBlock) || !isCIDR(p.ipBlock.cidr) || variables.private.all(k,
+            !cidr(k).containsCIDR(p.ipBlock.cidr) ||
+            cidr(p.ipBlock.cidr).prefixLength() == (cidr(p.ipBlock.cidr).ip().family() == 4 ? 32 : 128))))
     - message: "an egress rule with no destination (any peer) is only allowed for DNS port 53"
       expression: >-
-        !has(object.spec.egress) || object.spec.egress.all(r, (has(r.to) && size(r.to) > 0) ||
-          (has(r.ports) && size(r.ports) > 0 && r.ports.all(po, string(po.port) == '53')))
-    - message: "ingress from 0.0.0.0/0 is limited to the database/app ports Orchard publishes"
+        !variables.small || !has(object.spec.egress) || object.spec.egress.all(r, (has(r.to) && size(r.to) > 0) ||
+          (has(r.ports) && size(r.ports) > 0 && r.ports.all(po,
+            has(po.port) && !has(po.endPort) && string(po.port) == '53')))
+    - message: "ingress from anywhere or from a wide, private or non-canonical ipBlock is limited to the single ports Orchard publishes"
       expression: >-
-        !has(object.spec.ingress) || object.spec.ingress.all(r, !has(r.from) || r.from.all(peer,
-          !has(peer.ipBlock) || peer.ipBlock.cidr != '0.0.0.0/0' || (has(r.ports) && size(r.ports) > 0)))
+        !variables.small || !has(object.spec.ingress) || object.spec.ingress.all(r,
+          (has(r.ports) && size(r.ports) > 0 && r.ports.all(po, has(po.port) && !has(po.endPort))) ||
+          (has(r.from) && size(r.from) > 0 && r.from.all(p, !has(p.ipBlock) || (isCIDR(p.ipBlock.cidr) &&
+            cidr(p.ipBlock.cidr).prefixLength() >= (cidr(p.ipBlock.cidr).ip().family() == 4 ? 16 : 32) &&
+            variables.private.all(k,
+              cidr(p.ipBlock.cidr).prefixLength() == (cidr(p.ipBlock.cidr).ip().family() == 4 ? 32 : 128) ||
+              (!cidr(k).containsCIDR(p.ipBlock.cidr) && !cidr(p.ipBlock.cidr).containsCIDR(k)))))))
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy

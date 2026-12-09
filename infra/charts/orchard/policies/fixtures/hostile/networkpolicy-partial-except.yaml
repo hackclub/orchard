@@ -1,5 +1,5 @@
 # user: system:serviceaccount:orchard:orchard-server
-# denied-by: 0.0.0.0/0 must except
+# denied-by: must except each
 "apiVersion": "networking.k8s.io/v1"
 "kind": "NetworkPolicy"
 "metadata":

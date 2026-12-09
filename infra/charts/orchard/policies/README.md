@@ -10,7 +10,7 @@
 | `orchard-tenant-endpointslices` | create, update | the server writing anything but protection-proxy slices (pinned to `protectionProxyIPs` when set) |
 | `orchard-tenant-ingresses` | create, update | annotations outside the allow-list, foreign ingress class, foreign cert-manager issuer, resource backends |
 | `orchard-tenant-pvcs` | create | `volumeName`, `dataSource(Ref)`, non-RWO access modes, foreign StorageClass (claim size is capped by the server, not here: the PVC schema does not type-check in CEL) |
-| `orchard-tenant-networkpolicies` | create, update | egress to 0.0.0.0/0 without the private/link-local/CGNAT excepts, peer-less egress other than DNS, ingress from 0.0.0.0/0 without ports |
+| `orchard-tenant-networkpolicies` | create, update | egress ipBlocks that are not strict CIDRs (leading zeros, zones, IPv4-mapped), egress to a block containing `10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `100.64/10`, `fc00::/7`, `fe80::/10`, `::ffff:0:0/96`, `64:ff9b::/96` or `64:ff9b:1::/48` unless it excepts each one with that exact string, egress into those ranges wider than one address, peer-less egress other than DNS port 53, ingress with no peers or from a non-strict, private or wide block (IPv4 shorter than /16, IPv6 shorter than /32) without single named ports, more than 32 rules per direction, 32 peers per rule or 1024 except entries |
 | `orchard-managed-namespaces` | update | removing the managed label or loosening a Pod Security enforce label |
 | `orchard-tenant-rolebindings` | create, update | the server binding anything but the tenant-secrets role and Tailscale roles, or non-ServiceAccount subjects |
 | `orchard-tenant-cnpg-clusters` | create, update | `pg_hba`, `postInit*SQL`, `env`, OS-command parameters, privileged managed roles, foreign images |
@@ -18,6 +18,7 @@
 ## Safety properties
 
 - `failurePolicy: Ignore` on every policy, and every binding uses `parameterNotFoundAction: Allow`. A CEL error or a missing ConfigMap skips the rule.
+- A CEL error or a run past the cost budget skips the rule, so a rule must never error on a hostile object. The NetworkPolicy rules check `isCIDR` before `cidr()`, use `has()` before optional fields, and cap the object size first; `TestNetworkPolicyCostBounded` keeps the largest object the caps allow well under the per-call and per-policy budgets.
 - Every parameter is optional. An empty or missing key skips the rule it feeds.
 - No rule keys off the CNPG operator or cert-manager identity. Their objects are recognised by what they are: the `cnpg.io/cluster` label on pods and PVCs, and the `acme.cert-manager.io/http01-solver` label on solver pods, Services and Ingresses. The server identity is only used to **restrict** the server (LoadBalancer, EndpointSlice, RoleBinding rules) or to allow it to do what only it may do.
 - Rules that existing objects may fail (drop ALL, RuntimeClass) are in the separate `-hardening` policy with its own `hardeningActions`. Creation only: pods that already run are never touched.

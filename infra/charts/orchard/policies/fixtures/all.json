@@ -3301,7 +3301,93 @@
   "user": "system:serviceaccount:orchard:orchard-server"
  },
  {
-  "denied-by": "ingress from 0.0.0.0/0",
+  "denied-by": "no destination",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-dns-endport",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "egress": [
+     {
+      "ports": [
+       {
+        "endPort": 65535,
+        "port": 53,
+        "protocol": "TCP"
+       }
+      ],
+      "to": []
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Egress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "ingress from anywhere",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-half-ingress-open",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingress": [
+     {
+      "from": [
+       {
+        "ipBlock": {
+         "cidr": "0.0.0.0/1"
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Ingress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "ingress from anywhere",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-ingress-no-from",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingress": [
+     {}
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Ingress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "ingress from anywhere",
   "expect": "deny",
   "name": "hostile/networkpolicy-ingress-open-all-ports",
   "object": {
@@ -3332,7 +3418,211 @@
   "user": "system:serviceaccount:orchard:orchard-server"
  },
  {
-  "denied-by": "0.0.0.0/0 must except",
+  "denied-by": "ingress from anywhere",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-ingress-protocol-only-port",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingress": [
+     {
+      "from": [
+       {
+        "ipBlock": {
+         "cidr": "0.0.0.0/0"
+        }
+       }
+      ],
+      "ports": [
+       {
+        "protocol": "TCP"
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Ingress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "plain IPv4 or IPv6",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-ipv4-mapped-egress",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "egress": [
+     {
+      "to": [
+       {
+        "ipBlock": {
+         "cidr": "::ffff:10.0.0.0/104"
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Egress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "ingress from anywhere",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-ipv6-ingress-open",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingress": [
+     {
+      "from": [
+       {
+        "ipBlock": {
+         "cidr": "::/0"
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Ingress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "must except each",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-ipv6-missing-ula-except",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "egress": [
+     {
+      "to": [
+       {
+        "ipBlock": {
+         "cidr": "::/0",
+         "except": [
+          "fe80::/10",
+          "::ffff:0:0/96",
+          "64:ff9b::/96",
+          "64:ff9b:1::/48"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Egress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "must except each",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-ipv6-open-egress",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "egress": [
+     {
+      "to": [
+       {
+        "ipBlock": {
+         "cidr": "::/0"
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Egress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "plain IPv4 or IPv6",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-leading-zero-egress",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "egress": [
+     {
+      "to": [
+       {
+        "ipBlock": {
+         "cidr": "000.0.0.0/0",
+         "except": [
+          "10.0.0.0/8",
+          "172.16.0.0/12",
+          "192.168.0.0/16",
+          "169.254.0.0/16",
+          "100.64.0.0/10"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Egress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "must except each",
   "expect": "deny",
   "name": "hostile/networkpolicy-open-egress",
   "object": {
@@ -3363,7 +3653,392 @@
   "user": "system:serviceaccount:orchard:orchard-server"
  },
  {
-  "denied-by": "0.0.0.0/0 must except",
+  "denied-by": "at most 32 rules",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-oversized",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "egress": [
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns1"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns2"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns3"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns4"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns5"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns6"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns7"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns8"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns9"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns10"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns11"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns12"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns13"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns14"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns15"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns16"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns17"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns18"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns19"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns20"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns21"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns22"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns23"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns24"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns25"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns26"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns27"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns28"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns29"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns30"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns31"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns32"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "to": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "ns33"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Egress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "must except each",
   "expect": "deny",
   "name": "hostile/networkpolicy-partial-except",
   "object": {
@@ -3383,6 +4058,73 @@
          "except": [
           "10.0.0.0/8"
          ]
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Egress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "single addresses",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-private-range-egress",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "egress": [
+     {
+      "to": [
+       {
+        "ipBlock": {
+         "cidr": "10.0.0.0/8"
+        }
+       }
+      ]
+     }
+    ],
+    "podSelector": {},
+    "policyTypes": [
+     "Egress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "must except each",
+  "expect": "deny",
+  "name": "hostile/networkpolicy-split-halves-egress",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "egress": [
+     {
+      "to": [
+       {
+        "ipBlock": {
+         "cidr": "0.0.0.0/1"
+        }
+       },
+       {
+        "ipBlock": {
+         "cidr": "128.0.0.0/1"
         }
        }
       ]
