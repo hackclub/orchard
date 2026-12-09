@@ -149,6 +149,47 @@ test('the policies can be switched off and extra namespaces treated as untrusted
   assert.equal(admits(policy, namespaceLabels('contractors')), false);
 });
 
+test(
+  'databases.clientNamespaces injects DATABASE_CLIENT_NAMESPACES and blocks control-plane ingress',
+  options,
+  () => {
+    const defaultDocs = render([]);
+    const defaultServer = find(defaultDocs, 'Deployment', 'server', 'orchard');
+    const defaultEnv = defaultServer.spec.template.spec.containers[0].env as any[];
+    assert.equal(
+      defaultEnv.find((e) => e.name === 'DATABASE_CLIENT_NAMESPACES'),
+      undefined
+    );
+
+    const docs = render([
+      'metrics.enabled=true',
+      'databases.clientNamespaces[0]=db-gateway',
+      'databases.clientNamespaces[1]=analytics',
+      'networkPolicy.platform.untrustedNamespaces[0]=db-gateway'
+    ]);
+    const server = find(docs, 'Deployment', 'server', 'orchard');
+    const env = server.spec.template.spec.containers[0].env as any[];
+    assert.equal(
+      env.find((e) => e.name === 'DATABASE_CLIENT_NAMESPACES')?.value,
+      'db-gateway,analytics'
+    );
+    for (const ns of ['orchard', 'orchard-metrics']) {
+      const policy = find(docs, 'NetworkPolicy', 'platform-ingress', ns);
+      assert.ok(policy, ns);
+      assert.equal(admits(policy, namespaceLabels('db-gateway')), false, `${ns}/db-gateway`);
+      assert.equal(admits(policy, namespaceLabels('analytics')), false, `${ns}/analytics`);
+      const notIn = policy.spec.ingress[0].from[1].namespaceSelector.matchExpressions.find(
+        (e: any) => e.key === 'kubernetes.io/metadata.name' && e.operator === 'NotIn'
+      );
+      assert.equal(
+        notIn.values.filter((v: string) => v === 'db-gateway').length,
+        1,
+        'deduplicated in untrustedNamespaces'
+      );
+    }
+  }
+);
+
 test('cilium entities are admitted only where cilium policies render', options, () => {
   assert.equal(
     find(render([]), 'CiliumNetworkPolicy', 'platform-allow-cilium-entities'),

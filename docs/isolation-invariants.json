@@ -91,6 +91,7 @@
     "required_config": [
       "CNI that enforces NetworkPolicy",
       "TENANT_INGRESS_NAMESPACES (tenant.ingressNamespaces) when the controller is not in network or orchard",
+      "DATABASE_CLIENT_NAMESPACES (databases.clientNamespaces, optional) for operator namespaces whose pods labeled orchard.my/database-client=true may reach managed tenant CNPG databases on TCP 5432; listed namespaces are automatically treated as untrusted by networkPolicy.platform",
       "PLATFORM_EXTRA_DENY_CIDRS (tenant.extraDenyCidrs) for public LB IPs and service CIDR",
       "cloud firewall for node ports 10250, 6443, 2379, 22, 9100",
       "networkPolicy.platform.enabled left on",

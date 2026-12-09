@@ -579,6 +579,77 @@
  },
  {
   "expect": "allow",
+  "name": "benign/networkpolicy-database-platform-clients",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "NetworkPolicy",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/managed-by": "orchard",
+     "orchard.my/managed": "true"
+    },
+    "name": "allow-database-platform",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingress": [
+     {
+      "from": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "monitoring"
+         }
+        }
+       }
+      ],
+      "ports": [
+       {
+        "port": 9187,
+        "protocol": "TCP"
+       }
+      ]
+     },
+     {
+      "from": [
+       {
+        "namespaceSelector": {
+         "matchLabels": {
+          "kubernetes.io/metadata.name": "db-gateway"
+         }
+        },
+        "podSelector": {
+         "matchLabels": {
+          "orchard.my/database-client": "true"
+         }
+        }
+       }
+      ],
+      "ports": [
+       {
+        "port": 5432,
+        "protocol": "TCP"
+       }
+      ]
+     }
+    ],
+    "podSelector": {
+     "matchExpressions": [
+      {
+       "key": "cnpg.io/cluster",
+       "operator": "Exists"
+      }
+     ]
+    },
+    "policyTypes": [
+     "Ingress"
+    ]
+   }
+  },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "expect": "allow",
   "name": "benign/networkpolicy-database-platform",
   "object": {
    "apiVersion": "networking.k8s.io/v1",
