@@ -4380,6 +4380,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       }
     >();
     const priorReserved = new Map<string, number>();
+    const priorClientIp = new Set<string>();
     if (portsPayload) {
       for (const p of service.ports) {
         if (p.publicEnabled && p.publicPort) {
@@ -4398,6 +4399,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             p.reservedPublicPort
           );
           if (p.name) priorReserved.set(publicKey(p), p.reservedPublicPort);
+        }
+        if (!p.publicEnabled && p.preserveClientIp) {
+          priorClientIp.add(publicKey({ port: p.port, protocol: p.protocol }));
+          if (p.name) priorClientIp.add(publicKey(p));
         }
       }
     }
@@ -4452,7 +4457,9 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
                 reservedPublicPort: prior
                   ? null
                   : (priorReserved.get(named) ?? priorReserved.get(numbered) ?? null),
-                preserveClientIp: prior ? prior.preserveClientIp : false
+                preserveClientIp: prior
+                  ? prior.preserveClientIp
+                  : priorClientIp.has(named) || priorClientIp.has(numbered)
               };
             })
           });
@@ -4773,9 +4780,13 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     const priorPublic = snapshotPublicPortState(service.ports);
     const priorReserved = new Map<string, number>();
+    const priorClientIp = new Set<string>();
     for (const p of service.ports) {
       if (!p.publicEnabled && p.reservedPublicPort) {
         priorReserved.set(publicPortKey(p.port, p.protocol), p.reservedPublicPort);
+      }
+      if (!p.publicEnabled && p.preserveClientIp) {
+        priorClientIp.add(publicPortKey(p.port, p.protocol));
       }
     }
 
@@ -4811,7 +4822,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
               publicEnabled: prior ? prior.publicEnabled : false,
               publicPort: prior ? prior.publicPort : null,
               reservedPublicPort: prior ? null : (priorReserved.get(key) ?? null),
-              preserveClientIp: prior ? prior.preserveClientIp : false
+              preserveClientIp: prior ? prior.preserveClientIp : priorClientIp.has(key)
             };
           })
         });
@@ -5625,14 +5636,34 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
   private async instancePublicPortSettings() {
     const settings = this.instanceSettings;
     if (!settings) {
-      return { keep: false, choice: false, range: DEFAULT_PUBLIC_PORT_RANGE };
+      return { keep: false, choice: false, clientIp: false, range: DEFAULT_PUBLIC_PORT_RANGE };
     }
-    const [keep, choice, range] = await Promise.all([
+    const [keep, choice, clientIp, range] = await Promise.all([
       settings.isPublicPortKeepEnabled(),
       settings.isPublicPortChoiceEnabled(),
+      settings.isPublicPortClientIpEnabled(),
       settings.getPublicPortRange()
     ]);
-    return { keep, choice, range };
+    return { keep, choice, clientIp, range };
+  }
+
+  async publicPortClientIpAllowed(): Promise<boolean> {
+    return (await this.instancePublicPortSettings()).clientIp;
+  }
+
+  private async resolvePreserveClientIp(
+    requested: boolean | undefined,
+    stored: boolean
+  ): Promise<boolean> {
+    if (requested === false) return false;
+    if (requested === undefined && !stored) return false;
+    if (await this.publicPortClientIpAllowed()) return true;
+    if (requested === true) {
+      throw new BadRequestException(
+        'Keeping client addresses is turned off on this instance. An instance admin can turn it on under Networking > Public ports.'
+      );
+    }
+    return false;
   }
 
   private async syncPublicDeploymentNetworkPolicy(
@@ -5701,7 +5732,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         );
       }
       const host = this.k8sNetwork.publicDeploymentBaseDomain();
-      const preserveClientIp = options.preserveClientIp ?? port.preserveClientIp;
+      const preserveClientIp =
+        options.preserveClientIp === undefined
+          ? port.preserveClientIp
+          : await this.resolvePreserveClientIp(options.preserveClientIp, port.preserveClientIp);
       if (preserveClientIp !== port.preserveClientIp) {
         await this.k8sNetwork.exposeDeploymentPortPublic({
           namespace: deployment.namespace,
@@ -5783,7 +5817,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       previousPortTaken = previousPort !== null;
       publicPort = this.pickFreePublicDeploymentPort(taken);
     }
-    const preserveClientIp = options.preserveClientIp ?? false;
+    const preserveClientIp = await this.resolvePreserveClientIp(
+      options.preserveClientIp,
+      port.preserveClientIp
+    );
 
     await this.k8sNetwork.exposeDeploymentPortPublic({
       namespace: deployment.namespace,
@@ -5878,7 +5915,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       data: {
         publicEnabled: false,
         publicPort: null,
-        preserveClientIp: false,
         ...(reservedPort !== null ? { reservedPublicPort: reservedPort } : {})
       }
     });

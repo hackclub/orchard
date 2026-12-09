@@ -5,6 +5,7 @@ import { DeploymentsService } from '../src/projects/deployments.service';
 import {
   InstanceSettingsService,
   PUBLIC_PORT_CHOICE_ENV,
+  PUBLIC_PORT_CLIENT_IP_ENV,
   PUBLIC_PORT_KEEP_ENV,
   PUBLIC_PORT_RANGE_ENV,
   parsePortRange
@@ -18,6 +19,7 @@ interface PortRow {
   reservedPublicPort: number | null;
   targetPort: number;
   protocol: string;
+  preserveClientIp: boolean;
 }
 
 interface Setup {
@@ -39,6 +41,7 @@ function portRow(id: string, partial: Partial<PortRow> = {}): PortRow {
     reservedPublicPort: null,
     targetPort: 8080,
     protocol: 'TCP',
+    preserveClientIp: false,
     ...partial
   };
 }
@@ -68,6 +71,7 @@ function harness(setup: Setup = {}) {
   const port = portRow('p1', setup.port);
   const rows = [port, ...(setup.others ?? []).map((o, i) => portRow(`other-${i}`, o))];
   const exposed: number[] = [];
+  const policies: boolean[] = [];
   const unexposed: number[] = [];
   const statusReads: string[] = [];
 
@@ -109,6 +113,7 @@ function harness(setup: Setup = {}) {
     listInUsePortsOnIp: async () => setup.live ?? [],
     exposeDeploymentPortPublic: async (args: any) => {
       exposed.push(args.publicPort);
+      policies.push(args.preserveClientIp === true);
     },
     unexposeDeploymentPortPublic: async (args: any) => {
       unexposed.push(args.publicPort);
@@ -135,10 +140,22 @@ function harness(setup: Setup = {}) {
     }
   };
 
-  const enable = (body: { port?: unknown } = {}) =>
+  const enable = (body: { port?: unknown; preserveClientIp?: boolean } = {}) =>
     service.enableServicePortPublic('d1', 's1', 'p1', 'clerk', undefined, body);
   const disable = () => service.disableServicePortPublic('d1', 's1', 'p1', 'clerk');
-  return { service, port, rows, exposed, unexposed, statusReads, enable, disable, stored };
+  return {
+    service,
+    settings,
+    port,
+    rows,
+    exposed,
+    policies,
+    unexposed,
+    statusReads,
+    enable,
+    disable,
+    stored
+  };
 }
 
 function withEnv(vars: Record<string, string | undefined>, fn: () => Promise<void>) {
@@ -177,7 +194,8 @@ async function rolling<T>(ports: number[], fn: () => Promise<T>): Promise<T> {
 const clean = {
   [PUBLIC_PORT_KEEP_ENV]: undefined,
   [PUBLIC_PORT_CHOICE_ENV]: undefined,
-  [PUBLIC_PORT_RANGE_ENV]: undefined
+  [PUBLIC_PORT_RANGE_ENV]: undefined,
+  [PUBLIC_PORT_CLIENT_IP_ENV]: undefined
 };
 
 test(
@@ -443,3 +461,81 @@ test('only a port-in-use failure counts as a collision', () => {
   assert.equal(isPortCollision({ state: 'ready', addresses: [], reason: null }), false);
   assert.equal(isPortCollision(undefined), false);
 });
+
+test(
+  'keeping client addresses is refused while the instance does not allow it',
+  withEnv(clean, async () => {
+    const h = harness();
+    await assert.rejects(h.enable({ preserveClientIp: true }), (e: any) => {
+      assert.equal(e.getStatus(), 400);
+      assert.match(e.message, /Keeping client addresses is turned off/);
+      return true;
+    });
+    assert.deepEqual(h.exposed, []);
+
+    const offHere = harness({ settings: { public_port_client_ip: 'false' } });
+    await assert.rejects(offHere.enable({ preserveClientIp: true }));
+    await withEnv({ [PUBLIC_PORT_CLIENT_IP_ENV]: 'false' }, async () => {
+      const pinned = harness({ settings: { public_port_client_ip: 'true' } });
+      await assert.rejects(pinned.enable({ preserveClientIp: true }));
+    })();
+  })
+);
+
+test(
+  'once allowed it applies, and the setting survives making the port private',
+  withEnv(clean, async () => {
+    const h = harness({ settings: { public_port_client_ip: 'true' } });
+    const on = await h.enable({ preserveClientIp: true });
+    assert.equal(on.preserveClientIp, true);
+    assert.equal(h.port.preserveClientIp, true);
+    await h.disable();
+    assert.equal(h.port.preserveClientIp, true);
+    await h.enable();
+    assert.deepEqual(h.policies, [true, true]);
+  })
+);
+
+test(
+  'a port that kept client addresses comes back without them once the instance stops allowing it',
+  withEnv(clean, async () => {
+    const h = harness({ port: { preserveClientIp: true } });
+    const on = await h.enable();
+    assert.equal(on.preserveClientIp, false);
+    assert.equal(h.port.preserveClientIp, false);
+    assert.deepEqual(h.policies, [false]);
+  })
+);
+
+test(
+  'turning it off on a public port works even while the instance does not allow it',
+  withEnv(clean, async () => {
+    const h = harness({
+      port: { publicEnabled: true, publicPort: 31000, preserveClientIp: true }
+    });
+    const res = await h.enable({ preserveClientIp: false });
+    assert.equal(res.preserveClientIp, false);
+    assert.equal(h.port.preserveClientIp, false);
+    assert.deepEqual(h.policies, [false]);
+  })
+);
+
+test(
+  'it is off until a superadmin or the variable turns it on, and the variable wins',
+  withEnv(clean, async () => {
+    const h = harness();
+    assert.equal(await h.settings.isPublicPortClientIpEnabled(), false);
+    await h.settings.setPublicPorts({ clientIp: true });
+    assert.equal(await h.settings.isPublicPortClientIpEnabled(), true);
+    const state = await h.settings.getPublicPortsState();
+    assert.equal(state.clientIp.enabled, true);
+    await withEnv({ [PUBLIC_PORT_CLIENT_IP_ENV]: 'true' }, async () => {
+      const fresh = harness();
+      assert.equal(await fresh.settings.isPublicPortClientIpEnabled(), true);
+    })();
+    await withEnv({ [PUBLIC_PORT_CLIENT_IP_ENV]: 'false' }, async () => {
+      assert.equal(await h.settings.isPublicPortClientIpEnabled(), false);
+      await assert.rejects(h.settings.setPublicPorts({ clientIp: true }));
+    })();
+  })
+);

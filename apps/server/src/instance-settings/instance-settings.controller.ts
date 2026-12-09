@@ -70,10 +70,13 @@ export class InstanceSettingsController {
   }
 
   @Patch('public-ports')
-  async setPublicPorts(@Body() body: { keep?: unknown; choice?: unknown; range?: unknown }) {
-    const patch: { keep?: boolean; choice?: boolean; range?: PortRange } = {};
+  async setPublicPorts(
+    @Body() body: { keep?: unknown; choice?: unknown; clientIp?: unknown; range?: unknown }
+  ) {
+    const patch: { keep?: boolean; choice?: boolean; clientIp?: boolean; range?: PortRange } = {};
     if (body?.keep !== undefined) patch.keep = Boolean(body.keep);
     if (body?.choice !== undefined) patch.choice = Boolean(body.choice);
+    if (body?.clientIp !== undefined) patch.clientIp = Boolean(body.clientIp);
     if (body?.range !== undefined) {
       const range = parsePortRange(body.range);
       if (!range) {

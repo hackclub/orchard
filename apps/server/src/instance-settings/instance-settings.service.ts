@@ -28,6 +28,9 @@ export const PUBLIC_PORT_KEEP_KEY = 'public_port_keep';
 export const PUBLIC_PORT_KEEP_ENV = 'PUBLIC_PORT_KEEP';
 export const PUBLIC_PORT_CHOICE_KEY = 'public_port_choice';
 export const PUBLIC_PORT_CHOICE_ENV = 'PUBLIC_PORT_CHOICE';
+export const PUBLIC_PORT_CLIENT_IP_KEY = 'public_port_client_ip';
+export const PUBLIC_PORT_CLIENT_IP_ENV = 'PUBLIC_PORT_CLIENT_IP';
+export const PUBLIC_PORT_CLIENT_IP_DEFAULT_ENV = 'PUBLIC_PORT_CLIENT_IP_DEFAULT';
 export const PUBLIC_PORT_RANGE_KEY = 'public_port_range';
 export const PUBLIC_PORT_RANGE_ENV = 'PUBLIC_PORT_RANGE';
 
@@ -62,6 +65,7 @@ export function formatPortRange(range: PortRange): string {
 export interface PublicPortsState {
   keep: ToggleState;
   choice: ToggleState;
+  clientIp: ToggleState;
   range: {
     value: PortRange;
     dbValue: PortRange | null;
@@ -343,6 +347,18 @@ export class InstanceSettingsService implements OnModuleInit {
     return this.resolveBool(PUBLIC_PORT_CHOICE_KEY, PUBLIC_PORT_CHOICE_ENV, false);
   }
 
+  private publicPortClientIpDefault(): boolean {
+    return this.envOverride(PUBLIC_PORT_CLIENT_IP_DEFAULT_ENV) ?? false;
+  }
+
+  isPublicPortClientIpEnabled(): Promise<boolean> {
+    return this.resolveBool(
+      PUBLIC_PORT_CLIENT_IP_KEY,
+      PUBLIC_PORT_CLIENT_IP_ENV,
+      this.publicPortClientIpDefault()
+    );
+  }
+
   private readonly badPortRanges = new Set<string>();
 
   private readPortRange(raw: string | null | undefined, source: string): PortRange | null {
@@ -375,17 +391,33 @@ export class InstanceSettingsService implements OnModuleInit {
   }
 
   async getPublicPortsState(): Promise<PublicPortsState> {
-    const [keep, choice, range] = await Promise.all([
+    const [keep, choice, clientIp, range] = await Promise.all([
       this.toggleState(PUBLIC_PORT_KEEP_KEY, PUBLIC_PORT_KEEP_ENV, true),
       this.toggleState(PUBLIC_PORT_CHOICE_KEY, PUBLIC_PORT_CHOICE_ENV, false),
+      this.toggleState(
+        PUBLIC_PORT_CLIENT_IP_KEY,
+        PUBLIC_PORT_CLIENT_IP_ENV,
+        this.publicPortClientIpDefault()
+      ),
       this.portRangeState()
     ]);
-    return { keep, choice, range };
+    return {
+      keep,
+      choice,
+      clientIp,
+      range
+    };
   }
 
-  async setPublicPorts(patch: { keep?: boolean; choice?: boolean; range?: PortRange }) {
+  async setPublicPorts(patch: {
+    keep?: boolean;
+    choice?: boolean;
+    clientIp?: boolean;
+    range?: PortRange;
+  }) {
     if (patch.keep !== undefined) this.assertUnlocked(PUBLIC_PORT_KEEP_ENV);
     if (patch.choice !== undefined) this.assertUnlocked(PUBLIC_PORT_CHOICE_ENV);
+    if (patch.clientIp !== undefined) this.assertUnlocked(PUBLIC_PORT_CLIENT_IP_ENV);
     const envRange = process.env[PUBLIC_PORT_RANGE_ENV];
     if (patch.range !== undefined && envRange && envRange.trim()) {
       throw new ConflictException(
@@ -394,6 +426,7 @@ export class InstanceSettingsService implements OnModuleInit {
     }
     if (patch.keep !== undefined) await this.setBool(PUBLIC_PORT_KEEP_KEY, patch.keep);
     if (patch.choice !== undefined) await this.setBool(PUBLIC_PORT_CHOICE_KEY, patch.choice);
+    if (patch.clientIp !== undefined) await this.setBool(PUBLIC_PORT_CLIENT_IP_KEY, patch.clientIp);
     if (patch.range !== undefined)
       await this.set(PUBLIC_PORT_RANGE_KEY, formatPortRange(patch.range));
   }
