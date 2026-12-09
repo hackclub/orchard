@@ -24,6 +24,7 @@
 		onAdd,
 		onPublic,
 		onPreserveClientIp,
+		clientIpAllowed = false,
 		onEdit,
 		onRemove
 	}: {
@@ -42,6 +43,7 @@
 		onAdd: () => void;
 		onPublic: (entry: PortEntry, on: boolean) => void;
 		onPreserveClientIp: (entry: PortEntry, on: boolean) => void;
+		clientIpAllowed?: boolean;
 		onEdit: (entry: PortEntry) => void;
 		onRemove: (entry: PortEntry) => void;
 	} = $props();
@@ -117,7 +119,7 @@
 									>
 									<MenuSeparator />
 								{/if}
-								{#if open}
+								{#if open && (clientIpAllowed || entry.port.preserveClientIp)}
 									<MenuItem onclick={() => onPreserveClientIp(entry, !entry.port.preserveClientIp)}
 										>{entry.port.preserveClientIp
 											? 'Stop keeping client addresses'

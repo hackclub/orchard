@@ -566,10 +566,11 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 	});
 
 	const publicPortsView = () => {
-		const { keep, choice, range } = store.publicPorts;
+		const { keep, choice, clientIp, range } = store.publicPorts;
 		return {
 			keep: { enabled: keep, dbValue: keep, envOverride: null },
 			choice: { enabled: choice, dbValue: choice, envOverride: null },
+			clientIp: { enabled: clientIp, dbValue: clientIp, envOverride: null },
 			range: {
 				value: range,
 				dbValue: range,
@@ -596,6 +597,7 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 		}
 		if (body?.keep !== undefined) store.publicPorts.keep = Boolean(body.keep);
 		if (body?.choice !== undefined) store.publicPorts.choice = Boolean(body.choice);
+		if (body?.clientIp !== undefined) store.publicPorts.clientIp = Boolean(body.clientIp);
 		return publicPortsView();
 	});
 

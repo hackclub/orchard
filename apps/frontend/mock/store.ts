@@ -201,6 +201,7 @@ export class Store {
 	publicPorts = {
 		keep: true,
 		choice: false,
+		clientIp: true,
 		range: { min: 30000, max: 32767 },
 		ports: new Map<
 			string,

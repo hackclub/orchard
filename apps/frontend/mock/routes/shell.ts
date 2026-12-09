@@ -188,6 +188,7 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 		fastBuilderRouting: store.state.fastBuilderRouting ?? 'flag',
 		publicPortKeep: store.publicPorts.keep,
 		publicPortChoice: store.publicPorts.choice,
+		publicPortClientIp: store.publicPorts.clientIp,
 		publicPortRange: store.publicPorts.range,
 		devices: [
 			{ resource: 'nvidia.com/gpu', label: 'NVIDIA GPU', max: 1 },
