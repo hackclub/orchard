@@ -338,10 +338,28 @@ func validateImageTag(raw any) error {
 	if i := strings.LastIndex(image, ":"); i > strings.LastIndex(image, "/") {
 		tag = image[i+1:]
 	}
-	if tag == "" || tag == "latest" {
+	if tag == "" {
 		return fmt.Errorf("image %q must pin a version or a major tag such as :2, not latest", image)
 	}
+	if floatingTag(tag) {
+		return fmt.Errorf("image %q must pin a version or a major tag such as :2, not the moving tag %q", image, tag)
+	}
 	return nil
+}
+
+var floatingTagNames = map[string]bool{
+	"latest": true, "stable": true, "release": true, "main": true, "master": true,
+	"edge": true, "nightly": true, "dev": true, "beta": true, "lts": true,
+}
+
+var wildcardTag = regexp.MustCompile(`\.(x|\*)($|[-_.+])`)
+
+func floatingTag(tag string) bool {
+	t := strings.ToLower(tag)
+	return floatingTagNames[t] ||
+		strings.HasSuffix(t, "-stable") ||
+		strings.HasSuffix(t, "-latest") ||
+		wildcardTag.MatchString(t)
 }
 
 var sidecars = []struct{ ext, name, ctype string }{

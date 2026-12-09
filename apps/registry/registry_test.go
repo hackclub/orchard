@@ -282,11 +282,21 @@ func TestValidationErrors(t *testing.T) {
 		"metadata:\n  name: ok\n  version: 1.0.0\nresources:\n  - {name: a, type: deployment, config: {resources: {cpu: lots, memory: 1Gi}}}\n":         "not a valid size",
 		"metadata:\n  name: ok\n  version: 1.0.0\nresources:\n  - {name: a, type: deployment, config: {resources: {cpu: 1, memory: 1Gi, gpu: 1}}}\n":    "unknown field",
 	}
-	for _, image := range []string{"redis", "redis:latest", "localhost:5000/redis", "ghcr.io/a/b:latest"} {
+	for _, image := range []string{
+		"redis", "redis:latest", "localhost:5000/redis", "ghcr.io/a/b:latest",
+		"n8nio/n8n:stable", "ghcr.io/karakeep-app/karakeep:release", "ghcr.io/berriai/litellm:main-stable",
+		"metabase/metabase:v0.65.x", "a/b:main", "a/b:master", "a/b:edge", "a/b:nightly", "a/b:dev",
+		"a/b:beta", "a/b:lts", "a/b:LATEST", "a/b:3.x", "a/b:1.x-alpine", "a/b:alpine-latest",
+		"localhost:5000/a:stable",
+	} {
 		body := "metadata:\n  name: ok\n  version: 1.0.0\nresources:\n  - {name: a, type: deployment, config: {image: '" + image + "', resources: {cpu: 1, memory: 1Gi}}}\n"
 		cases[body] = "must pin a version"
 	}
-	for _, image := range []string{"redis:7", "localhost:5000/redis:7.2", "redis@sha256:abc", "{{ params.image }}"} {
+	for _, image := range []string{
+		"redis:7", "localhost:5000/redis:7.2", "redis@sha256:abc", "{{ params.image }}",
+		"n8nio/n8n:2.1.0", "valkey/valkey:8-alpine", "sknnr/enshrouded-dedicated-server:proton-v2.4.0",
+		"lscr.io/linuxserver/bookstack:version-v26.09.3", "a/b:stable-1.2", "a/b:2.x1", "a/b:development-1",
+	} {
 		body := "metadata:\n  name: ok\n  version: 1.0.0\nresources:\n  - {name: a, type: deployment, config: {image: '" + image + "', resources: {cpu: 1, memory: 1Gi}}}\n"
 		if _, err := parseTemplate([]byte(body)); err != nil {
 			t.Errorf("%q: expected no error, got %v", image, err)

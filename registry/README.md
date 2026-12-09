@@ -12,7 +12,8 @@ merged template shows up in the hosted instance and in self-hosted ones alike.
    version. Add `metadata.author` with your GitHub login so the gallery credits
    you, `metadata.keywords` for search, and `metadata.homepage` if the software
    has one. Deployment images must pin a version or a floating major tag
-   (`gotify/server:3`), not `latest` or no tag.
+   (`gotify/server:3`), not no tag or a moving channel such as `latest`,
+   `stable`, `release`, `main`, `nightly`, `lts`, `v0.65.x` or `main-stable`.
 2. Optionally add `registry/templates/<name>.md` (a README rendered on the
    template's page) and `registry/templates/<name>.png` (a 1200x675 preview
    shown in the gallery). Sidecars are matched by name across every template
