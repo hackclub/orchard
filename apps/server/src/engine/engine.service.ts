@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import * as k8s from '@kubernetes/client-node';
 import { KubernetesService } from '../kubernetes/kubernetes.service';
-import { policyConfigFingerprint } from '../kubernetes/security-policies';
+import { policyConfigFingerprint } from './guard/fingerprint';
 import { engineDisabled } from './engine-disabled';
 import { CLUSTER_IDENTITY_NAMESPACE, PrismaEngineStore } from './prisma-store';
 import { PrismaService } from '../prisma/prisma.service';
@@ -468,14 +468,14 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
     await this.prisma.k8sMirrorHeartbeat
       .upsert({
         where: { shard },
-        create: { shard, holder: this.lease.replicaIdentity, resourceVersion: policyFingerprint },
-        update: { holder: this.lease.replicaIdentity, resourceVersion: policyFingerprint }
+        create: { shard, holder: this.lease.replicaIdentity, policyFingerprint },
+        update: { holder: this.lease.replicaIdentity, policyFingerprint, resourceVersion: null }
       })
       .catch(() => {});
   }
 
   private policyConfigMismatches(
-    rows: { shard: string; resourceVersion?: string | null }[],
+    rows: { shard: string; policyFingerprint: string | null }[],
     guardHolder?: string | null
   ): string[] {
     const selfShard = PRESENCE_PREFIX + this.lease.replicaIdentity;
@@ -485,10 +485,10 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
     for (const row of rows) {
       if (row.shard === selfShard) continue;
       const replicaId = row.shard.slice(PRESENCE_PREFIX.length);
-      if (row.resourceVersion === mine) {
+      if (row.policyFingerprint === mine) {
         matchedHolders.add(replicaId);
       } else {
-        mismatches.push(`${replicaId}=${row.resourceVersion ?? 'none'}`);
+        mismatches.push(`${replicaId}=${row.policyFingerprint ?? 'none'}`);
       }
     }
     if (guardHolder && !matchedHolders.has(guardHolder)) {
@@ -498,13 +498,22 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
     return mismatches;
   }
 
-  private async readGuardShardHolder(): Promise<string | null> {
-    if (typeof this.prisma.k8sMirrorHeartbeat?.findUnique !== 'function') return null;
-    const row = await this.prisma.k8sMirrorHeartbeat.findUnique({
-      where: { shard: 'guard' },
-      select: { holder: true }
-    });
-    return row?.holder ?? null;
+  private async readPresence(): Promise<{
+    rows: { shard: string; policyFingerprint: string | null }[];
+    guardHolder: string | null;
+  }> {
+    const cutoff = new Date(Date.now() - PRESENCE_FRESH_MS);
+    const [rows, guard] = await Promise.all([
+      this.prisma.k8sMirrorHeartbeat.findMany({
+        where: { shard: { startsWith: PRESENCE_PREFIX }, updatedAt: { gte: cutoff } },
+        select: { shard: true, policyFingerprint: true }
+      }),
+      this.prisma.k8sMirrorHeartbeat.findUnique({
+        where: { shard: 'guard' },
+        select: { holder: true }
+      })
+    ]);
+    return { rows, guardHolder: guard?.holder ?? null };
   }
 
   private async checkPolicyConfigParity(): Promise<{
@@ -512,14 +521,7 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
     mismatchedReplicas: string[];
   }> {
     try {
-      const cutoff = new Date(Date.now() - PRESENCE_FRESH_MS);
-      const [rows, guardHolder] = await Promise.all([
-        this.prisma.k8sMirrorHeartbeat.findMany({
-          where: { shard: { startsWith: PRESENCE_PREFIX }, updatedAt: { gte: cutoff } },
-          select: { shard: true, resourceVersion: true }
-        }),
-        this.readGuardShardHolder()
-      ]);
+      const { rows, guardHolder } = await this.readPresence();
       const mismatchedReplicas = this.policyConfigMismatches(rows, guardHolder);
       return { ready: mismatchedReplicas.length === 0, mismatchedReplicas };
     } catch {
@@ -529,14 +531,7 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
 
   private async refreshPresence(): Promise<boolean> {
     try {
-      const cutoff = new Date(Date.now() - PRESENCE_FRESH_MS);
-      const [rows, guardHolder] = await Promise.all([
-        this.prisma.k8sMirrorHeartbeat.findMany({
-          where: { shard: { startsWith: PRESENCE_PREFIX }, updatedAt: { gte: cutoff } },
-          select: { shard: true, resourceVersion: true }
-        }),
-        this.readGuardShardHolder()
-      ]);
+      const { rows, guardHolder } = await this.readPresence();
       const others = rows.map((r) => r.shard.slice(PRESENCE_PREFIX.length));
       this.presentReplicas = new Set([...others, this.lease.replicaIdentity]).size;
       return this.policyConfigMismatches(rows, guardHolder).length === 0;

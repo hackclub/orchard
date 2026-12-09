@@ -1317,19 +1317,20 @@ model K8sObjectTombstone {
 }
 
 model K8sMirrorHeartbeat {
-  shard           String    @id @db.VarChar(40)
-  holder          String?   @db.VarChar(120)
-  lastListAt      DateTime? @map("last_list_at") @db.Timestamp(6)
-  lastEventAt     DateTime? @map("last_event_at") @db.Timestamp(6)
-  lastResyncAt    DateTime? @map("last_resync_at") @db.Timestamp(6)
-  resyncRepairs   Int       @default(0) @map("resync_repairs")
-  resourceVersion String?   @map("resource_version") @db.VarChar(30)
+  shard             String    @id @db.VarChar(40)
+  holder            String?   @db.VarChar(120)
+  lastListAt        DateTime? @map("last_list_at") @db.Timestamp(6)
+  lastEventAt       DateTime? @map("last_event_at") @db.Timestamp(6)
+  lastResyncAt      DateTime? @map("last_resync_at") @db.Timestamp(6)
+  resyncRepairs     Int       @default(0) @map("resync_repairs")
+  resourceVersion   String?   @map("resource_version") @db.VarChar(30)
   // Whether the holder's informers currently have a live watch. The heartbeat
   // timestamp only proves the replica is alive; without this a shard whose
   // list+watch has been failing in a loop still looks fresh.
-  healthy         Boolean   @default(true)
-  lastError       String?   @map("last_error") @db.VarChar(300)
-  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+  healthy           Boolean   @default(true)
+  lastError         String?   @map("last_error") @db.VarChar(300)
+  policyFingerprint String?   @map("policy_fingerprint") @db.VarChar(16)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
 
   @@map("k8s_mirror_heartbeats")
 }

@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events';
 import * as k8s from '@kubernetes/client-node';
 import { EngineService } from '../src/engine/engine.service';
 import { GLOBAL_LEADER_LEASE } from '../src/coordination/lease.service';
-import { policyConfigFingerprint } from '../src/kubernetes/security-policies';
+import { policyConfigFingerprint } from '../src/engine/guard/fingerprint';
 
 const ME = 'replica-a';
 
@@ -36,7 +36,7 @@ class FakeElector extends EventEmitter {
   }
 }
 
-type PresenceRow = { shard: string; updatedAt: Date; resourceVersion?: string | null };
+type PresenceRow = { shard: string; updatedAt: Date; policyFingerprint: string | null };
 
 type Opts = {
   kc?: boolean;
@@ -103,7 +103,7 @@ function harness(opts: Opts = {}) {
           : [ME, ...(opts.otherReplicas ?? [])].map((r) => ({
               shard: `replica:${r}`,
               updatedAt: fresh,
-              resourceVersion: policyConfigFingerprint()
+              policyFingerprint: policyConfigFingerprint()
             }));
         const gte = args?.where?.updatedAt?.gte as Date | undefined;
         return gte ? rows.filter((row) => row.updatedAt >= gte) : rows;
@@ -505,20 +505,20 @@ test('shutting down stops every running shard', async () => {
   for (const r of runtimes.values()) assert.deepEqual(r.informers, []);
 });
 
-test('presence heartbeat records the replica policy config fingerprint in resourceVersion', async () => {
+test('presence heartbeat records the replica policy config fingerprint', async () => {
   const { svc, calls } = await booted();
   const presence = calls.heartbeats.find((h) => h.where.shard === `replica:${ME}`);
   assert.ok(presence);
-  assert.equal(presence.create.resourceVersion, policyConfigFingerprint());
-  assert.equal(presence.update.resourceVersion, policyConfigFingerprint());
+  assert.equal(presence.create.policyFingerprint, policyConfigFingerprint());
+  assert.equal(presence.update.policyFingerprint, policyConfigFingerprint());
   await svc.onModuleDestroy();
 });
 
 test('tenant policy roll-forward is deferred while another fresh replica has a missing or mismatched policy fingerprint', async () => {
   const mine = policyConfigFingerprint();
   let rows: PresenceRow[] = [
-    { shard: `replica:${ME}`, updatedAt: new Date(), resourceVersion: mine },
-    { shard: 'replica:old-blue', updatedAt: new Date(), resourceVersion: null }
+    { shard: `replica:${ME}`, updatedAt: new Date(), policyFingerprint: mine },
+    { shard: 'replica:old-blue', updatedAt: new Date(), policyFingerprint: null }
   ];
   const { svc, calls } = harness({
     globalLeader: true,
@@ -533,8 +533,8 @@ test('tenant policy roll-forward is deferred while another fresh replica has a m
   });
 
   rows = [
-    { shard: `replica:${ME}`, updatedAt: new Date(), resourceVersion: mine },
-    { shard: 'replica:other-config', updatedAt: new Date(), resourceVersion: '0000000000000000' }
+    { shard: `replica:${ME}`, updatedAt: new Date(), policyFingerprint: mine },
+    { shard: 'replica:other-config', updatedAt: new Date(), policyFingerprint: '0000000000000000' }
   ];
   await (svc as any).checkTenantPolicies();
   assert.deepEqual(calls.consumerArgs.at(-1), {
@@ -543,9 +543,13 @@ test('tenant policy roll-forward is deferred while another fresh replica has a m
   });
 
   rows = [
-    { shard: `replica:${ME}`, updatedAt: new Date(), resourceVersion: mine },
-    { shard: 'replica:old-blue', updatedAt: new Date(Date.now() - 60_000), resourceVersion: null },
-    { shard: 'replica:green-2', updatedAt: new Date(), resourceVersion: mine }
+    { shard: `replica:${ME}`, updatedAt: new Date(), policyFingerprint: mine },
+    {
+      shard: 'replica:old-blue',
+      updatedAt: new Date(Date.now() - 60_000),
+      policyFingerprint: null
+    },
+    { shard: 'replica:green-2', updatedAt: new Date(), policyFingerprint: mine }
   ];
   await (svc as any).balance();
   await flush();
@@ -559,7 +563,7 @@ test('tenant policy roll-forward is deferred when the guard shard holder lacks a
   const mine = policyConfigFingerprint();
   let guardHolder: string | null = 'stale-blue';
   const rows: PresenceRow[] = [
-    { shard: `replica:${ME}`, updatedAt: new Date(), resourceVersion: mine }
+    { shard: `replica:${ME}`, updatedAt: new Date(), policyFingerprint: mine }
   ];
   const { svc, calls } = harness({
     globalLeader: true,

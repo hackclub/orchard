@@ -8,6 +8,7 @@ import {
   ROLLOUT_DEFER_ALERT_MS
 } from '../src/engine/consumers/guard.consumer';
 import { GuardManifest, specDrift } from '../src/engine/guard/compare';
+import { policyConfigFingerprint } from '../src/engine/guard/fingerprint';
 import { GuardCluster, GuardKey, LiveRead } from '../src/engine/guard/cluster';
 import { PrismaGuardDesired } from '../src/engine/guard/desired';
 import { RestoreLimiter } from '../src/engine/guard/restore-limiter';
@@ -19,7 +20,6 @@ import {
   TENANT_DENY_POLICY,
   basicAuthEnvoyConfig,
   databasePlatformPolicy,
-  policyConfigFingerprint,
   publicDeploymentPolicy,
   tenantDenyPolicy
 } from '../src/kubernetes/security-policies';
