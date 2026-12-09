@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.91.0](https://github.com/hackclub/orchard/compare/frontend/v1.90.0...frontend/v1.91.0) (2026-12-09)
+
+
+### Features
+
+* **frontend:** keep client addresses on a public port ([02f83ea](https://github.com/hackclub/orchard/commit/02f83ea4235008f04c82e118d77aabeecee7bf10))
+* **server:** plain text email option and dark theme html email ([#62](https://github.com/hackclub/orchard/issues/62)) ([b7f25fe](https://github.com/hackclub/orchard/commit/b7f25fe7efb1bdb64946f8ce35876faea1fbe028))
+
+
+### Bug Fixes
+
+* **deps:** roll up minimatch, ws, tar, dompurify and terser security updates ([#64](https://github.com/hackclub/orchard/issues/64)) ([5c406ae](https://github.com/hackclub/orchard/commit/5c406ae2505fe3c527c3ff847d0659ebf86ef8db))
+* **frontend:** hide client addresses when not allowed ([b62207f](https://github.com/hackclub/orchard/commit/b62207f9768077625c0c6e01ee34ea187c4ed348))
+* **frontend:** keep pins in sync across tabs ([12cd9d3](https://github.com/hackclub/orchard/commit/12cd9d3218aa36faedf65950961905eb8c5a6ddb))
+* **frontend:** only strip leading log timestamps ([fbe0af0](https://github.com/hackclub/orchard/commit/fbe0af0c8b5aa0b1a89af3f6643c797389831758))
+* **frontend:** preload allo and let type utilities win ([fa81b5b](https://github.com/hackclub/orchard/commit/fa81b5b105bc0660fb28d97fec82176d9eca837a))
+* **frontend:** prevent phantom pinned deployments ([#49](https://github.com/hackclub/orchard/issues/49)) ([564aa68](https://github.com/hackclub/orchard/commit/564aa686cfcc90ee74a935b32ac13f08f018f1f4))
+* **frontend:** show paused image updates and digests ([b127334](https://github.com/hackclub/orchard/commit/b1273349ecc837d63f5c5ea7a2203ba4ac54fe78))
+* **frontend:** status page backoff and fast builder default ([4519c25](https://github.com/hackclub/orchard/commit/4519c259c5b7adfc3dbdee89523138e58144dfd8))
+* **server:** scope public port numbers to their ip ([e67be59](https://github.com/hackclub/orchard/commit/e67be593aeff747484548c979b8d25cd493d1abe))
+* upgrade node to 24 ([#65](https://github.com/hackclub/orchard/issues/65)) ([171f598](https://github.com/hackclub/orchard/commit/171f59890ed35c1746d8ecb3e083b869f2c9038d))
+
 ## [1.90.0](https://github.com/hackclub/orchard/compare/frontend/v1.89.0...frontend/v1.90.0) (2026-11-30)
 
 

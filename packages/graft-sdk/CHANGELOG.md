@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2](https://github.com/hackclub/orchard/compare/graft-sdk/v1.4.1...graft-sdk/v1.4.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** check the user on graft door pod methods ([47850ab](https://github.com/hackclub/orchard/commit/47850ab864e48dcd53d5f5463c8fe24334217949))
+* upgrade node to 24 ([#65](https://github.com/hackclub/orchard/issues/65)) ([171f598](https://github.com/hackclub/orchard/commit/171f59890ed35c1746d8ecb3e083b869f2c9038d))
+
 ## [1.4.1](https://github.com/hackclub/orchard/compare/graft-sdk/v1.4.0...graft-sdk/v1.4.1) (2026-11-05)
 
 
