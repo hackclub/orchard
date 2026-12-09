@@ -6,6 +6,7 @@ import { SentMessageInfo, Transporter } from 'nodemailer';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
+import { ACCOUNT_SCOPE } from '../users/account-scope';
 import { DARK_MODE_HEAD } from './dark-mode';
 import { otpTokenHeader } from './otp-token';
 import { fillTemplate } from './render-template';
@@ -59,14 +60,45 @@ export interface OtpEmailData {
   expiryMinutes: number;
 }
 
+export interface EmailRecipient {
+  email: string;
+  userId?: string;
+}
+
+export type EmailRecipientInput = string | EmailRecipient;
+
 export interface NotificationEmailData {
-  recipients: string[];
+  recipients: EmailRecipientInput[];
   subject: string;
   title: string;
   body: string;
   contextLine: string;
   ctaUrl: string;
 }
+
+export interface EmailDeliveryReport {
+  sent: SentMessageInfo[];
+  delivered: string[];
+  failed: string[];
+  error?: unknown;
+}
+
+export interface NotificationEmailResult {
+  delivered: string[];
+  failed: string[];
+  error?: string;
+}
+
+interface OutgoingEmail {
+  to: EmailRecipientInput[];
+  subject: string;
+  html: () => Promise<string>;
+  text: string;
+  headers?: Record<string, string>;
+}
+
+const recipientOf = (input: EmailRecipientInput): EmailRecipient =>
+  typeof input === 'string' ? { email: input } : input;
 
 export function smtpFailureMessage(
   error: { code?: string; message?: string; responseCode?: number } | null | undefined,
@@ -231,74 +263,93 @@ export class EmailService {
     return html;
   }
 
-  async plainTextRecipients(addresses: string[]): Promise<Set<string>> {
-    if (addresses.length === 0) return new Set();
+  async plainTextRecipients(inputs: EmailRecipientInput[]): Promise<Set<string>> {
+    const recipients = inputs.map(recipientOf);
+    if (recipients.length === 0) return new Set();
+    const ids = [...new Set(recipients.flatMap((r) => (r.userId ? [r.userId] : [])))];
+    const addresses = recipients.filter((r) => !r.userId).map((r) => r.email);
     try {
       const users = await this.prisma.user.findMany({
         where: {
           plainTextEmail: true,
-          OR: addresses.map((address) => ({ email: { equals: address, mode: 'insensitive' } }))
+          OR: [
+            ...(ids.length > 0 ? [{ id: { in: ids } }] : []),
+            ...addresses.map((address) => ({
+              emailScope: ACCOUNT_SCOPE,
+              email: { equals: address, mode: 'insensitive' as const }
+            }))
+          ]
         },
-        select: { email: true }
+        select: { id: true, email: true, emailScope: true }
       });
-      const wanted = new Set(users.map((u) => u.email.toLowerCase()));
-      return new Set(addresses.filter((a) => wanted.has(a.toLowerCase())));
+      const byId = new Set(users.map((u) => u.id));
+      const byAccountEmail = new Set(
+        users.filter((u) => u.emailScope === ACCOUNT_SCOPE).map((u) => u.email.toLowerCase())
+      );
+      return new Set(
+        recipients
+          .filter((r) =>
+            r.userId ? byId.has(r.userId) : byAccountEmail.has(r.email.toLowerCase())
+          )
+          .map((r) => r.email)
+      );
     } catch (error) {
       console.warn('[EmailService] Could not read plain text email preferences:', error);
       return new Set();
     }
   }
 
-  private async send(message: {
-    to: string[];
-    subject: string;
-    html: () => Promise<string>;
-    text: string;
-    headers?: Record<string, string>;
-  }): Promise<SentMessageInfo[]> {
-    const plain = await this.plainTextRecipients(message.to);
-    const htmlTo = message.to.filter((address) => !plain.has(address));
-    const textTo = message.to.filter((address) => plain.has(address));
+  private async deliver(message: OutgoingEmail): Promise<EmailDeliveryReport> {
+    const recipients = message.to.map(recipientOf);
+    const plain = await this.plainTextRecipients(recipients);
+    const textTo = [...new Set(recipients.filter((r) => plain.has(r.email)).map((r) => r.email))];
+    const htmlTo = [
+      ...new Set(recipients.filter((r) => !plain.has(r.email)).map((r) => r.email))
+    ].filter((address) => !textTo.includes(address));
     const from = `"${this.fromName}" <${this.fromEmail}>`;
-    const sent: SentMessageInfo[] = [];
-    if (htmlTo.length > 0) {
-      sent.push(
-        await this.transporter!.sendMail({
-          from,
-          to: htmlTo.join(', '),
-          subject: message.subject,
-          html: await message.html(),
-          text: message.text,
-          headers: message.headers
-        })
-      );
-    }
-    if (textTo.length > 0) {
-      sent.push(
-        await this.transporter!.sendMail({
-          from,
-          to: textTo.join(', '),
-          subject: message.subject,
-          text: message.text,
-          headers: message.headers
-        })
-      );
-    }
-    return sent;
+    const report: EmailDeliveryReport = { sent: [], delivered: [], failed: [] };
+    const attempt = async (to: string[], build: () => Promise<Record<string, unknown>>) => {
+      if (to.length === 0) return;
+      try {
+        report.sent.push(
+          await this.transporter!.sendMail({
+            from,
+            to: to.join(', '),
+            subject: message.subject,
+            ...(await build()),
+            headers: message.headers
+          })
+        );
+        report.delivered.push(...to);
+      } catch (error) {
+        report.failed.push(...to);
+        report.error ??= error;
+      }
+    };
+    await attempt(htmlTo, async () => ({ html: await message.html(), text: message.text }));
+    await attempt(textTo, async () => ({ text: message.text }));
+    return report;
+  }
+
+  private async send(message: OutgoingEmail): Promise<SentMessageInfo[]> {
+    const report = await this.deliver(message);
+    if (report.failed.length > 0) throw report.error;
+    return report.sent;
   }
 
   private describe(sent: SentMessageInfo[]): string {
     return sent.map((info) => `messageId=${info.messageId} response="${info.response}"`).join('; ');
   }
 
-  async sendNotificationEmail(data: NotificationEmailData): Promise<boolean> {
+  async sendNotificationEmail(data: NotificationEmailData): Promise<NotificationEmailResult> {
+    const addresses = data.recipients.map((r) => recipientOf(r).email);
     if (!this.isConfigured()) {
       console.warn('Email service not configured. Skipping notification email.');
-      return false;
+      return { delivered: [], failed: addresses, error: "SMTP isn't configured" };
     }
 
     try {
-      await this.send({
+      const report = await this.deliver({
         to: data.recipients,
         subject: data.subject,
         html: () =>
@@ -311,10 +362,17 @@ export class EmailService {
           }),
         text: notificationText(data)
       });
-      return true;
+      if (report.failed.length > 0) {
+        console.error('[EmailService] Failed to send notification email:', report.error);
+      }
+      return {
+        delivered: report.delivered,
+        failed: report.failed,
+        ...(report.failed.length > 0 ? { error: failureText(report.error) } : {})
+      };
     } catch (error) {
       console.error('[EmailService] Failed to send notification email:', error);
-      return false;
+      return { delivered: [], failed: addresses, error: failureText(error) };
     }
   }
 
@@ -487,6 +545,13 @@ export class EmailService {
       return false;
     }
   }
+}
+
+function failureText(error: unknown): string {
+  const message = (error as { message?: unknown } | null | undefined)?.message;
+  return String(
+    typeof message === 'string' && message ? message : (error ?? 'Email sending failed')
+  );
 }
 
 function capitalize(value: unknown): string {

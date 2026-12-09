@@ -968,6 +968,7 @@ model ImageHistory {
   deploymentId         String    @map("deployment_id") @db.Uuid
   image                String    @db.VarChar(500)
   tag                  String    @db.VarChar(100)
+  digest               String?   @db.VarChar(100)
   commitSha            String?   @map("commit_sha") @db.VarChar(100)
   commitMessage        String?   @map("commit_message") @db.VarChar(500)
   commitAuthorName     String?   @map("commit_author_name") @db.VarChar(255)
@@ -2502,6 +2503,7 @@ model NotificationDelivery {
   firstAttemptAt DateTime? @map("first_attempt_at") @db.Timestamp(6)
   deliveredAt    DateTime? @map("delivered_at") @db.Timestamp(6)
   durationMs     Int?      @map("duration_ms")
+  deliveredTo    String[]  @default([]) @map("delivered_to")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
 

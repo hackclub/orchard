@@ -5,17 +5,42 @@ import { EmailService } from '../src/email/email.service';
 import { otpText, projectInviteText } from '../src/email/plain-text';
 import { otpTokenHeader } from '../src/email/otp-token';
 
-function service(plainTextEmails: string[]) {
+interface UserRow {
+  id: string;
+  email: string;
+  emailScope: string;
+  plainTextEmail: boolean;
+}
+
+function matches(row: UserRow, clause: any): boolean {
+  if (clause.id) return clause.id.in.includes(row.id);
+  return (
+    row.emailScope === clause.emailScope &&
+    row.email.toLowerCase() === clause.email.equals.toLowerCase()
+  );
+}
+
+function service(plainTextEmails: string[], rows: UserRow[] = []) {
   const sent: Array<Record<string, string | undefined>> = [];
   const lookups: unknown[] = [];
+  const users: UserRow[] = [
+    ...plainTextEmails.map((email, i) => ({
+      id: `account-${i}`,
+      email,
+      emailScope: 'account',
+      plainTextEmail: true
+    })),
+    ...rows
+  ];
   const prisma = {
     user: {
       findMany: async (args: any) => {
         lookups.push(args);
-        const asked: string[] = args.where.OR.map((c: any) => c.email.equals.toLowerCase());
-        return plainTextEmails
-          .filter((email) => asked.includes(email.toLowerCase()))
-          .map((email) => ({ email }));
+        return users.filter(
+          (row) =>
+            row.plainTextEmail === args.where.plainTextEmail &&
+            args.where.OR.some((clause: any) => matches(row, clause))
+        );
       }
     }
   };
@@ -164,4 +189,77 @@ test('a tampered role or a line break in an address cannot break the email or th
   assert.equal(sent.length, 1);
   assert.ok(logged.length > 0);
   for (const line of logged) assert.doesNotMatch(line, /[\r\n]/);
+});
+
+const NOTIFICATION = {
+  subject: 'Build failed',
+  title: 'Build failed',
+  body: 'web failed to build.',
+  contextLine: '',
+  ctaUrl: 'https://orchard.example.com/x'
+};
+
+test('an org identity that chose plain text does not switch the account with that address', async () => {
+  const { svc, sent } = service(
+    [],
+    [{ id: 'identity', email: 'sam@example.com', emailScope: 'org-1', plainTextEmail: true }]
+  );
+  await svc.sendNotificationEmail({ ...NOTIFICATION, recipients: ['sam@example.com'] });
+  assert.equal(sent.length, 1);
+  assert.ok(sent[0].html);
+});
+
+test('a recipient named by user follows that user row, not another with the same address', async () => {
+  const { svc, sent } = service(
+    [],
+    [
+      { id: 'account', email: 'sam@example.com', emailScope: 'account', plainTextEmail: false },
+      { id: 'identity', email: 'sam@example.com', emailScope: 'org-1', plainTextEmail: true }
+    ]
+  );
+  await svc.sendNotificationEmail({
+    ...NOTIFICATION,
+    recipients: [{ email: 'sam@example.com', userId: 'identity' }]
+  });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].html, undefined);
+  sent.length = 0;
+  await svc.sendNotificationEmail({
+    ...NOTIFICATION,
+    recipients: [{ email: 'sam@example.com', userId: 'account' }]
+  });
+  assert.ok(sent[0].html);
+});
+
+test('one group failing still sends the other and reports who got it', async () => {
+  const { svc, sent } = service(['plain@example.com']);
+  (svc as any).mailer = {
+    sendMail: async (m: any) => {
+      if (m.html) throw new Error('451 try again later');
+      sent.push(m);
+      return { messageId: 'm' };
+    }
+  };
+  const result = await svc.sendNotificationEmail({
+    ...NOTIFICATION,
+    recipients: ['fancy@example.com', 'plain@example.com']
+  });
+  assert.deepEqual(result, {
+    delivered: ['plain@example.com'],
+    failed: ['fancy@example.com'],
+    error: '451 try again later'
+  });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, 'plain@example.com');
+});
+
+test('a notification without SMTP reports every recipient as failed', async () => {
+  const { svc } = service([]);
+  (svc as any).mailer = null;
+  const result = await svc.sendNotificationEmail({
+    ...NOTIFICATION,
+    recipients: ['a@example.com']
+  });
+  assert.deepEqual(result.delivered, []);
+  assert.deepEqual(result.failed, ['a@example.com']);
 });

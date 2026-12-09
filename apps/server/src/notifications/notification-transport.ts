@@ -25,6 +25,7 @@ export interface TransportTarget {
   config: TransportConfig;
   label: string;
   organizationId?: string | null;
+  recipientUserId?: string;
 }
 
 // The delivery worker needs to tell three cases apart: succeeded, failed but
@@ -37,6 +38,11 @@ export interface SendOutcome {
   retryAfterMs?: number;
   permanent?: boolean;
   error?: string;
+  deliveredTo?: string[];
+}
+
+export interface SendOptions {
+  alreadyDelivered?: string[];
 }
 
 export const EMAIL_UNAVAILABLE =
@@ -56,7 +62,11 @@ export class NotificationTransport {
 
   // One entry point for both lanes. A single message renders normally; several
   // render as a digest, which is how coalescing avoids dropping anything.
-  async send(target: TransportTarget, messages: NotificationMessage[]): Promise<SendOutcome> {
+  async send(
+    target: TransportTarget,
+    messages: NotificationMessage[],
+    options: SendOptions = {}
+  ): Promise<SendOutcome> {
     if (messages.length === 0) return { ok: true };
     try {
       switch (target.type) {
@@ -67,7 +77,7 @@ export class NotificationTransport {
         case 'webhook':
           return await this.sendWebhook(target, messages);
         case 'email':
-          return await this.sendEmail(target, messages);
+          return await this.sendEmail(target, messages, options.alreadyDelivered ?? []);
         default:
           return { ok: false, permanent: true, error: `Unknown destination type: ${target.type}` };
       }
@@ -178,20 +188,26 @@ export class NotificationTransport {
 
   private async sendEmail(
     target: TransportTarget,
-    messages: NotificationMessage[]
+    messages: NotificationMessage[],
+    alreadyDelivered: string[]
   ): Promise<SendOutcome> {
-    const recipients = (target.config.recipients ?? []).filter(Boolean);
-    if (recipients.length === 0) {
+    const configured = (target.config.recipients ?? []).filter(Boolean);
+    if (configured.length === 0) {
       return { ok: false, permanent: true, error: 'No recipients configured' };
     }
+    const done = new Set(alreadyDelivered.map((address) => address.toLowerCase()));
+    const recipients = configured.filter((address) => !done.has(address.toLowerCase()));
+    if (recipients.length === 0) return { ok: true, deliveredTo: [] };
     const digest = messages.length > 1;
     const first = messages[0];
     const subject = digest ? digestHeadline(messages) : first.title;
     const body = digest
       ? messages.map((m) => `• ${m.title}: ${truncate(m.body, 300)}`).join('\n')
       : first.body;
-    const sent = await this.email.sendNotificationEmail({
-      recipients,
+    const result = await this.email.sendNotificationEmail({
+      recipients: recipients.map((email) =>
+        target.recipientUserId ? { email, userId: target.recipientUserId } : email
+      ),
       subject,
       title: subject,
       body,
@@ -201,8 +217,17 @@ export class NotificationTransport {
       contextLine: digest ? '' : detailLine(first),
       ctaUrl: (digest ? undefined : first.url) || this.frontendUrl
     });
-    if (!sent) return { ok: false, error: "Email sending failed or SMTP isn't configured" };
-    return { ok: true };
+    const deliveredTo = result.delivered.map((address) => address.toLowerCase());
+    if (result.failed.length === 0) return { ok: true, deliveredTo };
+    const reason = result.error ?? "Email sending failed or SMTP isn't configured";
+    return {
+      ok: false,
+      deliveredTo,
+      error: truncate(
+        deliveredTo.length > 0 ? `Couldn't email ${result.failed.join(', ')}: ${reason}` : reason,
+        2000
+      )
+    };
   }
 
   private async postJson(rawUrl: string | undefined, body: unknown): Promise<SendOutcome> {

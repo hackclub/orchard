@@ -44,6 +44,7 @@ interface ClaimedDelivery {
   targetId: string | null;
   attempts: number;
   payload: unknown;
+  deliveredTo?: string[] | null;
 }
 
 interface ResolvedDestination {
@@ -166,7 +167,7 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
       RETURNING d."id", d."event_id" AS "eventId", d."destination_key" AS "destinationKey",
                 d."channel_id" AS "channelId", d."user_destination_id" AS "userDestId",
                 d."user_id" AS "userId", e."project_id" AS "projectId", d."event", d."target_id" AS "targetId",
-                d."attempts", e."payload"
+                d."attempts", e."payload", d."delivered_to" AS "deliveredTo"
     `;
   }
 
@@ -228,7 +229,9 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
     }
     for (const d of fresh) {
       const startedAt = Date.now();
-      const outcome = await this.transport.send(destination.target, [messageOf(d)]);
+      const outcome = await this.transport.send(destination.target, [messageOf(d)], {
+        alreadyDelivered: d.deliveredTo ?? []
+      });
       await this.record(d, destination, outcome, undefined, Date.now() - startedAt);
     }
   }
@@ -255,9 +258,12 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
   private async sendDigest(destination: ResolvedDestination, batch: ClaimedDelivery[]) {
     const carrier = batch[0];
     const rest = batch.slice(1);
-    const messages = batch.slice(0, COALESCE_MAX).map(messageOf);
+    const included = batch.slice(0, COALESCE_MAX);
+    const messages = included.map(messageOf);
     const startedAt = Date.now();
-    const outcome = await this.transport.send(destination.target, messages);
+    const outcome = await this.transport.send(destination.target, messages, {
+      alreadyDelivered: deliveredToAll(included)
+    });
     await this.record(carrier, destination, outcome, batch.length, Date.now() - startedAt);
     if (outcome.ok) {
       await this.prisma.notificationDelivery.updateMany({
@@ -278,6 +284,14 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
       where: { id: { in: rest.map((d) => d.id) } },
       data: { status: 'pending', lockedBy: null, lockedAt: null }
     });
+    const reached = outcome.deliveredTo ?? [];
+    if (reached.length === 0) return;
+    for (const d of rest.filter((r) => included.includes(r))) {
+      await this.prisma.notificationDelivery.update({
+        where: { id: d.id },
+        data: { deliveredTo: mergeDelivered(d.deliveredTo, reached) }
+      });
+    }
   }
 
   private async record(
@@ -289,6 +303,9 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
   ) {
     const attempts = delivery.attempts + 1;
     const now = new Date();
+    const deliveredTo = outcome.deliveredTo?.length
+      ? { deliveredTo: mergeDelivered(delivery.deliveredTo, outcome.deliveredTo) }
+      : {};
 
     if (outcome.ok) {
       await this.prisma.notificationDelivery.update({
@@ -303,7 +320,8 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
           firstAttemptAt: delivery.attempts === 0 ? now : undefined,
           coalescedCount: coalescedCount ?? null,
           lockedBy: null,
-          lockedAt: null
+          lockedAt: null,
+          ...deliveredTo
         }
       });
       await this.onSuccess(delivery);
@@ -323,7 +341,8 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
         firstAttemptAt: delivery.attempts === 0 ? now : undefined,
         nextAttemptAt: exhausted ? now : new Date(Date.now() + delay),
         lockedBy: null,
-        lockedAt: null
+        lockedAt: null,
+        ...deliveredTo
       }
     });
     await this.onFailure(delivery, outcome, destination);
@@ -434,6 +453,7 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
           config: true,
           enabled: true,
           circuitOpenUntil: true,
+          userId: true,
           user: { select: { email: true, username: true } }
         }
       });
@@ -448,7 +468,8 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
           // A personal email destination always resolves to the account's own
           // address, so it can never be pointed at somebody else.
           config: dest.type === 'email' ? { recipients: [dest.user.email] } : { url: config.url },
-          label: `${dest.type} for ${dest.user.username}`
+          label: `${dest.type} for ${dest.user.username}`,
+          ...(dest.type === 'email' ? { recipientUserId: dest.userId } : {})
         }
       };
     }
@@ -514,9 +535,11 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
         role: { in: ['owner', 'admin'] },
         status: 'active'
       },
-      select: { user: { select: { email: true } } }
+      select: { userId: true, user: { select: { email: true } } }
     });
-    const recipients = admins.map((a) => a.user.email).filter(Boolean);
+    const recipients = admins
+      .filter((a) => a.user.email)
+      .map((a) => ({ email: a.user.email, userId: a.userId }));
     if (recipients.length === 0) return;
     const org = await this.prisma.organization.findUnique({
       where: { id: channel.organizationId },
@@ -531,6 +554,18 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
       ctaUrl: org ? `${this.frontendUrl}/${org.slug}/settings` : this.frontendUrl
     });
   }
+}
+
+export function mergeDelivered(previous: string[] | null | undefined, reached: string[]): string[] {
+  return [...new Set([...(previous ?? []), ...reached].map((address) => address.toLowerCase()))];
+}
+
+export function deliveredToAll(batch: Array<{ deliveredTo?: string[] | null }>): string[] {
+  if (batch.length === 0) return [];
+  const [first, ...others] = batch.map(
+    (d) => new Set((d.deliveredTo ?? []).map((address) => address.toLowerCase()))
+  );
+  return [...first].filter((address) => others.every((set) => set.has(address)));
 }
 
 function messageOf(delivery: ClaimedDelivery): NotificationMessage {
