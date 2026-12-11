@@ -26,12 +26,8 @@ import {
   UpdateServicePortsOptions,
   ALLOWED_INGRESS_ANNOTATION_KEYS
 } from './kubernetes.service';
-import {
-  mapServicePorts,
-  ensureUniqueServicePorts,
-  publicPortProtocol,
-  sanitizePortEntries
-} from './port-utils';
+import { mapServicePorts, ensureUniqueServicePorts, sanitizePortEntries } from './port-utils';
+import { portsHeldOnIp, publicTrafficPolicy } from './held-ports';
 import {
   truncateK8sName,
   platformWildcardDomains,
@@ -2383,19 +2379,7 @@ export class K8sNetworkService implements OnModuleInit {
     this.ensureKubeConfig();
     const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
     const { body } = await coreApi.listServiceForAllNamespaces();
-    const wanted = protocol ? publicPortProtocol(protocol) : null;
-    const ports = new Set<number>();
-    for (const svc of body.items) {
-      if (svc.spec?.type !== 'LoadBalancer') continue;
-      const svcIp = svc.spec?.loadBalancerIP || svc.status?.loadBalancer?.ingress?.[0]?.ip;
-      if (svcIp !== loadBalancerIp) continue;
-      for (const p of svc.spec?.ports || []) {
-        if (typeof p.port !== 'number') continue;
-        if (wanted && publicPortProtocol(p.protocol) !== wanted) continue;
-        ports.add(p.port);
-      }
-    }
-    return Array.from(ports);
+    return portsHeldOnIp(body.items, loadBalancerIp, protocol);
   }
 
   async exposeCnpgClusterPublic(options: {
@@ -2422,7 +2406,7 @@ export class K8sNetworkService implements OnModuleInit {
       spec: {
         type: 'LoadBalancer',
         loadBalancerIP: options.loadBalancerIp,
-        externalTrafficPolicy: 'Cluster',
+        ...publicTrafficPolicy(false),
         selector: {
           'cnpg.io/cluster': options.clusterName,
           'cnpg.io/instanceRole': 'primary'
@@ -2536,7 +2520,7 @@ export class K8sNetworkService implements OnModuleInit {
       spec: {
         type: 'LoadBalancer',
         loadBalancerIP: options.loadBalancerIp,
-        externalTrafficPolicy: options.preserveClientIp ? 'Local' : 'Cluster',
+        ...publicTrafficPolicy(options.preserveClientIp === true),
         selector: {
           'app.kubernetes.io/name': options.deploymentName
         },

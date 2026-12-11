@@ -18,6 +18,7 @@ const WATCHED_MODELS = [
   'buildRun',
   'project',
   'ingress',
+  'servicePort',
   'organizationMember',
   'projectMember'
 ] as const;
@@ -99,6 +100,8 @@ export class PrismaEventsBridge implements OnModuleInit {
         return this.emitForProject(params, result);
       case 'Ingress':
         return this.emitForIngress(params, result);
+      case 'ServicePort':
+        return this.emitForServicePort(params, result);
       case 'OrganizationMember':
         return this.emitForMembership(params, result);
       case 'ProjectMember':
@@ -239,6 +242,36 @@ export class PrismaEventsBridge implements OnModuleInit {
 
   private async emitForIngress(params: any, result: any) {
     const deploymentId = result?.deploymentId ?? params?.args?.data?.deploymentId;
+    const ctx = await this.resolveOrgIdFromDeployment(deploymentId);
+    if (!ctx) return;
+    this.orgEvents.emit({
+      organizationId: ctx.orgId,
+      type: 'deployment.changed',
+      id: deploymentId,
+      projectId: ctx.projectId
+    });
+  }
+
+  private async emitForServicePort(params: any, result: any) {
+    let serviceId: string | undefined = [
+      result?.serviceId,
+      params?.args?.data?.serviceId,
+      params?.args?.where?.serviceId
+    ].find((v) => typeof v === 'string');
+    const id = params?.args?.where?.id;
+    if (!serviceId && typeof id === 'string') {
+      const row = await this.prisma.servicePort.findUnique({
+        where: { id },
+        select: { serviceId: true }
+      });
+      serviceId = row?.serviceId;
+    }
+    if (!serviceId) return;
+    const service = await this.prisma.service.findUnique({
+      where: { id: serviceId },
+      select: { deploymentId: true }
+    });
+    const deploymentId = service?.deploymentId;
     const ctx = await this.resolveOrgIdFromDeployment(deploymentId);
     if (!ctx) return;
     this.orgEvents.emit({

@@ -45,6 +45,7 @@ interface Setup {
   live?: (number | { port: number; protocol: string })[];
   collision?: boolean;
   exposeFails?: boolean;
+  listFails?: boolean;
 }
 
 const IP = '203.0.113.10';
@@ -109,6 +110,7 @@ function harness(setup: Setup = {}) {
   const statusReads: string[] = [];
   const locks: string[] = [];
   const events: string[] = [];
+  const audits: any[] = [];
   const lock = serialized();
 
   const service = Object.create(DeploymentsService.prototype) as any;
@@ -151,6 +153,20 @@ function harness(setup: Setup = {}) {
     servicePort: {
       count: async ({ where }: any) => rows.filter((r) => matches(r, where)).length,
       findMany: async ({ where }: any) => rows.filter((r) => matches(r, where)),
+      findUnique: async ({ where }: any) => {
+        const row = rows.find((r) => r.id === where.id);
+        return row ? { ...row } : null;
+      },
+      updateMany: async ({ where, data }: any) => {
+        const hit = rows.filter(
+          (r) =>
+            r.id === where.id &&
+            r.publicEnabled === where.publicEnabled &&
+            r.reservedPublicPort === where.reservedPublicPort
+        );
+        for (const row of hit) Object.assign(row, data);
+        return { count: hit.length };
+      },
       update: async ({ where, data }: any) => {
         const row = rows.find((r) => r.id === where.id)!;
         Object.assign(row, data);
@@ -160,13 +176,19 @@ function harness(setup: Setup = {}) {
     }
   };
   service.instanceConfig = { defaultPublicIp: () => setup.defaultIp ?? '' };
-  service.audit = { log: async () => undefined };
+  service.audit = {
+    log: async (entry: any) => {
+      audits.push(entry);
+    }
+  };
   service.k8sNetwork = {
-    listInUsePortsOnIp: async (_ip: string, protocol?: string) =>
-      (setup.live ?? [])
+    listInUsePortsOnIp: async (_ip: string, protocol?: string) => {
+      if (setup.listFails) throw new Error('apiserver unreachable');
+      return (setup.live ?? [])
         .map((l) => (typeof l === 'number' ? { port: l, protocol: 'TCP' } : l))
         .filter((l) => !protocol || l.protocol === protocol)
-        .map((l) => l.port),
+        .map((l) => l.port);
+    },
     exposeDeploymentPortPublic: async (args: any) => {
       events.push(`expose:${args.publicPort}`);
       if (setup.exposeFails) throw new Error('apiserver said no');
@@ -201,6 +223,7 @@ function harness(setup: Setup = {}) {
   const enable = (body: { port?: unknown; preserveClientIp?: boolean } = {}, portId = 'p1') =>
     service.enableServicePortPublic('d1', 's1', portId, 'clerk', undefined, body);
   const disable = () => service.disableServicePortPublic('d1', 's1', 'p1', 'clerk');
+  const release = (portId = 'p1') => service.releaseServicePortNumber('d1', 's1', portId, 'clerk');
   return {
     service,
     settings,
@@ -214,6 +237,8 @@ function harness(setup: Setup = {}) {
     events,
     enable,
     disable,
+    release,
+    audits,
     stored
   };
 }
@@ -1032,3 +1057,120 @@ test('organizations resolve to the address they publish on', async () => {
   assert.deepEqual(await orgIdsOnIp(db, OTHER_IP, ''), ['d']);
   assert.deepEqual(await orgIdsOnIp(db, '2001:db8::1', ''), ['e']);
 });
+
+test(
+  'releasing a kept number clears it, frees the slot and the number, and is audited',
+  withEnv(
+    { ...clean, MAX_PUBLIC_PORTS_PER_ORG: '1', [PUBLIC_PORT_CHOICE_ENV]: 'true' },
+    async () => {
+      const h = harness({ port: { reservedPublicPort: 31000 }, others: [{}] });
+      await assert.rejects(h.enable({ port: 31000 }, 'other-0'), (e: any) => e.getStatus() === 400);
+
+      const res = await h.release();
+      assert.deepEqual(res, { reservedPort: null, releasedPort: 31000 });
+      assert.equal(h.port.reservedPublicPort, null);
+      assert.equal(h.port.publicEnabled, false);
+      assert.equal(h.audits.length, 1);
+      assert.equal(h.audits[0].action, 'service.port.number_released');
+      assert.equal(h.audits[0].targetId, 'p1');
+      assert.deepEqual(h.audits[0].metadata, { releasedPort: 31000, protocol: 'TCP' });
+
+      assert.equal((await h.enable({ port: 31000 }, 'other-0')).port, 31000);
+    }
+  )
+);
+
+test(
+  'a released port gets a fresh number when it is public again',
+  withEnv(clean, async () => {
+    const h = harness({ port: { reservedPublicPort: 31000 } });
+    await h.release();
+    const on = await rolling([31001], () => h.enable());
+    assert.equal(on.port, 31001);
+    assert.equal(on.previousPortTaken, false);
+  })
+);
+
+test(
+  'releasing when nothing is kept succeeds and changes nothing',
+  withEnv(clean, async () => {
+    const h = harness();
+    assert.deepEqual(await h.release(), { reservedPort: null, releasedPort: null });
+    assert.deepEqual(await h.release(), { reservedPort: null, releasedPort: null });
+    assert.deepEqual(h.audits, []);
+    assert.deepEqual(h.events, []);
+  })
+);
+
+test(
+  'a public port cannot give up its number',
+  withEnv(clean, async () => {
+    const h = harness({ port: { publicEnabled: true, publicPort: 31000 } });
+    await assert.rejects(h.release(), (e: any) => {
+      assert.equal(e.getStatus(), 409);
+      assert.equal(
+        e.message,
+        'This port is public on 31000. Make it private before giving up its number.'
+      );
+      return true;
+    });
+    assert.equal(h.port.publicEnabled, true);
+    assert.equal(h.port.publicPort, 31000);
+    assert.deepEqual(h.audits, []);
+  })
+);
+
+test(
+  'a port made public while releasing keeps its number and the release is refused',
+  withEnv(clean, async () => {
+    const h = harness({ port: { reservedPublicPort: 31000 } });
+    const updateMany = h.service.prisma.servicePort.updateMany;
+    h.service.prisma.servicePort.updateMany = async (args: any) => {
+      Object.assign(h.port, { publicEnabled: true, publicPort: 31000, reservedPublicPort: null });
+      return updateMany(args);
+    };
+    await assert.rejects(h.release(), (e: any) => e.getStatus() === 409);
+    assert.equal(h.port.publicPort, 31000);
+    assert.deepEqual(h.audits, []);
+  })
+);
+
+test(
+  'a port that parked a different number meanwhile releases that one',
+  withEnv(clean, async () => {
+    const h = harness({ port: { reservedPublicPort: 31000 } });
+    const updateMany = h.service.prisma.servicePort.updateMany;
+    let first = true;
+    h.service.prisma.servicePort.updateMany = async (args: any) => {
+      if (first) {
+        first = false;
+        h.port.reservedPublicPort = 31500;
+      }
+      return updateMany(args);
+    };
+    assert.deepEqual(await h.release(), { reservedPort: null, releasedPort: 31500 });
+    assert.equal(h.port.reservedPublicPort, null);
+  })
+);
+
+test(
+  'no number is handed out while the cluster cannot be read',
+  withEnv(clean, async () => {
+    for (const body of [{}, { port: 31000 }]) {
+      const h = harness({
+        settings: { public_port_choice: 'true' },
+        port: { reservedPublicPort: 31000 },
+        listFails: true
+      });
+      await assert.rejects(h.enable(body), (e: any) => {
+        assert.equal(e.getStatus(), 503);
+        assert.match(e.message, /Try again/);
+        return true;
+      });
+      assert.deepEqual(h.events, []);
+      assert.deepEqual(h.locks, []);
+      assert.equal(h.port.publicEnabled, false);
+      assert.equal(h.port.reservedPublicPort, 31000);
+    }
+  })
+);

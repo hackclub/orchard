@@ -619,7 +619,7 @@ To change whether a service is external use \`set_service_exposure\`, not this.`
     'set_service_port_public',
     {
       description:
-        'Expose or unexpose a single port on a service, for the case where a service carries several ports and only some should be reachable from outside. To expose the whole service use `set_service_exposure`. By default a port keeps its public number while it is private and gets it back when exposed again; if another app took it meanwhile, the reply has `previousPortTaken: true` and the new number in `port`.',
+        'Expose or unexpose a single port on a service, for the case where a service carries several ports and only some should be reachable from outside. To expose the whole service use `set_service_exposure`. By default a port keeps its public number while it is private and gets it back when exposed again; if another app took it meanwhile, the reply has `previousPortTaken: true` and the new number in `port`. A kept number counts toward the organization public port limit, so pass `public: false, keepNumber: false` to free it (this also works on a port that is already private).',
       inputSchema: {
         deploymentId: z.guid().describe('The deployment UUID'),
         serviceId: z.guid().describe('The service UUID (from list_services)'),
@@ -637,18 +637,39 @@ To change whether a service is external use \`set_service_exposure\`, not this.`
           .optional()
           .describe(
             "With public true: let the app see the real client address (externalTrafficPolicy Local) instead of a node address. Needed by mail servers and anything that filters or rate-limits by client IP. Traffic is only served by nodes that run a replica. Omit to keep the port's current setting"
+          ),
+        keepNumber: z
+          .boolean()
+          .optional()
+          .describe(
+            'Only with public false. false gives up the number the port keeps while private, so other apps can take it and it stops counting toward the organization public port limit; the port gets a new number when exposed again. Omit to keep it.'
           )
       }
     },
-    async ({ deploymentId, serviceId, portId, public: isPublic, port, preserveClientIp }) => {
-      const route = path`/deployments/${deploymentId}/services/${serviceId}/ports/${portId}/public`;
-      const body: { port?: number; preserveClientIp?: boolean } = {};
-      if (port !== undefined) body.port = port;
-      if (preserveClientIp !== undefined) body.preserveClientIp = preserveClientIp;
-      const result = isPublic
-        ? await client.post(route, Object.keys(body).length > 0 ? body : undefined)
-        : await client.delete(route);
-      return json(result);
+    async ({
+      deploymentId,
+      serviceId,
+      portId,
+      public: isPublic,
+      port,
+      preserveClientIp,
+      keepNumber
+    }) => {
+      if (isPublic && keepNumber === false) {
+        throw new Error('keepNumber only applies with public false.');
+      }
+      const portRoute = path`/deployments/${deploymentId}/services/${serviceId}/ports/${portId}`;
+      const route = `${portRoute}/public`;
+      if (isPublic) {
+        const body: { port?: number; preserveClientIp?: boolean } = {};
+        if (port !== undefined) body.port = port;
+        if (preserveClientIp !== undefined) body.preserveClientIp = preserveClientIp;
+        return json(await client.post(route, Object.keys(body).length > 0 ? body : undefined));
+      }
+      const result = await client.delete<Record<string, unknown>>(route);
+      if (keepNumber !== false) return json(result);
+      const released = await client.delete<Record<string, unknown>>(`${portRoute}/reservation`);
+      return json({ ...result, ...released });
     }
   );
 

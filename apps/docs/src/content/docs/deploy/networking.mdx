@@ -116,6 +116,27 @@ On k3s, the built-in load balancer listens on the port on the server itself. A r
 
 The environment variables `PUBLIC_PORT_KEEP`, `PUBLIC_PORT_CHOICE`, and `PUBLIC_PORT_RANGE` pin these settings. For details, refer to [Configuration](/reference/configuration/).
 
+A number counts as taken when another port or database on the same address holds it, or when any Service in the cluster uses it as a node port. Kubernetes gives out node ports from the same 30000-32767 range, and on k3s a public port and a node port with the same number would send traffic to the wrong app. If Orchard can't read the cluster's Services, it refuses to pick a number until it can.
+
+#### Give up a kept number
+
+A private port that keeps its number holds a slot of the organization's public port limit. To free the slot, give up the number. Other apps can then take it, and the port gets a new number the next time you make it public. A public port uses its number, so make it private first.
+
+<Tabs syncKey="dashPlusCli">
+<TabItem label="Dashboard">
+
+Open the port's menu and select **Release port number**. The option appears only on a private port that keeps a number.
+
+</TabItem>
+<TabItem label="CLI">
+
+```sh
+orchard service port public release <service-id> <port-id> --deployment <id>
+```
+
+</TabItem>
+</Tabs>
+
 ### Keep client addresses
 
 A public port forwards connections with source NAT by default, so the app sees a node address instead of the visitor's. Turn on **Keep client addresses** for an app that needs the real address, such as a mail server that checks SPF and blocklists, or an app that rate-limits per IP.

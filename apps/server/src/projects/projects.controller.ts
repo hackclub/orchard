@@ -2117,6 +2117,28 @@ export class DeploymentsController {
     );
   }
 
+  @Delete(':deploymentId/services/:serviceId/ports/:portId/reservation')
+  async releaseServicePortNumber(
+    @Param('deploymentId') deploymentId: string,
+    @Param('serviceId') serviceId: string,
+    @Param('portId') portId: string,
+    @Request() req
+  ) {
+    return this.deployments.releaseServicePortNumber(
+      deploymentId,
+      serviceId,
+      portId,
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      }
+    );
+  }
+
   @Get(':id/auto-deploy')
   async getAutoDeployStatus(@Param('id') id: string, @Request() req) {
     await this.projectAccess.assertDeploymentView(id, req.user.sub, {

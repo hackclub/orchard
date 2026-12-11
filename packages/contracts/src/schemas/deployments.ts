@@ -68,6 +68,11 @@ const servicePortRecord = z
     nodePort: z.number().nullable().optional(),
     publicEnabled: z.boolean().optional(),
     publicPort: z.number().nullable().optional(),
+    reservedPublicPort: z
+      .number()
+      .nullable()
+      .optional()
+      .describe('The number a private port keeps for when it is public again'),
     publicAddress: z.string().nullable().optional(),
     publicStatus: publicEndpointStatusSchema.optional()
   })
@@ -1132,6 +1137,19 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
           .nullable()
           .optional()
           .describe('The number kept for this port until it is made public again')
+      })
+      .passthrough()
+  },
+  'DELETE /deployments/:deploymentId/services/:serviceId/ports/:portId/reservation': {
+    summary: 'Give up the public port number a private port keeps',
+    scope: 'deploy',
+    response: z
+      .object({
+        reservedPort: z.null(),
+        releasedPort: z
+          .number()
+          .nullable()
+          .describe('The number given up, or null when the port kept none')
       })
       .passthrough()
   },

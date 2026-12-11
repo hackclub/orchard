@@ -1,5 +1,10 @@
 import { assertOrgCanExposePublicPort } from './public-exposure-quota';
-import { pickFreePublicPort, takenPublicPorts, withPublicPortLock } from './public-port-pool';
+import {
+  pickFreePublicPort,
+  readHeldPorts,
+  takenPublicPorts,
+  withPublicPortLock
+} from './public-port-pool';
 import { UNKNOWN_PUBLIC_ENDPOINT, type PublicEndpointStatus } from '../kubernetes/public-endpoint';
 import { INSTANCE_LIMITS, resolveLimit } from '../quotas/instance-limits';
 import { assertValidVolumeSize } from '../kubernetes/pvc-limits';
@@ -3009,13 +3014,8 @@ export class DatabasesService {
     }
   }
 
-  private async livePublicPorts(ip: string): Promise<number[]> {
-    try {
-      return await this.k8sNetwork.listInUsePortsOnIp(ip, 'TCP');
-    } catch (e: any) {
-      console.error(`[DB/public] Failed to list in-use ports on ${ip}: ${e?.message}`);
-      return [];
-    }
+  private livePublicPorts(ip: string): Promise<number[]> {
+    return readHeldPorts(ip, () => this.k8sNetwork.listInUsePortsOnIp(ip, 'TCP'));
   }
 
   async enableDatabasePublic(databaseId: string, clerkId: string, userData?: any) {

@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, Logger, ServiceUnavailableException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { canonicalIp } from '../kubernetes/public-ip-policy';
 import { publicPortProtocol } from '../kubernetes/port-utils';
@@ -24,6 +24,19 @@ export function assertNotHostReservedPort(port: number, env: NodeJS.ProcessEnv =
   if (hostReservedPorts(env).has(port)) {
     throw new BadRequestException(
       `Port ${port} belongs to the server itself, so apps can't use it. Pick another.`
+    );
+  }
+}
+
+const logger = new Logger('PublicPortPool');
+
+export async function readHeldPorts(ip: string, read: () => Promise<number[]>): Promise<number[]> {
+  try {
+    return await read();
+  } catch (e: any) {
+    logger.warn(`Couldn't list the ports held on ${ip} and on node ports: ${e?.message ?? e}`);
+    throw new ServiceUnavailableException(
+      "Couldn't check which port numbers are free. Try again in a moment."
     );
   }
 }

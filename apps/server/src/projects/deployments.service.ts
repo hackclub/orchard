@@ -3,6 +3,7 @@ import {
   assertNotHostReservedPort,
   matchPriorPorts,
   pickFreePublicPort,
+  readHeldPorts,
   takenPublicPorts,
   withPublicPortLock
 } from './public-port-pool';
@@ -5545,13 +5546,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  private async livePublicPorts(ip: string, protocol: string): Promise<number[]> {
-    try {
-      return await this.k8sNetwork.listInUsePortsOnIp(ip, protocol);
-    } catch (e: any) {
-      console.error(`[Deployment/public] Failed to list in-use ports on ${ip}: ${e?.message}`);
-      return [];
-    }
+  private livePublicPorts(ip: string, protocol: string): Promise<number[]> {
+    return readHeldPorts(ip, () => this.k8sNetwork.listInUsePortsOnIp(ip, protocol));
   }
 
   private async instancePublicPortSettings() {
@@ -5899,6 +5895,64 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     });
 
     return { enabled: false, reservedPort };
+  }
+
+  async releaseServicePortNumber(
+    deploymentId: string,
+    serviceId: string,
+    portId: string,
+    clerkId: string,
+    userData?: any
+  ) {
+    const { user, port, deployment } = await this.access.assertServicePortEditor(
+      deploymentId,
+      serviceId,
+      portId,
+      clerkId,
+      userData
+    );
+    let state: {
+      publicEnabled: boolean;
+      publicPort: number | null;
+      reservedPublicPort: number | null;
+    } = port;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (state.publicEnabled) {
+        throw new ConflictException(
+          state.publicPort
+            ? `This port is public on ${state.publicPort}. Make it private before giving up its number.`
+            : 'This port is public. Make it private before giving up its number.'
+        );
+      }
+      const released = state.reservedPublicPort;
+      if (released === null) return { reservedPort: null, releasedPort: null };
+      const { count } = await this.prisma.servicePort.updateMany({
+        where: { id: port.id, publicEnabled: false, reservedPublicPort: released },
+        data: { reservedPublicPort: null }
+      });
+      if (count > 0) {
+        void this.audit.log({
+          action: 'service.port.number_released',
+          actorUserId: user.id,
+          actorEmail: user.email,
+          organizationId: deployment.project.organizationId,
+          projectId: deployment.projectId,
+          deploymentId: deployment.id,
+          targetType: 'service_port',
+          targetId: port.id,
+          targetLabel: `${deployment.name}:${port.targetPort}`,
+          metadata: { releasedPort: released, protocol: port.protocol }
+        });
+        return { reservedPort: null, releasedPort: released };
+      }
+      const current = await this.prisma.servicePort.findUnique({
+        where: { id: port.id },
+        select: { publicEnabled: true, publicPort: true, reservedPublicPort: true }
+      });
+      if (!current) throw new NotFoundException('Port not found');
+      state = current;
+    }
+    throw new ConflictException('This port changed while giving up its number. Try again.');
   }
 
   private async collidedOnServer(
