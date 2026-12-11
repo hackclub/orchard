@@ -24,6 +24,7 @@
 		onAdd,
 		onPublic,
 		onPreserveClientIp,
+		onRelease,
 		clientIpAllowed = false,
 		onEdit,
 		onRemove
@@ -43,6 +44,7 @@
 		onAdd: () => void;
 		onPublic: (entry: PortEntry, on: boolean) => void;
 		onPreserveClientIp: (entry: PortEntry, on: boolean) => void;
+		onRelease: (entry: PortEntry) => void;
 		clientIpAllowed?: boolean;
 		onEdit: (entry: PortEntry) => void;
 		onRemove: (entry: PortEntry) => void;
@@ -125,6 +127,10 @@
 											? 'Stop keeping client addresses'
 											: 'Keep client addresses'}</MenuItem
 									>
+									<MenuSeparator />
+								{/if}
+								{#if !open && entry.port.reservedPublicPort}
+									<MenuItem onclick={() => onRelease(entry)}>Release port number…</MenuItem>
 									<MenuSeparator />
 								{/if}
 								<MenuItem icon={PenLine} onclick={() => onEdit(entry)}>Change port…</MenuItem>

@@ -356,6 +356,36 @@ export class ServicesController {
 		}
 	}
 
+	async releasePortNumber(serviceId: string, portId: string): Promise<boolean> {
+		this.portPublicBusyId = portId;
+		try {
+			const response = await apiFetch(
+				`/apiv1/deployments/${this.#deps.deploymentId()}/services/${serviceId}/ports/${portId}/reservation`,
+				{ method: 'DELETE' }
+			);
+			if (!response.ok) {
+				const data = await response.json().catch(() => ({}));
+				throw new Error(data.message || "Couldn't release the port number");
+			}
+			const res = await response.json().catch(() => ({}));
+			await this.#deps.refetch();
+			toasts.add({
+				title: res?.releasedPort ? `Port ${res.releasedPort} released` : 'Port number released',
+				color: 'success'
+			});
+			return true;
+		} catch (e) {
+			toasts.add({
+				title: "Couldn't release the port number",
+				description: e instanceof Error ? e.message : 'Try again.',
+				color: 'error'
+			});
+			return false;
+		} finally {
+			this.portPublicBusyId = null;
+		}
+	}
+
 	async savePorts(serviceId: string) {
 		const form = this.editForms[serviceId];
 		if (!form) {

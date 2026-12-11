@@ -49,6 +49,7 @@
 		onDeleteService,
 		onToggleServiceEdit,
 		onTogglePortPublic,
+		onReleasePortNumber,
 		onResetNewServiceForm,
 		onUpdateNewServicePort,
 		onUpdateServiceEditPort,
@@ -110,6 +111,7 @@
 			publicPort?: number | null,
 			preserveClientIp?: boolean
 		) => unknown;
+		onReleasePortNumber: (serviceId: string, portId: string) => unknown;
 		onResetNewServiceForm: () => void;
 		onUpdateNewServicePort: (index: number, changes: Partial<ServicePortForm>) => void;
 		onUpdateServiceEditPort: (
@@ -187,6 +189,8 @@
 	let removePortFor = $state<PortEntry | null>(null);
 	let unexposeOpen = $state(false);
 	let unexposeFor = $state<PortEntry | null>(null);
+	let releaseOpen = $state(false);
+	let releaseFor = $state<PortEntry | null>(null);
 	let editingServiceId = $state<string | null>(null);
 	let openPortFor = $state<PortEntry | null>(null);
 	let openPortOpen = $state(false);
@@ -366,6 +370,10 @@
 		onAdd={openAddPort}
 		onPublic={setPublic}
 		onPreserveClientIp={setPreserveClientIp}
+		onRelease={(entry) => {
+			releaseFor = entry;
+			releaseOpen = true;
+		}}
 		clientIpAllowed={$publicPortOptions.clientIp}
 		onEdit={openEditPort}
 		onRemove={(entry) => {
@@ -515,6 +523,16 @@
 	confirmLabel="Make private"
 	onconfirm={() =>
 		unexposeFor?.port.id && onTogglePortPublic(unexposeFor.service.id, unexposeFor.port.id, true)}
+	oncancel={() => {}}
+/>
+
+<ConfirmModal
+	bind:open={releaseOpen}
+	title="Release port number {releaseFor?.port.reservedPublicPort ?? ''}?"
+	description="Another app can take it. This port gets a new number when you make it public again."
+	confirmLabel="Release"
+	onconfirm={() =>
+		releaseFor?.port.id && onReleasePortNumber(releaseFor.service.id, releaseFor.port.id)}
 	oncancel={() => {}}
 />
 

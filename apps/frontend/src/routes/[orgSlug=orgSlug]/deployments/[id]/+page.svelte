@@ -3317,6 +3317,7 @@
 							onDeleteService={(id) => services.delete(id)}
 							onToggleServiceEdit={(svc) => services.toggleEdit(svc)}
 							onTogglePortPublic={(s, p, e, n, k) => services.togglePortPublic(s, p, e, n, k)}
+							onReleasePortNumber={(s, p) => services.releasePortNumber(s, p)}
 							onResetNewServiceForm={() => services.resetNewForm()}
 							onUpdateNewServicePort={(i, c) => services.updateNewPort(i, c)}
 							onUpdateServiceEditPort={(id, i, c) => services.updateEditPort(id, i, c)}

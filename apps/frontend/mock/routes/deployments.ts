@@ -186,6 +186,7 @@ function withPublicState<
 		...port,
 		publicEnabled: saved.publicEnabled,
 		publicPort: saved.publicPort,
+		reservedPublicPort: saved.reservedPublicPort,
 		publicAddress:
 			saved.publicEnabled && saved.publicPort ? `${PUBLIC_HOST}:${saved.publicPort}` : null,
 		...(saved.publicEnabled
@@ -1850,6 +1851,26 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 			});
 			changed(d);
 			return { enabled: false, reservedPort };
+		})
+	);
+	r.delete(
+		'/deployments/:id/services/:sid/ports/:pid/reservation',
+		withDep((d, { params }) => {
+			const port = portOf(d, params.sid, params.pid);
+			if (!port) return notFound('Port not found');
+			const saved = store.publicPorts.ports.get(port.id);
+			if (saved ? saved.publicEnabled : port.publicEnabled) {
+				return reply(409, {
+					statusCode: 409,
+					message: 'This port is public. Make it private before giving up its number.'
+				});
+			}
+			const releasedPort = saved?.reservedPublicPort ?? null;
+			if (saved && releasedPort !== null) {
+				store.publicPorts.ports.set(port.id, { ...saved, reservedPublicPort: null });
+				changed(d);
+			}
+			return { reservedPort: null, releasedPort };
 		})
 	);
 
