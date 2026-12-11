@@ -1947,6 +1947,7 @@ select.input:focus {
 	position: absolute;
 	inset: 0;
 	border-radius: inherit;
+	corner-shape: inherit;
 	pointer-events: none;
 	opacity: clamp(0, var(--echo, 0), 1);
 	box-shadow:

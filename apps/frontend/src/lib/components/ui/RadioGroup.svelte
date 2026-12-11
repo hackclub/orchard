@@ -241,6 +241,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
+		corner-shape: inherit;
 		background: var(--bg-hover);
 		opacity: 0;
 		pointer-events: none;
@@ -251,6 +252,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
+		corner-shape: inherit;
 		box-shadow:
 			inset 0 0 0 1.5px var(--accent),
 			0 0 0 3px color-mix(in oklab, var(--accent-7) 14%, transparent);

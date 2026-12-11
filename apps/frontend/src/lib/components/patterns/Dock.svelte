@@ -116,6 +116,7 @@
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
+		corner-shape: inherit;
 		box-shadow: var(--shadow-floating);
 		opacity: 0;
 		transition: opacity var(--dur-base) ease;

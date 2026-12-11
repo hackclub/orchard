@@ -62,6 +62,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
+		corner-shape: inherit;
 		box-shadow: var(--shadow-floating);
 		opacity: 0;
 		pointer-events: none;
