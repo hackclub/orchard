@@ -418,7 +418,7 @@
 	.setup-crest {
 		position: absolute;
 		left: 0;
-		bottom: 100%;
+		bottom: calc(100% - 1px);
 		display: block;
 		opacity: 0;
 		pointer-events: none;
@@ -495,9 +495,12 @@
 	.setup-word {
 		display: flex;
 		color: var(--setup-ink);
+		font-family: 'Plus Jakarta Sans', var(--font-sans);
 		font-size: 96px;
 		font-weight: 600;
-		letter-spacing: -0.028em;
+		font-feature-settings: normal;
+		font-variation-settings: normal;
+		letter-spacing: -0.05em;
 		line-height: 1;
 	}
 
