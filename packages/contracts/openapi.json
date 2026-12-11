@@ -34817,6 +34817,59 @@
         ]
       }
     },
+    "/deployments/{id}/notes": {
+      "patch": {
+        "description": "Auth: authenticated",
+        "operationId": "deployments_notes_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "PATCH /deployments/:id/notes",
+        "tags": [
+          "deployments"
+        ]
+      }
+    },
     "/deployments/{id}/placement": {
       "patch": {
         "description": "Auth: authenticated",

@@ -4207,6 +4207,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "PATCH /deployments/:id/notes": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.updateDeploymentNotes",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "PATCH /deployments/:id/placement": {
     "class": "resource-scoped",
     "auth": "authenticated",
