@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.47.0](https://github.com/hackclub/orchard/compare/cli/v0.46.0...cli/v0.47.0) (2026-12-11)
+
+
+### Features
+
+* **cli:** release a kept public port number ([9ccc85d](https://github.com/hackclub/orchard/commit/9ccc85d83dd0849d22ab47cd7a06fbfa02b61f2c))
+* **cli:** show x-access-token as the bypass header ([7d6840d](https://github.com/hackclub/orchard/commit/7d6840dd69d388e2ae13936a94ed9ea784156a90))
+
 ## [0.46.0](https://github.com/hackclub/orchard/compare/cli/v0.45.0...cli/v0.46.0) (2026-12-09)
 
 

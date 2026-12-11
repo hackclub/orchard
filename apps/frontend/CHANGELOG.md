@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.92.0](https://github.com/hackclub/orchard/compare/frontend/v1.91.0...frontend/v1.92.0) (2026-12-11)
+
+
+### Features
+
+* **frontend:** release a kept port number ([826da90](https://github.com/hackclub/orchard/commit/826da908bb6ae35cc5bffebebf96a5aa2d956291))
+* **frontend:** show x-access-token as the bypass header ([e75e0a1](https://github.com/hackclub/orchard/commit/e75e0a1bb6b02ec89a9acfb7587bf7db1f97f75a))
+
+
+### Bug Fixes
+
+* **frontend:** let type utilities reach menus and dropdowns ([eca6302](https://github.com/hackclub/orchard/commit/eca63025d6cf7fbd33f4d78603b1878de16685c0))
+* **server:** page logs without skipping lines ([db8fbb8](https://github.com/hackclub/orchard/commit/db8fbb817b2e706cd5c9eca5163dfa95b12614e3))
+
 ## [1.91.0](https://github.com/hackclub/orchard/compare/frontend/v1.90.0...frontend/v1.91.0) (2026-12-09)
 
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.100.0](https://github.com/hackclub/orchard/compare/server/v2.99.1...server/v2.100.0) (2026-12-11)
+
+
+### Features
+
+* **server:** accept x-access-token for protection bypass ([f48c8f8](https://github.com/hackclub/orchard/commit/f48c8f8835a17199d4d69b5d9799c6ff18507446))
+* **server:** release kept public port numbers ([0d5df73](https://github.com/hackclub/orchard/commit/0d5df734c5829d43f3c35da1ff25dbc73250ddbd))
+
+
+### Bug Fixes
+
+* **server:** check device room on create and scale up ([bcf226e](https://github.com/hackclub/orchard/commit/bcf226eb6be51b8638a82132121d273e154df91b))
+* **server:** match the scim welcome email to its user ([0ba47b9](https://github.com/hackclub/orchard/commit/0ba47b9fde45cdd29bdf97b72ea6879e49ff55ff))
+* **server:** order image history even with clock skew ([935465d](https://github.com/hackclub/orchard/commit/935465d14e61b699af23cfcbfb77c7e51d34bf92))
+* **server:** page logs without skipping lines ([db8fbb8](https://github.com/hackclub/orchard/commit/db8fbb817b2e706cd5c9eca5163dfa95b12614e3))
+* **server:** record every image change with its digest ([9b47d25](https://github.com/hackclub/orchard/commit/9b47d258748a46a1cafe962054dc2a23d8dde01d))
+
 ## [2.99.1](https://github.com/hackclub/orchard/compare/server/v2.99.0...server/v2.99.1) (2026-12-09)
 
 
