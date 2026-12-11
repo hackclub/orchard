@@ -37,7 +37,7 @@ frontend:
   replicas: 2
   image:
     name: frontend
-    tag: "1.92.0"
+    tag: "1.92.1"
   service:
     port: 3000
   resources:
