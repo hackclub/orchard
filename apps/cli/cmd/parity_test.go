@@ -714,6 +714,7 @@ var routeExclusions = map[string]string{
 	"GET /github/repositories/:owner/:repo/detect":                    "no CLI command yet: repo framework detection preview",
 	"PATCH /observe/deployments/:id/errors/:fingerprint":              "no CLI command yet: error triage state mutations",
 	"PATCH /deployments/:id/name":                                     "no CLI command yet: rename mutations",
+	"PATCH /deployments/:id/notes":                                    "no CLI command yet: notes mutations",
 	"PATCH /databases/:id/name":                                       "no CLI command yet: rename mutations",
 	"PATCH /compose-stacks/:id/name":                                  "no CLI command yet: rename mutations",
 	"PATCH /template-instances/:id/name":                              "no CLI command yet: rename mutations",
