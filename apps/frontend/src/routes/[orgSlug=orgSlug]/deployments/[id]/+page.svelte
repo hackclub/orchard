@@ -273,6 +273,7 @@
 		'source',
 		'resources',
 		'storage',
+		'notes',
 		'health',
 		'behavior',
 		'notifications',
