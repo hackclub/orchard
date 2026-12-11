@@ -9,6 +9,7 @@ import { Request, Response } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthorizationService } from './authorization.service';
 import { getClientIp, getRawClientIp, ipBucketKey } from './client-ip';
+import { bypassCandidates, grantsBypass, isConsumedBypassHeader } from './protection-bypass';
 import { RedisThrottleService, type ThrottleWindow } from './redis-throttle.service';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
 import { ingressPublicUrl } from '../projects/projects.utils';
@@ -295,7 +296,7 @@ export class ProtectionService {
     host: string,
     originalPath: string,
     cookieHeader: string | undefined,
-    bypassHeader: string | undefined,
+    bypass: string | readonly string[] | undefined,
     authorizationHeader?: string | undefined,
     clientIp?: string | undefined
   ): Promise<ProtectionDecision> {
@@ -324,12 +325,8 @@ export class ProtectionService {
     );
     const secureFlag = protocol === 'https:' ? ' Secure;' : '';
 
-    if (bypassHeader && ingress.protectionBypassSecret) {
-      const a = Buffer.from(bypassHeader);
-      const b = Buffer.from(ingress.protectionBypassSecret);
-      if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-        return { allow: true };
-      }
+    if (grantsBypass(bypass, ingress.protectionBypassSecret)) {
+      return { allow: true };
     }
 
     // Basic auth terminates here. There is no login page, no cookie and no
@@ -668,13 +665,12 @@ export class ProtectionService {
     }
 
     const cookieHeader = req.headers['cookie']?.toString();
-    const bypassHeader = req.headers['x-orchard-protection-bypass']?.toString();
     const authorizationHeader = req.headers['authorization']?.toString();
     const decision = await this.checkProtection(
       host,
       req.originalUrl || req.url,
       cookieHeader,
-      bypassHeader,
+      bypassCandidates(req.headers),
       authorizationHeader,
       getClientIp(req)
     );
@@ -694,7 +690,13 @@ export class ProtectionService {
       return true;
     }
 
-    await this.proxyToUpstream(req, res, ingress.upstreamHost, ingress.upstreamPort);
+    await this.proxyToUpstream(
+      req,
+      res,
+      ingress.upstreamHost,
+      ingress.upstreamPort,
+      ingress.protectionBypassSecret
+    );
     return true;
   }
 
@@ -735,11 +737,8 @@ export class ProtectionService {
     let allowed =
       !pathIsAmbiguous(req.url || '/') &&
       pathMatchesBypass(normalizeRequestPath(req.url || '/'), ingress.protectionBypassPaths);
-    const bypassHeader = req.headers['x-orchard-protection-bypass']?.toString();
-    if (!allowed && bypassHeader && ingress.protectionBypassSecret) {
-      const a = Buffer.from(bypassHeader);
-      const b = Buffer.from(ingress.protectionBypassSecret);
-      allowed = a.length === b.length && crypto.timingSafeEqual(a, b);
+    if (!allowed) {
+      allowed = grantsBypass(bypassCandidates(req.headers), ingress.protectionBypassSecret);
     }
     if (!allowed && ingress.protectionMode === 'basic') {
       // Browsers do not send Authorization on a WebSocket handshake, but they
@@ -781,7 +780,7 @@ export class ProtectionService {
       for (let i = 0; i < raw.length; i += 2) {
         const key = raw[i];
         const lower = key.toLowerCase();
-        if (lower === 'x-orchard-protection-bypass') continue;
+        if (isConsumedBypassHeader(key, raw[i + 1], ingress.protectionBypassSecret)) continue;
         if (lower === 'x-forwarded-for') {
           sawForwardedFor = true;
           const peer = req.socket?.remoteAddress;
@@ -809,13 +808,18 @@ export class ProtectionService {
     req: Request,
     res: Response,
     upstreamHost: string,
-    upstreamPort: number
+    upstreamPort: number,
+    bypassSecret?: string | null
   ): Promise<void> {
     return new Promise((resolve) => {
       const headers = { ...req.headers };
       delete headers['connection'];
-      delete headers['x-orchard-protection-bypass'];
       delete headers['transfer-encoding'];
+      for (const [name, value] of Object.entries(headers)) {
+        if (typeof value === 'string' && isConsumedBypassHeader(name, value, bypassSecret)) {
+          delete headers[name];
+        }
+      }
 
       const priorFor = req.headers['x-forwarded-for'];
       const peer = req.socket?.remoteAddress;

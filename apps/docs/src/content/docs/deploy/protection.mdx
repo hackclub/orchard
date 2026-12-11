@@ -82,10 +82,10 @@ Only the last request reaches the app. Run the test again after you change the i
 Scripts and CI can skip sign-in with a bypass header. After you save protection, reopen the **Protection** dialog to copy the header from **Bypass header**.
 
 ```text
-x-orchard-protection-bypass: <secret>
+X-Access-Token: <secret>
 ```
 
-Orchard removes this header before the request reaches your app.
+`X-Auth-Token` works the same way, and so does the older `x-orchard-protection-bypass`. Orchard removes the header before the request reaches your app when it carries the bypass secret. Any other value passes through untouched, so an app that uses `X-Access-Token` or `X-Auth-Token` for its own sign-in keeps working. The older header is always removed.
 
 ## How operators enable each type
 

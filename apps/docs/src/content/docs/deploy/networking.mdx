@@ -180,7 +180,7 @@ To get the client address, use `X-Real-IP`. The ingress sets it to the actual pe
 
 Clients can add entries to `X-Forwarded-For`. Trust only the entries your own proxies added. If your framework derives the client IP from this header, configure the number of proxy hops to trust.
 
-A domain with [protection](/deploy/protection/) adds a hop. The protection proxy forwards these headers and appends the peer it saw. It removes `x-orchard-protection-bypass` before the request reaches your app.
+A domain with [protection](/deploy/protection/) adds a hop. The protection proxy forwards these headers and appends the peer it saw. It removes the [bypass header](/deploy/protection/#skip-protection-from-scripts) before the request reaches your app.
 
 To build absolute URLs, use `X-Forwarded-Proto` and `X-Forwarded-Host`. Otherwise, a framework can generate links that point at a pod IP address.
 

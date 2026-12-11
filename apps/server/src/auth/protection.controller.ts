@@ -1,3 +1,4 @@
+import { bypassCandidates } from './protection-bypass';
 import {
   Controller,
   Get,
@@ -37,14 +38,13 @@ export class ProtectionController {
       '/'
     ).toString();
     const cookieHeader = req.headers['cookie']?.toString();
-    const bypassHeader = req.headers['x-orchard-protection-bypass']?.toString();
     const authorizationHeader = req.headers['authorization']?.toString();
 
     const decision = await this.protection.checkProtection(
       host,
       originalPath,
       cookieHeader,
-      bypassHeader,
+      bypassCandidates(req.headers),
       authorizationHeader,
       getClientIp(req)
     );
