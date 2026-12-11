@@ -354,6 +354,7 @@ function fakePrisma(rows: FakeRow[], workloads: Map<string, Workload>) {
     },
     project: { findUnique: async () => ({ organizationId: 'org' }) }
   };
+  client.$executeRaw = async () => 0;
   client.$transaction = async (fn: (tx: any) => Promise<unknown>) => fn(client);
   return client;
 }

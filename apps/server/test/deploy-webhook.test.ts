@@ -126,11 +126,16 @@ function world(opts: { audit?: (prisma: any) => any } = {}) {
     project: { findMany: async () => [] },
     environment: { findMany: async () => [] },
     apiToken: { findUnique: async ({ where }: any) => apiTokens.get(where.id) ?? null },
+    k8sObject: { findMany: async () => [] },
     $transaction: async (fn: any) =>
       fn({
+        $executeRaw: async () => 0,
+        deployment: { findUnique: async ({ where }: any) => deployments[where.id] ?? null },
         imageHistory: {
+          findFirst: async () => null,
+          update: async () => ({}),
           updateMany: async () => ({}),
-          create: async () => ({}),
+          create: async () => ({ id: 'h1' }),
           findMany: async () => [],
           deleteMany: async () => ({})
         }
@@ -155,7 +160,9 @@ function world(opts: { audit?: (prisma: any) => any } = {}) {
   const users = {
     findOrCreateByClerkId: async (clerkId: string) => ({ id: clerkId, email: `${clerkId}@x.test` })
   };
-  const moduleRef = { get: () => ({ prepareRollout: async () => undefined }) };
+  const moduleRef = {
+    get: () => ({ prepareRollout: async () => undefined, record: async () => null })
+  };
   const audit = opts.audit?.(prisma) ?? { log: async (entry: any) => audits.push(entry) };
 
   const service = new WebhooksService(

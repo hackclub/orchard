@@ -9,6 +9,7 @@ import {
 } from './public-port-pool';
 import { assertOrgCanCreate } from '../quotas/org-limits';
 import { assertVolumeQuantity } from '../kubernetes/pvc-limits';
+import { changeImage } from './image-history';
 import { pickPreviousImage, rollbackImageFor } from './rollback-target';
 import { findVolumeConflict, volumeClaim } from './volume-claims';
 import {
@@ -6821,42 +6822,56 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       );
     }
 
-    // updateDeploymentImage patches k8s AND writes deployment.image in Prisma.
-    await this.k8sWorkload.updateDeploymentImage(
-      deployment.name,
-      deployment.namespace,
-      trimmed,
-      undefined,
-      undefined,
-      await this.quotasService.prepareRollout(deployment)
-    );
-    await this.registryCredentials
-      .applyToDeployment(deployment.projectId, deployment, trimmed)
-      .catch((e: any) => {
-        console.warn(
-          `[Deployments] pull secret re-apply failed for ${deployment.name}: ${e?.message ?? e}`
+    const resources = await this.quotasService.prepareRollout(deployment);
+    const { previous } = await changeImage(
+      this.prisma,
+      this.releases,
+      {
+        deploymentId,
+        image: trimmed,
+        triggerType: 'manual',
+        triggeredById: userId ?? null,
+        reason: 'image change'
+      },
+      async (current) => {
+        // updateDeploymentImage patches k8s AND writes deployment.image in Prisma.
+        await this.k8sWorkload.updateDeploymentImage(
+          deployment.name,
+          deployment.namespace,
+          trimmed,
+          undefined,
+          undefined,
+          resources
         );
-      });
-
-    // The pull policy is derived from the tag, so moving from a pinned tag to a
-    // moving one has to re-derive it. Only when the user has not pinned it: an
-    // explicit choice survives an image change.
-    if (deployment.imagePullPolicy == null) {
-      const before = resolvePullPolicy(null, deployment.image);
-      const after = resolvePullPolicy(null, trimmed);
-      if (before !== after) {
-        await this.k8sWorkload
-          .updateDeploymentPullPolicy(deployment.name, deployment.namespace, after)
+        await this.registryCredentials
+          .applyToDeployment(deployment.projectId, deployment, trimmed)
           .catch((e: any) => {
             console.warn(
-              `[Deployments] pull policy re-derive failed for ${deployment.name}: ${e?.message ?? e}`
+              `[Deployments] pull secret re-apply failed for ${deployment.name}: ${e?.message ?? e}`
             );
           });
+
+        // The pull policy is derived from the tag, so moving from a pinned tag to a
+        // moving one has to re-derive it. Only when the user has not pinned it: an
+        // explicit choice survives an image change.
+        if (deployment.imagePullPolicy == null) {
+          const before = resolvePullPolicy(null, current.image);
+          const after = resolvePullPolicy(null, trimmed);
+          if (before !== after) {
+            await this.k8sWorkload
+              .updateDeploymentPullPolicy(deployment.name, deployment.namespace, after)
+              .catch((e: any) => {
+                console.warn(
+                  `[Deployments] pull policy re-derive failed for ${deployment.name}: ${e?.message ?? e}`
+                );
+              });
+          }
+        }
       }
-    }
+    );
 
     this.auditDeploymentChange(deployment, 'deployment.image.updated', userId, {
-      image: [deployment.image ?? null, trimmed]
+      image: [previous.image ?? null, trimmed]
     });
 
     return this.prisma.deployment.findUnique({ where: { id: deploymentId } });

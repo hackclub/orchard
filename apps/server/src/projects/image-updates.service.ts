@@ -6,19 +6,18 @@ import {
   NotFoundException
 } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
-import type * as k8s from '@kubernetes/client-node';
 import { AuditService, type AuditMetadataValue } from '../audit/audit.service';
 import { GLOBAL_LEADER_LEASE, LeaseService } from '../coordination/lease.service';
 import { K8sWorkloadService } from '../kubernetes/k8s-workload.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { QuotasService } from '../quotas/quotas.service';
+import { changeImage, fillActiveDigest, fillActiveDigests, readMirroredWorkload } from './image-history';
 import { resolveImageDigest } from './image-ports';
 import {
   IMAGE_CHECK_INTERVAL_MS,
   autoUpdateHeldBy,
   imageTrackingBlocker,
   imageUpdateStatus,
-  mirroredWorkload,
   rolloutPending,
   runningDigestAgainst,
   shouldAutoUpdate,
@@ -28,13 +27,11 @@ import {
 } from './image-updates';
 import { RegistryCredentialsService } from './registry-credentials.service';
 import { ReleasesService } from './releases.service';
-import { imageTagOf } from './rollback-target';
 
 const SWEEP_MS = 15 * 60 * 1000;
 const SWEEP_BATCH = 50;
 const SWEEP_PAGE = 200;
 const SWEEP_MAX_PAGES = 25;
-const HISTORY_KEEP = 10;
 
 const CANDIDATE_WHERE = {
   image: { not: null },
@@ -117,6 +114,9 @@ export class ImageUpdatesService {
       const now = Date.now();
       await this.checkDue(now);
       await this.applyAutoUpdates();
+      await fillActiveDigests(this.prisma, now).catch((err: any) =>
+        this.logger.warn(`image digest fill failed: ${err?.message ?? err}`)
+      );
     } finally {
       this.running = false;
     }
@@ -237,26 +237,8 @@ export class ImageUpdatesService {
     return imageUpdateStatus(row, workload);
   }
 
-  private async mirror(row: Row): Promise<MirroredWorkload | null> {
-    if (!row.image || !row.name || !row.namespace) return null;
-    const objects = await this.prisma.k8sObject.findMany({
-      where: {
-        OR: [
-          { kind: 'Deployment', apiVersion: 'apps/v1', namespace: row.namespace, name: row.name },
-          { kind: 'ReplicaSet', deploymentId: row.id },
-          { kind: 'Pod', deploymentId: row.id }
-        ]
-      },
-      select: { kind: true, name: true, manifest: true }
-    });
-    const deployment = objects.find((o) => o.kind === 'Deployment' && o.name === row.name);
-    return mirroredWorkload(
-      row.name,
-      row.image,
-      (deployment?.manifest as k8s.V1Deployment | undefined) ?? null,
-      objects.filter((o) => o.kind === 'ReplicaSet').map((o) => o.manifest as k8s.V1ReplicaSet),
-      objects.filter((o) => o.kind === 'Pod').map((o) => o.manifest as k8s.V1Pod)
-    );
+  private mirror(row: Row): Promise<MirroredWorkload | null> {
+    return readMirroredWorkload(this.prisma, row);
   }
 
   async setAutoUpdate(
@@ -321,14 +303,7 @@ export class ImageUpdatesService {
           ? row.imageRunningDigest
           : null;
     const settling = workload?.rollingOut === true && rolloutPending(row);
-    if (workload && !workload.rollingOut && running.length === 1) {
-      await this.prisma.imageHistory
-        .updateMany({
-          where: { deploymentId: row.id, isActive: true, image, digest: null },
-          data: { digest: running[0] }
-        })
-        .catch(() => undefined);
-    }
+    await fillActiveDigest(this.prisma, row.id, image, workload).catch(() => 0);
     const restartFailed =
       sameImage &&
       row.imageCheckError?.startsWith('restart_failed') &&
@@ -382,11 +357,27 @@ export class ImageUpdatesService {
     if (claim.count === 0) {
       throw new ConflictException('This app is already pulling a new image');
     }
+    const image = row.image as string;
     try {
-      await this.k8sWorkload.restartDeployment(
-        row.name,
-        row.namespace,
-        await this.quotas.prepareRollout(row)
+      const resources = await this.quotas.prepareRollout(row);
+      await changeImage(
+        this.prisma,
+        this.releases,
+        {
+          deploymentId: row.id,
+          image,
+          digest: latest,
+          previousDigest: before,
+          triggerType: userId ? 'manual' : 'image_update',
+          triggeredById: userId,
+          reason: userId ? 'image update' : 'image auto-update'
+        },
+        async (previous) => {
+          if (previous.image !== image) {
+            throw new ConflictException('The image changed before this update started');
+          }
+          await this.k8sWorkload.restartDeployment(row.name, row.namespace, resources);
+        }
       );
     } catch (err) {
       await this.prisma.deployment
@@ -406,86 +397,12 @@ export class ImageUpdatesService {
       where: { id: row.id, imageUpdatedAt: claimedAt },
       data: { imageCheckedAt: null, imageCheckError: null }
     });
-    const historyId = await this.recordHistory(row, before, latest, userId).catch((err: any) => {
-      this.logger.warn(`image history for ${row.id} failed: ${err?.message ?? err}`);
-      return null;
-    });
-    await this.releases.record(row.id, {
-      image: row.image as string,
-      imageHistoryId: historyId,
-      strategy:
-        (row.deployStrategy as 'rollingUpdate' | 'recreate' | 'blueGreen') ?? 'rollingUpdate',
-      status: 'live',
-      reason: userId ? 'image update' : 'image auto-update',
-      createdById: userId
-    });
     void this.log(row, 'deployment.image.pulled', userId, {
-      image: row.image,
+      image,
       digest: [shortDigest(before), shortDigest(latest)],
       automatic: userId == null
     });
     return this.load(row.id);
-  }
-
-  private async recordHistory(
-    row: Row,
-    before: string | null,
-    latest: string | null,
-    userId: string | null
-  ): Promise<string> {
-    const image = row.image as string;
-    const tag = imageTagOf(image);
-    const now = Date.now();
-    return this.prisma.$transaction(async (tx) => {
-      const active = await tx.imageHistory.findFirst({
-        where: { deploymentId: row.id, isActive: true },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true, image: true, digest: true }
-      });
-      if (before && active?.image === image && active.digest == null) {
-        await tx.imageHistory.update({ where: { id: active.id }, data: { digest: before } });
-      } else if (before && (active?.image !== image || active.digest !== before)) {
-        await tx.imageHistory.create({
-          data: {
-            deploymentId: row.id,
-            image,
-            tag,
-            digest: before,
-            isActive: false,
-            createdAt: new Date(now - 1)
-          }
-        });
-      }
-      await tx.imageHistory.updateMany({
-        where: { deploymentId: row.id, isActive: true },
-        data: { isActive: false }
-      });
-      const entry = await tx.imageHistory.create({
-        data: {
-          deploymentId: row.id,
-          image,
-          tag,
-          digest: latest,
-          triggerType: userId ? 'manual' : 'image_update',
-          triggeredById: userId,
-          buildCompletedAt: new Date(now),
-          isActive: true,
-          createdAt: new Date(now)
-        },
-        select: { id: true }
-      });
-      const all = await tx.imageHistory.findMany({
-        where: { deploymentId: row.id },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true }
-      });
-      if (all.length > HISTORY_KEEP) {
-        await tx.imageHistory.deleteMany({
-          where: { id: { in: all.slice(HISTORY_KEEP).map((h) => h.id) } }
-        });
-      }
-      return entry.id;
-    });
   }
 
   private async log(

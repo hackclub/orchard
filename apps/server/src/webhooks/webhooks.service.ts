@@ -15,7 +15,9 @@ import { UsersService } from '../users/users.service';
 import { AuditService } from '../audit/audit.service';
 import { AuthorizationService } from '../auth/authorization.service';
 import { QuotasService } from '../quotas/quotas.service';
+import { changeImage } from '../projects/image-history';
 import { assertImageOwnedByProject } from '../projects/image-ownership';
+import { ReleasesService } from '../projects/releases.service';
 import { parseImageRef } from '../projects/image-ref';
 
 // H-3: Webhook bearer tokens are persisted as a SHA-256 hex digest. The
@@ -367,13 +369,31 @@ export class WebhooksService {
 
       try {
         await assertImageOwnedByProject(this.prisma, fullImage, deployment.project);
-        await this.k8sWorkload.updateDeploymentImage(
-          deployment.name,
-          deployment.namespace,
-          fullImage,
-          undefined,
-          undefined,
-          await this.prepareRollout(deployment)
+        const resources = await this.prepareRollout(deployment);
+        await changeImage(
+          this.prisma,
+          this.moduleRef.get(ReleasesService, { strict: false }),
+          {
+            deploymentId: deployment.id,
+            image: fullImage,
+            triggerType: 'webhook',
+            triggeredById: null,
+            reason: 'webhook'
+          },
+          async () => {
+            await this.k8sWorkload.updateDeploymentImage(
+              deployment.name,
+              deployment.namespace,
+              fullImage,
+              undefined,
+              undefined,
+              resources
+            );
+            await this.prisma.deployment.update({
+              where: { id: deployment.id },
+              data: { image: fullImage }
+            });
+          }
         );
       } catch (err) {
         writeAudit('failure', 'image-update', {
@@ -381,41 +401,6 @@ export class WebhooksService {
         });
         throw err;
       }
-
-      await this.prisma.deployment.update({
-        where: { id: deployment.id },
-        data: { image: fullImage }
-      });
-
-      await this.prisma.$transaction(async (tx) => {
-        await tx.imageHistory.updateMany({
-          where: { deploymentId: deployment.id, isActive: true },
-          data: { isActive: false }
-        });
-
-        await tx.imageHistory.create({
-          data: {
-            deploymentId: deployment.id,
-            image: fullImage,
-            tag: resolvedTag,
-            isActive: true
-          }
-        });
-
-        // Prune old entries beyond 10
-        const allImages = await tx.imageHistory.findMany({
-          where: { deploymentId: deployment.id },
-          orderBy: { createdAt: 'desc' },
-          select: { id: true }
-        });
-
-        if (allImages.length > 10) {
-          const idsToRemove = allImages.slice(10).map((img) => img.id);
-          await tx.imageHistory.deleteMany({
-            where: { id: { in: idsToRemove } }
-          });
-        }
-      });
 
       writeAudit('success', 'image-update', { fullImage });
       return {

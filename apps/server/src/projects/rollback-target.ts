@@ -14,6 +14,13 @@ export function pinnedImageRef(image: string, digest: string | null | undefined)
   return `${at === -1 ? image : image.slice(0, at)}@${digest}`;
 }
 
+export function digestOfRef(image: string): string | null {
+  const at = image.lastIndexOf('@');
+  if (at === -1) return null;
+  const digest = image.slice(at + 1);
+  return DIGEST_RE.test(digest) ? digest : null;
+}
+
 export function rollbackImageFor(entry: { image: string; digest?: string | null }): string {
   return pinnedImageRef(entry.image, entry.digest);
 }
