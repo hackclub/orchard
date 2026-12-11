@@ -9,6 +9,7 @@
 	import GitHubSourceCard from './GitHubSourceCard.svelte';
 	import HealthChecks from './HealthChecks.svelte';
 	import ImageSource from './ImageSource.svelte';
+	import NotesCard from './NotesCard.svelte';
 	import ResourcesTab from './ResourcesTab.svelte';
 	import UpdatesCard from './UpdatesCard.svelte';
 	import VolumesTab from './VolumesTab.svelte';
@@ -182,7 +183,8 @@
 			items: [
 				{ id: 'source', label: 'Source & build', href: hrefFor('source') },
 				{ id: 'resources', label: 'Resources', href: hrefFor('resources') },
-				{ id: 'storage', label: 'Storage', href: hrefFor('storage') }
+				{ id: 'storage', label: 'Storage', href: hrefFor('storage') },
+				{ id: 'notes', label: 'Notes', href: hrefFor('notes') }
 			]
 		},
 		{
@@ -253,6 +255,12 @@
 				bind:isEditing={isEditingVolumes}
 				{savingVolumes}
 				onSave={onSaveVolumes}
+			/>
+		{:else if activeSection === 'notes'}
+			<NotesCard
+				deploymentId={deployment.id}
+				notes={deployment.notes ?? null}
+				onSaved={onDeploymentUpdated}
 			/>
 		{:else if activeSection === 'health'}
 			<HealthChecks
