@@ -27,6 +27,7 @@
 	import { selectedOrganization, subscribeOrgEvents } from '$lib/stores';
 	import { podLabel } from '$lib/utils/format';
 	import { anomalies } from './findings';
+	import { levelOf } from './log-levels';
 	import { entryLine, type LogEntry } from './logs.svelte';
 	import { bucketSize, clock, clockOrDay, runsAbove, stackByKey } from './signals';
 	import {
@@ -451,7 +452,10 @@
 	);
 
 	const problemLines = $derived(
-		metrics.logTail.filter((e) => /^(error|fatal|warn|warning)$/i.test(e.level ?? ''))
+		metrics.logTail.filter((e) => {
+			const level = levelOf(e.level);
+			return level === 'error' || level === 'warn';
+		})
 	);
 
 	const storedLevelItems = $derived(
@@ -470,7 +474,7 @@
 						? [
 								{
 									t: new Date(e.timestamp).getTime(),
-									key: /^warn/i.test(e.level ?? '') ? 'warn' : 'error'
+									key: levelOf(e.level) === 'warn' ? 'warn' : 'error'
 								}
 							]
 						: []
@@ -488,7 +492,7 @@
 
 	const latestErrors = $derived(
 		problemLines
-			.filter((e) => !/^warn/i.test(e.level ?? ''))
+			.filter((e) => levelOf(e.level) === 'error')
 			.slice(-50)
 			.reverse()
 	);

@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { OrchardClient, path, query as toQuery } from '../client';
-import { capLines, capText, failure, json, paginate, structured, text } from './reply';
+import { capText, failure, fitLogPage, json, paginate, structured, text } from './reply';
 import { pageInput } from './inputs';
 import { deploymentOutput, findOutput, pageOutput } from './outputs';
 
@@ -642,7 +642,7 @@ To diagnose an unhealthy database, check \`liveStatus.message\`, \`liveStatus.la
     {
       description: `Read an app's recent runtime logs as plain text lines, newest first, across every replica (the last 24 hours from the log store when there is one, otherwise a live read of the running pods). Start with diagnose_deployment; for a time window, more filters or paging use search_logs, which this calls with simpler inputs.
 
-\`level\` keeps only that level and \`search\` keeps lines containing every word. Output is capped near 40 KB; pass the returned \`cursor\` to search_logs for older lines.`,
+\`level\` keeps only that level and \`search\` keeps lines containing every word. Output is capped near 40 KB; pass the returned \`cursor\` to search_logs, with \`search\` as \`q\` and \`level\` in \`levels\`, for older lines.`,
       inputSchema: {
         deploymentId: z.guid().describe('The deployment UUID'),
         tailLines: z
@@ -661,18 +661,22 @@ To diagnose an unhealthy database, check \`liveStatus.message\`, \`liveStatus.la
         ? level.toLowerCase().replace('fatal', 'error').replace('trace', 'debug')
         : undefined;
       const end = Date.now();
-      const result = await client.get(
-        path`/observe/deployments/${deploymentId}/logs/search` +
-          toQuery({
-            q: search,
-            levels: normalized,
-            start: end - 24 * 60 * 60 * 1000,
-            end,
-            limit: Math.min(Math.max(tailLines ?? 200, 1), 500)
-          })
+      return json(
+        await fitLogPage(
+          (limit) =>
+            client.get(
+              path`/observe/deployments/${deploymentId}/logs/search` +
+                toQuery({
+                  q: search,
+                  levels: normalized,
+                  start: end - 24 * 60 * 60 * 1000,
+                  end,
+                  limit
+                })
+            ),
+          Math.min(Math.max(tailLines ?? 200, 1), 500)
+        )
       );
-      const capped = capLines(result?.entries ?? [], result?.cursor ?? null);
-      return json({ source: result?.source ?? null, ...capped });
     }
   );
 

@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { OrchardClient, path, query } from '../client';
-import { capJson, capLines, capList, json } from './reply';
+import { capJson, capLines, capList, fitLogPage, json } from './reply';
 
 const time = z
   .union([z.number(), z.string()])
@@ -57,7 +57,7 @@ Parts that could not be measured are listed in \`unavailable\` instead of failin
     {
       description: `Search an app's stored logs (every replica, past pods included, up to the retention window) with typed filters. Returns plain text lines, newest first: \`time pod LEVEL message\`. \`source\` says whether the answer came from the log store or a live read of the running pods.
 
-Pass the returned \`cursor\` to get the next older page. Output is capped near 40 KB; \`truncated: true\` means there is more.`,
+Pass the returned \`cursor\` with the same \`q\`, \`levels\` and \`pods\` to get the next older page; the cursor keeps the time window of the call that returned it. Output is capped near 40 KB; \`truncated: true\` means there is more.`,
       inputSchema: {
         deploymentId: z.guid().describe('The deployment UUID'),
         q: z
@@ -73,22 +73,25 @@ Pass the returned \`cursor\` to get the next older page. Output is capped near 4
         cursor: z.string().optional().describe('From a previous call, for the next older page')
       }
     },
-    async ({ deploymentId, q, levels, pods, start, end, limit, cursor }) => {
-      const result = await client.get(
-        path`/observe/deployments/${deploymentId}/logs/search` +
-          query({
-            q,
-            levels: levels?.join(','),
-            pods: pods?.join(','),
-            start,
-            end,
-            limit: limit ?? 200,
-            cursor
-          })
-      );
-      const capped = capLines(result?.entries ?? [], result?.cursor ?? null);
-      return json({ source: result?.source ?? null, ...capped });
-    }
+    async ({ deploymentId, q, levels, pods, start, end, limit, cursor }) =>
+      json(
+        await fitLogPage(
+          (size) =>
+            client.get(
+              path`/observe/deployments/${deploymentId}/logs/search` +
+                query({
+                  q,
+                  levels: levels?.join(','),
+                  pods: pods?.join(','),
+                  start,
+                  end,
+                  limit: size,
+                  cursor
+                })
+            ),
+          limit ?? 200
+        )
+      )
   );
 
   server.registerTool(
@@ -114,8 +117,7 @@ Pass the returned \`cursor\` to get the next older page. Output is capped near 4
             after: (afterSeconds ?? 60) * 1000
           })
       );
-      const capped = capLines(result?.entries ?? [], null);
-      return json({ source: result?.source ?? null, ...capped });
+      return json({ source: result?.source ?? null, ...capLines(result?.entries ?? []) });
     }
   );
 

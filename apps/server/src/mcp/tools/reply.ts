@@ -97,7 +97,15 @@ type LogEntry = {
   level?: string;
   raw?: string;
   message?: string;
+  lines?: string[];
   metadata?: { pod?: string };
+};
+
+export type LogPage = {
+  source?: string | null;
+  entries?: LogEntry[];
+  cursor?: string | null;
+  truncated?: boolean;
 };
 
 const LEADING_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\s*/;
@@ -107,32 +115,53 @@ export function logLine(e: LogEntry): string {
   return [e.timestamp ?? '', e.metadata?.pod ?? '', e.level ?? '', body].filter(Boolean).join(' ');
 }
 
-export function cursorBefore(timestamp: string | undefined): string | null {
-  const t = timestamp ? Date.parse(timestamp) : NaN;
-  if (!Number.isFinite(t)) return null;
-  return Buffer.from(JSON.stringify({ end: t - 1 }), 'utf8').toString('base64url');
-}
-
-export function capLines(
-  entries: LogEntry[],
-  serverCursor: string | null,
-  cap = OUTPUT_CAP
-): { lines: string[]; truncated: boolean; cursor: string | null } {
+function fitLines(entries: LogEntry[], cap: number): { lines: string[]; rows: number } {
   const lines: string[] = [];
   let size = 0;
-  for (let i = 0; i < entries.length; i++) {
-    let line = logLine(entries[i]);
+  let rows = 0;
+  for (const entry of entries) {
+    let line = logLine(entry);
     if (lines.length === 0 && line.length + 1 > cap) {
       const marker = ` [line truncated, ${line.length} chars]`;
       line = `${line.slice(0, Math.max(0, cap - 1 - marker.length))}${marker}`;
     }
-    if (size + line.length + 1 > cap) {
-      return { lines, truncated: true, cursor: cursorBefore(entries[i - 1]?.timestamp) };
-    }
+    if (size + line.length + 1 > cap) break;
     lines.push(line);
     size += line.length + 1;
+    rows += Math.max(1, entry.lines?.length ?? 1);
   }
-  return { lines, truncated: !!serverCursor, cursor: serverCursor };
+  return { lines, rows };
+}
+
+export function capLines(
+  entries: LogEntry[],
+  cap = OUTPUT_CAP
+): { lines: string[]; truncated: boolean } {
+  const { lines } = fitLines(entries, cap);
+  return { lines, truncated: lines.length < entries.length };
+}
+
+export async function fitLogPage(
+  fetchPage: (limit: number) => Promise<LogPage | null | undefined>,
+  limit: number,
+  cap = OUTPUT_CAP
+): Promise<{ source: string | null; lines: string[]; truncated: boolean; cursor: string | null }> {
+  let size = Math.max(1, Math.floor(limit));
+  for (let attempt = 0; ; attempt++) {
+    const page = await fetchPage(size);
+    const entries = page?.entries ?? [];
+    const cursor = page?.cursor ?? null;
+    const source = page?.source ?? null;
+    const { lines, rows } = fitLines(entries, cap);
+    if (lines.length === entries.length) {
+      return { source, lines, truncated: !!cursor || !!page?.truncated, cursor };
+    }
+    if (source !== 'store' || size === 1) {
+      return { source, lines, truncated: true, cursor: source === 'store' ? cursor : null };
+    }
+    const bound = attempt === 0 ? size - 1 : Math.floor(size / 2);
+    size = Math.max(1, Math.min(rows, bound));
+  }
 }
 
 export function capJson<T>(value: T, cap = OUTPUT_CAP): T | { truncated: true; preview: string } {

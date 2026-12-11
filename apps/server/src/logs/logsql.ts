@@ -160,6 +160,48 @@ export function buildSearch(opts: SearchOptions): string {
   return `${buildFilter(opts)} | sort by (_time desc)${limitPipe(opts.limit)}`;
 }
 
+export const MAX_SKIP = 100_000;
+
+const EXACT_TIME = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z$/;
+
+export function exactTime(value: unknown): string | null {
+  const match = typeof value === 'string' ? EXACT_TIME.exec(value) : null;
+  if (!match) return null;
+  const ms = Date.parse(`${match[1]}Z`);
+  if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 19) !== match[1]) return null;
+  return `${match[1]}.${(match[2] ?? '').padEnd(9, '0')}Z`;
+}
+
+export interface LogPosition {
+  time: string;
+  skip: number;
+}
+
+export interface PageOptions extends SearchOptions {
+  before?: LogPosition;
+}
+
+function skipCount(skip: number): number {
+  if (!Number.isInteger(skip) || skip < 0 || skip > MAX_SKIP) {
+    throw new LogQueryError(`skip must be an integer between 0 and ${MAX_SKIP}`);
+  }
+  return skip;
+}
+
+export function buildPage(opts: PageOptions): string {
+  const parts = [buildFilter(opts)];
+  let offset = '';
+  if (opts.before) {
+    const time = exactTime(opts.before.time);
+    if (!time) throw new LogQueryError('the page position needs an RFC 3339 UTC time');
+    parts.push(`_time:<=${time}`);
+    const skip = skipCount(opts.before.skip);
+    if (skip > 0) offset = ` offset ${skip}`;
+  }
+  const limit = opts.limit === undefined ? '' : ` limit ${count('limit', opts.limit)}`;
+  return `${parts.join(' ')} | sort by (_time desc, _stream_id desc, _msg desc)${offset}${limit}`;
+}
+
 export function buildLevelCounts(opts: Omit<FilterOptions, 'levels'>): string {
   return `${buildFilter({ ...opts, levels: undefined })} | stats by (level) count() hits`;
 }

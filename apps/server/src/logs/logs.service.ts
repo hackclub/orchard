@@ -6,10 +6,13 @@ import { rowsToEntries } from './entries';
 import {
   LOG_LEVELS,
   LogQueryError,
+  MAX_SKIP,
   buildContext,
   buildFilter,
-  buildSearch,
-  type LogLevel
+  buildPage,
+  exactTime,
+  type LogLevel,
+  type LogPosition
 } from './logsql';
 
 export type LogSource = 'store' | 'live';
@@ -35,19 +38,59 @@ const DEFAULT_LIMIT = 500;
 const MAX_LIMIT = 2000;
 const LIVE_TAIL = 2000;
 const EXPORT_MAX = 50_000;
+const MAX_CURSOR_LENGTH = 256;
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const MAX_RANGE_MS = 31 * DAY_MS;
 
-export function encodeLogCursor(end: number): string {
-  return Buffer.from(JSON.stringify({ end }), 'utf8').toString('base64url');
+export interface LogCursor extends LogPosition {
+  start: number;
 }
 
-export function decodeLogCursor(raw: string | null | undefined): number | null {
-  if (!raw) return null;
+export type DecodedLogCursor = LogCursor | { end: number };
+
+export function encodeLogCursor(cursor: LogCursor): string {
+  const body = { s: cursor.start, t: cursor.time, n: cursor.skip };
+  return Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
+}
+
+function hasExactKeys(value: object, keys: string[]): boolean {
+  const own = Object.keys(value);
+  return own.length === keys.length && keys.every((k) => Object.hasOwn(value, k));
+}
+
+export function decodeLogCursor(raw: string | null | undefined): DecodedLogCursor | null {
+  if (!raw || raw.length > MAX_CURSOR_LENGTH || !/^[A-Za-z0-9_-]+$/.test(raw)) return null;
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
-    return typeof parsed?.end === 'number' && Number.isFinite(parsed.end) ? parsed.end : null;
+    parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
   } catch {
     return null;
   }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const body = parsed as Record<string, unknown>;
+  if (hasExactKeys(body, ['end'])) {
+    return typeof body.end === 'number' && Number.isFinite(body.end) ? { end: body.end } : null;
+  }
+  if (!hasExactKeys(body, ['s', 't', 'n'])) return null;
+  const { s: start, t, n: skip } = body;
+  const time = exactTime(t);
+  if (!time || !Number.isSafeInteger(start) || !Number.isInteger(skip)) return null;
+  if ((start as number) < 0 || (skip as number) < 0 || (skip as number) > MAX_SKIP) return null;
+  const span = Date.parse(time) - (start as number);
+  if (span < 0 || span > MAX_RANGE_MS) return null;
+  return { start: start as number, time, skip: skip as number };
+}
+
+export function nextLogCursor(
+  page: { _time?: string }[],
+  start: number,
+  before?: LogPosition
+): string | null {
+  const time = exactTime(page[page.length - 1]?._time);
+  if (!time) return null;
+  let skip = before?.time === time ? before.skip : 0;
+  for (const row of page) if (exactTime(row._time) === time) skip++;
+  return skip > MAX_SKIP ? null : encodeLogCursor({ start, time, skip });
 }
 
 export function cleanLevels(levels: string[] | undefined): LogLevel[] {
@@ -91,29 +134,35 @@ export class LogsService {
   async search(deploymentId: string, params: SearchParams): Promise<SearchResult> {
     const scope = await this.scopeOf(deploymentId);
     const limit = Math.min(Math.max(params.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
-    const cursorEnd = decodeLogCursor(params.cursor);
-    if (params.cursor && cursorEnd == null) throw new BadRequestException('Invalid cursor');
-    const end = cursorEnd ?? params.end;
+    const cursor = decodeLogCursor(params.cursor);
+    if (params.cursor && !cursor) throw new BadRequestException('Invalid cursor');
+    const before = cursor && 'time' in cursor ? cursor : undefined;
+    const start = before ? before.start : params.start;
+    const end = before
+      ? Math.floor(Date.parse(before.time)) + 1
+      : cursor && 'end' in cursor
+        ? cursor.end
+        : params.end;
     try {
-      const query = buildSearch({
+      const query = buildPage({
         ...scope,
         kind: 'app',
         q: params.q,
         levels: cleanLevels(params.levels),
         pods: params.pods,
-        start: params.start,
+        start,
         end,
+        before: before && { time: before.time, skip: before.skip },
         limit: limit + 1
       });
       const rows = await this.store.query(query);
-      if (rows.length > 0 || cursorEnd != null) {
+      if (rows.length > 0 || cursor) {
         const page = rows.slice(0, limit);
-        const oldest = page[page.length - 1]?._time;
-        const more = rows.length > limit && !!oldest;
+        const more = rows.length > limit;
         return {
           source: 'store',
           entries: rowsToEntries(page),
-          cursor: more ? encodeLogCursor(Date.parse(oldest) - 1) : null,
+          cursor: more ? nextLogCursor(page, start, before) : null,
           truncated: more
         };
       }
@@ -122,7 +171,7 @@ export class LogsService {
       if (!(err instanceof LogsStoreError)) throw err;
     }
     const live = await this.observability.getStructuredLogs(deploymentId, LIVE_TAIL);
-    const filtered = liveFilter(live.entries, { ...params, end });
+    const filtered = liveFilter(live.entries, { ...params, start, end });
     const sorted = filtered.sort(
       (a, b) => (Date.parse(b.timestamp ?? '') || 0) - (Date.parse(a.timestamp ?? '') || 0)
     );

@@ -3,6 +3,9 @@ import test from 'node:test';
 import {
   LogQueryError,
   MAX_SEARCH_TERMS,
+  MAX_SKIP,
+  buildPage,
+  exactTime,
   accessStreams,
   buildAccessPresence,
   buildClients,
@@ -316,4 +319,53 @@ test('recent request filters are typed, quoted and ignore junk', () => {
     }),
     ' method:in("GET") (status:range[400, 500) or status:range[500, 600)) path:~"/a\\\\.b\\"c" client_ip:="203.0.113.9" duration_ms:>=1000'
   );
+});
+
+test('exactTime renders a fixed-width nanosecond UTC time or nothing', () => {
+  assert.equal(exactTime('2026-10-29T07:00:00Z'), '2026-10-29T07:00:00.000000000Z');
+  assert.equal(exactTime('2026-10-29T07:00:00.1Z'), '2026-10-29T07:00:00.100000000Z');
+  assert.equal(exactTime('2026-10-29T07:00:00.123456789Z'), '2026-10-29T07:00:00.123456789Z');
+  for (const bad of [
+    undefined,
+    7,
+    '',
+    '2026-10-29',
+    '2026-10-29T07:00:00.1234567890Z',
+    '2026-10-29T07:00:00+01:00',
+    '2026-02-30T00:00:00Z',
+    '2026-10-29T25:00:00Z',
+    '2026-10-29T07:00:00Z | delete',
+    '2026-10-29T07:00:00Z\n_time:1y',
+    ' 2026-10-29T07:00:00Z'
+  ]) {
+    assert.equal(exactTime(bad), null, String(bad));
+  }
+});
+
+test('buildPage sorts on a total order so a position can be resumed', () => {
+  assert.equal(
+    buildPage({ ...span, limit: 501 }),
+    `${scoped}} ${range} | sort by (_time desc, _stream_id desc, _msg desc) limit 501`
+  );
+  assert.equal(
+    buildPage({ ...span, limit: 501, before: { time: '2026-10-29T06:00:00.5Z', skip: 0 } }),
+    `${scoped}} ${range} _time:<=2026-10-29T06:00:00.500000000Z | sort by (_time desc, _stream_id desc, _msg desc) limit 501`
+  );
+  assert.ok(
+    buildPage({
+      ...span,
+      limit: 501,
+      before: { time: '2026-10-29T06:00:00.5Z', skip: 1200 }
+    }).endsWith('| sort by (_time desc, _stream_id desc, _msg desc) offset 1200 limit 501')
+  );
+});
+
+test('buildPage rejects a position that is not a clean time and count', () => {
+  const page = (before: { time: any; skip: any }) => () => buildPage({ ...span, before });
+  assert.throws(page({ time: '2026-10-29T06:00:00Z | delete', skip: 0 }), LogQueryError);
+  assert.throws(page({ time: '2026-10-29T06:00:00Z" or "', skip: 0 }), LogQueryError);
+  assert.throws(page({ time: 1761717600000, skip: 0 }), LogQueryError);
+  for (const skip of [-1, 1.5, MAX_SKIP + 1, Number.NaN, '3', '1 | delete']) {
+    assert.throws(page({ time: '2026-10-29T06:00:00Z', skip }), LogQueryError, String(skip));
+  }
 });

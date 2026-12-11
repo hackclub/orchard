@@ -1,6 +1,7 @@
 import { apiFetch } from '$lib/stores';
 import { ansiToHtml } from '$lib/utils/format';
 import { htmlToText, podBadge, type LogFilters, type LogLine } from '$lib/utils/log-lines';
+import { levelOf } from './log-levels';
 import { stripLeadingTime } from './log-text';
 
 export type LogEntry = {
@@ -16,15 +17,6 @@ export type LogEntry = {
 const INITIAL = 1000;
 const PAGE = 2000;
 const MAX = 20000;
-
-const LEVEL_OF: Record<string, LogLine['level']> = {
-	debug: 'debug',
-	info: 'info',
-	warn: 'warn',
-	warning: 'warn',
-	error: 'error',
-	fatal: 'error'
-};
 
 function clock(ts?: string): string {
 	if (!ts) return '';
@@ -55,7 +47,7 @@ export function entryLine(e: LogEntry): LogLine {
 	const ts = e.timestamp ? new Date(e.timestamp).getTime() : NaN;
 	return {
 		key: e._key ?? '',
-		level: LEVEL_OF[(e.level ?? '').toLowerCase()],
+		level: levelOf(e.level),
 		ts: Number.isFinite(ts) ? ts : null,
 		source: pod || null,
 		text: [time, pod, htmlToText(message)].filter(Boolean).join(' '),

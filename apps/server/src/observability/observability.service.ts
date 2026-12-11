@@ -1063,27 +1063,36 @@ function isContinuation(line: RawLine, groupStartMs: number): boolean {
   return false;
 }
 
-export function groupLines(rawLines: string[]): LogEntry[] {
-  const entries: LogEntry[] = [];
-  let group: { header: RawLine; lines: RawLine[] } | null = null;
+export interface LineGroup {
+  entry: LogEntry;
+  first: number;
+}
+
+export function groupLineRuns(rawLines: string[]): LineGroup[] {
+  const groups: LineGroup[] = [];
+  let group: { header: RawLine; lines: RawLine[]; first: number } | null = null;
 
   const flush = () => {
     if (!group) return;
-    entries.push(buildEntry(group.header, group.lines));
+    groups.push({ entry: buildEntry(group.header, group.lines), first: group.first });
     group = null;
   };
 
-  for (const raw of rawLines) {
+  rawLines.forEach((raw, index) => {
     const line = splitLine(raw);
     if (group && group.lines.length < 500 && isContinuation(line, group.header.tsMs)) {
       group.lines.push(line);
     } else {
       flush();
-      group = { header: line, lines: [line] };
+      group = { header: line, lines: [line], first: index };
     }
-  }
+  });
   flush();
-  return entries;
+  return groups;
+}
+
+export function groupLines(rawLines: string[]): LogEntry[] {
+  return groupLineRuns(rawLines).map((g) => g.entry);
 }
 
 const RESERVED_METADATA_KEYS = new Set([
@@ -1608,7 +1617,7 @@ function detectFromDockerfilePath(path: string | null): DetectedRuntime | null {
   return null;
 }
 
-const ERROR_LEVELS = new Set([
+export const ERROR_LEVELS: ReadonlySet<string> = new Set([
   'ERROR',
   'FATAL',
   'CRITICAL',

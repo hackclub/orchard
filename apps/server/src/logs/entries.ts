@@ -1,5 +1,6 @@
-import { groupLines, type LogEntry } from '../observability/observability.service';
+import { groupLineRuns, type LogEntry } from '../observability/observability.service';
 import type { LogRow } from './victoria-logs.service';
+import { exactTime } from './logsql';
 
 export function rowsToEntries(rows: LogRow[]): LogEntry[] {
   const byPod = new Map<string, LogRow[]>();
@@ -11,19 +12,15 @@ export function rowsToEntries(rows: LogRow[]): LogEntry[] {
   }
   const out: { entry: LogEntry; t: number }[] = [];
   for (const [pod, list] of byPod) {
-    list.sort((a, b) => (a._time < b._time ? -1 : a._time > b._time ? 1 : 0));
-    const levels = new Map<string, string>();
-    const lines = list.map((r) => {
-      const msg = (r._msg ?? r.message ?? '').replace(/\n/g, ' ');
-      if (r.level) levels.set(r._time, r.level.toUpperCase());
-      return `${r._time} ${msg}`;
-    });
-    for (const entry of groupLines(lines)) {
-      const stored = entry.timestamp ? levels.get(entry.timestamp) : undefined;
+    const at = (r: LogRow) => exactTime(r._time) ?? r._time ?? '';
+    list.sort((a, b) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : 0));
+    const lines = list.map((r) => `${r._time} ${(r._msg ?? r.message ?? '').replace(/\n/g, ' ')}`);
+    for (const { entry, first } of groupLineRuns(lines)) {
+      const stored = list[first].level;
       out.push({
         entry: {
           ...entry,
-          level: entry.level ?? stored,
+          level: entry.level ?? (stored ? stored.toUpperCase() : undefined),
           metadata: { ...(entry.metadata ?? {}), pod: pod || undefined }
         },
         t: Date.parse(entry.timestamp ?? '') || 0

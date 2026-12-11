@@ -29,10 +29,7 @@ import { RequestsService, type RequestRow } from './requests.service';
 import { LogsStoreError } from './victoria-logs.service';
 import { Auth } from '../auth/decorators';
 import { ProjectAccessService } from '../projects/project-access.service';
-import { LogsService, type SearchParams } from './logs.service';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-const MAX_RANGE_MS = 31 * DAY_MS;
+import { LogsService, MAX_RANGE_MS, type SearchParams } from './logs.service';
 
 function list(raw: string | string[] | undefined): string[] | undefined {
   if (!raw) return undefined;
