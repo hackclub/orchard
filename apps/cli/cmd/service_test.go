@@ -290,3 +290,20 @@ func TestServicePortPublicEnableDisable(t *testing.T) {
 		})
 	}
 }
+
+func TestServicePortPublicRelease(t *testing.T) {
+	var gotMethod, gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotMethod, gotPath = r.Method, r.URL.Path
+		io.WriteString(w, `{"reservedPort":null,"releasedPort":31000}`)
+	}))
+	defer srv.Close()
+
+	if err := runServiceCmd(t, srv, "port", "public", "release", "svc1", "p1", "--deployment", "dep1"); err != nil {
+		t.Fatalf("port public release: %v", err)
+	}
+	wantPath := "/apiv1/deployments/dep1/services/svc1/ports/p1/reservation"
+	if gotMethod != http.MethodDelete || gotPath != wantPath {
+		t.Errorf("request = %s %s, want DELETE %s", gotMethod, gotPath, wantPath)
+	}
+}

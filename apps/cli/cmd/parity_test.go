@@ -167,12 +167,13 @@ var routeCoverage = map[string]string{
 	"POST /webhooks/deploy":                           "webhook deploy",
 
 	// services
-	"POST /deployments/:deploymentId/services":                                   "service create",
-	"PUT /deployments/:deploymentId/services/:serviceId":                         "service update",
-	"DELETE /deployments/:deploymentId/services/:serviceId":                      "service delete",
-	"PATCH /deployments/:deploymentId/services/:serviceId/exposure":              "service exposure set",
-	"POST /deployments/:deploymentId/services/:serviceId/ports/:portId/public":   "service port public enable",
-	"DELETE /deployments/:deploymentId/services/:serviceId/ports/:portId/public": "service port public disable",
+	"POST /deployments/:deploymentId/services":                                        "service create",
+	"PUT /deployments/:deploymentId/services/:serviceId":                              "service update",
+	"DELETE /deployments/:deploymentId/services/:serviceId":                           "service delete",
+	"PATCH /deployments/:deploymentId/services/:serviceId/exposure":                   "service exposure set",
+	"POST /deployments/:deploymentId/services/:serviceId/ports/:portId/public":        "service port public enable",
+	"DELETE /deployments/:deploymentId/services/:serviceId/ports/:portId/public":      "service port public disable",
+	"DELETE /deployments/:deploymentId/services/:serviceId/ports/:portId/reservation": "service port public release",
 
 	// domains (ingresses)
 	"GET /ingresses/:id":                                  "domain get",

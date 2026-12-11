@@ -360,7 +360,7 @@ func servicePortPublicCmd() *cobra.Command {
 		Use:   "public",
 		Short: "Toggle public exposure of a single service port",
 	}
-	c.AddCommand(servicePortPublicEnableCmd(), servicePortPublicDisableCmd())
+	c.AddCommand(servicePortPublicEnableCmd(), servicePortPublicDisableCmd(), servicePortPublicReleaseCmd())
 	return c
 }
 
@@ -443,6 +443,38 @@ func servicePortPublicDisableCmd() *cobra.Command {
 				output.Successf("disabled public exposure for port %s, keeping %s for when it is public again", args[1], kept)
 			} else {
 				output.Successf("disabled public exposure for port %s", args[1])
+			}
+			return nil
+		},
+	}
+	serviceDeploymentFlag(c, &deployment)
+	return c
+}
+
+func servicePortPublicReleaseCmd() *cobra.Command {
+	var deployment string
+	c := &cobra.Command{
+		Use:   "release <service-id> <port-id>",
+		Short: "Give up the public port number a private port keeps",
+		Long:  "Give up the public port number a private port keeps, so other apps can take it and it stops counting toward the organization's public port limit. The port gets a new number the next time it is made public. Fails while the port is public.",
+		Args:  cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			dep, err := serviceDeployment(deployment)
+			if err != nil {
+				return err
+			}
+			cl, _, err := client()
+			if err != nil {
+				return err
+			}
+			var res map[string]any
+			if err := cl.Send(cmd.Context(), http.MethodDelete, servicesPath(dep, args[0], "ports", args[1], "reservation"), nil, &res); err != nil {
+				return err
+			}
+			if released := pick(res, "releasedPort"); released != "" {
+				output.Successf("released public port number %s from port %s", released, args[1])
+			} else {
+				output.Successf("port %s keeps no public port number", args[1])
 			}
 			return nil
 		},
