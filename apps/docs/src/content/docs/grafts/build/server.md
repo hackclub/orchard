@@ -74,6 +74,12 @@ For each door's members, version, and capability, refer to the [graft API refere
 | `metrics` | Instant queries against the metrics store. |
 | `github` | GitHub tokens for a user, a repository, or an app installation, and issue comment webhooks. |
 
+### The projects door
+
+`Doors.projects` is version 2 (`projects@2`). Every method that acts on a deployment takes the id of the signed-in user and checks that person's access to the project, the same way Orchard's own routes do. Reading logs, pods and the deployment needs view access. Running commands, files, the console, rebuilding, changing the branch and other changes need edit access. A user without access gets a 404, and a viewer who tries a change gets a 403. Pod access, rebuilding and branch changes also only work on deployments the graft created.
+
+Version 1 (`door('projects', 1)`) still works for grafts built against an older SDK. It doesn't check the user, so a graft that passes a deployment id from a request must check access itself. It is deprecated and goes away in Orchard 3.0.
+
 ## Bundle dependencies
 
 Grafts bundle their own dependencies. `@nestjs/*`, `rxjs`, and `reflect-metadata` come from Orchard, so that there is one Nest instance. To leave another package out of the bundle, list it in `graft.config.mjs` under `server.external`.

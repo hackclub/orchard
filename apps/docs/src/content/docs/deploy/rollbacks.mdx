@@ -9,6 +9,8 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 When a deploy goes wrong, a rollback puts the app back on an earlier image in the time it takes to start new pods, with no rebuild. A rollback is a deploy of the older image, so it uses the same [rolling update](/deploy/update-strategies/) and [health checks](/deploy/scaling/#set-health-checks) as any other deploy.
 
+When Orchard knows the digest an earlier image ran, the rollback pins that digest, so it returns to the exact image even if its tag has moved since. The app then stays on that digest, and [automatic updates](/deploy/image/#follow-a-tag) pause until you change the image back to the tag.
+
 A rollback does not revert your repository. It also leaves the database schema as it is, unless you restore bound databases.
 
 ## Roll back an app

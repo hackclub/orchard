@@ -202,6 +202,24 @@ kubectl -n orchard exec deploy/server -- node dist/scripts/mint-login-link.js
 
 ## Control plane
 
+### Tenant policy changes wait during a rollout
+
+```txt
+deferring full policy verification while replicas run different policy configs
+```
+
+**Cause:** Server pods running different policy settings are live at the same time, which is normal while a new version or new network settings roll out. Each server pod records a fingerprint of the policies it would write. The leader holds back rewriting tenant policies until every live pod agrees, so an old pod can't undo the new ones. Missing default-deny policies are still created right away.
+
+**Fix:** Nothing, while the old pods drain. The leader checks every guarded policy once they are gone, and again every 30 minutes.
+
+If it is still waiting after 20 minutes, the leader logs an error that names the pods that disagree:
+
+```txt
+still deferring full policy verification after 20m because replicas disagree on policy config
+```
+
+Look for server or worker pods that run with different environment variables, such as `DATABASE_CLIENT_NAMESPACES` or `PLATFORM_EXTRA_DENY_CIDRS` set on one Deployment but not the other, or old pods that never stopped.
+
 ### The installer stops on an IPv6-only server
 
 ```txt

@@ -108,7 +108,7 @@ Orchard rolls the app onto the new image. [Health checks](/deploy/scaling/#set-h
 
 ## Set the pull policy
 
-Orchard does not watch your registry. If you push a new image to the same tag, nothing changes until the app restarts. The pull policy decides whether the restart fetches the new image.
+If you push a new image to the same tag, nothing changes until the app restarts, unless you turn on [automatic updates](#follow-a-tag). The pull policy decides whether a restart fetches the new image.
 
 | Pull policy     | Behavior                                                                                                                                               |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -123,6 +123,39 @@ If you select **Use cached** on a tag that can move, a restart does not pick up 
 :::
 
 Where you control the build, tag images by commit or version. Rollbacks then point at a fixed image. Apps built from a repository get a unique tag for every build.
+
+## Follow a tag
+
+Orchard can watch a tag that moves, such as `latest` or `1`, and tell you when the registry points it at a new image. It checks every 6 hours. The check uses a `HEAD` request, so it does not count against Docker Hub's pull limit.
+
+<Tabs syncKey="dashPlusCli">
+<TabItem label="Dashboard">
+
+Go to **Settings** > **Source & build** > **Pulling**. **Newest image** shows whether a newer image is available. Select **Check now** to ask the registry right away, and **Update now** to restart the app onto it. Turn on **Auto-update the image** to restart the app by itself when the tag moves.
+
+</TabItem>
+<TabItem label="CLI">
+
+```sh
+orchard deploy image-update status <id>
+orchard deploy image-update check <id>
+orchard deploy image-update apply <id>
+orchard deploy image-update auto <id> on
+```
+
+</TabItem>
+</Tabs>
+
+Orchard follows a tag only when the app runs a moving tag with the **Always pull** policy. It does not follow an app that:
+
+- builds from a repository, because every build gets its own tag
+- runs an image Orchard built
+- runs an image pinned by digest, such as `nginx@sha256:...`
+- runs a pinned version with a pull policy other than **Always pull**
+
+Automatic updates pause, and the app shows the update as available instead, while one of those is true, while a rollout is in progress, and for any app that replaces its pod in place with the Recreate strategy. Every app with a volume or a device works that way: the old pod stops before the new one starts, so a broken image would take the app down. Apply the update yourself when you can watch it. Automatic updates resume on their own when the reason goes away.
+
+Each update, automatic or not, records the exact image digest it ran in the app's [rollback history](/deploy/rollbacks/). A rollback after an update goes back to that digest, even when the tag has moved since.
 
 ## Related resources
 
