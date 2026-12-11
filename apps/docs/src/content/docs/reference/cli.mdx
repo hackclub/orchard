@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **435 commands** are available.
+override the saved context. **436 commands** are available.
 
 ## alert
 
@@ -4261,6 +4261,18 @@ orchard service port public enable <service-id> <port-id>
 | `-d`, `--deployment` | string |  | deployment id |
 | `--port` | int | `0` | public port number to use, when the instance lets you choose (inside its allowed range) |
 | `--preserve-client-ip` | bool | `false` | let the app see real client addresses; only nodes running a replica serve the port |
+
+### `orchard service port public release`
+
+Give up the public port number a private port keeps
+
+```bash
+orchard service port public release <service-id> <port-id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `-d`, `--deployment` | string |  | deployment id |
 
 ### `orchard service update`
 

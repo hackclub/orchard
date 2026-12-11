@@ -11330,6 +11330,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -11994,6 +12001,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -12870,6 +12884,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -13534,6 +13555,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -14380,6 +14408,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -15044,6 +15079,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -15848,6 +15890,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -16512,6 +16561,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -17354,6 +17410,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -18018,6 +18081,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -18839,6 +18909,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -19504,6 +19581,13 @@
                                   ],
                                   "type": "object"
                                 },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                },
                                 "serviceId": {
                                   "type": "string"
                                 },
@@ -19881,6 +19965,79 @@
           }
         ],
         "summary": "Expose a service port on the public IP",
+        "tags": [
+          "deployments"
+        ]
+      }
+    },
+    "/deployments/{deploymentId}/services/{serviceId}/ports/{portId}/reservation": {
+      "delete": {
+        "description": "Auth: authenticated (scope: deploy)",
+        "operationId": "deployments_services_ports_reservation_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deploymentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "serviceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "portId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {
+                    "releasedPort": {
+                      "description": "The number given up, or null when the port kept none",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "reservedPort": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "reservedPort",
+                    "releasedPort"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Give up the public port number a private port keeps",
         "tags": [
           "deployments"
         ]
@@ -20697,6 +20854,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -21373,6 +21537,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -22311,6 +22482,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -22975,6 +23153,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -23795,6 +23980,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -24459,6 +24651,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -25683,6 +25882,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -26359,6 +26565,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -27965,6 +28178,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -28629,6 +28849,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -29813,6 +30040,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -30489,6 +30723,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -33068,6 +33309,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -33732,6 +33980,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -36294,6 +36549,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -36958,6 +37220,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -38526,6 +38795,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -39190,6 +39466,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -41532,6 +41815,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -42196,6 +42486,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -51774,6 +52071,13 @@
                                   "reason"
                                 ],
                                 "type": "object"
+                              },
+                              "reservedPublicPort": {
+                                "description": "The number a private port keeps for when it is public again",
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
                               },
                               "serviceId": {
                                 "type": "string"
@@ -62773,6 +63077,13 @@
                                         ],
                                         "type": "object"
                                       },
+                                      "reservedPublicPort": {
+                                        "description": "The number a private port keeps for when it is public again",
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
                                       "serviceId": {
                                         "type": "string"
                                       },
@@ -63437,6 +63748,13 @@
                                       "reason"
                                     ],
                                     "type": "object"
+                                  },
+                                  "reservedPublicPort": {
+                                    "description": "The number a private port keeps for when it is public again",
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
                                   },
                                   "serviceId": {
                                     "type": "string"
@@ -64390,6 +64708,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -65054,6 +65379,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"
@@ -66041,6 +66373,13 @@
                                       ],
                                       "type": "object"
                                     },
+                                    "reservedPublicPort": {
+                                      "description": "The number a private port keeps for when it is public again",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
                                     "serviceId": {
                                       "type": "string"
                                     },
@@ -66705,6 +67044,13 @@
                                     "reason"
                                   ],
                                   "type": "object"
+                                },
+                                "reservedPublicPort": {
+                                  "description": "The number a private port keeps for when it is public again",
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
                                 },
                                 "serviceId": {
                                   "type": "string"

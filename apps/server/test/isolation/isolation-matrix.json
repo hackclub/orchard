@@ -271,6 +271,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "DELETE /deployments/:deploymentId/services/:serviceId/ports/:portId/reservation": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.releaseServicePortNumber",
+    "params": ["deploymentId:deployment", "serviceId:service", "portId:servicePort"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "DELETE /deployments/:id": {
     "class": "resource-scoped",
     "auth": "authenticated",

@@ -235,6 +235,7 @@ export const routes: GeneratedRoute[] = [
   { method: 'PATCH', path: '/deployments/:deploymentId/services/:serviceId/exposure', auth: 'authenticated' },
   { method: 'DELETE', path: '/deployments/:deploymentId/services/:serviceId/ports/:portId/public', auth: 'authenticated' },
   { method: 'POST', path: '/deployments/:deploymentId/services/:serviceId/ports/:portId/public', auth: 'authenticated' },
+  { method: 'DELETE', path: '/deployments/:deploymentId/services/:serviceId/ports/:portId/reservation', auth: 'authenticated' },
   { method: 'DELETE', path: '/deployments/:id', auth: 'authenticated' },
   { method: 'GET', path: '/deployments/:id', auth: 'authenticated' },
   { method: 'GET', path: '/deployments/:id/anomalies', auth: 'authenticated' },

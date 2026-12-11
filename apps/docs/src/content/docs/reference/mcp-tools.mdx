@@ -137,7 +137,7 @@ Flip a service between internal (ClusterIP, reachable only inside the cluster) a
 
 **toolset: domains · idempotent**
 
-Expose or unexpose a single port on a service, for the case where a service carries several ports and only some should be reachable from outside. To expose the whole service use `set_service_exposure`. By default a port keeps its public number while it is private and gets it back when exposed again; if another app took it meanwhile, the reply has `previousPortTaken: true` and the new number in `port`.
+Expose or unexpose a single port on a service, for the case where a service carries several ports and only some should be reachable from outside. To expose the whole service use `set_service_exposure`. By default a port keeps its public number while it is private and gets it back when exposed again; if another app took it meanwhile, the reply has `previousPortTaken: true` and the new number in `port`. A kept number counts toward the organization public port limit, so pass `public: false, keepNumber: false` to free it (this also works on a port that is already private).
 
 ### `update_deployment_build_config`
 
@@ -1084,7 +1084,7 @@ How full each of the app’s persistent volumes is right now.
 
 Search an app's stored logs (every replica, past pods included, up to the retention window) with typed filters. Returns plain text lines, newest first: `time pod LEVEL message`. `source` says whether the answer came from the log store or a live read of the running pods.
 
-Pass the returned `cursor` to get the next older page. Output is capped near 40 KB; `truncated: true` means there is more.
+Pass the returned `cursor` with the same `q`, `levels` and `pods` to get the next older page; the cursor keeps the time window of the call that returned it. Output is capped near 40 KB; `truncated: true` means there is more.
 
 ## query
 
@@ -1207,7 +1207,7 @@ Answers "is it actually serving traffic", "did latency regress after that deploy
 
 Read an app's recent runtime logs as plain text lines, newest first, across every replica (the last 24 hours from the log store when there is one, otherwise a live read of the running pods). Start with diagnose_deployment; for a time window, more filters or paging use search_logs, which this calls with simpler inputs.
 
-`level` keeps only that level and `search` keeps lines containing every word. Output is capped near 40 KB; pass the returned `cursor` to search_logs for older lines.
+`level` keeps only that level and `search` keeps lines containing every word. Output is capped near 40 KB; pass the returned `cursor` to search_logs, with `search` as `q` and `level` in `levels`, for older lines.
 
 ### `get_deployment_metrics`
 

@@ -29,6 +29,7 @@
   "DELETE /deployments/:deploymentId/ingresses/:ingressId": "authenticated",
   "DELETE /deployments/:deploymentId/services/:serviceId": "authenticated",
   "DELETE /deployments/:deploymentId/services/:serviceId/ports/:portId/public": "authenticated",
+  "DELETE /deployments/:deploymentId/services/:serviceId/ports/:portId/reservation": "authenticated",
   "DELETE /deployments/:id": "authenticated",
   "DELETE /deployments/:id/bindings/:bindingId": "authenticated",
   "DELETE /deployments/:id/webhook-tokens/:tokenId": "authenticated",
