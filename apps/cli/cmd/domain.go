@@ -367,7 +367,7 @@ func domainProtectionGetCmd() *cobra.Command {
 			output.KV([][2]string{
 				{"mode", pick(raw, "protectionMode")},
 				{"bypass secret", pick(raw, "protectionBypassSecret")},
-				{"bypass header", "x-orchard-protection-bypass"},
+				{"bypass header", "X-Access-Token"},
 			})
 			return nil
 		},
@@ -425,7 +425,7 @@ func domainProtectionSetCmd() *cobra.Command {
 			if s := pick(raw, "protectionBypassSecret"); s != "" {
 				output.KV([][2]string{
 					{"bypass secret", s},
-					{"bypass header", "x-orchard-protection-bypass"},
+					{"bypass header", "X-Access-Token"},
 				})
 			}
 			return nil
