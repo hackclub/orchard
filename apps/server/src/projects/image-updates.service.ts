@@ -11,7 +11,12 @@ import { GLOBAL_LEADER_LEASE, LeaseService } from '../coordination/lease.service
 import { K8sWorkloadService } from '../kubernetes/k8s-workload.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { QuotasService } from '../quotas/quotas.service';
-import { changeImage, fillActiveDigest, fillActiveDigests, readMirroredWorkload } from './image-history';
+import {
+  changeImage,
+  fillActiveDigest,
+  fillActiveDigests,
+  readMirroredWorkload
+} from './image-history';
 import { resolveImageDigest } from './image-ports';
 import {
   IMAGE_CHECK_INTERVAL_MS,

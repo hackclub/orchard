@@ -129,6 +129,12 @@ export async function writeImageHistory(
     });
   }
   if (!plan.entry) return { id: active?.id ?? null, changed: plan.changed };
+  const newest = await tx.imageHistory.findFirst({
+    where: { deploymentId },
+    orderBy: { createdAt: 'desc' },
+    select: { createdAt: true }
+  });
+  const at = Math.max(now, (newest?.createdAt.getTime() ?? -Infinity) + 2);
   if (plan.baseline) {
     await tx.imageHistory.create({
       data: {
@@ -137,7 +143,7 @@ export async function writeImageHistory(
         tag: imageTagOf(plan.baseline.image),
         digest: plan.baseline.digest,
         isActive: false,
-        createdAt: new Date(now - 1)
+        createdAt: new Date(at - 1)
       }
     });
   }
@@ -155,7 +161,7 @@ export async function writeImageHistory(
       triggeredById: input.triggeredById,
       buildCompletedAt: new Date(now),
       isActive: true,
-      createdAt: new Date(now)
+      createdAt: new Date(at)
     },
     select: { id: true }
   });
@@ -211,8 +217,7 @@ export async function currentImageDigest(
   if (pinned) return pinned;
   const workload = await readMirroredWorkload(db, row).catch(() => null);
   return (
-    settledDigest(workload) ??
-    (row.imageCheckedRef === row.image ? row.imageRunningDigest : null)
+    settledDigest(workload) ?? (row.imageCheckedRef === row.image ? row.imageRunningDigest : null)
   );
 }
 

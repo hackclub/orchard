@@ -263,7 +263,13 @@ test('an active entry that never learned its digest is filled instead of duplica
   await changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:1.28', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:1.28',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     setImage(db, 'd1', 'nginx:1.28')
   );
   assert.equal(history.length, 2);
@@ -282,7 +288,13 @@ test('the replaced image is still recorded when its digest is unknown', async ()
   await changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:1.28', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:1.28',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     setImage(db, 'd1', 'nginx:1.28')
   );
   const target = pickPreviousImage(history, 'nginx:1.28');
@@ -297,7 +309,13 @@ test('a rollout in progress is not trusted for the replaced digest', async () =>
   await changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:1.28', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:1.28',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     setImage(db, 'd1', 'nginx:1.28')
   );
   assert.equal(history.find((h) => !h.isActive)?.digest, null);
@@ -314,7 +332,13 @@ test('changing to the same image adds no history and no release', async () => {
   const outcome = await changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:1.27.3', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:1.27.3',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     async () => {
       applied++;
     }
@@ -333,7 +357,13 @@ test('the same image on an app with no history becomes its active entry', async 
   await changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:1.27.3', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:1.27.3',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     async () => undefined
   );
   assert.deepEqual(
@@ -360,7 +390,13 @@ test('an image pinned by digest records that digest straight away', async () => 
   await changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:1.29', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:1.29',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     setImage(db, 'd1', 'nginx:1.29')
   );
   assert.equal(history.length, 3);
@@ -413,7 +449,13 @@ test('concurrent changes run one at a time and the last one stays active', async
   const first = changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:b', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:b',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     async (previous) => {
       seen.push(previous.image);
       await gate;
@@ -423,7 +465,13 @@ test('concurrent changes run one at a time and the last one stays active', async
   const second = changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:c', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:c',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     async (previous) => {
       seen.push(previous.image);
       await setImage(db, 'd1', 'nginx:c')();
@@ -452,7 +500,13 @@ test('a change that fails to apply records nothing', async () => {
     changeImage(
       db,
       releases,
-      { deploymentId: 'd1', image: 'nginx:b', triggerType: 'manual', triggeredById: null, reason: 'x' },
+      {
+        deploymentId: 'd1',
+        image: 'nginx:b',
+        triggerType: 'manual',
+        triggeredById: null,
+        reason: 'x'
+      },
       async () => {
         throw new Error('apiserver said no');
       }
@@ -470,7 +524,13 @@ test('a change that applied still succeeds when its history cannot be written', 
   const outcome = await changeImage(
     db,
     releases,
-    { deploymentId: 'd1', image: 'nginx:b', triggerType: 'manual', triggeredById: null, reason: 'x' },
+    {
+      deploymentId: 'd1',
+      image: 'nginx:b',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
     setImage(db, 'd1', 'nginx:b')
   );
   assert.equal(outcome.changed, true);
@@ -557,4 +617,40 @@ test('the dashboard image change goes through the shared history path', async ()
   assert.deepEqual(audits, [
     { action: 'deployment.image.updated', meta: { image: ['nginx:1.27.3', 'nginx:latest'] } }
   ]);
+});
+
+test('a new entry sorts after the one it replaces even when the clock runs behind', async () => {
+  const row = deployment();
+  const { db, releases, history } = fakeDb([row]);
+  await changeImage(
+    db,
+    releases,
+    {
+      deploymentId: 'd1',
+      image: 'nginx:1.28',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
+    setImage(db, 'd1', 'nginx:1.28')
+  );
+  const skew = 60 * 60 * 1000;
+  for (const entry of history) entry.createdAt = new Date(entry.createdAt.getTime() + skew);
+  const ahead = Math.max(...history.map((entry) => entry.createdAt.getTime()));
+  await changeImage(
+    db,
+    releases,
+    {
+      deploymentId: 'd1',
+      image: 'nginx:1.29',
+      triggerType: 'manual',
+      triggeredById: null,
+      reason: 'x'
+    },
+    setImage(db, 'd1', 'nginx:1.29')
+  );
+  const [current] = active(history);
+  assert.equal(current.image, 'nginx:1.29');
+  assert.ok(current.createdAt.getTime() > ahead);
+  assert.equal(pickPreviousImage(history, 'nginx:1.29')?.image, 'nginx:1.28');
 });
