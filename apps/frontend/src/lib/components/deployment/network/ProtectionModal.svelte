@@ -193,11 +193,7 @@
 						</Field>
 						{#if secret && current !== 'none'}
 							<Field label="Bypass header" hint="Lets scripts and CI skip sign-in.">
-								<Snippet
-									prompt=""
-									command="x-orchard-protection-bypass: {secret}"
-									label="Copy header"
-								/>
+								<Snippet prompt="" command="X-Access-Token: {secret}" label="Copy header" />
 							</Field>
 						{/if}
 					</div>
