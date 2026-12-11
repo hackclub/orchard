@@ -6132,20 +6132,10 @@ Copyright (C) 2016-2026 by Roman Dvornov
 The rest of LICENSE is word for word the text printed under @jridgewell/gen-mapping 0.3.13.
 
 ================================================================================
-css-what 6.2.2
+css-what 8.1.0
 Ships in: API server
 Project: https://github.com/fb55/css-what
-Source for this version: https://registry.npmjs.org/css-what/-/css-what-6.2.2.tgz
-License: BSD-2-Clause
-
-Copyright (c) Felix Böhm
-The rest of LICENSE is word for word the text printed under cheerio-select 2.1.0.
-
-================================================================================
-css-what 7.0.0
-Ships in: API server
-Project: https://github.com/fb55/css-what
-Source for this version: https://registry.npmjs.org/css-what/-/css-what-7.0.0.tgz
+Source for this version: https://registry.npmjs.org/css-what/-/css-what-8.1.0.tgz
 License: BSD-2-Clause
 
 Copyright (c) Felix Böhm
@@ -8820,10 +8810,10 @@ Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
 The rest of LICENSE is word for word the text printed under @nestjs/common 11.2.3.
 
 ================================================================================
-minimatch 11.0.9
+minimatch 11.0.12
 Ships in: API server
 Project: https://github.com/isaacs/minimatch
-Source for this version: https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz
+Source for this version: https://registry.npmjs.org/minimatch/-/minimatch-11.0.12.tgz
 License: BlueOak-1.0.0
 
 # Blue Oak Model License
