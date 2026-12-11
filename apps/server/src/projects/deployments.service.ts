@@ -2368,6 +2368,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     const desiredReplicas = stopped ? Math.max(1, deployment.replicas) : replicas;
     const currentReplicas = deployment.stopped ? 0 : deployment.replicas;
     const delta = (stopped ? 0 : desiredReplicas) - currentReplicas;
+    if (delta > 0) await this.assertDeviceRoomForReplicas(deployment, desiredReplicas);
     if (delta > 0) {
       const perPod = await this.quotasService.resolvePodResources(
         deployment.projectId,
@@ -2579,6 +2580,9 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     await this.authz.requireProjectEdit(deployment.project.id, user.id, 'start deployments');
 
     const replicas = Math.max(1, deployment.replicas);
+    if (deployment.stopped || deployment.replicas < 1) {
+      await this.assertDeviceRoomForReplicas(deployment, replicas);
+    }
     const pending = (deployment.pendingPush as unknown as PendingPush | null) ?? null;
     if (deployment.stopped && (pending || opts?.build) && deployment.githubRepo) {
       await this.prisma.deployment.update({
@@ -6741,6 +6745,18 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     } catch (error) {
       throw new BadRequestException((error as Error).message);
     }
+  }
+
+  private async assertDeviceRoomForReplicas(
+    deployment: { name: string; namespace: string; devices: unknown },
+    replicas: number
+  ) {
+    if (Object.keys(storedDevices(deployment.devices)).length === 0) return;
+    await this.k8sWorkload.assertDeviceRoomForReplicas(
+      deployment.name,
+      deployment.namespace,
+      replicas
+    );
   }
 
   async updateDeploymentDevices(deploymentId: string, input: unknown, userId?: string) {

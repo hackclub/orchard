@@ -408,11 +408,20 @@ export function deviceRoom(input: {
   return room;
 }
 
+export type DeviceDemandAction = 'attach' | 'create' | 'scale';
+
+const SHORTFALL_OUTCOME: Record<DeviceDemandAction, string> = {
+  attach: 'attaching it would stop the app and leave it waiting',
+  create: 'the app would wait for one and never start',
+  scale: 'the app would wait for one and never start'
+};
+
 export function deviceShortfallMessage(
   devices: DeviceRequest,
   replicas: number,
   room: number,
-  classes: DeviceClass[] = deviceClasses()
+  classes: DeviceClass[] = deviceClasses(),
+  action: DeviceDemandAction = 'attach'
 ): string {
   const ask = Object.entries(devices)
     .filter(([, count]) => count > 0)
@@ -423,7 +432,8 @@ export function deviceShortfallMessage(
     .join(' and ');
   const fix = 'Free a device or add a node with one, then try again.';
   if (replicas <= 1 || room === 0) {
-    return `No node this app can run on has ${ask} free, so attaching it would stop the app and leave it waiting. ${fix}`;
+    return `No node this app can run on has ${ask} free, so ${SHORTFALL_OUTCOME[action]}. ${fix}`;
   }
-  return `This app runs ${replicas} replicas and each needs ${ask}, but the nodes it can run on only have room for ${room}. Lower the replicas, or ${fix.charAt(0).toLowerCase()}${fix.slice(1)}`;
+  const runs = action === 'attach' ? 'runs' : 'would run';
+  return `This app ${runs} ${replicas} replicas and each needs ${ask}, but the nodes it can run on only have room for ${room}. Lower the replicas, or ${fix.charAt(0).toLowerCase()}${fix.slice(1)}`;
 }

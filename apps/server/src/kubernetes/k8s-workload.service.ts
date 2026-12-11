@@ -49,6 +49,7 @@ import {
   swapDeviceTolerations,
   withDeviceTolerations,
   withDevices,
+  type DeviceDemandAction,
   type DeviceRequest
 } from './devices';
 import {
@@ -915,6 +916,23 @@ export class K8sWorkloadService {
       throw new BadRequestException('Image is required');
     }
 
+    const devices = options.devices ?? {};
+    const placement = buildPlacement({
+      allowedNodes: options.allowedNodes,
+      deniedNodes: options.deniedNodes,
+      pool: options.pool,
+      override: options.placementOverride
+    });
+    const affinity = pinToBuildArch(placement.affinity, cleanImage) ?? null;
+    await this.assertDeviceRoomToCreate({
+      name: cleanName,
+      namespace: cleanNamespace,
+      replicas,
+      devices,
+      affinity,
+      tolerations: placement.tolerations
+    });
+
     // Split env into inline (normal) and k8s-Secret-backed (secret) entries.
     // Secret values never appear inline in the pod spec: they're referenced
     // via secretKeyRef into a per-deployment Secret.
@@ -1003,7 +1021,6 @@ export class K8sWorkloadService {
       if (options.resources) {
         container.resources = containerResources(options.resources);
       }
-      const devices = options.devices ?? {};
       container.resources = withDevices(container.resources, deviceQuantities(devices));
 
       if (options.healthCheck?.enabled) {
@@ -1012,14 +1029,6 @@ export class K8sWorkloadService {
         if (probes.readiness) container.readinessProbe = probes.readiness;
         if (probes.startup) container.startupProbe = probes.startup;
       }
-
-      const placement = buildPlacement({
-        allowedNodes: options.allowedNodes,
-        deniedNodes: options.deniedNodes,
-        pool: options.pool,
-        override: options.placementOverride
-      });
-      const affinity = pinToBuildArch(placement.affinity, cleanImage) ?? null;
 
       // PVC volumes can't be held by two pods at once on most CSI drivers
       // (ReadWriteOnce), so a rolling cutover would deadlock waiting for the
@@ -2536,28 +2545,93 @@ export class K8sWorkloadService {
   private async assertDeviceRoom(
     deployment: k8s.V1Deployment,
     devices: DeviceRequest,
-    live: DeviceRequest,
-    pod: { tolerations: k8s.V1Toleration[]; runtimeClassName?: string | null }
+    pod: { tolerations: k8s.V1Toleration[]; runtimeClassName?: string | null },
+    action: DeviceDemandAction
   ) {
-    const adding = Object.entries(devices).some(
-      ([resource, count]) => count > (live[resource] ?? 0)
-    );
     const replicas = deployment.spec?.replicas ?? 1;
-    if (!adding || replicas <= 0) return;
+    if (replicas <= 0 || Object.keys(devices).length === 0) return;
     let room: number;
     try {
       room = await this.deviceRoomFor(deployment, devices, pod);
     } catch (error) {
       this.logger.warn(
-        `Could not check device capacity for ${deployment.metadata?.name}, attaching anyway: ${(error as Error)?.message ?? error}`
+        `Could not check device capacity for ${deployment.metadata?.name} (${action}), going ahead without it: ${(error as Error)?.message ?? error}`
       );
       return;
     }
     if (room >= replicas) return;
     throw new ConflictException({
       error: 'No room for this device',
-      message: deviceShortfallMessage(devices, replicas, room)
+      message: deviceShortfallMessage(devices, replicas, room, undefined, action)
     });
+  }
+
+  private async assertDeviceRoomToCreate(input: {
+    name: string;
+    namespace: string;
+    replicas: number;
+    devices: DeviceRequest;
+    affinity: k8s.V1Affinity | null;
+    tolerations: k8s.V1Toleration[] | undefined;
+  }) {
+    const resources = Object.keys(input.devices);
+    if (resources.length === 0) return;
+    let runtimeClassName: string | undefined;
+    try {
+      runtimeClassName = deviceRuntimeClassName(resources);
+    } catch (error) {
+      throw new BadRequestException({
+        error: 'Failed to create deployment',
+        message: (error as Error).message
+      });
+    }
+    await this.assertDeviceRoom(
+      {
+        metadata: { name: input.name, namespace: input.namespace },
+        spec: {
+          replicas: input.replicas,
+          selector: { matchLabels: { 'app.kubernetes.io/name': input.name } },
+          template: { spec: { affinity: input.affinity ?? undefined, containers: [] } }
+        }
+      },
+      input.devices,
+      {
+        tolerations: withDeviceTolerations(input.tolerations, resources) ?? [],
+        runtimeClassName
+      },
+      'create'
+    );
+  }
+
+  async assertDeviceRoomForReplicas(deploymentName: string, namespace: string, replicas: number) {
+    const cleanName = String(deploymentName).trim();
+    const cleanNamespace = String(namespace).trim();
+    let live: k8s.V1Deployment;
+    try {
+      this.ensureKubeConfig();
+      live = (
+        await this.kc!.makeApiClient(k8s.AppsV1Api).readNamespacedDeployment(
+          cleanName,
+          cleanNamespace
+        )
+      ).body;
+    } catch (error) {
+      if ((error as any)?.response?.statusCode !== 404) {
+        this.logger.warn(
+          `Could not read ${cleanNamespace}/${cleanName} to check device capacity, scaling anyway: ${(error as Error)?.message ?? error}`
+        );
+      }
+      return;
+    }
+    if (!live.spec || replicas <= (live.spec.replicas ?? 1)) return;
+    const podSpec = live.spec.template?.spec;
+    const container = podSpec?.containers?.find((c) => c.name === cleanName);
+    await this.assertDeviceRoom(
+      { ...live, spec: { ...live.spec, replicas } },
+      storedDevices(liveDeviceQuantities(container?.resources)),
+      { tolerations: podSpec?.tolerations ?? [], runtimeClassName: podSpec?.runtimeClassName },
+      'scale'
+    );
   }
 
   private async deviceRoomFor(
@@ -2626,13 +2700,21 @@ export class K8sWorkloadService {
         Object.keys(liveDevices),
         Object.keys(devices)
       );
-      await this.assertDeviceRoom(live.body, devices, storedDevices(liveDevices), {
-        tolerations,
-        runtimeClassName:
-          'runtimeClassName' in runtimeClassPatch
-            ? runtimeClassPatch.runtimeClassName
-            : podSpec?.runtimeClassName
-      });
+      const held = storedDevices(liveDevices);
+      if (Object.entries(devices).some(([resource, count]) => count > (held[resource] ?? 0))) {
+        await this.assertDeviceRoom(
+          live.body,
+          devices,
+          {
+            tolerations,
+            runtimeClassName:
+              'runtimeClassName' in runtimeClassPatch
+                ? runtimeClassPatch.runtimeClassName
+                : podSpec?.runtimeClassName
+          },
+          'attach'
+        );
+      }
       const tolerationsChanged = !isDeepStrictEqual(tolerations, podSpec?.tolerations ?? []);
       const patch = {
         spec: {

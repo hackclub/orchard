@@ -432,6 +432,7 @@ test(
     );
     const service = Object.create(K8sWorkloadService.prototype) as any;
     service.kubernetes = { kc: { makeApiClient: () => api }, ensureKubeConfig: () => undefined };
+    service.logger = { warn: () => undefined };
     service.upsertEnvSecret = async () => undefined;
     await service.createDeployment({
       namespace: 'project',
@@ -838,25 +839,32 @@ function attachWorkload(options: {
   replicas?: number;
   tolerations?: any[];
   failList?: boolean;
+  failRead?: boolean;
+  gpus?: number;
 }) {
   const patches: any[] = [];
   const api = {
-    readNamespacedDeployment: async () => ({
-      body: {
-        metadata: { name: 'web', namespace: 'project' },
-        spec: {
-          replicas: options.replicas ?? 1,
-          selector: { matchLabels: { app: 'web' } },
-          strategy: { type: 'RollingUpdate' },
-          template: {
-            spec: {
-              tolerations: options.tolerations,
-              containers: [{ name: 'web', resources: { limits: { cpu: '1' } } }]
+    readNamespacedDeployment: async () => {
+      if (options.failRead) throw new Error('connection reset');
+      const limits: Record<string, string> = { cpu: '1' };
+      if (options.gpus) limits['nvidia.com/gpu'] = String(options.gpus);
+      return {
+        body: {
+          metadata: { name: 'web', namespace: 'project' },
+          spec: {
+            replicas: options.replicas ?? 1,
+            selector: { matchLabels: { app: 'web' } },
+            strategy: { type: 'RollingUpdate' },
+            template: {
+              spec: {
+                tolerations: options.tolerations,
+                containers: [{ name: 'web', resources: { limits } }]
+              }
             }
           }
         }
-      }
-    }),
+      };
+    },
     listNode: async () => {
       if (options.failList) throw new Error('connection reset');
       return { body: { items: options.nodes } };
@@ -935,5 +943,77 @@ test(
     const { service, patches } = attachWorkload({ nodes: [], replicas: 0 });
     await service.updateDeploymentDevices('web', 'project', { 'nvidia.com/gpu': 1 });
     assert.equal(patches.length, 1);
+  })
+);
+
+test(
+  'creating an app with a GPU and none free is refused before anything is applied',
+  withDeviceEnv(async () => {
+    const { service } = attachWorkload({
+      nodes: [gpuNode('gpu-1', 1)],
+      pods: [gpuPod('gpu-1', 1)]
+    });
+    await assert.rejects(
+      service.assertDeviceRoomToCreate({
+        name: 'web',
+        namespace: 'project',
+        replicas: 1,
+        devices: { 'nvidia.com/gpu': 1 },
+        affinity: null,
+        tolerations: undefined
+      }),
+      (e: any) =>
+        e.getStatus() === 409 &&
+        /the app would wait for one and never start/.test(e.getResponse().message)
+    );
+  })
+);
+
+test(
+  'creating an app without devices never reads the nodes',
+  withDeviceEnv(async () => {
+    const { service } = attachWorkload({ nodes: [], failList: true });
+    await service.assertDeviceRoomToCreate({
+      name: 'web',
+      namespace: 'project',
+      replicas: 3,
+      devices: {},
+      affinity: null,
+      tolerations: undefined
+    });
+  })
+);
+
+test(
+  'scaling a GPU app up past the free GPUs is refused, counting what it already holds',
+  withDeviceEnv(async () => {
+    const { service } = attachWorkload({
+      nodes: [gpuNode('gpu-1', 2)],
+      pods: [gpuPod('gpu-1', 1, { namespace: 'project', labels: { app: 'web' } })],
+      replicas: 1,
+      gpus: 1
+    });
+    await service.assertDeviceRoomForReplicas('web', 'project', 2);
+    await assert.rejects(
+      service.assertDeviceRoomForReplicas('web', 'project', 3),
+      (e: any) => e.getStatus() === 409 && /would run 3 replicas/.test(e.getResponse().message)
+    );
+  })
+);
+
+test(
+  'scaling down or staying put never checks capacity',
+  withDeviceEnv(async () => {
+    const { service } = attachWorkload({ nodes: [], failList: true, replicas: 3, gpus: 1 });
+    await service.assertDeviceRoomForReplicas('web', 'project', 3);
+    await service.assertDeviceRoomForReplicas('web', 'project', 1);
+  })
+);
+
+test(
+  'a scale whose deployment cannot be read goes ahead',
+  withDeviceEnv(async () => {
+    const { service } = attachWorkload({ nodes: [], failRead: true, gpus: 1 });
+    await service.assertDeviceRoomForReplicas('web', 'project', 5);
   })
 );
