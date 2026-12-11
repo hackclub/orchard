@@ -1807,6 +1807,21 @@ export class DeploymentsController {
     });
   }
 
+  @Patch(':id/notes')
+  async updateDeploymentNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null },
+    @Request() req
+  ) {
+    return this.deployments.updateDeploymentNotes(id, body?.notes, req.user.sub, {
+      email: req.user.email,
+      username: req.user.username,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      imageUrl: req.user.imageUrl
+    });
+  }
+
   @Put(':id/github-repo')
   async updateDeploymentGitHubRepo(
     @Param('id') id: string,

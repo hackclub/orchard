@@ -154,6 +154,7 @@ const AUDIT_TITLES: Record<string, string> = {
   'deployment.created': 'App created',
   'deployment.deleted': 'App deleted',
   'deployment.renamed': 'Renamed',
+  'deployment.notes_updated': 'Notes updated',
   'deployment.env.updated': 'Environment variables updated',
   'deployment.scaled': 'Scaled',
   'deployment.restarted': 'Restarted',

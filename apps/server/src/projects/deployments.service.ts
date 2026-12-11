@@ -190,6 +190,8 @@ function safeDockerfileTarget(raw: string | null | undefined): string | null {
 export const SUPER_BUILDS_UNAVAILABLE =
   "Super builds aren't set up on this instance. Set DEPOT_TOKEN on the server to use them.";
 
+export const DEPLOYMENT_NOTES_MAX = 20000;
+
 @Injectable()
 export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(DeploymentsService.name);
@@ -3230,6 +3232,63 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       targetId: deploymentId,
       targetLabel: trimmed,
       metadata: { displayName: [previousEffective, trimmed] }
+    });
+
+    return this.getDeployment(deploymentId);
+  }
+
+  async updateDeploymentNotes(
+    deploymentId: string,
+    notes: string | null | undefined,
+    clerkId: string,
+    userData?: {
+      email?: string;
+      username?: string;
+      firstName?: string;
+      lastName?: string;
+      imageUrl?: string;
+    }
+  ) {
+    const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
+    if (!user) throw new NotFoundException('User not found');
+
+    const deployment = await this.prisma.deployment.findUnique({
+      where: { id: deploymentId },
+      select: {
+        id: true,
+        name: true,
+        displayName: true,
+        projectId: true,
+        project: { select: { organizationId: true } }
+      }
+    });
+    if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
+
+    await this.authz.requireProjectEdit(deployment.projectId, user.id, 'edit deployment notes');
+
+    if (notes !== null && notes !== undefined && typeof notes !== 'string') {
+      throw new BadRequestException('Notes must be a string');
+    }
+    const trimmed = (notes ?? '').trim();
+    if (trimmed.length > DEPLOYMENT_NOTES_MAX) {
+      throw new BadRequestException(`Notes must be at most ${DEPLOYMENT_NOTES_MAX} characters`);
+    }
+
+    await this.prisma.deployment.update({
+      where: { id: deploymentId },
+      data: { notes: trimmed || null }
+    });
+
+    void this.audit.log({
+      action: 'deployment.notes_updated',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      organizationId: deployment.project.organizationId,
+      projectId: deployment.projectId,
+      deploymentId,
+      targetType: 'deployment',
+      targetId: deploymentId,
+      targetLabel: deployment.displayName ?? deployment.name
     });
 
     return this.getDeployment(deploymentId);

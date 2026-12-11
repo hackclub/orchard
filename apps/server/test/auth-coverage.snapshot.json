@@ -458,6 +458,7 @@
   "PATCH /deployments/:id/image": "authenticated",
   "PATCH /deployments/:id/image-update": "authenticated",
   "PATCH /deployments/:id/name": "authenticated",
+  "PATCH /deployments/:id/notes": "authenticated",
   "PATCH /deployments/:id/placement": "authenticated",
   "PATCH /deployments/:id/pull-policy": "authenticated",
   "PATCH /deployments/:id/resources": "authenticated",
