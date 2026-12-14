@@ -60,6 +60,7 @@ func dbCmd() *cobra.Command {
 		dbRotatePasswordCmd(),
 		dbResourcesCmd(),
 		dbStorageCmd(),
+		notesCmd(notesTarget{noun: "database", path: dbPath}),
 	)
 	return c
 }

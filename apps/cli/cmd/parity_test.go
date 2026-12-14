@@ -148,6 +148,9 @@ var routeCoverage = map[string]string{
 	"POST /deployments/:id/image-update":          "deploy image-update apply",
 	"PATCH /deployments/:id/image-update":         "deploy image-update auto",
 	"PATCH /deployments/:id/devices":              "deploy devices set",
+	"PATCH /deployments/:id/notes":                "deploy notes set",
+	"PATCH /databases/:id/notes":                  "db notes set",
+	"PATCH /jobs/:id/notes":                       "job notes set",
 
 	// databases: post-mortem capture
 	"GET /databases/:id/killed-containers":               "db killed list",
@@ -714,7 +717,6 @@ var routeExclusions = map[string]string{
 	"GET /github/repositories/:owner/:repo/detect":                    "no CLI command yet: repo framework detection preview",
 	"PATCH /observe/deployments/:id/errors/:fingerprint":              "no CLI command yet: error triage state mutations",
 	"PATCH /deployments/:id/name":                                     "no CLI command yet: rename mutations",
-	"PATCH /deployments/:id/notes":                                    "no CLI command yet: notes mutations",
 	"PATCH /databases/:id/name":                                       "no CLI command yet: rename mutations",
 	"PATCH /compose-stacks/:id/name":                                  "no CLI command yet: rename mutations",
 	"PATCH /template-instances/:id/name":                              "no CLI command yet: rename mutations",
