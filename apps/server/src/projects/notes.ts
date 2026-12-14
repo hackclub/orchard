@@ -6,7 +6,7 @@ export function normalizeNotes(input: unknown): string | null {
   if (input !== null && input !== undefined && typeof input !== 'string') {
     throw new BadRequestException('Notes must be a string');
   }
-  const trimmed = (input ?? '').trim();
+  const trimmed = typeof input === 'string' ? input.trim() : '';
   if (trimmed.length > NOTES_MAX) {
     throw new BadRequestException(`Notes must be at most ${NOTES_MAX} characters`);
   }
