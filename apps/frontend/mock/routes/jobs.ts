@@ -67,7 +67,7 @@ export function jobRow(store: Store, j: MockJob, withSteps = false) {
 			finishedAt: r.finishedAt
 		})),
 		nextRunAt: nextRun(j.scheduleCron, j.enabled),
-		...(withSteps ? { steps: j.steps } : {}),
+		...(withSteps ? { steps: j.steps, notes: j.notes ?? null } : {}),
 		createdAt: j.createdAt,
 		updatedAt: j.updatedAt
 	};
@@ -146,6 +146,14 @@ export function jobRoutes(r: Router, { store }: MockContext) {
 		] as const) {
 			if (body?.[key] !== undefined) (j as any)[key] = body[key];
 		}
+		changed(j);
+		return jobRow(store, j, true);
+	});
+	r.patch('/jobs/:id/notes', ({ params, body }) => {
+		const j = store.job(params.id);
+		if (!j) return notFound();
+		const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
+		j.notes = notes || null;
 		changed(j);
 		return jobRow(store, j, true);
 	});

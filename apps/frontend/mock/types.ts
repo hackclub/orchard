@@ -178,6 +178,7 @@ export interface MockBackup {
 
 export interface MockDatabase {
 	id: string;
+	notes?: string | null;
 	projectId: string;
 	environmentId: string;
 	name: string;
@@ -230,6 +231,7 @@ export interface MockJobStep {
 
 export interface MockJob {
 	id: string;
+	notes?: string | null;
 	projectId: string;
 	name: string;
 	description: string | null;

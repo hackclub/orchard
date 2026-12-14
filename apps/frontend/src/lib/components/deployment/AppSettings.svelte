@@ -9,7 +9,7 @@
 	import GitHubSourceCard from './GitHubSourceCard.svelte';
 	import HealthChecks from './HealthChecks.svelte';
 	import ImageSource from './ImageSource.svelte';
-	import NotesCard from './NotesCard.svelte';
+	import NotesCard from '$lib/components/NotesCard.svelte';
 	import ResourcesTab from './ResourcesTab.svelte';
 	import UpdatesCard from './UpdatesCard.svelte';
 	import VolumesTab from './VolumesTab.svelte';
@@ -258,7 +258,7 @@
 			/>
 		{:else if activeSection === 'notes'}
 			<NotesCard
-				deploymentId={deployment.id}
+				endpoint={`/apiv1/deployments/${deployment.id}/notes`}
 				notes={deployment.notes ?? null}
 				onSaved={onDeploymentUpdated}
 			/>
