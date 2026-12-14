@@ -106,3 +106,48 @@ func TestNotesSetRejectsOverLimit(t *testing.T) {
 		t.Errorf("no request expected, got %v", composeCallSigs(*calls))
 	}
 }
+
+func TestNotesSetRejectsTruncatedOrBlankInput(t *testing.T) {
+	srv, calls := composeTestServer(t, map[string]string{})
+	dir := t.TempDir()
+	padded := strings.Repeat(" ", notesMax*4) + "real notes"
+	bigPath := filepath.Join(dir, "big.md")
+	blankPath := filepath.Join(dir, "blank.md")
+	if err := os.WriteFile(bigPath, []byte(padded), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(blankPath, []byte(" \n\t\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	withStdin := func(content string, fn func()) {
+		r, w, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		go func() { io.WriteString(w, content); w.Close() }()
+		orig := os.Stdin
+		os.Stdin = r
+		defer func() { os.Stdin = orig; r.Close() }()
+		fn()
+	}
+	cases := []struct {
+		name  string
+		stdin string
+		args  []string
+	}{
+		{"blank-prefixed file", "", []string{"db", "notes", "set", "db1", "--file", bigPath}},
+		{"blank-prefixed stdin", padded, []string{"job", "notes", "set", "j1", "--file", "-"}},
+		{"whitespace file", "", []string{"deploy", "notes", "set", "d1", "--file", blankPath}},
+		{"whitespace arg", "", []string{"deploy", "notes", "set", "d1", "   "}},
+	}
+	for _, c := range cases {
+		withStdin(c.stdin, func() {
+			if err := runNotes(t, srv.URL, c.args...); err == nil {
+				t.Errorf("%s: expected a usage error", c.name)
+			}
+		})
+	}
+	if len(*calls) != 0 {
+		t.Errorf("no request expected, got %v", composeCallSigs(*calls))
+	}
+}

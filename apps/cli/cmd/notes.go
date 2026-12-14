@@ -97,9 +97,15 @@ func readNotes(args []string, file string, clear bool) (string, error) {
 		if err != nil {
 			return "", err
 		}
+		if len(b) > notesMax*4 {
+			return "", &exitcode.UsageError{Err: fmt.Errorf("notes are limited to %d characters", notesMax)}
+		}
 		text = string(b)
 	default:
 		text = args[1]
+	}
+	if strings.TrimSpace(text) == "" {
+		return "", &exitcode.UsageError{Err: errors.New("notes are empty; use --clear to remove them")}
 	}
 	if utf8.RuneCountInString(strings.TrimSpace(text)) > notesMax {
 		return "", &exitcode.UsageError{Err: fmt.Errorf("notes are limited to %d characters", notesMax)}
