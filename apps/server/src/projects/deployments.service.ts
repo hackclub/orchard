@@ -1,3 +1,4 @@
+import { normalizeNotes } from './notes';
 import { assertOrgCanExposeNodePort, assertOrgCanExposePublicPort } from './public-exposure-quota';
 import {
   assertNotHostReservedPort,
@@ -189,8 +190,6 @@ function safeDockerfileTarget(raw: string | null | undefined): string | null {
 
 export const SUPER_BUILDS_UNAVAILABLE =
   "Super builds aren't set up on this instance. Set DEPOT_TOKEN on the server to use them.";
-
-export const DEPLOYMENT_NOTES_MAX = 20000;
 
 @Injectable()
 export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
@@ -3239,7 +3238,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
   async updateDeploymentNotes(
     deploymentId: string,
-    notes: string | null | undefined,
+    notes: unknown,
     clerkId: string,
     userData?: {
       email?: string;
@@ -3266,17 +3265,11 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(deployment.projectId, user.id, 'edit deployment notes');
 
-    if (notes !== null && notes !== undefined && typeof notes !== 'string') {
-      throw new BadRequestException('Notes must be a string');
-    }
-    const trimmed = (notes ?? '').trim();
-    if (trimmed.length > DEPLOYMENT_NOTES_MAX) {
-      throw new BadRequestException(`Notes must be at most ${DEPLOYMENT_NOTES_MAX} characters`);
-    }
+    const next = normalizeNotes(notes);
 
     await this.prisma.deployment.update({
       where: { id: deploymentId },
-      data: { notes: trimmed || null }
+      data: { notes: next }
     });
 
     void this.audit.log({
