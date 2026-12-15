@@ -148,6 +148,9 @@ var routeCoverage = map[string]string{
 	"POST /deployments/:id/image-update":          "deploy image-update apply",
 	"PATCH /deployments/:id/image-update":         "deploy image-update auto",
 	"PATCH /deployments/:id/devices":              "deploy devices set",
+	"PATCH /deployments/:id/notes":                "deploy notes set",
+	"PATCH /databases/:id/notes":                  "db notes set",
+	"PATCH /jobs/:id/notes":                       "job notes set",
 
 	// databases: post-mortem capture
 	"GET /databases/:id/killed-containers":               "db killed list",

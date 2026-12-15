@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **436 commands** are available.
+override the saved context. **445 commands** are available.
 
 ## alert
 
@@ -967,6 +967,35 @@ orchard db metrics <id>
 | `--start` | int64 | `0` | window start (unix-ms, default end-1h) |
 | `--step` | int64 | `0` | sample step in ms (default 30000) |
 
+### `orchard db notes`
+
+Read or replace the notes on a database
+
+```bash
+orchard db notes
+```
+
+### `orchard db notes get`
+
+Print the notes on a database
+
+```bash
+orchard db notes get <id>
+```
+
+### `orchard db notes set`
+
+Replace the notes on a database
+
+```bash
+orchard db notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
+
 ### `orchard db ops`
 
 Inspect and control restore, fork, undelete, upgrade and restore test operations
@@ -1812,6 +1841,35 @@ Show CPU/memory/network metrics for the last hour
 ```bash
 orchard deploy metrics <id>
 ```
+
+### `orchard deploy notes`
+
+Read or replace the notes on a deployment
+
+```bash
+orchard deploy notes
+```
+
+### `orchard deploy notes get`
+
+Print the notes on a deployment
+
+```bash
+orchard deploy notes get <id>
+```
+
+### `orchard deploy notes set`
+
+Replace the notes on a deployment
+
+```bash
+orchard deploy notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
 
 ### `orchard deploy pods`
 
@@ -2666,6 +2724,35 @@ orchard job list
 ```
 
 Aliases: `ls`
+
+### `orchard job notes`
+
+Read or replace the notes on a job
+
+```bash
+orchard job notes
+```
+
+### `orchard job notes get`
+
+Print the notes on a job
+
+```bash
+orchard job notes get <id>
+```
+
+### `orchard job notes set`
+
+Replace the notes on a job
+
+```bash
+orchard job notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
 
 ### `orchard job pause`
 

@@ -35,6 +35,7 @@ func jobCmd() *cobra.Command {
 		jobStepsCmd(),
 		jobTriggerCmd(),
 		jobRunsCmd(),
+		notesCmd(notesTarget{noun: "job", path: jobPath}),
 	)
 	return c
 }

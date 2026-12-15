@@ -378,6 +378,7 @@ export function deploymentDetail(store: Store, d: MockDeployment) {
 	const svc = service(store, d);
 	return {
 		...deploymentSummary(store, d),
+		notes: d.notes ?? null,
 		projectId: d.projectId,
 		environmentId: d.environmentId,
 		namespace: namespaceOf(store, d),
@@ -1628,6 +1629,15 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 			d.displayName = body?.name ? String(body.name) : null;
 			changed(d);
 			return { displayName: d.displayName };
+		})
+	);
+	r.patch(
+		'/deployments/:id/notes',
+		withDep((d, { body }) => {
+			const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
+			d.notes = notes || null;
+			changed(d);
+			return { notes: d.notes };
 		})
 	);
 	r.put(

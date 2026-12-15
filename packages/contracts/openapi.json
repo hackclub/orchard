@@ -8523,6 +8523,59 @@
         ]
       }
     },
+    "/databases/{id}/notes": {
+      "patch": {
+        "description": "Auth: authenticated",
+        "operationId": "databases_notes_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "PATCH /databases/:id/notes",
+        "tags": [
+          "databases"
+        ]
+      }
+    },
     "/databases/{id}/operations": {
       "get": {
         "description": "Auth: authenticated",
@@ -34817,6 +34870,59 @@
         ]
       }
     },
+    "/deployments/{id}/notes": {
+      "patch": {
+        "description": "Auth: authenticated",
+        "operationId": "deployments_notes_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "PATCH /deployments/:id/notes",
+        "tags": [
+          "deployments"
+        ]
+      }
+    },
     "/deployments/{id}/placement": {
       "patch": {
         "description": "Auth: authenticated",
@@ -54122,6 +54228,59 @@
           }
         ],
         "summary": "Update a job's name, description, schedule, concurrency policy, or enabled state",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/jobs/{id}/notes": {
+      "patch": {
+        "description": "Auth: authenticated",
+        "operationId": "jobs_notes_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "PATCH /jobs/:id/notes",
         "tags": [
           "jobs"
         ]

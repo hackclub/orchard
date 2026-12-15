@@ -1,3 +1,4 @@
+import { normalizeNotes } from '../projects/notes';
 import {
   Injectable,
   BadRequestException,
@@ -209,6 +210,14 @@ export class JobsService {
     return jobs.map((job) => this.serializeJob(job));
   }
 
+  async updateJobNotes(jobId: string, notes: unknown) {
+    const next = normalizeNotes(notes);
+    const job = await this.getJobOrThrow(jobId);
+    await this.prisma.job.update({ where: { id: jobId }, data: { notes: next } });
+    this.emitJobChanged(job.project.organizationId, jobId, job.projectId);
+    return this.getJobDetail(jobId);
+  }
+
   async getJobDetail(jobId: string, opts: { redact?: boolean } = {}) {
     const job = await this.prisma.job.findUnique({
       where: { id: jobId },
@@ -233,6 +242,7 @@ export class JobsService {
     if (!job) throw new NotFoundException(`Job ${jobId} not found`);
     return {
       ...this.serializeJob(job),
+      notes: job.notes ?? null,
       steps: job.steps.map((s) =>
         opts.redact ? this.redactStep(this.serializeStep(s)) : this.serializeStep(s)
       )
@@ -296,7 +306,11 @@ export class JobsService {
     });
 
     this.emitJobChanged(job.project.organizationId, job.id, projectId);
-    return { ...this.serializeJob(job), steps: job.steps.map((s) => this.serializeStep(s)) };
+    return {
+      ...this.serializeJob(job),
+      notes: job.notes ?? null,
+      steps: job.steps.map((s) => this.serializeStep(s))
+    };
   }
 
   async updateJob(jobId: string, input: JobPatchInput) {
@@ -351,6 +365,7 @@ export class JobsService {
     this.emitJobChanged(updated.project.organizationId, jobId, job.projectId);
     return {
       ...this.serializeJob(updated),
+      notes: updated.notes ?? null,
       steps: updated.steps.map((s) => this.serializeStep(s))
     };
   }
@@ -378,6 +393,7 @@ export class JobsService {
     this.emitJobChanged(updated.project.organizationId, jobId, job.projectId);
     return {
       ...this.serializeJob(updated),
+      notes: updated.notes ?? null,
       steps: updated.steps.map((s) => this.serializeStep(s))
     };
   }

@@ -358,6 +358,21 @@ Use it to park a database you are not using without losing it. \`delete_database
   );
 
   server.registerTool(
+    'set_database_notes',
+    {
+      description: `Replace the free-text notes on a database: how it is deployed, who owns it, quirks, runbooks, anything people or agents working on it should know. Read the current notes from \`get_database\` (the \`notes\` field) and send the full new text; an empty string clears them. Up to 20000 characters.`,
+      inputSchema: {
+        databaseId: z.guid().describe('The database UUID'),
+        notes: z.string().max(20000).describe('The full notes text, or an empty string to clear')
+      }
+    },
+    async ({ databaseId, notes }) => {
+      const result = await client.patch(path`/databases/${databaseId}/notes`, { notes });
+      return json(result);
+    }
+  );
+
+  server.registerTool(
     'get_database_query_stats',
     {
       description: `The slowest queries on a database, from \`pg_stat_statements\`: normalised query text, call count, total and mean execution time, rows.

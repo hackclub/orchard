@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NotesCard from '$lib/components/NotesCard.svelte';
 	import '$lib/components/database/database.css';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -306,6 +307,7 @@
 		'parameters',
 		'extensions',
 		'network',
+		'notes',
 		'danger'
 	] as const;
 
@@ -344,7 +346,8 @@
 				{ id: 'general', label: 'General', href: hrefFor('settings', 'general') },
 				{ id: 'resources', label: 'Resources', href: hrefFor('settings', 'resources') },
 				{ id: 'protection', label: 'Protection', href: hrefFor('settings', 'protection') },
-				{ id: 'network', label: 'Public access', href: hrefFor('settings', 'network') }
+				{ id: 'network', label: 'Public access', href: hrefFor('settings', 'network') },
+				{ id: 'notes', label: 'Notes', href: hrefFor('settings', 'notes') }
 			]
 		},
 		{
@@ -1937,6 +1940,14 @@
 									</div>
 								{/if}
 							</SectionCard>
+						{:else if settingsSection === 'notes'}
+							<NotesCard
+								endpoint={`/apiv1/databases/${database.id}/notes`}
+								notes={database.notes ?? null}
+								onSaved={(updated) => {
+									if (database) database.notes = (updated.notes as string | null) ?? null;
+								}}
+							/>
 						{:else if settingsSection === 'danger'}
 							<SectionCard title="Danger zone" tone="danger">
 								<SettingsList>

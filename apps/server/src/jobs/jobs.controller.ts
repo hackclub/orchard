@@ -144,6 +144,26 @@ export class JobsController {
     return updated;
   }
 
+  @Patch('jobs/:id/notes')
+  async updateJobNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null },
+    @Request() req
+  ) {
+    const { job, user } = await this.assertJobEdit(id, req, 'edit job notes');
+    const updated = await this.jobs.updateJobNotes(id, body?.notes);
+    await this.audit.log({
+      action: 'job.notes_updated',
+      actorUserId: user.id,
+      projectId: job.projectId,
+      organizationId: job.project.organizationId,
+      targetType: 'job',
+      targetId: id,
+      targetLabel: updated.name
+    });
+    return updated;
+  }
+
   @Put('jobs/:id/steps')
   async replaceSteps(
     @Param('id') id: string,
