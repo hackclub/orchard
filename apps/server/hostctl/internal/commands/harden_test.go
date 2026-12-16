@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -46,5 +47,41 @@ func TestFirewalldRulesDropNodeExporterAndFlannelOutsideTheTrustedZone(t *testin
 	}
 	if ruleIndex(rules, "--permanent --add-port=80/tcp") >= 0 {
 		t.Fatal("tunnel mode opens no http port")
+	}
+}
+
+func TestZotConfigMapKeepsOnlyTheNewestTagsPerRepository(t *testing.T) {
+	data := zotConfigMap()
+	idx := strings.Index(data, "config.json: |")
+	if idx < 0 {
+		t.Fatalf("no config.json in %q", data)
+	}
+	var cfg struct {
+		Storage struct {
+			GC        bool `json:"gc"`
+			Retention struct {
+				DryRun   bool `json:"dryRun"`
+				Policies []struct {
+					Repositories   []string `json:"repositories"`
+					DeleteUntagged bool     `json:"deleteUntagged"`
+					KeepTags       []struct {
+						MostRecentlyPushedCount int `json:"mostRecentlyPushedCount"`
+					} `json:"keepTags"`
+				} `json:"policies"`
+			} `json:"retention"`
+		} `json:"storage"`
+	}
+	if err := json.Unmarshal([]byte(data[idx+len("config.json: |"):]), &cfg); err != nil {
+		t.Fatalf("zot config is not valid json: %v", err)
+	}
+	policies := cfg.Storage.Retention.Policies
+	if !cfg.Storage.GC || cfg.Storage.Retention.DryRun || len(policies) != 1 {
+		t.Fatalf("expected one live retention policy with gc on, got %+v", cfg.Storage)
+	}
+	if !slices.Equal(policies[0].Repositories, []string{"**"}) || !policies[0].DeleteUntagged {
+		t.Fatalf("policy must cover every repository and drop untagged manifests: %+v", policies[0])
+	}
+	if len(policies[0].KeepTags) != 1 || policies[0].KeepTags[0].MostRecentlyPushedCount != 3 {
+		t.Fatalf("expected the 3 newest tags kept: %+v", policies[0].KeepTags)
 	}
 }
