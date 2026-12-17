@@ -274,8 +274,8 @@ func dbCreateCmd() *cobra.Command {
 	c.Flags().StringVar(&name, "name", "", "database display name (required)")
 	c.Flags().StringVar(&storage, "storage", "", `storage size, e.g. "1Gi" (server default 1Gi)`)
 	c.Flags().StringVar(&restoreFrom, "restore-from", "", "postgres:// URL to seed data from on first boot")
-	c.Flags().IntVar(&cpu, "cpu", 0, "CPU request in millicores (e.g. 500)")
-	c.Flags().StringVar(&memory, "memory", "", `memory request in bytes or with unit (e.g. "512Mi")`)
+	c.Flags().IntVar(&cpu, "cpu", 0, "CPU limit per instance in millicores (e.g. 500)")
+	c.Flags().StringVar(&memory, "memory", "", `memory limit per instance in bytes or with unit (e.g. "512Mi")`)
 	c.Flags().IntVar(&pgMajor, "pg-major", 0, "Postgres major version; choices come from orchard db versions (server default when omitted)")
 	c.Flags().IntVar(&replicas, "replicas", 0, "number of Postgres instances, primary included (server default when omitted)")
 	_ = c.MarkFlagRequired("name")
@@ -760,7 +760,7 @@ func dbPublicDisableCmd() *cobra.Command {
 func dbResourcesCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "resources",
-		Short: "Manage CPU/memory requests",
+		Short: "Manage CPU/memory limits",
 	}
 	c.AddCommand(dbResourcesSetCmd())
 	return c
@@ -771,7 +771,7 @@ func dbResourcesSetCmd() *cobra.Command {
 	var memory string
 	c := &cobra.Command{
 		Use:   "set <id>",
-		Short: "Update CPU/memory requests (restarts the database pod)",
+		Short: "Update CPU/memory limits (requires at least one resource flag; restarts the database when limits are on)",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !cmd.Flags().Changed("cpu") && !cmd.Flags().Changed("memory") {
@@ -807,8 +807,8 @@ func dbResourcesSetCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().IntVar(&cpu, "cpu", 0, "CPU request in millicores (0 clears back to default)")
-	c.Flags().StringVar(&memory, "memory", "", `memory request in bytes or with unit ("512Mi"; 0 clears)`)
+	c.Flags().IntVar(&cpu, "cpu", 0, "CPU limit per instance in millicores (set to 0 or omit to reset to the default)")
+	c.Flags().StringVar(&memory, "memory", "", `memory limit per instance in bytes or with unit ("512Mi"; set to 0 or omit to reset to the default)`)
 	return c
 }
 

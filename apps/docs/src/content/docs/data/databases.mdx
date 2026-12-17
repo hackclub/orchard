@@ -74,9 +74,13 @@ To print the connection details from the CLI, run `orchard db connection <id>`. 
 
 ## Set CPU and memory
 
-Set CPU and memory under **Settings** > **Resources**, or with `orchard db resources set <id>`. Changing them restarts the database.
+Set CPU and memory under **Settings** > **Resources**, or with `orchard db resources set <id> --cpu 500 --memory 512Mi`. Pass `--cpu`, `--memory`, or both. If you leave one out, that limit returns to its default.
 
-Orchard sizes `shared_buffers` and backup compression from the memory limit, and recalculates them when the memory changes. To set `shared_buffers` yourself, refer to [Change Postgres parameters](/data/parameters/#shared-buffers).
+Changing CPU or memory restarts the database unless a superadmin has [turned resource limits off](/operate/resource-limits/). In that case, Orchard saves the values and leaves the running instances unchanged.
+
+With limits on, the CPU value (`cpuRequestMilli` in the API) sets the limit for each instance. Orchard uses `CPU_REQUEST_RATIO` and `CPU_REQUEST_MIN_MILLI` to calculate how much CPU to reserve. For memory, the request equals the limit.
+
+Orchard sizes `shared_buffers` and backup compression from the memory limit, and recalculates them when the memory changes. It keeps any overrides. To set `shared_buffers` yourself, refer to [Change Postgres parameters](/data/parameters/#shared-buffers).
 
 :::caution
 Postgres reserves `shared_buffers` when it starts. If this value is close to the memory limit, connections and backups have no room in the container, and the kernel can kill Postgres.

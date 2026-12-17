@@ -9613,8 +9613,10 @@
           "content": {
             "application/json": {
               "schema": {
+                "description": "Omitting a field or passing null resets it to the default.",
                 "properties": {
                   "cpuRequestMilli": {
+                    "description": "CPU limit per instance in millicores. With limits on, Orchard derives the CPU request from this value.",
                     "exclusiveMinimum": 0,
                     "type": [
                       "integer",
@@ -9622,6 +9624,7 @@
                     ]
                   },
                   "memoryRequestBytes": {
+                    "description": "Memory request and limit per instance in bytes.",
                     "exclusiveMinimum": 0,
                     "type": [
                       "integer",
@@ -9920,7 +9923,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Update CPU and memory requests for a database",
+        "summary": "Update CPU and memory limits for a database",
         "tags": [
           "databases"
         ]
@@ -62814,6 +62817,7 @@
               "schema": {
                 "properties": {
                   "cpuRequestMilli": {
+                    "description": "CPU limit per instance in millicores. With limits on, Orchard derives the CPU request from this value.",
                     "exclusiveMinimum": 0,
                     "type": [
                       "integer",
@@ -62821,6 +62825,7 @@
                     ]
                   },
                   "memoryRequestBytes": {
+                    "description": "Memory request and limit per instance in bytes.",
                     "exclusiveMinimum": 0,
                     "type": [
                       "integer",

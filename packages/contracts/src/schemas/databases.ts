@@ -196,8 +196,20 @@ const createDatabaseRequest = z.object({
     .string()
     .optional()
     .describe('Optional postgres:// URL to migrate data from on first boot.'),
-  cpuRequestMilli: z.number().int().positive().nullish(),
-  memoryRequestBytes: z.number().int().positive().nullish(),
+  cpuRequestMilli: z
+    .number()
+    .int()
+    .positive()
+    .nullish()
+    .describe(
+      'CPU limit per instance in millicores. With limits on, Orchard derives the CPU request from this value.'
+    ),
+  memoryRequestBytes: z
+    .number()
+    .int()
+    .positive()
+    .nullish()
+    .describe('Memory request and limit per instance in bytes.'),
   templateInstanceId: z.string().optional()
 });
 
@@ -237,12 +249,11 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     response: provisioningSchema
   },
   'PATCH /databases/:id/resources': {
-    summary: 'Update CPU and memory requests for a database',
+    summary: 'Update CPU and memory limits for a database',
     scope: 'deploy',
-    request: z.object({
-      cpuRequestMilli: z.number().int().positive().nullish(),
-      memoryRequestBytes: z.number().int().positive().nullish()
-    }),
+    request: createDatabaseRequest
+      .pick({ cpuRequestMilli: true, memoryRequestBytes: true })
+      .describe('Omitting a field or passing null resets it to the default.'),
     response: databaseSchema
   },
   'PATCH /databases/:id/storage': {
