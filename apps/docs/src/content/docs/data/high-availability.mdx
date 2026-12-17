@@ -7,7 +7,7 @@ sidebar:
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-A database with one instance has no failover: if its node fails, the database is down until the instance comes back. Standby instances keep a copy of the primary, so one of them can take over when the primary fails. To configure high availability, add a standby, then choose a replication mode that sets how much data a failover can lose.
+A database with one instance has no failover: if its node fails, the database is down until the instance comes back. Standby instances keep a copy of the primary, so one of them can take over when the primary fails. To configure high availability, add a standby, then choose a replication mode.
 
 ## Prerequisites
 
@@ -26,13 +26,15 @@ The **Instances** list shows each instance as **Primary** or **Standby**, with i
 
 ## Choose a replication mode
 
-The replication mode controls when Postgres treats a write as saved.
+The replication mode controls when Postgres treats a write as saved. With `synchronous_commit` set to its default, `on`, Orchard uses the following rules:
 
 | Mode          | Behavior                                                                   | Needs a standby |
 | ------------- | -------------------------------------------------------------------------- | --------------- |
 | **Async**     | A failover can lose the last moments of writes.                            | No              |
 | **Preferred** | Each commit waits for a standby while one is healthy.                      | Yes             |
-| **Required**  | No acknowledged write is lost, but writes stop if no standby is reachable. | Yes             |
+| **Required**  | Each commit waits for a standby. If no standby is reachable, writes block. | Yes             |
+
+Transactions that set `synchronous_commit` to `off` or `local` don't wait for a standby, even with **Required**.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -56,6 +58,30 @@ orchard db replication get <dbId>
 
 </TabItem>
 </Tabs>
+
+## Run instances on different nodes
+
+Pod anti-affinity controls whether instances of the same database can share a node. Setting a rule in Orchard turns on pod anti-affinity and sets the topology key to `kubernetes.io/hostname`.
+
+1. Open the database.
+2. Go to **Settings** > **High availability**.
+3. Under **Pod anti-affinity**, select **Preferred** to use different nodes when possible or **Required** to require a separate node for each instance. Orchard saves the change immediately.
+
+:::caution
+Changing pod anti-affinity can restart instances. With **Required**, an instance stays **Pending** if no separate node meets its storage and scheduling requirements.
+:::
+
+To require a different node for each instance without changing the replication mode, send the following body to `PATCH /apiv1/databases/:id/replication`:
+
+```json
+{ "podAntiAffinityType": "required" }
+```
+
+To set the replication mode in the same request, include `mode`. If Orchard returns `409 Conflict`, read the settings again with `GET /apiv1/databases/:id/replication` before retrying.
+
+Set `podAntiAffinityType` to `preferred` to use different nodes when possible. When changing only the replication mode, leave it out to keep the current setting.
+
+With MCP, pass the same values and `databaseId` to `set_database_replication`. To check the settings, read `mode` and `affinity` in the response from `get_database_replication`.
 
 ## Remove a standby
 

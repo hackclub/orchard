@@ -2650,9 +2650,9 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     }
   }
 
-  async patchCluster(namespace: string, name: string, patch: any): Promise<void> {
+  async patchCluster(namespace: string, name: string, patch: any): Promise<object> {
     const customApi = (await this.kcIn(namespace)).makeApiClient(k8s.CustomObjectsApi);
-    await customApi.patchNamespacedCustomObject(
+    const { body } = await customApi.patchNamespacedCustomObject(
       this.CNPG_GROUP,
       this.CNPG_VERSION,
       namespace,
@@ -2664,6 +2664,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       undefined,
       { headers: { 'Content-Type': 'application/merge-patch+json' } }
     );
+    return body;
   }
 
   async writeSecret(

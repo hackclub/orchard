@@ -65,6 +65,11 @@ export type ReplicationMode = 'async' | 'preferred' | 'required';
 
 export const REPLICATION_MODES: ReplicationMode[] = ['async', 'preferred', 'required'];
 
+export interface ReplicationRequest {
+  mode?: ReplicationMode;
+  podAntiAffinityType?: 'preferred' | 'required';
+}
+
 export function synchronousSpec(mode: ReplicationMode) {
   if (mode === 'async') return null;
   return { method: 'any', number: 1, dataDurability: mode };
@@ -970,16 +975,28 @@ export class DatabaseRecoveryService {
     const db = await this.prisma.database.findUnique({ where: { id: database.id } });
     if (!db?.namespace || !db.clusterName) throw new NotFoundException('Database not found');
     const cluster = await this.k8sCnpg.readCluster(db.namespace, db.clusterName);
+    return this.replicationView(cluster, db.replicas);
+  }
+
+  private replicationView(cluster: any, replicas: number | null) {
+    const affinity = cluster?.spec?.affinity;
     return {
       mode: replicationModeOf(cluster?.spec?.postgresql?.synchronous),
-      instances: Number(cluster?.spec?.instances ?? db.replicas ?? 1),
-      syncStandbys: cluster?.status?.synchronousReplicas ?? null
+      instances: Number(cluster?.spec?.instances ?? replicas ?? 1),
+      syncStandbys: cluster?.status?.synchronousReplicas ?? null,
+      affinity: cluster
+        ? {
+            enablePodAntiAffinity: affinity?.enablePodAntiAffinity ?? true,
+            podAntiAffinityType: affinity?.podAntiAffinityType ?? 'preferred',
+            topologyKey: affinity?.topologyKey ?? 'kubernetes.io/hostname'
+          }
+        : null
     };
   }
 
   async setReplication(
     databaseId: string,
-    mode: ReplicationMode,
+    body: ReplicationRequest,
     clerkId: string,
     userData?: UserData
   ) {
@@ -988,21 +1005,70 @@ export class DatabaseRecoveryService {
       clerkId,
       userData
     );
-    if (!REPLICATION_MODES.includes(mode))
+    const { podAntiAffinityType } = body;
+    if (body.mode !== undefined && !REPLICATION_MODES.includes(body.mode))
       throw new BadRequestException('mode must be async, preferred or required');
     if (database.mode !== 'cnpg' || !database.namespace || !database.clusterName) {
       throw new BadRequestException('Replication needs a dedicated database');
     }
-    if (mode !== 'async' && (database.replicas ?? 1) < 2) {
+    const spec: Record<string, unknown> = {};
+    const patch: Record<string, unknown> = { spec };
+    let currentMode: ReplicationMode | undefined;
+    let instances = database.replicas ?? 1;
+    if (podAntiAffinityType !== undefined) {
+      if (!['preferred', 'required'].includes(podAntiAffinityType)) {
+        throw new BadRequestException('podAntiAffinityType must be preferred or required');
+      }
+      spec.affinity = {
+        enablePodAntiAffinity: true,
+        podAntiAffinityType,
+        topologyKey: 'kubernetes.io/hostname'
+      };
+      const current = await this.k8sCnpg.readCluster(database.namespace, database.clusterName);
+      const resourceVersion = current?.metadata?.resourceVersion;
+      if (!resourceVersion) {
+        throw new ConflictException('Reload the database to check its current replication mode.');
+      }
+      currentMode = replicationModeOf(current.spec?.postgresql?.synchronous);
+      instances = current.spec?.instances ?? instances;
+      patch.metadata = { resourceVersion };
+    }
+    const mode = body.mode ?? currentMode;
+    if (mode === undefined) throw new BadRequestException('Pass mode or podAntiAffinityType');
+    if (mode !== 'async' && instances < 2) {
       throw new BadRequestException(
         'Synchronous replication needs at least 2 instances. Add a standby first.'
       );
     }
-    await this.k8sCnpg.patchCluster(database.namespace, database.clusterName, {
-      spec: { postgresql: { synchronous: synchronousSpec(mode) } }
-    });
-    this.auditOp('database.replication.updated', user, database, { mode });
-    return this.replication(databaseId, clerkId, userData);
+    if (mode !== currentMode) {
+      spec.postgresql = { synchronous: synchronousSpec(mode) };
+    }
+    const cluster = await this.k8sCnpg.patchCluster(
+      database.namespace,
+      database.clusterName,
+      patch
+    );
+    const result = this.replicationView(cluster, database.replicas);
+    const { affinity } = result;
+    if (
+      result.mode !== mode ||
+      (podAntiAffinityType !== undefined &&
+        (!affinity?.enablePodAntiAffinity ||
+          affinity.topologyKey !== 'kubernetes.io/hostname' ||
+          affinity.podAntiAffinityType !== podAntiAffinityType))
+    ) {
+      this.auditOp('database.replication.conflict', user, database, {
+        requestedMode: mode,
+        requestedPodAntiAffinityType: podAntiAffinityType,
+        mode: result.mode,
+        ...affinity
+      });
+      throw new ConflictException(
+        'CloudNativePG did not apply all replication settings. Reload the database to check which changes took effect.'
+      );
+    }
+    this.auditOp('database.replication.updated', user, database, { mode, podAntiAffinityType });
+    return result;
   }
 
   async listRoles(databaseId: string, clerkId: string, userData?: UserData) {
