@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.104.1](https://github.com/hackclub/orchard/compare/server/v2.104.0...server/v2.104.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **server:** member clusters never inherit home settings ([89ec756](https://github.com/hackclub/orchard/commit/89ec756fcf0889898d0e64eb0c1b134c4f4520d4))
+
 ## [2.104.0](https://github.com/hackclub/orchard/compare/server/v2.103.0...server/v2.104.0) (2026-12-17)
 
 
