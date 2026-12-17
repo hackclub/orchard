@@ -532,7 +532,7 @@ func dbReplicationSetCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "set <dbId>",
 		Short: "Set the replication mode (preferred and required need at least 2 instances)",
-		Long: `async: the primary doesn't wait for standbys.
+		Long: `async: the primary doesn't wait for standbys. Switching to async turns off failover quorum.
 preferred: the primary waits for a standby when one is up, and carries on alone when none is.
 required: the primary waits for a standby, so commits block when no standby is up.
 

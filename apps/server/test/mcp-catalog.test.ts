@@ -406,7 +406,7 @@ test('database recovery tools hit the recovery routes', async () => {
   });
 });
 
-test('set_database_replication forwards pod anti-affinity only when supplied', async () => {
+test('set_database_replication forwards pod anti-affinity and failover quorum only when supplied', async () => {
   const { tools, calls } = capture();
   const tool = tools.get('set_database_replication')!;
   const schema = z.object(tool.config.inputSchema);
@@ -416,8 +416,10 @@ test('set_database_replication forwards pod anti-affinity only when supplied', a
   assert.equal(calls.length, 0);
   for (const body of [
     { mode: 'async' },
-    { mode: 'required', podAntiAffinityType: 'preferred' },
-    { podAntiAffinityType: 'required' }
+    { podAntiAffinityType: 'required' },
+    { failoverQuorum: false },
+    { mode: 'required', podAntiAffinityType: 'preferred', failoverQuorum: true },
+    { mode: 'preferred', failoverQuorum: false }
   ]) {
     await tool.handler(schema.parse({ databaseId, ...body }));
     assert.deepEqual(calls.at(-1), {

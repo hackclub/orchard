@@ -2,18 +2,21 @@
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
+		ActionRow,
 		Button,
 		EmptyState,
 		RadioGroup,
 		SectionCard,
 		SectionTitle,
-		Skeleton
+		Skeleton,
+		Switch
 	} from '$lib/components/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail } from './types';
 
 	type Replication = {
 		mode: 'async' | 'preferred' | 'required';
+		failoverQuorum: boolean | null;
 		instances: number;
 		affinity: {
 			enablePodAntiAffinity: boolean;
@@ -21,7 +24,7 @@
 			topologyKey: string;
 		} | null;
 	};
-	type Change = { mode?: string; podAntiAffinityType?: string };
+	type Change = { mode?: string; podAntiAffinityType?: string; failoverQuorum?: boolean };
 
 	let {
 		database,
@@ -47,7 +50,9 @@
 		{
 			value: 'async',
 			label: 'Async',
-			description: 'A failover can lose the last moments of writes.'
+			description: replication?.failoverQuorum
+				? 'Turns off failover quorum. A failover can lose the last moments of writes.'
+				: 'A failover can lose the last moments of writes.'
 		},
 		{
 			value: 'preferred',
@@ -105,6 +110,7 @@
 			if (
 				!options.some((option) => option.value === saved.mode) ||
 				(change.mode !== undefined && saved.mode !== change.mode) ||
+				(change.failoverQuorum !== undefined && saved.failoverQuorum !== change.failoverQuorum) ||
 				(change.podAntiAffinityType &&
 					selectedAffinity(saved.affinity) !== change.podAntiAffinityType)
 			) {
@@ -153,6 +159,21 @@
 				<p class="note">
 					This database runs one instance. <a href={resourcesHref}>Add a standby</a> to wait for it.
 				</p>
+			{/if}
+			{#if replication.failoverQuorum != null}
+				<ActionRow
+					label="Failover quorum"
+					hint={replication.mode === 'async'
+						? 'Choose Preferred or Required to enable failover quorum.'
+						: 'Automatic failover waits until CloudNativePG can confirm the standby has all synchronous commits.'}
+				>
+					<Switch
+						label="Failover quorum"
+						checked={pending?.failoverQuorum ?? replication.failoverQuorum}
+						disabled={!!pending || single || replication.mode === 'async'}
+						onchange={(failoverQuorum) => save({ failoverQuorum })}
+					/>
+				</ActionRow>
 			{/if}
 			<SectionTitle title="Pod anti-affinity" />
 			{#if affinity}

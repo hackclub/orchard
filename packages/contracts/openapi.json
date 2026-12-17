@@ -9648,6 +9648,13 @@
                         "null"
                       ]
                     },
+                    "failoverQuorum": {
+                      "description": "Whether automatic failover requires a quorum. Null if the cluster is missing.",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "instances": {
                       "exclusiveMinimum": 0,
                       "type": "integer"
@@ -9672,6 +9679,7 @@
                   },
                   "required": [
                     "mode",
+                    "failoverQuorum",
                     "instances",
                     "syncStandbys",
                     "affinity"
@@ -9691,7 +9699,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Get the replication mode and pod anti-affinity settings",
+        "summary": "Get the replication mode, failover quorum and pod anti-affinity settings",
         "tags": [
           "databases"
         ]
@@ -9723,9 +9731,32 @@
                     "required": [
                       "podAntiAffinityType"
                     ]
+                  },
+                  {
+                    "required": [
+                      "failoverQuorum"
+                    ]
                   }
                 ],
+                "not": {
+                  "properties": {
+                    "failoverQuorum": {
+                      "const": true
+                    },
+                    "mode": {
+                      "const": "async"
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "failoverQuorum"
+                  ]
+                },
                 "properties": {
+                  "failoverQuorum": {
+                    "description": "Require a quorum before automatic failover (CloudNativePG 1.28 or later). Omit to keep the setting in preferred or required mode. Async turns it off.",
+                    "type": "boolean"
+                  },
                   "mode": {
                     "description": "Replication mode to set. Omit to keep the current mode.",
                     "enum": [
@@ -9778,6 +9809,13 @@
                         "null"
                       ]
                     },
+                    "failoverQuorum": {
+                      "description": "Whether automatic failover requires a quorum. Null if the cluster is missing.",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "instances": {
                       "exclusiveMinimum": 0,
                       "type": "integer"
@@ -9802,6 +9840,7 @@
                   },
                   "required": [
                     "mode",
+                    "failoverQuorum",
                     "instances",
                     "syncStandbys",
                     "affinity"
@@ -9821,7 +9860,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Set the replication mode or configure pod anti-affinity",
+        "summary": "Set the replication mode, failover quorum or pod anti-affinity",
         "tags": [
           "databases"
         ]

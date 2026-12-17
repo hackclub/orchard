@@ -68,11 +68,17 @@ export const REPLICATION_MODES: ReplicationMode[] = ['async', 'preferred', 'requ
 export interface ReplicationRequest {
   mode?: ReplicationMode;
   podAntiAffinityType?: 'preferred' | 'required';
+  failoverQuorum?: boolean;
 }
 
-export function synchronousSpec(mode: ReplicationMode) {
+export function synchronousSpec(mode: ReplicationMode, failoverQuorum?: boolean) {
   if (mode === 'async') return null;
-  return { method: 'any', number: 1, dataDurability: mode };
+  return {
+    method: 'any',
+    number: 1,
+    dataDurability: mode,
+    ...(failoverQuorum === undefined ? {} : { failoverQuorum })
+  };
 }
 
 export function replicationModeOf(synchronous: any): ReplicationMode {
@@ -980,8 +986,10 @@ export class DatabaseRecoveryService {
 
   private replicationView(cluster: any, replicas: number | null) {
     const affinity = cluster?.spec?.affinity;
+    const synchronous = cluster?.spec?.postgresql?.synchronous;
     return {
-      mode: replicationModeOf(cluster?.spec?.postgresql?.synchronous),
+      mode: replicationModeOf(synchronous),
+      failoverQuorum: cluster ? (synchronous?.failoverQuorum ?? false) : null,
       instances: Number(cluster?.spec?.instances ?? replicas ?? 1),
       syncStandbys: cluster?.status?.synchronousReplicas ?? null,
       affinity: cluster
@@ -1005,12 +1013,21 @@ export class DatabaseRecoveryService {
       clerkId,
       userData
     );
-    const { podAntiAffinityType } = body;
-    if (body.mode !== undefined && !REPLICATION_MODES.includes(body.mode))
-      throw new BadRequestException('mode must be async, preferred or required');
+    const { podAntiAffinityType, failoverQuorum } = body;
     if (database.mode !== 'cnpg' || !database.namespace || !database.clusterName) {
       throw new BadRequestException('Replication needs a dedicated database');
     }
+    if (failoverQuorum !== undefined && typeof failoverQuorum !== 'boolean') {
+      throw new BadRequestException('failoverQuorum must be a boolean');
+    }
+    const validateMode = (mode: ReplicationMode) => {
+      if (!REPLICATION_MODES.includes(mode))
+        throw new BadRequestException('mode must be async, preferred or required');
+      if (mode === 'async' && failoverQuorum) {
+        throw new BadRequestException('failoverQuorum needs preferred or required replication');
+      }
+    };
+    if (body.mode !== undefined) validateMode(body.mode);
     const spec: Record<string, unknown> = {};
     const patch: Record<string, unknown> = { spec };
     let currentMode: ReplicationMode | undefined;
@@ -1024,6 +1041,8 @@ export class DatabaseRecoveryService {
         podAntiAffinityType,
         topologyKey: 'kubernetes.io/hostname'
       };
+    }
+    if (podAntiAffinityType !== undefined || failoverQuorum !== undefined) {
       const current = await this.k8sCnpg.readCluster(database.namespace, database.clusterName);
       const resourceVersion = current?.metadata?.resourceVersion;
       if (!resourceVersion) {
@@ -1031,17 +1050,22 @@ export class DatabaseRecoveryService {
       }
       currentMode = replicationModeOf(current.spec?.postgresql?.synchronous);
       instances = current.spec?.instances ?? instances;
+      if (body.mode === undefined) validateMode(currentMode);
       patch.metadata = { resourceVersion };
     }
     const mode = body.mode ?? currentMode;
-    if (mode === undefined) throw new BadRequestException('Pass mode or podAntiAffinityType');
+    if (mode === undefined) {
+      throw new BadRequestException('Pass mode, podAntiAffinityType or failoverQuorum');
+    }
     if (mode !== 'async' && instances < 2) {
       throw new BadRequestException(
         'Synchronous replication needs at least 2 instances. Add a standby first.'
       );
     }
     if (mode !== currentMode) {
-      spec.postgresql = { synchronous: synchronousSpec(mode) };
+      spec.postgresql = { synchronous: synchronousSpec(mode, failoverQuorum) };
+    } else if (failoverQuorum !== undefined && mode !== 'async') {
+      spec.postgresql = { synchronous: { failoverQuorum } };
     }
     const cluster = await this.k8sCnpg.patchCluster(
       database.namespace,
@@ -1050,8 +1074,10 @@ export class DatabaseRecoveryService {
     );
     const result = this.replicationView(cluster, database.replicas);
     const { affinity } = result;
+    const quorumMismatch = failoverQuorum !== undefined && result.failoverQuorum !== failoverQuorum;
     if (
       result.mode !== mode ||
+      quorumMismatch ||
       (podAntiAffinityType !== undefined &&
         (!affinity?.enablePodAntiAffinity ||
           affinity.topologyKey !== 'kubernetes.io/hostname' ||
@@ -1060,14 +1086,22 @@ export class DatabaseRecoveryService {
       this.auditOp('database.replication.conflict', user, database, {
         requestedMode: mode,
         requestedPodAntiAffinityType: podAntiAffinityType,
+        requestedFailoverQuorum: failoverQuorum,
         mode: result.mode,
+        failoverQuorum: result.failoverQuorum,
         ...affinity
       });
       throw new ConflictException(
-        'CloudNativePG did not apply all replication settings. Reload the database to check which changes took effect.'
+        quorumMismatch
+          ? 'CloudNativePG did not apply failoverQuorum. Check the operator version and cluster annotations. Other replication settings may have changed.'
+          : 'CloudNativePG did not apply all replication settings. Reload the database to check which changes took effect.'
       );
     }
-    this.auditOp('database.replication.updated', user, database, { mode, podAntiAffinityType });
+    this.auditOp('database.replication.updated', user, database, {
+      mode,
+      podAntiAffinityType,
+      failoverQuorum
+    });
     return result;
   }
 

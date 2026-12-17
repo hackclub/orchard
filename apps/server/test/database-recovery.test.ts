@@ -668,16 +668,112 @@ test('ignored placement records the requested rule and actual topology as a conf
 
 test('replication uses CNPG defaults only when the cluster exists', async () => {
   const h = replicationHarness();
-  assert.deepEqual((await h.read()).affinity, {
+  const defaults = await h.read();
+  assert.equal(defaults.failoverQuorum, false);
+  assert.deepEqual(defaults.affinity, {
     enablePodAntiAffinity: true,
     podAntiAffinityType: 'preferred',
     topologyKey: 'kubernetes.io/hostname'
   });
-  assert.equal((await replicationHarness(null).read()).affinity, null);
+  const missing = await replicationHarness(null).read();
+  assert.equal(missing.affinity, null);
+  assert.equal(missing.failoverQuorum, null);
   h.service.k8sCnpg.readCluster = async () => {
     throw new Error('read failed');
   };
   await assert.rejects(h.read(), /read failed/);
+});
+
+test('failover quorum can be enabled or disabled with synchronous replication', async () => {
+  for (const failoverQuorum of [true, false]) {
+    const mode = failoverQuorum ? 'required' : 'preferred';
+    const synchronous = { method: 'any', number: 1, dataDurability: mode, failoverQuorum };
+    const h = replicationHarness({ spec: { postgresql: { synchronous } } }, { spec: {} });
+    const result = await h.save({ mode, failoverQuorum });
+    assert.deepEqual(h.patches, [
+      { metadata: { resourceVersion: '42' }, spec: { postgresql: { synchronous } } }
+    ]);
+    assert.deepEqual(h.audits, [
+      { action: 'database.replication.updated', metadata: { mode, failoverQuorum } }
+    ]);
+    assert.equal(result.failoverQuorum, failoverQuorum);
+  }
+});
+
+test('changing only failover quorum preserves the standby method and count', async () => {
+  for (const failoverQuorum of [true, false]) {
+    const synchronous = { method: 'any', number: 2, dataDurability: 'required' };
+    const h = replicationHarness(
+      { spec: { postgresql: { synchronous: { ...synchronous, failoverQuorum } } } },
+      { spec: { postgresql: { synchronous: { ...synchronous, failoverQuorum: !failoverQuorum } } } }
+    );
+    const result = await h.save({ failoverQuorum });
+    assert.deepEqual(h.patches, [
+      {
+        metadata: { resourceVersion: '42' },
+        spec: { postgresql: { synchronous: { failoverQuorum } } }
+      }
+    ]);
+    assert.equal(result.failoverQuorum, failoverQuorum);
+    assert.equal(h.audits[0].metadata.failoverQuorum, failoverQuorum);
+  }
+});
+
+test('disabling failover quorum uses the live instance count after scaling up', async () => {
+  const h = replicationHarness(
+    { spec: { instances: 3, postgresql: { synchronous: { number: 1, failoverQuorum: false } } } },
+    { spec: { instances: 3, postgresql: { synchronous: { number: 1, failoverQuorum: true } } } }
+  );
+  h.database.replicas = 1;
+  const result = await h.save({ failoverQuorum: false });
+  assert.equal(result.failoverQuorum, false);
+  assert.equal(result.mode, 'required');
+});
+
+test('enabling quorum alone cannot enable synchronous replication', async () => {
+  const h = replicationHarness();
+  await assert.rejects(h.save({ failoverQuorum: true }), /failoverQuorum/);
+  assert.deepEqual(h.patches, []);
+  assert.deepEqual(h.audits, []);
+});
+
+test('a synchronous mode change leaves failover quorum out of the merge patch', async () => {
+  const synchronous = { method: 'any', number: 1, dataDurability: 'preferred' };
+  const h = replicationHarness({
+    spec: { postgresql: { synchronous: { ...synchronous, failoverQuorum: true } } }
+  });
+  const result = await h.save({ mode: 'preferred' });
+  assert.deepEqual(h.patches, [{ spec: { postgresql: { synchronous } } }]);
+  assert.deepEqual(h.audits, [
+    { action: 'database.replication.updated', metadata: { mode: 'preferred' } }
+  ]);
+  assert.equal(result.failoverQuorum, true);
+});
+
+test('an ignored quorum setting records a conflict and any applied changes', async () => {
+  const h = replicationHarness(
+    {
+      spec: {
+        postgresql: { synchronous: { number: 1 } },
+        affinity: { podAntiAffinityType: 'required' }
+      }
+    },
+    { spec: {} }
+  );
+  await assert.rejects(
+    h.save({ mode: 'required', podAntiAffinityType: 'required', failoverQuorum: true }),
+    {
+      status: 409,
+      message: /failoverQuorum/
+    }
+  );
+  assert.equal(h.audits.length, 1);
+  const [{ action, metadata }] = h.audits;
+  assert.equal(action, 'database.replication.conflict');
+  assert.equal(metadata.requestedFailoverQuorum, true);
+  assert.equal(metadata.failoverQuorum, false);
+  assert.equal(metadata.mode, 'required');
+  assert.equal(metadata.podAntiAffinityType, 'required');
 });
 
 test('invalid replication settings never reach CNPG or the audit log', async () => {
@@ -690,6 +786,10 @@ test('invalid replication settings never reach CNPG or the audit log', async () 
   for (const podAntiAffinityType of [null, 'disabled', 'REQUIRED', false]) {
     await assert.rejects(h.save({ mode: 'required', podAntiAffinityType }), /podAntiAffinityType/);
   }
+  for (const failoverQuorum of [null, 'true', 'false', 0, 1]) {
+    await assert.rejects(h.save({ mode: 'required', failoverQuorum }), /failoverQuorum/);
+  }
+  await assert.rejects(h.save({ mode: 'async', failoverQuorum: true }), /failoverQuorum/);
   h.database.replicas = 1;
   await assert.rejects(h.save({ mode: 'required' }), /at least 2/);
   assert.deepEqual(h.patches, []);

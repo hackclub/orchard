@@ -84,6 +84,7 @@ interface Rec {
 	forkedFromId: string | null;
 	forkedAt: string | null;
 	replication: 'async' | 'preferred' | 'required';
+	failoverQuorum: boolean;
 	podAntiAffinityType: 'preferred' | 'required';
 	users: { name: string; access: 'read' | 'write' }[];
 }
@@ -197,6 +198,7 @@ function rec(db: MockDatabase): Rec {
 			forkedFromId: null,
 			forkedAt: null,
 			replication: 'async',
+			failoverQuorum: false,
 			podAntiAffinityType: 'preferred',
 			users: []
 		};
@@ -1102,9 +1104,10 @@ export function recoveryRoutes(r: Router, { store }: MockContext) {
 	});
 
 	const replicationView = (db: MockDatabase) => {
-		const { replication: mode, podAntiAffinityType } = rec(db);
+		const { replication: mode, podAntiAffinityType, failoverQuorum } = rec(db);
 		return {
 			mode,
+			failoverQuorum,
 			instances: db.instances,
 			syncStandbys: null,
 			affinity: {
@@ -1123,13 +1126,21 @@ export function recoveryRoutes(r: Router, { store }: MockContext) {
 		const db = find(params.id);
 		if (!db) return notFound('Database not found');
 		const settings = rec(db);
-		const { mode = settings.replication, podAntiAffinityType } = body ?? {};
-		if (body?.mode === undefined && podAntiAffinityType === undefined)
-			return reply(400, { message: 'Pass mode or podAntiAffinityType' });
+		const { mode = settings.replication, podAntiAffinityType, failoverQuorum } = body ?? {};
+		if (
+			body?.mode === undefined &&
+			podAntiAffinityType === undefined &&
+			failoverQuorum === undefined
+		)
+			return reply(400, { message: 'Pass mode, podAntiAffinityType or failoverQuorum' });
 		if (mode !== 'async' && mode !== 'preferred' && mode !== 'required')
 			return reply(400, { message: 'mode must be async, preferred or required' });
 		if (mode !== 'async' && db.instances < 2)
 			return reply(400, { message: 'Add a standby first: this needs at least 2 instances' });
+		if (failoverQuorum !== undefined && typeof failoverQuorum !== 'boolean')
+			return reply(400, { message: 'failoverQuorum must be a boolean' });
+		if (mode === 'async' && failoverQuorum)
+			return reply(400, { message: 'failoverQuorum needs preferred or required replication' });
 		if (
 			podAntiAffinityType !== undefined &&
 			podAntiAffinityType !== 'preferred' &&
@@ -1137,6 +1148,8 @@ export function recoveryRoutes(r: Router, { store }: MockContext) {
 		)
 			return reply(400, { message: 'podAntiAffinityType must be preferred or required' });
 		settings.replication = mode;
+		settings.failoverQuorum =
+			mode === 'async' ? false : (failoverQuorum ?? settings.failoverQuorum);
 		if (podAntiAffinityType !== undefined) settings.podAntiAffinityType = podAntiAffinityType;
 		store.emit('database.changed', db.projectId, db.id);
 		return replicationView(db);

@@ -190,6 +190,10 @@ const replicationModeSchema = z.enum(['async', 'preferred', 'required']);
 const replicationResponseSchema = z
   .object({
     mode: replicationModeSchema,
+    failoverQuorum: z
+      .boolean()
+      .nullable()
+      .describe('Whether automatic failover requires a quorum. Null if the cluster is missing.'),
     instances: z.number().int().positive(),
     syncStandbys: z.array(z.string()).nullable(),
     affinity: z
@@ -349,18 +353,24 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     response: z.object({ success: z.boolean(), output: z.string() }).passthrough()
   },
   'GET /databases/:id/replication': {
-    summary: 'Get the replication mode and pod anti-affinity settings',
+    summary: 'Get the replication mode, failover quorum and pod anti-affinity settings',
     scope: 'read',
     response: replicationResponseSchema
   },
   'PATCH /databases/:id/replication': {
-    summary: 'Set the replication mode or configure pod anti-affinity',
+    summary: 'Set the replication mode, failover quorum or pod anti-affinity',
     scope: 'deploy',
     request: z
       .object({
         mode: replicationModeSchema
           .optional()
           .describe('Replication mode to set. Omit to keep the current mode.'),
+        failoverQuorum: z
+          .boolean()
+          .optional()
+          .describe(
+            'Require a quorum before automatic failover (CloudNativePG 1.28 or later). Omit to keep the setting in preferred or required mode. Async turns it off.'
+          ),
         podAntiAffinityType: z
           .enum(['preferred', 'required'])
           .optional()
@@ -369,11 +379,27 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
           )
       })
       .refine(
-        ({ mode, podAntiAffinityType }) => mode !== undefined || podAntiAffinityType !== undefined,
-        'Pass mode or podAntiAffinityType'
+        ({ mode, podAntiAffinityType, failoverQuorum }) =>
+          mode !== undefined || podAntiAffinityType !== undefined || failoverQuorum !== undefined,
+        'Pass mode, podAntiAffinityType or failoverQuorum'
       )
+      .refine(({ mode, failoverQuorum }) => mode !== 'async' || !failoverQuorum, {
+        path: ['failoverQuorum'],
+        message: 'failoverQuorum needs preferred or required replication'
+      })
       .meta({
-        anyOf: [{ required: ['mode'] }, { required: ['podAntiAffinityType'] }]
+        anyOf: [
+          { required: ['mode'] },
+          { required: ['podAntiAffinityType'] },
+          { required: ['failoverQuorum'] }
+        ],
+        not: {
+          required: ['mode', 'failoverQuorum'],
+          properties: {
+            mode: { const: 'async' },
+            failoverQuorum: { const: true }
+          }
+        }
       }),
     response: replicationResponseSchema
   },

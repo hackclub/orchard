@@ -59,6 +59,30 @@ orchard db replication get <dbId>
 </TabItem>
 </Tabs>
 
+## Require a quorum for failover
+
+For example, a database uses **Required** and waits for either of two standbys to acknowledge each write. If the primary and the standby that acknowledged a write fail together, the other standby may still be catching up. Promoting it can lose that write.
+
+Turn on **Failover quorum** to delay automatic failover until CloudNativePG can confirm that the new primary has all synchronous commits. In this example, both standbys must be available for automatic failover.
+
+1. Go to **Settings** > **High availability**.
+2. Select **Preferred** or **Required**.
+3. Turn on **Failover quorum**. This needs CloudNativePG 1.28 or later.
+
+With the API, send the following body to `PATCH /apiv1/databases/:id/replication` to turn on failover quorum for a database that already uses **Preferred** or **Required**:
+
+```json
+{ "failoverQuorum": true }
+```
+
+With MCP, pass the same values and `databaseId` to `set_database_replication`. Set `failoverQuorum` to `false` to turn it off. Leave it out to keep the current setting when switching between **Preferred** and **Required**. Switching to **Async** turns it off.
+
+To set the replication mode and failover quorum together, include `mode` in the same request. Orchard sets `spec.postgresql.synchronous.failoverQuorum` on the CloudNativePG `Cluster`.
+
+The deprecated `alpha.cnpg.io/failoverQuorum` annotation overrides this field. If set to `true`, it can also prevent a switch to **Async**. If the annotation is present, ask your cluster administrator to [move the setting to the native field and remove the annotation](https://cloudnative-pg.io/docs/1.30/failover/#failover-quorum-quorum-based-failover).
+
+If the cluster reports a different quorum setting than you requested, Orchard returns `409 Conflict`. Check the current settings before retrying. Other changes in the request may have taken effect.
+
 ## Run instances on different nodes
 
 Pod anti-affinity controls whether instances of the same database can share a node. Setting a rule in Orchard turns on pod anti-affinity and sets the topology key to `kubernetes.io/hostname`.
