@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.1](https://github.com/hackclub/orchard/compare/frontend/v1.96.0...frontend/v1.96.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **frontend:** show member defaults in cluster settings ([8d8e626](https://github.com/hackclub/orchard/commit/8d8e626314c174aec6a5dda71b671310d2ed7a65))
+
 ## [1.96.0](https://github.com/hackclub/orchard/compare/frontend/v1.95.0...frontend/v1.96.0) (2026-12-17)
 
 
