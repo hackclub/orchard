@@ -30,10 +30,11 @@ const cluster = (opts: {
   }
 });
 
-test('a setting changed with kubectl becomes the stored setting', () => {
-  const plan = planParameterAdoption(cluster({ parameters: { work_mem: '16MB' } }), {});
-  assert.deepEqual(plan?.changed, ['work_mem']);
-  assert.equal(plan?.parameters.work_mem, '16MB');
+test('settings changed with kubectl become the stored settings', () => {
+  const parameters = { work_mem: '16MB', lock_timeout: '5000' };
+  const plan = planParameterAdoption(cluster({ parameters }), {});
+  assert.deepEqual(plan?.changed, ['work_mem', 'lock_timeout']);
+  assert.deepEqual(plan?.parameters, parameters);
 });
 
 test('orchard defaults are not mistaken for user settings', () => {
@@ -109,12 +110,10 @@ test('compression edited in k8s is adopted, but never gzip where it can OOM', ()
   assert.equal(planCompressionAdoption(cluster({ backup: false }), null), null);
 });
 
-test('clearing a setting in orchard removes it from the cluster too', async () => {
+async function settingsHarness(stored: Record<string, string> = {}) {
   const { DatabasesService } = await import('../src/projects/databases.service');
-  const { PG_PARAM_BOUNDS } = await import('../src/kubernetes/pg-params');
-  const patches: Record<string, string | null>[] = [];
-  const service = Object.create(DatabasesService.prototype) as any;
-  service.PG_PARAM_BOUNDS = PG_PARAM_BOUNDS;
+  const calls: unknown[] = [];
+  const service = Object.create(DatabasesService.prototype);
   service.access = {
     assertDatabaseEditor: async () => ({
       database: {
@@ -127,20 +126,104 @@ test('clearing a setting in orchard removes it from the cluster too', async () =
         memoryRequestBytes: null,
         backupCompression: null,
         sharedPreloadLibs: [],
-        pgParameters: { work_mem: '16MB', statement_timeout: '30000' }
+        pgParameters: stored
       }
     })
   };
   service.quotasService = { resolvePodResources: async () => ({ memoryBytes: 1024 ** 3 }) };
+  service.moduleRef = { get: () => ({ before: async () => calls.push('checkpoint') }) };
   service.k8sCnpg = {
-    updateCnpgParameters: async (_ns: string, _name: string, params: any) => patches.push(params)
+    updateCnpgParameters: async (_ns: string, _name: string, params: any) =>
+      calls.push({ patch: params }),
+    applyCnpgDerivedTuning: async () => calls.push('tuning')
   };
-  service.prisma = { database: { update: async () => ({}) } };
+  service.prisma = { database: { update: async ({ data }: any) => calls.push({ update: data }) } };
+  const save = (data: unknown) => service.updateDatabaseSettings('d1', data, 'clerk');
+  return { service, save, calls };
+}
 
-  await service.updateDatabaseSettings('d1', { parameters: { work_mem: '32MB' } }, 'clerk');
-  assert.equal(patches[0].work_mem, '32MB');
-  assert.equal(patches[0].statement_timeout, null);
-  assert.ok(patches[0].shared_buffers);
+test('clearing a setting in orchard removes it from the cluster too', async () => {
+  const h = await settingsHarness({
+    work_mem: '16MB',
+    statement_timeout: '30000',
+    idle_in_transaction_session_timeout: '15000',
+    shared_buffers: '128MB'
+  });
+  await h.save({ parameters: { work_mem: '32MB', statement_timeout: '' } });
+  assert.deepEqual(h.calls, [
+    'checkpoint',
+    {
+      patch: {
+        work_mem: '32MB',
+        statement_timeout: null,
+        idle_in_transaction_session_timeout: null,
+        shared_buffers: '256MB'
+      }
+    },
+    { update: { pgParameters: { work_mem: '32MB' }, backupCompression: null } }
+  ]);
+});
+
+test('timeouts must be whole milliseconds', async () => {
+  const h = await settingsHarness();
+  for (const value of ['15s', '15ms', '15junk', '1.5', true, [15], {}]) {
+    await assert.rejects(
+      h.save({ parameters: { work_mem: '32MB', idle_in_transaction_session_timeout: value } }),
+      /idle_in_transaction_session_timeout must be an integer/
+    );
+  }
+  assert.deepEqual(h.calls, []);
+});
+
+test('invalid settings fail before any checkpoint or write', async () => {
+  const h = await settingsHarness({ statement_timeout: '30000' });
+  for (const parameters of [undefined, null, [], 'invalid', false, new Map()]) {
+    await assert.rejects(h.save({ parameters }), /parameters must be an object/);
+  }
+  for (const [key, value] of [
+    ['lock_timout', '5000'],
+    ['toString', ''],
+    ['lock_timeout', '3600001'],
+    ['max_connections', '501'],
+    ['work_mem', '128mb'],
+    ['synchronous_commit', 'invalid']
+  ]) {
+    await assert.rejects(h.save({ parameters: { [key]: value } }), new RegExp(key));
+  }
+  await assert.rejects(h.save({ parameters: {}, backupCompression: 'zstd' }), /backupCompression/);
+  assert.deepEqual(h.calls, []);
+});
+
+for (const lock_timeout of ['5000', '0']) {
+  test(`lock_timeout ${lock_timeout} is applied and stored with the other timeouts`, async () => {
+    const h = await settingsHarness();
+    const result = await h.save({
+      parameters: { lock_timeout, idle_in_transaction_session_timeout: 15000 }
+    });
+    const parameters = { lock_timeout, idle_in_transaction_session_timeout: '15000' };
+    assert.deepEqual(result.parameters, parameters);
+    assert.deepEqual(h.calls, [
+      'checkpoint',
+      { patch: { ...parameters, shared_buffers: '256MB' } },
+      { update: { pgParameters: parameters, backupCompression: null } }
+    ]);
+  });
+}
+
+test('backup compression retains its existing string coercion', async () => {
+  const h = await settingsHarness();
+  const result = await h.save({ parameters: {}, backupCompression: ['gzip'] });
+  assert.equal(result.backupCompression, 'gzip');
+  assert.deepEqual(h.calls.at(-1), { update: { pgParameters: {}, backupCompression: 'gzip' } });
+});
+
+test('settings authorization precedes validation of an invalid map', async () => {
+  const h = await settingsHarness();
+  h.service.access.assertDatabaseEditor = async () => {
+    throw new Error('denied');
+  };
+  await assert.rejects(h.save({ parameters: null }), /denied/);
+  assert.deepEqual(h.calls, []);
 });
 
 test('every stored setting vanishing at once is held, not adopted as removals', () => {

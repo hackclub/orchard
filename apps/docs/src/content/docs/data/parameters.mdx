@@ -16,6 +16,8 @@ Orchard sets Postgres defaults for you and sizes `shared_buffers` from the memor
 
 ## Change a parameter
 
+Enter timeouts in whole milliseconds. For example, enter `15000` for 15 seconds. Orchard rejects unknown parameters and invalid values such as `15s` before taking a checkpoint.
+
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
 
@@ -48,6 +50,10 @@ orchard db settings set <id> statement_timeout=
 </TabItem>
 </Tabs>
 
+If you use the API or the `update_database_settings` MCP tool, include every parameter override you want to keep. Each update replaces the previous set. To reset a parameter, leave it out or send an empty string.
+
+The `backupCompression` field is separate. Leave it out to keep the current setting, or pass `null` to let Orchard [choose based on the memory limit](/data/backups/#how-backups-use-memory).
+
 ## Available parameters
 
 | Dashboard label                      | Parameter                             | Default   | Range or values                                      | Restart |
@@ -59,8 +65,11 @@ orchard db settings set <id> statement_timeout=
 | **Effective cache size**             | `effective_cache_size`                | 4GB       | Memory value in `kB`, `MB`, or `GB`                  | No      |
 | **Slow query log (ms)**              | `log_min_duration_statement`          | -1        | -1 to 600000. -1 turns this off.                     | No      |
 | **Statement timeout (ms)**           | `statement_timeout`                   | 0         | 0 to 3600000. 0 turns this off.                      | No      |
+| **Lock timeout (ms)**                | `lock_timeout`                        | 0         | 0 to 3600000. 0 turns this off.                      | No      |
 | **Idle-in-transaction timeout (ms)** | `idle_in_transaction_session_timeout` | 0         | 0 to 3600000. 0 turns this off.                      | No      |
 | **Synchronous commit**               | `synchronous_commit`                  | on        | `on`, `off`, `local`, `remote_write`, `remote_apply` | No      |
+
+To cancel a statement that waits more than five seconds for a lock, run `orchard db settings set <id> lock_timeout=5000`.
 
 ## Shared buffers
 

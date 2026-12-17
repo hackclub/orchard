@@ -14,6 +14,7 @@ export const PG_PARAM_BOUNDS: Record<string, PgParamBound> = {
   effective_cache_size: { kind: 'memory' },
   log_min_duration_statement: { kind: 'int', min: -1, max: 600000 },
   statement_timeout: { kind: 'int', min: 0, max: 3600000 },
+  lock_timeout: { kind: 'int', min: 0, max: 3600000 },
   idle_in_transaction_session_timeout: { kind: 'int', min: 0, max: 3600000 },
   synchronous_commit: {
     kind: 'string',

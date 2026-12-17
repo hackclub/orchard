@@ -60,6 +60,7 @@
 			title: 'Timeouts & logging',
 			keys: [
 				'statement_timeout',
+				'lock_timeout',
 				'idle_in_transaction_session_timeout',
 				'log_min_duration_statement'
 			]
@@ -100,8 +101,9 @@
 	const savedFor = (p: ParamMeta) =>
 		savedValues ? (savedValues[p.key] ?? p.defaultValue) : (baseline[p.key] ?? p.defaultValue);
 
-	const changed = $derived(paramSchema.filter((p) => paramValue(p.key) !== savedFor(p)));
-	const restarts = $derived(changed.some((p) => p.requiresRestart));
+	const restarts = $derived(
+		paramSchema.some((p) => p.requiresRestart && paramValue(p.key) !== savedFor(p))
+	);
 
 	function invalid(p: ParamMeta, raw: string) {
 		const v = raw.trim();
@@ -166,7 +168,7 @@
 					</SettingsList>
 				</div>
 			{/each}
-			{#if changed.length > 0 || settingsSaving}
+			{#if settingsDirty || settingsSaving}
 				<div class="param-save" in:presence out:presence>
 					<FormActions hint={restarts ? 'Saving restarts the database' : undefined}>
 						<Button variant="ghost" disabled={settingsSaving} onclick={discard}>Discard</Button>
