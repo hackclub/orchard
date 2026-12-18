@@ -27,6 +27,7 @@ module.exports = {
         'r2-proxy',
         'r2proxy',
         'fc-builder',
+        'sprout',
         'registry',
         'templates',
         'sandbox',
