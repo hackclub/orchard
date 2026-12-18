@@ -40,7 +40,12 @@ import {
 import { DatabaseCheckpointsService } from '../src/projects/database-checkpoints.service';
 import { migrationRegression } from '../src/projects/database-plugin-migration.service';
 import { drillDue } from '../src/projects/database-drills.service';
-import { forkDecision, targetFromRequest } from '../src/projects/database-recovery.service';
+import { DatabaseRecoveryController } from '../src/projects/database-recovery.controller';
+import {
+  DatabaseRecoveryService,
+  forkDecision,
+  targetFromRequest
+} from '../src/projects/database-recovery.service';
 
 type Psql = { stdout: string; stderr: string; success: boolean };
 
@@ -524,6 +529,283 @@ test('replication modes and extra users map onto CNPG and refuse reserved names'
   assert.equal(m.roleAccess(m.managedRole('w', 'write', 's')), 'write');
 });
 
+function replicationHarness(cluster: any = { spec: {} }, current = cluster) {
+  const database = { id: 'd1', mode: 'cnpg', namespace: 'ns', clusterName: 'pg-app', replicas: 3 };
+  const { svc, patches } = cnpgWith(cluster, { pluginOn: false });
+  const audits: any[] = [];
+  const service = Object.create(DatabaseRecoveryService.prototype);
+  service.access = {
+    assertDatabaseEditor: async () => ({ user: { id: 'u1' }, database }),
+    assertDatabaseView: async () => ({ database })
+  };
+  service.prisma = { database: { findUnique: async () => database } };
+  svc.readCluster = async () => current && { metadata: { resourceVersion: '42' }, ...current };
+  service.k8sCnpg = svc;
+  service.audit = { log: async ({ action, metadata }: any) => audits.push({ action, metadata }) };
+  const controller = new DatabaseRecoveryController(service);
+  const req = { user: { sub: 'clerk' } };
+  const save = (body: any) => controller.setReplication('d1', body, req);
+  const read = () => controller.replication('d1', req);
+  return { database, service, patches, audits, save, read };
+}
+
+test('changing only the replication mode preserves existing pod anti-affinity', async () => {
+  const affinity = {
+    enablePodAntiAffinity: false,
+    podAntiAffinityType: 'required',
+    topologyKey: 'topology.kubernetes.io/zone'
+  };
+  const h = replicationHarness({
+    spec: { affinity },
+    status: { synchronousReplicas: ['pg-app-2'] }
+  });
+  const result = await h.save({ mode: 'async' });
+  assert.deepEqual(h.patches, [{ spec: { postgresql: { synchronous: null } } }]);
+  assert.deepEqual(h.audits, [
+    { action: 'database.replication.updated', metadata: { mode: 'async' } }
+  ]);
+  assert.deepEqual(result.affinity, affinity);
+  assert.deepEqual(result.syncStandbys, ['pg-app-2']);
+});
+
+for (const podAntiAffinityType of ['preferred', 'required']) {
+  test(`${podAntiAffinityType} pod anti-affinity works with required replication`, async () => {
+    const postgresql = { synchronous: { method: 'any', number: 1, dataDurability: 'required' } };
+    const affinity = {
+      enablePodAntiAffinity: true,
+      podAntiAffinityType,
+      topologyKey: 'kubernetes.io/hostname'
+    };
+    const h = replicationHarness(
+      { spec: { postgresql, affinity: { ...affinity, tolerations: [{ key: 'database' }] } } },
+      { spec: {} }
+    );
+    const result = await h.save({ mode: 'required', podAntiAffinityType });
+    assert.deepEqual(h.patches, [
+      { metadata: { resourceVersion: '42' }, spec: { postgresql, affinity } }
+    ]);
+    assert.deepEqual(h.audits, [
+      {
+        action: 'database.replication.updated',
+        metadata: { mode: 'required', podAntiAffinityType }
+      }
+    ]);
+    assert.equal(result.mode, 'required');
+    assert.deepEqual(result.affinity, affinity);
+  });
+}
+
+test('changing pod anti-affinity preserves a custom synchronous policy', async () => {
+  const postgresql = { synchronous: { method: 'first', number: 2, dataDurability: 'required' } };
+  const affinity = {
+    enablePodAntiAffinity: true,
+    podAntiAffinityType: 'required',
+    topologyKey: 'kubernetes.io/hostname'
+  };
+  for (const selector of [{ mode: 'required' }, {}]) {
+    const h = replicationHarness({ spec: { postgresql, affinity } }, { spec: { postgresql } });
+    const result = await h.save({ ...selector, podAntiAffinityType: 'required' });
+    assert.equal(result.mode, 'required');
+    assert.deepEqual(h.patches, [{ metadata: { resourceVersion: '42' }, spec: { affinity } }]);
+  }
+});
+
+test('pod anti-affinity uses the live instance count after scaling up', async () => {
+  const spec = { instances: 3, postgresql: { synchronous: { number: 1 } } };
+  const h = replicationHarness(
+    { spec: { ...spec, affinity: { podAntiAffinityType: 'required' } } },
+    { spec }
+  );
+  h.database.replicas = 1;
+  const result = await h.save({ podAntiAffinityType: 'required' });
+  assert.equal(result.instances, 3);
+  assert.equal(result.mode, 'required');
+});
+
+test('a combined update cannot enable synchronous replication after scaling down to one instance', async () => {
+  const h = replicationHarness({ spec: { instances: 1 } });
+  await assert.rejects(h.save({ mode: 'required', podAntiAffinityType: 'required' }), {
+    status: 400,
+    message: /at least 2/
+  });
+  assert.deepEqual(h.patches, []);
+  assert.deepEqual(h.audits, []);
+});
+
+test('a placement edit detects an unexpected change to the live replication mode', async () => {
+  const h = replicationHarness(
+    { spec: {} },
+    { spec: { postgresql: { synchronous: { number: 2 } } } }
+  );
+  await assert.rejects(h.save({ podAntiAffinityType: 'preferred' }), { status: 409 });
+  assert.equal(h.audits[0].action, 'database.replication.conflict');
+  assert.equal(h.audits[0].metadata.requestedMode, 'required');
+});
+
+test('placement edits require a live cluster version before writing', async () => {
+  for (const current of [null, { metadata: {}, spec: {} }]) {
+    const h = replicationHarness({ spec: {} }, current);
+    await assert.rejects(h.save({ podAntiAffinityType: 'preferred' }), {
+      status: 409
+    });
+    assert.deepEqual(h.patches, []);
+  }
+});
+
+test('ignored placement records the requested rule and actual topology as a conflict', async () => {
+  const affinity = {
+    enablePodAntiAffinity: true,
+    podAntiAffinityType: 'required',
+    topologyKey: 'topology.kubernetes.io/zone'
+  };
+  const h = replicationHarness({ spec: { affinity } });
+  await assert.rejects(h.save({ mode: 'async', podAntiAffinityType: 'required' }), { status: 409 });
+  assert.equal(h.audits.length, 1);
+  assert.equal(h.audits[0].action, 'database.replication.conflict');
+  assert.equal(h.audits[0].metadata.requestedPodAntiAffinityType, 'required');
+  assert.equal(h.audits[0].metadata.topologyKey, 'topology.kubernetes.io/zone');
+});
+
+test('replication uses CNPG defaults only when the cluster exists', async () => {
+  const h = replicationHarness();
+  const defaults = await h.read();
+  assert.equal(defaults.failoverQuorum, false);
+  assert.deepEqual(defaults.affinity, {
+    enablePodAntiAffinity: true,
+    podAntiAffinityType: 'preferred',
+    topologyKey: 'kubernetes.io/hostname'
+  });
+  const missing = await replicationHarness(null).read();
+  assert.equal(missing.affinity, null);
+  assert.equal(missing.failoverQuorum, null);
+  h.service.k8sCnpg.readCluster = async () => {
+    throw new Error('read failed');
+  };
+  await assert.rejects(h.read(), /read failed/);
+});
+
+test('failover quorum can be enabled or disabled with synchronous replication', async () => {
+  for (const failoverQuorum of [true, false]) {
+    const mode = failoverQuorum ? 'required' : 'preferred';
+    const synchronous = { method: 'any', number: 1, dataDurability: mode, failoverQuorum };
+    const h = replicationHarness({ spec: { postgresql: { synchronous } } }, { spec: {} });
+    const result = await h.save({ mode, failoverQuorum });
+    assert.deepEqual(h.patches, [
+      { metadata: { resourceVersion: '42' }, spec: { postgresql: { synchronous } } }
+    ]);
+    assert.deepEqual(h.audits, [
+      { action: 'database.replication.updated', metadata: { mode, failoverQuorum } }
+    ]);
+    assert.equal(result.failoverQuorum, failoverQuorum);
+  }
+});
+
+test('changing only failover quorum preserves the standby method and count', async () => {
+  for (const failoverQuorum of [true, false]) {
+    const synchronous = { method: 'any', number: 2, dataDurability: 'required' };
+    const h = replicationHarness(
+      { spec: { postgresql: { synchronous: { ...synchronous, failoverQuorum } } } },
+      { spec: { postgresql: { synchronous: { ...synchronous, failoverQuorum: !failoverQuorum } } } }
+    );
+    const result = await h.save({ failoverQuorum });
+    assert.deepEqual(h.patches, [
+      {
+        metadata: { resourceVersion: '42' },
+        spec: { postgresql: { synchronous: { failoverQuorum } } }
+      }
+    ]);
+    assert.equal(result.failoverQuorum, failoverQuorum);
+    assert.equal(h.audits[0].metadata.failoverQuorum, failoverQuorum);
+  }
+});
+
+test('disabling failover quorum uses the live instance count after scaling up', async () => {
+  const h = replicationHarness(
+    { spec: { instances: 3, postgresql: { synchronous: { number: 1, failoverQuorum: false } } } },
+    { spec: { instances: 3, postgresql: { synchronous: { number: 1, failoverQuorum: true } } } }
+  );
+  h.database.replicas = 1;
+  const result = await h.save({ failoverQuorum: false });
+  assert.equal(result.failoverQuorum, false);
+  assert.equal(result.mode, 'required');
+});
+
+test('enabling quorum alone cannot enable synchronous replication', async () => {
+  const h = replicationHarness();
+  await assert.rejects(h.save({ failoverQuorum: true }), /failoverQuorum/);
+  assert.deepEqual(h.patches, []);
+  assert.deepEqual(h.audits, []);
+});
+
+test('a synchronous mode change leaves failover quorum out of the merge patch', async () => {
+  const synchronous = { method: 'any', number: 1, dataDurability: 'preferred' };
+  const h = replicationHarness({
+    spec: { postgresql: { synchronous: { ...synchronous, failoverQuorum: true } } }
+  });
+  const result = await h.save({ mode: 'preferred' });
+  assert.deepEqual(h.patches, [{ spec: { postgresql: { synchronous } } }]);
+  assert.deepEqual(h.audits, [
+    { action: 'database.replication.updated', metadata: { mode: 'preferred' } }
+  ]);
+  assert.equal(result.failoverQuorum, true);
+});
+
+test('an ignored quorum setting records a conflict and any applied changes', async () => {
+  const h = replicationHarness(
+    {
+      spec: {
+        postgresql: { synchronous: { number: 1 } },
+        affinity: { podAntiAffinityType: 'required' }
+      }
+    },
+    { spec: {} }
+  );
+  await assert.rejects(
+    h.save({ mode: 'required', podAntiAffinityType: 'required', failoverQuorum: true }),
+    {
+      status: 409,
+      message: /failoverQuorum/
+    }
+  );
+  assert.equal(h.audits.length, 1);
+  const [{ action, metadata }] = h.audits;
+  assert.equal(action, 'database.replication.conflict');
+  assert.equal(metadata.requestedFailoverQuorum, true);
+  assert.equal(metadata.failoverQuorum, false);
+  assert.equal(metadata.mode, 'required');
+  assert.equal(metadata.podAntiAffinityType, 'required');
+});
+
+test('invalid replication settings never reach CNPG or the audit log', async () => {
+  const h = replicationHarness();
+  h.service.k8sCnpg.readCluster = async () => assert.fail('Unexpected cluster read');
+  await assert.rejects(h.save({}), { status: 400 });
+  for (const mode of [null, '', 'invalid']) {
+    await assert.rejects(h.save({ mode, podAntiAffinityType: 'required' }), /mode must be/);
+  }
+  for (const podAntiAffinityType of [null, 'disabled', 'REQUIRED', false]) {
+    await assert.rejects(h.save({ mode: 'required', podAntiAffinityType }), /podAntiAffinityType/);
+  }
+  for (const failoverQuorum of [null, 'true', 'false', 0, 1]) {
+    await assert.rejects(h.save({ mode: 'required', failoverQuorum }), /failoverQuorum/);
+  }
+  await assert.rejects(h.save({ mode: 'async', failoverQuorum: true }), /failoverQuorum/);
+  h.database.replicas = 1;
+  await assert.rejects(h.save({ mode: 'required' }), /at least 2/);
+  assert.deepEqual(h.patches, []);
+  assert.deepEqual(h.audits, []);
+});
+
+test('replication checks access before validating pod anti-affinity', async () => {
+  const h = replicationHarness();
+  h.service.access.assertDatabaseEditor = async () => {
+    throw new Error('denied');
+  };
+  await assert.rejects(h.save({ mode: 'required', podAntiAffinityType: 'invalid' }), /denied/);
+  assert.deepEqual(h.patches, []);
+  assert.deepEqual(h.audits, []);
+});
+
 test('postgres advisories parse from the official page and match the running minor', async () => {
   const { readFileSync } = await import('node:fs');
   const a = await import('../src/kubernetes/postgres-advisories');
@@ -754,7 +1036,7 @@ function cnpgWith(cluster: any, opts: { pluginOn: boolean }) {
       body: any
     ) => {
       patches.push(body);
-      return {};
+      return { body: cluster };
     }
   };
   const kc = { makeApiClient: () => customApi };

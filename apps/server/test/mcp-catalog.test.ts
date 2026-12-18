@@ -406,6 +406,30 @@ test('database recovery tools hit the recovery routes', async () => {
   });
 });
 
+test('set_database_replication forwards pod anti-affinity and failover quorum only when supplied', async () => {
+  const { tools, calls } = capture();
+  const tool = tools.get('set_database_replication')!;
+  const schema = z.object(tool.config.inputSchema);
+  const databaseId = '3f1c2a4e-1111-4222-8333-444455556666';
+  const empty = await tool.handler(schema.parse({ databaseId }));
+  assert.equal(empty.isError, true);
+  assert.equal(calls.length, 0);
+  for (const body of [
+    { mode: 'async' },
+    { podAntiAffinityType: 'required' },
+    { failoverQuorum: false },
+    { mode: 'required', podAntiAffinityType: 'preferred', failoverQuorum: true },
+    { mode: 'preferred', failoverQuorum: false }
+  ]) {
+    await tool.handler(schema.parse({ databaseId, ...body }));
+    assert.deepEqual(calls.at(-1), {
+      method: 'PATCH',
+      path: `/databases/${databaseId}/replication`,
+      body
+    });
+  }
+});
+
 test('recovery tools refuse ambiguous targets and keep unprotecting in dangerous', async () => {
   const { tools, calls } = capture();
   const before = calls.length;

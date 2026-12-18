@@ -13,7 +13,11 @@ import {
 } from '@nestjs/common';
 import { Auth, RequireScope } from '../auth/decorators';
 import { Idempotent } from '../idempotency/idempotency.interceptor';
-import { DatabaseRecoveryService, type RestoreRequest } from './database-recovery.service';
+import {
+  DatabaseRecoveryService,
+  type ReplicationRequest,
+  type RestoreRequest
+} from './database-recovery.service';
 import { StripOperationSecretsInterceptor } from './strip-operation-secrets.interceptor';
 
 function who(req: any) {
@@ -223,8 +227,8 @@ export class DatabaseRecoveryController {
   }
 
   @Patch('databases/:id/replication')
-  setReplication(@Param('id') id: string, @Body() body: { mode?: string }, @Request() req) {
-    return this.recovery.setReplication(id, body?.mode as any, req.user.sub, who(req));
+  setReplication(@Param('id') id: string, @Body() body: ReplicationRequest, @Request() req) {
+    return this.recovery.setReplication(id, body ?? {}, req.user.sub, who(req));
   }
 
   @Get('databases/:id/users')

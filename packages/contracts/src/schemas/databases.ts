@@ -185,6 +185,27 @@ const extensionSchema = z
   })
   .passthrough();
 
+const replicationModeSchema = z.enum(['async', 'preferred', 'required']);
+
+const replicationResponseSchema = z
+  .object({
+    mode: replicationModeSchema,
+    failoverQuorum: z
+      .boolean()
+      .nullable()
+      .describe('Whether automatic failover requires a quorum. Null if the cluster is missing.'),
+    instances: z.number().int().positive(),
+    syncStandbys: z.array(z.string()).nullable(),
+    affinity: z
+      .object({
+        enablePodAntiAffinity: z.boolean(),
+        podAntiAffinityType: z.string(),
+        topologyKey: z.string()
+      })
+      .nullable()
+  })
+  .passthrough();
+
 const createDatabaseRequest = z.object({
   name: z.string(),
   storageSize: z
@@ -330,6 +351,57 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
         .describe('Set to "true" to also remove the extension from shared_preload_libraries.')
     }),
     response: z.object({ success: z.boolean(), output: z.string() }).passthrough()
+  },
+  'GET /databases/:id/replication': {
+    summary: 'Get the replication mode, failover quorum and pod anti-affinity settings',
+    scope: 'read',
+    response: replicationResponseSchema
+  },
+  'PATCH /databases/:id/replication': {
+    summary: 'Set the replication mode, failover quorum or pod anti-affinity',
+    scope: 'deploy',
+    request: z
+      .object({
+        mode: replicationModeSchema
+          .optional()
+          .describe('Replication mode to set. Omit to keep the current mode.'),
+        failoverQuorum: z
+          .boolean()
+          .optional()
+          .describe(
+            'Require a quorum before automatic failover (CloudNativePG 1.28 or later). Omit to keep the setting in preferred or required mode. Async turns it off.'
+          ),
+        podAntiAffinityType: z
+          .enum(['preferred', 'required'])
+          .optional()
+          .describe(
+            'Pod anti-affinity between database instances. Omit to keep the current setting.'
+          )
+      })
+      .refine(
+        ({ mode, podAntiAffinityType, failoverQuorum }) =>
+          mode !== undefined || podAntiAffinityType !== undefined || failoverQuorum !== undefined,
+        'Pass mode, podAntiAffinityType or failoverQuorum'
+      )
+      .refine(({ mode, failoverQuorum }) => mode !== 'async' || !failoverQuorum, {
+        path: ['failoverQuorum'],
+        message: 'failoverQuorum needs preferred or required replication'
+      })
+      .meta({
+        anyOf: [
+          { required: ['mode'] },
+          { required: ['podAntiAffinityType'] },
+          { required: ['failoverQuorum'] }
+        ],
+        not: {
+          required: ['mode', 'failoverQuorum'],
+          properties: {
+            mode: { const: 'async' },
+            failoverQuorum: { const: true }
+          }
+        }
+      }),
+    response: replicationResponseSchema
   },
   'GET /databases/:id/settings': {
     summary: 'Get configured Postgres parameters and shared_preload_libraries',

@@ -532,9 +532,11 @@ func dbReplicationSetCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "set <dbId>",
 		Short: "Set the replication mode (preferred and required need at least 2 instances)",
-		Long: `async: the primary doesn't wait for standbys.
+		Long: `async: the primary doesn't wait for standbys. Switching to async turns off failover quorum.
 preferred: the primary waits for a standby when one is up, and carries on alone when none is.
-required: every commit waits for a standby, so writes stop when no standby is up.`,
+required: the primary waits for a standby, so commits block when no standby is up.
+
+Transactions with synchronous_commit set to off or local don't wait for standbys.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			m := strings.ToLower(mode)
