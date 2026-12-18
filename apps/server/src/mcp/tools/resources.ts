@@ -477,7 +477,7 @@ IMPORTANT: if the disk filled because WAL archiving is failing, expansion only b
     {
       description: `Read the configured Postgres parameters for a database (max_connections, shared_buffers, work_mem, statement_timeout, synchronous_commit, etc.).
 
-\`parameters\` contains ONLY what the user has explicitly set. A key that is absent is sized automatically from the database's memory limit, so an absent shared_buffers is not "unset", it is managed. \`advisories\` lists settings that were accepted but look dangerous at the current memory limit; check it when diagnosing an OOMKilled database.`,
+\`parameters\` contains ONLY what the user has explicitly set. If shared_buffers is absent, Orchard sizes it automatically from the database's memory limit. Other absent parameters use their defaults. \`advisories\` lists settings that were accepted but look dangerous at the current memory limit; check it when diagnosing an OOMKilled database.`,
       inputSchema: {
         databaseId: z.guid().describe('The database UUID')
       }
@@ -491,12 +491,14 @@ IMPORTANT: if the disk filled because WAL archiving is failing, expansion only b
   server.registerTool(
     'update_database_settings',
     {
-      description: `Update Postgres parameters on a database. Some parameters (max_connections, shared_buffers) require a brief database restart to take effect. The API applies them and rolls the pod automatically.
-Pass values as strings (e.g. "256MB", "200", "off"). Use get_database_settings first to see current values and supported keys.
+      description: `Update Postgres parameters on a database. Some parameters (max_connections, shared_buffers) require a database restart to take effect. CloudNativePG restarts the instances automatically.
+Pass values as strings (e.g. "256MB", "200", "off"). Use whole milliseconds for timeouts, including lock_timeout (e.g. "15000" for 15 seconds). Orchard rejects unknown keys and invalid values.
 
-The map REPLACES the set of user-set parameters, so omitting a key hands it back to automatic sizing rather than leaving it alone. Send the full map you want.
+Use get_database_settings first to see current values. The map REPLACES the set of user-set parameters. Omit a key or send an empty string to reset it to its default. Send the full map you want.
 
-Values are applied exactly as given and are never clamped, but a dangerous one comes back in \`advisories\`. In particular, do not set shared_buffers anywhere near the memory limit: Postgres reserves it up front, and a base backup then has nowhere to run and OOMKills the database. Leaving shared_buffers out is usually the right answer.`,
+Omit backupCompression to keep the current choice, or pass null to let Orchard choose from the memory limit.
+
+Values are never clamped. Check \`advisories\` for warnings about shared_buffers and backup compression. In particular, do not set shared_buffers anywhere near the memory limit: Postgres reserves it up front, and a base backup can then run the database out of memory. Leaving shared_buffers out is usually the right answer.`,
       inputSchema: {
         databaseId: z.guid().describe('The database UUID'),
         parameters: z
@@ -509,7 +511,7 @@ Values are applied exactly as given and are never clamped, but a dangerous one c
           .nullable()
           .optional()
           .describe(
-            'Compression for the base backup. Omit or null to pick it from the memory limit, which is almost always what you want: gzip on a small database can OOMKill it mid-backup.'
+            'Compression for the base backup. Omit to keep the current choice, or pass null to select it from the memory limit. gzip on a small database can OOMKill it mid-backup.'
           )
       }
     },

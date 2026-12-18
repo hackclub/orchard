@@ -339,7 +339,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
         parameters: z
           .record(z.string(), z.string())
           .describe(
-            'Only parameters the user has explicitly set. A parameter absent here is sized automatically from the memory limit.'
+            'Only parameters the user has explicitly set. If shared_buffers is absent, Orchard sizes it automatically from the memory limit. Other absent parameters use their defaults.'
           ),
         sharedPreloadLibraries: z.array(z.string()),
         backupCompression: z
@@ -358,13 +358,15 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       parameters: z
         .record(z.string(), z.string())
         .describe(
-          'Values are applied as given and never clamped. Omit a key (or send it empty) to hand it back to automatic sizing.'
+          'Replaces all parameter overrides. Omit a key or send an empty string to reset it to its default. Use whole milliseconds for timeouts, including lock_timeout. Unknown keys and invalid values are rejected. Values are never clamped.'
         ),
       backupCompression: z
         .enum(['gzip', 'none'])
         .nullable()
         .optional()
-        .describe('null restores automatic selection based on the memory limit.')
+        .describe(
+          'Omit to keep the current choice, or pass null to restore automatic selection based on the memory limit.'
+        )
     }),
     response: z
       .object({

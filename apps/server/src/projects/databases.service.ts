@@ -33,7 +33,7 @@ import { K8sCnpgService, normalizeBackupEndpointURL } from '../kubernetes/k8s-cn
 import { PostgresImageService } from '../kubernetes/postgres-image.service';
 import { FALLBACK_POSTGRES_IMAGES, resolvePostgresImage } from '../kubernetes/postgres-images';
 import { k8sErrorMessage } from '../kubernetes/k8s-error';
-import { PG_PARAM_BOUNDS } from '../kubernetes/pg-params';
+import { normalizePgParam, PG_PARAM_BOUNDS } from '../kubernetes/pg-params';
 import { deriveDbTuning } from '../kubernetes/db-tuning';
 import { parameterDrift } from '../kubernetes/cnpg-spec-sync';
 import type { PodSizing } from '../kubernetes/resource-spec';
@@ -2922,7 +2922,7 @@ export class DatabasesService {
         parameters,
         { max_connections: '100', shared_buffers: tuning.sharedBuffers },
         (mirrored?.manifest as any)?.spec?.postgresql?.parameters,
-        Object.keys(this.PG_PARAM_BOUNDS)
+        Object.keys(PG_PARAM_BOUNDS)
       )
     };
   }
@@ -2962,32 +2962,40 @@ export class DatabasesService {
     if (database.mode !== 'cnpg' || !database.namespace || !database.clusterName) {
       throw new BadRequestException('Settings need a dedicated database');
     }
-    await this.checkpointBefore(database.id, 'a settings change');
-
-    const bounds = this.PG_PARAM_BOUNDS;
+    const parameters = data?.parameters;
+    if (
+      !parameters ||
+      typeof parameters !== 'object' ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(parameters))
+    ) {
+      throw new BadRequestException('parameters must be an object');
+    }
     const sanitized: Record<string, string> = {};
-    for (const [key, rawVal] of Object.entries(data.parameters || {})) {
-      const bound = bounds[key];
-      if (!bound) continue;
-      const v = String(rawVal).trim();
-      if (!v) continue;
-      if (bound.kind === 'int') {
-        const n = parseInt(v, 10);
-        if (!Number.isFinite(n) || n < bound.min || n > bound.max) {
-          throw new BadRequestException(`${key} must be between ${bound.min} and ${bound.max}`);
+    for (const [key, rawVal] of Object.entries(parameters)) {
+      if (!Object.hasOwn(PG_PARAM_BOUNDS, key)) {
+        throw new BadRequestException(`Unsupported Postgres parameter: ${key}`);
+      }
+      if (typeof rawVal === 'string' && !rawVal.trim()) continue;
+      const bound = PG_PARAM_BOUNDS[key];
+      const value =
+        typeof rawVal === 'string' || (bound.kind === 'int' && typeof rawVal === 'number')
+          ? normalizePgParam(key, rawVal)
+          : null;
+      if (value === null) {
+        if (bound.kind === 'int') {
+          throw new BadRequestException(
+            `${key} must be an integer between ${bound.min} and ${bound.max}`
+          );
         }
-        sanitized[key] = String(n);
-      } else if (bound.kind === 'memory') {
-        if (!/^\d+(kB|MB|GB)$/.test(v)) {
+        if (bound.kind === 'memory') {
           throw new BadRequestException(`${key} must be a memory size like "128MB"`);
         }
-        sanitized[key] = v;
-      } else if (bound.kind === 'string') {
-        if (bound.enum && !bound.enum.includes(v)) {
+        if (bound.enum) {
           throw new BadRequestException(`${key} must be one of: ${bound.enum.join(', ')}`);
         }
-        sanitized[key] = v;
+        throw new BadRequestException(`${key} must be a string`);
       }
+      sanitized[key] = value;
     }
 
     let backupCompression = database.backupCompression;
@@ -3000,6 +3008,8 @@ export class DatabasesService {
       }
       backupCompression = c || null;
     }
+
+    await this.checkpointBefore(database.id, 'a settings change');
 
     const resolved = await this.quotasService.resolvePodResources(
       database.projectId,
@@ -3242,8 +3252,6 @@ export class DatabasesService {
     });
     return { enabled: false };
   }
-
-  private readonly PG_PARAM_BOUNDS: Record<string, any> = PG_PARAM_BOUNDS;
 }
 
 function clusterMirror(db: {

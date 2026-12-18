@@ -168,6 +168,15 @@
 			help: 'Abort any statement taking longer than this (ms). 0 disables.'
 		},
 		{
+			key: 'lock_timeout',
+			label: 'Lock timeout (ms)',
+			kind: 'int' as const,
+			min: 0,
+			max: 3600000,
+			defaultValue: '0',
+			help: 'Abort a statement if it waits longer than this for a lock (ms). 0 disables.'
+		},
+		{
 			key: 'idle_in_transaction_session_timeout',
 			label: 'Idle-in-transaction timeout (ms)',
 			kind: 'int' as const,
@@ -226,10 +235,12 @@
 	let settingsLoading = $state(false);
 	let settingsLoaded = $state(false);
 	let settingsSaving = $state(false);
-	let settingsDirty = $state(false);
 	let settingsAdvisories = $state<{ key: string; message: string }[]>([]);
 	let settingsDrift = $state<Record<string, string | null>>({});
 	let settingsLoadedValues = $state<Record<string, string>>({});
+	const settingsDirty = $derived(
+		PARAM_SCHEMA.some(({ key }) => (settings[key] ?? '') !== (settingsLoadedValues[key] ?? ''))
+	);
 
 	let logs = $state('');
 	let logsLoading = $state(false);
@@ -1156,7 +1167,6 @@
 				settingsLoadedValues = { ...settings };
 				settingsAdvisories = data.advisories || [];
 				settingsDrift = data.drift || {};
-				settingsDirty = false;
 			}
 			settingsLoaded = true;
 		} finally {
@@ -1171,7 +1181,6 @@
 
 	function setParam(key: string, v: string) {
 		settings = { ...settings, [key]: v };
-		settingsDirty = true;
 	}
 
 	async function saveSettings() {
@@ -1194,7 +1203,6 @@
 				settings = { ...(data.parameters || {}) };
 				settingsLoadedValues = { ...settings };
 				settingsAdvisories = data.advisories || [];
-				settingsDirty = false;
 			}
 		} finally {
 			settingsSaving = false;

@@ -10287,7 +10287,7 @@
                       "additionalProperties": {
                         "type": "string"
                       },
-                      "description": "Only parameters the user has explicitly set. A parameter absent here is sized automatically from the memory limit.",
+                      "description": "Only parameters the user has explicitly set. If shared_buffers is absent, Orchard sizes it automatically from the memory limit. Other absent parameters use their defaults.",
                       "type": "object"
                     },
                     "sharedPreloadLibraries": {
@@ -10340,7 +10340,7 @@
               "schema": {
                 "properties": {
                   "backupCompression": {
-                    "description": "null restores automatic selection based on the memory limit.",
+                    "description": "Omit to keep the current choice, or pass null to restore automatic selection based on the memory limit.",
                     "enum": [
                       "gzip",
                       "none",
@@ -10355,7 +10355,7 @@
                     "additionalProperties": {
                       "type": "string"
                     },
-                    "description": "Values are applied as given and never clamped. Omit a key (or send it empty) to hand it back to automatic sizing.",
+                    "description": "Replaces all parameter overrides. Omit a key or send an empty string to reset it to its default. Use whole milliseconds for timeouts, including lock_timeout. Unknown keys and invalid values are rejected. Values are never clamped.",
                     "type": "object"
                   }
                 },
