@@ -9504,7 +9504,7 @@
     },
     "/databases/{id}/replication": {
       "get": {
-        "description": "Auth: authenticated",
+        "description": "Auth: authenticated (scope: read)",
         "operationId": "databases_replication_get",
         "parameters": [
           {
@@ -9522,7 +9522,57 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": {},
-                  "properties": {},
+                  "properties": {
+                    "affinity": {
+                      "properties": {
+                        "enablePodAntiAffinity": {
+                          "type": "boolean"
+                        },
+                        "podAntiAffinityType": {
+                          "type": "string"
+                        },
+                        "topologyKey": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "enablePodAntiAffinity",
+                        "podAntiAffinityType",
+                        "topologyKey"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "instances": {
+                      "exclusiveMinimum": 0,
+                      "type": "integer"
+                    },
+                    "mode": {
+                      "enum": [
+                        "async",
+                        "preferred",
+                        "required"
+                      ],
+                      "type": "string"
+                    },
+                    "syncStandbys": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "instances",
+                    "syncStandbys",
+                    "affinity"
+                  ],
                   "type": "object"
                 }
               }
@@ -9538,13 +9588,13 @@
             "cookieAuth": []
           }
         ],
-        "summary": "GET /databases/:id/replication",
+        "summary": "Get the replication mode and pod anti-affinity settings",
         "tags": [
           "databases"
         ]
       },
       "patch": {
-        "description": "Auth: authenticated",
+        "description": "Auth: authenticated (scope: deploy)",
         "operationId": "databases_replication_update",
         "parameters": [
           {
@@ -9560,8 +9610,37 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": {},
-                "properties": {},
+                "anyOf": [
+                  {
+                    "required": [
+                      "mode"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "podAntiAffinityType"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "mode": {
+                    "description": "Replication mode to set. Omit to keep the current mode.",
+                    "enum": [
+                      "async",
+                      "preferred",
+                      "required"
+                    ],
+                    "type": "string"
+                  },
+                  "podAntiAffinityType": {
+                    "description": "Pod anti-affinity between database instances. Omit to keep the current setting.",
+                    "enum": [
+                      "preferred",
+                      "required"
+                    ],
+                    "type": "string"
+                  }
+                },
                 "type": "object"
               }
             }
@@ -9573,7 +9652,57 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": {},
-                  "properties": {},
+                  "properties": {
+                    "affinity": {
+                      "properties": {
+                        "enablePodAntiAffinity": {
+                          "type": "boolean"
+                        },
+                        "podAntiAffinityType": {
+                          "type": "string"
+                        },
+                        "topologyKey": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "enablePodAntiAffinity",
+                        "podAntiAffinityType",
+                        "topologyKey"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "instances": {
+                      "exclusiveMinimum": 0,
+                      "type": "integer"
+                    },
+                    "mode": {
+                      "enum": [
+                        "async",
+                        "preferred",
+                        "required"
+                      ],
+                      "type": "string"
+                    },
+                    "syncStandbys": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "instances",
+                    "syncStandbys",
+                    "affinity"
+                  ],
                   "type": "object"
                 }
               }
@@ -9589,7 +9718,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "PATCH /databases/:id/replication",
+        "summary": "Set the replication mode or configure pod anti-affinity",
         "tags": [
           "databases"
         ]

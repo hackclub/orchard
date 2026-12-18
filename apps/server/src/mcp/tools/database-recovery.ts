@@ -381,7 +381,7 @@ Apps only go through the pooler if they connect to its host and port (see get_da
     'get_database_replication',
     {
       description:
-        "Read a database's replication mode. async: standbys follow the primary and a failover can lose the last moments of writes. preferred: each commit waits for a standby while one is healthy, and keeps going without it. required: each commit waits for a standby, so no acknowledged write is ever lost, but writes stop if no standby is reachable.",
+        "Read a database's replication mode and pod anti-affinity settings. async: standbys follow the primary and a failover can lose the last moments of writes. preferred: each synchronous commit waits for a standby while one is healthy. Without one, the primary carries on alone. required: each synchronous commit waits for a standby and blocks if none is reachable.",
       inputSchema: { databaseId: z.guid().describe('The database UUID') }
     },
     async ({ databaseId }) => json(await client.get(path`/databases/${databaseId}/replication`))
@@ -390,15 +390,29 @@ Apps only go through the pooler if they connect to its host and port (see get_da
   server.registerTool(
     'set_database_replication',
     {
-      description:
-        'Set the replication mode to async, preferred or required (see get_database_replication). preferred and required need at least 2 instances; scale_database first.',
+      description: `Set the replication mode to async, preferred or required (see get_database_replication). preferred and required need at least 2 instances; scale_database first.
+Transactions with synchronous_commit set to off or local skip standby acknowledgement.
+Omit mode to keep the current replication mode.
+To change pod anti-affinity, set podAntiAffinityType to preferred or required. This can restart instances. With required, an instance stays Pending until it has a separate node.`,
       inputSchema: {
         databaseId: z.guid().describe('The database UUID'),
-        mode: z.enum(['async', 'preferred', 'required']).describe('Replication mode')
+        mode: z
+          .enum(['async', 'preferred', 'required'])
+          .optional()
+          .describe('Replication mode to set'),
+        podAntiAffinityType: z
+          .enum(['preferred', 'required'])
+          .optional()
+          .describe(
+            'Pod anti-affinity between database instances. Omit to keep the current setting.'
+          )
       }
     },
-    async ({ databaseId, mode }) =>
-      json(await client.patch(path`/databases/${databaseId}/replication`, { mode }))
+    async ({ databaseId, ...body }) => {
+      if (Object.keys(body).length === 0)
+        return failure('Error: Pass mode or podAntiAffinityType.');
+      return json(await client.patch(path`/databases/${databaseId}/replication`, body));
+    }
   );
 
   server.registerTool(
