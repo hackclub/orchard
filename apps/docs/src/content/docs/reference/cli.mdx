@@ -804,8 +804,8 @@ orchard db create
 
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| `--cpu` | int | `0` | CPU request in millicores (e.g. 500) |
-| `--memory` | string |  | memory request in bytes or with unit (e.g. "512Mi") |
+| `--cpu` | int | `0` | CPU limit per instance in millicores (e.g. 500) |
+| `--memory` | string |  | memory limit per instance in bytes or with unit (e.g. "512Mi") |
 | `--name` | string |  | database display name (required) |
 | `--pg-major` | int | `0` | Postgres major version; choices come from orchard db versions (server default when omitted) |
 | `--replicas` | int | `0` | number of Postgres instances, primary included (server default when omitted) |
@@ -1137,7 +1137,7 @@ orchard db replication set <dbId>
 
 ### `orchard db resources`
 
-Manage CPU/memory requests
+Manage CPU/memory limits
 
 ```bash
 orchard db resources
@@ -1145,7 +1145,7 @@ orchard db resources
 
 ### `orchard db resources set`
 
-Update CPU/memory requests (restarts the database pod)
+Update CPU/memory limits (requires at least one resource flag; restarts the database when limits are on)
 
 ```bash
 orchard db resources set <id>
@@ -1153,8 +1153,8 @@ orchard db resources set <id>
 
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| `--cpu` | int | `0` | CPU request in millicores (0 clears back to default) |
-| `--memory` | string |  | memory request in bytes or with unit ("512Mi"; 0 clears) |
+| `--cpu` | int | `0` | CPU limit per instance in millicores (set to 0 or omit to reset to the default) |
+| `--memory` | string |  | memory limit per instance in bytes or with unit ("512Mi"; set to 0 or omit to reset to the default) |
 
 ### `orchard db rotate-password`
 

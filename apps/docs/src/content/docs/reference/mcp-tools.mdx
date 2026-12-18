@@ -1600,9 +1600,9 @@ DROP a Postgres extension from a database. Objects that depend on it will also b
 
 **toolset: databases · idempotent**
 
-Update CPU and memory requests for an existing database. The database pod will restart briefly to apply the new resources.
-The API enforces project, organization, and per-member resource quotas. If the new values exceed your remaining allowance the call returns an error and nothing changes.
-Pass null for either field to clear it and fall back to the default.
+Update CPU and memory limits for an existing database. With resource limits off, Orchard saves the values without restarting the database.
+With limits on, the API enforces project, organization, and per-member resource quotas. If a quota check fails, the call returns an error and nothing changes. Otherwise, Orchard derives the CPU request from the limit and restarts the database pods to apply the new resources.
+Omit either field or pass null to clear it and fall back to the default.
 
 ### `update_database_settings`
 

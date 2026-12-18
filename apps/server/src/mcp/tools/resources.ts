@@ -116,13 +116,15 @@ Pass environmentId to put the database in that environment, which gives it that 
           .int()
           .positive()
           .optional()
-          .describe('CPU request in millicores (e.g. 500 = 0.5 CPU).'),
+          .describe(
+            'CPU limit per instance in millicores (e.g. 500 = 0.5 CPU). With limits on, Orchard derives the CPU request from this value.'
+          ),
         memoryRequestBytes: z
           .number()
           .int()
           .positive()
           .optional()
-          .describe('Memory request in bytes (e.g. 536870912 = 512Mi).'),
+          .describe('Memory request and limit per instance in bytes (e.g. 536870912 = 512Mi).'),
         replicas: z
           .number()
           .int()
@@ -231,9 +233,9 @@ This is the only tool that returns the password, and every call is recorded in t
   server.registerTool(
     'update_database_resources',
     {
-      description: `Update CPU and memory requests for an existing database. The database pod will restart briefly to apply the new resources.
-The API enforces project, organization, and per-member resource quotas. If the new values exceed your remaining allowance the call returns an error and nothing changes.
-Pass null for either field to clear it and fall back to the default.`,
+      description: `Update CPU and memory limits for an existing database. With resource limits off, Orchard saves the values without restarting the database.
+With limits on, the API enforces project, organization, and per-member resource quotas. If a quota check fails, the call returns an error and nothing changes. Otherwise, Orchard derives the CPU request from the limit and restarts the database pods to apply the new resources.
+Omit either field or pass null to clear it and fall back to the default.`,
       inputSchema: {
         databaseId: z.guid().describe('The database UUID'),
         cpuRequestMilli: z
@@ -242,14 +244,14 @@ Pass null for either field to clear it and fall back to the default.`,
           .positive()
           .nullable()
           .optional()
-          .describe('New CPU request in millicores, or null to clear.'),
+          .describe('New CPU limit per instance in millicores, or null to clear.'),
         memoryRequestBytes: z
           .number()
           .int()
           .positive()
           .nullable()
           .optional()
-          .describe('New memory request in bytes, or null to clear.')
+          .describe('New memory request and limit per instance in bytes, or null to clear.')
       }
     },
     async ({ databaseId, cpuRequestMilli, memoryRequestBytes }) => {
