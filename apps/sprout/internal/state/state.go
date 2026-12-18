@@ -1,0 +1,432 @@
+package state
+
+import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"sync"
+	"syscall"
+	"time"
+
+	"golang.org/x/sys/unix"
+)
+
+type Store struct {
+	Root   string
+	Branch string
+
+	mu    sync.Mutex
+	locks map[string]*sync.Mutex
+}
+
+type Blob struct {
+	Digest string `json:"digest"`
+	DiffID string `json:"diffID"`
+	Size   int64  `json:"size"`
+	Media  string `json:"media"`
+	Path   string `json:"path"`
+}
+
+type Record struct {
+	Key         string           `json:"key"`
+	Layer       string           `json:"layer"`
+	Empty       bool             `json:"empty"`
+	Fingerprint string           `json:"fp"`
+	Chain       string           `json:"chain"`
+	CreatedBy   string           `json:"createdBy"`
+	Blobs       map[string]*Blob `json:"blobs,omitempty"`
+	Created     time.Time        `json:"created"`
+
+	dir string
+}
+
+var ErrCorrupt = errors.New("cache entry is corrupt")
+
+func Open(root, branch string) (*Store, error) {
+	s := &Store{Root: root, Branch: branch}
+	for _, d := range []string{"L", "M", "blobs", "tmp", "locks", "images", "cache"} {
+		if err := os.MkdirAll(filepath.Join(root, d), 0o700); err != nil {
+			return nil, err
+		}
+	}
+	if branch != "" {
+		for _, d := range []string{"L", "M", "blobs", "cache"} {
+			if err := os.MkdirAll(filepath.Join(s.writeRoot(), d), 0o700); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return s, nil
+}
+
+func BranchID(branch string) string {
+	h := sha256.Sum256([]byte(branch))
+	return hex.EncodeToString(h[:8])
+}
+
+func (s *Store) writeRoot() string {
+	if s.Branch == "" {
+		return s.Root
+	}
+	return filepath.Join(s.Root, "br", BranchID(s.Branch))
+}
+
+func (s *Store) roots() []string {
+	if s.Branch == "" {
+		return []string{s.Root}
+	}
+	return []string{s.writeRoot(), s.Root}
+}
+
+func (s *Store) Abs(rel string) string { return filepath.Join(s.Root, rel) }
+
+func (s *Store) rel(abs string) string {
+	r, err := filepath.Rel(s.Root, abs)
+	if err != nil {
+		return abs
+	}
+	return r
+}
+
+func (s *Store) TempDir(prefix string) (string, error) {
+	b := make([]byte, 8)
+	rand.Read(b)
+	d := filepath.Join(s.Root, "tmp", prefix+"-"+hex.EncodeToString(b))
+	return d, os.MkdirAll(d, 0o700)
+}
+
+func (s *Store) NewLayerDir() (string, error) {
+	b := make([]byte, 6)
+	rand.Read(b)
+	d := filepath.Join(s.writeRoot(), "L", hex.EncodeToString(b))
+	if err := os.Mkdir(d, 0o755); err != nil {
+		return "", err
+	}
+	return d, nil
+}
+
+func (s *Store) BaseLayerDir(diffID string) string {
+	return filepath.Join(s.Root, "L", "b"+diffID[:15])
+}
+
+func (s *Store) BlobPath(dgst string) string {
+	return filepath.Join(s.writeRoot(), "blobs", dgst)
+}
+
+func (s *Store) SharedBlobPath(dgst string) string {
+	return filepath.Join(s.Root, "blobs", dgst)
+}
+
+func markerName(key string) string { return key + ".json" }
+
+func (s *Store) Lookup(key string) (*Record, error) {
+	for _, r := range s.roots() {
+		p := filepath.Join(r, "M", markerName(key))
+		b, err := os.ReadFile(p)
+		if err != nil {
+			continue
+		}
+		var rec Record
+		if err := json.Unmarshal(b, &rec); err != nil || rec.Key != key {
+			return nil, ErrCorrupt
+		}
+		rec.dir = s.Abs(rec.Layer)
+		if fi, err := os.Lstat(rec.dir); err != nil || !fi.IsDir() {
+			return nil, ErrCorrupt
+		}
+		now := time.Now()
+		os.Chtimes(p, now, now)
+		return &rec, nil
+	}
+	return nil, os.ErrNotExist
+}
+
+func (r *Record) Dir() string { return r.dir }
+
+func (s *Store) Verify(r *Record) error {
+	fp, err := Fingerprint(r.dir)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrCorrupt, err)
+	}
+	if fp != r.Fingerprint {
+		return fmt.Errorf("%w: layer %s changed on disk", ErrCorrupt, r.Layer)
+	}
+	return nil
+}
+
+func (s *Store) Drop(key string) {
+	for _, r := range s.roots() {
+		p := filepath.Join(r, "M", markerName(key))
+		b, err := os.ReadFile(p)
+		if err != nil {
+			continue
+		}
+		os.Remove(p)
+		var rec Record
+		if json.Unmarshal(b, &rec) == nil && rec.Layer != "" && (r == s.writeRoot()) {
+			os.RemoveAll(s.Abs(rec.Layer))
+		}
+	}
+}
+
+func (s *Store) Commit(key, layerDir, createdBy, chain string) (*Record, error) {
+	empty, err := isEmptyDir(layerDir)
+	if err != nil {
+		return nil, err
+	}
+	fp, err := Fingerprint(layerDir)
+	if err != nil {
+		return nil, err
+	}
+	rec := &Record{Key: key, Layer: s.rel(layerDir), Empty: empty, Fingerprint: fp, Chain: chain, CreatedBy: createdBy, Created: time.Now().UTC()}
+	if err := s.writeMarker(rec); err != nil {
+		return nil, err
+	}
+	rec.dir = layerDir
+	return rec, nil
+}
+
+func (s *Store) SetBlob(rec *Record, kind string, b *Blob) error {
+	if rec.Blobs == nil {
+		rec.Blobs = map[string]*Blob{}
+	}
+	rec.Blobs[kind] = b
+	return s.writeMarker(rec)
+}
+
+func (s *Store) writeMarker(rec *Record) error {
+	b, err := json.Marshal(rec)
+	if err != nil {
+		return err
+	}
+	return WriteAtomic(filepath.Join(s.writeRoot(), "M", markerName(rec.Key)), b)
+}
+
+func WriteAtomic(p string, b []byte) error {
+	tmp := fmt.Sprintf("%s.tmp%d", p, os.Getpid())
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(b); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, p); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	if d, err := os.Open(filepath.Dir(p)); err == nil {
+		d.Sync()
+		d.Close()
+	}
+	return nil
+}
+
+func isEmptyDir(dir string) (bool, error) {
+	f, err := os.Open(dir)
+	if err != nil {
+		return false, err
+	}
+	defer f.Close()
+	names, err := f.Readdirnames(1)
+	if err != nil && len(names) == 0 {
+		return true, nil
+	}
+	return len(names) == 0, nil
+}
+
+func Fingerprint(dir string) (string, error) {
+	h := sha256.New()
+	var walk func(rel string) error
+	walk = func(rel string) error {
+		abs := filepath.Join(dir, rel)
+		f, err := os.Open(abs)
+		if err != nil {
+			return err
+		}
+		names, err := f.Readdirnames(-1)
+		f.Close()
+		if err != nil {
+			return err
+		}
+		sort.Strings(names)
+		for _, n := range names {
+			p := filepath.Join(abs, n)
+			var st unix.Stat_t
+			if err := unix.Lstat(p, &st); err != nil {
+				return err
+			}
+			r := filepath.Join(rel, n)
+			fmt.Fprintf(h, "%s\x00%o\x00%d\x00%d\x00%d\x00%d\x00%d.%d\x00", r, st.Mode, st.Uid, st.Gid, st.Size, st.Rdev, st.Mtim.Sec, st.Mtim.Nsec)
+			switch st.Mode & unix.S_IFMT {
+			case unix.S_IFLNK:
+				l, err := os.Readlink(p)
+				if err != nil {
+					return err
+				}
+				fmt.Fprintf(h, "%s\x00", l)
+			case unix.S_IFDIR:
+				buf := make([]byte, 8)
+				if n, err := unix.Lgetxattr(p, "trusted.overlay.opaque", buf); err == nil {
+					fmt.Fprintf(h, "opq=%s\x00", buf[:n])
+				}
+				if err := walk(r); err != nil {
+					return err
+				}
+			}
+			h.Write([]byte{'\n'})
+		}
+		return nil
+	}
+	if err := walk(""); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+func (s *Store) inproc(name string) *sync.Mutex {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.locks == nil {
+		s.locks = map[string]*sync.Mutex{}
+	}
+	m, ok := s.locks[name]
+	if !ok {
+		m = &sync.Mutex{}
+		s.locks[name] = m
+	}
+	return m
+}
+
+func (s *Store) Lock(name string) (func(), error) {
+	m := s.inproc(name)
+	m.Lock()
+	f, err := os.OpenFile(filepath.Join(s.Root, "locks", name), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		m.Unlock()
+		return nil, err
+	}
+	for {
+		err = unix.Flock(int(f.Fd()), unix.LOCK_EX)
+		if err != syscall.EINTR {
+			break
+		}
+	}
+	if err != nil {
+		f.Close()
+		m.Unlock()
+		return nil, err
+	}
+	return func() {
+		unix.Flock(int(f.Fd()), unix.LOCK_UN)
+		f.Close()
+		m.Unlock()
+	}, nil
+}
+
+func (s *Store) TryLock(name string, exclusive bool) (func(), bool, error) {
+	f, err := os.OpenFile(filepath.Join(s.Root, "locks", name), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, false, err
+	}
+	how := unix.LOCK_SH
+	if exclusive {
+		how = unix.LOCK_EX
+	}
+	if err := unix.Flock(int(f.Fd()), how|unix.LOCK_NB); err != nil {
+		f.Close()
+		if errors.Is(err, unix.EWOULDBLOCK) {
+			return nil, false, nil
+		}
+		return nil, false, err
+	}
+	return func() {
+		unix.Flock(int(f.Fd()), unix.LOCK_UN)
+		f.Close()
+	}, true, nil
+}
+
+func (s *Store) Shared(name string) (func(), error) {
+	f, err := os.OpenFile(filepath.Join(s.Root, "locks", name), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	if err := unix.Flock(int(f.Fd()), unix.LOCK_SH); err != nil {
+		f.Close()
+		return nil, err
+	}
+	return func() {
+		unix.Flock(int(f.Fd()), unix.LOCK_UN)
+		f.Close()
+	}, nil
+}
+
+func (s *Store) CleanTmp() {
+	ents, err := os.ReadDir(filepath.Join(s.Root, "tmp"))
+	if err != nil {
+		return
+	}
+	for _, e := range ents {
+		RemoveAll(filepath.Join(s.Root, "tmp", e.Name()))
+	}
+	for _, r := range s.roots() {
+		markers := map[string]bool{}
+		ms, _ := os.ReadDir(filepath.Join(r, "M"))
+		for _, m := range ms {
+			if filepath.Ext(m.Name()) != ".json" {
+				os.Remove(filepath.Join(r, "M", m.Name()))
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(r, "M", m.Name()))
+			if err != nil {
+				continue
+			}
+			var rec Record
+			if json.Unmarshal(b, &rec) == nil {
+				markers[filepath.Base(rec.Layer)] = true
+			}
+		}
+		ls, _ := os.ReadDir(filepath.Join(r, "L"))
+		for _, l := range ls {
+			n := l.Name()
+			if len(n) > 0 && n[0] == 'b' {
+				continue
+			}
+			if !markers[n] {
+				RemoveAll(filepath.Join(r, "L", n))
+			}
+		}
+	}
+}
+
+func RemoveAll(p string) error {
+	err := os.RemoveAll(p)
+	if err == nil {
+		return nil
+	}
+	filepath.WalkDir(p, func(q string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() {
+			os.Chmod(q, 0o700)
+		}
+		return nil
+	})
+	return os.RemoveAll(p)
+}
