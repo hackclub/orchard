@@ -1,11 +1,13 @@
 package commands
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -23,7 +25,12 @@ const (
 	imageGCMinAge     = time.Hour
 	imageGCMaxAge     = 365 * 24 * time.Hour
 	imageGCFirstMinor = 32
+	trimTimerUnit     = "orchard-image-trim.timer"
+	trimServiceUnit   = "orchard-image-trim.service"
+	defaultKeepBuilds = 3
 )
+
+var orchardBuildTag = regexp.MustCompile(`^v\d{8}T\d{4,6}-[0-9a-f]{12}$`)
 
 type imageGC struct {
 	High   int
@@ -146,22 +153,28 @@ func parseImageGCConf(raw []byte) (imageGC, error) {
 }
 
 type imageGCHost struct {
-	path      string
-	k3sConfig string
-	unitPath  string
-	imageDir  string
-	managed   bool
-	run       func(string, ...string) error
+	path       string
+	k3sConfig  string
+	unitPath   string
+	imageDir   string
+	systemdDir string
+	bin        string
+	managed    bool
+	run        func(string, ...string) error
+	capture    func(string, ...string) (string, error)
 }
 
 func liveImageGCHost(c *cli.Context) imageGCHost {
 	return imageGCHost{
-		path:      imageGCPath,
-		k3sConfig: k3sConfigDir,
-		unitPath:  k3sUnitPath,
-		imageDir:  imageGCImageDir,
-		managed:   k3sManaged(),
-		run:       c.Run,
+		path:       imageGCPath,
+		k3sConfig:  k3sConfigDir,
+		unitPath:   k3sUnitPath,
+		imageDir:   imageGCImageDir,
+		systemdDir: "/etc/systemd/system",
+		bin:        c.Env.Bin,
+		managed:    k3sManaged(),
+		run:        c.Run,
+		capture:    c.Capture,
 	}
 }
 
@@ -321,6 +334,11 @@ func (h imageGCHost) status(c *cli.Context) error {
 		c.Printf("image garbage collection (no %s, so the kubelet's defaults):\n", h.path)
 	}
 	printImageGC(c, g, written)
+	if h.trimScheduled() {
+		c.Printf("old builds: every hour, all but the newest %d of each app are removed\n", defaultKeepBuilds)
+	} else {
+		c.Printf("old builds: not removed on a schedule; orchardctl image-gc schedule on turns that on\n")
+	}
 	if disk, ok := statDisk(h.imageDir); ok {
 		c.Printf("the disk images live on is %d%% used, %s free\n", disk.percent, humanBytes(disk.free))
 	}
@@ -353,6 +371,200 @@ func (h imageGCHost) prune(c *cli.Context) error {
 		c.Printf("freed %s, the disk is now %d%% used\n", humanBytes(freed), after.percent)
 	}
 	return nil
+}
+
+type criImage struct {
+	ID       string   `json:"id"`
+	RepoTags []string `json:"repoTags"`
+}
+
+func splitImageTag(ref string) (string, string, bool) {
+	i := strings.LastIndex(ref, ":")
+	if i < 0 || strings.Contains(ref[i:], "/") {
+		return "", "", false
+	}
+	return ref[:i], ref[i+1:], true
+}
+
+func isOrchardBuild(ref string) (string, string, bool) {
+	repo, tag, ok := splitImageTag(ref)
+	if !ok || !orchardBuildTag.MatchString(tag) {
+		return "", "", false
+	}
+	return repo, tag, true
+}
+
+func oldBuilds(images []criImage, inUse map[string]bool, keep int) []criImage {
+	type build struct{ tag, id string }
+	repos := map[string][]build{}
+	for _, img := range images {
+		for _, ref := range img.RepoTags {
+			if repo, tag, ok := isOrchardBuild(ref); ok {
+				repos[repo] = append(repos[repo], build{tag, img.ID})
+			}
+		}
+	}
+	kept := map[string]bool{}
+	for _, builds := range repos {
+		sort.Slice(builds, func(i, j int) bool { return builds[i].tag > builds[j].tag })
+		for i := 0; i < keep && i < len(builds); i++ {
+			kept[builds[i].id] = true
+		}
+	}
+	var old []criImage
+	for _, img := range images {
+		if kept[img.ID] || inUse[img.ID] || len(img.RepoTags) == 0 {
+			continue
+		}
+		onlyBuilds := true
+		for _, ref := range img.RepoTags {
+			if _, _, ok := isOrchardBuild(ref); !ok {
+				onlyBuilds = false
+				break
+			}
+		}
+		if onlyBuilds {
+			old = append(old, img)
+		}
+	}
+	sort.Slice(old, func(i, j int) bool { return old[i].RepoTags[0] < old[j].RepoTags[0] })
+	return old
+}
+
+func (h imageGCHost) trim(c *cli.Context, keep int) error {
+	if !h.managed {
+		return errors.New("no k3s service on this server")
+	}
+	rawImages, err := h.capture(k3sBinary, "crictl", "images", "-o", "json")
+	if err != nil {
+		return fmt.Errorf("couldn't list the images on this server: %w", err)
+	}
+	var images struct {
+		Images []criImage `json:"images"`
+	}
+	if err := json.Unmarshal([]byte(rawImages), &images); err != nil {
+		return fmt.Errorf("couldn't read the image list: %w", err)
+	}
+	rawContainers, err := h.capture(k3sBinary, "crictl", "ps", "-a", "-o", "json")
+	if err != nil {
+		return fmt.Errorf("couldn't list the containers on this server: %w", err)
+	}
+	var containers struct {
+		Containers []struct {
+			ImageRef string `json:"imageRef"`
+		} `json:"containers"`
+	}
+	if err := json.Unmarshal([]byte(rawContainers), &containers); err != nil {
+		return fmt.Errorf("couldn't read the container list: %w", err)
+	}
+	inUse := map[string]bool{}
+	for _, ctr := range containers.Containers {
+		inUse[ctr.ImageRef] = true
+	}
+
+	old := oldBuilds(images.Images, inUse, keep)
+	if len(old) == 0 {
+		c.Printf("no app has more than %d unused builds on this server\n", keep)
+		return nil
+	}
+	before, beforeOK := statDisk(h.imageDir)
+	removed := 0
+	for _, img := range old {
+		if err := h.run(k3sBinary, "crictl", "rmi", img.ID); err != nil {
+			c.Warnf("couldn't remove %s: %s\n", img.RepoTags[0], err)
+			continue
+		}
+		removed++
+	}
+	after, afterOK := statDisk(h.imageDir)
+	c.Printf("removed %d old builds, keeping the newest %d of each app and every build a container uses\n", removed, keep)
+	if beforeOK && afterOK && before.used > after.used {
+		c.Printf("freed %s, the disk is now %d%% used\n", humanBytes(before.used-after.used), after.percent)
+	}
+	return nil
+}
+
+func parseKeep(args []string) (int, error) {
+	keep := defaultKeepBuilds
+	for i := 0; i < len(args); i++ {
+		name, value, inline := strings.Cut(args[i], "=")
+		if name != "--keep" {
+			return 0, fmt.Errorf("unknown argument %q: trim takes --keep", args[i])
+		}
+		if !inline {
+			if i+1 >= len(args) {
+				return 0, errors.New("--keep needs a value")
+			}
+			i++
+			value = args[i]
+		}
+		n, err := strconv.Atoi(strings.TrimSpace(value))
+		if err != nil || n < 1 {
+			return 0, fmt.Errorf("--keep has to be a whole number from 1, not %q", value)
+		}
+		keep = n
+	}
+	return keep, nil
+}
+
+func (h imageGCHost) trimService() string {
+	return fmt.Sprintf(`[Unit]
+Description=Remove all but the newest Orchard builds of each app from this server
+After=k3s.service
+[Service]
+Type=oneshot
+ExecStart=%s image-gc trim
+`, filepath.Join(h.bin, "orchardctl"))
+}
+
+const trimTimer = `[Unit]
+Description=Hourly removal of old Orchard builds
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1h
+RandomizedDelaySec=5min
+[Install]
+WantedBy=timers.target
+`
+
+func (h imageGCHost) trimScheduled() bool {
+	return pathExists(filepath.Join(h.systemdDir, "timers.target.wants", trimTimerUnit))
+}
+
+func (h imageGCHost) schedule(c *cli.Context, on bool) error {
+	if !h.managed {
+		return errors.New("no k3s service on this server")
+	}
+	if !on {
+		if err := h.run("systemctl", "disable", "--now", trimTimerUnit); err != nil {
+			return err
+		}
+		c.Printf("old builds are no longer removed on a schedule\n")
+		return nil
+	}
+	if err := os.WriteFile(filepath.Join(h.systemdDir, trimServiceUnit), []byte(h.trimService()), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(h.systemdDir, trimTimerUnit), []byte(trimTimer), 0o644); err != nil {
+		return err
+	}
+	if err := h.run("systemctl", "daemon-reload"); err != nil {
+		return err
+	}
+	if err := h.run("systemctl", "enable", "--now", trimTimerUnit); err != nil {
+		return err
+	}
+	c.Printf("every hour, all but the newest %d builds of each app are removed from this server\n", defaultKeepBuilds)
+	return nil
+}
+
+func (h imageGCHost) ensureTrimSchedule(c *cli.Context) {
+	if !h.managed || pathExists(filepath.Join(h.systemdDir, trimServiceUnit)) {
+		return
+	}
+	if err := h.schedule(c, true); err != nil {
+		c.Warnf("note: old builds won't be removed on a schedule: %s\n", err)
+	}
 }
 
 func parseImageGCFlags(args []string, base imageGC) (imageGC, error) {
@@ -451,14 +663,25 @@ func (h imageGCHost) command(c *cli.Context, args []string) error {
 			return fmt.Errorf("prune takes no arguments")
 		}
 		return h.prune(c)
+	case "trim":
+		keep, err := parseKeep(args)
+		if err != nil {
+			return err
+		}
+		return h.trim(c, keep)
+	case "schedule":
+		if len(args) != 1 || (args[0] != "on" && args[0] != "off") {
+			return errors.New("schedule takes on or off")
+		}
+		return h.schedule(c, args[0] == "on")
 	}
-	return fmt.Errorf("unknown action %q: use status, set, reset or prune", action)
+	return fmt.Errorf("unknown action %q: use status, set, reset, prune, trim or schedule", action)
 }
 
 func ImageGC() *cli.Command {
 	return &cli.Command{
 		Name:    "image-gc",
-		Args:    "[status|set|reset|prune]",
+		Args:    "[status|set|reset|prune|trim|schedule]",
 		Summary: "when unused container images are removed to free disk",
 		Root:    true,
 		Usage: `orchardctl image-gc - when unused container images are removed
@@ -474,6 +697,9 @@ they are needed later.
   orchardctl image-gc set [flags]      change them
   orchardctl image-gc reset            go back to Orchard's defaults
   orchardctl image-gc prune            remove every unused image now
+  orchardctl image-gc trim [--keep N]  remove all but the newest N builds of
+                                       each app now (3 if left out)
+  orchardctl image-gc schedule on|off  trim every hour (on by default)
 
   --high <percent>    disk usage that starts a collection (1-99)
   --low <percent>     disk usage a collection frees down to, below --high
@@ -498,6 +724,12 @@ restart puts every image's clock back to zero.
 prune runs k3s crictl rmi --prune, which removes every image no running
 container uses, including those of stopped apps and of jobs that run now and
 then, such as builds and database backups. They are pulled again when needed.
+
+trim only touches the images Orchard builds for your apps. It keeps the newest
+3 builds of each app, matching what the registry keeps, and never removes a
+build any container uses, so a rollback to a recent build starts without a
+pull. New installs and orchardctl update turn on the hourly trim when it was
+never set up; schedule off turns it off and it stays off.
 `,
 		Run: func(c *cli.Context, args []string) error {
 			return liveImageGCHost(c).command(c, args)

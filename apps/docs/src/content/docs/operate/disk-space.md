@@ -123,6 +123,18 @@ sudo orchardctl image-gc prune
 
 This removes every image that no running container uses, and prints how much space it freed. That includes the images of stopped apps, and of jobs such as builds and backups. The node pulls them again when it needs them.
 
+### Keep only the newest builds
+
+An app that deploys often leaves a new build on the node every time, and the kubelet only removes one after 72 hours unused. Every hour, Orchard also removes all but the newest 3 builds of each app, the same number the registry keeps. It never removes a build that a container uses, and it leaves images that Orchard did not build alone.
+
+```sh
+sudo orchardctl image-gc trim
+sudo orchardctl image-gc trim --keep 1
+sudo orchardctl image-gc schedule off
+```
+
+`trim` runs it now, and `--keep` sets how many builds of each app stay. `schedule off` stops the hourly run, and `schedule on` starts it again. A new install and `sudo orchardctl update` turn the hourly run on when it was never set up, and leave it off after you turn it off.
+
 ### Upgrade from an earlier version
 
 A new install starts with Orchard's settings. On an existing server, `sudo orchardctl update` writes them when the file does not exist yet. It never changes the file after that. An update runs the `orchardctl` that is already on the server, so a server may need two updates before it gets the settings. To get them now, run `sudo orchardctl image-gc reset`.

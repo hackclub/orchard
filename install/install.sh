@@ -4538,6 +4538,10 @@ install_updater() {
     rm -f "$boot"
     if ORCHARD_STATE_DIR="$STATE_DIR" orchard-sync-commands >/dev/null; then
       info "host commands installed (orchardctl)"
+      if [ ! -e /etc/systemd/system/orchard-image-trim.service ]; then
+        orchardctl image-gc schedule on >/dev/null 2>&1 \
+          || warn "couldn't schedule removing old builds; run 'sudo orchardctl image-gc schedule on'"
+      fi
     else
       warn "couldn't install the host commands; run orchard-sync-commands later"
     fi
