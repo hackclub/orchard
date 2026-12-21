@@ -4,6 +4,7 @@ import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import starlightOpenAPI, { openAPISidebarGroups } from 'starlight-openapi';
 import rehypeWrapTables from './src/lib/rehype-wrap-tables.mjs';
+import remarkSiblingLinks from './src/lib/remark-sibling-links.mjs';
 
 export default defineConfig({
   site: 'https://docs.orchard.hackclub.com',
@@ -12,7 +13,9 @@ export default defineConfig({
     '/operate/node-pools': '/operate/nodes/',
     '/operate/tenancy-and-isolation': '/operate/security/'
   },
-  markdown: { processor: unified({ rehypePlugins: [rehypeWrapTables] }) },
+  markdown: {
+    processor: unified({ remarkPlugins: [remarkSiblingLinks], rehypePlugins: [rehypeWrapTables] })
+  },
   scopedStyleStrategy: 'where',
   server: { port: 5174, host: true },
   devToolbar: { enabled: false },

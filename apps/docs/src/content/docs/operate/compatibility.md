@@ -123,7 +123,7 @@ The installer uses the `local-path` class that k3s bundles for every volume. A `
 | Component        | Support                                                                                                                                                                                                        |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | zot              | The installer runs zot, bound to loopback on the install host. The Helm chart does not deploy it.                                                                                                              |
-| Harbor           | Orchard detects Harbor through its API, deletes old images through it, and can use Harbor's scanner. Refer to [Set up Harbor](/operate/image-scanning/#set-up-harbor).                                         |
+| Harbor           | Orchard detects Harbor through its API, deletes old images through it, and can use Harbor's scanner. Refer to [Set up Harbor](./image-scanning.md#set-up-harbor).                                              |
 | Any OCI registry | Builds push to `DOCKER_REGISTRY_PUSH` and nodes pull from `DOCKER_REGISTRY_PULL`. Each node needs its own pull credentials. Refer to [Use your own registry](/operate/finishing-setup/#use-your-own-registry). |
 | Object storage   | Any S3-compatible service, such as Amazon S3 or Cloudflare R2, for database backups and uploads. The installer runs an S3-compatible store inside the cluster. Refer to [Add S3 storage](/operate/storage/).   |
 

@@ -51,7 +51,7 @@ The installer runs zot, bound to loopback on its host. On a cluster, use a regis
 | `HARBOR_USERNAME`, `HARBOR_PASSWORD`            | `server.env`       | The same account. The server uses it to delete old images and to read scan results.     |
 | Registry credentials                            | Every node runtime | Orchard does not add a pull secret to app pods, so each node needs its own credentials. |
 
-Use a low-privilege robot account, not the Harbor `admin` account, because every tenant's builds share this login. When the registry is Harbor, Orchard detects it through the Harbor API and can use Harbor's own scanner. For the steps, refer to [Turn on image builds](/start/install/#turn-on-image-builds), [Use your own registry](/operate/finishing-setup/#use-your-own-registry), and [Set up Harbor](/operate/image-scanning/#set-up-harbor).
+Use a low-privilege robot account, not the Harbor `admin` account, because every tenant's builds share this login. When the registry is Harbor, Orchard detects it through the Harbor API and can use Harbor's own scanner. For the steps, refer to [Turn on image builds](/start/install/#turn-on-image-builds), [Use your own registry](/operate/finishing-setup/#use-your-own-registry), and [Set up Harbor](./image-scanning.md#set-up-harbor).
 
 ### Object storage
 

@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { entryMarkdown, sortEntries } from '../lib/llms';
 import { agentSetupMarkdown } from '../lib/page-markdown';
+import { resolveSiblingLink } from '../lib/remark-sibling-links.mjs';
 
 export const GET: APIRoute = async () => {
   const entries = sortEntries(await getCollection('docs')).filter((entry) => entry.id !== '404');
@@ -20,7 +21,11 @@ export const GET: APIRoute = async () => {
   ];
 
   for (const entry of entries) {
-    parts.push(entryMarkdown(entry), '---', '');
+    const markdown = entryMarkdown(entry).replace(
+      /\]\((\.\/[^\s)]+)\)/g,
+      (_, href) => `](${resolveSiblingLink(entry.id, href)})`
+    );
+    parts.push(markdown, '---', '');
   }
 
   return new Response(parts.join('\n'), {
