@@ -268,6 +268,12 @@ orchard env vars set STRIPE_KEY=sk_x --secret    # write-only, encrypted at rest
 orchard deploy env set <deploymentId> --file .env  # per-deployment vars (pods restart)
 ```
 
+Copy one deployment's variables to another, secrets included. The server does the copy and returns key names only: `{added, overwritten, skippedExisting, skippedUnconnected, missingShared}`. Existing keys are left alone without `--overwrite`. The caller must be an organization owner or admin with edit access to the target:
+
+```sh
+orchard deploy env copy <fromId> <toId>
+```
+
 Use a database's credentials without printing them. `db connection` masks the password (`password` is `null` and the URLs contain `****`). `--write-url` replaces the file and sets mode 600; `--public` picks the URL that works from outside the cluster. Avoid `--reveal`: it puts the password in your transcript.
 
 ```sh
