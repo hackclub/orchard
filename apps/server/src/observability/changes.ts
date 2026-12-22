@@ -71,6 +71,7 @@ const IGNORED_AUDIT = new Set([
   'deployment.redeployed',
   'deployment.created',
   'deployment.env.copied',
+  'deployment.env.exported',
   'deployment.webhook_triggered',
   'deployment.push_held',
   'deployment.build_cancelled'

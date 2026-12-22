@@ -275,3 +275,53 @@ test('a copy onto itself or without a source is refused', async () => {
   await assert.rejects(w.transfer.copy('source', from('source'), 'clerk'), BadRequestException);
   await assert.rejects(w.transfer.copy('target', {}, 'clerk'), BadRequestException);
 });
+
+test('an export returns what the app runs with and is audited by key name', async () => {
+  const w = world({
+    source: [
+      ['TOKEN', 'fake-token', true],
+      ['DATABASE_URL', '${{resource.db.connection_string}}'],
+      ['LOG_LEVEL', 'debug']
+    ],
+    bindings: {
+      db: {
+        fields: { connection_string: 'postgresql://app:fake-pw@db/app' },
+        secretFields: ['connection_string']
+      }
+    }
+  });
+  assert.deepEqual(await w.transfer.export('source', 'clerk'), {
+    deploymentId: 'source',
+    env: [
+      { key: 'DATABASE_URL', value: 'postgresql://app:fake-pw@db/app', secret: true },
+      { key: 'LOG_LEVEL', value: 'debug', secret: false },
+      { key: 'TOKEN', value: 'fake-token', secret: true }
+    ]
+  });
+  assert.deepEqual(
+    w.audits.map((a) => [a.action, a.targetId, a.actorUserId, a.metadata]),
+    [['deployment.env.exported', 'source', 'u1', { keys: 'DATABASE_URL,LOG_LEVEL,TOKEN' }]]
+  );
+  assert.ok(!JSON.stringify(w.audits).includes('fake-'));
+});
+
+test('only an org owner or admin can export', async () => {
+  for (const orgRole of ['owner', 'admin'] as const) {
+    assert.equal((await world({ orgRole }).transfer.export('source', 'clerk')).env.length, 1);
+  }
+  for (const role of ['admin', 'member', 'viewer']) {
+    const w = world({ orgRole: 'member', projectRoles: { p1: role } });
+    await assert.rejects(w.transfer.export('source', 'clerk'), ForbiddenException, role);
+    assert.deepEqual(w.audits, [], role);
+  }
+  await assert.rejects(world().transfer.export('foreign', 'clerk'), {
+    name: 'NotFoundException',
+    message: 'Deployment foreign not found'
+  });
+});
+
+test('an export with a broken reference fails by name and is not recorded', async () => {
+  const w = world({ source: [['DATABASE_URL', '${{resource.gone.url}}']] });
+  await assert.rejects(w.transfer.export('source', 'clerk'), BadRequestException);
+  assert.deepEqual(w.audits, []);
+});

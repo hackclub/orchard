@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **442 commands** are available.
+override the saved context. **443 commands** are available.
 
 ## alert
 
@@ -1635,6 +1635,18 @@ orchard deploy env copy <from-id> <to-id>
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--overwrite` | bool | `false` | replace keys the target already has |
+
+### `orchard deploy env export`
+
+Write the environment a deployment runs with to a private file, secrets included
+
+```bash
+orchard deploy env export <id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--to-file` | string |  | file to write (mode 600) |
 
 ### `orchard deploy env get`
 

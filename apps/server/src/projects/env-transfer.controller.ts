@@ -1,5 +1,5 @@
-import { Body, Controller, Param, Post, Request } from '@nestjs/common';
-import { Auth } from '../auth/decorators';
+import { Body, Controller, Get, Param, Post, Request } from '@nestjs/common';
+import { Auth, RequireScope } from '../auth/decorators';
 import { EnvTransferService } from './env-transfer.service';
 
 function userData(req: any) {
@@ -24,5 +24,11 @@ export class EnvTransferController {
     @Request() req
   ) {
     return this.transfer.copy(id, body ?? {}, req.user.sub, userData(req));
+  }
+
+  @Get(':id/env/export')
+  @RequireScope('exec')
+  async export(@Param('id') id: string, @Request() req) {
+    return this.transfer.export(id, req.user.sub, userData(req));
   }
 }

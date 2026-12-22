@@ -376,12 +376,12 @@ On an instance with member clusters, each cluster's tenant policies use that clu
 
 ### I6. Secrets (env, DB credentials, registry credentials, tokens)
 
-**Invariant.** A secret value is readable only by principals with edit rights on its project and by the workload it is bound to, is never returned by read APIs once written, and is not readable by other tenants at rest or in transit.
+**Invariant.** A secret value is readable only by principals with edit rights on its project and by the workload it is bound to, is never returned by read APIs once written except by the audited routes listed below, and is not readable by other tenants at rest or in transit.
 
 **Mechanism now.**
 
 - At-rest encryption of secret env vars, shared vars, job step secrets and database passwords: `SecretCryptoService` (`apps/server/src/crypto/secret-crypto.service.ts`), AES-256-GCM, `enc:v1:` prefix, key from `SECRETS_ENCRYPTION_KEY` (falls back to `SSO_ENCRYPTION_KEY`). Per-user sealing exists (`encryptForUser`). A boot backfill (`SecretBackfillService`) encrypts old rows. Compose env is decrypted on build and image flip, with env keys validated on create.
-- Write-only secrets: `redactDatabaseForViewer`, `stripR2ProxyCreds`, `sealDatabaseCredentials` (`apps/server/src/projects/projects.utils.ts`), log redaction.
+- Write-only secrets: `redactDatabaseForViewer`, `stripR2ProxyCreds`, `sealDatabaseCredentials` (`apps/server/src/projects/projects.utils.ts`), log redaction. The routes that return a secret on purpose are in `SENSITIVE_OPERATIONS` (`packages/contracts/src/agent-flags.ts`). For app env that is `GET /deployments/:id/env/export` (`env-transfer.service.ts`): it needs `project.env.reveal` (organization owners and admins) and the `exec` token scope, and writes `deployment.env.exported` to the audit log.
 - In-cluster: values reach pods as Kubernetes Secrets. The server holds Secret access per tenant namespace only through a namespaced RoleBinding to ClusterRole `<release>-tenant-secrets` (`bootstrapTenantSecretsRbac`, `tenant-rbac.ts`); `orchard-tenant-rolebindings` refuses other bindings.
 - Tenant pods have no service account token. Editors can no longer exec into database pods, so database credentials and the database TLS key are not readable through exec.
 - Greenhouse: collaborator GitHub tokens are kept out of shared sandbox terminals.

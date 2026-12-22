@@ -27,7 +27,7 @@ Tokens carry scopes, and each higher scope includes the lower ones (read is a su
 | ------ | ----------------------------------------------------------------------- |
 | read   | most GET / HEAD / OPTIONS; `orchard api describe <op>` shows exceptions |
 | deploy | read, plus every mutation (create, update, delete, scale, restart)      |
-| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
+| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, plus `deploy env export`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
 
 Mint a token from an already-authenticated CLI (the secret prints once, default scope read, lifetime capped at 90 days):
 
@@ -272,6 +272,12 @@ Copy one deployment's variables to another, secrets included. The server does th
 
 ```sh
 orchard deploy env copy <fromId> <toId>
+```
+
+If the values must leave Orchard, `deploy env export` writes them to a mode 600 file and prints only key names. It needs an organization owner or admin and an exec-scope token, and each export is audited. Don't read the file back into your transcript:
+
+```sh
+orchard deploy env export <deploymentId> --to-file web.env
 ```
 
 Use a database's credentials without printing them. `db connection` masks the password (`password` is `null` and the URLs contain `****`). `--write-url` replaces the file and sets mode 600; `--public` picks the URL that works from outside the cluster. Avoid `--reveal`: it puts the password in your transcript.

@@ -160,4 +160,32 @@ export class EnvTransferService {
     }
     return { sourceDeploymentId: source.id, targetDeploymentId: target.id, ...report };
   }
+
+  async export(deploymentId: string, clerkId: string, userData?: any) {
+    const user = await this.requireReveal(deploymentId, clerkId, userData);
+    const deployment = await this.load(deploymentId);
+    const resolved = await this.deployments
+      .loadResolvedEnvForDeployment(deployment.id, deployment.environmentId)
+      .then((result) => result.resolved)
+      .catch((e) => {
+        if (e instanceof UnresolvedResourceRefError) throw new BadRequestException(e.message);
+        throw e;
+      });
+    const env = resolved
+      .map((v) => ({ key: v.key, value: v.value, secret: Boolean(v.secret) }))
+      .sort((a, b) => a.key.localeCompare(b.key));
+    void this.audit.log({
+      action: 'deployment.env.exported',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      organizationId: deployment.project.organizationId,
+      projectId: deployment.projectId,
+      deploymentId: deployment.id,
+      targetType: 'deployment',
+      targetId: deployment.id,
+      targetLabel: deployment.name,
+      metadata: { keys: env.map((v) => v.key).join(',') || null }
+    });
+    return { deploymentId: deployment.id, env };
+  }
 }

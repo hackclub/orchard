@@ -1784,6 +1784,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /deployments/:id/env/export": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "EnvTransferController.export",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /deployments/:id/github-deployments": {
     "class": "resource-scoped",
     "auth": "authenticated",
