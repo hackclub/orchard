@@ -16,6 +16,7 @@ test('audit actions map to change kinds and noise is dropped', () => {
   assert.equal(auditChangeKind('deployment.resources.updated'), 'resources');
   assert.equal(auditChangeKind('deployment.env.updated'), 'env');
   assert.equal(auditChangeKind('deployment.env.copied'), null);
+  assert.equal(auditChangeKind('deployment.env.exported'), null);
   assert.equal(auditChangeKind('deployment.scaled'), 'scale');
   assert.equal(auditChangeKind('deployment.rolled_back'), 'rollback');
   assert.equal(auditChangeKind('deployment.image.updated'), 'config');
