@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **436 commands** are available.
+override the saved context. **441 commands** are available.
 
 ## alert
 
@@ -495,6 +495,21 @@ orchard compose list
 
 Aliases: `ls`
 
+### `orchard compose move`
+
+Move a compose stack and its deployments to another project
+
+```bash
+orchard compose move <stack-id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--dry-run` | bool | `false` | show what would move and any blockers without moving |
+| `--name` | string |  | new compose stack name in the destination project |
+| `--to-env` | string |  | destination environment id, name, or slug |
+| `--to-project` | string |  | destination project id or slug |
+
 ### `orchard compose redeploy`
 
 Re-pull the compose file and apply it to the stack's services
@@ -966,6 +981,23 @@ orchard db metrics <id>
 | `--end` | int64 | `0` | window end (unix-ms, default now) |
 | `--start` | int64 | `0` | window start (unix-ms, default end-1h) |
 | `--step` | int64 | `0` | sample step in ms (default 30000) |
+
+### `orchard db move`
+
+Move a database to another project in the same organization
+
+```bash
+orchard db move <database-id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--dry-run` | bool | `false` | show what would move and any blockers without moving |
+| `--name` | string |  | new database name in the destination project |
+| `--timeout` | duration | `30m0s` | how long --wait polls before giving up |
+| `--to-env` | string |  | destination environment id, name, or slug |
+| `--to-project` | string |  | destination project id or slug |
+| `--wait` | bool | `false` | wait for the database move to finish |
 
 ### `orchard db ops`
 
@@ -1813,6 +1845,21 @@ Show CPU/memory/network metrics for the last hour
 orchard deploy metrics <id>
 ```
 
+### `orchard deploy move`
+
+Move a deployment to another project in the same organization
+
+```bash
+orchard deploy move <deployment-id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--dry-run` | bool | `false` | show what would move and any blockers without moving |
+| `--name` | string |  | new deployment name in the destination project |
+| `--to-env` | string |  | destination environment id, name, or slug |
+| `--to-project` | string |  | destination project id or slug |
+
 ### `orchard deploy pods`
 
 List a deployment's pods
@@ -2140,6 +2187,21 @@ Aliases: `ls`
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--deployment` | string |  | list domains of this deployment id |
+
+### `orchard domain move`
+
+Move a domain atomically to another deployment
+
+```bash
+orchard domain move <domain-id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--dry-run` | bool | `false` | show what would move and any blockers without moving |
+| `--service` | string |  | destination service id (defaults to primary service) |
+| `--service-port` | int | `0` | destination service port (defaults to service's primary port) |
+| `--to-deployment` | string |  | destination deployment id |
 
 ### `orchard domain protection`
 
@@ -2666,6 +2728,20 @@ orchard job list
 ```
 
 Aliases: `ls`
+
+### `orchard job move`
+
+Move a scheduled job to another project in the same organization
+
+```bash
+orchard job move <job-id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--dry-run` | bool | `false` | show what would move and any blockers without moving |
+| `--name` | string |  | new job name in the destination project |
+| `--to-project` | string |  | destination project id or slug |
 
 ### `orchard job pause`
 
