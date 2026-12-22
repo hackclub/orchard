@@ -15,12 +15,13 @@ import (
 func projectRegistryCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:     "registry",
-		Aliases: []string{"registries", "pull-secret"},
+		Aliases: []string{"registries", "registry-credential", "registry-credentials", "pull-secret"},
 		Short:   "Manage credentials for pulling private images into the scoped project",
 		Long: "A credential is attached to every app and job in the project whose image is hosted " +
 			"on that registry, so ghcr.io/org/app pulls with the ghcr.io credential and a bare " +
 			"user/app pulls with the docker.io one. One credential per registry; setting it again " +
-			"replaces it.",
+			"replaces it. To share one with every project, including new ones, use " +
+			"`orchard org registry set`; a project credential for the same registry overrides it.",
 	}
 	c.AddCommand(
 		projectRegistryListCmd(),

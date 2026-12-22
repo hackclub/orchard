@@ -915,3 +915,139 @@ func TestDeployRebuildWaitFallsBackToBuildStatus(t *testing.T) {
 		t.Errorf("status polls = %d, want 1", polls)
 	}
 }
+
+func deployCreateBody(t *testing.T, args ...string) (map[string]any, error) {
+	t.Helper()
+	var body map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/apiv1/projects/slug/proj":
+			io.WriteString(w, `{"id":"p1"}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/apiv1/users/me/git-connections":
+			io.WriteString(w, `[{"id":"g1","name":"work"}]`)
+		case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/apiv1/projects/p1/deployments"):
+			if body != nil {
+				t.Error("deploy create sent more than one request")
+			}
+			body = deployDecodeBody(t, r)
+			body["path"] = r.URL.Path
+			io.WriteString(w, `{"id":"d1"}`)
+		default:
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.String())
+			w.WriteHeader(404)
+		}
+	}))
+	defer srv.Close()
+	root := deployTestRoot(t, srv.URL)
+	root.SetArgs(append([]string{"deploy", "create", "--project", "proj", "--name", "web", "--wait=false"}, args...))
+	err := root.Execute()
+	return body, err
+}
+
+func TestDeployCreateSendsTheWholeSetupInOneRequest(t *testing.T) {
+	body, err := deployCreateBody(t, "--github", "o/r#main", "--port", "3000", "--memory", "1Gi", "--cpu", "500",
+		"--health-path", "/up", "--health-port", "9090", "--auto-deploy")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for key, want := range map[string]any{
+		"healthCheckPath": "/up", "healthCheckPort": float64(9090), "autoDeployEnabled": true,
+		"cpuRequestMilli": float64(500), "memoryRequestBytes": float64(1 << 30), "branch": "main",
+	} {
+		if body[key] != want {
+			t.Errorf("%s = %v, want %v", key, body[key], want)
+		}
+	}
+
+	body, err = deployCreateBody(t, "--github", "o/r", "--auto-deploy=false")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body["autoDeployEnabled"] != false {
+		t.Errorf("autoDeployEnabled = %v, want false", body["autoDeployEnabled"])
+	}
+
+	body, err = deployCreateBody(t, "--image", "nginx", "--port", "80")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"healthCheckPath", "healthCheckPort", "autoDeployEnabled"} {
+		if _, ok := body[key]; ok {
+			t.Errorf("%s sent without its flag", key)
+		}
+	}
+}
+
+func TestDeployCreateFromAnotherGitProviderSendsBuildSettings(t *testing.T) {
+	body, err := deployCreateBody(t, "--git", "work", "--repo", "https://gitlab.com/o/r#main", "--dockerfile", "Dockerfile", "--auto-deploy")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body["path"] != "/apiv1/projects/p1/deployments/from-github" || body["dockerfilePath"] != "Dockerfile" || body["autoDeployEnabled"] != true {
+		t.Errorf("body = %v", body)
+	}
+	if _, ok := body["image"]; ok {
+		t.Error("a repository deployment sent an image")
+	}
+}
+
+func TestDeployCreateRejectsFlagsThatWouldDoNothing(t *testing.T) {
+	for want, args := range map[string][]string{
+		"--health-path": {"--image", "nginx", "--health-port", "80"},
+		"image-update":  {"--image", "nginx", "--auto-deploy"},
+	} {
+		body, err := deployCreateBody(t, args...)
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("args %v: err = %v, want it to mention %s", args, err, want)
+		}
+		if body != nil {
+			t.Errorf("args %v: created a deployment", args)
+		}
+	}
+}
+
+func TestDeploySize(t *testing.T) {
+	raw := map[string]any{
+		"cpuRequestMilli": nil, "effectiveCpuRequestMilli": float64(100),
+		"memoryRequestBytes": "1073741824", "effectiveMemoryRequestBytes": float64(1 << 30),
+	}
+	if got := deploySize(raw, "cpuRequestMilli", "effectiveCpuRequestMilli"); got != "100 (default)" {
+		t.Errorf("cpu = %q", got)
+	}
+	if got := deploySize(raw, "memoryRequestBytes", "effectiveMemoryRequestBytes"); got != "1073741824" {
+		t.Errorf("memory = %q", got)
+	}
+	raw["memoryRequestBytes"] = nil
+	if got := deploySize(raw, "memoryRequestBytes", "effectiveMemoryRequestBytes"); got != "1073741824 (default)" {
+		t.Errorf("default memory = %q", got)
+	}
+}
+
+func TestDeploySourceSet(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		want map[string]any
+	}{
+		{[]string{"--branch", "dev"}, map[string]any{"branch": "dev"}},
+		{[]string{"--branch", "dev", "--repo", "o/r"}, map[string]any{"branch": "dev", "repoUrl": "o/r"}},
+	} {
+		var body map[string]any
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodPut || r.URL.Path != "/apiv1/deployments/d1/github-repo" {
+				t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+			}
+			body = deployDecodeBody(t, r)
+			io.WriteString(w, `{"id":"d1","githubBranch":"dev"}`)
+		}))
+		root := deployTestRoot(t, srv.URL)
+		root.SetArgs(append([]string{"deploy", "source", "set", "d1"}, tc.args...))
+		err := root.Execute()
+		srv.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(body, tc.want) {
+			t.Errorf("body = %v, want %v", body, tc.want)
+		}
+	}
+}
