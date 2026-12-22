@@ -29,6 +29,7 @@ import { fakeClusterRegistry } from './support/cnpg-cluster-registry';
 import { K8sCnpgService } from '../src/kubernetes/k8s-cnpg.service';
 import {
   createRestorePointSql,
+  DDL_GUARD_VERSION,
   ddlGuardInstallSql,
   ddlGuardTableMissing,
   parseDdlGuardPresent,
@@ -52,7 +53,7 @@ function guardHarness(answers: { probe: () => Psql | Promise<Psql>; ingest?: () 
     clusterName: 'pg-appdb',
     dbName: 'app',
     ddlCheckpoints: true,
-    ddlGuardVersion: 1 as number | null,
+    ddlGuardVersion: DDL_GUARD_VERSION as number | null,
     backupServerName: null,
     project: {
       organization: {
@@ -105,7 +106,7 @@ test('a recorded drop guard that the database no longer has is reinstalled', asy
   await h.svc.tick();
   assert.equal(h.calls.probe, 1);
   assert.equal(h.calls.install, 1);
-  assert.equal(h.row.ddlGuardVersion, 1);
+  assert.equal(h.row.ddlGuardVersion, DDL_GUARD_VERSION);
 });
 
 test('a present drop guard is left alone', async () => {
@@ -124,7 +125,7 @@ test('a failed or unreadable guard check never counts as the guard being gone', 
     const h = guardHarness({ probe });
     await h.svc.tick();
     assert.equal(h.calls.install, 0);
-    assert.equal(h.row.ddlGuardVersion, 1);
+    assert.equal(h.row.ddlGuardVersion, DDL_GUARD_VERSION);
   }
 });
 
@@ -144,7 +145,7 @@ test('ingest that finds no checkpoints table reinstalls once and stops erroring'
   await h.svc.tick();
   assert.equal(h.calls.ingest, 1);
   assert.equal(h.calls.install, 1);
-  assert.equal(h.row.ddlGuardVersion, 1);
+  assert.equal(h.row.ddlGuardVersion, DDL_GUARD_VERSION);
   tableThere = true;
   for (let i = 0; i < 4; i += 1) await h.svc.tick();
   assert.equal(h.calls.install, 1);
@@ -156,7 +157,7 @@ test('an ingest failure for any other reason leaves the recorded guard alone', a
     ingest: () => ({ stdout: '', stderr: 'could not connect to server', success: false })
   });
   await h.svc.tick();
-  assert.equal(h.row.ddlGuardVersion, 1);
+  assert.equal(h.row.ddlGuardVersion, DDL_GUARD_VERSION);
   assert.equal(h.calls.install, 0);
 });
 

@@ -1651,7 +1651,12 @@ export class DatabaseOperationsService {
     const result = (op.result ?? {}) as Record<string, any>;
     await this.prisma.database.update({
       where: { id: src.databaseId! },
-      data: { pgMajor: major, backupServerName: result.nextServerName, status: 'ready' }
+      data: {
+        pgMajor: major,
+        backupServerName: result.nextServerName,
+        status: 'ready',
+        ddlGuardVersion: null
+      }
     });
     const org = await this.prisma.organization.findUnique({
       where: { id: src.organizationId },
