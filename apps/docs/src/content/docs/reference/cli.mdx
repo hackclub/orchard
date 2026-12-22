@@ -4367,9 +4367,9 @@ orchard service update <service-id>
 | `-d`, `--deployment` | string |  | deployment id |
 | `--domain` | string |  | custom domain for the service (empty clears it) |
 | `--node-port` | int | `0` | explicit public port |
-| `--port` | int | `0` | service port |
-| `--protocol` | string | `TCP` | port protocol (TCP\|UDP) |
-| `--target-port` | int | `0` | container port to route to (default: --port) |
+| `--port` | int | `0` | service port (with several ports, the one to change) |
+| `--protocol` | string |  | port protocol (TCP\|UDP) |
+| `--target-port` | int | `0` | container port to route to |
 
 ## ssh-identity
 
