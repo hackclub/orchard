@@ -3724,6 +3724,23 @@ export class K8sWorkloadService {
     return result;
   }
 
+  async listAppPods(deploymentName: string, namespace: string): Promise<k8s.V1Pod[]> {
+    const coreApi = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
+    try {
+      const { body } = await coreApi.listNamespacedPod(
+        namespace,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        `app.kubernetes.io/name in (${deploymentName},${greenName(deploymentName)})`
+      );
+      return body.items;
+    } catch (error) {
+      throw k8sHttpException(error) ?? error;
+    }
+  }
+
   async getDeploymentPods(deploymentName: string, namespace = 'midnight-staging') {
     const cleanNamespace = String(namespace || 'midnight-staging').trim();
     const kc = await this.kcFor(cleanNamespace);
