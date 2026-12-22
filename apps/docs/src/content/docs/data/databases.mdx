@@ -70,7 +70,19 @@ orchard deploy bindings add <app-id> --database appdb
 
 The private host is a cluster-internal address, such as `pg-<name>-rw.<namespace>.svc.cluster.local`. Traffic to it stays inside the cluster. Apps in the same project use this address.
 
-To print the connection details from the CLI, run `orchard db connection <id>`. To open a `psql` session, run `orchard db psql <id>`, or use the console on the database page. The session runs in a sandboxed client pod in your namespace as the app role, and ends when you quit `psql`.
+To print the connection details from the CLI, run `orchard db connection <id>`. The password is masked. To get it, choose one of the following:
+
+- To print the password, add `--reveal`.
+- To write the URL to a file that only you can read, without printing it, add `--write-url <file>`. For the public URL, also add `--public`.
+
+```sh
+orchard db connection <id> --write-url db.url --public
+psql "$(cat db.url)"
+```
+
+Orchard records each time someone gets the password in the [audit log](/teams/audit-logs/).
+
+To open a `psql` session, run `orchard db psql <id>`, or use the console on the database page. The session runs in a sandboxed client pod in your namespace as the app role, and ends when you quit `psql`.
 
 ## Set CPU and memory
 

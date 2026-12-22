@@ -305,6 +305,13 @@ orchard deploy env check <deploymentId> -o json    # exit 11 when state is not "
 - It reads Orchard's copy of the cluster state. Pass `--live` to ask the cluster.
 - `deploy restart` also hands the pods any saved variable they are missing. With no release running yet it exits 5: deploy again instead.
 
+Use a database's credentials without printing them. `db connection` masks the password (`password` is `null` and the URLs contain `****`). `--write-url` replaces the file and sets mode 600; `--public` picks the URL that works from outside the cluster. Avoid `--reveal`: it puts the password in your transcript.
+
+```sh
+orchard db connection <dbId> --write-url db.url --public
+psql "$(cat db.url)" -c 'select 1'
+```
+
 Run a job and follow it:
 
 ```sh
@@ -342,7 +349,7 @@ orchard api deployments_env_set -p id=<uuid> -d @env.json --yes
 ```
 
 - `-p name=value` fills path params, `-q name=value` adds query params (both repeatable), `-d` takes JSON, `@file` or `-` for stdin.
-- Operations flagged destructive (deletes, whole-list replaces like `deployments_env_set`, stops) need `--yes` off a TTY. Sensitive ones (`databases_connection_get`, webhook token creation) return secrets: keep them out of logs.
+- Operations flagged destructive (deletes, whole-list replaces like `deployments_env_set`, stops) need `--yes` off a TTY. Sensitive ones (`databases_connection_get` with `-q reveal=true`, webhook token creation) return secrets: keep them out of logs.
 - `orchard api METHOD /path` still works and skips the spec.
 
 Deploy and wait for it to be live:

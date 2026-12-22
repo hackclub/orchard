@@ -801,13 +801,19 @@ Aliases: `delete`
 
 ### `orchard db connection`
 
-Show connection details and credentials (recorded in the audit log)
+Show connection details, with the password masked
 
 ```bash
 orchard db connection <id>
 ```
 
 Aliases: `conn`
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--public` | bool | `false` | with --write-url, write the public URL instead of the in-cluster one |
+| `--reveal` | bool | `false` | print the real password |
+| `--write-url` | string |  | write the connection URL to this file (mode 600) instead of printing it |
 
 ### `orchard db create`
 
