@@ -46,7 +46,14 @@ Orchard opens the build progress page.
 orchard deploy create --github owner/repo#main --name web --port 3000 --wait
 ```
 
-For the build flags, refer to the [CLI reference](/reference/cli/).
+To set up the whole app in one command, add its size, health check, and auto-deploy:
+
+```sh
+orchard deploy create --github owner/repo#main --name web --port 3000 \
+  --memory 1Gi --cpu 500 --health-path /up --auto-deploy --wait
+```
+
+With `--auto-deploy`, the command fails and creates nothing if the GitHub App is not installed on the repository. For the build flags, refer to the [CLI reference](/reference/cli/).
 
 </TabItem>
 </Tabs>
@@ -92,6 +99,15 @@ orchard deploy auto-deploy enable <id> --branch main
 
 </TabItem>
 </Tabs>
+
+### Change the build branch
+
+```sh
+orchard deploy source set <id> --branch production
+orchard deploy rebuild <id>
+```
+
+This keeps the repository, build settings, and auto-deploy. If auto-deploy watches a branch you selected yourself, it keeps watching that branch. To change it too, run `orchard deploy auto-deploy enable <id> --branch production`.
 
 ### Limit builds to certain paths
 
