@@ -97,6 +97,8 @@ Most commands need an org, project, or environment scope. Precedence, highest fi
 2. env vars: `ORCHARD_ORG`, `ORCHARD_PROJECT`, `ORCHARD_ENV`
 3. saved context: `orchard use org|project|env <id-or-slug>` (written to `~/.orchard/config.json`)
 
+Commands that take a deployment, database or domain id take the project and organization from that id, so env vars and the saved context can't point them elsewhere. An explicit `--project` or `--org` that doesn't contain the id exits 2 before anything changes, and an id you can't see exits 4. On `move` commands both flags describe where the resource is now; `--to-project` is the destination.
+
 Values may be ids or slugs (environments: id or name); the CLI resolves them. Inspect or reset the saved context with `orchard context show` / `orchard context clear`. Prefer flags or env vars over `orchard use` when you might share the machine with other sessions: the saved context is global mutable state.
 
 ## Pagination

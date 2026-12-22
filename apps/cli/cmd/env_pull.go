@@ -31,7 +31,8 @@ func envPullCmd() *cobra.Command {
 			"development. Secret values are write-only on the server, so secret vars are\n" +
 			"emitted as commented placeholders to fill in locally. With --deployment, that\n" +
 			"deployment's own vars are merged on top with ${{shared.KEY}} references\n" +
-			"resolved where the target isn't secret.\n\n" +
+			"resolved where the target isn't secret. The environment is the deployment's own\n" +
+			"unless you name another one in its project.\n\n" +
 			"With -o json the vars are printed to stdout instead of written, secrets as\n" +
 			"{key, secret: true, value: null}. Pass --out as well to write the file too.",
 		Args: cobra.MaximumNArgs(1),
@@ -44,7 +45,12 @@ func envPullCmd() *cobra.Command {
 			if len(args) > 0 {
 				explicit = args[0]
 			}
-			env, err := envScope(cmd.Context(), cl, cfg, explicit)
+			var env map[string]any
+			if deployment == "" {
+				env, err = envScope(cmd.Context(), cl, cfg, explicit)
+			} else {
+				env, err = envForDeployment(cmd.Context(), cl, deployment, explicit)
+			}
 			if err != nil {
 				return err
 			}

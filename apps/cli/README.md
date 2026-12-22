@@ -219,7 +219,8 @@ echo '{"replicas":3}' | orchard api POST /deployments/abc/scale --data -
 - `--org / --project / --env`: scope by id or slug; overrides the saved
   context (also via `ORCHARD_ORG/PROJECT/ENV`; precedence is flag, then env
   var, then the directory link written by `orchard link`, then `orchard use`
-  context)
+  context). Commands that take a deployment, database or domain id use that id's
+  project and organization, and fail when `--project` or `--org` contradicts it
 - `--yes / -y`: skip confirmation prompts (required for destructive commands
   when stdin is not a TTY). `project delete` also takes `--confirm <name>`,
   which deletes only when the name matches the project
