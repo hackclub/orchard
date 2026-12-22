@@ -20,6 +20,7 @@ export const PROJECT_PERMISSIONS = [
   'project.security.read',
   'project.security.scan',
   'project.edit',
+  'project.env.reveal',
   'project.members.manage',
   'project.delete'
 ] as const;
@@ -63,8 +64,13 @@ const EXTRA_ROLE_GRANTS: Record<ExtraRole, OrgRoleGrant> = {
 };
 
 const PROJECT_ROLE_GRANTS: Record<ProjectRoleName, readonly ProjectPermission[]> = {
-  admin: PROJECT_PERMISSIONS,
-  member: without(PROJECT_PERMISSIONS, 'project.members.manage', 'project.delete'),
+  admin: without(PROJECT_PERMISSIONS, 'project.env.reveal'),
+  member: without(
+    PROJECT_PERMISSIONS,
+    'project.env.reveal',
+    'project.members.manage',
+    'project.delete'
+  ),
   viewer: ['project.view', 'project.app.open']
 };
 
