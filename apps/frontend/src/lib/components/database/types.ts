@@ -193,6 +193,7 @@ export type OperationPhase =
 	| 'upgrade_waiting'
 	| 'upgrade_finishing'
 	| 'copying'
+	| 'resetting'
 	| 'done';
 
 export type RecoveryTarget =

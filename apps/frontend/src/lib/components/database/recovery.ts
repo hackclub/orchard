@@ -68,7 +68,7 @@ const PHASES: Record<DatabaseOperation['kind'] | 'in_place', OperationPhase[]> =
 		'upgrade_finishing'
 	],
 	copy: ['queued', 'copying', 'verifying'],
-	reset: ['queued']
+	reset: ['queued', 'resetting']
 };
 
 export const PHASE_LABEL: Record<OperationPhase, string> = {
@@ -88,6 +88,7 @@ export const PHASE_LABEL: Record<OperationPhase, string> = {
 	upgrade_waiting: 'Upgrading (offline)',
 	upgrade_finishing: 'Taking a fresh backup',
 	copying: 'Copying data',
+	resetting: 'Deleting data',
 	done: 'Done'
 };
 

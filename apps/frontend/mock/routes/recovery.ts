@@ -19,6 +19,7 @@ type Phase =
 	| 'upgrade_waiting'
 	| 'upgrade_finishing'
 	| 'copying'
+	| 'resetting'
 	| 'done';
 
 type Target =
@@ -732,7 +733,10 @@ function seedRecovery(store: Store) {
 			targetNamespace: null,
 			targetClusterName: null,
 			targetDatabaseId: null,
-			plan: [['queued', 7_000]],
+			plan: [
+				['queued', 7_000],
+				['resetting', 4_000]
+			],
 			startMs: now - 30 * HOUR,
 			error: null,
 			result: { checkpointId: null },
