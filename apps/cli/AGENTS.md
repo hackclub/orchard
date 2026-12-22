@@ -178,6 +178,8 @@ Generate a new key for each intended action. Reusing one for a deliberate second
 
 Delete/revoke/restore style commands ask for confirmation. With stdin or stdout not a TTY the CLI never prompts: it fails immediately with exit 2 unless you pass `--yes` (`-y`). Always pass `--yes` explicitly when you intend a destructive operation.
 
+For `project delete`, prefer `--confirm "<project name>"`: it needs no `--yes`, and it exits 2 without deleting anything when the name isn't exactly the project's name. `--yes` alone accepts whichever project the argument resolves to. The raw API needs the name in the body: `orchard api DELETE /projects/<id> --data '{"confirmName":"<name>"}'`; without it the server answers 400.
+
 ## Rate limits
 
 Requests authenticated with an `orch_` token get 600 requests per 60 seconds per token; everything else gets 200 per 60 seconds per IP. Exceeding it returns HTTP 429 (exit 6) with a `Retry-After` header in seconds; read-only CLI calls retry on their own after that delay. A long-polling `rollout?wait=1` call counts once however long it waits. Do not poll in a tight loop; long-poll or subscribe instead:

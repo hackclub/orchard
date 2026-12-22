@@ -62967,7 +62967,7 @@
     },
     "/projects/{id}": {
       "delete": {
-        "description": "Auth: authenticated",
+        "description": "Auth: authenticated (scope: deploy)",
         "operationId": "projects_delete",
         "parameters": [
           {
@@ -62979,6 +62979,24 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "confirmName": {
+                    "description": "The project's exact name. The server answers 400 when it is missing or different.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "confirmName"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -63001,7 +63019,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "DELETE /projects/:id",
+        "summary": "Delete a project and everything in it",
         "tags": [
           "projects"
         ]

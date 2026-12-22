@@ -221,7 +221,8 @@ echo '{"replicas":3}' | orchard api POST /deployments/abc/scale --data -
   var, then the directory link written by `orchard link`, then `orchard use`
   context)
 - `--yes / -y`: skip confirmation prompts (required for destructive commands
-  when stdin is not a TTY)
+  when stdin is not a TTY). `project delete` also takes `--confirm <name>`,
+  which deletes only when the name matches the project
 - `-o, --output json|table`: force the output format (default: auto by TTY)
 - `--version`: print the CLI version (same as `orchard version`)
 

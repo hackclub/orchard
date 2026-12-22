@@ -1215,6 +1215,17 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       })
       .passthrough()
   },
+  'DELETE /projects/:id': {
+    summary: 'Delete a project and everything in it',
+    scope: 'deploy',
+    request: z.object({
+      confirmName: z
+        .string()
+        .describe(
+          "The project's exact name. The server answers 400 when it is missing or different."
+        )
+    })
+  },
   'DELETE /projects/:id/ingresses/:ingressId': {
     summary: 'Delete a project-level ingress',
     scope: 'deploy',
