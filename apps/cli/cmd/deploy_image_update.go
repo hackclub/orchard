@@ -28,6 +28,7 @@ major tag like :2, with the pull policy Always) and reports when the tag points
 at a newer image. Apply the update yourself, or turn on auto-update to restart
 the app onto it as soon as it is found. Auto-update waits for you on apps that
 stop their pod before starting a new one (apps with a volume or a device).`,
+		Example: "  orchard deploy image-update auto <id> on",
 	}
 	c.AddCommand(
 		deployImageUpdateStatusCmd(),

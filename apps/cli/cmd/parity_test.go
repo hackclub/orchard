@@ -159,6 +159,7 @@ var routeCoverage = map[string]string{
 	"GET /databases/:id/killed-containers/:entryId/logs": "db killed logs",
 	"PUT /deployments/:id/health-check":                  "deploy health-check set",
 	"PUT /deployments/:id/build-config":                  "deploy build-root set",
+	"PUT /deployments/:id/github-repo":                   "deploy source set",
 
 	// deployments: auto-deploy + webhook tokens
 	"GET /deployments/:id/auto-deploy":                "deploy auto-deploy status",
@@ -735,7 +736,6 @@ var routeExclusions = map[string]string{
 	"PATCH /auth/tokens/:id":                                          "no CLI command yet: token rename",
 	"POST /auth/me/seen-updates":                                      "web UI changelog seen marker",
 	"GET /updates/latest":                                             "web UI release notes pop-up",
-	"PUT /deployments/:id/github-repo":                                "no CLI command yet: relink the github repo",
 
 	// first-run installer flow: a browser ceremony against an instance that has
 	// no user, and therefore no token for the CLI to authenticate with
