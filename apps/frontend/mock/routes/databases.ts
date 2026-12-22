@@ -453,19 +453,20 @@ export function databaseRoutes(r: Router, { store }: MockContext) {
 	});
 	r.get('/databases/:id/killed-containers', () => []);
 	r.get('/databases/:id/killed-containers/:entryId/logs', () => ({ logs: '' }));
-	r.get('/databases/:id/connection', ({ params }) => {
+	r.get('/databases/:id/connection', ({ params, query }) => {
 		const db = find(params.id);
 		if (!db) return notFound();
 		const detail = databaseDetail(store, db);
+		const reveal = query.get('reveal') === 'true';
+		const shown = reveal ? db.password : '****';
 		return {
 			host: detail.host,
 			port: detail.port,
 			user: db.username,
-			password: db.password,
+			password: reveal ? db.password : null,
 			database: db.dbName,
-			connectionString: detail.connectionString.replace('****', db.password),
-			publicConnectionString:
-				detail.publicConnectionString?.replace('••••••••', db.password) ?? null
+			connectionString: detail.connectionString.replace('****', shown),
+			publicConnectionString: detail.publicConnectionString?.replace('••••••••', shown) ?? null
 		};
 	});
 	r.delete('/databases/:id/public', ({ params }) => {
