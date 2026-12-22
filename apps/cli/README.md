@@ -205,6 +205,9 @@ input in a pipe. Cursor-paginated lists (`audit list`, `job runs`) take
 `--limit/--cursor/--all`. Interactive terminals (`pod exec`, `pod shell`,
 `db psql`) run over a websocket and need an exec-scope token.
 
+`db connection` masks the password. `--reveal` prints it, and
+`--write-url <file>` saves the URL to a mode 600 file without printing it.
+
 The `api` command reaches **any** endpoint, so the CLI has complete coverage
 before a friendly wrapper exists:
 

@@ -5,6 +5,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -230,21 +232,120 @@ func TestDbDeleteRefusesWithoutYes(t *testing.T) {
 	}
 }
 
-func TestDbConnection(t *testing.T) {
-	var gotMethod, gotPath string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotMethod, gotPath = r.Method, r.URL.Path
-		io.WriteString(w, `{"host":"db1.ns.svc","port":5432,"database":"app","user":"app","password":"pw","connectionString":"postgresql://app:pw@db1.ns.svc:5432/app","publicConnectionString":null}`)
-	}))
-	defer srv.Close()
+const (
+	dbConnRevealed = `{"host":"db1.ns.svc","port":5432,"database":"app","user":"app","password":"fake@pw","connectionString":"postgresql://app:fake@pw@db1.ns.svc:5432/app","publicConnectionString":"postgresql://app:fake@pw@203.0.113.7:31000/app?sslmode=require"}`
+	dbConnMasked   = `{"host":"db1.ns.svc","port":5432,"database":"app","user":"app","password":null,"connectionString":"postgresql://app:****@db1.ns.svc:5432/app","publicConnectionString":"postgresql://app:****@203.0.113.7:31000/app?sslmode=require"}`
+)
 
-	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "connection", "db1"})
-	if err := root.Execute(); err != nil {
-		t.Fatalf("db connection: %v", err)
+func dbConnServer(t *testing.T, alwaysReveals bool) (*httptest.Server, *[]string) {
+	t.Helper()
+	var requests []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests = append(requests, r.Method+" "+r.URL.RequestURI())
+		if alwaysReveals || r.URL.Query().Get("reveal") == "true" {
+			io.WriteString(w, dbConnRevealed)
+			return
+		}
+		io.WriteString(w, dbConnMasked)
+	}))
+	t.Cleanup(srv.Close)
+	return srv, &requests
+}
+
+func TestDbConnectionMasksUnlessRevealed(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		args     []string
+		old      bool
+		request  string
+		password any
+		url      string
+	}{
+		{"default", nil, false, "GET /apiv1/databases/db1/connection", nil, "postgresql://app:****@db1.ns.svc:5432/app"},
+		{"default against a server that always reveals", nil, true, "GET /apiv1/databases/db1/connection", nil, "postgresql://app:****@db1.ns.svc:5432/app"},
+		{"reveal", []string{"--reveal"}, false, "GET /apiv1/databases/db1/connection?reveal=true", "fake@pw", "postgresql://app:fake@pw@db1.ns.svc:5432/app"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv, requests := dbConnServer(t, tc.old)
+			root := dbTestRoot(t, srv.URL)
+			root.SetArgs(append([]string{"db", "connection", "db1", "-o", "json"}, tc.args...))
+			var err error
+			out := captureStdout(t, func() { err = root.Execute() })
+			if err != nil {
+				t.Fatalf("db connection: %v", err)
+			}
+			if len(*requests) != 1 || (*requests)[0] != tc.request {
+				t.Errorf("requests = %v, want %s", *requests, tc.request)
+			}
+			var got map[string]any
+			if err := json.Unmarshal([]byte(out), &got); err != nil {
+				t.Fatalf("stdout isn't one JSON document: %v\n%s", err, out)
+			}
+			if got["password"] != tc.password || got["connectionString"] != tc.url {
+				t.Errorf("got password %v, url %v", got["password"], got["connectionString"])
+			}
+			if tc.password == nil && strings.Contains(out, "pw") {
+				t.Errorf("password leaked to stdout:\n%s", out)
+			}
+		})
 	}
-	if gotMethod != http.MethodGet || gotPath != "/apiv1/databases/db1/connection" {
-		t.Errorf("request = %s %s, want GET /apiv1/databases/db1/connection", gotMethod, gotPath)
+}
+
+func TestDbConnectionWriteURL(t *testing.T) {
+	for _, tc := range []struct {
+		name, want string
+		args       []string
+	}{
+		{"in-cluster", "postgresql://app:fake@pw@db1.ns.svc:5432/app\n", nil},
+		{"public", "postgresql://app:fake@pw@203.0.113.7:31000/app?sslmode=require\n", []string{"--public"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv, _ := dbConnServer(t, false)
+			path := filepath.Join(t.TempDir(), "db.url")
+			if err := os.WriteFile(path, []byte("old contents that are longer than the new ones, to catch a missing truncate\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chmod(path, 0o666); err != nil {
+				t.Fatal(err)
+			}
+			root := dbTestRoot(t, srv.URL)
+			root.SetArgs(append([]string{"db", "connection", "db1", "--write-url", path, "-o", "json"}, tc.args...))
+			var err error
+			out := captureStdout(t, func() { err = root.Execute() })
+			if err != nil {
+				t.Fatalf("db connection --write-url: %v", err)
+			}
+			assertPerm(t, path, 0o600)
+			data, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(data) != tc.want {
+				t.Errorf("file = %q, want %q", data, tc.want)
+			}
+			if !json.Valid([]byte(out)) || strings.Contains(out, "fake@pw") {
+				t.Errorf("stdout must be JSON without the password:\n%s", out)
+			}
+		})
+	}
+}
+
+func TestDbConnectionWriteURLRefusals(t *testing.T) {
+	srv, requests := dbConnServer(t, false)
+	for _, args := range [][]string{
+		{"--write-url", os.DevNull},
+		{"--write-url", ""},
+		{"--public"},
+		{"--reveal", "--write-url", filepath.Join(t.TempDir(), "x")},
+	} {
+		root := dbTestRoot(t, srv.URL)
+		root.SetArgs(append([]string{"db", "connection", "db1"}, args...))
+		if err := root.Execute(); err == nil {
+			t.Errorf("%q should be refused", args)
+		}
+	}
+	if len(*requests) != 0 {
+		t.Errorf("a refused command must not reveal anything, saw %v", *requests)
 	}
 }
 

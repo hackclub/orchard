@@ -150,7 +150,7 @@ type dbConnection struct {
 
 func getDBConnection(ctx context.Context, cl *api.Client, id string) (*dbConnection, error) {
 	var c dbConnection
-	if err := cl.GetJSON(ctx, dbPath(id)+"/connection", &c); err != nil {
+	if err := cl.GetJSON(ctx, dbPath(id)+"/connection?reveal=true", &c); err != nil {
 		return nil, err
 	}
 	return &c, nil
