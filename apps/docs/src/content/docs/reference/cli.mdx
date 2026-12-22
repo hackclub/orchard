@@ -948,7 +948,7 @@ orchard db killed logs <id> <entryId>
 
 ### `orchard db list`
 
-List databases (scoped to the current project or organization when set)
+List databases (in the current project, or the whole organization with only --org)
 
 ```bash
 orchard db list
@@ -1815,7 +1815,7 @@ orchard deploy killed logs <id> <entryId>
 
 ### `orchard deploy list`
 
-List deployments (scoped to the current project when one is set)
+List deployments (in the current project, or the whole organization with only --org)
 
 ```bash
 orchard deploy list
@@ -2721,7 +2721,7 @@ orchard job get <id>
 
 ### `orchard job list`
 
-List jobs in the organization (or the current project when one is set)
+List jobs (in the current project, or the whole organization with only --org)
 
 ```bash
 orchard job list
