@@ -575,6 +575,54 @@ export function publicDatabasePolicyName(clusterName: string): string {
   return truncateK8sName(`${clusterName}-allow-public`, 63);
 }
 
+export function databaseMovePolicyName(operationId: string): string {
+  return truncateK8sName(`orchard-db-move-${operationId.slice(0, 8)}`, 63);
+}
+
+export function databaseMovePolicy(
+  sourceNamespace: string,
+  sourceClusterName: string,
+  targetNamespace: string,
+  targetClusterName: string,
+  operationId: string
+): k8s.V1NetworkPolicy {
+  return {
+    apiVersion: 'networking.k8s.io/v1',
+    kind: 'NetworkPolicy',
+    metadata: {
+      name: databaseMovePolicyName(operationId),
+      namespace: sourceNamespace,
+      labels: {
+        'app.kubernetes.io/managed-by': 'orchard',
+        'orchard.my/operation': operationId
+      }
+    },
+    spec: {
+      podSelector: {
+        matchLabels: {
+          'cnpg.io/cluster': sourceClusterName
+        }
+      },
+      policyTypes: ['Ingress'],
+      ingress: [
+        {
+          from: [
+            {
+              namespaceSelector: {
+                matchLabels: { 'kubernetes.io/metadata.name': targetNamespace }
+              },
+              podSelector: {
+                matchLabels: { 'cnpg.io/cluster': targetClusterName }
+              }
+            }
+          ],
+          ports: [{ protocol: 'TCP', port: CNPG_POSTGRES_PORT }]
+        }
+      ]
+    }
+  };
+}
+
 export function publicDatabasePolicy(namespace: string, clusterName: string): k8s.V1NetworkPolicy {
   return {
     apiVersion: 'networking.k8s.io/v1',

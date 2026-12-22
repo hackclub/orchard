@@ -61,7 +61,31 @@ export async function assertImageOwnedByProject(
   const repo = platformImageRepo(image, registryProject);
   if (repo === null) return;
   const refuse = () => new ForbiddenException('That image belongs to another project');
-  if (!repo.startsWith(`${project.namespace}-`)) throw refuse();
+  if (!repo.startsWith(`${project.namespace}-`)) {
+    const [ownedHere, takenElsewhere] = await Promise.all([
+      prisma.deployment.findFirst({
+        where: {
+          projectId: project.id,
+          OR: [
+            ...imageRepoFilters(repo).map((img) => ({ image: img })),
+            {
+              imageHistory: { some: { OR: imageRepoFilters(repo).map((img) => ({ image: img })) } }
+            }
+          ]
+        },
+        select: { id: true }
+      }),
+      prisma.deployment.findFirst({
+        where: {
+          projectId: { not: project.id },
+          OR: imageRepoFilters(repo).map((img) => ({ image: img }))
+        },
+        select: { id: true }
+      })
+    ]);
+    if (ownedHere && !takenElsewhere) return;
+    throw refuse();
+  }
 
   const longer = { startsWith: `${project.namespace}-` };
   const [projects, environments, taken] = await Promise.all([

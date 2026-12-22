@@ -1986,12 +1986,17 @@ export class DatabasesService {
     }
   }
 
-  async movePublicExposure(databaseId: string, fromCluster: string): Promise<void> {
+  async movePublicExposure(
+    databaseId: string,
+    fromCluster: string,
+    fromNamespace?: string
+  ): Promise<void> {
     const db = await this.prisma.database.findUnique({ where: { id: databaseId } });
     if (!db?.publicEnabled || !db.publicIp || !db.publicPort || !db.namespace || !db.clusterName)
       return;
-    if (db.clusterName === fromCluster) return;
-    await this.k8sNetwork.unexposeCnpgCluster(db.namespace, fromCluster);
+    const sourceNs = fromNamespace ?? db.namespace;
+    if (db.clusterName === fromCluster && sourceNs === db.namespace) return;
+    await this.k8sNetwork.unexposeCnpgCluster(sourceNs, fromCluster);
     await this.k8sNetwork.exposeCnpgClusterPublic({
       namespace: db.namespace,
       clusterName: db.clusterName,

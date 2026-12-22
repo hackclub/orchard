@@ -3359,4 +3359,98 @@ export class IngressService implements OnModuleInit {
       openPaths: await this.openPathsBeside(projectId, ingress.host, ingressId)
     };
   }
+
+  async recreateIngressesInNamespace(
+    fromNamespace: string,
+    toNamespace: string,
+    ingresses: {
+      id: string;
+      name: string;
+      newName: string;
+      host: string;
+      path: string;
+      pathType: string;
+      tlsSecretName: string | null;
+      tlsHosts: string[];
+      ingressClass: string | null;
+      entrypoints: string[];
+      annotations: unknown;
+      protectionMode: IngressProtectionMode;
+      redirectTarget: string | null;
+      servicePort: number | null;
+      serviceName: string | null;
+    }[]
+  ): Promise<void> {
+    if (ingresses.length === 0) return;
+    const profile = await this.profileFor(toNamespace);
+    const byName = new Map<string, typeof ingresses>();
+    for (const ing of ingresses) {
+      const list = byName.get(ing.newName) ?? [];
+      list.push(ing);
+      byName.set(ing.newName, list);
+    }
+
+    for (const [newName, group] of byName) {
+      const head = group[0];
+      if (head.tlsSecretName && !isWildcardTlsSecret(head.tlsSecretName, profile.wildcards)) {
+        await this.k8sNetwork
+          .copySecretIfExists(fromNamespace, head.tlsSecretName, toNamespace, head.tlsSecretName)
+          .catch(() => {});
+      }
+
+      const annotations =
+        head.annotations && typeof head.annotations === 'object' && !Array.isArray(head.annotations)
+          ? (head.annotations as Record<string, string>)
+          : {};
+
+      if (head.redirectTarget) {
+        const proxyServicePort = parseInt(process.env.ORCHARD_SERVER_PORT || '3001', 10);
+        await this.k8sNetwork.createIngress({
+          namespace: toNamespace,
+          name: newName,
+          host: head.host,
+          path: head.path || '/',
+          pathType: head.pathType || 'Prefix',
+          serviceName: 'orchard-protection-proxy',
+          servicePort: proxyServicePort,
+          tlsSecretName: head.tlsSecretName || undefined,
+          tlsHosts: head.tlsHosts,
+          ingressClassName: head.ingressClass || profile.ingressClass,
+          entrypoints: head.entrypoints,
+          annotations
+        });
+        await this.k8sNetwork.enableProtectionProxy(toNamespace, newName);
+        continue;
+      }
+
+      const paths = group
+        .filter((row) => Boolean(row.serviceName))
+        .map((row) => ({
+          path: row.path || '/',
+          pathType: row.pathType || 'Prefix',
+          serviceName: row.serviceName!,
+          servicePort: row.servicePort ?? 80
+        }));
+      if (paths.length === 0) continue;
+
+      await this.k8sNetwork.createIngress({
+        namespace: toNamespace,
+        name: newName,
+        host: head.host,
+        paths,
+        tlsSecretName: head.tlsSecretName || undefined,
+        tlsHosts: head.tlsHosts,
+        ingressClassName: head.ingressClass || profile.ingressClass,
+        entrypoints: head.entrypoints,
+        annotations
+      });
+
+      const protectedPaths = group
+        .filter((row) => row.protectionMode !== 'none')
+        .map((row) => row.path || '/');
+      if (protectedPaths.length > 0) {
+        await this.k8sNetwork.enableProtectionProxy(toNamespace, newName, protectedPaths);
+      }
+    }
+  }
 }

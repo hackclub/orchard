@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { LeaseService } from '../coordination/lease.service';
 import { ClusterRegistryService, HOME_CLUSTER } from './cluster-registry.service';
 import { registryProjectOf } from '../docker/registry-project';
+import { platformImageRepo } from '../projects/image-ownership';
 import {
   REGISTRY_FOREIGN_ANNOTATION,
   REGISTRY_OWN_ANNOTATION,
@@ -13,8 +14,7 @@ import {
   registryPolicyBlockers,
   registryImagePolicy,
   registryImagePolicyBinding,
-  registryPolicyMode,
-  repoFromImage
+  registryPolicyMode
 } from './registry-image-policy';
 
 const GROUP = 'admissionregistration.k8s.io';
@@ -83,15 +83,22 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
     const projects = await this.loadProjects();
     const placement = await this.namespaceClusters();
     const wanted = namespaceRegistryMeta(
-      projects.map((project) => ({
-        namespace: project.namespace,
-        environments: project.environments.map((env) => env.namespace),
-        repos: project.deployments.flatMap((deployment) =>
-          [deployment.image, ...deployment.imageHistory.map((entry) => entry.image)]
-            .filter((image): image is string => Boolean(image))
-            .map(repoFromImage)
-        )
-      }))
+      projects.map((project) => {
+        const regProject = registryProjectOf(
+          this.registry,
+          this.projectCluster(project, placement)
+        );
+        return {
+          namespace: project.namespace,
+          environments: project.environments.map((env) => env.namespace),
+          repos: project.deployments.flatMap((deployment) =>
+            [deployment.image, ...deployment.imageHistory.map((entry) => entry.image)]
+              .filter((image): image is string => Boolean(image))
+              .map((image) => platformImageRepo(image, regProject))
+              .filter((repo): repo is string => Boolean(repo))
+          )
+        };
+      })
     );
     const mode =
       setting === 'auto' ? this.resolveAuto(projects, wanted, hosts, placement) : setting;
@@ -114,6 +121,31 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
         );
       });
     }
+  }
+
+  async allowReposInNamespace(namespace: string, repos: string[]): Promise<void> {
+    const unique = [...new Set(repos.filter(Boolean))];
+    if (unique.length === 0) return;
+    const clusterId = await this.registry.clusterOf(namespace);
+    const kc = this.registry.kc(clusterId);
+    if (!kc) return;
+    const core = kc.makeApiClient(k8s.CoreV1Api);
+    const { body } = await core.readNamespace(namespace);
+    const current = (body.metadata?.annotations?.[REGISTRY_OWN_ANNOTATION] ?? '')
+      .split(',')
+      .filter(Boolean);
+    const merged = [...new Set([...current, ...unique])].sort().join(',');
+    if (merged === (body.metadata?.annotations?.[REGISTRY_OWN_ANNOTATION] ?? '')) return;
+    await core.patchNamespace(
+      namespace,
+      { metadata: { annotations: { [REGISTRY_OWN_ANNOTATION]: merged } } },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Content-Type': 'application/merge-patch+json' } }
+    );
   }
 
   private async forCluster(

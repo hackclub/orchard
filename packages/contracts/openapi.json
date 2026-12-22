@@ -6774,6 +6774,101 @@
         ]
       }
     },
+    "/compose-stacks/{id}/move": {
+      "post": {
+        "description": "Auth: authenticated",
+        "operationId": "compose_stacks_move",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "POST /compose-stacks/:id/move",
+        "tags": [
+          "compose-stacks"
+        ]
+      }
+    },
+    "/compose-stacks/{id}/move/preview": {
+      "get": {
+        "description": "Auth: authenticated",
+        "operationId": "compose_stacks_move_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "GET /compose-stacks/:id/move/preview",
+        "tags": [
+          "compose-stacks"
+        ]
+      }
+    },
     "/compose-stacks/{id}/name": {
       "patch": {
         "description": "Auth: authenticated",
@@ -8883,6 +8978,101 @@
           }
         ],
         "summary": "POST /databases/:id/minor-update",
+        "tags": [
+          "databases"
+        ]
+      }
+    },
+    "/databases/{id}/move": {
+      "post": {
+        "description": "Auth: authenticated",
+        "operationId": "databases_move",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "POST /databases/:id/move",
+        "tags": [
+          "databases"
+        ]
+      }
+    },
+    "/databases/{id}/move/preview": {
+      "get": {
+        "description": "Auth: authenticated",
+        "operationId": "databases_move_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "GET /databases/:id/move/preview",
         "tags": [
           "databases"
         ]
@@ -35323,6 +35513,101 @@
         ]
       }
     },
+    "/deployments/{id}/move": {
+      "post": {
+        "description": "Auth: authenticated",
+        "operationId": "deployments_move",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "POST /deployments/:id/move",
+        "tags": [
+          "deployments"
+        ]
+      }
+    },
+    "/deployments/{id}/move/preview": {
+      "get": {
+        "description": "Auth: authenticated",
+        "operationId": "deployments_move_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "GET /deployments/:id/move/preview",
+        "tags": [
+          "deployments"
+        ]
+      }
+    },
     "/deployments/{id}/name": {
       "patch": {
         "description": "Auth: authenticated",
@@ -53006,6 +53291,101 @@
         ]
       }
     },
+    "/ingresses/{id}/move": {
+      "post": {
+        "description": "Auth: authenticated",
+        "operationId": "ingresses_move",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "POST /ingresses/:id/move",
+        "tags": [
+          "ingresses"
+        ]
+      }
+    },
+    "/ingresses/{id}/move/preview": {
+      "get": {
+        "description": "Auth: authenticated",
+        "operationId": "ingresses_move_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "GET /ingresses/:id/move/preview",
+        "tags": [
+          "ingresses"
+        ]
+      }
+    },
     "/instance/features": {
       "get": {
         "description": "Auth: authenticated",
@@ -54824,6 +55204,101 @@
           }
         ],
         "summary": "Update a job's name, description, schedule, concurrency policy, or enabled state",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/jobs/{id}/move": {
+      "post": {
+        "description": "Auth: authenticated",
+        "operationId": "jobs_move",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "POST /jobs/:id/move",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/jobs/{id}/move/preview": {
+      "get": {
+        "description": "Auth: authenticated",
+        "operationId": "jobs_move_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "GET /jobs/:id/move/preview",
         "tags": [
           "jobs"
         ]

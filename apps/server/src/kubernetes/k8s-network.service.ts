@@ -39,6 +39,8 @@ import {
   basicAuthEnvoyConfig,
   basicAuthEnvoyConfigName,
   basicAuthHtpasswd,
+  databaseMovePolicy,
+  databaseMovePolicyName,
   publicDatabasePolicy,
   publicDatabasePolicyName,
   publicDeploymentPolicy,
@@ -2527,6 +2529,89 @@ export class K8sNetworkService implements OnModuleInit {
     } catch (e: any) {
       if (e.response?.statusCode !== 404) throw e;
     }
+  }
+
+  async upsertDatabaseMoveNetworkPolicy(
+    sourceNamespace: string,
+    sourceClusterName: string,
+    targetNamespace: string,
+    targetClusterName: string,
+    operationId: string
+  ): Promise<void> {
+    const kc = await this.kcFor(sourceNamespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
+    const name = databaseMovePolicyName(operationId);
+    const body = databaseMovePolicy(
+      sourceNamespace,
+      sourceClusterName,
+      targetNamespace,
+      targetClusterName,
+      operationId
+    );
+    try {
+      await networkingApi.readNamespacedNetworkPolicy(name, sourceNamespace);
+      await networkingApi.replaceNamespacedNetworkPolicy(name, sourceNamespace, body);
+    } catch (e: any) {
+      if (e.response?.statusCode === 404) {
+        await networkingApi.createNamespacedNetworkPolicy(sourceNamespace, body);
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  async deleteDatabaseMoveNetworkPolicy(
+    sourceNamespace: string,
+    operationId: string
+  ): Promise<void> {
+    const kc = await this.kcFor(sourceNamespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
+    const name = databaseMovePolicyName(operationId);
+    try {
+      await networkingApi.deleteNamespacedNetworkPolicy(name, sourceNamespace);
+    } catch (e: any) {
+      if (e.response?.statusCode !== 404) throw e;
+    }
+  }
+
+  async copySecretIfExists(
+    fromNamespace: string,
+    secretName: string,
+    toNamespace: string,
+    targetName: string = secretName
+  ): Promise<boolean> {
+    if (fromNamespace === toNamespace && secretName === targetName) return true;
+    const kc = await this.kcFor(fromNamespace);
+    const core = kc.makeApiClient(k8s.CoreV1Api);
+    let source: k8s.V1Secret;
+    try {
+      const res = await core.readNamespacedSecret(secretName, fromNamespace);
+      source = res.body;
+    } catch (e: any) {
+      if (e.response?.statusCode === 404) return false;
+      throw e;
+    }
+    const copy: k8s.V1Secret = {
+      apiVersion: 'v1',
+      kind: 'Secret',
+      metadata: {
+        name: targetName,
+        namespace: toNamespace,
+        labels: source.metadata?.labels
+      },
+      type: source.type,
+      data: source.data
+    };
+    try {
+      await core.createNamespacedSecret(toNamespace, copy);
+    } catch (e: any) {
+      if (e.response?.statusCode === 409) {
+        await core.replaceNamespacedSecret(targetName, toNamespace, copy);
+      } else {
+        throw e;
+      }
+    }
+    return true;
   }
 
   async publicDeploymentBaseDomain(namespace: string): Promise<string> {

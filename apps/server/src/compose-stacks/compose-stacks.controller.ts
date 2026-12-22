@@ -1,5 +1,18 @@
-import { Controller, Get, Post, Put, Patch, Delete, Param, Body, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Patch,
+  Delete,
+  Param,
+  Query,
+  Body,
+  Request
+} from '@nestjs/common';
 import { ComposeStacksService } from './compose-stacks.service';
+import { ResourceMoveService } from '../projects/resource-move.service';
+import { Idempotent } from '../idempotency/idempotency.interceptor';
 import { Auth } from '../auth/decorators';
 
 function userBag(req: any) {
@@ -19,7 +32,10 @@ function clerkId(req: any) {
 @Auth()
 @Controller()
 export class ComposeStacksController {
-  constructor(private readonly composeStacks: ComposeStacksService) {}
+  constructor(
+    private readonly composeStacks: ComposeStacksService,
+    private readonly resourceMove: ResourceMoveService
+  ) {}
 
   @Post('projects/:projectId/compose-stacks/from-github')
   async createFromGithub(
@@ -69,5 +85,45 @@ export class ComposeStacksController {
   @Delete('compose-stacks/:id')
   async remove(@Param('id') id: string, @Request() req: any) {
     return this.composeStacks.deleteComposeStack(id, clerkId(req), userBag(req));
+  }
+
+  @Get('compose-stacks/:id/move/preview')
+  async previewMove(
+    @Param('id') id: string,
+    @Query('destinationProjectId') destinationProjectId: string,
+    @Query('destinationEnvironmentId') destinationEnvironmentId: string,
+    @Query('name') name: string,
+    @Request() req: any
+  ) {
+    return this.resourceMove.previewComposeStackMove(
+      id,
+      { destinationProjectId, destinationEnvironmentId, name },
+      clerkId(req),
+      userBag(req)
+    );
+  }
+
+  @Post('compose-stacks/:id/move')
+  @Idempotent()
+  async moveComposeStack(
+    @Param('id') id: string,
+    @Body()
+    body: {
+      destinationProjectId?: string;
+      destinationEnvironmentId?: string;
+      name?: string;
+    },
+    @Request() req: any
+  ) {
+    return this.resourceMove.moveComposeStack(
+      id,
+      {
+        destinationProjectId: body?.destinationProjectId ?? '',
+        destinationEnvironmentId: body?.destinationEnvironmentId,
+        name: body?.name
+      },
+      clerkId(req),
+      userBag(req)
+    );
   }
 }

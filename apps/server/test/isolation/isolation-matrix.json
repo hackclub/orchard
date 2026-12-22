@@ -1433,6 +1433,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /compose-stacks/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "ComposeStacksController.previewMove",
+    "params": ["id:composeStack"],
+    "queryIds": ["destinationEnvironmentId", "destinationProjectId"],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /database-operations/:opId": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -1574,6 +1583,15 @@
     "handler": "DatabasesController.getDatabaseMetrics",
     "params": ["id:database"],
     "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "GET /databases/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DatabaseRecoveryController.previewMove",
+    "params": ["id:database"],
+    "queryIds": ["destinationEnvironmentId", "destinationProjectId"],
     "bodyIds": [],
     "unseeded": []
   },
@@ -1835,6 +1853,15 @@
     "handler": "DeploymentsController.getDeploymentMetrics",
     "params": ["id:deployment"],
     "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "GET /deployments/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.previewMove",
+    "params": ["id:deployment"],
+    "queryIds": ["destinationEnvironmentId", "destinationProjectId"],
     "bodyIds": [],
     "unseeded": []
   },
@@ -2713,6 +2740,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /ingresses/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "IngressesController.previewMove",
+    "params": ["id:ingress"],
+    "queryIds": ["destinationDeploymentId", "serviceId"],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /instance/features": {
     "class": "own-scope-only",
     "auth": "authenticated",
@@ -2764,6 +2800,15 @@
     "handler": "JobsController.getJob",
     "params": ["id:job"],
     "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "GET /jobs/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "JobsController.previewMove",
+    "params": ["id:job"],
+    "queryIds": ["destinationProjectId"],
     "bodyIds": [],
     "unseeded": []
   },
@@ -5046,6 +5091,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "POST /compose-stacks/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "ComposeStacksController.moveComposeStack",
+    "params": ["id:composeStack"],
+    "queryIds": [],
+    "bodyIds": ["destinationEnvironmentId", "destinationProjectId"],
+    "unseeded": []
+  },
   "POST /compose-stacks/:id/redeploy": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -5116,6 +5170,15 @@
     "params": ["id:database"],
     "queryIds": [],
     "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /databases/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DatabaseRecoveryController.moveDatabase",
+    "params": ["id:database"],
+    "queryIds": [],
+    "bodyIds": ["destinationEnvironmentId", "destinationProjectId"],
     "unseeded": []
   },
   "POST /databases/:id/public": {
@@ -5332,6 +5395,15 @@
     "params": ["id:deployment"],
     "queryIds": [],
     "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /deployments/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.moveDeployment",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": ["destinationEnvironmentId", "destinationProjectId"],
     "unseeded": []
   },
   "POST /deployments/:id/rebuild": {
@@ -5989,6 +6061,15 @@
     "unseeded": [],
     "reason": "Graft route. Grafts are trusted first-party code loaded only with the graft runtime, and their authority is not an isolation finding (DEVELOPERS.md); graft sandboxes are covered in docs/ai-sandbox.md."
   },
+  "POST /ingresses/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "IngressesController.moveIngress",
+    "params": ["id:ingress"],
+    "queryIds": [],
+    "bodyIds": ["destinationDeploymentId", "serviceId"],
+    "unseeded": []
+  },
   "POST /internal/image-scans/:id/result": {
     "class": "public",
     "auth": "public",
@@ -6059,6 +6140,15 @@
     "params": ["runId:jobRun"],
     "queryIds": [],
     "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /jobs/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "JobsController.moveJob",
+    "params": ["id:job"],
+    "queryIds": [],
+    "bodyIds": ["destinationProjectId"],
     "unseeded": []
   },
   "POST /jobs/:id/runs": {

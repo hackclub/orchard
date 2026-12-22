@@ -3616,7 +3616,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
   // Render path is the source of truth: any full (re)create of the workload
   // must re-apply the stored health-check config, otherwise the probes the
   // save button patched in get wiped on the next rebuild.
-  private async loadHealthCheckOptions(
+  async loadHealthCheckOptions(
     deploymentId: string
   ): Promise<CreateDeploymentOptions['healthCheck'] | undefined> {
     const resolved = await this.resolveStoredHealthCheck(deploymentId);
@@ -3734,7 +3734,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     return row ? this.quotasService.prepareRollout(row) : undefined;
   }
 
-  private async loadStartArgs(deploymentId: string): Promise<string[] | null> {
+  async loadStartArgs(deploymentId: string): Promise<string[] | null> {
     const row = await this.prisma.deployment.findUnique({
       where: { id: deploymentId },
       select: { buildType: true, startCommand: true }

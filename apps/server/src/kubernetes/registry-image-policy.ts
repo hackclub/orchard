@@ -41,10 +41,11 @@ export function imageAllowedInNamespace(
   const parts = ref.repository.split('/');
   if (registryProject === null || parts.length !== 2 || parts[0] !== registryProject) return false;
   const repo = parts[1];
-  if (!repo.startsWith(`${meta.prefix}-`)) return false;
   const own = (meta.own ?? '').split(',').filter(Boolean);
+  if (own.includes(repo)) return true;
+  if (!repo.startsWith(`${meta.prefix}-`)) return false;
   const foreign = (meta.foreign ?? '').split(',').filter(Boolean);
-  return own.includes(repo) || !foreign.some((prefix) => repo.startsWith(`${prefix}-`));
+  return !foreign.some((prefix) => repo.startsWith(`${prefix}-`));
 }
 
 export function registryPolicyBlockers(
@@ -86,10 +87,7 @@ function annotationList(key: string): string {
 export function registryImagePolicy(hosts: string[], registryProject: string | null): object {
   const platformHosts = [...new Set(hosts.flatMap(platformHostVariants))].map(celString).join(', ');
   const repo = "i.lowerAscii().split('/')[2].split('@')[0].split(':')[0]";
-  const ownRepo = [
-    `${repo}.startsWith(variables.prefix + '-')`,
-    `(variables.own.exists(o, o == ${repo}) || !variables.foreign.exists(f, ${repo}.startsWith(f + '-')))`
-  ].join(' && ');
+  const ownRepo = `(variables.own.exists(o, o == ${repo}) || (${repo}.startsWith(variables.prefix + '-') && !variables.foreign.exists(f, ${repo}.startsWith(f + '-'))))`;
   const onPlatform = "variables.hosts.exists(h, h == i.lowerAscii().split('/')[0])";
   const allowed = [
     "!i.lowerAscii().split('/')[0].matches('^(localhost\\\\.?|127(\\\\.[0-9]+){0,3}\\\\.?|0(\\\\.0){0,3}\\\\.?|\\\\[::1?\\\\]|\\\\[::ffff:[0-9a-f:.]+\\\\])(:[0-9]+)?$')",
@@ -178,7 +176,11 @@ export function namespaceRegistryMeta(
       .map((other) => other.namespace)
       .sort();
     const own = [...new Set(project.repos)]
-      .filter((repo) => foreign.some((prefix) => repo.startsWith(`${prefix}-`)))
+      .filter(
+        (repo) =>
+          !repo.startsWith(`${project.namespace}-`) ||
+          foreign.some((prefix) => repo.startsWith(`${prefix}-`))
+      )
       .sort();
     const meta = {
       prefix: project.namespace,
