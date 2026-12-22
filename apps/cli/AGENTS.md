@@ -62,6 +62,7 @@ Format resolution, in order: explicit `-o json|table` flag, then `ORCHARD_JSON=1
 - Data goes to stdout. Status, progress, and warnings go to stderr. Parse stdout only, and never merge stderr into it (`2>&1`).
 - Every command that changes something prints exactly one JSON document in JSON mode, including with `--wait` and when the wait fails. It carries the resource `id`, and `status` when the resource has one (deployments, databases, compose stacks, job runs, operations, sandboxes). Projects, environments, domains and jobs have no status, so none is printed. Account-wide commands such as `github unlink` have no `id`.
 - `status` is `null` when the change succeeded but reading the status back did not. Most deletes add `"deleted": true`.
+- `deploy move` and `compose move` add `"pending": true` when the move is still in progress. `status` there is the status of the app or stack, not of the move.
 - A deployment that is `failed` or `unhealthy` has a `statusMessage` that names the reason. A failed build has a `buildError`, which only project editors can read.
 - List commands print a JSON array. These print an object, because they carry more than the list: `audit list` and `job runs` (`nextCursor`), `auth session list`, `db extension list`, `db versions`, `db activity`, `ssh-identity list`, `deploy pods --live`, `observe activity`, and the `sandbox` lists.
 - `orchard events tail` emits NDJSON when piped: one JSON object per line, shaped `{"eventId","type","organizationId","id","projectId","ts","payload"}`.
