@@ -112,6 +112,7 @@ export class ApplyQueueService implements OnModuleInit, OnModuleDestroy {
         attempts: 0,
         notBefore: new Date(),
         lastError: null,
+        deploymentId: input.deploymentId ?? null,
         subjectId: input.subjectId ?? null,
         requestedById: input.requestedById ?? null
       }
@@ -163,6 +164,20 @@ export class ApplyQueueService implements OnModuleInit, OnModuleDestroy {
     });
     if (result.count > 0) this.kick();
     return result.count;
+  }
+
+  async clearFailed(dedupeKey: string, clusterId?: string | null): Promise<void> {
+    const where = { dedupeKey: applyDedupeKey(dedupeKey, clusterId), status: 'failed' };
+    const failed = await this.prisma.k8sApplyItem.findFirst({
+      where,
+      select: { deploymentId: true }
+    });
+    if (!failed) return;
+    const cleared = await this.prisma.k8sApplyItem.updateMany({
+      where,
+      data: { status: 'applied', lastError: null }
+    });
+    if (cleared.count > 0) await this.settleDeployment(failed.deploymentId);
   }
 
   async hasOpenItem(dedupeKey: string, clusterId?: string | null): Promise<boolean> {
@@ -289,16 +304,22 @@ export class ApplyQueueService implements OnModuleInit, OnModuleDestroy {
   private async settleDeployment(deploymentId: string | null): Promise<void> {
     if (!deploymentId) return;
     const open = await this.prisma.k8sApplyItem.count({
-      where: { deploymentId, status: { in: ['pending', 'applying', 'failed'] } }
+      where: { deploymentId, status: { in: ['pending', 'applying'] } }
     });
-    if (open === 0) {
-      await this.prisma.deployment
-        .update({
-          where: { id: deploymentId },
-          data: { applyStatus: 'synced', applyError: null }
-        })
-        .catch(() => {});
-    }
+    if (open > 0) return;
+    const failed = await this.prisma.k8sApplyItem.findFirst({
+      where: { deploymentId, status: 'failed' },
+      orderBy: { updatedAt: 'desc' },
+      select: { lastError: true }
+    });
+    await this.prisma.deployment
+      .update({
+        where: { id: deploymentId },
+        data: failed
+          ? { applyStatus: 'error', applyError: failed.lastError ?? 'apply failed' }
+          : { applyStatus: 'synced', applyError: null }
+      })
+      .catch(() => {});
   }
 
   private async reclaim(): Promise<void> {

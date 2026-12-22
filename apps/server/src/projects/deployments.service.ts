@@ -333,8 +333,14 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           manifest: { namespace, name },
           deploymentId
         });
+      } else {
+        await this.ingressApplied(namespace, name);
       }
     }
+  }
+
+  async ingressApplied(namespace: string, name: string): Promise<void> {
+    await this.applyQueue.clearFailed(`op:ingress.sync:${namespace}/${name}`);
   }
 
   private applyPipelineEnabled(): boolean {
