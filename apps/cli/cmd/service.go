@@ -1,12 +1,15 @@
 package cmd
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
+	"github.com/hackclub/orchard/cli/internal/api"
 	"github.com/hackclub/orchard/cli/internal/exitcode"
 	"github.com/hackclub/orchard/cli/internal/output"
 	"github.com/spf13/cobra"
@@ -214,46 +217,61 @@ func serviceUpdateCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "update <service-id>",
 		Short: "Update a service's ports or domain",
-		Args:  cobra.ExactArgs(1),
+		Long: "Update a service's ports or domain. Anything you don't pass stays as it is.\n\n" +
+			"On a service with several ports, --port picks the one to change.",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dep, err := serviceDeployment(deployment)
 			if err != nil {
 				return err
 			}
-			body := map[string]any{}
-			if cmd.Flags().Changed("port") || cmd.Flags().Changed("target-port") {
-				if targetPort <= 0 {
-					targetPort = port
+			changed := cmd.Flags().Changed
+			for name, v := range map[string]int{"port": port, "target-port": targetPort, "node-port": nodePort} {
+				if changed(name) && v <= 0 {
+					return &exitcode.UsageError{Err: fmt.Errorf("--%s must be positive", name)}
 				}
-				if port <= 0 {
-					port = targetPort
-				}
-				if port <= 0 {
-					return &exitcode.UsageError{Err: errors.New("--port/--target-port must be positive")}
-				}
-				p := map[string]any{
-					"servicePort":   port,
-					"containerPort": targetPort,
-					"protocol":      strings.ToUpper(protocol),
-				}
-				if nodePort > 0 {
-					p["nodePort"] = nodePort
-				}
-				body["ports"] = []any{p}
 			}
-			if cmd.Flags().Changed("domain") {
+			portsChanged := changed("port") || changed("target-port") || changed("protocol") || changed("node-port")
+			if !portsChanged && !changed("domain") {
+				return &exitcode.UsageError{Err: errors.New("nothing to update: pass --port, --target-port, --protocol, --node-port or --domain")}
+			}
+			cl, _, err := client()
+			if err != nil {
+				return err
+			}
+			body := map[string]any{}
+			if portsChanged {
+				ports, err := servicePorts(cmd.Context(), cl, dep, args[0])
+				if err != nil {
+					return err
+				}
+				target := 0
+				if len(ports) > 1 {
+					target, err = servicePortIndex(ports, changed("port"), port)
+					if err != nil {
+						return err
+					}
+				}
+				if changed("port") {
+					ports[target]["servicePort"] = port
+				}
+				if changed("target-port") {
+					ports[target]["containerPort"] = targetPort
+				}
+				if changed("protocol") {
+					ports[target]["protocol"] = strings.ToUpper(protocol)
+				}
+				if changed("node-port") {
+					ports[target]["nodePort"] = nodePort
+				}
+				body["ports"] = ports
+			}
+			if changed("domain") {
 				if domain == "" {
 					body["domain"] = nil
 				} else {
 					body["domain"] = domain
 				}
-			}
-			if len(body) == 0 {
-				return &exitcode.UsageError{Err: errors.New("nothing to update: pass --port and/or --domain")}
-			}
-			cl, _, err := client()
-			if err != nil {
-				return err
 			}
 			if err := cl.Send(cmd.Context(), http.MethodPut, servicesPath(dep, args[0]), body, nil); err != nil {
 				return err
@@ -263,12 +281,57 @@ func serviceUpdateCmd() *cobra.Command {
 		},
 	}
 	serviceDeploymentFlag(c, &deployment)
-	c.Flags().IntVar(&port, "port", 0, "service port")
-	c.Flags().IntVar(&targetPort, "target-port", 0, "container port to route to (default: --port)")
-	c.Flags().StringVar(&protocol, "protocol", "TCP", "port protocol (TCP|UDP)")
+	c.Flags().IntVar(&port, "port", 0, "service port (with several ports, the one to change)")
+	c.Flags().IntVar(&targetPort, "target-port", 0, "container port to route to")
+	c.Flags().StringVar(&protocol, "protocol", "", "port protocol (TCP|UDP)")
 	c.Flags().IntVar(&nodePort, "node-port", 0, "explicit public port")
 	c.Flags().StringVar(&domain, "domain", "", "custom domain for the service (empty clears it)")
 	return c
+}
+
+func servicePorts(ctx context.Context, cl *api.Client, deployment, serviceID string) ([]map[string]any, error) {
+	var dep map[string]any
+	if err := cl.GetJSON(ctx, "/deployments/"+url.PathEscape(deployment), &dep); err != nil {
+		return nil, err
+	}
+	for _, svc := range asList(dep["services"]) {
+		if str(svc["id"]) != serviceID {
+			continue
+		}
+		stored := asList(svc["ports"])
+		if len(stored) == 0 {
+			stored = []map[string]any{svc}
+		}
+		ports := make([]map[string]any, len(stored))
+		for i, p := range stored {
+			ports[i] = map[string]any{
+				"servicePort":   p["port"],
+				"containerPort": p["targetPort"],
+				"protocol":      p["protocol"],
+			}
+			for _, k := range []string{"name", "nodePort"} {
+				if p[k] != nil {
+					ports[i][k] = p[k]
+				}
+			}
+		}
+		return ports, nil
+	}
+	return nil, &api.APIError{Status: http.StatusNotFound, Message: fmt.Sprintf("service %s not found on deployment %s", serviceID, deployment)}
+}
+
+func servicePortIndex(ports []map[string]any, picked bool, port int) (int, error) {
+	found, listed := []int{}, []string{}
+	for i, p := range ports {
+		listed = append(listed, pick(p, "servicePort")+"/"+pick(p, "protocol"))
+		if picked && pick(p, "servicePort") == strconv.Itoa(port) {
+			found = append(found, i)
+		}
+	}
+	if len(found) != 1 {
+		return 0, &exitcode.UsageError{Err: fmt.Errorf("this service has %d ports (%s): pass --port with the one to change", len(ports), strings.Join(listed, ", "))}
+	}
+	return found[0], nil
 }
 
 func serviceDeleteCmd() *cobra.Command {
