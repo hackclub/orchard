@@ -2382,14 +2382,19 @@ export class DatabasesController {
 
   @Get(':id/connection')
   @RequireScope('deploy')
-  async getConnection(@Param('id') id: string, @Request() req) {
-    return this.databases.revealDatabaseConnection(id, req.user.sub, {
-      email: req.user.email,
-      username: req.user.username,
-      firstName: req.user.firstName,
-      lastName: req.user.lastName,
-      imageUrl: req.user.imageUrl
-    });
+  async getConnection(@Param('id') id: string, @Request() req, @Query('reveal') reveal?: string) {
+    return this.databases.getDatabaseConnection(
+      id,
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      },
+      { reveal: reveal === 'true' || reveal === '1' }
+    );
   }
 
   // The post-mortem safety net app deployments already had. A crashing Postgres

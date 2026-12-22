@@ -8159,7 +8159,7 @@
     },
     "/databases/{id}/connection": {
       "get": {
-        "description": "Auth: authenticated",
+        "description": "Auth: authenticated (scope: deploy)",
         "operationId": "databases_connection_get",
         "parameters": [
           {
@@ -8169,6 +8169,20 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Set to \"true\" to return the real password. Each reveal is audited.",
+            "in": "query",
+            "name": "reveal",
+            "required": false,
+            "schema": {
+              "description": "Set to \"true\" to return the real password. Each reveal is audited.",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -8176,8 +8190,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {},
-                  "properties": {},
+                  "properties": {
+                    "connectionString": {
+                      "description": "The password is **** unless reveal is true.",
+                      "type": "string"
+                    },
+                    "database": {
+                      "type": "string"
+                    },
+                    "host": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "password": {
+                      "description": "Null unless reveal is true.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "port": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "publicConnectionString": {
+                      "description": "Null while public access is off. The password is **** unless reveal is true.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "user": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "host",
+                    "port",
+                    "user",
+                    "password",
+                    "database",
+                    "connectionString",
+                    "publicConnectionString"
+                  ],
                   "type": "object"
                 }
               }
@@ -8193,7 +8252,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "GET /databases/:id/connection",
+        "summary": "Get how to connect to a database, with the password masked unless reveal is true",
         "tags": [
           "databases"
         ]
