@@ -168,7 +168,7 @@ export class ResourceMoveService {
     const destProject = await this.prisma.project.findUnique({
       where: { id: destProjectId },
       include: {
-        organization: { select: { id: true, name: true, slug: true } }
+        organization: { select: { id: true, name: true, slug: true, databasePublicIp: true } }
       }
     });
     if (!destProject || destProject.organizationId !== sourceProject.organizationId) {
@@ -399,13 +399,13 @@ export class ResourceMoveService {
               where: { id: { in: dbIds } },
               select: { id: true, name: true, projectId: true }
             })
-          : [],
+          : ([] as { id: string; name: string; projectId: string }[]),
         depIds.length
           ? this.prisma.deployment.findMany({
               where: { id: { in: depIds } },
               select: { id: true, name: true, displayName: true, projectId: true }
             })
-          : []
+          : ([] as { id: string; name: string; displayName: string | null; projectId: string }[])
       ]);
       const dbMap = new Map(dbs.map((d) => [d.id, d]));
       const depMap = new Map(deps.map((d) => [d.id, d]));
@@ -681,7 +681,12 @@ export class ResourceMoveService {
       namespace: string;
       organizationId: string;
       ownerId: string | null;
-      organization: { id: string; name: string; slug: string };
+      organization: {
+        id: string;
+        name: string;
+        slug: string;
+        databasePublicIp?: string | null;
+      };
     },
     destEnv: { id: string; name: string; slug: string; namespace: string; clusterId: string },
     proposedName: string,
@@ -864,7 +869,7 @@ export class ResourceMoveService {
             deploymentName: proposedName,
             serviceName: extraName,
             ports: svcPorts,
-            serviceType: extraSvc.type === 'external' ? 'NodePort' : 'ClusterIP'
+            type: extraSvc.type === 'external' ? 'NodePort' : 'ClusterIP'
           });
           createdAdditionalServices.push(extraName);
         }
@@ -1029,23 +1034,29 @@ export class ResourceMoveService {
     }
 
     if (publicPorts.length > 0 && deployment.image) {
-      for (const { port } of publicPorts) {
-        if (!port.publicPort) continue;
-        await this.k8sNetwork
-          .exposeDeploymentPortPublic({
-            namespace: destNs,
-            deploymentName: proposedName,
-            port: port.port,
-            targetPort: port.targetPort,
-            protocol: port.protocol,
-            publicPort: port.publicPort,
-            preserveClientIp: port.preserveClientIp
-          })
-          .catch((e) =>
-            this.logger.warn(
-              `re-expose public port ${port.publicPort} in ${destNs} failed: ${e?.message ?? e}`
-            )
-          );
+      const loadBalancerIp = await this.deployments.publicIpFor(
+        destNs,
+        destProject.organization?.databasePublicIp
+      );
+      if (loadBalancerIp) {
+        for (const { port } of publicPorts) {
+          if (!port.publicPort) continue;
+          await this.k8sNetwork
+            .exposeDeploymentPortPublic({
+              namespace: destNs,
+              deploymentName: proposedName,
+              loadBalancerIp,
+              targetPort: port.targetPort,
+              protocol: port.protocol,
+              publicPort: port.publicPort,
+              preserveClientIp: port.preserveClientIp
+            })
+            .catch((e) =>
+              this.logger.warn(
+                `re-expose public port ${port.publicPort} in ${destNs} failed: ${e?.message ?? e}`
+              )
+            );
+        }
       }
       await this.k8sNetwork
         .upsertPublicDeploymentNetworkPolicy(

@@ -1190,7 +1190,8 @@ export class K8sWorkloadService {
       replicas
     }).catch((error) => {
       console.error(
-        `[K8s] Failed to apply PodDisruptionBudget for ${cleanName}:`,
+        '[K8s] Failed to apply PodDisruptionBudget for %s:',
+        cleanName.replace(/[\r\n]/g, ''),
         error?.message ?? error
       );
     });

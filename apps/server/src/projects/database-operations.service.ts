@@ -1227,7 +1227,7 @@ export class DatabaseOperationsService {
             host: updated.host,
             updatedDeployments,
             staleDeployments
-          } as Prisma.InputJsonValue
+          } as unknown as Prisma.InputJsonValue
         }
       });
       return;

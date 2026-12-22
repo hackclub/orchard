@@ -6342,7 +6342,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private publicIpFor(namespace: string, orgPublicIp: string | null | undefined): Promise<string> {
+  publicIpFor(namespace: string, orgPublicIp: string | null | undefined): Promise<string> {
     return publicIpForNamespace(this.clusters, namespace, orgPublicIp, () =>
       this.instanceConfig.defaultPublicIp()
     );

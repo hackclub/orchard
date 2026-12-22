@@ -969,7 +969,7 @@ describe('ResourceMoveService — atomic domain move', () => {
     assert.equal(moved.deploymentId, 'dep-dest');
     assert.equal(moved.projectId, 'proj-dest');
     assert.equal(moved.servicePort, 4000);
-    assert.ok(typeof moved.url === 'string' && moved.url.includes('platform.hackclub.com'));
+    assert.equal(new URL(moved.url).hostname, 'platform.hackclub.com');
 
     const recreateIdx = h.callLog.findIndex((c) => c.startsWith('ingress.recreate:'));
     const updateIdx = h.callLog.findIndex((c) => c.startsWith('prisma.ingress.update:'));

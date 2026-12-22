@@ -1658,7 +1658,12 @@ export class K8sNetworkService implements OnModuleInit {
       await coreApi.deleteNamespacedService(cleanName, cleanNamespace);
     } catch (error) {
       if (error.response?.statusCode !== 404) {
-        console.error(`Failed to delete service ${cleanName} in ${cleanNamespace}:`, error);
+        console.error(
+          'Failed to delete service %s in %s:',
+          cleanName.replace(/[\r\n]/g, ''),
+          cleanNamespace.replace(/[\r\n]/g, ''),
+          error
+        );
       }
     }
   }
