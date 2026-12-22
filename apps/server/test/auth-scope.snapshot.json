@@ -45,6 +45,7 @@
   "PATCH /greenhouse/sandboxes/:id/sessions/:sid/agent-chats/:cid": "exec",
   "POST /databases/:id/shell": "exec",
   "POST /databases/:id/users": "deploy",
+  "POST /deployments/:id/request": "exec",
   "POST /greenhouse/me/context/import": "exec",
   "POST /greenhouse/sandboxes": "exec",
   "POST /greenhouse/sandboxes/:id/agents/logins": "exec",

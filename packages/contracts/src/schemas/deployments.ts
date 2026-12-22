@@ -989,6 +989,26 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     scope: 'deploy',
     response: deploymentWithRelations
   },
+  'POST /deployments/:id/request': {
+    summary: "Send one HTTP request to a deployment's own service from inside the cluster",
+    scope: 'exec',
+    request: z.object({
+      path: z.string(),
+      method: z.enum(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']).optional(),
+      host: z.string().optional()
+    }),
+    response: z.object({
+      method: z.string(),
+      url: z.string(),
+      host: z.string(),
+      status: z.number().int(),
+      statusText: z.string(),
+      headers: z.record(z.string(), z.array(z.string())),
+      body: z.string(),
+      bodyEncoding: z.enum(['utf8', 'base64']),
+      truncated: z.boolean()
+    })
+  },
   'POST /deployments/:id/cancel': {
     summary: 'Cancel an in-progress build',
     scope: 'deploy',
