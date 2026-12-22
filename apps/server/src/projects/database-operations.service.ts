@@ -56,11 +56,20 @@ import {
   truncateKeepingSuffix
 } from './projects.utils';
 import type { DatabasesService } from './databases.service';
+import type { DatabaseCopyService } from './database-copy.service';
 import { EnvironmentsService } from './environments.service';
 import { hasBackupRoute } from '../instance-config/object-storage';
 import { assertProjectsInOrg, ORG_BOUNDARY_MESSAGE } from './org-boundary';
 
-export type OperationKind = 'restore' | 'fork' | 'undelete' | 'drill' | 'upgrade' | 'move';
+export type OperationKind =
+  | 'restore'
+  | 'fork'
+  | 'undelete'
+  | 'drill'
+  | 'upgrade'
+  | 'move'
+  | 'copy'
+  | 'reset';
 
 export type OperationTarget =
   | { type: 'latest' }
@@ -68,7 +77,8 @@ export type OperationTarget =
   | { type: 'time'; time: string }
   | { type: 'checkpoint'; checkpointId: string }
   | { type: 'backup'; backupId: string }
-  | { type: 'major'; major: number; image: string };
+  | { type: 'major'; major: number; image: string }
+  | { type: 'copy' };
 
 export interface OperationSource {
   databaseId: string | null;
@@ -95,6 +105,14 @@ export interface OperationSource {
 }
 
 const ACTIVE = ['pending', 'running'];
+export const EXCLUSIVE_KINDS: OperationKind[] = [
+  'restore',
+  'undelete',
+  'upgrade',
+  'move',
+  'copy',
+  'reset'
+];
 const RECOVERY_DEADLINE_MS = 3 * 60 * 60 * 1000;
 const KEY_TTL_MS = 6 * 60 * 60 * 1000;
 const RETIRE_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -273,6 +291,11 @@ export class DatabaseOperationsService {
     return this.moduleRef?.get(DeploymentsService, { strict: false }) ?? null;
   }
 
+  private async copies(): Promise<DatabaseCopyService> {
+    const { DatabaseCopyService: Svc } = await import('./database-copy.service.js');
+    return this.moduleRef.get(Svc, { strict: false });
+  }
+
   async sourceFromDatabase(databaseId: string): Promise<OperationSource> {
     const db = await this.prisma.database.findUnique({
       where: { id: databaseId },
@@ -316,31 +339,46 @@ export class DatabaseOperationsService {
     request?: Record<string, unknown>;
     requestedBy?: string | null;
   }): Promise<DatabaseOperation> {
-    if (input.databaseId) {
-      const busy = await this.prisma.databaseOperation.findFirst({
+    const data = {
+      kind: input.kind,
+      mode: input.mode ?? null,
+      databaseId: input.databaseId,
+      source: input.source as unknown as Prisma.InputJsonValue,
+      target: input.target as unknown as Prisma.InputJsonValue,
+      request: (input.request ?? {}) as Prisma.InputJsonValue,
+      requestedBy: input.requestedBy ?? null
+    };
+    const { databaseId } = input;
+    if (!databaseId || !EXCLUSIVE_KINDS.includes(input.kind)) {
+      return this.prisma.databaseOperation.create({ data });
+    }
+    const copiedFrom =
+      input.kind === 'copy'
+        ? (input.request?.source as { databaseId?: string } | undefined)?.databaseId
+        : undefined;
+    const ids = [databaseId, ...(copiedFrom ? [copiedFrom] : [])].sort();
+    return this.prisma.$transaction(async (tx) => {
+      for (const id of ids) {
+        const key = `database-operation:${id}`;
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+      }
+      const busy = await tx.databaseOperation.findFirst({
         where: {
-          databaseId: input.databaseId,
           status: { in: ACTIVE },
-          kind: { in: ['restore', 'undelete', 'upgrade', 'move'] }
+          OR: [
+            { databaseId: { in: ids }, kind: { in: EXCLUSIVE_KINDS } },
+            { kind: 'copy', request: { path: ['source', 'databaseId'], equals: databaseId } }
+          ]
         },
-        select: { id: true }
+        select: { databaseId: true, kind: true }
       });
-      if (busy && ['restore', 'undelete', 'upgrade', 'move'].includes(input.kind)) {
+      if (busy) {
+        const which = busy.databaseId === copiedFrom ? 'the source database' : 'this database';
         throw new BadRequestException(
-          'A restore, upgrade, or move is already running for this database'
+          `Another operation (${busy.kind}) is already running on ${which}. Wait for it to finish first.`
         );
       }
-    }
-    return this.prisma.databaseOperation.create({
-      data: {
-        kind: input.kind,
-        mode: input.mode ?? null,
-        databaseId: input.databaseId,
-        source: input.source as unknown as Prisma.InputJsonValue,
-        target: input.target as unknown as Prisma.InputJsonValue,
-        request: (input.request ?? {}) as Prisma.InputJsonValue,
-        requestedBy: input.requestedBy ?? null
-      }
+      return tx.databaseOperation.create({ data });
     });
   }
 
@@ -404,6 +442,10 @@ export class DatabaseOperationsService {
   }
 
   private async advance(op: DatabaseOperation): Promise<void> {
+    if (op.kind === 'copy' || op.kind === 'reset') {
+      await (await this.copies()).advance(op);
+      return;
+    }
     if (op.deadlineAt && op.deadlineAt.getTime() < Date.now()) {
       if (op.phase === 'recovering') {
         await this.fail(op, "Recovery didn't finish in time");
@@ -1797,6 +1839,19 @@ export class DatabaseOperationsService {
   async fail(op: DatabaseOperation, message: string) {
     const src = op.source as unknown as OperationSource;
     this.logger.warn(`operation ${op.id} (${op.kind}) failed: ${message}`);
+    if (op.kind === 'copy' || op.kind === 'reset') {
+      if (op.kind === 'copy') await (await this.copies()).cleanUp(op);
+      await this.prisma.databaseOperation.update({
+        where: { id: op.id },
+        data: {
+          status: 'failed',
+          phase: 'done',
+          error: message.slice(0, 4000),
+          finishedAt: new Date()
+        }
+      });
+      return;
+    }
     if (op.kind === 'upgrade' && !op.phase.startsWith('rehearsal_') && op.phase !== 'queued') {
       if (op.phase === 'upgrade_waiting') {
         await this.revertUpgrade(op, message);
@@ -1874,6 +1929,12 @@ export class DatabaseOperationsService {
     if (!ACTIVE.includes(op.status)) return op;
     if (['cutting_over', 'finalizing', 'releasing'].includes(op.phase)) {
       throw new BadRequestException("The operation is finishing, so you can't cancel it");
+    }
+    if (op.kind === 'reset') {
+      throw new BadRequestException("You can't cancel a reset");
+    }
+    if (op.kind === 'copy' && (await (await this.copies()).committed(op))) {
+      throw new BadRequestException("The data is already copied, so you can't cancel it");
     }
     await this.fail(op, 'Cancelled');
     return this.get(id);

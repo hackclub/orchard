@@ -579,28 +579,26 @@ export function databaseMovePolicyName(operationId: string): string {
   return truncateK8sName(`orchard-db-move-${operationId.slice(0, 8)}`, 63);
 }
 
-export function databaseMovePolicy(
-  sourceNamespace: string,
-  sourceClusterName: string,
-  targetNamespace: string,
-  targetClusterName: string,
-  operationId: string
-): k8s.V1NetworkPolicy {
+export function databaseSourcePolicy(input: {
+  name: string;
+  labels: Record<string, string>;
+  sourceNamespace: string;
+  sourceClusterName: string;
+  targetNamespace: string;
+  targetPodLabels: Record<string, string>;
+}): k8s.V1NetworkPolicy {
   return {
     apiVersion: 'networking.k8s.io/v1',
     kind: 'NetworkPolicy',
     metadata: {
-      name: databaseMovePolicyName(operationId),
-      namespace: sourceNamespace,
-      labels: {
-        'app.kubernetes.io/managed-by': 'orchard',
-        'orchard.my/operation': operationId
-      }
+      name: input.name,
+      namespace: input.sourceNamespace,
+      labels: { 'app.kubernetes.io/managed-by': 'orchard', ...input.labels }
     },
     spec: {
       podSelector: {
         matchLabels: {
-          'cnpg.io/cluster': sourceClusterName
+          'cnpg.io/cluster': input.sourceClusterName
         }
       },
       policyTypes: ['Ingress'],
@@ -609,11 +607,9 @@ export function databaseMovePolicy(
           from: [
             {
               namespaceSelector: {
-                matchLabels: { 'kubernetes.io/metadata.name': targetNamespace }
+                matchLabels: { 'kubernetes.io/metadata.name': input.targetNamespace }
               },
-              podSelector: {
-                matchLabels: { 'cnpg.io/cluster': targetClusterName }
-              }
+              podSelector: { matchLabels: input.targetPodLabels }
             }
           ],
           ports: [{ protocol: 'TCP', port: CNPG_POSTGRES_PORT }]
@@ -621,6 +617,23 @@ export function databaseMovePolicy(
       ]
     }
   };
+}
+
+export function databaseMovePolicy(
+  sourceNamespace: string,
+  sourceClusterName: string,
+  targetNamespace: string,
+  targetClusterName: string,
+  operationId: string
+): k8s.V1NetworkPolicy {
+  return databaseSourcePolicy({
+    name: databaseMovePolicyName(operationId),
+    labels: { 'orchard.my/operation': operationId },
+    sourceNamespace,
+    sourceClusterName,
+    targetNamespace,
+    targetPodLabels: { 'cnpg.io/cluster': targetClusterName }
+  });
 }
 
 export function publicDatabasePolicy(namespace: string, clusterName: string): k8s.V1NetworkPolicy {

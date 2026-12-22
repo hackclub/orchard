@@ -8302,6 +8302,59 @@
         ]
       }
     },
+    "/databases/{id}/copy": {
+      "post": {
+        "description": "Auth: authenticated",
+        "operationId": "databases_copy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "POST /databases/:id/copy",
+        "tags": [
+          "databases"
+        ]
+      }
+    },
     "/databases/{id}/diagnosis": {
       "get": {
         "description": "Auth: authenticated",
@@ -9883,6 +9936,59 @@
           }
         ],
         "summary": "PATCH /databases/:id/replication",
+        "tags": [
+          "databases"
+        ]
+      }
+    },
+    "/databases/{id}/reset": {
+      "post": {
+        "description": "Auth: authenticated",
+        "operationId": "databases_reset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {},
+                "properties": {},
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "POST /databases/:id/reset",
         "tags": [
           "databases"
         ]

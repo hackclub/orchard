@@ -145,7 +145,7 @@ export class DatabaseCheckpointsService {
     }
   }
 
-  private async backupRouteFor(databaseId: string): Promise<boolean> {
+  async backupRouteFor(databaseId: string): Promise<boolean> {
     const db = await this.prisma.database.findUnique({
       where: { id: databaseId },
       select: { project: { select: { organization: { select: BACKUP_STORAGE_SELECT } } } }

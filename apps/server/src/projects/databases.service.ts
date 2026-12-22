@@ -31,6 +31,7 @@ import { K8sWorkloadService } from '../kubernetes/k8s-workload.service';
 import { K8sNetworkService } from '../kubernetes/k8s-network.service';
 import { K8sCnpgService, normalizeBackupEndpointURL } from '../kubernetes/k8s-cnpg.service';
 import { PostgresImageService } from '../kubernetes/postgres-image.service';
+import { ALLOWED_EXTENSIONS } from '../kubernetes/postgres-extensions';
 import { FALLBACK_POSTGRES_IMAGES, resolvePostgresImage } from '../kubernetes/postgres-images';
 import { k8sErrorMessage } from '../kubernetes/k8s-error';
 import { PG_PARAM_BOUNDS } from '../kubernetes/pg-params';
@@ -107,6 +108,39 @@ export type OrgR2 = {
   backupR2AccessKey: string | null;
   backupR2SecretKey: string | null;
 };
+
+export interface ImportSource {
+  host: string;
+  hostAddr?: string;
+  port: number;
+  user: string;
+  password: string;
+  database: string;
+  sslMode?: string;
+}
+
+export function parseImportUrl(raw: string, label: string): ImportSource {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'postgres:' && u.protocol !== 'postgresql:') {
+      throw new Error('protocol must be postgres:// or postgresql://');
+    }
+    const database = u.pathname.replace(/^\//, '');
+    if (!u.hostname || !u.username || !database) {
+      throw new Error('URL must include host, user, and database');
+    }
+    return {
+      host: u.hostname,
+      port: u.port ? Number(u.port) : 5432,
+      user: decodeURIComponent(u.username),
+      password: decodeURIComponent(u.password || ''),
+      database,
+      sslMode: u.searchParams.get('sslmode') || undefined
+    };
+  } catch (e: any) {
+    throw new BadRequestException(`Invalid ${label}: ${e?.message || 'parse error'}`);
+  }
+}
 
 const BACKUP_RECONCILE_MS = 10 * 60_000;
 
@@ -530,17 +564,23 @@ export class DatabasesService {
     return direct.r2 ? { r2: direct.r2, scopedKey: null } : null;
   }
 
-  private async validateImportSource(src: {
-    host: string;
-    port?: number;
-    user: string;
-    password: string;
-    database: string;
-    sslMode?: string;
-  }): Promise<{
+  async inspectImportSource(
+    url: string,
+    probeSql: string
+  ): Promise<{ source: ImportSource; probe: unknown }> {
+    const source = parseImportUrl(url, 'source URL');
+    const { pinned, probe } = await this.validateImportSource(source, probeSql);
+    return { source: pinned ? { ...source, hostAddr: pinned.address } : source, probe };
+  }
+
+  private async validateImportSource(
+    src: ImportSource,
+    probeSql?: string
+  ): Promise<{
     sourceSizeBytes: number | null;
     sourceMajor: number;
     pinned: ResolvedHost | null;
+    probe: unknown;
   }> {
     let pinned: ResolvedHost | null = null;
     if (process.env.DB_IMPORT_ALLOW_INTERNAL !== 'true') {
@@ -633,7 +673,18 @@ export class DatabasesService {
         // Providers that deny pg_database_size shouldn't block the import;
         // the storage guard just doesn't apply.
       }
-      return { sourceSizeBytes, sourceMajor, pinned };
+      let probe: unknown = null;
+      if (probeSql) {
+        try {
+          const r = await client.query({ text: probeSql, rowMode: 'array' });
+          probe = r.rows?.[0]?.[0] ?? null;
+        } catch (e: any) {
+          throw new BadRequestException(
+            `Can't read the source database's tables: ${e?.message || e}`
+          );
+        }
+      }
+      return { sourceSizeBytes, sourceMajor, pinned, probe };
     } finally {
       try {
         await client.end();
@@ -744,39 +795,10 @@ export class DatabasesService {
     const storageSize = /^\d+(Mi|Gi|Ti)$/.test(sizeRaw) ? sizeRaw : '1Gi';
     assertValidVolumeSize(storageSize);
 
-    let importFrom:
-      | {
-          host: string;
-          hostAddr?: string;
-          port?: number;
-          user: string;
-          password: string;
-          database: string;
-          sslMode?: string;
-        }
-      | undefined;
+    let importFrom: ImportSource | undefined;
     const restoreUrlRaw = typeof data.restoreFromUrl === 'string' ? data.restoreFromUrl.trim() : '';
     if (restoreUrlRaw) {
-      try {
-        const u = new URL(restoreUrlRaw);
-        if (u.protocol !== 'postgres:' && u.protocol !== 'postgresql:') {
-          throw new Error('protocol must be postgres:// or postgresql://');
-        }
-        const sourceDb = u.pathname.replace(/^\//, '');
-        if (!u.hostname || !u.username || !sourceDb) {
-          throw new Error('URL must include host, user, and database');
-        }
-        importFrom = {
-          host: u.hostname,
-          port: u.port ? Number(u.port) : 5432,
-          user: decodeURIComponent(u.username),
-          password: decodeURIComponent(u.password || ''),
-          database: sourceDb,
-          sslMode: u.searchParams.get('sslmode') || undefined
-        };
-      } catch (e: any) {
-        throw new BadRequestException(`Invalid restore URL: ${e?.message || 'parse error'}`);
-      }
+      importFrom = parseImportUrl(restoreUrlRaw, 'restore URL');
     }
 
     let pgMajor = this.DEFAULT_PG_MAJOR;
@@ -2798,31 +2820,6 @@ export class DatabasesService {
     // their CNPG pod has the tenant netpol applied, but we still don't
     // want to hand them a code-exec primitive on a platform-managed
     // database: fix the blast radius with an explicit allow-list.
-    const ALLOWED_EXTENSIONS = new Set<string>([
-      'pgvector',
-      'vector',
-      'citext',
-      'hstore',
-      'ltree',
-      'pg_trgm',
-      'unaccent',
-      'btree_gin',
-      'btree_gist',
-      'uuid-ossp',
-      'pgcrypto',
-      'tablefunc',
-      'fuzzystrmatch',
-      'pg_stat_statements',
-      'postgis',
-      'postgis_topology',
-      'postgis_raster',
-      'plpgsql',
-      'intarray',
-      'isn',
-      'cube',
-      'earthdistance',
-      'timescaledb'
-    ]);
     if (!ALLOWED_EXTENSIONS.has(data.name)) {
       throw new BadRequestException(
         `Extension "${data.name}" isn't allowed. Allowed: ${[...ALLOWED_EXTENSIONS].sort().join(', ')}`

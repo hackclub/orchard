@@ -106,6 +106,7 @@ export const FIELD_KIND: Record<string, string> = {
   sourceDeploymentId: 'deployment',
   destinationDeploymentId: 'deployment',
   databaseId: 'database',
+  sourceDatabaseId: 'database',
   databaseIds: 'database',
   environmentId: 'environment',
   destinationEnvironmentId: 'environment',

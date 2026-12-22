@@ -192,6 +192,21 @@ for (const [title, over, expected] of [
     /operation is running on the database main/
   ],
   [
+    'one of its databases is being copied into another project',
+    {
+      databases: [{ id: 'db-1', name: 'main' }],
+      operations: [
+        {
+          status: 'running',
+          databaseId: 'db-7',
+          source: { projectId: 'p2', name: 'replica' },
+          request: { source: { databaseId: 'db-1' } }
+        }
+      ]
+    },
+    /operation is running on the database replica/
+  ],
+  [
     'it still holds the old copy of a database that moved out',
     {
       operations: [

@@ -5145,6 +5145,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "POST /databases/:id/copy": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DatabaseCopyController.copy",
+    "params": ["id:database"],
+    "queryIds": [],
+    "bodyIds": ["sourceDatabaseId"],
+    "unseeded": []
+  },
   "POST /databases/:id/extensions": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -5194,6 +5203,15 @@
     "class": "resource-scoped",
     "auth": "authenticated",
     "handler": "DatabasesController.resetDatabaseQueryStats",
+    "params": ["id:database"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /databases/:id/reset": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DatabaseCopyController.reset",
     "params": ["id:database"],
     "queryIds": [],
     "bodyIds": [],

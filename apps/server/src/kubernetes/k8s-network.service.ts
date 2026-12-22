@@ -2544,37 +2544,46 @@ export class K8sNetworkService implements OnModuleInit {
     targetClusterName: string,
     operationId: string
   ): Promise<void> {
-    const kc = await this.kcFor(sourceNamespace);
-    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
-    const name = databaseMovePolicyName(operationId);
-    const body = databaseMovePolicy(
-      sourceNamespace,
-      sourceClusterName,
-      targetNamespace,
-      targetClusterName,
-      operationId
+    await this.upsertDatabaseSourcePolicy(
+      databaseMovePolicy(
+        sourceNamespace,
+        sourceClusterName,
+        targetNamespace,
+        targetClusterName,
+        operationId
+      )
     );
-    try {
-      await networkingApi.readNamespacedNetworkPolicy(name, sourceNamespace);
-      await networkingApi.replaceNamespacedNetworkPolicy(name, sourceNamespace, body);
-    } catch (e: any) {
-      if (e.response?.statusCode === 404) {
-        await networkingApi.createNamespacedNetworkPolicy(sourceNamespace, body);
-      } else {
-        throw e;
-      }
-    }
   }
 
   async deleteDatabaseMoveNetworkPolicy(
     sourceNamespace: string,
     operationId: string
   ): Promise<void> {
-    const kc = await this.kcFor(sourceNamespace);
+    await this.deleteDatabaseSourcePolicy(sourceNamespace, databaseMovePolicyName(operationId));
+  }
+
+  async upsertDatabaseSourcePolicy(body: k8s.V1NetworkPolicy): Promise<void> {
+    const name = body.metadata!.name!;
+    const namespace = body.metadata!.namespace!;
+    const kc = await this.kcFor(namespace);
     const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
-    const name = databaseMovePolicyName(operationId);
     try {
-      await networkingApi.deleteNamespacedNetworkPolicy(name, sourceNamespace);
+      await networkingApi.readNamespacedNetworkPolicy(name, namespace);
+      await networkingApi.replaceNamespacedNetworkPolicy(name, namespace, body);
+    } catch (e: any) {
+      if (e.response?.statusCode === 404) {
+        await networkingApi.createNamespacedNetworkPolicy(namespace, body);
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  async deleteDatabaseSourcePolicy(namespace: string, name: string): Promise<void> {
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
+    try {
+      await networkingApi.deleteNamespacedNetworkPolicy(name, namespace);
     } catch (e: any) {
       if (e.response?.statusCode !== 404) throw e;
     }
