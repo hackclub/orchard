@@ -32,6 +32,7 @@ func jobCmd() *cobra.Command {
 		jobPauseCmd(),
 		jobResumeCmd(),
 		jobDeleteCmd(),
+		jobMoveCmd(),
 		jobStepsCmd(),
 		jobTriggerCmd(),
 		jobRunsCmd(),

@@ -120,6 +120,8 @@ var routeCoverage = map[string]string{
 	"POST /deployments/:id/rollback":                 "deploy rollback",
 	"POST /deployments/:id/rollback/:imageHistoryId": "deploy rollback",
 	"PATCH /deployments/:id/image":                   "deploy image set",
+	"GET /deployments/:id/move/preview":              "deploy move --dry-run",
+	"POST /deployments/:id/move":                     "deploy move",
 
 	// deployments: introspection
 	"GET /deployments/:id/logs":                               "deploy logs --build",
@@ -178,6 +180,8 @@ var routeCoverage = map[string]string{
 
 	// domains (ingresses)
 	"GET /ingresses/:id":                                  "domain get",
+	"GET /ingresses/:id/move/preview":                     "domain move --dry-run",
+	"POST /ingresses/:id/move":                            "domain move",
 	"POST /deployments/:id/ingresses":                     "domain create",
 	"PUT /deployments/:deploymentId/ingresses/:ingressId": "domain update (deployment-linked)",
 	"PUT /projects/:id/ingresses/:ingressId":              "domain update (project-scoped)",
@@ -219,6 +223,8 @@ var routeCoverage = map[string]string{
 	"GET /databases/:id/activity":               "db activity",
 	"POST /databases/:id/fork":                  "db fork",
 	"GET /databases/:id/operations":             "db ops list",
+	"GET /databases/:id/move/preview":           "db move --dry-run",
+	"POST /databases/:id/move":                  "db move",
 	"GET /database-operations/:opId":            "db ops get, and every db recovery --wait",
 	"POST /database-operations/:opId/cancel":    "db ops cancel",
 	"POST /database-operations/:opId/undo":      "db ops undo",
@@ -350,6 +356,8 @@ var routeCoverage = map[string]string{
 	"GET /jobs/:id":                          "job get",
 	"PATCH /jobs/:id":                        "job update",
 	"DELETE /jobs/:id":                       "job delete",
+	"GET /jobs/:id/move/preview":             "job move --dry-run",
+	"POST /jobs/:id/move":                    "job move",
 	"PUT /jobs/:id/steps":                    "job steps set",
 	"POST /jobs/:id/runs":                    "job run",
 	"GET /jobs/:id/runs":                     "job runs",
@@ -372,6 +380,8 @@ var routeCoverage = map[string]string{
 	"POST /compose-stacks/:id/redeploy":                    "compose redeploy",
 	"PUT /compose-stacks/:id/auto-deploy":                  "compose auto-deploy enable|disable",
 	"DELETE /compose-stacks/:id":                           "compose delete",
+	"GET /compose-stacks/:id/move/preview":                 "compose move --dry-run",
+	"POST /compose-stacks/:id/move":                        "compose move",
 
 	// github integration
 	"GET /github/status":                                    "github status",
