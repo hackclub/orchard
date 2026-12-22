@@ -79,6 +79,7 @@ import {
 import { LeaderElectionService } from '../events/leader-election.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ProjectAccessService } from './project-access.service';
+import { compareEnvNames, readPodEnvNames, type EnvCheck } from './env-check';
 import { EnvironmentsService } from './environments.service';
 import { BuildQueueService, QueueSnapshot } from './build-queue.service';
 import {
@@ -670,6 +671,34 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       select: { key: true, secret: true },
       orderBy: { key: 'asc' }
     });
+  }
+
+  async checkDeploymentEnv(
+    deploymentId: string,
+    userId: string,
+    live: boolean
+  ): Promise<EnvCheck & { live: boolean }> {
+    const deployment = await this.prisma.deployment.findUnique({
+      where: { id: deploymentId },
+      select: { name: true, namespace: true, projectId: true }
+    });
+    if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
+    await this.authz.requireProjectView(deployment.projectId, userId);
+
+    const stored = await this.getDeploymentEnvKeys(deploymentId);
+    const pods = live
+      ? await this.k8sWorkload.listAppPods(deployment.name, deployment.namespace)
+      : (
+          await this.prisma.k8sObject.findMany({
+            where: { kind: 'Pod', deploymentId, namespace: deployment.namespace },
+            select: { manifest: true }
+          })
+        ).map((object) => object.manifest as k8s.V1Pod);
+    const check = compareEnvNames(
+      stored.map((entry) => entry.key),
+      readPodEnvNames(deployment.name, pods)
+    );
+    return { ...check, live };
   }
 
   private async assertEnvResolves(

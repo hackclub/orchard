@@ -1751,6 +1751,18 @@ export class DeploymentsController {
     return databaseRestores ? { ...result, databaseRestores } : result;
   }
 
+  @Get(':id/env/check')
+  async checkDeploymentEnv(@Param('id') id: string, @Request() req, @Query('live') live?: string) {
+    const { user } = await this.projectAccess.assertDeploymentView(id, req.user.sub, {
+      email: req.user.email,
+      username: req.user.username,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      imageUrl: req.user.imageUrl
+    });
+    return this.deployments.checkDeploymentEnv(id, user.id, live === '1' || live === 'true');
+  }
+
   @Put(':id/env')
   async updateDeploymentEnvVars(
     @Param('id') id: string,
