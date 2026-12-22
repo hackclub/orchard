@@ -208,6 +208,7 @@ export function buildGreenDeployment(
     }
   }
   if (template.spec) {
+    template.spec.enableServiceLinks = false;
     template.spec.runtimeClassName = deviceRuntimeClassName(
       Object.keys(liveDeviceQuantities(containers[0]?.resources)),
       opts.tenantRuntimeClass
