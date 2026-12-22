@@ -66,7 +66,7 @@
 	const masked = $derived(formatConnection(format, target, MASK));
 
 	async function resolve() {
-		const res = await apiFetch(`/apiv1/databases/${database.id}/connection`);
+		const res = await apiFetch(`/apiv1/databases/${database.id}/connection?reveal=true`);
 		if (!res.ok) return null;
 		const data = await res.json().catch(() => null);
 		return data?.password ? formatConnection(format, target, data.password) : null;
