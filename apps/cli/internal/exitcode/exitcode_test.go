@@ -37,6 +37,7 @@ func TestFromError(t *testing.T) {
 		{"deploy crashing", api.ErrDeployCrashing, DeployCrashing},
 		{"checks failed", ErrChecksFailed, ChecksFailed},
 		{"checks failed wrapped", fmt.Errorf("doctor: %w", ErrChecksFailed), ChecksFailed},
+		{"command exit code wrapped", fmt.Errorf("exec: %w", &CommandError{Code: 42, Err: errors.New("failed")}), 42},
 		{"rollout error build", api.RolloutOutcome(&api.Rollout{Phase: "build_failed", Terminal: true}), DeployFailed},
 		{"rollout error crashing", api.RolloutOutcome(&api.Rollout{Phase: "crashing", Terminal: true}), DeployCrashing},
 		{"rollout error unhealthy", api.RolloutOutcome(&api.Rollout{Phase: "unhealthy", Terminal: true}), DeployCrashing},

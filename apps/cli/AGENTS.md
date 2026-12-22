@@ -27,7 +27,7 @@ Tokens carry scopes, and each higher scope includes the lower ones (read is a su
 | ------ | ----------------------------------------------------------------------- |
 | read   | most GET / HEAD / OPTIONS; `orchard api describe <op>` shows exceptions |
 | deploy | read, plus every mutation (create, update, delete, scale, restart)      |
-| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
+| exec   | deploy, plus `pod exec`, `pod shell`, `db psql`, `deploy curl`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
 
 Mint a token from an already-authenticated CLI (the secret prints once, default scope read, lifetime capped at 90 days):
 
@@ -87,7 +87,10 @@ Format resolution, in order: explicit `-o json|table` flag, then `ORCHARD_JSON=1
 | 9    | `deploy-failed`: the build failed during a wait                                                          |
 | 10   | `deploy-crashing`: pods crash-loop or the rollout is unhealthy, or `db diagnose` found the database down |
 | 11   | `checks-failed`: `orchard doctor` found at least one failing check                                       |
+| 125  | `pod exec` has no exit code to pass on: the command did not start, or its result was lost                |
 | 130  | interrupted (Ctrl-C / SIGTERM)                                                                           |
+
+`orchard pod exec` is the exception: once the command has run, it exits with the command's own code, which can be any of the numbers above. With `-o json`, read `exitCode` and `outcome` from stdout to tell them apart.
 
 ## Scoping
 
@@ -259,6 +262,23 @@ orchard deploy logs <deploymentId> --follow          # runtime logs, all pods
 orchard deploy logs <deploymentId> --build --follow  # build logs
 orchard pod logs <podName> -f --tail 200             # one pod
 ```
+
+Check that an app answers, even when its URL is behind sign-in or its image has no shell or curl (exec-scope token):
+
+```sh
+orchard deploy curl <deploymentId> /up -o json | jq -e '.status < 400'
+orchard deploy curl <deploymentId> /api/items -X POST --host app.example.com
+```
+
+The request goes to the first TCP port of the deployment's own service, from a short-lived pod in its namespace. JSON fields: `status`, `statusText`, `headers` (lowercase name to a list of values), `body`, `bodyEncoding` (`utf8`, or `base64` when the body is not UTF-8), `truncated`, `method`, `url`, `host`. Any HTTP answer exits 0, including 4xx and 5xx, so test `.status`. No answer exits 7. Redirects are not followed, the app has 20 seconds to answer, and the body is cut at 1 MiB.
+
+Run a command in the app without looking up a pod:
+
+```sh
+orchard pod exec --deployment <deploymentId> -o json -- bin/rails db:migrate:status
+```
+
+It picks the newest ready pod of the current release and fails with the reason when there is none. JSON fields: `pod`, `container`, `stdout`, `stderr`, `success`, `exitCode`, `outcome`, `error`. `outcome` is `exited` (`exitCode` is the command's own), `not_started` or `unknown`. On `unknown` the sandbox or the connection lost the result and the command may have run: check its effects before you run it again.
 
 Set env vars from a dotenv file:
 

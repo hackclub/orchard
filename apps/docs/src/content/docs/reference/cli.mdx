@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **441 commands** are available.
+override the saved context. **442 commands** are available.
 
 ## alert
 
@@ -1578,6 +1578,19 @@ orchard deploy create
 | `--target` | string |  | stage to stop at in a multi-stage Dockerfile; empty builds the final stage |
 | `--timeout` | duration | `10m0s` | give up waiting after this long (exit 8) |
 | `--wait` | bool | `false` | block until the operation reaches a terminal state |
+
+### `orchard deploy curl`
+
+Send an HTTP request to a deployment from inside the cluster
+
+```bash
+orchard deploy curl <id> <path>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--host` | string |  | Host header to send (default: the service's in-cluster address) |
+| `-X`, `--method` | string | `GET` | HTTP method: GET, HEAD, POST, PUT, PATCH, DELETE or OPTIONS |
 
 ### `orchard deploy delete`
 
@@ -3402,12 +3415,13 @@ Aliases: `rm`
 Run a one-shot command in a pod (like kubectl exec)
 
 ```bash
-orchard pod exec <name> -- <cmd...>
+orchard pod exec (<name> | --deployment <id>) -- <cmd...>
 ```
 
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `-c`, `--container` | string |  | container name (default: the pod's first container) |
+| `--deployment` | string |  | run in a ready pod of this deployment's current release (id) |
 | `-n`, `--namespace` | string |  | kubernetes namespace (default: the scoped project's namespace) |
 
 ### `orchard pod get`

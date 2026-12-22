@@ -22,6 +22,7 @@ const (
 	DeployFailed   = 9
 	DeployCrashing = 10
 	ChecksFailed   = 11
+	NoResult       = 125
 	Interrupted    = 130
 )
 
@@ -34,9 +35,21 @@ type UsageError struct{ Err error }
 func (e *UsageError) Error() string { return e.Err.Error() }
 func (e *UsageError) Unwrap() error { return e.Err }
 
+type CommandError struct {
+	Code int
+	Err  error
+}
+
+func (e *CommandError) Error() string { return e.Err.Error() }
+func (e *CommandError) Unwrap() error { return e.Err }
+
 func FromError(err error) int {
 	if err == nil {
 		return OK
+	}
+	var command *CommandError
+	if errors.As(err, &command) {
+		return command.Code
 	}
 	var usage *UsageError
 	if errors.As(err, &usage) || errors.Is(err, output.ErrPromptRefused) {
