@@ -5361,6 +5361,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "POST /deployments/:id/env/copy": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "EnvTransferController.copy",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": ["sourceDeploymentId"],
+    "unseeded": []
+  },
   "POST /deployments/:id/icon": {
     "class": "resource-scoped",
     "auth": "authenticated",

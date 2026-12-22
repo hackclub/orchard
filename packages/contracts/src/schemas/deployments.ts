@@ -792,6 +792,36 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     request: z.object({ env: z.array(envVarInput) }),
     response: deploymentWithRelations
   },
+  'POST /deployments/:id/env/copy': {
+    summary: 'Copy environment variables from another deployment on the server, secrets included',
+    scope: 'deploy',
+    request: z.object({
+      sourceDeploymentId: z.string().describe('Deployment to copy from.'),
+      overwrite: z
+        .boolean()
+        .optional()
+        .describe('Replace keys the target already has. By default they are left alone.')
+    }),
+    response: z
+      .object({
+        sourceDeploymentId: z.string(),
+        targetDeploymentId: z.string(),
+        added: z.array(z.string()),
+        overwritten: z.array(z.string()),
+        skippedExisting: z
+          .array(z.string())
+          .describe('Keys the target already had, left as they were.'),
+        skippedUnconnected: z
+          .array(z.string())
+          .describe("Keys that reference a resource the target isn't connected to."),
+        missingShared: z
+          .array(z.string())
+          .describe(
+            "Copied keys that reference a shared variable the target's environment doesn't have. They resolve to an empty value."
+          )
+      })
+      .describe('Key names only, never values.')
+  },
   'PATCH /deployments/:id/resources': {
     summary: 'Update per-pod CPU and memory requests',
     scope: 'deploy',

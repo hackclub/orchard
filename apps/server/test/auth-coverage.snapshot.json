@@ -585,6 +585,7 @@
   "POST /deployments/:id/build-context": "authenticated",
   "POST /deployments/:id/cancel": "authenticated",
   "POST /deployments/:id/edge/check": "authenticated",
+  "POST /deployments/:id/env/copy": "authenticated",
   "POST /deployments/:id/icon": "authenticated",
   "POST /deployments/:id/image-update": "authenticated",
   "POST /deployments/:id/image-update/check": "authenticated",

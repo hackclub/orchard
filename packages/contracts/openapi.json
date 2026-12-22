@@ -30038,6 +30038,119 @@
         ]
       }
     },
+    "/deployments/{id}/env/copy": {
+      "post": {
+        "description": "Auth: authenticated (scope: deploy)",
+        "operationId": "deployments_env_copy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "overwrite": {
+                    "description": "Replace keys the target already has. By default they are left alone.",
+                    "type": "boolean"
+                  },
+                  "sourceDeploymentId": {
+                    "description": "Deployment to copy from.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sourceDeploymentId"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Key names only, never values.",
+                  "properties": {
+                    "added": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "missingShared": {
+                      "description": "Copied keys that reference a shared variable the target's environment doesn't have. They resolve to an empty value.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "overwritten": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "skippedExisting": {
+                      "description": "Keys the target already had, left as they were.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "skippedUnconnected": {
+                      "description": "Keys that reference a resource the target isn't connected to.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "sourceDeploymentId": {
+                      "type": "string"
+                    },
+                    "targetDeploymentId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sourceDeploymentId",
+                    "targetDeploymentId",
+                    "added",
+                    "overwritten",
+                    "skippedExisting",
+                    "skippedUnconnected",
+                    "missingShared"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Copy environment variables from another deployment on the server, secrets included",
+        "tags": [
+          "deployments"
+        ]
+      }
+    },
     "/deployments/{id}/github-deployments": {
       "get": {
         "description": "Auth: authenticated (scope: read)",
