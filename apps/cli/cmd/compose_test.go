@@ -226,7 +226,7 @@ func TestComposeAutoDeployToggle(t *testing.T) {
 			srv, calls := composeTestServer(t, map[string]string{
 				"PUT /apiv1/compose-stacks/cs1/auto-deploy": `{"id":"cs1"}`,
 			})
-			if err := runCompose(t, srv, "compose", "auto-deploy", tt.verb, "cs1"); err != nil {
+			if err := runCompose(t, srv, "compose", "auto-deploy", tt.verb, "cs1", "-o", "table"); err != nil {
 				t.Fatalf("compose auto-deploy %s: %v", tt.verb, err)
 			}
 			want := []string{"PUT /apiv1/compose-stacks/cs1/auto-deploy"}
