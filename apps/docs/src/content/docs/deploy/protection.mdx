@@ -87,6 +87,27 @@ X-Access-Token: <secret>
 
 `X-Auth-Token` works the same way, and so does the older `x-orchard-protection-bypass`. Orchard removes the header before the request reaches your app when it carries the bypass secret. Any other value passes through untouched, so an app that uses `X-Access-Token` or `X-Auth-Token` for its own sign-in keeps working. The older header is always removed.
 
+## Test a protected app from the CLI
+
+To check that an app answers without signing in, send it a request from inside the cluster:
+
+```sh
+orchard deploy curl <id> /up
+```
+
+The command prints the status, the headers, and the body. It also works for an app with no domain, and for an image with no shell or `curl`. It needs edit access to the project and, if you use a token, the `exec` access level.
+
+- The request goes to the first TCP port of the app's own service. It skips the domain, so it does not test DNS, certificates, or protection.
+- To send another method, add `-X POST`. To set the `Host` header, add `--host app.example.com`. The header does not change where the request goes.
+- Redirects are printed, not followed.
+- The app has 20 seconds to answer. A body larger than 1 MiB is cut.
+
+The exit code is `0` for any HTTP answer, including `4xx` and `5xx`, and `7` when the app does not answer. To fail a script on an error status, check the status in the JSON output:
+
+```sh
+orchard deploy curl <id> /up -o json | jq -e '.status < 400'
+```
+
 ## How operators enable each type
 
 **Password** and **Username and password** work on every cluster. For **Username and password**, the server checks whether the cluster has the `cilium.io` API group and whether it may create `ciliumenvoyconfigs`:
