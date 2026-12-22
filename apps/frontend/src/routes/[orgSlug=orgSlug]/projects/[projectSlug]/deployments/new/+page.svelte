@@ -1191,7 +1191,7 @@
 			: describeResources(
 					resourceCpuMilli,
 					resourceMemoryBytes,
-					quotaMe.data?.podDefaults?.[podKind]
+					quotaMe.data?.newAppDefaults?.[podKind]
 				)
 	);
 	const created = $derived([
@@ -1782,6 +1782,7 @@
 								bind:cpuMilli={resourceCpuMilli}
 								bind:memoryBytes={resourceMemoryBytes}
 								kind={podKind}
+								newApp
 							/>
 						</Disclosure>
 

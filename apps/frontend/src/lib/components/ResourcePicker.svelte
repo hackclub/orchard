@@ -40,6 +40,7 @@
 	export type QuotaMe = {
 		effectiveLimit?: { cpuMilli: number | null; memoryBytes: number | null };
 		podDefaults?: Record<PodKind, { cpuMilli: number; memoryBytes: number }>;
+		newAppDefaults?: Record<PodKind, { cpuMilli: number; memoryBytes: number }>;
 	};
 
 	export function quotaMeQuery(orgId: string | null) {
@@ -83,6 +84,7 @@
 		cpuMilli: number | null;
 		memoryBytes: number | null;
 		kind?: PodKind;
+		newApp?: boolean;
 		defaultCpuMilli?: number | null;
 		defaultMemoryBytes?: number | null;
 		defaultLabel?: string;
@@ -101,6 +103,7 @@
 		cpuMilli = $bindable(),
 		memoryBytes = $bindable(),
 		kind = 'app',
+		newApp = false,
 		defaultCpuMilli = null,
 		defaultMemoryBytes = null,
 		defaultLabel,
@@ -122,7 +125,9 @@
 	const orgId = $derived($selectedOrganization?.id ?? null);
 	const quota = createQuery<QuotaMe>(() => quotaMeQuery(orgId));
 
-	const podDefaults = $derived(quota.data?.podDefaults?.[kind] ?? null);
+	const podDefaults = $derived(
+		(newApp ? quota.data?.newAppDefaults : quota.data?.podDefaults)?.[kind] ?? null
+	);
 	const cpuDefault = $derived(
 		defaultLabel ? defaultCpuMilli : (podDefaults?.cpuMilli ?? defaultCpuMilli ?? null)
 	);
