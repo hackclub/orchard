@@ -773,7 +773,7 @@
 								{/if}
 							{/snippet}
 							{#snippet actions()}
-								{#if opActive(op) && (op.kind !== 'upgrade' || op.phase === 'queued' || op.phase.startsWith('rehearsal'))}
+								{#if opActive(op) && op.kind !== 'reset' && (op.kind !== 'upgrade' || op.phase === 'queued' || op.phase.startsWith('rehearsal'))}
 									<Button
 										size="sm"
 										variant="ghost"

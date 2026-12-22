@@ -18,6 +18,7 @@ type Phase =
 	| 'upgrading'
 	| 'upgrade_waiting'
 	| 'upgrade_finishing'
+	| 'copying'
 	| 'done';
 
 type Target =
@@ -26,12 +27,13 @@ type Target =
 	| { type: 'time'; time: string }
 	| { type: 'checkpoint'; checkpointId: string }
 	| { type: 'backup'; backupId: string }
-	| { type: 'major'; major: number; image?: string };
+	| { type: 'major'; major: number; image?: string }
+	| { type: 'copy' };
 
 export interface MockOp {
 	id: string;
 	databaseId: string | null;
-	kind: 'restore' | 'fork' | 'undelete' | 'drill' | 'upgrade';
+	kind: 'restore' | 'fork' | 'undelete' | 'drill' | 'upgrade' | 'copy' | 'reset';
 	request?: Record<string, unknown>;
 	mode: 'in_place' | 'fork' | null;
 	target: Target | null;
@@ -689,6 +691,54 @@ function seedRecovery(store: Store) {
 		},
 		settled: true
 	});
+	ops.push(
+		{
+			id: uid(`op:${main.id}:copy`),
+			databaseId: main.id,
+			kind: 'copy',
+			mode: null,
+			target: { type: 'copy' },
+			source: sourceOf(store, main),
+			request: { source: { host: 'db.example.com', database: 'app' }, replace: true },
+			targetNamespace: null,
+			targetClusterName: null,
+			targetDatabaseId: null,
+			plan: [
+				['queued', 3_000],
+				['copying', 95_000],
+				['verifying', 6_000]
+			],
+			startMs: now - 26 * HOUR,
+			failAt: 'verifying',
+			error:
+				'The data was copied, but row counts differ in public.votes (source 5210, target 5204). Writes to the source during the copy cause this.',
+			result: {
+				verdict: {
+					passed: false,
+					tablesChecked: 14,
+					rowDrift: [{ table: 'public.votes', expected: 5210, actual: 5204 }],
+					reasons: ['row counts differ in public.votes (source 5210, target 5204)']
+				}
+			},
+			settled: true
+		},
+		{
+			id: uid(`op:${main.id}:reset`),
+			databaseId: main.id,
+			kind: 'reset',
+			mode: null,
+			target: { type: 'now' },
+			source: sourceOf(store, main),
+			targetNamespace: null,
+			targetClusterName: null,
+			targetDatabaseId: null,
+			plan: [['queued', 7_000]],
+			startMs: now - 30 * HOUR,
+			error: null,
+			result: { checkpointId: null },
+			settled: true
+		}
+	);
 	const env = store.state.environments.find(
 		(e) => e.projectId === main.projectId && e.id !== main.environmentId
 	);
