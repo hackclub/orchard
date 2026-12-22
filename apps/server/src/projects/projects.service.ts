@@ -29,6 +29,7 @@ import { NodesService } from '../nodes/nodes.service';
 import { QuotasService } from '../quotas/quotas.service';
 import { TailscaleService } from '../tailscale/tailscale.service';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
+import { deploymentStatusMessage } from './deployment-status-message';
 import { MembershipCacheService } from '../auth/membership-cache.service';
 import { SessionsService } from '../auth/sessions.service';
 import { AuthorizationService } from '../auth/authorization.service';
@@ -961,12 +962,17 @@ export class ProjectsService {
 
     const deploymentsWithComputedStatus = await Promise.all(
       project.deployments.map(async (deployment) => {
-        const computedStatus = await this.deployments.computeDeploymentStatus(deployment);
+        const pods = await this.deployments.fetchMirroredPods([deployment.id]);
+        const computedStatus = await this.deployments.computeDeploymentStatus(deployment, {
+          pods,
+          warnings: []
+        });
 
         const merged = DeploymentsService.redactSecretEnv({
           ...deployment,
           ingresses: deployment.ingresses.map((ing) => scrubIngress(ing)),
-          status: computedStatus
+          status: computedStatus,
+          statusMessage: deploymentStatusMessage(computedStatus, pods)
         });
         return access.canEdit ? merged : this.deployments.scrubDeploymentForViewer(merged);
       })
@@ -1893,9 +1899,15 @@ export class ProjectsService {
     return { success: true };
   }
 
-  async getProjectBySlug(organizationId: string, slug: string, clerkId: string, userData?: any) {
+  async getProjectBySlug(
+    requestedOrgId: string | undefined,
+    slug: string,
+    clerkId: string,
+    userData?: any
+  ) {
     const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
     if (!user) throw new NotFoundException('User not found');
+    const organizationId = requestedOrgId || (await this.orgOfProjectSlug(slug, user.id));
     // Prisma throws a 500-producing validation error when the compound unique
     // key is queried with an undefined organizationId, so a missing orgId
     // query param must 404 before the lookup.
@@ -1964,12 +1976,17 @@ export class ProjectsService {
 
     const deploymentsWithComputedStatus = await Promise.all(
       project.deployments.map(async (deployment) => {
-        const computedStatus = await this.deployments.computeDeploymentStatus(deployment);
+        const pods = await this.deployments.fetchMirroredPods([deployment.id]);
+        const computedStatus = await this.deployments.computeDeploymentStatus(deployment, {
+          pods,
+          warnings: []
+        });
 
         const merged = {
           ...deployment,
           ingresses: deployment.ingresses.map((ing) => scrubIngress(ing)),
-          status: computedStatus
+          status: computedStatus,
+          statusMessage: deploymentStatusMessage(computedStatus, pods)
         };
         return access.canEdit ? merged : this.deployments.scrubDeploymentForViewer(merged);
       })
@@ -1986,6 +2003,17 @@ export class ProjectsService {
       backgroundImage,
       deployments: deploymentsWithComputedStatus
     };
+  }
+
+  private async orgOfProjectSlug(slug: string, userId: string): Promise<string | null> {
+    const visible = await this.access.buildProjectAccessFilter(userId);
+    if (!visible) return null;
+    const matches = await this.prisma.project.findMany({
+      where: { AND: [visible, { slug }] },
+      select: { organizationId: true },
+      take: 2
+    });
+    return matches.length === 1 ? matches[0].organizationId : null;
   }
 
   async getProjectBySlugsFull(
@@ -2152,7 +2180,8 @@ export class ProjectsService {
           name: true,
           status: true,
           restartCount: true,
-          lastTerminationReason: true
+          lastTerminationReason: true,
+          lastExitCode: true
         }
       }),
       this.prisma.k8sWorkload.findMany({ where: { deploymentId: { in: deploymentIds } } })
@@ -2179,7 +2208,8 @@ export class ProjectsService {
         const merged = {
           ...deployment,
           ingresses: deployment.ingresses.map((ing) => scrubIngress(ing)),
-          status: computedStatus
+          status: computedStatus,
+          statusMessage: deploymentStatusMessage(computedStatus, bucket)
         };
         return access.canEdit ? merged : this.deployments.scrubDeploymentForViewer(merged as any);
       })
