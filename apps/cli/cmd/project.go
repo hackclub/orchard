@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/hackclub/orchard/cli/internal/exitcode"
 	"github.com/hackclub/orchard/cli/internal/output"
 	"github.com/spf13/cobra"
 )
@@ -381,10 +382,19 @@ func projectUpdateCmd() *cobra.Command {
 }
 
 func projectDeleteCmd() *cobra.Command {
-	return &cobra.Command{
+	var confirm string
+	c := &cobra.Command{
 		Use:     "delete <project>",
 		Aliases: []string{"rm"},
 		Short:   "Delete a project and everything in it",
+		Long: "Delete a project and all of its deployments, databases, domains, jobs and\n" +
+			"environments. A terminal asks you to type the project's name.\n\n" +
+			"In scripts, pass the name with --confirm. The command stops without deleting\n" +
+			"anything when it isn't the project's exact name, even with --yes. --yes alone\n" +
+			"accepts whichever project the argument resolves to.\n\n" +
+			"The API takes the same name in the request body:\n" +
+			"DELETE /projects/<id> with {\"confirmName\": \"<name>\"}.",
+		Example: "  orchard project delete my-app --confirm \"My App\"",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
@@ -397,7 +407,14 @@ func projectDeleteCmd() *cobra.Command {
 			}
 			label := pick(p, "slug", "name", "id")
 			name := str(p["name"])
-			if err := output.ConfirmTyped(fmt.Sprintf("delete project %s and all of its deployments, databases (with their data and backups), domains, jobs and environments", label), name, yesFlag); err != nil {
+			if cmd.Flags().Changed("confirm") {
+				if confirm == "" || strings.TrimSpace(confirm) != strings.TrimSpace(name) {
+					return &exitcode.UsageError{Err: fmt.Errorf("--confirm %q doesn't match the project's name %q, so nothing was deleted", confirm, name)}
+				}
+			} else if err := output.ConfirmTyped(fmt.Sprintf("delete project %s and all of its deployments, databases (with their data and backups), domains, jobs and environments", label), name, yesFlag); err != nil {
+				if errors.Is(err, output.ErrPromptRefused) {
+					return &exitcode.UsageError{Err: fmt.Errorf("pass --confirm %q to delete this project without a prompt", name)}
+				}
 				return err
 			}
 			body := map[string]string{"confirmName": name}
@@ -408,6 +425,8 @@ func projectDeleteCmd() *cobra.Command {
 			return nil
 		},
 	}
+	c.Flags().StringVar(&confirm, "confirm", "", "the project's exact name, to delete it without a prompt")
+	return c
 }
 
 func projectSyncCmd() *cobra.Command {

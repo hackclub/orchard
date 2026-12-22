@@ -1215,6 +1215,17 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       })
       .passthrough()
   },
+  'DELETE /projects/:id': {
+    summary: 'Delete a project and everything in it',
+    scope: 'deploy',
+    request: z.object({
+      confirmName: z
+        .string()
+        .describe(
+          "The project's exact name. The server answers 400 when it is missing or different."
+        )
+    })
+  },
   'DELETE /projects/:id/ingresses/:ingressId': {
     summary: 'Delete a project-level ingress',
     scope: 'deploy',
@@ -1238,7 +1249,15 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     summary: 'Validate that a custom domain points at the ingress CNAME',
     scope: 'deploy',
     request: z.object({ projectId: z.string(), domain: z.string() }),
-    response: z.object({ valid: z.boolean(), message: z.string() }).passthrough()
+    response: z
+      .object({
+        valid: z.boolean(),
+        message: z.string(),
+        records: z
+          .array(z.object({ type: z.string(), name: z.string(), value: z.string() }))
+          .describe('The DNS records this domain needs.')
+      })
+      .passthrough()
   },
   'GET /deployments/:id/auto-deploy': {
     summary: 'Get auto-deploy status',

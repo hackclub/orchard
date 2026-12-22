@@ -399,6 +399,9 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
       if (overrides.failIngressRecreate) {
         throw new Error('ingress webhook rejected');
       }
+    },
+    clearFailedSync: async (ns: string, name: string) => {
+      callLog.push(`ingress.clearFailedSync:${ns}/${name}`);
     }
   };
 
@@ -694,6 +697,10 @@ describe('ResourceMoveService — deployment move', () => {
       assert.ok(
         deleteOldIngIdx > txStartIdx,
         'old ingress must be deleted after new ingress is live'
+      );
+      assert.equal(
+        h.callLog[deleteOldIngIdx + 1],
+        'ingress.clearFailedSync:orchard-org-source/web-ing'
       );
       assert.ok(
         deleteOldDepIdx > txStartIdx,
@@ -1057,6 +1064,7 @@ describe('ResourceMoveService — atomic domain move', () => {
     const updateIdx = h.callLog.findIndex((c) => c.startsWith('prisma.ingress.update:'));
     const deleteIdx = h.callLog.findIndex((c) => c.startsWith('k8sNetwork.deleteIngress:'));
     assert.ok(recreateIdx >= 0 && updateIdx > recreateIdx && deleteIdx > updateIdx);
+    assert.equal(h.callLog[deleteIdx + 1], 'ingress.clearFailedSync:orchard-org-source/web-ing');
   });
 
   it('re-applies remaining sibling paths instead of deleting a shared ingress', async () => {
@@ -1328,6 +1336,7 @@ describe('ResourceMoveService — a move that fails leaves the app where it was'
       const h = makeMoveHarness(override);
       await assert.rejects(() => h.svc.moveDeployment('dep-1', to, 'clerk-1'), error);
       assert.ok(h.callLog.includes(`k8sNetwork.deleteIngress:${DEST}/web-ing`));
+      assert.ok(!h.callLog.some((c) => c.startsWith('ingress.clearFailedSync:')));
       assert.ok(h.callLog.includes(`k8sWorkload.deleteDeployment:${DEST}/web`));
       assert.ok(!h.callLog.includes('prisma.$transaction.end'));
       assertSourceUntouched(h.callLog);

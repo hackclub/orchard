@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/hackclub/orchard/cli/internal/dnshint"
 )
 
 // DepDetail is the full GET /deployments/:id shape. It supersedes the slim
@@ -272,32 +272,17 @@ func createWebhookToken(cl *api.Client, id, label string) tea.Cmd {
 	}
 }
 
-// ingressCNAME mirrors cmd/domain.go's expectedCNAME.
-func ingressCNAME() string {
-	if v := os.Getenv("ORCHARD_INGRESS_CNAME"); v != "" {
-		return v
-	}
-	return "your instance's hostname"
-}
-
 // createDomain validates DNS, which the server passes for hosts under the
 // instance's app domain, then attaches the domain to the deployment.
 func createDomain(cl *api.Client, projectID, depID, host, path string, servicePort int) tea.Cmd {
 	return func() tea.Msg {
-		var res struct {
-			Valid   bool   `json:"valid"`
-			Message string `json:"message"`
-		}
+		var res dnshint.Verdict
 		check := map[string]any{"projectId": projectID, "domain": host}
 		if err := cl.Send(context.Background(), "POST", "/projects/ingresses/validate-dns", check, &res); err != nil {
 			return formResult{err: err}
 		}
 		if !res.Valid {
-			msg := res.Message
-			if msg == "" {
-				msg = "dns isn't ready"
-			}
-			return formResult{err: errInvalid(msg + ", point a CNAME at " + ingressCNAME())}
+			return formResult{err: errInvalid(res.Problem())}
 		}
 		body := map[string]any{"host": host, "path": path, "servicePort": servicePort, "tlsEnabled": true}
 		err := cl.Send(context.Background(), "POST", "/deployments/"+url.PathEscape(depID)+"/ingresses", body, nil)

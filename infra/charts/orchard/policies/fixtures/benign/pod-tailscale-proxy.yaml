@@ -10,6 +10,7 @@ metadata:
     pod-template-hash: 7d9f8c5b6
   namespace: orchard-policy-test
 spec:
+  enableServiceLinks: false
   serviceAccountName: ts--proxy--app
   runtimeClassName: gvisor
   containers:

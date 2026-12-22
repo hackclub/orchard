@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -318,6 +319,24 @@ func TestDomainValidateDNS(t *testing.T) {
 	body := (*calls)[len(*calls)-1].body
 	if body["projectId"] != "p1" || body["domain"] != "foo.example.com" {
 		t.Errorf("body = %v", body)
+	}
+}
+
+func TestDomainValidateDNSNamesTheServerTarget(t *testing.T) {
+	for _, tc := range []struct{ override, want string }{
+		{"", "ingress.example.net"},
+		{"edge.example.org", "edge.example.org"},
+	} {
+		srv, _ := domainTestServer(t, map[string]string{
+			"GET /apiv1/projects/p1":                      `{"id":"p1"}`,
+			"POST /apiv1/projects/ingresses/validate-dns": `{"valid":false,"message":"DNS records don't point to the target.","records":[{"type":"CNAME","name":"foo","value":"ingress.example.net"}]}`,
+		})
+		t.Setenv("ORCHARD_PROJECT", "p1")
+		t.Setenv("ORCHARD_INGRESS_CNAME", tc.override)
+		err := runDomain(t, srv, "domain", "validate-dns", "foo.example.com")
+		if err == nil || !strings.HasSuffix(err.Error(), "point a CNAME at "+tc.want) {
+			t.Errorf("override %q: err = %v, want it to name %s", tc.override, err, tc.want)
+		}
 	}
 }
 

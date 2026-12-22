@@ -9,6 +9,7 @@ metadata:
   namespace: orchard-policy-test
 spec:
   automountServiceAccountToken: false
+  enableServiceLinks: false
   runtimeClassName: nvidia
   containers:
     - name: app-gpu

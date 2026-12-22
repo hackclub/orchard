@@ -1,0 +1,40 @@
+# operation: UPDATE
+# user: system:serviceaccount:orchard:orchard-server
+# denied-by: ingress class
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: legacy
+  namespace: orchard-policy-test
+spec:
+  ingressClassName: other
+  rules:
+    - host: app.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: legacy
+  namespace: orchard-policy-test
+spec:
+  ingressClassName: haproxy
+  rules:
+    - host: app.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app
+                port:
+                  number: 80

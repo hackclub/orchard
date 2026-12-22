@@ -68,7 +68,7 @@ func alertListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			orgID, err := requireOrg(cmd.Context(), cl, cfg)
+			orgID, err := orgForDeployment(cmd.Context(), cl, cfg, *deployment)
 			if err != nil {
 				return err
 			}
@@ -162,7 +162,7 @@ func alertStatusCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			orgID, err := requireOrg(cmd.Context(), cl, cfg)
+			orgID, err := orgForDeployment(cmd.Context(), cl, cfg, args[0])
 			if err != nil {
 				return err
 			}
@@ -213,7 +213,7 @@ func alertCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			orgID, err := requireOrg(cmd.Context(), cl, cfg)
+			orgID, err := orgForDeployment(cmd.Context(), cl, cfg, *deployment)
 			if err != nil {
 				return err
 			}

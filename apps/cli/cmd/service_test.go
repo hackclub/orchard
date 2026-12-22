@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/hackclub/orchard/cli/internal/exitcode"
 	"github.com/hackclub/orchard/cli/internal/output"
 )
 
@@ -131,33 +132,60 @@ func TestServiceCreateDefaults(t *testing.T) {
 	}
 }
 
-func TestServiceUpdatePorts(t *testing.T) {
-	var gotMethod, gotPath string
-	var gotBody map[string]any
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotMethod, gotPath = r.Method, r.URL.Path
-		_ = json.NewDecoder(r.Body).Decode(&gotBody)
-		io.WriteString(w, `{"id":"dep1"}`)
-	}))
-	defer srv.Close()
+func TestServiceUpdateKeepsWhatIsNotPassed(t *testing.T) {
+	one := `{"id":"p1","name":"web","port":80,"targetPort":3000,"protocol":"UDP","nodePort":30080}`
+	two := one + `,{"id":"p2","name":"admin","port":9000,"targetPort":9001,"protocol":"TCP","nodePort":null}`
+	cases := []struct {
+		name  string
+		ports string
+		args  []string
+		want  string
+	}{
+		{"both ports", one, []string{"--port", "81", "--target-port", "8081"},
+			`[{"containerPort":8081,"name":"web","nodePort":30080,"protocol":"UDP","servicePort":81}]`},
+		{"target port only", one, []string{"--target-port", "8081"},
+			`[{"containerPort":8081,"name":"web","nodePort":30080,"protocol":"UDP","servicePort":80}]`},
+		{"service port only", one, []string{"--port", "81"},
+			`[{"containerPort":3000,"name":"web","nodePort":30080,"protocol":"UDP","servicePort":81}]`},
+		{"one of several ports", two, []string{"--port", "9000", "--target-port", "9100"},
+			`[{"containerPort":3000,"name":"web","nodePort":30080,"protocol":"UDP","servicePort":80},{"containerPort":9100,"name":"admin","protocol":"TCP","servicePort":9000}]`},
+		{"several ports, none picked", two, []string{"--target-port", "9100"}, ""},
+		{"several ports, unknown pick", two, []string{"--port", "81"}, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var sent map[string]any
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodGet {
+					io.WriteString(w, `{"id":"dep1","services":[{"id":"svc1","ports":[`+tc.ports+`]}]}`)
+					return
+				}
+				if r.Method != http.MethodPut || r.URL.Path != "/apiv1/deployments/dep1/services/svc1" {
+					t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+				}
+				_ = json.NewDecoder(r.Body).Decode(&sent)
+				io.WriteString(w, `{"id":"dep1"}`)
+			}))
+			defer srv.Close()
 
-	err := runServiceCmd(t, srv, "update", "svc1", "--deployment", "dep1", "--port", "81", "--target-port", "8081")
-	if err != nil {
-		t.Fatalf("service update: %v", err)
-	}
-	if gotMethod != http.MethodPut || gotPath != "/apiv1/deployments/dep1/services/svc1" {
-		t.Fatalf("request = %s %s, want PUT /apiv1/deployments/dep1/services/svc1", gotMethod, gotPath)
-	}
-	ports, _ := gotBody["ports"].([]any)
-	if len(ports) != 1 {
-		t.Fatalf("ports = %v, want one entry", gotBody["ports"])
-	}
-	p, _ := ports[0].(map[string]any)
-	if p["servicePort"] != float64(81) || p["containerPort"] != float64(8081) {
-		t.Errorf("ports[0] = %v, want servicePort 81 / containerPort 8081", p)
-	}
-	if _, hasDomain := gotBody["domain"]; hasDomain {
-		t.Errorf("domain should be omitted when the flag is unset, got %v", gotBody["domain"])
+			err := runServiceCmd(t, srv, append([]string{"update", "svc1", "--deployment", "dep1"}, tc.args...)...)
+			if tc.want == "" {
+				if exitcode.FromError(err) != exitcode.Usage || sent != nil {
+					t.Fatalf("err = %v, sent = %v, want a usage error and no update", err, sent)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("service update: %v", err)
+			}
+			got, _ := json.Marshal(sent["ports"])
+			if string(got) != tc.want {
+				t.Errorf("ports = %s, want %s", got, tc.want)
+			}
+			if _, hasDomain := sent["domain"]; hasDomain {
+				t.Errorf("domain sent without --domain: %v", sent["domain"])
+			}
+		})
 	}
 }
 

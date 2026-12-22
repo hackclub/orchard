@@ -208,3 +208,35 @@ export function matchPriorPorts<P extends PriorPort>(
   });
   return out;
 }
+
+export interface ServicePortInput {
+  name?: string;
+  containerPort?: number;
+  servicePort?: number;
+  protocol?: string;
+  nodePort?: number;
+}
+
+export function keepOmittedPortFields(
+  prior: readonly (PriorPort & { targetPort: number })[],
+  next: readonly ServicePortInput[]
+): ServicePortInput[] {
+  return next.map((entry) => {
+    if (!entry) return entry;
+    const sameProtocol = (p: PriorPort) =>
+      !entry.protocol || publicPortProtocol(p.protocol) === publicPortProtocol(entry.protocol);
+    const partial = entry.servicePort == null || entry.containerPort == null;
+    const match =
+      prior.find((p) => !!entry.name && p.name === entry.name) ??
+      prior.find((p) => p.port === entry.servicePort && sameProtocol(p)) ??
+      (partial && prior.length === 1 && next.length === 1 ? prior[0] : undefined);
+    if (!match) return entry;
+    return {
+      ...entry,
+      name: entry.name || match.name || undefined,
+      servicePort: entry.servicePort ?? match.port,
+      containerPort: entry.containerPort ?? match.targetPort,
+      protocol: entry.protocol || match.protocol
+    };
+  });
+}
