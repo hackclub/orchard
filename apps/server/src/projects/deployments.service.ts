@@ -508,6 +508,40 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     await this.applyEnvToCluster(deploymentId);
   }
 
+  private async applyStoredEnv(deploymentId: string): Promise<void> {
+    try {
+      await this.applyEnvToCluster(deploymentId);
+    } catch (error) {
+      await this.queueEnvRetry(deploymentId, error);
+    }
+  }
+
+  private async queueEnvRetry(deploymentId: string, error: unknown): Promise<void> {
+    this.logger.warn(
+      `[Env] applying env to ${deploymentId} failed, queued for retry: ${(error as Error)?.message ?? error}`
+    );
+    await this.applyQueue.enqueue({
+      dedupeKey: `op:deployment.updateEnv:${deploymentId}`,
+      opType: 'deployment.updateEnv',
+      deploymentId
+    });
+  }
+
+  private async restoreMissingEnv(deployment: {
+    id: string;
+    name: string;
+    namespace: string;
+  }): Promise<void> {
+    const { name, namespace } = deployment;
+    if (!(await this.k8sWorkload.envIsAsOrchardWroteIt(name, namespace))) return;
+    try {
+      await this.applyEnvToCluster(deployment.id);
+    } catch (error) {
+      if (!(error instanceof UnresolvedResourceRefError)) throw error;
+      this.logger.warn(`[Env] ${name} restarts with its old env: ${error.message}`);
+    }
+  }
+
   async reapplyEnvForResource(
     resourceType: 'database' | 'deployment',
     resourceId: string
@@ -636,6 +670,13 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       select: { key: true, secret: true },
       orderBy: { key: 'asc' }
     });
+  }
+
+  private async assertEnvResolves(
+    deploymentId: string,
+    environmentId: string | null
+  ): Promise<void> {
+    await this.loadResolvedEnvForDeployment(deploymentId, environmentId);
   }
 
   private resolveOrReject(env: EnvVar[], shared: EnvVar[], resources: ResourceValues) {
@@ -1082,6 +1123,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           await this.loadStartArgs(deployment.id),
           await this.rolloutSizing(deployment.id)
         );
+        await this.applyStoredEnv(deployment.id);
         await this.recordRecoveredImageHistory(deployment.id, image).catch((error) => {
           this.logger.warn(
             `[BuildRecovery] Failed to record image history for ${deployment.id}: ${error.message}`
@@ -2739,13 +2781,19 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       deployment.name,
       deployment.namespace
     );
-    if (k8sDeploy && k8sDeploy.status.replicas !== desiredReplicas) {
+    if (!k8sDeploy) {
+      throw new BadRequestException(
+        'This app has no release running yet, so there is nothing to restart. Deploy it again, and the new release uses the variables that are saved now.'
+      );
+    }
+    if (k8sDeploy.status.replicas !== desiredReplicas) {
       await this.k8sWorkload.patchDeploymentReplicas(
         deployment.name,
         deployment.namespace,
         desiredReplicas
       );
     }
+    await this.restoreMissingEnv(deployment);
 
     const result = await this.k8sWorkload.restartDeployment(
       deployment.name,
@@ -2832,11 +2880,12 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     const resources = await this.resourceBindings.valuesFor(deployment.id);
     this.resolveOrReject(envList, [], resources);
 
+    let k8sExists = true;
     if (!this.applyPipelineEnabled()) {
       // Only push to K8s if the deployment actually exists in the cluster.
       // If the build hasn't succeeded yet, just persist to DB: the env vars
       // will be applied when the build completes and creates the K8s deployment.
-      const k8sExists = await this.k8sWorkload
+      k8sExists = await this.k8sWorkload
         .getKubernetesDeployment(deployment.name, deployment.namespace)
         .then((d) => d !== null);
 
@@ -2920,6 +2969,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         deploymentId: deployment.id,
         requestedById: user.id
       });
+    } else if (!k8sExists) {
+      await this.applyStoredEnv(deployment.id);
     }
 
     if (added.length || removed.length || changed.length) {
@@ -5320,11 +5371,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         nodePort: port.nodePort || undefined
       })) || [];
 
-    const { resolved: env } = resolveEnvVars(
-      deployment.envVars.map((ev) => this.crypto.maybeDecrypt(ev)),
-      await this.loadSharedVarsForDeployment(deployment.id, deployment.environmentId),
-      await this.resourceBindings.valuesFor(deployment.id)
-    );
+    await this.assertEnvResolves(deployment.id, deployment.environmentId);
 
     const volumes = (deployment.volumes || []).map((vol) => ({
       name: vol.name,
@@ -5354,7 +5401,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         name: deployment.name,
         replicas: deployment.replicas,
         rawPorts,
-        env,
         exposePublic: service?.type === 'external',
         volumes,
         isRebuild: true,
@@ -7769,7 +7815,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     // Injected form resolves shared references against the environment's shared
     // vars (secrets, own or inherited, route to a k8s Secret downstream).
     const sharedVars = await this.loadSharedVarsForDeployment('', environment.id);
-    const { resolved: resolvedEnv } = this.resolveOrReject(env, sharedVars, {});
+    this.resolveOrReject(env, sharedVars, {});
 
     const exposePublic = Boolean(data.exposePublic);
     if (exposePublic) await assertOrgCanExposeNodePort(this.prisma, project.organizationId);
@@ -7986,7 +8032,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         name,
         replicas,
         rawPorts,
-        env: resolvedEnv,
         exposePublic,
         volumes,
         isRebuild: false,
@@ -8355,13 +8400,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         }))
       : [{ name: 'http', containerPort: 80, servicePort: 80, protocol: 'TCP' }];
 
-    const storedEnv = await this.readOwnEnvVars(deployment.id);
-    const sharedVars = await this.loadSharedVarsForDeployment('', deployment.environmentId);
-    const { resolved: resolvedEnv } = resolveEnvVars(
-      storedEnv,
-      sharedVars,
-      await this.resourceBindings.valuesFor(deployment.id)
-    );
+    await this.assertEnvResolves(deployment.id, deployment.environmentId);
 
     const volumes = (deployment.volumes ?? []).map((vol) => ({
       name: vol.name,
@@ -8388,7 +8427,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         name: deployment.name,
         replicas: deployment.replicas,
         rawPorts,
-        env: resolvedEnv,
         exposePublic: targetService?.type === ServiceType.external,
         volumes,
         isRebuild: Boolean(previousKey),
@@ -8626,7 +8664,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       name: string;
       replicas: number;
       rawPorts: any[];
-      env: any[];
       exposePublic: boolean;
       volumes?: any[];
       isRebuild?: boolean;
@@ -8942,9 +8979,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             deploymentName: data.name,
             env: rebuildEnv
           })
-          .catch((err) => {
-            console.error('[Projects] re-applying env on rebuild failed:', err.message);
-          });
+          .catch((err) => this.queueEnvRetry(deploymentId, err));
 
         const existingDeploymentDb = await this.prisma.deployment.findUnique({
           where: { id: deploymentId },
@@ -8977,6 +9012,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             id: true,
             image: true,
             projectId: true,
+            environmentId: true,
             replicas: true,
             stopped: true,
             cpuRequestMilli: true,
@@ -9074,6 +9110,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         if (shouldCreateNew) {
           const healthCheck = await this.loadHealthCheckOptions(deploymentId);
           const startArgs = await this.loadStartArgs(deploymentId);
+          const { resolved: firstEnv } = await this.loadResolvedEnvForDeployment(
+            deploymentId,
+            deploymentRow?.environmentId ?? null
+          );
           deploymentResult = await this.k8sWorkload.createDeployment({
             namespace: data.namespace,
             name: data.name,
@@ -9081,7 +9121,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             args: startArgs,
             replicas: deploymentRow?.stopped ? 0 : data.replicas,
             ports: data.rawPorts,
-            env: data.env,
+            env: firstEnv,
             serviceType: data.exposePublic ? 'NodePort' : 'ClusterIP',
             volumes: desiredVolumes,
             allowedNodes: deployPlacement.allowedNodes,
@@ -9095,6 +9135,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             devices: storedDevices(deploymentRow?.devices),
             healthCheck
           });
+          await this.applyStoredEnv(deploymentId);
         } else {
           const healthCheck = await this.resolveStoredHealthCheck(deploymentId);
           const startArgs = await this.loadStartArgs(deploymentId);
@@ -9804,11 +9845,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         nodePort: port.nodePort || undefined
       })) || [];
 
-    const { resolved: env } = resolveEnvVars(
-      deployment.envVars.map((ev) => this.crypto.maybeDecrypt(ev)),
-      await this.loadSharedVarsForDeployment(deployment.id, deployment.environmentId),
-      await this.resourceBindings.valuesFor(deployment.id)
-    );
+    await this.assertEnvResolves(deployment.id, deployment.environmentId);
 
     const volumes = (deployment.volumes || []).map((vol) => ({
       name: vol.name,
@@ -9837,7 +9874,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         name: deployment.name,
         replicas: deployment.replicas,
         rawPorts,
-        env,
         exposePublic: service?.type === 'external',
         volumes,
         isRebuild: true,
