@@ -4,6 +4,7 @@ export interface ClusterSettings {
   ingressClass?: string;
   ingressNamespaces?: string;
   storageClass?: string;
+  storageClasses?: string;
   certIssuer?: string;
   appDomain?: string;
   wildcardDomains?: string;
@@ -27,6 +28,7 @@ const SETTING_ENV: Record<ClusterSettingKey, string> = {
   ingressClass: 'K8S_INGRESS_CLASS',
   ingressNamespaces: 'TENANT_INGRESS_NAMESPACES',
   storageClass: 'K8S_STORAGE_CLASS',
+  storageClasses: 'K8S_STORAGE_CLASSES',
   certIssuer: 'CERT_CLUSTER_ISSUER',
   appDomain: 'APP_DOMAIN',
   wildcardDomains: 'PLATFORM_WILDCARD_DOMAINS',

@@ -16,6 +16,7 @@ export interface ClusterSettings {
 	ingressClass?: string;
 	ingressNamespaces?: string;
 	storageClass?: string;
+	storageClasses?: string;
 	certIssuer?: string;
 	appDomain?: string;
 	publicDeploymentDomain?: string;
@@ -179,6 +180,15 @@ export const SETTING_GROUPS: SettingGroup[] = [
 				env: 'K8S_STORAGE_CLASS',
 				memberDefault: 'Cluster default',
 				example: 'fast-ssd',
+				mono: true
+			},
+			{
+				key: 'storageClasses',
+				label: 'Extra classes for app volumes',
+				kind: 'text',
+				env: 'K8S_STORAGE_CLASSES',
+				memberDefault: 'None',
+				example: 'bulk-hdd,fast-ssd',
 				mono: true
 			}
 		]

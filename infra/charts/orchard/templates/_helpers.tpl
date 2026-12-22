@@ -514,6 +514,9 @@ true
             {{- if .storageClass }}
             - { name: K8S_STORAGE_CLASS, value: {{ .storageClass | quote }} }
             {{- end }}
+            {{- if .storageClasses }}
+            - { name: K8S_STORAGE_CLASSES, value: {{ join "," .storageClasses | quote }} }
+            {{- end }}
             {{- if .ingressClass }}
             - { name: K8S_INGRESS_CLASS, value: {{ .ingressClass | quote }} }
             {{- end }}

@@ -244,6 +244,14 @@ test('settings are limited to known keys with the right types', () => {
   assert.throws(() => mergeClusterSettings({}, { ciliumEnabled: 'yes' }), BadRequestException);
   assert.throws(() => mergeClusterSettings({}, { storageClass: 5 }), BadRequestException);
   assert.deepEqual(
+    mergeClusterSettings({}, { storageClasses: ' fast-ssd, bulk-hdd,fast-ssd ' }).settings,
+    { storageClasses: 'fast-ssd,bulk-hdd' }
+  );
+  assert.throws(
+    () => mergeClusterSettings({}, { storageClasses: 'Bad_Name' }),
+    BadRequestException
+  );
+  assert.deepEqual(
     mergeClusterSettings(
       {},
       { publicDeploymentDomain: 'FRA.Apps.Example.com.', tenantRuntimeClass: 'gvisor' }

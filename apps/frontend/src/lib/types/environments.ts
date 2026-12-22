@@ -12,6 +12,7 @@ export interface Environment {
 	maxServices: number | null;
 	createdAt: string;
 	updatedAt: string;
+	storageClasses?: string[];
 	_count?: { deployments: number; databases: number; ingresses: number };
 }
 

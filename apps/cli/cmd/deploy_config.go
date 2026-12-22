@@ -319,11 +319,12 @@ func deployVolumesGetCmd() *cobra.Command {
 					pick(v, "type"),
 					pick(v, "mountPath"),
 					pick(v, "storageSize"),
+					pick(v, "storageClass"),
 					pick(v, "pvcName"),
 					pick(v, "readOnly"),
 				})
 			}
-			output.Table([]string{"name", "type", "mount", "size", "pvc", "read-only"}, rows)
+			output.Table([]string{"name", "type", "mount", "size", "class", "pvc", "read-only"}, rows)
 			return nil
 		},
 	}
@@ -331,6 +332,7 @@ func deployVolumesGetCmd() *cobra.Command {
 
 func deployVolumesSetCmd() *cobra.Command {
 	var volFlags []string
+	var storageClass string
 	c := &cobra.Command{
 		Use:   "set <id>",
 		Short: "Replace all volumes with the given volumes",
@@ -360,17 +362,22 @@ func deployVolumesSetCmd() *cobra.Command {
 				}
 				name := deployVolumeName(mount)
 				claim := deployVolumeClaim(pick(dep, "name"), name)
-				if existing, ok := current[mount]; ok {
+				existing, exists := current[mount]
+				if exists {
 					name = pick(existing, "name")
 					claim = pick(existing, "pvcName")
 				}
-				vols = append(vols, map[string]any{
+				vol := map[string]any{
 					"name":        name,
 					"type":        "pvc",
 					"mountPath":   mount,
 					"pvcName":     claim,
 					"storageSize": size,
-				})
+				}
+				if storageClass != "" && !exists {
+					vol["storageClass"] = storageClass
+				}
+				vols = append(vols, vol)
 			}
 			if len(vols) == 0 {
 				if err := output.Confirm(fmt.Sprintf("remove ALL volumes from deployment %s", args[0]), yesFlag); err != nil {
@@ -386,6 +393,7 @@ func deployVolumesSetCmd() *cobra.Command {
 		},
 	}
 	c.Flags().StringArrayVar(&volFlags, "volume", nil, "volume as mountPath=size (repeatable); omit to remove all volumes")
+	c.Flags().StringVar(&storageClass, "storage-class", "", "storage class for the volumes this command adds; existing volumes keep theirs")
 	return c
 }
 

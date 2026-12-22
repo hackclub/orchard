@@ -171,6 +171,7 @@ export interface CreateDeploymentOptions {
     mountPath: string;
     pvcName?: string;
     storageSize?: string;
+    storageClass?: string | null;
     hostPath?: string;
     readOnly?: boolean;
   }[];
@@ -738,7 +739,12 @@ export class KubernetesService {
     }
   }
 
-  async createPVC(namespace: string, name: string, storageSize = '1Gi') {
+  async createPVC(
+    namespace: string,
+    name: string,
+    storageSize = '1Gi',
+    storageClass?: string | null
+  ) {
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(name || '').trim();
 
@@ -746,10 +752,9 @@ export class KubernetesService {
     assertValidClaimName(cleanName);
 
     const coreApi = (await this.kcFor(cleanNamespace)).makeApiClient(k8s.CoreV1Api);
-    const storageClassName = await this.settingOf(
-      await this.clusterOf(cleanNamespace),
-      'storageClass'
-    );
+    const wantedClass = storageClass?.trim();
+    const storageClassName =
+      wantedClass || (await this.settingOf(await this.clusterOf(cleanNamespace), 'storageClass'));
 
     try {
       const { body: existing } = await coreApi.readNamespacedPersistentVolumeClaim(
@@ -758,6 +763,12 @@ export class KubernetesService {
       );
       if (isPlatformOwnedClaim(existing.metadata?.labels)) {
         throw new BadRequestException(`Volume "${cleanName}" belongs to a database`);
+      }
+      const existingClass = existing.spec?.storageClassName;
+      if (wantedClass && existingClass && existingClass !== wantedClass) {
+        throw new BadRequestException(
+          `Volume "${cleanName}" already exists on storage class "${existingClass}". Pick a different name to use "${wantedClass}".`
+        );
       }
       const current = parseMemory(String(existing.spec?.resources?.requests?.storage ?? ''));
       if (parseMemory(storageSize) > current) {

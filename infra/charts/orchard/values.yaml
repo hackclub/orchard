@@ -122,6 +122,7 @@ signupMode: invite_only
 # letsencrypt-prod.
 tenant:
   storageClass: ""
+  storageClasses: []
   ingressClass: ""
   certClusterIssuer: ""
   # Fallback external IP that publicly exposed ports and databases are

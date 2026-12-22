@@ -277,8 +277,13 @@ export class K8sWorkloadService {
     return this.clusters.settingFor(namespace, 'tenantRuntimeClass');
   }
 
-  private createPVC(namespace: string, name: string, storageSize = '1Gi') {
-    return this.kubernetes.createPVC(namespace, name, storageSize);
+  private createPVC(
+    namespace: string,
+    name: string,
+    storageSize = '1Gi',
+    storageClass?: string | null
+  ) {
+    return this.kubernetes.createPVC(namespace, name, storageSize, storageClass);
   }
 
   async volumeUsageOnNodes(
@@ -992,7 +997,12 @@ export class K8sWorkloadService {
       // Create PVCs in Kubernetes before referencing them
       for (const vol of volumes) {
         if (vol.type === 'pvc') {
-          await this.createPVC(cleanNamespace, resolvePvcClaimName(vol), vol.storageSize || '1Gi');
+          await this.createPVC(
+            cleanNamespace,
+            resolvePvcClaimName(vol),
+            vol.storageSize || '1Gi',
+            vol.storageClass
+          );
         }
       }
 
@@ -1784,6 +1794,7 @@ export class K8sWorkloadService {
       mountPath: string;
       pvcName?: string | null;
       storageSize?: string | null;
+      storageClass?: string | null;
       hostPath?: string | null;
       readOnly?: boolean;
     }[];
@@ -1809,7 +1820,12 @@ export class K8sWorkloadService {
     for (const vol of volumesList) {
       if (vol.type === 'pvc') {
         try {
-          await this.createPVC(cleanNamespace, resolvePvcClaimName(vol), vol.storageSize || '1Gi');
+          await this.createPVC(
+            cleanNamespace,
+            resolvePvcClaimName(vol),
+            vol.storageSize || '1Gi',
+            vol.storageClass
+          );
         } catch (error) {
           throw new BadRequestException({
             error: 'Failed to create volume',

@@ -268,6 +268,7 @@ export function environment(store: Store, e: MockEnvironment) {
 	const deps = store.deploymentsOf(e.projectId).filter((d) => d.environmentId === e.id);
 	return {
 		...rest,
+		storageClasses: ['bulk-hdd', 'fast-ssd'],
 		_count: {
 			deployments: deps.length,
 			databases: store.databasesOf(e.projectId).filter((d) => d.environmentId === e.id).length,

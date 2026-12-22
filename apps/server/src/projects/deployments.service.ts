@@ -33,6 +33,11 @@ import type { V1EnvVar } from '@kubernetes/client-node';
 import { planEnvAdoption, type EnvAdoptionPlan } from '../env/env-adoption';
 import { PrismaService } from '../prisma/prisma.service';
 import { storageShrinks } from '../kubernetes/pvc-status';
+import {
+  assertStorageClassOffered,
+  parseStorageClasses,
+  requestedStorageClass
+} from '../kubernetes/storage-classes';
 import { KubernetesService, CreateDeploymentOptions } from '../kubernetes/kubernetes.service';
 import { K8sWorkloadService } from '../kubernetes/k8s-workload.service';
 import type { PodSizing } from '../kubernetes/resource-spec';
@@ -369,6 +374,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       mountPath: vol.mountPath,
       pvcName: vol.pvcName,
       storageSize: vol.storageSize,
+      storageClass: vol.storageClass,
       hostPath: vol.hostPath,
       readOnly: vol.readOnly
     }));
@@ -2322,6 +2328,21 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  private async assertStorageClassesOffered(
+    namespace: string,
+    volumes: { type?: string; storageClass?: string | null }[] | undefined
+  ) {
+    const wanted = (Array.isArray(volumes) ? volumes : [])
+      .filter((vol) => vol?.type === 'pvc')
+      .map((vol) => requestedStorageClass(vol.storageClass))
+      .filter((name): name is string => name !== null);
+    if (wanted.length === 0) return;
+    const clusterId = await this.clusters.clusterOf(namespace);
+    const offered = parseStorageClasses(this.clusters.setting(clusterId, 'storageClasses'));
+    const defaultClass = this.clusters.setting(clusterId, 'storageClass');
+    for (const name of wanted) assertStorageClassOffered(name, offered, defaultClass);
+  }
+
   async assertEnvironmentVolumesUnclaimed(
     projectId: string,
     environmentId: string | null | undefined,
@@ -3781,6 +3802,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       mountPath: string;
       pvcName?: string;
       storageSize?: string;
+      storageClass?: string | null;
       hostPath?: string;
       readOnly?: boolean;
     }[],
@@ -3840,6 +3862,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       mountPath: string;
       pvcName?: string | null;
       storageSize?: string | null;
+      storageClass?: string | null;
       hostPath?: string | null;
       readOnly?: boolean;
     }[] = Array.isArray(volumes)
@@ -3855,6 +3878,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
               mountPath: vol.mountPath.trim(),
               pvcName: vol.type === 'pvc' ? vol.pvcName?.trim() || vol.name.trim() : null,
               storageSize: vol.type === 'pvc' && vol.storageSize ? vol.storageSize.trim() : null,
+              storageClass:
+                vol.type === 'pvc' && vol.storageClass !== undefined
+                  ? requestedStorageClass(vol.storageClass)
+                  : undefined,
               hostPath: vol.type === 'hostPath' && vol.hostPath ? vol.hostPath.trim() : null,
               readOnly: Boolean(vol.readOnly)
             };
@@ -3900,6 +3927,21 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       deployment.namespace,
       volumesList.filter((vol) => !existingByClaim.has(volumeClaim(vol))),
       [deployment.id]
+    );
+    for (const vol of volumesList) {
+      if (vol.type !== 'pvc') continue;
+      const previous = existingByClaim.get(vol.pvcName!);
+      if (!previous) continue;
+      if (vol.storageClass !== undefined && vol.storageClass !== previous.storageClass) {
+        throw new BadRequestException(
+          `The storage class of "${vol.pvcName}" can't change once the volume exists. Add a new volume and copy the data over.`
+        );
+      }
+      vol.storageClass = previous.storageClass;
+    }
+    await this.assertStorageClassesOffered(
+      deployment.namespace,
+      volumesList.filter((vol) => !existingByClaim.has(volumeClaim(vol)))
     );
     for (const vol of volumesList) {
       if (vol.type !== 'pvc' || !vol.storageSize) continue;
@@ -3951,6 +3993,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
               mountPath: vol.mountPath,
               pvcName: vol.pvcName,
               storageSize: vol.storageSize,
+              storageClass: vol.storageClass,
               hostPath: vol.hostPath,
               readOnly: vol.readOnly,
               observedCapacity: previous?.observedCapacity ?? null,
@@ -5332,6 +5375,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       mountPath: vol.mountPath,
       pvcName: vol.pvcName || undefined,
       storageSize: vol.storageSize || undefined,
+      storageClass: vol.storageClass || undefined,
       hostPath: vol.hostPath || undefined,
       readOnly: vol.readOnly
     }));
@@ -7081,6 +7125,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         mountPath: string;
         pvcName?: string;
         storageSize?: string;
+        storageClass?: string | null;
         hostPath?: string;
         readOnly?: boolean;
       }[];
@@ -7217,6 +7262,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     const volumes = Array.isArray(data.volumes) ? data.volumes : [];
     await this.assertVolumesUnclaimed(environment.namespace, volumes);
+    await this.assertStorageClassesOffered(environment.namespace, volumes);
 
     // Resolve per-pod resources (explicit override → org default → fallback).
     const podResources = await this.quotasService.podSizing(
@@ -7363,6 +7409,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
                 mountPath: vol.mountPath.trim(),
                 pvcName: vol.type === 'pvc' ? vol.pvcName?.trim() || vol.name.trim() : null,
                 storageSize: vol.type === 'pvc' && vol.storageSize ? vol.storageSize.trim() : null,
+                storageClass: vol.type === 'pvc' ? requestedStorageClass(vol.storageClass) : null,
                 hostPath: vol.type === 'hostPath' && vol.hostPath ? vol.hostPath.trim() : null,
                 readOnly: Boolean(vol.readOnly)
               };
@@ -7535,6 +7582,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         mountPath: string;
         pvcName?: string;
         storageSize?: string;
+        storageClass?: string | null;
         hostPath?: string;
         readOnly?: boolean;
       }[];
@@ -7583,6 +7631,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       throw new ForbiddenException("hostPath volumes aren't permitted");
     }
     await this.assertVolumesUnclaimed(environment.namespace, data.volumes);
+    await this.assertStorageClassesOffered(environment.namespace, data.volumes);
 
     if (
       (data.buildWithDepot || data.persistentBuildCache) &&
@@ -7892,6 +7941,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             mountPath: vol.mountPath.trim(),
             pvcName: vol.type === 'pvc' ? vol.pvcName?.trim() || vol.name.trim() : null,
             storageSize: vol.type === 'pvc' && vol.storageSize ? vol.storageSize.trim() : null,
+            storageClass: vol.type === 'pvc' ? requestedStorageClass(vol.storageClass) : null,
             hostPath: vol.type === 'hostPath' && vol.hostPath ? vol.hostPath.trim() : null,
             readOnly: Boolean(vol.readOnly)
           };
@@ -8369,6 +8419,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       mountPath: vol.mountPath,
       pvcName: vol.pvcName ?? undefined,
       storageSize: vol.storageSize ?? undefined,
+      storageClass: vol.storageClass ?? undefined,
       hostPath: vol.hostPath ?? undefined,
       readOnly: vol.readOnly
     }));
@@ -8564,6 +8615,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       mountPath: vol.mountPath,
       pvcName: vol.pvcName || undefined,
       storageSize: vol.storageSize || undefined,
+      storageClass: vol.storageClass || undefined,
       hostPath: vol.hostPath || undefined,
       readOnly: vol.readOnly
     }));
@@ -9816,6 +9868,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       mountPath: vol.mountPath,
       pvcName: vol.pvcName || undefined,
       storageSize: vol.storageSize || undefined,
+      storageClass: vol.storageClass || undefined,
       hostPath: vol.hostPath || undefined,
       readOnly: vol.readOnly
     }));

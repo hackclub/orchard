@@ -20,8 +20,9 @@ A container's filesystem is deleted when the pod restarts, so an app that writes
 4. In **Name**, enter a name for the volume.
 5. In **Mount path**, enter the path inside the container, such as `/data`.
 6. In **Size**, enter the size, such as `1Gi`.
-7. (Optional) Turn on **Read-only**.
-8. Select **Save**. Saving restarts the app.
+7. (Optional) In **Storage class**, pick where the volume is stored. This column appears only if your instance offers more than one class.
+8. (Optional) Turn on **Read-only**.
+9. Select **Save**. Saving restarts the app.
 
 You can also add a volume when you create an app, under **Advanced** > **Storage**.
 
@@ -34,6 +35,8 @@ orchard deploy volumes set <id> --volume /data=1Gi
 
 This command replaces all the app's volumes with the ones you pass. To remove every volume, omit `--volume`.
 
+To put the volumes you add on another storage class, pass `--storage-class <name>`. Volumes the app already has keep their class.
+
 </TabItem>
 </Tabs>
 
@@ -45,6 +48,7 @@ From a [shell](/run/logs/#open-a-shell) in the container, list the mount path. A
 
 - Most storage classes allow one writer at a time. If you scale past one replica on one of these classes, the extra pods do not start.
 - With a volume, [updates stop the app first](/deploy/update-strategies/).
+- A volume's storage class cannot change after you create it. To move data, add a second volume and copy the files over.
 - Volumes can grow, but they cannot shrink. Growth needs a storage class that allows expansion.
 - Orchard does not back up app volumes. To keep data safe, write it to object storage or a [managed database](/data/databases/). Managed databases have their own storage and do not need a volume.
 

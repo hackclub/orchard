@@ -222,7 +222,7 @@ A deployment with a PVC attached only accepts `recreate`. Every strategy waits f
 
 Update the volumes for a deployment. This replaces all existing volumes with the provided list.
 Supported volume types:
-- pvc: Persistent Volume Claim - persistent storage that survives pod restarts. Requires pvcName and optional storageSize (default: 1Gi). The PVC is automatically created in Kubernetes with the longhorn storage class.
+- pvc: Persistent Volume Claim - persistent storage that survives pod restarts. Requires pvcName and optional storageSize (default: 1Gi). The PVC is automatically created in Kubernetes on the cluster's default storage class unless storageClass is set.
 - hostPath: Mount a file or directory from the host node's filesystem. Requires hostPath.
 - emptyDir: Temporary storage that is created when a pod is assigned to a node and deleted when the pod is removed.
 

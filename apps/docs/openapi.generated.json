@@ -12738,6 +12738,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -14292,6 +14298,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -15816,6 +15828,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -17297,6 +17315,12 @@
                           },
                           "readOnly": {
                             "type": "boolean"
+                          },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "storageSize": {
                             "type": [
@@ -18818,6 +18842,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -20316,6 +20346,12 @@
                           },
                           "readOnly": {
                             "type": "boolean"
+                          },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "storageSize": {
                             "type": [
@@ -22292,6 +22328,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -23890,6 +23932,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -25387,6 +25435,12 @@
                           },
                           "readOnly": {
                             "type": "boolean"
+                          },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "storageSize": {
                             "type": [
@@ -27319,6 +27373,12 @@
                           },
                           "readOnly": {
                             "type": "boolean"
+                          },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "storageSize": {
                             "type": [
@@ -29795,6 +29855,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -31686,6 +31752,12 @@
                           },
                           "readOnly": {
                             "type": "boolean"
+                          },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "storageSize": {
                             "type": [
@@ -34925,6 +34997,12 @@
                           },
                           "readOnly": {
                             "type": "boolean"
+                          },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "storageSize": {
                             "type": [
@@ -38261,6 +38339,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -40507,6 +40591,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -42118,6 +42208,13 @@
                         "readOnly": {
                           "type": "boolean"
                         },
+                        "storageClass": {
+                          "description": "StorageClass for a new persistent volume, one of the environment's storageClasses. Empty uses the default. It can't change once the volume exists.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "storageSize": {
                           "type": "string"
                         },
@@ -43526,6 +43623,12 @@
                           },
                           "readOnly": {
                             "type": "boolean"
+                          },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "storageSize": {
                             "type": [
@@ -65224,6 +65327,12 @@
                             "readOnly": {
                               "type": "boolean"
                             },
+                            "storageClass": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "storageSize": {
                               "type": [
                                 "string",
@@ -65444,6 +65553,13 @@
                         },
                         "readOnly": {
                           "type": "boolean"
+                        },
+                        "storageClass": {
+                          "description": "StorageClass for a new persistent volume, one of the environment's storageClasses. Empty uses the default. It can't change once the volume exists.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "storageSize": {
                           "type": "string"
@@ -66855,6 +66971,12 @@
                           "readOnly": {
                             "type": "boolean"
                           },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "storageSize": {
                             "type": [
                               "string",
@@ -67110,6 +67232,13 @@
                         },
                         "readOnly": {
                           "type": "boolean"
+                        },
+                        "storageClass": {
+                          "description": "StorageClass for a new persistent volume, one of the environment's storageClasses. Empty uses the default. It can't change once the volume exists.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "storageSize": {
                           "type": "string"
@@ -68519,6 +68648,12 @@
                           },
                           "readOnly": {
                             "type": "boolean"
+                          },
+                          "storageClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "storageSize": {
                             "type": [

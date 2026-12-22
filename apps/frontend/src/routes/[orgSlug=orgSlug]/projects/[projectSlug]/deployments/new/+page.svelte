@@ -28,6 +28,7 @@
 	import { rawToEnvVars } from '$lib/utils/format';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
+	import { environmentsQueryOptions } from '$lib/queries/environments';
 	import RepoAccountPicker from '$lib/components/deployment/RepoAccountPicker.svelte';
 	import GitSourcePane from '$lib/components/deployment/GitSourcePane.svelte';
 	import FrameworkIcon from '$lib/components/deployment/FrameworkIcon.svelte';
@@ -51,6 +52,7 @@
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
 	import SourcePath from '$lib/components/patterns/SourcePath.svelte';
 	import {
+		Select,
 		Alert,
 		Badge,
 		Breadcrumbs,
@@ -277,6 +279,7 @@
 			type: 'pvc' | 'hostPath' | 'emptyDir';
 			mountPath: string;
 			pvcName?: string;
+			storageClass?: string;
 			hostPath?: string;
 			readOnly: boolean;
 		}>
@@ -783,7 +786,15 @@
 	function addVolume() {
 		volumes = [
 			...volumes,
-			{ id: ++rowSeq, name: '', type: 'pvc', mountPath: '', pvcName: '', readOnly: false }
+			{
+				id: ++rowSeq,
+				name: '',
+				type: 'pvc',
+				mountPath: '',
+				pvcName: '',
+				storageClass: '',
+				readOnly: false
+			}
 		];
 	}
 
@@ -887,7 +898,10 @@
 				type: 'pvc' as const,
 				mountPath: v.mountPath.trim(),
 				readOnly: v.readOnly,
-				pvcName: v.pvcName!.trim()
+				pvcName: v.pvcName!.trim(),
+				...(v.storageClass && storageClasses.includes(v.storageClass)
+					? { storageClass: v.storageClass }
+					: {})
 			}));
 
 		submitting = true;
@@ -1181,6 +1195,17 @@
 				? 'Custom commands'
 				: 'Detected'
 	);
+	const environmentsQuery = createQuery(() => ({
+		...environmentsQueryOptions(project?.id ?? ''),
+		enabled: !!project?.id
+	}));
+	const storageClasses = $derived.by(() => {
+		const environments = environmentsQuery.data ?? [];
+		const target =
+			environments.find((e) => e.id === selectedEnvId) ?? environments.find((e) => e.isDefault);
+		return target?.storageClasses ?? [];
+	});
+
 	const quotaMe = createQuery(() => quotaMeQuery($selectedOrganization?.id ?? null));
 	const podKind = $derived(
 		deploymentSource === 'image' && isDatabaseImage(image) ? 'database' : 'app'
@@ -1757,6 +1782,7 @@
 								columns={[
 									{ label: 'Name' },
 									{ label: 'Mount path' },
+									...(storageClasses.length > 0 ? [{ label: 'Storage class', width: '9rem' }] : []),
 									{ label: 'Read-only', width: '4rem' }
 								]}
 								addLabel="Add volume"
@@ -1772,6 +1798,13 @@
 										aria-label="Mount path"
 										mono
 									/>
+									{#if storageClasses.length > 0}
+										<Select bind:value={volume.storageClass} aria-label="Storage class">
+											<option value="">Default</option>
+											{#each storageClasses as name (name)}<option value={name}>{name}</option
+												>{/each}
+										</Select>
+									{/if}
 									<Switch bind:checked={volume.readOnly} label="Read-only" />
 								{/snippet}
 							</RowList>

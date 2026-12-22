@@ -17,6 +17,7 @@ import { RegistryCredentialsService } from './registry-credentials.service';
 import { NamespaceTeardownService } from './namespace-teardown.service';
 import { assertClustersReachableForDelete, namespaceClusters } from './namespace-delete-guard';
 import { ClusterRegistryService } from '../kubernetes/cluster-registry.service';
+import { parseStorageClasses } from '../kubernetes/storage-classes';
 import {
   assertNamespaceCluster,
   assertOrgStillOn,
@@ -68,11 +69,15 @@ export class EnvironmentsService {
   ) {}
 
   async listEnvironments(projectId: string) {
-    return this.prisma.environment.findMany({
+    const environments = await this.prisma.environment.findMany({
       where: { projectId },
       orderBy: [{ isProduction: 'desc' }, { createdAt: 'asc' }],
       include: { _count: { select: { deployments: true, databases: true, ingresses: true } } }
     });
+    return environments.map((env) => ({
+      ...env,
+      storageClasses: parseStorageClasses(this.registry.setting(env.clusterId, 'storageClasses'))
+    }));
   }
 
   /**

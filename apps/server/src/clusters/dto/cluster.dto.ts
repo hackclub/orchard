@@ -5,6 +5,7 @@ import {
   HOME_CLUSTER,
   type ClusterSettings
 } from '../../kubernetes/cluster-registry.service';
+import { STORAGE_CLASS_PATTERN } from '../../kubernetes/storage-classes';
 import { REGISTRY_PROJECT_PATTERN } from '../../docker/registry-project';
 
 export interface CreateClusterBody {
@@ -158,6 +159,18 @@ function normalizeSetting(key: keyof ClusterSettings, value: unknown): unknown {
       );
     }
     return names.join(',');
+  }
+  if (key === 'storageClasses') {
+    const names = trimmed
+      .split(',')
+      .map((n) => n.trim())
+      .filter(Boolean);
+    if (!names.length || !names.every((n) => STORAGE_CLASS_PATTERN.test(n))) {
+      throw new BadRequestException(
+        `${key} must be a comma-separated list of StorageClass names such as fast-ssd,bulk-hdd`
+      );
+    }
+    return [...new Set(names)].join(',');
   }
   const shaped = PATTERN_SETTINGS[key];
   if (shaped) {

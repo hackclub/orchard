@@ -218,7 +218,7 @@ Applies immediately and rolls the pods.`,
     {
       description: `Update the volumes for a deployment. This replaces all existing volumes with the provided list.
 Supported volume types:
-- pvc: Persistent Volume Claim - persistent storage that survives pod restarts. Requires pvcName and optional storageSize (default: 1Gi). The PVC is automatically created in Kubernetes with the longhorn storage class.
+- pvc: Persistent Volume Claim - persistent storage that survives pod restarts. Requires pvcName and optional storageSize (default: 1Gi). The PVC is automatically created in Kubernetes on the cluster's default storage class unless storageClass is set.
 - hostPath: Mount a file or directory from the host node's filesystem. Requires hostPath.
 - emptyDir: Temporary storage that is created when a pod is assigned to a node and deleted when the pod is removed.
 
@@ -241,6 +241,12 @@ To remove all volumes, pass an empty array.`,
                 .string()
                 .optional()
                 .describe('Storage size for PVC (e.g. 1Gi, 5Gi, 10Gi). Default: 1Gi'),
+              storageClass: z
+                .string()
+                .optional()
+                .describe(
+                  "Storage class for a new pvc volume, from the environment's storageClasses in list_environments. Omit for the default. It can't change once the volume exists; omit it to keep an existing volume's class."
+                ),
               hostPath: z.string().optional().describe('Host path (required for hostPath type)'),
               readOnly: z.boolean().optional().describe('Mount as read-only (default: false)')
             })

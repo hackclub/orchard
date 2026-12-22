@@ -1667,6 +1667,7 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 				type: v.type ?? 'pvc',
 				mountPath: String(v.mountPath),
 				storageSize: v.storageSize ?? '1Gi',
+				storageClass: v.storageClass ?? null,
 				readOnly: Boolean(v.readOnly)
 			}));
 			changed(d);

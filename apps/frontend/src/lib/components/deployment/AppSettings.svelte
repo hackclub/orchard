@@ -90,6 +90,7 @@
 		volumes = $bindable([]),
 		isEditingVolumes = $bindable(false),
 		savingVolumes,
+		storageClasses = [],
 		onSaveVolumes,
 		deleting,
 		onMove,
@@ -170,6 +171,7 @@
 		volumes: any[];
 		isEditingVolumes: boolean;
 		savingVolumes: boolean;
+		storageClasses?: string[];
 		onSaveVolumes: () => void;
 		deleting: boolean;
 		onMove?: () => void;
@@ -254,6 +256,7 @@
 				bind:volumes
 				bind:isEditing={isEditingVolumes}
 				{savingVolumes}
+				{storageClasses}
 				onSave={onSaveVolumes}
 			/>
 		{:else if activeSection === 'health'}

@@ -7,6 +7,7 @@
 		Input,
 		RowList,
 		SectionCard,
+		Select,
 		Swap,
 		Switch
 	} from '$lib/components/ui';
@@ -19,6 +20,7 @@
 		mountPath: string;
 		pvcName?: string;
 		storageSize?: string;
+		storageClass?: string;
 		hostPath?: string;
 		readOnly: boolean;
 	}
@@ -64,20 +66,34 @@
 		volumes = $bindable<VolumeEntry[]>(),
 		isEditing = $bindable(false),
 		savingVolumes,
+		storageClasses = [],
 		onSave
 	}: {
 		volumes: VolumeEntry[];
 		isEditing?: boolean;
 		savingVolumes: boolean;
+		storageClasses?: string[];
 		onSave: () => void;
 	} = $props();
 
-	const COLUMNS = [
+	const showClasses = $derived(
+		storageClasses.length > 0 || volumes.some((v) => Boolean(v.storageClass))
+	);
+
+	const columns = $derived([
 		{ label: 'Name', width: 'minmax(0, 1fr)' },
 		{ label: 'Mount path', width: 'minmax(0, 1.618fr)' },
 		{ label: 'Size', width: '6rem' },
+		...(showClasses ? [{ label: 'Storage class', width: '9rem' }] : []),
 		{ label: 'Read-only', width: '4.5rem' }
-	] as const;
+	]);
+
+	function classOptions(volume: VolumeEntry): string[] {
+		const current = volume.storageClass;
+		return current && !storageClasses.includes(current)
+			? [...storageClasses, current]
+			: storageClasses;
+	}
 
 	const keys = new WeakMap<object, number>();
 	let nextKey = 0;
@@ -105,7 +121,15 @@
 		isEditing = true;
 		volumes = [
 			...volumes,
-			{ name: '', type: 'pvc', mountPath: '', pvcName: '', storageSize: '1Gi', readOnly: false }
+			{
+				name: '',
+				type: 'pvc',
+				mountPath: '',
+				pvcName: '',
+				storageSize: '1Gi',
+				storageClass: '',
+				readOnly: false
+			}
 		];
 	}
 
@@ -138,7 +162,7 @@
 					label="Volumes"
 					items={volumes}
 					key={keyOf}
-					columns={[...COLUMNS]}
+					{columns}
 					addLabel="Add volume"
 					onadd={addVolume}
 					onremove={removeVolume}
@@ -148,6 +172,18 @@
 						<Input bind:value={volume.pvcName} placeholder="data" aria-label="Volume name" />
 						<Input bind:value={volume.mountPath} placeholder="/data" mono aria-label="Mount path" />
 						<Input bind:value={volume.storageSize} placeholder="1Gi" aria-label="Size" />
+						{#if showClasses}
+							<Select
+								bind:value={volume.storageClass}
+								disabled={Boolean(volume.name)}
+								aria-label="Storage class"
+								onchange={() => (isEditing = true)}
+							>
+								<option value="">Default</option>
+								{#each classOptions(volume) as name (name)}<option value={name}>{name}</option
+									>{/each}
+							</Select>
+						{/if}
 						<span class="vt-switch">
 							<Switch
 								bind:checked={volume.readOnly}

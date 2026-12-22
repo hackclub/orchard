@@ -29,6 +29,13 @@ const volumeInput = z.object({
   mountPath: z.string(),
   pvcName: z.string().optional(),
   storageSize: z.string().optional(),
+  storageClass: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "StorageClass for a new persistent volume, one of the environment's storageClasses. Empty uses the default. It can't change once the volume exists."
+    ),
   hostPath: z.string().optional(),
   readOnly: z.boolean().optional()
 });
@@ -151,6 +158,7 @@ const volumeRecord = z
     mountPath: z.string(),
     pvcName: z.string().nullable().optional(),
     storageSize: z.string().nullable().optional(),
+    storageClass: z.string().nullable().optional(),
     hostPath: z.string().nullable().optional(),
     readOnly: z.boolean(),
     createdAt: z.string().optional(),

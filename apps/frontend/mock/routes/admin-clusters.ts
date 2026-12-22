@@ -35,6 +35,7 @@ const SETTING_KEYS = new Set([
 	'ingressClass',
 	'ingressNamespaces',
 	'storageClass',
+	'storageClasses',
 	'certIssuer',
 	'appDomain',
 	'publicDeploymentDomain',

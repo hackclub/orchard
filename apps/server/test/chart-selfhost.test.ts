@@ -116,6 +116,21 @@ test('no database wildcard Certificate without a domain', { skip }, () => {
   assert.deepEqual(set.spec.dnsNames, ['*.db.example.com', 'db.example.com']);
 });
 
+test('extra storage classes reach the server only when they are set', { skip }, () => {
+  const env = (sets: string[]) =>
+    parsed(render(sets))
+      .filter((d) => d.kind === 'Deployment')
+      .flatMap((d) => d.spec.template.spec.containers)
+      .flatMap((c: any) => c.env ?? [])
+      .filter((e: any) => e.name === 'K8S_STORAGE_CLASSES')
+      .map((e: any) => e.value);
+  assert.deepEqual(env([]), []);
+  assert.deepEqual(
+    new Set(env(['tenant.storageClasses[0]=fast-ssd', 'tenant.storageClasses[1]=bulk-hdd'])),
+    new Set(['fast-ssd,bulk-hdd'])
+  );
+});
+
 test('an unset storage class is left to the cluster', () => {
   const spec = recoveryClusterSpec({
     instances: 1,

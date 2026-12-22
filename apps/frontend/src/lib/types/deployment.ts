@@ -114,6 +114,7 @@ export interface Volume extends VolumeObservation {
 	mountPath: string;
 	pvcName?: string | null;
 	storageSize?: string | null;
+	storageClass?: string | null;
 	hostPath?: string | null;
 	readOnly: boolean;
 }

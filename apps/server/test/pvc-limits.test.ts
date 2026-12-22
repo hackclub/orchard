@@ -34,6 +34,27 @@ test('claim names must be DNS-1123 labels', () => {
   assert.throws(() => assertValidClaimName('a'.repeat(64)), BadRequestException);
 });
 
+test('createPVC puts a volume on the chosen storage class and never moves an existing one', async () => {
+  const fresh = serviceWith(null);
+  fresh.svc.settingOf = async () => 'ssd';
+  await fresh.svc.createPVC('ns', 'media', '5Gi', ' hdd ');
+  await fresh.svc.createPVC('ns', 'config', '1Gi');
+  const created = fresh.calls.filter((c) => c.method === 'createNamespacedPersistentVolumeClaim');
+  assert.deepEqual(
+    created.map((c) => c.args[1].spec.storageClassName),
+    ['hdd', 'ssd']
+  );
+
+  const onSsd = serviceWith({
+    metadata: { labels: { 'app.kubernetes.io/managed-by': 'orchard' } },
+    spec: { storageClassName: 'ssd', resources: { requests: { storage: '1Gi' } } }
+  });
+  await assert.rejects(onSsd.svc.createPVC('ns', 'media', '5Gi', 'hdd'), /already exists on/);
+  assert.ok(!onSsd.calls.some((c) => c.method === 'patchNamespacedPersistentVolumeClaim'));
+  await onSsd.svc.createPVC('ns', 'media', '1Gi', 'ssd');
+  await onSsd.svc.createPVC('ns', 'media', '1Gi');
+});
+
 function serviceWith(existing: any | null) {
   const calls: { method: string; args: any[] }[] = [];
   const kc = {

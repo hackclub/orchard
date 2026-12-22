@@ -7,6 +7,7 @@
 	import { onMount, onDestroy, tick, untrack } from 'svelte';
 	import { Tabs } from 'melt/builders';
 	import { createQuery } from '@tanstack/svelte-query';
+	import { environmentsQueryOptions } from '$lib/queries/environments';
 	import { queryClient } from '$lib/query';
 	import { loadTerminalTabs, saveTerminalTabs, terminalTabsKey } from '$lib/terminal/tabs-store';
 	import { browser } from '$app/environment';
@@ -1029,6 +1030,7 @@
 				mountPath: string;
 				pvcName?: string;
 				storageSize?: string;
+				storageClass?: string;
 				hostPath?: string;
 				readOnly: boolean;
 			} & VolumeObservation
@@ -1257,6 +1259,14 @@
 		'building',
 		'unhealthy'
 	]);
+	const environmentsQuery = createQuery(() => ({
+		...environmentsQueryOptions(deployment?.project?.id ?? ''),
+		enabled: !!deployment?.project?.id
+	}));
+	const storageClasses = $derived(
+		(environmentsQuery.data ?? []).find((e) => e.id === deployment?.environmentId)
+			?.storageClasses ?? []
+	);
 	const deploymentQuery = createQuery(() => ({
 		...deploymentQueryOptions(deploymentId),
 		enabled: !!deploymentId,
@@ -1427,6 +1437,7 @@
 						mountPath: vol.mountPath || '',
 						pvcName: vol.pvcName || '',
 						storageSize: vol.storageSize || '1Gi',
+						storageClass: vol.storageClass || '',
 						hostPath: vol.hostPath || '',
 						readOnly: vol.readOnly || false,
 						observedCapacity: vol.observedCapacity ?? null,
@@ -2587,7 +2598,8 @@
 					mountPath: v.mountPath.trim(),
 					readOnly: v.readOnly,
 					pvcName: normalizeVolumeName(v.pvcName!),
-					storageSize: normalizeStorageSize(v.storageSize || '') || '1Gi'
+					storageSize: normalizeStorageSize(v.storageSize || '') || '1Gi',
+					storageClass: v.storageClass || null
 				}));
 
 			const response = await apiFetch(`/apiv1/deployments/${deploymentId}/volumes`, {
@@ -3488,6 +3500,7 @@
 							bind:volumes
 							bind:isEditingVolumes
 							{savingVolumes}
+							{storageClasses}
 							onSaveVolumes={saveVolumes}
 							{deleting}
 							onMove={() => (showMoveModal = true)}

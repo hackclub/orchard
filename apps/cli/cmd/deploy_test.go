@@ -523,6 +523,32 @@ func TestDeployVolumesSetBody(t *testing.T) {
 	}
 }
 
+func TestDeployVolumesSetStorageClassOnlyOnNewVolumes(t *testing.T) {
+	var gotBody map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			io.WriteString(w, `{"name":"web","volumes":[{"name":"cache","type":"pvc","mountPath":"/cache","pvcName":"web-cache"}]}`)
+			return
+		}
+		gotBody = deployDecodeBody(t, r)
+		io.WriteString(w, `{}`)
+	}))
+	defer srv.Close()
+
+	root := deployTestRoot(t, srv.URL)
+	root.SetArgs([]string{"deploy", "volumes", "set", "d1", "--volume", "/cache=2Gi", "--volume", "/media=5Gi", "--storage-class", "bulk-hdd"})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("deploy volumes set: %v", err)
+	}
+	want := []any{
+		map[string]any{"name": "cache", "type": "pvc", "mountPath": "/cache", "pvcName": "web-cache", "storageSize": "2Gi"},
+		map[string]any{"name": "media", "type": "pvc", "mountPath": "/media", "pvcName": "web-media", "storageSize": "5Gi", "storageClass": "bulk-hdd"},
+	}
+	if !reflect.DeepEqual(gotBody["volumes"], want) {
+		t.Errorf("volumes body = %v, want %v", gotBody["volumes"], want)
+	}
+}
+
 func TestDeployStrategySet(t *testing.T) {
 	var gotMethod, gotPath string
 	var gotBody map[string]any

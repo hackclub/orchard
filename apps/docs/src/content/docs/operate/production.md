@@ -68,8 +68,9 @@ For the settings for each provider, refer to [Add S3 storage](/operate/storage/#
 The installer uses `local-path`, which keeps each volume on one node's disk. On a cluster, use a replicated StorageClass, so that a volume survives the loss of a node.
 
 - `tenant.storageClass` (`K8S_STORAGE_CLASS`) sets the class for tenant app volumes and databases. Empty uses the cluster default.
+- `tenant.storageClasses` (`K8S_STORAGE_CLASSES`) lists more classes that members can pick for an app volume, such as one class per drive. Empty offers no choice. You can also set the list in **Instance admin** > **Clusters**. Databases and Compose volumes always use the default class.
 - Each platform volume has its own `storageClass` key, such as `postgres.storage.storageClass` and `redis.storageClass`. Empty uses the cluster default. The simplest option is to make your replicated class the cluster default.
-- `admissionPolicies.storageClasses` limits which classes a tenant volume can name.
+- `admissionPolicies.storageClasses` limits which classes a tenant volume can name. If you set it, include every class in `tenant.storageClasses`.
 
 A StorageClass cannot change on an existing volume, so choose the class before you install. For the full list of volume keys, refer to the [chart README](https://github.com/hackclub/orchard/tree/main/infra/charts/orchard#2-storage-classes).
 

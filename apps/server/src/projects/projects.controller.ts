@@ -776,6 +776,7 @@ export class ProjectsController {
         mountPath: string;
         pvcName?: string;
         storageSize?: string;
+        storageClass?: string | null;
         hostPath?: string;
         readOnly?: boolean;
       }[];
@@ -961,6 +962,7 @@ export class ProjectsController {
         mountPath: string;
         pvcName?: string;
         storageSize?: string;
+        storageClass?: string | null;
         hostPath?: string;
         readOnly?: boolean;
       }[];
@@ -1881,6 +1883,7 @@ export class DeploymentsController {
         mountPath: string;
         pvcName?: string;
         storageSize?: string;
+        storageClass?: string | null;
         hostPath?: string;
         readOnly?: boolean;
       }[];

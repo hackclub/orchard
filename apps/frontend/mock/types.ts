@@ -81,6 +81,7 @@ export interface MockVolume {
 	type: 'pvc' | 'hostPath' | 'emptyDir';
 	mountPath: string;
 	storageSize: string | null;
+	storageClass?: string | null;
 	readOnly: boolean;
 }
 
