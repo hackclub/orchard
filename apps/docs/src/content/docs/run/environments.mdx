@@ -53,6 +53,22 @@ orchard deploy env check <id>
 
 The command compares names and never reads values, so it does not detect an outdated value. It exits with code 11 if a name is missing, if a pod has a name that is not configured, or if no pod has started. Variables that Orchard adds, such as `HOST`, are listed separately. To read from the cluster instead of Orchard's copy of its state, add `--live`.
 
+### Copy variables to another app
+
+To copy every variable from one app to another, secrets included, run the following command:
+
+```sh
+orchard deploy env copy <from-id> <to-id>
+```
+
+The server copies the values, and the command prints only the names. You must be an [organization owner or admin](/teams/organizations/), and you need edit access to the target app.
+
+- A secret stays a secret on the target.
+- A variable that the target already has does not change. To replace it, add `--overwrite`.
+- A reference is copied as a reference, and reads its value from the target's own environment and connections. If the target has no connection with that name, Orchard skips the variable and lists it.
+
+Orchard records the copy in the [audit log](/teams/audit-logs/).
+
 ## Shared variables
 
 A shared variable belongs to an environment. An app receives a shared value only when one of its own variables references it.
