@@ -306,6 +306,14 @@ To work in a dedicated Postgres database, run `orchard db psql <id>` or open the
 - It is deleted when the session ends, or after `PSQL_SESSION_TTL_SECONDS` (default one hour). `PSQL_SESSIONS_PER_DATABASE` (default 3) caps concurrent sessions.
 - The pod and the credentials secret live only in your namespace, and creating them needs edit access to the project.
 
+`orchard deploy curl` sends one HTTP request to an app, with the same edit access and the `exec` token scope. It runs in a short-lived pod in the app's namespace, with the following limits:
+
+- The target is the app's own service and port, which the server looks up. The caller chooses only the method, the path, and the `Host` header.
+- The pod is subject to the namespace's network policies, so it reaches nothing that the app's own pods cannot reach.
+- It runs under the tenant RuntimeClass as a non-root user, with a read-only root filesystem, no capabilities, and no service account token.
+- The caller's Orchard credentials are never sent to the app. Redirects are not followed, the app has 20 seconds to answer, and the body is cut at 1 MiB.
+- The pod is deleted after the request, and Kubernetes stops it after 90 seconds in any case. An environment runs at most three at once. The audit log records the method, the path without its query string, the host, and the status.
+
 Orchard creates dedicated databases with the Postgres `postgres` superuser login turned off (`enableSuperuserAccess: false`), because Orchard never uses that login. Databases created by earlier versions of Orchard keep the login until you turn it off. For the steps, refer to [Turn off the Postgres superuser on older databases](/operate/upgrades/#turn-off-the-postgres-superuser-on-older-databases).
 
 ## Admission guard for tenant namespaces

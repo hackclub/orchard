@@ -96,6 +96,7 @@ To link a directory to a project, run `orchard link --project my-app` in that di
 | [Read or follow logs](/run/logs/)                                                      | `orchard logs <ID> -f`               |
 | [Build and deploy the current directory](/deploy/deploy-from-terminal/)                | `orchard up`                         |
 | [Write variables to `.env.orchard`](/run/environments/#pull-variables-to-a-local-file) | `orchard env pull`                   |
+| [Check that an app answers](/deploy/protection/#test-a-protected-app-from-the-cli)     | `orchard deploy curl <ID> /up`       |
 | List databases                                                                         | `orchard db list`                    |
 | [Run a job](/run/jobs/)                                                                | `orchard job run <ID>`               |
 | [Roll back an app](/deploy/rollbacks/)                                                 | `orchard deploy rollback <ID> --yes` |
@@ -138,7 +139,10 @@ orchard commands -o json
 | `9`   | The build failed during a wait                                                                       |
 | `10`  | Pods are crash-looping or the rollout is unhealthy, or `orchard db diagnose` found the database down |
 | `11`  | `orchard doctor` found at least one failing check                                                    |
+| `125` | `orchard pod exec` got no exit code: the command did not start, or its result was lost               |
 | `130` | Interrupted                                                                                          |
+
+`orchard pod exec` otherwise exits with the exit code of the command that it ran.
 
 ## Related resources
 

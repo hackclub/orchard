@@ -591,6 +591,7 @@
   "POST /deployments/:id/ingresses": "authenticated",
   "POST /deployments/:id/move": "authenticated",
   "POST /deployments/:id/rebuild": "authenticated",
+  "POST /deployments/:id/request": "authenticated",
   "POST /deployments/:id/restart": "authenticated",
   "POST /deployments/:id/retry-apply": "authenticated",
   "POST /deployments/:id/rollback": "authenticated",

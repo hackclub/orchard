@@ -89,11 +89,15 @@ A shell opens a terminal inside a running container. It uses the same authentica
 </TabItem>
 <TabItem label="CLI">
 
-The CLI runs one command at a time in a pod. It does not open an interactive shell.
+To run one command in a ready pod of the app's current release:
 
 ```sh
-orchard pod exec <pod> -- env
+orchard pod exec --deployment <id> -- env
 ```
+
+To choose the pod yourself, run `orchard pod exec <pod> -- env`. The exit code is the exit code of the command. It is `125` when there is none, because the command did not start or the sandbox lost its result. If the result was lost, the command may have run, so check what it changed before you run it again.
+
+To open an interactive shell, run `orchard pod shell <pod>`.
 
 To open the app's language REPL in a pod, run `orchard console <id>`.
 

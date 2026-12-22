@@ -30,6 +30,7 @@ var exitCodeDocs = []exitCodeDoc{
 	{exitcode.DeployFailed, "deploy-failed", "the build failed while waiting for a deploy (build error and log tail on stderr)"},
 	{exitcode.DeployCrashing, "deploy-crashing", "the deploy built but its pods are crashing or unhealthy (pod reason and log tail on stderr), or `db diagnose` found the database down"},
 	{exitcode.ChecksFailed, "checks-failed", "`orchard doctor` found at least one failing check"},
+	{exitcode.NoResult, "no-result", "`orchard pod exec` has no exit code to pass on: the command did not start, or its result was lost and it may have run. Otherwise `pod exec` exits with the command's own code"},
 	{exitcode.Interrupted, "interrupted", "interrupted by Ctrl-C (SIGINT)"},
 }
 

@@ -85,6 +85,12 @@ import {
   recoveryFailureMessage
 } from './cnpg-recovery';
 import { assertValidPodName } from './pod-name';
+import {
+  EXEC_CONNECTION_LOST,
+  execConnectVerdict,
+  execVerdict,
+  type ExecVerdict
+} from './exec-outcome';
 import { hostnameStyle, opaqueDatabaseLabel } from '../projects/generated-host';
 
 type DefaultsReconciled = {
@@ -1343,7 +1349,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     pod: string,
     cmd: string[],
     container?: string
-  ): Promise<{ stdout: string; stderr: string; success: boolean; container: string }> {
+  ): Promise<{ stdout: string; stderr: string; container: string } & ExecVerdict> {
     assertValidPodName(pod);
 
     let targetContainer = container?.trim() || '';
@@ -1374,7 +1380,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     pod: string,
     container: string,
     cmd: string[]
-  ): Promise<{ stdout: string; stderr: string; success: boolean }> {
+  ): Promise<{ stdout: string; stderr: string } & ExecVerdict> {
     const exec = new k8s.Exec(await this.kcIn(namespace));
     console.log(`[K8s/exec] ns=${namespace} pod=${pod} container=${container}`);
     return new Promise((resolve) => {
@@ -1384,16 +1390,32 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       const stderr = new PassThrough();
       stdout.on('data', (c: Buffer) => outChunks.push(c));
       stderr.on('data', (c: Buffer) => errChunks.push(c));
+      const captured = () => ({
+        stdout: Buffer.concat(outChunks).toString('utf-8'),
+        stderr: Buffer.concat(errChunks).toString('utf-8')
+      });
       exec
         .exec(namespace, pod, container, cmd, stdout, stderr, null, false, (status) => {
-          const stdoutStr = Buffer.concat(outChunks).toString('utf-8');
-          const stderrStr = Buffer.concat(errChunks).toString('utf-8');
-          const success = status.status === 'Success';
+          const output = captured();
+          const verdict = execVerdict(status, output.stderr);
           console.log(
-            `[K8s/exec] result ns=${namespace} pod=${pod} container=${container} success=${success}`
+            `[K8s/exec] result ns=${namespace} pod=${pod} container=${container} success=${verdict.success}`
           );
-          if (!success) console.log(`[K8s/exec] status: ${JSON.stringify(status)}`);
-          resolve({ stdout: stdoutStr, stderr: stderrStr, success });
+          if (!verdict.success) console.log(`[K8s/exec] status: ${JSON.stringify(status)}`);
+          resolve({ ...output, ...verdict });
+        })
+        .then((socket) => {
+          socket?.on('close', () =>
+            setImmediate(() =>
+              resolve({
+                ...captured(),
+                success: false,
+                exitCode: null,
+                outcome: 'unknown',
+                error: EXEC_CONNECTION_LOST
+              })
+            )
+          );
         })
         .catch((err: any) => {
           const msg = err?.message || String(err);
@@ -1401,11 +1423,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
             `[K8s/exec] FAILED ns=${namespace} pod=${pod} container=${container}: ${msg}`
           );
           if (err?.body) console.error(`[K8s/exec] body:`, err.body);
-          resolve({
-            stdout: '',
-            stderr: `exec error: ${msg}`,
-            success: false
-          });
+          resolve({ stdout: '', stderr: `exec error: ${msg}`, ...execConnectVerdict(msg) });
         });
     });
   }

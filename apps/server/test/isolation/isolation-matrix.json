@@ -5415,6 +5415,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "POST /deployments/:id/request": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentRequestController.send",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "POST /deployments/:id/restart": {
     "class": "resource-scoped",
     "auth": "authenticated",

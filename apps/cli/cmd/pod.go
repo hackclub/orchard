@@ -315,69 +315,6 @@ func podDeleteCmd() *cobra.Command {
 	return c
 }
 
-func podExecCmd() *cobra.Command {
-	var container string
-	c := &cobra.Command{
-		Use:   "exec <name> -- <cmd...>",
-		Short: "Run a one-shot command in a pod (like kubectl exec)",
-		Args:  cobra.MinimumNArgs(2),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			podEnd := cmd.ArgsLenAtDash()
-			if podEnd == -1 {
-				podEnd = 1
-			}
-			if podEnd != 1 {
-				return errors.New("usage: orchard pod exec <name> -- <cmd...>")
-			}
-			cl, cfg, err := client()
-			if err != nil {
-				return err
-			}
-			ns, err := podNamespace(cmd.Context(), cl, cfg, cmd.Flag("namespace").Value.String())
-			if err != nil {
-				return err
-			}
-			body := map[string]any{"namespace": ns, "command": args[1:]}
-			if container != "" {
-				body["container"] = container
-			}
-			var res map[string]any
-			if err := cl.Send(cmd.Context(), http.MethodPost, "/pods/"+url.PathEscape(args[0])+"/exec", body, &res); err != nil {
-				var apiErr *api.APIError
-				if errors.As(err, &apiErr) && apiErr.Status == http.StatusForbidden {
-					return fmt.Errorf("exec denied: this needs an API token with the 'exec' scope: %w", err)
-				}
-				return err
-			}
-			if fmtFlag() == output.FormatJSON {
-				if err := output.JSON(res); err != nil {
-					return err
-				}
-			} else {
-				if out := str(res["stdout"]); out != "" {
-					output.Print(output.SanitizeStyled(out))
-					if !strings.HasSuffix(out, "\n") {
-						output.Println()
-					}
-				}
-				if errOut := str(res["stderr"]); errOut != "" {
-					output.Fprint(os.Stderr, output.SanitizeStyled(errOut))
-					if !strings.HasSuffix(errOut, "\n") {
-						output.Fprintln(os.Stderr)
-					}
-				}
-			}
-			if ok, _ := res["success"].(bool); !ok {
-				return fmt.Errorf("command failed in pod %s", args[0])
-			}
-			return nil
-		},
-	}
-	addNamespaceFlag(c)
-	c.Flags().StringVarP(&container, "container", "c", "", "container name (default: the pod's first container)")
-	return c
-}
-
 func podShellCmd() *cobra.Command {
 	var container string
 	c := &cobra.Command{
