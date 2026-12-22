@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.105.0](https://github.com/hackclub/orchard/compare/server/v2.104.0...server/v2.105.0) (2026-12-22)
+
+
+### Features
+
+* **server:** add security manager role ([876504c](https://github.com/hackclub/orchard/commit/876504c79b319142a8edca9534beceda212e8160))
+* **server:** move resources between projects ([#101](https://github.com/hackclub/orchard/issues/101)) ([acc3144](https://github.com/hackclub/orchard/commit/acc3144eccad593ca2ef958c4b12de8b70368bf1))
+
+
+### Bug Fixes
+
+* **server:** don't lose writes when moving databases ([6772f53](https://github.com/hackclub/orchard/commit/6772f53a16c5c48f1dbdefad4d2ff8fc4395ffe2))
+* **server:** keep access inside the org after moves ([c15f786](https://github.com/hackclub/orchard/commit/c15f78637e3a821bef2bac9c92078d5339f7f470))
+* **server:** member clusters never inherit home settings ([89ec756](https://github.com/hackclub/orchard/commit/89ec756fcf0889898d0e64eb0c1b134c4f4520d4))
+* **server:** roll back app moves that fail ([b1a0925](https://github.com/hackclub/orchard/commit/b1a0925a49a7f4e75fb2e22b5a48ed1d759b5b51))
+* **server:** show moved apps and keep their tailnet ([c1333e6](https://github.com/hackclub/orchard/commit/c1333e67565c9ceafd7b2735a2024c27c41a385d))
+* **server:** stop live updates reaching the old org ([a73d85d](https://github.com/hackclub/orchard/commit/a73d85d9f73bd81186c59663249295c24399349e))
+
 ## [2.104.0](https://github.com/hackclub/orchard/compare/server/v2.103.0...server/v2.104.0) (2026-12-17)
 
 

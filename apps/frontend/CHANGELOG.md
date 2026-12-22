@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.97.0](https://github.com/hackclub/orchard/compare/frontend/v1.96.0...frontend/v1.97.0) (2026-12-22)
+
+
+### Features
+
+* **frontend:** manage security managers ([ca653cb](https://github.com/hackclub/orchard/commit/ca653cb78ff81b86e744d0a07f044209eb82c106))
+* **server:** move resources between projects ([#101](https://github.com/hackclub/orchard/issues/101)) ([acc3144](https://github.com/hackclub/orchard/commit/acc3144eccad593ca2ef958c4b12de8b70368bf1))
+
+
+### Bug Fixes
+
+* **frontend:** show member defaults in cluster settings ([8d8e626](https://github.com/hackclub/orchard/commit/8d8e626314c174aec6a5dda71b671310d2ed7a65))
+* **frontend:** show moves still in progress ([f7200a7](https://github.com/hackclub/orchard/commit/f7200a79f69bdcf9da5ba0ed5dedf68495ad54aa))
+
 ## [1.96.0](https://github.com/hackclub/orchard/compare/frontend/v1.95.0...frontend/v1.96.0) (2026-12-17)
 
 
