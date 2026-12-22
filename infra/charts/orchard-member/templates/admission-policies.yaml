@@ -22,6 +22,7 @@ data:
   storageClasses: {{ join "," $ap.storageClasses | quote }}
   allowNodePort: {{ ternary "false" "true" (eq (toString .Values.tenant.nodePortExposure) "false") | quote }}
   allowLoadBalancer: "true"
+  allowPrivileged: {{ ternary "true" "false" (eq (toString .Values.tenant.allowPrivileged) "true") | quote }}
   runtimeClass: {{ $runtimeClass | quote }}
   databaseRuntimeClass: {{ .Values.databases.runtimeClassName | default "" | quote }}
   deviceRuntimeClasses: {{ join "," $deviceRuntimes | quote }}
@@ -34,6 +35,7 @@ data:
 {{- $selectors := list (dict "suffix" "" "key" "orchard.my/managed") (dict "suffix" "-legacy" "key" "orchard.dev/managed") }}
 {{- $bindings := list
   (dict "name" "orchard-tenant-pods" "param" false "actions" $ap.validationActions)
+  (dict "name" "orchard-tenant-privileged" "param" true "actions" $ap.validationActions)
   (dict "name" "orchard-tenant-pods-hardening" "param" true "actions" $ap.hardeningActions)
   (dict "name" "orchard-tenant-services" "param" true "actions" $ap.validationActions)
   (dict "name" "orchard-tenant-endpointslices" "param" true "actions" $ap.validationActions)

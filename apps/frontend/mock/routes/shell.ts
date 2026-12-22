@@ -195,6 +195,7 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 			{ resource: 'nvidia.com/gpu', label: 'NVIDIA GPU', max: 1 },
 			{ resource: 'squat.ai/dri', label: 'Intel GPU (/dev/dri)', max: 2 }
 		],
+		privilegedContainers: true,
 		grafts: [],
 		storage: storageFeatures
 	}));

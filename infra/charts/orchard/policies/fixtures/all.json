@@ -544,6 +544,65 @@
  },
  {
   "expect": "allow",
+  "name": "benign/namespace-privileged-off",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "baseline"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "oldObject": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "orchard.my/privileged": "true",
+     "pod-security.kubernetes.io/enforce": "privileged"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "operation": "UPDATE",
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "expect": "allow",
+  "name": "benign/namespace-privileged-on",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "orchard.my/privileged": "true",
+     "pod-security.kubernetes.io/enforce": "privileged"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "oldObject": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "baseline"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "operation": "UPDATE",
+  "set": "allowPrivileged=true",
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "expect": "allow",
   "name": "benign/namespace-update-labels",
   "object": {
    "apiVersion": "v1",
@@ -1709,6 +1768,56 @@
     ]
    }
   }
+ },
+ {
+  "expect": "allow",
+  "name": "benign/pod-app-privileged",
+  "namespace-labels": "orchard.my/privileged=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/managed-by": "orchard",
+     "app.kubernetes.io/name": "app-privileged",
+     "pod-template-hash": "7d9f8c5b6"
+    },
+    "name": "app-privileged-7d9f8c5b6-x2k4p",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "automountServiceAccountToken": false,
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HOST",
+        "value": "0.0.0.0"
+       },
+       {
+        "name": "FORCE_COLOR",
+        "value": "1"
+       }
+      ],
+      "image": "docker:dind",
+      "imagePullPolicy": "IfNotPresent",
+      "name": "app-privileged",
+      "ports": [
+       {
+        "containerPort": 2375,
+        "name": "docker",
+        "protocol": "TCP"
+       }
+      ],
+      "securityContext": {
+       "privileged": true
+      }
+     }
+    ],
+    "runtimeClassName": "gvisor"
+   }
+  },
+  "set": "allowPrivileged=true"
  },
  {
   "expect": "allow",
@@ -3300,6 +3409,36 @@
   "user": "system:serviceaccount:orchard-policy-test:default"
  },
  {
+  "denied-by": "namespace label needs",
+  "expect": "deny",
+  "name": "hostile/namespace-privileged-off",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "orchard.my/privileged": "true",
+     "pod-security.kubernetes.io/enforce": "privileged"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "oldObject": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "baseline"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "operation": "UPDATE",
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
   "denied-by": "cannot be removed",
   "expect": "deny",
   "name": "hostile/namespace-remove-managed",
@@ -4851,6 +4990,139 @@
     "runtimeClassName": "gvisor"
    }
   }
+ },
+ {
+  "denied-by": "privileged containers",
+  "expect": "deny",
+  "name": "hostile/pod-privileged-namespace-cap-sys-admin",
+  "namespace-labels": "orchard.my/privileged=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "securityContext": {
+       "capabilities": {
+        "add": [
+         "SYS_ADMIN"
+        ],
+        "drop": [
+         "ALL"
+        ]
+       }
+      }
+     }
+    ],
+    "runtimeClassName": "gvisor"
+   }
+  },
+  "set": "allowPrivileged=true"
+ },
+ {
+  "denied-by": "host-backed",
+  "expect": "deny",
+  "name": "hostile/pod-privileged-namespace-hostpath",
+  "namespace-labels": "orchard.my/privileged=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "securityContext": {
+       "privileged": true
+      }
+     }
+    ],
+    "runtimeClassName": "gvisor",
+    "volumes": [
+     {
+      "hostPath": {
+       "path": "/"
+      },
+      "name": "v"
+     }
+    ]
+   }
+  },
+  "set": "allowPrivileged=true"
+ },
+ {
+  "denied-by": "privileged pods need",
+  "expect": "deny",
+  "name": "hostile/pod-privileged-off",
+  "namespace-labels": "orchard.my/privileged=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "securityContext": {
+       "privileged": true
+      }
+     }
+    ],
+    "runtimeClassName": "gvisor"
+   }
+  }
+ },
+ {
+  "denied-by": "privileged containers",
+  "expect": "deny",
+  "name": "hostile/pod-privileged-unlabelled-namespace",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "securityContext": {
+       "privileged": true
+      }
+     }
+    ],
+    "runtimeClassName": "gvisor"
+   }
+  },
+  "set": "allowPrivileged=true"
  },
  {
   "denied-by": "privileged containers",

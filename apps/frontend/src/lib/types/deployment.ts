@@ -219,6 +219,7 @@ export interface Deployment {
 	deployStrategy?: 'rollingUpdate' | 'recreate' | 'blueGreen';
 	pdbMinAvailable?: number;
 	devices?: Record<string, number>;
+	privileged?: boolean;
 	imagePullPolicy?: 'Always' | 'IfNotPresent' | null;
 	effectiveImagePullPolicy?: 'Always' | 'IfNotPresent';
 	warnings?: { podName: string; message: string; timestamp: string }[];

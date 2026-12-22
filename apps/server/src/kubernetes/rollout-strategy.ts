@@ -1,5 +1,5 @@
 import type * as k8s from '@kubernetes/client-node';
-import { hardenedSecurityContext } from './trusted-images';
+import { appSecurityContext } from './privileged';
 import { deviceRuntimeClassName, holdsDevices, liveDeviceQuantities } from './devices';
 
 export const ROLLOUT_MIN_READY_SECONDS = 10;
@@ -167,6 +167,7 @@ export function buildGreenDeployment(
     args?: string[] | null;
     progressDeadlineSeconds?: number;
     tenantRuntimeClass: string | undefined;
+    privileged?: boolean;
   }
 ): k8s.V1Deployment {
   const name = blue.metadata?.name ?? '';
@@ -201,7 +202,7 @@ export function buildGreenDeployment(
   const containers = template.spec?.containers ?? [];
   if (containers[0]) {
     containers[0].image = opts.image;
-    containers[0].securityContext = hardenedSecurityContext();
+    containers[0].securityContext = appSecurityContext(opts.privileged ?? false);
     if (opts.args !== undefined) {
       if (opts.args && opts.args.length) containers[0].args = opts.args;
       else delete containers[0].args;

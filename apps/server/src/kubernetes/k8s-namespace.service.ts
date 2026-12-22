@@ -61,6 +61,7 @@ export {
   TENANT_NAMESPACE_LABEL_SELECTORS,
   tenantIngressNamespaces
 } from './security-policies';
+import { privilegedAllowed, privilegedNamespaceLabels } from './privileged';
 
 /**
  * Per-tenant namespace lifecycle: creation, deletion, ResourceQuota +
@@ -573,6 +574,26 @@ export class K8sNamespaceService implements OnModuleInit {
     await api.patchNamespace(
       namespace,
       { metadata: { annotations: { [NAMESPACE_ENVIRONMENT_ANNOTATION]: env.id } } },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Content-Type': 'application/merge-patch+json' } }
+    );
+  }
+
+  async syncPrivilegedNamespace(namespace: string): Promise<void> {
+    const wanted =
+      privilegedAllowed() &&
+      (await this.prisma.deployment.count({ where: { namespace, privileged: true } })) > 0;
+    const api = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
+    const { body } = await api.readNamespace(namespace);
+    const labels = privilegedNamespaceLabels(body.metadata?.labels, wanted);
+    if (!labels) return;
+    await api.patchNamespace(
+      namespace,
+      { metadata: { labels } },
       undefined,
       undefined,
       undefined,

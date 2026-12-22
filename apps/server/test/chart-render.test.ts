@@ -856,6 +856,21 @@ test(
   }
 );
 
+test(
+  'privileged apps are refused until tenant.allowPrivileged is set',
+  { skip: !helmAvailable() },
+  () => {
+    const param = (out: string) =>
+      parsed(out).find((d) => d.metadata?.name === 'orchard-tenant-policy').data.allowPrivileged;
+    const off = render([]);
+    assert.equal(param(off), 'false');
+    assert.ok(!off.includes('TENANT_ALLOW_PRIVILEGED'));
+    const on = render(['tenant.allowPrivileged=true']);
+    assert.equal(param(on), 'true');
+    assert.match(on, /name: TENANT_ALLOW_PRIVILEGED, value: "true"/);
+  }
+);
+
 function podSpecs(objects: any[]): { name: string; spec: any }[] {
   const out: { name: string; spec: any }[] = [];
   for (const d of objects) {

@@ -16,6 +16,7 @@ export interface InstanceFeatures {
 	publicPortClientIp: boolean;
 	publicPortRange: { min: number; max: number };
 	devices: { resource: string; label: string; max: number }[];
+	privilegedContainers: boolean;
 	storage: {
 		s3: boolean;
 		backups: 'external' | 'local' | 'none';
@@ -47,6 +48,7 @@ const features = writable<InstanceFeatures>({
 	publicPortClientIp: false,
 	publicPortRange: PUBLIC_PORT_RANGE_DEFAULT,
 	devices: [],
+	privilegedContainers: false,
 	storage: STORAGE_DEFAULT
 });
 let loaded = false;
@@ -72,6 +74,7 @@ export const instanceFeatures = {
 			publicPortClientIp: false,
 			publicPortRange: PUBLIC_PORT_RANGE_DEFAULT,
 			devices: [],
+			privilegedContainers: false,
 			storage: STORAGE_DEFAULT,
 			...((await response.json()) as Partial<InstanceFeatures>)
 		};

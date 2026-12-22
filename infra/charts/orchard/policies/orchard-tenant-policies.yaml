@@ -24,6 +24,11 @@ spec:
         operations: ["CREATE"]
         resources: ["pods"]
   variables:
+    - name: privilegedNamespace
+      expression: >-
+        namespaceObject != null && has(namespaceObject.metadata.labels) &&
+        'orchard.my/privileged' in namespaceObject.metadata.labels &&
+        namespaceObject.metadata.labels['orchard.my/privileged'] == 'true'
     - name: containers
       expression: >-
         has(object.spec.initContainers)
@@ -43,7 +48,7 @@ spec:
       expression: >-
         variables.containers.all(c,
           (!has(c.securityContext) || (
-            (!has(c.securityContext.privileged) || !c.securityContext.privileged) &&
+            (!has(c.securityContext.privileged) || !c.securityContext.privileged || variables.privilegedNamespace) &&
             (!has(c.securityContext.procMount) || c.securityContext.procMount == 'Default') &&
             (!has(c.securityContext.capabilities) || !has(c.securityContext.capabilities.add) ||
               c.securityContext.capabilities.add.all(cap, cap in
@@ -59,6 +64,49 @@ spec:
           !has(v.storageos) && !has(v.quobyte) && !has(v.portworxVolume) && !has(v.photonPersistentDisk) &&
           !has(v.vsphereVolume) && !has(v.cinder) && !has(v.awsElasticBlockStore) &&
           !has(v.gcePersistentDisk) && !has(v.azureDisk) && !has(v.azureFile))
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: orchard-tenant-privileged
+spec:
+  failurePolicy: Ignore
+  paramKind: { apiVersion: v1, kind: ConfigMap }
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  variables:
+    - name: allowed
+      expression: >-
+        params == null || (has(params.data) && 'allowPrivileged' in params.data &&
+          params.data['allowPrivileged'] == 'true')
+    - name: marked
+      expression: >-
+        object.kind == 'Namespace' && has(object.metadata.labels) &&
+        'orchard.my/privileged' in object.metadata.labels
+    - name: wasMarked
+      expression: >-
+        object.kind == 'Namespace' && oldObject != null && has(oldObject.metadata.labels) &&
+        'orchard.my/privileged' in oldObject.metadata.labels
+    - name: containers
+      expression: >-
+        object.kind != 'Pod' ? [] : (has(object.spec.initContainers)
+          ? object.spec.containers + object.spec.initContainers
+          : object.spec.containers)
+  validations:
+    - message: "privileged pods need params.allowPrivileged (tenant.allowPrivileged)"
+      expression: >-
+        variables.allowed || variables.containers.all(c, !has(c.securityContext) ||
+          !has(c.securityContext.privileged) || !c.securityContext.privileged)
+    - message: "the orchard.my/privileged namespace label needs params.allowPrivileged (tenant.allowPrivileged)"
+      expression: "variables.allowed || !variables.marked || variables.wasMarked"
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
@@ -103,11 +151,13 @@ spec:
           ? object.spec.containers + object.spec.initContainers
           : object.spec.containers
   validations:
-    - message: "every container should drop ALL capabilities (database operator and ACME solver pods are exempt)"
+    - message: "every container should drop ALL capabilities (privileged, database operator and ACME solver pods are exempt)"
       expression: >-
         variables.cnpg || variables.acme || variables.containers.all(c,
-          has(c.securityContext) && has(c.securityContext.capabilities) &&
-          has(c.securityContext.capabilities.drop) && c.securityContext.capabilities.drop.exists(d, d == 'ALL'))
+          has(c.securityContext) && (
+            (has(c.securityContext.privileged) && c.securityContext.privileged) ||
+            (has(c.securityContext.capabilities) && has(c.securityContext.capabilities.drop) &&
+              c.securityContext.capabilities.drop.exists(d, d == 'ALL'))))
     - message: "tenant pods should run under the configured tenant RuntimeClass"
       expression: >-
         variables.pRuntimeClass == '' || variables.acme ||
@@ -390,6 +440,8 @@ spec:
         (('orchard.dev/managed' in oldObject.metadata.labels) ? 'orchard.dev/managed' in object.metadata.labels : true)
     - message: "a Pod Security enforce label of baseline or restricted cannot be removed or loosened"
       expression: >-
+        (has(object.metadata.labels) && 'orchard.my/privileged' in object.metadata.labels &&
+         object.metadata.labels['orchard.my/privileged'] == 'true') ||
         !('pod-security.kubernetes.io/enforce' in oldObject.metadata.labels) ||
         !(oldObject.metadata.labels['pod-security.kubernetes.io/enforce'] in ['baseline','restricted']) ||
         (has(object.metadata.labels) && 'pod-security.kubernetes.io/enforce' in object.metadata.labels &&

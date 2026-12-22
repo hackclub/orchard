@@ -526,6 +526,9 @@ true
             {{- if eq (toString .nodePortExposure) "false" }}
             - { name: TENANT_NODEPORT_EXPOSURE, value: "false" }
             {{- end }}
+            {{- if eq (toString .allowPrivileged) "true" }}
+            - { name: TENANT_ALLOW_PRIVILEGED, value: "true" }
+            {{- end }}
             {{- if eq (toString .publicPortClientIp) "true" }}
             - { name: PUBLIC_PORT_CLIENT_IP_DEFAULT, value: "true" }
             {{- end }}

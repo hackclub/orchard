@@ -136,6 +136,10 @@ tenant:
   # a load-balancer IP (publicIp above or the organization's own), set false so
   # tenants cannot open ports on every node.
   nodePortExposure: true
+  # Lets superadmins turn on privileged mode for an app, as
+  # TENANT_ALLOW_PRIVILEGED, so it can run Docker inside its pod. A privileged
+  # container is root on the node: it can read every tenant's data there.
+  allowPrivileged: false
   # Most public ports (NodePorts, app public ports, public databases) one
   # organization may hold. Empty keeps the server default of 20; 0 is unlimited.
   maxPublicPortsPerOrg: ""

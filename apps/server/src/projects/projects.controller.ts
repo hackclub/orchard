@@ -42,7 +42,7 @@ import { IngressService } from './ingress.service';
 import { FaviconService } from './favicon.service';
 import { WebhooksService } from '../webhooks/webhooks.service';
 import { StorageService } from '../organizations/storage.service';
-import { Auth, RequireScope } from '../auth/decorators';
+import { Auth, RequireScope, SuperAdmin } from '../auth/decorators';
 import {
   PERSONAL_CREDENTIAL_REFUSED,
   personalSourceSelectionRefused
@@ -1332,6 +1332,23 @@ export class DeploymentsController {
       throw new BadRequestException('Send devices, or null to detach every device');
     }
     return this.deployments.updateDeploymentDevices(id, body.devices, user.id);
+  }
+
+  @SuperAdmin()
+  @Patch(':id/privileged')
+  async updateDeploymentPrivileged(
+    @Param('id') id: string,
+    @Body() body: { privileged: boolean },
+    @Request() req
+  ) {
+    const { user } = await this.projectAccess.assertDeploymentView(id, req.user.sub, {
+      email: req.user.email,
+      username: req.user.username,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      imageUrl: req.user.imageUrl
+    });
+    return this.deployments.updateDeploymentPrivileged(id, body?.privileged, user.id);
   }
 
   @Patch(':id/pull-policy')

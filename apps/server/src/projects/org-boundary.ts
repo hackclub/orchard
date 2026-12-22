@@ -51,7 +51,7 @@ export async function transferBlockers(
   const [deployments, databases] = await Promise.all([
     db.deployment.findMany({
       where: { projectId: project.id },
-      select: { id: true, name: true, displayName: true, image: true }
+      select: { id: true, name: true, displayName: true, image: true, privileged: true }
     }),
     db.database.findMany({
       where: { projectId: project.id },
@@ -60,6 +60,13 @@ export async function transferBlockers(
   ]);
   const deploymentIds = new Set(deployments.map((d) => d.id));
   const databaseIds = new Set(databases.map((d) => d.id));
+
+  for (const deployment of deployments) {
+    if (!deployment.privileged) continue;
+    blockers.push(
+      `${label(deployment)} runs privileged, which a superadmin granted for this organization. Turn off privileged mode first.`
+    );
+  }
 
   const bindings = await db.resourceBinding.findMany({
     where: {

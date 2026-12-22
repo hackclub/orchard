@@ -206,6 +206,7 @@
 		totalMemoryUsage?: number | null;
 		deployStrategy?: 'rollingUpdate' | 'recreate' | 'blueGreen';
 		devices?: Record<string, number>;
+		privileged?: boolean;
 		imagePullPolicy?: 'Always' | 'IfNotPresent' | null;
 		effectiveImagePullPolicy?: 'Always' | 'IfNotPresent';
 		warnings?: Array<{ podName: string; message: string; timestamp: string }>;

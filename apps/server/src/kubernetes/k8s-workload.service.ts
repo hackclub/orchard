@@ -54,7 +54,8 @@ import {
   type DeviceDemandAction,
   type DeviceRequest
 } from './devices';
-import { hardenedSecurityContext, tenantPodAnnotations } from './trusted-images';
+import { tenantPodAnnotations } from './trusted-images';
+import { appSecurityContext, appSecurityContextPatch, privilegedAllowed } from './privileged';
 import { TAILSCALE_EGRESS_EXCEPT, tailscaleImage, tailscaleSecurityContext } from './tailscale-pod';
 import { tenantBlockedEgressPorts } from './security-policies';
 import {
@@ -936,6 +937,8 @@ export class K8sWorkloadService {
     }
 
     const devices = options.devices ?? {};
+    const privileged = Boolean(options.privileged) && privilegedAllowed();
+    if (privileged) await this.namespaces.syncPrivilegedNamespace(cleanNamespace);
     const placement = buildPlacement({
       allowedNodes: options.allowedNodes,
       deniedNodes: options.deniedNodes,
@@ -1037,7 +1040,7 @@ export class K8sWorkloadService {
         ...(options.args?.length ? { args: options.args } : {}),
         env: envList,
         volumeMounts: volumeMounts.length > 0 ? volumeMounts : undefined,
-        securityContext: hardenedSecurityContext()
+        securityContext: appSecurityContext(privileged)
       };
 
       // Burstable QoS: memory requests == limits, CPU requests a fraction of
@@ -2702,6 +2705,42 @@ export class K8sWorkloadService {
     });
   }
 
+  syncPrivilegedNamespace(namespace: string): Promise<void> {
+    return this.namespaces.syncPrivilegedNamespace(namespace);
+  }
+
+  private async runsPrivileged(name: string, namespace: string): Promise<boolean> {
+    if (!privilegedAllowed()) return false;
+    const row = await this.prisma.deployment.findFirst({
+      where: { name, namespace },
+      select: { privileged: true }
+    });
+    return row?.privileged ?? false;
+  }
+
+  async updateDeploymentPrivileged(name: string, namespace: string, privileged: boolean) {
+    const api = (await this.kcFor(namespace)).makeApiClient(k8s.AppsV1Api);
+    await api.patchNamespacedDeployment(
+      name,
+      namespace,
+      {
+        spec: {
+          template: {
+            spec: {
+              containers: [{ name, securityContext: appSecurityContextPatch(privileged) }]
+            }
+          }
+        }
+      },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Content-Type': 'application/strategic-merge-patch+json' } }
+    );
+  }
+
   async updateDeploymentDevices(deploymentName: string, namespace: string, devices: DeviceRequest) {
     const kc = await this.kcFor(namespace);
     const api = kc.makeApiClient(k8s.AppsV1Api);
@@ -2989,6 +3028,9 @@ export class K8sWorkloadService {
     try {
       const api = kc.makeApiClient(k8s.AppsV1Api);
 
+      const privileged = await this.runsPrivileged(cleanDeploymentName, cleanNamespace);
+      if (privileged) await this.namespaces.syncPrivilegedNamespace(cleanNamespace);
+
       // A rolling update cannot hand a ReadWriteOnce PVC from the old pod to
       // the new one (Multi-Attach when they land on different nodes), so a
       // redeploy must roll out with Recreate whenever the pod mounts a PVC.
@@ -3032,7 +3074,7 @@ export class K8sWorkloadService {
       const containerPatch = {
         name: cleanDeploymentName,
         image: cleanImage,
-        securityContext: hardenedSecurityContext(),
+        securityContext: appSecurityContextPatch(privileged),
         ...(args === undefined ? {} : { args: args?.length ? args : null }),
         ...(resources ? { resources: appResourcesPatch(resources) } : {}),
         ...(healthCheck
@@ -3243,10 +3285,13 @@ export class K8sWorkloadService {
     }
 
     await this.removeGreen(appsApi, green, namespace);
+    const privileged = await this.runsPrivileged(name, namespace);
+    if (privileged) await this.namespaces.syncPrivilegedNamespace(namespace);
     const body = buildGreenDeployment(blue, {
       image: opts.image,
       args: opts.args,
-      tenantRuntimeClass: await this.tenantRuntimeClass(namespace)
+      tenantRuntimeClass: await this.tenantRuntimeClass(namespace),
+      privileged
     });
     this.applyProbesTo(body, opts.healthCheck);
     if (opts.resources) applySizingTo(body, opts.resources);

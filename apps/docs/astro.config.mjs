@@ -354,6 +354,7 @@ export default defineConfig({
                 { label: 'Nodes and pools', slug: 'operate/nodes' },
                 { label: 'Multiple clusters', slug: 'operate/multiple-clusters' },
                 { label: 'GPUs and devices', slug: 'operate/devices' },
+                { label: 'Privileged apps', slug: 'operate/privileged' },
                 { label: 'Upgrades', slug: 'operate/upgrades' },
                 { label: 'Free disk space', slug: 'operate/disk-space' },
                 { label: 'Scale the control plane', slug: 'operate/scale-control-plane' },

@@ -17,6 +17,9 @@ process.env.DEVICE_CLASSES = JSON.stringify([
   { resource: 'squat.ai/dri', label: 'Intel GPU' }
 ]);
 
+import { privilegedNamespaceLabels } from '../src/kubernetes/privileged';
+import { homeRegistry } from '../test/support/home-registry';
+
 type Call = { method: string; args: any[] };
 
 function fakeKc(calls: Call[], responders: Record<string, (args: any[]) => any> = {}) {
@@ -177,6 +180,46 @@ async function main() {
       const deployment = calls.find((c) => c.method === 'createNamespacedDeployment')!.args[1];
       emit(`pod-app-${tag}`, podFrom(deployment));
     }
+  });
+
+  await section('privileged', async () => {
+    process.env.TENANT_ALLOW_PRIVILEGED = 'true';
+    const calls: Call[] = [];
+    const kube = mkKube(calls, {
+      readNamespacedService: () => ({ body: { spec: { ports: [] }, status: {} } })
+    });
+    const namespaces = { syncPrivilegedNamespace: async () => undefined };
+    const svc = new (K8sWorkloadService as any)({}, kube, namespaces, {}, homeRegistry(kube));
+    await svc.createDeployment({
+      namespace: NS,
+      name: 'app-privileged',
+      image: 'docker:dind',
+      replicas: 1,
+      ports: [{ name: 'docker', containerPort: 2375, servicePort: 2375, protocol: 'TCP' }],
+      serviceType: 'ClusterIP',
+      privileged: true
+    });
+    delete process.env.TENANT_ALLOW_PRIVILEGED;
+    const deployment = calls.find((c) => c.method === 'createNamespacedDeployment')!.args[1];
+    emit('pod-app-privileged', podFrom(deployment), {
+      'namespace-labels': 'orchard.my/privileged=true',
+      set: 'allowPrivileged=true'
+    });
+    const namespace = (labels: Record<string, string>) => ({
+      apiVersion: 'v1',
+      kind: 'Namespace',
+      metadata: { name: NS, labels: { 'orchard.my/managed': 'true', ...labels } }
+    });
+    const before = { 'pod-security.kubernetes.io/enforce': 'baseline' };
+    const closed = namespace(before);
+    const open = namespace(privilegedNamespaceLabels(before, true) as Record<string, string>);
+    emit(
+      'namespace-privileged-on',
+      open,
+      { operation: 'UPDATE', user: SERVER, set: 'allowPrivileged=true' },
+      closed
+    );
+    emit('namespace-privileged-off', closed, { operation: 'UPDATE', user: SERVER }, open);
   });
 
   await section('tailscale', async () => {

@@ -1,0 +1,18 @@
+# operation: UPDATE
+# user: system:serviceaccount:orchard:orchard-server
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: orchard-policy-test
+  labels:
+    orchard.my/managed: 'true'
+    pod-security.kubernetes.io/enforce: baseline
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: orchard-policy-test
+  labels:
+    orchard.my/managed: 'true'
+    orchard.my/privileged: 'true'
+    pod-security.kubernetes.io/enforce: privileged

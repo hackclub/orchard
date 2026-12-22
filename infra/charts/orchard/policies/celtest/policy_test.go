@@ -115,6 +115,7 @@ func newEnv(t *testing.T) *cel.Env {
 	env, err = env.Extend(
 		cel.Variable("object", cel.DynType),
 		cel.Variable("oldObject", cel.DynType),
+		cel.Variable("namespaceObject", cel.DynType),
 		cel.Variable("request", cel.DynType),
 		cel.Variable("params", cel.DynType),
 		cel.Variable("variables", cel.MapType(cel.StringType, cel.DynType)),
@@ -189,7 +190,7 @@ func parseDirectives(data []byte) directives {
 		kv := strings.SplitN(strings.TrimPrefix(l, "# "), ":", 2)
 		if len(kv) == 2 {
 			switch strings.TrimSpace(kv[0]) {
-			case "user", "groups", "operation", "params", "denied-by", "matches", "warns", "set":
+			case "user", "groups", "operation", "params", "denied-by", "matches", "warns", "set", "namespace-labels":
 				d[strings.TrimSpace(kv[0])] = strings.TrimSpace(kv[1])
 			}
 		}
@@ -247,9 +248,20 @@ func decide(t *testing.T, env *cel.Env, pols []map[string]any, obj, old map[stri
 		if old != nil {
 			oldv = old
 		}
+		var nsObj any
+		if str(obj["kind"]) != "Namespace" {
+			labels := map[string]any{"orchard.my/managed": "true"}
+			for _, kv := range strings.Split(d["namespace-labels"], ",") {
+				if k, v, ok := strings.Cut(kv, "="); ok {
+					labels[k] = v
+				}
+			}
+			nsObj = map[string]any{"metadata": map[string]any{"name": "orchard-policy-test", "labels": labels}}
+		}
 		act := map[string]any{
-			"object":    obj,
-			"oldObject": oldv,
+			"object":          obj,
+			"oldObject":       oldv,
+			"namespaceObject": nsObj,
 			"request": map[string]any{
 				"operation": op,
 				"userInfo":  map[string]any{"username": user, "groups": groups},
@@ -413,7 +425,7 @@ func TestBundleJSON(t *testing.T) {
 			if len(docs) > 1 {
 				entry["oldObject"] = parseDoc(t, docs[1])
 			}
-			for _, k := range []string{"user", "groups", "operation", "set", "params", "denied-by", "warns"} {
+			for _, k := range []string{"user", "groups", "operation", "namespace-labels", "set", "params", "denied-by", "warns"} {
 				if d[k] != "" {
 					entry[k] = d[k]
 				}

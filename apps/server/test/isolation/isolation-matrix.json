@@ -4324,6 +4324,15 @@
     "bodyIds": ["nodePoolId"],
     "unseeded": []
   },
+  "PATCH /deployments/:id/privileged": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "DeploymentsController.updateDeploymentPrivileged",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "PATCH /deployments/:id/pull-policy": {
     "class": "resource-scoped",
     "auth": "authenticated",

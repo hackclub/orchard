@@ -343,6 +343,10 @@ const deploymentBase = z
       .record(z.string(), z.number())
       .optional()
       .describe('Host devices attached to each pod, as extended resource name to count.'),
+    privileged: z
+      .boolean()
+      .optional()
+      .describe('The app container runs privileged, with root access to its node.'),
     githubRepo: z.string().nullable().optional(),
     githubBranch: z.string().nullable().optional(),
     dockerfilePath: z.string().nullable().optional(),
@@ -878,6 +882,17 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
         .nullable()
         .describe(
           'The full set to attach, as extended resource name to count. A count of 0 or a missing name detaches it, and null detaches everything. Pods restart to pick it up.'
+        )
+    }),
+    response: deploymentBase
+  },
+  'PATCH /deployments/:id/privileged': {
+    summary: 'Turn privileged mode on or off',
+    request: z.object({
+      privileged: z
+        .boolean()
+        .describe(
+          'Run the app container privileged, for example for Docker-in-Docker. The instance must allow it with tenant.allowPrivileged. Pods restart to pick it up.'
         )
     }),
     response: deploymentBase

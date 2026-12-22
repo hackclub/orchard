@@ -1,0 +1,29 @@
+# namespace-labels: orchard.my/privileged=true
+# set: allowPrivileged=true
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-privileged-7d9f8c5b6-x2k4p
+  labels:
+    app.kubernetes.io/name: app-privileged
+    app.kubernetes.io/managed-by: orchard
+    pod-template-hash: 7d9f8c5b6
+  namespace: orchard-policy-test
+spec:
+  automountServiceAccountToken: false
+  runtimeClassName: gvisor
+  containers:
+    - name: app-privileged
+      image: docker:dind
+      imagePullPolicy: IfNotPresent
+      ports:
+        - name: docker
+          containerPort: 2375
+          protocol: TCP
+      env:
+        - name: HOST
+          value: 0.0.0.0
+        - name: FORCE_COLOR
+          value: '1'
+      securityContext:
+        privileged: true

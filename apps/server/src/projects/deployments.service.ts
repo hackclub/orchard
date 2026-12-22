@@ -50,6 +50,7 @@ import {
   validateDeviceRequest,
   type DeviceRequest
 } from '../kubernetes/devices';
+import { privilegedAllowed } from '../kubernetes/privileged';
 import { startArgsFor, resolveStartArgs } from '../kubernetes/start-command';
 import { disruptionBudgetActive } from '../kubernetes/disruption-budget';
 import { publicDeploymentPorts } from '../kubernetes/security-policies';
@@ -2105,6 +2106,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     await this.prisma.deployment.delete({
       where: { id: deploymentId }
     });
+    if (deployment.privileged) this.relaxPrivilegedNamespace(deployment.namespace);
 
     this.notifications
       .purgeScope('deployment', deploymentId)
@@ -2167,6 +2169,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       if ((error as { code?: string })?.code === 'P2025') return null;
       throw error;
     }
+    if (deployment.privileged) this.relaxPrivilegedNamespace(deployment.namespace);
 
     this.notifications
       .purgeScope('deployment', deploymentId)
@@ -6846,6 +6849,55 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     return updated;
   }
 
+  private relaxPrivilegedNamespace(namespace: string) {
+    void this.k8sWorkload
+      .syncPrivilegedNamespace(namespace)
+      .catch((err) =>
+        console.error(`[Projects] Failed to restore Pod Security on ${namespace}:`, err)
+      );
+  }
+
+  async updateDeploymentPrivileged(deploymentId: string, privileged: unknown, userId: string) {
+    if (!(await this.authz.isUnrestrictedSuperAdmin(userId))) {
+      throw new ForbiddenException('Privileged mode is a superadmin-only setting');
+    }
+    const deployment = await this.prisma.deployment.findUnique({ where: { id: deploymentId } });
+    if (!deployment) throw new NotFoundException('Deployment not found');
+    this.assertNotComposeManaged(deployment, 'Change privileged mode');
+    if (typeof privileged !== 'boolean') {
+      throw new BadRequestException('Send privileged as true or false');
+    }
+    if (privileged && !privilegedAllowed()) {
+      throw new BadRequestException(
+        'This instance does not allow privileged containers. Set tenant.allowPrivileged in the Helm values first.'
+      );
+    }
+
+    const { name, namespace } = deployment;
+    const store = (value: boolean) =>
+      this.prisma.deployment.update({ where: { id: deploymentId }, data: { privileged: value } });
+    const updated = await store(privileged);
+    try {
+      if (privileged) await this.k8sWorkload.syncPrivilegedNamespace(namespace);
+      if (await this.k8sWorkload.getKubernetesDeployment(name, namespace)) {
+        await this.k8sWorkload.updateDeploymentPrivileged(name, namespace, privileged);
+      }
+    } catch (error: any) {
+      await store(deployment.privileged);
+      this.relaxPrivilegedNamespace(namespace);
+      throw new BadRequestException({
+        error: 'Failed to change privileged mode',
+        message: error?.response?.body?.message ?? error?.message
+      });
+    }
+    if (!privileged) this.relaxPrivilegedNamespace(namespace);
+
+    this.auditDeploymentChange(deployment, 'deployment.privileged.updated', userId, {
+      privileged: [deployment.privileged, privileged]
+    });
+    return updated;
+  }
+
   async updateDeploymentImage(
     deploymentId: string,
     image: string,
@@ -8985,6 +9037,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             imagePullPolicy: true,
             pdbMinAvailable: true,
             devices: true,
+            privileged: true,
             nodePoolId: true,
             placementOverride: true,
             project: { select: { organizationId: true, ownerId: true } }
@@ -9093,6 +9146,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             imagePullPolicy: buildPullPolicy,
             pdbMinAvailable: deploymentRow?.pdbMinAvailable ?? 1,
             devices: storedDevices(deploymentRow?.devices),
+            privileged: deploymentRow?.privileged ?? false,
             healthCheck
           });
         } else {
