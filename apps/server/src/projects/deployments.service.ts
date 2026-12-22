@@ -2,6 +2,7 @@ import { assertOrgCanExposeNodePort, assertOrgCanExposePublicPort } from './publ
 import {
   assertNotHostReservedPort,
   clusterServerPorts,
+  keepOmittedPortFields,
   matchPriorPorts,
   pickFreePublicPort,
   readHeldPorts,
@@ -4284,14 +4285,11 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(service.deployment.project.id, user.id, 'update services');
 
-    const domainProvided = Object.hasOwn(changes ?? {}, 'domain');
+    const domainProvided = changes?.domain !== undefined;
     let normalizedDomain: string | null = null;
 
     if (domainProvided) {
-      const rawDomain =
-        changes.domain === null || changes.domain === undefined
-          ? ''
-          : String(changes.domain).trim().toLowerCase();
+      const rawDomain = changes.domain === null ? '' : String(changes.domain).trim().toLowerCase();
 
       if (!rawDomain) {
         normalizedDomain = null;
@@ -4315,9 +4313,11 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       | null = null;
 
     if (Array.isArray(changes?.ports)) {
-      portsPayload = this.normalizeServicePortInputs(changes.ports, {
-        requireAtLeastOne: true
-      });
+      const priorPorts = service.ports.length > 0 ? service.ports : [service];
+      portsPayload = this.normalizeServicePortInputs(
+        keepOmittedPortFields(priorPorts, changes.ports),
+        { requireAtLeastOne: true }
+      );
     }
 
     if (!domainProvided && portsPayload === null) {
