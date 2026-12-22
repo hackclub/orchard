@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import {
 		Ellipsis,
+		FolderInput,
 		GitCommitHorizontal,
 		Github,
 		Globe,
@@ -45,6 +46,7 @@
 		onStop,
 		onStart,
 		onRename,
+		onMove,
 		onChangePicture,
 		uploadingPicture = false,
 		onShowDeleteModal,
@@ -79,6 +81,7 @@
 		onStop: () => void;
 		onStart: () => void;
 		onRename?: () => void;
+		onMove?: () => void;
 		onChangePicture?: () => void;
 		uploadingPicture?: boolean;
 		onShowDeleteModal: () => void;
@@ -229,6 +232,9 @@
 				{/if}
 				{#if onRename}
 					<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
+				{/if}
+				{#if onMove}
+					<MenuItem icon={FolderInput} onclick={onMove}>Move to project</MenuItem>
 				{/if}
 				{#if onChangePicture}
 					<MenuItem icon={ImagePlus} disabled={uploadingPicture} onclick={onChangePicture}>

@@ -597,7 +597,12 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 		return d ? fn(d, ctx) : notFound('Deployment not found');
 	};
 
-	r.get('/deployments', () => store.state.deployments.map((d) => deploymentSummary(store, d)));
+	r.get('/deployments', ({ query }) => {
+		const orgId = query.get('orgId');
+		return store.state.deployments
+			.filter((d) => !orgId || store.project(d.projectId)?.organizationId === orgId)
+			.map((d) => deploymentSummary(store, d));
+	});
 	r.get('/ingresses', () => store.state.deployments.flatMap(ingress));
 	r.get('/deployments/favicon', () => reply(404, { message: 'No favicon in mock mode' }));
 	r.get(

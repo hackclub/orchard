@@ -76,6 +76,7 @@
 		onCheckDns,
 		onUpdateProtection,
 		onUpdateRedirect,
+		onMoveDomain = undefined,
 		redirectUpdatingId = null,
 		protectionUpdatingId,
 		projectIngresses = []
@@ -154,6 +155,7 @@
 			bypassPaths?: string[],
 			username?: string
 		) => Promise<void> | void;
+		onMoveDomain?: (ingress: any) => void;
 		protectionUpdatingId?: string | null;
 		toasts?: unknown;
 		projectIngresses?: Array<{
@@ -365,6 +367,7 @@
 		onProtection={openProtection}
 		onRedirect={openRedirect}
 		onDns={openDns}
+		onMove={onMoveDomain}
 		onRemove={askRemoveDomain}
 	/>
 	{#if edge.showRules && edge.data}

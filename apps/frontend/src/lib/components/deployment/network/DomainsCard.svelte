@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		ArrowRightLeft,
 		ArrowUpRight,
 		Copy,
 		CornerUpRight,
@@ -51,6 +52,7 @@
 		onProtection,
 		onRedirect,
 		onDns,
+		onMove = undefined,
 		onRemove
 	}: {
 		domains: any[];
@@ -66,6 +68,7 @@
 		onProtection: (ingress: any) => void;
 		onRedirect: (ingress: any) => void;
 		onDns: (ingress: any) => void;
+		onMove?: (ingress: any) => void;
 		onRemove: (ingress: any) => void;
 	} = $props();
 
@@ -210,6 +213,11 @@
 								{/if}
 								{#if isCustom(ingress)}
 									<MenuItem icon={Globe} onclick={() => onDns(ingress)}>DNS setup…</MenuItem>
+								{/if}
+								{#if !ingress.redirectTarget && onMove}
+									<MenuItem icon={ArrowRightLeft} onclick={() => onMove(ingress)}
+										>Move to another app…</MenuItem
+									>
 								{/if}
 								{#if d && edge}
 									<MenuSeparator />

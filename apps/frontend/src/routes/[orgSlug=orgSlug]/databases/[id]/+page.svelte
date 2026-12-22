@@ -13,6 +13,7 @@
 	} from '$lib/stores';
 	import type { PageData } from './$types';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import {
 		Activity,
@@ -196,6 +197,7 @@
 	let loading = $state(true);
 	let deleting = $state(false);
 	let renameOpen = $state(false);
+	let showMoveModal = $state(false);
 	let renaming = $state(false);
 	let error = $state<string | null>(null);
 	let showPassword = $state(false);
@@ -1622,6 +1624,7 @@
 			{deleting}
 			onOpenDeleteModal={openDeleteModal}
 			onRename={() => (renameOpen = true)}
+			onMove={() => (showMoveModal = true)}
 			stopped={dbStopped}
 			stopping={stoppingDb}
 			starting={startingDb}
@@ -1963,6 +1966,14 @@
 										</ActionRow>
 									{/if}
 									<ActionRow
+										label="Move this database"
+										hint="Move to another project or environment in this organization."
+									>
+										<Button size="sm" variant="secondary" onclick={() => (showMoveModal = true)}>
+											Move database
+										</Button>
+									</ActionRow>
+									<ActionRow
 										label="Delete this database"
 										hint={database.deletionProtection
 											? 'Deletion protection is on. Turn it off in Protection to delete.'
@@ -2003,6 +2014,25 @@
 		saving={renaming}
 		onSave={renameDatabase}
 	/>
+	{#if ($selectedOrganization?.id ?? database.project?.organization?.id) && (database.projectId ?? database.project?.id)}
+		<MoveResourceModal
+			bind:open={showMoveModal}
+			resourceType="database"
+			resourceId={database.id}
+			resourceName={database.name}
+			organizationId={$selectedOrganization?.id ?? database.project.organization.id}
+			currentProjectId={database.projectId ?? database.project.id}
+			currentEnvironmentId={database.environmentId ?? null}
+			onmoved={(op) => {
+				toasts.success(
+					op?.status === 'succeeded'
+						? `Moved ${database.name} to another project`
+						: `Started moving ${database.name} to another project`
+				);
+				void fetchDatabase(true);
+			}}
+		/>
+	{/if}
 {/if}
 
 <ConfirmModal

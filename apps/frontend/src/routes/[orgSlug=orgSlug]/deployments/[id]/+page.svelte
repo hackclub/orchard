@@ -15,6 +15,8 @@
 	import { toEnvWrite, type EditableEnvVar } from '$lib/utils/env-secrets';
 	import { TailscaleController } from '$lib/components/deployment/tailscale.svelte';
 	import { ServicesController } from '$lib/components/deployment/services.svelte';
+	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
+	import MoveDomainModal from '$lib/components/deployment/network/MoveDomainModal.svelte';
 	import { anyPublicPending } from '$lib/components/deployment/network/network';
 	import { computeHealth, type Rollout } from '$health';
 	import {
@@ -609,6 +611,9 @@
 	let showStopModal = $state(false);
 	let rebuilding = $state(false);
 	let renameOpen = $state(false);
+	let showMoveModal = $state(false);
+	let showMoveDomainModal = $state(false);
+	let movingIngress = $state<{ id: string; host: string; path?: string | null } | null>(null);
 	let renamingApp = $state(false);
 	let appPictureOpen = $state(false);
 	let appPictureValue = $state<string | null>(null);
@@ -3139,6 +3144,7 @@
 				onStop={() => (showStopModal = true)}
 				onStart={() => lifecycleAction('start')}
 				onRename={() => (renameOpen = true)}
+				onMove={() => (showMoveModal = true)}
 				onChangePicture={openAppPicture}
 				uploadingPicture={uploadingAppPicture}
 				onShowDeleteModal={() => (showDeleteModal = true)}
@@ -3357,6 +3363,10 @@
 							onUpdateProtection={updateProtection}
 							{protectionUpdatingId}
 							onUpdateRedirect={updateRedirect}
+							onMoveDomain={(ing) => {
+								movingIngress = ing;
+								showMoveDomainModal = true;
+							}}
 							{redirectUpdatingId}
 							{toasts}
 						/>
@@ -3480,6 +3490,7 @@
 							{savingVolumes}
 							onSaveVolumes={saveVolumes}
 							{deleting}
+							onMove={() => (showMoveModal = true)}
 							onShowDeleteModal={() => (showDeleteModal = true)}
 						/>
 					{:else if graftProps}
@@ -3529,6 +3540,33 @@
 		saving={renamingApp}
 		onSave={renameApp}
 	/>
+	{#if ($selectedOrganization?.id ?? deployment.project?.organization?.id) && (deployment.projectId ?? deployment.project?.id)}
+		<MoveResourceModal
+			bind:open={showMoveModal}
+			resourceType="deployment"
+			resourceId={deployment.id}
+			resourceName={deployment.displayName || deployment.name}
+			organizationId={$selectedOrganization?.id ?? deployment.project.organization.id}
+			currentProjectId={deployment.projectId ?? deployment.project.id}
+			currentEnvironmentId={deployment.environmentId ?? null}
+			onmoved={(moved) => {
+				toasts.success(
+					`Moved ${moved?.name ?? deployment.name} to ${moved?.projectSlug ?? 'destination project'}`
+				);
+				fetchDeployment();
+			}}
+		/>
+		<MoveDomainModal
+			bind:open={showMoveDomainModal}
+			ingress={movingIngress}
+			organizationId={$selectedOrganization?.id ?? deployment.project.organization.id}
+			currentDeploymentId={deployment.id}
+			onmoved={(moved) => {
+				toasts.success(`Moved ${moved?.host ?? 'domain'} to another app`);
+				fetchDeployment();
+			}}
+		/>
+	{/if}
 	<ConfirmModal
 		bind:open={showStopModal}
 		title={`Stop "${deployment.displayName || deployment.name}"?`}
