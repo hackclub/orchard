@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { K8sWorkloadService } from '../src/kubernetes/k8s-workload.service';
 import { JobsOrchestratorService } from '../src/jobs/jobs-orchestrator.service';
 import { buildGreenDeployment } from '../src/kubernetes/rollout-strategy';
+import { DEFAULT_POOLER, poolerBody } from '../src/kubernetes/cnpg-recovery';
 import * as trustedImages from '../src/kubernetes/trusted-images';
 import { homeRegistry } from './support/home-registry';
 
@@ -71,6 +72,7 @@ test('createDeployment applies the runtimeClass and hardened context to every im
       });
       const pod = body.spec.template.spec;
       assert.equal(pod.runtimeClassName, 'gvisor', image);
+      assert.equal(pod.enableServiceLinks, false, image);
       assertHardened(pod.containers[0].securityContext);
     }
   });
@@ -97,9 +99,33 @@ test('changing the image later re-asserts the runtimeClass and hardened context'
       await service.updateDeploymentImage('web', 'project', image);
       const pod = applied.spec.template.spec;
       assert.equal(pod.runtimeClassName, 'gvisor', image);
+      assert.equal(pod.enableServiceLinks, false, image);
       assertHardened(pod.containers[0].securityContext);
     }
   });
+});
+
+test('a restart turns service links off, with or without new resources', async () => {
+  for (const resources of [undefined, { cpuMilli: 500, memoryBytes: 268435456 }]) {
+    let applied: any;
+    const api = {
+      patchNamespacedDeployment: async (_n: string, _ns: string, patch: any) => {
+        applied = patch;
+      }
+    };
+    const service = Object.create(K8sWorkloadService.prototype) as any;
+    service.kubernetes = { kc: { makeApiClient: () => api }, ensureKubeConfig: () => undefined };
+    service.clusters = homeRegistry(service.kubernetes);
+    await service.restartDeployment('web', 'project', resources);
+    const pod = applied.spec.template.spec;
+    assert.equal(pod.enableServiceLinks, false);
+    assert.equal(pod.containers?.[0].name, resources ? 'web' : undefined);
+  }
+});
+
+test('a connection pooler pod turns service links off', () => {
+  const pooler = poolerBody('project', 'db', DEFAULT_POOLER);
+  assert.equal(pooler.spec.template.spec.enableServiceLinks, false);
 });
 
 test('a blue/green candidate is sandboxed whatever its blue pod carried', async () => {
@@ -117,6 +143,7 @@ test('a blue/green candidate is sandboxed whatever its blue pod carried', async 
     };
     const green = buildGreenDeployment(blue, { image: 'redis:8', tenantRuntimeClass: 'gvisor' });
     assert.equal(green.spec!.template.spec!.runtimeClassName, 'gvisor');
+    assert.equal(green.spec!.template.spec!.enableServiceLinks, false);
     assertHardened(green.spec!.template.spec!.containers[0].securityContext);
   });
 });
@@ -141,6 +168,7 @@ test('job app steps with a tenant shell get the runtimeClass and hardened contex
       );
       const pod = job.spec!.template.spec!;
       assert.equal(pod.runtimeClassName, 'gvisor', image);
+      assert.equal(pod.enableServiceLinks, false, image);
       assertHardened(pod.containers[0].securityContext);
     }
   });

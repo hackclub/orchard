@@ -349,6 +349,7 @@ export function poolerBody(
       },
       template: {
         spec: {
+          enableServiceLinks: false,
           containers: [
             {
               name: 'pgbouncer',

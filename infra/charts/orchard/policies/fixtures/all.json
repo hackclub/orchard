@@ -1519,6 +1519,7 @@
       ]
      }
     ],
+    "enableServiceLinks": false,
     "runtimeClassName": "gvisor",
     "volumes": [
      {
@@ -1607,6 +1608,7 @@
       }
      }
     ],
+    "enableServiceLinks": false,
     "runtimeClassName": "gvisor"
    }
   }
@@ -1683,6 +1685,7 @@
       }
      }
     ],
+    "enableServiceLinks": false,
     "runtimeClassName": "nvidia"
    }
   }
@@ -1764,6 +1767,7 @@
       ]
      }
     ],
+    "enableServiceLinks": false,
     "runtimeClassName": "gvisor",
     "volumes": [
      {
@@ -1925,6 +1929,7 @@
       }
      }
     ],
+    "enableServiceLinks": false,
     "restartPolicy": "Never",
     "runtimeClassName": "gvisor"
    }
@@ -2146,6 +2151,7 @@
       ]
      }
     ],
+    "enableServiceLinks": false,
     "initContainers": [
      {
       "command": [
@@ -2298,6 +2304,7 @@
       ]
      }
     ],
+    "enableServiceLinks": false,
     "runtimeClassName": "gvisor",
     "serviceAccountName": "ts--proxy--app",
     "volumes": [

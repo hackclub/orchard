@@ -1098,6 +1098,7 @@ export class K8sWorkloadService {
               // pod do `selfsubjectreviews` and (more importantly) carries
               // any unintended RBAC grants out of the namespace.
               automountServiceAccountToken: false,
+              enableServiceLinks: false,
               runtimeClassName: deviceRuntimeClassName(
                 Object.keys(devices),
                 await this.tenantRuntimeClass(cleanNamespace)
@@ -2306,15 +2307,16 @@ export class K8sWorkloadService {
                 'kubectl.kubernetes.io/restartedAt': new Date().toISOString()
               }
             },
-            ...(resources
-              ? {
-                  spec: {
+            spec: {
+              enableServiceLinks: false,
+              ...(resources
+                ? {
                     containers: [
                       { name: cleanDeploymentName, resources: appResourcesPatch(resources) }
                     ]
                   }
-                }
-              : {})
+                : {})
+            }
           }
         }
       };
@@ -3065,6 +3067,7 @@ export class K8sWorkloadService {
               : {}),
             spec: {
               ...runtimeClassPatch,
+              enableServiceLinks: false,
               containers: [containerPatch]
             }
           }
@@ -4084,6 +4087,7 @@ export class K8sWorkloadService {
           metadata: { labels: podLabels },
           spec: {
             serviceAccountName: saName,
+            enableServiceLinks: false,
             runtimeClassName: await this.tenantRuntimeClass(namespace),
             containers: [
               {

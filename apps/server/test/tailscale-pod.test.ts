@@ -70,6 +70,7 @@ test('the tailscale proxy pod runs sandboxed with every capability dropped', asy
     TAILSCALE_IMAGE: undefined
   });
   assert.equal(pod.runtimeClassName, 'gvisor');
+  assert.equal(pod.enableServiceLinks, false);
   const sc = pod.containers[0].securityContext;
   assert.deepEqual(sc.capabilities, { drop: ['ALL'] });
   assert.equal(sc.allowPrivilegeEscalation, false);
