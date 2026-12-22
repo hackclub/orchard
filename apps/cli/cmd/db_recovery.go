@@ -168,6 +168,8 @@ func dbRenderOperation(op map[string]any) {
 			[2]string{"recovered at", pick(res, "recoveredAt")},
 			[2]string{"recovery time", dbMillis(res["recoveryMs"])},
 			[2]string{"size", dbHumanSize(res["sizeBytes"])},
+			[2]string{"checkpoint", dbCheckpointLine(op, res)},
+			[2]string{"skipped event triggers", strings.Join(dbStrings(res["skippedEventTriggers"]), ", ")},
 		)
 		if r, ok := res["rehearsal"].(map[string]any); ok {
 			line := "done"
@@ -376,7 +378,7 @@ func dbOpsCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:     "ops",
 		Aliases: []string{"op", "operations"},
-		Short:   "Inspect and control restore, fork, undelete, upgrade and restore test operations",
+		Short:   "Inspect and control restore, fork, copy, move, reset, undelete, upgrade and restore test operations",
 	}
 	c.AddCommand(dbOpsListCmd(), dbOpsGetCmd(), dbOpsCancelCmd(), dbOpsUndoCmd())
 	return c

@@ -32,6 +32,8 @@ func dbCmd() *cobra.Command {
 		dbCreateCmd(),
 		dbDeleteCmd(),
 		dbMoveCmd(),
+		dbCopyCmd(),
+		dbResetCmd(),
 		dbConnectionCmd(),
 		dbMetricsCmd(),
 		dbLogsCmd(),
