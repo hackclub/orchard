@@ -237,6 +237,7 @@ func detectImagePort(ctx context.Context, cl *api.Client, projectID, image strin
 func deployCreateCmd() *cobra.Command {
 	var (
 		name, image, github, dockerfile, memory, envFile   string
+		secretEnvFile                                      string
 		gitProvider, gitRepo                               string
 		rootDir, installCmd, buildCmd, startCmd, outputDir string
 		target                                             string
@@ -282,7 +283,7 @@ func deployCreateCmd() *cobra.Command {
 			default:
 				return fmt.Errorf("--pull-policy must be always or ifnotpresent, got %q", pullPolicy)
 			}
-			envList, err := deployEnvArgs(envs, envFile)
+			envList, err := deployEnvArgs(envs, envFile, secretEnvFile)
 			if err != nil {
 				return err
 			}
@@ -428,6 +429,7 @@ func deployCreateCmd() *cobra.Command {
 	c.Flags().IntVar(&replicas, "replicas", 0, "number of replicas (server default 1)")
 	c.Flags().StringArrayVar(&envs, "env", nil, "environment variable KEY=VAL (repeatable)")
 	c.Flags().StringVar(&envFile, "env-file", "", "read environment variables from a dotenv-style file")
+	c.Flags().StringVar(&secretEnvFile, "secret-env-file", "", "read secret environment variables from a dotenv-style file: stored write-only and present in the first pod; wins over --env-file and --env for the same key")
 	c.Flags().IntVar(&cpu, "cpu", 0, "CPU request in millicores (e.g. 500)")
 	c.Flags().StringVar(&memory, "memory", "", `memory request in bytes or with unit (e.g. "512Mi")`)
 	_ = c.MarkFlagRequired("name")
@@ -435,10 +437,10 @@ func deployCreateCmd() *cobra.Command {
 	return c
 }
 
-// deployEnvArgs merges --env-file and --env KEY=VAL values into the API env
-// list shape; flag values override file values, keys are sorted for stable
-// request bodies.
-func deployEnvArgs(flags []string, file string) ([]map[string]any, error) {
+// deployEnvArgs merges --env-file, --env KEY=VAL and --secret-env-file values
+// into the API env list shape; flag values override file values, secret values
+// override both, keys are sorted for stable request bodies.
+func deployEnvArgs(flags []string, file, secretFile string) ([]map[string]any, error) {
 	merged := map[string]string{}
 	if file != "" {
 		fromFile, err := parseEnvFile(file)
@@ -452,9 +454,29 @@ func deployEnvArgs(flags []string, file string) ([]map[string]any, error) {
 		return nil, err
 	}
 	maps.Copy(merged, fromFlags)
+	secrets := map[string]string{}
+	if secretFile != "" {
+		if secrets, err = parseEnvFile(secretFile); err != nil {
+			return nil, err
+		}
+	}
+	both := []string{}
+	for _, k := range slices.Sorted(maps.Keys(secrets)) {
+		if _, plain := merged[k]; plain {
+			both = append(both, k)
+		}
+	}
+	if len(both) > 0 {
+		output.Warnf("set as both plain and secret, using the value from --secret-env-file: %s", strings.Join(both, ", "))
+	}
+	maps.Copy(merged, secrets)
 	out := make([]map[string]any, 0, len(merged))
 	for _, k := range slices.Sorted(maps.Keys(merged)) {
-		out = append(out, map[string]any{"key": k, "value": merged[k]})
+		entry := map[string]any{"key": k, "value": merged[k]}
+		if _, secret := secrets[k]; secret {
+			entry["secret"] = true
+		}
+		out = append(out, entry)
 	}
 	return out, nil
 }

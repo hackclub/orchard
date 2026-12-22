@@ -86,7 +86,7 @@ Format resolution, in order: explicit `-o json|table` flag, then `ORCHARD_JSON=1
 | 8    | `--wait` gave up after `--timeout`                                                                       |
 | 9    | `deploy-failed`: the build failed during a wait                                                          |
 | 10   | `deploy-crashing`: pods crash-loop or the rollout is unhealthy, or `db diagnose` found the database down |
-| 11   | `checks-failed`: `orchard doctor` found at least one failing check                                       |
+| 11   | `checks-failed`: `orchard doctor` found a failing check, or `deploy env check` a difference or no pod    |
 | 130  | interrupted (Ctrl-C / SIGTERM)                                                                           |
 
 ## Scoping
@@ -267,6 +267,18 @@ orchard env vars set --file .env                 # shared vars on the scoped env
 orchard env vars set STRIPE_KEY=sk_x --secret    # write-only, encrypted at rest
 orchard deploy env set <deploymentId> --file .env  # per-deployment vars (pods restart)
 ```
+
+Create an app with its secrets already in the first pod, then confirm the pods have every configured name:
+
+```sh
+orchard deploy create --name web --github owner/repo --env-file .env --secret-env-file .env.secrets --wait
+orchard deploy env check <deploymentId> -o json    # exit 11 when state is not "match"
+```
+
+- A key in both files, or in `--env` and the secret file, takes the secret file's value and is stored as a secret. A warning on stderr names those keys.
+- `deploy env check` compares names only, so it can't tell that a value is out of date. `state` is `match`, `differs` or `not_running`; `missing` and `unexpected` hold the differences, per pod under `pods`. `injected` lists variables Orchard adds itself and never counts as a difference.
+- It reads Orchard's copy of the cluster state. Pass `--live` to ask the cluster.
+- `deploy restart` also hands the pods any saved variable they are missing. With no release running yet it exits 5: deploy again instead.
 
 Run a job and follow it:
 

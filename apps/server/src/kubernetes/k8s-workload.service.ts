@@ -60,6 +60,7 @@ import { tenantBlockedEgressPorts } from './security-policies';
 import {
   buildEnvReplacePatch,
   ENV_HASH_ANNOTATION,
+  ENV_ROLLOUT_PENDING_ANNOTATION,
   envHash,
   envHashAnnotationPatch,
   envListsEqual,
@@ -1352,7 +1353,8 @@ export class K8sWorkloadService {
   private async upsertEnvSecret(
     namespace: string,
     deploymentName: string,
-    secretData: Record<string, string> | null
+    secretData: Record<string, string> | null,
+    rolloutPending = false
   ): Promise<boolean> {
     const name = `${deploymentName}-env`;
     const coreApi = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
@@ -1371,7 +1373,7 @@ export class K8sWorkloadService {
       stringData: secretData
     };
     try {
-      return await this.writeEnvSecret(coreApi, namespace, name, body, secretData);
+      return await this.writeEnvSecret(coreApi, namespace, name, body, secretData, rolloutPending);
     } catch (err: any) {
       const code = err?.statusCode ?? err?.response?.statusCode;
       if (code !== 403) throw err;
@@ -1379,7 +1381,7 @@ export class K8sWorkloadService {
         `[K8s] Namespace ${namespace} is missing the tenant secrets Role; bootstrapping it and retrying`
       );
       await this.namespaces.bootstrapTenantSecretsRbac(namespace);
-      return this.writeEnvSecret(coreApi, namespace, name, body, secretData);
+      return this.writeEnvSecret(coreApi, namespace, name, body, secretData, rolloutPending);
     }
   }
 
@@ -1403,8 +1405,10 @@ export class K8sWorkloadService {
     namespace: string,
     name: string,
     body: k8s.V1Secret,
-    secretData: Record<string, string>
+    secretData: Record<string, string>,
+    rolloutPending: boolean
   ): Promise<boolean> {
+    const pending = { [ENV_ROLLOUT_PENDING_ANNOTATION]: 'true' };
     try {
       const existing = await coreApi.readNamespacedSecret(name, namespace);
       if (isTailscaleOwned(existing.body.metadata)) {
@@ -1412,17 +1416,47 @@ export class K8sWorkloadService {
           `Secret ${name} is reserved by the Tailscale integration; choose a different app name`
         );
       }
+      const changed =
+        !secretDataEquals(existing.body.data, secretData) ||
+        existing.body.metadata?.annotations?.[ENV_ROLLOUT_PENDING_ANNOTATION] === 'true';
       body.metadata!.resourceVersion = existing.body.metadata?.resourceVersion;
+      if (rolloutPending && changed) body.metadata!.annotations = pending;
       await coreApi.replaceNamespacedSecret(name, namespace, body);
-      return !secretDataEquals(existing.body.data, secretData);
+      return changed;
     } catch (err: any) {
       const code = err?.statusCode ?? err?.response?.statusCode;
       if (code === 404) {
+        if (rolloutPending) body.metadata!.annotations = pending;
         await coreApi.createNamespacedSecret(namespace, body);
         return true;
       }
       throw err;
     }
+  }
+
+  private async clearEnvRolloutPending(namespace: string, deploymentName: string): Promise<void> {
+    const coreApi = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
+    await coreApi.patchNamespacedSecret(
+      `${deploymentName}-env`,
+      namespace,
+      { metadata: { annotations: { [ENV_ROLLOUT_PENDING_ANNOTATION]: null } } },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Content-Type': 'application/merge-patch+json' } }
+    );
+  }
+
+  async envIsAsOrchardWroteIt(deploymentName: string, namespace: string): Promise<boolean> {
+    const appsApi = (await this.kcFor(namespace)).makeApiClient(k8s.AppsV1Api);
+    const { body } = await appsApi.readNamespacedDeployment(deploymentName, namespace);
+    const written = body.metadata?.annotations?.[ENV_HASH_ANNOTATION];
+    if (!written) return false;
+    const containers = body.spec?.template?.spec?.containers ?? [];
+    const container = containers.find((c) => c.name === deploymentName) ?? containers[0];
+    return envHash(container?.env ?? []) === written;
   }
 
   async updateDeploymentEnv(options: UpdateDeploymentEnvOptions) {
@@ -1444,7 +1478,7 @@ export class K8sWorkloadService {
     });
     // Upsert (or clear) the per-deployment env Secret before patching so the
     // secretKeyRef entries resolve. An empty secret set removes the Secret.
-    const secretChanged = await this.upsertEnvSecret(cleanNamespace, cleanName, secretData);
+    const secretChanged = await this.upsertEnvSecret(cleanNamespace, cleanName, secretData, true);
 
     try {
       const appsApi = kc.makeApiClient(k8s.AppsV1Api);
@@ -1519,6 +1553,14 @@ export class K8sWorkloadService {
           headers: { 'Content-Type': 'application/json-patch+json' }
         }
       );
+
+      if (secretData && secretChanged) {
+        await this.clearEnvRolloutPending(cleanNamespace, cleanName).catch((error) => {
+          this.logger.warn(
+            `[K8s] ${cleanNamespace}/${cleanName} restarts once more on its next env apply: ${k8sErrorMessage(error)}`
+          );
+        });
+      }
 
       return {
         success: true,
@@ -3680,6 +3722,23 @@ export class K8sWorkloadService {
       return null;
     }
     return result;
+  }
+
+  async listAppPods(deploymentName: string, namespace: string): Promise<k8s.V1Pod[]> {
+    const coreApi = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
+    try {
+      const { body } = await coreApi.listNamespacedPod(
+        namespace,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        `app.kubernetes.io/name in (${deploymentName},${greenName(deploymentName)})`
+      );
+      return body.items;
+    } catch (error) {
+      throw k8sHttpException(error) ?? error;
+    }
   }
 
   async getDeploymentPods(deploymentName: string, namespace = 'midnight-staging') {

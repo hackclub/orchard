@@ -272,6 +272,7 @@ export const routes: GeneratedRoute[] = [
   { method: 'PUT', path: '/deployments/:id/edge/domains/:ingressId', auth: 'authenticated' },
   { method: 'PUT', path: '/deployments/:id/edge/presets', auth: 'authenticated' },
   { method: 'PUT', path: '/deployments/:id/env', auth: 'authenticated' },
+  { method: 'GET', path: '/deployments/:id/env/check', auth: 'authenticated' },
   { method: 'GET', path: '/deployments/:id/github-deployments', auth: 'authenticated' },
   { method: 'PUT', path: '/deployments/:id/github-repo', auth: 'authenticated' },
   { method: 'PUT', path: '/deployments/:id/health-check', auth: 'authenticated' },

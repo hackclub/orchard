@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **441 commands** are available.
+override the saved context. **442 commands** are available.
 
 ## alert
 
@@ -1574,6 +1574,7 @@ orchard deploy create
 | `--replicas` | int | `0` | number of replicas (server default 1) |
 | `--repo` | string |  | repository https URL on that provider, with an optional #branch |
 | `--root` | string |  | directory of the app inside the repo (monorepos) |
+| `--secret-env-file` | string |  | read secret environment variables from a dotenv-style file: stored write-only and present in the first pod; wins over --env-file and --env for the same key |
 | `--start-cmd` | string |  | override the detected start command |
 | `--target` | string |  | stage to stop at in a multi-stage Dockerfile; empty builds the final stage |
 | `--timeout` | duration | `10m0s` | give up waiting after this long (exit 8) |
@@ -1617,6 +1618,18 @@ Manage a deployment's environment variables
 ```bash
 orchard deploy env
 ```
+
+### `orchard deploy env check`
+
+Check that the running pods have every configured variable, by name
+
+```bash
+orchard deploy env check <id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--live` | bool | `false` | read the pods from the cluster instead of Orchard's copy of its state |
 
 ### `orchard deploy env get`
 
