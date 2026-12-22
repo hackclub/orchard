@@ -136,6 +136,7 @@ var routeCoverage = map[string]string{
 
 	// deployments: config
 	"PUT /deployments/:id/env":                    "deploy env set",
+	"GET /deployments/:id/env/check":              "deploy env check",
 	"PATCH /deployments/:id/resources":            "deploy resources set",
 	"PUT /deployments/:id/volumes":                "deploy volumes set",
 	"PATCH /deployments/:id/strategy":             "deploy strategy set",

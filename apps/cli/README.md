@@ -150,7 +150,7 @@ orchard deploy      list | get | create | delete | scale | restart | rebuild |
                     image set | history | killed list|logs |
                     auto-deploy status|enable|disable |
                     webhook-token list|create|delete | github-deployments |
-                    env get|set|unset | resources get|set | volumes get|set |
+                    env get|set|unset|check | resources get|set | volumes get|set |
                     strategy set | health-check set | build-root set
 orchard db          list | get | create | delete | connection | metrics |
                     logs | psql | extension list|install|uninstall |

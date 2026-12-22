@@ -17,7 +17,7 @@ description: Deploy and manage apps, databases, scheduled jobs, domains, and log
 - Piped output is JSON on stdout; status lines go to stderr. `ORCHARD_JSON=1` or `-o json` forces it.
 - `events tail` emits NDJSON; `--follow` log commands stream plain lines, except piped `observe logs --follow`, which emits JSON entries.
 - Errors in JSON mode: one stderr line `{"error":{"status":<http>,"code":<exit>,"message":"..."}}`.
-- Exit codes: 0 ok, 1 generic, 2 usage/refused prompt, 3 auth, 4 not found, 5 validation, 6 rate limited, 7 server, 8 wait timeout, 9 deploy-failed (build failed), 10 deploy-crashing (pods crashing or rollout unhealthy), 11 checks-failed (`orchard doctor`), 130 interrupted.
+- Exit codes: 0 ok, 1 generic, 2 usage/refused prompt, 3 auth, 4 not found, 5 validation, 6 rate limited, 7 server, 8 wait timeout, 9 deploy-failed (build failed), 10 deploy-crashing (pods crashing or rollout unhealthy), 11 checks-failed (`orchard doctor`, `deploy env check`), 130 interrupted.
 
 ## Rules
 
@@ -39,6 +39,7 @@ description: Deploy and manage apps, databases, scheduled jobs, domains, and log
 
 ```sh
 orchard deploy create --name web --github owner/repo#main --port 3000 --wait
+orchard deploy create --name web --github owner/repo --secret-env-file .env.secrets --wait  # secrets in the first pod
 orchard up --wait -o json | jq -r .url       # local dir; exit 9 build failed, 10 crashing
 orchard deploy status <id>                   # phase + why; --wait to block
 orchard deploy rollback <id> --yes --wait    # back to the previous release
@@ -47,6 +48,7 @@ orchard env pull -o json                     # [{key, value, secret}], secrets v
 orchard deploy scale <id> 3 --wait
 orchard env vars set --file .env             # --secret for write-only vars
 orchard deploy env set <id> KEY=VAL          # per-deployment, pods restart
+orchard deploy env check <id>                # do the pods have every configured name; exit 11 if not
 orchard db create --name pg --wait && orchard db connection <id>
 run_id=$(orchard job run <jobId> --wait | jq -r .id); orchard job-run logs "$run_id"
 orchard events tail --types deployment.changed,build.changed
