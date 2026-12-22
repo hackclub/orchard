@@ -16,7 +16,7 @@ func topCmd() *cobra.Command {
 		Short:   "Live pods, resources and traffic for one app, or one database with --db",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cl, cfg, err := client()
+			cl, _, err := client()
 			if err != nil {
 				return err
 			}
@@ -31,8 +31,15 @@ func topCmd() *cobra.Command {
 				output.Println(output.SanitizeStyled(text))
 				return nil
 			}
-			orgID, _ := requireOrg(cmd.Context(), cl, cfg)
-			return tui.RunTop(cl, args[0], db, orgID)
+			kind := deploymentID
+			if db {
+				kind = databaseID
+			}
+			owner, err := ownerOf(cmd.Context(), cl, kind, args[0])
+			if err != nil {
+				return err
+			}
+			return tui.RunTop(cl, args[0], db, owner.orgID)
 		},
 	}
 	c.Flags().BoolVar(&db, "db", false, "the id is a database")

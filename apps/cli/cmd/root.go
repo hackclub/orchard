@@ -68,6 +68,8 @@ func rootCmd() *cobra.Command {
 		Version:       Version,
 		SilenceUsage:  true,
 		SilenceErrors: true,
+
+		PersistentPreRunE: checkIDScope,
 	}
 	root.PersistentFlags().StringVarP(&outputFlag, "output", "o", "", "output format: table|json (default: auto by TTY)")
 	root.PersistentFlags().BoolVarP(&yesFlag, "yes", "y", false, "skip confirmation prompts (required for mutations when not a TTY)")

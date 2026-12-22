@@ -137,7 +137,8 @@ func sandboxSessionPreviewCmd() *cobra.Command {
 		Short: "Deploy a session branch as a gh-<slug> preview environment (host only)",
 		Long: "Pushes the session branch and deploys it into the gh-<slug> environment of the\n" +
 			"project from --project or the saved context, copying the config of the deployment\n" +
-			"that builds the same repo (or --deployment).\n" +
+			"that builds the same repo. With --deployment, that deployment's project and\n" +
+			"config are used.\n" +
 			"Run it again to redeploy the latest commit; --remove tears the environment down.",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -170,7 +171,10 @@ func sandboxSessionPreviewCmd() *cobra.Command {
 				}
 				return nil
 			}
-			pid, err := requireProject(cmd.Context(), cl, cfg)
+			if err := checkIDScope(cmd, nil); err != nil {
+				return err
+			}
+			pid, err := projectForDeployment(cmd.Context(), cl, cfg, deployment)
 			if err != nil {
 				return err
 			}
