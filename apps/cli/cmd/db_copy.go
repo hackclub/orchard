@@ -14,6 +14,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const dbNoUndo = "If it has no backup storage, this can't be undone."
+
 func isPostgresURL(v string) bool {
 	return strings.HasPrefix(v, "postgres://") || strings.HasPrefix(v, "postgresql://")
 }
@@ -68,9 +70,11 @@ result, and exits 1 naming the tables that differ. Tables whose data was exclude
 out. Writes to the source during the copy cause differences, so stop the apps that write to
 it first.
 
---replace deletes everything in the target as part of the same transaction. Orchard takes a
-checkpoint first when the database has backup storage, and deletes nothing if that fails.
-It is refused while deletion protection is on.`,
+--replace deletes everything in the target as part of the same transaction. When the
+database has backup storage, Orchard first takes a checkpoint and waits up to 5 minutes for
+it to reach that storage. It deletes nothing if that fails, or if there is no completed
+backup to restore from. Without backup storage the delete can't be undone. It is refused
+while deletion protection is on.`,
 		Example: `  orchard db copy <source-dbid> <target-dbid> --verify-counts
   orchard db copy - <target-dbid> --exclude-table-data 'solid_queue_*' --wait < url.txt
   orchard db copy <source-dbid> <target-dbid> --replace --verify-counts --timeout 1h -y`,
@@ -81,7 +85,7 @@ It is refused while deletion protection is on.`,
 				return err
 			}
 			if replace {
-				if err := output.Confirm(fmt.Sprintf("copy into database %s: this DELETES everything in it first", args[1]), yesFlag); err != nil {
+				if err := output.Confirm(fmt.Sprintf("copy into database %s: this DELETES everything in it first. %s", args[1], dbNoUndo), yesFlag); err != nil {
 					return err
 				}
 			}
@@ -124,12 +128,15 @@ func dbResetCmd() *cobra.Command {
 		Long: `Delete every table, view, function, type and schema the database's role owns. The
 database, its password, settings, backups and extensions stay.
 
-Orchard takes a checkpoint first when the database has backup storage, so you can go back
-with ` + "`orchard db checkpoint restore <checkpointId>`" + `. If the checkpoint fails, nothing is
-deleted. It is refused while deletion protection is on. Stop the apps that use the database first: the reset fails if it can't lock the tables.`,
+When the database has backup storage, Orchard first takes a checkpoint and waits up to 5
+minutes for it to reach that storage, so you can go back with
+` + "`orchard db checkpoint restore <checkpointId>`" + `. It deletes nothing if that fails, or if there
+is no completed backup to restore from. Without backup storage the delete can't be undone.
+
+It is refused while deletion protection is on. Stop the apps that use the database first: the reset fails if it can't lock the tables.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := output.Confirm(fmt.Sprintf("reset database %s: this DELETES everything in it", args[0]), yesFlag); err != nil {
+			if err := output.Confirm(fmt.Sprintf("reset database %s: this DELETES everything in it. %s", args[0], dbNoUndo), yesFlag); err != nil {
 				return err
 			}
 			cl, _, err := client()
@@ -144,7 +151,7 @@ deleted. It is refused while deletion protection is on. Stop the apps that use t
 		},
 	}
 	c.Flags().BoolVar(&wait, "wait", true, "wait for the reset to finish; --wait=false returns at once")
-	c.Flags().DurationVar(&timeout, "timeout", 10*time.Minute, "give up waiting after this long (exit 8)")
+	c.Flags().DurationVar(&timeout, "timeout", 20*time.Minute, "give up waiting after this long (exit 8)")
 	return c
 }
 
