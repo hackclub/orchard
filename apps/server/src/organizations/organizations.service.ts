@@ -28,6 +28,7 @@ import {
 } from '../auth/permissions';
 import { MembershipCacheService } from '../auth/membership-cache.service';
 import { requestAuthStorage } from '../auth/request-context';
+import { newAppDefault } from '../projects/new-app-resources';
 import { TailscaleService } from '../tailscale/tailscale.service';
 import { InstanceSettingsService } from '../instance-settings/instance-settings.service';
 import { InstanceConfigService } from '../instance-config/instance-config.service';
@@ -606,6 +607,8 @@ export class OrganizationsService {
       backupR2SecretKey?: string | null;
       databasePublicIp?: string | null;
       postgresAutoUpdate?: boolean;
+      newAppCpuMilli?: number | null;
+      newAppMemoryBytes?: number | null;
     },
     userData?: any
   ) {
@@ -628,7 +631,11 @@ export class OrganizationsService {
         backupR2AccessKey: true,
         backupR2SecretKey: true,
         databasePublicIp: true,
-        postgresAutoUpdate: true
+        postgresAutoUpdate: true,
+        newAppCpuMilli: true,
+        newAppMemoryBytes: true,
+        cpuLimitMilli: true,
+        memoryLimitBytes: true
       }
     });
 
@@ -672,6 +679,16 @@ export class OrganizationsService {
         throw new BadRequestException('postgresAutoUpdate must be true or false');
       }
       updateData.postgresAutoUpdate = data.postgresAutoUpdate;
+    }
+    if (data.newAppCpuMilli !== undefined) {
+      updateData.newAppCpuMilli = newAppDefault('CPU', data.newAppCpuMilli, before?.cpuLimitMilli);
+    }
+    if (data.newAppMemoryBytes !== undefined) {
+      updateData.newAppMemoryBytes = newAppDefault(
+        'memory',
+        data.newAppMemoryBytes,
+        before?.memoryLimitBytes
+      );
     }
 
     const backupFields = [
@@ -745,7 +762,11 @@ export class OrganizationsService {
         if (secretFields.includes(f)) {
           meta[f] = ['***', '***'];
         } else {
-          meta[f] = [(before as any)[f] ?? null, (updateData as any)[f] ?? null];
+          const previous = (before as any)[f] ?? null;
+          meta[f] = [
+            typeof previous === 'bigint' ? Number(previous) : previous,
+            (updateData as any)[f] ?? null
+          ];
         }
       }
     }

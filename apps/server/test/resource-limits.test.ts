@@ -643,7 +643,8 @@ function adopter() {
         memoryRequestBytes: null,
         deployStrategy: 'rollingUpdate',
         imagePullPolicy: 'IfNotPresent',
-        buildStatus: 'succeeded'
+        buildStatus: 'succeeded',
+        project: { organization: { defaultPodCpuMilli: null, defaultPodMemoryBytes: null } }
       }),
       update: async (args: any) => updates.push(args)
     },

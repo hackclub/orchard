@@ -319,6 +319,9 @@ model Organization {
   defaultPodCpuMilli    Int?    @map("default_pod_cpu_milli")
   defaultPodMemoryBytes BigInt? @map("default_pod_memory_bytes")
 
+  newAppCpuMilli    Int?    @map("new_app_cpu_milli")
+  newAppMemoryBytes BigInt? @map("new_app_memory_bytes")
+
   // Default per-member resource allowance handed to new members (null = unlimited default).
   defaultMemberCpuMilli    Int?    @map("default_member_cpu_milli")
   defaultMemberMemoryBytes BigInt? @map("default_member_memory_bytes")
