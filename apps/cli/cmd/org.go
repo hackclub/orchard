@@ -25,6 +25,7 @@ func orgCmd() *cobra.Command {
 		orgAvatarCmd(),
 		orgBackupSettingsCmd(),
 		orgRegistryCmd(),
+		orgAppDefaultsCmd(),
 	)
 	return c
 }

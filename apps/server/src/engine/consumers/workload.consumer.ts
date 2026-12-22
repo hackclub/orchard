@@ -13,6 +13,7 @@ import {
   memoryLimitBytesFromResources
 } from '../../kubernetes/quantity';
 import { runsWithoutLimitsOnPurpose } from '../../kubernetes/resource-spec';
+import { podResourcesFor } from '../../kubernetes/presets';
 import { resolvePullPolicy } from '../../kubernetes/trusted-images';
 import { disruptionBudgetActive, readMinAvailable } from '../../kubernetes/disruption-budget';
 import { ApplyQueueService } from '../../apply/apply-queue.service';
@@ -274,7 +275,12 @@ export class WorkloadConsumer implements OnModuleDestroy {
         devices: true,
         buildStatus: true,
         name: true,
-        envObservedHash: true
+        envObservedHash: true,
+        project: {
+          select: {
+            organization: { select: { defaultPodCpuMilli: true, defaultPodMemoryBytes: true } }
+          }
+        }
       }
     });
     if (!row) return;
@@ -328,16 +334,17 @@ export class WorkloadConsumer implements OnModuleDestroy {
     // on purpose. Reading them back would pin the small no-limits requests and
     // hand them back as real limits the day limits are turned on again.
     if (!runsWithoutLimitsOnPurpose(dep.metadata?.annotations, container?.resources)) {
+      const wanted = podResourcesFor(row.image, row.project.organization, {
+        cpuRequestMilli: row.cpuRequestMilli,
+        memoryRequestBytes: row.memoryRequestBytes != null ? Number(row.memoryRequestBytes) : null
+      });
       const cpuMilli = cpuLimitMilliFromResources(container?.resources);
-      if (cpuMilli > 0 && cpuMilli !== row.cpuRequestMilli) {
+      if (cpuMilli > 0 && cpuMilli !== wanted.cpuMilli) {
         changes.cpuRequestMilli = cpuMilli;
         adopted.push(`cpu=${cpuMilli}m`);
       }
       const memoryBytes = memoryLimitBytesFromResources(container?.resources);
-      if (
-        memoryBytes > 0 &&
-        (row.memoryRequestBytes == null || BigInt(memoryBytes) !== row.memoryRequestBytes)
-      ) {
+      if (memoryBytes > 0 && memoryBytes !== wanted.memoryBytes) {
         changes.memoryRequestBytes = BigInt(memoryBytes);
         adopted.push(`memory=${memoryBytes}`);
       }

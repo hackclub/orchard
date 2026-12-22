@@ -526,11 +526,15 @@ export class ResourceMoveService {
       }
     }
 
-    const sizing = await this.quotas.resolvePodResources(destProject.id, {
-      cpuRequestMilli: deployment.cpuRequestMilli,
-      memoryRequestBytes:
-        deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
-    });
+    const sizing = await this.quotas.resolvePodResources(
+      destProject.id,
+      {
+        cpuRequestMilli: deployment.cpuRequestMilli,
+        memoryRequestBytes:
+          deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
+      },
+      deployment.image
+    );
     const replicas = deployment.stopped ? 0 : Math.max(1, deployment.replicas ?? 1);
     const quota = await this.checkDestinationQuota(
       deployment.project,
@@ -781,11 +785,15 @@ export class ResourceMoveService {
       const placementOverride = this.nodes.toPlacementOverride(
         deployment.placementOverride ?? null
       );
-      const podResources = await this.quotas.podSizing(destProject.id, {
-        cpuRequestMilli: deployment.cpuRequestMilli,
-        memoryRequestBytes:
-          deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
-      });
+      const podResources = await this.quotas.podSizing(
+        destProject.id,
+        {
+          cpuRequestMilli: deployment.cpuRequestMilli,
+          memoryRequestBytes:
+            deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
+        },
+        deployment.image
+      );
       const healthCheck = await this.deployments.loadHealthCheckOptions(deployment.id);
       const startArgs = await this.deployments.loadStartArgs(deployment.id);
       const imagePullSecrets = await this.registryCredentials.pullSecretsFor(

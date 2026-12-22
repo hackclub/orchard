@@ -139,10 +139,12 @@ orchard ui                                             interactive dashboard (TU
 
 ```
 orchard org         list | get | update | avatar set | delete |
-                    backup-settings get|set
+                    backup-settings get|set | registry list|set|remove |
+                    app-defaults get|set
 orchard project     list | get | create | update | delete | sync |
                     icon set | background set |
-                    member list|add|remove|set-role | invitation revoke
+                    member list|add|remove|set-role | invitation revoke |
+                    registry list|set|remove
 orchard env         list | get | create | delete | set-default |
                     vars get|set|unset | pull
 orchard deploy      list | get | create | delete | scale | restart | rebuild |
@@ -151,7 +153,8 @@ orchard deploy      list | get | create | delete | scale | restart | rebuild |
                     auto-deploy status|enable|disable |
                     webhook-token list|create|delete | github-deployments |
                     env get|set|unset | resources get|set | volumes get|set |
-                    strategy set | health-check set | build-root set
+                    strategy set | health-check set | build-root set |
+                    source set | image-update status|check|apply|auto
 orchard db          list | get | create | delete | connection | metrics |
                     logs | psql | extension list|install|uninstall |
                     settings get|set | public enable|disable |

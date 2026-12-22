@@ -215,6 +215,22 @@ export ORCHARD_PROJECT=my-app
 orchard deploy create --name web --github owner/repo#main --port 3000 --wait --timeout 15m
 ```
 
+Create an app fully set up. Everything goes in one request, so a rejected setting creates nothing:
+
+```sh
+orchard deploy create --name web --github owner/repo#main --port 3000 \
+  --memory 1Gi --cpu 500 --health-path /up --auto-deploy --wait
+```
+
+`--health-path` turns on readiness and liveness probes (not startup). Related settings:
+
+- `orchard org app-defaults set --memory 1Gi --cpu 500` sets the size of new apps that do not pass their own.
+- `orchard org registry set <registry>` shares a private registry login with every project; `orchard project registry set` covers one.
+- `orchard deploy source set <id> --branch <branch>` changes the build branch.
+- `orchard deploy image-update auto <id> on` follows an image tag.
+
+In `deploy get`, `cpuRequestMilli` and `memoryRequestBytes` are what was chosen (null when nothing was), and `effectiveCpuRequestMilli` and `effectiveMemoryRequestBytes` are what each pod gets (null when it has no limit).
+
 Ship a fix and branch on the result:
 
 ```sh

@@ -197,15 +197,17 @@ func deployResourcesGetCmd() *cobra.Command {
 			}
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(map[string]any{
-					"cpuRequestMilli":    dep["cpuRequestMilli"],
-					"memoryRequestBytes": dep["memoryRequestBytes"],
+					"cpuRequestMilli":             dep["cpuRequestMilli"],
+					"memoryRequestBytes":          dep["memoryRequestBytes"],
+					"effectiveCpuRequestMilli":    dep["effectiveCpuRequestMilli"],
+					"effectiveMemoryRequestBytes": dep["effectiveMemoryRequestBytes"],
 				})
 			}
-			cpu := pick(dep, "cpuRequestMilli")
+			cpu := deploySize(dep, "cpuRequestMilli", "effectiveCpuRequestMilli")
 			if cpu == "" {
 				cpu = "(organization default)"
 			}
-			mem := pick(dep, "memoryRequestBytes")
+			mem := deploySize(dep, "memoryRequestBytes", "effectiveMemoryRequestBytes")
 			if mem == "" {
 				mem = "(organization default)"
 			}
@@ -871,6 +873,60 @@ so follow up with "orchard deploy rebuild <id>" to make it live.`,
 	c.Flags().StringVar(&buildCmd, "build-cmd", "", "railpack: override the detected build command")
 	c.Flags().StringVar(&outputDir, "output-dir", "", "railpack: directory of built static files")
 	c.Flags().StringVar(&builder, "builder", "", "auto|fast|standard, force or block the fast VM builder")
+	return c
+}
+
+func deploySourceCmd() *cobra.Command {
+	c := &cobra.Command{
+		Use:   "source",
+		Short: "Manage the repository and branch a deployment builds from",
+	}
+	c.AddCommand(deploySourceSetCmd())
+	return c
+}
+
+func deploySourceSetCmd() *cobra.Command {
+	var branch, repo string
+	c := &cobra.Command{
+		Use:   "set <id>",
+		Short: "Change the branch a deployment builds, or move it to another repository",
+		Long: `Change the branch a deployment builds, or move it to another repository.
+
+With only --branch, the repository, build settings and auto-deploy stay as they
+are. With --repo, auto-deploy stays on only if the Orchard GitHub App covers the
+new repository.
+
+The change applies to the next build, so follow up with
+"orchard deploy rebuild <id>" to make it live.`,
+		Example: `  orchard deploy source set <id> --branch production
+  orchard deploy source set <id> --repo owner/new-repo --branch main`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cl, _, err := client()
+			if err != nil {
+				return err
+			}
+			body := map[string]any{"branch": branch}
+			if repo != "" {
+				body["repoUrl"] = repo
+			}
+			var raw map[string]any
+			if err := cl.Send(cmd.Context(), http.MethodPut, deployPath(args[0], "github-repo"), body, &raw); err != nil {
+				return err
+			}
+			output.Successf("%s now builds %s from the next build", args[0], branch)
+			if watched := pick(raw, "autoDeployBranch"); raw["autoDeployEnabled"] == true && watched != "" && watched != branch {
+				output.Warnf("auto-deploy still builds pushes to %s; to follow %s run: orchard deploy auto-deploy enable %s --branch %s", watched, branch, args[0], branch)
+			}
+			if fmtFlag() == output.FormatJSON {
+				return output.JSON(raw)
+			}
+			return nil
+		},
+	}
+	c.Flags().StringVar(&branch, "branch", "", "branch to build from (required)")
+	c.Flags().StringVar(&repo, "repo", "", "repository as owner/repo or an https URL (default: keep the current one)")
+	_ = c.MarkFlagRequired("branch")
 	return c
 }
 
