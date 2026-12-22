@@ -1171,9 +1171,10 @@ export class ResourceMoveService {
       );
 
       for (const name of new Set(deployment.ingresses.map((i) => i.name))) {
-        await attempt(`deleting ingress ${srcNs}/${name}`, () =>
-          this.k8sNetwork.deleteIngress(srcNs, name)
-        );
+        await attempt(`deleting ingress ${srcNs}/${name}`, async () => {
+          await this.k8sNetwork.deleteIngress(srcNs, name);
+          await this.ingress.clearFailedSync(srcNs, name);
+        });
       }
       if (ingressPlan.some((row) => row.tlsSecretName)) {
         void attempt('copying wildcard certificates', () =>
@@ -3002,6 +3003,7 @@ export class ResourceMoveService {
       await this.withRetries(async () => {
         if (siblingRows.length === 0) {
           await this.k8sNetwork.deleteIngress(srcNs, ing.name);
+          await this.ingress.clearFailedSync(srcNs, ing.name);
           return;
         }
         await this.ingress.recreateIngressesInNamespace(

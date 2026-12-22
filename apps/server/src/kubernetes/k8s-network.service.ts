@@ -1513,6 +1513,8 @@ export class K8sNetworkService implements OnModuleInit {
     }
 
     try {
+      const live = await networkingApi.readNamespacedIngress(name, namespace);
+      ingressBody.spec.ingressClassName = live.body.spec?.ingressClassName ?? ingressClassName;
       const response = await networkingApi.replaceNamespacedIngress(name, namespace, ingressBody);
       return response.body;
     } catch (error) {
