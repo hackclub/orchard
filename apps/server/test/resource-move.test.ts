@@ -7,6 +7,7 @@ import {
   findStaleDatabaseEnvDeployments
 } from '../src/projects/database-operations.service';
 import { SecretCryptoService } from '../src/crypto/secret-crypto.service';
+import { podResourcesFor } from '../src/kubernetes/presets';
 
 function makeCrypto() {
   const svc = new SecretCryptoService();
@@ -627,6 +628,42 @@ describe('ResourceMoveService — deployment move', () => {
     } finally {
       if (prevPull === undefined) delete process.env.DOCKER_REGISTRY_PULL;
       else process.env.DOCKER_REGISTRY_PULL = prevPull;
+    }
+  });
+
+  it('keeps the size of the app instead of taking the organization size for new apps', async () => {
+    const GiB = 1024 * 1024 * 1024;
+    const organization = {
+      defaultPodCpuMilli: null,
+      defaultPodMemoryBytes: null,
+      newAppCpuMilli: 4000,
+      newAppMemoryBytes: BigInt(8 * GiB)
+    };
+    for (const [deployment, expected] of [
+      [{}, { cpuMilli: 500, memoryBytes: GiB }],
+      [
+        { cpuRequestMilli: null, memoryRequestBytes: null },
+        { cpuMilli: 100, memoryBytes: GiB / 8 }
+      ],
+      [
+        { image: 'redis:7', cpuRequestMilli: null, memoryRequestBytes: null },
+        { cpuMilli: 500, memoryBytes: GiB }
+      ]
+    ] as const) {
+      const h = makeMoveHarness({ deployment });
+      Object.assign(h.destProject.organization, organization);
+      (h.svc as any).quotas.podSizing = async (_project: string, size: any, image: any) =>
+        podResourcesFor(image, organization, size);
+      const update = (h.svc as any).prisma.deployment.update;
+      const rows: any[] = [];
+      (h.svc as any).prisma.deployment.update = async (args: any) => {
+        rows.push(args.data);
+        return update(args);
+      };
+      await h.svc.moveDeployment('dep-1', { destinationProjectId: h.destProject.id }, 'clerk-1');
+      assert.deepEqual(h.createdDeployments[0].resources, expected);
+      assert.equal(rows.length, 1);
+      assert.equal('cpuRequestMilli' in rows[0] || 'memoryRequestBytes' in rows[0], false);
     }
   });
 

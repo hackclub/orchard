@@ -309,6 +309,22 @@ const imageUpdateStatus = z.object({
   updatedAt: z.string().nullable().describe('When the image was last pulled again.')
 });
 
+const healthCheckInput = {
+  healthCheckPath: z
+    .string()
+    .nullish()
+    .describe(
+      "HTTP path to check, such as /healthz. Turns on the readiness and liveness probes and replaces the Dockerfile's HEALTHCHECK."
+    ),
+  healthCheckPort: z
+    .number()
+    .int()
+    .min(1)
+    .max(65535)
+    .nullish()
+    .describe('Port for healthCheckPath. Omit to use the port the app listens on.')
+};
+
 const deploymentBase = z
   .object({
     id: z.string(),
@@ -322,6 +338,20 @@ const deploymentBase = z
     cpuRequestMilli: z.number().nullable().optional(),
     // BigInt column, serializes as a string
     memoryRequestBytes: bigIntString.nullable().optional(),
+    effectiveCpuRequestMilli: z
+      .number()
+      .nullable()
+      .optional()
+      .describe(
+        'What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.'
+      ),
+    effectiveMemoryRequestBytes: z
+      .number()
+      .nullable()
+      .optional()
+      .describe(
+        'What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.'
+      ),
     status: z.string(),
     buildStatus: z.string(),
     buildStep: z.string().nullable().optional(),
@@ -727,6 +757,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       volumes: z.array(volumeInput).optional(),
       cpuRequestMilli: z.number().int().nullable().optional(),
       memoryRequestBytes: z.number().int().nullable().optional(),
+      ...healthCheckInput,
       imagePullPolicy: z
         .enum(['Always', 'IfNotPresent'])
         .nullish()
@@ -782,7 +813,14 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       exposePublic: z.boolean().optional(),
       volumes: z.array(volumeInput).optional(),
       cpuRequestMilli: z.number().int().nullable().optional(),
-      memoryRequestBytes: z.number().int().nullable().optional()
+      memoryRequestBytes: z.number().int().nullable().optional(),
+      ...healthCheckInput,
+      autoDeployEnabled: z
+        .boolean()
+        .optional()
+        .describe(
+          'Rebuild on every push to the branch. Omit to turn it on when the GitHub App covers the repository. true is refused when it does not.'
+        )
     }),
     response: deploymentWithRelations
   },
