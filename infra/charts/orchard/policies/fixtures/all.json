@@ -493,6 +493,76 @@
  },
  {
   "expect": "allow",
+  "name": "benign/ingress-legacy-class-update",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "Ingress",
+   "metadata": {
+    "name": "legacy",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingressClassName": "cilium",
+    "rules": [
+     {
+      "host": "new.example.com",
+      "http": {
+       "paths": [
+        {
+         "backend": {
+          "service": {
+           "name": "app",
+           "port": {
+            "number": 80
+           }
+          }
+         },
+         "path": "/",
+         "pathType": "Prefix"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "oldObject": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "Ingress",
+   "metadata": {
+    "name": "legacy",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingressClassName": "cilium",
+    "rules": [
+     {
+      "host": "old.example.com",
+      "http": {
+       "paths": [
+        {
+         "backend": {
+          "service": {
+           "name": "app",
+           "port": {
+            "number": 80
+           }
+          }
+         },
+         "path": "/",
+         "pathType": "Prefix"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "operation": "UPDATE",
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "expect": "allow",
   "name": "benign/ingress-wildcard-host",
   "object": {
    "apiVersion": "networking.k8s.io/v1",
@@ -2991,6 +3061,77 @@
     ]
    }
   },
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "denied-by": "ingress class",
+  "expect": "deny",
+  "name": "hostile/ingress-class-change",
+  "object": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "Ingress",
+   "metadata": {
+    "name": "legacy",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingressClassName": "other",
+    "rules": [
+     {
+      "host": "app.example.com",
+      "http": {
+       "paths": [
+        {
+         "backend": {
+          "service": {
+           "name": "app",
+           "port": {
+            "number": 80
+           }
+          }
+         },
+         "path": "/",
+         "pathType": "Prefix"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "oldObject": {
+   "apiVersion": "networking.k8s.io/v1",
+   "kind": "Ingress",
+   "metadata": {
+    "name": "legacy",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "ingressClassName": "haproxy",
+    "rules": [
+     {
+      "host": "app.example.com",
+      "http": {
+       "paths": [
+        {
+         "backend": {
+          "service": {
+           "name": "app",
+           "port": {
+            "number": 80
+           }
+          }
+         },
+         "path": "/",
+         "pathType": "Prefix"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "operation": "UPDATE",
   "user": "system:serviceaccount:orchard:orchard-server"
  },
  {

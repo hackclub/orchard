@@ -241,7 +241,9 @@ spec:
     - message: "only the Orchard ingress class may be used"
       expression: >-
         variables.class == '' ||
-        ((!has(object.spec.ingressClassName) || object.spec.ingressClassName == variables.class) &&
+        ((!has(object.spec.ingressClassName) || object.spec.ingressClassName == variables.class ||
+          (oldObject != null && has(oldObject.spec.ingressClassName) &&
+            oldObject.spec.ingressClassName == object.spec.ingressClassName)) &&
          (!('kubernetes.io/ingress.class' in variables.ann) || variables.ann['kubernetes.io/ingress.class'] == variables.class))
     - message: "annotation not in the Orchard allow-list (no haproxy.org/*, nginx.ingress.kubernetes.io/*, traefik.*, cert-manager.io/issuer, ...)"
       expression: >-
