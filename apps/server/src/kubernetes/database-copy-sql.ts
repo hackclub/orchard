@@ -221,7 +221,7 @@ BEGIN
       CROSS JOIN LATERAL pg_catalog.unnest(e.extconfig) AS config(rel)
       JOIN pg_catalog.pg_class c ON c.oid = config.rel
       JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-     WHERE c.relkind IN ('r', 'S')
+     WHERE c.relkind IN ('r', 'S') AND e.extname IN ('postgis', 'postgis_topology')
   LOOP
     EXECUTE pg_catalog.format(
       CASE WHEN r.relkind = 'S'
@@ -323,7 +323,7 @@ BEGIN
     FROM pg_catalog.pg_largeobject_metadata o
    WHERE pg_catalog.pg_has_role(o.lomowner, 'USAGE')
   UNION ALL
-  SELECT 3, format('DELETE FROM %I.%I %s', n.nspname, c.relname, e.extcondition[config.position])
+  SELECT 1000 - config.position, format('DELETE FROM %I.%I %s', n.nspname, c.relname, e.extcondition[config.position])
     FROM pg_catalog.pg_extension e
     CROSS JOIN LATERAL pg_catalog.unnest(e.extconfig) WITH ORDINALITY AS config(rel, position)
     JOIN pg_catalog.pg_class c ON c.oid = config.rel AND c.relkind = 'r'
@@ -336,8 +336,24 @@ BEGIN
 END
 $wipe$;`.trim();
 
-export function resetSql(owner: string): string {
-  return `SET SESSION AUTHORIZATION ${identifier(owner)};\n${WIPE_SQL}`;
+export function resetSql(deadline: Date): string {
+  return `
+SET search_path = pg_catalog, pg_temp;
+BEGIN;
+SET LOCAL idle_in_transaction_session_timeout = '30s';
+DO $limit$
+DECLARE
+  remaining bigint := ceil(extract(epoch FROM to_timestamp(${deadline.getTime() / 1000}) - clock_timestamp()) * 1000);
+BEGIN
+  IF remaining <= 0 THEN
+    RAISE EXCEPTION 'the reset started after its deadline';
+  END IF;
+  PERFORM set_config('statement_timeout', remaining::text, true);
+END
+$limit$;
+${WIPE_SQL}
+COMMIT;
+`.trimStart();
 }
 
 export function countSql(excluded: { schema: string; name: string }[]): string {

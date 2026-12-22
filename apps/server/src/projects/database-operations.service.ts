@@ -1840,9 +1840,10 @@ export class DatabaseOperationsService {
     const src = op.source as unknown as OperationSource;
     this.logger.warn(`operation ${op.id} (${op.kind}) failed: ${message}`);
     if (op.kind === 'copy' || op.kind === 'reset') {
-      if (op.kind === 'copy') await (await this.copies()).cleanUp(op);
-      await this.prisma.databaseOperation.update({
-        where: { id: op.id },
+      const copies = await this.copies();
+      await copies.cleanUp(op);
+      await this.prisma.databaseOperation.updateMany({
+        where: { id: op.id, status: { in: ACTIVE } },
         data: {
           status: 'failed',
           phase: 'done',
@@ -1850,6 +1851,7 @@ export class DatabaseOperationsService {
           finishedAt: new Date()
         }
       });
+      await copies.cleanUp(op);
       return;
     }
     if (op.kind === 'upgrade' && !op.phase.startsWith('rehearsal_') && op.phase !== 'queued') {

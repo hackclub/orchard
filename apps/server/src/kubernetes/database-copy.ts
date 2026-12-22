@@ -1,13 +1,14 @@
 import { randomBytes } from 'crypto';
 import type * as k8s from '@kubernetes/client-node';
 import { DDL_GUARD_SCHEMA } from './cnpg-checkpoint';
-import { countSql, qualified, WIPE_SQL } from './database-copy-sql';
+import { countSql, qualified, resetSql, WIPE_SQL } from './database-copy-sql';
 import { databaseSourcePolicy } from './security-policies';
 import { hardenedSecurityContext } from './trusted-images';
 
 export const COPY_LABEL = 'orchard.my/database-copy';
 export const COPY_CONTAINER = 'copy';
 export const COPY_DEADLINE_SECONDS = 6 * 3600;
+export const RESET_DEADLINE_SECONDS = 600;
 
 const APP_NAME = 'orchard-database-copy';
 const POSTGRES_UID = 26;
@@ -24,7 +25,7 @@ export interface CopyConnection {
   sslMode?: string;
 }
 
-export const COPY_SCRIPT = `
+const SCRIPT_START = `
 set -euo pipefail
 umask 077
 export LC_ALL=C PGCONNECT_TIMEOUT=15 PGAPPNAME=${MARK}
@@ -33,12 +34,6 @@ cd "\${COPY_WORK:-/tmp}"
 exec 3>&1
 : > source.err
 : > target.err
-
-from_source() {
-  PGHOST="$SOURCE_HOST" PGHOSTADDR="$SOURCE_HOSTADDR" PGPORT="$SOURCE_PORT" PGUSER="$SOURCE_USER" \\
-    PGPASSWORD="$SOURCE_PASSWORD" PGDATABASE="$SOURCE_DATABASE" PGSSLMODE="$SOURCE_SSLMODE" \\
-    PGSSLROOTCERT="$SOURCE_SSLROOTCERT" "$@"
-}
 
 to_target() {
   PGHOST="$TARGET_HOST" PGPORT="$TARGET_PORT" PGUSER="$TARGET_USER" PGPASSWORD="$TARGET_PASSWORD" \\
@@ -51,6 +46,24 @@ reason() {
   { grep -vE 'Broken pipe|could not write' "$1" || true; } |
     { grep -m1 -E 'ERROR|FATAL|error:' || true; } |
     sed -E 's/^psql:[^ ]*: //' | tr -d '\\r\\n' | cut -c1-900
+}
+`.trimStart();
+
+export const RESET_SCRIPT = `${SCRIPT_START}
+to_target psql --no-psqlrc --quiet --set ON_ERROR_STOP=1 --set VERBOSITY=terse \\
+  --file="$files/wipe" > /dev/null 2> target.err || {
+  say "error $(reason target.err)"
+  exit 1
+}
+say "committed"
+say "done"
+`;
+
+export const COPY_SCRIPT = `${SCRIPT_START}
+from_source() {
+  PGHOST="$SOURCE_HOST" PGHOSTADDR="$SOURCE_HOSTADDR" PGPORT="$SOURCE_PORT" PGUSER="$SOURCE_USER" \\
+    PGPASSWORD="$SOURCE_PASSWORD" PGDATABASE="$SOURCE_DATABASE" PGSSLMODE="$SOURCE_SSLMODE" \\
+    PGSSLROOTCERT="$SOURCE_SSLROOTCERT" "$@"
 }
 
 fail() {
@@ -107,7 +120,7 @@ if [ "$COPY_VERIFY" = 1 ]; then
   while IFS= read -r line; do say "target $line"; done < <(head -n 500 target.only)
 fi
 say "done"
-`.trimStart();
+`;
 
 export function copyJobName(): string {
   return `db-copy-${randomBytes(6).toString('hex')}`;
@@ -132,15 +145,8 @@ export function copySecret(input: {
   name: string;
   namespace: string;
   owner: { name: string; uid: string };
-  source: CopyConnection;
-  target: CopyConnection;
-  excluded: { schema: string; name: string }[];
-  extensionSchemas: string[];
-  replace: boolean;
-  verify: boolean;
+  data: Record<string, string>;
 }): k8s.V1Secret {
-  const { source, target } = input;
-  const verifies = source.sslMode === 'verify-ca' || source.sslMode === 'verify-full';
   return {
     apiVersion: 'v1',
     kind: 'Secret',
@@ -159,27 +165,55 @@ export function copySecret(input: {
         }
       ]
     },
-    stringData: {
-      SOURCE_HOST: source.host,
-      SOURCE_HOSTADDR: source.hostAddr ?? '',
-      SOURCE_PORT: String(source.port),
-      SOURCE_USER: source.user,
-      SOURCE_PASSWORD: source.password,
-      SOURCE_DATABASE: source.database,
-      SOURCE_SSLMODE: verifies ? 'verify-full' : source.sslMode || 'prefer',
-      SOURCE_SSLROOTCERT: verifies ? 'system' : '',
-      TARGET_HOST: target.host,
-      TARGET_PORT: String(target.port),
-      TARGET_USER: target.user,
-      TARGET_PASSWORD: target.password,
-      TARGET_DATABASE: target.database,
-      COPY_VERIFY: input.verify ? '1' : '0',
-      ...copyFiles(input)
-    }
+    stringData: input.data
   };
 }
 
-const FILE_KEYS = ['run', 'exclude', 'schemas', 'wipe', 'count'];
+function targetData(target: CopyConnection): Record<string, string> {
+  return {
+    TARGET_HOST: target.host,
+    TARGET_PORT: String(target.port),
+    TARGET_USER: target.user,
+    TARGET_PASSWORD: target.password,
+    TARGET_DATABASE: target.database
+  };
+}
+
+export function copyData(input: {
+  source: CopyConnection;
+  target: CopyConnection;
+  excluded: { schema: string; name: string }[];
+  extensionSchemas: string[];
+  replace: boolean;
+  verify: boolean;
+}): Record<string, string> {
+  const { source } = input;
+  const verifies = source.sslMode === 'verify-ca' || source.sslMode === 'verify-full';
+  return {
+    SOURCE_HOST: source.host,
+    SOURCE_HOSTADDR: source.hostAddr ?? '',
+    SOURCE_PORT: String(source.port),
+    SOURCE_USER: source.user,
+    SOURCE_PASSWORD: source.password,
+    SOURCE_DATABASE: source.database,
+    SOURCE_SSLMODE: verifies ? 'verify-full' : source.sslMode || 'prefer',
+    SOURCE_SSLROOTCERT: verifies ? 'system' : '',
+    ...targetData(input.target),
+    COPY_VERIFY: input.verify ? '1' : '0',
+    ...copyFiles(input)
+  };
+}
+
+export function resetData(input: {
+  target: CopyConnection;
+  deadline: Date;
+}): Record<string, string> {
+  return {
+    ...targetData(input.target),
+    run: RESET_SCRIPT,
+    wipe: resetSql(input.deadline)
+  };
+}
 
 export function copyFiles(input: {
   excluded: { schema: string; name: string }[];
@@ -196,7 +230,15 @@ export function copyFiles(input: {
   };
 }
 
-const ENV_KEYS = [
+const TARGET_KEYS = [
+  'TARGET_HOST',
+  'TARGET_PORT',
+  'TARGET_USER',
+  'TARGET_PASSWORD',
+  'TARGET_DATABASE'
+];
+
+const SOURCE_KEYS = [
   'SOURCE_HOST',
   'SOURCE_HOSTADDR',
   'SOURCE_PORT',
@@ -204,21 +246,30 @@ const ENV_KEYS = [
   'SOURCE_PASSWORD',
   'SOURCE_DATABASE',
   'SOURCE_SSLMODE',
-  'SOURCE_SSLROOTCERT',
-  'TARGET_HOST',
-  'TARGET_PORT',
-  'TARGET_USER',
-  'TARGET_PASSWORD',
-  'TARGET_DATABASE',
-  'COPY_VERIFY'
+  'SOURCE_SSLROOTCERT'
 ];
+
+const PROFILES = {
+  copy: {
+    env: [...SOURCE_KEYS, ...TARGET_KEYS, 'COPY_VERIFY'],
+    files: ['run', 'exclude', 'schemas', 'wipe', 'count'],
+    deadlineSeconds: COPY_DEADLINE_SECONDS
+  },
+  reset: {
+    env: TARGET_KEYS,
+    files: ['run', 'wipe'],
+    deadlineSeconds: RESET_DEADLINE_SECONDS
+  }
+};
 
 export function copyPod(input: {
   name: string;
   namespace: string;
   image: string;
   runtimeClassName?: string;
+  kind: keyof typeof PROFILES;
 }): k8s.V1Pod {
+  const profile = PROFILES[input.kind];
   const security = hardenedSecurityContext();
   return {
     apiVersion: 'v1',
@@ -233,7 +284,7 @@ export function copyPod(input: {
       restartPolicy: 'Never',
       automountServiceAccountToken: false,
       enableServiceLinks: false,
-      activeDeadlineSeconds: COPY_DEADLINE_SECONDS,
+      activeDeadlineSeconds: profile.deadlineSeconds,
       terminationGracePeriodSeconds: 1,
       securityContext: {
         runAsNonRoot: true,
@@ -249,7 +300,7 @@ export function copyPod(input: {
           command: ['bash', '/copy/run'],
           env: [
             { name: 'HOME', value: '/tmp' },
-            ...ENV_KEYS.map((key) => ({
+            ...profile.env.map((key) => ({
               name: key,
               valueFrom: { secretKeyRef: { name: input.name, key } }
             }))
@@ -275,7 +326,7 @@ export function copyPod(input: {
           name: 'copy',
           secret: {
             secretName: input.name,
-            items: FILE_KEYS.map((key) => ({ key, path: key }))
+            items: profile.files.map((key) => ({ key, path: key }))
           }
         },
         { name: 'tmp', emptyDir: { sizeLimit: '512Mi' } }

@@ -23,13 +23,17 @@ import {
   walArchived,
   type CheckpointKind
 } from '../kubernetes/cnpg-checkpoint';
-import { RETENTION_POLICY } from '../kubernetes/cnpg-recovery';
+import { backupBefore, RETENTION_POLICY } from '../kubernetes/cnpg-recovery';
 import { hasBackupRoute } from '../instance-config/object-storage';
 
 const RETENTION_MS = Number.parseInt(RETENTION_POLICY, 10) * 24 * 60 * 60 * 1000;
 const DURABLE_GIVE_UP_MS = 30 * 60 * 1000;
 const PARALLEL = 8;
 const BEFORE_TIMEOUT_MS = 8000;
+const ARCHIVE_POLL_MS = 3000;
+const NEWEST_LSN = 'FFFFFFFF/FFFFFFFF';
+const NOT_ARCHIVED =
+  "The checkpoint didn't reach the backup store in time. Check that the database's backups work, then try again.";
 
 export interface CheckpointRequest {
   label?: string;
@@ -145,7 +149,124 @@ export class DatabaseCheckpointsService {
     }
   }
 
-  async backupRouteFor(databaseId: string): Promise<boolean> {
+  protected readonly archiveWaitMs: number = 5 * 60 * 1000;
+
+  protected pause(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async beforeDelete(
+    databaseId: string,
+    reason: string,
+    createdBy?: string | null
+  ): Promise<DatabaseCheckpoint | null> {
+    if (!(await this.backupRouteFor(databaseId))) return null;
+    const deadline = Date.now() + this.archiveWaitMs;
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new BadRequestException(NOT_ARCHIVED)), this.archiveWaitMs);
+    });
+    try {
+      return await Promise.race([
+        this.durableCheckpoint(databaseId, reason, createdBy, deadline),
+        late
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async durableCheckpoint(
+    databaseId: string,
+    reason: string,
+    createdBy: string | null | undefined,
+    deadline: number
+  ): Promise<DatabaseCheckpoint> {
+    await this.requireBaseBackup(databaseId);
+    const checkpoint = await this.createOne(
+      databaseId,
+      { kind: 'pre_op', label: `Before ${reason}`, createdBy },
+      null
+    );
+    const { lsn, walFile } = checkpoint;
+    if (checkpoint.status === 'failed' || !lsn || !walFile) {
+      throw new BadRequestException(
+        "Orchard couldn't take a checkpoint. Check that the database's backups work, then try again."
+      );
+    }
+    await this.requireBaseBackup(databaseId, lsn);
+    while (Date.now() < deadline) {
+      const last = await this.lastArchivedWal(databaseId);
+      if (last && last.slice(0, 8) === walFile.slice(0, 8) && walArchived(last, walFile)) {
+        return this.prisma.databaseCheckpoint.update({
+          where: { id: checkpoint.id },
+          data: { status: 'durable', durableAt: new Date(), error: null }
+        });
+      }
+      await this.pause(ARCHIVE_POLL_MS);
+    }
+    throw new BadRequestException(NOT_ARCHIVED);
+  }
+
+  async requireBaseBackup(databaseId: string, lsn: string = NEWEST_LSN): Promise<void> {
+    if (!(await this.backupRouteFor(databaseId))) return;
+    const [db, backups, replacements] = await Promise.all([
+      this.prisma.database.findUnique({
+        where: { id: databaseId },
+        select: { backupServerName: true, clusterName: true }
+      }),
+      this.prisma.databaseBackup.findMany({
+        where: { databaseId, status: 'completed' },
+        select: {
+          barmanId: true,
+          status: true,
+          endLsn: true,
+          completedAt: true,
+          serverName: true,
+          startedAt: true,
+          createdAt: true
+        }
+      }),
+      this.prisma.databaseOperation.findMany({
+        where: {
+          databaseId,
+          kind: { in: ['restore', 'move', 'upgrade'] },
+          status: 'succeeded',
+          OR: [{ mode: null }, { mode: { not: 'fork' } }]
+        },
+        select: { kind: true, finishedAt: true, result: true }
+      })
+    ]);
+    const id = backupBefore(backups, lsn);
+    const base = id ? backups.find((b) => b.barmanId === id) : undefined;
+    const server = db?.backupServerName || db?.clusterName;
+    const current = base?.serverName
+      ? base.serverName === server
+      : base && (base.startedAt ?? base.createdAt).getTime() >= lastReplacedAt(replacements);
+    if (!current) {
+      throw new BadRequestException(
+        `There is no completed backup to restore this database from, so the delete couldn't be undone. Take one with \`orchard db backup create ${databaseId} --wait\`, then try again.`
+      );
+    }
+  }
+
+  private async lastArchivedWal(databaseId: string): Promise<string | null> {
+    const db = await this.prisma.database.findUnique({
+      where: { id: databaseId },
+      select: { namespace: true, clusterName: true }
+    });
+    if (!db?.namespace || !db.clusterName) return null;
+    const out = await this.k8sCnpg.runPsqlInCnpg(
+      db.namespace,
+      db.clusterName,
+      'postgres',
+      LAST_ARCHIVED_WAL_SQL,
+      { tuplesOnly: true }
+    );
+    return out.success ? out.stdout.trim() : null;
+  }
+
+  private async backupRouteFor(databaseId: string): Promise<boolean> {
     const db = await this.prisma.database.findUnique({
       where: { id: databaseId },
       select: { project: { select: { organization: { select: BACKUP_STORAGE_SELECT } } } }
@@ -286,22 +407,8 @@ export class DatabaseCheckpointsService {
     const byDb = new Map<string, typeof pending>();
     for (const cp of pending) byDb.set(cp.databaseId, [...(byDb.get(cp.databaseId) ?? []), cp]);
     await inBatches([...byDb.entries()], PARALLEL, async ([databaseId, cps]) => {
-      const db = await this.prisma.database.findUnique({
-        where: { id: databaseId },
-        select: { namespace: true, clusterName: true }
-      });
-      if (!db?.namespace || !db.clusterName) return;
-      const out = await this.k8sCnpg.runPsqlInCnpg(
-        db.namespace,
-        db.clusterName,
-        'postgres',
-        LAST_ARCHIVED_WAL_SQL,
-        {
-          tuplesOnly: true
-        }
-      );
-      if (!out.success) return;
-      const last = out.stdout.trim();
+      const last = await this.lastArchivedWal(databaseId);
+      if (last === null) return;
       for (const cp of cps) {
         if (walArchived(last, cp.walFile!)) {
           await this.prisma.databaseCheckpoint.update({
@@ -360,7 +467,8 @@ export class DatabaseCheckpointsService {
       d.namespace!,
       d.clusterName!,
       d.dbName,
-      install ? ddlGuardInstallSql() : ddlGuardRemoveSql()
+      install ? ddlGuardInstallSql() : ddlGuardRemoveSql(),
+      { catalogOnly: true }
     );
     if (!out.success) {
       this.guardRetryAt.set(d.id, Date.now() + GUARD_RETRY_MS);
@@ -447,6 +555,21 @@ export class DatabaseCheckpointsService {
       this.guardSeq.set(guardSeqKey(d), Math.max(...rows.map((r) => r.seq)));
     }).catch((e) => this.logger.warn(`drop guard ingest failed: ${k8sErrorMessage(e)}`));
   }
+}
+
+function lastReplacedAt(
+  operations: { kind: string; finishedAt: Date | null; result: Prisma.JsonValue }[]
+): number {
+  return Math.max(
+    0,
+    ...operations.map((op) => {
+      const result = (op.result ?? {}) as { upgradeStartedAt?: string; undone?: string };
+      const finished = op.finishedAt?.getTime() ?? 0;
+      const replaced =
+        op.kind === 'upgrade' ? Date.parse(result.upgradeStartedAt ?? '') || finished : finished;
+      return Math.max(replaced, Date.parse(result.undone ?? '') || 0);
+    })
+  );
 }
 
 function guardSeqKey(d: { id: string; clusterName: string | null }): string {

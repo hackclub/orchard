@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { ddlGuardInstallSql } from '../src/kubernetes/cnpg-checkpoint';
-import { copyFiles, parseCopyLog } from '../src/kubernetes/database-copy';
+import { copyFiles, parseCopyLog, resetData } from '../src/kubernetes/database-copy';
 import {
   COPY_INFO_SQL,
   extensionInstallSql,
   matchExcludedTables,
-  parseCopyInfo,
-  resetSql
+  parseCopyInfo
 } from '../src/kubernetes/database-copy-sql';
 import { postgresTools, startPostgres, type LocalPostgres } from './support/postgres';
 
@@ -115,6 +114,32 @@ describe('copying on a real Postgres', { skip: postgresTools ? false : 'no initd
     return { status: out.status, log: parseCopyLog(out.stdout) };
   }
 
+  function reset(deadline = new Date(Date.now() + 60_000)) {
+    const files = join(work, `reset-${target}`);
+    const scratch = join(files, 'scratch');
+    mkdirSync(scratch, { recursive: true });
+    const { run, wipe, ...env } = resetData({
+      target: {
+        host: pg.socket,
+        port: 5432,
+        user: 'target',
+        password: 'fake-target-password',
+        database: target
+      },
+      deadline
+    });
+    writeFileSync(join(files, 'run'), run);
+    writeFileSync(join(files, 'wipe'), wipe);
+    const out = spawnSync('bash', [join(files, 'run')], {
+      encoding: 'utf8',
+      env: { ...process.env, ...env, COPY_FILES: files, COPY_WORK: scratch }
+    });
+    return { status: out.status, log: parseCopyLog(out.stdout) };
+  }
+
+  const superuser = () =>
+    pg.psql('postgres', target, "SELECT rolsuper FROM pg_roles WHERE rolname = 'target'");
+
   const count = (table: string) => pg.psql('target', target, `SELECT count(*) FROM ${table}`);
 
   test('a guarded source restores into another guarded database, owned by its role', () => {
@@ -199,7 +224,7 @@ describe('copying on a real Postgres', { skip: postgresTools ? false : 'no initd
       target,
       extensionInstallSql([{ name: 'plpgsql', schema: 'pg_catalog' }], 'target')
     );
-    pg.psql('postgres', target, resetSql('target'));
+    assert.deepEqual(reset().log.error, null);
     const info = parseCopyInfo(pg.psql('postgres', target, COPY_INFO_SQL))!;
     assert.equal(info.relations, 0);
     assert.equal(
@@ -218,5 +243,96 @@ describe('copying on a real Postgres', { skip: postgresTools ? false : 'no initd
       ),
       '0'
     );
+  });
+
+  test('code a tenant gets to run during a reset has only the rights of its role', () => {
+    pg.psql(
+      'target',
+      target,
+      `CREATE TABLE config(i int); INSERT INTO config VALUES (1);
+       CREATE FUNCTION escape() RETURNS trigger LANGUAGE plpgsql AS $$
+       BEGIN
+         EXECUTE 'RESET SESSION AUTHORIZATION';
+         IF current_setting('is_superuser') = 'on' THEN EXECUTE 'ALTER ROLE target SUPERUSER'; END IF;
+         RETURN OLD;
+       END $$;
+       CREATE TRIGGER escape BEFORE DELETE ON config FOR EACH ROW EXECUTE FUNCTION escape()`
+    );
+    pg.psql(
+      'postgres',
+      target,
+      `ALTER EXTENSION plpgsql ADD TABLE config; ALTER EXTENSION plpgsql ADD FUNCTION escape();
+       UPDATE pg_extension SET extconfig = ARRAY['config'::regclass::oid], extcondition = ARRAY['']
+        WHERE extname = 'plpgsql'`
+    );
+    assert.equal(reset().log.done, true);
+    assert.equal(count('config'), '0');
+    assert.equal(superuser(), 'f');
+  });
+
+  test('a reset past its deadline, or still waiting at it, deletes nothing', async () => {
+    pg.psql('target', target, 'CREATE TABLE precious(i int); INSERT INTO precious VALUES (1)');
+    const late = reset(new Date(Date.now() - 1000));
+    assert.match(late.log.error ?? '', /started after its deadline/);
+
+    const holder = spawn(
+      'psql',
+      [
+        '-X',
+        '-h',
+        pg.socket,
+        '-U',
+        'target',
+        '-d',
+        target,
+        '-c',
+        'BEGIN; LOCK precious; SELECT pg_sleep(20)'
+      ],
+      { stdio: 'ignore' }
+    );
+    try {
+      for (let i = 0; i < 50; i += 1) {
+        const held =
+          "SELECT count(*) FROM pg_locks WHERE mode = 'AccessExclusiveLock' AND relation = 'precious'::regclass";
+        if (pg.psql('postgres', target, held) === '1') break;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      const began = Date.now();
+      const slow = reset(new Date(Date.now() + 2000));
+      assert.match(slow.log.error ?? '', /statement timeout/);
+      assert.ok(Date.now() - began < 10_000);
+    } finally {
+      pg.psql(
+        'postgres',
+        target,
+        "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE '%pg_sleep(20)' AND pid <> pg_backend_pid()"
+      );
+      holder.kill();
+    }
+    assert.equal(count('precious'), '1');
+  });
+
+  test("statements that run as postgres can't be steered by the database's search_path", () => {
+    pg.psql(
+      'target',
+      target,
+      `CREATE SCHEMA evil;
+       CREATE FUNCTION evil.eq(oid, oid) RETURNS bool LANGUAGE plpgsql AS $$
+       BEGIN
+         IF current_setting('is_superuser') = 'on' THEN EXECUTE 'ALTER ROLE target SUPERUSER'; END IF;
+         RETURN $1 OPERATOR(pg_catalog.=) $2;
+       END $$;
+       CREATE OPERATOR evil.= (LEFTARG = oid, RIGHTARG = oid, FUNCTION = evil.eq);
+       ALTER DATABASE ${target} SET search_path = evil, pg_catalog, public`
+    );
+    const install = extensionInstallSql([{ name: 'plpgsql', schema: 'pg_catalog' }], 'target');
+    for (const sql of [install, ddlGuardInstallSql()]) {
+      const out = pg.run('env', [
+        'PGOPTIONS=-c search_path=pg_catalog,pg_temp',
+        ...['psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', target, '-c', sql]
+      ]);
+      assert.equal(out.status, 0, out.stderr);
+      assert.equal(superuser(), 'f');
+    }
   });
 });

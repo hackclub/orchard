@@ -10,12 +10,15 @@ import {
   COPY_CONTAINER,
   COPY_DEADLINE_SECONDS,
   COPY_LABEL,
+  copyData,
   copyJobName,
   copyPod,
   copySecret,
   copySourcePolicy,
   driftSummary,
   parseCopyLog,
+  RESET_DEADLINE_SECONDS,
+  resetData,
   type CopyConnection
 } from '../kubernetes/database-copy';
 import {
@@ -23,7 +26,6 @@ import {
   extensionInstallSql,
   matchExcludedTables,
   parseCopyInfo,
-  resetSql,
   type CopyDatabaseInfo
 } from '../kubernetes/database-copy-sql';
 import { k8sErrorMessage } from '../kubernetes/k8s-error';
@@ -40,8 +42,10 @@ import { formatBytes, parseStorageSize } from './projects.utils';
 
 const ACTIVE = ['pending', 'running'];
 const START_GRACE_MS = 10 * 60_000;
+const RESET_SETTLE_MS = 2 * 60_000;
 const SWEEP_MS = 120_000;
 const MAX_PATTERNS = 100;
+const ONE_SOURCE = 'Pass one of sourceDatabaseId or sourceUrl';
 const NOTHING_CHANGED = "The target's data wasn't changed.";
 
 export interface CopyRequest {
@@ -52,15 +56,18 @@ export interface CopyRequest {
   replace?: boolean;
 }
 
-interface CopyJob {
+interface PodJob {
   job: string;
+  checkpointId: string | null;
+}
+
+interface CopyJob extends PodJob {
   sourceNamespace: string | null;
   source: { databaseId: string; name: string } | { host: string; database: string };
   replace: boolean;
   verifyCounts: boolean;
   excludedTables: string[];
   skippedEventTriggers: string[];
-  checkpointId: string | null;
 }
 
 interface CopySource {
@@ -71,8 +78,13 @@ interface CopySource {
   summary: CopyJob['source'];
 }
 
+interface Place {
+  namespace: string;
+  clusterName: string;
+}
+
 interface LaunchInput {
-  place: { namespace: string; clusterName: string };
+  place: Place;
   source: CopySource;
   target: CopyConnection;
   image: string;
@@ -142,6 +154,16 @@ export function kubeCopyCluster(kc: k8s.KubeConfig): CopyClusterPort {
       );
     }
   };
+}
+
+function unchanged(op: { kind: string }): string {
+  return op.kind === 'reset' ? 'Nothing was deleted.' : NOTHING_CHANGED;
+}
+
+function stopReason(pod: k8s.V1Pod): string {
+  if (pod.status?.reason === 'DeadlineExceeded') return "it didn't finish in time";
+  const killed = pod.status?.containerStatuses?.[0]?.state?.terminated?.reason;
+  return killed === 'OOMKilled' ? 'it ran out of memory' : 'it stopped unexpectedly';
 }
 
 function quote(names: string[]): string {
@@ -236,15 +258,26 @@ export class DatabaseCopyService {
     const { user, database: target } = await this.authorize(targetId, clerkId, userData);
     const sourceId = typeof body.sourceDatabaseId === 'string' ? body.sourceDatabaseId.trim() : '';
     const sourceUrl = typeof body.sourceUrl === 'string' ? body.sourceUrl.trim() : '';
-    const sourceDatabase = sourceId
-      ? (await this.authorize(sourceId, clerkId, userData)).database
-      : null;
-    if (!sourceId === !sourceUrl) {
-      throw new BadRequestException('Pass one of sourceDatabaseId or sourceUrl');
+    if (!sourceId) {
+      return this.copyInto(target, body, user, null, () => this.externalSource(sourceUrl));
     }
-    if (sourceDatabase?.id === target.id) {
+    const { database: source } = await this.authorize(sourceId, clerkId, userData);
+    if (sourceUrl) throw new BadRequestException(ONE_SOURCE);
+    if (source.id === target.id) {
       throw new BadRequestException("A database can't be copied into itself");
     }
+    return this.copyInto(target, body, user, source, (place) =>
+      this.internalSource(source, place.namespace)
+    );
+  }
+
+  private async copyInto(
+    target: any,
+    body: CopyRequest,
+    user: { id: string; email: string },
+    sourceDatabase: any,
+    open: (place: Place) => Promise<CopySource>
+  ) {
     const patterns = body.excludeTableData ?? [];
     if (
       !Array.isArray(patterns) ||
@@ -260,18 +293,14 @@ export class DatabaseCopyService {
     const place = await this.dedicated(target, 'target');
     if (replace) this.assertErasable(target);
 
-    const source = sourceDatabase
-      ? await this.internalSource(sourceDatabase, place.namespace)
-      : await this.externalSource(sourceUrl);
+    const source = await open(place);
     const targetInfo = await this.inspect(place, target.dbName, 'target');
     const excluded = this.excludedTables(source.info, patterns);
     this.assertFits(source.info, targetInfo, excluded, target, replace);
     await this.assertExtensions(source.info, targetInfo, place, target.dbName);
 
-    const connection = await this.databases.databaseConnection(target.id);
-    if (!connection.password || !connection.host) {
-      throw new BadRequestException('Database credentials are not ready yet');
-    }
+    const connection = await this.connect(target.id, 'Database credentials are not ready yet');
+    if (replace) await this.checkpoints.requireBaseBackup(target.id);
 
     const job: CopyJob = {
       job: copyJobName(),
@@ -304,19 +333,20 @@ export class DatabaseCopyService {
     }
 
     this.detach(
-      this.begin(op, job, target.id, user.id, {
-        place,
-        source,
-        target: {
-          host: connection.host,
-          port: connection.port,
-          user: connection.user,
-          password: connection.password,
-          database: connection.database
-        },
-        image: this.databases.postgresImageFor(targetInfo.major),
-        excluded
-      })
+      this.begin(
+        op,
+        job,
+        replace ? { reason: 'a database copy', userId: user.id } : null,
+        { phase: 'copying', limitMs: COPY_DEADLINE_SECONDS * 1000, graceMs: START_GRACE_MS },
+        () =>
+          this.launch(op, job, {
+            place,
+            source,
+            target: connection,
+            image: this.databases.postgresImageFor(targetInfo.major),
+            excluded
+          })
+      )
     );
     return op;
   }
@@ -327,34 +357,43 @@ export class DatabaseCopyService {
 
   private async begin(
     op: DatabaseOperation,
-    job: CopyJob,
-    targetId: string,
-    userId: string,
-    input: LaunchInput
+    job: PodJob,
+    deletes: { reason: string; userId: string } | null,
+    run: { phase: string; limitMs: number; graceMs: number },
+    launch: (deadline: Date) => Promise<void>
   ): Promise<void> {
     try {
-      if (job.replace) {
-        job.checkpointId = await this.checkpointBefore(targetId, 'a database copy', userId);
+      if (deletes) {
+        const checkpoint = await this.checkpoints.beforeDelete(
+          op.databaseId!,
+          deletes.reason,
+          deletes.userId
+        );
+        job.checkpointId = checkpoint?.id ?? null;
       }
-      await this.launch(job, input);
+      const startedAt = new Date();
+      const deadline = new Date(startedAt.getTime() + run.limitMs);
+      const claimed = await this.prisma.databaseOperation.updateMany({
+        where: { id: op.id, status: { in: ACTIVE }, phase: 'queued' },
+        data: {
+          phase: run.phase,
+          status: 'running',
+          request: job as unknown as Prisma.InputJsonValue,
+          startedAt,
+          deadlineAt: new Date(deadline.getTime() + run.graceMs)
+        }
+      });
+      if (claimed.count === 0) {
+        this.logger.warn(
+          `operation ${op.id} (${op.kind}) ended before it started, so it did nothing`
+        );
+        return;
+      }
+      await launch(deadline);
     } catch (e) {
-      await this.operations.fail(
-        op,
-        `The copy couldn't start: ${k8sErrorMessage(e)}. ${NOTHING_CHANGED}`
-      );
-      return;
+      const reason = k8sErrorMessage(e).replace(/\.$/, '');
+      await this.operations.fail(op, `The ${op.kind} couldn't start: ${reason}. ${unchanged(op)}`);
     }
-    const started = await this.prisma.databaseOperation.updateMany({
-      where: { id: op.id, status: { in: ACTIVE } },
-      data: {
-        phase: 'copying',
-        status: 'running',
-        request: job as unknown as Prisma.InputJsonValue,
-        startedAt: new Date(),
-        deadlineAt: new Date(Date.now() + COPY_DEADLINE_SECONDS * 1000 + START_GRACE_MS)
-      }
-    });
-    if (started.count === 0) await this.cleanUp(op);
   }
 
   private async internalSource(database: any, targetNamespace: string): Promise<CopySource> {
@@ -369,18 +408,8 @@ export class DatabaseCopyService {
       );
     }
     const info = await this.inspect(place, database.dbName, 'source');
-    const connection = await this.databases.databaseConnection(database.id);
-    if (!connection.password || !connection.host) {
-      throw new BadRequestException("The source's credentials are not ready yet");
-    }
     return {
-      connection: {
-        host: connection.host,
-        port: connection.port,
-        user: connection.user,
-        password: connection.password,
-        database: connection.database
-      },
+      connection: await this.connect(database.id, "The source's credentials are not ready yet"),
       info,
       namespace: place.namespace,
       clusterName: place.clusterName,
@@ -388,7 +417,14 @@ export class DatabaseCopyService {
     };
   }
 
+  private async connect(databaseId: string, missing: string): Promise<CopyConnection> {
+    const c = await this.databases.databaseConnection(databaseId);
+    if (!c.password || !c.host) throw new BadRequestException(missing);
+    return { host: c.host, port: c.port, user: c.user, password: c.password, database: c.database };
+  }
+
   private async externalSource(url: string): Promise<CopySource> {
+    if (!url) throw new BadRequestException(ONE_SOURCE);
     const { source, probe } = await this.databases.inspectImportSource(url, COPY_INFO_SQL);
     const invalid = assertCopyConnection(source);
     if (invalid) throw new BadRequestException(invalid);
@@ -494,7 +530,7 @@ export class DatabaseCopyService {
     }
   }
 
-  private async launch(job: CopyJob, input: LaunchInput) {
+  private async launch(op: DatabaseOperation, job: CopyJob, input: LaunchInput) {
     const { place, source, target } = input;
     const extensions = source.info.extensions;
     if (extensions.length) {
@@ -502,14 +538,14 @@ export class DatabaseCopyService {
         place.namespace,
         place.clusterName,
         target.database,
-        extensionInstallSql(extensions, target.user)
+        extensionInstallSql(extensions, target.user),
+        { catalogOnly: true }
       );
       if (!out.success) {
         const reason = out.stderr.split('\n').find((l) => l.includes('ERROR')) ?? out.stderr;
         throw new Error(`installing extensions failed: ${reason.slice(0, 500)}`);
       }
     }
-    const port = await this.cluster(place.namespace);
     if (job.sourceNamespace && source.clusterName) {
       await this.network.upsertDatabaseSourcePolicy(
         copySourcePolicy({
@@ -520,23 +556,11 @@ export class DatabaseCopyService {
         })
       );
     }
-    const pod = await port.createPod(
-      place.namespace,
-      copyPod({
-        name: job.job,
-        namespace: place.namespace,
-        image: input.image,
-        runtimeClassName: await this.clusters.settingFor(place.namespace, 'tenantRuntimeClass')
-      })
-    );
-    const uid = pod.metadata?.uid;
-    if (!uid) throw new Error('the copy pod has no uid');
-    await port.createSecret(
-      place.namespace,
-      copySecret({
-        name: job.job,
-        namespace: place.namespace,
-        owner: { name: job.job, uid },
+    await this.runPod(op, job, {
+      namespace: place.namespace,
+      image: input.image,
+      kind: 'copy',
+      data: copyData({
         source: source.connection,
         target,
         excluded: input.excluded,
@@ -544,73 +568,152 @@ export class DatabaseCopyService {
         replace: job.replace,
         verify: job.verifyCounts
       })
+    });
+  }
+
+  private async runPod(
+    op: DatabaseOperation,
+    job: PodJob,
+    input: {
+      namespace: string;
+      image: string;
+      kind: 'copy' | 'reset';
+      data: Record<string, string>;
+    }
+  ) {
+    const { namespace } = input;
+    const port = await this.cluster(namespace);
+    const pod = await port.createPod(
+      namespace,
+      copyPod({
+        name: job.job,
+        namespace,
+        image: input.image,
+        kind: input.kind,
+        runtimeClassName: await this.clusters.settingFor(namespace, 'tenantRuntimeClass')
+      })
+    );
+    const uid = pod.metadata?.uid;
+    if (!uid) throw new Error('the pod has no uid');
+    const current = await this.prisma.databaseOperation.findUnique({
+      where: { id: op.id },
+      select: { status: true }
+    });
+    if (!current || !ACTIVE.includes(current.status)) {
+      await this.cleanUp(op);
+      return;
+    }
+    await port.createSecret(
+      namespace,
+      copySecret({ name: job.job, namespace, owner: { name: job.job, uid }, data: input.data })
     );
   }
 
+  private async end(
+    op: DatabaseOperation,
+    data: Prisma.DatabaseOperationUpdateManyMutationInput,
+    only: { phase?: string } = {}
+  ) {
+    await this.prisma.databaseOperation.updateMany({
+      where: { id: op.id, status: { in: ACTIVE }, ...only },
+      data: { phase: 'done', finishedAt: new Date(), ...data }
+    });
+  }
+
   async advance(op: DatabaseOperation): Promise<void> {
-    const job = op.request as unknown as CopyJob;
+    const job = op.request as unknown as PodJob;
     const { namespace } = op.source as unknown as OperationSource;
     const now = Date.now();
+    const reset = op.kind === 'reset';
     if (op.phase === 'queued') {
       if (now - op.createdAt.getTime() > START_GRACE_MS) {
-        await this.operations.fail(
+        await this.end(
           op,
-          op.kind === 'reset'
-            ? 'The reset was interrupted. Check the database before you use it.'
-            : `The copy was interrupted. ${NOTHING_CHANGED}`
+          {
+            status: 'failed',
+            error: `The ${op.kind} was interrupted before it started. ${unchanged(op)}`
+          },
+          { phase: 'queued' }
         );
       }
       return;
     }
     const port = await this.cluster(namespace);
     const pod = await port.readPod(namespace, job.job);
+    const phase = pod?.status?.phase;
+    if (pod && (phase === 'Succeeded' || phase === 'Failed')) {
+      const text = await port.readLog(namespace, job.job);
+      await (reset
+        ? this.finishReset(op, job, pod, text)
+        : this.finish(op, op.request as unknown as CopyJob, pod, text));
+      return;
+    }
+    const overdue = Boolean(op.deadlineAt && op.deadlineAt.getTime() < now);
+    const waited = now - (op.startedAt ?? op.createdAt).getTime() > START_GRACE_MS;
     if (!pod) {
-      await this.operations.fail(
-        op,
-        'The copy pod disappeared. Check the target before you copy again.'
-      );
-      return;
-    }
-    const phase = pod.status?.phase;
-    if (phase === 'Succeeded' || phase === 'Failed') {
-      await this.finish(op, job, pod, await port.readLog(namespace, job.job));
-      return;
-    }
-    if (op.deadlineAt && op.deadlineAt.getTime() < now) {
-      await this.operations.fail(op, `The copy didn't finish in time. ${NOTHING_CHANGED}`);
-      return;
-    }
-    if (phase !== 'Running') {
-      if (now - (op.startedAt ?? op.createdAt).getTime() > START_GRACE_MS) {
-        const waiting = pod.status?.containerStatuses?.[0]?.state?.waiting;
-        const blocked = pod.status?.conditions?.find((c) => c.status === 'False' && c.message);
-        const reason = waiting?.message || waiting?.reason || blocked?.message || 'no reason given';
-        await this.operations.fail(op, `The copy pod never started: ${reason}. ${NOTHING_CHANGED}`);
+      if (reset ? overdue : waited) {
+        await this.operations.fail(
+          op,
+          `The ${op.kind} pod disappeared. Check the database before you try again.`
+        );
       }
       return;
     }
+    if (overdue) {
+      await this.operations.fail(
+        op,
+        reset
+          ? "The reset didn't finish in time. Check the database before you try again."
+          : `The copy didn't finish in time. ${NOTHING_CHANGED}`
+      );
+      return;
+    }
+    if (phase !== 'Running') {
+      if (waited) {
+        const waiting = pod.status?.containerStatuses?.[0]?.state?.waiting;
+        const blocked = pod.status?.conditions?.find((c) => c.status === 'False' && c.message);
+        const reason = waiting?.message || waiting?.reason || blocked?.message || 'no reason given';
+        await this.operations.fail(
+          op,
+          `The ${op.kind} pod never started: ${reason}. ${unchanged(op)}`
+        );
+      }
+      return;
+    }
+    if (reset) return;
     const log = parseCopyLog(await port.readLog(namespace, job.job));
     const next = log.committed ? 'verifying' : 'copying';
     const progress = (op.result as { progress?: string } | null)?.progress;
     if (next !== op.phase || (log.phase && log.phase !== progress)) {
-      await this.prisma.databaseOperation.update({
-        where: { id: op.id },
+      await this.prisma.databaseOperation.updateMany({
+        where: { id: op.id, status: { in: ACTIVE } },
         data: { phase: next, attempts: 0, error: null, result: { progress: log.phase } }
       });
     }
   }
 
+  private async finishReset(op: DatabaseOperation, job: PodJob, pod: k8s.V1Pod, text: string) {
+    const log = parseCopyLog(text);
+    if (log.done) {
+      await this.end(op, { status: 'succeeded', result: { checkpointId: job.checkpointId } });
+      await this.cleanUp(op);
+      return;
+    }
+    const reason = log.error ?? stopReason(pod);
+    const refused = /^(ERROR|FATAL|psql: error)/.test(reason);
+    const hint = /lock timeout/.test(reason)
+      ? ' Something is still using the database. Stop the apps that use it and try again.'
+      : '';
+    await this.operations.fail(
+      op,
+      `The reset failed: ${reason}. ${refused ? unchanged(op) : 'Check the database before you use it.'}${hint}`
+    );
+  }
+
   private async finish(op: DatabaseOperation, job: CopyJob, pod: k8s.V1Pod, text: string) {
     const log = parseCopyLog(text);
     if (!log.done) {
-      const killed = pod.status?.containerStatuses?.[0]?.state?.terminated?.reason;
-      const reason =
-        log.error ??
-        (pod.status?.reason === 'DeadlineExceeded'
-          ? "it didn't finish in time"
-          : killed === 'OOMKilled'
-            ? 'it ran out of memory'
-            : 'it stopped unexpectedly');
+      const reason = log.error ?? stopReason(pod);
       const hint = /lock timeout/.test(reason)
         ? ' Stop the apps that use the target and copy again.'
         : '';
@@ -625,28 +728,23 @@ export class DatabaseCopyService {
     const passed = log.drift.length === 0;
     const summary = driftSummary(log.drift);
     await this.cleanUp(op);
-    await this.prisma.databaseOperation.update({
-      where: { id: op.id },
-      data: {
-        phase: 'done',
-        status: passed ? 'succeeded' : 'failed',
-        error: passed
-          ? null
-          : `The data was copied, but row counts differ in ${summary}. Writes to the source during the copy cause this.`,
-        finishedAt: new Date(),
-        result: {
-          checkpointId: job.checkpointId,
-          skippedEventTriggers: job.skippedEventTriggers,
-          ...(job.verifyCounts && {
-            verdict: {
-              passed,
-              tablesChecked: (log.matched ?? 0) + log.drift.length,
-              rowDrift: log.drift,
-              reasons: passed ? [] : [`row counts differ in ${summary}`]
-            }
-          })
-        } as unknown as Prisma.InputJsonValue
-      }
+    await this.end(op, {
+      status: passed ? 'succeeded' : 'failed',
+      error: passed
+        ? null
+        : `The data was copied, but row counts differ in ${summary}. Writes to the source during the copy cause this.`,
+      result: {
+        checkpointId: job.checkpointId,
+        skippedEventTriggers: job.skippedEventTriggers,
+        ...(job.verifyCounts && {
+          verdict: {
+            passed,
+            tablesChecked: (log.matched ?? 0) + log.drift.length,
+            rowDrift: log.drift,
+            reasons: passed ? [] : [`row counts differ in ${summary}`]
+          }
+        })
+      } as unknown as Prisma.InputJsonValue
     });
   }
 
@@ -684,10 +782,10 @@ export class DatabaseCopyService {
 
   private async activeJobs(): Promise<Set<string>> {
     const ops = await this.prisma.databaseOperation.findMany({
-      where: { kind: 'copy', status: { in: ACTIVE } },
+      where: { kind: { in: ['copy', 'reset'] }, status: { in: ACTIVE } },
       select: { request: true }
     });
-    return new Set(ops.map((o) => (o.request as unknown as CopyJob | null)?.job ?? ''));
+    return new Set(ops.map((o) => (o.request as unknown as PodJob | null)?.job ?? ''));
   }
 
   @Interval(SWEEP_MS)
@@ -740,64 +838,39 @@ export class DatabaseCopyService {
     const { user, database } = await this.authorize(databaseId, clerkId, userData);
     const place = await this.dedicated(database, 'target');
     this.assertErasable(database);
+    const { major } = await this.inspect(place, database.dbName, 'database');
+    const target = await this.connect(database.id, 'Database credentials are not ready yet');
+    await this.checkpoints.requireBaseBackup(database.id);
+    const job: PodJob = { job: copyJobName(), checkpointId: null };
     const op = await this.operations.enqueue({
       kind: 'reset',
       databaseId: database.id,
       source: { ...(await this.operations.sourceFromDatabase(database.id)), dbPassword: '' },
       target: { type: 'now' },
+      request: job as unknown as Record<string, unknown>,
       requestedBy: user.id
     });
-    this.detach(this.wipe(op, database, place, user));
+    this.log('database.reset', user, database, { operationId: op.id });
+    this.detach(
+      this.begin(
+        op,
+        job,
+        { reason: 'a reset', userId: user.id },
+        {
+          phase: 'resetting',
+          limitMs: RESET_DEADLINE_SECONDS * 1000,
+          graceMs: RESET_SETTLE_MS
+        },
+        (deadline) =>
+          this.runPod(op, job, {
+            namespace: place.namespace,
+            image: this.databases.postgresImageFor(major),
+            kind: 'reset',
+            data: resetData({ target, deadline })
+          })
+      )
+    );
     return op;
-  }
-
-  private async wipe(
-    op: DatabaseOperation,
-    database: any,
-    place: { namespace: string; clusterName: string },
-    user: { id: string; email: string }
-  ): Promise<void> {
-    try {
-      const checkpointId = await this.checkpointBefore(database.id, 'a reset', user.id);
-      const out = await this.k8sCnpg.runPsqlInCnpg(
-        place.namespace,
-        place.clusterName,
-        database.dbName,
-        resetSql(database.dbUser)
-      );
-      if (!out.success) {
-        const reason = out.stderr.split('\n').find((l) => l.includes('ERROR')) ?? out.stderr;
-        throw new Error(
-          /lock timeout/.test(reason)
-            ? `Something is still using ${database.name}. Stop the apps that use it and try again.`
-            : reason.slice(0, 500)
-        );
-      }
-      await this.prisma.databaseOperation.update({
-        where: { id: op.id },
-        data: {
-          phase: 'done',
-          status: 'succeeded',
-          startedAt: op.createdAt,
-          finishedAt: new Date(),
-          result: { checkpointId }
-        }
-      });
-      this.log('database.reset', user, database, { operationId: op.id, checkpointId });
-    } catch (e) {
-      await this.operations.fail(op, `The reset failed: ${k8sErrorMessage(e)}`);
-    }
-  }
-
-  private async checkpointBefore(databaseId: string, reason: string, userId: string) {
-    const checkpoint = await this.checkpoints.before(databaseId, reason, userId);
-    if (checkpoint && checkpoint.status !== 'failed') return checkpoint.id;
-    if (await this.checkpoints.backupRouteFor(databaseId)) {
-      throw new Error(
-        "Orchard couldn't take a checkpoint first, so nothing was deleted. Check that the database's backups work, then try again"
-      );
-    }
-    return null;
   }
 
   private describe(source: CopyJob['source']): string {

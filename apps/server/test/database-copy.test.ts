@@ -53,8 +53,11 @@ interface Options {
   denied?: Record<string, Error>;
   available?: string[];
   secretError?: Error;
-  checkpoint?: { id: string; status: string } | null;
-  backups?: boolean;
+  checkpoint?: { id: string } | null;
+  checkpointError?: Error;
+  baseError?: Error;
+  duringCheckpoint?: (op: any) => Promise<void> | void;
+  duringPod?: (op: any) => Promise<void> | void;
 }
 
 function harness(opts: Options = {}) {
@@ -66,7 +69,7 @@ function harness(opts: Options = {}) {
   const pods = new Map<string, any>();
   const secrets = new Map<string, any>();
   const policies = new Map<string, any>();
-  const psql: { cluster: string; sql: string }[] = [];
+  const psql: { cluster: string; sql: string; options: any }[] = [];
   const audits: any[] = [];
   const logs = { text: '' };
 
@@ -137,8 +140,8 @@ function harness(opts: Options = {}) {
     })
   };
   const k8sCnpg: any = {
-    runPsqlInCnpg: async (_ns: string, cluster: string, _db: string, sql: string) => {
-      psql.push({ cluster, sql });
+    runPsqlInCnpg: async (_ns: string, cluster: string, _db: string, sql: string, options: any) => {
+      psql.push({ cluster, sql, options });
       const reply = cluster === 'pg-source' ? info(opts.source) : info(opts.target);
       return { success: true, stdout: JSON.stringify(reply), stderr: '' };
     },
@@ -160,6 +163,7 @@ function harness(opts: Options = {}) {
         status: { phase: 'Running' }
       };
       pods.set(pod.metadata.name, created);
+      await opts.duringPod?.(ops[0]);
       return created;
     },
     createSecret: async (_ns: string, secret: any) => {
@@ -218,11 +222,15 @@ function harness(opts: Options = {}) {
     dbs,
     operations,
     {
-      before: async (id: string) => {
+      beforeDelete: async (id: string) => {
         checkpointed.push(id);
-        return opts.checkpoint === undefined ? { id: 'cp-1', status: 'pending' } : opts.checkpoint;
+        await opts.duringCheckpoint?.(ops[0]);
+        if (opts.checkpointError) throw opts.checkpointError;
+        return opts.checkpoint === undefined ? { id: 'cp-1' } : opts.checkpoint;
       },
-      backupRouteFor: async () => opts.backups ?? true
+      requireBaseBackup: async () => {
+        if (opts.baseError) throw opts.baseError;
+      }
     } as any,
     k8sCnpg,
     network,
@@ -404,6 +412,16 @@ test('excluded junk does not count towards the space a copy needs', async () => 
   assert.equal(h.only(h.secrets).stringData.exclude, '"public"."solid_queue_jobs"\n');
 });
 
+test("extensions are installed with a search_path the database can't set", async () => {
+  const h = harness({
+    source: { extensions: [{ name: 'citext', schema: 'public' }] },
+    available: ['citext']
+  });
+  await h.copies.start('target', fromSource, 'sub');
+  const [install] = h.psql.filter((q) => q.sql.includes('CREATE EXTENSION'));
+  assert.equal(install.options.catalogOnly, true);
+});
+
 test('replace takes a checkpoint first', async () => {
   const h = harness({ target: { relations: 3 } });
   const op: any = await h.copies.start('target', { ...fromSource, replace: true }, 'sub');
@@ -411,26 +429,71 @@ test('replace takes a checkpoint first', async () => {
   assert.equal(op.request.checkpointId, 'cp-1');
 });
 
-test('nothing is deleted when a checkpoint is possible but fails', async () => {
-  for (const checkpoint of [null, { id: 'cp-1', status: 'failed' }]) {
-    const copy = harness({ checkpoint });
-    await copy.copies.start('target', { ...fromSource, replace: true }, 'sub');
-    assert.equal(copy.ops[0].status, 'failed');
-    assert.match(copy.ops[0].error, /couldn't take a checkpoint/);
-    assert.equal(copy.pods.size, 0);
+const destroy = {
+  copy: (h: ReturnType<typeof harness>) =>
+    h.copies.start('target', { ...fromSource, replace: true }, 'sub'),
+  reset: (h: ReturnType<typeof harness>) => h.copies.reset('target', 'sub')
+};
 
-    const reset = harness({ checkpoint });
-    await reset.copies.reset('target', 'sub');
-    assert.equal(reset.ops[0].status, 'failed');
-    assert.match(reset.ops[0].error, /couldn't take a checkpoint/);
-    assert.equal(reset.psql.length, 0);
-  }
+for (const kind of ['copy', 'reset'] as const) {
+  test(`a ${kind} deletes nothing without a checkpoint it can go back to`, async () => {
+    const late = harness({ checkpointError: new Error('The checkpoint is late.') });
+    await destroy[kind](late);
+    assert.equal(late.ops[0].status, 'failed');
+    assert.match(late.ops[0].error, /couldn't start: The checkpoint is late\. /);
+    assert.equal(late.pods.size, 0);
 
-  const without = harness({ checkpoint: null, backups: false });
-  await without.copies.reset('target', 'sub');
-  assert.equal(without.ops[0].status, 'succeeded');
-  assert.deepEqual(without.ops[0].result, { checkpointId: null });
-});
+    const never = harness({ baseError: new Error('take a backup first') });
+    await assert.rejects(destroy[kind](never), /take a backup first/);
+    assert.equal(never.ops.length, 0);
+
+    const without = harness({ checkpoint: null });
+    await destroy[kind](without);
+    assert.equal(without.pods.size, 1);
+    assert.equal(without.ops[0].request.checkpointId, null);
+  });
+
+  test(`a ${kind} that ended while queued never creates its pod`, async () => {
+    const h = harness({
+      duringCheckpoint: (op) => {
+        Object.assign(op, { status: 'failed', phase: 'done', error: 'Cancelled' });
+      }
+    });
+    await destroy[kind](h);
+    assert.deepEqual([h.pods.size, h.secrets.size, h.policies.size], [0, 0, 0]);
+    assert.deepEqual([h.ops[0].status, h.ops[0].error], ['failed', 'Cancelled']);
+  });
+
+  test(`a ${kind} that ended while its pod was created never gets its credentials`, async () => {
+    const h = harness({
+      duringPod: (op) => {
+        Object.assign(op, { status: 'failed', phase: 'done' });
+      }
+    });
+    await destroy[kind](h);
+    assert.deepEqual([h.pods.size, h.secrets.size, h.policies.size], [0, 0, 0]);
+  });
+
+  test(`a tick that saw a ${kind} queued can't fail it once it is claimed`, async () => {
+    const h = harness();
+    await destroy[kind](h);
+    const stale = { ...h.ops[0], phase: 'queued', createdAt: new Date(Date.now() - 3600_000) };
+    await h.copies.advance(stale);
+    assert.equal(h.ops[0].status, 'running');
+    assert.equal(h.pods.size, 1);
+  });
+
+  test(`a finished ${kind} is never reported over an operation that already ended`, async () => {
+    const h = harness();
+    await destroy[kind](h);
+    const seen = { ...h.ops[0] };
+    Object.assign(h.ops[0], { status: 'failed', phase: 'done', error: 'Cancelled' });
+    h.only(h.pods).status.phase = 'Succeeded';
+    h.logs.text = 'orchard-copy committed\norchard-copy done\n';
+    await h.copies.advance(seen);
+    assert.deepEqual([h.ops[0].status, h.ops[0].error], ['failed', 'Cancelled']);
+  });
+}
 
 test('a count mismatch fails the operation and names the tables', async () => {
   const h = harness();
@@ -483,17 +546,61 @@ test('copy, reset and move exclude each other on either side of a copy', async (
   }
 });
 
-test('reset checkpoints, wipes as the app role and finishes its operation', async () => {
+test('reset wipes from a pod that logs in as the app role, and only then succeeds', async () => {
   const h = harness();
   const op: any = await h.copies.reset('target', 'sub');
-  assert.equal(op.status, 'succeeded');
-  assert.deepEqual(op.result, { checkpointId: 'cp-1' });
+  assert.deepEqual([op.status, op.phase], ['running', 'resetting']);
   assert.deepEqual(h.checkpointed, ['target']);
-  assert.match(h.psql[0].sql, /^SET SESSION AUTHORIZATION "u_target";/);
+  assert.ok(h.psql.every((q) => !q.sql.includes('DROP')));
+
+  const secret = h.only(h.secrets).stringData;
+  assert.equal(secret.TARGET_USER, 'u_target');
+  assert.ok(!Object.keys(secret).some((key) => key.startsWith('SOURCE_')));
+  assert.doesNotMatch(secret.wipe, /SESSION AUTHORIZATION/);
+  const pod = h.only(h.pods);
+  assert.doesNotMatch(JSON.stringify([h.ops, pod, h.audits]), /fake-target-password/);
+
+  const limit = Number(secret.wipe.match(/to_timestamp\(([\d.]+)\)/)[1]) * 1000;
+  assert.ok(limit < op.deadlineAt.getTime());
+  assert.equal(limit, op.startedAt.getTime() + pod.spec.activeDeadlineSeconds * 1000);
+
+  await h.finish('Succeeded', 'orchard-copy committed\norchard-copy done\n');
+  assert.equal(h.ops[0].status, 'succeeded');
+  assert.deepEqual(h.ops[0].result, { checkpointId: 'cp-1' });
+  assert.deepEqual([h.pods.size, h.secrets.size], [0, 0]);
 
   const guarded = harness({ targetDb: { deletionProtection: true } });
   await assert.rejects(guarded.copies.reset('target', 'sub'), /deletion protection/);
-  assert.equal(guarded.psql.length, 0);
+  assert.equal(guarded.pods.size, 0);
+});
+
+test('a reset keeps its database busy until Postgres can no longer commit it', async () => {
+  const h = harness();
+  await h.copies.reset('target', 'sub');
+  h.pods.clear();
+  h.ops[0].startedAt = new Date(Date.now() - 3600_000);
+  await h.copies.advance(h.ops[0]);
+  assert.equal(h.ops[0].status, 'running');
+  h.ops[0].deadlineAt = new Date(Date.now() - 1);
+  await h.copies.advance(h.ops[0]);
+  assert.equal(h.ops[0].status, 'failed');
+});
+
+test('a failed reset says whether anything was deleted', async () => {
+  for (const [line, expected] of [
+    [
+      'orchard-copy error ERROR:  canceling statement due to lock timeout\n',
+      /Nothing was deleted.*Stop the apps/
+    ],
+    ['orchard-copy error error: connection to server was lost\n', /Check the database/],
+    ['', /Check the database/]
+  ] as const) {
+    const h = harness();
+    await h.copies.reset('target', 'sub');
+    await h.finish('Failed', line);
+    assert.equal(h.ops[0].status, 'failed');
+    assert.match(h.ops[0].error, expected);
+  }
 });
 
 test('the sweep removes leftovers of dead copies and leaves live ones alone', async () => {
