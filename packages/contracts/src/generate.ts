@@ -48,7 +48,10 @@ function requestFor(route: Route): RouteConfig['request'] {
         'application/octet-stream': { schema: z.string().openapi({ format: 'binary' }) }
       }
     };
-  } else if (bodyMethods.has(route.method) && (route.request || !route.query)) {
+  } else if (
+    (route.method === 'DELETE' && route.request) ||
+    (bodyMethods.has(route.method) && (route.request || !route.query))
+  ) {
     request.body = {
       content: {
         'application/json': { schema: route.request ?? genericObject }

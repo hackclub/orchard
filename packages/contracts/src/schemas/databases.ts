@@ -323,7 +323,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
   'DELETE /databases/:id/extensions/:name': {
     summary: 'Drop a Postgres extension, optionally removing it from shared_preload_libraries',
     scope: 'deploy',
-    request: z.object({
+    query: z.object({
       removeFromPreload: z
         .string()
         .optional()
