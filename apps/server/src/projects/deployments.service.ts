@@ -55,6 +55,8 @@ import { disruptionBudgetActive } from '../kubernetes/disruption-budget';
 import { publicDeploymentPorts } from '../kubernetes/security-policies';
 import { UsersService } from '../users/users.service';
 import { DockerService } from '../docker/docker.service';
+import { buildFailureReason } from '../docker/build-log-redaction';
+import { deploymentStatusMessage } from './deployment-status-message';
 import { RegistryPruneService } from '../docker/registry-prune.service';
 import { FcUnavailableError } from '../docker/fc/fc-client';
 import { isBuilderOverride } from '../docker/fc/build-backend-router';
@@ -1332,7 +1334,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
   ) {
     const { count } = await this.prisma.deployment.updateMany({
       where: { id: deploymentId, buildStatus: { not: 'succeeded' } },
-      data: { buildStatus: 'failed', buildError: reason }
+      data: { buildStatus: 'failed', buildError: buildFailureReason(reason) }
     });
     if (count === 0) {
       this.logger.warn(
@@ -1465,9 +1467,15 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     // home page reflects live cluster state without touching the apiserver.
     const storedPods = await this.prisma.pod.findMany({
       where: { deploymentId: { in: deployments.map((d) => d.id) } },
-      select: { deploymentId: true, status: true, restartCount: true }
+      select: {
+        deploymentId: true,
+        status: true,
+        restartCount: true,
+        lastTerminationReason: true,
+        lastExitCode: true
+      }
     });
-    const podsByDeployment = new Map<string, { status: string; restartCount: number }[]>();
+    const podsByDeployment = new Map<string, typeof storedPods>();
     for (const pod of storedPods) {
       const bucket = podsByDeployment.get(pod.deploymentId);
       if (bucket) bucket.push(pod);
@@ -1496,6 +1504,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       return {
         ...rest,
         status: computedStatuses[i],
+        statusMessage: deploymentStatusMessage(
+          computedStatuses[i],
+          podsByDeployment.get(rest.id) ?? []
+        ),
         ingresses: uniqueIngresses.map((ing) => scrubIngress(ing))
       };
     });
@@ -1649,6 +1661,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           ingresses: deployment.ingresses.map((ing) => scrubIngress(ing)),
           pods,
           status: computedStatus,
+          statusMessage: deploymentStatusMessage(computedStatus, pods),
           warnings
         });
         return access.canEdit ? merged : this.scrubDeploymentForViewer(merged as any);
@@ -1843,6 +1856,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       totalCpuUsage,
       totalMemoryUsage,
       status: computedStatus,
+      statusMessage: deploymentStatusMessage(computedStatus, pods),
       buildStatus: deployment.buildStatus,
       // `imagePullPolicy` is the override (null = automatic); this is what the
       // cluster is actually doing. Clients render this and only send the
@@ -9459,7 +9473,13 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       try {
         const currentDeployment = await this.prisma.deployment.findUnique({
           where: { id: deploymentId },
-          select: { buildLogs: true, buildStep: true, status: true, buildStatus: true }
+          select: {
+            buildLogs: true,
+            buildStep: true,
+            status: true,
+            buildStatus: true,
+            buildError: true
+          }
         });
 
         buildTrace.finishFailure(error, currentDeployment?.buildStep ?? undefined);
@@ -9472,13 +9492,14 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           return;
         }
 
-        const errorLogEntry = `\n❌ Build failed at step '${currentDeployment?.buildStep || 'unknown'}'\nError: ${error.message}\n`;
+        const reason = currentDeployment?.buildError || buildFailureReason(error);
+        const errorLogEntry = `\n❌ Build failed at step '${currentDeployment?.buildStep || 'unknown'}'\nError: ${reason}\n`;
 
         await this.prisma.deployment.update({
           where: { id: deploymentId },
           data: {
             buildStatus: 'failed',
-            buildError: error.message,
+            buildError: reason,
             buildLogs: (currentDeployment?.buildLogs || '') + errorLogEntry
           }
         });
