@@ -59,7 +59,11 @@ Other env vars:
 
 Format resolution, in order: explicit `-o json|table` flag, then `ORCHARD_JSON=1`, then TTY detection (TTY gets tables, a pipe gets JSON).
 
-- Data goes to stdout. Status, progress, and warnings go to stderr. Parse stdout only.
+- Data goes to stdout. Status, progress, and warnings go to stderr. Parse stdout only, and never merge stderr into it (`2>&1`).
+- Every command that changes something prints exactly one JSON document in JSON mode, including with `--wait` and when the wait fails. It carries the resource `id`, and `status` when the resource has one (deployments, databases, compose stacks, job runs, operations, sandboxes). Projects, environments, domains and jobs have no status, so none is printed. Account-wide commands such as `github unlink` have no `id`.
+- `status` is `null` when the change succeeded but reading the status back did not. Most deletes add `"deleted": true`.
+- A deployment that is `failed` or `unhealthy` has a `statusMessage` that names the reason. A failed build has a `buildError`, which only project editors can read.
+- List commands print a JSON array. These print an object, because they carry more than the list: `audit list` and `job runs` (`nextCursor`), `auth session list`, `db extension list`, `db versions`, `db activity`, `ssh-identity list`, `deploy pods --live`, `observe activity`, and the `sandbox` lists.
 - `orchard events tail` emits NDJSON when piped: one JSON object per line, shaped `{"eventId","type","organizationId","id","projectId","ts","payload"}`.
 - `--follow` log commands (`deploy logs -f`, `pod logs -f`, `job-run logs -f`) stream plain log lines to stdout, one per line, until interrupted (or, for job runs, until the run finishes). `observe logs --follow` does the same on a TTY; piped, it emits one JSON log entry per line. `deploy logs --build -f` ends when the build ends, and exits 9 if it failed.
 - One-shot log fetches in JSON mode return structured arrays (e.g. `deploy logs` returns `[{"pod","container","logs"}]`).
@@ -97,6 +101,8 @@ Most commands need an org, project, or environment scope. Precedence, highest fi
 2. env vars: `ORCHARD_ORG`, `ORCHARD_PROJECT`, `ORCHARD_ENV`
 3. saved context: `orchard use org|project|env <id-or-slug>` (written to `~/.orchard/config.json`)
 
+For `db list`, `deploy list` and `job list`, an organization given with `--org` or `ORCHARD_ORG` and no project given the same way lists the whole organization. The saved or linked project does not narrow it.
+
 Values may be ids or slugs (environments: id or name); the CLI resolves them. Inspect or reset the saved context with `orchard context show` / `orchard context clear`. Prefer flags or env vars over `orchard use` when you might share the machine with other sessions: the saved context is global mutable state.
 
 ## Pagination
@@ -111,7 +117,9 @@ JSON output includes a `nextCursor` field when more pages remain; pass it back v
 
 ## --wait / --timeout
 
-Commands that start async work accept `--wait` (block until a terminal state) and `--timeout` (default 10m; hitting it exits 8): `deploy create|scale|start|restart|rebuild|rollback`, `deploy image set`, `up`, `import`, `db create`, `db backup create|restore`, `db fork`, `db checkpoint restore|restore-group`, `db ops get|undo`, `db test-backup run`, `db trash restore`, `db upgrade`, `job run`. Without `--wait` they return as soon as the API accepts the request. Progress while waiting goes to stderr; stdout still carries only the data payload.
+Commands that start async work accept `--wait` (block until a terminal state) and `--timeout` (default 10m; hitting it exits 8): `deploy create|scale|start|restart|rebuild|rollback`, `deploy image set`, `up`, `import`, `db create`, `db backup create|restore`, `db fork`, `db checkpoint restore|restore-group`, `db ops get|undo`, `db test-backup run`, `db trash restore`, `db upgrade`, `db move`, `job run`. Without `--wait` they return as soon as the API accepts the request. Progress while waiting goes to stderr; stdout still carries only the data payload, printed once after the wait with the final status.
+
+`db create --wait` blocks until the database is `ready`. It exits 1 with the failing step when provisioning or the data import fails, and 8 on timeout.
 
 ## Rollout flow: is it live, and if not, why
 
@@ -127,7 +135,7 @@ Every deployment `--wait` (and `up`, `import`) waits on `GET /deployments/:id/ro
 
 - Phases: `queued`, `building`, `deploying` (keep waiting), then one terminal phase: `live` or `stopped` (success), `build_failed` (exit 9), `crashing` or `unhealthy` (exit 10). `unhealthy` means new pods fail while old ones keep serving; it is a failure, not a timeout.
 - On failure the CLI prints `build.error` or each failing pod's reason, then the log tail, to stderr.
-- With `--wait` in JSON mode, stdout carries the rollout result (`deploymentId`, `releaseId`, `phase`, `url`, `build`, `pods`, `hint`), including on exit 9/10, so an agent can read the diagnosis without a second call. `deploy create --wait` and `import --wait` merge it into their create payload under `rollout` and set `url`.
+- With `--wait` in JSON mode, stdout carries the rollout result (`id`, `status`, `deploymentId`, `releaseId`, `phase`, `url`, `build`, `pods`, `hint`), including on exit 9/10, so an agent can read the diagnosis without a second call. `deploy create --wait` and `import --wait` merge it into their create payload under `rollout` and set `url`.
 - Mutating deployment endpoints (rebuild, scale, start, restart, rollback, image set, build-context upload) return `rolloutSince` (and `releaseId` when the call recorded a release). Pass them back as `?since=` / `?release=` so a wait right after a restart can't read `live` off the old pods. The CLI does this for you.
 - One-off check: `orchard deploy status <id>` (add `--wait` to block). Raw: `orchard api GET '/deployments/<id>/rollout?wait=1&timeout=60'` long-polls server-side for up to 120s.
 - `orchard up` waits until the deploy is live by default. `--wait=false` returns when the build finishes. In JSON mode the build log streams to stderr and stdout gets one object: `{deploymentId, releaseId, phase, url, ...}`.

@@ -39,6 +39,7 @@ func TestDeployMoveDryRunAndExecuteJSON(t *testing.T) {
 	}`
 	f, srv := newDBFake(t, mergeMoveRoutes(map[string]func(w http.ResponseWriter, r *http.Request){
 		"GET /deployments/dep-1/move/preview": reply(previewJSON),
+		"GET /deployments/dep-1":              reply(`{"id":"dep-1","status":"running"}`),
 		"POST /deployments/dep-1/move":        reply(`{"id":"dep-1","name":"web-api","projectId":"proj-dest","projectSlug":"the-game","namespace":"ns-dest","copiedRegistryCredentials":["dhi.io"]}`),
 	}))
 
@@ -66,8 +67,8 @@ func TestDeployMoveDryRunAndExecuteJSON(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &moved); err != nil {
 		t.Fatalf("invalid json from deploy move: %v\n%s", err, out)
 	}
-	if moved["projectId"] != "proj-dest" {
-		t.Fatalf("expected projectId proj-dest, got %v", moved["projectId"])
+	if moved["projectId"] != "proj-dest" || moved["status"] != "running" {
+		t.Fatalf("expected a running deployment in proj-dest, got %v", moved)
 	}
 	post := f.find("POST", "/deployments/dep-1/move")
 	if post == nil || post.body["destinationProjectId"] != "proj-dest" || post.body["destinationEnvironmentId"] != "env-staging" || post.body["name"] != "web-api" {
@@ -164,6 +165,7 @@ func TestJobAndComposeMoveJSON(t *testing.T) {
 		"GET /jobs/job-1/move/preview":          reply(`{"resource":{"id":"job-1","name":"nightly","type":"job"},"destinationProject":{"id":"proj-dest","name":"The Game","slug":"the-game"},"proposedName":"nightly","blockers":[]}`),
 		"POST /jobs/job-1/move":                 reply(`{"id":"job-1","name":"nightly","projectId":"proj-dest","projectSlug":"the-game"}`),
 		"GET /compose-stacks/st-1/move/preview": reply(`{"resource":{"id":"st-1","name":"stack","type":"compose_stack"},"destinationProject":{"id":"proj-dest","name":"The Game","slug":"the-game"},"proposedName":"stack","blockers":[]}`),
+		"GET /compose-stacks/st-1":              reply(`{"id":"st-1","status":"active"}`),
 		"POST /compose-stacks/st-1/move":        reply(`{"id":"st-1","name":"stack","projectId":"proj-dest","projectSlug":"the-game","movedDeployments":2}`),
 	}))
 
@@ -181,7 +183,7 @@ func TestJobAndComposeMoveJSON(t *testing.T) {
 		t.Fatalf("compose move failed: %v", err)
 	}
 	var compRes map[string]any
-	if err := json.Unmarshal([]byte(compOut), &compRes); err != nil || compRes["projectId"] != "proj-dest" {
+	if err := json.Unmarshal([]byte(compOut), &compRes); err != nil || compRes["projectId"] != "proj-dest" || compRes["status"] != "active" {
 		t.Fatalf("unexpected compose move json: %v %s", err, compOut)
 	}
 }

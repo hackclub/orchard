@@ -66,6 +66,42 @@ func TestDBCreateWaitReportsFinalStatus(t *testing.T) {
 	}
 }
 
+func TestDBMoveWaitReportsFinalOperation(t *testing.T) {
+	for _, tc := range []struct {
+		name, started, operation, timeout, status string
+		code                                      int
+	}{
+		{"succeeded", "pending", `{"id":"op1","kind":"move","status":"succeeded"}`, "5s", "succeeded", exitcode.OK},
+		{"failed", "pending", `{"id":"op1","kind":"move","status":"failed","error":"no space left"}`, "5s", "failed", exitcode.Generic},
+		{"already failed", "failed", `{"id":"op1","kind":"move","status":"failed","error":"no space left"}`, "5s", "failed", exitcode.Generic},
+		{"timeout", "pending", "", "100ms", "pending", exitcode.Deadline},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, srv := newDBFake(t, mergeMoveRoutes(map[string]func(w http.ResponseWriter, r *http.Request){
+				"GET /databases/d1/move/preview": reply(`{"proposedName":"main","blockers":[]}`),
+				"POST /databases/d1/move":        reply(`{"id":"op1","kind":"move","status":"` + tc.started + `"}`),
+				"GET /database-operations/op1": func(w http.ResponseWriter, r *http.Request) {
+					if tc.operation == "" {
+						<-r.Context().Done()
+						return
+					}
+					io.WriteString(w, tc.operation)
+				},
+			}))
+			doc, err := runJSON(t, srv.URL, "db", "move", "d1", "--to-project", "the-game", "--yes", "--wait", "--timeout", tc.timeout)
+			if code := exitcode.FromError(err); code != tc.code {
+				t.Errorf("exit code = %d (%v), want %d", code, err, tc.code)
+			}
+			if tc.status == "failed" && (err == nil || !strings.Contains(err.Error(), "no space left")) {
+				t.Errorf("error = %v, want the reason", err)
+			}
+			if doc["id"] != "op1" || doc["status"] != tc.status {
+				t.Errorf("stdout = %v, want op1 %s", doc, tc.status)
+			}
+		})
+	}
+}
+
 func TestDeployWaitAlwaysPrintsOneObject(t *testing.T) {
 	for _, tc := range []struct {
 		name, rollout, status string
