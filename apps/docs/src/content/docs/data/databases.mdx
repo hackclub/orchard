@@ -102,7 +102,10 @@ The restore is one transaction. If the copy fails, the target keeps its old data
 
 To delete everything in a database but keep the database, its password, and its backups, run `orchard db reset <id>`.
 
-Before `--replace` and `orchard db reset` delete data, Orchard takes a [checkpoint](/data/backups/) if the database has backup storage. If the checkpoint fails, nothing is deleted. Both are refused while deletion protection is on.
+Both `--replace` and `orchard db reset` delete data, and both are refused while deletion protection is on. What happens first depends on backup storage:
+
+- **With backup storage**, Orchard takes a [checkpoint](/data/backups/#take-a-checkpoint) and waits up to 5 minutes for it to reach the storage. If it does not, nothing is deleted. The database also needs a completed backup from before the checkpoint. If there is none, take one with `orchard db backup create <id> --wait`.
+- **Without backup storage**, there is no checkpoint, and you cannot undo the delete.
 
 ### Dump a database yourself
 
