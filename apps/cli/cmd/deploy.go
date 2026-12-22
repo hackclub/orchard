@@ -46,6 +46,7 @@ func deployCmd() *cobra.Command {
 		deployReleasesCmd(),
 		deployLogsCmd(),
 		deployPodsCmd(),
+		deployCurlCmd(),
 		deployMetricsCmd(),
 		deployEnvCmd(),
 		deployBindingsCmd(),
