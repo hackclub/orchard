@@ -203,8 +203,8 @@ export function resourceMoveRoutes(r: Router, { store }: MockContext) {
 			items: [
 				{
 					kind: 'database',
-					label: `Postgres ${db.pgMajor ?? 17} (${db.mode})`,
-					detail: `${db.storageSize ?? '10Gi'} storage, ${db.replicas ?? 1} instance`
+					label: `Postgres ${db.version ?? '17'} (${db.mode})`,
+					detail: `${db.storageSize ?? '10Gi'} storage, ${db.instances ?? 1} instance${(db.instances ?? 1) === 1 ? '' : 's'}`
 				}
 			]
 		};
