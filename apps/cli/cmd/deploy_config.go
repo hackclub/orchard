@@ -124,7 +124,7 @@ func deployEnvSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("set %d env var(s) on %s (pods restart)", len(updates), args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringVar(&file, "file", "", "read KEY=VAL pairs from a dotenv-style file")
@@ -167,7 +167,7 @@ func deployEnvUnsetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed %d env var(s) from %s (pods restart)", removed, args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 }
@@ -266,7 +266,7 @@ func deployResourcesSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated resources on %s (pods restart)", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().IntVar(&cpu, "cpu", 0, "CPU request in millicores (0 clears to the default)")
@@ -382,7 +382,7 @@ func deployVolumesSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("set %d volume(s) on %s", len(vols), args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringArrayVar(&volFlags, "volume", nil, "volume as mountPath=size (repeatable); omit to remove all volumes")
@@ -453,7 +453,7 @@ func deployStrategySetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("set strategy of %s to %s", args[0], strategy)
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringVar(&typ, "type", "", "update strategy: rollingupdate|recreate|bluegreen (required)")
@@ -509,7 +509,7 @@ back to following the tag. A pinned value survives an image change.`,
 			} else {
 				output.Successf("pinned pull policy of %s to %s", args[0], normalized)
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringVar(&policy, "policy", "", "pull policy: auto|always|ifnotpresent (required)")
@@ -592,10 +592,10 @@ Pods restart to pick up the change.`,
 			}
 			if len(parts) == 0 {
 				output.Successf("detached every device from %s", args[0])
-				return nil
+				return emitDeployment(cmd.Context(), cl, args[0], nil)
 			}
 			output.Successf("%s now has %s", args[0], strings.Join(parts, ", "))
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringArrayVar(&devices, "device", nil, "device to attach, as resource=count (repeatable)")
@@ -694,7 +694,7 @@ func deployHealthCheckSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated health check on %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().BoolVar(&enabled, "enabled", false, "enable or disable health checks (--enabled=false to disable)")
@@ -769,7 +769,7 @@ func deployBuildRootSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("set build-from-root of %s to %v", args[0], val)
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().BoolVar(&depot, "depot", false, "build with Depot")
@@ -859,7 +859,7 @@ so follow up with "orchard deploy rebuild <id>" to make it live.`,
 				return err
 			}
 			output.Successf("updated build settings of %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 	c.Flags().StringVar(&buildType, "build-type", "", "dockerfile|railpack")

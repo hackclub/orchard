@@ -84,7 +84,7 @@ func projectTransferRequestCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, projectID))
 			}
 			output.Successf("transfer requested, waiting for %s to accept", args[0])
 			return nil
@@ -111,7 +111,7 @@ func projectTransferCancelCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("ownership transfer canceled")
-			return nil
+			return emitChange(projectID, map[string]any{"canceled": true})
 		},
 	}
 }
@@ -170,7 +170,7 @@ func projectTransferAcceptCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			output.Successf("you now own this project")
 			if promoted, _ := raw["promotedToAdmin"].(bool); promoted {
@@ -196,7 +196,7 @@ func projectTransferDeclineCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("transfer declined")
-			return nil
+			return emitChange(args[0], map[string]any{"declined": true})
 		},
 	}
 }
@@ -367,7 +367,7 @@ func projectUpdateCmd() *cobra.Command {
 			}
 			output.Successf("updated project %s", pick(p, "slug", "name", "id"))
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(p["id"])))
 			}
 			return nil
 		},
@@ -405,7 +405,7 @@ func projectDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted project %s", label)
-			return nil
+			return emitDeleted(str(p["id"]))
 		},
 	}
 }
@@ -476,7 +476,7 @@ func projectIconSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("icon updated for %s", pick(p, "slug", "name", "id"))
-			return nil
+			return emitChange(str(p["id"]), nil)
 		},
 	}
 }
@@ -514,7 +514,7 @@ func projectBackgroundSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("background image updated")
-			return nil
+			return emitChange(projectID, nil)
 		},
 	}
 }
@@ -644,7 +644,7 @@ func projectMemberRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed member %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }
@@ -671,7 +671,7 @@ func projectMemberSetRoleCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("member %s is now %s", args[0], args[1])
-			return nil
+			return emitChange(args[0], map[string]any{"role": args[1]})
 		},
 	}
 }
@@ -716,7 +716,7 @@ func projectInvitationRevokeCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("revoked invitation %s", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"revoked": true})
 		},
 	}
 }

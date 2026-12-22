@@ -226,7 +226,7 @@ func upCmd() *cobra.Command {
 			if detach {
 				output.Warnf("follow the build with: orchard logs %s --build -f", deploymentID)
 				if jsonMode {
-					return output.JSON(map[string]any{"deploymentId": deploymentID, "releaseId": nil, "phase": "building", "url": nil})
+					return output.JSON(map[string]any{"id": deploymentID, "status": "pending", "deploymentId": deploymentID, "releaseId": nil, "phase": "building", "url": nil})
 				}
 				return nil
 			}
@@ -242,26 +242,30 @@ func upCmd() *cobra.Command {
 				ferr = nil
 			}
 			if ferr != nil {
+				var last *api.Rollout
 				if errors.Is(ferr, api.ErrDeployFailed) || errors.Is(ferr, api.ErrWaitTimeout) {
 					if r, gerr := cl.GetRollout(cmd.Context(), deploymentID, pin, 0); gerr == nil {
+						last = r
 						if errors.Is(ferr, api.ErrDeployFailed) && r.Build.Error != "" {
 							output.Errorf("build failed")
 							output.Fprintln(os.Stderr, indent(r.Build.Error))
 						}
-						if jsonMode {
-							_ = output.JSON(rolloutJSON(deploymentID, r))
-						}
 					}
 				}
+				_ = emitRolloutJSON(cmd.Context(), cl, deploymentID, last)
 				return ferr
 			}
 			if !wait {
 				if sseMissing {
-					return runWait(cmd.Context(), cl, deployWaitBuild(deploymentID), timeout)
+					berr := runWait(cmd.Context(), cl, deployWaitBuild(deploymentID), timeout)
+					if jerr := emitDeployment(cmd.Context(), cl, deploymentID, rolloutJSON(deploymentID, nil)); jerr != nil && berr == nil {
+						berr = jerr
+					}
+					return berr
 				}
 				if cmd.Flags().Changed("wait") {
 					printDeploySuccess(cmd.Context(), cl, cfg.APIURL, deploymentID)
-					return nil
+					return emitDeployment(cmd.Context(), cl, deploymentID, rolloutJSON(deploymentID, nil))
 				}
 				started = time.Now()
 			}
@@ -270,10 +274,8 @@ func upCmd() *cobra.Command {
 				remaining = time.Second
 			}
 			r, werr := waitRollout(cmd.Context(), cl, deploymentID, pin, remaining, deployWaitBuild(deploymentID))
-			if jsonMode && r != nil {
-				if err := output.JSON(rolloutJSON(deploymentID, r)); err != nil && werr == nil {
-					werr = err
-				}
+			if err := emitRolloutJSON(cmd.Context(), cl, deploymentID, r); err != nil && werr == nil {
+				werr = err
 			}
 			if werr != nil {
 				return werr

@@ -159,7 +159,7 @@ func orgUpdateCmd() *cobra.Command {
 				}
 			}
 			output.Successf("updated organization %s", pick(m, "slug", "id"))
-			return nil
+			return emitChange(id, nil)
 		},
 	}
 	c.Flags().StringVar(&name, "name", "", "new display name")
@@ -202,7 +202,7 @@ func orgAvatarSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("uploaded avatar for %s", pick(m, "slug", "id"))
-			return nil
+			return emitChange(str(m["id"]), nil)
 		},
 	}
 }
@@ -229,7 +229,7 @@ func orgAvatarDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted avatar for %s", pick(m, "slug", "id"))
-			return nil
+			return emitChange(str(m["id"]), nil)
 		},
 	}
 }
@@ -332,7 +332,7 @@ func orgBackupSettingsSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated backup settings")
-			return nil
+			return emitChange(orgID, nil)
 		},
 	}
 	c.Flags().StringVar(&endpoint, "endpoint", "", "R2 endpoint, e.g. https://<account-id>.r2.cloudflarestorage.com (empty to clear)")

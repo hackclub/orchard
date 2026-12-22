@@ -299,7 +299,7 @@ func TestDeployCancel(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "cancel", "d1"})
+	root.SetArgs([]string{"deploy", "cancel", "d1", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("deploy cancel: %v", err)
 	}
@@ -317,7 +317,7 @@ func TestDeployRollback(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "rollback", "d1", "h1", "--yes"})
+	root.SetArgs([]string{"deploy", "rollback", "d1", "h1", "--yes", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("deploy rollback: %v", err)
 	}
@@ -337,7 +337,7 @@ func TestDeployImageSet(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "image", "set", "d1", "nginx:1.27"})
+	root.SetArgs([]string{"deploy", "image", "set", "d1", "nginx:1.27", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("deploy image set: %v", err)
 	}
@@ -534,7 +534,7 @@ func TestDeployStrategySet(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "strategy", "set", "d1", "--type", "rollingupdate"})
+	root.SetArgs([]string{"deploy", "strategy", "set", "d1", "--type", "rollingupdate", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("deploy strategy set: %v", err)
 	}
@@ -593,7 +593,7 @@ func TestDeployBuildRootSet(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "build-root", "set", "d1", "on"})
+	root.SetArgs([]string{"deploy", "build-root", "set", "d1", "on", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("deploy build-root set: %v", err)
 	}
@@ -775,7 +775,7 @@ func TestDeployAutoDeployEnable(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "auto-deploy", "enable", "d1", "--branch", "main"})
+	root.SetArgs([]string{"deploy", "auto-deploy", "enable", "d1", "--branch", "main", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("deploy auto-deploy enable: %v", err)
 	}
@@ -796,7 +796,7 @@ func TestDeployAutoDeployDisable(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "auto-deploy", "disable", "d1"})
+	root.SetArgs([]string{"deploy", "auto-deploy", "disable", "d1", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("deploy auto-deploy disable: %v", err)
 	}
@@ -904,7 +904,7 @@ func TestDeployRebuildWaitFallsBackToBuildStatus(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "rebuild", "d1", "--wait", "--timeout", "5s"})
+	root.SetArgs([]string{"deploy", "rebuild", "d1", "--wait", "--timeout", "5s", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("deploy rebuild --wait: %v", err)
 	}

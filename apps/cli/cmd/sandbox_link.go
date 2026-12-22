@@ -91,7 +91,7 @@ func sandboxLinkAddCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(sb["id"])))
 			}
 			env, _ := raw["environment"].(map[string]any)
 			output.Successf("attached %s (%s) to %s at %s", pick(project, "slug"), pick(env, "name"), pick(sb, "name"), pick(raw, "envFile"))
@@ -124,7 +124,7 @@ func sandboxLinkRemoveCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			output.Successf("detached %s from %s", pick(project, "slug"), pick(sb, "name"))
-			return nil
+			return emitChange(str(sb["id"]), map[string]any{"projectId": str(project["id"]), "removed": true})
 		},
 	}
 }
@@ -161,7 +161,7 @@ func sandboxSessionPreviewCmd() *cobra.Command {
 					return sandboxFeatureError(err)
 				}
 				if fmtFlag() == output.FormatJSON {
-					return output.JSON(raw)
+					return output.JSON(withID(raw, str(s["id"])))
 				}
 				if raw["removed"] == true {
 					output.Successf("removed the preview of %s", pick(s, "slug"))
@@ -182,7 +182,7 @@ func sandboxSessionPreviewCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(s["id"])))
 			}
 			verb := "deployed"
 			if raw["redeployed"] == true {

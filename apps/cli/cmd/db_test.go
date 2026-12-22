@@ -488,7 +488,7 @@ func TestDbBackupScheduleSetCronBody(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "backup-schedule", "set", "db1", "--cron", "0 */6 * * *"})
+	root.SetArgs([]string{"db", "backup-schedule", "set", "db1", "--cron", "0 */6 * * *", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db backup-schedule set: %v", err)
 	}
@@ -513,7 +513,7 @@ func TestDbBackupSchedulePresets(t *testing.T) {
 		}))
 
 		root := dbTestRoot(t, srv.URL)
-		root.SetArgs([]string{"db", "backup-schedule", "set", "db1", flag})
+		root.SetArgs([]string{"db", "backup-schedule", "set", "db1", flag, "-o", "table"})
 		if err := root.Execute(); err != nil {
 			t.Fatalf("db backup-schedule set %s: %v", flag, err)
 		}
@@ -552,7 +552,7 @@ func TestDbBackupScheduleClear(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "backup-schedule", "clear", "db1"})
+	root.SetArgs([]string{"db", "backup-schedule", "clear", "db1", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db backup-schedule clear: %v", err)
 	}
@@ -590,7 +590,7 @@ func TestDbExtensionInstall(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "extension", "install", "db1", "pgcrypto"})
+	root.SetArgs([]string{"db", "extension", "install", "db1", "pgcrypto", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db extension install: %v", err)
 	}
@@ -614,7 +614,7 @@ func TestDbExtensionInstallPreload(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "extension", "install", "db1", "pg_stat_statements", "--preload"})
+	root.SetArgs([]string{"db", "extension", "install", "db1", "pg_stat_statements", "--preload", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db extension install --preload: %v", err)
 	}
@@ -633,7 +633,7 @@ func TestDbExtensionUninstall(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "extension", "uninstall", "db1", "pgcrypto", "--yes"})
+	root.SetArgs([]string{"db", "extension", "uninstall", "db1", "pgcrypto", "--yes", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db extension uninstall: %v", err)
 	}
@@ -654,7 +654,7 @@ func TestDbExtensionUninstallRemovePreload(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "extension", "uninstall", "db1", "pg_stat_statements", "--remove-preload", "--yes"})
+	root.SetArgs([]string{"db", "extension", "uninstall", "db1", "pg_stat_statements", "--remove-preload", "--yes", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db extension uninstall --remove-preload: %v", err)
 	}
@@ -700,7 +700,7 @@ func TestDbSettingsSetMergesExisting(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "settings", "set", "db1", "work_mem=16MB", "max_connections="})
+	root.SetArgs([]string{"db", "settings", "set", "db1", "work_mem=16MB", "max_connections=", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db settings set: %v", err)
 	}
@@ -724,7 +724,7 @@ func TestDbPublicEnable(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "public", "enable", "db1"})
+	root.SetArgs([]string{"db", "public", "enable", "db1", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db public enable: %v", err)
 	}
@@ -742,7 +742,7 @@ func TestDbPublicDisable(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "public", "disable", "db1"})
+	root.SetArgs([]string{"db", "public", "disable", "db1", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db public disable: %v", err)
 	}
@@ -762,7 +762,7 @@ func TestDbResourcesSetBody(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "resources", "set", "db1", "--cpu", "500", "--memory", "1Gi"})
+	root.SetArgs([]string{"db", "resources", "set", "db1", "--cpu", "500", "--memory", "1Gi", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db resources set: %v", err)
 	}
@@ -783,7 +783,7 @@ func TestDbResourcesSetClears(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "resources", "set", "db1", "--cpu", "0"})
+	root.SetArgs([]string{"db", "resources", "set", "db1", "--cpu", "0", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db resources set --cpu 0: %v", err)
 	}
@@ -825,7 +825,7 @@ func TestDbStorageExpand(t *testing.T) {
 	defer srv.Close()
 
 	root := dbTestRoot(t, srv.URL)
-	root.SetArgs([]string{"db", "storage", "expand", "db1", "--size", "10Gi"})
+	root.SetArgs([]string{"db", "storage", "expand", "db1", "--size", "10Gi", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("db storage expand: %v", err)
 	}
