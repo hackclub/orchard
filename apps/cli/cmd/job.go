@@ -137,7 +137,7 @@ func jobListCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
-		Short:   "List jobs in the organization (or the current project when one is set)",
+		Short:   "List jobs (in the current project, or the whole organization with only --org)",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, cfg, err := client()
@@ -145,7 +145,7 @@ func jobListCmd() *cobra.Command {
 				return err
 			}
 			var path string
-			if scope := scopedProject(cfg); scope != "" {
+			if scope := listProject(cfg); scope != "" {
 				proj, rerr := resolveProject(cmd.Context(), cl, scope)
 				if rerr != nil {
 					return rerr
@@ -355,7 +355,7 @@ func jobUpdateCmd() *cobra.Command {
 			}
 			output.Successf("updated job %s", args[0])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},
@@ -377,7 +377,7 @@ func jobSetEnabled(cmd *cobra.Command, id string, enabled bool, did string) erro
 		return err
 	}
 	output.Successf("%s job %s", did, id)
-	return nil
+	return emitChange(id, map[string]any{"enabled": enabled})
 }
 
 func jobPauseCmd() *cobra.Command {
@@ -420,7 +420,7 @@ func jobDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted job %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }
@@ -457,7 +457,7 @@ func jobStepsSetCmd() *cobra.Command {
 			}
 			output.Successf("replaced steps of job %s (%d step(s))", args[0], len(steps))
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},
@@ -487,15 +487,10 @@ func jobTriggerCmd() *cobra.Command {
 			}
 			runID := str(run["id"])
 			output.Successf("started run #%s of job %s (%s)", pick(run, "number"), args[0], runID)
-			if fmtFlag() == output.FormatJSON {
-				if err := output.JSON(run); err != nil {
-					return err
-				}
-			}
 			if *wait && runID != "" {
-				return runWait(cmd.Context(), cl, jobRunWaitSpec(runID), *timeout)
+				return waitAndEmitStatus(cmd.Context(), cl, run, jobRunWaitSpec(runID), *timeout)
 			}
-			return nil
+			return emitJSON(run)
 		},
 	}
 	c.Flags().BoolVar(&allowConcurrent, "allow-concurrent", false, "start even if another run is active")

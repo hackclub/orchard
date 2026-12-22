@@ -122,10 +122,11 @@ func indent(s string) string {
 }
 
 func rolloutJSON(id string, r *api.Rollout) map[string]any {
-	out := map[string]any{"deploymentId": id}
+	out := map[string]any{"id": id, "deploymentId": id}
 	if r == nil {
 		return out
 	}
+	out["status"] = rolloutStatus(r.Phase)
 	out["releaseId"] = nullable(r.ReleaseID)
 	out["phase"] = r.Phase
 	out["terminal"] = r.Terminal
@@ -136,6 +137,26 @@ func rolloutJSON(id string, r *api.Rollout) map[string]any {
 	return out
 }
 
+func rolloutStatus(phase string) string {
+	switch phase {
+	case "live":
+		return "running"
+	case "stopped", "unhealthy":
+		return phase
+	case "build_failed", "crashing":
+		return "failed"
+	}
+	return "pending"
+}
+
+func rolloutFields(raw map[string]any) map[string]any {
+	out := pickKeys(raw, "releaseId", "rolloutSince", "replicas", "stopped", "started", "databaseRestores")
+	if build, ok := raw["build"].(map[string]any); ok && build["accepted"] != nil {
+		out["build"] = pickKeys(build, "accepted", "started", "status", "runId", "waiting", "running", "reason")
+	}
+	return out
+}
+
 func nullable(s string) any {
 	if s == "" {
 		return nil
@@ -143,31 +164,36 @@ func nullable(s string) any {
 	return s
 }
 
-func emitRolloutJSON(id string, r *api.Rollout) error {
-	if fmtFlag() != output.FormatJSON {
-		return nil
+func emitRolloutJSON(ctx context.Context, cl *api.Client, id string, r *api.Rollout) error {
+	if r == nil {
+		return emitDeployment(ctx, cl, id, rolloutJSON(id, nil))
 	}
-	return output.JSON(rolloutJSON(id, r))
+	return emitJSON(rolloutJSON(id, r))
 }
 
 func waitAndEmit(cmd *cobra.Command, cl *api.Client, id string, pin api.RolloutPin, timeout time.Duration, legacy api.WaitSpec) error {
 	r, err := waitRollout(cmd.Context(), cl, id, pin, timeout, legacy)
-	if r != nil {
-		if jerr := emitRolloutJSON(id, r); jerr != nil && err == nil {
-			err = jerr
-		}
+	if jerr := emitRolloutJSON(cmd.Context(), cl, id, r); jerr != nil && err == nil {
+		err = jerr
 	}
 	return err
 }
 
-func mergeRollout(raw map[string]any, r *api.Rollout) map[string]any {
+func mergeRollout(ctx context.Context, cl *api.Client, raw map[string]any, r *api.Rollout) map[string]any {
 	if raw == nil {
 		raw = map[string]any{}
 	}
 	if r == nil {
+		if status := readStatus(ctx, cl, deployPath(str(raw["id"]))); status != "" {
+			raw["status"] = status
+		}
 		return raw
 	}
 	raw["rollout"] = rolloutJSON(str(raw["id"]), r)
+	raw["status"] = rolloutStatus(r.Phase)
+	if r.Build.Status != "" {
+		raw["buildStatus"] = r.Build.Status
+	}
 	if r.URL != "" {
 		raw["url"] = r.URL
 	}

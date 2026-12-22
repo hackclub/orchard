@@ -222,7 +222,7 @@ func composeRedeployCmd() *cobra.Command {
 			}
 			output.Successf("redeployed compose stack %s", args[0])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},
@@ -257,7 +257,7 @@ func composeAutoDeploySetCmd(enabled bool) *cobra.Command {
 				return err
 			}
 			output.Successf("%sd auto-deploy on compose stack %s", verb, args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"autoDeployEnabled": enabled})
 		},
 	}
 }
@@ -280,7 +280,7 @@ func composeDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted compose stack %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }

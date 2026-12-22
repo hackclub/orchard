@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"os"
@@ -136,10 +137,12 @@ func userAvatarSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("uploaded avatar")
-			if fmtFlag() == output.FormatJSON {
-				output.Raw(data)
+			var raw map[string]any
+			_ = json.Unmarshal(data, &raw)
+			if raw == nil {
+				raw = map[string]any{"uploaded": true}
 			}
-			return nil
+			return emitJSON(raw)
 		},
 	}
 }
@@ -162,7 +165,7 @@ func userAvatarDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted avatar")
-			return nil
+			return emitJSON(map[string]any{"deleted": true})
 		},
 	}
 }

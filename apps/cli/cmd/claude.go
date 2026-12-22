@@ -606,7 +606,7 @@ func claudeRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed %s/%s", kind, name)
-			return nil
+			return emitDeleted(id)
 		},
 	}
 }

@@ -135,6 +135,15 @@ func serviceExposureCell(svc map[string]any) string {
 	return exp
 }
 
+func createdServiceID(deployment map[string]any, name string) string {
+	for _, s := range asList(deployment["services"]) {
+		if n := str(s["name"]); n == name || n == slugify(name) {
+			return str(s["id"])
+		}
+	}
+	return ""
+}
+
 func serviceCreateCmd() *cobra.Command {
 	var (
 		deployment string
@@ -184,11 +193,12 @@ func serviceCreateCmd() *cobra.Command {
 			if cmd.Flags().Changed("domain") {
 				body["domain"] = domain
 			}
-			if err := cl.Send(cmd.Context(), http.MethodPost, servicesPath(dep), body, nil); err != nil {
+			var created map[string]any
+			if err := cl.Send(cmd.Context(), http.MethodPost, servicesPath(dep), body, &created); err != nil {
 				return err
 			}
 			output.Successf("created service %s on deployment %s", name, dep)
-			return nil
+			return emitJSON(map[string]any{"id": nullable(createdServiceID(created, name)), "name": name, "deploymentId": dep})
 		},
 	}
 	serviceDeploymentFlag(c, &deployment)
@@ -259,7 +269,7 @@ func serviceUpdateCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated service %s", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"deploymentId": dep})
 		},
 	}
 	serviceDeploymentFlag(c, &deployment)
@@ -294,7 +304,7 @@ func serviceDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted service %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 	serviceDeploymentFlag(c, &deployment)
@@ -339,7 +349,7 @@ func serviceExposureSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("service %s is now %s", args[0], strings.ToLower(args[1]))
-			return nil
+			return emitChange(args[0], map[string]any{"deploymentId": dep, "exposure": strings.ToLower(args[1])})
 		},
 	}
 	serviceDeploymentFlag(c, &deployment)
@@ -411,7 +421,7 @@ func servicePortPublicEnableCmd() *cobra.Command {
 			} else {
 				output.Successf("enabled public exposure for port %s", args[1])
 			}
-			return nil
+			return emitJSON(withID(res, args[1]))
 		},
 	}
 	serviceDeploymentFlag(c, &deployment)
@@ -444,7 +454,7 @@ func servicePortPublicDisableCmd() *cobra.Command {
 			} else {
 				output.Successf("disabled public exposure for port %s", args[1])
 			}
-			return nil
+			return emitJSON(withID(res, args[1]))
 		},
 	}
 	serviceDeploymentFlag(c, &deployment)
@@ -476,7 +486,7 @@ func servicePortPublicReleaseCmd() *cobra.Command {
 			} else {
 				output.Successf("port %s keeps no public port number", args[1])
 			}
-			return nil
+			return emitJSON(withID(res, args[1]))
 		},
 	}
 	serviceDeploymentFlag(c, &deployment)

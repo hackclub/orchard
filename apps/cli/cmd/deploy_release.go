@@ -59,7 +59,7 @@ func deployRollbackCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitRunning(args[0]))
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -145,7 +145,7 @@ func deployImageSetCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitRunning(args[0]))
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -342,10 +342,10 @@ func deployAutoDeployEnableCmd() *cobra.Command {
 			}
 			if len(paths) > 0 {
 				output.Successf("enabled auto-deploy on %s from branch %s, watching %s", args[0], branch, strings.Join(paths, ", "))
-				return nil
+				return emitDeployment(cmd.Context(), cl, args[0], map[string]any{"autoDeployEnabled": true, "autoDeployBranch": branch})
 			}
 			output.Successf("enabled auto-deploy on %s from branch %s", args[0], branch)
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], map[string]any{"autoDeployEnabled": true, "autoDeployBranch": branch})
 		},
 	}
 	c.Flags().StringVar(&branch, "branch", "", "branch to auto-deploy from (required)")
@@ -368,7 +368,7 @@ func deployAutoDeployDisableCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("disabled auto-deploy on %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], map[string]any{"autoDeployEnabled": false})
 		},
 	}
 }
@@ -470,7 +470,7 @@ func deployWebhookTokenDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted webhook token %s", args[1])
-			return nil
+			return emitDeleted(args[1])
 		},
 	}
 }

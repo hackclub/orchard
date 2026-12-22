@@ -196,7 +196,7 @@ func sshIdentityRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted ssh identity %s", pick(ident, "name"))
-			return nil
+			return emitDeleted(str(ident["id"]))
 		},
 	}
 }

@@ -366,7 +366,7 @@ func notifyChannelUpdateCmd() *cobra.Command {
 			}
 			output.Successf("updated channel %s", args[0])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},
@@ -407,7 +407,7 @@ func notifyChannelDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted channel %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }
@@ -433,10 +433,8 @@ func notifyChannelTestCmd() *cobra.Command {
 			if err := cl.Send(cmd.Context(), http.MethodPost, notifyChannelPath(orgID, args[0], "test"), nil, &raw); err != nil {
 				return err
 			}
-			if fmtFlag() == output.FormatJSON {
-				if err := output.JSON(raw); err != nil {
-					return err
-				}
+			if err := emitJSON(withID(raw, args[0])); err != nil {
+				return err
 			}
 			if ok, _ := raw["success"].(bool); !ok {
 				msg := str(raw["error"])

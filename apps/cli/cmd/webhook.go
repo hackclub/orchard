@@ -54,7 +54,7 @@ func webhookDeployCmd() *cobra.Command {
 			}
 			output.Successf("webhook triggered %s of deployment %s", pick(raw, "action"), pick(raw, "deploymentId"))
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, pick(raw, "deploymentId")))
 			}
 			return nil
 		},

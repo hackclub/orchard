@@ -289,7 +289,7 @@ func domainUpdateCmd() *cobra.Command {
 			}
 			output.Successf("updated %s", newHost)
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},
@@ -329,7 +329,7 @@ func domainDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted %s", pick(ing, "host"))
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }
@@ -421,7 +421,7 @@ func domainProtectionSetCmd() *cobra.Command {
 				output.Warnf("still public on this domain: %v", open)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			if s := pick(raw, "protectionBypassSecret"); s != "" {
 				output.KV([][2]string{

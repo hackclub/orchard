@@ -152,7 +152,7 @@ func tailscaleUnlinkCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("unlinked Tailscale account")
-			return nil
+			return emitJSON(map[string]any{"linked": false})
 		},
 	}
 }
@@ -207,7 +207,7 @@ func tailscaleExposeCmd() *cobra.Command {
 			output.Successf("exposed %s on Tailscale as %s", args[0], pick(raw, "hostname"))
 			output.Warnf("sidecar is starting; run `orchard tailscale get %s` for the address", args[0])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return emitDeployment(cmd.Context(), cl, args[0], raw)
 			}
 			return nil
 		},
@@ -228,7 +228,7 @@ func tailscaleUnexposeCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed Tailscale exposure from %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], map[string]any{"tailscaleExposed": false})
 		},
 	}
 }

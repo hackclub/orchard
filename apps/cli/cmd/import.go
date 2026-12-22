@@ -71,20 +71,12 @@ func importCmd() *cobra.Command {
 				output.Warnf("auto-deploy is off because the GitHub App doesn't cover this repo; rebuild with `orchard deploy rebuild %s`", id)
 			}
 			if !*wait || id == "" {
-				if fmtFlag() == output.FormatJSON {
-					return output.JSON(raw)
-				}
-				return nil
+				return emitJSON(withID(raw, id))
 			}
 			r, werr := waitRollout(cmd.Context(), cl, id, api.RolloutPin{}, *timeout, deployWaitBuild(id))
 			if fmtFlag() == output.FormatJSON {
-				if r != nil {
-					raw["rollout"] = rolloutJSON(id, r)
-					if r.URL != "" {
-						raw["url"] = r.URL
-					}
-				}
-				if err := output.JSON(raw); err != nil && werr == nil {
+				merged := withID(raw, id).(map[string]any)
+				if err := output.JSON(mergeRollout(cmd.Context(), cl, merged, r)); err != nil && werr == nil {
 					werr = err
 				}
 			}

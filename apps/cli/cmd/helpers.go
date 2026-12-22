@@ -27,6 +27,11 @@ func addWaitFlags(c *cobra.Command) (wait *bool, timeout *time.Duration) {
 // Interactive terminals get an animated spinner; non-TTY runs keep plain
 // one-line-per-transition output.
 func runWait(ctx context.Context, cl *api.Client, spec api.WaitSpec, timeout time.Duration) error {
+	_, err := runWaitStatus(ctx, cl, spec, timeout)
+	return err
+}
+
+func runWaitStatus(ctx context.Context, cl *api.Client, spec api.WaitSpec, timeout time.Duration) (string, error) {
 	spec.Timeout = timeout
 	var sp *output.Spinner
 	if spec.Progress == nil {
@@ -50,10 +55,10 @@ func runWait(ctx context.Context, cl *api.Client, spec api.WaitSpec, timeout tim
 		sp.Stop()
 	}
 	if err != nil {
-		return err
+		return status, err
 	}
 	output.Successf("reached %s", status)
-	return nil
+	return status, nil
 }
 
 // firstIngressHost returns the first ingress host attached to a deployment

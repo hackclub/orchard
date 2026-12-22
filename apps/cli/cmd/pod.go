@@ -119,7 +119,7 @@ func podListCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(podItems(raw))
 			}
 			rows := [][]string{}
 			for _, p := range podItems(raw) {
@@ -308,7 +308,7 @@ func podDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted pod %s", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"name": args[0], "namespace": ns, "deleted": true})
 		},
 	}
 	addNamespaceFlag(c)

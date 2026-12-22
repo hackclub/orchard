@@ -204,7 +204,7 @@ func envDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted environment %s", pick(env, "name"))
-			return nil
+			return emitDeleted(pick(env, "id"))
 		},
 	}
 }
@@ -227,7 +227,7 @@ func envSetDefaultCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("%s is now the default environment", pick(env, "name"))
-			return nil
+			return emitChange(pick(env, "id"), map[string]any{"isDefault": true})
 		},
 	}
 }
@@ -268,7 +268,7 @@ func envPutVars(cmd *cobra.Command, cl *api.Client, env map[string]any, vars []m
 	}
 	output.Successf("%s in %s", did, pick(env, "name"))
 	if fmtFlag() == output.FormatJSON {
-		return output.JSON(resp)
+		return output.JSON(withID(resp, pick(env, "id")))
 	}
 	return nil
 }
