@@ -66,7 +66,9 @@ const PHASES: Record<DatabaseOperation['kind'] | 'in_place', OperationPhase[]> =
 		'upgrading',
 		'upgrade_waiting',
 		'upgrade_finishing'
-	]
+	],
+	copy: ['queued', 'copying', 'verifying'],
+	reset: ['queued', 'resetting']
 };
 
 export const PHASE_LABEL: Record<OperationPhase, string> = {
@@ -85,6 +87,8 @@ export const PHASE_LABEL: Record<OperationPhase, string> = {
 	upgrading: 'Upgrading',
 	upgrade_waiting: 'Upgrading (offline)',
 	upgrade_finishing: 'Taking a fresh backup',
+	copying: 'Copying data',
+	resetting: 'Deleting data',
 	done: 'Done'
 };
 
@@ -168,6 +172,11 @@ export function opTitle(
 	if (op.kind === 'move') return 'Move to another project';
 	if (op.kind === 'upgrade')
 		return op.target?.type === 'major' ? `Upgrade to Postgres ${op.target.major}` : 'Upgrade';
+	if (op.kind === 'reset') return 'Reset';
+	if (op.kind === 'copy') {
+		const source = op.request?.source;
+		return `Copy from ${source?.name ?? source?.host ?? 'another database'}`;
+	}
 	if (op.kind === 'undelete') return `Bring back ${op.source?.name ?? 'database'}`;
 	if (op.kind === 'fork' || op.mode === 'fork')
 		return op.target?.type === 'now' || !op.target

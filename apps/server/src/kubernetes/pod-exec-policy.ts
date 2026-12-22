@@ -6,7 +6,12 @@ export const POD_EXEC_DENIED_MESSAGE =
 const MANAGED_BY = 'app.kubernetes.io/managed-by';
 const APP_NAME = 'app.kubernetes.io/name';
 
-const PLATFORM_LABEL_KEYS = ['orchard.my/tailscale', 'orchard/job-id', 'orchard/run-id'];
+const PLATFORM_LABEL_KEYS = [
+  'orchard.my/tailscale',
+  'orchard/job-id',
+  'orchard/run-id',
+  'orchard.my/database-copy'
+];
 
 export type PodLabels = Record<string, string> | null | undefined;
 

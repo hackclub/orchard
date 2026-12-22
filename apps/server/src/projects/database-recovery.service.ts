@@ -12,7 +12,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { K8sCnpgService } from '../kubernetes/k8s-cnpg.service';
 import { AuditService, type AuditMetadataValue } from '../audit/audit.service';
 import { ProjectAccessService } from './project-access.service';
-import { DatabaseOperationsService, type OperationTarget } from './database-operations.service';
+import {
+  DatabaseOperationsService,
+  EXCLUSIVE_KINDS,
+  type OperationTarget
+} from './database-operations.service';
 import { DatabaseCheckpointsService } from './database-checkpoints.service';
 import { DatabaseDrillsService } from './database-drills.service';
 import { DatabaseTrashService } from './database-trash.service';
@@ -223,7 +227,7 @@ export class DatabaseRecoveryService {
   }
 
   private async assertRestorable(databaseId: string, target: OperationTarget) {
-    if (target.type === 'now' || target.type === 'major') return;
+    if (target.type === 'now' || target.type === 'major' || target.type === 'copy') return;
     const backups = await this.prisma.databaseBackup.findMany({
       where: { databaseId },
       select: { barmanId: true, status: true, endLsn: true, completedAt: true, id: true }
@@ -825,7 +829,7 @@ export class DatabaseRecoveryService {
       where: {
         databaseId: database.id,
         status: { in: ['pending', 'running'] },
-        kind: { in: ['restore', 'upgrade', 'undelete'] }
+        kind: { in: EXCLUSIVE_KINDS }
       },
       select: { id: true }
     });
@@ -978,7 +982,7 @@ export class DatabaseRecoveryService {
       where: {
         databaseId: database.id,
         status: { in: ['pending', 'running'] },
-        kind: { in: ['restore', 'upgrade'] }
+        kind: { in: EXCLUSIVE_KINDS }
       },
       select: { id: true }
     });

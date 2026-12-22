@@ -143,13 +143,18 @@ export async function transferBlockers(
   });
   for (const op of operations) {
     const source = (op.source ?? {}) as { projectId?: string; name?: string };
-    const request = (op.request ?? {}) as { projectId?: string };
+    const request = (op.request ?? {}) as {
+      projectId?: string;
+      source?: { databaseId?: string };
+    };
+    const copiedFrom = request.source?.databaseId;
     const active = op.status !== 'succeeded';
     if (active) {
       if (
         source.projectId === project.id ||
         request.projectId === project.id ||
-        (op.databaseId !== null && databaseIds.has(op.databaseId))
+        (op.databaseId !== null && databaseIds.has(op.databaseId)) ||
+        (copiedFrom !== undefined && databaseIds.has(copiedFrom))
       ) {
         blockers.push(
           `An operation is running on the database ${source.name ?? ''}. Wait for it to finish.`

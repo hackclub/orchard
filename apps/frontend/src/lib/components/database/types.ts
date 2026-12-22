@@ -166,7 +166,15 @@ export type DatabaseVerdict =
 	| 'hibernated'
 	| 'unknown';
 
-export type OperationKind = 'restore' | 'fork' | 'undelete' | 'drill' | 'upgrade' | 'move';
+export type OperationKind =
+	| 'restore'
+	| 'fork'
+	| 'undelete'
+	| 'drill'
+	| 'upgrade'
+	| 'move'
+	| 'copy'
+	| 'reset';
 export type OperationStatus = 'pending' | 'running' | 'succeeded' | 'failed';
 export type OperationPhase =
 	| 'queued'
@@ -184,6 +192,8 @@ export type OperationPhase =
 	| 'upgrading'
 	| 'upgrade_waiting'
 	| 'upgrade_finishing'
+	| 'copying'
+	| 'resetting'
 	| 'done';
 
 export type RecoveryTarget =
@@ -228,7 +238,7 @@ export interface DatabaseOperation {
 	status: OperationStatus;
 	phase: OperationPhase;
 	target: RecoveryTarget | null;
-	request?: { rehearse?: boolean } | null;
+	request?: { rehearse?: boolean; source?: { name?: string; host?: string } } | null;
 	source: { name?: string; namespace?: string; clusterName?: string; projectId?: string } | null;
 	targetNamespace: string | null;
 	targetClusterName: string | null;

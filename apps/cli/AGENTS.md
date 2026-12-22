@@ -111,7 +111,7 @@ JSON output includes a `nextCursor` field when more pages remain; pass it back v
 
 ## --wait / --timeout
 
-Commands that start async work accept `--wait` (block until a terminal state) and `--timeout` (default 10m; hitting it exits 8): `deploy create|scale|start|restart|rebuild|rollback`, `deploy image set`, `up`, `import`, `db create`, `db backup create|restore`, `db fork`, `db checkpoint restore|restore-group`, `db ops get|undo`, `db test-backup run`, `db trash restore`, `db upgrade`, `job run`. Without `--wait` they return as soon as the API accepts the request. Progress while waiting goes to stderr; stdout still carries only the data payload.
+Commands that start async work accept `--wait` (block until a terminal state) and `--timeout` (default 10m; hitting it exits 8): `deploy create|scale|start|restart|rebuild|rollback`, `deploy image set`, `up`, `import`, `db create`, `db backup create|restore`, `db fork`, `db copy`, `db checkpoint restore|restore-group`, `db ops get|undo`, `db test-backup run`, `db trash restore`, `db upgrade`, `job run`. `db copy --verify-counts` always waits, and `db reset` and `up` wait unless you pass `--wait=false`. Without `--wait` the others return as soon as the API accepts the request. Progress while waiting goes to stderr; stdout still carries only the data payload.
 
 ## Rollout flow: is it live, and if not, why
 
@@ -146,6 +146,9 @@ orchard db backup restore <dbId> --at 2026-10-30T09:00:00Z --fork --name scratch
 orchard db checkpoint restore <checkpointId> --yes --wait
 orchard db ops undo <operationId> --yes   # swap back to the copy from before an in-place restore (24h)
 orchard db fork <dbId> --name copy --env staging --wait          # live copy, original untouched
+orchard db copy <sourceDbId> <targetDbId> --verify-counts -o json   # into an existing empty database, inside the cluster
+orchard db copy - <targetDbId> --replace --verify-counts --yes < url.txt   # postgres:// URL on stdin; wipes the target first
+orchard db reset <dbId> --yes             # delete everything in it, keep the database
 orchard db test-backup run <dbId> --wait  # restore the latest backup into a throwaway copy and check it
 orchard db trash list --project my-app && orchard db trash restore <deletedId> --wait
 ```
@@ -159,6 +162,8 @@ orchard db upgrade <dbId> --to 18 --yes --wait   # rehearsal on a copy, then in 
 ```
 
 `db security` exits 0 whatever it finds; branch on the JSON (`jq -e '.action != "major_upgrade"'`). Minor versions roll automatically (`minorUpdate.automatic`). A failed upgrade is reverted to the old version; `--no-rehearse` skips the copy.
+
+`db copy` restores in one transaction, so a failed copy leaves the target's old data alone (exit 1). With `--verify-counts` it also exits 1 when row counts differ: the data is there, `error` names the tables and `result.verdict.rowDrift` lists them. Writes to the source during the copy cause that. `--exclude-table-data 'solid_queue_*'` (repeatable) copies the tables without their rows. `--replace` and `db reset` delete data: they need `--yes`, are refused under deletion protection, and return `result.checkpointId`. With backup storage they wait for that checkpoint to be stored, and refuse without a completed backup (`db backup create <dbId> --wait` first). Without backup storage it is `null` and the delete can't be undone. `db reset` waits up to 20m by default. Copy, reset, move, restore and upgrade never overlap on one database: the second one exits 5.
 
 An in-place restore takes a checkpoint first and keeps the previous copy stopped for 24 hours. `db delete` moves a database with a completed backup to the trash for 30 days; `db protect <dbId> --deletion on` makes the server refuse the delete.
 

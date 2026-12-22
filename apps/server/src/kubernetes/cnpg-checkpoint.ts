@@ -1,6 +1,8 @@
-export const DDL_GUARD_VERSION = 1;
+export const DDL_GUARD_VERSION = 2;
 
 export const DDL_GUARD_SCHEMA = '_orchard';
+
+export const DDL_GUARD_TRIGGER = 'orchard_checkpoint_before_drop';
 
 const DATA_BEARING_OBJECTS = [
   'table',
@@ -52,9 +54,49 @@ export function walArchived(lastArchived: string, walFile: string): boolean {
   return last.toUpperCase() >= walFile.toUpperCase();
 }
 
+function ddlGuardDetachSql(): string {
+  return `
+DO $detach$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_catalog.pg_depend d
+      JOIN pg_catalog.pg_event_trigger t ON t.oid = d.objid
+     WHERE d.classid = 'pg_catalog.pg_event_trigger'::regclass AND d.deptype = 'e'
+       AND t.evtname = '${DDL_GUARD_TRIGGER}'
+  ) THEN
+    ALTER EXTENSION plpgsql DROP EVENT TRIGGER ${DDL_GUARD_TRIGGER};
+  END IF;
+END
+$detach$;
+DROP EVENT TRIGGER IF EXISTS ${DDL_GUARD_TRIGGER};`.trim();
+}
+
+function ddlGuardDiscardForeignSql(): string {
+  return `
+DO $discard$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+      FROM pg_catalog.pg_namespace n
+      JOIN LATERAL (
+        SELECT n.nspowner AS owner
+        UNION SELECT relowner FROM pg_catalog.pg_class WHERE relnamespace = n.oid
+        UNION SELECT proowner FROM pg_catalog.pg_proc WHERE pronamespace = n.oid
+      ) o ON true
+      JOIN pg_catalog.pg_roles r ON r.oid = o.owner
+     WHERE n.nspname = '${DDL_GUARD_SCHEMA}' AND NOT r.rolsuper
+  ) THEN
+    DROP SCHEMA ${DDL_GUARD_SCHEMA} CASCADE;
+  END IF;
+END
+$discard$;`.trim();
+}
+
 export function ddlGuardInstallSql(): string {
   const types = DATA_BEARING_OBJECTS.map(literal).join(', ');
   return `
+${ddlGuardDetachSql()}
+${ddlGuardDiscardForeignSql()}
 CREATE SCHEMA IF NOT EXISTS ${DDL_GUARD_SCHEMA};
 GRANT USAGE ON SCHEMA ${DDL_GUARD_SCHEMA} TO PUBLIC;
 CREATE TABLE IF NOT EXISTS ${DDL_GUARD_SCHEMA}.checkpoints (
@@ -68,6 +110,7 @@ CREATE TABLE IF NOT EXISTS ${DDL_GUARD_SCHEMA}.checkpoints (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 GRANT SELECT ON ${DDL_GUARD_SCHEMA}.checkpoints TO PUBLIC;
+GRANT SELECT ON SEQUENCE ${DDL_GUARD_SCHEMA}.checkpoints_id_seq TO PUBLIC;
 CREATE OR REPLACE FUNCTION ${DDL_GUARD_SCHEMA}.checkpoint_before_drop()
 RETURNS event_trigger
 LANGUAGE plpgsql
@@ -104,17 +147,17 @@ EXCEPTION WHEN others THEN
 END
 $fn$;
 REVOKE ALL ON FUNCTION ${DDL_GUARD_SCHEMA}.checkpoint_before_drop() FROM PUBLIC;
-DROP EVENT TRIGGER IF EXISTS orchard_checkpoint_before_drop;
-CREATE EVENT TRIGGER orchard_checkpoint_before_drop ON sql_drop
+CREATE EVENT TRIGGER ${DDL_GUARD_TRIGGER} ON sql_drop
   EXECUTE FUNCTION ${DDL_GUARD_SCHEMA}.checkpoint_before_drop();
+ALTER EXTENSION plpgsql ADD EVENT TRIGGER ${DDL_GUARD_TRIGGER};
 `.trim();
 }
 
 export function ddlGuardRemoveSql(): string {
   return [
-    'DROP EVENT TRIGGER IF EXISTS orchard_checkpoint_before_drop;',
+    ddlGuardDetachSql(),
     `DROP FUNCTION IF EXISTS ${DDL_GUARD_SCHEMA}.checkpoint_before_drop();`
-  ].join(' ');
+  ].join('\n');
 }
 
 export function ddlGuardPresentSql(): string {
@@ -123,7 +166,7 @@ export function ddlGuardPresentSql(): string {
     AND to_regprocedure('${DDL_GUARD_SCHEMA}.checkpoint_before_drop()') IS NOT NULL
     AND EXISTS (
       SELECT 1 FROM pg_event_trigger
-       WHERE evtname = 'orchard_checkpoint_before_drop' AND evtenabled <> 'D'
+       WHERE evtname = '${DDL_GUARD_TRIGGER}' AND evtenabled <> 'D'
     )
   )::text;`;
 }

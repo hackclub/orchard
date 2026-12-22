@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **441 commands** are available.
+override the saved context. **443 commands** are available.
 
 ## alert
 
@@ -809,6 +809,22 @@ orchard db connection <id>
 
 Aliases: `conn`
 
+### `orchard db copy`
+
+Copy data into an existing database from another one or from a postgres:// URL
+
+```bash
+orchard db copy <source> <target-dbid>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--exclude-table-data` | stringArray | `[]` | leave tables matching this pattern empty (repeatable) |
+| `--replace` | bool | `false` | delete everything in the target first |
+| `--timeout` | duration | `10m0s` | give up waiting after this long (exit 8) |
+| `--verify-counts` | bool | `false` | compare row counts afterwards and exit 1 if they differ (implies --wait) |
+| `--wait` | bool | `false` | block until the operation reaches a terminal state |
+
 ### `orchard db create`
 
 Create a Postgres database in the current project
@@ -1001,7 +1017,7 @@ orchard db move <database-id>
 
 ### `orchard db ops`
 
-Inspect and control restore, fork, undelete, upgrade and restore test operations
+Inspect and control restore, fork, copy, move, reset, undelete, upgrade and restore test operations
 
 ```bash
 orchard db ops
@@ -1166,6 +1182,19 @@ orchard db replication set <dbId>
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--mode` | string |  | async\|preferred\|required (required) |
+
+### `orchard db reset`
+
+Delete everything in a database but keep the database itself
+
+```bash
+orchard db reset <id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--timeout` | duration | `20m0s` | give up waiting after this long (exit 8) |
+| `--wait` | bool | `true` | wait for the reset to finish; --wait=false returns at once |
 
 ### `orchard db resources`
 

@@ -59,6 +59,8 @@ import { DatabaseCatalogService } from './database-catalog.service';
 import { PostgresSecurityService } from './postgres-security.service';
 import { DatabaseRecoveryController } from './database-recovery.controller';
 import { DatabaseShellService } from './database-shell.service';
+import { DatabaseCopyService } from './database-copy.service';
+import { DatabaseCopyController } from './database-copy.controller';
 import { DatabaseShellController } from './database-shell.controller';
 import { DatabaseAdminController } from './database-admin.controller';
 @Module({
@@ -93,6 +95,7 @@ import { DatabaseAdminController } from './database-admin.controller';
     DatabasePluginMigrationService,
     DatabaseRecoveryService,
     DatabaseShellService,
+    DatabaseCopyService,
     DatabaseCatalogService,
     PostgresSecurityService,
     BackupSyncService,
@@ -119,6 +122,7 @@ import { DatabaseAdminController } from './database-admin.controller';
     DatabasesController,
     DatabaseRecoveryController,
     DatabaseShellController,
+    DatabaseCopyController,
     DatabaseAdminController,
     EnvironmentsController,
     OverviewController,

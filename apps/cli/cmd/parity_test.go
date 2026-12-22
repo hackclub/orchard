@@ -225,6 +225,8 @@ var routeCoverage = map[string]string{
 	"GET /databases/:id/operations":             "db ops list",
 	"GET /databases/:id/move/preview":           "db move --dry-run",
 	"POST /databases/:id/move":                  "db move",
+	"POST /databases/:id/copy":                  "db copy",
+	"POST /databases/:id/reset":                 "db reset",
 	"GET /database-operations/:opId":            "db ops get, and every db recovery --wait",
 	"POST /database-operations/:opId/cancel":    "db ops cancel",
 	"POST /database-operations/:opId/undo":      "db ops undo",

@@ -72,6 +72,49 @@ The private host is a cluster-internal address, such as `pg-<name>-rw.<namespace
 
 To print the connection details from the CLI, run `orchard db connection <id>`. To open a `psql` session, run `orchard db psql <id>`, or use the console on the database page. The session runs in a sandboxed client pod in your namespace as the app role, and ends when you quit `psql`.
 
+## Copy data into a database
+
+To fill an existing database from another Orchard database, or from any Postgres server, run `orchard db copy`. The copy runs inside the cluster, so you do not need public access.
+
+```sh
+orchard db copy <source-id> <target-id> --verify-counts
+```
+
+To copy from another server, pass its URL. Use `-` to read the URL from a file, so the password does not go into your shell history:
+
+```sh
+orchard db copy - <target-id> --wait < url.txt
+```
+
+| Flag                             | Effect                                                                           |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| `--exclude-table-data <pattern>` | Creates the matching tables but leaves them empty. Repeat it for more patterns.  |
+| `--verify-counts`                | Compares the row count of every copied table, and fails if a count is different. |
+| `--replace`                      | Deletes everything in the target first. Without it, the target must be empty.    |
+
+The restore is one transaction. If the copy fails, the target keeps its old data.
+
+- Stop the apps that write to the source before you copy. Rows written during the copy are not copied, and `--verify-counts` reports them as differences.
+- You need edit access to both databases, and both must be on the same cluster.
+- Orchard installs the extensions that the source uses. If an extension is not [allowed](/data/extensions/), the copy stops before it changes the target.
+- The target must run the same Postgres version as the source, or a newer one.
+- Event triggers, publications, and subscriptions are not copied.
+
+To delete everything in a database but keep the database, its password, and its backups, run `orchard db reset <id>`.
+
+Both `--replace` and `orchard db reset` delete data, and both are refused while deletion protection is on. What happens first depends on backup storage:
+
+- **With backup storage**, Orchard takes a [checkpoint](/data/backups/#take-a-checkpoint) and waits up to 5 minutes for it to reach the storage. If it does not, nothing is deleted. The database also needs a completed backup from before the checkpoint. If there is none, take one with `orchard db backup create <id> --wait`.
+- **Without backup storage**, there is no checkpoint, and you cannot undo the delete.
+
+### Dump a database yourself
+
+Orchard keeps its own objects in a schema named `_orchard`. Leave this schema out of a dump that you restore into another Orchard database:
+
+```sh
+pg_dump --no-owner --no-privileges --exclude-schema=_orchard "$SOURCE_URL" > dump.sql
+```
+
 ## Set CPU and memory
 
 Set CPU and memory under **Settings** > **Resources**, or with `orchard db resources set <id>`. Changing them restarts the database.
