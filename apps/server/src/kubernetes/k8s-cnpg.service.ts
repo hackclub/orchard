@@ -3198,7 +3198,12 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     );
   }
 
-  async setCnpgWriteGuard(namespace: string, clusterName: string, on: boolean): Promise<void> {
+  async setCnpgWriteGuard(
+    namespace: string,
+    clusterName: string,
+    on: boolean,
+    reason: 'storage' | 'move' = 'storage'
+  ): Promise<void> {
     const customApi = (await this.kcIn(namespace)).makeApiClient(k8s.CustomObjectsApi);
     await customApi.patchNamespacedCustomObject(
       this.CNPG_GROUP,
@@ -3207,7 +3212,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       this.CNPG_PLURAL,
       clusterName,
       {
-        metadata: { annotations: { [WRITE_GUARD_ANNOTATION]: on ? 'storage' : null } },
+        metadata: { annotations: { [WRITE_GUARD_ANNOTATION]: on ? reason : null } },
         spec: { postgresql: { parameters: { default_transaction_read_only: on ? 'on' : null } } }
       },
       undefined,

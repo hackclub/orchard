@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -45,6 +46,11 @@ import {
   platformImageRepo
 } from './image-ownership';
 import { restoreBlocker } from '../kubernetes/cnpg-recovery';
+import { aliasConflictMessage, planComposeAliases } from '../compose-stacks/compose-network';
+import { imageRegistryHost } from './registry-credentials';
+import { reposWithinOrg } from './repo-owner';
+import { assertProjectsInOrg } from './org-boundary';
+import { moveCopyAnnotations, moveCopyInProgress } from '../kubernetes/move-copy';
 
 type UserData = {
   email?: string;
@@ -122,10 +128,119 @@ export interface IngressMoveInput {
 const ACTIVE_BUILD_RUN_STATUSES = ['scheduled', 'building'];
 const ACTIVE_JOB_RUN_STATUSES = ['pending', 'running'];
 const ACTIVE_DB_OP_STATUSES = ['pending', 'running'];
+const ANSWER_AFTER_MS = 20_000;
+
+type LoadedDeployment = Awaited<ReturnType<ResourceMoveService['loadDeploymentForMove']>>;
+
+type MoveUser = { id: string; email?: string | null };
+
+interface DestinationProject {
+  id: string;
+  name: string;
+  slug: string;
+  namespace: string;
+  organizationId: string;
+  ownerId: string | null;
+  organization: { id: string; name: string; slug: string; databasePublicIp?: string | null };
+}
+
+interface DestinationEnvironment {
+  id: string;
+  name: string;
+  slug: string;
+  namespace: string;
+  clusterId: string;
+}
+
+type IngressPlanRow = Parameters<IngressService['recreateIngressesInNamespace']>[2][number];
+
+interface StagedMove {
+  start: () => Promise<void>;
+  waitReady: () => Promise<void>;
+  route: () => Promise<void>;
+  commit: (tx: Prisma.TransactionClient) => Promise<void>;
+  finish: () => Promise<void>;
+  rollback: () => Promise<void>;
+  copiedRegistryCredentials: string[];
+}
+
+function servicePorts(service: LoadedDeployment['services'][number]) {
+  if (service.ports.length === 0) {
+    return [
+      {
+        name: 'http',
+        containerPort: service.targetPort,
+        servicePort: service.port,
+        protocol: service.protocol
+      }
+    ];
+  }
+  return service.ports.map((p) => ({
+    name: p.name ?? undefined,
+    containerPort: p.targetPort,
+    servicePort: p.port,
+    protocol: p.protocol
+  }));
+}
+
+function ingressPlanRow(
+  row: Omit<IngressPlanRow, 'newName' | 'servicePort' | 'serviceName'>,
+  newName: string,
+  backend: { name: string | null; port: number | null }
+): IngressPlanRow {
+  return {
+    id: row.id,
+    name: row.name,
+    newName,
+    host: row.host,
+    path: row.path,
+    pathType: row.pathType,
+    tlsSecretName: row.tlsSecretName,
+    tlsHosts: row.tlsHosts,
+    ingressClass: row.ingressClass,
+    entrypoints: row.entrypoints,
+    annotations: row.annotations,
+    protectionMode: row.protectionMode,
+    redirectTarget: row.redirectTarget,
+    servicePort: backend.port,
+    serviceName: backend.name
+  };
+}
+
+function errorText(e: unknown): string {
+  const response = (e as { response?: { message?: unknown } })?.response;
+  if (typeof response?.message === 'string') return response.message;
+  return e instanceof Error ? e.message : String(e);
+}
+
+function envFingerprint(vars: { key: string; value: string }[]): string {
+  return JSON.stringify(vars.map((v) => [v.key, v.value]).sort());
+}
+
+function sameIds(a: { id: string }[], b: { id: string }[]): boolean {
+  const ids = new Set(b.map((row) => row.id));
+  return a.length === b.length && a.every((row) => ids.has(row.id));
+}
+
+function nameList(
+  rows: { name: string; projectId: string }[],
+  visible: (projectId: string) => boolean
+): string {
+  const shown = [...new Set(rows.filter((r) => visible(r.projectId)).map((r) => r.name))];
+  const hidden = rows.filter((r) => !visible(r.projectId)).length;
+  if (hidden > 0) shown.push(`${hidden} in projects you can't see`);
+  return shown.join(', ');
+}
 
 @Injectable()
 export class ResourceMoveService {
   private readonly logger = new Logger(ResourceMoveService.name);
+
+  private readonly moving = new Set<string>();
+
+  protected answerAfterMs = ANSWER_AFTER_MS;
+
+  protected retryDelayMs = 2_000;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -175,11 +290,13 @@ export class ResourceMoveService {
       throw new NotFoundException('Destination project not found');
     }
 
-    const { access: destAccess } = await this.projectAccess.assertProjectView(
-      destProject.id,
-      clerkId,
-      userData
-    );
+    const { access: destAccess } = await this.projectAccess
+      .assertProjectView(destProject.id, clerkId, userData)
+      .catch((e) => {
+        throw e instanceof NotFoundException
+          ? new NotFoundException('Destination project not found')
+          : e;
+      });
     if (!destAccess.canEdit) {
       throw new ForbiddenException(
         "Your role doesn't allow you to move resources into that project"
@@ -192,6 +309,24 @@ export class ResourceMoveService {
     );
 
     return { destProject, destEnv };
+  }
+
+  private async requireEditOn(
+    projectId: string,
+    label: string,
+    action: string,
+    clerkId: string,
+    userData?: UserData
+  ) {
+    const { user, access } = await this.projectAccess
+      .assertProjectView(projectId, clerkId, userData)
+      .catch((e) => {
+        throw e instanceof NotFoundException ? new NotFoundException(`${label} not found`) : e;
+      });
+    if (!access.canEdit) {
+      throw new ForbiddenException(`Your role doesn't allow you to move this ${action}`);
+    }
+    return user;
   }
 
   private async checkClusterMatch(
@@ -286,6 +421,7 @@ export class ResourceMoveService {
       organization: { id: string; name: string; slug: string };
     },
     destEnv: { id: string; name: string; slug: string; namespace: string; clusterId: string },
+    visible: (projectId: string) => boolean,
     requestedName?: string,
     opts?: { fromComposeStack?: boolean; movingDeploymentIds?: Set<string> }
   ): Promise<MovePreview> {
@@ -371,8 +507,8 @@ export class ResourceMoveService {
     if (deployment.image && !deployment.stopped) {
       warnings.push({
         code: 'brief_restart',
-        title: 'Brief restart during move',
-        detail: `Pods will start in ${destProject.name}'s namespace before the old pods are removed.`
+        title: 'Runs in both projects for a moment',
+        detail: `The app starts in ${destProject.name} first. Traffic switches once it's ready, then the old pods stop.`
       });
     }
 
@@ -385,7 +521,13 @@ export class ResourceMoveService {
     }
 
     const siblingIds = opts?.movingDeploymentIds ?? new Set([deployment.id]);
-    const outboundBindings: NonNullable<MovePreview['affectedBindings']>['outbound'] = [];
+    const outboundRows: {
+      bindingName: string;
+      resourceType: string;
+      resourceId: string;
+      name: string;
+      projectId: string;
+    }[] = [];
     if (deployment.resourceBindings.length > 0) {
       const dbIds = deployment.resourceBindings
         .filter((b) => b.resourceType === 'database')
@@ -396,13 +538,19 @@ export class ResourceMoveService {
       const [dbs, deps] = await Promise.all([
         dbIds.length
           ? this.prisma.database.findMany({
-              where: { id: { in: dbIds } },
+              where: {
+                id: { in: dbIds },
+                project: { organizationId: destProject.organizationId }
+              },
               select: { id: true, name: true, projectId: true }
             })
           : ([] as { id: string; name: string; projectId: string }[]),
         depIds.length
           ? this.prisma.deployment.findMany({
-              where: { id: { in: depIds } },
+              where: {
+                id: { in: depIds },
+                project: { organizationId: destProject.organizationId }
+              },
               select: { id: true, name: true, displayName: true, projectId: true }
             })
           : ([] as { id: string; name: string; displayName: string | null; projectId: string }[])
@@ -413,21 +561,23 @@ export class ResourceMoveService {
         if (b.resourceType === 'database') {
           const db = dbMap.get(b.resourceId);
           if (db && db.projectId !== destProject.id) {
-            outboundBindings.push({
+            outboundRows.push({
               bindingName: b.name,
               resourceType: 'database',
               resourceId: db.id,
-              resourceName: db.name
+              name: db.name,
+              projectId: db.projectId
             });
           }
         } else {
           const dep = depMap.get(b.resourceId);
           if (dep && dep.projectId !== destProject.id && !siblingIds.has(dep.id)) {
-            outboundBindings.push({
+            outboundRows.push({
               bindingName: b.name,
               resourceType: 'deployment',
               resourceId: dep.id,
-              resourceName: dep.displayName ?? dep.name
+              name: dep.displayName ?? dep.name,
+              projectId: dep.projectId
             });
           }
         }
@@ -435,31 +585,35 @@ export class ResourceMoveService {
     }
 
     const inboundRows = await this.prisma.resourceBinding.findMany({
-      where: { resourceType: 'deployment', resourceId: deployment.id },
+      where: {
+        resourceType: 'deployment',
+        resourceId: deployment.id,
+        deployment: { project: { organizationId: destProject.organizationId } }
+      },
       select: {
         deployment: { select: { id: true, name: true, displayName: true, projectId: true } }
       }
     });
-    const inboundBindings = inboundRows
-      .filter((r) => r.deployment.projectId !== destProject.id && !siblingIds.has(r.deployment.id))
-      .map((r) => ({
-        deploymentId: r.deployment.id,
-        deploymentName: r.deployment.displayName ?? r.deployment.name
-      }));
+    const inbound = inboundRows
+      .map((r) => r.deployment)
+      .filter((d) => d.projectId !== destProject.id && !siblingIds.has(d.id));
 
-    if (outboundBindings.length > 0) {
+    if (outboundRows.length > 0) {
       warnings.push({
         code: 'outbound_bindings',
         title: 'Connected resources stay behind',
-        detail: `${outboundBindings.map((b) => b.resourceName).join(', ')} remain in ${deployment.project.name} and won't be reachable privately until moved to ${destProject.name} too.`
+        detail: `${nameList(outboundRows, visible)} won't be reachable privately until moved to ${destProject.name} too.`
       });
     }
 
-    if (inboundBindings.length > 0) {
+    if (inbound.length > 0) {
       warnings.push({
         code: 'inbound_bindings',
         title: 'Other apps connect to this app',
-        detail: `${inboundBindings.map((b) => b.deploymentName).join(', ')} in ${deployment.project.name} reference this app and will lose private access until moved too.`
+        detail: `These apps will lose private access until they move too: ${nameList(
+          inbound.map((d) => ({ name: d.displayName ?? d.name, projectId: d.projectId })),
+          visible
+        )}.`
       });
     }
 
@@ -485,45 +639,38 @@ export class ResourceMoveService {
     const referencingJobs = await this.prisma.jobStep.findMany({
       where: {
         deploymentId: deployment.id,
-        job: { projectId: { not: destProject.id } }
+        job: {
+          projectId: { not: destProject.id },
+          project: { organizationId: destProject.organizationId }
+        }
       },
-      select: { job: { select: { id: true, name: true } } }
+      select: { job: { select: { id: true, name: true, projectId: true } } }
     });
-    const uniqueJobNames = [...new Set(referencingJobs.map((r) => r.job.name))];
-    if (uniqueJobNames.length > 0) {
+    if (referencingJobs.length > 0) {
+      const jobs = [...new Map(referencingJobs.map((r) => [r.job.id, r.job])).values()];
       warnings.push({
         code: 'referencing_jobs',
         title: 'Jobs reference this app',
-        detail: `${uniqueJobNames.join(', ')} in ${deployment.project.name} run steps using this app. Move those jobs too if they should stay together.`
+        detail: `These jobs run steps using this app: ${nameList(jobs, visible)}. Move them too if they should stay together.`
       });
     }
 
-    const registryCredentialsToCopy: { registry: string; username: string }[] = [];
-    if (deployment.projectId !== destProject.id && this.prisma.registryCredential?.findMany) {
-      const [srcCreds, destCreds] = await Promise.all([
-        this.prisma.registryCredential.findMany({
-          where: { projectId: deployment.projectId },
-          select: { registry: true, username: true },
-          orderBy: { registry: 'asc' }
-        }),
-        this.prisma.registryCredential.findMany({
-          where: { projectId: destProject.id },
-          select: { registry: true, username: true }
-        })
-      ]);
-      const destCredMap = new Map(destCreds.map((c) => [c.registry, c.username]));
-      for (const cred of srcCreds) {
-        const existingUser = destCredMap.get(cred.registry);
-        if (existingUser === undefined) {
-          registryCredentialsToCopy.push({ registry: cred.registry, username: cred.username });
-        } else if (existingUser !== cred.username) {
-          warnings.push({
-            code: 'registry_credential_exists',
-            title: `${cred.registry} credential already exists in ${destProject.name}`,
-            detail: `${destProject.name} already configures ${cred.registry} as ${existingUser}; the existing destination credential will be kept.`
-          });
-        }
-      }
+    const credentials = await this.registryCredentialPlan(deployment, destProject.id);
+    const registryCredentialsToCopy = credentials.copy ? [credentials.copy] : [];
+    if (credentials.kept) {
+      const { registry, username } = credentials.kept;
+      warnings.push({
+        code: 'registry_credential_exists',
+        title: `${registry} credential already exists in ${destProject.name}`,
+        detail: `${destProject.name} already configures ${registry} as ${username}; the existing destination credential will be kept.`
+      });
+    }
+    if (credentials.leftBehind.length > 0) {
+      warnings.push({
+        code: 'registry_credentials_stay',
+        title: 'Registry credentials stay behind',
+        detail: `If this app builds from a private image on ${credentials.leftBehind.join(', ')}, add that credential to ${destProject.name} first.`
+      });
     }
 
     const sizing = await this.quotas.resolvePodResources(destProject.id, {
@@ -540,11 +687,9 @@ export class ResourceMoveService {
       replicas
     );
     if (quota?.willExceed) {
-      warnings.push({
-        code: 'quota_exceeded',
-        title: `Over ${destProject.name}'s quota`,
-        detail: 'Moving this app will exceed the destination project cap or owner allowance.'
-      });
+      blockers.push(
+        `This app doesn't fit in ${destProject.name}'s quota. Raise the project's limits or free up room first.`
+      );
     }
 
     const items: MovePreviewItem[] = [];
@@ -642,7 +787,14 @@ export class ResourceMoveService {
       warnings,
       items,
       registryCredentialsToCopy,
-      affectedBindings: { outbound: outboundBindings, inbound: inboundBindings },
+      affectedBindings: {
+        outbound: outboundRows
+          .filter((r) => visible(r.projectId))
+          .map(({ name, projectId: _projectId, ...row }) => ({ ...row, resourceName: name })),
+        inbound: inbound
+          .filter((d) => visible(d.projectId))
+          .map((d) => ({ deploymentId: d.id, deploymentName: d.displayName ?? d.name }))
+      },
       missingSharedVars,
       quota
     };
@@ -654,7 +806,7 @@ export class ResourceMoveService {
     clerkId: string,
     userData?: UserData
   ): Promise<MovePreview> {
-    const { access } = await this.projectAccess.assertDeploymentView(
+    const { user, access } = await this.projectAccess.assertDeploymentView(
       deploymentId,
       clerkId,
       userData
@@ -669,89 +821,43 @@ export class ResourceMoveService {
       clerkId,
       userData
     );
-    return this.planDeploymentMove(deployment, destProject, destEnv, input.name);
+    const visible = await this.projectAccess.visibleProjects(destProject.organizationId, user.id);
+    return this.planDeploymentMove(deployment, destProject, destEnv, visible, input.name);
   }
 
-  private async executeDeploymentMove(
-    deployment: Awaited<ReturnType<ResourceMoveService['loadDeploymentForMove']>>,
-    destProject: {
-      id: string;
-      name: string;
-      slug: string;
-      namespace: string;
-      organizationId: string;
-      ownerId: string | null;
-      organization: {
-        id: string;
-        name: string;
-        slug: string;
-        databasePublicIp?: string | null;
-      };
-    },
-    destEnv: { id: string; name: string; slug: string; namespace: string; clusterId: string },
+  private async stageDeploymentMove(
+    deployment: LoadedDeployment,
+    destProject: DestinationProject,
+    destEnv: DestinationEnvironment,
     proposedName: string,
-    user: { id: string; email?: string | null }
-  ) {
+    user: MoveUser,
+    siblings: ReadonlySet<string> = new Set()
+  ): Promise<StagedMove> {
     const srcNs = deployment.namespace;
     const destNs = destEnv.namespace;
     const oldName = deployment.name;
     const oldProjectId = deployment.projectId;
-    const oldEnvId = deployment.environmentId;
-
-    const copiedRegistryCredentials: string[] = [];
-    if (oldProjectId !== destProject.id && this.prisma.registryCredential?.findMany) {
-      const [srcCreds, destCreds] = await Promise.all([
-        this.prisma.registryCredential.findMany({
-          where: { projectId: oldProjectId },
-          select: { registry: true, username: true, password: true }
-        }),
-        this.prisma.registryCredential.findMany({
-          where: { projectId: destProject.id },
-          select: { registry: true }
-        })
-      ]);
-      const destSet = new Set(destCreds.map((c) => c.registry));
-      const missing = srcCreds.filter((c) => !destSet.has(c.registry));
-      if (missing.length > 0) {
-        await this.prisma.registryCredential.createMany({
-          data: missing.map((c) => ({
-            projectId: destProject.id,
-            registry: c.registry,
-            username: c.username,
-            password: c.password,
-            createdBy: user.id
-          })),
-          skipDuplicates: true
-        });
-        for (const c of missing) copiedRegistryCredentials.push(c.registry);
-        await this.registryCredentials
-          .syncProject(destProject.id)
-          .catch((e) =>
-            this.logger.warn(`registry syncProject(${destProject.id}) failed: ${e?.message ?? e}`)
-          );
+    const undo: (() => Promise<unknown>)[] = [];
+    const rollback = async () => {
+      for (const step of undo.reverse()) {
+        await step().catch((e) =>
+          this.logger.error(
+            `rolling back the move of ${srcNs}/${oldName} to ${destNs} left something behind: ${e?.message ?? e}`
+          )
+        );
       }
-    }
-
-    await this.registryCredentials
-      .syncNamespace(destProject.id, destNs)
-      .catch((e) => this.logger.warn(`registry sync for ${destNs} failed: ${e?.message ?? e}`));
-    await this.quotas
-      .applyProjectQuota(destProject.id)
-      .catch((e) => this.logger.warn(`applyProjectQuota failed: ${e?.message ?? e}`));
+      undo.length = 0;
+    };
 
     const regProject = registryProjectOf(this.registry, destEnv.clusterId);
-    const platformRepos = [deployment.image, ...deployment.imageHistory.map((h) => h.image)]
-      .filter((img): img is string => Boolean(img))
-      .map((img) => platformImageRepo(img, regProject))
-      .filter((repo): repo is string => Boolean(repo));
-    if (platformRepos.length > 0 && this.registryImagePolicy) {
-      await this.registryImagePolicy
-        .allowReposInNamespace(destNs, platformRepos)
-        .catch((e) =>
-          this.logger.warn(`allowReposInNamespace(${destNs}) failed: ${e?.message ?? e}`)
-        );
-    }
-
+    const platformRepos = [
+      ...new Set(
+        [deployment.image, ...deployment.imageHistory.map((h) => h.image)]
+          .filter((img): img is string => Boolean(img))
+          .map((img) => platformImageRepo(img, regProject))
+          .filter((repo): repo is string => Boolean(repo))
+      )
+    ];
     const primaryService = deployment.services[0] ?? null;
     const renamePrimaryService = Boolean(
       primaryService && proposedName !== oldName && primaryService.name === oldName
@@ -760,11 +866,74 @@ export class ResourceMoveService {
       renamePrimaryService && primaryService && svc.id === primaryService.id
         ? proposedName
         : svc.name;
+    const copiedRegistryCredentials: string[] = [];
+    let startedAt = Date.now();
+    const extraServices = deployment.services.slice(1);
 
-    const createdAdditionalServices: string[] = [];
-    let createdWorkloadInDest = false;
+    const clearInterruptedMove = async () => {
+      const copy = (await this.k8sWorkload.moveCopiesIn(destNs)).find(
+        (c) => c.name === proposedName && c.deploymentId === deployment.id
+      );
+      if (!copy) return;
+      if (moveCopyInProgress(copy)) {
+        throw new ConflictException('This is already being moved. Wait for it to finish.');
+      }
+      for (const name of new Set(deployment.ingresses.map((i) => i.name))) {
+        await this.k8sNetwork.deleteIngress(destNs, await this.freeIngressName(destNs, name));
+      }
+      for (const extra of extraServices) {
+        await this.k8sNetwork.deleteService(destNs, serviceNameFor(extra));
+      }
+      await this.k8sWorkload.deleteDeployment(proposedName, destNs);
+    };
 
-    if (deployment.image) {
+    const start = async () => {
+      await clearInterruptedMove();
+      const { copy } = await this.registryCredentialPlan(deployment, destProject.id);
+      if (copy) {
+        const source = await this.prisma.registryCredential.findFirst({
+          where: { projectId: oldProjectId, registry: copy.registry },
+          select: { registry: true, username: true, password: true }
+        });
+        if (source) {
+          const created = await this.prisma.registryCredential.createMany({
+            data: [{ ...source, projectId: destProject.id, createdBy: user.id }],
+            skipDuplicates: true
+          });
+          if (created.count > 0) {
+            copiedRegistryCredentials.push(source.registry);
+            undo.push(async () => {
+              await this.prisma.registryCredential.deleteMany({
+                where: { projectId: destProject.id, registry: source.registry }
+              });
+              await this.registryCredentials.syncProject(destProject.id);
+            });
+            await this.registryCredentials.syncProject(destProject.id);
+          }
+        }
+      }
+
+      await this.registryCredentials.syncNamespace(destProject.id, destNs);
+      await this.quotas
+        .applyProjectQuota(destProject.id)
+        .catch((e) => this.logger.warn(`applyProjectQuota failed: ${e?.message ?? e}`));
+
+      if (platformRepos.length > 0 && this.registryImagePolicy) {
+        const allowed = await reposWithinOrg(
+          this.prisma,
+          destProject.organizationId,
+          platformRepos
+        );
+        await this.registryImagePolicy
+          .allowReposInNamespace(destNs, allowed)
+          .catch((e) =>
+            this.logger.warn(`allowReposInNamespace(${destNs}) failed: ${e?.message ?? e}`)
+          );
+        undo.push(async () => this.registryImagePolicy?.reconcile());
+      }
+
+      if (!deployment.image) return;
+
       const ownEnv = deployment.envVars.map((v) => this.crypto.maybeDecrypt(v));
       const sharedRows = await this.prisma.environmentSharedVar.findMany({
         where: { environmentId: destEnv.id },
@@ -772,6 +941,21 @@ export class ResourceMoveService {
       });
       const sharedVars = sharedRows.map((v) => this.crypto.maybeDecrypt(v));
       const resources = await this.resourceBindings.valuesFor(deployment.id);
+      for (const binding of deployment.resourceBindings) {
+        const bound = resources[binding.name];
+        if (!bound || binding.resourceType !== 'deployment' || !siblings.has(binding.resourceId)) {
+          continue;
+        }
+        resources[binding.name] = {
+          ...bound,
+          fields: Object.fromEntries(
+            Object.entries(bound.fields).map(([key, value]) => [
+              key,
+              value.replace(`.${srcNs}.svc.cluster.local`, `.${destNs}.svc.cluster.local`)
+            ])
+          )
+        };
+      }
       const { resolved: resolvedEnv } = resolveEnvVars(ownEnv, sharedVars, resources);
 
       const placement = await this.deployments.resolvePlacementForProject(destProject.id, destNs);
@@ -793,24 +977,6 @@ export class ResourceMoveService {
         deployment.image
       );
 
-      const primaryPorts = primaryService
-        ? primaryService.ports.length > 0
-          ? primaryService.ports.map((p) => ({
-              name: p.name ?? undefined,
-              containerPort: p.targetPort,
-              servicePort: p.port,
-              protocol: p.protocol
-            }))
-          : [
-              {
-                name: 'http',
-                containerPort: primaryService.targetPort,
-                servicePort: primaryService.port,
-                protocol: primaryService.protocol
-              }
-            ]
-        : [];
-
       const volumes = deployment.volumes
         .filter((v) => v.type !== 'pvc')
         .map((v) => ({
@@ -821,169 +987,120 @@ export class ResourceMoveService {
           readOnly: v.readOnly
         }));
 
-      try {
-        await this.k8sWorkload.createDeployment({
-          namespace: destNs,
-          name: proposedName,
-          image: deployment.image,
-          args: startArgs,
-          replicas: deployment.stopped ? 0 : deployment.replicas,
-          ports: primaryPorts,
-          env: resolvedEnv,
-          serviceType: primaryService?.type === 'external' ? 'NodePort' : 'ClusterIP',
-          volumes,
-          allowedNodes: placement.allowedNodes,
-          deniedNodes: placement.deniedNodes,
-          pool,
-          placementOverride,
-          resources: podResources,
-          deployStrategy: deployment.deployStrategy === 'recreate' ? 'recreate' : 'rollingUpdate',
-          imagePullPolicy: resolvePullPolicy(deployment.imagePullPolicy, deployment.image),
-          imagePullSecrets,
-          pdbMinAvailable: deployment.pdbMinAvailable,
-          devices: storedDevices(deployment.devices),
-          healthCheck
-        });
-        createdWorkloadInDest = true;
-
-        for (const extraSvc of deployment.services.slice(1)) {
-          const svcPorts =
-            extraSvc.ports.length > 0
-              ? extraSvc.ports.map((p) => ({
-                  name: p.name ?? undefined,
-                  containerPort: p.targetPort,
-                  servicePort: p.port,
-                  protocol: p.protocol
-                }))
-              : [
-                  {
-                    name: 'http',
-                    containerPort: extraSvc.targetPort,
-                    servicePort: extraSvc.port,
-                    protocol: extraSvc.protocol
-                  }
-                ];
-          const extraName = serviceNameFor(extraSvc);
-          await this.k8sNetwork.createDeploymentService({
-            namespace: destNs,
-            deploymentName: proposedName,
-            serviceName: extraName,
-            ports: svcPorts,
-            type: extraSvc.type === 'external' ? 'NodePort' : 'ClusterIP'
-          });
-          createdAdditionalServices.push(extraName);
-        }
-      } catch (err) {
-        for (const extraName of createdAdditionalServices) {
-          await this.k8sNetwork.deleteService(destNs, extraName).catch(() => {});
-        }
-        if (createdWorkloadInDest) {
-          await this.k8sWorkload.deleteDeployment(proposedName, destNs).catch(() => {});
-          await this.k8sNetwork.deleteService(destNs, proposedName).catch(() => {});
-        }
-        throw err;
-      }
-    }
-
-    const publicPorts = deployment.services.flatMap((s) =>
-      s.ports.filter((p) => p.publicEnabled).map((p) => ({ service: s, port: p }))
-    );
-    if (publicPorts.length > 0) {
-      await this.k8sNetwork
-        .unexposeAllDeploymentPortsPublic(srcNs, oldName)
-        .catch((e) =>
-          this.logger.warn(`unexpose public ports in ${srcNs} failed: ${e?.message ?? e}`)
-        );
-      await this.k8sNetwork.deletePublicDeploymentNetworkPolicy(srcNs, oldName).catch(() => {});
-    }
-
-    const ingressPlan: {
-      id: string;
-      name: string;
-      newName: string;
-      host: string;
-      path: string;
-      pathType: string;
-      tlsSecretName: string | null;
-      tlsHosts: string[];
-      ingressClass: string | null;
-      entrypoints: string[];
-      annotations: unknown;
-      protectionMode: (typeof deployment.ingresses)[number]['protectionMode'];
-      redirectTarget: string | null;
-      servicePort: number | null;
-      serviceName: string | null;
-    }[] = [];
-
-    const serviceById = new Map(deployment.services.map((s) => [s.id, s]));
-    const renamedIngresses = new Map<string, string>();
-    for (const ing of deployment.ingresses) {
-      let newIngName = renamedIngresses.get(ing.name);
-      if (!newIngName) {
-        newIngName = ing.name;
-        let counter = 1;
-        while (true) {
-          const clash = await this.prisma.ingress.findFirst({
-            where: {
-              namespace: destNs,
-              name: newIngName,
-              deploymentId: { not: deployment.id }
-            },
-            select: { id: true }
-          });
-          if (!clash) break;
-          newIngName = truncateK8sName(`${ing.name}-${counter++}`);
-        }
-        renamedIngresses.set(ing.name, newIngName);
-      }
-      const svc = ing.serviceId ? serviceById.get(ing.serviceId) : primaryService;
-      ingressPlan.push({
-        id: ing.id,
-        name: ing.name,
-        newName: newIngName,
-        host: ing.host,
-        path: ing.path,
-        pathType: ing.pathType,
-        tlsSecretName: ing.tlsSecretName,
-        tlsHosts: ing.tlsHosts,
-        ingressClass: ing.ingressClass,
-        entrypoints: ing.entrypoints,
-        annotations: ing.annotations,
-        protectionMode: ing.protectionMode,
-        redirectTarget: ing.redirectTarget,
-        servicePort: ing.servicePort ?? svc?.port ?? null,
-        serviceName: svc ? serviceNameFor(svc) : null
+      startedAt = Date.now();
+      await this.k8sWorkload.createDeployment({
+        namespace: destNs,
+        name: proposedName,
+        image: deployment.image,
+        annotations: moveCopyAnnotations(deployment.id, startedAt),
+        args: startArgs,
+        replicas: deployment.stopped ? 0 : deployment.replicas,
+        ports: primaryService ? servicePorts(primaryService) : [],
+        env: resolvedEnv,
+        serviceType: primaryService?.type === 'external' ? 'NodePort' : 'ClusterIP',
+        volumes,
+        allowedNodes: placement.allowedNodes,
+        deniedNodes: placement.deniedNodes,
+        pool,
+        placementOverride,
+        resources: podResources,
+        deployStrategy: deployment.deployStrategy === 'recreate' ? 'recreate' : 'rollingUpdate',
+        imagePullPolicy: resolvePullPolicy(deployment.imagePullPolicy, deployment.image),
+        imagePullSecrets,
+        pdbMinAvailable: deployment.pdbMinAvailable,
+        devices: storedDevices(deployment.devices),
+        healthCheck
       });
-    }
+      undo.push(() => this.k8sWorkload.deleteDeployment(proposedName, destNs));
 
-    for (const ing of ingressPlan) {
-      if (ing.tlsSecretName) {
-        await this.k8sNetwork
-          .copySecretIfExists(srcNs, ing.tlsSecretName, destNs, ing.tlsSecretName)
-          .catch(() => {});
+      for (const extra of extraServices) {
+        const serviceName = serviceNameFor(extra);
+        await this.k8sNetwork.createDeploymentService({
+          namespace: destNs,
+          deploymentName: proposedName,
+          serviceName,
+          ports: servicePorts(extra),
+          type: extra.type === 'external' ? 'NodePort' : 'ClusterIP'
+        });
+        undo.push(() => this.k8sNetwork.deleteService(destNs, serviceName));
       }
-    }
+    };
 
-    const createdDestIngressNames = [...new Set(ingressPlan.map((i) => i.newName))];
-    try {
-      await this.ingress.recreateIngressesInNamespace(srcNs, destNs, ingressPlan);
-    } catch (err) {
-      if (destNs !== srcNs) {
-        for (const ingName of createdDestIngressNames) {
-          await this.k8sNetwork.deleteIngress(destNs, ingName).catch(() => {});
+    const waitReady = async () => {
+      if (!deployment.image || deployment.stopped) return;
+      const verdict = await this.k8sWorkload.waitForRollout(proposedName, destNs, {
+        sinceMs: startedAt
+      });
+      if (verdict.state === 'failed') {
+        throw new BadRequestException(
+          `${deployment.displayName ?? oldName} didn't start in ${destProject.name}, so it stayed where it was: ${verdict.reason}`
+        );
+      }
+    };
+
+    const ingressPlan: IngressPlanRow[] = [];
+
+    const route = async () => {
+      if (deployment.image) await this.k8sWorkload.markMoving(srcNs, oldName, deployment.id);
+      const serviceById = new Map(deployment.services.map((s) => [s.id, s]));
+      const renamed = new Map<string, string>();
+      for (const ing of deployment.ingresses) {
+        let newName = renamed.get(ing.name);
+        if (!newName) {
+          newName = await this.freeIngressName(destNs, ing.name);
+          renamed.set(ing.name, newName);
         }
+        const svc = ing.serviceId ? serviceById.get(ing.serviceId) : primaryService;
+        ingressPlan.push(
+          ingressPlanRow(ing, newName, {
+            port: ing.servicePort ?? svc?.port ?? null,
+            name: svc ? serviceNameFor(svc) : null
+          })
+        );
       }
-      for (const extraName of createdAdditionalServices) {
-        await this.k8sNetwork.deleteService(destNs, extraName).catch(() => {});
+      if (ingressPlan.length === 0) return;
+      await this.ingress.recreateIngressesInNamespace(srcNs, destNs, ingressPlan);
+      for (const name of new Set(ingressPlan.map((i) => i.newName))) {
+        undo.push(() => this.k8sNetwork.deleteIngress(destNs, name));
       }
-      if (createdWorkloadInDest) {
-        await this.k8sWorkload.deleteDeployment(proposedName, destNs).catch(() => {});
-        await this.k8sNetwork.deleteService(destNs, proposedName).catch(() => {});
-      }
-      throw err;
-    }
+    };
 
-    await this.prisma.$transaction(async (tx) => {
+    const commit = async (tx: Prisma.TransactionClient) => {
+      const current = await tx.deployment.findUnique({
+        where: { id: deployment.id },
+        select: {
+          projectId: true,
+          environmentId: true,
+          namespace: true,
+          name: true,
+          image: true,
+          replicas: true,
+          stopped: true,
+          buildStatus: true,
+          envVars: { select: { key: true, value: true } },
+          services: { select: { id: true } },
+          ingresses: { select: { id: true } }
+        }
+      });
+      if (
+        !current ||
+        current.projectId !== oldProjectId ||
+        current.environmentId !== deployment.environmentId ||
+        current.namespace !== srcNs ||
+        current.name !== oldName ||
+        current.image !== deployment.image ||
+        current.replicas !== deployment.replicas ||
+        current.stopped !== deployment.stopped ||
+        current.buildStatus === 'building' ||
+        envFingerprint(current.envVars) !== envFingerprint(deployment.envVars) ||
+        !sameIds(current.services, deployment.services) ||
+        !sameIds(current.ingresses, deployment.ingresses)
+      ) {
+        throw new ConflictException(
+          `${deployment.displayName ?? oldName} changed while it was moving, so it stayed where it was. Try again.`
+        );
+      }
+
       await tx.deployment.update({
         where: { id: deployment.id },
         data: {
@@ -1022,145 +1139,283 @@ export class ResourceMoveService {
       await tx.k8sObject.deleteMany({
         where: { deploymentId: deployment.id, namespace: srcNs }
       });
-    });
+    };
 
-    const newIngressKeySet = new Set(createdDestIngressNames.map((n) => `${destNs}/${n}`));
-    const oldIngressNames = [...new Set(deployment.ingresses.map((i) => i.name))];
-    for (const ingName of oldIngressNames) {
-      if (newIngressKeySet.has(`${srcNs}/${ingName}`)) continue;
-      await this.k8sNetwork.deleteIngress(srcNs, ingName).catch((e) => {
-        this.logger.warn(`delete old ingress ${srcNs}/${ingName} failed: ${e?.message ?? e}`);
-      });
-    }
+    const finish = async () => {
+      const attempt = (what: string, run: () => Promise<unknown>) =>
+        this.withRetries(run).catch((e) =>
+          this.logger.error(`after moving ${srcNs}/${oldName}: ${what} failed: ${e?.message ?? e}`)
+        );
 
-    if (publicPorts.length > 0 && deployment.image) {
-      const loadBalancerIp = await this.deployments.publicIpFor(
-        destNs,
-        destProject.organization?.databasePublicIp
+      for (const name of new Set(deployment.ingresses.map((i) => i.name))) {
+        await attempt(`deleting ingress ${srcNs}/${name}`, () =>
+          this.k8sNetwork.deleteIngress(srcNs, name)
+        );
+      }
+      if (ingressPlan.some((row) => row.tlsSecretName)) {
+        void attempt('copying wildcard certificates', () =>
+          this.k8sNetwork.reconcileWildcardSecrets()
+        );
+      }
+      const guarded = ingressPlan.filter((row) => row.protectionMode !== 'none');
+      for (const name of new Set(guarded.map((row) => row.newName))) {
+        await attempt(`syncing ingress ${destNs}/${name}`, () =>
+          this.k8sNetwork.syncIngressBackends(destNs, name)
+        );
+      }
+
+      const publicPorts = deployment.services.flatMap((s) =>
+        s.ports.filter((p) => p.publicEnabled)
       );
-      if (loadBalancerIp) {
-        for (const { port } of publicPorts) {
-          if (!port.publicPort) continue;
-          await this.k8sNetwork
-            .exposeDeploymentPortPublic({
-              namespace: destNs,
-              deploymentName: proposedName,
-              loadBalancerIp,
-              targetPort: port.targetPort,
-              protocol: port.protocol,
-              publicPort: port.publicPort,
-              preserveClientIp: port.preserveClientIp
-            })
-            .catch((e) =>
-              this.logger.warn(
-                `re-expose public port ${port.publicPort} in ${destNs} failed: ${e?.message ?? e}`
-              )
-            );
+      if (publicPorts.length > 0) {
+        await attempt('closing the old public ports', () =>
+          this.k8sNetwork.unexposeAllDeploymentPortsPublic(srcNs, oldName)
+        );
+        await attempt('removing the old public port policy', () =>
+          this.k8sNetwork.deletePublicDeploymentNetworkPolicy(srcNs, oldName)
+        );
+        if (deployment.image) {
+          for (const port of publicPorts) {
+            const { publicPort } = port;
+            if (!publicPort) continue;
+            await attempt(`opening public port ${publicPort}`, async () => {
+              const loadBalancerIp = await this.deployments.publicIpFor(
+                destNs,
+                destProject.organization?.databasePublicIp
+              );
+              if (!loadBalancerIp) return;
+              await this.k8sNetwork.exposeDeploymentPortPublic({
+                namespace: destNs,
+                deploymentName: proposedName,
+                loadBalancerIp,
+                targetPort: port.targetPort,
+                protocol: port.protocol,
+                publicPort,
+                preserveClientIp: port.preserveClientIp
+              });
+            });
+          }
+          await attempt('allowing public port traffic', () =>
+            this.k8sNetwork.upsertPublicDeploymentNetworkPolicy(
+              destNs,
+              proposedName,
+              publicPorts.map((port) => ({ port: port.targetPort, protocol: port.protocol }))
+            )
+          );
         }
       }
-      await this.k8sNetwork
-        .upsertPublicDeploymentNetworkPolicy(
-          destNs,
-          proposedName,
-          publicPorts.map((entry) => ({
-            port: entry.port.targetPort,
-            protocol: entry.port.protocol
-          }))
-        )
-        .catch(() => {});
-    }
 
-    if (deployment.tailscaleExposed) {
-      await this.tailscale
-        .cleanupDeployment({
-          id: deployment.id,
-          name: oldName,
-          namespace: srcNs,
-          tailscaleExposed: true
-        })
-        .catch(() => {});
-      const exposeUserId = deployment.tailscaleExposedBy || user.id;
-      await this.tailscale
-        .exposeDeployment(deployment.id, exposeUserId)
-        .catch((e) =>
-          this.logger.warn(`Tailscale re-expose in ${destNs} failed: ${e?.message ?? e}`)
+      if (deployment.tailscaleExposed) {
+        await attempt('removing the old tailnet address', () =>
+          this.tailscale.cleanupDeployment({
+            id: deployment.id,
+            name: oldName,
+            namespace: srcNs,
+            tailscaleExposed: true
+          })
         );
-    }
+        await attempt('adding the new tailnet address', () =>
+          this.tailscale.exposeDeployment(deployment.id, deployment.tailscaleExposedBy || user.id)
+        );
+      }
 
-    for (const svc of deployment.services) {
-      await this.k8sNetwork.deleteService(srcNs, svc.name).catch(() => {});
-    }
-    await this.k8sWorkload.deleteDeployment(oldName, srcNs).catch(() => {});
+      for (const svc of deployment.services) {
+        await attempt(`deleting service ${srcNs}/${svc.name}`, () =>
+          this.k8sNetwork.deleteService(srcNs, svc.name)
+        );
+      }
+      await attempt(`deleting the old app ${srcNs}/${oldName}`, () =>
+        this.k8sWorkload.deleteDeployment(oldName, srcNs)
+      );
+      await attempt('updating connected apps', () =>
+        this.deployments.reapplyEnvForResource('deployment', deployment.id)
+      );
+      if (oldProjectId !== destProject.id) {
+        await attempt('updating the old quota', () => this.quotas.applyProjectQuota(oldProjectId));
+      }
+      if (platformRepos.length > 0 && this.registryImagePolicy) {
+        void attempt('updating the image policy', async () =>
+          this.registryImagePolicy?.reconcile()
+        );
+      }
 
-    await this.deployments.reapplyEnvForResource('deployment', deployment.id).catch(() => {});
-
-    if (oldProjectId !== destProject.id) {
-      await this.quotas.applyProjectQuota(oldProjectId).catch(() => {});
-    }
-
-    if (platformRepos.length > 0 && this.registryImagePolicy) {
-      void this.registryImagePolicy.reconcile().catch(() => {});
-    }
-
-    this.orgEvents.emit({
-      organizationId: destProject.organizationId,
-      type: 'deployment.changed',
-      id: deployment.id,
-      projectId: destProject.id
-    });
-    this.orgEvents.emit({
-      organizationId: destProject.organizationId,
-      type: 'project.changed',
-      id: destProject.id,
-      projectId: destProject.id
-    });
-    if (oldProjectId !== destProject.id) {
       this.orgEvents.emit({
         organizationId: destProject.organizationId,
         type: 'deployment.changed',
         id: deployment.id,
-        projectId: oldProjectId,
-        payload: { movedToProjectId: destProject.id }
+        projectId: destProject.id
       });
       this.orgEvents.emit({
         organizationId: destProject.organizationId,
         type: 'project.changed',
-        id: oldProjectId,
-        projectId: oldProjectId
+        id: destProject.id,
+        projectId: destProject.id
       });
-    }
-
-    void this.audit.log({
-      action: 'deployment.moved',
-      actorUserId: user.id,
-      actorEmail: user.email ?? undefined,
-      organizationId: destProject.organizationId,
-      projectId: destProject.id,
-      deploymentId: deployment.id,
-      targetType: 'deployment',
-      targetId: deployment.id,
-      targetLabel: proposedName,
-      metadata: {
-        fromProjectId: oldProjectId,
-        toProjectId: destProject.id,
-        fromEnvironmentId: oldEnvId,
-        toEnvironmentId: destEnv.id,
-        fromNamespace: srcNs,
-        toNamespace: destNs,
-        oldName,
-        newName: proposedName
+      if (oldProjectId !== destProject.id) {
+        this.orgEvents.emit({
+          organizationId: destProject.organizationId,
+          type: 'deployment.changed',
+          id: deployment.id,
+          projectId: oldProjectId,
+          payload: { movedToProjectId: destProject.id }
+        });
+        this.orgEvents.emit({
+          organizationId: destProject.organizationId,
+          type: 'project.changed',
+          id: oldProjectId,
+          projectId: oldProjectId
+        });
       }
-    });
 
+      void this.audit.log({
+        action: 'deployment.moved',
+        actorUserId: user.id,
+        actorEmail: user.email ?? undefined,
+        organizationId: destProject.organizationId,
+        projectId: destProject.id,
+        deploymentId: deployment.id,
+        targetType: 'deployment',
+        targetId: deployment.id,
+        targetLabel: proposedName,
+        metadata: {
+          fromProjectId: oldProjectId,
+          toProjectId: destProject.id,
+          fromEnvironmentId: deployment.environmentId,
+          toEnvironmentId: destEnv.id,
+          fromNamespace: srcNs,
+          toNamespace: destNs,
+          oldName,
+          newName: proposedName
+        }
+      });
+    };
+
+    return { start, waitReady, route, commit, finish, rollback, copiedRegistryCredentials };
+  }
+
+  private async runMoves(
+    moves: StagedMove[],
+    projects: { from: string; to: string; organizationId: string },
+    extra: {
+      afterStart?: () => Promise<void>;
+      commit?: (tx: Prisma.TransactionClient) => Promise<unknown>;
+      rollback?: () => Promise<unknown>;
+    } = {}
+  ): Promise<void> {
+    try {
+      for (const move of moves) await move.start();
+      await extra.afterStart?.();
+      const ready = await Promise.allSettled(moves.map((move) => move.waitReady()));
+      const failed = ready.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      if (failed) throw failed.reason;
+      for (const move of moves) await move.route();
+      await this.prisma.$transaction(
+        async (tx) => {
+          await assertProjectsInOrg(tx, [projects.from, projects.to], projects.organizationId);
+          await extra.commit?.(tx);
+          for (const move of moves) await move.commit(tx);
+        },
+        { timeout: 30_000 }
+      );
+    } catch (err) {
+      for (const move of [...moves].reverse()) await move.rollback();
+      await extra
+        .rollback?.()
+        .catch((e) => this.logger.error(`move rollback failed: ${e?.message ?? e}`));
+      throw err;
+    }
+    for (const move of moves) await move.finish();
+  }
+
+  private async settleOrDefer<T extends object>(
+    id: string,
+    run: () => Promise<T>,
+    pending: T & { pending: true },
+    onLateFailure: (reason: string) => void
+  ): Promise<T | (T & { pending: true })> {
+    if (this.moving.has(id)) {
+      throw new ConflictException('This is already being moved. Wait for it to finish.');
+    }
+    this.moving.add(id);
+    const work = run().finally(() => this.moving.delete(id));
+    let timer: NodeJS.Timeout | undefined;
+    const waited = new Promise<'later'>((resolve) => {
+      timer = setTimeout(() => resolve('later'), this.answerAfterMs);
+    });
+    const first = await Promise.race([work, waited]).finally(() => clearTimeout(timer));
+    if (first !== 'later') return first as T;
+    work.catch((e) => {
+      const reason = errorText(e);
+      this.logger.warn(`move of ${id} failed: ${reason}`);
+      onLateFailure(reason);
+    });
+    return pending;
+  }
+
+  private async withRetries<T>(run: () => Promise<T>): Promise<T> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await run();
+      } catch (e) {
+        if (attempt >= 3) throw e;
+        await new Promise((resolve) => setTimeout(resolve, this.retryDelayMs * attempt));
+      }
+    }
+  }
+
+  private async freeIngressName(
+    namespace: string,
+    name: string,
+    except: Prisma.IngressWhereInput = {}
+  ): Promise<string> {
+    let candidate = name;
+    for (let counter = 1; ; counter += 1) {
+      const clash = await this.prisma.ingress.findFirst({
+        where: { namespace, name: candidate, ...except },
+        select: { id: true }
+      });
+      if (!clash) return candidate;
+      candidate = truncateK8sName(`${name}-${counter}`);
+    }
+  }
+
+  private async registryCredentialPlan(
+    deployment: { projectId: string; image: string | null; githubRepo: string | null },
+    destProjectId: string
+  ): Promise<{
+    copy: { registry: string; username: string } | null;
+    kept: { registry: string; username: string } | null;
+    leftBehind: string[];
+  }> {
+    const nothing = { copy: null, kept: null, leftBehind: [] };
+    if (deployment.projectId === destProjectId) return nothing;
+    const select = { registry: true, username: true } as const;
+    const [source, dest] = await Promise.all([
+      this.prisma.registryCredential.findMany({
+        where: { projectId: deployment.projectId },
+        select,
+        orderBy: { registry: 'asc' }
+      }),
+      this.prisma.registryCredential.findMany({ where: { projectId: destProjectId }, select })
+    ]);
+    const existing = new Map(dest.map((c) => [c.registry, c.username]));
+    const host = deployment.image ? imageRegistryHost(deployment.image) : null;
+    const needed = source.find((c) => c.registry === host) ?? null;
+    const taken = needed ? existing.get(needed.registry) : undefined;
     return {
-      id: deployment.id,
-      name: proposedName,
-      projectId: destProject.id,
-      projectSlug: destProject.slug,
-      environmentId: destEnv.id,
-      namespace: destNs,
-      organizationSlug: destProject.organization.slug,
-      copiedRegistryCredentials
+      copy:
+        needed && taken === undefined
+          ? { registry: needed.registry, username: needed.username }
+          : null,
+      kept:
+        needed && taken !== undefined && taken !== needed.username
+          ? { registry: needed.registry, username: taken }
+          : null,
+      leftBehind: deployment.githubRepo
+        ? source
+            .filter((c) => c.registry !== host && !existing.has(c.registry))
+            .map((c) => c.registry)
+        : []
     };
   }
 
@@ -1185,11 +1440,60 @@ export class ResourceMoveService {
       clerkId,
       userData
     );
-    const plan = await this.planDeploymentMove(deployment, destProject, destEnv, input.name);
+    const visible = await this.projectAccess.visibleProjects(destProject.organizationId, user.id);
+    const plan = await this.planDeploymentMove(
+      deployment,
+      destProject,
+      destEnv,
+      visible,
+      input.name
+    );
     if (plan.blockers.length > 0) {
       throw new BadRequestException(plan.blockers[0]);
     }
-    return this.executeDeploymentMove(deployment, destProject, destEnv, plan.proposedName, user);
+    const move = await this.stageDeploymentMove(
+      deployment,
+      destProject,
+      destEnv,
+      plan.proposedName,
+      user
+    );
+    const result = {
+      id: deployment.id,
+      name: plan.proposedName,
+      projectId: destProject.id,
+      projectSlug: destProject.slug,
+      environmentId: destEnv.id,
+      namespace: destEnv.namespace,
+      organizationSlug: destProject.organization.slug,
+      copiedRegistryCredentials: move.copiedRegistryCredentials
+    };
+    return this.settleOrDefer(
+      deployment.id,
+      async () => {
+        await this.runMoves([move], {
+          from: deployment.projectId,
+          to: destProject.id,
+          organizationId: deployment.project.organizationId
+        });
+        return result;
+      },
+      { ...result, pending: true },
+      (reason) => {
+        void this.audit.log({
+          action: 'deployment.move.failed',
+          actorUserId: user.id,
+          actorEmail: user.email ?? undefined,
+          organizationId: destProject.organizationId,
+          projectId: deployment.projectId,
+          deploymentId: deployment.id,
+          targetType: 'deployment',
+          targetId: deployment.id,
+          targetLabel: deployment.name,
+          metadata: { toProjectId: destProject.id, reason: reason.slice(0, 500) }
+        });
+      }
+    );
   }
 
   private async loadDatabaseForMove(databaseId: string) {
@@ -1222,6 +1526,7 @@ export class ResourceMoveService {
       organization: { id: string; name: string; slug: string };
     },
     destEnv: { id: string; name: string; slug: string; namespace: string; clusterId: string },
+    visible: (projectId: string) => boolean,
     requestedName?: string
   ): Promise<MovePreview> {
     if (database.projectId === destProject.id && database.environmentId === destEnv.id) {
@@ -1291,28 +1596,32 @@ export class ResourceMoveService {
     if (database.mode === 'cnpg') {
       warnings.push({
         code: 'cnpg_clone_cutover',
-        title: 'Cloned into a new Postgres cluster',
-        detail: `Orchard will copy the data into ${destProject.name}'s namespace, cut over once ready, and remove the old cluster. The internal hostname will change.`
+        title: 'Read-only while it moves',
+        detail: `Apps can read but not write while Orchard copies the data into ${destProject.name}. The internal hostname changes, and the old copy is kept, stopped, for 24 hours.`
       });
     }
 
     const boundRows = await this.prisma.resourceBinding.findMany({
-      where: { resourceType: 'database', resourceId: database.id },
+      where: {
+        resourceType: 'database',
+        resourceId: database.id,
+        deployment: { project: { organizationId: destProject.organizationId } }
+      },
       select: {
         deployment: { select: { id: true, name: true, displayName: true, projectId: true } }
       }
     });
-    const inboundBindings = boundRows
-      .filter((r) => r.deployment.projectId !== destProject.id)
-      .map((r) => ({
-        deploymentId: r.deployment.id,
-        deploymentName: r.deployment.displayName ?? r.deployment.name
-      }));
-    if (inboundBindings.length > 0 && database.mode === 'cnpg') {
+    const boundApps = boundRows.map((r) => ({
+      id: r.deployment.id,
+      name: r.deployment.displayName ?? r.deployment.name,
+      projectId: r.deployment.projectId
+    }));
+    const inbound = boundApps.filter((d) => d.projectId !== destProject.id);
+    if (inbound.length > 0 && database.mode === 'cnpg') {
       warnings.push({
         code: 'inbound_bindings',
-        title: 'Apps in the current project connect here',
-        detail: `${inboundBindings.map((b) => b.deploymentName).join(', ')} will lose private access until they are moved to ${destProject.name} too.`
+        title: 'Apps in other projects connect here',
+        detail: `These apps will lose private access until they move to ${destProject.name} too: ${nameList(inbound, visible)}.`
       });
     }
 
@@ -1329,11 +1638,13 @@ export class ResourceMoveService {
       warnings.push({
         code: 'stale_env_references',
         title: 'Apps with hardcoded database URLs',
-        detail: `${staleDeployments
-          .map((d) => `${d.name} (${d.envKeys.join(', ')})`)
-          .join(
-            ', '
-          )} reference the current host directly and will need their environment variables updated after the move.`
+        detail: `Update these apps' environment variables after the move: ${nameList(
+          staleDeployments.map((d) => ({
+            name: `${d.name} (${d.envKeys.join(', ')})`,
+            projectId: d.projectId
+          })),
+          visible
+        )}.`
       });
     }
 
@@ -1355,11 +1666,9 @@ export class ResourceMoveService {
       replicas
     );
     if (quota?.willExceed) {
-      warnings.push({
-        code: 'quota_exceeded',
-        title: `Over ${destProject.name}'s quota`,
-        detail: 'Moving this database will exceed the destination project cap or owner allowance.'
-      });
+      blockers.push(
+        `This database doesn't fit in ${destProject.name}'s quota. Raise the project's limits or free up room first.`
+      );
     }
 
     const items: MovePreviewItem[] = [
@@ -1404,7 +1713,7 @@ export class ResourceMoveService {
       items.push({
         kind: 'bound_apps',
         label: `Update DATABASE_URL on ${boundRows.length} bound ${boundRows.length === 1 ? 'app' : 'apps'}`,
-        detail: boundRows.map((r) => r.deployment.displayName ?? r.deployment.name).join(', ')
+        detail: nameList(boundApps, visible)
       });
     }
 
@@ -1443,8 +1752,13 @@ export class ResourceMoveService {
       blockers,
       warnings,
       items,
-      staleDeployments,
-      affectedBindings: { outbound: [], inbound: inboundBindings },
+      staleDeployments: staleDeployments.filter((d) => visible(d.projectId)),
+      affectedBindings: {
+        outbound: [],
+        inbound: inbound
+          .filter((d) => visible(d.projectId))
+          .map((d) => ({ deploymentId: d.id, deploymentName: d.name }))
+      },
       quota
     };
   }
@@ -1455,7 +1769,11 @@ export class ResourceMoveService {
     clerkId: string,
     userData?: UserData
   ): Promise<MovePreview> {
-    const { access } = await this.projectAccess.assertDatabaseView(databaseId, clerkId, userData);
+    const { user, access } = await this.projectAccess.assertDatabaseView(
+      databaseId,
+      clerkId,
+      userData
+    );
     if (!access.canEdit) {
       throw new ForbiddenException("Your role doesn't allow you to move this database");
     }
@@ -1466,7 +1784,8 @@ export class ResourceMoveService {
       clerkId,
       userData
     );
-    return this.planDatabaseMove(database, destProject, destEnv, input.name);
+    const visible = await this.projectAccess.visibleProjects(destProject.organizationId, user.id);
+    return this.planDatabaseMove(database, destProject, destEnv, visible, input.name);
   }
 
   async moveDatabase(databaseId: string, input: MoveInput, clerkId: string, userData?: UserData) {
@@ -1485,21 +1804,29 @@ export class ResourceMoveService {
       clerkId,
       userData
     );
-    const plan = await this.planDatabaseMove(database, destProject, destEnv, input.name);
+    const visible = await this.projectAccess.visibleProjects(destProject.organizationId, user.id);
+    const plan = await this.planDatabaseMove(database, destProject, destEnv, visible, input.name);
     if (plan.blockers.length > 0) {
       throw new BadRequestException(plan.blockers[0]);
     }
 
     if (database.mode !== 'cnpg') {
       const oldProjectId = database.projectId;
-      await this.prisma.database.update({
-        where: { id: database.id },
-        data: {
-          projectId: destProject.id,
-          environmentId: destEnv.id,
-          name: plan.proposedName,
-          templateInstanceId: null
-        }
+      await this.prisma.$transaction(async (tx) => {
+        await assertProjectsInOrg(
+          tx,
+          [oldProjectId, destProject.id],
+          database.project.organizationId
+        );
+        await tx.database.update({
+          where: { id: database.id, projectId: oldProjectId },
+          data: {
+            projectId: destProject.id,
+            environmentId: destEnv.id,
+            name: plan.proposedName,
+            templateInstanceId: null
+          }
+        });
       });
       const now = new Date();
       const op = await this.prisma.databaseOperation.create({
@@ -1806,10 +2133,7 @@ export class ResourceMoveService {
     userData?: UserData
   ): Promise<MovePreview> {
     const job = await this.loadJobForMove(jobId);
-    const { access } = await this.projectAccess.assertProjectView(job.projectId, clerkId, userData);
-    if (!access.canEdit) {
-      throw new ForbiddenException("Your role doesn't allow you to move this job");
-    }
+    await this.requireEditOn(job.projectId, `Job ${jobId}`, 'job', clerkId, userData);
     const { destProject, destEnv } = await this.resolveDestination(
       job.project,
       { destinationProjectId: input.destinationProjectId, name: input.name },
@@ -1821,14 +2145,7 @@ export class ResourceMoveService {
 
   async moveJob(jobId: string, input: MoveInput, clerkId: string, userData?: UserData) {
     const job = await this.loadJobForMove(jobId);
-    const { user, access } = await this.projectAccess.assertProjectView(
-      job.projectId,
-      clerkId,
-      userData
-    );
-    if (!access.canEdit) {
-      throw new ForbiddenException("Your role doesn't allow you to move this job");
-    }
+    const user = await this.requireEditOn(job.projectId, `Job ${jobId}`, 'job', clerkId, userData);
     const { destProject, destEnv } = await this.resolveDestination(
       job.project,
       { destinationProjectId: input.destinationProjectId, name: input.name },
@@ -1841,9 +2158,20 @@ export class ResourceMoveService {
     }
 
     const oldProject = job.project;
-    await this.prisma.$transaction(async (tx) => {
+    const { JobsOrchestratorService } = await import('../jobs/jobs-orchestrator.service.js');
+    const orchestrator = this.moduleRef?.get(JobsOrchestratorService, { strict: false });
+    await orchestrator?.teardownJob({ id: job.id, project: oldProject }, { strict: true });
+    const switchJob = async (tx: Prisma.TransactionClient) => {
+      await assertProjectsInOrg(tx, [oldProject.id, destProject.id], oldProject.organizationId);
+      const activeRun = await tx.jobRun.findFirst({
+        where: { jobId: job.id, status: { in: ACTIVE_JOB_RUN_STATUSES } },
+        select: { id: true }
+      });
+      if (activeRun) {
+        throw new ConflictException('A run started while this job was moving. Try again.');
+      }
       await tx.job.update({
-        where: { id: job.id },
+        where: { id: job.id, projectId: oldProject.id },
         data: {
           projectId: destProject.id,
           environmentId: destEnv.id,
@@ -1855,30 +2183,19 @@ export class ResourceMoveService {
       await tx.k8sObject.deleteMany({
         where: { jobId: job.id, namespace: oldProject.namespace }
       });
+    };
+    await this.prisma.$transaction(switchJob).catch(async (err) => {
+      await orchestrator
+        ?.syncCronJob(job.id, { recreate: true })
+        .catch((e: any) =>
+          this.logger.error(`restoring the schedule of ${job.id} failed: ${e?.message ?? e}`)
+        );
+      throw err;
     });
-
-    if (this.moduleRef) {
-      const { JobsOrchestratorService } = await import('../jobs/jobs-orchestrator.service.js');
-      const orchestrator = this.moduleRef.get(JobsOrchestratorService, { strict: false });
-      if (orchestrator) {
-        await orchestrator
-          .teardownJob({
-            id: job.id,
-            project: {
-              id: oldProject.id,
-              namespace: oldProject.namespace,
-              organizationId: oldProject.organizationId
-            }
-          })
-          .catch((e: any) =>
-            this.logger.warn(`teardown old job ${job.id} failed: ${e?.message ?? e}`)
-          );
-        await orchestrator
-          .syncCronJob(job.id, { recreate: true })
-          .catch((e: any) =>
-            this.logger.warn(`sync moved job ${job.id} failed: ${e?.message ?? e}`)
-          );
-      }
+    if (orchestrator) {
+      await this.withRetries(() => orchestrator.syncCronJob(job.id, { recreate: true })).catch(
+        (e: any) => this.logger.error(`sync moved job ${job.id} failed: ${e?.message ?? e}`)
+      );
     }
 
     this.orgEvents.emit({
@@ -1965,8 +2282,12 @@ export class ResourceMoveService {
       organization: { id: string; name: string; slug: string };
     },
     destEnv: { id: string; name: string; slug: string; namespace: string; clusterId: string },
+    visible: (projectId: string) => boolean,
     requestedName?: string
-  ): Promise<{ preview: MovePreview; childPlans: { id: string; proposedName: string }[] }> {
+  ): Promise<{
+    preview: MovePreview;
+    childPlans: { deployment: LoadedDeployment; proposedName: string }[];
+  }> {
     const sourceEnvId = stack.environmentId;
     if (stack.projectId === destProject.id && sourceEnvId === destEnv.id) {
       throw new BadRequestException(
@@ -2002,18 +2323,28 @@ export class ResourceMoveService {
     }
 
     const siblingIds = new Set(stack.deployments.map((d) => d.id));
-    const childPlans: { id: string; proposedName: string }[] = [];
-    const seenWarningCodes = new Set<string>();
+    const childPlans: { deployment: LoadedDeployment; proposedName: string }[] = [];
+    const warningsByCode = new Map<string, MoveWarning>();
+    const requested = { cpuMilli: 0, memoryBytes: 0, pods: 0 };
     const missingSharedSet = new Set<string>();
     const items: MovePreviewItem[] = [];
 
     for (const childRef of stack.deployments) {
       const child = await this.loadDeploymentForMove(childRef.id);
-      const childPreview = await this.planDeploymentMove(child, destProject, destEnv, undefined, {
-        fromComposeStack: true,
-        movingDeploymentIds: siblingIds
-      });
-      childPlans.push({ id: child.id, proposedName: childPreview.proposedName });
+      const childPreview = await this.planDeploymentMove(
+        child,
+        destProject,
+        destEnv,
+        visible,
+        undefined,
+        { fromComposeStack: true, movingDeploymentIds: siblingIds }
+      );
+      childPlans.push({ deployment: child, proposedName: childPreview.proposedName });
+      if (childPreview.quota) {
+        requested.cpuMilli += childPreview.quota.requestedCpuMilli;
+        requested.memoryBytes += childPreview.quota.requestedMemoryBytes;
+        requested.pods += child.stopped ? 0 : Math.max(1, child.replicas ?? 1);
+      }
       items.push({
         kind: 'deployment',
         label: child.displayName ?? child.name,
@@ -2026,13 +2357,32 @@ export class ResourceMoveService {
         blockers.push(`${child.name}: ${b}`);
       }
       for (const w of childPreview.warnings) {
-        if (!seenWarningCodes.has(w.code)) {
-          seenWarningCodes.add(w.code);
-          warnings.push(w);
+        const seen = warningsByCode.get(w.code);
+        if (!seen) {
+          const merged = { ...w };
+          warningsByCode.set(w.code, merged);
+          warnings.push(merged);
+        } else if (!seen.detail.includes(w.detail)) {
+          seen.detail = `${seen.detail} ${w.detail}`;
         }
       }
       for (const k of childPreview.missingSharedVars ?? []) {
         missingSharedSet.add(k);
+      }
+    }
+
+    if (blockers.length === 0 && childPlans.length > 1) {
+      const quota = await this.checkDestinationQuota(
+        stack.project,
+        destProject,
+        requested.cpuMilli,
+        requested.memoryBytes,
+        requested.pods
+      );
+      if (quota?.willExceed) {
+        blockers.push(
+          `This compose stack doesn't fit in ${destProject.name}'s quota. Raise the project's limits or free up room first.`
+        );
       }
     }
 
@@ -2085,44 +2435,51 @@ export class ResourceMoveService {
     userData?: UserData
   ): Promise<MovePreview> {
     const stack = await this.loadComposeStackForMove(stackId);
-    const { access } = await this.projectAccess.assertProjectView(
+    const user = await this.requireEditOn(
       stack.projectId,
+      `Compose stack ${stackId}`,
+      'compose stack',
       clerkId,
       userData
     );
-    if (!access.canEdit) {
-      throw new ForbiddenException("Your role doesn't allow you to move this compose stack");
-    }
     const { destProject, destEnv } = await this.resolveDestination(
       stack.project,
       input,
       clerkId,
       userData
     );
-    const { preview } = await this.planComposeStackMove(stack, destProject, destEnv, input.name);
+    const visible = await this.projectAccess.visibleProjects(destProject.organizationId, user.id);
+    const { preview } = await this.planComposeStackMove(
+      stack,
+      destProject,
+      destEnv,
+      visible,
+      input.name
+    );
     return preview;
   }
 
   async moveComposeStack(stackId: string, input: MoveInput, clerkId: string, userData?: UserData) {
     const stack = await this.loadComposeStackForMove(stackId);
-    const { user, access } = await this.projectAccess.assertProjectView(
+    const user = await this.requireEditOn(
       stack.projectId,
+      `Compose stack ${stackId}`,
+      'compose stack',
       clerkId,
       userData
     );
-    if (!access.canEdit) {
-      throw new ForbiddenException("Your role doesn't allow you to move this compose stack");
-    }
     const { destProject, destEnv } = await this.resolveDestination(
       stack.project,
       input,
       clerkId,
       userData
     );
+    const visible = await this.projectAccess.visibleProjects(destProject.organizationId, user.id);
     const { preview, childPlans } = await this.planComposeStackMove(
       stack,
       destProject,
       destEnv,
+      visible,
       input.name
     );
     if (preview.blockers.length > 0) {
@@ -2130,53 +2487,30 @@ export class ResourceMoveService {
     }
 
     const oldProjectId = stack.projectId;
-    await this.prisma.composeStack.update({
-      where: { id: stack.id },
-      data: {
-        projectId: destProject.id,
-        environmentId: destEnv.id,
-        name: preview.proposedName
-      }
-    });
-
-    for (const childPlan of childPlans) {
-      const child = await this.loadDeploymentForMove(childPlan.id);
-      await this.executeDeploymentMove(child, destProject, destEnv, childPlan.proposedName, user);
+    const srcNs = stack.environment?.namespace ?? stack.project.namespace;
+    const destNs = destEnv.namespace;
+    const siblingIds = new Set(childPlans.map((child) => child.deployment.id));
+    const moves: StagedMove[] = [];
+    for (const child of childPlans) {
+      moves.push(
+        await this.stageDeploymentMove(
+          child.deployment,
+          destProject,
+          destEnv,
+          child.proposedName,
+          user,
+          siblingIds
+        )
+      );
     }
-
-    this.orgEvents.emit({
-      organizationId: destProject.organizationId,
-      type: 'project.changed',
-      id: destProject.id,
-      projectId: destProject.id
-    });
-    if (oldProjectId !== destProject.id) {
-      this.orgEvents.emit({
-        organizationId: destProject.organizationId,
-        type: 'project.changed',
-        id: oldProjectId,
-        projectId: oldProjectId
-      });
-    }
-
-    void this.audit.log({
-      action: 'compose_stack.moved',
-      actorUserId: user.id,
-      actorEmail: user.email ?? undefined,
-      organizationId: destProject.organizationId,
-      projectId: destProject.id,
-      targetType: 'compose_stack',
-      targetId: stack.id,
-      targetLabel: preview.proposedName,
-      metadata: {
-        fromProjectId: oldProjectId,
-        toProjectId: destProject.id,
-        toEnvironmentId: destEnv.id,
-        movedDeployments: childPlans.length
-      }
-    });
-
-    return {
+    const aliases = planComposeAliases(
+      childPlans.map(({ deployment, proposedName }) => ({
+        name: proposedName,
+        composeServiceName: deployment.composeServiceName,
+        services: deployment.services
+      }))
+    );
+    const result = {
       id: stack.id,
       name: preview.proposedName,
       projectId: destProject.id,
@@ -2185,6 +2519,93 @@ export class ResourceMoveService {
       movedDeployments: childPlans.length,
       organizationSlug: destProject.organization.slug
     };
+
+    const run = async () => {
+      await this.runMoves(
+        moves,
+        {
+          from: oldProjectId,
+          to: destProject.id,
+          organizationId: stack.project.organizationId
+        },
+        {
+          afterStart: async () => {
+            if (aliases.length === 0) return;
+            const { conflicts } = await this.k8sWorkload.syncComposeAliases(
+              destNs,
+              stack.id,
+              aliases
+            );
+            if (conflicts.length > 0) {
+              throw new BadRequestException(aliasConflictMessage(conflicts));
+            }
+          },
+          commit: async (tx) => {
+            const children = await tx.deployment.findMany({
+              where: { composeStackId: stack.id },
+              select: { id: true }
+            });
+            if (!sameIds(children, stack.deployments)) {
+              throw new ConflictException('This compose stack changed while it moved. Try again.');
+            }
+            await tx.composeStack.update({
+              where: { id: stack.id, projectId: oldProjectId },
+              data: {
+                projectId: destProject.id,
+                environmentId: destEnv.id,
+                name: preview.proposedName
+              }
+            });
+          },
+          rollback: () => this.k8sWorkload.syncComposeAliases(destNs, stack.id, [])
+        }
+      );
+      await this.withRetries(() => this.k8sWorkload.syncComposeAliases(srcNs, stack.id, [])).catch(
+        (e) =>
+          this.logger.error(`clearing old names of stack ${stack.id} failed: ${e?.message ?? e}`)
+      );
+
+      for (const projectId of new Set([destProject.id, oldProjectId])) {
+        this.orgEvents.emit({
+          organizationId: destProject.organizationId,
+          type: 'project.changed',
+          id: projectId,
+          projectId
+        });
+      }
+
+      void this.audit.log({
+        action: 'compose_stack.moved',
+        actorUserId: user.id,
+        actorEmail: user.email ?? undefined,
+        organizationId: destProject.organizationId,
+        projectId: destProject.id,
+        targetType: 'compose_stack',
+        targetId: stack.id,
+        targetLabel: preview.proposedName,
+        metadata: {
+          fromProjectId: oldProjectId,
+          toProjectId: destProject.id,
+          toEnvironmentId: destEnv.id,
+          movedDeployments: childPlans.length
+        }
+      });
+      return result;
+    };
+
+    return this.settleOrDefer(stack.id, run, { ...result, pending: true }, (reason) => {
+      void this.audit.log({
+        action: 'compose_stack.move.failed',
+        actorUserId: user.id,
+        actorEmail: user.email ?? undefined,
+        organizationId: destProject.organizationId,
+        projectId: oldProjectId,
+        targetType: 'compose_stack',
+        targetId: stack.id,
+        targetLabel: stack.name,
+        metadata: { toProjectId: destProject.id, reason: reason.slice(0, 500) }
+      });
+    });
   }
 
   private async loadIngressForMove(ingressId: string) {
@@ -2238,11 +2659,13 @@ export class ResourceMoveService {
       throw new NotFoundException('Destination deployment not found');
     }
 
-    const { access: destAccess } = await this.projectAccess.assertProjectView(
-      destDeployment.projectId,
-      clerkId,
-      userData
-    );
+    const { access: destAccess } = await this.projectAccess
+      .assertProjectView(destDeployment.projectId, clerkId, userData)
+      .catch((e) => {
+        throw e instanceof NotFoundException
+          ? new NotFoundException('Destination deployment not found')
+          : e;
+      });
     if (!destAccess.canEdit) {
       throw new ForbiddenException("Your role doesn't allow you to move domains onto that app");
     }
@@ -2389,10 +2812,7 @@ export class ResourceMoveService {
     userData?: UserData
   ): Promise<MovePreview> {
     const ing = await this.loadIngressForMove(ingressId);
-    const { access } = await this.projectAccess.assertProjectView(ing.projectId, clerkId, userData);
-    if (!access.canEdit) {
-      throw new ForbiddenException("Your role doesn't allow you to move this domain");
-    }
+    await this.requireEditOn(ing.projectId, `Domain ${ingressId}`, 'domain', clerkId, userData);
     const { destDeployment, destEnv } = await this.resolveDestinationDeployment(
       ing.project,
       input,
@@ -2410,14 +2830,13 @@ export class ResourceMoveService {
     userData?: UserData
   ) {
     const ing = await this.loadIngressForMove(ingressId);
-    const { user, access } = await this.projectAccess.assertProjectView(
+    const user = await this.requireEditOn(
       ing.projectId,
+      `Domain ${ingressId}`,
+      'domain',
       clerkId,
       userData
     );
-    if (!access.canEdit) {
-      throw new ForbiddenException("Your role doesn't allow you to move this domain");
-    }
     const { destDeployment, destEnv } = await this.resolveDestinationDeployment(
       ing.project,
       input,
@@ -2440,103 +2859,106 @@ export class ResourceMoveService {
     const oldDeploymentId = ing.deploymentId;
 
     const siblingRows = await this.prisma.ingress.findMany({
-      where: {
-        namespace: srcNs,
-        name: ing.name,
-        id: { not: ing.id }
-      },
+      where: { namespace: srcNs, name: ing.name, id: { not: ing.id } },
       include: { service: true }
     });
+    const updatesInPlace = srcNs === destNs && siblingRows.length === 0;
+    const newIngName = updatesInPlace
+      ? ing.name
+      : await this.freeIngressName(destNs, ing.name, { id: { not: ing.id } });
+    const inPlace = new Set([ing.name]);
+    let routed = false;
+    const restore = async () => {
+      if (!updatesInPlace) {
+        if (!routed) return;
+        await this.k8sNetwork.deleteIngress(destNs, newIngName);
+        return;
+      }
+      await this.ingress.recreateIngressesInNamespace(
+        srcNs,
+        srcNs,
+        [
+          ingressPlanRow(ing, ing.name, {
+            port: ing.servicePort ?? ing.service?.port ?? null,
+            name: ing.service?.name ?? null
+          })
+        ],
+        inPlace
+      );
+    };
 
-    let newIngName = ing.name;
-    if (srcNs !== destNs || siblingRows.length > 0) {
-      let counter = 1;
-      while (true) {
-        const clash = await this.prisma.ingress.findFirst({
+    let updated: Awaited<ReturnType<typeof this.prisma.ingress.update>>;
+    try {
+      await this.ingress.recreateIngressesInNamespace(
+        srcNs,
+        destNs,
+        [ingressPlanRow(ing, newIngName, { port: targetPort, name: targetService.name })],
+        updatesInPlace ? inPlace : undefined
+      );
+      routed = true;
+      updated = await this.prisma.$transaction(async (tx) => {
+        await assertProjectsInOrg(
+          tx,
+          [oldProjectId, destDeployment.projectId],
+          ing.project.organizationId
+        );
+        const target = await tx.service.findFirst({
           where: {
-            namespace: destNs,
-            name: newIngName,
-            id: { not: ing.id }
+            id: targetService.id,
+            deploymentId: destDeployment.id,
+            deployment: { projectId: destDeployment.projectId, namespace: destNs }
           },
           select: { id: true }
         });
-        if (!clash) break;
-        newIngName = truncateK8sName(`${ing.name}-${counter++}`);
-      }
-    }
-
-    const planRow = {
-      id: ing.id,
-      name: ing.name,
-      newName: newIngName,
-      host: ing.host,
-      path: ing.path,
-      pathType: ing.pathType,
-      tlsSecretName: ing.tlsSecretName,
-      tlsHosts: ing.tlsHosts,
-      ingressClass: ing.ingressClass,
-      entrypoints: ing.entrypoints,
-      annotations: ing.annotations,
-      protectionMode: ing.protectionMode,
-      redirectTarget: ing.redirectTarget,
-      servicePort: targetPort,
-      serviceName: targetService.name
-    };
-
-    try {
-      await this.ingress.recreateIngressesInNamespace(srcNs, destNs, [planRow]);
+        if (!target) {
+          throw new ConflictException('The destination app changed while this moved. Try again.');
+        }
+        return tx.ingress.update({
+          where: { id: ing.id, projectId: oldProjectId, namespace: srcNs, name: ing.name },
+          data: {
+            projectId: destDeployment.projectId,
+            environmentId: destEnv.id,
+            deploymentId: destDeployment.id,
+            serviceId: targetService.id,
+            servicePort: targetPort,
+            namespace: destNs,
+            name: newIngName,
+            templateInstanceId: null
+          }
+        });
+      });
     } catch (err) {
-      if (srcNs !== destNs || newIngName !== ing.name) {
-        await this.k8sNetwork.deleteIngress(destNs, newIngName).catch(() => {});
-      }
+      await this.withRetries(restore).catch((e) =>
+        this.logger.error(`restoring ${srcNs}/${ing.name} failed: ${e?.message ?? e}`)
+      );
       throw err;
     }
 
-    const updated = await this.prisma.ingress.update({
-      where: { id: ing.id },
-      data: {
-        projectId: destDeployment.projectId,
-        environmentId: destEnv.id,
-        deploymentId: destDeployment.id,
-        serviceId: targetService.id,
-        servicePort: targetPort,
-        namespace: destNs,
-        name: newIngName,
-        templateInstanceId: null
-      }
-    });
-
-    if (srcNs !== destNs || newIngName !== ing.name) {
-      if (siblingRows.length === 0) {
-        await this.k8sNetwork.deleteIngress(srcNs, ing.name).catch((e) => {
-          this.logger.warn(`delete old ingress ${srcNs}/${ing.name} failed: ${e?.message ?? e}`);
-        });
-      } else {
-        const remainingPlan = siblingRows.map((row) => ({
-          id: row.id,
-          name: row.name,
-          newName: row.name,
-          host: row.host,
-          path: row.path,
-          pathType: row.pathType,
-          tlsSecretName: row.tlsSecretName,
-          tlsHosts: row.tlsHosts,
-          ingressClass: row.ingressClass,
-          entrypoints: row.entrypoints,
-          annotations: row.annotations,
-          protectionMode: row.protectionMode,
-          redirectTarget: row.redirectTarget,
-          servicePort: row.servicePort ?? row.service?.port ?? null,
-          serviceName: row.service?.name ?? null
-        }));
-        await this.ingress
-          .recreateIngressesInNamespace(srcNs, srcNs, remainingPlan)
-          .catch((e) =>
-            this.logger.warn(
-              `re-apply remaining paths on ${srcNs}/${ing.name} failed: ${e?.message ?? e}`
-            )
-          );
-      }
+    if (!updatesInPlace) {
+      await this.withRetries(async () => {
+        if (siblingRows.length === 0) {
+          await this.k8sNetwork.deleteIngress(srcNs, ing.name);
+          return;
+        }
+        await this.ingress.recreateIngressesInNamespace(
+          srcNs,
+          srcNs,
+          siblingRows.map((row) =>
+            ingressPlanRow(row, row.name, {
+              port: row.servicePort ?? row.service?.port ?? null,
+              name: row.service?.name ?? null
+            })
+          ),
+          inPlace
+        );
+      }).catch((e) =>
+        this.logger.error(`removing the old route ${srcNs}/${ing.name} failed: ${e?.message ?? e}`)
+      );
+    }
+    if (srcNs !== destNs && ing.tlsSecretName) {
+      void this.k8sNetwork
+        .reconcileWildcardSecrets()
+        .catch((e) => this.logger.warn(`copying wildcard certificates failed: ${e?.message ?? e}`));
     }
 
     this.orgEvents.emit({

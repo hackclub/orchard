@@ -33,6 +33,7 @@ import { truncateK8sName, clusterWildcardDomains } from '../projects/projects.ut
 import { isSanctionedIssuerValue } from './ingress-annotations';
 import { k8sErrorMessage } from './k8s-error';
 import { syncTlsSecret } from './tls-secret-sync';
+import { COPIED_SECRET_LABEL } from './move-copy';
 import { LeaderElectionService } from '../events/leader-election.service';
 import { optionalDomain } from '../env/platform-domains';
 import {
@@ -2586,6 +2587,13 @@ export class K8sNetworkService implements OnModuleInit {
     targetName: string = secretName
   ): Promise<boolean> {
     if (fromNamespace === toNamespace && secretName === targetName) return true;
+    const [fromCluster, toCluster] = await Promise.all([
+      this.registry.clusterOf(fromNamespace),
+      this.registry.clusterOf(toNamespace)
+    ]);
+    if (fromCluster !== toCluster) {
+      throw new Error(`${fromNamespace} and ${toNamespace} are on different clusters`);
+    }
     const kc = await this.kcFor(fromNamespace);
     const core = kc.makeApiClient(k8s.CoreV1Api);
     let source: k8s.V1Secret;
@@ -2596,25 +2604,33 @@ export class K8sNetworkService implements OnModuleInit {
       if (e.response?.statusCode === 404) return false;
       throw e;
     }
+    if (source.type !== 'kubernetes.io/tls') return false;
     const copy: k8s.V1Secret = {
       apiVersion: 'v1',
       kind: 'Secret',
       metadata: {
         name: targetName,
         namespace: toNamespace,
-        labels: source.metadata?.labels
+        labels: {
+          'app.kubernetes.io/managed-by': 'orchard',
+          [COPIED_SECRET_LABEL]: 'true'
+        },
+        annotations: Object.fromEntries(
+          Object.entries(source.metadata?.annotations ?? {}).filter(([key]) =>
+            key.startsWith('cert-manager.io/')
+          )
+        )
       },
       type: source.type,
-      data: source.data
+      data: { 'tls.crt': source.data?.['tls.crt'], 'tls.key': source.data?.['tls.key'] }
     };
     try {
       await core.createNamespacedSecret(toNamespace, copy);
     } catch (e: any) {
-      if (e.response?.statusCode === 409) {
-        await core.replaceNamespacedSecret(targetName, toNamespace, copy);
-      } else {
-        throw e;
-      }
+      if (e.response?.statusCode !== 409) throw e;
+      const { body: existing } = await core.readNamespacedSecret(targetName, toNamespace);
+      if (existing.metadata?.labels?.[COPIED_SECRET_LABEL] !== 'true') return true;
+      await core.replaceNamespacedSecret(targetName, toNamespace, copy);
     }
     return true;
   }

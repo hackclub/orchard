@@ -567,9 +567,11 @@ export class CnpgConsumer implements OnModuleDestroy {
       select: { databaseId: true, manifest: true }
     });
     const guardOn = new Map<string, boolean>();
+    const moving = new Set<string>();
     for (const c of clusters) {
       const annotations = (c.manifest as any)?.metadata?.annotations ?? {};
       guardOn.set(c.databaseId!, annotations[WRITE_GUARD_ANNOTATION] === 'storage');
+      if (annotations[WRITE_GUARD_ANNOTATION] === 'move') moving.add(c.databaseId!);
     }
     let sampled = 0;
     let guarded = 0;
@@ -614,6 +616,7 @@ export class CnpgConsumer implements OnModuleDestroy {
             walPendingSegments: db.walPendingSegments
           });
         }
+        if (moving.has(db.id)) continue;
         const decision = writeGuardDecision(
           guardOn.get(db.id) ?? false,
           guardUsage.usedBytes,

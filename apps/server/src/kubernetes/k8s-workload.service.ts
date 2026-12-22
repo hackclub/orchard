@@ -38,6 +38,7 @@ import {
   noLimitsMetadataPatch,
   type PodSizing
 } from './resource-spec';
+import { MOVE_COPY_ANNOTATION, MOVE_STARTED_ANNOTATION, moveCopyAnnotations } from './move-copy';
 import {
   deviceQuantities,
   deviceResourcesPatch,
@@ -155,6 +156,44 @@ export class K8sWorkloadService {
 
   private kcFor(namespace: string | null | undefined): Promise<k8s.KubeConfig> {
     return this.clusters.kcFor(String(namespace ?? '').trim() || null);
+  }
+
+  async moveCopiesIn(
+    namespace: string
+  ): Promise<{ name: string; deploymentId: string; startedAt: number }[]> {
+    const { body } = await (
+      await this.kcFor(namespace)
+    )
+      .makeApiClient(k8s.AppsV1Api)
+      .listNamespacedDeployment(namespace);
+    return (body.items ?? []).flatMap((item) => {
+      const annotations = item.metadata?.annotations ?? {};
+      const deploymentId = annotations[MOVE_COPY_ANNOTATION];
+      const name = item.metadata?.name;
+      if (!deploymentId || !name) return [];
+      return [
+        { name, deploymentId, startedAt: Number(annotations[MOVE_STARTED_ANNOTATION] ?? 0) || 0 }
+      ];
+    });
+  }
+
+  async markMoving(namespace: string, name: string, deploymentId: string): Promise<void> {
+    const apps = (await this.kcFor(namespace)).makeApiClient(k8s.AppsV1Api);
+    try {
+      await apps.patchNamespacedDeployment(
+        name,
+        namespace,
+        { metadata: { annotations: moveCopyAnnotations(deploymentId, Date.now()) } },
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { headers: { 'Content-Type': 'application/strategic-merge-patch+json' } }
+      );
+    } catch (e: any) {
+      if ((e?.response?.statusCode ?? e?.statusCode) !== 404) throw e;
+    }
   }
 
   async syncComposeAliases(
@@ -881,7 +920,7 @@ export class K8sWorkloadService {
     const kc = await this.kcFor(cleanNamespace);
     const cleanName = String(options.name || '').trim();
     const cleanImage = String(options.image || '').trim();
-    const replicas = Math.max(1, options.replicas || 1);
+    const replicas = options.replicas === 0 ? 0 : Math.max(1, options.replicas || 1);
     let sanitizedPorts = sanitizePortEntries(Array.isArray(options.ports) ? options.ports : []);
 
     if (!cleanNamespace) {
@@ -1032,6 +1071,7 @@ export class K8sWorkloadService {
           name: cleanName,
           labels,
           annotations: {
+            ...options.annotations,
             [ENV_HASH_ANNOTATION]: envHash(envList),
             ...(options.resources?.noLimits ? { [NO_LIMITS_ANNOTATION]: 'true' } : {})
           }

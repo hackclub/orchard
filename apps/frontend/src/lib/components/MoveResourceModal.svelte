@@ -12,6 +12,7 @@
 		type DropdownOption
 	} from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores/api';
+	import { toasts } from '$lib/stores';
 
 	export type MoveResourceType = 'deployment' | 'database' | 'job' | 'compose_stack';
 
@@ -257,6 +258,15 @@
 				return;
 			}
 			open = false;
+			if (data.pending) {
+				const destination = projects.find((p) => p.id === selectedProjectId)?.name;
+				toasts.add({
+					title: `Moving ${resourceName}`,
+					description: `It keeps running here until it's ready in ${destination ?? 'the new project'}.`,
+					color: 'info'
+				});
+				return;
+			}
 			await onmoved?.(data);
 		} catch (e: any) {
 			submitError = e?.message || `Failed to move ${label}`;

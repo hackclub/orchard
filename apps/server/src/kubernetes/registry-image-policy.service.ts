@@ -90,6 +90,7 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
         );
         return {
           namespace: project.namespace,
+          organizationId: project.organizationId,
           environments: project.environments.map((env) => env.namespace),
           repos: project.deployments.flatMap((deployment) =>
             [deployment.image, ...deployment.imageHistory.map((entry) => entry.image)]
@@ -174,6 +175,7 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
     return this.prisma.project.findMany({
       select: {
         namespace: true,
+        organizationId: true,
         environments: { select: { namespace: true } },
         deployments: {
           select: { image: true, imageHistory: { select: { image: true } } }

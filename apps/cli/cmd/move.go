@@ -156,6 +156,15 @@ func confirmAndCheckBlockers(preview map[string]any, prompt string) error {
 	return output.Confirm(prompt, yesFlag)
 }
 
+func movePending(kind string, preview map[string]any) {
+	output.Successf(
+		"moving %s %s to %s: it keeps running where it is until the new copy is ready",
+		kind,
+		str(preview["proposedName"]),
+		nestedName(preview, "destinationProject"),
+	)
+}
+
 func deployMoveCmd() *cobra.Command {
 	var toProject, toEnv, name string
 	var dryRun bool
@@ -165,8 +174,9 @@ func deployMoveCmd() *cobra.Command {
 		Long: "Move a deployment to another project (or environment) within the same organization.\n\n" +
 			"Keeps environment variables (including secrets), resources, health checks,\n" +
 			"auto-deploy settings, build source and branch, domains (without a routing gap),\n" +
-			"and copies any missing project registry credentials. Use --dry-run to inspect\n" +
-			"everything that will move and any blockers first.",
+			"and copies the registry credential its image needs. The old copy keeps running\n" +
+			"until the new one is ready. Use --dry-run to inspect everything that will move\n" +
+			"and any blockers first.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
@@ -196,6 +206,10 @@ func deployMoveCmd() *cobra.Command {
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(res)
 			}
+			if res["pending"] == true {
+				movePending("deployment", preview)
+				return nil
+			}
 			output.Successf("moved deployment %s to %s (%s)", pick(res, "name"), pick(res, "projectSlug", "projectId"), pick(res, "namespace"))
 			if copied := stringSlice(res["copiedRegistryCredentials"]); len(copied) > 0 {
 				output.Successf("copied registry credentials: %s", strings.Join(copied, ", "))
@@ -219,10 +233,11 @@ func dbMoveCmd() *cobra.Command {
 		Use:   "move <database-id>",
 		Short: "Move a database to another project in the same organization",
 		Long: "Move a database to another project (or environment) within the same organization.\n\n" +
-			"Keeps data, extensions, and storage size. Updates DATABASE_URL on every bound\n" +
-			"deployment to the new direct host and reports any deployments whose hardcoded\n" +
-			"environment variables still point at the old host. Use --dry-run to preview\n" +
-			"or --wait to follow the move operation until cutover completes.",
+			"The database is read-only while it is copied, and the old copy is kept, stopped,\n" +
+			"for 24 hours. Keeps extensions and storage size. Updates DATABASE_URL on every\n" +
+			"bound deployment to the new direct host and reports any deployments whose\n" +
+			"hardcoded environment variables still point at the old host. Use --dry-run to\n" +
+			"preview or --wait to follow the move operation until cutover completes.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
@@ -387,6 +402,10 @@ func composeMoveCmd() *cobra.Command {
 			}
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(res)
+			}
+			if res["pending"] == true {
+				movePending("compose stack", preview)
+				return nil
 			}
 			output.Successf("moved compose stack %s to %s (%s deployments)", pick(res, "name"), pick(res, "projectSlug", "projectId"), pick(res, "movedDeployments"))
 			return nil

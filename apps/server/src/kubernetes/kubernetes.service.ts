@@ -149,6 +149,7 @@ export interface CreateDeploymentOptions {
   name: string;
   image: string;
   replicas: number;
+  annotations?: Record<string, string>;
   ports?: DeploymentPortInput[];
   env?: DeploymentEnvVarInput[];
   // The deployment's start command, already resolved to argv by

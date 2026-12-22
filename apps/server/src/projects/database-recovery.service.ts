@@ -348,20 +348,43 @@ export class DatabaseRecoveryService {
   async operation(opId: string, clerkId: string, userData?: UserData, wait = false) {
     let op = await this.operations.get(opId);
     if (!op) throw new NotFoundException('Operation not found');
-    await this.assertOperationView(op, clerkId, userData);
+    const scope = await this.assertOperationView(op, clerkId, userData);
     const deadline = Date.now() + 25_000;
     while (wait && ['pending', 'running'].includes(op!.status) && Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 2000));
       op = await this.operations.get(opId);
     }
-    return op;
+    return op ? this.visibleOperation(op, scope) : op;
+  }
+
+  private async visibleOperation<T extends { result: unknown }>(
+    op: T,
+    scope: { organizationId: string; userId: string }
+  ): Promise<T> {
+    const result = op.result as {
+      updatedDeployments?: { projectId: string }[];
+      staleDeployments?: { projectId: string }[];
+    } | null;
+    if (!result?.updatedDeployments && !result?.staleDeployments) return op;
+    const visible = await this.access.visibleProjects(scope.organizationId, scope.userId);
+    const only = (rows?: { projectId: string }[]) =>
+      (rows ?? []).filter((row) => visible(row.projectId));
+    return {
+      ...op,
+      result: {
+        ...result,
+        updatedDeployments: only(result.updatedDeployments),
+        staleDeployments: only(result.staleDeployments)
+      }
+    };
   }
 
   async cancelOperation(opId: string, clerkId: string, userData?: UserData) {
     const op = await this.operations.get(opId);
     if (!op) throw new NotFoundException('Operation not found');
     await this.assertOperationEdit(op, clerkId, userData);
-    return this.operations.cancel(opId);
+    const scope = await this.assertOperationView(op, clerkId, userData);
+    return this.visibleOperation(await this.operations.cancel(opId), scope);
   }
 
   async undoRestore(opId: string, clerkId: string, userData?: UserData) {
@@ -383,17 +406,22 @@ export class DatabaseRecoveryService {
         select: { id: true }
       });
       if (exists) {
-        await this.access.assertDatabaseView(op.databaseId, clerkId, userData);
-        return;
+        const { user, database } = await this.access.assertDatabaseView(
+          op.databaseId,
+          clerkId,
+          userData
+        );
+        return { organizationId: database.project.organizationId, userId: user.id };
       }
     }
     if (!projectId) throw new NotFoundException('Operation not found');
-    await this.access.assertProjectEditAccess(
+    const { user, access } = await this.access.assertProjectEditAccess(
       projectId,
       clerkId,
       userData,
       'view database operations'
     );
+    return { organizationId: access.organizationId, userId: user.id };
   }
 
   private async assertOperationEdit(
@@ -401,7 +429,13 @@ export class DatabaseRecoveryService {
     clerkId: string,
     userData?: UserData
   ) {
-    const projectId = (op.source as any)?.projectId as string | undefined;
+    const current = op.databaseId
+      ? await this.prisma.database.findUnique({
+          where: { id: op.databaseId },
+          select: { projectId: true }
+        })
+      : null;
+    const projectId = current?.projectId ?? ((op.source as any)?.projectId as string | undefined);
     if (!projectId) throw new NotFoundException('Operation not found');
     await this.access.assertProjectEditAccess(
       projectId,
@@ -412,8 +446,10 @@ export class DatabaseRecoveryService {
   }
 
   async listOperations(databaseId: string, clerkId: string, userData?: UserData) {
-    await this.access.assertDatabaseView(databaseId, clerkId, userData);
-    return this.operations.list(databaseId);
+    const { user, database } = await this.access.assertDatabaseView(databaseId, clerkId, userData);
+    const scope = { organizationId: database.project.organizationId, userId: user.id };
+    const operations = await this.operations.list(databaseId);
+    return Promise.all(operations.map((op) => this.visibleOperation(op, scope)));
   }
 
   async recoveryWindow(databaseId: string, clerkId: string, userData?: UserData) {
@@ -1105,7 +1141,7 @@ export class DatabaseRecoveryService {
     const security = await this.securityReport(databaseId, clerkId, userData).catch(() => null);
     const [window, operations, logTail, pooler] = await Promise.all([
       this.recoveryWindow(databaseId, clerkId, userData),
-      this.operations.list(databaseId, undefined, 5),
+      this.listOperations(databaseId, clerkId, userData).then((ops) => ops.slice(0, 5)),
       access.canEdit && db.namespace && db.clusterName
         ? this.k8sCnpg
             .primaryLogTail(db.namespace, db.clusterName, 60)

@@ -2,6 +2,7 @@ import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { homeRegistryProject } from '../docker/registry-project';
+import { reposWithinOrg } from './repo-owner';
 import {
   imageRepoFilters,
   isLoopbackHost,
@@ -83,8 +84,15 @@ export async function assertImageOwnedByProject(
         select: { id: true }
       })
     ]);
-    if (ownedHere && !takenElsewhere) return;
-    throw refuse();
+    if (!ownedHere || takenElsewhere) throw refuse();
+    const own = await prisma.project.findUnique({
+      where: { id: project.id },
+      select: { organizationId: true }
+    });
+    if (!own || (await reposWithinOrg(prisma, own.organizationId, [repo])).length === 0) {
+      throw refuse();
+    }
+    return;
   }
 
   const longer = { startsWith: `${project.namespace}-` };

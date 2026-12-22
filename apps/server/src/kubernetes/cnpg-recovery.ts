@@ -380,6 +380,7 @@ export interface RecoveryClusterInput {
   sharedPreloadLibraries?: string[];
   affinity?: unknown;
   primaryUpdateStrategy?: string;
+  synchronous?: unknown;
   bootstrap: unknown;
   externalClusters: unknown[];
   archive?:
@@ -402,7 +403,8 @@ export function recoveryClusterSpec(input: RecoveryClusterInput): Record<string,
       parameters: input.parameters,
       ...(input.sharedPreloadLibraries?.length
         ? { shared_preload_libraries: input.sharedPreloadLibraries }
-        : {})
+        : {}),
+      ...(input.synchronous ? { synchronous: input.synchronous } : {})
     },
     enableSuperuserAccess: false
   };

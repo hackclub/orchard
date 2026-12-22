@@ -274,6 +274,13 @@ export class ProjectAccessService {
     return { user, deployment: dep, access };
   }
 
+  async visibleProjects(organizationId: string, userId: string): Promise<(id: string) => boolean> {
+    const ids = await this.authz.listVisibleProjectIds(organizationId, userId);
+    if (ids === null) return () => true;
+    const visible = new Set(ids);
+    return (id) => visible.has(id);
+  }
+
   async assertProjectView(projectId: string, clerkId: string, userData?: any) {
     const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
     if (!user) throw new NotFoundException('User not found');

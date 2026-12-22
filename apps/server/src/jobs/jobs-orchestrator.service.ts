@@ -132,7 +132,7 @@ export class JobsOrchestratorService {
       where: { id: jobId },
       include: {
         steps: { orderBy: { stepOrder: 'asc' } },
-        project: { select: { id: true, namespace: true } }
+        project: { select: { id: true, namespace: true, organizationId: true } }
       }
     });
     const resolved: ResolvedStep[] = [];
@@ -168,7 +168,10 @@ export class JobsOrchestratorService {
 
   private async resolveStep(
     step: any,
-    job: { environmentId?: string | null; project: { id: string; namespace: string } }
+    job: {
+      environmentId?: string | null;
+      project: { id: string; namespace: string; organizationId: string };
+    }
   ): Promise<ResolvedStep> {
     const projectId = job.project.id;
     const shared = await this.loadSharedVars(job.environmentId);
@@ -225,11 +228,12 @@ export class JobsOrchestratorService {
           select: {
             id: true,
             image: true,
+            project: { select: { organizationId: true } },
             envVars: { select: { key: true, value: true, secret: true } }
           }
         })
       : null;
-    if (!deployment) {
+    if (!deployment || deployment.project.organizationId !== job.project.organizationId) {
       throw new BadRequestException(
         `Step ${step.stepOrder} (${step.name}): the referenced app no longer exists`
       );
@@ -609,11 +613,12 @@ export class JobsOrchestratorService {
     }
   }
 
-  private async deleteCronJobIfExists(namespace: string, name: string) {
+  private async deleteCronJobIfExists(namespace: string, name: string, strict = false) {
     try {
       await (await this.batchApi(namespace)).deleteNamespacedCronJob(name, namespace);
     } catch (err: any) {
       if (err?.statusCode !== 404 && err?.response?.statusCode !== 404) {
+        if (strict) throw err;
         this.logger.warn(`Failed to delete CronJob ${namespace}/${name}: ${err?.message}`);
       }
     }
@@ -1286,15 +1291,18 @@ export class JobsOrchestratorService {
     return this.jobsService.getRunDetail(runId);
   }
 
-  async teardownJob(job: {
-    id: string;
-    project: { namespace: string; organizationId: string; id: string };
-  }): Promise<void> {
+  async teardownJob(
+    job: {
+      id: string;
+      project: { namespace: string; organizationId: string; id: string };
+    },
+    opts: { strict?: boolean } = {}
+  ): Promise<void> {
     const namespace = job.project.namespace;
     const batch = await this.batchApi(namespace);
     const core = await this.coreApi(namespace);
 
-    await this.deleteCronJobIfExists(namespace, cronJobNameFor(job.id));
+    await this.deleteCronJobIfExists(namespace, cronJobNameFor(job.id), opts.strict);
 
     try {
       const jobs = await batch.listNamespacedJob(

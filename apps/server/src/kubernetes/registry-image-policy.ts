@@ -4,6 +4,7 @@ import {
   repositoryName,
   sameRegistryHost
 } from '../projects/image-ref';
+import { repoOwner } from '../projects/repo-owner';
 
 export const REGISTRY_PREFIX_LABEL = 'orchard.my/registry-prefix';
 export const REGISTRY_FOREIGN_ANNOTATION = 'orchard.my/registry-foreign';
@@ -152,6 +153,7 @@ export function registryImagePolicyBinding(mode: Exclude<RegistryPolicyMode, 'of
 
 export interface RegistryPolicyProject {
   namespace: string;
+  organizationId?: string;
   environments: string[];
   repos: string[];
 }
@@ -166,6 +168,10 @@ export function namespaceRegistryMeta(
   projects: RegistryPolicyProject[]
 ): Map<string, NamespaceRegistryMeta> {
   const result = new Map<string, NamespaceRegistryMeta>();
+  const withinOrg = (repo: string, project: RegistryPolicyProject) => {
+    const owner = repoOwner(repo, projects);
+    return !owner || owner.organizationId === project.organizationId;
+  };
   for (const project of projects) {
     const foreign = projects
       .filter(
@@ -178,7 +184,7 @@ export function namespaceRegistryMeta(
     const own = [...new Set(project.repos)]
       .filter(
         (repo) =>
-          !repo.startsWith(`${project.namespace}-`) ||
+          (!repo.startsWith(`${project.namespace}-`) && withinOrg(repo, project)) ||
           foreign.some((prefix) => repo.startsWith(`${prefix}-`))
       )
       .sort();

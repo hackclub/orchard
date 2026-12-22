@@ -150,10 +150,13 @@ export class ResourceBindingsService {
     return deployment;
   }
 
-  private async databasesById(ids: string[]): Promise<Map<string, DatabaseRow>> {
+  private async databasesById(
+    ids: string[],
+    organizationId: string
+  ): Promise<Map<string, DatabaseRow>> {
     if (ids.length === 0) return new Map();
     const rows = await this.prisma.database.findMany({
-      where: { id: { in: ids } },
+      where: { id: { in: ids }, project: { organizationId } },
       select: {
         id: true,
         name: true,
@@ -168,10 +171,13 @@ export class ResourceBindingsService {
     return new Map(rows.map((r) => [r.id, { ...r, dbPassword: this.crypto.open(r.dbPassword) }]));
   }
 
-  private async deploymentsById(ids: string[]): Promise<Map<string, DeploymentRow>> {
+  private async deploymentsById(
+    ids: string[],
+    organizationId: string
+  ): Promise<Map<string, DeploymentRow>> {
     if (ids.length === 0) return new Map();
     const rows = await this.prisma.deployment.findMany({
-      where: { id: { in: ids } },
+      where: { id: { in: ids }, project: { organizationId } },
       select: {
         id: true,
         name: true,
@@ -187,13 +193,19 @@ export class ResourceBindingsService {
     return new Map(rows.map((r) => [r.id, r]));
   }
 
-  private async resourcesFor(rows: { resourceType: string; resourceId: string }[]) {
+  private async resourcesFor(
+    deploymentId: string,
+    rows: { resourceType: string; resourceId: string }[]
+  ) {
+    const { project } = await this.deploymentOrThrow(deploymentId);
     const [dbs, deps] = await Promise.all([
       this.databasesById(
-        rows.filter((r) => r.resourceType === 'database').map((r) => r.resourceId)
+        rows.filter((r) => r.resourceType === 'database').map((r) => r.resourceId),
+        project.organizationId
       ),
       this.deploymentsById(
-        rows.filter((r) => r.resourceType === 'deployment').map((r) => r.resourceId)
+        rows.filter((r) => r.resourceType === 'deployment').map((r) => r.resourceId),
+        project.organizationId
       )
     ]);
     return { dbs, deps };
@@ -224,7 +236,7 @@ export class ResourceBindingsService {
       })
     ]);
     const refs = referencedResourceRefs(vars.map((v) => this.crypto.maybeDecrypt(v)));
-    const { dbs, deps } = await this.resourcesFor(rows);
+    const { dbs, deps } = await this.resourcesFor(deploymentId, rows);
     return rows.map((r) => {
       const type = r.resourceType as BindableResourceType;
       const values = this.fieldsFor(r, dbs, deps);
@@ -463,7 +475,7 @@ export class ResourceBindingsService {
       select: { name: true, resourceType: true, resourceId: true }
     });
     if (rows.length === 0) return {};
-    const { dbs, deps } = await this.resourcesFor(rows);
+    const { dbs, deps } = await this.resourcesFor(deploymentId, rows);
     const out: ResourceValues = {};
     for (const r of rows) {
       const values = this.fieldsFor(r, dbs, deps);

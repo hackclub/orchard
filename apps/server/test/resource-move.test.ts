@@ -1,6 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException
+} from '@nestjs/common';
+import { moveCopyAnnotations } from '../src/kubernetes/move-copy';
 import { ResourceMoveService } from '../src/projects/resource-move.service';
 import {
   DatabaseOperationsService,
@@ -146,6 +152,9 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
   const createdDeployments: any[] = [];
   const allowedRepos: any[] = [];
   const emittedEvents: any[] = [];
+  const audits: any[] = [];
+  const routes: any[] = [];
+  const aliasCalls: any[] = [];
 
   const prisma: any = {
     project: {
@@ -154,8 +163,10 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
         if (where.id === srcProject.id) return srcProject;
         if (where.id === otherOrgProject.id) return otherOrgProject;
         return null;
-      }
+      },
+      findMany: async () => overrides.allProjects ?? [srcProject, destProject, otherOrgProject]
     },
+    $queryRaw: async () => [],
     environment: {
       findUnique: async ({ where }: any) => {
         if (where.namespace === srcEnv.namespace) return srcEnv;
@@ -165,20 +176,29 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
     },
     deployment: {
       findUnique: async ({ where }: any) => {
-        if (where.id === baseDeployment.id)
-          return { ...baseDeployment, ...(overrides.deployment ?? {}) };
+        if (where.id === baseDeployment.id) {
+          return {
+            ...baseDeployment,
+            ...(overrides.deployment ?? {}),
+            ...(callLog.includes('prisma.$transaction.start') ? overrides.changedMidMove : {})
+          };
+        }
         if (overrides.extraDeployments?.[where.id]) return overrides.extraDeployments[where.id];
         return null;
       },
       findFirst: async () => overrides.deploymentClash ?? null,
-      findMany: async () => overrides.orgDeployments ?? [],
+      findMany: async ({ where }: any) =>
+        where.composeStackId
+          ? overrides.composeStack.deployments
+          : (overrides.orgDeployments ?? []),
       update: async (args: any) => {
         callLog.push(`prisma.deployment.update:${args.data.namespace}`);
         return args.data;
       }
     },
     service: {
-      findFirst: async () => overrides.serviceClash ?? null,
+      findFirst: async ({ where }: any) =>
+        where.id ? { id: where.id } : (overrides.serviceClash ?? null),
       update: async (args: any) => {
         callLog.push(`prisma.service.update:${args.data.name}`);
         return args.data;
@@ -266,6 +286,12 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
         if (where.projectId === destProject.id) return overrides.destRegistryCreds ?? [];
         return [];
       },
+      findFirst: async ({ where }: any) =>
+        (overrides.srcRegistryCreds ?? []).find((c: any) => c.registry === where.registry) ?? null,
+      deleteMany: async ({ where }: any) => {
+        callLog.push(`prisma.registryCredential.deleteMany:${where.projectId}/${where.registry}`);
+        return { count: 1 };
+      },
       createMany: async ({ data }: any) => {
         callLog.push('prisma.registryCredential.createMany');
         createdCreds.push(...data);
@@ -278,7 +304,9 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
     k8sObject: { deleteMany: async () => ({ count: 0 }) },
     $transaction: async (fn: any) => {
       callLog.push('prisma.$transaction.start');
+      if (overrides.orgChangedMidMove) destProject.organizationId = 'org-2';
       const res = await fn(prisma);
+      if (overrides.failTransaction) throw new Error('could not serialize access');
       callLog.push('prisma.$transaction.end');
       return res;
     }
@@ -287,6 +315,7 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
   const canEdit = overrides.canEdit ?? true;
   const destCanEdit = overrides.destCanEdit ?? true;
   const projectAccess: any = {
+    visibleProjects: async () => (id: string) => !(overrides.hiddenProjects ?? []).includes(id),
     assertDeploymentView: async () => ({
       user: { id: 'user-1', email: 'echo@hackclub.com' },
       access: { canEdit }
@@ -295,10 +324,15 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
       user: { id: 'user-1', email: 'echo@hackclub.com' },
       access: { canEdit }
     }),
-    assertProjectView: async (projectId: string) => ({
-      user: { id: 'user-1', email: 'echo@hackclub.com' },
-      access: { canEdit: projectId === destProject.id ? destCanEdit : canEdit }
-    })
+    assertProjectView: async (projectId: string) => {
+      if ((overrides.hiddenProjects ?? []).includes(projectId)) {
+        throw new NotFoundException(`Project ${projectId} not found`);
+      }
+      return {
+        user: { id: 'user-1', email: 'echo@hackclub.com' },
+        access: { canEdit: projectId === destProject.id ? destCanEdit : canEdit }
+      };
+    }
   };
 
   const environments: any = {
@@ -317,7 +351,8 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
       port: 3000
     }),
     loadStartArgs: async () => undefined,
-    reapplyEnvForResource: async () => []
+    reapplyEnvForResource: async () => [],
+    publicIpFor: async () => '203.0.113.7'
   };
 
   const databases: any = {
@@ -352,8 +387,15 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
   };
 
   const ingress: any = {
-    recreateIngressesInNamespace: async (fromNs: string, toNs: string, list: any[]) => {
-      callLog.push(`ingress.recreate:${fromNs}->${toNs}:${list.map((i) => i.newName).join(',')}`);
+    recreateIngressesInNamespace: async (
+      fromNs: string,
+      toNs: string,
+      list: any[],
+      existing: ReadonlySet<string> = new Set()
+    ) => {
+      const verb = list.every((i) => existing.has(i.newName)) ? 'update' : 'recreate';
+      callLog.push(`ingress.${verb}:${fromNs}->${toNs}:${list.map((i) => i.newName).join(',')}`);
+      routes.push(...list.map((i) => ({ ...i, namespace: toNs })));
       if (overrides.failIngressRecreate) {
         throw new Error('ingress webhook rejected');
       }
@@ -361,7 +403,7 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
   };
 
   const resourceBindings: any = {
-    valuesFor: async () => ({})
+    valuesFor: async () => overrides.resourceValues ?? {}
   };
 
   const registryCredentials: any = {
@@ -377,7 +419,11 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
   const quotas: any = {
     resolvePodResources: async () => ({ cpuMilli: 500, memoryBytes: 1024 * 1024 * 1024 }),
     podSizing: async () => ({ cpuMilli: 500, memoryBytes: 1024 * 1024 * 1024 }),
-    enforceProjectCapForNewPod: async () => {},
+    enforceProjectCapForNewPod: async (_id: string, ask: any) => {
+      if (overrides.maxPods !== undefined && ask.pods > overrides.maxPods) {
+        throw new ForbiddenException('Project pod quota exceeded');
+      }
+    },
     enforceMemberAllowanceForNewPod: async () => {},
     applyProjectQuota: async () => {}
   };
@@ -392,7 +438,7 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
     exposeDeployment: async () => {}
   };
 
-  const audit: any = { log: async () => {} };
+  const audit: any = { log: async (e: any) => audits.push(e) };
   const orgEvents: any = { emit: (e: any) => emittedEvents.push(e) };
   const crypto = makeCrypto();
 
@@ -403,6 +449,20 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
     },
     deleteDeployment: async (name: string, ns: string) => {
       callLog.push(`k8sWorkload.deleteDeployment:${ns}/${name}`);
+    },
+    moveCopiesIn: async () => overrides.moveCopies ?? [],
+    markMoving: async (ns: string, name: string, id: string) => {
+      callLog.push(`k8sWorkload.markMoving:${ns}/${name}:${id}`);
+    },
+    waitForRollout: async (name: string, ns: string) => {
+      callLog.push(`k8sWorkload.waitForRollout:${ns}/${name}`);
+      await overrides.rolloutGate;
+      return overrides.rollouts?.[name] ?? { state: 'ready' };
+    },
+    syncComposeAliases: async (ns: string, stackId: string, aliases: any[]) => {
+      callLog.push(`k8sWorkload.aliases:${ns}:${aliases.map((a) => a.name).join(',')}`);
+      aliasCalls.push({ ns, stackId, aliases });
+      return { conflicts: overrides.aliasConflicts ?? [] };
     }
   };
 
@@ -417,8 +477,19 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
     deleteIngress: async (ns: string, name: string) => {
       callLog.push(`k8sNetwork.deleteIngress:${ns}/${name}`);
     },
-    unexposeAllDeploymentPortsPublic: async () => {},
-    deletePublicDeploymentNetworkPolicy: async () => {}
+    unexposeAllDeploymentPortsPublic: async (ns: string, name: string) => {
+      callLog.push(`k8sNetwork.unexpose:${ns}/${name}`);
+    },
+    exposeDeploymentPortPublic: async (o: any) => {
+      callLog.push(`k8sNetwork.expose:${o.namespace}/${o.deploymentName}:${o.publicPort}`);
+    },
+    upsertPublicDeploymentNetworkPolicy: async () => {},
+    deletePublicDeploymentNetworkPolicy: async () => {},
+    reconcileWildcardSecrets: async () => {},
+    syncIngressBackends: async (ns: string, name: string) => {
+      callLog.push(`k8sNetwork.syncIngressBackends:${ns}/${name}`);
+      return 'proxy';
+    }
   };
 
   const registry: any = {
@@ -454,10 +525,16 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
     k8sWorkload,
     k8sNetwork,
     registry,
-    registryImagePolicy
+    registryImagePolicy,
+    overrides.moduleRef
   );
+  (svc as any).retryDelayMs = 0;
+  if (overrides.answerAfterMs !== undefined) (svc as any).answerAfterMs = overrides.answerAfterMs;
 
   return {
+    audits,
+    routes,
+    aliasCalls,
     svc,
     callLog,
     createdCreds,
@@ -546,7 +623,7 @@ describe('ResourceMoveService — deployment move', () => {
         { registry: 'dhi.io', username: 'hackclub', password: 'sealed-dhi-password' },
         { registry: 'ghcr.io', username: 'old-user', password: 'sealed-ghcr-password' }
       ],
-      destRegistryCreds: [{ registry: 'ghcr.io', username: 'dest-user' }]
+      deployment: { image: 'dhi.io/acme/web:1' }
     });
 
     const preview = await h.svc.previewDeploymentMove(
@@ -559,7 +636,8 @@ describe('ResourceMoveService — deployment move', () => {
     assert.deepEqual(preview.registryCredentialsToCopy, [
       { registry: 'dhi.io', username: 'hackclub' }
     ]);
-    assert.ok(preview.warnings.some((w) => w.code === 'registry_credential_exists'));
+    const staying = preview.warnings.find((w) => w.code === 'registry_credentials_stay');
+    assert.ok(staying?.detail.includes('ghcr.io'));
     const kinds = new Set((preview.items ?? []).map((i) => i.kind));
     assert.ok(kinds.has('build_source'));
     assert.ok(kinds.has('env'));
@@ -570,7 +648,7 @@ describe('ResourceMoveService — deployment move', () => {
     assert.ok(kinds.has('registry_credential'));
   });
 
-  it('copies missing registry credentials, keeps secrets/health checks, and creates destination ingress before deleting source ingress', async () => {
+  it('copies the registry credential the image needs, keeps secrets/health checks, and creates destination ingress before deleting source ingress', async () => {
     const prevPull = process.env.DOCKER_REGISTRY_PULL;
     process.env.DOCKER_REGISTRY_PULL = 'registry.orchard.test';
     try {
@@ -578,7 +656,7 @@ describe('ResourceMoveService — deployment move', () => {
         srcRegistryCreds: [
           { registry: 'dhi.io', username: 'hackclub', password: 'sealed-dhi-password' }
         ],
-        destRegistryCreds: []
+        deployment: { image: 'dhi.io/acme/web:1' }
       });
 
       const res = await h.svc.moveDeployment(
@@ -599,10 +677,7 @@ describe('ResourceMoveService — deployment move', () => {
       assert.equal(envMap.get('RAILS_ENV'), 'production');
       assert.equal(h.createdDeployments[0].healthCheck.path, '/up');
       assert.equal(h.allowedRepos.length, 1);
-      assert.deepEqual(h.allowedRepos[0].repos, [
-        'orchard-org-source-web',
-        'orchard-org-source-web'
-      ]);
+      assert.deepEqual(h.allowedRepos[0].repos, ['orchard-org-source-web']);
 
       const createDepIdx = h.callLog.findIndex((c) =>
         c.startsWith('k8sWorkload.createDeployment:')
@@ -782,31 +857,30 @@ describe('ResourceMoveService — database move', () => {
 
   it('DatabaseOperationsService cutOver records updated bound apps and stale hardcoded apps', async () => {
     const reapplied: string[] = [];
+    const hibernated: unknown[] = [];
     let savedResult: any = null;
+    let row: any = {
+      id: 'db-1',
+      name: 'appdb',
+      projectId: 'proj-src',
+      environmentId: 'env-src',
+      namespace: 'ns-src',
+      clusterName: 'db-old',
+      host: 'db-old-rw.ns-src.svc.cluster.local',
+      poolerEnabled: false,
+      r2ProxyAccessKey: null
+    };
     const prisma: any = {
+      $queryRaw: async () => [],
+      $transaction: async (fn: any) => fn(prisma),
+      project: { findUnique: async () => ({ organizationId: 'org-1' }) },
       database: {
-        findUnique: async () => ({
-          id: 'db-1',
-          name: 'appdb',
-          projectId: 'proj-src',
-          environmentId: 'env-src',
-          namespace: 'ns-src',
-          clusterName: 'db-old',
-          host: 'db-old-rw.ns-src.svc.cluster.local',
-          poolerEnabled: false,
-          r2ProxyAccessKey: null
-        }),
-        update: async ({ data }: any) => ({
-          id: 'db-1',
-          name: data.name,
-          projectId: data.projectId,
-          environmentId: data.environmentId,
-          namespace: data.namespace,
-          clusterName: data.clusterName,
-          host: data.host,
-          poolerEnabled: false,
-          r2ProxyAccessKey: null
-        })
+        findUnique: async () => row,
+        findUniqueOrThrow: async () => row,
+        update: async ({ data }: any) => {
+          row = { ...row, ...data };
+          return row;
+        }
       },
       databasePod: { deleteMany: async () => ({ count: 0 }) },
       k8sObject: { deleteMany: async () => ({ count: 0 }) },
@@ -852,7 +926,11 @@ describe('ResourceMoveService — database move', () => {
 
     const k8sCnpg: any = {
       usePluginForNewClusters: async () => false,
-      readCluster: async () => null,
+      readCluster: async () => ({ metadata: { annotations: { 'cnpg.io/hibernation': 'on' } } }),
+      deletePooler: async () => {},
+      setCnpgHibernation: async (ns: string, name: string, on: boolean) => {
+        hibernated.push([ns, name, on]);
+      },
       upsertScheduledBackup: async () => {},
       deleteScheduledBackup: async () => {}
     };
@@ -904,6 +982,8 @@ describe('ResourceMoveService — database move', () => {
         databaseId: 'db-1',
         organizationId: 'org-1',
         projectId: 'proj-src',
+        name: 'appdb',
+        environmentId: 'env-src',
         namespace: 'ns-src',
         clusterName: 'db-old'
       },
@@ -912,6 +992,8 @@ describe('ResourceMoveService — database move', () => {
     });
 
     assert.deepEqual(reapplied, ['dep-bound']);
+    assert.deepEqual(hibernated, [['ns-src', 'db-old', true]]);
+    assert.equal(savedResult.retired.clusterName, 'db-old');
     assert.equal(savedResult.host, 'db-new-rw.ns-dest.svc.cluster.local');
     assert.equal(savedResult.updatedDeployments.length, 1);
     assert.equal(savedResult.updatedDeployments[0].id, 'dep-bound');
@@ -1031,7 +1113,7 @@ describe('ResourceMoveService — atomic domain move', () => {
     assert.ok(!h.callLog.some((c) => c.startsWith('k8sNetwork.deleteIngress:')));
     assert.ok(
       h.callLog.some((c) =>
-        c.startsWith('ingress.recreate:orchard-org-source->orchard-org-source:web-ing')
+        c.startsWith('ingress.update:orchard-org-source->orchard-org-source:web-ing')
       )
     );
   });
@@ -1125,5 +1207,425 @@ describe('ResourceMoveService — job and compose stack move', () => {
     );
     assert.equal(moved.projectId, h.destProject.id);
     assert.equal(moved.movedDeployments, 1);
+  });
+});
+
+function twoServiceStack() {
+  const project = {
+    id: 'proj-src',
+    name: 'Source App',
+    slug: 'source-app',
+    namespace: 'orchard-org-source',
+    organizationId: 'org-1',
+    ownerId: 'user-1',
+    organization: { id: 'org-1', name: 'Hack Club', slug: 'hack-club' }
+  };
+  const environment = {
+    id: 'env-src',
+    name: 'production',
+    slug: 'production',
+    namespace: 'orchard-org-source',
+    clusterId: 'home'
+  };
+  const base = makeMoveHarness().baseDeployment;
+  const api = {
+    ...base,
+    id: 'dep-2',
+    name: 'stack-api',
+    displayName: 'API',
+    composeStackId: 'stack-1',
+    composeServiceName: 'api',
+    ingresses: [],
+    services: [{ ...base.services[0], id: 'svc-2', name: 'stack-api' }]
+  };
+  return {
+    api,
+    overrides: {
+      deployment: {
+        composeStackId: 'stack-1',
+        composeServiceName: 'web',
+        resourceBindings: [{ name: 'api', resourceType: 'deployment', resourceId: 'dep-2' }],
+        envVars: [{ key: 'API_URL', value: 'http://${{resource.api.host}}', secret: false }]
+      },
+      resourceValues: {
+        api: {
+          fields: { host: 'stack-api.orchard-org-source.svc.cluster.local' }
+        }
+      },
+      extraDeployments: { 'dep-2': api },
+      composeStack: {
+        id: 'stack-1',
+        name: 'app-stack',
+        projectId: 'proj-src',
+        environmentId: 'env-src',
+        project,
+        environment,
+        deployments: [
+          { id: 'dep-1', name: 'web' },
+          { id: 'dep-2', name: 'stack-api' }
+        ]
+      }
+    }
+  };
+}
+
+const DEST = 'orchard-org-the-game';
+const SRC = 'orchard-org-source';
+
+function assertSourceUntouched(log: string[]) {
+  assert.deepEqual(
+    log.filter((c) => /delete|unexpose/.test(c) && c.includes(`:${SRC}/`)),
+    []
+  );
+}
+
+describe('ResourceMoveService — a move that fails leaves the app where it was', () => {
+  const to = { destinationProjectId: 'proj-dest' };
+
+  it('keeps a stopped app stopped', async () => {
+    const h = makeMoveHarness({ deployment: { stopped: true } });
+    await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+    assert.equal(h.createdDeployments[0].replicas, 0);
+    assert.ok(!h.callLog.some((c) => c.startsWith('k8sWorkload.waitForRollout')));
+  });
+
+  it('routes traffic only after the new copy is ready', async () => {
+    const h = makeMoveHarness();
+    await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+    const at = (prefix: string) => h.callLog.findIndex((c) => c.startsWith(prefix));
+    assert.ok(at('k8sWorkload.waitForRollout') > at('k8sWorkload.createDeployment'));
+    assert.ok(at('ingress.recreate') > at('k8sWorkload.waitForRollout'));
+    assert.ok(at('k8sWorkload.markMoving') > at('k8sWorkload.waitForRollout'));
+    assert.ok(at('k8sWorkload.markMoving') < at('prisma.$transaction.start'));
+  });
+
+  it('removes the new copy and keeps the old app when the new one never gets ready', async () => {
+    const h = makeMoveHarness({
+      rollouts: { web: { state: 'failed', reason: 'the container keeps crashing' } }
+    });
+    await assert.rejects(
+      () => h.svc.moveDeployment('dep-1', to, 'clerk-1'),
+      /didn't start in The Game.*keeps crashing/
+    );
+    assert.ok(h.callLog.includes(`k8sWorkload.deleteDeployment:${DEST}/web`));
+    assert.ok(!h.callLog.some((c) => c.startsWith('ingress.recreate')));
+    assert.ok(!h.callLog.includes('prisma.$transaction.start'));
+    assertSourceUntouched(h.callLog);
+  });
+
+  for (const [title, override, error] of [
+    ['the database refuses the switch', { failTransaction: true }, /could not serialize/],
+    ['the destination project left the organization', { orgChangedMidMove: true }, /organization/],
+    ['a new image was deployed meanwhile', { changedMidMove: { image: 'x/y:2' } }, /changed while/],
+    [
+      'an environment variable changed meanwhile',
+      { changedMidMove: { envVars: [{ key: 'A', value: '1', secret: false }] } },
+      /changed while/
+    ],
+    ['a domain was added meanwhile', { changedMidMove: { ingresses: [] } }, /changed while/]
+  ] as const) {
+    it(`undoes everything when ${title}`, async () => {
+      const h = makeMoveHarness(override);
+      await assert.rejects(() => h.svc.moveDeployment('dep-1', to, 'clerk-1'), error);
+      assert.ok(h.callLog.includes(`k8sNetwork.deleteIngress:${DEST}/web-ing`));
+      assert.ok(h.callLog.includes(`k8sWorkload.deleteDeployment:${DEST}/web`));
+      assert.ok(!h.callLog.includes('prisma.$transaction.end'));
+      assertSourceUntouched(h.callLog);
+      assert.deepEqual(h.audits, []);
+    });
+  }
+
+  it('takes back a copied registry credential when the move fails', async () => {
+    const h = makeMoveHarness({
+      deployment: { image: 'dhi.io/acme/web:1' },
+      srcRegistryCreds: [{ registry: 'dhi.io', username: 'hackclub', password: 'sealed' }],
+      failTransaction: true
+    });
+    await assert.rejects(() => h.svc.moveDeployment('dep-1', to, 'clerk-1'));
+    assert.ok(h.callLog.includes('prisma.registryCredential.deleteMany:proj-dest/dhi.io'));
+  });
+
+  it('leaves registry credentials alone when the app runs an Orchard-built image', async () => {
+    const h = makeMoveHarness({
+      srcRegistryCreds: [{ registry: 'dhi.io', username: 'hackclub', password: 'sealed' }]
+    });
+    const res = await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+    assert.deepEqual(res.copiedRegistryCredentials, []);
+    assert.deepEqual(h.createdCreds, []);
+  });
+
+  it('refuses a move that does not fit in the destination quota', async () => {
+    const h = makeMoveHarness({ maxPods: 1 });
+    await assert.rejects(
+      () => h.svc.moveDeployment('dep-1', to, 'clerk-1'),
+      /doesn't fit in The Game's quota/
+    );
+    assert.deepEqual(h.createdDeployments, []);
+  });
+
+  it('keeps public ports open on the old app until the switch', async () => {
+    const h = makeMoveHarness();
+    const [service] = h.baseDeployment.services;
+    service.ports[0] = { ...service.ports[0], publicEnabled: true, publicPort: 30123 };
+    await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+    const at = (call: string) => h.callLog.indexOf(call);
+    assert.ok(at(`k8sNetwork.unexpose:${SRC}/web`) > at('prisma.$transaction.end'));
+    assert.ok(at(`k8sNetwork.expose:${DEST}/web:30123`) > at(`k8sNetwork.unexpose:${SRC}/web`));
+  });
+
+  it('answers before a slow start finishes, then switches in the background', async () => {
+    let open = () => {};
+    const rolloutGate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const h = makeMoveHarness({ rolloutGate, answerAfterMs: 5 });
+    const res = await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+    assert.equal((res as any).pending, true);
+    assert.ok(!h.callLog.includes('prisma.$transaction.start'));
+    await assert.rejects(() => h.svc.moveDeployment('dep-1', to, 'clerk-1'), /already being moved/);
+    open();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.ok(h.callLog.includes('prisma.$transaction.end'));
+    assert.ok(h.audits.some((a) => a.action === 'deployment.moved'));
+  });
+
+  it('records why a slow move failed', async () => {
+    let open = () => {};
+    const rolloutGate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const h = makeMoveHarness({
+      rolloutGate,
+      answerAfterMs: 5,
+      rollouts: { web: { state: 'failed', reason: 'the image could not be pulled' } }
+    });
+    await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+    open();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const failed = h.audits.find((a) => a.action === 'deployment.move.failed');
+    assert.match(failed.metadata.reason, /could not be pulled/);
+    assertSourceUntouched(h.callLog);
+  });
+
+  it('clears a copy left by an interrupted move, but not one still running', async () => {
+    const copyFrom = (startedAt: number) => {
+      const notes = moveCopyAnnotations('dep-1', startedAt);
+      return [
+        {
+          name: 'web',
+          deploymentId: Object.values(notes)[0],
+          startedAt: Number(Object.values(notes)[1])
+        }
+      ];
+    };
+    const running = makeMoveHarness({ moveCopies: copyFrom(Date.now() - 60_000) });
+    await assert.rejects(
+      () => running.svc.moveDeployment('dep-1', to, 'clerk-1'),
+      ConflictException
+    );
+    assert.ok(!running.callLog.some((c) => c.startsWith('k8sWorkload.deleteDeployment')));
+
+    const stale = makeMoveHarness({ moveCopies: copyFrom(Date.now() - 3_600_000) });
+    await stale.svc.moveDeployment('dep-1', to, 'clerk-1');
+    assert.ok(
+      stale.callLog.indexOf(`k8sWorkload.deleteDeployment:${DEST}/web`) <
+        stale.callLog.indexOf(`k8sWorkload.createDeployment:${DEST}/web`)
+    );
+  });
+});
+
+describe('ResourceMoveService — what a move may reveal or allow', () => {
+  const to = { destinationProjectId: 'proj-dest' };
+
+  it('counts connected apps in projects the caller cannot see instead of naming them', async () => {
+    const h = makeMoveHarness({
+      hiddenProjects: ['proj-secret'],
+      inboundBindings: [
+        { deployment: { id: 'd-a', name: 'open-app', displayName: null, projectId: 'proj-src' } },
+        {
+          deployment: { id: 'd-b', name: 'secret-app', displayName: null, projectId: 'proj-secret' }
+        }
+      ],
+      referencingJobs: [{ job: { id: 'j-1', name: 'secret-job', projectId: 'proj-secret' } }]
+    });
+    const preview = await h.svc.previewDeploymentMove('dep-1', to, 'clerk-1');
+    const text = JSON.stringify(preview);
+    assert.ok(!text.includes('secret-app') && !text.includes('secret-job'));
+    assert.ok(text.includes('open-app') && text.includes("1 in projects you can't see"));
+  });
+
+  it('never allows an image repository that belongs to another organization', async () => {
+    const previous = process.env.DOCKER_REGISTRY_PULL;
+    process.env.DOCKER_REGISTRY_PULL = 'registry.orchard.test';
+    try {
+      const h = makeMoveHarness({
+        deployment: {
+          imageHistory: [{ image: 'registry.orchard.test/orchard/orchard-other-org-api:1' }]
+        }
+      });
+      await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+      assert.deepEqual(h.allowedRepos[0].repos, ['orchard-org-source-web']);
+    } finally {
+      if (previous === undefined) delete process.env.DOCKER_REGISTRY_PULL;
+      else process.env.DOCKER_REGISTRY_PULL = previous;
+    }
+  });
+
+  it('answers a hidden job, stack or domain exactly like one that does not exist', async () => {
+    const { overrides } = twoServiceStack();
+    const job = { id: 'job-1', name: 'n', projectId: 'proj-src', project: {}, steps: [] };
+    const h = makeMoveHarness({ ...overrides, job, hiddenProjects: ['proj-src'] });
+    const message = (run: () => Promise<unknown>) =>
+      run().then(
+        () => assert.fail('should not resolve'),
+        (e) => {
+          assert.ok(e instanceof NotFoundException);
+          return e.message;
+        }
+      );
+    for (const [known, call] of [
+      ['job-1', (id: string) => h.svc.moveJob(id, to, 'clerk-1')],
+      ['stack-1', (id: string) => h.svc.moveComposeStack(id, to, 'clerk-1')],
+      [
+        'ing-1',
+        (id: string) => h.svc.moveIngress(id, { destinationDeploymentId: 'dep-1' }, 'clerk-1')
+      ]
+    ] as const) {
+      const hidden = await message(() => call(known));
+      const missing = await message(() => call('nope'));
+      assert.equal(hidden.replace(known, 'nope'), missing);
+    }
+  });
+});
+
+describe('ResourceMoveService — domains, stacks and jobs stay whole', () => {
+  const to = { destinationProjectId: 'proj-dest' };
+
+  function sameEnvironmentTarget(h: ReturnType<typeof makeMoveHarness>) {
+    return {
+      ...h.baseDeployment,
+      id: 'dep-other',
+      name: 'other',
+      displayName: 'Other',
+      ingresses: [],
+      services: [{ id: 'svc-other', name: 'other', port: 4000, ports: [{ port: 4000 }] }]
+    };
+  }
+
+  it('updates a domain in place when both apps share an environment', async () => {
+    const target = sameEnvironmentTarget(makeMoveHarness());
+    const h = makeMoveHarness({ extraDeployments: { 'dep-other': target } });
+    await h.svc.moveIngress('ing-1', { destinationDeploymentId: 'dep-other' }, 'clerk-1');
+    assert.ok(h.callLog.includes(`ingress.update:${SRC}->${SRC}:web-ing`));
+    assert.ok(!h.callLog.some((c) => c.startsWith('k8sNetwork.deleteIngress')));
+    assert.equal(h.routes.at(-1).serviceName, 'other');
+  });
+
+  it('puts the old route back when an in-place domain move fails', async () => {
+    const target = sameEnvironmentTarget(makeMoveHarness());
+    const h = makeMoveHarness({
+      extraDeployments: { 'dep-other': target },
+      failTransaction: true
+    });
+    await assert.rejects(() =>
+      h.svc.moveIngress('ing-1', { destinationDeploymentId: 'dep-other' }, 'clerk-1')
+    );
+    assert.equal(h.routes.at(-1).serviceName, 'web');
+    assert.equal(h.routes.at(-1).servicePort, 3000);
+  });
+
+  it('does not delete an ingress it never created', async () => {
+    const target = { ...sameEnvironmentTarget(makeMoveHarness()), projectId: 'proj-dest' };
+    const h0 = makeMoveHarness();
+    const h = makeMoveHarness({
+      extraDeployments: {
+        'dep-other': { ...target, project: h0.destProject, environment: h0.destEnv }
+      },
+      failIngressRecreate: true
+    });
+    await assert.rejects(() =>
+      h.svc.moveIngress('ing-1', { destinationDeploymentId: 'dep-other' }, 'clerk-1')
+    );
+    assert.ok(!h.callLog.some((c) => c.startsWith('k8sNetwork.deleteIngress')));
+  });
+
+  it('switches every app of a stack at once and keeps their internal names', async () => {
+    const h = makeMoveHarness(twoServiceStack().overrides);
+    await h.svc.moveComposeStack('stack-1', to, 'clerk-1');
+    assert.equal(h.callLog.filter((c) => c === 'prisma.$transaction.start').length, 1);
+    const at = (call: string) => h.callLog.indexOf(call);
+    assert.ok(at(`k8sWorkload.aliases:${DEST}:api`) < at(`k8sWorkload.waitForRollout:${DEST}/web`));
+    assert.ok(at(`k8sWorkload.aliases:${SRC}:`) > at('prisma.$transaction.end'));
+    const web = h.createdDeployments.find((d) => d.name === 'web');
+    assert.equal(web.env[0].value, `http://stack-api.${DEST}.svc.cluster.local`);
+  });
+
+  it('moves nothing when one app of a stack does not start', async () => {
+    const h = makeMoveHarness({
+      ...twoServiceStack().overrides,
+      rollouts: { 'stack-api': { state: 'failed', reason: 'it keeps crashing' } }
+    });
+    await assert.rejects(() => h.svc.moveComposeStack('stack-1', to, 'clerk-1'), /keeps crashing/);
+    for (const name of ['web', 'stack-api']) {
+      assert.ok(h.callLog.includes(`k8sWorkload.deleteDeployment:${DEST}/${name}`));
+    }
+    assert.ok(h.callLog.includes(`k8sWorkload.aliases:${DEST}:`));
+    assert.ok(!h.callLog.includes('prisma.$transaction.start'));
+    assertSourceUntouched(h.callLog);
+  });
+
+  it('checks the quota of a stack as a whole', async () => {
+    const h = makeMoveHarness({ ...twoServiceStack().overrides, maxPods: 3 });
+    const preview = await h.svc.previewComposeStackMove('stack-1', to, 'clerk-1');
+    assert.equal(preview.blockers.length, 1);
+    assert.match(preview.blockers[0], /compose stack doesn't fit/);
+  });
+
+  function jobWorld(
+    overrides: Record<string, any> = {},
+    teardown: () => Promise<void> = async () => {}
+  ) {
+    const synced: string[] = [];
+    const { composeStack } = twoServiceStack().overrides;
+    const h = makeMoveHarness({
+      job: {
+        id: 'job-1',
+        name: 'nightly',
+        projectId: 'proj-src',
+        environmentId: 'env-src',
+        scheduleCron: '0 0 * * *',
+        project: composeStack.project,
+        environment: composeStack.environment,
+        steps: []
+      },
+      moduleRef: {
+        get: () => ({
+          teardownJob: async (_job: any, opts: any) => {
+            assert.equal(opts.strict, true);
+            await teardown();
+          },
+          syncCronJob: async (id: string) => {
+            synced.push(id);
+          }
+        })
+      },
+      ...overrides
+    });
+    return { h, synced };
+  }
+
+  it('leaves a job alone when its old schedule cannot be removed', async () => {
+    const { h } = jobWorld({}, async () => {
+      throw new Error('apiserver down');
+    });
+    await assert.rejects(() => h.svc.moveJob('job-1', to, 'clerk-1'), /apiserver down/);
+    assert.ok(!h.callLog.some((c) => c.startsWith('prisma.job.update')));
+  });
+
+  it('restores the schedule of a job whose destination left the organization', async () => {
+    const { h, synced } = jobWorld({ orgChangedMidMove: true });
+    await assert.rejects(() => h.svc.moveJob('job-1', to, 'clerk-1'), NotFoundException);
+    assert.ok(!h.callLog.some((c) => c.startsWith('prisma.job.update')));
+    assert.deepEqual(synced, ['job-1']);
   });
 });

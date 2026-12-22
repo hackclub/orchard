@@ -7,7 +7,8 @@ import {
   ConflictException,
   Inject,
   forwardRef,
-  Logger
+  Logger,
+  Optional
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthorizationService } from '../auth/authorization.service';
@@ -19,6 +20,11 @@ import { MembershipCacheService } from '../auth/membership-cache.service';
 import { AuditService } from '../audit/audit.service';
 import { formatSlug } from './projects.utils';
 import { ClusterRegistryService } from '../kubernetes/cluster-registry.service';
+import { RegistryImagePolicyService } from '../kubernetes/registry-image-policy.service';
+import { registryProjectOf } from '../docker/registry-project';
+import { K8sWorkloadService } from '../kubernetes/k8s-workload.service';
+import { moveCopyInProgress } from '../kubernetes/move-copy';
+import { lockProjects, transferBlockers } from './org-boundary';
 
 type UserData = {
   email?: string;
@@ -63,7 +69,9 @@ export class ProjectOrgTransferService {
     private readonly membershipCache: MembershipCacheService,
     private readonly audit: AuditService,
     private readonly registryCredentials: RegistryCredentialsService,
-    private readonly registry: ClusterRegistryService
+    private readonly registry: ClusterRegistryService,
+    private readonly k8sWorkload: K8sWorkloadService,
+    @Optional() private readonly registryImagePolicy?: RegistryImagePolicyService
   ) {}
 
   /** Authorize the move and load the project + destination org. */
@@ -108,6 +116,28 @@ export class ProjectOrgTransferService {
     await this.assertSameCluster(project.id, destOrg);
 
     return { user, project, destOrg };
+  }
+
+  private async clearMoveCopies(project: { id: string; namespace: string }) {
+    const envs = await this.prisma.environment.findMany({
+      where: { projectId: project.id },
+      select: { namespace: true }
+    });
+    for (const namespace of new Set([project.namespace, ...envs.map((e) => e.namespace)])) {
+      for (const copy of await this.k8sWorkload.moveCopiesIn(namespace)) {
+        const row = await this.prisma.deployment.findFirst({
+          where: { namespace, name: copy.name },
+          select: { id: true }
+        });
+        if (row) continue;
+        if (moveCopyInProgress(copy)) {
+          throw new ConflictException(
+            'An app is moving in or out of this project right now. Wait for it to finish.'
+          );
+        }
+        await this.k8sWorkload.deleteDeployment(copy.name, namespace);
+      }
+    }
   }
 
   private async assertSameCluster(projectId: string, destOrg: { id: string; name: string }) {
@@ -214,7 +244,14 @@ export class ProjectOrgTransferService {
       willPause: databaseCount > 0 && sourceHasR2 && !destHasR2
     };
 
+    const blockers = await transferBlockers(
+      this.prisma,
+      project,
+      await this.registryProjectFor(project.organizationId)
+    );
+
     return {
+      blockers,
       desiredSlug,
       slugCollision,
       membersLosingAccess,
@@ -223,6 +260,10 @@ export class ProjectOrgTransferService {
       quota,
       backups
     };
+  }
+
+  private async registryProjectFor(organizationId: string): Promise<string | null> {
+    return registryProjectOf(this.registry, await this.registry.clusterForOrg(organizationId));
   }
 
   async preview(
@@ -244,6 +285,7 @@ export class ProjectOrgTransferService {
       destinationOrg: { id: destOrg.id, name: destOrg.name, slug: destOrg.slug },
       proposedSlug: plan.desiredSlug,
       slugCollision: plan.slugCollision,
+      blockers: plan.blockers,
       membersLosingAccess: plan.membersLosingAccess,
       membersKept: plan.membersKept,
       ownerReassignedToMover: !plan.ownerInDest,
@@ -273,6 +315,10 @@ export class ProjectOrgTransferService {
       );
     }
 
+    if (plan.blockers.length > 0) {
+      throw new ConflictException(plan.blockers[0]);
+    }
+
     if (plan.quota?.willExceed) {
       const destAccess = await this.authz.getOrgAccess(destOrg.id, user.id);
       if (!destAccess?.isAdmin) {
@@ -285,8 +331,20 @@ export class ProjectOrgTransferService {
     const sourceOrgId = project.organizationId;
     const losingIds = plan.membersLosingAccess.map((m) => m.id);
     const reassignOwner = !plan.ownerInDest;
+    const registryProject = await this.registryProjectFor(sourceOrgId);
+    await this.clearMoveCopies(project);
 
     await this.prisma.$transaction(async (tx) => {
+      await lockProjects(tx, [project.id]);
+      const current = await tx.project.findUnique({
+        where: { id: project.id },
+        select: { organizationId: true }
+      });
+      if (current?.organizationId !== sourceOrgId) {
+        throw new ConflictException('This project was moved by someone else. Try again.');
+      }
+      const late = await transferBlockers(tx, project, registryProject);
+      if (late.length > 0) throw new ConflictException(late[0]);
       await tx.project.update({
         where: { id: project.id },
         data: {
@@ -364,6 +422,10 @@ export class ProjectOrgTransferService {
       .catch((e) =>
         this.logger.error(`Registry credential sync failed for ${project.id}: ${e?.message ?? e}`)
       );
+
+    await this.registryImagePolicy
+      ?.reconcile()
+      .catch((e) => this.logger.error(`Image policy sync failed: ${e?.message ?? e}`));
 
     // Re-push every environment namespace's quotas under the destination's caps.
     await this.quotas
