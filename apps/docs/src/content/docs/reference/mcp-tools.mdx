@@ -1433,7 +1433,7 @@ Turn off automated backups for a database. This also stops WAL archiving, so poi
 **toolset: databases**
 
 Create a new Postgres database in a project. Returns the database record with the password masked.
-To wire it into an app, call get_database_connection and pass its connectionString to add_env_vars as DATABASE_URL with secret: true, so the credential never sits in a readable env var.
+To wire it into an app, call get_database_connection with reveal: true and pass its connectionString to add_env_vars as DATABASE_URL with secret: true, so the credential never sits in a readable env var.
 
 Optionally, pass restoreFromUrl to seed the new database from an existing one. The
 cluster will run pg_dump/pg_restore from the source URL during initdb. The URL must
@@ -1495,9 +1495,9 @@ Read the current automated backup schedule (cron expression) for a database, or 
 
 **toolset: databases · read-only · idempotent · sensitive**
 
-Reveal a database's credentials: host, port, user, password, database name, the in-cluster connectionString and, when public access is on, publicConnectionString.
+Read how to connect to a database: host, port, user, database name, the in-cluster connectionString and, when public access is on, publicConnectionString. The password is null and masked as **** in both URLs unless you pass reveal: true.
 
-This is the only tool that returns the password, and every call is recorded in the audit log as database.credentials.revealed. Prefer piping connectionString straight into add_env_vars (secret: true) over echoing it back to the user. Requires edit access on the project. [sensitive]
+This is the only tool that returns the password, and every call with reveal: true is recorded in the audit log as database.credentials.revealed. Reveal only when you need a working URL, and prefer piping connectionString straight into add_env_vars (secret: true) over echoing it back to the user. Requires edit access on the project. [sensitive]
 
 ### `get_database_limits`
 

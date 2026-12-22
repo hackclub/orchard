@@ -28,6 +28,10 @@ func fakeDatabaseAPI(t *testing.T) (*api.Client, *capture) {
 				"publicEnabled":false,"cpuRequestMilli":250,"memoryRequestBytes":"268435456","backupsEnabled":true,
 				"pods":[{"name":"main-1"}],"liveStatus":{"ready":true,"connections":3,"size":"12 MB"}}`))
 		case p == "/apiv1/databases/db1/connection" && r.Method == "GET":
+			if r.URL.Query().Get("reveal") != "true" {
+				w.Write([]byte(`{"password":null,"connectionString":"postgresql://admin:****@db.internal:5432/maindb"}`))
+				return
+			}
 			w.Write([]byte(`{"host":"db.internal","port":5432,"user":"admin","password":"sekret","database":"maindb",
 				"connectionString":"postgresql://admin:sekret@db.internal:5432/maindb","publicConnectionString":null}`))
 		case strings.HasSuffix(p, "/backups") && r.Method == "GET":

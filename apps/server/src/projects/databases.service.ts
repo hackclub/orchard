@@ -191,10 +191,10 @@ export class DatabasesService {
     return this.k8sCnpg.publicTlsHostname(database.namespace, database.clusterName) || null;
   }
 
-  async databaseConnection(databaseId: string) {
+  async databaseConnection(databaseId: string, opts: { masked?: boolean } = {}) {
     const database = await this.prisma.database.findUnique({ where: { id: databaseId } });
     if (!database) throw new NotFoundException('Database not found');
-    const password = this.crypto.open(database.dbPassword) ?? '';
+    const password = opts.masked ? MASKED_PASSWORD : (this.crypto.open(database.dbPassword) ?? '');
     const publicHostname = await this.publicHostnameFor(database);
     return {
       host: database.host,
@@ -210,12 +210,20 @@ export class DatabasesService {
     };
   }
 
-  async revealDatabaseConnection(databaseId: string, clerkId: string, userData?: any) {
+  async getDatabaseConnection(
+    databaseId: string,
+    clerkId: string,
+    userData?: any,
+    opts: { reveal?: boolean } = {}
+  ) {
     const { user, database } = await this.access.assertDatabaseEditor(
       databaseId,
       clerkId,
       userData
     );
+    if (!opts.reveal) {
+      return { ...(await this.databaseConnection(database.id, { masked: true })), password: null };
+    }
     const connection = await this.databaseConnection(database.id);
     void this.audit.log({
       action: 'database.credentials.revealed',

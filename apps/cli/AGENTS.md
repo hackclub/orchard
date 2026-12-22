@@ -27,7 +27,7 @@ Tokens carry scopes, and each higher scope includes the lower ones (read is a su
 | ------ | ----------------------------------------------------------------------- |
 | read   | most GET / HEAD / OPTIONS; `orchard api describe <op>` shows exceptions |
 | deploy | read, plus every mutation (create, update, delete, scale, restart)      |
-| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
+| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, plus `deploy env export`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
 
 Mint a token from an already-authenticated CLI (the secret prints once, default scope read, lifetime capped at 90 days):
 
@@ -268,6 +268,25 @@ orchard env vars set STRIPE_KEY=sk_x --secret    # write-only, encrypted at rest
 orchard deploy env set <deploymentId> --file .env  # per-deployment vars (pods restart)
 ```
 
+Copy one deployment's variables to another, secrets included. The server does the copy and returns key names only: `{added, overwritten, skippedExisting, skippedUnconnected, missingShared}`. Existing keys are left alone without `--overwrite`. The caller must be an organization owner or admin with edit access to the target:
+
+```sh
+orchard deploy env copy <fromId> <toId>
+```
+
+If the values must leave Orchard, `deploy env export` writes them to a mode 600 file and prints only key names. It needs an organization owner or admin and an exec-scope token, and each export is audited. Don't read the file back into your transcript:
+
+```sh
+orchard deploy env export <deploymentId> --to-file web.env
+```
+
+Use a database's credentials without printing them. `db connection` masks the password (`password` is `null` and the URLs contain `****`). `--write-url` replaces the file and sets mode 600; `--public` picks the URL that works from outside the cluster. Avoid `--reveal`: it puts the password in your transcript.
+
+```sh
+orchard db connection <dbId> --write-url db.url --public
+psql "$(cat db.url)" -c 'select 1'
+```
+
 Run a job and follow it:
 
 ```sh
@@ -305,7 +324,7 @@ orchard api deployments_env_set -p id=<uuid> -d @env.json --yes
 ```
 
 - `-p name=value` fills path params, `-q name=value` adds query params (both repeatable), `-d` takes JSON, `@file` or `-` for stdin.
-- Operations flagged destructive (deletes, whole-list replaces like `deployments_env_set`, stops) need `--yes` off a TTY. Sensitive ones (`databases_connection_get`, webhook token creation) return secrets: keep them out of logs.
+- Operations flagged destructive (deletes, whole-list replaces like `deployments_env_set`, stops) need `--yes` off a TTY. Sensitive ones (`databases_connection_get` with `-q reveal=true`, webhook token creation) return secrets: keep them out of logs.
 - `orchard api METHOD /path` still works and skips the spec.
 
 Deploy and wait for it to be live:

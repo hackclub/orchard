@@ -47,7 +47,9 @@ orchard env pull -o json                     # [{key, value, secret}], secrets v
 orchard deploy scale <id> 3 --wait
 orchard env vars set --file .env             # --secret for write-only vars
 orchard deploy env set <id> KEY=VAL          # per-deployment, pods restart
-orchard db create --name pg --wait && orchard db connection <id>
+orchard deploy env copy <fromId> <toId>      # server-side, secrets included, prints key names
+orchard db create --name pg --wait && orchard db connection <id>   # password masked
+orchard db connection <id> --write-url db.url   # URL with the password, mode 600, not printed
 run_id=$(orchard job run <jobId> --wait | jq -r .id); orchard job-run logs "$run_id"
 orchard events tail --types deployment.changed,build.changed
 ```

@@ -331,6 +331,28 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     }),
     response: z.object({ success: z.boolean(), output: z.string() }).passthrough()
   },
+  'GET /databases/:id/connection': {
+    summary: 'Get how to connect to a database, with the password masked unless reveal is true',
+    scope: 'deploy',
+    request: z.object({
+      reveal: z
+        .enum(['true', 'false'])
+        .optional()
+        .describe('Set to "true" to return the real password. Each reveal is audited.')
+    }),
+    response: z.object({
+      host: z.string().nullable(),
+      port: z.number().nullable(),
+      user: z.string(),
+      password: z.string().nullable().describe('Null unless reveal is true.'),
+      database: z.string(),
+      connectionString: z.string().describe('The password is **** unless reveal is true.'),
+      publicConnectionString: z
+        .string()
+        .nullable()
+        .describe('Null while public access is off. The password is **** unless reveal is true.')
+    })
+  },
   'GET /databases/:id/settings': {
     summary: 'Get configured Postgres parameters and shared_preload_libraries',
     scope: 'read',

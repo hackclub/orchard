@@ -95,7 +95,7 @@ import { hostOf } from '../git/git-provider';
 import { parseRepoUrl } from '../docker/repo-url';
 import { podRecord } from '../engine/pod-status';
 import { normalizeRootDirectory } from '../docker/build-config';
-import { applyEnvKeepRules, defaultSecretFlag, EnvVarWrite } from './env-write-rules';
+import { applyEnvKeepRules, defaultSecretFlag, EnvVarWrite, StoredEnvVar } from './env-write-rules';
 import { assertEnvSetStorable } from './environment-shared-vars.service';
 import {
   coerceDockerfileHealthCheck,
@@ -2805,7 +2805,15 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     const before = new Map((await this.readOwnEnvVars(deployment.id)).map((v) => [v.key, v]));
     const envEntries = applyEnvKeepRules(Array.isArray(env) ? env : [], before);
+    return this.replaceEnvVars(deployment, user, before, envEntries);
+  }
 
+  async replaceEnvVars(
+    deployment: Prisma.DeploymentGetPayload<{ include: { project: true } }>,
+    user: { id: string; email: string | null },
+    before: Map<string, StoredEnvVar>,
+    envEntries: StoredEnvVar[]
+  ) {
     // Env keys get interpolated into Dockerfile ARG/ENV directives and shell
     // commands in the builder; a key with a newline or shell metachar would
     // inject arbitrary instructions. Reject anything that isn't a POSIX-style
@@ -6017,7 +6025,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
    * A deployment's own variables with secret values back in plaintext. Only
    * things that hand a value to the cluster or the builder may call this: a
    * response reaches a client, and a secret that reaches a client is one that
-   * was never write-only in the first place.
+   * was never write-only in the first place. The one exception is the audited
+   * export for organization owners and admins in env-transfer.service.ts.
    */
   async readOwnEnvVars(
     deploymentId: string

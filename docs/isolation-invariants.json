@@ -224,7 +224,7 @@
   {
     "id": "I6",
     "title": "Secrets",
-    "invariant": "A secret value is readable only by principals with edit rights on its project and the workload it is bound to, never returned by read APIs once written, and not readable by other tenants.",
+    "invariant": "A secret value is readable only by principals with edit rights on its project and the workload it is bound to, never returned by read APIs once written except by the audited routes in SENSITIVE_OPERATIONS, and not readable by other tenants.",
     "mechanism_files": [
       "apps/server/src/crypto/secret-crypto.service.ts",
       "apps/server/src/projects/projects.utils.ts",

@@ -35,6 +35,22 @@ To store a value as a secret, add `--secret`. To read pairs from a file, use `--
 
 An app can have up to 1,000 variables, and each value can be up to 64 KB. For files, use [storage](/deploy/storage/). For data, use a [database](/data/databases/).
 
+### Copy variables to another app
+
+To copy every variable from one app to another, secrets included, run the following command:
+
+```sh
+orchard deploy env copy <from-id> <to-id>
+```
+
+The server copies the values, and the command prints only the names. You must be an [organization owner or admin](/teams/organizations/), and you need edit access to the target app.
+
+- A secret stays a secret on the target.
+- A variable that the target already has does not change. To replace it, add `--overwrite`.
+- A reference is copied as a reference, and reads its value from the target's own environment and connections. If the target has no connection with that name, Orchard skips the variable and lists it.
+
+Orchard records the copy in the [audit log](/teams/audit-logs/).
+
 ## Shared variables
 
 A shared variable belongs to an environment. An app receives a shared value only when one of its own variables references it.
@@ -73,9 +89,21 @@ Orchard resolves references when it starts the pod and when it builds the image.
 
 ## Secrets
 
-Orchard encrypts secret values at rest. You can replace a secret value, but you cannot read it back from the dashboard, the CLI, the API, or MCP.
+Orchard encrypts secret values at rest. You can replace a secret value, but the dashboard, the CLI, the API, and MCP show it as hidden. The one exception is an [export](#export-an-apps-variables), which only organization owners and admins can run.
 
 Orchard passes a secret to the container through the app's Kubernetes Secret. The pod spec holds a reference and not the value.
+
+### Export an app's variables
+
+To write the variables an app runs with to a file, secrets included, run the following command:
+
+```sh
+orchard deploy env export <id> --to-file web.env
+```
+
+Only you can read the file (mode 600), and the command never prints a value. An existing file is replaced. You must be an organization owner or admin, and an [API token](/account/tokens/) needs the `exec` scope. Orchard records each export in the [audit log](/teams/audit-logs/).
+
+To move variables between apps, [copy them](#copy-variables-to-another-app) instead. The values then stay on the server.
 
 ## Reference a database or another app
 

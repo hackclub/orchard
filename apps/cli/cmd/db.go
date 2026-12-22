@@ -322,19 +322,44 @@ The server refuses while deletion protection is on (` + "`orchard db protect <id
 }
 
 func dbConnectionCmd() *cobra.Command {
-	return &cobra.Command{
+	var reveal, public bool
+	var writeURL string
+	c := &cobra.Command{
 		Use:     "connection <id>",
 		Aliases: []string{"conn"},
-		Short:   "Show connection details and credentials (recorded in the audit log)",
-		Args:    cobra.ExactArgs(1),
+		Short:   "Show connection details, with the password masked",
+		Long: "Shows how to connect to a database. The password is masked unless you pass\n" +
+			"--reveal. --write-url writes the connection URL, password included, to a file\n" +
+			"only you can read (mode 600) and doesn't print it. An existing file is replaced.\n" +
+			"It writes the in-cluster URL; add --public for the one that works from outside.\n\n" +
+			"Every --reveal and --write-url is recorded in the audit log.",
+		Example: "  orchard db connection <id>\n" +
+			"  orchard db connection <id> --reveal\n" +
+			"  orchard db connection <id> --write-url db.url --public && psql \"$(cat db.url)\"",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			toFile := cmd.Flags().Changed("write-url")
+			if public && !toFile {
+				return &exitcode.UsageError{Err: errors.New("--public only applies to --write-url")}
+			}
+			if toFile {
+				if err := checkSecretFile(writeURL); err != nil {
+					return err
+				}
+			}
 			cl, _, err := client()
 			if err != nil {
 				return err
 			}
-			raw, err := dbConnectionFetch(cmd.Context(), cl, args[0])
+			raw, err := dbConnectionFetch(cmd.Context(), cl, args[0], reveal || toFile)
 			if err != nil {
 				return err
+			}
+			if toFile {
+				return dbWriteConnectionURL(raw, args[0], writeURL, public)
+			}
+			if !reveal {
+				dbMaskConnection(raw)
 			}
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(raw)
@@ -348,14 +373,66 @@ func dbConnectionCmd() *cobra.Command {
 				{"url", pick(raw, "connectionString")},
 				{"public url", pick(raw, "publicConnectionString")},
 			}))
+			if !reveal {
+				output.Warnf("the password is masked; pass --reveal to print it or --write-url <file> to save the URL")
+			}
 			return nil
 		},
 	}
+	c.Flags().BoolVar(&reveal, "reveal", false, "print the real password")
+	c.Flags().StringVar(&writeURL, "write-url", "", "write the connection URL to this file (mode 600) instead of printing it")
+	c.Flags().BoolVar(&public, "public", false, "with --write-url, write the public URL instead of the in-cluster one")
+	c.MarkFlagsMutuallyExclusive("reveal", "write-url")
+	return c
 }
 
-func dbConnectionFetch(ctx context.Context, cl *api.Client, id string) (map[string]any, error) {
+func dbWriteConnectionURL(raw map[string]any, id, path string, public bool) error {
+	key := "connectionString"
+	if public {
+		key = "publicConnectionString"
+	}
+	value := str(raw[key])
+	if value == "" && public {
+		return fmt.Errorf("public access is off for %s; turn it on with `orchard db public enable %s`", id, id)
+	}
+	if value == "" || str(raw["password"]) == "" {
+		return fmt.Errorf("the server returned no password for %s, so %s was not written", id, path)
+	}
+	if err := writeSecretFile(path, value+"\n"); err != nil {
+		return err
+	}
+	output.Successf("wrote the connection URL to %s (mode 600)", path)
+	if fmtFlag() == output.FormatJSON {
+		return output.JSON(map[string]any{"id": id, "file": path, "public": public})
+	}
+	return nil
+}
+
+func dbMaskConnection(raw map[string]any) {
+	raw["password"] = nil
+	for _, key := range []string{"connectionString", "publicConnectionString"} {
+		value, ok := raw[key].(string)
+		if !ok {
+			continue
+		}
+		raw[key] = nil
+		scheme, rest, found := strings.Cut(value, "://")
+		at := strings.LastIndex(rest, "@")
+		if !found || at < 0 {
+			continue
+		}
+		user, _, _ := strings.Cut(rest[:at], ":")
+		raw[key] = scheme + "://" + user + ":****" + rest[at:]
+	}
+}
+
+func dbConnectionFetch(ctx context.Context, cl *api.Client, id string, reveal bool) (map[string]any, error) {
+	path := "/databases/" + url.PathEscape(id) + "/connection"
+	if reveal {
+		path += "?reveal=true"
+	}
 	var raw map[string]any
-	if err := cl.GetJSON(ctx, "/databases/"+url.PathEscape(id)+"/connection", &raw); err != nil {
+	if err := cl.GetJSON(ctx, path, &raw); err != nil {
 		return nil, err
 	}
 	return raw, nil
@@ -733,7 +810,7 @@ func dbPublicEnableCmd() *cobra.Command {
 				{"port", pick(raw, "port", "publicPort")},
 				{"url", pick(raw, "connectionString", "publicConnectionString")},
 			}))
-			output.Warnf("the password is masked; run `orchard db connection %s` to reveal it", args[0])
+			output.Warnf("the password is masked; run `orchard db connection %s --reveal` to print it", args[0])
 			return nil
 		},
 	}

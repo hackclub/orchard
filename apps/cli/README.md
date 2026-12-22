@@ -150,7 +150,8 @@ orchard deploy      list | get | create | delete | scale | restart | rebuild |
                     image set | history | killed list|logs |
                     auto-deploy status|enable|disable |
                     webhook-token list|create|delete | github-deployments |
-                    env get|set|unset | resources get|set | volumes get|set |
+                    env get|set|unset|copy|export |
+                    resources get|set | volumes get|set |
                     strategy set | health-check set | build-root set
 orchard db          list | get | create | delete | connection | metrics |
                     logs | psql | extension list|install|uninstall |
@@ -204,6 +205,9 @@ Destructive ones require `--yes` when piped; the CLI never blocks waiting for
 input in a pipe. Cursor-paginated lists (`audit list`, `job runs`) take
 `--limit/--cursor/--all`. Interactive terminals (`pod exec`, `pod shell`,
 `db psql`) run over a websocket and need an exec-scope token.
+
+`db connection` masks the password. `--reveal` prints it, and
+`--write-url <file>` saves the URL to a mode 600 file without printing it.
 
 The `api` command reaches **any** endpoint, so the CLI has complete coverage
 before a friendly wrapper exists:

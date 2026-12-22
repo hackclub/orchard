@@ -12,6 +12,7 @@ import {
   stripR2ProxyCreds
 } from '../src/projects/projects.utils';
 import { DatabasesService } from '../src/projects/databases.service';
+import { DatabasesController } from '../src/projects/projects.controller';
 import {
   describeParameters,
   looksSecret,
@@ -102,9 +103,45 @@ function databases(audits: unknown[]) {
   return svc;
 }
 
-test('the connection endpoint returns plaintext and writes an audit event', async () => {
+test('the connection endpoint masks the password unless asked, and that is not a reveal', async () => {
   const audits: any[] = [];
-  const out = await databases(audits).revealDatabaseConnection('db1', 'clerk');
+  const out = await databases(audits).getDatabaseConnection('db1', 'clerk');
+  assert.deepEqual(out, {
+    host: 'main-rw.ns.svc',
+    port: 5432,
+    user: 'app',
+    password: null,
+    database: 'app',
+    connectionString: 'postgresql://app:****@main-rw.ns.svc:5432/app',
+    publicConnectionString:
+      'postgresql://app:****@main.db.example.com:31000/app?sslmode=verify-full&sslrootcert=system'
+  });
+  assert.deepEqual(audits, []);
+});
+
+test('only an explicit reveal reaches the service as one', async () => {
+  const seen: unknown[] = [];
+  const controller = Object.create(DatabasesController.prototype) as DatabasesController;
+  Object.assign(controller, {
+    databases: {
+      getDatabaseConnection: async (_id: string, _sub: string, _user: unknown, opts: unknown) =>
+        seen.push(opts)
+    }
+  });
+  for (const value of [undefined, 'false', '', 'true', '1']) {
+    await controller.getConnection('db1', { user: { sub: 'clerk' } }, value);
+  }
+  assert.deepEqual(
+    seen,
+    [false, false, false, true, true].map((reveal) => ({ reveal }))
+  );
+});
+
+test('a revealed connection returns plaintext and writes an audit event', async () => {
+  const audits: any[] = [];
+  const out = await databases(audits).getDatabaseConnection('db1', 'clerk', undefined, {
+    reveal: true
+  });
   assert.deepEqual(out, {
     host: 'main-rw.ns.svc',
     port: 5432,
