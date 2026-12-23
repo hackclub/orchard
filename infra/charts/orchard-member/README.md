@@ -83,6 +83,7 @@ Orchard places no organization on the cluster until it passes the isolation gate
 | `tenant.ingressClass` | `""` | Ingress class tenant Ingresses must use. Match the cluster's ingress class setting. |
 | `tenant.certClusterIssuer` | `""` | ClusterIssuer tenant Ingresses may use. Match the cluster's certificate issuer setting. |
 | `tenant.nodePortExposure` | `true` | `false` refuses NodePort Services in tenant namespaces. |
+| `tenant.allowHostNetwork` | `false` | `true` admits app pods on the host network. Match `tenant.allowHostNetwork` in the home chart. |
 | `publicTls.db.mode` | `wildcard` | `perDatabase` lets the server write cert-manager Certificates. `wildcard` only reads them. |
 | `wildcardTls.sourceNamespace` / `secretNames` | `""` / `[]` | Grant `get` and `watch` on these Secrets only, for the wildcard certificates the server copies into tenant namespaces. |
 | `admissionPolicies.*` | as in the main chart | Same keys and meaning as the main chart. `serverUser` defaults to `system:serviceaccount:<namespace>:<identity.serviceAccount>`. `protectionProxyIPs` has no lookup here: empty skips the address pin. |

@@ -38,7 +38,7 @@
 
 	const strategyHint = $derived(
 		hasPvcVolume
-			? 'Apps with storage or devices stop everything first'
+			? 'Apps with storage, devices or host networking stop everything first'
 			: STRATEGY_HINTS[strategyValue]
 	);
 

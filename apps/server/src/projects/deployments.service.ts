@@ -50,6 +50,7 @@ import {
   validateDeviceRequest,
   type DeviceRequest
 } from '../kubernetes/devices';
+import { hostNetworkAllowed } from '../kubernetes/host-network';
 import { startArgsFor, resolveStartArgs } from '../kubernetes/start-command';
 import { disruptionBudgetActive } from '../kubernetes/disruption-budget';
 import { publicDeploymentPorts } from '../kubernetes/security-policies';
@@ -2105,6 +2106,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     await this.prisma.deployment.delete({
       where: { id: deploymentId }
     });
+    if (deployment.hostNetwork) this.relaxHostNetworkNamespace(deployment.namespace);
 
     this.notifications
       .purgeScope('deployment', deploymentId)
@@ -2167,6 +2169,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       if ((error as { code?: string })?.code === 'P2025') return null;
       throw error;
     }
+    if (deployment.hostNetwork) this.relaxHostNetworkNamespace(deployment.namespace);
 
     this.notifications
       .purgeScope('deployment', deploymentId)
@@ -6578,6 +6581,11 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         'This app has a device attached, so it can only use Recreate. Detach the device to use rolling updates or blue-green.'
       );
     }
+    if (deployment.hostNetwork && strategy !== 'recreate') {
+      throw new BadRequestException(
+        'This app uses the host network, so it can only use Recreate. Turn off host networking to use rolling updates or blue-green.'
+      );
+    }
 
     await this.k8sWorkload.updateDeploymentStrategy(
       deployment.name,
@@ -6837,6 +6845,65 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     });
     this.auditDeploymentChange(deployment, 'deployment.devices.updated', userId, {
       devices: [storedDevices(deployment.devices), devices]
+    });
+    if (pinStrategy) {
+      this.auditDeploymentChange(deployment, 'deployment.strategy.updated', userId, {
+        strategy: [deployment.deployStrategy ?? null, 'recreate']
+      });
+    }
+    return updated;
+  }
+
+  private relaxHostNetworkNamespace(namespace: string) {
+    void this.k8sWorkload
+      .syncHostNetworkNamespace(namespace)
+      .catch((err) =>
+        console.error(`[Projects] Failed to restore Pod Security on ${namespace}:`, err)
+      );
+  }
+
+  async updateDeploymentHostNetwork(deploymentId: string, hostNetwork: unknown, userId: string) {
+    if (!(await this.authz.isUnrestrictedSuperAdmin(userId))) {
+      throw new ForbiddenException('Host networking is a superadmin-only setting');
+    }
+    const deployment = await this.prisma.deployment.findUnique({ where: { id: deploymentId } });
+    if (!deployment) throw new NotFoundException('Deployment not found');
+    this.assertNotComposeManaged(deployment, 'Change host networking');
+    if (typeof hostNetwork !== 'boolean') {
+      throw new BadRequestException('Send hostNetwork as true or false');
+    }
+    if (hostNetwork && !hostNetworkAllowed()) {
+      throw new BadRequestException(
+        'This instance does not allow host networking. Set tenant.allowHostNetwork in the Helm values first.'
+      );
+    }
+
+    const { name, namespace } = deployment;
+    const pinStrategy = hostNetwork && deployment.deployStrategy !== 'recreate';
+    const updated = await this.prisma.deployment.update({
+      where: { id: deploymentId },
+      data: { hostNetwork, ...(pinStrategy ? { deployStrategy: 'recreate' as const } : {}) }
+    });
+    try {
+      if (hostNetwork) await this.k8sWorkload.syncHostNetworkNamespace(namespace);
+      if (await this.k8sWorkload.getKubernetesDeployment(name, namespace)) {
+        await this.k8sWorkload.updateDeploymentHostNetwork(name, namespace, hostNetwork);
+      }
+    } catch (error: any) {
+      await this.prisma.deployment.update({
+        where: { id: deploymentId },
+        data: { hostNetwork: deployment.hostNetwork, deployStrategy: deployment.deployStrategy }
+      });
+      this.relaxHostNetworkNamespace(namespace);
+      throw new BadRequestException({
+        error: 'Failed to change host networking',
+        message: error?.response?.body?.message ?? error?.message
+      });
+    }
+    if (!hostNetwork) this.relaxHostNetworkNamespace(namespace);
+
+    this.auditDeploymentChange(deployment, 'deployment.host_network.updated', userId, {
+      hostNetwork: [deployment.hostNetwork, hostNetwork]
     });
     if (pinStrategy) {
       this.auditDeploymentChange(deployment, 'deployment.strategy.updated', userId, {
@@ -8985,6 +9052,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             imagePullPolicy: true,
             pdbMinAvailable: true,
             devices: true,
+            hostNetwork: true,
             nodePoolId: true,
             placementOverride: true,
             project: { select: { organizationId: true, ownerId: true } }
@@ -9093,6 +9161,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             imagePullPolicy: buildPullPolicy,
             pdbMinAvailable: deploymentRow?.pdbMinAvailable ?? 1,
             devices: storedDevices(deploymentRow?.devices),
+            hostNetwork: deploymentRow?.hostNetwork ?? false,
             healthCheck
           });
         } else {

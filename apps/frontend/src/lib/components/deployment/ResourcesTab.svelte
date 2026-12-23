@@ -6,6 +6,7 @@
 	import { apiFetch, instanceFeatures, isSuperAdmin } from '$lib/stores';
 	import NodePoolPicker from './NodePoolPicker.svelte';
 	import DevicesCard from './DevicesCard.svelte';
+	import HostNetworkCard from './HostNetworkCard.svelte';
 
 	let {
 		deployment,
@@ -134,6 +135,11 @@
 	<DevicesCard
 		deploymentId={deployment.id}
 		devices={deployment.devices}
+		onSaved={onDeploymentUpdated}
+	/>
+	<HostNetworkCard
+		deploymentId={deployment.id}
+		hostNetwork={deployment.hostNetwork}
 		onSaved={onDeploymentUpdated}
 	/>
 {/if}

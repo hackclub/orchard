@@ -4288,6 +4288,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "PATCH /deployments/:id/host-network": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "DeploymentsController.updateDeploymentHostNetwork",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "PATCH /deployments/:id/image": {
     "class": "resource-scoped",
     "auth": "authenticated",

@@ -439,6 +439,12 @@ export class ResourceMoveService {
       blockers.push('A compose file manages this app. Move its compose stack instead.');
     }
 
+    if (deployment.hostNetwork) {
+      blockers.push(
+        'This app uses the host network, which a superadmin granted for its current project. Turn off host networking before moving it.'
+      );
+    }
+
     const activeBuildRun = await this.prisma.buildRun.findFirst({
       where: { deploymentId: deployment.id, status: { in: ACTIVE_BUILD_RUN_STATUSES } },
       select: { id: true }

@@ -79,7 +79,7 @@ Fix: enable `builderSandbox` with Kata and KVM, and remove `builders.allowPrivil
 
 ### `pod-security-labels`
 
-Managed namespaces must enforce Pod Security `baseline` or `restricted`. Orchard sets `baseline` on creation, so a failure means someone removed it.
+Managed namespaces must enforce Pod Security `baseline` or `restricted`. Orchard sets `baseline` on creation, so a failure means someone removed it. A namespace with an app on the [host network](/operate/host-networking/) is a `warn` while `tenant.allowHostNetwork` is on.
 
 Fix: `kubectl label ns <name> pod-security.kubernetes.io/enforce=baseline --overwrite`.
 

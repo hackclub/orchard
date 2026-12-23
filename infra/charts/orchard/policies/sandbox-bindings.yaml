@@ -11,6 +11,15 @@ spec:
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-orchard-tenant-host-network }
+spec:
+  policyName: orchard-tenant-host-network
+  paramRef: { name: orchard-tenant-policy, namespace: orchard, parameterNotFoundAction: Allow }
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { orchard.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
 metadata: { name: sandbox-orchard-tenant-pods-hardening }
 spec:
   policyName: orchard-tenant-pods-hardening

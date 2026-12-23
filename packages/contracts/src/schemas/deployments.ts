@@ -343,6 +343,10 @@ const deploymentBase = z
       .record(z.string(), z.number())
       .optional()
       .describe('Host devices attached to each pod, as extended resource name to count.'),
+    hostNetwork: z
+      .boolean()
+      .optional()
+      .describe("The app's pods use the network of their node instead of the pod network."),
     githubRepo: z.string().nullable().optional(),
     githubBranch: z.string().nullable().optional(),
     dockerfilePath: z.string().nullable().optional(),
@@ -878,6 +882,17 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
         .nullable()
         .describe(
           'The full set to attach, as extended resource name to count. A count of 0 or a missing name detaches it, and null detaches everything. Pods restart to pick it up.'
+        )
+    }),
+    response: deploymentBase
+  },
+  'PATCH /deployments/:id/host-network': {
+    summary: 'Turn host networking on or off',
+    request: z.object({
+      hostNetwork: z
+        .boolean()
+        .describe(
+          "Run the app's pods on the network of their node, for example to reach devices on the LAN. The instance must allow it with tenant.allowHostNetwork. Pods restart to pick it up, and the deploy strategy becomes Recreate."
         )
     }),
     response: deploymentBase

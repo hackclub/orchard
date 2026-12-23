@@ -15,6 +15,7 @@ tenant:
   ingressClass: ""
   certClusterIssuer: ""
   nodePortExposure: true
+  allowHostNetwork: false
 
 publicTls:
   db:

@@ -219,6 +219,9 @@ export function buildGreenDeployment(
 }
 
 export function blueGreenBlocker(blue: k8s.V1Deployment): string | null {
+  if (blue.spec?.template?.spec?.hostNetwork) {
+    return "blue/green can't run a second copy of an app that uses the host network. Switch it to Recreate";
+  }
   const volumes = blue.spec?.template?.spec?.volumes ?? [];
   if (volumes.some((v) => v.persistentVolumeClaim?.claimName)) {
     return "blue/green can't run two copies of a ReadWriteOnce volume";

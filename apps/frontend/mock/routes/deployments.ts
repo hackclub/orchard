@@ -1718,6 +1718,15 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 			return deploymentDetail(store, d);
 		})
 	);
+	r.patch(
+		'/deployments/:id/host-network',
+		withDep((d, { body }) => {
+			const hostNetwork = body?.hostNetwork === true;
+			remember(d, { hostNetwork, ...(hostNetwork ? { deployStrategy: 'recreate' } : {}) });
+			changed(d);
+			return deploymentDetail(store, d);
+		})
+	);
 	for (const path of ['strategy', 'disruption-budget', 'pull-policy']) {
 		r.patch(
 			`/deployments/:id/${path}`,

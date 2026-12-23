@@ -10,6 +10,7 @@ data:
   storageClasses: "longhorn,longhorn-nvme,longhorn-ssd,longhorn-static,longhorn-build-scratch"
   allowNodePort: "true"
   allowLoadBalancer: "true"
+  allowHostNetwork: "false"
   runtimeClass: "gvisor"
   databaseRuntimeClass: ""
   deviceRuntimeClasses: "nvidia.com/gpu=nvidia"

@@ -1,17 +1,18 @@
 # Tenant admission policies
 
-`orchard-tenant-policies.yaml` holds nine native `ValidatingAdmissionPolicy` objects (Kubernetes 1.30 or later). The chart embeds the file unchanged in `templates/admission-policies.yaml` and adds the parameter ConfigMap and the bindings. The bindings select namespaces labelled `orchard.my/managed` or `orchard.dev/managed`, so nothing outside tenant namespaces is touched.
+`orchard-tenant-policies.yaml` holds eleven native `ValidatingAdmissionPolicy` objects (Kubernetes 1.30 or later). The chart embeds the file unchanged in `templates/admission-policies.yaml` and adds the parameter ConfigMap and the bindings. The bindings select namespaces labelled `orchard.my/managed` or `orchard.dev/managed`, so nothing outside tenant namespaces is touched.
 
 | Policy | Operations | Refuses |
 | --- | --- | --- |
-| `orchard-tenant-pods` | create | host namespaces, `nodeName`, `system-*` and `orchard-*` priority classes, privileged or `procMount`, `hostPort`, capabilities beyond the Pod Security baseline, host-backed volume types |
+| `orchard-tenant-pods` | create | host namespaces (except `hostNetwork` in namespaces labelled `orchard.my/host-network=true`), `nodeName`, `system-*` and `orchard-*` priority classes, privileged or `procMount`, `hostPort` (except on those host network pods), capabilities beyond the Pod Security baseline, host-backed volume types |
+| `orchard-tenant-host-network` | create (namespaces also update) | host network pods, and adding the `orchard.my/host-network` label, unless `allowHostNetwork` is `true` |
 | `orchard-tenant-pods-hardening` | create | containers that do not drop ALL, pods outside the tenant RuntimeClass unless they request a device whose class names theirs (advisory by default) |
 | `orchard-tenant-services` | create, update | `externalIPs`, `ExternalName`, NodePort when off, LoadBalancer or LB-IPAM pinning by anyone but the server, selector-less Services other than protection proxies |
 | `orchard-tenant-endpointslices` | create, update | the server writing anything but protection-proxy slices (pinned to `protectionProxyIPs` when set) |
 | `orchard-tenant-ingresses` | create, update | annotations outside the allow-list, foreign ingress class, foreign cert-manager issuer, resource backends |
 | `orchard-tenant-pvcs` | create | `volumeName`, `dataSource(Ref)`, non-RWO access modes, foreign StorageClass (claim size is capped by the server, not here: the PVC schema does not type-check in CEL) |
 | `orchard-tenant-networkpolicies` | create, update | egress ipBlocks that are not strict CIDRs (leading zeros, zones, IPv4-mapped), egress to a block containing `10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `100.64/10`, `fc00::/7`, `fe80::/10`, `::ffff:0:0/96`, `64:ff9b::/96` or `64:ff9b:1::/48` unless it excepts each one with that exact string, egress into those ranges wider than one address, any egress into link-local (`169.254/16`, `fe80::/10`) or NAT64, even one address, peer-less egress other than DNS port 53, ingress with no peers or from a non-strict, private or wide block (IPv4 shorter than /16, IPv6 shorter than /32) without single named ports, more than 32 rules per direction, 32 peers per rule or 1024 except entries |
-| `orchard-managed-namespaces` | update | removing the managed label or loosening a Pod Security enforce label |
+| `orchard-managed-namespaces` | update | removing the managed label or loosening a Pod Security enforce label, unless the namespace is labelled `orchard.my/host-network=true` |
 | `orchard-tenant-rolebindings` | create, update | the server binding anything but the tenant-secrets role and Tailscale roles, or non-ServiceAccount subjects |
 | `orchard-tenant-cnpg-clusters` | create, update | `pg_hba`, `postInit*SQL`, `env`, OS-command parameters, privileged managed roles, foreign images |
 
@@ -19,7 +20,7 @@
 
 - `failurePolicy: Ignore` on every policy, and every binding uses `parameterNotFoundAction: Allow`. A CEL error or a missing ConfigMap skips the rule.
 - A CEL error or a run past the cost budget skips the rule, so a rule must never error on a hostile object. The NetworkPolicy rules check `isCIDR` before `cidr()`, use `has()` before optional fields, and cap the object size first; `TestNetworkPolicyCostBounded` keeps the largest object the caps allow well under the per-call and per-policy budgets.
-- Every parameter is optional. An empty or missing key skips the rule it feeds.
+- Every parameter is optional. An empty or missing key skips the rule it feeds, except `allowHostNetwork`, where it means refuse.
 - No rule keys off the CNPG operator or cert-manager identity. Their objects are recognised by what they are: the `cnpg.io/cluster` label on pods and PVCs, and the `acme.cert-manager.io/http01-solver` label on solver pods, Services and Ingresses. The server identity is only used to **restrict** the server (LoadBalancer, EndpointSlice, RoleBinding rules) or to allow it to do what only it may do.
 - Rules that existing objects may fail (drop ALL, RuntimeClass) are in the separate `-hardening` policy with its own `hardeningActions`. Creation only: pods that already run are never touched.
 - Default `validationActions` is `[Deny]`. Every benign fixture, built by the real manifest builders, is admitted. Set `admissionPolicies.validationActions: [Warn, Audit]` to report without refusing.
@@ -34,6 +35,7 @@
 | `storageClasses` | `admissionPolicies.storageClasses` | rule skipped |
 | `allowNodePort` | `tenant.nodePortExposure` | NodePort allowed |
 | `allowLoadBalancer` | always `true` | |
+| `allowHostNetwork` | `tenant.allowHostNetwork` | host network pods are refused |
 | `runtimeClass` | `tenantSandbox.runtimeClassName` when the sandbox is on | advisory rule skipped |
 | `databaseRuntimeClass` | `databases.runtimeClassName` | database pods are not checked |
 | `deviceRuntimeClasses` | `resource=runtimeClassName` pairs from `devices.classes` | a pod outside the tenant RuntimeClass is never excused by a device |

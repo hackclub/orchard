@@ -136,6 +136,10 @@ tenant:
   # a load-balancer IP (publicIp above or the organization's own), set false so
   # tenants cannot open ports on every node.
   nodePortExposure: true
+  # Lets superadmins turn on host networking for an app, as
+  # TENANT_ALLOW_HOST_NETWORK, so it can reach the LAN directly. Network policies
+  # do not apply to it: it can reach the node's own services and other apps there.
+  allowHostNetwork: false
   # Most public ports (NodePorts, app public ports, public databases) one
   # organization may hold. Empty keeps the server default of 20; 0 is unlimited.
   maxPublicPortsPerOrg: ""

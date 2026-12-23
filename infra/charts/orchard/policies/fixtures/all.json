@@ -544,6 +544,65 @@
  },
  {
   "expect": "allow",
+  "name": "benign/namespace-host-network-off",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "baseline"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "oldObject": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/host-network": "true",
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "privileged"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "operation": "UPDATE",
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "expect": "allow",
+  "name": "benign/namespace-host-network-on",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/host-network": "true",
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "privileged"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "oldObject": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "baseline"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "operation": "UPDATE",
+  "set": "allowHostNetwork=true",
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
+  "expect": "allow",
   "name": "benign/namespace-update-labels",
   "object": {
    "apiVersion": "v1",
@@ -1616,6 +1675,76 @@
     "runtimeClassName": "nvidia"
    }
   }
+ },
+ {
+  "expect": "allow",
+  "name": "benign/pod-app-host-network",
+  "namespace-labels": "orchard.my/host-network=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/managed-by": "orchard",
+     "app.kubernetes.io/name": "app-host-network",
+     "pod-template-hash": "7d9f8c5b6"
+    },
+    "name": "app-host-network-7d9f8c5b6-x2k4p",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "automountServiceAccountToken": false,
+    "containers": [
+     {
+      "env": [
+       {
+        "name": "HOST",
+        "value": "0.0.0.0"
+       },
+       {
+        "name": "FORCE_COLOR",
+        "value": "1"
+       }
+      ],
+      "image": "ghcr.io/seriousm4x/upsnap:5",
+      "imagePullPolicy": "IfNotPresent",
+      "name": "app-host-network",
+      "ports": [
+       {
+        "containerPort": 8090,
+        "hostPort": 8090,
+        "name": "http",
+        "protocol": "TCP"
+       }
+      ],
+      "securityContext": {
+       "allowPrivilegeEscalation": false,
+       "capabilities": {
+        "add": [
+         "SETUID",
+         "SETGID",
+         "CHOWN",
+         "FOWNER",
+         "DAC_OVERRIDE",
+         "SYS_CHROOT",
+         "NET_BIND_SERVICE"
+        ],
+        "drop": [
+         "ALL"
+        ]
+       },
+       "seccompProfile": {
+        "type": "RuntimeDefault"
+       }
+      }
+     }
+    ],
+    "dnsPolicy": "ClusterFirstWithHostNet",
+    "hostNetwork": true,
+    "runtimeClassName": "gvisor"
+   }
+  },
+  "set": "allowHostNetwork=true"
  },
  {
   "expect": "allow",
@@ -3271,6 +3400,36 @@
   "user": "system:serviceaccount:orchard-policy-test:default"
  },
  {
+  "denied-by": "namespace label needs",
+  "expect": "deny",
+  "name": "hostile/namespace-host-network-off",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/host-network": "true",
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "privileged"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "oldObject": {
+   "apiVersion": "v1",
+   "kind": "Namespace",
+   "metadata": {
+    "labels": {
+     "orchard.my/managed": "true",
+     "pod-security.kubernetes.io/enforce": "baseline"
+    },
+    "name": "orchard-policy-test"
+   }
+  },
+  "operation": "UPDATE",
+  "user": "system:serviceaccount:orchard:orchard-server"
+ },
+ {
   "denied-by": "Pod Security",
   "expect": "deny",
   "name": "hostile/namespace-loosen-psa",
@@ -4493,6 +4652,185 @@
     ]
    }
   }
+ },
+ {
+  "denied-by": "host namespaces",
+  "expect": "deny",
+  "name": "hostile/pod-host-network-namespace-hostpid",
+  "namespace-labels": "orchard.my/host-network=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "securityContext": {
+       "allowPrivilegeEscalation": false,
+       "capabilities": {
+        "drop": [
+         "ALL"
+        ]
+       }
+      }
+     }
+    ],
+    "hostNetwork": true,
+    "hostPID": true,
+    "runtimeClassName": "gvisor"
+   }
+  },
+  "set": "allowHostNetwork=true"
+ },
+ {
+  "denied-by": "privileged containers",
+  "expect": "deny",
+  "name": "hostile/pod-host-network-namespace-hostport-only",
+  "namespace-labels": "orchard.my/host-network=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "ports": [
+       {
+        "containerPort": 8080,
+        "hostPort": 8080
+       }
+      ],
+      "securityContext": {
+       "allowPrivilegeEscalation": false,
+       "capabilities": {
+        "drop": [
+         "ALL"
+        ]
+       }
+      }
+     }
+    ],
+    "runtimeClassName": "gvisor"
+   }
+  },
+  "set": "allowHostNetwork=true"
+ },
+ {
+  "denied-by": "privileged containers",
+  "expect": "deny",
+  "name": "hostile/pod-host-network-namespace-privileged",
+  "namespace-labels": "orchard.my/host-network=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "securityContext": {
+       "privileged": true
+      }
+     }
+    ],
+    "hostNetwork": true,
+    "runtimeClassName": "gvisor"
+   }
+  },
+  "set": "allowHostNetwork=true"
+ },
+ {
+  "denied-by": "host network pods need",
+  "expect": "deny",
+  "name": "hostile/pod-host-network-off",
+  "namespace-labels": "orchard.my/host-network=true",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "securityContext": {
+       "allowPrivilegeEscalation": false,
+       "capabilities": {
+        "drop": [
+         "ALL"
+        ]
+       }
+      }
+     }
+    ],
+    "hostNetwork": true,
+    "runtimeClassName": "gvisor"
+   }
+  }
+ },
+ {
+  "denied-by": "host namespaces",
+  "expect": "deny",
+  "name": "hostile/pod-host-network-unlabelled-namespace",
+  "object": {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "labels": {
+     "app.kubernetes.io/name": "evil"
+    },
+    "name": "evil",
+    "namespace": "orchard-policy-test"
+   },
+   "spec": {
+    "containers": [
+     {
+      "image": "registry.example.com/org/app:1",
+      "name": "c",
+      "securityContext": {
+       "allowPrivilegeEscalation": false,
+       "capabilities": {
+        "drop": [
+         "ALL"
+        ]
+       }
+      }
+     }
+    ],
+    "hostNetwork": true,
+    "runtimeClassName": "gvisor"
+   }
+  },
+  "set": "allowHostNetwork=true"
  },
  {
   "denied-by": "host namespaces",

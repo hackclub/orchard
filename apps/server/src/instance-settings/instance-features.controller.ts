@@ -7,6 +7,7 @@ import { FirecrackerClient } from '../docker/fc/fc-client';
 import { storageFeatures } from '../instance-config/object-storage';
 import { EmailService } from '../email/email.service';
 import { deviceClasses } from '../kubernetes/devices';
+import { hostNetworkAllowed } from '../kubernetes/host-network';
 
 @Controller('instance')
 export class InstanceFeaturesController {
@@ -35,7 +36,8 @@ export class InstanceFeaturesController {
       publicPortChoice: await this.settings.isPublicPortChoiceEnabled(),
       publicPortClientIp: await this.settings.isPublicPortClientIpEnabled(),
       publicPortRange: await this.settings.getPublicPortRange(),
-      devices: deviceClasses().map(({ resource, label, max }) => ({ resource, label, max }))
+      devices: deviceClasses().map(({ resource, label, max }) => ({ resource, label, max })),
+      hostNetworking: hostNetworkAllowed()
     };
   }
 }

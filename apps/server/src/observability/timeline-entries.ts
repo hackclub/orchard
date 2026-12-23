@@ -177,6 +177,7 @@ const AUDIT_TITLES: Record<string, string> = {
   'deployment.strategy.updated': 'Deploy strategy changed',
   'deployment.pull_policy.updated': 'Pull policy changed',
   'deployment.devices.updated': 'Devices changed',
+  'deployment.host_network.updated': 'Host networking changed',
   'deployment.placement.updated': 'Placement changed',
   'deployment.disruption_budget.updated': 'Disruption budget changed',
   'deployment.volume.rejected': 'Volume rejected',

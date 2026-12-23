@@ -17,6 +17,9 @@ process.env.DEVICE_CLASSES = JSON.stringify([
   { resource: 'squat.ai/dri', label: 'Intel GPU' }
 ]);
 
+import { hostNetworkNamespaceLabels } from '../src/kubernetes/host-network';
+import { homeRegistry } from '../test/support/home-registry';
+
 type Call = { method: string; args: any[] };
 
 function fakeKc(calls: Call[], responders: Record<string, (args: any[]) => any> = {}) {
@@ -177,6 +180,47 @@ async function main() {
       const deployment = calls.find((c) => c.method === 'createNamespacedDeployment')!.args[1];
       emit(`pod-app-${tag}`, podFrom(deployment));
     }
+  });
+
+  await section('host network', async () => {
+    process.env.TENANT_ALLOW_HOST_NETWORK = 'true';
+    const calls: Call[] = [];
+    const kube = mkKube(calls, {
+      readNamespacedService: () => ({ body: { spec: { ports: [] }, status: {} } })
+    });
+    const namespaces = { syncHostNetworkNamespace: async () => undefined };
+    const svc = new (K8sWorkloadService as any)({}, kube, namespaces, {}, homeRegistry(kube));
+    await svc.createDeployment({
+      namespace: NS,
+      name: 'app-host-network',
+      image: 'ghcr.io/seriousm4x/upsnap:5',
+      replicas: 1,
+      ports: [{ name: 'http', containerPort: 8090, servicePort: 80, protocol: 'TCP' }],
+      serviceType: 'ClusterIP',
+      hostNetwork: true
+    });
+    delete process.env.TENANT_ALLOW_HOST_NETWORK;
+    const pod = podFrom(calls.find((c) => c.method === 'createNamespacedDeployment')!.args[1]);
+    for (const port of pod.spec.containers[0].ports) port.hostPort = port.containerPort;
+    emit('pod-app-host-network', pod, {
+      'namespace-labels': 'orchard.my/host-network=true',
+      set: 'allowHostNetwork=true'
+    });
+    const namespace = (labels: Record<string, string>) => ({
+      apiVersion: 'v1',
+      kind: 'Namespace',
+      metadata: { name: NS, labels: { 'orchard.my/managed': 'true', ...labels } }
+    });
+    const before = { 'pod-security.kubernetes.io/enforce': 'baseline' };
+    const closed = namespace(before);
+    const open = namespace(hostNetworkNamespaceLabels(before, true) as Record<string, string>);
+    emit(
+      'namespace-host-network-on',
+      open,
+      { operation: 'UPDATE', user: SERVER, set: 'allowHostNetwork=true' },
+      closed
+    );
+    emit('namespace-host-network-off', closed, { operation: 'UPDATE', user: SERVER }, open);
   });
 
   await section('tailscale', async () => {

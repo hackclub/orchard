@@ -1,5 +1,6 @@
 import { isCollapsedAddress, parseTrustProxy } from '../auth/client-ip';
 import { resolveBuildPosture } from '../docker/build-posture';
+import { HOST_NETWORK_NAMESPACE_LABEL, hostNetworkAllowed } from '../kubernetes/host-network';
 import { registryPolicyMode } from '../kubernetes/registry-image-policy';
 import { nodePortExposureEnabled } from '../quotas/instance-limits';
 import { check, type DoctorCheck, type Fact } from './doctor.types';
@@ -383,9 +384,12 @@ export function podSecurityCheck(inputs: DoctorInputs): DoctorCheck {
     'Label the namespaces pod-security.kubernetes.io/enforce=baseline (Orchard sets this on creation). kubectl label ns <name> pod-security.kubernetes.io/enforce=baseline --overwrite';
   if (!inputs.namespaces.ok) return unreadable(id, title, inputs.namespaces.error, fix);
   const namespaces = inputs.namespaces.value;
+  const granted = hostNetworkAllowed(inputs.env)
+    ? namespaces.filter((ns) => ns.labels[HOST_NETWORK_NAMESPACE_LABEL] === 'true')
+    : [];
   const weak = namespaces.filter((ns) => {
     const level = ns.labels['pod-security.kubernetes.io/enforce'];
-    return level !== 'baseline' && level !== 'restricted';
+    return level !== 'baseline' && level !== 'restricted' && !granted.includes(ns);
   });
   if (namespaces.length === 0) {
     return check(id, title, 'pass', 'No managed tenant namespaces exist yet.');
@@ -397,6 +401,15 @@ export function podSecurityCheck(inputs: DoctorInputs): DoctorCheck {
       'fail',
       `${weak.length} of ${namespaces.length} managed namespaces do not enforce Pod Security baseline: ${listNames(weak.map((n) => n.name))}.`,
       fix
+    );
+  }
+  if (granted.length > 0) {
+    return check(
+      id,
+      title,
+      'warn',
+      `${granted.length} of ${namespaces.length} managed namespaces run an app on the host network, which network policies do not cover: ${listNames(granted.map((n) => n.name))}.`,
+      'Turn off host networking on apps that no longer need it.'
     );
   }
   return check(

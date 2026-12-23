@@ -206,6 +206,7 @@ export interface CreateDeploymentOptions {
   // K8sWorkloadService.applyPodDisruptionBudget.
   pdbMinAvailable?: number;
   devices?: Record<string, number>;
+  hostNetwork?: boolean;
 }
 
 export interface UpdateDeploymentEnvOptions {

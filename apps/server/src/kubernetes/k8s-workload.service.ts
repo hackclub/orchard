@@ -55,6 +55,7 @@ import {
   type DeviceRequest
 } from './devices';
 import { hardenedSecurityContext, tenantPodAnnotations } from './trusted-images';
+import { hostNetworkAllowed, hostNetworkPodSpec, hostNetworkPodSpecPatch } from './host-network';
 import { TAILSCALE_EGRESS_EXCEPT, tailscaleImage, tailscaleSecurityContext } from './tailscale-pod';
 import { tenantBlockedEgressPorts } from './security-policies';
 import {
@@ -936,6 +937,8 @@ export class K8sWorkloadService {
     }
 
     const devices = options.devices ?? {};
+    const hostNetwork = Boolean(options.hostNetwork) && hostNetworkAllowed();
+    if (hostNetwork) await this.namespaces.syncHostNetworkNamespace(cleanNamespace);
     const placement = buildPlacement({
       allowedNodes: options.allowedNodes,
       deniedNodes: options.deniedNodes,
@@ -1060,7 +1063,7 @@ export class K8sWorkloadService {
       // the volume list, regardless of caller's preference.
       const hasPvcVolume = (options.volumes ?? []).some((v) => v.type === 'pvc');
       const effectiveStrategy =
-        hasPvcVolume || Object.keys(devices).length > 0
+        hasPvcVolume || hostNetwork || Object.keys(devices).length > 0
           ? 'recreate'
           : (options.deployStrategy ?? 'rollingUpdate');
       const strategy: k8s.V1DeploymentStrategy =
@@ -1098,6 +1101,7 @@ export class K8sWorkloadService {
               // pod do `selfsubjectreviews` and (more importantly) carries
               // any unintended RBAC grants out of the namespace.
               automountServiceAccountToken: false,
+              ...hostNetworkPodSpec(hostNetwork),
               runtimeClassName: deviceRuntimeClassName(
                 Object.keys(devices),
                 await this.tenantRuntimeClass(cleanNamespace)
@@ -2702,6 +2706,42 @@ export class K8sWorkloadService {
     });
   }
 
+  syncHostNetworkNamespace(namespace: string): Promise<void> {
+    return this.namespaces.syncHostNetworkNamespace(namespace);
+  }
+
+  private async usesHostNetwork(name: string, namespace: string): Promise<boolean> {
+    if (!hostNetworkAllowed()) return false;
+    const row = await this.prisma.deployment.findFirst({
+      where: { name, namespace },
+      select: { hostNetwork: true }
+    });
+    return row?.hostNetwork ?? false;
+  }
+
+  async updateDeploymentHostNetwork(name: string, namespace: string, hostNetwork: boolean) {
+    const api = (await this.kcFor(namespace)).makeApiClient(k8s.AppsV1Api);
+    const live = await api.readNamespacedDeployment(name, namespace);
+    await api.patchNamespacedDeployment(
+      name,
+      namespace,
+      {
+        spec: {
+          ...(hostNetwork ? { strategy: k8sStrategyFor('recreate') } : {}),
+          template: {
+            spec: hostNetworkPodSpecPatch(hostNetwork, live.body.spec?.template?.spec)
+          }
+        }
+      },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Content-Type': 'application/strategic-merge-patch+json' } }
+    );
+  }
+
   async updateDeploymentDevices(deploymentName: string, namespace: string, devices: DeviceRequest) {
     const kc = await this.kcFor(namespace);
     const api = kc.makeApiClient(k8s.AppsV1Api);
@@ -2989,6 +3029,9 @@ export class K8sWorkloadService {
     try {
       const api = kc.makeApiClient(k8s.AppsV1Api);
 
+      const hostNetwork = await this.usesHostNetwork(cleanDeploymentName, cleanNamespace);
+      if (hostNetwork) await this.namespaces.syncHostNetworkNamespace(cleanNamespace);
+
       // A rolling update cannot hand a ReadWriteOnce PVC from the old pod to
       // the new one (Multi-Attach when they land on different nodes), so a
       // redeploy must roll out with Recreate whenever the pod mounts a PVC.
@@ -2999,16 +3042,16 @@ export class K8sWorkloadService {
       let forceRecreate = false;
       let strategy: k8s.V1DeploymentStrategy | undefined;
       let liveDevices: string[] | null = null;
+      let livePodSpec: k8s.V1PodSpec | undefined;
       try {
         const live = await api.readNamespacedDeployment(cleanDeploymentName, cleanNamespace);
-        const liveContainer = live.body.spec?.template?.spec?.containers?.find(
-          (c) => c.name === cleanDeploymentName
-        );
+        livePodSpec = live.body.spec?.template?.spec;
+        const liveContainer = livePodSpec?.containers?.find((c) => c.name === cleanDeploymentName);
         liveDevices = Object.keys(liveDeviceQuantities(liveContainer?.resources));
         const hasPvc = (live.body.spec?.template?.spec?.volumes ?? []).some(
           (v) => v.persistentVolumeClaim?.claimName
         );
-        const pinned = hasPvc || liveDevices.length > 0;
+        const pinned = hasPvc || hostNetwork || liveDevices.length > 0;
         forceRecreate = pinned && live.body.spec?.strategy?.type !== 'Recreate';
         if (forceRecreate) {
           strategy = { type: 'Recreate', rollingUpdate: null as any };
@@ -3065,6 +3108,7 @@ export class K8sWorkloadService {
               : {}),
             spec: {
               ...runtimeClassPatch,
+              ...hostNetworkPodSpecPatch(hostNetwork, livePodSpec),
               containers: [containerPatch]
             }
           }
@@ -3073,7 +3117,7 @@ export class K8sWorkloadService {
 
       if (forceRecreate) {
         console.log(
-          '[API] PVC volume detected with RollingUpdate strategy, switching to Recreate:',
+          '[API] Volume, device or host network needs Recreate, switching from RollingUpdate:',
           cleanDeploymentName
         );
       }

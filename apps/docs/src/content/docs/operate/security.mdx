@@ -315,6 +315,7 @@ The chart installs native `ValidatingAdmissionPolicy` objects for namespaces tha
 The guard refuses the following:
 
 - Host-backed volumes, and privileged pods.
+- Pods on the host network, unless you [allow host networking](/operate/host-networking/) and a superadmin turned it on in that namespace.
 - `externalIPs` and `ExternalName` Services.
 - LoadBalancer Services, or load-balancer IP pinning, from anyone but the server.
 - Ingress annotations outside the allowlist, and a cert-manager issuer that is not configured.
@@ -377,6 +378,7 @@ Without these settings, a single-machine Orchard that runs other people's code h
 ## What Orchard does not guarantee
 
 - **Kernel isolation by default.** Without gVisor or Kata, there is no per-tenant kernel. Tenant pods, builds and Postgres pods share the host kernel, so a container escape reaches the node and every tenant on it. Refer to [Kernel isolation](#kernel-isolation).
+- **Network isolation of an app on the host network.** NetworkPolicy does not apply to an app that uses [host networking](/operate/host-networking/). Off by default.
 - **Hardware isolation.** gVisor and Kata reduce the attack surface of the kernel. Neither is a separate machine.
 - **Isolation without a NetworkPolicy-enforcing CNI.** Orchard creates the policies and cannot tell whether they are enforced.
 - **Protection from the control plane itself.** The server's service account can create pods in any namespace, grant itself read access to Secrets in any namespace, and remove the isolation policies. A compromise of the server is a compromise of the cluster. Keep the server patched and limit who can reach it. Refer to [Control-plane permissions](#control-plane-permissions).
