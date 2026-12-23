@@ -398,7 +398,7 @@ importers:
         version: 5.2.1
       hono:
         specifier: ^4.13.11
-        version: 4.13.16
+        version: 4.13.26
       ioredis:
         specifier: ^5.4.1
         version: 5.11.1
@@ -5182,8 +5182,8 @@ packages:
   hastscript@9.0.1:
     resolution: {integrity: sha512-g7df9rMFX/SPi34tyGCyUBREQoKkapwdY/T04Qn9TDWfHhAYt4/I0gMVirzK5wEzeUqIjEB+LXC/ypb7Aqno5w==}
 
-  hono@4.13.16:
-    resolution: {integrity: sha512-AOLOEhvrV+iH92xXCnFr/5+3KjPKcI3xP63XJtX5spAnkznPdHijlIsUTpi7/9EhWqrTCekw5c5zh1K+YsVw7A==}
+  hono@4.13.26:
+    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
     engines: {node: '>=16.9.0'}
 
   html-escaper@3.0.3:
@@ -8868,9 +8868,9 @@ snapshots:
 
   '@hexagon/base64@1.1.28': {}
 
-  '@hono/node-server@2.1.6(hono@4.13.16)':
+  '@hono/node-server@2.1.6(hono@4.13.26)':
     dependencies:
-      hono: 4.13.16
+      hono: 4.13.26
 
   '@humanwhocodes/momoa@2.0.4': {}
 
@@ -9249,9 +9249,9 @@ snapshots:
 
   '@modelcontextprotocol/node@2.1.1(@modelcontextprotocol/server@2.3.1)':
     dependencies:
-      '@hono/node-server': 2.1.6(hono@4.13.16)
+      '@hono/node-server': 2.1.6(hono@4.13.26)
       '@modelcontextprotocol/server': 2.3.1
-      hono: 4.13.16
+      hono: 4.13.26
 
   '@modelcontextprotocol/server@2.3.1':
     dependencies:
@@ -12786,7 +12786,7 @@ snapshots:
       property-information: 7.2.0
       space-separated-tokens: 2.0.2
 
-  hono@4.13.16: {}
+  hono@4.13.26: {}
 
   html-escaper@3.0.3: {}
 
