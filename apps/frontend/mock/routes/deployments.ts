@@ -1,7 +1,7 @@
 import { freshId, sha, slugify, uid } from '../ids.ts';
 import { BUCKET_MS, since, structured, tail } from '../logs.ts';
 import type { MockContext } from '../plugin.ts';
-import { STREAMING, notFound, reply, type Router } from '../router.ts';
+import { STREAMING, notFound, notesConflict, reply, type Router } from '../router.ts';
 import { openStream, writeMessage } from '../events.ts';
 import { creator, deploymentSummary, ingress } from '../serialize.ts';
 import { BUILD_FAILURES, SAMPLE_BUILD_LOG, type BuildFailureKind, type Store } from '../store.ts';
@@ -1634,10 +1634,12 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 	r.patch(
 		'/deployments/:id/notes',
 		withDep((d, { body }) => {
+			const conflict = notesConflict(d.notes, body?.previous);
+			if (conflict) return conflict;
 			const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
 			d.notes = notes || null;
 			changed(d);
-			return { notes: d.notes };
+			return { id: d.id, notes: d.notes };
 		})
 	);
 	r.put(

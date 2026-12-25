@@ -1,6 +1,6 @@
 import { freshId } from '../ids.ts';
 import type { MockContext } from '../plugin.ts';
-import { notFound, reply, type Router } from '../router.ts';
+import { notFound, notesConflict, reply, type Router } from '../router.ts';
 import type { Store } from '../store.ts';
 import type { MockJob, MockJobRun, MockJobStep } from '../types.ts';
 
@@ -152,6 +152,8 @@ export function jobRoutes(r: Router, { store }: MockContext) {
 	r.patch('/jobs/:id/notes', ({ params, body }) => {
 		const j = store.job(params.id);
 		if (!j) return notFound();
+		const conflict = notesConflict(j.notes, body?.previous);
+		if (conflict) return conflict;
 		const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
 		j.notes = notes || null;
 		changed(j);
