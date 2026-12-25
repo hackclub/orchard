@@ -35,6 +35,8 @@ class Fake {
   projectMembers: Row[] = [];
 
   prisma: any = {
+    idpExtraRoleRule: { count: async () => 0, findMany: async () => [] },
+    organizationMemberExtraRole: { findMany: async () => [] },
     idpProjectRule: {
       findMany: async ({ where }: any) =>
         this.projectRules.filter((r) => r.providerId === where.providerId)

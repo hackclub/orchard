@@ -163,6 +163,15 @@ Orchard stores your provider's stable subject for each person on first sign-in. 
 | Keycloak                 | Add a **Group Membership** mapper to the client with **Full group path** off. For SAML add a **Group list** attribute mapper named `groups`.                                                                                                                                                                                                                                                                                                  |
 | LDAP or Active Directory | Put [Dex or Keycloak in front](/operate/identity-bridge/) and treat it as an OIDC or SAML provider.                                                                                                                                                                                                                                                                                                                                           |
 
+## Map groups to security managers
+
+To make everyone in a provider group a [security manager](/teams/organizations/#security-managers), open **Organization settings** > **SSO** > **Security managers** and add the exact group name. Only owners can do this.
+
+- The role is added when a member signs in, and removed when they sign in without the group. If your provider also pushes SCIM Groups, a group change applies right away.
+- It only applies to people whose organization role is **Member**. It does not let anyone in on its own.
+- It never changes a security manager that an owner picked by hand.
+- Removing a group takes the role from everyone it gave it to and signs them out.
+
 ## Troubleshoot sign-in
 
 | Message or symptom                                  | Cause and fix                                                                                                                                                                          |

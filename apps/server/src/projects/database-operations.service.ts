@@ -14,6 +14,7 @@ import { Prisma, type DatabaseOperation } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { K8sCnpgService } from '../kubernetes/k8s-cnpg.service';
 import { K8sNamespaceService } from '../kubernetes/k8s-namespace.service';
+import { ClusterRegistryService, HOME_CLUSTER } from '../kubernetes/cluster-registry.service';
 import { LeaderElectionService } from '../events/leader-election.service';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
 import { QuotasService } from '../quotas/quotas.service';
@@ -23,24 +24,29 @@ import {
   backupBefore,
   backupServerName,
   clusterProgress,
+  DEFAULT_POOLER,
   DRILL_CHECK_SQL,
   inTreeExternalCluster,
   judgeDrill,
   liveCloneBootstrap,
   liveCloneSecretNames,
   liveCloneSource,
+  normalizePoolerConfig,
   objectStoreBody,
   objectStoreName,
   parseDrillSnapshot,
   pluginExternalCluster,
+  poolerBody,
+  poolerName,
   recoveryBootstrap,
   recoveryClusterSpec,
+  type PoolerConfig,
   type RecoveryTarget
 } from '../kubernetes/cnpg-recovery';
 import { WAL_ARCHIVE_MAX_PARALLEL } from '../kubernetes/cnpg-defaults';
 import { normalizeBackupEndpointURL } from '../kubernetes/k8s-cnpg.service';
 import { clusterSettled } from '../kubernetes/postgres-images';
-import { clusterSnapshot } from '../kubernetes/cnpg-status';
+import { clusterSnapshot, WRITE_GUARD_ANNOTATION } from '../kubernetes/cnpg-status';
 import { k8sErrorMessage } from '../kubernetes/k8s-error';
 import {
   defaultBackupCronFor,
@@ -52,8 +58,9 @@ import {
 import type { DatabasesService } from './databases.service';
 import { EnvironmentsService } from './environments.service';
 import { hasBackupRoute } from '../instance-config/object-storage';
+import { assertProjectsInOrg, ORG_BOUNDARY_MESSAGE } from './org-boundary';
 
-export type OperationKind = 'restore' | 'fork' | 'undelete' | 'drill' | 'upgrade';
+export type OperationKind = 'restore' | 'fork' | 'undelete' | 'drill' | 'upgrade' | 'move';
 
 export type OperationTarget =
   | { type: 'latest' }
@@ -92,8 +99,31 @@ const RECOVERY_DEADLINE_MS = 3 * 60 * 60 * 1000;
 const KEY_TTL_MS = 6 * 60 * 60 * 1000;
 const RETIRE_AFTER_MS = 24 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 30;
+const FREEZE_DEADLINE_MS = 10 * 60 * 1000;
+
+const READ_ONLY_SQL = 'SHOW default_transaction_read_only';
+
+const DISCONNECT_SQL = `SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
+ WHERE backend_type = 'client backend' AND pid <> pg_backend_pid()
+   AND usename NOT IN ('postgres', 'streaming_replica')`;
+
+const WRITE_MARK_SQL = `SELECT count(*) || ':' || coalesce(sum(n_tup_ins + n_tup_upd + n_tup_del), 0)
+  FROM pg_stat_user_tables
+ WHERE schemaname <> '_orchard' AND schemaname NOT LIKE 'pg_temp%'`;
+
+interface SourceFreeze {
+  previous: 'storage' | null;
+  disconnectedAt?: string;
+  mark?: string;
+}
 
 export const DRILL_NAMESPACE = () => process.env.DB_DRILL_NAMESPACE || 'orchard-restore-drills';
+
+export const CROSS_CLUSTER_COPY_MESSAGE =
+  "This database lives on a different cluster than the target environment. Copying a database between clusters isn't supported yet.";
+
+export const DRILL_HOME_ONLY_MESSAGE =
+  "Restore checks run on the home cluster, so databases on other clusters can't be checked yet.";
 
 export function planRejected(phase: string, e: unknown): boolean {
   if (phase !== 'queued') return false;
@@ -101,6 +131,95 @@ export function planRejected(phase: string, e: unknown): boolean {
   if (!(e instanceof HttpException)) return false;
   const status = e.getStatus();
   return status >= 400 && status < 500;
+}
+
+export interface UpdatedDatabaseDeployment {
+  id: string;
+  name: string;
+  projectId: string;
+  projectName: string;
+}
+
+export interface StaleDatabaseDeployment {
+  id: string;
+  name: string;
+  projectId: string;
+  projectName: string;
+  envKeys: string[];
+  reason: string;
+}
+
+export async function findStaleDatabaseEnvDeployments(
+  prisma: PrismaService,
+  crypto: SecretCryptoService,
+  opts: {
+    organizationId: string;
+    oldHost?: string | null;
+    oldCluster?: string | null;
+    oldNamespace?: string | null;
+  }
+): Promise<StaleDatabaseDeployment[]> {
+  if (!prisma.deployment?.findMany) return [];
+  const fullNeedles = new Set<string>();
+  if (opts.oldHost) fullNeedles.add(opts.oldHost);
+  if (opts.oldCluster && opts.oldNamespace) {
+    fullNeedles.add(`${opts.oldCluster}-rw.${opts.oldNamespace}`);
+    fullNeedles.add(`${opts.oldCluster}-ro.${opts.oldNamespace}`);
+    fullNeedles.add(`${opts.oldCluster}-pooler.${opts.oldNamespace}`);
+  }
+  const shortNeedles = opts.oldCluster
+    ? [`${opts.oldCluster}-rw`, `${opts.oldCluster}-ro`, `${opts.oldCluster}-pooler`]
+    : [];
+  if (fullNeedles.size === 0 && shortNeedles.length === 0) return [];
+
+  const deployments = await prisma.deployment.findMany({
+    where: { project: { organizationId: opts.organizationId } },
+    select: {
+      id: true,
+      name: true,
+      displayName: true,
+      namespace: true,
+      projectId: true,
+      project: { select: { name: true } },
+      envVars: { select: { key: true, value: true, secret: true } }
+    }
+  });
+
+  const stale: StaleDatabaseDeployment[] = [];
+  for (const dep of deployments) {
+    const keys: string[] = [];
+    for (const v of dep.envVars) {
+      const val = crypto.maybeDecrypt(v).value;
+      if (!val) continue;
+      let matched = false;
+      for (const needle of fullNeedles) {
+        if (val.includes(needle)) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched && opts.oldNamespace && dep.namespace === opts.oldNamespace) {
+        for (const needle of shortNeedles) {
+          if (val.includes(needle)) {
+            matched = true;
+            break;
+          }
+        }
+      }
+      if (matched) keys.push(v.key);
+    }
+    if (keys.length > 0) {
+      stale.push({
+        id: dep.id,
+        name: dep.displayName ?? dep.name,
+        projectId: dep.projectId,
+        projectName: dep.project.name,
+        envKeys: keys.sort(),
+        reason: 'Hardcoded environment variable still references the old database host'
+      });
+    }
+  }
+  return stale;
 }
 
 function sourcePrefix(src: Pick<OperationSource, 'namespace' | 'clusterName'>): string {
@@ -122,12 +241,36 @@ export class DatabaseOperationsService {
     @Inject(forwardRef(() => QuotasService))
     private readonly quotas: QuotasService,
     private readonly environments: EnvironmentsService,
-    private readonly moduleRef: ModuleRef
+    private readonly moduleRef: ModuleRef,
+    private readonly registry: ClusterRegistryService
   ) {}
+
+  private async sourceClusterOf(namespace: string): Promise<string | null> {
+    const env = await this.prisma.environment.findUnique({
+      where: { namespace },
+      select: { clusterId: true }
+    });
+    return env?.clusterId ?? null;
+  }
 
   private async databases(): Promise<DatabasesService> {
     const { DatabasesService: Svc } = await import('./databases.service.js');
     return this.moduleRef.get(Svc, { strict: false });
+  }
+
+  private async k8sNetwork() {
+    const { K8sNetworkService } = await import('../kubernetes/k8s-network.service.js');
+    return this.moduleRef?.get(K8sNetworkService, { strict: false }) ?? null;
+  }
+
+  private async orgEvents() {
+    const { OrgEventsService } = await import('../events/org-events.service.js');
+    return this.moduleRef?.get(OrgEventsService, { strict: false }) ?? null;
+  }
+
+  private async deployments() {
+    const { DeploymentsService } = await import('./deployments.service.js');
+    return this.moduleRef?.get(DeploymentsService, { strict: false }) ?? null;
   }
 
   async sourceFromDatabase(databaseId: string): Promise<OperationSource> {
@@ -178,12 +321,14 @@ export class DatabaseOperationsService {
         where: {
           databaseId: input.databaseId,
           status: { in: ACTIVE },
-          kind: { in: ['restore', 'undelete', 'upgrade'] }
+          kind: { in: ['restore', 'undelete', 'upgrade', 'move'] }
         },
         select: { id: true }
       });
-      if (busy && ['restore', 'undelete', 'upgrade'].includes(input.kind)) {
-        throw new BadRequestException('A restore or upgrade is already running for this database');
+      if (busy && ['restore', 'undelete', 'upgrade', 'move'].includes(input.kind)) {
+        throw new BadRequestException(
+          'A restore, upgrade, or move is already running for this database'
+        );
       }
     }
     return this.prisma.databaseOperation.create({
@@ -264,6 +409,10 @@ export class DatabaseOperationsService {
         await this.fail(op, "Recovery didn't finish in time");
         return;
       }
+      if (op.phase === 'freezing') {
+        await this.fail(op, "The database couldn't be made read-only, so nothing was moved");
+        return;
+      }
       if (op.phase.startsWith('rehearsal_')) {
         await this.fail(op, "The rehearsal upgrade didn't finish in time; nothing was changed");
         return;
@@ -276,6 +425,12 @@ export class DatabaseOperationsService {
     switch (op.phase) {
       case 'queued':
         await this.plan(op);
+        return;
+      case 'freezing':
+        await this.freezeSource(op);
+        return;
+      case 'releasing':
+        await this.fail(op, op.error ?? 'The move failed');
         return;
       case 'provisioning':
         await this.provision(op);
@@ -338,6 +493,10 @@ export class DatabaseOperationsService {
     }
 
     if (op.kind === 'drill') {
+      const sourceCluster = await this.sourceClusterOf(src.namespace);
+      if (sourceCluster && sourceCluster !== HOME_CLUSTER) {
+        throw new BadRequestException(DRILL_HOME_ONLY_MESSAGE);
+      }
       await this.k8sNamespace.createNamespace(DRILL_NAMESPACE()).catch((e: any) => {
         if (!/already exists|409/i.test(String(e?.message ?? e))) throw e;
       });
@@ -367,6 +526,59 @@ export class DatabaseOperationsService {
       return;
     }
 
+    if (op.kind === 'move') {
+      const project = await this.prisma.project.findUnique({
+        where: { id: req.projectId },
+        include: { organization: true }
+      });
+      if (!project || project.organizationId !== src.organizationId) {
+        throw new NotFoundException('Destination project not found');
+      }
+      const env = await this.environments.resolveEnvironment(project.id, req.environmentId ?? null);
+      const name = String(req.name || src.name).trim();
+      const clash = await this.prisma.database.findFirst({
+        where: {
+          projectId: project.id,
+          environmentId: env?.id ?? null,
+          name,
+          id: { not: src.databaseId ?? undefined }
+        }
+      });
+      if (clash) {
+        throw new BadRequestException(
+          `A database named ${name} already exists in that environment`
+        );
+      }
+      const namespace = env?.namespace ?? project.namespace;
+      const sourceCluster = await this.sourceClusterOf(src.namespace);
+      if (sourceCluster && sourceCluster !== (await this.registry.clusterOf(namespace))) {
+        throw new BadRequestException(CROSS_CLUSTER_COPY_MESSAGE);
+      }
+      const clusterName = truncateK8sName(
+        `pg-${formatSlug(name).slice(0, 40)}-${suffix.slice(-4)}`,
+        53
+      );
+      await this.prisma.database.update({
+        where: { id: src.databaseId! },
+        data: { status: 'restoring' }
+      });
+      const live = (op.target as unknown as OperationTarget).type === 'now';
+      await this.setPhase(op, live ? 'freezing' : 'provisioning', {
+        startedAt: new Date(),
+        ...(live ? { deadlineAt: new Date(Date.now() + FREEZE_DEADLINE_MS) } : {}),
+        targetNamespace: namespace,
+        targetClusterName: clusterName,
+        targetDatabaseId: src.databaseId,
+        request: {
+          ...req,
+          projectId: project.id,
+          environmentId: env?.id ?? null,
+          name
+        } as Prisma.InputJsonValue
+      });
+      return;
+    }
+
     const dbs = await this.databases();
     const project = await this.prisma.project.findUnique({
       where: { id: req.projectId ?? src.projectId },
@@ -388,6 +600,10 @@ export class DatabaseOperationsService {
     if (clash)
       throw new BadRequestException(`A database named ${name} already exists in that environment`);
     const namespace = env?.namespace ?? project.namespace;
+    const sourceCluster = await this.sourceClusterOf(src.namespace);
+    if (sourceCluster && sourceCluster !== (await this.registry.clusterOf(namespace))) {
+      throw new BadRequestException(CROSS_CLUSTER_COPY_MESSAGE);
+    }
     const sized = await this.quotas.resolvePodResources(
       project.id,
       { cpuRequestMilli: src.cpuRequestMilli, memoryRequestBytes: src.memoryRequestBytes },
@@ -472,7 +688,11 @@ export class DatabaseOperationsService {
       case 'now': {
         if (!src.databaseId) return { type: 'latest' };
         const live = await this.k8sCnpg.readCluster(src.namespace, src.clusterName);
-        return live && clusterProgress(live).state === 'ready' ? 'live' : { type: 'latest' };
+        if (live && clusterProgress(live).state === 'ready') return 'live';
+        if (op.kind === 'move') {
+          throw new BadRequestException("The database isn't healthy, so it can't be copied");
+        }
+        return { type: 'latest' };
       }
       case 'time':
         return { type: 'time', time: target.time };
@@ -513,6 +733,7 @@ export class DatabaseOperationsService {
 
     const target = await this.resolveTarget(op, src);
     const isDrill = op.kind === 'drill';
+    const targetCluster = await this.registry.clusterOf(ns);
     const writePrefix = isDrill ? `_drills/${op.id}/` : `${ns}/${name}/`;
 
     let accessKey = op.storageAccessKey;
@@ -520,8 +741,8 @@ export class DatabaseOperationsService {
       null;
     if (accessKey) {
       const row = await this.prisma.storageAccessKey.findUnique({ where: { accessKey } });
-      const route = dbs.describeBackupRoute(org);
-      if (row && route) {
+      const route = dbs.describeBackupRoute(org, targetCluster);
+      if (row && route && !route.unreachable) {
         r2 = {
           endpoint: route.endpoint,
           bucket: route.bucket,
@@ -537,7 +758,8 @@ export class DatabaseOperationsService {
         readPrefixes: [sourcePrefix(src)],
         purpose: `database-${op.kind}`,
         operationId: op.id,
-        ttlMs: KEY_TTL_MS
+        ttlMs: KEY_TTL_MS,
+        clusterId: targetCluster
       });
       if (!minted && target !== 'live') {
         throw new BadRequestException('No backup storage is configured for this organization');
@@ -580,11 +802,15 @@ export class DatabaseOperationsService {
       });
     }
 
-    const usePlugin = await this.k8sCnpg.usePluginForNewClusters();
+    const usePlugin = await this.k8sCnpg.usePluginForNewClusters(ns);
     const endpointURL = r2 ? normalizeBackupEndpointURL(r2.endpoint) : '';
     let bootstrap: unknown;
     let externalClusters: unknown[];
     if (target === 'live') {
+      if (op.kind === 'move' && src.namespace !== ns) {
+        const net = await this.k8sNetwork();
+        await net?.upsertDatabaseMoveNetworkPolicy(src.namespace, src.clusterName, ns, name, op.id);
+      }
       const secrets = liveCloneSecretNames(name);
       await this.k8sCnpg.copySecret(
         src.namespace,
@@ -619,9 +845,12 @@ export class DatabaseOperationsService {
       bootstrap = recoveryBootstrap(target, owner);
     }
 
+    const reqProjectId = (op.request as Record<string, any> | null)?.projectId as
+      | string
+      | undefined;
     const resources = await this.quotas
       .podSizing(
-        targetDb?.projectId ?? src.projectId,
+        (op.kind === 'move' ? reqProjectId : null) ?? targetDb?.projectId ?? src.projectId,
         { cpuRequestMilli: src.cpuRequestMilli, memoryRequestBytes: src.memoryRequestBytes },
         'postgres'
       )
@@ -639,7 +868,7 @@ export class DatabaseOperationsService {
 
     let archive: Parameters<typeof recoveryClusterSpec>[0]['archive'] = null;
     if (!isDrill && r2) {
-      const inPlace = op.kind === 'restore' && op.mode !== 'fork';
+      const inPlace = (op.kind === 'restore' && op.mode !== 'fork') || op.kind === 'move';
       const serverName = inPlace ? name : targetDb?.backupServerName || name;
       if (usePlugin) {
         const store = objectStoreName(name);
@@ -678,14 +907,15 @@ export class DatabaseOperationsService {
       }
     }
 
-    const sourceCluster = src.databaseId
-      ? await this.k8sCnpg.readCluster(src.namespace, src.clusterName).catch(() => null)
-      : null;
+    const sourceCluster =
+      src.databaseId && (await this.registry.clusterOf(src.namespace)) === targetCluster
+        ? await this.k8sCnpg.readCluster(src.namespace, src.clusterName)
+        : null;
     const spec = recoveryClusterSpec({
       instances: isDrill ? 1 : src.replicas,
       imageName: dbs.postgresImageFor(src.pgMajor),
       storageSize: src.storageSize,
-      storageClass: process.env.K8S_STORAGE_CLASS || undefined,
+      storageClass: this.registry.setting(targetCluster, 'storageClass'),
       resources: resources
         ? containerResources(databaseSizing(resources, parameters.shared_buffers))
         : undefined,
@@ -693,6 +923,7 @@ export class DatabaseOperationsService {
       sharedPreloadLibraries: src.sharedPreloadLibs ?? undefined,
       affinity: isDrill ? undefined : sourceCluster?.spec?.affinity,
       primaryUpdateStrategy: sourceCluster?.spec?.primaryUpdateStrategy,
+      synchronous: isDrill ? undefined : sourceCluster?.spec?.postgresql?.synchronous,
       bootstrap,
       externalClusters,
       archive
@@ -708,7 +939,10 @@ export class DatabaseOperationsService {
     }
     await this.setPhase(op, 'recovering', {
       deadlineAt: new Date(Date.now() + RECOVERY_DEADLINE_MS),
-      result: { recoveredFrom: target === 'live' ? 'live' : target } as Prisma.InputJsonValue
+      result: {
+        ...(op.result as object | null),
+        recoveredFrom: target === 'live' ? 'live' : target
+      } as Prisma.InputJsonValue
     });
   }
 
@@ -741,12 +975,96 @@ export class DatabaseOperationsService {
     const next =
       op.kind === 'drill'
         ? 'verifying'
-        : op.kind === 'restore' && op.mode !== 'fork'
+        : (op.kind === 'restore' && op.mode !== 'fork') || op.kind === 'move'
           ? 'cutting_over'
           : 'finalizing';
     await this.setPhase(op, next, {
       result: { ...(op.result as object), recoveredAt: new Date().toISOString() }
     });
+  }
+
+  private async askSource(src: OperationSource, sql: string): Promise<string> {
+    const out = await this.k8sCnpg.runPsqlInCnpg(src.namespace, src.clusterName, src.dbName, sql, {
+      tuplesOnly: true,
+      catalogOnly: true
+    });
+    if (!out.success) throw new Error(`the source database didn't answer: ${out.stderr}`);
+    return out.stdout.trim();
+  }
+
+  private async freezeSource(op: DatabaseOperation) {
+    const src = op.source as unknown as OperationSource;
+    let freeze = (op.result as { freeze?: SourceFreeze } | null)?.freeze;
+    const save = (next: SourceFreeze) =>
+      this.prisma.databaseOperation.update({
+        where: { id: op.id },
+        data: {
+          error: null,
+          result: {
+            ...(op.result as object | null),
+            freeze: next
+          } as unknown as Prisma.InputJsonValue
+        }
+      });
+
+    if (!freeze) {
+      const cluster = await this.k8sCnpg.readCluster(src.namespace, src.clusterName);
+      if (!cluster || clusterProgress(cluster).state !== 'ready') {
+        throw new BadRequestException("The database isn't healthy, so it can't be copied");
+      }
+      const held = cluster.metadata?.annotations?.[WRITE_GUARD_ANNOTATION];
+      freeze = { previous: held === 'storage' ? 'storage' : null };
+      await save(freeze);
+    }
+    if (!freeze.disconnectedAt) {
+      await this.k8sCnpg.setCnpgWriteGuard(src.namespace, src.clusterName, true, 'move');
+      if ((await this.askSource(src, READ_ONLY_SQL)) !== 'on') return;
+      await this.askSource(src, DISCONNECT_SQL);
+      await save({ ...freeze, disconnectedAt: new Date().toISOString() });
+      return;
+    }
+    if ((await this.askSource(src, READ_ONLY_SQL)) !== 'on') return;
+    const mark = await this.askSource(src, WRITE_MARK_SQL);
+    await this.setPhase(op, 'provisioning', {
+      deadlineAt: null,
+      result: {
+        ...(op.result as object | null),
+        freeze: { ...freeze, mark }
+      } as unknown as Prisma.InputJsonValue
+    });
+  }
+
+  private async sourceChanged(op: DatabaseOperation, src: OperationSource): Promise<string | null> {
+    const freeze = (op.result as { freeze?: SourceFreeze } | null)?.freeze;
+    if (!freeze) {
+      const cluster = await this.k8sCnpg.readCluster(src.namespace, src.clusterName);
+      return cluster?.metadata?.annotations?.['cnpg.io/hibernation'] === 'on'
+        ? null
+        : 'The database was started during the move, so nothing was switched over';
+    }
+    const readOnly = await this.askSource(src, READ_ONLY_SQL);
+    const mark = await this.askSource(src, WRITE_MARK_SQL);
+    return readOnly === 'on' && freeze.mark === mark
+      ? null
+      : 'Something kept writing to the database during the move, so nothing was switched over';
+  }
+
+  private async releaseSource(op: DatabaseOperation) {
+    const src = op.source as unknown as OperationSource;
+    const freeze = (op.result as { freeze?: SourceFreeze } | null)?.freeze;
+    if (!freeze) return;
+    const moved = await this.prisma.database.findFirst({
+      where: { namespace: op.targetNamespace, clusterName: op.targetClusterName },
+      select: { id: true }
+    });
+    if (moved) return;
+    const cluster = await this.k8sCnpg.readCluster(src.namespace, src.clusterName);
+    if (!cluster) return;
+    await this.k8sCnpg.setCnpgWriteGuard(
+      src.namespace,
+      src.clusterName,
+      freeze.previous === 'storage'
+    );
   }
 
   private async verify(op: DatabaseOperation) {
@@ -801,14 +1119,269 @@ export class DatabaseOperationsService {
     const name = op.targetClusterName!;
     const db = await this.prisma.database.findUnique({ where: { id: src.databaseId! } });
     if (!db) {
-      await this.fail(op, 'The database was deleted during the restore');
+      await this.fail(
+        op,
+        `The database was deleted during the ${op.kind === 'move' ? 'move' : 'restore'}`
+      );
       return;
     }
     const key = op.storageAccessKey
       ? await this.prisma.storageAccessKey.findUnique({ where: { accessKey: op.storageAccessKey } })
       : null;
-    const oldCluster = db.clusterName!;
-    const usesPlugin = await this.k8sCnpg.usePluginForNewClusters();
+    const usesPlugin = await this.k8sCnpg.usePluginForNewClusters(ns);
+
+    if (op.kind === 'move') {
+      const req = (op.request ?? {}) as {
+        projectId?: string;
+        environmentId?: string | null;
+        name?: string;
+      };
+      const oldCluster = src.clusterName;
+      const oldNamespace = src.namespace;
+      const oldHost = `${oldCluster}-rw.${oldNamespace}.svc.cluster.local`;
+      const oldProjectId = src.projectId;
+      const destProjectId = req.projectId ?? src.projectId;
+      const destEnvironmentId = req.environmentId ?? src.environmentId;
+      const destName = req.name?.trim() || src.name;
+      const alreadySwitched = db.namespace === ns && db.clusterName === name;
+
+      if (!alreadySwitched) {
+        if (db.namespace !== oldNamespace || db.clusterName !== oldCluster) {
+          await this.fail(op, 'The database changed while it was being moved');
+          return;
+        }
+        const changed = await this.sourceChanged(op, src);
+        if (changed) {
+          await this.fail(op, changed);
+          return;
+        }
+        const mirror = await this.clusterMirrorFields(ns, name);
+        try {
+          await this.prisma.$transaction(async (tx) => {
+            await assertProjectsInOrg(tx, [oldProjectId, destProjectId], src.organizationId);
+            await tx.databasePod.deleteMany({ where: { databaseId: db.id } });
+            await tx.k8sObject.deleteMany({
+              where: { databaseId: db.id, namespace: oldNamespace }
+            });
+            await tx.database.update({
+              where: { id: db.id },
+              data: {
+                projectId: destProjectId,
+                environmentId: destEnvironmentId,
+                name: destName,
+                namespace: ns,
+                clusterName: name,
+                host: `${name}-rw.${ns}.svc.cluster.local`,
+                port: 5432,
+                status: 'ready',
+                templateInstanceId: null,
+                ddlGuardVersion: null,
+                ...mirror,
+                backupServerName: name,
+                backupMethod: usesPlugin ? 'plugin' : 'barman',
+                ...(key ? { r2ProxyAccessKey: key.accessKey, r2ProxySecret: key.secret } : {}),
+                r2RestoreAccessKey: null,
+                r2RestoreSecret: null,
+                r2RestoreClusterName: null
+              }
+            });
+          });
+        } catch (e) {
+          if (e instanceof NotFoundException) {
+            await this.fail(op, ORG_BOUNDARY_MESSAGE);
+            return;
+          }
+          throw e;
+        }
+      }
+      const updated = await this.prisma.database.findUniqueOrThrow({ where: { id: db.id } });
+      const net = await this.k8sNetwork();
+      await net?.deleteDatabaseMoveNetworkPolicy(src.namespace, op.id).catch((e: any) => {
+        this.logger.warn(`move policy of ${op.id} not removed: ${k8sErrorMessage(e)}`);
+      });
+      if (key) {
+        await this.prisma.storageAccessKey
+          .delete({ where: { accessKey: key.accessKey } })
+          .catch(() => {});
+      }
+
+      if (updated.poolerEnabled) {
+        const config = normalizePoolerConfig(
+          (updated.poolerConfig as Partial<PoolerConfig>) ?? DEFAULT_POOLER
+        );
+        await this.k8sCnpg
+          .upsertPooler(
+            ns,
+            poolerBody(ns, name, config, {
+              'app.kubernetes.io/managed-by': 'orchard',
+              'cnpg.io/cluster': name
+            })
+          )
+          .catch((e: any) =>
+            this.logger.warn(`pooler after move of ${updated.name} failed: ${k8sErrorMessage(e)}`)
+          );
+      }
+
+      const dbs = await this.databases();
+      await this.moveSchedule(updated, ns, oldCluster, name, oldNamespace);
+      await dbs.movePublicExposure(db.id, oldCluster, oldNamespace).catch((e: any) => {
+        this.logger.warn(
+          `public access didn't follow the move of ${updated.name}: ${k8sErrorMessage(e)}`
+        );
+      });
+      await this.k8sNamespace
+        .applyProjectDatabaseIngress(destProjectId)
+        .catch((e: any) =>
+          this.logger.warn(`database ingress after move failed: ${k8sErrorMessage(e)}`)
+        );
+      await this.quotas.applyProjectQuota(destProjectId).catch(() => {});
+      if (oldProjectId !== destProjectId) {
+        await this.quotas.applyProjectQuota(oldProjectId).catch(() => {});
+      }
+      const updatedDeployments: UpdatedDatabaseDeployment[] = [];
+      const failedBoundDeployments: StaleDatabaseDeployment[] = [];
+      const boundRows = this.prisma.resourceBinding?.findMany
+        ? await this.prisma.resourceBinding.findMany({
+            where: { resourceType: 'database', resourceId: db.id },
+            select: {
+              deployment: {
+                select: {
+                  id: true,
+                  name: true,
+                  displayName: true,
+                  projectId: true,
+                  project: { select: { name: true } }
+                }
+              }
+            }
+          })
+        : [];
+      const deploymentsSvc =
+        boundRows.length > 0 ? await this.deployments().catch(() => null) : null;
+      if (boundRows.length > 0 && deploymentsSvc) {
+        const results = await Promise.allSettled(
+          boundRows.map((row) => deploymentsSvc.reapplyEnv(row.deployment.id))
+        );
+        results.forEach((res, idx) => {
+          const dep = boundRows[idx].deployment;
+          const label = dep.displayName ?? dep.name;
+          if (res.status === 'fulfilled') {
+            updatedDeployments.push({
+              id: dep.id,
+              name: label,
+              projectId: dep.projectId,
+              projectName: dep.project.name
+            });
+          } else {
+            this.logger.warn(
+              `credential follow-up for ${label} after move of ${updated.name} failed: ${(res.reason as Error)?.message ?? res.reason}`
+            );
+            failedBoundDeployments.push({
+              id: dep.id,
+              name: label,
+              projectId: dep.projectId,
+              projectName: dep.project.name,
+              envKeys: ['DATABASE_URL'],
+              reason: 'Failed to re-apply bound environment variables to the deployment'
+            });
+          }
+        });
+      } else {
+        await dbs.followCredentialChange(db.id, 'move').catch((e: any) => {
+          this.logger.warn(
+            `credential follow-up after move of ${updated.name} failed: ${e?.message ?? e}`
+          );
+        });
+      }
+
+      const hardcodedStale = await findStaleDatabaseEnvDeployments(this.prisma, this.crypto, {
+        organizationId: src.organizationId,
+        oldHost,
+        oldCluster,
+        oldNamespace
+      }).catch(() => []);
+      const staleById = new Map<string, StaleDatabaseDeployment>();
+      for (const entry of [...failedBoundDeployments, ...hardcodedStale]) {
+        const existing = staleById.get(entry.id);
+        if (existing) {
+          existing.envKeys = [...new Set([...existing.envKeys, ...entry.envKeys])].sort();
+        } else {
+          staleById.set(entry.id, { ...entry });
+        }
+      }
+      const staleDeployments = [...staleById.values()];
+
+      await this.k8sCnpg.deletePooler(oldNamespace, poolerName(oldCluster)).catch((e: any) => {
+        this.logger.warn(
+          `old pooler of ${oldNamespace}/${oldCluster} not removed: ${k8sErrorMessage(e)}`
+        );
+      });
+      await this.k8sCnpg.setCnpgHibernation(oldNamespace, oldCluster, true).catch((e: any) => {
+        this.logger.warn(
+          `couldn't stop old cluster ${oldNamespace}/${oldCluster}: ${k8sErrorMessage(e)}`
+        );
+      });
+
+      const events = await this.orgEvents();
+      if (events) {
+        events.emit({
+          organizationId: src.organizationId,
+          type: 'database.changed',
+          id: db.id,
+          projectId: destProjectId
+        });
+        events.emit({
+          organizationId: src.organizationId,
+          type: 'project.changed',
+          id: destProjectId,
+          projectId: destProjectId
+        });
+        if (oldProjectId !== destProjectId) {
+          events.emit({
+            organizationId: src.organizationId,
+            type: 'database.changed',
+            id: db.id,
+            projectId: oldProjectId,
+            payload: { movedToProjectId: destProjectId }
+          });
+          events.emit({
+            organizationId: src.organizationId,
+            type: 'project.changed',
+            id: oldProjectId,
+            projectId: oldProjectId
+          });
+        }
+      }
+
+      await this.prisma.databaseOperation.update({
+        where: { id: op.id },
+        data: {
+          phase: 'done',
+          status: 'succeeded',
+          finishedAt: new Date(),
+          result: {
+            ...(op.result as object),
+            fromProjectId: oldProjectId,
+            toProjectId: destProjectId,
+            fromNamespace: oldNamespace,
+            toNamespace: ns,
+            databaseId: db.id,
+            name: updated.name,
+            host: updated.host,
+            updatedDeployments,
+            staleDeployments,
+            retired: {
+              namespace: oldNamespace,
+              clusterName: oldCluster,
+              retireAfter: new Date(Date.now() + RETIRE_AFTER_MS).toISOString()
+            }
+          } as unknown as Prisma.InputJsonValue
+        }
+      });
+      return;
+    }
+
+    const oldCluster = src.clusterName;
     await this.prisma.database.update({
       where: { id: db.id },
       data: {
@@ -883,7 +1456,7 @@ export class DatabaseOperationsService {
       where: { id: op.targetDatabaseId! },
       data: {
         status: 'ready',
-        backupMethod: (await this.k8sCnpg.usePluginForNewClusters()) ? 'plugin' : 'barman',
+        backupMethod: (await this.k8sCnpg.usePluginForNewClusters(ns)) ? 'plugin' : 'barman',
         ...(key ? { r2ProxyAccessKey: key.accessKey, r2ProxySecret: key.secret } : {})
       }
     });
@@ -936,7 +1509,8 @@ export class DatabaseOperationsService {
       imageName: sourceCluster.spec?.imageName || dbs.postgresImageFor(src.pgMajor),
       storageSize: sourceCluster.spec?.storage?.size || src.storageSize,
       storageClass:
-        sourceCluster.spec?.storage?.storageClass || process.env.K8S_STORAGE_CLASS || undefined,
+        sourceCluster.spec?.storage?.storageClass ||
+        this.registry.setting(await this.registry.clusterOf(ns), 'storageClass'),
       resources: (await this.quotas.limitsOff())
         ? { requests: sourceCluster.spec?.resources?.requests ?? {} }
         : sourceCluster.spec?.resources,
@@ -1156,7 +1730,8 @@ export class DatabaseOperationsService {
     db: { id: string; backupScheduleCron: string | null; backupScheduleDisabled: boolean },
     ns: string,
     oldCluster: string | null,
-    newCluster: string
+    newCluster: string,
+    oldNamespace: string = ns
   ) {
     if (!db.backupScheduleDisabled) {
       const cron = db.backupScheduleCron || defaultBackupCronFor(ns, newCluster);
@@ -1174,9 +1749,11 @@ export class DatabaseOperationsService {
     }
     if (oldCluster) {
       await this.k8sCnpg
-        .deleteScheduledBackup(ns, oldCluster, { keepBackups: true })
+        .deleteScheduledBackup(oldNamespace, oldCluster, { keepBackups: true })
         .catch((e: any) => {
-          this.logger.warn(`old schedule ${ns}/${oldCluster} not removed: ${k8sErrorMessage(e)}`);
+          this.logger.warn(
+            `old schedule ${oldNamespace}/${oldCluster} not removed: ${k8sErrorMessage(e)}`
+          );
         });
     }
   }
@@ -1240,11 +1817,30 @@ export class DatabaseOperationsService {
     await this.removeTarget(op).catch((e: any) => {
       this.logger.warn(`cleanup of operation ${op.id} failed: ${k8sErrorMessage(e)}`);
     });
-    if (op.kind === 'restore' && op.mode !== 'fork' && src.databaseId) {
+    if (op.kind === 'move') {
+      const net = await this.k8sNetwork();
+      await net?.deleteDatabaseMoveNetworkPolicy(src.namespace, op.id).catch(() => {});
+      try {
+        const current = await this.prisma.databaseOperation.findUnique({ where: { id: op.id } });
+        await this.releaseSource(current ?? op);
+      } catch (e: any) {
+        this.logger.error(
+          `${src.namespace}/${src.clusterName} is still read-only after a failed move, retrying: ${k8sErrorMessage(e)}`
+        );
+        await this.prisma.databaseOperation.update({
+          where: { id: op.id },
+          data: { status: 'running', phase: 'releasing', error: message.slice(0, 4000) }
+        });
+        return;
+      }
+    }
+    if (((op.kind === 'restore' && op.mode !== 'fork') || op.kind === 'move') && src.databaseId) {
+      const previousStatus =
+        op.kind === 'move' ? ((op.request as any)?.previousStatus ?? 'ready') : 'ready';
       await this.prisma.database
         .updateMany({
           where: { id: src.databaseId, status: 'restoring' },
-          data: { status: 'ready' }
+          data: { status: previousStatus }
         })
         .catch(() => {});
     }
@@ -1271,7 +1867,7 @@ export class DatabaseOperationsService {
     const op = await this.get(id);
     if (!op) throw new NotFoundException('Operation not found');
     if (!ACTIVE.includes(op.status)) return op;
-    if (op.phase === 'cutting_over' || op.phase === 'finalizing') {
+    if (['cutting_over', 'finalizing', 'releasing'].includes(op.phase)) {
       throw new BadRequestException("The operation is finishing, so you can't cancel it");
     }
     await this.fail(op, 'Cancelled');
@@ -1280,9 +1876,13 @@ export class DatabaseOperationsService {
 
   private async retireOldClusters() {
     const done = await this.prisma.databaseOperation.findMany({
-      where: { kind: 'restore', status: 'succeeded', mode: { not: 'fork' } },
+      where: {
+        kind: { in: ['restore', 'move'] },
+        status: 'succeeded',
+        mode: { not: 'fork' }
+      },
       orderBy: { finishedAt: 'desc' },
-      take: 50
+      take: 200
     });
     for (const op of done) {
       const retired = (op.result as any)?.retired;
@@ -1314,6 +1914,10 @@ export class DatabaseOperationsService {
         await this.k8sCnpg
           .deleteObjectStore(retired.namespace, objectStoreName(retired.clusterName))
           .catch(() => {});
+        if (op.kind === 'move') {
+          const net = await this.k8sNetwork();
+          await net?.deleteDatabaseMoveNetworkPolicy(retired.namespace, op.id);
+        }
         await this.prisma.databaseOperation.update({
           where: { id: op.id },
           data: {
@@ -1343,6 +1947,11 @@ export class DatabaseOperationsService {
     const src = op.source as unknown as OperationSource;
     const db = await this.prisma.database.findUnique({ where: { id: src.databaseId! } });
     if (!db) throw new NotFoundException('Database not found');
+    if (db.namespace !== retired.namespace) {
+      throw new BadRequestException(
+        "This database moved to another project since that restore, so it can't be undone"
+      );
+    }
     await this.k8sCnpg.patchCluster(retired.namespace, retired.clusterName, {
       metadata: { annotations: { 'cnpg.io/hibernation': 'off' } }
     });

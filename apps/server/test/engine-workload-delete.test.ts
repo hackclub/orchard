@@ -179,3 +179,35 @@ test('a failed first deploy that orchard cleaned up is never treated as a delete
   assert.equal(await deleteEvent(served.consumer, live), 'done');
   assert.equal(served.removed.length, 1);
 });
+
+test('a late delete of the copy an app moved away from leaves the moved app alone', async () => {
+  const moved = row('d1', 'web');
+  const { consumer, removed } = build({ rows: [moved] });
+  let wiped = 0;
+  (consumer as any).prisma.k8sWorkload.deleteMany = async () => {
+    wiped += 1;
+    return { count: 1 };
+  };
+  await consumer.mapRefs(dep('web'));
+  moved.namespace = 'elsewhere';
+  assert.equal(await deleteEvent(consumer, dep('web')), 'done');
+  assert.equal(wiped, 0);
+  assert.deepEqual(removed, []);
+  consumer.onModuleDestroy();
+});
+
+test('live updates follow a project to its new organization within a minute', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const { consumer } = build({ rows: [row('d1', 'web')] });
+  let organizationId = 'o1';
+  (consumer as any).prisma.deployment.findFirst = async () => ({
+    id: 'd1',
+    projectId: 'p1',
+    project: { organizationId }
+  });
+  assert.equal((await (consumer as any).resolveCtx(dep('web'))).orgId, 'o1');
+  organizationId = 'o2';
+  t.mock.timers.tick(60_000);
+  assert.equal((await (consumer as any).resolveCtx(dep('web'))).orgId, 'o2');
+  consumer.onModuleDestroy();
+});

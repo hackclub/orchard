@@ -22,6 +22,7 @@ export {
 	organizations,
 	selectedOrganization,
 	organizationsLoading,
+	canOpenOrgSettings,
 	type Organization
 } from './organizations';
 export { pinnedItems, type PinnedItem } from './pinnedItems';

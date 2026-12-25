@@ -56,6 +56,7 @@ const PHASES: Record<DatabaseOperation['kind'] | 'in_place', OperationPhase[]> =
 	restore: ['queued', 'provisioning', 'recovering', 'finalizing'],
 	fork: ['queued', 'provisioning', 'recovering', 'finalizing'],
 	undelete: ['queued', 'provisioning', 'recovering', 'finalizing'],
+	move: ['queued', 'freezing', 'provisioning', 'recovering', 'cutting_over'],
 	drill: ['queued', 'provisioning', 'recovering', 'verifying', 'cleaning_up'],
 	upgrade: [
 		'queued',
@@ -75,6 +76,8 @@ export const PHASE_LABEL: Record<OperationPhase, string> = {
 	verifying: 'Checking tables',
 	cleaning_up: 'Cleaning up',
 	cutting_over: 'Switching over',
+	freezing: 'Pausing writes',
+	releasing: 'Allowing writes again',
 	finalizing: 'Finishing',
 	rehearsal_provisioning: 'Copying for a rehearsal',
 	rehearsal_cloning: 'Copying for a rehearsal',
@@ -88,6 +91,9 @@ export const PHASE_LABEL: Record<OperationPhase, string> = {
 export function phasesOf(op: DatabaseOperation): OperationPhase[] {
 	if (op.kind === 'upgrade' && op.request?.rehearse === false && !op.phase.startsWith('rehearsal'))
 		return PHASES.upgrade.filter((p) => !p.startsWith('rehearsal'));
+	if (op.kind === 'move' && op.target?.type !== 'now')
+		return PHASES.move.filter((p) => p !== 'freezing');
+	if (op.phase === 'releasing') return [...PHASES.move, 'releasing'];
 	return op.kind === 'restore' && op.mode === 'in_place' ? PHASES.in_place : PHASES[op.kind];
 }
 
@@ -159,6 +165,7 @@ export function opTitle(
 ): string {
 	const point = pointLabel(op.target, backups, checkpoints);
 	if (op.kind === 'drill') return 'Restore test';
+	if (op.kind === 'move') return 'Move to another project';
 	if (op.kind === 'upgrade')
 		return op.target?.type === 'major' ? `Upgrade to Postgres ${op.target.major}` : 'Upgrade';
 	if (op.kind === 'undelete') return `Bring back ${op.source?.name ?? 'database'}`;

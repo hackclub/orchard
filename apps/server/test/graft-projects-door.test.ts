@@ -52,17 +52,19 @@ function harness() {
       findByIdOrExternalAuthId: async (identifier: string) => USERS[identifier] ?? null
     },
     AuthorizationService: {
-      requireProjectView: async (projectId: string, userId: string) => {
-        const a = access(projectId, userId);
-        if (!a?.canView) throw new NotFoundException('Project not found');
-        return a;
-      },
-      requireProjectEdit: async (projectId: string, userId: string, action: string) => {
-        const a = access(projectId, userId);
-        if (!a?.canView) throw new NotFoundException('Project not found');
-        if (!a.canEdit) throw new ForbiddenException(`Your role doesn't allow you to ${action}`);
-        return a;
-      }
+      baseRolesOnly: () => ({
+        requireProjectView: async (projectId: string, userId: string) => {
+          const a = access(projectId, userId);
+          if (!a?.canView) throw new NotFoundException('Project not found');
+          return a;
+        },
+        requireProjectEdit: async (projectId: string, userId: string, action: string) => {
+          const a = access(projectId, userId);
+          if (!a?.canView) throw new NotFoundException('Project not found');
+          if (!a.canEdit) throw new ForbiddenException(`Your role doesn't allow you to ${action}`);
+          return a;
+        }
+      })
     },
     DeploymentsService: {
       rebuildDeployment: async (id: string, user: string) => {
@@ -78,8 +80,9 @@ function harness() {
         return [];
       }
     },
-    KubernetesService: {
-      ensureKubeConfig: () => {
+    ClusterRegistryService: {
+      clusterOf: async () => 'home',
+      kcFor: async () => {
         calls.push('kube');
         throw new Error('kube reached');
       }

@@ -12,6 +12,7 @@ export type UserKey =
   | 'o1P2Member'
   | 'o1Plain'
   | 'o1Guest'
+  | 'o1Security'
   | 'o2Owner'
   | 'dual'
   | 'invitee';
@@ -89,6 +90,7 @@ const USER_KEYS: UserKey[] = [
   'o1P2Member',
   'o1Plain',
   'o1Guest',
+  'o1Security',
   'o2Owner',
   'dual',
   'invitee'
@@ -179,10 +181,17 @@ export async function seedWorld(
   addMember('o1', 'o1P2Member', 'member');
   addMember('o1', 'o1Plain', 'member');
   addMember('o1', 'o1Guest', 'guest');
+  addMember('o1', 'o1Security', 'member');
   addMember('o1', 'dual', 'owner');
   addMember('o2', 'o2Owner', 'owner');
   addMember('o2', 'dual', 'owner');
   await prisma.organizationMember.createMany({ data: members });
+  await prisma.organizationMemberExtraRole.create({
+    data: {
+      memberId: members.find((member) => member.userId === users.o1Security.id)!.id,
+      role: 'security_manager'
+    }
+  });
   for (const member of members) {
     const org = orgs[member.organizationId === orgs.o1.id ? 'o1' : 'o2'];
     if (member.userId === users.o1Plain.id && org.key === 'o1') org.ids.orgMember = member.id;

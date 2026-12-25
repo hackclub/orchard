@@ -27,6 +27,7 @@ func domainCmd() *cobra.Command {
 		domainCreateCmd(),
 		domainUpdateCmd(),
 		domainDeleteCmd(),
+		domainMoveCmd(),
 		domainProtectionCmd(),
 		domainValidateDNSCmd(),
 	)

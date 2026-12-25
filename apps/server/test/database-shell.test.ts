@@ -12,6 +12,7 @@ import {
 import { isExecableAppPod } from '../src/kubernetes/pod-exec-policy';
 import { shellCommand } from '../src/kubernetes/terminal.gateway';
 import { DatabaseShellService, type PsqlClusterPort } from '../src/projects/database-shell.service';
+import { resolveClusterSetting } from '../src/kubernetes/cluster-settings';
 
 const conn = { host: 'db-rw.ns.svc', port: 5432, user: 'app', password: 'pw', database: 'app' };
 
@@ -130,7 +131,9 @@ test('stale detection: deadline, finished, deleted database', () => {
   assert.equal(isStalePsqlPod({ metadata: { labels: {} } }, now, live, 600), false);
 });
 
-function harness(opts: { canEdit?: boolean; scopeProject?: string; mode?: string } = {}) {
+function harness(
+  opts: { canEdit?: boolean; scopeProject?: string; mode?: string; podCluster?: string } = {}
+) {
   const pods = new Map<string, any>();
   const secrets = new Map<string, any>();
   const calls: string[] = [];
@@ -195,7 +198,10 @@ function harness(opts: { canEdit?: boolean; scopeProject?: string; mode?: string
   const audits: any[] = [];
   const svc = new (class extends DatabaseShellService {
     protected cluster() {
-      return port;
+      return port as any;
+    }
+    protected sweepTargets() {
+      return [{ clusterId: 'home', port }];
     }
     protected delay() {
       return Promise.resolve();
@@ -204,7 +210,11 @@ function harness(opts: { canEdit?: boolean; scopeProject?: string; mode?: string
     prisma,
     access as any,
     databases,
-    { kc: {} } as any,
+    {
+      clusterOf: async () => opts.podCluster ?? 'home',
+      settingFor: async (_namespace: string, key: any) =>
+        resolveClusterSetting(opts.podCluster ?? 'home', {}, key)
+    } as any,
     {
       log: async (a: any) => {
         audits.push(a);
@@ -224,6 +234,22 @@ test('open creates pod and secret in the database namespace and audits', async (
   assert.equal(h.secrets.size, 1);
   assert.deepEqual(h.calls.slice(0, 2), ['createPod:tenant-a', 'createSecret:tenant-a']);
   assert.equal(h.audits[0].action, 'database.shell.opened');
+});
+
+test('a psql pod runs under its own cluster runtime class, never the home one', async () => {
+  const previous = process.env.TENANT_RUNTIME_CLASS;
+  process.env.TENANT_RUNTIME_CLASS = 'gvisor';
+  try {
+    const home = harness();
+    await home.svc.open('db1', 'clerk');
+    assert.equal([...home.pods.values()][0].spec.runtimeClassName, 'gvisor');
+    const member = harness({ podCluster: 'fra' });
+    await member.svc.open('db1', 'clerk');
+    assert.equal([...member.pods.values()][0].spec.runtimeClassName, undefined);
+  } finally {
+    if (previous === undefined) delete process.env.TENANT_RUNTIME_CLASS;
+    else process.env.TENANT_RUNTIME_CLASS = previous;
+  }
 });
 
 test('viewer role is denied and nothing is created', async () => {
@@ -303,4 +329,14 @@ test('sweep removes stale pods', async () => {
   stale.metadata.namespace = 'tenant-a';
   assert.equal(await h.svc.sweep(), 1);
   assert.equal(h.pods.size, 0);
+});
+
+test('sweep leaves pods in namespaces another cluster owns', async () => {
+  const h = harness({ podCluster: 'fra' });
+  await h.svc.open('db1', 'clerk');
+  const stale = [...h.pods.values()][0];
+  stale.metadata.creationTimestamp = new Date(Date.now() - 10 * 3600_000);
+  stale.metadata.namespace = 'tenant-a';
+  assert.equal(await h.svc.sweep(), 0);
+  assert.equal(h.pods.size, 1);
 });

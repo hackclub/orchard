@@ -15,6 +15,8 @@
 	import { toEnvWrite, type EditableEnvVar } from '$lib/utils/env-secrets';
 	import { TailscaleController } from '$lib/components/deployment/tailscale.svelte';
 	import { ServicesController } from '$lib/components/deployment/services.svelte';
+	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
+	import MoveDomainModal from '$lib/components/deployment/network/MoveDomainModal.svelte';
 	import { anyPublicPending } from '$lib/components/deployment/network/network';
 	import { computeHealth, type Rollout } from '$health';
 	import {
@@ -78,6 +80,7 @@
 		SlidersHorizontal as TabSettings
 	} from 'lucide-svelte';
 	import SecurityTab from '$lib/components/deployment/SecurityTab.svelte';
+	import { edgeKey } from '$lib/components/deployment/edge/edge-api';
 	import FilesTab from '$lib/components/deployment/FilesTab.svelte';
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
 	import GraftCards from '$lib/grafts/GraftCards.svelte';
@@ -148,7 +151,6 @@
 		AppSettings
 	} from '$lib/components/deployment';
 
-	const APP_DOMAIN = env.PUBLIC_APP_DOMAIN ?? '';
 	const INGRESS_CNAME = env.PUBLIC_INGRESS_CNAME ?? '';
 
 	interface Deployment {
@@ -163,6 +165,7 @@
 		availableReplicas: number;
 		image?: string;
 		namespace?: string;
+		appDomain?: string | null;
 		env?: Array<{ key: string; value: string }>;
 		volumes?: Volume[];
 		pods?: Pod[];
@@ -233,6 +236,8 @@
 	type TabId = (typeof tabSections)[number]['id'] | `graft-${string}`;
 
 	let deployment = $state<Deployment | null>(null);
+	let permissions = $state<string[] | null>(null);
+	const can = (permission: string) => permissions?.includes(permission) ?? true;
 	const isDockerImageDeployment = $derived(!deployment?.githubRepo);
 	const graftProps = $derived(
 		deployment?.project && $selectedOrganization
@@ -284,6 +289,7 @@
 	function tabFromUrl(url: URL): TabId {
 		const t = url.searchParams.get('tab');
 		if (t === 'metrics') return 'observe';
+		if (t === 'firewall') return 'network';
 		if (t === 'environment') return 'variables';
 		if (t && t in LEGACY_TAB_SECTIONS) return 'settings';
 		return t && visibleTabs.some((s) => s.id === t) ? (t as TabId) : 'overview';
@@ -606,6 +612,9 @@
 	let showStopModal = $state(false);
 	let rebuilding = $state(false);
 	let renameOpen = $state(false);
+	let showMoveModal = $state(false);
+	let showMoveDomainModal = $state(false);
+	let movingIngress = $state<{ id: string; host: string; path?: string | null } | null>(null);
 	let renamingApp = $state(false);
 	let appPictureOpen = $state(false);
 	let appPictureValue = $state<string | null>(null);
@@ -1374,6 +1383,7 @@
 			startBuildPolling();
 		}
 
+		permissions = data.permissions ?? null;
 		if (!deployment) {
 			deployment = data;
 		} else {
@@ -1925,11 +1935,12 @@
 	];
 
 	function generateRandomDomainForNew() {
-		if (!APP_DOMAIN) return;
+		const appDomain = deployment?.appDomain;
+		if (!appDomain) return;
 		const adjective = SLUG_ADJECTIVES[Math.floor(Math.random() * SLUG_ADJECTIVES.length)];
 		const noun = SLUG_NOUNS[Math.floor(Math.random() * SLUG_NOUNS.length)];
 		const number = Math.floor(Math.random() * 90) + 10;
-		newDomainHost = `${adjective}-${noun}-${number}.${APP_DOMAIN}`;
+		newDomainHost = `${adjective}-${noun}-${number}.${appDomain}`;
 	}
 
 	async function checkDomainDns(domain: string): Promise<{
@@ -2767,6 +2778,7 @@
 				const currentId = deploymentId;
 				const relevant = ev.id === currentId || ev.projectId === deployment?.projectId;
 				if (!relevant) return;
+				if (ev.payload?.edge) queryClient.invalidateQueries({ queryKey: edgeKey(currentId) });
 				if (ev.type === 'deployment.metrics') {
 					if (ev.id === currentId) applyMetricsDelta(ev.payload);
 				} else if (ev.type === 'pod.changed') {
@@ -3133,6 +3145,7 @@
 				onStop={() => (showStopModal = true)}
 				onStart={() => lifecycleAction('start')}
 				onRename={() => (renameOpen = true)}
+				onMove={() => (showMoveModal = true)}
 				onChangePicture={openAppPicture}
 				uploadingPicture={uploadingAppPicture}
 				onShowDeleteModal={() => (showDeleteModal = true)}
@@ -3143,6 +3156,8 @@
 				{_activeBuild}
 				{_buildFailed}
 				{branch}
+				canEdit={can('project.edit')}
+				canStop={can('project.app.stop')}
 			>
 				{#snippet setup()}
 					<NextSteps
@@ -3349,6 +3364,10 @@
 							onUpdateProtection={updateProtection}
 							{protectionUpdatingId}
 							onUpdateRedirect={updateRedirect}
+							onMoveDomain={(ing) => {
+								movingIngress = ing;
+								showMoveDomainModal = true;
+							}}
 							{redirectUpdatingId}
 							{toasts}
 						/>
@@ -3472,6 +3491,7 @@
 							{savingVolumes}
 							onSaveVolumes={saveVolumes}
 							{deleting}
+							onMove={() => (showMoveModal = true)}
 							onShowDeleteModal={() => (showDeleteModal = true)}
 						/>
 					{:else if graftProps}
@@ -3521,6 +3541,33 @@
 		saving={renamingApp}
 		onSave={renameApp}
 	/>
+	{#if ($selectedOrganization?.id ?? deployment.project?.organization?.id) && (deployment.projectId ?? deployment.project?.id)}
+		<MoveResourceModal
+			bind:open={showMoveModal}
+			resourceType="deployment"
+			resourceId={deployment.id}
+			resourceName={deployment.displayName || deployment.name}
+			organizationId={$selectedOrganization?.id ?? deployment.project.organization.id}
+			currentProjectId={deployment.projectId ?? deployment.project.id}
+			currentEnvironmentId={deployment.environmentId ?? null}
+			onmoved={(moved) => {
+				toasts.success(
+					`Moved ${moved?.name ?? deployment.name} to ${moved?.projectSlug ?? 'destination project'}`
+				);
+				fetchDeployment();
+			}}
+		/>
+		<MoveDomainModal
+			bind:open={showMoveDomainModal}
+			ingress={movingIngress}
+			organizationId={$selectedOrganization?.id ?? deployment.project.organization.id}
+			currentDeploymentId={deployment.id}
+			onmoved={(moved) => {
+				toasts.success(`Moved ${moved?.host ?? 'domain'} to another app`);
+				fetchDeployment();
+			}}
+		/>
+	{/if}
 	<ConfirmModal
 		bind:open={showStopModal}
 		title={`Stop "${deployment.displayName || deployment.name}"?`}

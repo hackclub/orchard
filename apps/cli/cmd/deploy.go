@@ -33,6 +33,7 @@ func deployCmd() *cobra.Command {
 		deployStatusCmd(),
 		deployCreateCmd(),
 		deployDeleteCmd(),
+		deployMoveCmd(),
 		deployScaleCmd(),
 		deployStopCmd(),
 		deployStartCmd(),

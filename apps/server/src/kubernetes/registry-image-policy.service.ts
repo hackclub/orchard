@@ -2,7 +2,9 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import * as k8s from '@kubernetes/client-node';
 import { PrismaService } from '../prisma/prisma.service';
 import { LeaseService } from '../coordination/lease.service';
-import { KubernetesService } from './kubernetes.service';
+import { ClusterRegistryService, HOME_CLUSTER } from './cluster-registry.service';
+import { registryProjectOf } from '../docker/registry-project';
+import { platformImageRepo } from '../projects/image-ownership';
 import {
   REGISTRY_FOREIGN_ANNOTATION,
   REGISTRY_OWN_ANNOTATION,
@@ -12,8 +14,7 @@ import {
   registryPolicyBlockers,
   registryImagePolicy,
   registryImagePolicyBinding,
-  registryPolicyMode,
-  repoFromImage
+  registryPolicyMode
 } from './registry-image-policy';
 
 const GROUP = 'admissionregistration.k8s.io';
@@ -30,7 +31,7 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly kubernetes: KubernetesService,
+    private readonly registry: ClusterRegistryService,
     private readonly lease: LeaseService
   ) {}
 
@@ -69,45 +70,112 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
     const hosts = [process.env.DOCKER_REGISTRY_PULL, process.env.DOCKER_REGISTRY_PUSH]
       .filter((host): host is string => Boolean(host))
       .map((host) => host.toLowerCase().replace(/:443$/, ''));
-    const { kc } = this.kubernetes;
-    if (!kc) return;
-    const custom = kc.makeApiClient(k8s.CustomObjectsApi);
+    const clusters = this.registry.usableIds();
+    if (clusters.length === 0) return;
     if (setting === 'off' || hosts.length === 0) {
-      await this.remove(custom);
+      for (const clusterId of clusters) {
+        await this.forCluster(clusterId, (kc) =>
+          this.remove(kc.makeApiClient(k8s.CustomObjectsApi))
+        );
+      }
       return;
     }
-    const registryProject = process.env.REGISTRY_PROJECT || 'orchard';
     const projects = await this.loadProjects();
+    const placement = await this.namespaceClusters();
     const wanted = namespaceRegistryMeta(
-      projects.map((project) => ({
-        namespace: project.namespace,
-        environments: project.environments.map((env) => env.namespace),
-        repos: project.deployments.flatMap((deployment) =>
-          [deployment.image, ...deployment.imageHistory.map((entry) => entry.image)]
-            .filter((image): image is string => Boolean(image))
-            .map(repoFromImage)
-        )
-      }))
+      projects.map((project) => {
+        const regProject = registryProjectOf(
+          this.registry,
+          this.projectCluster(project, placement)
+        );
+        return {
+          namespace: project.namespace,
+          organizationId: project.organizationId,
+          environments: project.environments.map((env) => env.namespace),
+          repos: project.deployments.flatMap((deployment) =>
+            [deployment.image, ...deployment.imageHistory.map((entry) => entry.image)]
+              .filter((image): image is string => Boolean(image))
+              .map((image) => platformImageRepo(image, regProject))
+              .filter((repo): repo is string => Boolean(repo))
+          )
+        };
+      })
     );
-    await this.syncNamespaces(kc, wanted);
     const mode =
-      setting === 'auto' ? this.resolveAuto(projects, wanted, hosts, registryProject) : setting;
-    await this.upsert(
-      custom,
-      'validatingadmissionpolicies',
-      registryImagePolicy(hosts, registryProject)
+      setting === 'auto' ? this.resolveAuto(projects, wanted, hosts, placement) : setting;
+    for (const clusterId of clusters) {
+      await this.forCluster(clusterId, async (kc) => {
+        const custom = kc.makeApiClient(k8s.CustomObjectsApi);
+        await this.syncNamespaces(
+          kc,
+          new Map([...wanted].filter(([ns]) => (placement.get(ns) ?? HOME_CLUSTER) === clusterId))
+        );
+        await this.upsert(
+          custom,
+          'validatingadmissionpolicies',
+          registryImagePolicy(hosts, registryProjectOf(this.registry, clusterId))
+        );
+        await this.upsert(
+          custom,
+          'validatingadmissionpolicybindings',
+          registryImagePolicyBinding(mode)
+        );
+      });
+    }
+  }
+
+  async allowReposInNamespace(namespace: string, repos: string[]): Promise<void> {
+    const unique = [...new Set(repos.filter(Boolean))];
+    if (unique.length === 0) return;
+    const clusterId = await this.registry.clusterOf(namespace);
+    const kc = this.registry.kc(clusterId);
+    if (!kc) return;
+    const core = kc.makeApiClient(k8s.CoreV1Api);
+    const { body } = await core.readNamespace(namespace);
+    const current = (body.metadata?.annotations?.[REGISTRY_OWN_ANNOTATION] ?? '')
+      .split(',')
+      .filter(Boolean);
+    const merged = [...new Set([...current, ...unique])].sort().join(',');
+    if (merged === (body.metadata?.annotations?.[REGISTRY_OWN_ANNOTATION] ?? '')) return;
+    await core.patchNamespace(
+      namespace,
+      { metadata: { annotations: { [REGISTRY_OWN_ANNOTATION]: merged } } },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Content-Type': 'application/merge-patch+json' } }
     );
-    await this.upsert(
-      custom,
-      'validatingadmissionpolicybindings',
-      registryImagePolicyBinding(mode)
-    );
+  }
+
+  private async forCluster(
+    clusterId: string,
+    apply: (kc: k8s.KubeConfig) => Promise<void>
+  ): Promise<void> {
+    const kc = this.registry.kc(clusterId);
+    if (!kc) return;
+    try {
+      await apply(kc);
+    } catch (e: any) {
+      this.logger.warn(
+        `tenant image policy reconcile skipped on cluster ${clusterId}: ${e?.body?.message ?? e?.message ?? e}`
+      );
+    }
+  }
+
+  private async namespaceClusters(): Promise<Map<string, string>> {
+    const rows = await this.prisma.environment.findMany({
+      select: { namespace: true, clusterId: true }
+    });
+    return new Map(rows.map((row) => [row.namespace, row.clusterId]));
   }
 
   private async loadProjects() {
     return this.prisma.project.findMany({
       select: {
         namespace: true,
+        organizationId: true,
         environments: { select: { namespace: true } },
         deployments: {
           select: { image: true, imageHistory: { select: { image: true } } }
@@ -120,7 +188,7 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
     projects: Awaited<ReturnType<RegistryImagePolicyService['loadProjects']>>,
     wanted: ReturnType<typeof namespaceRegistryMeta>,
     hosts: string[],
-    registryProject: string
+    placement: Map<string, string>
   ): 'enforce' | 'warn' {
     const pinned = Object.entries(process.env)
       .filter(([key, value]) => /^POSTGRES_IMAGE_\d+$/.test(key) && value)
@@ -128,13 +196,14 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
     const blockers = registryPolicyBlockers(
       projects.map((project) => ({
         namespace: project.namespace,
+        registryProject: registryProjectOf(this.registry, this.projectCluster(project, placement)),
         images: project.deployments
           .map((deployment) => deployment.image)
           .filter((image): image is string => Boolean(image))
       })),
       wanted,
       hosts,
-      registryProject,
+      registryProjectOf(this.registry, HOME_CLUSTER),
       pinned
     );
     const mode = blockers.length === 0 ? 'enforce' : 'warn';
@@ -149,6 +218,17 @@ export class RegistryImagePolicyService implements OnModuleInit, OnModuleDestroy
       }
     }
     return mode;
+  }
+
+  private projectCluster(
+    project: { namespace: string; environments: { namespace: string }[] },
+    placement: Map<string, string>
+  ): string {
+    for (const namespace of [project.namespace, ...project.environments.map((e) => e.namespace)]) {
+      const clusterId = placement.get(namespace);
+      if (clusterId) return clusterId;
+    }
+    return HOME_CLUSTER;
   }
 
   private async syncNamespaces(

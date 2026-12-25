@@ -3,7 +3,7 @@ import { BUCKET_MS, since, structured, tail } from '../logs.ts';
 import type { MockContext } from '../plugin.ts';
 import { STREAMING, notFound, notesConflict, reply, type Router } from '../router.ts';
 import { openStream, writeMessage } from '../events.ts';
-import { creator, deploymentSummary, ingress } from '../serialize.ts';
+import { access, creator, deploymentSummary, ingress } from '../serialize.ts';
 import { BUILD_FAILURES, SAMPLE_BUILD_LOG, type BuildFailureKind, type Store } from '../store.ts';
 import type { MockDeployment } from '../types.ts';
 import {
@@ -382,6 +382,7 @@ export function deploymentDetail(store: Store, d: MockDeployment) {
 		projectId: d.projectId,
 		environmentId: d.environmentId,
 		namespace: namespaceOf(store, d),
+		appDomain: 'apps.example.com',
 		buildStep: d.buildStep,
 		buildStepTimestamps: d.buildStepTimestamps,
 		buildLogs: d.buildLogs,
@@ -460,7 +461,7 @@ export function deploymentDetail(store: Store, d: MockDeployment) {
 		services: [svc],
 		ingresses: ingress(d).map((i) => ({
 			...i,
-			routes: [{ path: d.hostPath ?? '/', serviceName: svc.name, servicePort: 80 }],
+			routes: [{ path: i.path, serviceName: svc.name, servicePort: 80 }],
 			certificateStatus: 'ready',
 			protectionBypassPaths: [],
 			redirectTarget: null,
@@ -597,12 +598,20 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 		return d ? fn(d, ctx) : notFound('Deployment not found');
 	};
 
-	r.get('/deployments', () => store.state.deployments.map((d) => deploymentSummary(store, d)));
+	r.get('/deployments', ({ query }) => {
+		const orgId = query.get('orgId');
+		return store.state.deployments
+			.filter((d) => !orgId || store.project(d.projectId)?.organizationId === orgId)
+			.map((d) => deploymentSummary(store, d));
+	});
 	r.get('/ingresses', () => store.state.deployments.flatMap(ingress));
 	r.get('/deployments/favicon', () => reply(404, { message: 'No favicon in mock mode' }));
 	r.get(
 		'/deployments/:id',
-		withDep((d) => deploymentDetail(store, d))
+		withDep((d) => ({
+			...deploymentDetail(store, d),
+			permissions: access(store, store.project(d.projectId)!).permissions
+		}))
 	);
 	r.post(
 		'/deployments/:id/icon',
@@ -1952,9 +1961,19 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 		return { ok: true };
 	});
 	r.delete('/projects/:pid/ingresses/:iid', ({ params }) => {
+		const extra = store
+			.deploymentsOf(params.pid)
+			.find((x) => (x.extraHosts ?? []).some((h) => uid(`ing:${x.id}:${h}`) === params.iid));
+		if (extra) {
+			extra.extraHosts = extra.extraHosts!.filter(
+				(h) => uid(`ing:${extra.id}:${h}`) !== params.iid
+			);
+			changed(extra);
+			return { ok: true };
+		}
 		const d = store.deploymentsOf(params.pid).find((x) => uid(`ing:${x.id}`) === params.iid);
 		if (d) {
-			d.host = null;
+			d.host = d.extraHosts?.shift() ?? null;
 			changed(d);
 		}
 		return { ok: true };

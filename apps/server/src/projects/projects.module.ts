@@ -28,6 +28,7 @@ import { ResourceBindingsService } from './resource-bindings.service';
 import { ResourceBindingsController } from './resource-bindings.controller';
 import { BlueGreenSettleService } from './blue-green-settle.service';
 import { ProjectOrgTransferService } from './project-org-transfer.service';
+import { ResourceMoveService } from './resource-move.service';
 import { BuildQueueService } from './build-queue.service';
 import { IngressService } from './ingress.service';
 import { FaviconService } from './favicon.service';
@@ -101,6 +102,7 @@ import { DatabaseAdminController } from './database-admin.controller';
     ReleasesService,
     BlueGreenSettleService,
     ProjectOrgTransferService,
+    ResourceMoveService,
     BuildQueueService,
     IngressService,
     FaviconService,
@@ -138,6 +140,7 @@ import { DatabaseAdminController } from './database-admin.controller';
     DatabaseRecoveryService,
     DeploymentsService,
     IngressService,
+    ResourceMoveService,
     NamespaceTeardownService,
     RightsizingService
   ]

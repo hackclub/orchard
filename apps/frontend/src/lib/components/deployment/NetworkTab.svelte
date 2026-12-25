@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { env } from '$env/dynamic/public';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import type { Service, ServiceFormState, ServicePortForm } from '$lib/types/deployment';
 	import { Plug } from 'lucide-svelte';
@@ -21,8 +20,9 @@
 		type PortEntry,
 		type ProtectionMode
 	} from './network/network';
-
-	const APP_DOMAIN = env.PUBLIC_APP_DOMAIN ?? '';
+	import EdgeModals from './edge/EdgeModals.svelte';
+	import EdgeRulesCard from './edge/EdgeRulesCard.svelte';
+	import { EdgeNetwork } from './edge/edge-network.svelte';
 
 	let {
 		deployment,
@@ -76,6 +76,7 @@
 		onCheckDns,
 		onUpdateProtection,
 		onUpdateRedirect,
+		onMoveDomain = undefined,
 		redirectUpdatingId = null,
 		protectionUpdatingId,
 		projectIngresses = []
@@ -154,6 +155,7 @@
 			bypassPaths?: string[],
 			username?: string
 		) => Promise<void> | void;
+		onMoveDomain?: (ingress: any) => void;
 		protectionUpdatingId?: string | null;
 		toasts?: unknown;
 		projectIngresses?: Array<{
@@ -165,6 +167,8 @@
 	} = $props();
 
 	const ingresses = $derived<any[]>(deployment.ingresses ?? []);
+
+	const edge = new EdgeNetwork(() => deployment.id);
 	const services = $derived<any[]>(deployment.services ?? []);
 	const entries = $derived(portEntries(deployment.services));
 	const tailnet = $derived({
@@ -344,24 +348,31 @@
 			redirectOpen = true;
 		}
 	}
+
+	const appDomain = $derived<string>(deployment.appDomain ?? '');
 </script>
 
 <div class="network">
 	<DomainsCard
 		domains={ingresses}
-		appDomain={APP_DOMAIN}
+		{appDomain}
 		{portOf}
 		canAdd={!!deployment.project?.id && domainServiceOptions.length > 0}
 		canProtect={!!onUpdateProtection}
 		canEditRedirect={!!onUpdateRedirect}
 		{deletingIngressId}
 		{sharedWith}
+		edge={edge.data ? edge : null}
 		onAdd={() => (showDomainForm = true)}
 		onProtection={openProtection}
 		onRedirect={openRedirect}
 		onDns={openDns}
+		onMove={onMoveDomain}
 		onRemove={askRemoveDomain}
 	/>
+	{#if edge.showRules && edge.data}
+		<EdgeRulesCard edge={edge.data} onSave={(p) => edge.saveRules(p)} />
+	{/if}
 	<PortsCard
 		{entries}
 		{tailnet}
@@ -382,6 +393,8 @@
 		}}
 	/>
 </div>
+
+<EdgeModals {edge} />
 
 <Modal bind:open={openPortOpen} size="sm" closable={false} dismissable labelledby="open-port-title">
 	<div class="open-port">
@@ -436,7 +449,7 @@
 	bind:redirectTarget={newDomainRedirectTarget}
 	bind:redirectStatus={newDomainRedirectStatus}
 	bind:advanced={showDomainAdvanced}
-	appDomain={APP_DOMAIN}
+	{appDomain}
 	creating={creatingDomain}
 	error={domainFormError}
 	serviceOptions={domainServiceOptions}

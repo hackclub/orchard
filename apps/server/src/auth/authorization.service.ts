@@ -7,8 +7,21 @@ import {
   requestAuthStorage,
   type RequestAuthContext
 } from './request-context';
+import {
+  ORG_PERMISSIONS,
+  PROJECT_PERMISSIONS,
+  effectiveExtraRoles,
+  everyProjectPermissions,
+  orgPermissions,
+  projectRoleOrViewer,
+  projectRolePermissions,
+  type ExtraRole,
+  type OrgPermission,
+  type ProjectPermission,
+  type ProjectRoleName
+} from './permissions';
 
-export type ProjectRoleName = 'admin' | 'member' | 'viewer';
+export type { ProjectRoleName };
 
 export type AuthMethod = 'sso' | 'instance_sso' | 'oauth' | 'otp' | 'passkey' | 'password';
 
@@ -31,18 +44,31 @@ export interface OrgAccess {
   //   actor lookups, seat counts) MUST branch on this and not assume the user
   //   exists in OrganizationMember.
   source: 'membership' | 'superadmin';
+  extraRoles: readonly ExtraRole[];
+  permissions: ReadonlySet<OrgPermission>;
 }
 
 export interface ProjectAccess {
   projectId: string;
   organizationId: string;
-  source: 'orgAdmin' | 'projectMember' | 'superadmin';
+  source: 'orgAdmin' | 'projectMember' | 'extraRole' | 'superadmin';
   orgRole: OrganizationRole | null;
   projectRoleName: ProjectRoleName | null;
   canView: boolean;
   canEdit: boolean;
   canManageMembers: boolean;
   canDelete: boolean;
+  permissions: ReadonlySet<ProjectPermission>;
+}
+
+function projectFlags(permissions: ReadonlySet<ProjectPermission>) {
+  return {
+    canView: permissions.has('project.view'),
+    canEdit: permissions.has('project.edit'),
+    canManageMembers: permissions.has('project.members.manage'),
+    canDelete: permissions.has('project.delete'),
+    permissions
+  };
 }
 
 /**
@@ -52,6 +78,8 @@ export interface ProjectAccess {
  *   - Non-members must not see anything about the org.
  *   - Owners and admins can see/edit org settings AND every project in the org.
  *   - Plain members can only see/use projects they have been explicitly added to.
+ *
+ * Extra roles (permissions.ts) add permissions on top of a member's org role.
  *
  * Project roles: admin / member / viewer.
  *   - admin: full project control including delete and member management.
@@ -82,10 +110,25 @@ export class AuthorizationService {
   // (toggled rarely from /admin) and we hit this check on every authz call.
   private readonly superAdminCache = new Map<string, { value: boolean; expiresAt: number }>();
 
+  private honorExtraRoles = true;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly instanceSettings: InstanceSettingsService
   ) {}
+
+  baseRolesOnly(): AuthorizationService {
+    const view = Object.create(this) as AuthorizationService;
+    view.honorExtraRoles = false;
+    return view;
+  }
+
+  private extraRolesOf(member: {
+    role: OrganizationRole;
+    extraRoles?: { role: string }[];
+  }): ExtraRole[] {
+    return this.honorExtraRoles ? effectiveExtraRoles(member.role, member.extraRoles) : [];
+  }
 
   async isSuperAdmin(userId: string): Promise<boolean> {
     const now = Date.now();
@@ -263,20 +306,28 @@ export class AuthorizationService {
         organizationId,
         role: 'owner',
         isAdmin: true,
-        source: 'superadmin'
+        source: 'superadmin',
+        extraRoles: [],
+        permissions: new Set(ORG_PERMISSIONS)
       };
     }
     const member = await this.prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true, status: true }
+      select: { role: true, status: true, extraRoles: { select: { role: true } } }
     });
     if (!member || member.status === 'disabled') return null;
     if (await this.blockedByOrgSso(organizationId, member.role)) return null;
+    const extraRoles = this.extraRolesOf(member);
+    const permissions = tokenIsProjectScoped
+      ? new Set<OrgPermission>(['org.view'])
+      : orgPermissions(member.role, extraRoles);
     return {
       organizationId,
       role: member.role,
-      isAdmin: !tokenIsProjectScoped && (member.role === 'owner' || member.role === 'admin'),
-      source: 'membership'
+      isAdmin: permissions.has('org.manage'),
+      source: 'membership',
+      extraRoles,
+      permissions
     };
   }
 
@@ -294,6 +345,19 @@ export class AuthorizationService {
     const access = await this.requireOrgMember(organizationId, userId);
     if (!access.isAdmin) {
       throw new ForbiddenException('Only organization owners and admins can perform this action');
+    }
+    return access;
+  }
+
+  async requireOrgPermission(
+    organizationId: string,
+    userId: string,
+    permission: OrgPermission,
+    action: string
+  ): Promise<OrgAccess> {
+    const access = await this.requireOrgMember(organizationId, userId);
+    if (!access.permissions.has(permission)) {
+      throw new ForbiddenException(`Your role doesn't allow you to ${action}`);
     }
     return access;
   }
@@ -389,17 +453,14 @@ export class AuthorizationService {
         source: 'superadmin',
         orgRole: 'owner',
         projectRoleName: 'admin',
-        canView: true,
-        canEdit: true,
-        canManageMembers: true,
-        canDelete: true
+        ...projectFlags(new Set(PROJECT_PERMISSIONS))
       };
     }
 
     const [orgMember, projectMember] = await Promise.all([
       this.prisma.organizationMember.findFirst({
         where: { organizationId, userId, status: 'active' },
-        select: { role: true }
+        select: { role: true, extraRoles: { select: { role: true } } }
       }),
       this.prisma.projectMember.findFirst({
         where: { projectId, userId },
@@ -407,71 +468,30 @@ export class AuthorizationService {
       })
     ]);
 
-    if (orgMember && (await this.blockedByOrgSso(organizationId, orgMember.role))) return null;
-
-    // Org admins/owners see and control every project in the org.
-    if (orgMember && (orgMember.role === 'owner' || orgMember.role === 'admin')) {
-      return {
-        projectId,
-        organizationId,
-        source: 'orgAdmin',
-        orgRole: orgMember.role,
-        projectRoleName: (projectMember?.role.name as ProjectRoleName | undefined) ?? null,
-        canView: true,
-        canEdit: true,
-        canManageMembers: true,
-        canDelete: true
-      };
-    }
-
     // Invariant: project access requires org membership. A ProjectMember row
     // without an OrganizationMember row is an orphan (e.g. partial cleanup) and
     // must not grant access.
     if (!orgMember) return null;
+    if (await this.blockedByOrgSso(organizationId, orgMember.role)) return null;
 
-    if (!projectMember) {
-      // Plain org members without a project membership cannot see the project at all.
-      return null;
-    }
+    const permissions = new Set([
+      ...everyProjectPermissions(orgMember.role, this.extraRolesOf(orgMember)),
+      ...(projectMember ? projectRolePermissions(projectMember.role.name) : [])
+    ]);
+    // Plain org members without a project membership cannot see the project at all.
+    if (!permissions.has('project.view')) return null;
 
-    const roleName = projectMember.role.name as ProjectRoleName;
-    if (roleName === 'admin') {
-      return {
-        projectId,
-        organizationId,
-        source: 'projectMember',
-        orgRole: orgMember?.role ?? null,
-        projectRoleName: 'admin',
-        canView: true,
-        canEdit: true,
-        canManageMembers: true,
-        canDelete: true
-      };
-    }
-    if (roleName === 'member') {
-      return {
-        projectId,
-        organizationId,
-        source: 'projectMember',
-        orgRole: orgMember?.role ?? null,
-        projectRoleName: 'member',
-        canView: true,
-        canEdit: true,
-        canManageMembers: false,
-        canDelete: false
-      };
-    }
-    // viewer (or any unknown role name → treated as read-only, never as edit)
+    const isOrgAdmin = orgMember.role === 'owner' || orgMember.role === 'admin';
+    let source: ProjectAccess['source'] = 'extraRole';
+    if (isOrgAdmin) source = 'orgAdmin';
+    else if (projectMember) source = 'projectMember';
     return {
       projectId,
       organizationId,
-      source: 'projectMember',
-      orgRole: orgMember?.role ?? null,
-      projectRoleName: 'viewer',
-      canView: true,
-      canEdit: false,
-      canManageMembers: false,
-      canDelete: false
+      source,
+      orgRole: orgMember.role,
+      projectRoleName: projectMember ? projectRoleOrViewer(projectMember.role.name) : null,
+      ...projectFlags(permissions)
     };
   }
 
@@ -492,6 +512,19 @@ export class AuthorizationService {
   ): Promise<ProjectAccess> {
     const access = await this.requireProjectView(projectId, userId);
     if (!access.canEdit) {
+      throw new ForbiddenException(`Your role doesn't allow you to ${action}`);
+    }
+    return access;
+  }
+
+  async requireProjectPermission(
+    projectId: string,
+    userId: string,
+    permission: ProjectPermission,
+    action: string
+  ): Promise<ProjectAccess> {
+    const access = await this.requireProjectView(projectId, userId);
+    if (!access.permissions.has(permission)) {
       throw new ForbiddenException(`Your role doesn't allow you to ${action}`);
     }
     return access;
@@ -551,7 +584,7 @@ export class AuthorizationService {
 
   /**
    * For list endpoints. Returns the set of project IDs the user can see in the org.
-   * If the user is an org admin/owner, returns null meaning "no filter: show every project in the org".
+   * If the user's org role covers every project (admins, owners, security managers), returns null meaning "no filter: show every project in the org".
    * If the user is a plain org member, returns the explicit list of project IDs they belong to.
    * If the user is not an org member at all, throws 404.
    */
@@ -568,7 +601,7 @@ export class AuthorizationService {
 
     const member = await this.prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true, status: true }
+      select: { role: true, status: true, extraRoles: { select: { role: true } } }
     });
     if (
       !member ||
@@ -577,7 +610,7 @@ export class AuthorizationService {
     ) {
       throw new NotFoundException('Organization not found');
     }
-    if (member.role === 'owner' || member.role === 'admin') {
+    if (everyProjectPermissions(member.role, this.extraRolesOf(member)).has('project.view')) {
       if (!tokenAllowList) return null;
       const projects = await this.prisma.project.findMany({
         where: { organizationId, id: { in: tokenAllowList } },

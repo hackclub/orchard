@@ -16,7 +16,10 @@ const HOST = 'private.example.test';
 const HASH_A = '$2b$10$originalhashoriginalhashoriginalhashoriginalhashorigin';
 const HASH_B = '$2b$10$rotatedhashrotatedhashrotatedhashrotatedhashrotatedhas';
 
-function build(initial: Record<string, unknown>, access: { canView: boolean } | null) {
+const OPENS = { permissions: new Set(['project.view', 'project.app.open']) };
+const VIEWS_ONLY = { permissions: new Set(['project.view']) };
+
+function build(initial: Record<string, unknown>, access: { permissions: Set<string> } | null) {
   const state = { row: initial, access, accessCalls: 0 };
   const svc = Object.create(ProtectionService.prototype) as any;
   svc.jwtSecret = new TextEncoder().encode(process.env.JWT_SECRET);
@@ -91,7 +94,7 @@ test('a password cookie stops working after the password is rotated', async () =
 });
 
 test('a cookie stops working when the protection mode changes', async () => {
-  const { svc, state } = build(row(), { canView: true });
+  const { svc, state } = build(row(), OPENS);
   const jwt = await exchangeToCookie(svc, 'password');
   state.row = row({ protectionMode: 'orchard' });
   (svc as any).ingressCache.clear();
@@ -99,7 +102,7 @@ test('a cookie stops working when the protection mode changes', async () => {
 });
 
 test('a password-subject cookie never opens an orchard-mode host', async () => {
-  const { svc } = build(orchardRow(), { canView: true });
+  const { svc } = build(orchardRow(), OPENS);
   const jwt = await svc.generateProtectionCookie(
     { id: ING, protectionMode: 'orchard', protectionPasswordHash: null },
     'password'
@@ -133,7 +136,7 @@ test('an exchange token minted before a rotation cannot mint a cookie after it',
 });
 
 test('a user cookie stops working once the user loses project access', async () => {
-  const { svc, state } = build(orchardRow(), { canView: true });
+  const { svc, state } = build(orchardRow(), OPENS);
   const jwt = await exchangeToCookie(svc, 'user-1');
   assert.equal((await svc.checkProtection(HOST, '/', withCookie(jwt), undefined)).allow, true);
 
@@ -143,7 +146,7 @@ test('a user cookie stops working once the user loses project access', async () 
 });
 
 test('membership checks are cached so a request does not cost a lookup', async () => {
-  const { svc, state } = build(orchardRow(), { canView: true });
+  const { svc, state } = build(orchardRow(), OPENS);
   const jwt = await exchangeToCookie(svc, 'user-1');
   for (let i = 0; i < 5; i += 1) {
     assert.equal((await svc.checkProtection(HOST, '/', withCookie(jwt), undefined)).allow, true);
@@ -152,7 +155,7 @@ test('membership checks are cached so a request does not cost a lookup', async (
 });
 
 test('a failing membership lookup denies', async () => {
-  const { svc } = build(orchardRow(), { canView: true });
+  const { svc } = build(orchardRow(), OPENS);
   const jwt = await exchangeToCookie(svc, 'user-1');
   (svc as any).userAccessCache.clear();
   (svc as any).authz.resolveProjectAccess = async () => {
@@ -190,7 +193,7 @@ test('websocket upgrades honour password rotation and revoked access', async () 
   await pw.svc.handleUpgrade(a.req, a.socket as any, Buffer.alloc(0));
   assert.match(a.socket.written, /401 Unauthorized/);
 
-  const user = build(orchardRow(), { canView: false });
+  const user = build(orchardRow(), VIEWS_ONLY);
   const jwt = await user.svc.generateProtectionCookie(
     { id: ING, protectionMode: 'orchard', protectionPasswordHash: null },
     'user-1'

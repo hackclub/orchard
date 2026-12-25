@@ -1,11 +1,13 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
 
+	"github.com/hackclub/orchard/cli/internal/api"
 	"github.com/hackclub/orchard/cli/internal/output"
 	"github.com/spf13/cobra"
 )
@@ -58,9 +60,27 @@ func validOrgRole(r string, allowGuest bool) error {
 	}
 	want := "owner|admin|member"
 	if allowGuest {
-		want += "|guest"
+		want += "|security-manager|guest"
 	}
 	return fmt.Errorf("invalid role %q (want %s)", r, want)
+}
+
+const securityManagerRole = "security-manager"
+
+func splitMemberRole(role string) (string, []string) {
+	if role == securityManagerRole {
+		return "member", []string{"security_manager"}
+	}
+	return role, []string{}
+}
+
+func memberRoleLabel(m map[string]any) string {
+	for _, extra := range asList(m["extraRoles"]) {
+		if pick(extra, "role") == "security_manager" {
+			return securityManagerRole
+		}
+	}
+	return pick(m, "role")
 }
 
 func memberUserName(u map[string]any) string {
@@ -110,7 +130,7 @@ func memberListCmd() *cobra.Command {
 					pick(m, "id"),
 					memberUserName(user),
 					str(user["email"]),
-					pick(m, "role"),
+					memberRoleLabel(m),
 					pick(m, "addedAt", "createdAt"),
 				})
 			}
@@ -228,13 +248,16 @@ func memberEnableCmd() *cobra.Command {
 func memberSetRoleCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "set-role <memberId> <role>",
-		Short: "Change a member's organization role (owner|admin|member|guest)",
+		Short: "Change a member's organization role (owner|admin|security-manager|member|guest)",
 		Long: "Change a member's organization role. Owner-only on the server; owners\n" +
 			"can't be demoted (transfer ownership instead) and setting guest requires\n" +
-			"the member to already belong to at least one project.",
+			"the member to already belong to at least one project.\n\n" +
+			"A security-manager is a member who can also see every project, read logs\n" +
+			"and the audit log, stop apps and turn off members.",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := validOrgRole(args[1], true); err != nil {
+			orgRole, extraRoles := splitMemberRole(args[1])
+			if err := validOrgRole(orgRole, true); err != nil {
 				return err
 			}
 			cl, cfg, err := client()
@@ -246,8 +269,21 @@ func memberSetRoleCmd() *cobra.Command {
 				return err
 			}
 			var raw map[string]any
-			if err := cl.Send(cmd.Context(), http.MethodPatch, memberPath(orgID, args[0]), map[string]any{"role": args[1]}, &raw); err != nil {
+			if err := cl.Send(cmd.Context(), http.MethodPatch, memberPath(orgID, args[0]), map[string]any{"role": orgRole}, &raw); err != nil {
 				return err
+			}
+			if orgRole == "member" {
+				var set map[string]any
+				if err := cl.Send(cmd.Context(), http.MethodPut, memberPath(orgID, args[0], "extra-roles"), map[string]any{"roles": extraRoles}, &set); err != nil {
+					var apiErr *api.APIError
+					olderServer := errors.As(err, &apiErr) && apiErr.Status == http.StatusNotFound
+					if !olderServer || len(extraRoles) > 0 {
+						return err
+					}
+				}
+				if raw != nil && set != nil {
+					raw["extraRoles"] = set["extraRoles"]
+				}
 			}
 			output.Successf("member %s is now %s", args[0], args[1])
 			if fmtFlag() == output.FormatJSON {

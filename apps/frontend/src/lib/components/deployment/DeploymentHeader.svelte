@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import {
 		Ellipsis,
+		FolderInput,
 		GitCommitHorizontal,
 		Github,
 		Globe,
@@ -45,6 +46,7 @@
 		onStop,
 		onStart,
 		onRename,
+		onMove,
 		onChangePicture,
 		uploadingPicture = false,
 		onShowDeleteModal,
@@ -55,6 +57,8 @@
 		_activeBuild,
 		_buildFailed,
 		branch,
+		canEdit = true,
+		canStop = true,
 		setup = undefined
 	}: {
 		deployment: any;
@@ -77,6 +81,7 @@
 		onStop: () => void;
 		onStart: () => void;
 		onRename?: () => void;
+		onMove?: () => void;
 		onChangePicture?: () => void;
 		uploadingPicture?: boolean;
 		onShowDeleteModal: () => void;
@@ -87,6 +92,8 @@
 		_activeBuild: any;
 		_buildFailed: boolean;
 		branch: string | undefined;
+		canEdit?: boolean;
+		canStop?: boolean;
 		setup?: Snippet;
 	} = $props();
 
@@ -172,8 +179,12 @@
 
 {#snippet actions()}
 	<div class="dh-actions">
-		{#if setup}{@render setup()}{/if}
-		{#if stopped}
+		{#if setup && canEdit}{@render setup()}{/if}
+		{#if !canEdit}
+			{#if canStop && !stopped}
+				<Button variant="secondary" icon={Square} loading={stopping} onclick={onStop}>Stop</Button>
+			{/if}
+		{:else if stopped}
 			<Button variant="primary" onclick={onStart} disabled={starting || _isBuilding}>
 				{#if starting}<Loader2 size={16} class="animate-spin" />{:else}<Play size={16} />{/if}
 				<span>{pendingPush ? 'Build and start' : 'Start'}</span>
@@ -206,35 +217,40 @@
 				</Button>
 			{/if}
 		{/if}
-		<Menu placement="bottom-end">
-			{#snippet trigger(props)}
-				<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
-			{/snippet}
-			{#if stopped && repoUrl}
-				<MenuItem icon={RefreshCw} disabled={rebuilding || _isBuilding} onclick={onRebuild}
-					>Deploy and start</MenuItem
-				>
-			{/if}
-			{#if !stopped}
-				<MenuItem icon={Square} disabled={stopping || restarting} onclick={onStop}>Stop</MenuItem>
-			{/if}
-			{#if onRename}
-				<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
-			{/if}
-			{#if onChangePicture}
-				<MenuItem icon={ImagePlus} disabled={uploadingPicture} onclick={onChangePicture}>
-					{uploadingPicture
-						? 'Uploading picture…'
-						: deployment.icon
-							? 'Change app picture'
-							: 'Add app picture'}
+		{#if canEdit}
+			<Menu placement="bottom-end">
+				{#snippet trigger(props)}
+					<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
+				{/snippet}
+				{#if stopped && repoUrl}
+					<MenuItem icon={RefreshCw} disabled={rebuilding || _isBuilding} onclick={onRebuild}
+						>Deploy and start</MenuItem
+					>
+				{/if}
+				{#if !stopped}
+					<MenuItem icon={Square} disabled={stopping || restarting} onclick={onStop}>Stop</MenuItem>
+				{/if}
+				{#if onRename}
+					<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
+				{/if}
+				{#if onMove}
+					<MenuItem icon={FolderInput} onclick={onMove}>Move to project</MenuItem>
+				{/if}
+				{#if onChangePicture}
+					<MenuItem icon={ImagePlus} disabled={uploadingPicture} onclick={onChangePicture}>
+						{uploadingPicture
+							? 'Uploading picture…'
+							: deployment.icon
+								? 'Change app picture'
+								: 'Add app picture'}
+					</MenuItem>
+				{/if}
+				<MenuSeparator />
+				<MenuItem icon={Trash2} danger disabled={deleting} onclick={onShowDeleteModal}>
+					Delete app
 				</MenuItem>
-			{/if}
-			<MenuSeparator />
-			<MenuItem icon={Trash2} danger disabled={deleting} onclick={onShowDeleteModal}>
-				Delete app
-			</MenuItem>
-		</Menu>
+			</Menu>
+		{/if}
 	</div>
 {/snippet}
 

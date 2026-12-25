@@ -12,6 +12,7 @@ import { AuditService } from '../audit/audit.service';
 import { SessionsService } from '../auth/sessions.service';
 import { MembershipCacheService } from '../auth/membership-cache.service';
 import { OrganizationsService } from '../organizations/organizations.service';
+import { EXTRA_ROLES, isExtraRole, orgRoleWrite, type ExtraRole } from '../auth/permissions';
 import { AutoCreateRule, InstanceIdentityService } from './instance-identity.service';
 import {
   GroupRule,
@@ -59,6 +60,12 @@ export interface RulesInput {
 
 type Actor = { userId: string; email?: string };
 
+type DirectoryChange = {
+  userId: string;
+  before: ReadonlySet<string>;
+  after: ReadonlySet<string>;
+};
+
 const NO_RULES: MappingContext = {
   hasRules: false,
   rules: [],
@@ -67,6 +74,19 @@ const NO_RULES: MappingContext = {
   allowed: true,
   pending: []
 };
+
+function grantedExtraRoles(
+  rules: readonly { organizationId: string; value: string; role: string }[],
+  organizationId: string,
+  groups: ReadonlySet<string>
+): Set<ExtraRole> {
+  return new Set(
+    rules
+      .filter((r) => r.organizationId === organizationId && groups.has(r.value))
+      .map((r) => r.role)
+      .filter(isExtraRole)
+  );
+}
 
 export function cleanSubject(subject: unknown): string | null {
   if (typeof subject !== 'string') return null;
@@ -96,7 +116,12 @@ export class IdentityMappingService {
     const auto = (await this.instanceIdentity?.activeRules(provider)) ?? [];
     const superadmin = this.instanceIdentity ? await this.instanceIdentity.superadminRule() : null;
     const wantsSuperadmin = !provider.organizationId && superadmin?.providerId === provider.id;
-    if (all.length === 0 && auto.length === 0 && !wantsSuperadmin) return NO_RULES;
+    const extraRoleRules = await this.prisma.idpExtraRoleRule.count({
+      where: { providerId: provider.id }
+    });
+    if (all.length === 0 && auto.length === 0 && !wantsSuperadmin && extraRoleRules === 0) {
+      return NO_RULES;
+    }
 
     const rules = provider.organizationId
       ? all.filter((r) => r.organizationId === provider.organizationId)
@@ -205,11 +230,17 @@ export class IdentityMappingService {
     return out;
   }
 
-  async syncDirectoryChanges(
-    organizationId: string,
-    changes: Array<{ userId: string; before: ReadonlySet<string>; after: ReadonlySet<string> }>
-  ): Promise<number> {
+  async syncDirectoryChanges(organizationId: string, changes: DirectoryChange[]): Promise<number> {
     if (changes.length === 0) return 0;
+    const touched = await this.syncDirectoryRoles(organizationId, changes);
+    await this.syncDirectoryExtraRoles(organizationId, changes);
+    return touched;
+  }
+
+  private async syncDirectoryRoles(
+    organizationId: string,
+    changes: DirectoryChange[]
+  ): Promise<number> {
     const anchor = await this.prisma.idpGroupRule.findFirst({
       where: { organizationId },
       select: { providerId: true }
@@ -273,6 +304,7 @@ export class IdentityMappingService {
     if (ctx.groups?.kind !== 'groups') return;
     await this.applyOrgs(provider, user, ctx);
     await this.syncProjects(provider, user.id, ctx.groups.groups);
+    await this.syncExtraRoles(provider, user, ctx.groups.groups);
   }
 
   private async applyOrgs(
@@ -356,7 +388,10 @@ export class IdentityMappingService {
     if (member.role === decision.role && member.managedByProviderId === provider.id) return;
     await this.prisma.organizationMember.update({
       where: { id: member.id },
-      data: { role: decision.role as OrganizationRole, managedByProviderId: provider.id }
+      data: {
+        ...orgRoleWrite(decision.role),
+        managedByProviderId: provider.id
+      }
     });
     if (outranks(member.role as MappableRole, decision.role) || !isMappableRole(member.role)) {
       await this.revoke(organizationId, user.id);
@@ -520,6 +555,232 @@ export class IdentityMappingService {
       });
     }
     if (dropped.length || wanted.size) this.membershipCache.invalidateInternalUserId(userId);
+  }
+
+  private async syncExtraRoles(
+    provider: IdentityProvider,
+    user: { id: string; email: string },
+    claimGroups: ReadonlySet<string>
+  ): Promise<void> {
+    const inOrg = provider.organizationId ? { organizationId: provider.organizationId } : {};
+    const rules = await this.prisma.idpExtraRoleRule.findMany({
+      where: { providerId: provider.id, ...inOrg },
+      select: { organizationId: true, value: true, role: true }
+    });
+    const managed = await this.prisma.organizationMemberExtraRole.findMany({
+      where: { managedByProviderId: provider.id, member: { userId: user.id, ...inOrg } },
+      select: { member: { select: { organizationId: true } } }
+    });
+    const orgIds = [
+      ...new Set([
+        ...rules.map((r) => r.organizationId),
+        ...managed.map((m) => m.member.organizationId)
+      ])
+    ];
+    if (orgIds.length === 0) return;
+    const directory = await this.directoryGroups(user.id, orgIds);
+    for (const organizationId of orgIds) {
+      const groups = new Set([...claimGroups, ...(directory.get(organizationId) ?? [])]);
+      const granted = grantedExtraRoles(rules, organizationId, groups);
+      await this.setManagedExtraRoles(provider, user, organizationId, {
+        grant: granted,
+        drop: new Set(EXTRA_ROLES.filter((role) => !granted.has(role)))
+      });
+    }
+  }
+
+  private async syncDirectoryExtraRoles(
+    organizationId: string,
+    changes: DirectoryChange[]
+  ): Promise<void> {
+    const rules = await this.prisma.idpExtraRoleRule.findMany({
+      where: { organizationId },
+      select: { organizationId: true, value: true, role: true, provider: true }
+    });
+    if (rules.length === 0) return;
+    const { provider } = rules[0];
+    if (provider.organizationId && provider.organizationId !== organizationId) return;
+    for (const change of changes) {
+      const before = grantedExtraRoles(rules, organizationId, change.before);
+      const after = grantedExtraRoles(rules, organizationId, change.after);
+      if (before.size === 0 && after.size === 0) continue;
+      const user = await this.prisma.user.findUnique({
+        where: { id: change.userId },
+        select: { id: true, email: true }
+      });
+      if (!user) continue;
+      await this.setManagedExtraRoles(provider, user, organizationId, {
+        grant: after,
+        drop: new Set([...before].filter((role) => !after.has(role)))
+      });
+    }
+  }
+
+  private async setManagedExtraRoles(
+    provider: IdentityProvider,
+    user: { id: string; email: string },
+    organizationId: string,
+    change: { grant: ReadonlySet<ExtraRole>; drop: ReadonlySet<ExtraRole> }
+  ): Promise<void> {
+    const member = await this.prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId, userId: user.id } },
+      select: {
+        id: true,
+        role: true,
+        status: true,
+        extraRoles: { select: { id: true, role: true, managedByProviderId: true } }
+      }
+    });
+    if (!member) return;
+    const eligible = member.status === 'active' && member.role === OrganizationRole.member;
+    const held = new Set(member.extraRoles.map((r) => r.role));
+    const added = eligible ? [...change.grant].filter((role) => !held.has(role)) : [];
+    const removed = member.extraRoles.filter(
+      (r) =>
+        r.managedByProviderId === provider.id &&
+        (!eligible || !isExtraRole(r.role) || change.drop.has(r.role))
+    );
+    if (added.length === 0 && removed.length === 0) return;
+
+    await this.prisma.$transaction([
+      this.prisma.organizationMemberExtraRole.deleteMany({
+        where: { id: { in: removed.map((r) => r.id) } }
+      }),
+      this.prisma.organizationMemberExtraRole.createMany({
+        data: added.map((role) => ({
+          memberId: member.id,
+          role,
+          managedByProviderId: provider.id
+        })),
+        skipDuplicates: true
+      })
+    ]);
+    if (removed.length > 0) this.membershipCache.revoked(organizationId, user.id);
+    else this.membershipCache.invalidateInternalUserId(user.id);
+    void this.audit.log({
+      action: 'org.member.extra_roles_changed',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      organizationId,
+      targetType: 'user',
+      targetId: user.id,
+      targetLabel: user.email,
+      metadata: { added, removed: removed.map((r) => r.role), provider_id: provider.id }
+    });
+  }
+
+  async listExtraRoleRules(provider: IdentityProvider) {
+    const rules = await this.prisma.idpExtraRoleRule.findMany({
+      where: { providerId: provider.id },
+      orderBy: [{ organizationId: 'asc' }, { value: 'asc' }, { role: 'asc' }],
+      select: { id: true, value: true, role: true }
+    });
+    return { rules };
+  }
+
+  async replaceExtraRoleRules(
+    provider: IdentityProvider,
+    organizationId: string,
+    input: { rules: Array<{ value: string; role: string }> },
+    actor: Actor
+  ) {
+    if (provider.protocol !== SsoProtocol.oidc && provider.protocol !== SsoProtocol.saml) {
+      throw new BadRequestException('Group rules need an OIDC or SAML provider');
+    }
+    if (!Array.isArray(input?.rules)) throw new BadRequestException('rules must be a list');
+    if (input.rules.length > MAX_RULES_PER_ORG) {
+      throw new BadRequestException(`At most ${MAX_RULES_PER_ORG} rules per provider`);
+    }
+
+    const wanted = new Map<string, { value: string; role: ExtraRole }>();
+    for (const r of input.rules) {
+      if (!isExtraRole(r?.role)) {
+        throw new BadRequestException(`Role must be one of: ${EXTRA_ROLES.join(', ')}`);
+      }
+      let value: string;
+      try {
+        value = ruleValue(r.value);
+      } catch (err) {
+        if (err instanceof RuleValueError) throw new BadRequestException(err.message);
+        throw err;
+      }
+      const key = `${r.role}\u0000${value}`;
+      if (wanted.has(key)) throw new BadRequestException(`Duplicate rule for "${value}"`);
+      wanted.set(key, { value, role: r.role });
+    }
+    if (wanted.size > 0) {
+      const clash = await this.prisma.idpExtraRoleRule.findFirst({
+        where: { organizationId, providerId: { not: provider.id } },
+        select: { id: true }
+      });
+      if (clash) {
+        throw new ConflictException(
+          'Another identity provider already has role rules for this organization'
+        );
+      }
+    }
+
+    const existing = await this.prisma.idpExtraRoleRule.findMany({
+      where: { providerId: provider.id, organizationId }
+    });
+    const existingKeys = new Set(existing.map((r) => `${r.role}\u0000${r.value}`));
+    const added = [...wanted].filter(([key]) => !existingKeys.has(key)).map(([, rule]) => rule);
+    const removed = existing.filter((r) => !wanted.has(`${r.role}\u0000${r.value}`));
+
+    await this.prisma.$transaction([
+      this.prisma.idpExtraRoleRule.deleteMany({ where: { id: { in: removed.map((r) => r.id) } } }),
+      this.prisma.idpExtraRoleRule.createMany({
+        data: added.map((rule) => ({
+          ...rule,
+          providerId: provider.id,
+          organizationId,
+          createdBy: actor.userId
+        }))
+      })
+    ]);
+    const revoked = await this.revokeManagedExtraRoles(provider, organizationId, [
+      ...new Set(removed.map((r) => r.role))
+    ]);
+    const label = (r: { role: string; value: string }) => `${r.role}:${r.value}`.slice(0, 120);
+    void this.audit.log({
+      action: 'sso.extra_role_rules.updated',
+      actorUserId: actor.userId,
+      actorEmail: actor.email,
+      organizationId,
+      targetType: 'identity_provider',
+      targetId: provider.id,
+      targetLabel: provider.name,
+      metadata: {
+        added: added.slice(0, AUDIT_LIST_LIMIT).map(label),
+        removed: removed.slice(0, AUDIT_LIST_LIMIT).map(label),
+        total: wanted.size,
+        revoked_members: revoked
+      }
+    });
+    return this.listExtraRoleRules(provider);
+  }
+
+  private async revokeManagedExtraRoles(
+    provider: IdentityProvider,
+    organizationId: string,
+    roles: string[]
+  ): Promise<number> {
+    if (roles.length === 0) return 0;
+    const where = {
+      managedByProviderId: provider.id,
+      role: { in: roles },
+      member: { organizationId }
+    };
+    const grants = await this.prisma.organizationMemberExtraRole.findMany({
+      where,
+      select: { member: { select: { userId: true } } }
+    });
+    if (grants.length === 0) return 0;
+    await this.prisma.organizationMemberExtraRole.deleteMany({ where });
+    const userIds = [...new Set(grants.map((g) => g.member.userId))];
+    await this.sessions.revokeSignInSessions({ authMethods: ['sso'], userIds });
+    for (const userId of userIds) this.membershipCache.revoked(organizationId, userId);
+    return userIds.length;
   }
 
   async listProjectRules(provider: IdentityProvider) {

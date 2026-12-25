@@ -14,6 +14,7 @@ import {
 import { Auth, RequireScope } from '../auth/decorators';
 import { Idempotent } from '../idempotency/idempotency.interceptor';
 import { DatabaseRecoveryService, type RestoreRequest } from './database-recovery.service';
+import { ResourceMoveService } from './resource-move.service';
 import { StripOperationSecretsInterceptor } from './strip-operation-secrets.interceptor';
 
 function who(req: any) {
@@ -30,7 +31,10 @@ function who(req: any) {
 @UseInterceptors(StripOperationSecretsInterceptor)
 @Controller()
 export class DatabaseRecoveryController {
-  constructor(private readonly recovery: DatabaseRecoveryService) {}
+  constructor(
+    private readonly recovery: DatabaseRecoveryService,
+    private readonly resourceMove: ResourceMoveService
+  ) {}
 
   @Get('database-versions')
   versions() {
@@ -245,5 +249,45 @@ export class DatabaseRecoveryController {
   @Delete('databases/:id/users/:name')
   deleteRole(@Param('id') id: string, @Param('name') name: string, @Request() req) {
     return this.recovery.deleteRole(id, name, req.user.sub, who(req));
+  }
+
+  @Get('databases/:id/move/preview')
+  previewMove(
+    @Param('id') id: string,
+    @Query('destinationProjectId') destinationProjectId: string,
+    @Query('destinationEnvironmentId') destinationEnvironmentId: string,
+    @Query('name') name: string,
+    @Request() req
+  ) {
+    return this.resourceMove.previewDatabaseMove(
+      id,
+      { destinationProjectId, destinationEnvironmentId, name },
+      req.user.sub,
+      who(req)
+    );
+  }
+
+  @Post('databases/:id/move')
+  @Idempotent()
+  moveDatabase(
+    @Param('id') id: string,
+    @Body()
+    body: {
+      destinationProjectId?: string;
+      destinationEnvironmentId?: string;
+      name?: string;
+    },
+    @Request() req
+  ) {
+    return this.resourceMove.moveDatabase(
+      id,
+      {
+        destinationProjectId: body?.destinationProjectId ?? '',
+        destinationEnvironmentId: body?.destinationEnvironmentId,
+        name: body?.name
+      },
+      req.user.sub,
+      who(req)
+    );
   }
 }

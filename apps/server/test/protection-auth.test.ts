@@ -48,7 +48,9 @@ function buildService(row: Record<string, unknown> | null) {
   svc.prisma = {
     ingress: { findMany: async () => (row ? [row] : []), findUnique: async () => row }
   };
-  svc.authz = { resolveProjectAccess: async () => ({ canView: true }) };
+  svc.authz = {
+    resolveProjectAccess: async () => ({ permissions: new Set(['project.app.open']) })
+  };
   return svc as ProtectionService;
 }
 
@@ -293,7 +295,9 @@ test('checkUserAccess follows project access and denies when the ingress is gone
   assert.equal(await allowed.checkUserAccess(ING, 'u1'), true);
 
   const denied = buildService({ projectId: 'p1', project: { organizationId: 'o1' } });
-  (denied as any).authz = { resolveProjectAccess: async () => ({ canView: false }) };
+  (denied as any).authz = {
+    resolveProjectAccess: async () => ({ permissions: new Set(['project.view']) })
+  };
   assert.equal(await denied.checkUserAccess(ING, 'u1'), false);
 
   const noAccess = buildService({ projectId: 'p1', project: { organizationId: 'o1' } });

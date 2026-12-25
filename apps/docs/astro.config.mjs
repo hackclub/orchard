@@ -352,6 +352,7 @@ export default defineConfig({
               items: [
                 { label: 'Architecture', slug: 'operate/architecture' },
                 { label: 'Nodes and pools', slug: 'operate/nodes' },
+                { label: 'Multiple clusters', slug: 'operate/multiple-clusters' },
                 { label: 'GPUs and devices', slug: 'operate/devices' },
                 { label: 'Upgrades', slug: 'operate/upgrades' },
                 { label: 'Free disk space', slug: 'operate/disk-space' },
@@ -369,6 +370,7 @@ export default defineConfig({
                 { label: 'Cluster settings to review', slug: 'operate/cluster-settings' },
                 { label: 'Bot protection', slug: 'operate/bot-protection' },
                 { label: 'Rate limits and client addresses', slug: 'operate/client-addresses' },
+                { label: 'Lock apps to Cloudflare or Vercel', slug: 'operate/edge-protection' },
                 { label: 'Image scanning', slug: 'operate/image-scanning' },
                 { label: 'Check isolation', slug: 'operate/doctor' }
               ]

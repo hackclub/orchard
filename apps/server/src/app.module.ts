@@ -32,6 +32,7 @@ import { ComposeStacksModule } from './compose-stacks/compose-stacks.module';
 import { SsoModule } from './sso/sso.module';
 import { ScimModule } from './scim/scim.module';
 import { NodesModule } from './nodes/nodes.module';
+import { ClustersModule } from './clusters/clusters.module';
 import { InstanceSettingsModule } from './instance-settings/instance-settings.module';
 import { InstanceConfigModule } from './instance-config/instance-config.module';
 import { InstanceNetworkModule } from './instance-network/instance-network.module';
@@ -56,6 +57,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { JobsModule } from './jobs/jobs.module';
 import { CoordinationModule } from './coordination/coordination.module';
 import { EngineModule } from './engine/engine.module';
+import { EdgeModule } from './edge/edge.module';
 import { ApplyModule } from './apply/apply.module';
 import { GraftsModule } from './grafts/grafts.module';
 import { GraftDoorsModule } from './grafts/grafts-doors.module';
@@ -99,6 +101,7 @@ import { graftImports } from './grafts/boot';
     SsoModule,
     ScimModule,
     NodesModule,
+    ClustersModule,
     QuotasModule,
     TailscaleModule,
     EventsModule,
@@ -118,6 +121,7 @@ import { graftImports } from './grafts/boot';
     NotificationsModule,
     JobsModule,
     EngineModule,
+    EdgeModule,
     GraftsModule,
     GraftDoorsModule
   ],

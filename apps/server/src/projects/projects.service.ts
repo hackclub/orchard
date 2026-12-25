@@ -1,6 +1,6 @@
 import { maxVolumeBytes, maxVolumeSize } from '../kubernetes/pvc-limits';
 import { assertOrgCanCreate } from '../quotas/org-limits';
-import { randomBytes } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import {
   Injectable,
   NotFoundException,
@@ -32,10 +32,16 @@ import { SecretCryptoService } from '../crypto/secret-crypto.service';
 import { MembershipCacheService } from '../auth/membership-cache.service';
 import { SessionsService } from '../auth/sessions.service';
 import { AuthorizationService } from '../auth/authorization.service';
+import {
+  effectiveExtraRoles,
+  everyProjectPermissions,
+  projectRolePermissions
+} from '../auth/permissions';
 import { AuditService } from '../audit/audit.service';
 import { ProjectAccessService } from './project-access.service';
 import { EnvironmentsService } from './environments.service';
 import { NamespaceTeardownService } from './namespace-teardown.service';
+import { assertClustersReachableForDelete, namespaceClusters } from './namespace-delete-guard';
 import { DeploymentsService } from './deployments.service';
 import {
   formatSlug,
@@ -51,6 +57,13 @@ import { deriveDbTuning } from '../kubernetes/db-tuning';
 import { requestAuthStorage } from '../auth/request-context';
 import type { UploadOwner } from '../organizations/upload-references';
 import { accountEmail } from '../users/account-scope';
+import { ClusterRegistryService } from '../kubernetes/cluster-registry.service';
+import { OrgEventsService } from '../events/org-events.service';
+import {
+  assertNamespaceCluster,
+  assertOrgStillOn,
+  placeNamespaceForOrg
+} from '../clusters/cluster-placement';
 
 const MAX_NAMESPACE_ATTEMPTS = 20;
 
@@ -83,7 +96,9 @@ export class ProjectsService {
     private readonly deployments: DeploymentsService,
     private readonly environments: EnvironmentsService,
     private readonly teardown: NamespaceTeardownService,
-    private readonly crypto: SecretCryptoService
+    private readonly crypto: SecretCryptoService,
+    private readonly registry: ClusterRegistryService,
+    private readonly orgEvents: OrgEventsService
   ) {}
 
   private scrubCreatorForViewer<C extends { email?: string | null }>(creator: C | null): C | null {
@@ -297,6 +312,7 @@ export class ProjectsService {
       suffixCounter += 1;
       slug = `${baseSlug}-${suffixCounter}`;
     }
+    const clusterId = await placeNamespaceForOrg(this.registry, organizationId);
     const namespace = await this.freshNamespace([organization.slug, slug]);
 
     const adminRole = await this.prisma.role.findFirst({ where: { name: 'admin' } });
@@ -307,57 +323,81 @@ export class ProjectsService {
       );
     }
 
-    const namespaceResult = await this.k8sNamespace.createNamespace(namespace, namespace);
+    const environmentId = randomUUID();
+    const namespaceResult = await this.k8sNamespace.createNamespace(
+      namespace,
+      namespace,
+      {},
+      { clusterId, organizationId, environmentId }
+    );
 
     if (!namespaceResult.created) {
       throw new BadRequestException('Kubernetes namespace already exists');
     }
 
-    const project = await this.prisma.project.create({
-      data: {
-        organizationId,
-        name,
-        slug,
-        description: data.description?.trim() || null,
-        repositoryUrl: ProjectsService.normalizeRepositoryUrl(data.repositoryUrl),
-        icon: data.icon?.trim() || null,
-        backgroundImage: data.backgroundImage?.trim() || null,
-        namespace,
-        createdBy: user.id,
-        ownerId: user.id,
-        members: {
-          create: {
-            userId: user.id,
-            roleId: adminRole.id,
-            addedBy: user.id
+    let project;
+    try {
+      project = await this.prisma.$transaction(async (tx) => {
+        assertNamespaceCluster(namespaceResult.clusterId, clusterId);
+        await assertOrgStillOn(tx, organizationId, namespaceResult.clusterId);
+        return tx.project.create({
+          data: {
+            organizationId,
+            name,
+            slug,
+            description: data.description?.trim() || null,
+            repositoryUrl: ProjectsService.normalizeRepositoryUrl(data.repositoryUrl),
+            icon: data.icon?.trim() || null,
+            backgroundImage: data.backgroundImage?.trim() || null,
+            namespace,
+            createdBy: user.id,
+            ownerId: user.id,
+            members: {
+              create: {
+                userId: user.id,
+                roleId: adminRole.id,
+                addedBy: user.id
+              }
+            },
+            environments: {
+              create: {
+                id: environmentId,
+                name: 'Production',
+                slug: 'production',
+                namespace,
+                clusterId: namespaceResult.clusterId,
+                isDefault: true,
+                isProduction: true
+              }
+            }
+          },
+          include: {
+            organization: true,
+            creator: {
+              select: {
+                id: true,
+                email: true,
+                username: true,
+                firstName: true,
+                lastName: true
+              }
+            },
+            _count: {
+              select: {
+                deployments: true
+              }
+            }
           }
-        }
-      },
-      include: {
-        organization: true,
-        creator: {
-          select: {
-            id: true,
-            email: true,
-            username: true,
-            firstName: true,
-            lastName: true
-          }
-        },
-        _count: {
-          select: {
-            deployments: true
-          }
-        }
-      }
-    });
-
-    // Create the default production environment. It reuses the namespace we
-    // just provisioned (no second k8s namespace) so the project's resources
-    // land in it directly.
-    await this.environments.ensureDefaultEnvironment(project.id).catch((err) => {
-      console.error('[Projects] default environment creation failed:', err);
-    });
+        });
+      });
+    } catch (err) {
+      this.registry.remember(namespace, namespaceResult.clusterId);
+      await this.k8sNamespace.deleteNamespace(namespace).catch(() => {});
+      this.registry.forget(namespace);
+      throw err;
+    }
+    this.registry.remember(namespace, clusterId);
+    this.orgEvents.emit({ organizationId, type: 'project.changed', id: project.id });
 
     // Push the effective ResourceQuota/LimitRange to the new namespace.
     await this.quotasService.applyProjectQuota(project.id).catch((err) => {
@@ -604,7 +644,10 @@ export class ProjectsService {
 
     const project = await this.prisma.project.findUnique({
       where: { id: projectId },
-      include: { organization: true, environments: { select: { namespace: true } } }
+      include: {
+        organization: true,
+        environments: { select: { namespace: true, clusterId: true } }
+      }
     });
 
     if (!project) {
@@ -622,10 +665,30 @@ export class ProjectsService {
   ) {
     const project = await this.prisma.project.findUnique({
       where: { id: projectId },
-      include: { organization: true, environments: { select: { namespace: true } } }
+      include: {
+        organization: true,
+        environments: { select: { namespace: true, clusterId: true } }
+      }
     });
     if (!project) return null;
     return this.destroyProject(project, null, cause);
+  }
+
+  async deleteProjectForOrganizationDelete(projectId: string, actorUserId: string | null) {
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      include: {
+        organization: true,
+        environments: { select: { namespace: true, clusterId: true } }
+      }
+    });
+    if (!project) return null;
+    return this.destroyProject(
+      project,
+      actorUserId ? { userId: actorUserId } : null,
+      { reason: 'organization.deleted' },
+      true
+    );
   }
 
   private async destroyProject(
@@ -635,12 +698,22 @@ export class ProjectsService {
       slug: string;
       namespace: string;
       organizationId: string;
-      environments: { namespace: string }[];
+      environments: { namespace: string; clusterId: string }[];
     },
     actor: { userId: string; email?: string } | null,
-    cause: Record<string, unknown>
+    cause: Record<string, unknown>,
+    keepData = actor === null
   ) {
     const projectId = project.id;
+    const namespaces = new Set<string>([
+      project.namespace,
+      ...project.environments.map((env) => env.namespace)
+    ]);
+    assertClustersReachableForDelete(
+      this.registry,
+      await namespaceClusters(this.registry, namespaces, project.environments),
+      `the ${project.name} project`
+    );
 
     // Capture guests on this project who'll be orphaned by its deletion so we
     // can drop their OrganizationMember rows below. Spec: a guest with zero
@@ -665,22 +738,22 @@ export class ProjectsService {
       namespace: project.namespace,
       reason: 'project.deleted',
       actor: actor ?? { userId: undefined },
-      keepData: actor === null
+      keepData
     });
 
-    const namespaces = new Set<string>([
-      project.namespace,
-      ...project.environments.map((env) => env.namespace)
-    ]);
     for (const namespace of namespaces) {
-      if (namespace === project.namespace) {
-        await this.k8sNamespace.deleteNamespace(namespace);
-        continue;
+      if (namespace !== project.namespace) {
+        await this.tailscaleService.cleanupNamespace(namespace).catch(() => {});
       }
-      await this.tailscaleService.cleanupNamespace(namespace).catch(() => {});
-      await this.k8sNamespace
-        .deleteNamespace(namespace)
-        .catch((e) => console.error(`[Projects] deleteNamespace(${namespace}) failed:`, e));
+      try {
+        await this.k8sNamespace.deleteNamespace(namespace);
+      } catch (e) {
+        console.error(
+          `[Projects] deleteNamespace(${namespace}) failed, keeping project ${projectId}:`,
+          e
+        );
+        throw e;
+      }
     }
 
     // Atomically delete the project and orphan-clean any affected guests.
@@ -689,6 +762,15 @@ export class ProjectsService {
     // that was just legitimately attached elsewhere.
     const droppedGuests: string[] = [];
     await this.prisma.$transaction(async (tx) => {
+      const added = await tx.environment.findFirst({
+        where: { projectId, namespace: { notIn: [...namespaces] } },
+        select: { name: true }
+      });
+      if (added) {
+        throw new ConflictException(
+          `The ${added.name} environment was created while this project was being deleted. Try deleting it again.`
+        );
+      }
       await tx.project.deleteMany({ where: { id: projectId } });
 
       for (const g of guestsOnProject) {
@@ -920,6 +1002,7 @@ export class ProjectsService {
         canEdit: access.canEdit,
         canManageMembers: access.canManageMembers,
         canDelete: access.canDelete,
+        permissions: [...access.permissions],
         canTransferOwnership: this.authz.canTransferProjectOwnership(
           access,
           project.ownerId,
@@ -2157,6 +2240,7 @@ export class ProjectsService {
         canEdit: access.canEdit,
         canManageMembers: access.canManageMembers,
         canDelete: access.canDelete,
+        permissions: [...access.permissions],
         canTransferOwnership: this.authz.canTransferProjectOwnership(
           access,
           project.ownerId,
@@ -2216,10 +2300,13 @@ export class ProjectsService {
     // so 2N round-trips for N projects. Superadmin still short-circuits to
     // canEdit=true.
     const isSuperAdmin = await this.authz.isUnrestrictedSuperAdmin(userId);
-    const orgRoleByOrgId = new Map<string, string>();
+    const editsEveryProject = new Set<string>();
     if (!isSuperAdmin) {
       const memberships = await this.membershipCache.getMemberships(userId);
-      for (const m of memberships) orgRoleByOrgId.set(m.organizationId, m.role);
+      for (const m of memberships) {
+        const granted = everyProjectPermissions(m.role, effectiveExtraRoles(m.role, m.extraRoles));
+        if (granted.has('project.edit')) editsEveryProject.add(m.organizationId);
+      }
     }
 
     const projectIds = projects.map((p) => p.id);
@@ -2234,18 +2321,11 @@ export class ProjectsService {
     }
 
     return projects.map((p) => {
-      let canEdit: boolean;
-      if (isSuperAdmin) {
-        canEdit = true;
-      } else {
-        const orgRole = orgRoleByOrgId.get(p.organization.id);
-        if (orgRole === 'owner' || orgRole === 'admin') {
-          canEdit = true;
-        } else {
-          const projRole = projectMembersByProjectId.get(p.id);
-          canEdit = projRole === 'admin' || projRole === 'member';
-        }
-      }
+      const projectRole = projectMembersByProjectId.get(p.id);
+      const canEdit =
+        isSuperAdmin ||
+        editsEveryProject.has(p.organization.id) ||
+        (projectRole !== undefined && projectRolePermissions(projectRole).includes('project.edit'));
       if (opts.members === false) return { ...p, icon: p.icon ?? null, canEdit };
       const members = canEdit ? p.members : this.scrubMembersForViewer(p.members as any);
       return { ...p, members, icon: p.icon ?? null, canEdit };

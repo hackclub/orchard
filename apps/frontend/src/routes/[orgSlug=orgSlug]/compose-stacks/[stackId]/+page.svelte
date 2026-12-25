@@ -6,6 +6,7 @@
 	import {
 		Ellipsis,
 		ExternalLink,
+		FolderInput,
 		GitBranch,
 		GitCommitHorizontal,
 		Github,
@@ -15,6 +16,7 @@
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
+	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
@@ -70,6 +72,7 @@
 	let deleting = $state(false);
 	let renaming = $state(false);
 	let renameOpen = $state(false);
+	let showMoveModal = $state(false);
 	let deleteOpen = $state(false);
 	let autoDeploy = $state(false);
 	let savingAutoDeploy = $state(false);
@@ -281,6 +284,9 @@
 					<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
 				{/snippet}
 				<MenuItem icon={Pencil} onclick={() => (renameOpen = true)}>Rename</MenuItem>
+				<MenuItem icon={FolderInput} onclick={() => (showMoveModal = true)}
+					>Move to project</MenuItem
+				>
 				<MenuSeparator />
 				<MenuItem icon={Trash2} danger disabled={deleting} onclick={() => (deleteOpen = true)}
 					>Delete stack</MenuItem
@@ -365,6 +371,23 @@
 		saving={renaming}
 		onSave={rename}
 	/>
+	{#if ($selectedOrganization?.id ?? project?.organizationId) && stack.projectId}
+		<MoveResourceModal
+			bind:open={showMoveModal}
+			resourceType="compose_stack"
+			resourceId={stack.id}
+			resourceName={stack.name}
+			organizationId={$selectedOrganization?.id ?? project.organizationId}
+			currentProjectId={stack.projectId}
+			currentEnvironmentId={stack.environmentId ?? null}
+			onmoved={(moved) => {
+				toasts.success(
+					`Moved ${moved?.name ?? stack.name} to ${moved?.projectSlug ?? 'destination project'}`
+				);
+				void fetchStack();
+			}}
+		/>
+	{/if}
 {:else if loadError}
 	<Page title="Compose stack">
 		<EmptyState title="This stack didn't load" description={loadError}>

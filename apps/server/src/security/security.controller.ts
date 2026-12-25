@@ -41,7 +41,10 @@ export class SecurityController {
     }
     const range = parseRange(start, end, 24 * 60 * 60 * 1000);
     try {
-      return await this.attacks.report(id, { ...range, canEdit: !!access.canEdit });
+      return await this.attacks.report(id, {
+        ...range,
+        showSources: access.permissions.has('project.security.read')
+      });
     } catch (err) {
       if (err instanceof LogsStoreError) throw new ServiceUnavailableException(err.message);
       throw err;
@@ -61,14 +64,14 @@ export class SecurityController {
   @Get(':id/security')
   async report(@Param('id') id: string, @Request() req) {
     const { access } = await this.access.assertDeploymentView(id, req.user.sub, this.userData(req));
-    return this.security.report(id, !!access.canEdit);
+    return this.security.report(id, access.permissions.has('project.security.scan'));
   }
 
   @Throttle({ default: { ttl: 60_000, limit: 6 } })
   @Post(':id/security/scan')
   async scan(@Param('id') id: string, @Request() req) {
     const { access } = await this.access.assertDeploymentView(id, req.user.sub, this.userData(req));
-    if (!access.canEdit) {
+    if (!access.permissions.has('project.security.scan')) {
       throw new ForbiddenException("Your role doesn't allow you to scan this app");
     }
     try {

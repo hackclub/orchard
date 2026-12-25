@@ -51,6 +51,7 @@ model User {
   projectInvitations         ProjectInvitation[]           @relation("ProjectInvitedBy")
   receivedProjectInvitations ProjectInvitation[]           @relation("ProjectInvitedUser")
   addedProjectMembers        ProjectMember[]               @relation("ProjectMemberAdder")
+  addedExtraRoles            OrganizationMemberExtraRole[] @relation("OrganizationMemberExtraRoleAdder")
   sentProjectTransfers       ProjectTransferRequest[]      @relation("ProjectTransferFrom")
   receivedProjectTransfers   ProjectTransferRequest[]      @relation("ProjectTransferTo")
   createdDeployments         Deployment[]                  @relation("DeploymentCreator")
@@ -326,6 +327,8 @@ model Organization {
   // same quotaGroupId mirror caps and aggregate usage when admission-checking.
   quotaGroupId String? @map("quota_group_id") @db.Uuid
 
+  clusterId String @default("home") @map("cluster_id") @db.VarChar(24)
+
   creator              User?                     @relation("OrganizationCreator", fields: [createdBy], references: [id], onDelete: SetNull)
   members              OrganizationMember[]
   invitations          OrganizationInvitation[]
@@ -336,6 +339,7 @@ model Organization {
   accountLinks         AccountLink[]
   sessionGrants        SessionOrgGrant[]
   idpProjectRules      IdpProjectRule[]
+  idpExtraRoleRules    IdpExtraRoleRule[]
   idpGroupRules        IdpGroupRule[]
   idpAutoCreateRule    IdpAutoCreateRule?
   domains              OrgDomain[]
@@ -349,8 +353,10 @@ model Organization {
   notificationEvents   NotificationEvent[]
   metricAlertRules     MetricAlertRule[]
   statusPages          StatusPage[]
+  cluster              Cluster                   @relation(fields: [clusterId], references: [id], onDelete: Restrict)
 
   @@index([quotaGroupId], map: "idx_organizations_quota_group")
+  @@index([clusterId], map: "idx_organizations_cluster")
   @@map("organizations")
 }
 
@@ -426,9 +432,10 @@ model OrganizationMember {
   disabledReason String?       @map("disabled_reason") @db.VarChar(255)
   source         MemberSource?
 
-  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  managedByProvider IdentityProvider? @relation(fields: [managedByProviderId], references: [id], onDelete: SetNull)
+  organization      Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user              User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  managedByProvider IdentityProvider?             @relation(fields: [managedByProviderId], references: [id], onDelete: SetNull)
+  extraRoles        OrganizationMemberExtraRole[]
 
   @@unique([organizationId, userId])
   @@index([managedByProviderId], map: "idx_organization_members_managed_by")
@@ -436,6 +443,24 @@ model OrganizationMember {
   @@index([userId], map: "idx_organization_members_user")
   @@index([organizationId, scimExternalId], map: "idx_organization_members_scim_external")
   @@map("organization_members")
+}
+
+model OrganizationMemberExtraRole {
+  id       String   @id @default(uuid()) @db.Uuid
+  memberId String   @map("member_id") @db.Uuid
+  role     String   @db.VarChar(50)
+  addedAt  DateTime @default(now()) @map("added_at") @db.Timestamp(6)
+  addedBy  String?  @map("added_by") @db.Uuid
+
+  managedByProviderId String? @map("managed_by_provider_id") @db.Uuid
+
+  member            OrganizationMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  adder             User?              @relation("OrganizationMemberExtraRoleAdder", fields: [addedBy], references: [id], onDelete: SetNull)
+  managedByProvider IdentityProvider?  @relation(fields: [managedByProviderId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, role])
+  @@index([managedByProviderId], map: "idx_organization_member_extra_roles_managed_by")
+  @@map("organization_member_extra_roles")
 }
 
 model OrganizationInvitation {
@@ -464,7 +489,7 @@ model OrganizationInvitation {
   project      Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectRole  Role?        @relation(fields: [projectRoleId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, email])
+  @@unique([organizationId, email, projectId])
   @@index([organizationId], map: "idx_organization_invitations_org")
   @@index([email], map: "idx_organization_invitations_email")
   @@index([token], map: "idx_organization_invitations_token")
@@ -514,6 +539,23 @@ model SessionOrgGrant {
   @@id([sessionId, organizationId])
   @@index([expiresAt], map: "idx_session_org_grants_expires")
   @@map("session_org_grants")
+}
+
+model IdpExtraRoleRule {
+  id             String   @id @default(uuid()) @db.Uuid
+  providerId     String   @map("provider_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  value          String   @db.VarChar(256)
+  role           String   @db.VarChar(50)
+  createdBy      String?  @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  provider     IdentityProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, organizationId, value, role])
+  @@index([organizationId], map: "idx_idp_extra_role_rules_org")
+  @@map("idp_extra_role_rules")
 }
 
 model IdpProjectRule {
@@ -624,6 +666,7 @@ model Environment {
   // production environment this equals the project's original namespace
   // (zero-churn retrofit); new environments get a suffixed namespace.
   namespace        String   @unique @db.VarChar(100)
+  clusterId        String   @default("home") @map("cluster_id") @db.VarChar(24)
   isDefault        Boolean  @default(false) @map("is_default")
   isProduction     Boolean  @default(false) @map("is_production")
   // Per-env caps override the project's share (null = inherit project → org).
@@ -641,9 +684,11 @@ model Environment {
   jobs          Job[]
   sharedVars    EnvironmentSharedVar[]
   composeStacks ComposeStack[]
+  cluster       Cluster                @relation(fields: [clusterId], references: [id], onDelete: Restrict)
 
   @@unique([projectId, slug])
   @@index([projectId], map: "idx_environments_project")
+  @@index([clusterId], map: "idx_environments_cluster")
   @@map("environments")
 }
 
@@ -926,6 +971,7 @@ model Deployment {
   resourceBindings  ResourceBinding[]
   clusterEvents     ClusterEvent[]
   gitConnection     GitConnection?           @relation(fields: [gitConnectionId], references: [id], onDelete: SetNull)
+  edgeSettings      EdgeSettings?
 
   @@unique([environmentId, name])
   @@index([projectId], map: "idx_deployments_project")
@@ -1278,6 +1324,7 @@ model DatabaseCrashState {
 
 model K8sObject {
   uid             String   @id @db.VarChar(64)
+  clusterId       String   @default("home") @map("cluster_id") @db.VarChar(24)
   apiVersion      String   @map("api_version") @db.VarChar(100)
   kind            String   @db.VarChar(60)
   namespace       String   @db.VarChar(100)
@@ -1289,15 +1336,16 @@ model K8sObject {
   // that failed is retried instead of being hidden behind a manifest that is
   // already up to date.
   derivedVersion  String?  @map("derived_version") @db.VarChar(30)
-  shard           String   @db.VarChar(40)
+  shard           String   @db.VarChar(64)
   manifest        Json     @db.JsonB
   deploymentId    String?  @map("deployment_id") @db.Uuid
   projectId       String?  @map("project_id") @db.Uuid
   databaseId      String?  @map("database_id") @db.Uuid
   jobId           String?  @map("job_id") @db.Uuid
   syncedAt        DateTime @updatedAt @map("synced_at") @db.Timestamp(6)
+  cluster         Cluster  @relation(fields: [clusterId], references: [id], onDelete: Cascade)
 
-  @@unique([kind, namespace, name, apiVersion])
+  @@unique([clusterId, kind, namespace, name, apiVersion])
   @@index([shard], map: "idx_k8s_objects_shard")
   @@index([kind, namespace], map: "idx_k8s_objects_kind_namespace")
   @@index([deploymentId], map: "idx_k8s_objects_deployment")
@@ -1308,7 +1356,7 @@ model K8sObject {
 
 model K8sObjectTombstone {
   uid      String   @id @db.VarChar(64)
-  shard    String   @db.VarChar(40)
+  shard    String   @db.VarChar(64)
   kind     String   @db.VarChar(60)
   manifest Json     @db.JsonB
   buriedAt DateTime @default(now()) @map("buried_at") @db.Timestamp(6)
@@ -1318,7 +1366,7 @@ model K8sObjectTombstone {
 }
 
 model K8sMirrorHeartbeat {
-  shard             String    @id @db.VarChar(40)
+  shard             String    @id @db.VarChar(64)
   holder            String?   @db.VarChar(120)
   lastListAt        DateTime? @map("last_list_at") @db.Timestamp(6)
   lastEventAt       DateTime? @map("last_event_at") @db.Timestamp(6)
@@ -1407,6 +1455,7 @@ model K8sWorkload {
 model K8sApplyItem {
   id            String    @id @default(uuid()) @db.Uuid
   dedupeKey     String    @unique @map("dedupe_key") @db.VarChar(300)
+  clusterId     String?   @map("cluster_id") @db.VarChar(24)
   opType        String    @map("op_type") @db.VarChar(40)
   manifest      Json?     @db.JsonB
   generation    Int       @default(1)
@@ -1421,6 +1470,7 @@ model K8sApplyItem {
   requestedById String?   @map("requested_by_id") @db.Uuid
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+  cluster       Cluster?  @relation(fields: [clusterId], references: [id], onDelete: Cascade)
 
   @@index([status, notBefore], map: "idx_k8s_apply_queue_status_not_before")
   @@index([deploymentId], map: "idx_k8s_apply_queue_deployment")
@@ -1497,6 +1547,7 @@ model Ingress {
   deployment       Deployment?       @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
   service          Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
   templateInstance TemplateInstance? @relation(fields: [templateInstanceId], references: [id], onDelete: SetNull)
+  edgeHostname     EdgeHostname?
 
   @@unique([namespace, name, path])
   @@index([projectId], map: "idx_ingresses_project")
@@ -1510,6 +1561,147 @@ model Ingress {
   // path-merged ingresses within a project).
   @@index([host], map: "idx_ingresses_host")
   @@map("ingresses")
+}
+
+enum EdgeKind {
+  zone
+  saas
+  unsupported
+}
+
+enum EdgePath {
+  cloudflare
+  direct
+  vercel
+  elsewhere
+  unresolved
+  unknown
+}
+
+enum EdgeProvider {
+  direct
+  cloudflare
+  vercel
+}
+
+enum EdgeOrigin {
+  orchard
+  vercel
+  other
+  unknown
+}
+
+enum EdgeLockMode {
+  off
+  observe
+  enforce
+}
+
+enum EdgeRateLimit {
+  off
+  standard
+  strict
+}
+
+model EdgeHostname {
+  id           String       @id @default(uuid()) @db.Uuid
+  ingressId    String       @unique @map("ingress_id") @db.Uuid
+  host         String       @db.VarChar(255)
+  kind         EdgeKind     @default(unsupported)
+  detectedPath EdgePath?    @map("detected_path")
+  checkedAt    DateTime?    @map("checked_at") @db.Timestamp(6)
+  lockMode     EdgeLockMode @default(off) @map("lock_mode")
+  rulesPaused  Boolean      @default(false) @map("rules_paused")
+  status       String       @default("pending") @db.VarChar(32)
+  lastError    String?      @map("last_error") @db.Text
+
+  provider         EdgeProvider  @default(direct)
+  detectedOrigin   EdgeOrigin?   @map("detected_origin")
+  seenCloudflare   Boolean       @default(false) @map("seen_cloudflare")
+  seenVercel       Boolean       @default(false) @map("seen_vercel")
+  cnameChain       String[]      @default([]) @map("cname_chain")
+  riskAcceptedAt   DateTime?     @map("risk_accepted_at") @db.Timestamp(6)
+  riskAcceptedBy   String?       @map("risk_accepted_by") @db.Uuid
+  riskOrigin       EdgeOrigin?   @map("risk_origin")
+  vercelDomainOk   Boolean?      @map("vercel_domain_ok")
+  vercelRecords    Json?         @map("vercel_records")
+  customHostnameId String?       @map("custom_hostname_id") @db.VarChar(64)
+  customHostnameOk Boolean?      @map("custom_hostname_ok")
+  appliedProvider  EdgeProvider? @map("applied_provider")
+  appliedAt        DateTime?     @map("applied_at") @db.Timestamp(6)
+  applyError       String?       @map("apply_error") @db.Text
+  probeAt          DateTime?     @map("probe_at") @db.Timestamp(6)
+  probeOk          Boolean?      @map("probe_ok")
+  probeVia         String?       @map("probe_via") @db.VarChar(32)
+  probeMs          Int?          @map("probe_ms")
+  probeError       String?       @map("probe_error") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  ingress Ingress @relation(fields: [ingressId], references: [id], onDelete: Cascade)
+
+  @@index([host], map: "idx_edge_hostnames_host")
+  @@index([provider], map: "idx_edge_hostnames_provider")
+  @@map("edge_hostnames")
+}
+
+model EdgeVercelProject {
+  id           String    @id @default(uuid()) @db.Uuid
+  deploymentId String    @unique @map("deployment_id") @db.Uuid
+  teamId       String?   @map("team_id") @db.VarChar(64)
+  projectId    String?   @map("project_id") @db.VarChar(64)
+  originHost   String?   @map("origin_host") @db.VarChar(255)
+  tokenSealed  String?   @map("token_sealed") @db.Text
+  tokenHash    String?   @map("token_hash") @db.VarChar(64)
+  deployedHash String?   @map("deployed_hash") @db.VarChar(64)
+  deployedAt   DateTime? @map("deployed_at") @db.Timestamp(6)
+  firewallHash String?   @map("firewall_hash") @db.VarChar(64)
+  status       String    @default("pending") @db.VarChar(32)
+  error        String?   @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("edge_vercel_projects")
+}
+
+model EdgeState {
+  id              String     @id @default("edge") @db.VarChar(16)
+  listId          String?    @map("list_id") @db.VarChar(64)
+  originRuleId    String?    @map("origin_rule_id") @db.VarChar(64)
+  cfCertId        String?    @map("cf_cert_id") @db.VarChar(64)
+  cfCertSerial    String?    @map("cf_cert_serial") @db.VarChar(128)
+  cfCertExpiresAt DateTime?  @map("cf_cert_expires_at") @db.Timestamp(6)
+  cfCertPrevId    String?    @map("cf_cert_prev_id") @db.VarChar(64)
+  gateData        Json?      @map("gate_data")
+  gateHash        String?    @map("gate_hash") @db.VarChar(64)
+  gateAppliedAt   DateTime?  @map("gate_applied_at") @db.Timestamp(6)
+  gateReloads     DateTime[] @default([]) @map("gate_reloads") @db.Timestamp(6)
+  syncedAt        DateTime?  @map("synced_at") @db.Timestamp(6)
+  syncError       String?    @map("sync_error") @db.Text
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("edge_state")
+}
+
+model EdgeSettings {
+  id             String        @id @default(uuid()) @db.Uuid
+  deploymentId   String        @unique @map("deployment_id") @db.Uuid
+  attackMode     Boolean       @default(false) @map("attack_mode")
+  botChallenge   Boolean       @default(false) @map("bot_challenge")
+  managedWaf     Boolean       @default(false) @map("managed_waf")
+  blockCountries String[]      @default([]) @map("block_countries")
+  rateLimit      EdgeRateLimit @default(off) @map("rate_limit")
+  ipAllow        String[]      @default([]) @map("ip_allow")
+  ipDeny         String[]      @default([]) @map("ip_deny")
+  appliedAt      DateTime?     @map("applied_at") @db.Timestamp(6)
+  applyError     String?       @map("apply_error") @db.Text
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@map("edge_settings")
 }
 
 model ServicePort {
@@ -2101,9 +2293,11 @@ model IdentityProvider {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
 
-  organization          Organization?        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization          Organization?                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   groupRules            IdpGroupRule[]
   projectRules          IdpProjectRule[]
+  extraRoleRules        IdpExtraRoleRule[]
+  managedExtraRoles     OrganizationMemberExtraRole[]
   managedProjectMembers ProjectMember[]
   autoCreateRules       IdpAutoCreateRule[]
   federatedIdentities   FederatedIdentity[]
@@ -2642,7 +2836,8 @@ model AuditLog {
 // Cluster nodes managed by admins. Synced from Kubernetes on demand.
 model Node {
   id             String    @id @default(uuid()) @db.Uuid
-  name           String    @unique @db.VarChar(255)
+  clusterId      String    @default("home") @map("cluster_id") @db.VarChar(24)
+  name           String    @db.VarChar(255)
   labels         Json?     @db.JsonB
   // Live node taints (`spec.taints`): array of { key, value?, effect }.
   // Reflected from the cluster by the node informer; edited via patchNode.
@@ -2657,8 +2852,44 @@ model Node {
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
 
   assignments OrgNodeAssignment[]
+  cluster     Cluster             @relation(fields: [clusterId], references: [id], onDelete: Cascade)
 
+  @@unique([clusterId, name])
   @@map("nodes")
+}
+
+enum ClusterAuth {
+  in_cluster
+  kubeconfig
+  oidc
+
+  @@map("cluster_auth")
+}
+
+model Cluster {
+  id                String      @id @db.VarChar(24)
+  name              String      @db.VarChar(255)
+  isDefault         Boolean     @default(false) @map("is_default")
+  auth              ClusterAuth @default(kubeconfig)
+  apiServer         String?     @map("api_server") @db.VarChar(500)
+  kubeconfig        String?     @db.Text
+  kubeSystemUid     String?     @map("kube_system_uid") @db.VarChar(64)
+  kubernetesVersion String?     @map("kubernetes_version") @db.VarChar(40)
+  status            String      @default("connecting") @db.VarChar(20)
+  statusMessage     String?     @map("status_message") @db.Text
+  lastSeenAt        DateTime?   @map("last_seen_at") @db.Timestamp(6)
+  settings          Json        @default("{}") @db.JsonB
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organizations Organization[]
+  environments  Environment[]
+  nodes         Node[]
+  nodePools     NodePool[]
+  mirror        K8sObject[]
+  applyQueue    K8sApplyItem[]
+
+  @@map("clusters")
 }
 
 enum NodePoolAffinityMode {
@@ -2683,13 +2914,16 @@ model NodePool {
   tolerations    Json                 @default("[]") @db.JsonB
   affinityMode   NodePoolAffinityMode @default(preferred)
   userSelectable Boolean              @default(false) @map("user_selectable")
+  clusterId      String?              @map("cluster_id") @db.VarChar(24)
   createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamp(6)
 
   deployments Deployment[]
   jobs        Job[]
   databases   Database[]
+  cluster     Cluster?     @relation(fields: [clusterId], references: [id], onDelete: Cascade)
 
+  @@index([clusterId], map: "idx_node_pools_cluster")
   @@map("node_pools")
 }
 

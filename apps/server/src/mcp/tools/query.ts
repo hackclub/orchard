@@ -366,7 +366,7 @@ Units match the resource tools: \`cpuMilli\` in millicores, \`memoryBytes\` in b
   server.registerTool(
     'get_audit_log',
     {
-      description: `Who changed what, and when. Pass a deploymentId for one app's history, or an organizationId for everything in the org (org admins only).
+      description: `Who changed what, and when. Pass a deploymentId for one app's history, or an organizationId for everything in the org (org admins and security managers only).
 
 This is how you answer "when did this break" and "who turned that off". Each entry records the actor, a timestamp, the action (\`deployment.env.updated\`, \`deployment.scaled\`, \`deployment.stopped\`, \`environment.sharedvars.updated\`, …) and a \`metadata\` object that usually carries the \`[before, after]\` of whatever moved. Paginated: feed \`nextCursor\` back as \`cursor\` for the next page.`,
       inputSchema: {

@@ -28,6 +28,7 @@ export interface MockMember {
 	organizationId: string;
 	userId: string;
 	role: Role;
+	extraRoles?: string[];
 	createdAt: string;
 }
 
@@ -108,6 +109,7 @@ export interface MockDeployment {
 	framework: string | null;
 	host: string | null;
 	hostPath?: string;
+	extraHosts?: string[];
 	port: number;
 	cpuRequestMilli: number;
 	memoryRequestBytes: number;

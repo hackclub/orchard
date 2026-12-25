@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException
+} from '@nestjs/common';
 import { ProjectOrgTransferService } from '../src/projects/project-org-transfer.service';
 import { AuthorizationService } from '../src/auth/authorization.service';
 import { requestAuthStorage, type RequestAuthContext } from '../src/auth/request-context';
@@ -17,9 +22,10 @@ type State = {
   invitations: { id: string; projectId: string }[];
   channels: { id: string; organizationId: string; scopeType: string; scopeId: string | null }[];
   rules: { id: string; organizationId: string; scopeType: string; scopeId: string | null }[];
-  environments: { projectId: string; namespace: string }[];
+  environments: { projectId: string; namespace: string; clusterId: string }[];
   deployments: any[];
   databases: any[];
+  bindings: any[];
 };
 
 const ROLE = { admin: 'r-admin', member: 'r-member', viewer: 'r-viewer' };
@@ -29,6 +35,7 @@ function seed(): State {
     id,
     name: id.toUpperCase(),
     slug: id.toLowerCase(),
+    clusterId: 'home',
     cpuLimitMilli: null,
     memoryLimitBytes: null,
     backupR2Endpoint: null,
@@ -106,17 +113,19 @@ function seed(): State {
       { id: 'ru-org', organizationId: 'orgA', scopeType: 'organization', scopeId: null }
     ],
     environments: [
-      { projectId: 'p1', namespace: 'orga-shop' },
-      { projectId: 'p1', namespace: 'orga-shop-staging' }
+      { projectId: 'p1', namespace: 'orga-shop', clusterId: 'home' },
+      { projectId: 'p1', namespace: 'orga-shop-staging', clusterId: 'home' }
     ],
     deployments: [{ projectId: 'p1', cpuRequestMilli: 500, memoryRequestBytes: 0n, replicas: 2 }],
-    databases: [{ projectId: 'p1', cpuRequestMilli: 250, memoryRequestBytes: 0n, replicas: 1 }]
+    databases: [{ projectId: 'p1', cpuRequestMilli: 250, memoryRequestBytes: 0n, replicas: 1 }],
+    bindings: []
   };
 }
 
 function matches(row: Record<string, any>, where: Record<string, any> = {}) {
   return Object.entries(where).every(([k, v]) => {
     if (v && typeof v === 'object' && 'in' in v) return v.in.includes(row[k]);
+    if (v && typeof v === 'object' && 'not' in v) return row[k] !== v.not;
     return row[k] === v;
   });
 }
@@ -160,6 +169,8 @@ function client(s: State, failOn?: string) {
         if (!row) return null;
         return include ? withMembers(row) : { ...row };
       },
+      findMany: async ({ where }: any) =>
+        Object.values(s.projects).filter((p: any) => matches(p, where)),
       update: async ({ where, data }: any) => {
         trip('project.update');
         return Object.assign(s.projects[where.id], data);
@@ -213,8 +224,14 @@ function client(s: State, failOn?: string) {
     environment: {
       findMany: async ({ where }: any) => s.environments.filter((e) => matches(e, where))
     },
+    $queryRaw: async () => [],
+    resourceBinding: { findMany: async () => s.bindings },
+    jobStep: { findMany: async () => [] },
+    databaseOperation: { findMany: async () => [] },
     deployment: {
-      findMany: async ({ where }: any) => s.deployments.filter((d) => matches(d, where))
+      findFirst: async ({ where }: any) => s.deployments.find((d) => matches(d, where)) ?? null,
+      findMany: async ({ where: { image: _image, ...where } }: any) =>
+        s.deployments.filter((d) => matches(d, where))
     },
     database: {
       findMany: async ({ where }: any) => s.databases.filter((d) => matches(d, where)),
@@ -228,6 +245,7 @@ function world(
     failOn?: string;
     tagFails?: boolean;
     syncFails?: boolean;
+    moveCopies?: { name: string; deploymentId: string; startedAt: number }[];
     usage?: { cpuMilli: number; memoryBytes: number };
   } = {}
 ) {
@@ -239,7 +257,8 @@ function world(
     synced: [] as string[],
     quotaApplied: [] as string[],
     repointed: [] as [string, string][],
-    audits: [] as any[]
+    audits: [] as any[],
+    copiesDeleted: [] as string[]
   };
   const prisma: any = new Proxy(
     {},
@@ -300,6 +319,17 @@ function world(
       if (opts.syncFails) throw new Error('registry down');
     }
   };
+  const registry = {
+    clusterForOrg: async (orgId: string) => box.state.orgs[orgId].clusterId,
+    setting: () => 'orchard',
+    name: (id: string) => (id === 'home' ? 'Home' : id.toUpperCase())
+  };
+  const k8sWorkload = {
+    moveCopiesIn: async (ns: string) => (ns === 'orga-shop' ? (opts.moveCopies ?? []) : []),
+    deleteDeployment: async (name: string, ns: string) => {
+      calls.copiesDeleted.push(`${ns}/${name}`);
+    }
+  };
   const service = new ProjectOrgTransferService(
     prisma,
     authz,
@@ -309,7 +339,9 @@ function world(
     databases as any,
     membershipCache as any,
     audit as any,
-    registryCredentials as any
+    registryCredentials as any,
+    registry as any,
+    k8sWorkload as any
   );
   return {
     service,
@@ -649,3 +681,64 @@ test('a registry credential sync failure after the commit still drops caches, re
 test.todo(
   'a failed backup re-point or pull secret rewrite is retried, so source org credentials do not stay in a namespace the destination now owns'
 );
+
+test('a project cannot move to an org on another cluster', async () => {
+  const w = world();
+  w.state.orgs.orgB.clusterId = 'fra';
+  await assert.rejects(
+    () => w.service.preview('p1', 'orgB', undefined, 'ada'),
+    (err: any) =>
+      err instanceof ConflictException && /Home cluster and ORGB is on FRA/.test(err.message)
+  );
+  await assert.rejects(
+    () => w.service.transfer('p1', 'orgB', 'shop-moved', 'ada'),
+    ConflictException
+  );
+  assert.equal(w.state.projects.p1.organizationId, 'orgA');
+  assert.equal(w.calls.tagged.length, 0);
+});
+
+test('a project moves when both orgs are on the same member cluster', async () => {
+  const w = world();
+  w.state.orgs.orgA.clusterId = 'fra';
+  w.state.orgs.orgB.clusterId = 'fra';
+  for (const env of w.state.environments) env.clusterId = 'fra';
+  const result = await w.service.transfer('p1', 'orgB', 'shop-moved', 'ada');
+  assert.equal(result.organizationId, 'orgB');
+});
+
+test('a project whose app is connected to another project stays, and the preview says why', async () => {
+  const w = world();
+  w.state.bindings.push({
+    resourceId: 'db-elsewhere',
+    deployment: { name: 'web', displayName: 'Web', projectId: 'p1' }
+  });
+  const preview = await w.service.preview('p1', 'orgB', 'moved', 'ada');
+  assert.equal(preview.blockers.length, 1);
+  assert.match(preview.blockers[0], /Web is connected to a resource in another project/);
+  await assert.rejects(w.service.transfer('p1', 'orgB', 'moved', 'ada'), ConflictException);
+  assert.equal(w.state.projects.p1.organizationId, 'orgA');
+});
+
+test('a project does not change organization while an app is moving into it', async () => {
+  const w = world({ moveCopies: [{ name: 'web', deploymentId: 'd-9', startedAt: Date.now() }] });
+  await assert.rejects(
+    w.service.transfer('p1', 'orgB', 'moved', 'ada'),
+    /moving in or out of this project/
+  );
+  assert.equal(w.state.projects.p1.organizationId, 'orgA');
+  assert.deepEqual(w.calls.copiesDeleted, []);
+});
+
+test('a copy left by an interrupted move does not follow the project to the other organization', async () => {
+  const w = world({ moveCopies: [{ name: 'web', deploymentId: 'd-9', startedAt: 0 }] });
+  await w.service.transfer('p1', 'orgB', 'moved', 'ada');
+  assert.deepEqual(w.calls.copiesDeleted, ['orga-shop/web']);
+});
+
+test('an app that lives in the project is never mistaken for a leftover copy', async () => {
+  const w = world({ moveCopies: [{ name: 'web', deploymentId: 'd-1', startedAt: 0 }] });
+  w.state.deployments.push({ id: 'd-1', projectId: 'p1', namespace: 'orga-shop', name: 'web' });
+  await w.service.transfer('p1', 'orgB', 'moved', 'ada');
+  assert.deepEqual(w.calls.copiesDeleted, []);
+});

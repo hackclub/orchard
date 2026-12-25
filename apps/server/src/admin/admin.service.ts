@@ -1,4 +1,10 @@
-import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException
+} from '@nestjs/common';
 import { InstanceSettingsService } from '../instance-settings/instance-settings.service';
 import { Prisma } from '@prisma/client';
 import { randomBytes, createHash } from 'crypto';
@@ -7,6 +13,19 @@ import { AuditService } from '../audit/audit.service';
 import { AuthorizationService } from '../auth/authorization.service';
 import { ACCOUNT_SCOPE } from '../users/account-scope';
 import { UsersService } from '../users/users.service';
+import { ModuleRef } from '@nestjs/core';
+import { ClusterRegistryService } from '../kubernetes/cluster-registry.service';
+import {
+  assertClustersReachableForDelete,
+  namespaceClusters
+} from '../projects/namespace-delete-guard';
+import type { ProjectsService as ProjectsServiceType } from '../projects/projects.service';
+import {
+  defaultClusterIdFrom,
+  isPlaceableRow,
+  lockOrgForMove,
+  placeabilityError
+} from '../clusters/cluster-placement';
 
 @Injectable()
 export class AdminService {
@@ -15,7 +34,9 @@ export class AdminService {
     private readonly audit: AuditService,
     private readonly authz: AuthorizationService,
     private readonly settings: InstanceSettingsService,
-    private readonly users: UsersService
+    private readonly users: UsersService,
+    private readonly registry: ClusterRegistryService,
+    private readonly moduleRef: ModuleRef
   ) {}
 
   async getStats() {
@@ -227,6 +248,7 @@ export class AdminService {
           description: true,
           avatarUrl: true,
           plan: true,
+          clusterId: true,
           createdAt: true,
           creator: {
             select: { id: true, email: true, username: true, firstName: true, lastName: true }
@@ -283,6 +305,7 @@ export class AdminService {
         avatarUrl: data.avatarUrl,
         plan: data.plan,
         createdBy: primaryOwnerId,
+        clusterId: await defaultClusterIdFrom(this.prisma),
         ...(options.applyDefaultCaps === false ? {} : await this.settings.getNewOrgCaps())
       }
     });
@@ -294,7 +317,7 @@ export class AdminService {
       targetType: 'organization',
       targetId: org.id,
       targetLabel: org.name,
-      metadata: { slug: org.slug, plan: org.plan ?? null }
+      metadata: { slug: org.slug, plan: org.plan ?? null, clusterId: org.clusterId }
     });
 
     if (primaryOwnerId) {
@@ -341,7 +364,11 @@ export class AdminService {
     return { organization: org };
   }
 
-  async updateOrganization(orgId: string, data: { name?: string; description?: string }) {
+  async updateOrganization(
+    orgId: string,
+    data: { name?: string; description?: string; clusterId?: string },
+    actorUserId?: string | null
+  ) {
     const org = await this.prisma.organization.findUnique({
       where: { id: orgId },
       omit: { backupR2AccessKey: false, backupR2SecretKey: false }
@@ -350,22 +377,39 @@ export class AdminService {
       throw new NotFoundException('Organization not found');
     }
 
-    const updated = await this.prisma.organization.update({
-      where: { id: orgId },
-      omit: { backupR2AccessKey: false, backupR2SecretKey: false },
-      data: {
-        ...(data.name !== undefined && { name: data.name }),
-        ...(data.description !== undefined && { description: data.description })
+    const { updated, clusterId, previousClusterId } = await this.prisma.$transaction(async (tx) => {
+      if (!(await lockOrgForMove(tx, orgId))) {
+        throw new NotFoundException('Organization not found');
       }
+      const locked = await tx.organization.findUniqueOrThrow({
+        where: { id: orgId },
+        select: { clusterId: true }
+      });
+      const clusterId =
+        data.clusterId !== undefined && data.clusterId !== locked.clusterId
+          ? await this.validateOrgCluster(tx, orgId, data.clusterId)
+          : undefined;
+      const updated = await tx.organization.update({
+        where: { id: orgId },
+        omit: { backupR2AccessKey: false, backupR2SecretKey: false },
+        data: {
+          ...(data.name !== undefined && { name: data.name }),
+          ...(data.description !== undefined && { description: data.description }),
+          ...(clusterId !== undefined && { clusterId })
+        }
+      });
+      return { updated, clusterId, previousClusterId: locked.clusterId };
     });
 
     const meta: Record<string, [unknown, unknown]> = {};
     if (data.name !== undefined && data.name !== org.name) meta.name = [org.name, data.name];
     if (data.description !== undefined && data.description !== org.description)
       meta.description = [org.description, data.description];
+    if (clusterId !== undefined) meta.clusterId = [previousClusterId, clusterId];
     if (Object.keys(meta).length) {
       void this.audit.log({
         action: 'org.updated',
+        actorUserId: actorUserId ?? null,
         organizationId: orgId,
         targetType: 'organization',
         targetId: orgId,
@@ -383,7 +427,39 @@ export class AdminService {
     };
   }
 
-  async deleteOrganization(orgId: string) {
+  private async validateOrgCluster(
+    tx: Prisma.TransactionClient,
+    orgId: string,
+    raw: unknown
+  ): Promise<string> {
+    if (typeof raw !== 'string' || !raw)
+      throw new BadRequestException('clusterId must be a cluster id');
+    const cluster = await tx.cluster.findUnique({
+      where: { id: raw },
+      select: { id: true, name: true, status: true, statusMessage: true, settings: true }
+    });
+    if (!cluster) throw new BadRequestException('Unknown cluster');
+    if (!isPlaceableRow(cluster, Boolean(this.registry.home()))) {
+      throw new ConflictException(
+        `${placeabilityError(cluster)} Organizations can only be placed on a ready cluster.`
+      );
+    }
+    const elsewhere = await tx.environment.findFirst({
+      where: { project: { organizationId: orgId }, clusterId: { not: cluster.id } },
+      select: { clusterId: true }
+    });
+    if (elsewhere) {
+      const count = await tx.environment.count({
+        where: { project: { organizationId: orgId }, clusterId: elsewhere.clusterId }
+      });
+      throw new ConflictException(
+        `This org has ${count} environment${count === 1 ? '' : 's'} on ${this.registry.name(elsewhere.clusterId)}; moving orgs between clusters is not supported yet.`
+      );
+    }
+    return cluster.id;
+  }
+
+  async deleteOrganization(orgId: string, actorUserId: string | null = null) {
     const org = await this.prisma.organization.findUnique({
       where: { id: orgId },
       omit: { backupR2AccessKey: false, backupR2SecretKey: false }
@@ -392,11 +468,53 @@ export class AdminService {
       throw new NotFoundException('Organization not found');
     }
 
-    await this.prisma.organization.delete({ where: { id: orgId } });
+    const projects = await this.prisma.project.findMany({
+      where: { organizationId: orgId },
+      select: {
+        id: true,
+        namespace: true,
+        environments: { select: { namespace: true, clusterId: true } }
+      }
+    });
+    const clusterIds: string[] = [];
+    for (const project of projects) {
+      clusterIds.push(
+        ...(await namespaceClusters(
+          this.registry,
+          [project.namespace, ...project.environments.map((env) => env.namespace)],
+          project.environments
+        ))
+      );
+    }
+    assertClustersReachableForDelete(this.registry, clusterIds, `the ${org.name} organization`);
+
+    if (projects.length > 0) {
+      const { ProjectsService } = await import('../projects/projects.service.js');
+      const projectsService: ProjectsServiceType = this.moduleRef.get(ProjectsService, {
+        strict: false
+      });
+      for (const project of projects) {
+        await projectsService.deleteProjectForOrganizationDelete(project.id, actorUserId);
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const left = await tx.project.findFirst({
+        where: { organizationId: orgId },
+        select: { name: true }
+      });
+      if (left) {
+        throw new ConflictException(
+          `The ${left.name} project was created while this organization was being deleted. Try deleting it again.`
+        );
+      }
+      await tx.organization.delete({ where: { id: orgId } });
+    });
 
     // Log to global ledger only (organizationId is null because the org no longer exists / cascade safety).
     void this.audit.log({
       action: 'org.deleted',
+      actorUserId: actorUserId ?? undefined,
       targetType: 'organization',
       targetId: orgId,
       targetLabel: org.name,

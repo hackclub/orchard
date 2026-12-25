@@ -9,12 +9,21 @@ export interface Organization {
 	avatarUrl?: string;
 	plan?: string | null;
 	myRole?: 'owner' | 'admin' | 'member' | 'guest' | null;
+	myPermissions?: string[];
 	ssoRequired?: boolean;
 	workspaces?: unknown[];
 	members?: unknown[];
 }
 
 const STORAGE_KEY = 'selectedOrganizationId';
+
+export function canOpenOrgSettings(org: Organization | null): boolean {
+	return (
+		org?.myRole === 'owner' ||
+		org?.myRole === 'admin' ||
+		!!org?.myPermissions?.includes('org.audit.read')
+	);
+}
 
 const organizationsList = writable<Organization[]>([]);
 const selectedOrg = writable<Organization | null>(null);

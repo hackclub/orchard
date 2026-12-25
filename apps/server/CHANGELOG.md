@@ -1,5 +1,122 @@
 # Changelog
 
+## [2.105.0](https://github.com/hackclub/orchard/compare/server/v2.104.0...server/v2.105.0) (2026-12-22)
+
+
+### Features
+
+* **server:** add security manager role ([876504c](https://github.com/hackclub/orchard/commit/876504c79b319142a8edca9534beceda212e8160))
+* **server:** move resources between projects ([#101](https://github.com/hackclub/orchard/issues/101)) ([acc3144](https://github.com/hackclub/orchard/commit/acc3144eccad593ca2ef958c4b12de8b70368bf1))
+
+
+### Bug Fixes
+
+* **server:** don't lose writes when moving databases ([6772f53](https://github.com/hackclub/orchard/commit/6772f53a16c5c48f1dbdefad4d2ff8fc4395ffe2))
+* **server:** keep access inside the org after moves ([c15f786](https://github.com/hackclub/orchard/commit/c15f78637e3a821bef2bac9c92078d5339f7f470))
+* **server:** member clusters never inherit home settings ([89ec756](https://github.com/hackclub/orchard/commit/89ec756fcf0889898d0e64eb0c1b134c4f4520d4))
+* **server:** roll back app moves that fail ([b1a0925](https://github.com/hackclub/orchard/commit/b1a0925a49a7f4e75fb2e22b5a48ed1d759b5b51))
+* **server:** show moved apps and keep their tailnet ([c1333e6](https://github.com/hackclub/orchard/commit/c1333e67565c9ceafd7b2735a2024c27c41a385d))
+* **server:** stop live updates reaching the old org ([a73d85d](https://github.com/hackclub/orchard/commit/a73d85d9f73bd81186c59663249295c24399349e))
+
+## [2.104.0](https://github.com/hackclub/orchard/compare/server/v2.103.0...server/v2.104.0) (2026-12-17)
+
+
+### Features
+
+* **server:** lock cloudflare domains automatically ([cf16bf2](https://github.com/hackclub/orchard/commit/cf16bf2e30221297d6e32ad2f8dd5cc6d9af78af))
+
+
+### Bug Fixes
+
+* **server:** check tenant secret binding when connecting a cluster ([ccfa4f3](https://github.com/hackclub/orchard/commit/ccfa4f37b64c5ba8c3d124be74d61aa447c568e5))
+* **server:** probe across namespaces only after both controls answer ([0584f25](https://github.com/hackclub/orchard/commit/0584f251d630bfbbc8d27ede2ba60b721bb610ee))
+
+## [2.103.0](https://github.com/hackclub/orchard/compare/server/v2.102.2...server/v2.103.0) (2026-12-17)
+
+
+### Features
+
+* **server:** cluster registry and cluster columns ([7d7fa54](https://github.com/hackclub/orchard/commit/7d7fa549e6c431b49d6f81cff392581f81da07bd))
+* **server:** clusters admin and org placement ([793d437](https://github.com/hackclub/orchard/commit/793d437530d31dd56416a79b6c078f8e1e9eb246))
+* **server:** databases on member clusters ([7c5d81c](https://github.com/hackclub/orchard/commit/7c5d81c0db1d43e123d3df4d0fe95c88777fcf73))
+* **server:** engine mirrors every cluster ([b48b06f](https://github.com/hackclub/orchard/commit/b48b06f48f8b2765b50581272755a78cf15fe39d))
+* **server:** namespaces, network and apply per cluster ([96eacb3](https://github.com/hackclub/orchard/commit/96eacb341180d044ce9ba0763d8b83ffe99c4a2c))
+* **server:** nodes, doctor and kube door per cluster ([a6c175c](https://github.com/hackclub/orchard/commit/a6c175cc202ba8b71f62ea66aa4600827b31ec43))
+* **server:** prove k3s policy enforcement on members ([af9278c](https://github.com/hackclub/orchard/commit/af9278c73525f5f6151f7b2e74b1d03842397b7c))
+* **server:** route workloads, exec and jobs per cluster ([d8e09ae](https://github.com/hackclub/orchard/commit/d8e09ae9c12c065b5c7ec373b72accb645d8790c))
+* **server:** scope metrics and logs to the owning cluster ([f2575ee](https://github.com/hackclub/orchard/commit/f2575ee29360b2f7d0c73958c27d44e33583eaec))
+* **server:** scope node pools and allow lists per cluster ([462e8b3](https://github.com/hackclub/orchard/commit/462e8b32563ff3aa6522029869127ae48f6899b4))
+
+
+### Bug Fixes
+
+* **server:** adopt member cluster jobs ([342efdc](https://github.com/hackclub/orchard/commit/342efdc6a5958aa3d8e857922bdaa442344caca4))
+* **server:** block tenant egress to every cluster's apiserver ([63e9306](https://github.com/hackclub/orchard/commit/63e93061b996071da556df099407fbbe4e64e930))
+* **server:** build the e2e policy script's kube service properly ([c57fa97](https://github.com/hackclub/orchard/commit/c57fa97ff4edcf201f61bebf88be9343404473dc))
+* **server:** one registry project per cluster ([b7298d2](https://github.com/hackclub/orchard/commit/b7298d2cb4aa040d27da7dc014b9fa1bd27b4b0c))
+* **server:** public addresses come from the owning cluster ([f661100](https://github.com/hackclub/orchard/commit/f66110089b95c39f0da92577095bca89f97e455e))
+* **server:** queue changes for unreachable members instead of failing ([f1184e7](https://github.com/hackclub/orchard/commit/f1184e701fe62b6930d29f7f7dc57f735da9db33))
+* **server:** refuse deletes while a cluster is unreachable ([e14a7ba](https://github.com/hackclub/orchard/commit/e14a7ba4a6f53ece5f4c04a8d66baae16a0848fb))
+* **server:** scope database stats and attack logs per cluster ([c81cce0](https://github.com/hackclub/orchard/commit/c81cce079a12bc74c28b1e1e167b6e750a2aa472))
+* **server:** typecheck cluster placement and health ([cbfd74c](https://github.com/hackclub/orchard/commit/cbfd74c4987f8978dd313bd78de9f2ead72c3fa8))
+* **server:** wait for origin certs before routing to the edge port ([cb77ce6](https://github.com/hackclub/orchard/commit/cb77ce6947802fd7d1c9b0941160906bf83dc6ab))
+
+## [2.102.2](https://github.com/hackclub/orchard/compare/server/v2.102.1...server/v2.102.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **server:** keep cert challenges off the edge port ([1e31165](https://github.com/hackclub/orchard/commit/1e311655a5eae15ea53a00a334866d139f63dd9c))
+
+## [2.102.1](https://github.com/hackclub/orchard/compare/server/v2.102.0...server/v2.102.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **server:** turn off vercel rewrite caching ([58812fd](https://github.com/hackclub/orchard/commit/58812fdb78a7a1cf03e8d55c1370f62c9ef6593f))
+
+## [2.102.0](https://github.com/hackclub/orchard/compare/server/v2.101.2...server/v2.102.0) (2026-12-17)
+
+
+### Features
+
+* **server:** route vercel traffic by its public domain ([ec11ec5](https://github.com/hackclub/orchard/commit/ec11ec52d8685a02ba50431b6307150d46e003fb))
+
+
+### Bug Fixes
+
+* **server:** clearer copy when the other provider is in use ([db483cf](https://github.com/hackclub/orchard/commit/db483cf4a7f1620f9b5203eb4e8069fffea7d17a))
+
+## [2.101.2](https://github.com/hackclub/orchard/compare/server/v2.101.1...server/v2.101.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **frontend:** drop the cloudflare limits note ([7a97fad](https://github.com/hackclub/orchard/commit/7a97fad183e0a974835f3038cf2ff68f92e8bc80))
+
+## [2.101.1](https://github.com/hackclub/orchard/compare/server/v2.101.0...server/v2.101.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* bump vite and semver past audit advisories ([458e2e4](https://github.com/hackclub/orchard/commit/458e2e41ef0a949026fcb54ddfece2227101a783))
+* **server:** don't call unchecked domains off-orchard ([4bfc744](https://github.com/hackclub/orchard/commit/4bfc744fbde4d5534c7585a03c25d25f9dd1e78f))
+* **server:** trust the cloudflare record over the probe ([c54fb75](https://github.com/hackclub/orchard/commit/c54fb75a01c4a3c1786f90c98e90d5ba6743b885))
+
+## [2.101.0](https://github.com/hackclub/orchard/compare/server/v2.100.0...server/v2.101.0) (2026-12-17)
+
+
+### Features
+
+* **server:** allow one pending invite per target ([f51cbb3](https://github.com/hackclub/orchard/commit/f51cbb328b0f45371fb29f2debd0b61fb032d077))
+* **server:** edge providers and origin lock ([e3d4229](https://github.com/hackclub/orchard/commit/e3d4229dbf2d93fc9b8e1d64fa5306ebb7bb75e9))
+
+
+### Bug Fixes
+
+* **server:** don't charge invite limits on refused invites ([fe4688b](https://github.com/hackclub/orchard/commit/fe4688b43ce9bec85a739f127789f395d25ca5f6))
+* **server:** refuse edge on domains not at orchard ([f3b738c](https://github.com/hackclub/orchard/commit/f3b738cad457ec0828bc3e49f8277ad7fd02370c))
+
 ## [2.100.0](https://github.com/hackclub/orchard/compare/server/v2.99.1...server/v2.100.0) (2026-12-11)
 
 

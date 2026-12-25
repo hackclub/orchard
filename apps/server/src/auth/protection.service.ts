@@ -488,7 +488,7 @@ export class ProtectionService {
         ingress.project.organizationId,
         userId
       );
-      allowed = !!access?.canView;
+      allowed = !!access?.permissions.has('project.app.open');
     } catch {
       return false;
     }
@@ -609,7 +609,7 @@ export class ProtectionService {
       ingress.project.organizationId,
       userId
     );
-    return !!access?.canView;
+    return !!access?.permissions.has('project.app.open');
   }
 
   async getIngressInfo(ingressId: string): Promise<{

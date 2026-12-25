@@ -24,6 +24,7 @@ export interface Principal {
   projects: Set<string>;
   writesOnly: boolean;
   sameOrg: boolean;
+  mayWrite: ReadonlySet<string>;
 }
 
 interface Spec {
@@ -42,7 +43,15 @@ interface Spec {
   orgs: OrgKey[];
   projects: ProjectKey[];
   writesOnly?: boolean;
+  mayWrite?: readonly string[];
 }
+
+export const SECURITY_MANAGER_WRITES = [
+  'POST /deployments/:id/stop',
+  'POST /deployments/:id/security/scan',
+  'DELETE /organizations/:id/members/:memberId',
+  'POST /organizations/:id/sso/providers/:providerId/rules/preview'
+] as const;
 
 const V1 = { orgKey: 'o1' as OrgKey, projectKey: 'p1' as ProjectKey };
 const V3 = { orgKey: 'o2' as OrgKey, projectKey: 'p3' as ProjectKey };
@@ -229,6 +238,29 @@ export const SPECS: Spec[] = [
     writesOnly: true
   },
   {
+    key: 'securityManager',
+    label: 'security manager with no project membership (same org)',
+    relation: 'lower-role',
+    user: 'o1Security',
+    auth: 'session',
+    home: { orgKey: 'o1', projectKey: 'p1' },
+    victim: V1,
+    orgs: ['o1'],
+    projects: ['p1', 'p2'],
+    mayWrite: SECURITY_MANAGER_WRITES
+  },
+  {
+    key: 'securityManagerVsO2',
+    label: 'security manager of org 1 reaching into org 2',
+    relation: 'cross-org',
+    user: 'o1Security',
+    auth: 'session',
+    home: { orgKey: 'o1', projectKey: 'p1' },
+    victim: V3,
+    orgs: ['o1'],
+    projects: ['p1', 'p2']
+  },
+  {
     key: 'owner1',
     label: 'owner of org 1 (positive and list control)',
     relation: 'owner',
@@ -316,6 +348,7 @@ export async function buildPrincipals(prisma: PrismaClient, world: World): Promi
       orgs: new Set(spec.orgs.map((key) => world.orgs[key].id)),
       projects: new Set(spec.projects.map((key) => world.projects[key].id)),
       writesOnly: spec.writesOnly ?? false,
+      mayWrite: new Set(spec.mayWrite ?? []),
       sameOrg: spec.relation === 'cross-project' || spec.relation === 'lower-role'
     });
   }

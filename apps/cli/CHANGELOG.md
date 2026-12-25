@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.48.0](https://github.com/hackclub/orchard/compare/cli/v0.47.0...cli/v0.48.0) (2026-12-22)
+
+
+### Features
+
+* **cli:** set the security manager role ([41cd524](https://github.com/hackclub/orchard/commit/41cd5241ee22ff0ff0e77743f38cddcaa9591f08))
+* **server:** move resources between projects ([#101](https://github.com/hackclub/orchard/issues/101)) ([acc3144](https://github.com/hackclub/orchard/commit/acc3144eccad593ca2ef958c4b12de8b70368bf1))
+
+
+### Bug Fixes
+
+* **cli:** report moves still in progress ([b6a73a6](https://github.com/hackclub/orchard/commit/b6a73a6f068acb594ed50778b14bcbe9cb51902b))
+
 ## [0.47.0](https://github.com/hackclub/orchard/compare/cli/v0.46.0...cli/v0.47.0) (2026-12-11)
 
 

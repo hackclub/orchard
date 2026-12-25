@@ -23,6 +23,8 @@ function makeWorld() {
     scimGroupMember: [],
     idpGroupRule: [],
     idpProjectRule: [],
+    idpExtraRoleRule: [],
+    organizationMemberExtraRole: [],
     projectMember: [],
     identityProvider: [
       { id: PROVIDER_A, organizationId: ORG_A, name: 'A idp', groupClaim: 'groups' },
@@ -72,6 +74,8 @@ function makeWorld() {
     scimGroupMember: collection('scimGroupMember'),
     idpGroupRule: collection('idpGroupRule'),
     idpProjectRule: collection('idpProjectRule'),
+    idpExtraRoleRule: collection('idpExtraRoleRule'),
+    organizationMemberExtraRole: collection('organizationMemberExtraRole'),
     projectMember: collection('projectMember'),
     identityProvider: collection('identityProvider'),
     apiToken: {

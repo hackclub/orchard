@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Patch,
+  Put,
   Delete,
   Param,
   Body,
@@ -304,6 +305,22 @@ export class OrganizationsController {
         lastName: req.user.lastName,
         imageUrl: req.user.imageUrl
       }
+    );
+  }
+
+  @Put(':id/members/:memberId/extra-roles')
+  async setMemberExtraRoles(
+    @Param('id') organizationId: string,
+    @Param('memberId') memberId: string,
+    @Body('roles') roles: string[],
+    @Request() req
+  ) {
+    return this.organizationsService.setMemberExtraRoles(
+      organizationId,
+      memberId,
+      roles,
+      req.user.sub,
+      { email: req.user.email, username: req.user.username }
     );
   }
 

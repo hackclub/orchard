@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { Auth } from '../auth/decorators';
 import { ProjectAccessService } from '../projects/project-access.service';
+import { ResourceMoveService } from '../projects/resource-move.service';
 import { UsersService } from '../users/users.service';
 import { AuditService } from '../audit/audit.service';
 import { JobsService, JobInput, JobPatchInput, JobStepInput } from './jobs.service';
@@ -40,7 +41,8 @@ export class JobsController {
     private readonly projectAccess: ProjectAccessService,
     private readonly usersService: UsersService,
     private readonly audit: AuditService,
-    private readonly nodes: NodesService
+    private readonly nodes: NodesService,
+    private readonly resourceMove: ResourceMoveService
   ) {}
 
   private async assertJobView(jobId: string, req: any) {
@@ -97,11 +99,14 @@ export class JobsController {
       userData(req),
       'create jobs'
     );
+    const placementScope = await this.nodes.projectScope(projectId);
     await this.nodes.assertPoolAssignable({
       nodePoolId: body?.nodePoolId,
       placementOverride: body?.placementOverride,
-      userId: user.id
+      userId: user.id,
+      ...placementScope
     });
+    await this.nodes.assertOrgPlaceable(placementScope);
     const job = await this.jobs.createJob(projectId, body ?? ({} as JobInput), user.id);
     await this.orchestrator.syncCronJob(job.id, { recreate: true }).catch(() => {});
     await this.audit.log({
@@ -128,7 +133,9 @@ export class JobsController {
     await this.nodes.assertPoolAssignable({
       nodePoolId: body?.nodePoolId,
       placementOverride: body?.placementOverride,
-      userId: user.id
+      userId: user.id,
+      namespace: job.project.namespace,
+      organizationId: job.project.organizationId
     });
     const updated = await this.jobs.updateJob(id, body ?? {});
     await this.orchestrator.syncCronJob(id, { recreate: true }).catch(() => {});
@@ -295,5 +302,35 @@ export class JobsController {
       }
     }
     return { logs: step.logs ?? '', truncated: step.logsTruncated, live: false };
+  }
+
+  @Get('jobs/:id/move/preview')
+  async previewMove(
+    @Param('id') id: string,
+    @Query('destinationProjectId') destinationProjectId: string,
+    @Query('name') name: string,
+    @Request() req
+  ) {
+    return this.resourceMove.previewJobMove(
+      id,
+      { destinationProjectId, name },
+      req.user.sub,
+      userData(req)
+    );
+  }
+
+  @Post('jobs/:id/move')
+  @Idempotent()
+  async moveJob(
+    @Param('id') id: string,
+    @Body() body: { destinationProjectId?: string; name?: string },
+    @Request() req
+  ) {
+    return this.resourceMove.moveJob(
+      id,
+      { destinationProjectId: body?.destinationProjectId ?? '', name: body?.name },
+      req.user.sub,
+      userData(req)
+    );
   }
 }

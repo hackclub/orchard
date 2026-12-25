@@ -394,4 +394,20 @@ export function adminPeopleRoutes(r: Router, { store }: MockContext) {
 		}
 		return tunnelSection();
 	});
+
+	const edgeValues: Record<string, string | null> = { vercelToken: '', vercelTeamId: 'team_hq' };
+	const edgeSection = () => ({
+		id: 'edge',
+		configured: true,
+		values: edgeValues,
+		lockedFields: [],
+		secretFields: ['vercelToken'],
+		boolFields: []
+	});
+	r.get('/admin/instance-config/edge', () => edgeSection());
+	r.put('/admin/instance-config/edge', ({ body }) => {
+		if (typeof body?.vercelTeamId === 'string') edgeValues.vercelTeamId = body.vercelTeamId;
+		if (typeof body?.autoProtect === 'string') edgeValues.autoProtect = body.autoProtect;
+		return edgeSection();
+	});
 }

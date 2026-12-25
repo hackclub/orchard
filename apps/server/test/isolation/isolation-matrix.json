@@ -36,6 +36,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "DELETE /admin/clusters/:id": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.remove",
+    "params": ["id:unknown"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "DELETE /admin/instance-config/:id": {
     "class": "superadmin",
     "auth": "superadmin",
@@ -847,6 +856,24 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /admin/clusters": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.list",
+    "params": [],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "GET /admin/clusters/:id": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.get",
+    "params": ["id:unknown"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /admin/databases/plugin-migration": {
     "class": "superadmin",
     "auth": "superadmin",
@@ -1406,6 +1433,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /compose-stacks/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "ComposeStacksController.previewMove",
+    "params": ["id:composeStack"],
+    "queryIds": ["destinationEnvironmentId", "destinationProjectId"],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /database-operations/:opId": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -1547,6 +1583,15 @@
     "handler": "DatabasesController.getDatabaseMetrics",
     "params": ["id:database"],
     "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "GET /databases/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DatabaseRecoveryController.previewMove",
+    "params": ["id:database"],
+    "queryIds": ["destinationEnvironmentId", "destinationProjectId"],
     "bodyIds": [],
     "unseeded": []
   },
@@ -1730,6 +1775,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /deployments/:id/edge": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "EdgeController.get",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /deployments/:id/github-deployments": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -1799,6 +1853,15 @@
     "handler": "DeploymentsController.getDeploymentMetrics",
     "params": ["id:deployment"],
     "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "GET /deployments/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.previewMove",
+    "params": ["id:deployment"],
+    "queryIds": ["destinationEnvironmentId", "destinationProjectId"],
     "bodyIds": [],
     "unseeded": []
   },
@@ -1907,6 +1970,15 @@
     "handler": "DeploymentsController.listRecentBuilds",
     "params": [],
     "queryIds": ["orgId"],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "GET /edge/status": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "EdgeAdminController.status",
+    "params": [],
+    "queryIds": [],
     "bodyIds": [],
     "unseeded": []
   },
@@ -2668,6 +2740,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /ingresses/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "IngressesController.previewMove",
+    "params": ["id:ingress"],
+    "queryIds": ["destinationDeploymentId", "serviceId"],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /instance/features": {
     "class": "own-scope-only",
     "auth": "authenticated",
@@ -2722,6 +2803,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /jobs/:id/move/preview": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "JobsController.previewMove",
+    "params": ["id:job"],
+    "queryIds": ["destinationProjectId"],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /jobs/:id/runs": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -2732,11 +2822,11 @@
     "unseeded": []
   },
   "GET /node-pools": {
-    "class": "own-scope-only",
+    "class": "resource-scoped",
     "auth": "authenticated",
     "handler": "UserNodePoolsController.list",
     "params": [],
-    "queryIds": [],
+    "queryIds": ["projectId"],
     "bodyIds": [],
     "unseeded": []
   },
@@ -3068,6 +3158,15 @@
     "class": "resource-scoped",
     "auth": "authenticated",
     "handler": "SsoAdminController.getProvider",
+    "params": ["id:org", "providerId:ssoProvider"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "GET /organizations/:id/sso/providers/:providerId/extra-role-rules": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "SsoAdminController.listExtraRoleRules",
     "params": ["id:org", "providerId:ssoProvider"],
     "queryIds": [],
     "bodyIds": [],
@@ -3874,6 +3973,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "PATCH /admin/clusters/:id": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.update",
+    "params": ["id:unknown"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "PATCH /admin/instance-settings/custom-domain-verification": {
     "class": "superadmin",
     "auth": "superadmin",
@@ -3970,7 +4078,7 @@
     "handler": "NodePoolsController.update",
     "params": ["id:unknown"],
     "queryIds": [],
-    "bodyIds": [],
+    "bodyIds": ["clusterId"],
     "unseeded": []
   },
   "PATCH /admin/nodes/:id": {
@@ -4006,7 +4114,7 @@
     "handler": "AdminController.updateOrganization",
     "params": ["id:org"],
     "queryIds": [],
-    "bodyIds": [],
+    "bodyIds": ["clusterId"],
     "unseeded": []
   },
   "PATCH /admin/organizations/:id/quota": {
@@ -4595,6 +4703,51 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "POST /admin/clusters": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.create",
+    "params": [],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /admin/clusters/:id/default": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.makeDefault",
+    "params": ["id:unknown"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /admin/clusters/:id/disable": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.disable",
+    "params": ["id:unknown"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /admin/clusters/:id/enable": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.enable",
+    "params": ["id:unknown"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /admin/clusters/:id/test": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "ClustersController.test",
+    "params": ["id:unknown"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "POST /admin/databases/plugin-migration/resume": {
     "class": "superadmin",
     "auth": "superadmin",
@@ -4646,7 +4799,7 @@
     "handler": "NodePoolsController.create",
     "params": [],
     "queryIds": [],
-    "bodyIds": [],
+    "bodyIds": ["clusterId"],
     "unseeded": []
   },
   "POST /admin/nodes/:id/assignments/:orgId": {
@@ -4965,6 +5118,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "POST /compose-stacks/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "ComposeStacksController.moveComposeStack",
+    "params": ["id:composeStack"],
+    "queryIds": [],
+    "bodyIds": ["destinationEnvironmentId", "destinationProjectId"],
+    "unseeded": []
+  },
   "POST /compose-stacks/:id/redeploy": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -5035,6 +5197,15 @@
     "params": ["id:database"],
     "queryIds": [],
     "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /databases/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DatabaseRecoveryController.moveDatabase",
+    "params": ["id:database"],
+    "queryIds": [],
+    "bodyIds": ["destinationEnvironmentId", "destinationProjectId"],
     "unseeded": []
   },
   "POST /databases/:id/public": {
@@ -5208,6 +5379,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "POST /deployments/:id/edge/check": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "EdgeController.check",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "POST /deployments/:id/icon": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -5242,6 +5422,15 @@
     "params": ["id:deployment"],
     "queryIds": [],
     "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /deployments/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.moveDeployment",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": ["destinationEnvironmentId", "destinationProjectId"],
     "unseeded": []
   },
   "POST /deployments/:id/rebuild": {
@@ -5899,6 +6088,15 @@
     "unseeded": [],
     "reason": "Graft route. Grafts are trusted first-party code loaded only with the graft runtime, and their authority is not an isolation finding (DEVELOPERS.md); graft sandboxes are covered in docs/ai-sandbox.md."
   },
+  "POST /ingresses/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "IngressesController.moveIngress",
+    "params": ["id:ingress"],
+    "queryIds": [],
+    "bodyIds": ["destinationDeploymentId", "serviceId"],
+    "unseeded": []
+  },
   "POST /internal/image-scans/:id/result": {
     "class": "public",
     "auth": "public",
@@ -5969,6 +6167,15 @@
     "params": ["runId:jobRun"],
     "queryIds": [],
     "bodyIds": [],
+    "unseeded": []
+  },
+  "POST /jobs/:id/move": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "JobsController.moveJob",
+    "params": ["id:job"],
+    "queryIds": [],
+    "bodyIds": ["destinationProjectId"],
     "unseeded": []
   },
   "POST /jobs/:id/runs": {
@@ -6664,6 +6871,24 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "PUT /deployments/:id/edge/domains/:ingressId": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "EdgeController.domain",
+    "params": ["id:deployment", "ingressId:ingress"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PUT /deployments/:id/edge/presets": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "EdgeController.presets",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "PUT /deployments/:id/env": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -6696,6 +6921,15 @@
     "auth": "authenticated",
     "handler": "DeploymentsController.updateDeploymentVolumes",
     "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PUT /edge/kill-switch": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "EdgeAdminController.killSwitch",
+    "params": [],
     "queryIds": [],
     "bodyIds": [],
     "unseeded": []
@@ -6774,6 +7008,24 @@
     "auth": "authenticated",
     "handler": "JobsController.replaceSteps",
     "params": ["id:job"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PUT /organizations/:id/members/:memberId/extra-roles": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "OrganizationsController.setMemberExtraRoles",
+    "params": ["id:org", "memberId:orgMember"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PUT /organizations/:id/sso/providers/:providerId/extra-role-rules": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "SsoAdminController.replaceExtraRoleRules",
+    "params": ["id:org", "providerId:ssoProvider"],
     "queryIds": [],
     "bodyIds": [],
     "unseeded": []

@@ -6,6 +6,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import {
 		ArrowLeft,
+		FolderInput,
 		Play,
 		Pause,
 		Square,
@@ -26,6 +27,7 @@
 	import { jobQueryOptions, jobRunsQueryOptions } from '$lib/queries/jobs';
 	import { Button, TabBar, Skeleton, Alert, EmptyState } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import {
 		JobForm,
 		JobStatusBadge,
@@ -270,6 +272,7 @@
 	}
 
 	let deleteModalOpen = $state(false);
+	let showMoveModal = $state(false);
 	async function deleteJob() {
 		try {
 			const res = await apiFetch(`/apiv1/jobs/${jobId}`, { method: 'DELETE' });
@@ -505,6 +508,19 @@
 
 				<div class="job-danger-zone">
 					<div class="job-danger-zone-text">
+						<h3 class="job-danger-zone-name">Move this job</h3>
+						<p class="job-form-section-sub">
+							Move this job to another project in this organization.
+						</p>
+					</div>
+					<Button variant="secondary" onclick={() => (showMoveModal = true)}>
+						<FolderInput size={14} />
+						Move job
+					</Button>
+				</div>
+
+				<div class="job-danger-zone">
+					<div class="job-danger-zone-text">
 						<h3 class="job-danger-zone-name">Delete this job</h3>
 						<p class="job-form-section-sub">Removes the schedule and every run in its history.</p>
 					</div>
@@ -526,3 +542,19 @@
 	onconfirm={deleteJob}
 	oncancel={() => {}}
 />
+{#if job && ($selectedOrganization?.id ?? job.organizationId)}
+	<MoveResourceModal
+		bind:open={showMoveModal}
+		resourceType="job"
+		resourceId={job.id}
+		resourceName={job.name}
+		organizationId={$selectedOrganization?.id ?? job.organizationId}
+		currentProjectId={job.projectId}
+		onmoved={(moved) => {
+			toasts.success(
+				`Moved ${moved?.name ?? job.name} to ${moved?.projectSlug ?? 'destination project'}`
+			);
+			void queryClient.invalidateQueries({ queryKey: ['job', job.id] });
+		}}
+	/>
+{/if}

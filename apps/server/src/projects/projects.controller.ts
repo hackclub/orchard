@@ -37,6 +37,7 @@ import { ProjectAccessService } from './project-access.service';
 import { DatabasesService } from './databases.service';
 import { DeploymentsService } from './deployments.service';
 import { ProjectOrgTransferService } from './project-org-transfer.service';
+import { ResourceMoveService } from './resource-move.service';
 import { IngressService } from './ingress.service';
 import { FaviconService } from './favicon.service';
 import { WebhooksService } from '../webhooks/webhooks.service';
@@ -1099,7 +1100,8 @@ export class DeploymentsController {
     private readonly logCapture: PodLogCaptureService,
     private readonly rightsizing: RightsizingService,
     private readonly recovery: DatabaseRecoveryService,
-    private readonly storageService: StorageService
+    private readonly storageService: StorageService,
+    private readonly resourceMove: ResourceMoveService
   ) {}
 
   @Post(':id/icon')
@@ -1436,7 +1438,8 @@ export class DeploymentsController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
-    return this.deployments.getDeployment(id, access.canEdit, user.id);
+    const deployment = await this.deployments.getDeployment(id, access.canEdit, user.id);
+    return { ...deployment, permissions: [...access.permissions] };
   }
 
   @Get(':id/logs')
@@ -1531,7 +1534,7 @@ export class DeploymentsController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
-    if (!access.canEdit) {
+    if (!access.permissions.has('project.logs.read')) {
       throw new ForbiddenException('Logs need edit access to the project');
     }
     const entry = await this.logCapture.getLogs(id, entryId);
@@ -2242,6 +2245,58 @@ export class DeploymentsController {
   ) {
     return this.webhooksService.deleteWebhookToken(id, tokenId, req.user.sub);
   }
+
+  @Get(':id/move/preview')
+  async previewMove(
+    @Param('id') id: string,
+    @Query('destinationProjectId') destinationProjectId: string,
+    @Query('destinationEnvironmentId') destinationEnvironmentId: string,
+    @Query('name') name: string,
+    @Request() req
+  ) {
+    return this.resourceMove.previewDeploymentMove(
+      id,
+      { destinationProjectId, destinationEnvironmentId, name },
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      }
+    );
+  }
+
+  @Post(':id/move')
+  @Idempotent()
+  async moveDeployment(
+    @Param('id') id: string,
+    @Body()
+    body: {
+      destinationProjectId?: string;
+      destinationEnvironmentId?: string;
+      name?: string;
+    },
+    @Request() req
+  ) {
+    return this.resourceMove.moveDeployment(
+      id,
+      {
+        destinationProjectId: body?.destinationProjectId ?? '',
+        destinationEnvironmentId: body?.destinationEnvironmentId,
+        name: body?.name
+      },
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      }
+    );
+  }
 }
 
 @Auth()
@@ -2250,7 +2305,8 @@ export class IngressesController {
   constructor(
     private readonly projectsService: ProjectsService,
     private readonly projectAccess: ProjectAccessService,
-    private readonly ingress: IngressService
+    private readonly ingress: IngressService,
+    private readonly resourceMove: ResourceMoveService
   ) {}
 
   @Get(':id')
@@ -2262,6 +2318,63 @@ export class IngressesController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
+  }
+
+  @Get(':id/move/preview')
+  async previewMove(
+    @Param('id') id: string,
+    @Query('destinationDeploymentId') destinationDeploymentId: string,
+    @Query('serviceId') serviceId: string,
+    @Query('servicePort') servicePort: string,
+    @Request() req
+  ) {
+    const parsedPort = servicePort ? Number.parseInt(servicePort, 10) : undefined;
+    return this.resourceMove.previewIngressMove(
+      id,
+      {
+        destinationDeploymentId,
+        serviceId: serviceId || undefined,
+        servicePort: parsedPort && Number.isFinite(parsedPort) ? parsedPort : undefined
+      },
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      }
+    );
+  }
+
+  @Post(':id/move')
+  @Idempotent()
+  async moveIngress(
+    @Param('id') id: string,
+    @Body()
+    body: {
+      destinationDeploymentId?: string;
+      serviceId?: string;
+      servicePort?: number;
+    },
+    @Request() req
+  ) {
+    return this.resourceMove.moveIngress(
+      id,
+      {
+        destinationDeploymentId: body?.destinationDeploymentId ?? '',
+        serviceId: body?.serviceId,
+        servicePort: body?.servicePort
+      },
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      }
+    );
   }
 }
 
@@ -2328,7 +2441,7 @@ export class DatabasesController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
-    if (!access.canEdit) {
+    if (!access.permissions.has('project.logs.read')) {
       throw new ForbiddenException('Logs need edit access to the project');
     }
     const entry = await this.logCapture.getLogs(id, entryId, 'database');

@@ -13,6 +13,7 @@ const repo = resolve(root, '..', '..');
 const postgres = new Set([
   'test/apply-queue.test.ts',
   'test/engine-informer.test.ts',
+  'test/extra-roles.test.ts',
   'test/github-repo-link.test.ts',
   'test/rate-limit-postgres.test.ts'
 ]);

@@ -20,6 +20,12 @@ export class DiagnosisController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
-    return this.diagnosis.diagnose(id, { userId: user.id, canEdit: !!access.canEdit, tz });
+    return this.diagnosis.diagnose(id, {
+      userId: user.id,
+      canEdit: access.canEdit,
+      canScan: access.permissions.has('project.security.scan'),
+      showSources: access.permissions.has('project.security.read'),
+      tz
+    });
   }
 }

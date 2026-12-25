@@ -1,10 +1,12 @@
 import { Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
+import type { OrganizationRole } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import SCIMMY from 'scimmy';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { EmailService } from '../email/email.service';
 import { RateLimitService } from '../auth/rate-limit.service';
+import { orgRoleWrite } from '../auth/permissions';
 import { MembershipCacheService } from '../auth/membership-cache.service';
 import { OrgDomainsService } from '../sso/org-domains.service';
 import { OrgIdentityService } from '../sso/org-identity.service';
@@ -584,7 +586,7 @@ export class ScimService implements OnModuleInit {
           scimGivenName: write.givenName,
           scimFamilyName: write.familyName,
           scimDisplayName: write.displayName,
-          role: role as any
+          ...orgRoleWrite(role as OrganizationRole)
         },
         include: { user: true }
       });

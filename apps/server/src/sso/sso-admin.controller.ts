@@ -25,7 +25,7 @@ import { AuthorizationService } from '../auth/authorization.service';
 import { UsersService } from '../users/users.service';
 
 /**
- * Org-owned SSO configuration. Admins may read it; only the owner may change
+ * Org-owned SSO configuration. Admins and security managers may read it; only the owner may change
  * anything that decides who the IdP is allowed to sign in as, because a
  * hostile provider is a path to any member's account. The platform
  * superadmin's kill switch lives in sso-instance.controller and is not
@@ -43,13 +43,18 @@ export class SsoAdminController {
     private readonly mapping: IdentityMappingService
   ) {}
 
-  private async requireAdmin(organizationId: string, req: any) {
+  private async requireReader(organizationId: string, req: any) {
     const user = await this.users.findOrCreateByClerkId(req.user.sub, {
       email: req.user.email,
       username: req.user.username
     });
     if (!user) throw new NotFoundException('User not found');
-    await this.authz.requireOrgAdmin(organizationId, user.id);
+    await this.authz.requireOrgPermission(
+      organizationId,
+      user.id,
+      'org.sso.read',
+      'view sign-in settings'
+    );
     return { userId: user.id, email: user.email as string };
   }
 
@@ -66,7 +71,7 @@ export class SsoAdminController {
   /** The whole tab in one request: posture, connections, and the catalogue. */
   @Get()
   async overview(@Param('id') organizationId: string, @Request() req) {
-    await this.requireAdmin(organizationId, req);
+    await this.requireReader(organizationId, req);
     const [settings, providers, domains] = await Promise.all([
       this.sso.getSettings(organizationId),
       this.sso.listProviders(organizationId),
@@ -87,7 +92,7 @@ export class SsoAdminController {
    */
   @Get('domains')
   async listDomains(@Param('id') organizationId: string, @Request() req) {
-    await this.requireAdmin(organizationId, req);
+    await this.requireReader(organizationId, req);
     return this.domains.list(organizationId);
   }
 
@@ -136,7 +141,7 @@ export class SsoAdminController {
 
   @Get('providers')
   async listProviders(@Param('id') organizationId: string, @Request() req) {
-    await this.requireAdmin(organizationId, req);
+    await this.requireReader(organizationId, req);
     return this.sso.listProviders(organizationId);
   }
 
@@ -156,7 +161,7 @@ export class SsoAdminController {
     @Param('providerId') providerId: string,
     @Request() req
   ) {
-    await this.requireAdmin(organizationId, req);
+    await this.requireReader(organizationId, req);
     return this.sso.getProviderForAdmin(providerId, organizationId);
   }
 
@@ -209,7 +214,7 @@ export class SsoAdminController {
     @Param('providerId') providerId: string,
     @Request() req
   ) {
-    await this.requireAdmin(organizationId, req);
+    await this.requireReader(organizationId, req);
     return this.mapping.listRules(await this.mapping.requireProvider(providerId, organizationId));
   }
 
@@ -231,7 +236,7 @@ export class SsoAdminController {
     @Param('providerId') providerId: string,
     @Request() req
   ) {
-    await this.requireAdmin(organizationId, req);
+    await this.requireReader(organizationId, req);
     return this.mapping.listProjectRules(
       await this.mapping.requireProvider(providerId, organizationId)
     );
@@ -249,6 +254,30 @@ export class SsoAdminController {
     return this.mapping.replaceProjectRules(provider, body, actor);
   }
 
+  @Get('providers/:providerId/extra-role-rules')
+  async listExtraRoleRules(
+    @Param('id') organizationId: string,
+    @Param('providerId') providerId: string,
+    @Request() req
+  ) {
+    await this.requireReader(organizationId, req);
+    return this.mapping.listExtraRoleRules(
+      await this.mapping.requireProvider(providerId, organizationId)
+    );
+  }
+
+  @Put('providers/:providerId/extra-role-rules')
+  async replaceExtraRoleRules(
+    @Param('id') organizationId: string,
+    @Param('providerId') providerId: string,
+    @Body() body: { rules: Array<{ value: string; role: string }> },
+    @Request() req
+  ) {
+    const actor = await this.requireOwner(organizationId, req);
+    const provider = await this.mapping.requireProvider(providerId, organizationId);
+    return this.mapping.replaceExtraRoleRules(provider, organizationId, body, actor);
+  }
+
   @Post('providers/:providerId/rules/preview')
   async previewRules(
     @Param('id') organizationId: string,
@@ -256,7 +285,7 @@ export class SsoAdminController {
     @Body('groups') groups: string[],
     @Request() req
   ) {
-    await this.requireAdmin(organizationId, req);
+    await this.requireReader(organizationId, req);
     const provider = await this.mapping.requireProvider(providerId, organizationId);
     return this.mapping.preview(provider, groups);
   }

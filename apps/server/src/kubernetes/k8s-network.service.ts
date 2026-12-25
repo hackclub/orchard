@@ -17,6 +17,7 @@ import {
   type PublicEndpointStatus
 } from './public-endpoint';
 import { PrismaService } from '../prisma/prisma.service';
+import { ClusterRegistryService, HOME_CLUSTER } from './cluster-registry.service';
 import {
   KubernetesService,
   CreateIngressOptions,
@@ -28,20 +29,19 @@ import {
 } from './kubernetes.service';
 import { mapServicePorts, ensureUniqueServicePorts, sanitizePortEntries } from './port-utils';
 import { portsHeldOnIp, publicTrafficPolicy } from './held-ports';
-import {
-  truncateK8sName,
-  platformWildcardDomains,
-  CERT_CLUSTER_ISSUER
-} from '../projects/projects.utils';
+import { truncateK8sName, clusterWildcardDomains } from '../projects/projects.utils';
 import { isSanctionedIssuerValue } from './ingress-annotations';
 import { k8sErrorMessage } from './k8s-error';
 import { syncTlsSecret } from './tls-secret-sync';
+import { COPIED_SECRET_LABEL } from './move-copy';
 import { LeaderElectionService } from '../events/leader-election.service';
 import { optionalDomain } from '../env/platform-domains';
 import {
   basicAuthEnvoyConfig,
   basicAuthEnvoyConfigName,
   basicAuthHtpasswd,
+  databaseMovePolicy,
+  databaseMovePolicyName,
   publicDatabasePolicy,
   publicDatabasePolicyName,
   publicDeploymentPolicy,
@@ -115,6 +115,7 @@ export class K8sNetworkService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly kubernetes: KubernetesService,
     private readonly leaderElection: LeaderElectionService,
+    private readonly registry: ClusterRegistryService,
     @Optional() private readonly ipPolicy?: PublicIpPolicyService
   ) {}
 
@@ -152,14 +153,41 @@ export class K8sNetworkService implements OnModuleInit {
    * which is the default, so nothing runs on a per-host install.
    */
   async reconcileWildcardSecrets(): Promise<void> {
-    if (!this.kc) return;
     if (!this.leaderElection.isLeader()) return;
+    for (const clusterId of this.registry.usableIds()) {
+      try {
+        await this.reconcileClusterWildcardSecrets(clusterId);
+      } catch (error: any) {
+        this.logger.warn(
+          `Wildcard TLS sync on cluster ${clusterId} failed: ${k8sErrorMessage(error)}`
+        );
+      }
+    }
+  }
 
-    const sourceNamespace = (process.env.WILDCARD_TLS_SOURCE_NAMESPACE || '').trim();
-    const wildcards = platformWildcardDomains().filter((w) => !!w.secret);
-    if (!sourceNamespace || wildcards.length === 0) return;
+  private readonly wildcardSourceMissingLogged = new Set<string>();
 
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+  private async reconcileClusterWildcardSecrets(clusterId: string): Promise<void> {
+    const kc = this.registry.kc(clusterId);
+    if (!kc) return;
+
+    const wildcards = clusterWildcardDomains(this.registry, clusterId).filter((w) => !!w.secret);
+    if (wildcards.length === 0) return;
+    const sourceNamespace = (
+      this.registry.setting(clusterId, 'wildcardTlsSourceNamespace') || ''
+    ).trim();
+    if (!sourceNamespace) {
+      if (clusterId !== HOME_CLUSTER && !this.wildcardSourceMissingLogged.has(clusterId)) {
+        this.wildcardSourceMissingLogged.add(clusterId);
+        this.logger.warn(
+          `Cluster ${clusterId} has wildcard domains but no wildcardTlsSourceNamespace; wildcard TLS is not copied there`
+        );
+      }
+      return;
+    }
+    this.wildcardSourceMissingLogged.delete(clusterId);
+
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
     for (const wildcard of wildcards) {
       const secretName = wildcard.secret as string;
@@ -179,6 +207,7 @@ export class K8sNetworkService implements OnModuleInit {
       let copied = 0;
       for (const namespace of namespaces) {
         if (namespace === sourceNamespace) continue;
+        if ((await this.registry.clusterOf(namespace)) !== clusterId) continue;
         try {
           const wrote = await syncTlsSecret(
             coreApi,
@@ -194,13 +223,14 @@ export class K8sNetworkService implements OnModuleInit {
       }
 
       if (copied > 0) {
-        this.logger.log(`Copied wildcard ${secretName} into ${copied} namespace(s)`);
+        this.logger.log(
+          `Copied wildcard ${secretName} into ${copied} namespace(s) on cluster ${clusterId}`
+        );
       }
     }
   }
 
   async reconcileProtectionProxies(): Promise<void> {
-    if (!this.kc) return;
     if (!this.leaderElection.isLeader()) return;
 
     let protectedIngresses: { namespace: string; name: string }[];
@@ -220,9 +250,14 @@ export class K8sNetworkService implements OnModuleInit {
     let applied = 0;
     const orphaned: string[] = [];
     const failed: string[] = [];
+    const unreachable: string[] = [];
 
     for (const ingress of protectedIngresses) {
       const key = `${ingress.namespace}/${ingress.name}`;
+      if (!(await this.registry.kcForOrNull(ingress.namespace))) {
+        unreachable.push(key);
+        continue;
+      }
       let result: ProtectionProxyResult;
       try {
         result = await this.enableProtectionProxy(ingress.namespace, ingress.name);
@@ -255,16 +290,19 @@ export class K8sNetworkService implements OnModuleInit {
     }
     if (protectedIngresses.length > 0) {
       this.logger.log(
-        `Reconciled protection proxies: ${applied} applied, ${orphaned.length} orphaned rows, ${failed.length} failed`
+        `Reconciled protection proxies: ${applied} applied, ${orphaned.length} orphaned rows, ${failed.length} failed, ${unreachable.length} on unreachable clusters`
       );
     }
 
-    try {
-      await this.restoreOrphanedProtectionBackends(
-        new Set(protectedIngresses.map((i) => `${i.namespace}/${i.name}`))
-      );
-    } catch (error) {
-      this.logger.warn(`Failed to restore orphaned protection backends: ${error.message}`);
+    const protectedKeys = new Set(protectedIngresses.map((i) => `${i.namespace}/${i.name}`));
+    for (const clusterId of this.registry.usableIds()) {
+      try {
+        await this.restoreOrphanedProtectionBackends(clusterId, protectedKeys);
+      } catch (error) {
+        this.logger.warn(
+          `Failed to restore orphaned protection backends on cluster ${clusterId}: ${error.message}`
+        );
+      }
     }
 
     try {
@@ -278,8 +316,8 @@ export class K8sNetworkService implements OnModuleInit {
     namespace: string,
     name: string
   ): Promise<Map<string, { name: string; port: number }> | null> {
-    this.ensureKubeConfig();
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     try {
       const { body } = await networkingApi.readNamespacedIngress(name, namespace);
       const out = new Map<string, { name: string; port: number }>();
@@ -302,8 +340,8 @@ export class K8sNetworkService implements OnModuleInit {
     name: string,
     backends: { path: string; serviceName: string; servicePort: number }[]
   ): Promise<'applied' | 'unchanged' | 'ingress-missing'> {
-    this.ensureKubeConfig();
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     let ingress: k8s.V1Ingress;
     try {
       ingress = (await networkingApi.readNamespacedIngress(name, namespace)).body;
@@ -404,10 +442,15 @@ export class K8sNetworkService implements OnModuleInit {
     }
   }
 
-  private async restoreOrphanedProtectionBackends(protectedKeys: Set<string>): Promise<void> {
+  private async restoreOrphanedProtectionBackends(
+    clusterId: string,
+    protectedKeys: Set<string>
+  ): Promise<void> {
+    const kc = this.registry.kc(clusterId);
+    if (!kc) return;
     const proxyServiceName = 'orchard-protection-proxy';
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
     const allIngresses = await networkingApi.listIngressForAllNamespaces(
       undefined,
@@ -420,6 +463,7 @@ export class K8sNetworkService implements OnModuleInit {
       const namespace = ingress.metadata?.namespace;
       const name = ingress.metadata?.name;
       if (!namespace || !name || protectedKeys.has(`${namespace}/${name}`)) continue;
+      if ((await this.registry.clusterOf(namespace)) !== clusterId) continue;
 
       const rules = ingress.spec?.rules || [];
       const proxied = rules.some((rule) =>
@@ -478,20 +522,29 @@ export class K8sNetworkService implements OnModuleInit {
     }
   }
 
-  private get kc(): k8s.KubeConfig | null {
-    return this.kubernetes.kc;
+  async assertProtectionProxyAvailable(namespace: string): Promise<void> {
+    const clusterId = await this.registry.clusterOf(namespace);
+    if (clusterId === HOME_CLUSTER) return;
+    throw new BadRequestException({
+      error: "Protection isn't available on this cluster",
+      message: `Password and login protection run through the Orchard server, which cluster ${this.registry.name(clusterId)} can't reach. Basic auth works there when the cluster runs Cilium.`
+    });
   }
 
-  private ensureKubeConfig() {
-    this.kubernetes.ensureKubeConfig();
+  private kcFor(namespace: string | null | undefined): Promise<k8s.KubeConfig> {
+    return this.registry.kcFor(namespace);
   }
 
-  private getDefaultNodeIp(coreApi: k8s.CoreV1Api) {
-    return this.kubernetes.getDefaultNodeIp(coreApi);
+  private async getDefaultNodeIp(coreApi: k8s.CoreV1Api, namespace: string) {
+    return this.kubernetes.getDefaultNodeIp(coreApi, await this.registry.clusterOf(namespace));
+  }
+
+  async certIssuerFor(namespace: string): Promise<string | undefined> {
+    return this.registry.settingFor(namespace, 'certIssuer');
   }
 
   async listEndpoints(namespace?: string) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(namespace);
 
     const cleanNamespace = namespace ? String(namespace).trim() : undefined;
 
@@ -501,7 +554,7 @@ export class K8sNetworkService implements OnModuleInit {
     );
 
     try {
-      const api = this.kc.makeApiClient(k8s.CoreV1Api);
+      const api = kc.makeApiClient(k8s.CoreV1Api);
 
       let endpointList;
       if (cleanNamespace) {
@@ -577,7 +630,7 @@ export class K8sNetworkService implements OnModuleInit {
     username: string,
     password: string
   ): Promise<void> {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(namespace);
 
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(name || '').trim();
@@ -596,7 +649,7 @@ export class K8sNetworkService implements OnModuleInit {
 
     const authString = basicAuthHtpasswd(username, password);
 
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
     const secretBody: k8s.V1Secret = {
       metadata: {
@@ -646,10 +699,12 @@ export class K8sNetworkService implements OnModuleInit {
   ): Promise<CertificateStatus> {
     const cleanNamespace = String(namespace || '').trim();
     const cleanSecret = String(secretName || '').trim();
-    if (!cleanNamespace || !cleanSecret || !this.kc) return { state: 'unknown' };
+    if (!cleanNamespace || !cleanSecret) return { state: 'unknown' };
 
     try {
-      const customApi = this.kc.makeApiClient(k8s.CustomObjectsApi);
+      const kc = await this.registry.kcForOrNull(cleanNamespace);
+      if (!kc) return { state: 'unknown' };
+      const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
       const list: any = await customApi.listNamespacedCustomObject(
         'cert-manager.io',
         'v1',
@@ -676,14 +731,14 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async deleteBasicAuthSecret(namespace: string, name: string): Promise<void> {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(namespace);
 
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(name || '').trim();
 
     if (!cleanNamespace || !cleanName) return;
 
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
     try {
       await coreApi.deleteNamespacedSecret(cleanName, cleanNamespace);
@@ -705,14 +760,14 @@ export class K8sNetworkService implements OnModuleInit {
     serviceName: string,
     servicePort: number
   ): Promise<void> {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(namespace);
 
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(name || '').trim();
 
     if (!cleanNamespace || !cleanName) return;
 
-    const customObjectsApi = this.kc.makeApiClient(k8s.CustomObjectsApi);
+    const customObjectsApi = kc.makeApiClient(k8s.CustomObjectsApi);
 
     const envoyConfigBody = basicAuthEnvoyConfig(
       cleanNamespace,
@@ -766,7 +821,7 @@ export class K8sNetworkService implements OnModuleInit {
     serviceName: string,
     servicePort: number
   ): Promise<void> {
-    if (!(await this.kubernetes.isCiliumAvailable())) {
+    if (!(await this.kubernetes.isCiliumAvailableFor(namespace))) {
       throw new BadRequestException({
         error: "Basic auth isn't available on this instance",
         message:
@@ -786,8 +841,6 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async deleteBasicAuthMiddleware(namespace: string, name: string): Promise<void> {
-    this.ensureKubeConfig();
-
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(name || '').trim();
 
@@ -797,7 +850,8 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   private async deleteEnvoyConfig(namespace: string, name: string): Promise<void> {
-    const customObjectsApi = this.kc.makeApiClient(k8s.CustomObjectsApi);
+    const kc = await this.kcFor(namespace);
+    const customObjectsApi = kc.makeApiClient(k8s.CustomObjectsApi);
     try {
       await customObjectsApi.deleteNamespacedCustomObject(
         'cilium.io',
@@ -809,7 +863,7 @@ export class K8sNetworkService implements OnModuleInit {
     } catch (error) {
       const status = error.response?.statusCode;
       if (status === 404) return;
-      if (status === 403 && !(await this.kubernetes.isCiliumAvailable())) return;
+      if (status === 403 && !(await this.kubernetes.isCiliumAvailableFor(namespace))) return;
       console.error(
         `Failed to delete CiliumEnvoyConfig ${name} in ${namespace}: ${k8sErrorMessage(error)}`
       );
@@ -817,8 +871,6 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async deleteHttpsRedirectMiddleware(namespace: string, name: string): Promise<void> {
-    this.ensureKubeConfig();
-
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(name || '').trim();
 
@@ -836,13 +888,14 @@ export class K8sNetworkService implements OnModuleInit {
     ingressName: string,
     protectingPaths: string[] = []
   ): Promise<ProtectionProxyResult> {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(namespace);
 
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(ingressName || '').trim();
     if (!cleanNamespace || !cleanName) return 'failed';
+    await this.assertProtectionProxyAvailable(cleanNamespace);
 
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     const authServerNamespace = process.env.ORCHARD_NAMESPACE || 'orchard';
     const authServerPort = parseInt(process.env.ORCHARD_SERVER_PORT || '3001', 10);
     const proxyServiceName = 'orchard-protection-proxy';
@@ -880,7 +933,7 @@ export class K8sNetworkService implements OnModuleInit {
       }
     }
 
-    const customApi = this.kc.makeApiClient(k8s.CustomObjectsApi);
+    const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
     const endpointSlice = {
       apiVersion: 'discovery.k8s.io/v1',
       kind: 'EndpointSlice',
@@ -921,7 +974,7 @@ export class K8sNetworkService implements OnModuleInit {
 
     await this.ensureOrchardIngressAllowed(cleanNamespace);
 
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     try {
       const ingress = await networkingApi.readNamespacedIngress(cleanName, cleanNamespace);
       const rows = await this.prisma.ingress.findMany({
@@ -996,8 +1049,6 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async disableProtectionProxy(namespace: string, ingressName: string): Promise<void> {
-    this.ensureKubeConfig();
-
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(ingressName || '').trim();
     if (!cleanNamespace || !cleanName) return;
@@ -1023,7 +1074,7 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async cleanupProtectionProxy(namespace: string, excludedIngressName?: string): Promise<void> {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(namespace);
     const cleanNamespace = String(namespace || '').trim();
     if (!cleanNamespace) return;
 
@@ -1037,7 +1088,7 @@ export class K8sNetworkService implements OnModuleInit {
     if (remaining > 0) return;
 
     const proxyServiceName = 'orchard-protection-proxy';
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     try {
       await coreApi.deleteNamespacedService(proxyServiceName, cleanNamespace);
     } catch (error) {
@@ -1046,7 +1097,7 @@ export class K8sNetworkService implements OnModuleInit {
       }
     }
 
-    const customApi = this.kc.makeApiClient(k8s.CustomObjectsApi);
+    const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
     try {
       await customApi.deleteNamespacedCustomObject(
         'discovery.k8s.io',
@@ -1063,11 +1114,12 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   private async ensureOrchardIngressAllowed(namespace: string): Promise<void> {
+    const kc = await this.kcFor(namespace);
     const orchardSelector = {
       namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'orchard' } }
     };
 
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     try {
       const np = await networkingApi.readNamespacedNetworkPolicy('default-deny-all', namespace);
       const from = np.body.spec?.ingress?.[0]?.from || [];
@@ -1083,9 +1135,9 @@ export class K8sNetworkService implements OnModuleInit {
         this.logger.warn(`Failed to patch NetworkPolicy: ${e.message}`);
     }
 
-    if (!(await this.kubernetes.isCiliumAvailable())) return;
+    if (!(await this.kubernetes.isCiliumAvailableFor(namespace))) return;
 
-    const customApi = this.kc.makeApiClient(k8s.CustomObjectsApi);
+    const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
     try {
       const cnp: any = await customApi.getNamespacedCustomObject(
         'cilium.io',
@@ -1142,7 +1194,7 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async createIngress(options: CreateIngressOptions) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(options.namespace);
 
     const namespace = String(options.namespace || '').trim();
     const name = String(options.name || '').trim();
@@ -1192,6 +1244,7 @@ export class K8sNetworkService implements OnModuleInit {
     }
 
     const annotations: Record<string, string> = {};
+    const issuer = await this.certIssuerFor(namespace);
 
     if (options.annotations) {
       for (const [key, value] of Object.entries(options.annotations)) {
@@ -1200,7 +1253,7 @@ export class K8sNetworkService implements OnModuleInit {
         }
         const k = String(key);
         if (!ALLOWED_INGRESS_ANNOTATION_KEYS.has(k)) continue;
-        if (!isSanctionedIssuerValue(k, String(value), CERT_CLUSTER_ISSUER)) continue;
+        if (!isSanctionedIssuerValue(k, String(value), issuer)) continue;
         annotations[k] = String(value);
       }
     }
@@ -1228,7 +1281,7 @@ export class K8sNetworkService implements OnModuleInit {
       console.error('[K8s] Failed to remove stale HTTPS redirect middleware:', error);
     }
 
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
 
     const requestedTlsHosts =
       options.tlsHosts && options.tlsHosts.length > 0 ? options.tlsHosts : [host];
@@ -1309,7 +1362,7 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async updateIngress(options: CreateIngressOptions) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(options.namespace);
 
     const namespace = String(options.namespace || '').trim();
     const name = String(options.name || '').trim();
@@ -1359,6 +1412,7 @@ export class K8sNetworkService implements OnModuleInit {
     }
 
     const annotations: Record<string, string> = {};
+    const issuer = await this.certIssuerFor(namespace);
 
     if (options.annotations) {
       for (const [key, value] of Object.entries(options.annotations)) {
@@ -1367,7 +1421,7 @@ export class K8sNetworkService implements OnModuleInit {
         }
         const k = String(key);
         if (!ALLOWED_INGRESS_ANNOTATION_KEYS.has(k)) continue;
-        if (!isSanctionedIssuerValue(k, String(value), CERT_CLUSTER_ISSUER)) continue;
+        if (!isSanctionedIssuerValue(k, String(value), issuer)) continue;
         annotations[k] = String(value);
       }
     }
@@ -1403,7 +1457,7 @@ export class K8sNetworkService implements OnModuleInit {
       console.error('[K8s] Failed to remove HTTPS redirect middleware:', error);
     }
 
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
 
     const requestedTlsHosts =
       options.tlsHosts && options.tlsHosts.length > 0 ? options.tlsHosts : [host];
@@ -1498,8 +1552,8 @@ export class K8sNetworkService implements OnModuleInit {
     tls: { secretName: string; hosts: string[] } | null,
     clusterIssuer: string | null
   ): Promise<void> {
-    this.ensureKubeConfig();
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
 
     const body = {
       metadata: {
@@ -1524,8 +1578,8 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async readIngress(namespace: string, name: string) {
-    this.ensureKubeConfig();
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     try {
       const response = await networkingApi.readNamespacedIngress(name, namespace);
       return response.body;
@@ -1538,7 +1592,7 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async deleteIngress(namespace: string, name: string) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(namespace);
 
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(name || '').trim();
@@ -1551,7 +1605,7 @@ export class K8sNetworkService implements OnModuleInit {
       throw new BadRequestException('Ingress name is required');
     }
 
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
 
     try {
       await networkingApi.deleteNamespacedIngress(cleanName, cleanNamespace);
@@ -1592,26 +1646,31 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async deleteService(namespace: string, name: string) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(namespace);
 
     const cleanNamespace = String(namespace || '').trim();
     const cleanName = String(name || '').trim();
 
     if (!cleanNamespace || !cleanName) return;
 
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
     try {
       await coreApi.deleteNamespacedService(cleanName, cleanNamespace);
     } catch (error) {
       if (error.response?.statusCode !== 404) {
-        console.error(`Failed to delete service ${cleanName} in ${cleanNamespace}:`, error);
+        console.error(
+          'Failed to delete service %s in %s:',
+          cleanName.replace(/[\r\n]/g, ''),
+          cleanNamespace.replace(/[\r\n]/g, ''),
+          error
+        );
       }
     }
   }
 
   async updateServicePorts(options: UpdateServicePortsOptions) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(options.namespace);
 
     const namespace = String(options.namespace || '').trim();
     const deploymentName = String(options.deploymentName || '').trim();
@@ -1632,8 +1691,8 @@ export class K8sNetworkService implements OnModuleInit {
     }
 
     try {
-      const appsApi = this.kc.makeApiClient(k8s.AppsV1Api);
-      const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+      const appsApi = kc.makeApiClient(k8s.AppsV1Api);
+      const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
       const existingDeployment = await appsApi.readNamespacedDeployment(deploymentName, namespace);
       const containers = existingDeployment.body.spec?.template?.spec?.containers;
@@ -1809,7 +1868,7 @@ export class K8sNetworkService implements OnModuleInit {
         const statusRecord = updatedService.body.status?.loadBalancer?.ingress?.[0];
         externalIp = statusRecord?.ip || statusRecord?.hostname || null;
       } else if (updatedType === 'NodePort') {
-        externalIp = await this.getDefaultNodeIp(coreApi);
+        externalIp = await this.getDefaultNodeIp(coreApi, namespace);
       }
 
       return {
@@ -1849,7 +1908,7 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async createDeploymentService(options: CreateAdditionalServiceOptions) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(options.namespace);
 
     const namespace = String(options.namespace || '').trim();
     const deploymentName = String(options.deploymentName || '').trim();
@@ -1875,8 +1934,8 @@ export class K8sNetworkService implements OnModuleInit {
     }
 
     try {
-      const appsApi = this.kc.makeApiClient(k8s.AppsV1Api);
-      const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+      const appsApi = kc.makeApiClient(k8s.AppsV1Api);
+      const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
       const deployment = await appsApi.readNamespacedDeployment(deploymentName, namespace);
       const containers = deployment.body.spec?.template?.spec?.containers;
@@ -2027,7 +2086,7 @@ export class K8sNetworkService implements OnModuleInit {
         const statusRecord = createdService.body.status?.loadBalancer?.ingress?.[0];
         externalIp = statusRecord?.ip || statusRecord?.hostname || null;
       } else if (serviceType === 'NodePort') {
-        externalIp = await this.getDefaultNodeIp(coreApi);
+        externalIp = await this.getDefaultNodeIp(coreApi, namespace);
       }
 
       return {
@@ -2063,7 +2122,7 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async deleteDeploymentService(options: DeleteDeploymentServiceOptions) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(options.namespace);
 
     const namespace = String(options.namespace || '').trim();
     const deploymentName = String(options.deploymentName || '').trim();
@@ -2082,8 +2141,8 @@ export class K8sNetworkService implements OnModuleInit {
     }
 
     try {
-      const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
-      const appsApi = this.kc.makeApiClient(k8s.AppsV1Api);
+      const coreApi = kc.makeApiClient(k8s.CoreV1Api);
+      const appsApi = kc.makeApiClient(k8s.AppsV1Api);
 
       try {
         await coreApi.deleteNamespacedService(serviceName, namespace);
@@ -2181,7 +2240,7 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async updateServiceExposure(options: UpdateServiceExposureOptions) {
-    this.ensureKubeConfig();
+    const kc = await this.kcFor(options.namespace);
 
     const namespace = String(options.namespace || '').trim();
     const serviceName = String(options.serviceName || '').trim();
@@ -2198,7 +2257,7 @@ export class K8sNetworkService implements OnModuleInit {
     }
 
     try {
-      const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+      const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
       const patch = {
         spec: {
@@ -2228,7 +2287,7 @@ export class K8sNetworkService implements OnModuleInit {
         const ingressStatus = updated.body.status?.loadBalancer?.ingress?.[0];
         externalIp = ingressStatus?.ip || ingressStatus?.hostname || null;
       } else if (type === 'NodePort') {
-        externalIp = await this.getDefaultNodeIp(coreApi);
+        externalIp = await this.getDefaultNodeIp(coreApi, namespace);
       }
       const ports = mapServicePorts(updated.body.spec?.ports);
 
@@ -2317,8 +2376,8 @@ export class K8sNetworkService implements OnModuleInit {
     const out = new Map<string, PublicEndpointStatus>();
     if (unique.length === 0) return out;
     try {
-      this.ensureKubeConfig();
-      const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+      const kc = await this.kcFor(namespace);
+      const coreApi = kc.makeApiClient(k8s.CoreV1Api);
       const readService = async (name: string): Promise<k8s.V1Service | null> => {
         try {
           return (await coreApi.readNamespacedService(name, namespace)).body;
@@ -2375,9 +2434,13 @@ export class K8sNetworkService implements OnModuleInit {
     }
   }
 
-  async listInUsePortsOnIp(loadBalancerIp: string, protocol?: string): Promise<number[]> {
-    this.ensureKubeConfig();
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+  async listInUsePortsOnIp(
+    loadBalancerIp: string,
+    protocol?: string,
+    namespace?: string
+  ): Promise<number[]> {
+    const kc = await this.kcFor(namespace);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     const { body } = await coreApi.listServiceForAllNamespaces();
     return portsHeldOnIp(body.items, loadBalancerIp, protocol);
   }
@@ -2388,8 +2451,8 @@ export class K8sNetworkService implements OnModuleInit {
     loadBalancerIp: string;
     port: number;
   }): Promise<void> {
-    this.ensureKubeConfig();
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const kc = await this.kcFor(options.namespace);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     const svcName = this.publicServiceName(options.clusterName);
     const shareWith = await this.shareWith(options.namespace, options.loadBalancerIp);
 
@@ -2430,8 +2493,8 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async unexposeCnpgCluster(namespace: string, clusterName: string): Promise<void> {
-    this.ensureKubeConfig();
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const kc = await this.kcFor(namespace);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     const svcName = this.publicServiceName(clusterName);
     try {
       await coreApi.deleteNamespacedService(svcName, namespace);
@@ -2446,8 +2509,8 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async upsertPublicDatabaseNetworkPolicy(namespace: string, clusterName: string): Promise<void> {
-    this.ensureKubeConfig();
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     const name = publicDatabasePolicyName(clusterName);
     const body = publicDatabasePolicy(namespace, clusterName);
 
@@ -2464,8 +2527,8 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async deletePublicDatabaseNetworkPolicy(namespace: string, clusterName: string): Promise<void> {
-    this.ensureKubeConfig();
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     const name = publicDatabasePolicyName(clusterName);
     try {
       await networkingApi.deleteNamespacedNetworkPolicy(name, namespace);
@@ -2474,12 +2537,106 @@ export class K8sNetworkService implements OnModuleInit {
     }
   }
 
-  private readonly PUBLIC_DEPLOYMENT_BASE_DOMAIN = optionalDomain(
-    process.env.PUBLIC_DEPLOYMENT_DOMAIN
-  );
+  async upsertDatabaseMoveNetworkPolicy(
+    sourceNamespace: string,
+    sourceClusterName: string,
+    targetNamespace: string,
+    targetClusterName: string,
+    operationId: string
+  ): Promise<void> {
+    const kc = await this.kcFor(sourceNamespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
+    const name = databaseMovePolicyName(operationId);
+    const body = databaseMovePolicy(
+      sourceNamespace,
+      sourceClusterName,
+      targetNamespace,
+      targetClusterName,
+      operationId
+    );
+    try {
+      await networkingApi.readNamespacedNetworkPolicy(name, sourceNamespace);
+      await networkingApi.replaceNamespacedNetworkPolicy(name, sourceNamespace, body);
+    } catch (e: any) {
+      if (e.response?.statusCode === 404) {
+        await networkingApi.createNamespacedNetworkPolicy(sourceNamespace, body);
+      } else {
+        throw e;
+      }
+    }
+  }
 
-  publicDeploymentBaseDomain(): string {
-    return this.PUBLIC_DEPLOYMENT_BASE_DOMAIN;
+  async deleteDatabaseMoveNetworkPolicy(
+    sourceNamespace: string,
+    operationId: string
+  ): Promise<void> {
+    const kc = await this.kcFor(sourceNamespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
+    const name = databaseMovePolicyName(operationId);
+    try {
+      await networkingApi.deleteNamespacedNetworkPolicy(name, sourceNamespace);
+    } catch (e: any) {
+      if (e.response?.statusCode !== 404) throw e;
+    }
+  }
+
+  async copySecretIfExists(
+    fromNamespace: string,
+    secretName: string,
+    toNamespace: string,
+    targetName: string = secretName
+  ): Promise<boolean> {
+    if (fromNamespace === toNamespace && secretName === targetName) return true;
+    const [fromCluster, toCluster] = await Promise.all([
+      this.registry.clusterOf(fromNamespace),
+      this.registry.clusterOf(toNamespace)
+    ]);
+    if (fromCluster !== toCluster) {
+      throw new Error(`${fromNamespace} and ${toNamespace} are on different clusters`);
+    }
+    const kc = await this.kcFor(fromNamespace);
+    const core = kc.makeApiClient(k8s.CoreV1Api);
+    let source: k8s.V1Secret;
+    try {
+      const res = await core.readNamespacedSecret(secretName, fromNamespace);
+      source = res.body;
+    } catch (e: any) {
+      if (e.response?.statusCode === 404) return false;
+      throw e;
+    }
+    if (source.type !== 'kubernetes.io/tls') return false;
+    const copy: k8s.V1Secret = {
+      apiVersion: 'v1',
+      kind: 'Secret',
+      metadata: {
+        name: targetName,
+        namespace: toNamespace,
+        labels: {
+          'app.kubernetes.io/managed-by': 'orchard',
+          [COPIED_SECRET_LABEL]: 'true'
+        },
+        annotations: Object.fromEntries(
+          Object.entries(source.metadata?.annotations ?? {}).filter(([key]) =>
+            key.startsWith('cert-manager.io/')
+          )
+        )
+      },
+      type: source.type,
+      data: { 'tls.crt': source.data?.['tls.crt'], 'tls.key': source.data?.['tls.key'] }
+    };
+    try {
+      await core.createNamespacedSecret(toNamespace, copy);
+    } catch (e: any) {
+      if (e.response?.statusCode !== 409) throw e;
+      const { body: existing } = await core.readNamespacedSecret(targetName, toNamespace);
+      if (existing.metadata?.labels?.[COPIED_SECRET_LABEL] !== 'true') return true;
+      await core.replaceNamespacedSecret(targetName, toNamespace, copy);
+    }
+    return true;
+  }
+
+  async publicDeploymentBaseDomain(namespace: string): Promise<string> {
+    return optionalDomain(await this.registry.settingFor(namespace, 'publicDeploymentDomain'));
   }
 
   publicDeploymentServiceName(deploymentName: string, port: number, protocol: string): string {
@@ -2496,8 +2653,8 @@ export class K8sNetworkService implements OnModuleInit {
     protocol: string;
     preserveClientIp?: boolean;
   }): Promise<void> {
-    this.ensureKubeConfig();
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const kc = await this.kcFor(options.namespace);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     const protocol = options.protocol.toUpperCase() === 'UDP' ? 'UDP' : 'TCP';
     const svcName = this.publicDeploymentServiceName(
       options.deploymentName,
@@ -2555,8 +2712,8 @@ export class K8sNetworkService implements OnModuleInit {
     publicPort: number;
     protocol: string;
   }): Promise<void> {
-    this.ensureKubeConfig();
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const kc = await this.kcFor(options.namespace);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     const protocol = options.protocol.toUpperCase() === 'UDP' ? 'UDP' : 'TCP';
     const svcName = this.publicDeploymentServiceName(
       options.deploymentName,
@@ -2571,8 +2728,8 @@ export class K8sNetworkService implements OnModuleInit {
   }
 
   async unexposeAllDeploymentPortsPublic(namespace: string, deploymentName: string): Promise<void> {
-    this.ensureKubeConfig();
-    const coreApi = this.kc.makeApiClient(k8s.CoreV1Api);
+    const kc = await this.kcFor(namespace);
+    const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     try {
       const [current, legacy] = await Promise.all([
         coreApi.listNamespacedService(
@@ -2613,8 +2770,8 @@ export class K8sNetworkService implements OnModuleInit {
     deploymentName: string,
     ports: { port: number; protocol: string }[]
   ): Promise<void> {
-    this.ensureKubeConfig();
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     const name = publicDeploymentPolicyName(deploymentName);
 
     if (ports.length === 0) {
@@ -2640,8 +2797,8 @@ export class K8sNetworkService implements OnModuleInit {
     namespace: string,
     deploymentName: string
   ): Promise<void> {
-    this.ensureKubeConfig();
-    const networkingApi = this.kc.makeApiClient(k8s.NetworkingV1Api);
+    const kc = await this.kcFor(namespace);
+    const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     const name = publicDeploymentPolicyName(deploymentName);
     try {
       await networkingApi.deleteNamespacedNetworkPolicy(name, namespace);

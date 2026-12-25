@@ -323,6 +323,11 @@ export class Store {
 		return this.membersOf(orgId).find((m) => m.userId === this.state.meId)?.role ?? null;
 	}
 
+	isSecurityManager(orgId: string) {
+		const mine = this.membersOf(orgId).find((m) => m.userId === this.state.meId);
+		return mine?.role === 'member' && !!mine.extraRoles?.includes('security_manager');
+	}
+
 	myOrgs() {
 		const ids = new Set(
 			this.state.members.filter((m) => m.userId === this.state.meId).map((m) => m.organizationId)

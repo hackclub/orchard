@@ -1,5 +1,82 @@
 # Changelog
 
+## [1.97.0](https://github.com/hackclub/orchard/compare/frontend/v1.96.0...frontend/v1.97.0) (2026-12-22)
+
+
+### Features
+
+* **frontend:** manage security managers ([ca653cb](https://github.com/hackclub/orchard/commit/ca653cb78ff81b86e744d0a07f044209eb82c106))
+* **server:** move resources between projects ([#101](https://github.com/hackclub/orchard/issues/101)) ([acc3144](https://github.com/hackclub/orchard/commit/acc3144eccad593ca2ef958c4b12de8b70368bf1))
+
+
+### Bug Fixes
+
+* **frontend:** show member defaults in cluster settings ([8d8e626](https://github.com/hackclub/orchard/commit/8d8e626314c174aec6a5dda71b671310d2ed7a65))
+* **frontend:** show moves still in progress ([f7200a7](https://github.com/hackclub/orchard/commit/f7200a79f69bdcf9da5ba0ed5dedf68495ad54aa))
+
+## [1.96.0](https://github.com/hackclub/orchard/compare/frontend/v1.95.0...frontend/v1.96.0) (2026-12-17)
+
+
+### Features
+
+* **server:** lock cloudflare domains automatically ([cf16bf2](https://github.com/hackclub/orchard/commit/cf16bf2e30221297d6e32ad2f8dd5cc6d9af78af))
+
+## [1.95.0](https://github.com/hackclub/orchard/compare/frontend/v1.94.1...frontend/v1.95.0) (2026-12-17)
+
+
+### Features
+
+* **frontend:** clusters admin ([0e0ffe2](https://github.com/hackclub/orchard/commit/0e0ffe2f2fa35c635ca41decc615943abb62fb30))
+* **frontend:** runtime class and deployment domain per cluster ([6cfc16d](https://github.com/hackclub/orchard/commit/6cfc16dd16a3afaf6140f38ec4cb97bce510e9ef))
+
+
+### Bug Fixes
+
+* **frontend:** cluster settings render with empty list errors ([d763613](https://github.com/hackclub/orchard/commit/d763613d12e56ac81ca94dd5e2380a91f77d0271))
+* **frontend:** full width port settings ([96ce85f](https://github.com/hackclub/orchard/commit/96ce85f18e05a72ab232d2a768a27615eb21ea62))
+* **server:** one registry project per cluster ([b7298d2](https://github.com/hackclub/orchard/commit/b7298d2cb4aa040d27da7dc014b9fa1bd27b4b0c))
+
+## [1.94.1](https://github.com/hackclub/orchard/compare/frontend/v1.94.0...frontend/v1.94.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **server:** clearer copy when the other provider is in use ([db483cf](https://github.com/hackclub/orchard/commit/db483cf4a7f1620f9b5203eb4e8069fffea7d17a))
+
+## [1.94.0](https://github.com/hackclub/orchard/compare/frontend/v1.93.1...frontend/v1.94.0) (2026-12-17)
+
+
+### Features
+
+* **frontend:** vercel settings in admin networking ([6f5d7fc](https://github.com/hackclub/orchard/commit/6f5d7fc57b436cf055e1719a2f024c2749c0c884))
+
+
+### Bug Fixes
+
+* **frontend:** drop the cloudflare limits note ([7a97fad](https://github.com/hackclub/orchard/commit/7a97fad183e0a974835f3038cf2ff68f92e8bc80))
+
+## [1.93.1](https://github.com/hackclub/orchard/compare/frontend/v1.93.0...frontend/v1.93.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* bump vite and semver past audit advisories ([458e2e4](https://github.com/hackclub/orchard/commit/458e2e41ef0a949026fcb54ddfece2227101a783))
+* **frontend:** check unchecked edge domains on load ([8ec6c6b](https://github.com/hackclub/orchard/commit/8ec6c6bf5b50698995e25e50e7fed977c33d25b6))
+
+## [1.93.0](https://github.com/hackclub/orchard/compare/frontend/v1.92.0...frontend/v1.93.0) (2026-12-17)
+
+
+### Features
+
+* **frontend:** edge controls in the network tab ([95fa942](https://github.com/hackclub/orchard/commit/95fa9426a7e2412b98478553f0906b7daacc0f40))
+
+
+### Bug Fixes
+
+* **frontend:** align edge mock and tests with policy ([98b34b4](https://github.com/hackclub/orchard/commit/98b34b4eed999e9c3722fad7e46399ed20d7a798))
+* **frontend:** restore the setup logo font and close the wave seam ([c51d6d4](https://github.com/hackclub/orchard/commit/c51d6d4611421eb5985ce65c3100013cb790920b))
+* **frontend:** trace squircle corners on card overlays ([d8c097b](https://github.com/hackclub/orchard/commit/d8c097b2be6dbb304f011dca58d502f7159edf5d))
+
 ## [1.92.0](https://github.com/hackclub/orchard/compare/frontend/v1.91.0...frontend/v1.92.0) (2026-12-11)
 
 

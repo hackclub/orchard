@@ -7,7 +7,7 @@ import type { InventoryRoute } from './inventory';
 import { isTenantKind } from './kinds';
 import { readMatrix, routeFromMatrix } from './matrix';
 import { bootHarness, type Harness } from './harness';
-import { buildPrincipals, type Principal } from './principals';
+import { buildPrincipals, SECURITY_MANAGER_WRITES, type Principal } from './principals';
 import { Snapshotter } from './snapshot';
 import {
   buildForbidden,
@@ -219,6 +219,34 @@ describe('the legitimate owner reaches every resource-scoped route (the denials 
       `only ${Math.round(ratio * 100)}% of routes were reachable by their own owner`
     );
   });
+});
+
+describe('a security manager reaches the writes it was given, and nothing else is on that list', () => {
+  for (const key of SECURITY_MANAGER_WRITES) {
+    if (ONLY && !ONLY.test(key)) continue;
+    test(key, async () => {
+      const route = routes.get(key);
+      assert.ok(route, `${key} is not in the route inventory`);
+      const target = await seedWorld(harness.prisma, harness.secret, tagOf());
+      try {
+        const built = buildRequest(
+          route,
+          'foreign',
+          { org: target.orgs.o1, project: target.projects.p1, user: target.users.o1Plain },
+          null,
+          target
+        );
+        assert.ok(built, 'request could not be built');
+        const as = (user: 'o1Security' | 'o1Plain') =>
+          send(harness.baseUrl, built, { authorization: `Bearer ${target.users[user].jwt}` });
+        assert.equal(bucketOf(await as('o1Plain')), 'denied', 'a plain member must be refused');
+        const outcome = await as('o1Security');
+        assert.notEqual(bucketOf(outcome), 'denied', `${outcome.status}: ${outcome.text}`);
+      } finally {
+        await teardownWorld(harness.prisma, target);
+      }
+    });
+  }
 });
 
 describe('exceptions file', () => {

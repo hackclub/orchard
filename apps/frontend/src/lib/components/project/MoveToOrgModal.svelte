@@ -20,6 +20,7 @@
 		destinationOrg: { id: string; name: string; slug: string };
 		proposedSlug: string;
 		slugCollision: boolean;
+		blockers: string[];
 		membersLosingAccess: PreviewMember[];
 		membersKept: number;
 		ownerReassignedToMover: boolean;
@@ -112,7 +113,12 @@
 
 	const pausing = $derived(Boolean(preview?.backups.willPause));
 	const canSubmit = $derived(
-		Boolean(selectedOrgId) && !loadingPreview && !submitting && !!preview && !preview.slugCollision
+		Boolean(selectedOrgId) &&
+			!loadingPreview &&
+			!submitting &&
+			!!preview &&
+			!preview.slugCollision &&
+			preview.blockers.length === 0
 	);
 
 	async function submit() {
@@ -206,6 +212,10 @@
 				</p>
 			{:else if preview}
 				<Stack gap="xs">
+					{#each preview.blockers as blocker (blocker)}
+						<Alert tone="error">{blocker}</Alert>
+					{/each}
+
 					{#if preview.membersLosingAccess.length > 0}
 						<Alert
 							tone="warning"

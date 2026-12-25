@@ -16,6 +16,8 @@ function world(opts: { verifiedDomains?: string[]; settings?: Row } = {}) {
     organizationMember: [],
     idpGroupRule: [],
     idpProjectRule: [],
+    idpExtraRoleRule: [],
+    organizationMemberExtraRole: [],
     projectMember: [],
     idpAutoCreateRule: [],
     federatedIdentity: [],
@@ -63,6 +65,8 @@ function world(opts: { verifiedDomains?: string[]; settings?: Row } = {}) {
     })),
     idpGroupRule: collection(tables, 'idpGroupRule', () => ({ id: randomUUID() })),
     idpProjectRule: collection(tables, 'idpProjectRule', () => ({ id: randomUUID() })),
+    idpExtraRoleRule: collection(tables, 'idpExtraRoleRule'),
+    organizationMemberExtraRole: collection(tables, 'organizationMemberExtraRole'),
     projectMember: collection(tables, 'projectMember', () => ({ id: randomUUID() })),
     idpAutoCreateRule: collection(tables, 'idpAutoCreateRule'),
     federatedIdentity: collection(

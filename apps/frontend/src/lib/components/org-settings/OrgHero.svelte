@@ -51,6 +51,7 @@
 	} = $props();
 
 	function formatRole(role: string) {
+		if (role === 'security_manager') return 'Security manager';
 		return role.charAt(0).toUpperCase() + role.slice(1);
 	}
 

@@ -450,3 +450,64 @@ func TestInvitationAcceptAllRefusesWithoutYes(t *testing.T) {
 		t.Error("accept fired despite refused confirmation")
 	}
 }
+
+func TestMemberSetRoleSecurityManager(t *testing.T) {
+	cases := map[string]struct {
+		orgRole string
+		extra   []any
+	}{
+		"security-manager": {"member", []any{"security_manager"}},
+		"member":           {"member", []any{}},
+		"admin":            {"admin", nil},
+	}
+	for role, want := range cases {
+		t.Run(role, func(t *testing.T) {
+			var patched, put map[string]any
+			mux := http.NewServeMux()
+			memberServeOrgHQ(mux)
+			mux.HandleFunc("PATCH /apiv1/organizations/o1/members/m1", func(w http.ResponseWriter, r *http.Request) {
+				_ = json.NewDecoder(r.Body).Decode(&patched)
+				io.WriteString(w, `{"id":"m1"}`)
+			})
+			mux.HandleFunc("PUT /apiv1/organizations/o1/members/m1/extra-roles", func(w http.ResponseWriter, r *http.Request) {
+				_ = json.NewDecoder(r.Body).Decode(&put)
+				io.WriteString(w, `{"extraRoles":[]}`)
+			})
+			memberTestServer(t, mux)
+			t.Setenv("ORCHARD_ORG", "hq")
+
+			if err := runMember(t, "set-role", "m1", role); err != nil {
+				t.Fatal(err)
+			}
+			if patched["role"] != want.orgRole {
+				t.Fatalf("org role = %v, want %s", patched["role"], want.orgRole)
+			}
+			if want.extra == nil {
+				if put != nil {
+					t.Fatalf("unexpected extra roles write: %v", put)
+				}
+				return
+			}
+			if !reflect.DeepEqual(put["roles"], want.extra) {
+				t.Fatalf("extra roles = %v, want %v", put["roles"], want.extra)
+			}
+		})
+	}
+}
+
+func TestMemberSetRoleOnServerWithoutExtraRoles(t *testing.T) {
+	mux := http.NewServeMux()
+	memberServeOrgHQ(mux)
+	mux.HandleFunc("PATCH /apiv1/organizations/o1/members/m1", func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"id":"m1"}`)
+	})
+	memberTestServer(t, mux)
+	t.Setenv("ORCHARD_ORG", "hq")
+
+	if err := runMember(t, "set-role", "m1", "member"); err != nil {
+		t.Fatalf("member: %v", err)
+	}
+	if err := runMember(t, "set-role", "m1", "security-manager"); err == nil {
+		t.Fatal("security-manager should fail when the server has no extra roles")
+	}
+}

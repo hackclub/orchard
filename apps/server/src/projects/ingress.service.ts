@@ -14,7 +14,7 @@ import { randomUUID, randomBytes } from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { Prisma, IngressProtectionMode } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { KubernetesService } from '../kubernetes/kubernetes.service';
+import { KubernetesService, type CreateIngressOptions } from '../kubernetes/kubernetes.service';
 import { K8sNetworkService } from '../kubernetes/k8s-network.service';
 import { UsersService } from '../users/users.service';
 import { AuthorizationService } from '../auth/authorization.service';
@@ -33,16 +33,31 @@ import {
   ingressTlsEnabled,
   ingressPublicUrl,
   truncateK8sName,
-  platformWildcardDomains,
+  clusterWildcardDomains,
   desiredWildcardTls,
+  setPublicPortsResolver,
   OWN_CERT_PREFIX,
-  CERT_CLUSTER_ISSUER
+  type PublicPorts,
+  type WildcardDomain
 } from './projects.utils';
+import { ClusterRegistryService, HOME_CLUSTER } from '../kubernetes/cluster-registry.service';
 import { InstanceConfigService } from '../instance-config/instance-config.service';
 import { INGRESS } from '../instance-config/instance-config.sections';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
 
-const TENANT_INGRESS_CLASS = process.env.K8S_INGRESS_CLASS || 'haproxy';
+const MEMBER_NAMESPACE_REFRESH_MS = 30_000;
+
+export interface IngressProfile {
+  clusterId: string;
+  ingressClass: string | undefined;
+  issuer: string | null;
+  wildcards: WildcardDomain[];
+  ports: PublicPorts;
+}
+
+export function ingressServesTls(profile: IngressProfile, host: string, requested: boolean) {
+  return requested && (!!profile.issuer || !!wildcardTlsSecretFor(host, profile.wildcards));
+}
 
 // "Sign in with Orchard" bounces visitors of a tenant host to the control
 // plane's login and requires project membership, so it only makes sense when
@@ -88,12 +103,12 @@ type BasicAuthPlan =
   | { via: 'cilium' }
   | { via: 'proxy'; username: string; passwordHash: string };
 
-function wildcardTlsSecretFor(host: string): string | null {
-  return platformWildcardDomains().find((w) => host.endsWith(w.suffix))?.secret ?? null;
+function wildcardTlsSecretFor(host: string, wildcards: WildcardDomain[]): string | null {
+  return wildcards.find((w) => host.endsWith(w.suffix))?.secret ?? null;
 }
 
-function isWildcardTlsSecret(name: string | null): boolean {
-  return !!name && platformWildcardDomains().some((w) => w.secret === name);
+function isWildcardTlsSecret(name: string | null, wildcards: WildcardDomain[]): boolean {
+  return !!name && wildcards.some((w) => w.secret === name);
 }
 
 import { ingressLimitReached, ingressLimits } from './ingress-limits';
@@ -115,11 +130,65 @@ export function assertProtectionPassword(password: string): void {
 export class IngressService implements OnModuleInit {
   private readonly logger = new Logger(IngressService.name);
 
+  private memberNamespaces = new Map<string, string>();
+
   onModuleInit(): void {
     this.instanceConfig.onWildcardChange(() => this.reconcileWildcardTls());
     this.leaderElection.onAcquired(() => {
       void this.reconcileWildcardTls();
     });
+    setPublicPortsResolver((namespace) =>
+      this.portsFor(
+        this.registry.knownClusterOf(namespace) ??
+          this.memberNamespaces.get(namespace) ??
+          HOME_CLUSTER
+      )
+    );
+    void this.refreshMemberNamespaces();
+    setInterval(() => {
+      void this.refreshMemberNamespaces();
+    }, MEMBER_NAMESPACE_REFRESH_MS).unref?.();
+  }
+
+  private async refreshMemberNamespaces(): Promise<void> {
+    try {
+      const rows = await this.prisma.environment.findMany({
+        where: { clusterId: { not: HOME_CLUSTER } },
+        select: { namespace: true, clusterId: true }
+      });
+      this.memberNamespaces = new Map(rows.map((r) => [r.namespace, r.clusterId]));
+    } catch (e: any) {
+      this.logger.warn(`couldn't load member cluster namespaces: ${e?.message ?? e}`);
+    }
+  }
+
+  portsFor(clusterId: string): PublicPorts {
+    return {
+      http: this.registry.setting(clusterId, 'publicHttpPort') ?? null,
+      https: this.registry.setting(clusterId, 'publicHttpsPort') ?? null
+    };
+  }
+
+  cnameFor(clusterId: string): string {
+    return clusterId === HOME_CLUSTER
+      ? this.instanceConfig.value(INGRESS, 'cname') || ''
+      : this.registry.setting(clusterId, 'ingressCname') || '';
+  }
+
+  profileForCluster(clusterId: string): IngressProfile {
+    return {
+      clusterId,
+      ingressClass: this.registry.setting(clusterId, 'ingressClass'),
+      issuer: this.registry.setting(clusterId, 'certIssuer') ?? null,
+      wildcards: clusterWildcardDomains(this.registry, clusterId),
+      ports: this.portsFor(clusterId)
+    };
+  }
+
+  async profileFor(namespace: string): Promise<IngressProfile> {
+    const clusterId = await this.registry.clusterOf(namespace);
+    if (clusterId !== HOME_CLUSTER) this.memberNamespaces.set(namespace, clusterId);
+    return this.profileForCluster(clusterId);
   }
 
   constructor(
@@ -137,7 +206,8 @@ export class IngressService implements OnModuleInit {
     private readonly faviconService: FaviconService,
     private readonly instanceConfig: InstanceConfigService,
     private readonly crypto: SecretCryptoService,
-    private readonly leaderElection: LeaderElectionService
+    private readonly leaderElection: LeaderElectionService,
+    private readonly registry: ClusterRegistryService
   ) {}
 
   /**
@@ -181,7 +251,15 @@ export class IngressService implements OnModuleInit {
     for (const ingress of ingresses) {
       if (!ingress.tlsSecretName) continue;
 
-      const decision = desiredWildcardTls(ingress.host, ingress.tlsSecretName, CERT_CLUSTER_ISSUER);
+      const clusterId = await this.registry.clusterOf(ingress.namespace);
+      if (!this.registry.kc(clusterId)) continue;
+      const profile = this.profileForCluster(clusterId);
+      const decision = desiredWildcardTls(
+        ingress.host,
+        ingress.tlsSecretName,
+        profile.issuer,
+        profile.wildcards
+      );
       if (!decision) continue;
 
       const nextSecret = decision.secretName ?? `${OWN_CERT_PREFIX}${randomUUID()}`;
@@ -258,10 +336,8 @@ export class IngressService implements OnModuleInit {
     }
   }
 
-  async dnsRecordsFor(domain: string): Promise<DnsRecordHint[]> {
-    const target = (this.instanceConfig.value(INGRESS, 'cname') || '')
-      .toLowerCase()
-      .replace(/\.$/, '');
+  async dnsRecordsFor(domain: string, clusterId: string = HOME_CLUSTER): Promise<DnsRecordHint[]> {
+    const target = (this.cnameFor(clusterId) || '').toLowerCase().replace(/\.$/, '');
     const host = domain.trim().toLowerCase().replace(/\.$/, '');
     if (!target || !host) return [];
     const labels = host.split('.');
@@ -276,7 +352,14 @@ export class IngressService implements OnModuleInit {
     domain: string,
     projectId: string
   ): Promise<{ valid: boolean; message: string; records: DnsRecordHint[] }> {
-    const result = await this.checkIngressDns(domain);
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      select: { organizationId: true }
+    });
+    const clusterId = project
+      ? await this.registry.clusterForOrg(project.organizationId)
+      : HOME_CLUSTER;
+    const result = await this.checkIngressDns(domain, clusterId);
     const proof = await this.access.domainProofStatus(domain, projectId);
     if (!proof) return result;
     return {
@@ -287,15 +370,17 @@ export class IngressService implements OnModuleInit {
   }
 
   private async checkIngressDns(
-    domain: string
+    domain: string,
+    clusterId: string = HOME_CLUSTER
   ): Promise<{ valid: boolean; message: string; records: DnsRecordHint[] }> {
-    const expectedCname = this.instanceConfig.value(INGRESS, 'cname') || '';
+    const profile = this.profileForCluster(clusterId);
+    const expectedCname = this.cnameFor(clusterId);
     const domainToCheck = domain.trim().toLowerCase().replace(/\.$/, '');
 
     // Generic failure message: do NOT echo resolved DNS records back to the
     // caller. Returning resolved CNAME / A records turns this endpoint into a
     // DNS oracle for arbitrary internet domains.
-    const records = await this.dnsRecordsFor(domainToCheck);
+    const records = await this.dnsRecordsFor(domainToCheck, clusterId);
     const genericFailure = {
       valid: false,
       message: "DNS records don't point to the target.",
@@ -306,7 +391,7 @@ export class IngressService implements OnModuleInit {
       return { valid: false, message: 'Domain is required', records };
     }
 
-    const platform = platformWildcardDomains().find((w) => domainToCheck.endsWith(w.suffix));
+    const platform = profile.wildcards.find((w) => domainToCheck.endsWith(w.suffix));
     if (platform) {
       const wildcard = `*${platform.suffix}`;
       const [v4, v6] = await Promise.all([
@@ -528,10 +613,11 @@ export class IngressService implements OnModuleInit {
       throw new BadRequestException('A domain with this host and path already exists');
     }
 
-    const ingressClassName = TENANT_INGRESS_CLASS;
+    const profile = await this.profileFor(deployment.namespace);
+    const ingressClassName = profile.ingressClass;
 
-    const tlsEnabled = data.tlsEnabled !== false;
-    const wildcardSecret = wildcardTlsSecretFor(rawHost);
+    const tlsEnabled = ingressServesTls(profile, rawHost, data.tlsEnabled !== false);
+    const wildcardSecret = wildcardTlsSecretFor(rawHost, profile.wildcards);
     let tlsSecretName: string | null = null;
     if (tlsEnabled) {
       tlsSecretName = wildcardSecret ?? `${OWN_CERT_PREFIX}${randomUUID()}`;
@@ -540,7 +626,7 @@ export class IngressService implements OnModuleInit {
       }
     }
 
-    const clusterIssuer = tlsEnabled && !wildcardSecret ? CERT_CLUSTER_ISSUER : null;
+    const clusterIssuer = tlsEnabled && !wildcardSecret ? profile.issuer : null;
 
     const entrypoints = tlsEnabled ? ['websecure'] : ['web'];
 
@@ -557,13 +643,14 @@ export class IngressService implements OnModuleInit {
       sanitizedAnnotations['cert-manager.io/cluster-issuer'] = clusterIssuer;
     }
 
-    const basicAuthPlan = await this.planBasicAuth(data.basicAuth);
+    const basicAuthPlan = await this.planBasicAuth(data.basicAuth, deployment.namespace);
 
     const protectionMode: IngressProtectionMode = opts?.protectionMode ?? 'none';
     const protectionBypassSecret =
       protectionMode !== 'none' ? randomBytes(32).toString('hex') : null;
 
     if (protectionMode !== 'none') {
+      await this.k8sNetwork.assertProtectionProxyAvailable(deployment.namespace);
       sanitizedAnnotations['orchard.my/protection'] = protectionMode;
     }
 
@@ -886,17 +973,6 @@ export class IngressService implements OnModuleInit {
     },
     choice: AutoUrlChoice = {}
   ) {
-    // No app domain configured means no URL can be generated at all. Returning
-    // null would get logged as a warning nobody sees, and a deployment would come
-    // up with no URL and no explanation. Named so callers can say why.
-    const wildcard = platformWildcardDomains()[0];
-    if (!wildcard) {
-      this.logger.warn(
-        `No app domain configured (APP_DOMAIN / PLATFORM_WILDCARD_DOMAINS), so ${deploymentId} gets no generated URL`
-      );
-      return null;
-    }
-
     const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
     if (!user) return null;
 
@@ -915,6 +991,17 @@ export class IngressService implements OnModuleInit {
     }
     if (!Array.isArray(deployment.services) || deployment.services.length === 0) return null;
     if (deployment.ingresses.length > 0) return null;
+
+    const profile = await this.profileFor(deployment.namespace);
+    const wildcard = profile.wildcards[0];
+    if (!wildcard) {
+      this.logger.warn(
+        profile.clusterId === HOME_CLUSTER
+          ? `No app domain configured (APP_DOMAIN / PLATFORM_WILDCARD_DOMAINS), so ${deploymentId} gets no generated URL`
+          : `Cluster ${profile.clusterId} has no app domain, so ${deploymentId} gets no generated URL`
+      );
+      return null;
+    }
 
     await this.authz.requireProjectEdit(deployment.project.id, user.id, 'manage ingress resources');
 
@@ -1059,14 +1146,15 @@ export class IngressService implements OnModuleInit {
       });
     }
 
-    const tlsEnabled = data.tlsEnabled !== false;
-    const wildcardSecret = wildcardTlsSecretFor(rawHost);
+    const profile = await this.profileFor(deployment.namespace);
+    const tlsEnabled = ingressServesTls(profile, rawHost, data.tlsEnabled !== false);
+    const wildcardSecret = wildcardTlsSecretFor(rawHost, profile.wildcards);
     let tlsSecretName: string | null = null;
     if (tlsEnabled) {
       tlsSecretName = wildcardSecret ?? `${OWN_CERT_PREFIX}${randomUUID()}`;
     }
     const tlsHosts = tlsSecretName ? [rawHost] : [];
-    const clusterIssuer = tlsEnabled && !wildcardSecret ? CERT_CLUSTER_ISSUER : null;
+    const clusterIssuer = tlsEnabled && !wildcardSecret ? profile.issuer : null;
     const entrypoints = tlsEnabled ? ['websecure'] : ['web'];
 
     const sanitizedAnnotations: Record<string, string> = tenantIngressAnnotations(data.annotations);
@@ -1102,7 +1190,7 @@ export class IngressService implements OnModuleInit {
     await this.assertIngressCapacity(deployment.projectId, deployment.id);
     await this.access.assertHostnameAvailable(rawHost, deployment.projectId);
 
-    const basicAuthPlan = await this.planBasicAuth(data.basicAuth);
+    const basicAuthPlan = await this.planBasicAuth(data.basicAuth, deployment.namespace);
 
     const firstRoute = pathBackends[0];
     const firstService = services.find((s) => s.name === firstRoute.serviceName)!;
@@ -1116,7 +1204,7 @@ export class IngressService implements OnModuleInit {
         paths: pathBackends,
         tlsSecretName: tlsSecretName || undefined,
         tlsHosts,
-        ingressClassName: TENANT_INGRESS_CLASS,
+        ingressClassName: profile.ingressClass,
         entrypoints,
         annotations: sanitizedAnnotations,
         basicAuth: basicAuthPlan.via === 'cilium' ? data.basicAuth : undefined
@@ -1139,7 +1227,7 @@ export class IngressService implements OnModuleInit {
           pathType: 'Prefix',
           tlsSecretName,
           tlsHosts,
-          ingressClass: TENANT_INGRESS_CLASS,
+          ingressClass: profile.ingressClass,
           entrypoints,
           clusterIssuer,
           annotations:
@@ -1209,14 +1297,17 @@ export class IngressService implements OnModuleInit {
   private async redirectIngressSpec(
     project: { slug: string; namespace: string },
     rawHost: string,
-    tlsEnabled: boolean
+    tlsRequested: boolean
   ) {
-    const wildcardSecret = wildcardTlsSecretFor(rawHost);
+    await this.k8sNetwork.assertProtectionProxyAvailable(project.namespace);
+    const profile = await this.profileFor(project.namespace);
+    const tlsEnabled = ingressServesTls(profile, rawHost, tlsRequested);
+    const wildcardSecret = wildcardTlsSecretFor(rawHost, profile.wildcards);
     const tlsSecretName = tlsEnabled
       ? (wildcardSecret ?? `${OWN_CERT_PREFIX}${randomUUID()}`)
       : null;
     const tlsHosts = tlsSecretName ? [rawHost] : [];
-    const clusterIssuer = tlsEnabled && !wildcardSecret ? CERT_CLUSTER_ISSUER : null;
+    const clusterIssuer = tlsEnabled && !wildcardSecret ? profile.issuer : null;
     const entrypoints = tlsEnabled ? ['websecure'] : ['web'];
     const annotations: Record<string, string> = {};
     if (tlsEnabled) annotations['acme.cert-manager.io/http01-edit-in-place'] = 'true';
@@ -1257,6 +1348,7 @@ export class IngressService implements OnModuleInit {
     spec: Awaited<ReturnType<IngressService['redirectIngressSpec']>>
   ): Promise<string | null> {
     const proxyServicePort = parseInt(process.env.ORCHARD_SERVER_PORT || '3001', 10);
+    const profile = await this.profileFor(namespace);
     const ingressResult = await this.k8sNetwork.createIngress({
       namespace,
       name: spec.ingressName,
@@ -1267,7 +1359,7 @@ export class IngressService implements OnModuleInit {
       servicePort: proxyServicePort,
       tlsSecretName: spec.tlsSecretName || undefined,
       tlsHosts: spec.tlsHosts,
-      ingressClassName: TENANT_INGRESS_CLASS,
+      ingressClassName: profile.ingressClass,
       entrypoints: spec.entrypoints,
       annotations: spec.annotations
     });
@@ -1325,6 +1417,7 @@ export class IngressService implements OnModuleInit {
 
     await this.assertIngressCapacity(project.id);
     await this.access.assertHostnameAvailable(rawHost, project.id);
+    const profile = await this.profileFor(project.namespace);
     const claim = await this.claimHost(rawHost, project.id);
     let created;
     try {
@@ -1343,7 +1436,7 @@ export class IngressService implements OnModuleInit {
             pathType: 'Prefix',
             tlsSecretName: spec.tlsSecretName,
             tlsHosts: spec.tlsHosts,
-            ingressClass: TENANT_INGRESS_CLASS,
+            ingressClass: profile.ingressClass,
             entrypoints: spec.entrypoints,
             clusterIssuer: spec.clusterIssuer,
             annotations: Object.keys(spec.annotations).length
@@ -1617,6 +1710,7 @@ export class IngressService implements OnModuleInit {
     const existingForHost = allIngresses.filter((e) => e.host === rawHost);
     const mergeTarget = existingForHost[0] ?? null;
 
+    const profile = await this.profileFor(project.namespace);
     if (mergeTarget) {
       const k8sIngress = await this.k8sNetwork.readIngress(mergeTarget.namespace, mergeTarget.name);
       const existingPaths: {
@@ -1671,7 +1765,7 @@ export class IngressService implements OnModuleInit {
         paths: mergedPaths,
         tlsSecretName: mergeTarget.tlsSecretName || undefined,
         tlsHosts: mergeTarget.tlsHosts ?? (mergedTlsEnabled ? [rawHost] : []),
-        ingressClassName: TENANT_INGRESS_CLASS,
+        ingressClassName: profile.ingressClass,
         entrypoints: existingEntrypoints,
         annotations: existingAnnotations
       });
@@ -1689,7 +1783,7 @@ export class IngressService implements OnModuleInit {
             pathType: pb.pathType,
             tlsSecretName: mergeTarget.tlsSecretName,
             tlsHosts: mergeTarget.tlsHosts ?? [],
-            ingressClass: TENANT_INGRESS_CLASS,
+            ingressClass: profile.ingressClass,
             entrypoints: existingEntrypoints,
             clusterIssuer: mergeTarget.clusterIssuer,
             annotations:
@@ -1753,14 +1847,14 @@ export class IngressService implements OnModuleInit {
       return this.projects.getProject(projectId, clerkId, userData);
     }
 
-    const tlsEnabled = data.tlsEnabled !== false;
-    const wildcardSecret = wildcardTlsSecretFor(rawHost);
+    const tlsEnabled = ingressServesTls(profile, rawHost, data.tlsEnabled !== false);
+    const wildcardSecret = wildcardTlsSecretFor(rawHost, profile.wildcards);
     let tlsSecretName: string | null = null;
     if (tlsEnabled) {
       tlsSecretName = wildcardSecret ?? `${OWN_CERT_PREFIX}${randomUUID()}`;
     }
     const tlsHosts = tlsSecretName ? [rawHost] : [];
-    const clusterIssuer = tlsEnabled && !wildcardSecret ? CERT_CLUSTER_ISSUER : null;
+    const clusterIssuer = tlsEnabled && !wildcardSecret ? profile.issuer : null;
     const entrypoints = tlsEnabled ? ['websecure'] : ['web'];
 
     const sanitizedAnnotations: Record<string, string> = {};
@@ -1796,7 +1890,7 @@ export class IngressService implements OnModuleInit {
     await this.assertIngressCapacity(project.id);
     await this.access.assertHostnameAvailable(rawHost, project.id);
 
-    const basicAuthPlan = await this.planBasicAuth(data.basicAuth);
+    const basicAuthPlan = await this.planBasicAuth(data.basicAuth, project.namespace);
 
     const claim = await this.claimHost(rawHost, project.id);
     try {
@@ -1812,7 +1906,7 @@ export class IngressService implements OnModuleInit {
         })),
         tlsSecretName: tlsSecretName || undefined,
         tlsHosts,
-        ingressClassName: TENANT_INGRESS_CLASS,
+        ingressClassName: profile.ingressClass,
         entrypoints,
         annotations: sanitizedAnnotations,
         basicAuth: basicAuthPlan.via === 'cilium' ? data.basicAuth : undefined
@@ -1837,7 +1931,7 @@ export class IngressService implements OnModuleInit {
               pathType: pb.pathType,
               tlsSecretName,
               tlsHosts,
-              ingressClass: TENANT_INGRESS_CLASS,
+              ingressClass: profile.ingressClass,
               entrypoints,
               clusterIssuer,
               annotations:
@@ -2223,20 +2317,21 @@ export class IngressService implements OnModuleInit {
       });
     }
 
-    const tlsEnabled = data.tlsEnabled !== false;
-    const wildcardSecret = wildcardTlsSecretFor(rawHost);
+    const profile = await this.profileFor(ingress.namespace);
+    const tlsEnabled = ingressServesTls(profile, rawHost, data.tlsEnabled !== false);
+    const wildcardSecret = wildcardTlsSecretFor(rawHost, profile.wildcards);
     let tlsSecretName: string | null = ingress.tlsSecretName;
     if (tlsEnabled) {
       if (wildcardSecret) {
         tlsSecretName = wildcardSecret;
-      } else if (!tlsSecretName || isWildcardTlsSecret(tlsSecretName)) {
+      } else if (!tlsSecretName || isWildcardTlsSecret(tlsSecretName, profile.wildcards)) {
         tlsSecretName = `${OWN_CERT_PREFIX}${randomUUID()}`;
       }
     } else {
       tlsSecretName = null;
     }
     const tlsHosts = tlsSecretName ? [rawHost] : [];
-    const clusterIssuer = tlsEnabled && !wildcardSecret ? CERT_CLUSTER_ISSUER : null;
+    const clusterIssuer = tlsEnabled && !wildcardSecret ? profile.issuer : null;
     const entrypoints = tlsEnabled ? ['websecure'] : ['web'];
 
     const sanitizedAnnotations: Record<string, string> = {};
@@ -2247,7 +2342,7 @@ export class IngressService implements OnModuleInit {
       sanitizedAnnotations['cert-manager.io/cluster-issuer'] = clusterIssuer;
     }
 
-    const basicAuthPlan = await this.planBasicAuth(data.basicAuth, 'update');
+    const basicAuthPlan = await this.planBasicAuth(data.basicAuth, ingress.namespace, 'update');
     const clearBasicAuth = data.basicAuth?.enabled === false;
 
     let basicAuth;
@@ -2272,7 +2367,7 @@ export class IngressService implements OnModuleInit {
           })),
           tlsSecretName: tlsSecretName || undefined,
           tlsHosts,
-          ingressClassName: TENANT_INGRESS_CLASS,
+          ingressClassName: profile.ingressClass,
           entrypoints,
           annotations: sanitizedAnnotations,
           basicAuth
@@ -2493,6 +2588,7 @@ export class IngressService implements OnModuleInit {
       }
     });
 
+    const profile = await this.profileFor(ingress.namespace);
     if (siblings.length > 0) {
       try {
         const k8sIngress = await this.k8sNetwork.readIngress(ingress.namespace, ingress.name);
@@ -2516,7 +2612,7 @@ export class IngressService implements OnModuleInit {
             paths: remainingPaths,
             tlsSecretName: ingress.tlsSecretName || undefined,
             tlsHosts: ingress.tlsHosts ?? [],
-            ingressClassName: TENANT_INGRESS_CLASS,
+            ingressClassName: profile.ingressClass,
             entrypoints: existingEntrypoints,
             annotations: existingAnnotations
           });
@@ -2665,15 +2761,16 @@ export class IngressService implements OnModuleInit {
       throw new BadRequestException('A domain with this host and path already exists');
     }
 
-    const ingressClassName = TENANT_INGRESS_CLASS;
+    const profile = await this.profileFor(ingress.namespace);
+    const ingressClassName = profile.ingressClass;
 
-    const tlsEnabled = data.tlsEnabled !== false;
-    const wildcardSecret = wildcardTlsSecretFor(rawHost);
+    const tlsEnabled = ingressServesTls(profile, rawHost, data.tlsEnabled !== false);
+    const wildcardSecret = wildcardTlsSecretFor(rawHost, profile.wildcards);
     let tlsSecretName: string | null = ingress.tlsSecretName;
     if (tlsEnabled) {
       if (wildcardSecret) {
         tlsSecretName = wildcardSecret;
-      } else if (!tlsSecretName || isWildcardTlsSecret(tlsSecretName)) {
+      } else if (!tlsSecretName || isWildcardTlsSecret(tlsSecretName, profile.wildcards)) {
         tlsSecretName = `${OWN_CERT_PREFIX}${randomUUID()}`;
         if (tlsSecretName.length > 255) {
           throw new BadRequestException('TLS secret name is too long');
@@ -2683,7 +2780,7 @@ export class IngressService implements OnModuleInit {
       tlsSecretName = null;
     }
 
-    const clusterIssuer = tlsEnabled && !wildcardSecret ? CERT_CLUSTER_ISSUER : null;
+    const clusterIssuer = tlsEnabled && !wildcardSecret ? profile.issuer : null;
 
     const entrypoints = tlsEnabled ? ['websecure'] : ['web'];
 
@@ -2800,7 +2897,7 @@ export class IngressService implements OnModuleInit {
 
     const tlsHosts = tlsSecretName ? [rawHost] : [];
 
-    const basicAuthPlan = await this.planBasicAuth(data.basicAuth, 'update');
+    const basicAuthPlan = await this.planBasicAuth(data.basicAuth, ingress.namespace, 'update');
     const clearBasicAuth = data.basicAuth?.enabled === false;
 
     const claim =
@@ -2926,6 +3023,7 @@ export class IngressService implements OnModuleInit {
    */
   private async planBasicAuth(
     basicAuth: { enabled?: boolean; username?: string; password?: string } | undefined,
+    namespace: string,
     context: 'create' | 'update' = 'create'
   ): Promise<BasicAuthPlan> {
     if (!basicAuth?.enabled) return { via: 'none' };
@@ -2941,7 +3039,8 @@ export class IngressService implements OnModuleInit {
       throw new BadRequestException('Basic auth requires a username and a password');
     }
     assertProtectionPassword(password);
-    if (await this.kubernetesService.isCiliumAvailable()) return { via: 'cilium' };
+    if (await this.kubernetesService.isCiliumAvailableFor(namespace)) return { via: 'cilium' };
+    await this.k8sNetwork.assertProtectionProxyAvailable(namespace);
 
     // RFC 7617 credentials are colon-delimited, so a colon in the username
     // makes the split ambiguous. The Envoy filter has the same constraint but
@@ -3259,5 +3358,135 @@ export class IngressService implements OnModuleInit {
         ingress.protectionMode !== 'none' ? this.crypto.open(ingress.protectionBypassSecret) : null,
       openPaths: await this.openPathsBeside(projectId, ingress.host, ingressId)
     };
+  }
+
+  async recreateIngressesInNamespace(
+    fromNamespace: string,
+    toNamespace: string,
+    ingresses: {
+      id: string;
+      name: string;
+      newName: string;
+      host: string;
+      path: string;
+      pathType: string;
+      tlsSecretName: string | null;
+      tlsHosts: string[];
+      ingressClass: string | null;
+      entrypoints: string[];
+      annotations: unknown;
+      protectionMode: IngressProtectionMode;
+      redirectTarget: string | null;
+      servicePort: number | null;
+      serviceName: string | null;
+    }[],
+    existing: ReadonlySet<string> = new Set()
+  ): Promise<void> {
+    if (ingresses.length === 0) return;
+    const proxyServicePort = parseInt(process.env.ORCHARD_SERVER_PORT || '3001', 10);
+    const protect = async (name: string, paths?: string[]) => {
+      const result = await this.k8sNetwork.enableProtectionProxy(toNamespace, name, paths);
+      if (result !== 'applied') {
+        throw new BadRequestException(
+          "Orchard couldn't put this domain behind its access protection, so it wasn't moved."
+        );
+      }
+    };
+    const profile = await this.profileFor(toNamespace);
+    const byName = new Map<string, typeof ingresses>();
+    for (const ing of ingresses) {
+      const list = byName.get(ing.newName) ?? [];
+      list.push(ing);
+      byName.set(ing.newName, list);
+    }
+
+    const created: string[] = [];
+    try {
+      for (const [newName, group] of byName) {
+        const head = group[0];
+        if (head.tlsSecretName && !isWildcardTlsSecret(head.tlsSecretName, profile.wildcards)) {
+          await this.k8sNetwork
+            .copySecretIfExists(fromNamespace, head.tlsSecretName, toNamespace, head.tlsSecretName)
+            .catch((e) =>
+              this.logger.warn(
+                `copying ${head.tlsSecretName} to ${toNamespace} failed: ${e?.message ?? e}`
+              )
+            );
+        }
+        const write = async (options: CreateIngressOptions) => {
+          if (existing.has(newName)) {
+            await this.k8sNetwork.updateIngress(options);
+            return;
+          }
+          await this.k8sNetwork.createIngress(options);
+          created.push(newName);
+        };
+
+        const annotations =
+          head.annotations &&
+          typeof head.annotations === 'object' &&
+          !Array.isArray(head.annotations)
+            ? (head.annotations as Record<string, string>)
+            : {};
+
+        if (head.redirectTarget) {
+          await write({
+            namespace: toNamespace,
+            name: newName,
+            host: head.host,
+            path: head.path || '/',
+            pathType: head.pathType || 'Prefix',
+            serviceName: 'orchard-protection-proxy',
+            servicePort: proxyServicePort,
+            tlsSecretName: head.tlsSecretName || undefined,
+            tlsHosts: head.tlsHosts,
+            ingressClassName: head.ingressClass || profile.ingressClass,
+            entrypoints: head.entrypoints,
+            annotations
+          });
+          await protect(newName);
+          continue;
+        }
+
+        const paths = group
+          .filter((row) => Boolean(row.serviceName))
+          .map((row) => ({
+            path: row.path || '/',
+            pathType: row.pathType || 'Prefix',
+            ...(row.protectionMode === 'none'
+              ? { serviceName: row.serviceName!, servicePort: row.servicePort ?? 80 }
+              : { serviceName: 'orchard-protection-proxy', servicePort: proxyServicePort })
+          }));
+        if (paths.length === 0) continue;
+
+        await write({
+          namespace: toNamespace,
+          name: newName,
+          host: head.host,
+          paths,
+          tlsSecretName: head.tlsSecretName || undefined,
+          tlsHosts: head.tlsHosts,
+          ingressClassName: head.ingressClass || profile.ingressClass,
+          entrypoints: head.entrypoints,
+          annotations
+        });
+
+        const protectedPaths = group
+          .filter((row) => row.protectionMode !== 'none')
+          .map((row) => row.path || '/');
+        if (protectedPaths.length > 0) {
+          await protect(newName, protectedPaths);
+        }
+      }
+    } catch (err) {
+      for (const name of created) {
+        await this.k8sNetwork
+          .deleteIngress(toNamespace, name)
+          .catch((e) =>
+            this.logger.error(`removing ingress ${toNamespace}/${name} failed: ${e?.message ?? e}`)
+          );
+      }
+      throw err;
+    }
   }
 }

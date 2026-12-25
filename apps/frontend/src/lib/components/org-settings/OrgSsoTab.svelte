@@ -29,6 +29,7 @@
 	import { apiFetch, toasts } from '$lib/stores';
 	import GroupRulesEditor from './GroupRulesEditor.svelte';
 	import ProjectRulesEditor from './ProjectRulesEditor.svelte';
+	import ExtraRoleRulesEditor from './ExtraRoleRulesEditor.svelte';
 	import SsoProviderModal from './SsoProviderModal.svelte';
 	import { removeProviderIcon, uploadProviderIcon } from './sso-icon';
 	import type {
@@ -102,7 +103,8 @@
 	const settings = $derived(overview?.settings ?? null);
 	const providers = $derived(overview?.providers ?? []);
 	const domains = $derived(overview?.domains ?? []);
-	const locked = $derived(settings ? !settings.platformEnabled : false);
+	const turnedOff = $derived(settings ? !settings.platformEnabled : false);
+	const locked = $derived(turnedOff || !isOwner);
 	const mappable = $derived(providers.filter((p) => p.protocol !== 'oauth2'));
 	const rulesProvider = $derived(
 		mappable.find((p) => p.id === rulesProviderId) ?? mappable[0] ?? null
@@ -432,7 +434,7 @@
 	</SectionCard>
 {:else}
 	<SectionCard title="Single sign-on">
-		{#if locked}
+		{#if turnedOff}
 			<div class="notice">
 				<Alert tone="warning" title="Turned off by an instance admin">
 					Members can't sign in through it until an instance admin turns it back on. Orchard keeps
@@ -479,15 +481,17 @@
 
 	<SectionCard title="Connections">
 		{#snippet actions()}
-			<Button
-				size="sm"
-				shape="capsule"
-				icon={Plus}
-				disabled={locked}
-				onclick={() => openProvider(null)}
-			>
-				Add connection
-			</Button>
+			{#if isOwner}
+				<Button
+					size="sm"
+					shape="capsule"
+					icon={Plus}
+					disabled={locked}
+					onclick={() => openProvider(null)}
+				>
+					Add connection
+				</Button>
+			{/if}
 		{/snippet}
 		{#if providers.length}
 			<List inset={false} label="Connections">
@@ -540,7 +544,13 @@
 							</Menu>
 						</span>
 					{/snippet}
-					<ListRow flush pinned title={provider.name} subtitle={detail} actions={controls}>
+					<ListRow
+						flush
+						pinned
+						title={provider.name}
+						subtitle={detail}
+						actions={isOwner ? controls : undefined}
+					>
 						{#snippet leading()}
 							<ToneTile size={32}>
 								<ProviderIcon preset={provider.preset} iconUrl={provider.iconUrl} size={16} />
@@ -594,6 +604,11 @@
 			projects={orgProjects}
 			readonly={locked}
 		/>
+		<ExtraRoleRulesEditor
+			baseUrl={providerUrl(rulesProvider.id)}
+			providerName={rulesProvider.name}
+			readonly={locked}
+		/>
 	{/if}
 
 	<SectionCard
@@ -601,30 +616,34 @@
 		description="Verified domains route work addresses here and let your providers create accounts for new people. Until then, people join by invitation."
 	>
 		<SettingsList>
-			<form
-				onsubmit={(e) => {
-					e.preventDefault();
-					addDomain();
-				}}
-			>
-				<SettingRow label="Add a domain" for="{uid}-domain" wide>
-					<span class="inline">
-						<span class="grow">
-							<Input
-								id="{uid}-domain"
-								bind:value={newDomain}
-								placeholder="acme.com"
-								autocomplete="off"
-								spellcheck={false}
-								disabled={locked}
-							/>
+			{#if isOwner}
+				<form
+					onsubmit={(e) => {
+						e.preventDefault();
+						addDomain();
+					}}
+				>
+					<SettingRow label="Add a domain" for="{uid}-domain" wide>
+						<span class="inline">
+							<span class="grow">
+								<Input
+									id="{uid}-domain"
+									bind:value={newDomain}
+									placeholder="acme.com"
+									autocomplete="off"
+									spellcheck={false}
+									disabled={locked}
+								/>
+							</span>
+							<Button type="submit" loading={addingDomain} disabled={locked || !newDomain.trim()}>
+								Add
+							</Button>
 						</span>
-						<Button type="submit" loading={addingDomain} disabled={locked || !newDomain.trim()}>
-							Add
-						</Button>
-					</span>
-				</SettingRow>
-			</form>
+					</SettingRow>
+				</form>
+			{:else if !domains.length}
+				<p class="quiet">No domains</p>
+			{/if}
 			{#if domainError}
 				<div class="notice-row">
 					<Alert tone="error">{domainError}</Alert>
@@ -646,7 +665,7 @@
 								variant="plain"
 							/>
 						</span>
-						{#if !domain.verified}
+						{#if isOwner && !domain.verified}
 							<Button
 								size="sm"
 								loading={verifyingDomain === domain.id}
@@ -655,13 +674,15 @@
 								Check DNS
 							</Button>
 						{/if}
-						<Button
-							variant="ghost"
-							size="sm"
-							icon={Trash2}
-							label="Remove {domain.domain}"
-							onclick={() => removeDomain(domain)}
-						/>
+						{#if isOwner}
+							<Button
+								variant="ghost"
+								size="sm"
+								icon={Trash2}
+								label="Remove {domain.domain}"
+								onclick={() => removeDomain(domain)}
+							/>
+						{/if}
 					</SettingRow>
 					{#if !domain.verified}
 						<DnsRecord
@@ -676,80 +697,82 @@
 		</SettingsList>
 	</SectionCard>
 
-	<SectionCard title="Sign-in page">
-		{#snippet actions()}
-			{#if overview?.loginUrl}
-				<Button
-					variant="ghost"
-					size="sm"
-					shape="capsule"
-					iconRight={ExternalLink}
-					href={overview.loginUrl}
-					target="_blank"
-					rel="noopener"
-				>
-					Preview
-				</Button>
-			{/if}
-		{/snippet}
-		<SettingsList>
-			<SettingRow label="Logo" for="{uid}-logo" wide>
-				<Input
-					id="{uid}-logo"
-					type="url"
-					bind:value={logoUrl}
-					placeholder="https://acme.com/logo.svg"
-				/>
-			</SettingRow>
-			<SettingRow label="Heading" for="{uid}-welcome" wide>
-				<Input
-					id="{uid}-welcome"
-					bind:value={welcomeText}
-					placeholder={`Sign in to ${organization?.name ?? ''}`}
-				/>
-			</SettingRow>
-			<SettingRow label="Subheading" for="{uid}-tagline" wide>
-				<Input id="{uid}-tagline" bind:value={tagline} placeholder="Use your work account" />
-			</SettingRow>
-			<div>
-				<div class="color">
-					<ColorField
-						label="Accent"
-						value={primaryColor || DEFAULT_LOGIN_ACCENT}
-						onchange={(v) => (primaryColor = v)}
+	{#if isOwner}
+		<SectionCard title="Sign-in page">
+			{#snippet actions()}
+				{#if overview?.loginUrl}
+					<Button
+						variant="ghost"
+						size="sm"
+						shape="capsule"
+						iconRight={ExternalLink}
+						href={overview.loginUrl}
+						target="_blank"
+						rel="noopener"
+					>
+						Preview
+					</Button>
+				{/if}
+			{/snippet}
+			<SettingsList>
+				<SettingRow label="Logo" for="{uid}-logo" wide>
+					<Input
+						id="{uid}-logo"
+						type="url"
+						bind:value={logoUrl}
+						placeholder="https://acme.com/logo.svg"
 					/>
-				</div>
-			</div>
-			<div>
-				<div class="color">
-					<ColorField
-						label="Background"
-						value={bgColor || DEFAULT_LOGIN_BG}
-						onchange={(v) => (bgColor = v)}
+				</SettingRow>
+				<SettingRow label="Heading" for="{uid}-welcome" wide>
+					<Input
+						id="{uid}-welcome"
+						bind:value={welcomeText}
+						placeholder={`Sign in to ${organization?.name ?? ''}`}
 					/>
+				</SettingRow>
+				<SettingRow label="Subheading" for="{uid}-tagline" wide>
+					<Input id="{uid}-tagline" bind:value={tagline} placeholder="Use your work account" />
+				</SettingRow>
+				<div>
+					<div class="color">
+						<ColorField
+							label="Accent"
+							value={primaryColor || DEFAULT_LOGIN_ACCENT}
+							onchange={(v) => (primaryColor = v)}
+						/>
+					</div>
 				</div>
+				<div>
+					<div class="color">
+						<ColorField
+							label="Background"
+							value={bgColor || DEFAULT_LOGIN_BG}
+							onchange={(v) => (bgColor = v)}
+						/>
+					</div>
+				</div>
+			</SettingsList>
+			<div class="save">
+				<FormActions>
+					<Button
+						variant="ghost"
+						disabled={!brandingDirty || savingBranding}
+						onclick={discardBranding}
+					>
+						Discard
+					</Button>
+					<Button
+						variant="primary"
+						loading={savingBranding}
+						disabled={!brandingDirty}
+						onclick={saveBranding}
+					>
+						Save
+					</Button>
+				</FormActions>
 			</div>
-		</SettingsList>
-		<div class="save">
-			<FormActions>
-				<Button
-					variant="ghost"
-					disabled={!brandingDirty || savingBranding}
-					onclick={discardBranding}
-				>
-					Discard
-				</Button>
-				<Button
-					variant="primary"
-					loading={savingBranding}
-					disabled={!brandingDirty}
-					onclick={saveBranding}
-				>
-					Save
-				</Button>
-			</FormActions>
-		</div>
-	</SectionCard>
+		</SectionCard>
+	{/if}
 
 	{#if isOwner && baseDomain}
 		<SectionCard title="Vanity address">

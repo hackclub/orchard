@@ -76,6 +76,8 @@
 	let error = $state<string | null>(null);
 	let currentUserRole = $state<'owner' | 'admin' | 'member' | 'guest' | null>(null);
 
+	let permissions = $state<string[]>([]);
+	let isSecurityManager = $state(false);
 	let isEditing = $state(false);
 	let editingName = $state('');
 	let editingDescription = $state('');
@@ -144,10 +146,20 @@
 
 	const notificationsEnabled = earlyAccessFlag('notifications');
 	const organizationSlug = $derived($page.params.orgSlug);
-	const activeTab = $derived($page.url.searchParams.get('tab') || 'members');
 	const canEditOrg = $derived(currentUserRole === 'owner' || currentUserRole === 'admin');
 	const canInvite = $derived(currentUserRole === 'owner' || currentUserRole === 'admin');
 	const isOwner = $derived(currentUserRole === 'owner');
+	const canDisable = $derived(canEditOrg || permissions.includes('org.members.disable'));
+	const readableTabs = $derived([
+		'members',
+		...(permissions.includes('org.sso.read') ? ['sso'] : []),
+		...(permissions.includes('org.audit.read') ? ['audit'] : [])
+	]);
+	const canOpenTab = (id: string) => canEditOrg || readableTabs.includes(id);
+	const activeTab = $derived.by(() => {
+		const requested = $page.url.searchParams.get('tab') || 'members';
+		return canOpenTab(requested) ? requested : 'members';
+	});
 
 	let revokingAccessId = $state<string | null>(null);
 
@@ -244,7 +256,12 @@
 					{ id: 'audit', label: 'Audit log', href: `/${organizationSlug}/settings?tab=audit` }
 				]
 			}
-		].filter((g) => g.items.length > 0)
+		]
+			.map((g) => ({
+				...g,
+				items: g.items.filter((item) => item.id === 'usage' || canOpenTab(item.id))
+			}))
+			.filter((g) => g.items.length > 0)
 	);
 	const baseDomain = env.PUBLIC_BASE_DOMAIN ?? '';
 	const backupConfigured = $derived(
@@ -264,7 +281,9 @@
 			if (roleResponse.ok) {
 				const roleData = await roleResponse.json();
 				currentUserRole = roleData.role;
-				if (roleData.role === 'owner' || roleData.role === 'admin') {
+				permissions = roleData.permissions ?? [];
+				isSecurityManager = !!roleData.extraRoles?.includes('security_manager');
+				if (canEditOrg || permissions.includes('org.audit.read')) {
 					// The slug payload omits per-member project access; the members
 					// endpoint inlines it for admins so the table can show + revoke.
 					try {
@@ -273,16 +292,18 @@
 					} catch {
 						/* keep the slug payload's members */
 					}
-					await fetchInvitations();
-					await fetchBackupSettings();
-					await fetchNotificationChannels();
+					if (canEditOrg) {
+						await fetchInvitations();
+						await fetchBackupSettings();
+						await fetchNotificationChannels();
+					}
 					if (roleData.role === 'owner') {
 						await fetchScimTokens();
 					}
 				} else {
 					toasts.add({
 						title: 'No access',
-						description: 'Only organization owners and admins can open settings',
+						description: 'Only owners, admins and security managers can open settings',
 						color: 'error'
 					});
 					await goto(`/${organizationSlug}`, { replaceState: true });
@@ -663,22 +684,28 @@
 
 	async function updateMemberRole(
 		memberId: string,
-		newRole: 'owner' | 'admin' | 'member' | 'guest'
+		newRole: 'owner' | 'admin' | 'security_manager' | 'member' | 'guest'
 	) {
 		if (!organization || updatingRoleMemberId) return;
 		const member = members.find((m) => m.id === memberId);
-		if (member && member.role === newRole) return;
+		if (!member) return;
+		const orgRole = newRole === 'security_manager' ? 'member' : newRole;
+		const extraRoles = newRole === 'security_manager' ? ['security_manager'] : [];
+		const url = `/apiv1/organizations/${organization.id}/members/${memberId}`;
+		const write = async (path: string, method: string, body: unknown) => {
+			const r = await apiFetch(path, {
+				method,
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(body)
+			});
+			if (r.ok) return;
+			const d = await r.json().catch(() => ({}));
+			throw new Error(d.message || "Couldn't update member role");
+		};
 		updatingRoleMemberId = memberId;
 		try {
-			const r = await apiFetch(`/apiv1/organizations/${organization.id}/members/${memberId}`, {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ role: newRole })
-			});
-			if (!r.ok) {
-				const d = await r.json().catch(() => ({}));
-				throw new Error(d.message || "Couldn't update member role");
-			}
+			if (member.role !== orgRole) await write(url, 'PATCH', { role: orgRole });
+			if (orgRole === 'member') await write(`${url}/extra-roles`, 'PUT', { roles: extraRoles });
 			toasts.add({ title: 'Role updated', color: 'success' });
 			fetchOrganization();
 		} catch (e) {
@@ -1024,7 +1051,7 @@
 			<OrgHero
 				{organization}
 				{organizationSlug}
-				{currentUserRole}
+				currentUserRole={isSecurityManager ? 'security_manager' : currentUserRole}
 				{canEditOrg}
 				pendingInvites={invitations.length}
 				bind:isEditing
@@ -1059,6 +1086,7 @@
 				{members}
 				{invitations}
 				{canInvite}
+				{canDisable}
 				{isOwner}
 				bind:newMemberEmail
 				bind:newMemberRole

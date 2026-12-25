@@ -52,7 +52,8 @@
 		SIDEBAR_EXPANDED_W,
 		SIDEBAR_COLLAPSED_W,
 		MOBILE_NAV_QUERY,
-		type Organization
+		type Organization,
+		canOpenOrgSettings
 	} from '$lib/stores';
 	import { themeStore } from '$lib/stores/theme';
 	import type { ThemeMode } from '$lib/theme/spec';
@@ -89,9 +90,7 @@
 			.then((list) => (linkedOrgs = list))
 			.catch(() => (linkedOrgs = []));
 	});
-	const canOpenOrgSettings = $derived(
-		$selectedOrganization?.myRole === 'owner' || $selectedOrganization?.myRole === 'admin'
-	);
+	const showOrgSettings = $derived(canOpenOrgSettings($selectedOrganization));
 
 	function selectOrg(org: Organization) {
 		organizations.setSelected(org);
@@ -372,7 +371,7 @@
 					{/snippet}
 				</MenuHeader>
 			{/if}
-			{#if canOpenOrgSettings}
+			{#if showOrgSettings}
 				<MenuItem icon={Settings} href="/{orgSlug}/settings">Organization settings</MenuItem>
 			{/if}
 			{#if $organizations.length > 1}

@@ -190,9 +190,19 @@ export function settingsRoutes(r: Router, { store }: MockContext) {
 	r.patch('/organizations/:id/members/:memberId', ({ params, body }) => {
 		const m = store.state.members.find((x) => x.id === params.memberId);
 		if (!m) return notFound();
-		if (body?.role) m.role = body.role;
+		if (body?.role) {
+			m.role = body.role;
+			if (m.role !== 'member') m.extraRoles = [];
+		}
 		store.emitOrg(m.organizationId, 'membership.changed', m.userId);
 		return memberRow(store, m);
+	});
+	r.put('/organizations/:id/members/:memberId/extra-roles', ({ params, body }) => {
+		const m = store.state.members.find((x) => x.id === params.memberId);
+		if (!m) return notFound();
+		m.extraRoles = body?.roles ?? [];
+		store.emitOrg(m.organizationId, 'membership.changed', m.userId);
+		return { extraRoles: m.extraRoles!.map((role) => ({ role, managed: false })) };
 	});
 	r.delete('/organizations/:id/members/:memberId', ({ params }) => {
 		const m = store.state.members.find((x) => x.id === params.memberId);
@@ -335,6 +345,21 @@ export function settingsRoutes(r: Router, { store }: MockContext) {
 		return ssoProviderRow(p);
 	});
 	r.post('/organizations/:id/sso/providers/:providerId/test', () => ({ success: true }));
+
+	r.get('/organizations/:id/sso/providers/:providerId/rules', () => ({
+		groupClaim: 'groups',
+		rules: []
+	}));
+	r.get('/organizations/:id/sso/providers/:providerId/project-rules', () => ({ rules: [] }));
+
+	const extraRoleRules = new Map<string, unknown[]>();
+	r.get('/organizations/:id/sso/providers/:providerId/extra-role-rules', ({ params }) => ({
+		rules: extraRoleRules.get(params.providerId) ?? []
+	}));
+	r.put('/organizations/:id/sso/providers/:providerId/extra-role-rules', ({ params, body }) => {
+		extraRoleRules.set(params.providerId, body?.rules ?? []);
+		return { rules: extraRoleRules.get(params.providerId) };
+	});
 
 	r.get('/organizations/:id/sso', ({ params }) => ({
 		settings: {

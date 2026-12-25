@@ -66,7 +66,13 @@ export class DiagnosisService {
 
   async diagnose(
     deploymentId: string,
-    opts: { userId: string; canEdit: boolean; tz?: string | null }
+    opts: {
+      userId: string;
+      canEdit: boolean;
+      canScan: boolean;
+      showSources: boolean;
+      tz?: string | null;
+    }
   ) {
     const now = Date.now();
     const failures: Record<string, string> = {};
@@ -133,13 +139,13 @@ export class DiagnosisService {
           })
         ),
         part('rightsizing', () => this.rightsizing.recommend(deploymentId)),
-        part('security', () => this.security.report(deploymentId, opts.canEdit)),
+        part('security', () => this.security.report(deploymentId, opts.canScan)),
         this.attacks.available
           ? part('attacks', () =>
               this.attacks.report(deploymentId, {
                 start: now - DAY_MS,
                 end: now,
-                canEdit: opts.canEdit
+                showSources: opts.showSources
               })
             )
           : Promise.resolve(null),

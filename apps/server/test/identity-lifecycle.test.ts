@@ -138,6 +138,7 @@ function orgsWorld(member: Row) {
   const state = {
     member: { ...member },
     projectMembersDeleted: 0,
+    extraRolesDeleted: [] as Row[],
     tokensDeleted: [] as Row[],
     grantsDeleted: [] as Row[],
     sessionsRevoked: [] as Row[]
@@ -154,6 +155,12 @@ function orgsWorld(member: Row) {
     projectMember: {
       deleteMany: async () => {
         state.projectMembersDeleted += 1;
+        return { count: 1 };
+      }
+    },
+    organizationMemberExtraRole: {
+      deleteMany: async ({ where }: any) => {
+        state.extraRolesDeleted.push(where);
         return { count: 1 };
       }
     },
@@ -192,6 +199,7 @@ test('turning a member off keeps the row and closes every way in to that org', a
   assert.equal(state.member.status, 'disabled');
   assert.ok(state.member.disabledAt instanceof Date);
   assert.equal(state.projectMembersDeleted, 1, 're-enabling never restores old project roles');
+  assert.deepEqual(state.extraRolesDeleted, [{ memberId: 'm1' }], 'nor an extra role');
   assert.ok(state.tokensDeleted.some((w) => w.scopeOrganizationId === ORG));
   assert.deepEqual(state.grantsDeleted[0], { organizationId: ORG, session: { userId: 'u1' } });
   assert.equal(state.sessionsRevoked.length, 0, "an account's other sessions are not the org's");

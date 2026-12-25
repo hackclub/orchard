@@ -252,7 +252,7 @@ export class ObservabilityController {
 
   private async assertLogAccess(deploymentId: string, req) {
     const scope = await this.assertAccess(deploymentId, req);
-    if (!scope.access.canEdit) {
+    if (!scope.access.permissions.has('project.logs.read')) {
       throw new ForbiddenException('Logs need edit access to the project');
     }
     return scope;

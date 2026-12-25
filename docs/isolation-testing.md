@@ -66,6 +66,8 @@ Each failure lists the finding kind, the principal, the variant, the exact reque
 - `leak`: the body contains another tenant's data. Check error messages first; they often interpolate ids.
 - `oracle`: "exists but not yours" and "does not exist" answer differently. Make the denial path throw the same exception as the missing path.
 
+Extra roles are replayed too. `securityManager` is refused every mutating route except the ones in its `mayWrite` list in `principals.ts`, and a separate test proves each of those works for it and is refused for a plain member. When you give an extra role a new write, add the route there.
+
 Authorize before you validate: a `400` for a malformed or inapplicable request must come after the access check, otherwise a foreign id answers `400` where an unknown id answers `404`. For a principal who belongs to the victim's org, the unknown-id twin keeps the org id and only invents the project-level ids (they already know their org exists).
 
 Server-sent event routes (`@Sse`) are held to the same rule. Nest commits the `200 text/event-stream` head on the next macrotask whenever interceptors wrap the route, so a check awaited inside the handler loses the race and a denied caller sees an empty `200` or a `404` depending on cache state. Run the check as a guard with `@SsePreflight('method')` (`src/events/sse-preflight.guard.ts`); the replay no longer treats an empty stream as a denial.

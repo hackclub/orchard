@@ -7,6 +7,13 @@
 	import PublicIpSharingToggle from '$lib/components/admin/PublicIpSharingToggle.svelte';
 	import PublicPortsSettings from '$lib/components/admin/PublicPortsSettings.svelte';
 	import AddressesCard from '$lib/components/admin/AddressesCard.svelte';
+	import EdgeCard from '$lib/components/admin/EdgeCard.svelte';
+	import VercelCard from '$lib/components/admin/VercelCard.svelte';
+	import {
+		fetchEdgeStatus,
+		setEdgeKillSwitch,
+		type EdgeStatus
+	} from '$lib/components/deployment/edge/edge-api';
 	import type { SetupOverview } from '$lib/components/setup/setup-overview';
 	import type { DnsReport } from '$lib/components/admin/DnsStatusCard.svelte';
 	import type { TunnelSection, TunnelState } from '$lib/components/admin/TunnelCard.svelte';
@@ -17,6 +24,14 @@
 	let section = $state<TunnelSection | null>(null);
 	let overview = $state<SetupOverview | null>(null);
 	let draft = $state<Record<string, string>>({});
+
+	let edge = $state<EdgeStatus | null>(null);
+	let edgeError = $state<string | null>(null);
+	let switching = $state(false);
+	let edgeSection = $state<TunnelSection | null>(null);
+	let vercelDraft = $state<Record<string, string>>({});
+	let savingVercel = $state(false);
+	let savingAutoProtect = $state(false);
 
 	let loading = $state(true);
 	let refreshing = $state(false);
@@ -118,8 +133,106 @@
 		}
 	}
 
+	async function loadEdge() {
+		try {
+			edge = await fetchEdgeStatus();
+			edgeError = null;
+		} catch (e) {
+			edgeError = e instanceof Error ? e.message : "Couldn't load edge status";
+		}
+	}
+
+	function seedVercel(next: TunnelSection) {
+		edgeSection = next;
+		vercelDraft = {
+			vercelToken: '',
+			vercelTeamId: next.values.vercelTeamId ?? ''
+		};
+	}
+
+	async function loadEdgeSection() {
+		const response = await apiFetch('/apiv1/admin/instance-config/edge');
+		if (response.ok) seedVercel(await response.json());
+	}
+
+	async function saveVercel() {
+		savingVercel = true;
+		try {
+			const response = await apiFetch('/apiv1/admin/instance-config/edge', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					vercelToken: vercelDraft.vercelToken ?? '',
+					vercelTeamId: vercelDraft.vercelTeamId ?? ''
+				})
+			});
+			if (!response.ok) {
+				const body = await response.json().catch(() => ({}));
+				throw new Error(body?.message || "Couldn't save");
+			}
+			seedVercel(await response.json());
+			await loadEdge();
+			toasts.add({ title: 'Vercel saved', color: 'success' });
+		} catch (e) {
+			toasts.add({
+				title: e instanceof Error ? e.message : "Couldn't save",
+				color: 'error'
+			});
+		} finally {
+			savingVercel = false;
+		}
+	}
+
+	async function autoProtect(enabled: boolean) {
+		savingAutoProtect = true;
+		try {
+			const response = await apiFetch('/apiv1/admin/instance-config/edge', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ autoProtect: String(enabled) })
+			});
+			if (!response.ok) {
+				const body = await response.json().catch(() => ({}));
+				throw new Error(body?.message || "Couldn't save");
+			}
+			seedVercel(await response.json());
+			await loadEdge();
+		} catch (e) {
+			toasts.add({
+				title: e instanceof Error ? e.message : "Couldn't save",
+				color: 'error'
+			});
+		} finally {
+			savingAutoProtect = false;
+		}
+	}
+
+	async function killSwitch(enabled: boolean) {
+		switching = true;
+		try {
+			edge = await setEdgeKillSwitch(enabled);
+			toasts.add({
+				title: enabled ? 'Kill switch turned on' : 'Kill switch turned off',
+				color: 'success'
+			});
+		} catch (e) {
+			toasts.add({
+				title: e instanceof Error ? e.message : "Couldn't change the kill switch",
+				color: 'error'
+			});
+		} finally {
+			switching = false;
+		}
+	}
+
 	onMount(async () => {
-		await Promise.allSettled([loadDns(), loadTunnel(), loadOverview()]);
+		await Promise.allSettled([
+			loadDns(),
+			loadTunnel(),
+			loadOverview(),
+			loadEdge(),
+			loadEdgeSection()
+		]);
 		loading = false;
 	});
 </script>
@@ -135,3 +248,22 @@
 <DomainVerificationToggle />
 
 <TunnelCard state={tunnel} {section} bind:draft {saving} {routing} onSave={save} onRoute={route} />
+
+<EdgeCard
+	status={edge}
+	{loading}
+	error={edgeError}
+	{switching}
+	{savingAutoProtect}
+	autoProtectLocked={!!edgeSection?.lockedFields.includes('autoProtect')}
+	onKillSwitch={killSwitch}
+	onAutoProtect={autoProtect}
+/>
+
+<VercelCard
+	section={edgeSection}
+	connected={!!edge?.vercel.connected}
+	bind:draft={vercelDraft}
+	saving={savingVercel}
+	onSave={saveVercel}
+/>

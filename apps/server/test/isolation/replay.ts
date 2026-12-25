@@ -406,6 +406,7 @@ export async function runRoute(
     if (principal.writesOnly && !isWrite) continue;
     if (cls === 'resource-scoped' && principal.relation === 'owner') continue;
     if (SELF_DESTRUCTIVE[route.key]?.includes(principal.relation)) continue;
+    if (principal.mayWrite.has(route.key)) continue;
     if (cls === 'own-scope-only' && principal.relation === 'lower-role') continue;
     const victim = victimScope(ctx.world, principal);
     const own =

@@ -15,7 +15,8 @@ function makeController() {
   };
   const authz = {
     requireProjectEdit: async () => {},
-    requireProjectView: async () => {}
+    requireProjectView: async () => {},
+    requireProjectPermission: async () => ({ canEdit: false })
   };
   const workload = {
     getPodLogs: async (...args: any[]) => {

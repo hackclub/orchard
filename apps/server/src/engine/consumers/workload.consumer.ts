@@ -3,7 +3,8 @@ import { ModuleRef } from '@nestjs/core';
 import { liveDeviceQuantities, sameDevices, storedDevices } from '../../kubernetes/devices';
 import * as k8s from '@kubernetes/client-node';
 import { PrismaService } from '../../prisma/prisma.service';
-import { KubernetesService } from '../../kubernetes/kubernetes.service';
+import { ClusterRegistryService } from '../../kubernetes/cluster-registry.service';
+import { readLiveIn } from './live-object';
 import { DeploymentsService } from '../../projects/deployments.service';
 import { ENV_HASH_ANNOTATION, envHash, envObservationKey } from '../../kubernetes/env-patch';
 import { OrgEventsService } from '../../events/org-events.service';
@@ -21,7 +22,7 @@ import { rowMayBePending } from './row-pending';
 
 export const K8S_DELETED_REASON = 'resource deleted in k8s';
 
-const POSITIVE_TTL_MS = 10 * 60 * 1000;
+const POSITIVE_TTL_MS = 30 * 1000;
 const NEGATIVE_TTL_MS = 30 * 1000;
 const EMIT_COALESCE_MS = 500;
 const CONFIRM_AFTER_MS = 90 * 1000;
@@ -67,7 +68,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
     private readonly orgEvents: OrgEventsService,
     private readonly applyQueue: ApplyQueueService,
     private readonly audit: AuditService,
-    private readonly kubernetes: KubernetesService,
+    private readonly registry: ClusterRegistryService,
     private readonly moduleRef: ModuleRef
   ) {}
 
@@ -206,6 +207,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
     // catching here would report the replica counts as written when they were
     // not, and the row would sit wrong until the deployment happened to change.
     if (type === 'delete') {
+      if (!(await this.stillAt(ctx, dep))) return;
       const removed = await this.prisma.k8sWorkload.deleteMany({
         where: { deploymentId: ctx.deploymentId }
       });
@@ -552,40 +554,18 @@ export class WorkloadConsumer implements OnModuleDestroy {
   }
 
   protected async liveDeployment(namespace: string, name: string): Promise<LiveState> {
-    return this.liveRead(() =>
-      this.kubernetes.kc!.makeApiClient(k8s.AppsV1Api).readNamespacedDeployment(name, namespace)
+    return readLiveIn(this.registry, namespace, this.logger, (kc) =>
+      kc.makeApiClient(k8s.AppsV1Api).readNamespacedDeployment(name, namespace)
     );
   }
 
   protected async liveNamespace(namespace: string): Promise<LiveState> {
-    try {
-      this.kubernetes.ensureKubeConfig();
-      const { body } = await this.kubernetes
-        .kc!.makeApiClient(k8s.CoreV1Api)
-        .readNamespace(namespace);
-      if (body?.status?.phase === 'Terminating' || body?.metadata?.deletionTimestamp) {
-        return 'absent';
-      }
-      return 'present';
-    } catch (err: any) {
-      const code = err?.response?.statusCode ?? err?.statusCode;
-      return code === 404 ? 'absent' : 'unknown';
-    }
-  }
-
-  private async liveRead(read: () => Promise<unknown>): Promise<LiveState> {
-    try {
-      this.kubernetes.ensureKubeConfig();
-      await read();
-      return 'present';
-    } catch (err: any) {
-      const code = err?.response?.statusCode ?? err?.statusCode;
-      if (code === 404) return 'absent';
-      this.logger.warn(
-        `could not read from the apiserver (${code ?? 'no status'}): ${err?.message ?? err}`
-      );
-      return 'unknown';
-    }
+    let terminating = false;
+    const state = await readLiveIn(this.registry, namespace, this.logger, async (kc) => {
+      const { body } = await kc.makeApiClient(k8s.CoreV1Api).readNamespace(namespace);
+      terminating = body?.status?.phase === 'Terminating' || !!body?.metadata?.deletionTimestamp;
+    });
+    return state === 'present' && terminating ? 'absent' : state;
   }
 
   private scheduleEmit(ctx: Ctx, payload: unknown) {
@@ -622,6 +602,23 @@ export class WorkloadConsumer implements OnModuleDestroy {
       projectId: ctx.projectId,
       payload
     });
+  }
+
+  forget(namespace: string, name: string): void {
+    this.ctxCache.delete(`${namespace}/${name}`);
+  }
+
+  private async stillAt(ctx: Ctx, dep: k8s.V1Deployment): Promise<boolean> {
+    const row = await this.prisma.deployment.findUnique({
+      where: { id: ctx.deploymentId },
+      select: { name: true, namespace: true }
+    });
+    if (row && row.name === dep.metadata?.name && row.namespace === dep.metadata?.namespace) {
+      return true;
+    }
+    this.absentSince.delete(ctx.deploymentId);
+    this.forget(dep.metadata?.namespace ?? '', dep.metadata?.name ?? '');
+    return false;
   }
 
   private async resolveCtx(obj: { metadata?: k8s.V1ObjectMeta }): Promise<Ctx | null> {

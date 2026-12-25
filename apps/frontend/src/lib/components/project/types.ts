@@ -103,12 +103,13 @@ export interface Project {
 	currentUserRole?: {
 		orgRole: 'owner' | 'admin' | 'member' | 'guest' | null;
 		projectRole: 'admin' | 'member' | 'viewer' | null;
-		source?: 'orgAdmin' | 'projectMember' | 'superadmin';
+		source?: 'orgAdmin' | 'projectMember' | 'extraRole' | 'superadmin';
 		canView?: boolean;
 		canEdit: boolean;
 		canManageMembers?: boolean;
 		canDelete?: boolean;
 		canTransferOwnership?: boolean;
+		permissions?: string[];
 	};
 }
 

@@ -3,16 +3,9 @@ import * as k8s from '@kubernetes/client-node';
 import { createHash } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
-import {
-  KubernetesService,
-  buildPlacement,
-  ResolvedPlacement
-} from '../kubernetes/kubernetes.service';
-import {
-  hardenedSecurityContext,
-  tenantPodAnnotations,
-  tenantRuntimeClassName
-} from '../kubernetes/trusted-images';
+import { buildPlacement, ResolvedPlacement } from '../kubernetes/kubernetes.service';
+import { ClusterRegistryService, HOME_CLUSTER } from '../kubernetes/cluster-registry.service';
+import { hardenedSecurityContext, tenantPodAnnotations } from '../kubernetes/trusted-images';
 import { containerResources, type PodSizing } from '../kubernetes/resource-spec';
 import { readPodLog } from '../kubernetes/pod-log-text';
 import { QuotasService } from '../quotas/quotas.service';
@@ -36,6 +29,7 @@ import { pinToBuildArch } from '../docker/build-platform';
 import { ResourceBindingsService } from '../projects/resource-bindings.service';
 import { resolveEnvVars, EnvVar, ResourceValues } from '../env/env-resolver';
 import { assertImageOwnedByProject } from '../projects/image-ownership';
+import { registryProjectOfNamespace } from '../docker/registry-project';
 
 export const JOB_MANAGED_BY = 'orchard-job';
 export const LABEL_JOB_ID = 'orchard/job-id';
@@ -74,6 +68,7 @@ export interface RunContext {
   // superadmin override). Undefined = no placement constraints.
   placement?: ResolvedPlacement;
   pullSecretRegistries?: string[];
+  registryProject?: string | null;
 }
 
 const short = (id: string) => id.replace(/-/g, '').slice(0, 8);
@@ -96,7 +91,7 @@ export class JobsOrchestratorService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly kubernetes: KubernetesService,
+    private readonly clusters: ClusterRegistryService,
     private readonly quotas: QuotasService,
     private readonly notifications: NotificationsService,
     private readonly nodes: NodesService,
@@ -110,10 +105,11 @@ export class JobsOrchestratorService {
   // node pool + superadmin raw override, merged into affinity + tolerations.
   private async resolveJobPlacement(
     job: { nodePoolId?: string | null; placementOverride?: unknown },
-    organizationId: string
+    organizationId: string,
+    namespace: string
   ): Promise<ResolvedPlacement> {
-    const org = await this.nodes.getPlacementForOrg(organizationId);
-    const pool = await this.nodes.resolvePool(job.nodePoolId ?? null);
+    const org = await this.nodes.getPlacementForOrg(organizationId, { namespace });
+    const pool = await this.nodes.resolvePool(job.nodePoolId ?? null, { namespace });
     const override = this.nodes.toPlacementOverride(job.placementOverride ?? null);
     return buildPlacement({
       allowedNodes: org.allowedNodes,
@@ -123,18 +119,12 @@ export class JobsOrchestratorService {
     });
   }
 
-  private get kc(): k8s.KubeConfig | null {
-    return this.kubernetes.kc;
+  private async batchApi(namespace: string) {
+    return (await this.clusters.kcFor(namespace)).makeApiClient(k8s.BatchV1Api);
   }
 
-  private batchApi() {
-    this.kubernetes.ensureKubeConfig();
-    return this.kc!.makeApiClient(k8s.BatchV1Api);
-  }
-
-  private coreApi() {
-    this.kubernetes.ensureKubeConfig();
-    return this.kc!.makeApiClient(k8s.CoreV1Api);
+  private async coreApi(namespace: string) {
+    return (await this.clusters.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
   }
 
   async resolveSteps(jobId: string): Promise<ResolvedStep[]> {
@@ -142,7 +132,7 @@ export class JobsOrchestratorService {
       where: { id: jobId },
       include: {
         steps: { orderBy: { stepOrder: 'asc' } },
-        project: { select: { id: true, namespace: true } }
+        project: { select: { id: true, namespace: true, organizationId: true } }
       }
     });
     const resolved: ResolvedStep[] = [];
@@ -178,7 +168,10 @@ export class JobsOrchestratorService {
 
   private async resolveStep(
     step: any,
-    job: { environmentId?: string | null; project: { id: string; namespace: string } }
+    job: {
+      environmentId?: string | null;
+      project: { id: string; namespace: string; organizationId: string };
+    }
   ): Promise<ResolvedStep> {
     const projectId = job.project.id;
     const shared = await this.loadSharedVars(job.environmentId);
@@ -214,7 +207,12 @@ export class JobsOrchestratorService {
     }
 
     if (step.type === 'image') {
-      await assertImageOwnedByProject(this.prisma, step.image, job.project);
+      await assertImageOwnedByProject(
+        this.prisma,
+        step.image,
+        job.project,
+        await registryProjectOfNamespace(this.clusters, job.project.namespace)
+      );
       return {
         ...base,
         type: 'image',
@@ -230,11 +228,12 @@ export class JobsOrchestratorService {
           select: {
             id: true,
             image: true,
+            project: { select: { organizationId: true } },
             envVars: { select: { key: true, value: true, secret: true } }
           }
         })
       : null;
-    if (!deployment) {
+    if (!deployment || deployment.project.organizationId !== job.project.organizationId) {
       throw new BadRequestException(
         `Step ${step.stepOrder} (${step.name}): the referenced app no longer exists`
       );
@@ -277,6 +276,7 @@ export class JobsOrchestratorService {
       runNumber?: number;
       scriptsConfigMap?: string;
       envSecret: string;
+      runtimeClass: string | undefined;
     }
   ): k8s.V1Job {
     const labels: Record<string, string> = {
@@ -347,8 +347,8 @@ export class JobsOrchestratorService {
           spec: {
             restartPolicy: 'Never',
             automountServiceAccountToken: false,
-            runtimeClassName: tenantRuntimeClassName(),
-            affinity: pinToBuildArch(ctx.placement?.affinity, step.image),
+            runtimeClassName: opts.runtimeClass,
+            affinity: pinToBuildArch(ctx.placement?.affinity, step.image, ctx.registryProject),
             tolerations: ctx.placement?.tolerations,
             imagePullSecrets: pullSecrets.length ? pullSecrets : undefined,
             containers: [
@@ -428,14 +428,15 @@ export class JobsOrchestratorService {
 
     const namespace = job.project.namespace;
     const name = cronJobNameFor(job.id);
-    const batch = this.batchApi();
+    const batch = await this.batchApi(namespace);
     const ctx: RunContext = {
       jobId: job.id,
       projectId: job.project.id,
       organizationId: job.project.organizationId,
       namespace,
-      placement: await this.resolveJobPlacement(job, job.project.organizationId),
-      pullSecretRegistries: await this.registryCredentials.registriesFor(job.project.id)
+      placement: await this.resolveJobPlacement(job, job.project.organizationId, namespace),
+      pullSecretRegistries: await this.registryCredentials.registriesFor(job.project.id),
+      registryProject: await registryProjectOfNamespace(this.clusters, namespace)
     };
 
     const labels = {
@@ -463,7 +464,8 @@ export class JobsOrchestratorService {
     const firstStep = resolved[0];
     const template = this.buildStepJobManifest(ctx, firstStep, {
       scriptsConfigMap: jobScriptsConfigMapName(job.id),
-      envSecret: jobEnvSecretName(job.id)
+      envSecret: jobEnvSecretName(job.id),
+      runtimeClass: await this.clusters.settingFor(namespace, 'tenantRuntimeClass')
     });
 
     const desired: k8s.V1CronJob = {
@@ -557,7 +559,7 @@ export class JobsOrchestratorService {
     resolved: ResolvedStep[],
     labels: Record<string, string>
   ) {
-    const core = this.coreApi();
+    const core = await this.coreApi(ctx.namespace);
     const name = jobScriptsConfigMapName(ctx.jobId);
     const desired = this.buildScriptsConfigMap(name, ctx.namespace, resolved, labels);
     if (!desired) {
@@ -582,7 +584,7 @@ export class JobsOrchestratorService {
     resolved: ResolvedStep[],
     labels: Record<string, string>
   ) {
-    const core = this.coreApi();
+    const core = await this.coreApi(ctx.namespace);
     const name = jobEnvSecretName(ctx.jobId);
     const desired = this.buildEnvSecret(name, ctx.namespace, resolved, labels);
     if (!desired) {
@@ -604,18 +606,19 @@ export class JobsOrchestratorService {
 
   private async readCronJob(namespace: string, name: string): Promise<k8s.V1CronJob | null> {
     try {
-      return (await this.batchApi().readNamespacedCronJob(name, namespace)).body;
+      return (await (await this.batchApi(namespace)).readNamespacedCronJob(name, namespace)).body;
     } catch (err: any) {
       if (err?.statusCode === 404 || err?.response?.statusCode === 404) return null;
       throw err;
     }
   }
 
-  private async deleteCronJobIfExists(namespace: string, name: string) {
+  private async deleteCronJobIfExists(namespace: string, name: string, strict = false) {
     try {
-      await this.batchApi().deleteNamespacedCronJob(name, namespace);
+      await (await this.batchApi(namespace)).deleteNamespacedCronJob(name, namespace);
     } catch (err: any) {
       if (err?.statusCode !== 404 && err?.response?.statusCode !== 404) {
+        if (strict) throw err;
         this.logger.warn(`Failed to delete CronJob ${namespace}/${name}: ${err?.message}`);
       }
     }
@@ -635,6 +638,7 @@ export class JobsOrchestratorService {
     if (job.steps.length === 0) {
       throw new BadRequestException('This job has no steps');
     }
+    await this.clusters.kcFor(job.project.namespace);
 
     if (job.concurrencyPolicy === 'forbid' && !opts.allowConcurrent) {
       const active = await this.prisma.jobRun.findFirst({
@@ -649,8 +653,13 @@ export class JobsOrchestratorService {
       projectId: job.project.id,
       organizationId: job.project.organizationId,
       namespace: job.project.namespace,
-      placement: await this.resolveJobPlacement(job, job.project.organizationId),
-      pullSecretRegistries: await this.registryCredentials.registriesFor(job.project.id)
+      placement: await this.resolveJobPlacement(
+        job,
+        job.project.organizationId,
+        job.project.namespace
+      ),
+      pullSecretRegistries: await this.registryCredentials.registriesFor(job.project.id),
+      registryProject: await registryProjectOfNamespace(this.clusters, job.project.namespace)
     };
 
     const resolved: ResolvedStep[] = [];
@@ -693,7 +702,7 @@ export class JobsOrchestratorService {
     const desired = this.buildScriptsConfigMap(name, ctx.namespace, steps, labels);
     if (!desired) return;
     try {
-      await this.coreApi().createNamespacedConfigMap(ctx.namespace, desired);
+      await (await this.coreApi(ctx.namespace)).createNamespacedConfigMap(ctx.namespace, desired);
     } catch (err: any) {
       if (err?.statusCode !== 409 && err?.response?.statusCode !== 409) throw err;
     }
@@ -710,7 +719,7 @@ export class JobsOrchestratorService {
     const desired = this.buildEnvSecret(name, ctx.namespace, steps, labels);
     if (!desired) return;
     try {
-      await this.coreApi().createNamespacedSecret(ctx.namespace, desired);
+      await (await this.coreApi(ctx.namespace)).createNamespacedSecret(ctx.namespace, desired);
     } catch (err: any) {
       if (err?.statusCode !== 409 && err?.response?.statusCode !== 409) throw err;
     }
@@ -734,12 +743,15 @@ export class JobsOrchestratorService {
       runId,
       runNumber: run.number,
       scriptsConfigMap: runScriptsConfigMapName(runId),
-      envSecret: runEnvSecretName(runId)
+      envSecret: runEnvSecretName(runId),
+      runtimeClass: await this.clusters.settingFor(ctx.namespace, 'tenantRuntimeClass')
     });
 
     const now = new Date();
     try {
-      const created = await this.batchApi().createNamespacedJob(ctx.namespace, manifest);
+      const created = await (
+        await this.batchApi(ctx.namespace)
+      ).createNamespacedJob(ctx.namespace, manifest);
       await this.prisma.jobRunStep.update({
         where: { runId_stepOrder: { runId, stepOrder } },
         data: {
@@ -780,12 +792,13 @@ export class JobsOrchestratorService {
     this.jobsService.emitRunChanged(ctx.organizationId, ctx.projectId, ctx.jobId, fresh);
   }
 
-  async materializeCronRun(k8sJob: k8s.V1Job): Promise<void> {
+  async materializeCronRun(k8sJob: k8s.V1Job, sourceClusterId = HOME_CLUSTER): Promise<void> {
     const uid = k8sJob.metadata?.uid;
     const k8sName = k8sJob.metadata?.name;
     const namespace = k8sJob.metadata?.namespace;
     const jobId = k8sJob.metadata?.labels?.[LABEL_JOB_ID];
     if (!uid || !k8sName || !namespace || !jobId) return;
+    if ((await this.clusters.clusterOf(namespace)) !== sourceClusterId) return;
 
     const existing = await this.prisma.jobRunStep.findUnique({
       where: { k8sJobUid: uid },
@@ -800,6 +813,7 @@ export class JobsOrchestratorService {
         project: { select: { id: true, namespace: true, organizationId: true } }
       }
     });
+    if (job && job.project.namespace !== namespace) return;
     if (!job || job.steps.length === 0) {
       await this.deleteK8sJob(namespace, k8sName);
       return;
@@ -810,8 +824,13 @@ export class JobsOrchestratorService {
       projectId: job.project.id,
       organizationId: job.project.organizationId,
       namespace: job.project.namespace,
-      placement: await this.resolveJobPlacement(job, job.project.organizationId),
-      pullSecretRegistries: await this.registryCredentials.registriesFor(job.project.id)
+      placement: await this.resolveJobPlacement(
+        job,
+        job.project.organizationId,
+        job.project.namespace
+      ),
+      pullSecretRegistries: await this.registryCredentials.registriesFor(job.project.id),
+      registryProject: await registryProjectOfNamespace(this.clusters, job.project.namespace)
     };
 
     const scheduledForRaw =
@@ -915,7 +934,9 @@ export class JobsOrchestratorService {
     );
 
     try {
-      await this.batchApi().patchNamespacedJob(
+      await (
+        await this.batchApi(namespace)
+      ).patchNamespacedJob(
         k8sName,
         namespace,
         { metadata: { labels: { [LABEL_RUN_ID]: run.id } } },
@@ -990,7 +1011,9 @@ export class JobsOrchestratorService {
   }
 
   async deleteK8sJob(namespace: string, name: string): Promise<void> {
-    await this.batchApi()
+    const batch = await this.batchApi(namespace).catch(() => null);
+    if (!batch) return;
+    await batch
       .deleteNamespacedJob(
         name,
         namespace,
@@ -1103,7 +1126,7 @@ export class JobsOrchestratorService {
     jobName: string
   ): Promise<{ logs: string | null; truncated: boolean; exitCode: number | null }> {
     try {
-      const core = this.coreApi();
+      const core = await this.coreApi(namespace);
       const pods = await core.listNamespacedPod(
         namespace,
         undefined,
@@ -1167,7 +1190,7 @@ export class JobsOrchestratorService {
   }
 
   async fetchLiveStepLogs(namespace: string, jobName: string): Promise<string | null> {
-    const core = this.coreApi();
+    const core = await this.coreApi(namespace);
     const pods = await core.listNamespacedPod(
       namespace,
       undefined,
@@ -1222,19 +1245,23 @@ export class JobsOrchestratorService {
       projectId: run.job.project.id,
       organizationId: run.job.project.organizationId,
       namespace: run.job.project.namespace,
-      placement: await this.resolveJobPlacement(run.job, run.job.project.organizationId)
+      placement: await this.resolveJobPlacement(
+        run.job,
+        run.job.project.organizationId,
+        run.job.project.namespace
+      )
     };
 
     if (!RUN_ACTIVE_STATUSES.includes(run.status as any)) {
       return this.jobsService.getRunDetail(runId);
     }
 
+    const batch = await this.batchApi(ctx.namespace);
     const claimed = await this.prisma.jobRun.updateMany({
       where: { id: runId, status: { in: ['pending', 'running'] } },
       data: { status: 'canceled', finishedAt: new Date() }
     });
     if (claimed.count > 0) {
-      const batch = this.batchApi();
       for (const step of run.steps) {
         if (step.status === 'running' && step.k8sJobName) {
           await batch
@@ -1264,15 +1291,18 @@ export class JobsOrchestratorService {
     return this.jobsService.getRunDetail(runId);
   }
 
-  async teardownJob(job: {
-    id: string;
-    project: { namespace: string; organizationId: string; id: string };
-  }): Promise<void> {
+  async teardownJob(
+    job: {
+      id: string;
+      project: { namespace: string; organizationId: string; id: string };
+    },
+    opts: { strict?: boolean } = {}
+  ): Promise<void> {
     const namespace = job.project.namespace;
-    const batch = this.batchApi();
-    const core = this.coreApi();
+    const batch = await this.batchApi(namespace);
+    const core = await this.coreApi(namespace);
 
-    await this.deleteCronJobIfExists(namespace, cronJobNameFor(job.id));
+    await this.deleteCronJobIfExists(namespace, cronJobNameFor(job.id), opts.strict);
 
     try {
       const jobs = await batch.listNamespacedJob(

@@ -254,7 +254,9 @@ export class LogsController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
-    if (!scope.access.canEdit) throw new ForbiddenException('Logs need edit access to the project');
+    if (!scope.access.permissions.has('project.logs.read')) {
+      throw new ForbiddenException('Logs need edit access to the project');
+    }
     return scope;
   }
 }

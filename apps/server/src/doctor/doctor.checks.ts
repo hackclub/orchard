@@ -3,6 +3,12 @@ import { resolveBuildPosture } from '../docker/build-posture';
 import { registryPolicyMode } from '../kubernetes/registry-image-policy';
 import { nodePortExposureEnabled } from '../quotas/instance-limits';
 import { check, type DoctorCheck, type Fact } from './doctor.types';
+import {
+  embeddedPolicyNodes,
+  isolationGaps,
+  type EnforcementProof,
+  type IsolationFacts
+} from './isolation-prereqs';
 
 export interface DaemonSetFact {
   name: string;
@@ -72,11 +78,14 @@ export interface DoctorInputs {
   builderRuntimeClass: Fact<boolean> | null;
   admission: Fact<AdmissionFacts>;
   priorityClass: Fact<boolean>;
-  issuer: Fact<IssuerFact>;
+  issuer: Fact<IssuerFact | null>;
   settings: Fact<SettingsFact>;
   metrics: Fact<ProbeFact>;
   logs: Fact<ProbeFact>;
   selftest: SelfTestFact | null;
+  member?: boolean;
+  isolation?: Fact<IsolationFacts> | null;
+  enforcement?: EnforcementProof | null;
 }
 
 export const DENY_POLICY_NAME = 'default-deny-all';
@@ -131,7 +140,7 @@ function cniByName(inputs: DoctorInputs, id: string, title: string): DoctorCheck
   const groups = inputs.apiGroups.ok ? inputs.apiGroups.value : [];
   const daemonSets = inputs.daemonSets.ok ? inputs.daemonSets.value : [];
   const nodes = inputs.nodes.ok ? inputs.nodes.value : [];
-  const k3sNodes = nodes.some((n) => /k3s|rke2/i.test(n.kubelet));
+  const k3sNodes = embeddedPolicyNodes(nodes);
   const found: string[] = [];
   const unready: string[] = [];
   for (const cni of ENFORCING_CNIS) {
@@ -232,12 +241,29 @@ function selfTestProof(
   return null;
 }
 
+function enforcementProof(
+  proof: EnforcementProof | null | undefined,
+  id: string,
+  title: string
+): DoctorCheck | null {
+  if (proof?.status === 'pass') return check(id, title, 'pass', proof.message);
+  if (proof?.status === 'fail') return check(id, title, 'fail', proof.message, CNI_FIX);
+  return null;
+}
+
 export function cniCheck(inputs: DoctorInputs): DoctorCheck {
   const id = 'cni-enforcement';
   const title = 'NetworkPolicy-capable CNI present';
   const byName = cniByName(inputs, id, title);
-  const proof = selfTestProof(inputs.selftest, id, title);
-  if (!proof) return byName;
+  const proof =
+    selfTestProof(inputs.selftest, id, title) ?? enforcementProof(inputs.enforcement, id, title);
+  if (!proof) {
+    const note = inputs.enforcement?.message;
+    if (note && byName.status === 'unknown') {
+      return { ...byName, evidence: `${byName.evidence} ${note}` };
+    }
+    return byName;
+  }
   if (proof.status === 'fail') return proof;
   if (byName.status === 'warn' && byName.fix !== FLANNEL_FIX) {
     return {
@@ -282,16 +308,19 @@ export function tenantRuntimeCheck(inputs: DoctorInputs): DoctorCheck {
   const id = 'tenant-runtime-class';
   const title = 'Tenant sandbox RuntimeClass';
   const configured = (inputs.env.TENANT_RUNTIME_CLASS || '').trim();
+  const source = inputs.member ? "This cluster's tenant runtime class" : 'TENANT_RUNTIME_CLASS';
   if (!configured) {
     return check(
       id,
       title,
       'warn',
-      'TENANT_RUNTIME_CLASS is not set. Tenant pods run on the node runtime and share the host kernel with each other and with the platform.',
-      'Set tenantSandbox.enabled=true in the chart (gVisor) on nodes that provide the runtime, or set TENANT_RUNTIME_CLASS to your sandbox RuntimeClass.'
+      `${source} is not set. Tenant pods run on the node runtime and share the host kernel with each other and with the platform.`,
+      inputs.member
+        ? "Set tenantSandbox.enabled=true in the orchard-member chart (gVisor) on nodes that provide the runtime, then set the cluster's tenant runtime class to it."
+        : 'Set tenantSandbox.enabled=true in the chart (gVisor) on nodes that provide the runtime, or set TENANT_RUNTIME_CLASS to your sandbox RuntimeClass.'
     );
   }
-  const fix = `Create RuntimeClass "${configured}" and its node runtime handler, or unset TENANT_RUNTIME_CLASS. Pods that name a missing RuntimeClass never schedule.`;
+  const fix = `Create RuntimeClass "${configured}" and its node runtime handler, or unset ${inputs.member ? "the cluster's tenant runtime class" : 'TENANT_RUNTIME_CLASS'}. Pods that name a missing RuntimeClass never schedule.`;
   if (!inputs.tenantRuntimeClass) return check(id, title, 'unknown', 'Not evaluated.', fix);
   if (!inputs.tenantRuntimeClass.ok) {
     return unreadable(id, title, inputs.tenantRuntimeClass.error, fix);
@@ -301,7 +330,7 @@ export function tenantRuntimeCheck(inputs: DoctorInputs): DoctorCheck {
       id,
       title,
       'fail',
-      `TENANT_RUNTIME_CLASS is "${configured}" but no such RuntimeClass exists.`,
+      `${source} is "${configured}" but no such RuntimeClass exists.`,
       fix
     );
   }
@@ -767,8 +796,16 @@ export function certIssuerCheck(inputs: DoctorInputs): DoctorCheck {
   const id = 'cert-issuer';
   const title = 'Certificate issuer';
   const name = (inputs.env.CERT_CLUSTER_ISSUER || '').trim() || 'letsencrypt-prod';
-  const fix = `Create ClusterIssuer "${name}" (cert-manager), or set CERT_CLUSTER_ISSUER to an existing one.`;
+  const fix = `Create ClusterIssuer "${name}" (cert-manager), or set ${inputs.member ? "the cluster's certificate issuer" : 'CERT_CLUSTER_ISSUER'} to an existing one.`;
   if (!inputs.issuer.ok) return unreadable(id, title, inputs.issuer.error, fix);
+  if (!inputs.issuer.value) {
+    return check(
+      id,
+      title,
+      'pass',
+      'No certificate issuer is set for this cluster, so TLS is off and its ingresses serve plain HTTP.'
+    );
+  }
   if (!inputs.issuer.value.exists) {
     return check(
       id,
@@ -852,6 +889,25 @@ export function logsCheck(inputs: DoctorInputs): DoctorCheck {
   );
 }
 
+export function isolationPrereqsCheck(inputs: DoctorInputs): DoctorCheck {
+  const id = 'isolation-prereqs';
+  const title = 'Tenant isolation prerequisites on this cluster';
+  const fix =
+    'Install the orchard-member chart on this cluster with admission policies, the NetworkPolicy enforcer and the tenant sandbox enabled. Orchard does not place tenants on a cluster until this passes.';
+  if (!inputs.isolation) return check(id, title, 'unknown', 'Not evaluated.', fix);
+  if (!inputs.isolation.ok) return unreadable(id, title, inputs.isolation.error, fix);
+  const gaps = isolationGaps(inputs.isolation.value);
+  if (gaps.length > 0) {
+    return check(id, title, 'fail', `Missing: ${gaps.join('; ')}.`, fix);
+  }
+  return check(
+    id,
+    title,
+    'pass',
+    'Admission policies and bindings, a NetworkPolicy enforcer, the tenant secrets ClusterRole and the tenant RuntimeClass are present.'
+  );
+}
+
 const EVALUATORS: [string, (inputs: DoctorInputs) => DoctorCheck][] = [
   ['cni-enforcement', cniCheck],
   ['default-deny-coverage', defaultDenyCheck],
@@ -877,8 +933,27 @@ const EVALUATORS: [string, (inputs: DoctorInputs) => DoctorCheck][] = [
 
 export const CHECK_IDS = EVALUATORS.map(([id]) => id);
 
+const MEMBER_CHECKS = new Set([
+  'cni-enforcement',
+  'default-deny-coverage',
+  'tenant-runtime-class',
+  'pod-security-labels',
+  'admission-policies',
+  'registry-image-policy',
+  'namespace-quotas',
+  'cert-issuer'
+]);
+
+const MEMBER_EVALUATORS: [string, (inputs: DoctorInputs) => DoctorCheck][] = [
+  ...EVALUATORS.filter(([id]) => MEMBER_CHECKS.has(id)),
+  ['isolation-prereqs', isolationPrereqsCheck]
+];
+
+export const MEMBER_CHECK_IDS = MEMBER_EVALUATORS.map(([id]) => id);
+
 export function evaluateAll(inputs: DoctorInputs): DoctorCheck[] {
-  return EVALUATORS.map(([id, run]) => {
+  const evaluators = inputs.member ? MEMBER_EVALUATORS : EVALUATORS;
+  return evaluators.map(([id, run]) => {
     try {
       return run(inputs);
     } catch (error) {

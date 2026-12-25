@@ -38,6 +38,7 @@ function orchestrator(opts: {
           opts.deployment && opts.deployment.id === where.id
             ? {
                 ...opts.deployment,
+                project: { organizationId: 'org-1' },
                 envVars: opts.deployment.envVars.map((v) => ({
                   ...v,
                   value: crypto.encryptIfSecret(v.value, v.secret)
@@ -54,7 +55,7 @@ function orchestrator(opts: {
   const resolve = (step: Record<string, unknown>, environmentId: string | null = ENV_ID) =>
     (svc as unknown as { resolveStep: (s: unknown, j: unknown) => Promise<any> }).resolveStep(
       { timeoutSeconds: 600, retries: 0, ...step },
-      { environmentId, project: { id: 'proj' } }
+      { environmentId, project: { id: 'proj', organizationId: 'org-1' } }
     );
   return { resolve, warnings };
 }

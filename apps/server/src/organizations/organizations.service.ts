@@ -17,6 +17,15 @@ import { StorageService } from './storage.service';
 import { EmailService } from '../email/email.service';
 import { AuditService } from '../audit/audit.service';
 import { AuthorizationService } from '../auth/authorization.service';
+import {
+  EXTRA_ROLES,
+  ORG_PERMISSIONS,
+  effectiveExtraRoles,
+  isExtraRole,
+  orgPermissions,
+  orgRoleWrite,
+  type ExtraRole
+} from '../auth/permissions';
 import { MembershipCacheService } from '../auth/membership-cache.service';
 import { requestAuthStorage } from '../auth/request-context';
 import { TailscaleService } from '../tailscale/tailscale.service';
@@ -59,6 +68,13 @@ function mailLabel(value: string): string {
 }
 
 const INVITE_MAIL_WAIT_MS = 15_000;
+
+const ORG_ROLE_RANK: Record<OrganizationRole, number> = {
+  guest: 0,
+  member: 1,
+  admin: 2,
+  owner: 3
+};
 
 @Injectable()
 export class OrganizationsService {
@@ -163,9 +179,15 @@ export class OrganizationsService {
 
     const memberships = await this.prisma.organizationMember.findMany({
       where: { userId: user.id },
-      select: { organizationId: true, role: true }
+      select: { organizationId: true, role: true, extraRoles: { select: { role: true } } }
     });
     const roleByOrg = new Map(memberships.map((m) => [m.organizationId, m.role]));
+    const permissionsByOrg = new Map(
+      memberships.map((m) => [
+        m.organizationId,
+        [...orgPermissions(m.role, effectiveExtraRoles(m.role, m.extraRoles))]
+      ])
+    );
     const ssoBlocked = new Set(await this.authz.ssoBlockedOrgIds(user.id));
 
     return orgs.map((o) =>
@@ -179,7 +201,8 @@ export class OrganizationsService {
           }
         : {
             ...this.scrubOrgSecrets(o as any),
-            myRole: isSuperAdmin ? 'owner' : (roleByOrg.get(o.id) ?? null)
+            myRole: isSuperAdmin ? 'owner' : (roleByOrg.get(o.id) ?? null),
+            myPermissions: isSuperAdmin ? [...ORG_PERMISSIONS] : (permissionsByOrg.get(o.id) ?? [])
           }
     );
   }
@@ -356,9 +379,10 @@ export class OrganizationsService {
       throw new NotFoundException(`Organization ${organizationId} not found`);
     }
 
-    const members = await this.prisma.organizationMember.findMany({
+    const rows = await this.prisma.organizationMember.findMany({
       where: { organizationId },
       include: {
+        extraRoles: { select: { role: true, managedByProviderId: true } },
         user: {
           select: {
             id: true,
@@ -375,6 +399,13 @@ export class OrganizationsService {
       },
       orderBy: { addedAt: 'asc' }
     });
+    const members = rows.map((m) => ({
+      ...m,
+      extraRoles: effectiveExtraRoles(m.role, m.extraRoles).map((role) => ({
+        role,
+        managed: m.extraRoles.some((r) => r.role === role && r.managedByProviderId !== null)
+      }))
+    }));
 
     // Guests only see members who share at least one project with them.
     if (access.role === 'guest') {
@@ -392,9 +423,9 @@ export class OrganizationsService {
       return members.filter((m) => coMemberIds.has(m.user.id));
     }
 
-    // Admins/owners get each member's project access inlined so the members
+    // Whoever may read it gets each member's project access inlined so the members
     // table can show and revoke it without N per-row round trips.
-    if (access.role === 'owner' || access.role === 'admin') {
+    if (access.permissions.has('org.members.access.read')) {
       // A project-restricted token only sees the projects it is scoped to.
       const visibleProjectIds = await this.authz.listVisibleProjectIds(organizationId, userId);
       const projectMembers = await this.prisma.projectMember.findMany({
@@ -534,7 +565,13 @@ export class OrganizationsService {
           organizationId_userId: { organizationId, userId: user.id }
         }
       });
-      if (membership) return membership;
+      if (membership) {
+        return {
+          ...membership,
+          extraRoles: [...access.extraRoles],
+          permissions: [...access.permissions]
+        };
+      }
       // Theoretically unreachable: access.source === 'membership' implies
       // the row exists, but treat the race as "not found" rather than
       // synthesising data.
@@ -550,7 +587,9 @@ export class OrganizationsService {
       userId: user.id,
       role: 'owner' as const,
       addedAt: new Date(),
-      addedBy: null
+      addedBy: null,
+      extraRoles: [],
+      permissions: [...access.permissions]
     };
   }
 
@@ -965,7 +1004,7 @@ export class OrganizationsService {
         }
       });
 
-      if (existingMember) {
+      if (existingMember && existingMember.role !== 'guest') {
         throw new BadRequestException('User is already a member of this organization');
       }
     }
@@ -980,7 +1019,7 @@ export class OrganizationsService {
 
     const invitation = await this.prisma.$transaction(async (tx) => {
       await tx.organizationInvitation.deleteMany({
-        where: { organizationId, email: normalizedEmail }
+        where: { organizationId, email: normalizedEmail, projectId: null }
       });
       return tx.organizationInvitation.create({
         data: {
@@ -1098,18 +1137,6 @@ export class OrganizationsService {
       organizationCreatedAt: (organization as { createdAt?: Date }).createdAt
     });
 
-    // One pending invitation per org+email (DB unique). Re-inviting to the
-    // same project refreshes the token/expiry; a pending invite for a
-    // different target must be resolved first so we don't silently clobber it.
-    const existing = await this.prisma.organizationInvitation.findUnique({
-      where: { organizationId_email: { organizationId, email: normalizedEmail } }
-    });
-    if (existing && existing.projectId !== projectId) {
-      throw new BadRequestException(
-        'An invitation for this email is already pending in this organization'
-      );
-    }
-
     const token = randomBytes(32).toString('hex');
     const tokenHash = this.hashToken(token);
     const expiresAt = new Date();
@@ -1117,7 +1144,7 @@ export class OrganizationsService {
 
     const invitation = await this.prisma.$transaction(async (tx) => {
       await tx.organizationInvitation.deleteMany({
-        where: { organizationId, email: normalizedEmail }
+        where: { organizationId, email: normalizedEmail, projectId }
       });
       return tx.organizationInvitation.create({
         data: {
@@ -1299,6 +1326,27 @@ export class OrganizationsService {
           });
         }
         return existingMember;
+      }
+      if (ORG_ROLE_RANK[invitation.role] > ORG_ROLE_RANK[existingMember.role]) {
+        const upgraded = await this.prisma.$transaction(async (tx) => {
+          await tx.organizationInvitation.delete({ where: { id: invitation.id } });
+          return tx.organizationMember.update({
+            where: { id: existingMember.id },
+            data: orgRoleWrite(invitation.role)
+          });
+        });
+        this.membershipCache.invalidateInternalUserId(user.id);
+        void this.audit.log({
+          action: 'org.member.role_changed',
+          actorUserId: user.id,
+          actorEmail: user.email,
+          organizationId: invitation.organizationId,
+          targetType: 'user',
+          targetId: user.id,
+          targetLabel: user.email,
+          metadata: { role: [existingMember.role, invitation.role], via }
+        });
+        return upgraded;
       }
       // M-9: preserve the same 404 shape as every other reject branch.
       await this.prisma.organizationInvitation.delete({ where: { id: invitation.id } });
@@ -1881,11 +1929,16 @@ export class OrganizationsService {
       throw new NotFoundException('User removing member not found');
     }
 
-    const removerAccess = await this.authz.requireOrgAdmin(organizationId, remover.id);
+    const removerAccess = await this.authz.requireOrgPermission(
+      organizationId,
+      remover.id,
+      'org.members.disable',
+      "turn off a member's access"
+    );
 
     const member = await this.prisma.organizationMember.findUnique({
       where: { id: memberId },
-      include: { user: true }
+      include: { user: true, extraRoles: { select: { role: true } } }
     });
 
     if (!member || member.organizationId !== organizationId) {
@@ -1903,10 +1956,18 @@ export class OrganizationsService {
       throw new ForbiddenException('Only the organization owner can remove an admin');
     }
 
+    if (!removerAccess.isAdmin && member.extraRoles.length > 0) {
+      throw new ForbiddenException('Only an owner or admin can turn off a security manager');
+    }
+
     if (member.status === 'disabled') {
       return { success: true, message: "This member's access is already turned off" };
     }
-    await this.disableMember(member, organizationId, 'Turned off by an admin');
+    await this.disableMember(
+      member,
+      organizationId,
+      removerAccess.isAdmin ? 'Turned off by an admin' : 'Turned off by a security manager'
+    );
 
     void this.audit.log({
       action: 'org.member.disabled',
@@ -2105,6 +2166,7 @@ export class OrganizationsService {
         project: { organizationId }
       }
     });
+    await this.prisma.organizationMemberExtraRole.deleteMany({ where: { memberId: member.id } });
 
     // Project-scoped API tokens that point at this org's projects must not
     // outlive the membership. Fetch the org's project IDs and drop any token
@@ -2236,7 +2298,7 @@ export class OrganizationsService {
 
     const updated = await this.prisma.organizationMember.update({
       where: { id: memberId },
-      data: { role: newRole },
+      data: orgRoleWrite(newRole),
       include: {
         user: {
           select: {
@@ -2268,5 +2330,82 @@ export class OrganizationsService {
     });
 
     return updated;
+  }
+
+  async setMemberExtraRoles(
+    organizationId: string,
+    memberId: string,
+    roles: unknown,
+    updatedBy: string,
+    userData?: any
+  ) {
+    const actor = await this.usersService.findOrCreateByClerkId(updatedBy, userData);
+    if (!actor) throw new NotFoundException('User not found');
+    await this.authz.requireOrgPermission(
+      organizationId,
+      actor.id,
+      'org.roles.manage',
+      'assign roles'
+    );
+
+    const member = await this.prisma.organizationMember.findUnique({
+      where: { id: memberId },
+      include: { extraRoles: true, user: { select: { email: true } } }
+    });
+    if (!member || member.organizationId !== organizationId) {
+      throw new NotFoundException('Member not found in this organization');
+    }
+    if (!Array.isArray(roles) || !roles.every(isExtraRole)) {
+      throw new BadRequestException(`roles must be a list of: ${EXTRA_ROLES.join(', ')}`);
+    }
+
+    const wanted = new Set<ExtraRole>(roles);
+    const held = new Set(member.extraRoles.map((r) => r.role));
+    const added = [...wanted].filter((role) => !held.has(role));
+    const removed = member.extraRoles.filter((r) => !wanted.has(r.role as ExtraRole));
+
+    if (added.length > 0) {
+      if (member.status !== 'active') {
+        throw new BadRequestException("Turn this member's access back on first");
+      }
+      if (member.role === 'guest') {
+        throw new BadRequestException("Guests can't hold this role. Make them a member first.");
+      }
+      if (member.role !== 'member') {
+        throw new BadRequestException('Owners and admins already have these permissions');
+      }
+    }
+    if (removed.some((r) => r.managedByProviderId)) {
+      throw new BadRequestException(
+        'This role comes from your identity provider. Change the group rule or the group instead.'
+      );
+    }
+
+    if (added.length > 0 || removed.length > 0) {
+      await this.prisma.$transaction([
+        this.prisma.organizationMemberExtraRole.deleteMany({
+          where: { id: { in: removed.map((r) => r.id) } }
+        }),
+        this.prisma.organizationMemberExtraRole.createMany({
+          data: added.map((role) => ({ memberId: member.id, role, addedBy: actor.id })),
+          skipDuplicates: true
+        })
+      ]);
+      if (removed.length > 0) this.membershipCache.revoked(organizationId, member.userId);
+      else this.membershipCache.invalidateInternalUserId(member.userId);
+
+      void this.audit.log({
+        action: 'org.member.extra_roles_changed',
+        actorUserId: actor.id,
+        actorEmail: actor.email,
+        organizationId,
+        targetType: 'user',
+        targetId: member.userId,
+        targetLabel: member.user.email,
+        metadata: { added, removed: removed.map((r) => r.role) }
+      });
+    }
+
+    return { extraRoles: [...wanted].map((role) => ({ role, managed: false })) };
   }
 }

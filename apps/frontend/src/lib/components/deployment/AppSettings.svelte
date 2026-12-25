@@ -93,6 +93,7 @@
 		savingVolumes,
 		onSaveVolumes,
 		deleting,
+		onMove,
 		onShowDeleteModal
 	}: {
 		deployment: any;
@@ -172,6 +173,7 @@
 		savingVolumes: boolean;
 		onSaveVolumes: () => void;
 		deleting: boolean;
+		onMove?: () => void;
 		onShowDeleteModal: () => void;
 	} = $props();
 
@@ -318,6 +320,14 @@
 		{:else if activeSection === 'danger'}
 			<SectionCard title="Danger zone" tone="danger">
 				<SettingsList>
+					{#if onMove}
+						<ActionRow
+							label="Move this app"
+							hint="Move to another project or environment in this organization."
+						>
+							<Button variant="secondary" size="sm" onclick={onMove}>Move app</Button>
+						</ActionRow>
+					{/if}
 					<ActionRow label="Delete this app">
 						<Button variant="danger" size="sm" onclick={onShowDeleteModal} loading={deleting}>
 							Delete app

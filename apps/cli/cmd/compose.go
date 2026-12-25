@@ -25,6 +25,7 @@ func composeCmd() *cobra.Command {
 		composeRedeployCmd(),
 		composeAutoDeployCmd(),
 		composeDeleteCmd(),
+		composeMoveCmd(),
 	)
 	return c
 }

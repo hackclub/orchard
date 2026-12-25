@@ -9,6 +9,7 @@ import { UsersService } from '../users/users.service';
 import { AuthorizationService } from '../auth/authorization.service';
 import { MembershipCacheService } from '../auth/membership-cache.service';
 import { requestAuthStorage } from '../auth/request-context';
+import { effectiveExtraRoles, everyProjectPermissions } from '../auth/permissions';
 import { isReservedHost, normalizeHost } from '../instance-network/reserved-hosts';
 import { optionalDomain } from '../env/platform-domains';
 import { InstanceSettingsService } from '../instance-settings/instance-settings.service';
@@ -181,7 +182,7 @@ export class ProjectAccessService {
 
   /**
    * Build a Prisma `where` filter for Project queries that respects RBAC:
-   * - Org owner/admin → all projects in the org
+   * - Org owner/admin, or an extra role that covers every project → all projects in the org
    * - Org member or guest → only projects where user is a ProjectMember
    *
    * Guests get the same scoping as members here: they're explicit-membership-only.
@@ -215,16 +216,18 @@ export class ProjectAccessService {
     // membership projects from org members/guests logged in via SSO.
     const memberUserId = (await this.membershipCache.resolveUserId(userId)) ?? userId;
 
-    const adminOrgIds = orgMemberships
-      .filter((m) => m.role === 'owner' || m.role === 'admin')
-      .map((m) => m.organizationId);
+    const seesEveryProject = (m: (typeof orgMemberships)[number]) =>
+      everyProjectPermissions(m.role, effectiveExtraRoles(m.role, m.extraRoles)).has(
+        'project.view'
+      );
+    const wholeOrgIds = orgMemberships.filter(seesEveryProject).map((m) => m.organizationId);
     const explicitOnlyOrgIds = orgMemberships
-      .filter((m) => m.role === 'member' || m.role === 'guest')
+      .filter((m) => !seesEveryProject(m))
       .map((m) => m.organizationId);
 
     const conditions: any[] = [];
-    if (adminOrgIds.length > 0) {
-      conditions.push({ organizationId: { in: adminOrgIds } });
+    if (wholeOrgIds.length > 0) {
+      conditions.push({ organizationId: { in: wholeOrgIds } });
     }
     if (explicitOnlyOrgIds.length > 0) {
       conditions.push({
@@ -269,6 +272,13 @@ export class ProjectAccessService {
       throw new NotFoundException(`Deployment ${deploymentId} not found`);
     }
     return { user, deployment: dep, access };
+  }
+
+  async visibleProjects(organizationId: string, userId: string): Promise<(id: string) => boolean> {
+    const ids = await this.authz.listVisibleProjectIds(organizationId, userId);
+    if (ids === null) return () => true;
+    const visible = new Set(ids);
+    return (id) => visible.has(id);
   }
 
   async assertProjectView(projectId: string, clerkId: string, userData?: any) {

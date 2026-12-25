@@ -4,7 +4,11 @@ import { INQUIRER } from '@nestjs/core';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { SignJWT } from 'jose';
-import { AuthorizationService } from '../../auth/authorization.service';
+import {
+  AuthorizationService,
+  type OrgAccess,
+  type ProjectAccess
+} from '../../auth/authorization.service';
 import {
   denyToOrgScopedSessions,
   orgScopedDevice,
@@ -36,18 +40,32 @@ function jwtSecret(): string {
 
 type PermissionScope = { organizationId?: string; projectId?: string };
 
+function orgAccessV1<T extends OrgAccess | null>(access: T) {
+  if (!access) return access as Extract<T, null>;
+  const { permissions: _permissions, extraRoles: _extraRoles, ...v1 } = access;
+  return v1;
+}
+
+function projectAccessV1<T extends ProjectAccess | null>(access: T) {
+  if (!access) return access as Extract<T, null>;
+  const { permissions: _permissions, ...v1 } = access;
+  return v1;
+}
+
 @Injectable({ scope: Scope.TRANSIENT })
 export class AuthDoorV1 {
   static readonly meta: DoorMeta = { name: 'auth', version: 1, status: 'stable' };
   private readonly graft: GraftRecord;
+  private readonly authz: AuthorizationService;
 
   constructor(
     @Inject(INQUIRER) parent: unknown,
-    @Inject(AuthorizationService) private readonly authz: AuthorizationService,
+    @Inject(AuthorizationService) authz: AuthorizationService,
     @Inject(SessionsService) private readonly sessions: SessionsService,
     @Inject(PrismaService) private readonly prisma: PrismaService
   ) {
     this.graft = bindGraft(parent, AuthDoorV1.meta);
+    this.authz = authz.baseRolesOnly();
   }
 
   isSuperAdmin(userId: string) {
@@ -59,35 +77,35 @@ export class AuthDoorV1 {
   }
 
   getOrgAccess(organizationId: string, userId: string) {
-    return this.authz.getOrgAccess(organizationId, userId);
+    return this.authz.getOrgAccess(organizationId, userId).then(orgAccessV1);
   }
 
   getProjectAccess(projectId: string, userId: string) {
-    return this.authz.getProjectAccess(projectId, userId);
+    return this.authz.getProjectAccess(projectId, userId).then(projectAccessV1);
   }
 
   requireOrgMember(organizationId: string, userId: string) {
-    return this.authz.requireOrgMember(organizationId, userId);
+    return this.authz.requireOrgMember(organizationId, userId).then(orgAccessV1);
   }
 
   requireOrgAdmin(organizationId: string, userId: string) {
-    return this.authz.requireOrgAdmin(organizationId, userId);
+    return this.authz.requireOrgAdmin(organizationId, userId).then(orgAccessV1);
   }
 
   requireOrgOwner(organizationId: string, userId: string) {
-    return this.authz.requireOrgOwner(organizationId, userId);
+    return this.authz.requireOrgOwner(organizationId, userId).then(orgAccessV1);
   }
 
   requireProjectView(projectId: string, userId: string) {
-    return this.authz.requireProjectView(projectId, userId);
+    return this.authz.requireProjectView(projectId, userId).then(projectAccessV1);
   }
 
   requireProjectEdit(projectId: string, userId: string) {
-    return this.authz.requireProjectEdit(projectId, userId);
+    return this.authz.requireProjectEdit(projectId, userId).then(projectAccessV1);
   }
 
   requireOrgCanCreateProjects(organizationId: string, userId: string) {
-    return this.authz.requireOrgCanCreateProjects(organizationId, userId);
+    return this.authz.requireOrgCanCreateProjects(organizationId, userId).then(orgAccessV1);
   }
 
   validateSession(sessionId: string): Promise<boolean> {

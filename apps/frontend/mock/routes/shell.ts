@@ -6,6 +6,7 @@ import {
 	deploymentSummary,
 	me,
 	memberRow,
+	orgPermissions,
 	orgRow,
 	projectMeta
 } from '../serialize.ts';
@@ -549,6 +550,13 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 	r.get('/organizations/:orgId/members/me', ({ params }) => {
 		const o = store.org(params.orgId);
 		const role = o ? store.myRole(o.id) : null;
-		return role ? { role, synthetic: false } : notFound();
+		return role
+			? {
+					role,
+					synthetic: false,
+					extraRoles: store.isSecurityManager(o!.id) ? ['security_manager'] : [],
+					permissions: orgPermissions(store, o!.id)
+				}
+			: notFound();
 	});
 }

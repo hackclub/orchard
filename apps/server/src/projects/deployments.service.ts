@@ -2,6 +2,7 @@ import { normalizeNotes, parseExpectedNotes, writeNotes } from './notes';
 import { assertOrgCanExposeNodePort, assertOrgCanExposePublicPort } from './public-exposure-quota';
 import {
   assertNotHostReservedPort,
+  clusterServerPorts,
   matchPriorPorts,
   pickFreePublicPort,
   readHeldPorts,
@@ -108,11 +109,17 @@ import { StorageService } from '../organizations/storage.service';
 import { LOCAL_DEPLOYS_NEED_S3 } from '../instance-config/object-storage';
 import { ApplyQueueService } from '../apply/apply-queue.service';
 import { ApplyExecutorService } from '../apply/apply-executor.service';
-import { formatSlug, scrubIngress, isPlatformGeneratedHost } from './projects.utils';
+import {
+  clusterWildcardDomains,
+  formatSlug,
+  scrubIngress,
+  isPlatformGeneratedHost
+} from './projects.utils';
 
 const INGRESS_URL_SELECT = {
   host: true,
   path: true,
+  namespace: true,
   tlsSecretName: true,
   entrypoints: true
 } as const;
@@ -154,6 +161,8 @@ import {
   newImageTag,
   splitRegistryCleanup
 } from './image-ownership';
+import { ClusterRegistryService } from '../kubernetes/cluster-registry.service';
+import { clusterPublicIp, publicIpForNamespace } from '../kubernetes/public-address';
 
 const ROLLBACK_GATE_TIMEOUT_MS = 90_000;
 
@@ -239,6 +248,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     private readonly applyExecutor: ApplyExecutorService,
     private readonly instanceConfig: InstanceConfigService,
     private readonly releases: ReleasesService,
+    private readonly clusters: ClusterRegistryService,
     @Optional() private readonly buildJobInformer?: BuildJobInformerService,
     @Optional() private readonly checkpoints?: DatabaseCheckpointsService,
     @Optional() private readonly registryPrune?: RegistryPruneService,
@@ -1410,6 +1420,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             id: true,
             host: true,
             path: true,
+            namespace: true,
             tlsSecretName: true,
             entrypoints: true
           }
@@ -1421,6 +1432,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
                 id: true,
                 host: true,
                 path: true,
+                namespace: true,
                 tlsSecretName: true,
                 entrypoints: true
               }
@@ -1716,7 +1728,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       throw new NotFoundException(`Deployment ${deploymentId} not found`);
     }
 
-    const deploymentWithInternalUrls = this.addInternalUrlsToDeployment(deployment);
+    const deploymentWithInternalUrls = await this.addInternalUrlsToDeployment(deployment);
     const namespace = deployment.namespace;
     const directIngresses: any[] = deploymentWithInternalUrls.ingresses ?? [];
     const existingIds = new Set(directIngresses.map((i: any) => i.id));
@@ -2514,8 +2526,12 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       include: { project: { include: { organization: true } } }
     });
     if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
-    this.assertNotComposeManaged(deployment, 'Stop');
-    await this.authz.requireProjectEdit(deployment.project.id, user.id, 'stop deployments');
+    await this.authz.requireProjectPermission(
+      deployment.project.id,
+      user.id,
+      'project.app.stop',
+      'stop deployments'
+    );
 
     if (this.applyPipelineEnabled()) {
       await this.prisma.deployment.update({
@@ -2578,7 +2594,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       include: { project: { include: { organization: true } } }
     });
     if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
-    this.assertNotComposeManaged(deployment, 'Start');
     await this.authz.requireProjectEdit(deployment.project.id, user.id, 'start deployments');
 
     const replicas = Math.max(1, deployment.replicas);
@@ -3651,7 +3666,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
   // Render path is the source of truth: any full (re)create of the workload
   // must re-apply the stored health-check config, otherwise the probes the
   // save button patched in get wiped on the next rebuild.
-  private async loadHealthCheckOptions(
+  async loadHealthCheckOptions(
     deploymentId: string
   ): Promise<CreateDeploymentOptions['healthCheck'] | undefined> {
     const resolved = await this.resolveStoredHealthCheck(deploymentId);
@@ -3769,7 +3784,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     return row ? this.quotasService.prepareRollout(row) : undefined;
   }
 
-  private async loadStartArgs(deploymentId: string): Promise<string[] | null> {
+  async loadStartArgs(deploymentId: string): Promise<string[] | null> {
     const row = await this.prisma.deployment.findUnique({
       where: { id: deploymentId },
       select: { buildType: true, startCommand: true }
@@ -4512,7 +4527,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           const org = await this.prisma.organization.findUnique({
             where: { id: service.deployment.project.organizationId }
           });
-          const ip = (org?.databasePublicIp || '').trim() || this.instanceConfig.defaultPublicIp();
+          const ip = await this.publicIpFor(service.deployment.namespace, org?.databasePublicIp);
           if (ip) {
             await this.k8sNetwork.exposeDeploymentPortPublic({
               namespace: service.deployment.namespace,
@@ -5053,7 +5068,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       }
     });
 
-    const enabledView = this.addInternalUrlsToDeployment(updated);
+    const enabledView = await this.addInternalUrlsToDeployment(updated);
     return { ...enabledView, webhook };
   }
 
@@ -5601,8 +5616,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  private livePublicPorts(ip: string, protocol: string): Promise<number[]> {
-    return readHeldPorts(ip, () => this.k8sNetwork.listInUsePortsOnIp(ip, protocol));
+  private livePublicPorts(ip: string, protocol: string, namespace: string): Promise<number[]> {
+    return readHeldPorts(ip, () => this.k8sNetwork.listInUsePortsOnIp(ip, protocol, namespace));
   }
 
   private async instancePublicPortSettings() {
@@ -5680,7 +5695,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     const org = await this.prisma.organization.findUnique({
       where: { id: deployment.project.organizationId }
     });
-    const ip = (org?.databasePublicIp || '').trim() || this.instanceConfig.defaultPublicIp();
+    const ip = await this.publicIpFor(deployment.namespace, org?.databasePublicIp);
     if (!ip) {
       if (process.env.INSTALL_INGRESS_MODE === 'tunnel') {
         throw new BadRequestException(
@@ -5703,7 +5718,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           `This port is already public on ${port.publicPort}. Make it private first to change its number.`
         );
       }
-      const host = this.k8sNetwork.publicDeploymentBaseDomain();
+      const host = await this.k8sNetwork.publicDeploymentBaseDomain(deployment.namespace);
       const preserveClientIp =
         options.preserveClientIp === undefined
           ? port.preserveClientIp
@@ -5747,6 +5762,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     }
 
     const settings = await this.instancePublicPortSettings();
+    const serverPorts = clusterServerPorts(
+      this.clusters,
+      await this.clusters.clusterOf(deployment.namespace)
+    );
     let chosen: number | null = null;
     if (requested !== null) {
       if (!settings.choice) {
@@ -5765,7 +5784,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           `Pick a port from ${settings.range.min} to ${settings.range.max}.`
         );
       }
-      assertNotHostReservedPort(n);
+      assertNotHostReservedPort(n, serverPorts);
       chosen = n;
     }
 
@@ -5773,7 +5792,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       options.preserveClientIp,
       port.preserveClientIp
     );
-    const live = await this.livePublicPorts(ip, port.protocol);
+    const live = await this.livePublicPorts(ip, port.protocol, deployment.namespace);
     const previousPort = settings.keep ? (port.reservedPublicPort ?? null) : null;
     const before = {
       reservedPublicPort: port.reservedPublicPort ?? null,
@@ -5790,7 +5809,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         });
         const taken = await takenPublicPorts(tx, {
           ip,
-          defaultIp: this.instanceConfig.defaultPublicIp(),
+          defaultIp: (clusterId) =>
+            clusterPublicIp(this.clusters, clusterId, () => this.instanceConfig.defaultPublicIp()),
           protocol: port.protocol,
           reservations: settings.keep,
           live,
@@ -5809,7 +5829,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           picked = previousPort;
         } else {
           moved = previousPort !== null;
-          picked = pickFreePublicPort(taken);
+          picked = pickFreePublicPort(taken, serverPorts);
         }
         await tx.servicePort.update({
           where: { id: port.id },
@@ -5874,7 +5894,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       }
     });
 
-    const host = this.k8sNetwork.publicDeploymentBaseDomain();
+    const host = await this.k8sNetwork.publicDeploymentBaseDomain(deployment.namespace);
     return {
       enabled: true,
       host,
@@ -6153,7 +6173,9 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     await this.nodesService.assertPoolAssignable({
       nodePoolId: data.nodePoolId,
       placementOverride: data.placementOverride,
-      userId: user.id
+      userId: user.id,
+      namespace: deployment.namespace,
+      organizationId: deployment.project.organizationId
     });
     const placed = await this.prisma.deployment.update({
       where: { id: deploymentId },
@@ -6171,7 +6193,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     return placed;
   }
 
-  async resolvePlacementForProject(projectId: string): Promise<{
+  async resolvePlacementForProject(
+    projectId: string,
+    namespace: string
+  ): Promise<{
     allowedNodes: string[] | null;
     deniedNodes: string[];
   }> {
@@ -6180,7 +6205,9 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       select: { organizationId: true }
     });
     if (!project) return { allowedNodes: null, deniedNodes: [] };
-    const placement = await this.nodesService.getPlacementForOrg(project.organizationId);
+    const placement = await this.nodesService.getPlacementForOrg(project.organizationId, {
+      namespace
+    });
     return { allowedNodes: placement.allowedNodes, deniedNodes: placement.deniedNodes };
   }
 
@@ -6365,11 +6392,29 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  publicPortHost(deployment: any): string | null {
+  publicIpFor(namespace: string, orgPublicIp: string | null | undefined): Promise<string> {
+    return publicIpForNamespace(this.clusters, namespace, orgPublicIp, () =>
+      this.instanceConfig.defaultPublicIp()
+    );
+  }
+
+  async appDomainFor(namespace: string): Promise<string | null> {
+    const clusterId = await this.clusters.clusterOf(namespace);
+    const wildcard = clusterWildcardDomains(this.clusters, clusterId)[0];
+    return wildcard ? wildcard.suffix.replace(/^\./, '') : null;
+  }
+
+  async publicPortHost(deployment: any): Promise<string | null> {
     return (
-      this.k8sNetwork.publicDeploymentBaseDomain() ||
-      (deployment?.project?.organization?.databasePublicIp ?? '').trim() ||
-      this.instanceConfig.defaultPublicIp() ||
+      (deployment?.namespace
+        ? await this.k8sNetwork.publicDeploymentBaseDomain(deployment.namespace)
+        : '') ||
+      (deployment?.namespace
+        ? await this.publicIpFor(
+            deployment.namespace,
+            deployment?.project?.organization?.databasePublicIp
+          )
+        : '') ||
       null
     );
   }
@@ -6428,7 +6473,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  addInternalUrlsToDeployment(deployment: any) {
+  async addInternalUrlsToDeployment(deployment: any) {
     if (!deployment) {
       return deployment;
     }
@@ -6439,13 +6484,15 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       result.services = this.addInternalUrlsToServices(
         result.services,
         result.namespace,
-        this.publicPortHost(result)
+        await this.publicPortHost(result)
       );
     }
 
     if (result.ingresses && Array.isArray(result.ingresses)) {
       result.ingresses = result.ingresses.map((ing: any) => scrubIngress(ing));
     }
+
+    if (result.namespace) result.appDomain = await this.appDomainFor(result.namespace);
 
     return DeploymentsService.redactSecretEnv(result);
   }
@@ -7256,10 +7303,14 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     await this.nodesService.assertPoolAssignable({
       nodePoolId: data.nodePoolId,
       placementOverride: data.placementOverride,
-      userId: user.id
+      userId: user.id,
+      namespace: environment.namespace,
+      organizationId: project.organizationId
     });
-    const placement = await this.resolvePlacementForProject(project.id);
-    const pool = await this.nodesService.resolvePool(data.nodePoolId ?? null);
+    const placement = await this.resolvePlacementForProject(project.id, environment.namespace);
+    const pool = await this.nodesService.resolvePool(data.nodePoolId ?? null, {
+      namespace: environment.namespace
+    });
     const placementOverride = this.nodesService.toPlacementOverride(data.placementOverride ?? null);
     // PVC volumes force the Recreate update strategy on k8s; mirror that in
     // the DB so the UI shows the truth from the moment the deployment exists.
@@ -7828,7 +7879,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         environmentId: environment.id,
         name,
         namespace: environment.namespace,
-        image: `${this.dockerService.getImagePath(imageName, uniqueTag)}`, // Placeholder, will be updated
+        image: await this.dockerService.imagePathFor(environment.namespace, imageName, uniqueTag), // Placeholder, will be updated
         replicas,
         status: 'pending',
         buildStatus: 'building',
@@ -8169,7 +8220,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         environmentId: environment.id,
         name,
         namespace: environment.namespace,
-        image: `${this.dockerService.getImagePath(imageName, 'pending')}`,
+        image: await this.dockerService.imagePathFor(environment.namespace, imageName, 'pending'),
         replicas,
         status: 'pending',
         buildStatus: 'none',
@@ -8993,9 +9044,11 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           (deploymentRow?.deployStrategy as DeployStrategy | undefined) ?? 'rollingUpdate';
         const buildPullPolicy = resolvePullPolicy(deploymentRow?.imagePullPolicy, image);
         const deployPlacement = deploymentRow
-          ? await this.resolvePlacementForProject(deploymentRow.projectId)
+          ? await this.resolvePlacementForProject(deploymentRow.projectId, data.namespace)
           : { allowedNodes: null as string[] | null, deniedNodes: [] as string[] };
-        const deployPool = await this.nodesService.resolvePool(deploymentRow?.nodePoolId ?? null);
+        const deployPool = await this.nodesService.resolvePool(deploymentRow?.nodePoolId ?? null, {
+          namespace: data.namespace
+        });
         const deployOverride = this.nodesService.toPlacementOverride(
           deploymentRow?.placementOverride ?? null
         );
@@ -9890,7 +9943,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       }
     });
     return {
-      ...this.addInternalUrlsToDeployment(result),
+      ...(await this.addInternalUrlsToDeployment(result)),
       build: { accepted: true, started: true, status: 'building' as const }
     };
   }

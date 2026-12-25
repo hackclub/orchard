@@ -30,6 +30,8 @@
 	import type { TableColumn, TableSort } from '$lib/components/ui/Table.svelte';
 	import { apiFetch, toasts, user } from '$lib/stores';
 
+	type MemberRole = 'owner' | 'admin' | 'security_manager' | 'member' | 'guest';
+
 	interface MemberProject {
 		projectMemberId: string;
 		id: string;
@@ -44,6 +46,7 @@
 		status?: 'active' | 'disabled';
 		source?: 'invite' | 'sso' | 'scim' | 'rule' | 'direct' | null;
 		scimManaged?: boolean;
+		extraRoles?: { role: string; managed: boolean }[];
 		projects?: MemberProject[];
 		user: {
 			id: string;
@@ -67,6 +70,18 @@
 		}
 		member.user.linkedAccount = null;
 		toasts.add({ title: 'Account unlinked', color: 'success' });
+	}
+
+	function memberRole(member: Member): MemberRole {
+		return member.extraRoles?.some((r) => r.role === 'security_manager')
+			? 'security_manager'
+			: member.role;
+	}
+
+	function mayDisable(member: Member): boolean {
+		if (canInvite) return member.role !== 'owner';
+		const role = memberRole(member);
+		return (role === 'member' || role === 'guest') && member.status !== 'disabled';
 	}
 
 	function memberDetail(member: Member): string {
@@ -100,6 +115,7 @@
 		members,
 		invitations,
 		canInvite,
+		canDisable = canInvite,
 		isOwner,
 		newMemberEmail = $bindable(''),
 		newMemberRole = $bindable<'member' | 'admin' | 'owner'>('member'),
@@ -120,6 +136,7 @@
 		members: Member[];
 		invitations: Invitation[];
 		canInvite: boolean;
+		canDisable?: boolean;
 		isOwner: boolean;
 		newMemberEmail: string;
 		newMemberRole: 'member' | 'admin' | 'owner';
@@ -133,13 +150,13 @@
 		onRevokeProjectAccess?: (projectId: string, projectMemberId: string) => void;
 		onAddMember: () => void;
 		onRemoveMember: (memberId: string) => void;
-		onUpdateMemberRole: (memberId: string, role: 'owner' | 'admin' | 'member' | 'guest') => void;
+		onUpdateMemberRole: (memberId: string, role: MemberRole) => void;
 		onResendInvitation: (id: string, email: string) => void;
 		onCancelInvitation: (id: string) => void;
 	} = $props();
 
 	type OrgRole = 'member' | 'admin' | 'owner';
-	type RoleFilter = 'all' | 'owner' | 'admin' | 'member' | 'guest';
+	type RoleFilter = 'all' | MemberRole;
 
 	const uid = $props.id();
 
@@ -149,24 +166,39 @@
 		{ value: 'owner', label: 'Owner' }
 	];
 
+	const securityManagerOption = {
+		value: 'security_manager',
+		label: 'Security manager',
+		description: 'Can stop any app'
+	};
+
 	const guestOption = {
 		value: 'guest',
 		label: 'Guest',
 		description: 'Only opens the projects they are added to'
 	};
 
+	const memberRoleOptions = [roleOptions[0], securityManagerOption, ...roleOptions.slice(1)];
+
 	function roleOptionsFor(member: Member) {
 		return member.role === 'guest' || member.projects?.length
-			? [...roleOptions, guestOption]
-			: roleOptions;
+			? [...memberRoleOptions, guestOption]
+			: memberRoleOptions;
 	}
 
-	const ROLE_ORDER: Record<string, number> = { owner: 0, admin: 1, member: 2, guest: 3 };
+	const ROLE_ORDER: Record<MemberRole, number> = {
+		owner: 0,
+		admin: 1,
+		security_manager: 2,
+		member: 3,
+		guest: 4
+	};
 
 	const ROLE_TABS: Array<{ value: RoleFilter; label: string }> = [
 		{ value: 'all', label: 'All' },
 		{ value: 'owner', label: 'Owners' },
 		{ value: 'admin', label: 'Admins' },
+		{ value: 'security_manager', label: 'Security' },
 		{ value: 'member', label: 'Members' },
 		{ value: 'guest', label: 'Guests' }
 	];
@@ -174,7 +206,7 @@
 	const COLUMNS = {
 		member: 'minmax(0, 1fr)',
 		access: '9.5rem',
-		role: '8rem',
+		role: '10rem',
 		actions: '11rem'
 	};
 
@@ -192,7 +224,7 @@
 			label: 'Role',
 			width: COLUMNS.role,
 			sortable: true,
-			sortValue: (m) => ROLE_ORDER[m.role]
+			sortValue: (m) => ROLE_ORDER[memberRole(m)]
 		},
 		{ id: 'actions', width: COLUMNS.actions, align: 'end' }
 	];
@@ -209,10 +241,11 @@
 	let sort = $state<TableSort | null>(null);
 
 	function setRole(member: Member, role: string) {
-		if (role !== member.role) onUpdateMemberRole(member.id, role as Member['role']);
+		if (role !== memberRole(member)) onUpdateMemberRole(member.id, role as MemberRole);
 	}
 
 	function formatRole(role: string) {
+		if (role === 'security_manager') return 'Security manager';
 		return role.charAt(0).toUpperCase() + role.slice(1);
 	}
 
@@ -226,7 +259,7 @@
 
 	const roleCounts = $derived.by(() => {
 		const c: Record<string, number> = { all: members.length };
-		for (const m of members) c[m.role] = (c[m.role] ?? 0) + 1;
+		for (const m of members) c[memberRole(m)] = (c[memberRole(m)] ?? 0) + 1;
 		return c;
 	});
 
@@ -238,7 +271,7 @@
 		const q = search.trim().toLowerCase();
 		return members
 			.filter((m) => {
-				if (roleFilter !== 'all' && m.role !== roleFilter) return false;
+				if (roleFilter !== 'all' && memberRole(m) !== roleFilter) return false;
 				if (!q) return true;
 				return (
 					memberName(m).toLowerCase().includes(q) ||
@@ -248,7 +281,8 @@
 			})
 			.sort(
 				(a, b) =>
-					ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || memberName(a).localeCompare(memberName(b))
+					ROLE_ORDER[memberRole(a)] - ROLE_ORDER[memberRole(b)] ||
+					memberName(a).localeCompare(memberName(b))
 			);
 	});
 
@@ -356,15 +390,19 @@
 									iconRight={ChevronDown}
 									aria-expanded={open}
 								>
-									{projects.length}
-									{projects.length === 1 ? 'project' : 'projects'}
+									{#if memberRole(member) === 'security_manager'}
+										All projects
+									{:else}
+										{projects.length}
+										{projects.length === 1 ? 'project' : 'projects'}
+									{/if}
 								</Button>
 							{/snippet}
 							{#snippet children()}
 								<div class="access">
 									<List
 										inset={false}
-										label="Projects {memberName(member) || member.user.email} can open"
+										label="Projects {memberName(member) || member.user.email} was added to"
 									>
 										{#each projects as proj (proj.projectMemberId)}
 											{#snippet revoke()}
@@ -393,6 +431,10 @@
 							{/snippet}
 						</PopoverPanel>
 					</span>
+				{:else if memberRole(member) === 'security_manager'}
+					<Tooltip text="Security managers can see every project">
+						<span class="quiet">All projects</span>
+					</Tooltip>
 				{:else if hasAccessColumn}
 					<span class="faint">No projects</span>
 				{/if}
@@ -400,7 +442,7 @@
 				{#if isOwner}
 					<span class="pull">
 						<Dropdown
-							bind:value={() => member.role, (v) => setRole(member, v)}
+							bind:value={() => memberRole(member), (v) => setRole(member, v)}
 							options={roleOptionsFor(member)}
 							placement="bottom-start"
 							ariaLabel="Role for {memberName(member) || member.user.email}"
@@ -412,9 +454,9 @@
 									size="sm"
 									iconRight={ChevronsUpDown}
 									aria-label="Role for {memberName(member) ||
-										member.user.email}: {selected?.label ?? formatRole(member.role)}"
+										member.user.email}: {selected?.label ?? formatRole(memberRole(member))}"
 								>
-									{selected?.label ?? formatRole(member.role)}
+									{selected?.label ?? formatRole(memberRole(member))}
 								</Button>
 							{/snippet}
 						</Dropdown>
@@ -424,10 +466,10 @@
 						<Badge tone="warning">Guest</Badge>
 					</Tooltip>
 				{:else}
-					<span class="quiet">{formatRole(member.role)}</span>
+					<span class="quiet">{formatRole(memberRole(member))}</span>
 				{/if}
-			{:else if canInvite && member.role !== 'owner'}
-				{#if member.user.homeOrganizationId && member.user.linkedAccount}
+			{:else if canDisable && mayDisable(member)}
+				{#if canInvite && member.user.homeOrganizationId && member.user.linkedAccount}
 					<Button
 						variant="ghost"
 						size="sm"

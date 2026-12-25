@@ -12,9 +12,8 @@ import { Interval } from '@nestjs/schedule';
 import * as k8s from '@kubernetes/client-node';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { KubernetesService } from '../kubernetes/kubernetes.service';
+import { ClusterRegistryService } from '../kubernetes/cluster-registry.service';
 import { LeaderElectionService } from '../events/leader-election.service';
-import { tenantRuntimeClassName } from '../kubernetes/trusted-images';
 import {
   PSQL_CONTAINER,
   PSQL_DATABASE_LABEL,
@@ -116,16 +115,20 @@ export class DatabaseShellService {
     private readonly prisma: PrismaService,
     private readonly access: ProjectAccessService,
     private readonly databases: DatabasesService,
-    private readonly kubernetes: KubernetesService,
+    private readonly clusters: ClusterRegistryService,
     private readonly audit: AuditService,
     private readonly leader: LeaderElectionService
   ) {}
 
-  protected cluster(): PsqlClusterPort {
-    if (!this.kubernetes.kc) {
-      throw new ServiceUnavailableException('Kubernetes API not available');
-    }
-    return kubePsqlCluster(this.kubernetes.kc);
+  protected async cluster(namespace: string): Promise<PsqlClusterPort> {
+    return kubePsqlCluster(await this.clusters.kcFor(namespace));
+  }
+
+  protected sweepTargets(): { clusterId: string; port: PsqlClusterPort }[] {
+    return this.clusters.usableIds().flatMap((clusterId) => {
+      const kc = this.clusters.kc(clusterId);
+      return kc ? [{ clusterId, port: kubePsqlCluster(kc) }] : [];
+    });
   }
 
   protected delay(ms: number): Promise<void> {
@@ -150,7 +153,7 @@ export class DatabaseShellService {
 
   async open(databaseId: string, clerkId: string, userData?: any): Promise<PsqlSession> {
     const { user, database, namespace } = await this.authorize(databaseId, clerkId, userData);
-    const cluster = this.cluster();
+    const cluster = await this.cluster(namespace);
 
     const live = (await cluster.listPods(namespace)).filter(
       (pod) =>
@@ -181,7 +184,7 @@ export class DatabaseShellService {
         image: this.databases.postgresImageFor(database.pgMajor),
         databaseId: database.id,
         userId: user.id,
-        runtimeClassName: tenantRuntimeClassName(),
+        runtimeClassName: await this.clusters.settingFor(namespace, 'tenantRuntimeClass'),
         ttlSeconds
       })
     );
@@ -234,7 +237,7 @@ export class DatabaseShellService {
   ): Promise<{ closed: true }> {
     if (!isValidPodName(podName)) throw new BadRequestException('Invalid pod name');
     const { database, namespace } = await this.authorize(databaseId, clerkId, userData);
-    const cluster = this.cluster();
+    const cluster = await this.cluster(namespace);
     const pod = await cluster.readPod(namespace, podName);
     if (
       !pod ||
@@ -271,10 +274,21 @@ export class DatabaseShellService {
 
   @Interval(SWEEP_MS)
   async sweep(): Promise<number> {
-    if (!this.leader.isLeader() || this.sweeping || !this.kubernetes.kc) return 0;
+    if (!this.leader.isLeader() || this.sweeping) return 0;
     this.sweeping = true;
     try {
-      const cluster = this.cluster();
+      let removed = 0;
+      for (const { clusterId, port } of this.sweepTargets()) {
+        removed += await this.sweepCluster(clusterId, port);
+      }
+      return removed;
+    } finally {
+      this.sweeping = false;
+    }
+  }
+
+  private async sweepCluster(clusterId: string, cluster: PsqlClusterPort): Promise<number> {
+    try {
       const pods = (await cluster.listPods(null)).filter(isPsqlSessionPod);
       if (!pods.length) return 0;
       const ids = [
@@ -291,15 +305,16 @@ export class DatabaseShellService {
         const namespace = pod.metadata?.namespace;
         const name = pod.metadata?.name;
         if (!namespace || !name || !isStalePsqlPod(pod, now, live)) continue;
+        if ((await this.clusters.clusterOf(namespace)) !== clusterId) continue;
         await this.discard(cluster, namespace, name);
         removed += 1;
       }
       return removed;
     } catch (err) {
-      this.logger.warn(`psql session sweep failed: ${err instanceof Error ? err.message : err}`);
+      this.logger.warn(
+        `psql session sweep on cluster ${clusterId} failed: ${err instanceof Error ? err.message : err}`
+      );
       return 0;
-    } finally {
-      this.sweeping = false;
     }
   }
 }

@@ -9,12 +9,29 @@ An organization is where a team shares Orchard. It owns projects and holds membe
 
 ## Organization roles
 
-| Role       | Permissions                                                                                           |
-| ---------- | ----------------------------------------------------------------------------------------------------- |
-| **Owner**  | Everything an admin can do. Owners also change SSO settings, manage SCIM, and set the vanity address. |
-| **Admin**  | Manage members, organization settings, and every project in the organization.                         |
-| **Member** | Create projects. Open only the projects they create or are added to.                                  |
-| **Guest**  | Open only the projects they are added to. Guests cannot create projects.                              |
+| Role                 | Permissions                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Owner**            | Everything an admin can do. Owners also change SSO settings, manage SCIM, and set the vanity address. |
+| **Admin**            | Manage members, organization settings, and every project in the organization.                         |
+| **Security manager** | Everything a member can do, plus [security work in every project](#security-managers).                |
+| **Member**           | Create projects. Open only the projects they create or are added to.                                  |
+| **Guest**            | Open only the projects they are added to. Guests cannot create projects.                              |
+
+### Security managers
+
+A security manager reviews every project and can act on a problem without being an admin.
+
+| A security manager can                                                   | A security manager cannot                                |
+| ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| See every project, its image scans, attack signals, and app logs         | Deploy, start, restart, or change an app                 |
+| Scan an image again                                                      | See secret values, open a terminal, or browse files      |
+| Stop any app, including an app in a Compose stack                        | Delete anything                                          |
+| Read the audit log, the SSO settings, and which projects each member has | Change SSO settings or give anyone a role                |
+| Turn off a member's or guest's access                                    | Turn off an owner, an admin, or another security manager |
+
+A stopped app stays stopped until someone who can edit the project starts it. New pushes are held until then.
+
+To work on a project as well, a security manager needs a project role on it. The same goes for opening an app protected by Orchard sign-in.
 
 ## Project roles
 
@@ -61,7 +78,7 @@ Owners can change roles.
 1. Go to **Organization settings** > **Members**.
 2. In the member's row, select a new role.
 
-Use the role filter above the table to list **Owners**, **Admins**, **Members**, or **Guests**.
+Use the role filter above the table to list one role.
 
 ## Leave an organization
 

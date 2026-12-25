@@ -44,7 +44,7 @@ export class AuditController {
     });
   }
 
-  // Org-scoped ledger. Visible to org admins/owners.
+  // Org-scoped ledger. Visible to org admins, owners and security managers.
   @Get('organization/:id')
   async getOrgLogs(
     @Param('id') organizationId: string,
@@ -54,7 +54,12 @@ export class AuditController {
     @Query('action') action?: string
   ) {
     const userId = await this.resolveUserId(req);
-    await this.authz.requireOrgAdmin(organizationId, userId);
+    await this.authz.requireOrgPermission(
+      organizationId,
+      userId,
+      'org.audit.read',
+      'read the audit log'
+    );
     return this.auditService.query({
       scope: { kind: 'organization', organizationId },
       cursor: cursor || null,
@@ -87,7 +92,7 @@ export class AuditController {
       limit: limit ? parseInt(limit, 10) : undefined,
       action
     });
-    if (access.canEdit) return page;
+    if (access.canEdit || access.permissions.has('project.security.read')) return page;
     return {
       ...page,
       entries: page.entries.map((entry) => ({

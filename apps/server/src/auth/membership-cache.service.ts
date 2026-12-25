@@ -3,7 +3,11 @@ import { OrganizationRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 interface CachedEntry {
-  memberships: { organizationId: string; role: OrganizationRole }[];
+  memberships: {
+    organizationId: string;
+    role: OrganizationRole;
+    extraRoles?: { role: string }[];
+  }[];
   expiresAt: number;
 }
 
@@ -77,7 +81,11 @@ export class MembershipCacheService {
         }
         const memberships = await this.prisma.organizationMember.findMany({
           where: { userId: internalId, status: 'active' },
-          select: { organizationId: true, role: true }
+          select: {
+            organizationId: true,
+            role: true,
+            extraRoles: { select: { role: true } }
+          }
         });
         // Only cache non-empty results. Caching empty poisoned every membership
         // check for this user for 30s whenever a transient blip (a stray

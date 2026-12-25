@@ -167,7 +167,7 @@ export type DatabaseVerdict =
 	| 'hibernated'
 	| 'unknown';
 
-export type OperationKind = 'restore' | 'fork' | 'undelete' | 'drill' | 'upgrade';
+export type OperationKind = 'restore' | 'fork' | 'undelete' | 'drill' | 'upgrade' | 'move';
 export type OperationStatus = 'pending' | 'running' | 'succeeded' | 'failed';
 export type OperationPhase =
 	| 'queued'
@@ -176,6 +176,8 @@ export type OperationPhase =
 	| 'verifying'
 	| 'cleaning_up'
 	| 'cutting_over'
+	| 'freezing'
+	| 'releasing'
 	| 'finalizing'
 	| 'rehearsal_provisioning'
 	| 'rehearsal_cloning'

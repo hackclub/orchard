@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { Ellipsis, Pencil, Play, Plug, RefreshCw, Square, Trash2 } from 'lucide-svelte';
+	import {
+		Ellipsis,
+		FolderInput,
+		Pencil,
+		Play,
+		Plug,
+		RefreshCw,
+		Square,
+		Trash2
+	} from 'lucide-svelte';
 	import {
 		Button,
 		Menu,
@@ -20,6 +29,7 @@
 		restarting = false,
 		onOpenDeleteModal,
 		onRename,
+		onMove,
 		onStop,
 		onStart,
 		onRestart,
@@ -34,6 +44,7 @@
 		restarting?: boolean;
 		onOpenDeleteModal: () => void;
 		onRename?: () => void;
+		onMove?: () => void;
 		onStop?: () => void;
 		onStart?: () => void;
 		onRestart?: () => void;
@@ -84,6 +95,9 @@
 			{/if}
 			{#if onRename}
 				<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
+			{/if}
+			{#if onMove}
+				<MenuItem icon={FolderInput} onclick={onMove}>Move to project</MenuItem>
 			{/if}
 			<MenuSeparator />
 			<MenuItem icon={Trash2} danger disabled={deleting} onclick={onOpenDeleteModal}>

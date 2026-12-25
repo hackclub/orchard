@@ -2,6 +2,7 @@ import { normalizeNotes, parseExpectedNotes, writeNotes } from './notes';
 import { assertOrgCanExposePublicPort } from './public-exposure-quota';
 import {
   pickFreePublicPort,
+  clusterServerPorts,
   readHeldPorts,
   takenPublicPorts,
   withPublicPortLock
@@ -37,7 +38,8 @@ import { PG_PARAM_BOUNDS } from '../kubernetes/pg-params';
 import { deriveDbTuning } from '../kubernetes/db-tuning';
 import { parameterDrift } from '../kubernetes/cnpg-spec-sync';
 import type { PodSizing } from '../kubernetes/resource-spec';
-import { R2ProxyService } from '../kubernetes/r2-proxy.service';
+import { missingProxyEndpointMessage, R2ProxyService } from '../kubernetes/r2-proxy.service';
+import { ClusterRegistryService, HOME_CLUSTER } from '../kubernetes/cluster-registry.service';
 import { UsersService } from '../users/users.service';
 import { AuthorizationService } from '../auth/authorization.service';
 import { AuditService } from '../audit/audit.service';
@@ -96,6 +98,7 @@ import {
   resolvePublicHost,
   type ResolvedHost
 } from '../notifications/webhook-guard';
+import { clusterPublicIp } from '../kubernetes/public-address';
 
 /** The org fields that locate a managed database's backups in R2. */
 export type OrgR2 = {
@@ -144,6 +147,7 @@ export class DatabasesService {
     private readonly moduleRef: ModuleRef,
     private readonly bindings: ResourceBindingsService,
     private readonly crypto: SecretCryptoService,
+    private readonly registry: ClusterRegistryService,
     @Optional() private readonly postgresImages?: PostgresImageService
   ) {}
 
@@ -166,14 +170,14 @@ export class DatabasesService {
       : `postgresql://${database.dbUser}:${password}@${database.publicIp}:${database.publicPort}/${database.dbName}?sslmode=require`;
   }
 
-  private publicHostnameFor(database: {
+  private async publicHostnameFor(database: {
     publicEnabled: boolean;
     publicIp: string | null;
     publicPort: number | null;
     mode: string;
     clusterName: string | null;
     namespace: string | null;
-  }): string | null | undefined {
+  }): Promise<string | null | undefined> {
     if (
       !database.publicEnabled ||
       !database.publicIp ||
@@ -184,6 +188,7 @@ export class DatabasesService {
     ) {
       return undefined;
     }
+    if (!(await this.k8sCnpg.publicTlsAvailable(database.namespace))) return null;
     return this.k8sCnpg.publicTlsHostname(database.namespace, database.clusterName) || null;
   }
 
@@ -191,7 +196,7 @@ export class DatabasesService {
     const database = await this.prisma.database.findUnique({ where: { id: databaseId } });
     if (!database) throw new NotFoundException('Database not found');
     const password = this.crypto.open(database.dbPassword) ?? '';
-    const publicHostname = this.publicHostnameFor(database);
+    const publicHostname = await this.publicHostnameFor(database);
     return {
       host: database.host,
       port: database.port,
@@ -232,10 +237,11 @@ export class DatabasesService {
   async resolveDatabasePlacement(
     organizationId: string,
     nodePoolId: string | null | undefined,
-    placementOverride: unknown
+    placementOverride: unknown,
+    namespace: string
   ) {
-    const org = await this.nodesService.getPlacementForOrg(organizationId);
-    const pool = await this.nodesService.resolvePool(nodePoolId ?? null);
+    const org = await this.nodesService.getPlacementForOrg(organizationId, { namespace });
+    const pool = await this.nodesService.resolvePool(nodePoolId ?? null, { namespace });
     const override = this.nodesService.toPlacementOverride(placementOverride ?? null);
     return buildPlacement({
       allowedNodes: org.allowedNodes,
@@ -306,8 +312,16 @@ export class DatabasesService {
   }
 
   describeBackupRoute(
-    org: Partial<OrgR2> | null | undefined
-  ): { endpoint: string; bucket: string; region: string; viaProxy: boolean; own: boolean } | null {
+    org: Partial<OrgR2> | null | undefined,
+    clusterId: string = HOME_CLUSTER
+  ): {
+    endpoint: string;
+    bucket: string;
+    region: string;
+    viaProxy: boolean;
+    own: boolean;
+    unreachable?: boolean;
+  } | null {
     const own = Boolean(
       org?.backupR2Endpoint &&
       org?.backupR2Bucket &&
@@ -319,8 +333,9 @@ export class DatabasesService {
     if (!bucket) return null;
     const viaProxy =
       this.r2Proxy.isEnabled() && (!own || Boolean(platform && bucket === platform.bucket));
+    const proxyEndpoint = viaProxy ? this.r2Proxy.endpointFor(clusterId) : null;
     const endpoint = viaProxy
-      ? this.r2Proxy.getEndpoint()
+      ? (proxyEndpoint ?? '')
       : own
         ? org!.backupR2Endpoint!
         : platform!.endpoint;
@@ -329,13 +344,31 @@ export class DatabasesService {
       : viaProxy
         ? 'auto'
         : (platform?.region ?? 'auto');
-    return { endpoint, bucket, region, viaProxy, own };
+    return {
+      endpoint,
+      bucket,
+      region,
+      viaProxy,
+      own,
+      ...(viaProxy && !proxyEndpoint ? { unreachable: true } : {})
+    };
+  }
+
+  private refuseUnreachableRoute(route: { unreachable?: boolean } | null, clusterId: string) {
+    if (route?.unreachable) {
+      throw new BadRequestException(missingProxyEndpointMessage(this.registry.name(clusterId)));
+    }
+  }
+
+  private clusterOfNamespace(namespace: string | null | undefined): Promise<string> {
+    return this.registry.clusterOf(namespace || null);
   }
 
   async buildBackupR2Config(
     org: Partial<OrgR2> | null | undefined,
     namespace: string,
-    clusterName: string
+    clusterName: string,
+    clusterId?: string
   ): Promise<{
     r2:
       | {
@@ -349,10 +382,12 @@ export class DatabasesService {
     r2ProxyAccessKey: string | undefined;
     r2ProxySecret: string | undefined;
   }> {
-    const route = this.describeBackupRoute(org);
+    const cluster = clusterId ?? (await this.clusterOfNamespace(namespace));
+    const route = this.describeBackupRoute(org, cluster);
     if (!route) {
       return { r2: undefined, r2ProxyAccessKey: undefined, r2ProxySecret: undefined };
     }
+    this.refuseUnreachableRoute(route, cluster);
 
     if (route.viaProxy) {
       const minted = this.r2Proxy.mintCredentials();
@@ -457,13 +492,16 @@ export class DatabasesService {
       purpose: string;
       operationId?: string;
       ttlMs: number;
+      clusterId?: string;
     }
   ): Promise<{
     r2: { endpoint: string; bucket: string; region: string; accessKey: string; secretKey: string };
     scopedKey: string | null;
   } | null> {
-    const route = this.describeBackupRoute(org);
+    const clusterId = scope.clusterId ?? HOME_CLUSTER;
+    const route = this.describeBackupRoute(org, clusterId);
     if (!route) return null;
+    this.refuseUnreachableRoute(route, clusterId);
     if (route.viaProxy) {
       const minted = this.r2Proxy.mintCredentials();
       await this.prisma.storageAccessKey.create({
@@ -489,7 +527,7 @@ export class DatabasesService {
         scopedKey: minted.accessKey
       };
     }
-    const direct = await this.buildBackupR2Config(org, '', '');
+    const direct = await this.buildBackupR2Config(org, '', '', clusterId);
     return direct.r2 ? { r2: direct.r2, scopedKey: null } : null;
   }
 
@@ -825,17 +863,20 @@ export class DatabasesService {
     await this.nodesService.assertPoolAssignable({
       nodePoolId: data.nodePoolId,
       placementOverride: data.placementOverride,
-      userId: user.id
+      userId: user.id,
+      namespace,
+      organizationId: project.organizationId
     });
     const dbPlacement = await this.resolveDatabasePlacement(
       project.organizationId,
       data.nodePoolId ?? null,
-      data.placementOverride ?? null
+      data.placementOverride ?? null,
+      namespace
     );
 
     const databaseId = randomUUID();
     const serverName = backupServerName(clusterName, databaseId);
-    const useBarmanPlugin = await this.k8sCnpg.usePluginForNewClusters();
+    const useBarmanPlugin = await this.k8sCnpg.usePluginForNewClusters(namespace);
     let host: string;
     let port: number;
     try {
@@ -1149,7 +1190,7 @@ export class DatabasesService {
     const keepsLocalBackups = await this.keepsLocalBackups(database);
     const publicStatus = skipLive ? undefined : await this.publicStatusFor(database);
 
-    const resolvedPublicHostname = this.publicHostnameFor(database);
+    const resolvedPublicHostname = await this.publicHostnameFor(database);
     const publicHostname = resolvedPublicHostname ?? null;
     const publicConnectionString =
       resolvedPublicHostname === undefined
@@ -1947,12 +1988,17 @@ export class DatabasesService {
     }
   }
 
-  async movePublicExposure(databaseId: string, fromCluster: string): Promise<void> {
+  async movePublicExposure(
+    databaseId: string,
+    fromCluster: string,
+    fromNamespace?: string
+  ): Promise<void> {
     const db = await this.prisma.database.findUnique({ where: { id: databaseId } });
     if (!db?.publicEnabled || !db.publicIp || !db.publicPort || !db.namespace || !db.clusterName)
       return;
-    if (db.clusterName === fromCluster) return;
-    await this.k8sNetwork.unexposeCnpgCluster(db.namespace, fromCluster);
+    const sourceNs = fromNamespace ?? db.namespace;
+    if (db.clusterName === fromCluster && sourceNs === db.namespace) return;
+    await this.k8sNetwork.unexposeCnpgCluster(sourceNs, fromCluster);
     await this.k8sNetwork.exposeCnpgClusterPublic({
       namespace: db.namespace,
       clusterName: db.clusterName,
@@ -1964,7 +2010,9 @@ export class DatabasesService {
       .catch((e: any) =>
         this.logger.warn(`public policy for ${db.clusterName} failed: ${e?.message ?? e}`)
       );
-    const hostname = this.k8sCnpg.publicTlsHostname(db.namespace, db.clusterName);
+    const hostname = (await this.k8sCnpg.publicTlsAvailable(db.namespace))
+      ? this.k8sCnpg.publicTlsHostname(db.namespace, db.clusterName)
+      : '';
     if (hostname) {
       await this.k8sCnpg.syncPublicTlsSecret(db.namespace).catch(() => {});
       await this.k8sCnpg
@@ -2489,8 +2537,15 @@ export class DatabasesService {
       );
     }
     const org = orgs.get(orgId) ?? null;
-    const route = this.describeBackupRoute(org);
+    const clusterId = await this.clusterOfNamespace(namespace);
+    const route = this.describeBackupRoute(org, clusterId);
     if (!route) return out;
+    if (route.unreachable) {
+      this.logger.warn(
+        `[DB/backup] ${namespace}/${clusterName} skipped: ${missingProxyEndpointMessage(this.registry.name(clusterId))}`
+      );
+      return out;
+    }
     const state = await this.k8sCnpg.getCnpgBackupState(namespace, clusterName);
     if (!state.configured) {
       if (db.backupScheduleDisabled) return out;
@@ -3065,8 +3120,12 @@ export class DatabasesService {
     }
   }
 
-  private livePublicPorts(ip: string): Promise<number[]> {
-    return readHeldPorts(ip, () => this.k8sNetwork.listInUsePortsOnIp(ip, 'TCP'));
+  private clusterPublicIp(clusterId: string): string {
+    return clusterPublicIp(this.registry, clusterId, () => this.instanceConfig.defaultPublicIp());
+  }
+
+  private livePublicPorts(ip: string, namespace: string): Promise<number[]> {
+    return readHeldPorts(ip, () => this.k8sNetwork.listInUsePortsOnIp(ip, 'TCP', namespace));
   }
 
   async enableDatabasePublic(databaseId: string, clerkId: string, userData?: any) {
@@ -3079,8 +3138,15 @@ export class DatabasesService {
       where: { id: database.project.organizationId },
       omit: { backupR2AccessKey: false, backupR2SecretKey: false }
     });
-    const ip = (org?.databasePublicIp || '').trim() || this.instanceConfig.defaultPublicIp();
+    const clusterId = await this.clusterOfNamespace(database.namespace);
+    const clusterIp = this.clusterPublicIp(clusterId);
+    const ip = (org?.databasePublicIp || '').trim() || clusterIp;
     if (!ip) {
+      if (clusterId !== HOME_CLUSTER) {
+        throw new BadRequestException(
+          `No public database IP is configured for cluster ${this.registry.name(clusterId)}. Set one in organization settings, or ask an instance admin to set the cluster's publicExposureIp setting.`
+        );
+      }
       if (process.env.INSTALL_INGRESS_MODE === 'tunnel') {
         throw new BadRequestException(
           'A Cloudflare Tunnel carries HTTP only, so a database cannot have a public port on this instance.'
@@ -3092,7 +3158,7 @@ export class DatabasesService {
     }
 
     if (database.publicEnabled && database.publicIp === ip && database.publicPort) {
-      const existing = this.publicHostnameFor(database) || null;
+      const existing = (await this.publicHostnameFor(database)) || null;
       return {
         enabled: true,
         host: existing ?? database.publicIp,
@@ -3106,19 +3172,23 @@ export class DatabasesService {
     const keep = await this.keepsPublicPortNumbers();
     const reuse = database.publicIp === ip && database.publicPort ? database.publicPort : null;
     const previous = { publicIp: database.publicIp, publicPort: database.publicPort };
-    const live = reuse === null ? await this.livePublicPorts(ip) : [];
+    const live = reuse === null ? await this.livePublicPorts(ip, database.namespace) : [];
+    const serverPorts = clusterServerPorts(
+      this.registry,
+      await this.registry.clusterOf(database.namespace)
+    );
     const port = await withPublicPortLock(this.prisma, ip, async (tx) => {
       await assertOrgCanExposePublicPort(tx, organizationId, { keptNumbers: keep });
       if (reuse !== null) return reuse;
       const taken = await takenPublicPorts(tx, {
         ip,
-        defaultIp: this.instanceConfig.defaultPublicIp(),
+        defaultIp: (clusterId) => this.clusterPublicIp(clusterId),
         protocol: 'TCP',
         reservations: keep,
         live,
         exceptDatabaseId: database.id
       });
-      const picked = pickFreePublicPort(taken);
+      const picked = pickFreePublicPort(taken, serverPorts);
       await tx.database.update({
         where: { id: database.id },
         data: { publicIp: ip, publicPort: picked }
@@ -3162,7 +3232,9 @@ export class DatabasesService {
 
     // Copy the wildcard TLS secret into the project namespace and wire it into the CNPG Cluster
     // so Postgres serves the Let's Encrypt cert instead of its self-signed default.
-    const hostname = this.k8sCnpg.publicTlsHostname(database.namespace, database.clusterName);
+    const hostname = (await this.k8sCnpg.publicTlsAvailable(database.namespace))
+      ? this.k8sCnpg.publicTlsHostname(database.namespace, database.clusterName)
+      : '';
     const legacyHostname = this.k8sCnpg.legacyPublicTlsHostname(database.clusterName);
     let verifiedHostname: string | null = null;
     if (hostname) {
