@@ -1,6 +1,6 @@
 import { freshId, sha, slugify } from '../ids.ts';
 import type { MockContext } from '../plugin.ts';
-import { notFound, reply, type Router } from '../router.ts';
+import { notFound, notesConflict, reply, type Router } from '../router.ts';
 import { creator, databaseSummary } from '../serialize.ts';
 import type { Store } from '../store.ts';
 import type { MockDatabase } from '../types.ts';
@@ -134,6 +134,7 @@ export function databaseDetail(store: Store, db: MockDatabase, fast = false) {
 	const u = store.user(db.creatorId);
 	return {
 		...databaseSummary(store, db),
+		notes: db.notes ?? null,
 		dbUser: db.username,
 		dbPassword: null,
 		passwordSet: true,
@@ -518,6 +519,16 @@ export function databaseRoutes(r: Router, { store }: MockContext) {
 		if (body?.name) db.name = String(body.name);
 		changed(db);
 		return { name: db.name };
+	});
+	r.patch('/databases/:id/notes', ({ params, body }) => {
+		const db = find(params.id);
+		if (!db) return notFound();
+		const conflict = notesConflict(db.notes, body?.previous);
+		if (conflict) return conflict;
+		const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
+		db.notes = notes || null;
+		changed(db);
+		return { id: db.id, name: db.name, notes: db.notes };
 	});
 	r.post('/databases/:id/public', ({ params }) => {
 		const port = PUBLIC.get(params.id) ?? 31000 + PUBLIC.size;

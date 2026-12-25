@@ -1,3 +1,4 @@
+import { normalizeNotes, parseExpectedNotes, writeNotes } from './notes';
 import { assertOrgCanExposePublicPort } from './public-exposure-quota';
 import {
   pickFreePublicPort,
@@ -1539,6 +1540,7 @@ export class DatabasesService {
     }
     const databases = await this.prisma.database.findMany({
       where: { projectId },
+      omit: { notes: true },
       include: {
         creator: {
           select: { id: true, email: true, username: true, firstName: true, lastName: true }
@@ -2242,6 +2244,55 @@ export class DatabasesService {
       targetLabel: database.name
     });
     return { success: true };
+  }
+
+  async updateDatabaseNotes(
+    databaseId: string,
+    notes: unknown,
+    clerkId: string,
+    userData?: {
+      email?: string;
+      username?: string;
+      firstName?: string;
+      lastName?: string;
+      imageUrl?: string;
+    },
+    previous?: unknown
+  ) {
+    const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
+    if (!user) throw new NotFoundException('User not found');
+
+    const database = await this.prisma.database.findUnique({
+      where: { id: databaseId },
+      select: {
+        id: true,
+        name: true,
+        projectId: true,
+        project: { select: { organizationId: true } }
+      }
+    });
+    if (!database) throw new NotFoundException('Database not found');
+
+    await this.authz.requireProjectEdit(database.projectId, user.id, 'edit database notes');
+
+    const next = normalizeNotes(notes);
+    const expected = parseExpectedNotes(previous);
+    const written = await writeNotes(this.prisma.database, databaseId, next, expected);
+    const updated =
+      written ?? (await this.prisma.database.findUniqueOrThrow({ where: { id: databaseId } }));
+
+    void this.audit.log({
+      action: 'database.notes_updated',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      organizationId: database.project.organizationId,
+      projectId: database.projectId,
+      targetType: 'database',
+      targetId: databaseId,
+      targetLabel: database.name
+    });
+
+    return sealDatabaseCredentials(updated);
   }
 
   async renameDatabase(

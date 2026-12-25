@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **441 commands** are available.
+override the saved context. **450 commands** are available.
 
 ## alert
 
@@ -999,6 +999,35 @@ orchard db move <database-id>
 | `--to-project` | string |  | destination project id or slug |
 | `--wait` | bool | `false` | wait for the database move to finish |
 
+### `orchard db notes`
+
+Read or replace the notes on a database
+
+```bash
+orchard db notes
+```
+
+### `orchard db notes get`
+
+Print the notes on a database
+
+```bash
+orchard db notes get <id>
+```
+
+### `orchard db notes set`
+
+Replace the notes on a database
+
+```bash
+orchard db notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
+
 ### `orchard db ops`
 
 Inspect and control restore, fork, undelete, upgrade and restore test operations
@@ -1859,6 +1888,35 @@ orchard deploy move <deployment-id>
 | `--name` | string |  | new deployment name in the destination project |
 | `--to-env` | string |  | destination environment id, name, or slug |
 | `--to-project` | string |  | destination project id or slug |
+
+### `orchard deploy notes`
+
+Read or replace the notes on a deployment
+
+```bash
+orchard deploy notes
+```
+
+### `orchard deploy notes get`
+
+Print the notes on a deployment
+
+```bash
+orchard deploy notes get <id>
+```
+
+### `orchard deploy notes set`
+
+Replace the notes on a deployment
+
+```bash
+orchard deploy notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
 
 ### `orchard deploy pods`
 
@@ -2742,6 +2800,35 @@ orchard job move <job-id>
 | `--dry-run` | bool | `false` | show what would move and any blockers without moving |
 | `--name` | string |  | new job name in the destination project |
 | `--to-project` | string |  | destination project id or slug |
+
+### `orchard job notes`
+
+Read or replace the notes on a job
+
+```bash
+orchard job notes
+```
+
+### `orchard job notes get`
+
+Print the notes on a job
+
+```bash
+orchard job notes get <id>
+```
+
+### `orchard job notes set`
+
+Replace the notes on a job
+
+```bash
+orchard job notes set <id> [text]
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--clear` | bool | `false` | remove the notes |
+| `--file` | string |  | read the notes from a file, or - for stdin |
 
 ### `orchard job pause`
 

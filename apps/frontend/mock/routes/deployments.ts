@@ -1,7 +1,7 @@
 import { freshId, sha, slugify, uid } from '../ids.ts';
 import { BUCKET_MS, since, structured, tail } from '../logs.ts';
 import type { MockContext } from '../plugin.ts';
-import { STREAMING, notFound, reply, type Router } from '../router.ts';
+import { STREAMING, notFound, notesConflict, reply, type Router } from '../router.ts';
 import { openStream, writeMessage } from '../events.ts';
 import { access, creator, deploymentSummary, ingress } from '../serialize.ts';
 import { BUILD_FAILURES, SAMPLE_BUILD_LOG, type BuildFailureKind, type Store } from '../store.ts';
@@ -378,6 +378,7 @@ export function deploymentDetail(store: Store, d: MockDeployment) {
 	const svc = service(store, d);
 	return {
 		...deploymentSummary(store, d),
+		notes: d.notes ?? null,
 		projectId: d.projectId,
 		environmentId: d.environmentId,
 		namespace: namespaceOf(store, d),
@@ -1637,6 +1638,17 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 			d.displayName = body?.name ? String(body.name) : null;
 			changed(d);
 			return { displayName: d.displayName };
+		})
+	);
+	r.patch(
+		'/deployments/:id/notes',
+		withDep((d, { body }) => {
+			const conflict = notesConflict(d.notes, body?.previous);
+			if (conflict) return conflict;
+			const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
+			d.notes = notes || null;
+			changed(d);
+			return { id: d.id, notes: d.notes };
 		})
 	);
 	r.put(

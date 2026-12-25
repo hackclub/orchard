@@ -120,6 +120,21 @@ export function registerJobTools(server: McpServer, client: OrchardClient) {
   );
 
   server.registerTool(
+    'set_job_notes',
+    {
+      description: `Replace the free-text notes on a job: how it is deployed, who owns it, quirks, runbooks, anything people or agents working on it should know. Read the current notes from \`get_job\` (the \`notes\` field) and send the full new text; an empty string clears them. Up to 20000 characters.`,
+      inputSchema: {
+        jobId: z.guid().describe('The job UUID'),
+        notes: z.string().max(20000).describe('The full notes text, or an empty string to clear')
+      }
+    },
+    async ({ jobId, notes }) => {
+      const result = await client.patch(path`/jobs/${jobId}/notes`, { notes });
+      return json(result);
+    }
+  );
+
+  server.registerTool(
     'update_job',
     {
       description: `Update a job's name, description, schedule, concurrency policy, or enabled state (enabled=false pauses the schedule). To change steps, use replace_job_steps. Only provided fields change.`,

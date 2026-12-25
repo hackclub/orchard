@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NotesCard from '$lib/components/NotesCard.svelte';
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -495,6 +496,14 @@
 				{/if}
 				<div class="jobs-form-actions">
 					<Button variant="primary" loading={saving} onclick={saveSettings}>Save changes</Button>
+				</div>
+
+				<div class="job-notes">
+					<NotesCard
+						endpoint={`/apiv1/jobs/${jobId}/notes`}
+						notes={job?.notes ?? null}
+						onSaved={(updated) => queryClient.setQueryData(['job', jobId], updated)}
+					/>
 				</div>
 
 				<div class="job-danger-zone">

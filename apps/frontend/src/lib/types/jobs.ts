@@ -56,6 +56,7 @@ export interface Job {
 	id: string;
 	name: string;
 	description: string | null;
+	notes?: string | null;
 	projectId: string;
 	projectName?: string;
 	projectSlug?: string;

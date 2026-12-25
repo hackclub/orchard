@@ -790,6 +790,7 @@ model Deployment {
   // Service, selectors, env Secret). Render displayName ?? name.
   displayName          String?            @map("display_name") @db.VarChar(255)
   icon                 String?            @db.VarChar(500)
+  notes                String?
   namespace            String             @db.VarChar(100)
   image                String?            @db.VarChar(500)
   replicas             Int                @default(1)
@@ -1795,6 +1796,7 @@ model Database {
   dbName                 String    @map("db_name") @db.VarChar(63)
   dbUser                 String    @map("db_user") @db.VarChar(63)
   dbPassword             String    @map("db_password") @db.Text
+  notes                  String?
   status                 String    @default("pending") @db.VarChar(50)
   host                   String    @default("postgresql-cluster-rw.postgresql.svc.cluster.local") @db.VarChar(255)
   port                   Int       @default(5432)
@@ -2022,6 +2024,7 @@ model Job {
   projectId          String    @map("project_id") @db.Uuid
   name               String    @db.VarChar(255)
   description        String?   @db.Text
+  notes              String?
   // 5-field cron, UTC unless timeZone set. Null = manual-only.
   scheduleCron       String?   @map("schedule_cron") @db.VarChar(100)
   timeZone           String?   @map("time_zone") @db.VarChar(64)

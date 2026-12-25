@@ -30,6 +30,18 @@ export function notFound(message = 'Not found') {
 	return reply(404, { statusCode: 404, message });
 }
 
+export function notesConflict(current: string | null | undefined, previous: unknown) {
+	if (previous === undefined) return null;
+	const stored = current?.trim() || null;
+	const expected = typeof previous === 'string' ? previous.trim() || null : null;
+	if (stored === expected) return null;
+	return reply(409, {
+		statusCode: 409,
+		message: 'Notes changed since you opened them',
+		notes: stored
+	});
+}
+
 export function text(body: string, contentType = 'text/plain; charset=utf-8') {
 	return reply(200, body, { 'content-type': contentType });
 }

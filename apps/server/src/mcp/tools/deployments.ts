@@ -537,6 +537,21 @@ Only the display name changes. The Kubernetes workload name, service DNS, genera
   );
 
   server.registerTool(
+    'set_deployment_notes',
+    {
+      description: `Replace the free-text notes on a deployment: how it is deployed, who owns it, quirks, runbooks, anything people or agents working on it should know. Read the current notes from \`get_deployment\` (the \`notes\` field) and send the full new text; an empty string clears them. Up to 20000 characters.`,
+      inputSchema: {
+        deploymentId: z.guid().describe('The deployment UUID'),
+        notes: z.string().max(20000).describe('The full notes text, or an empty string to clear')
+      }
+    },
+    async ({ deploymentId, notes }) => {
+      const result = await client.patch(path`/deployments/${deploymentId}/notes`, { notes });
+      return json(result);
+    }
+  );
+
+  server.registerTool(
     'update_deployment_github_repo',
     {
       description: `Point a deployment at a different GitHub repository or branch without recreating it.

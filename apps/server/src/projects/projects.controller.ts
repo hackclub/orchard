@@ -1810,6 +1810,27 @@ export class DeploymentsController {
     });
   }
 
+  @Patch(':id/notes')
+  async updateDeploymentNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null; previous?: string | null },
+    @Request() req
+  ) {
+    return this.deployments.updateDeploymentNotes(
+      id,
+      body?.notes,
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      },
+      body?.previous
+    );
+  }
+
   @Put(':id/github-repo')
   async updateDeploymentGitHubRepo(
     @Param('id') id: string,
@@ -2606,6 +2627,27 @@ export class DatabasesController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
+  }
+
+  @Patch(':id/notes')
+  async updateDatabaseNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null; previous?: string | null },
+    @Request() req
+  ) {
+    return this.databases.updateDatabaseNotes(
+      id,
+      body?.notes,
+      req.user.sub,
+      {
+        email: req.user.email,
+        username: req.user.username,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        imageUrl: req.user.imageUrl
+      },
+      body?.previous
+    );
   }
 
   @Patch(':id/name')

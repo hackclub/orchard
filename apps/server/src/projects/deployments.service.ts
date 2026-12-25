@@ -1,3 +1,4 @@
+import { normalizeNotes, parseExpectedNotes, writeNotes } from './notes';
 import { assertOrgCanExposeNodePort, assertOrgCanExposePublicPort } from './public-exposure-quota';
 import {
   assertNotHostReservedPort,
@@ -1610,6 +1611,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     const deployments = await this.prisma.deployment.findMany({
       where: { projectId },
+      omit: { notes: true },
       include: {
         services: {
           include: {
@@ -3245,6 +3247,54 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       targetId: deploymentId,
       targetLabel: trimmed,
       metadata: { displayName: [previousEffective, trimmed] }
+    });
+
+    return this.getDeployment(deploymentId);
+  }
+
+  async updateDeploymentNotes(
+    deploymentId: string,
+    notes: unknown,
+    clerkId: string,
+    userData?: {
+      email?: string;
+      username?: string;
+      firstName?: string;
+      lastName?: string;
+      imageUrl?: string;
+    },
+    previous?: unknown
+  ) {
+    const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
+    if (!user) throw new NotFoundException('User not found');
+
+    const deployment = await this.prisma.deployment.findUnique({
+      where: { id: deploymentId },
+      select: {
+        id: true,
+        name: true,
+        displayName: true,
+        projectId: true,
+        project: { select: { organizationId: true } }
+      }
+    });
+    if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
+
+    await this.authz.requireProjectEdit(deployment.projectId, user.id, 'edit deployment notes');
+
+    const next = normalizeNotes(notes);
+    await writeNotes(this.prisma.deployment, deploymentId, next, parseExpectedNotes(previous));
+
+    void this.audit.log({
+      action: 'deployment.notes_updated',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      organizationId: deployment.project.organizationId,
+      projectId: deployment.projectId,
+      deploymentId,
+      targetType: 'deployment',
+      targetId: deploymentId,
+      targetLabel: deployment.displayName ?? deployment.name
     });
 
     return this.getDeployment(deploymentId);
