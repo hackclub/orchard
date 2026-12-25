@@ -1,0 +1,117 @@
+import { untrack } from 'svelte';
+import { SPRINGS, physics } from '../../tokens/springs';
+import { motionLevel } from './motion';
+
+export type IndicatorOptions = { axis?: 'x' | 'y'; stretch?: number };
+
+const STRETCH_VELOCITY = 600;
+const STRETCH_CAP = 0.4;
+const REST_DISTANCE = 0.05;
+const REST_VELOCITY = 2;
+const MAX_STEP = 1 / 30;
+const SUBSTEPS = 4;
+
+export function indicator(
+  getActive: () => HTMLElement | null | undefined,
+  { axis = 'x', stretch = 0 }: IndicatorOptions = {}
+) {
+  return (el: HTMLElement) => {
+    const track = el.parentElement;
+    if (!track) return;
+    const across = axis === 'x';
+    let at = 0;
+    let size = 0;
+    let speed = 0;
+    let growth = 0;
+    let toAt = 0;
+    let toSize = 0;
+    let cross = 0;
+    let placed = false;
+    let frame = 0;
+    let last = 0;
+    let watched: HTMLElement | null = null;
+
+    const paint = () => {
+      const pull = 1 + Math.min(STRETCH_CAP, Math.abs(speed) / STRETCH_VELOCITY) * stretch;
+      const start = at + size / 2 - toSize / 2;
+      const long = toSize ? (size * pull) / toSize : 1;
+      el.style.transform = across
+        ? `translate(${start}px, ${cross}px) scale(${long}, ${1 / pull})`
+        : `translate(${cross}px, ${start}px) scale(${1 / pull}, ${long})`;
+    };
+
+    const jump = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      at = toAt;
+      size = toSize;
+      speed = 0;
+      growth = 0;
+      paint();
+    };
+
+    const tick = (now: number) => {
+      const spring = physics(SPRINGS.glide);
+      const dt = Math.min(MAX_STEP, (now - last) / 1000) / SUBSTEPS;
+      last = now;
+      for (let i = 0; i < SUBSTEPS; i++) {
+        speed += (-spring.stiffness * (at - toAt) - spring.damping * speed) * dt;
+        at += speed * dt;
+        growth += (-spring.stiffness * (size - toSize) - spring.damping * growth) * dt;
+        size += growth * dt;
+      }
+      if (
+        Math.abs(at - toAt) < REST_DISTANCE &&
+        Math.abs(size - toSize) < REST_DISTANCE &&
+        Math.abs(speed) < REST_VELOCITY &&
+        Math.abs(growth) < REST_VELOCITY
+      )
+        return jump();
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const sizes = new ResizeObserver(() => {
+      if (!frame) put(false);
+    });
+
+    function put(animated: boolean) {
+      const target = getActive();
+      if (target !== watched) {
+        if (watched) sizes.unobserve(watched);
+        if (target) sizes.observe(target);
+        watched = target ?? null;
+      }
+      if (!target || target.offsetWidth === 0) {
+        el.style.opacity = '0';
+        placed = false;
+        return;
+      }
+      el.style.opacity = '1';
+      el.style.width = `${target.offsetWidth}px`;
+      el.style.height = `${target.offsetHeight}px`;
+      toAt = across ? target.offsetLeft : target.offsetTop;
+      toSize = across ? target.offsetWidth : target.offsetHeight;
+      cross = across ? target.offsetTop : target.offsetLeft;
+      if (!placed || !animated || motionLevel() !== 'full') {
+        placed = true;
+        return jump();
+      }
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+
+    sizes.observe(track);
+
+    $effect(() => {
+      getActive();
+      untrack(() => put(true));
+    });
+
+    return () => {
+      sizes.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  };
+}

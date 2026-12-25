@@ -1,6 +1,12 @@
 [scripts]
 setup = "bash scripts/ensure-go.sh"
 
+[scripts.run.dev]
+command = "ORCHARD_MOCK=1 pnpm --filter frontend exec vite dev --port ${TESSEL_PORT:-3000} --strictPort"
+
+[scripts.run.docs]
+command = "pnpm --filter ui-docs exec vite dev --port $((${TESSEL_PORT:-5179} + 1)) --strictPort"
+
 [proof]
 verify = [
   "pnpm install --frozen-lockfile",

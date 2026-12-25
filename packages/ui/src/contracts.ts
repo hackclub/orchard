@@ -1,10 +1,10 @@
-import type { Component, Snippet } from 'svelte';
+import type { Component, Snippet, SvelteComponent } from 'svelte';
 
 export type Size = 'sm' | 'md' | 'lg';
 export type Shape = 'rounded' | 'capsule';
 export type Tone = 'success' | 'warning' | 'error' | 'info' | 'neutral';
 export type StatusKind = Tone | 'progress';
-export type IconComponent = Component<any>;
+export type IconComponent = Component<any> | (new (options: any) => SvelteComponent<any>);
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 export type Placement = Side | `${Side}-start` | `${Side}-end`;
 
@@ -423,12 +423,17 @@ export interface TableProps<T = unknown> {
   onRowContextMenu?: (item: T, event: MouseEvent) => void;
   sort?: TableSort | null;
   onsort?: (sort: TableSort | null) => void;
+  actions?: Snippet<[T, number]>;
+  actionsLabel?: string;
+  loading?: boolean;
+  loadingRows?: number;
   empty?: Snippet;
   emptyText?: string;
   maxHeight?: string;
   dense?: boolean;
   compact?: boolean;
   inset?: boolean;
+  columnMin?: string;
   label?: string;
   class?: string;
 }
@@ -488,8 +493,11 @@ export interface PageHeaderProps {
   title: string;
   mono?: boolean;
   status?: StatusMeta;
+  description?: string;
   meta?: Snippet;
   actions?: Snippet;
+  collapse?: boolean;
+  collapseLabel?: string;
   children?: Snippet;
   class?: string;
 }
@@ -538,6 +546,7 @@ export interface NavItemProps {
   leading?: Snippet;
   trailing?: Snippet;
   liquid?: boolean;
+  collapsed?: boolean;
   tooltip?: string;
   class?: string;
   [key: string]: unknown;

@@ -1,8 +1,8 @@
 # @orchardlabs/ui
 
-Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component contracts and the group barrels that components will land in. The frontend and the docs app (`apps/ui-docs`) both build from it.
+Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component contracts and the components themselves. The frontend and the docs app (`apps/ui-docs`) both build from it.
 
-There are no components in the package yet. `src/contracts.ts` holds the prop types they must satisfy, and `src/components/{forms,overlays,content,navigation}/index.ts` are empty on purpose.
+`src/contracts.ts` holds the prop types components must satisfy. `src/components/navigation` has Tabs, Table, PageHeader, Sidebar and NavItem. The other barrels, `src/components/{forms,overlays,content}/index.ts`, are empty until their components land.
 
 ## Use it
 
