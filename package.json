@@ -20,7 +20,8 @@
     "dev:landing": "pnpm --filter landing dev",
     "docs:generate": "pnpm --filter docs generate",
     "build:docs": "pnpm --filter docs build",
-    "credits": "node scripts/credits/index.mjs"
+    "credits": "node scripts/credits/index.mjs",
+    "look": "node scripts/look/index.mjs"
   },
   "dependencies": {
     "@types/js-yaml": "^4.0.9",
