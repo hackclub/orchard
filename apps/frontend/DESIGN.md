@@ -755,3 +755,5 @@ first paint and the store removes that style element once it owns the values.
 `pnpm check:design` (also runs in root `pnpm lint`). Counts hex colors, legacy token
 usage, legacy classes and status text tokens used as fills (`statusTextFills`) in `.svelte`
 files against `design-baseline.json`; fails only on increases. After paying down debt, tighten with `pnpm check:design --update`.
+
+`pnpm --filter frontend check:types` fails only on type errors missing from `type-errors-baseline.json`; refresh the type baseline with `pnpm --filter frontend check:types --update`.
