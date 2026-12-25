@@ -9,7 +9,7 @@ const accent = (page: import('@playwright/test').Page) =>
 test.describe('docs shell', () => {
   test('home loads with a title', async ({ page }) => {
     await gotoDocs(page, '/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Orchard UI' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
   });
 
   test('navigation is present', async ({ page }) => {

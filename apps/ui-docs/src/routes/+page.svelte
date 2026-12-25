@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { componentGroups, examples, componentCount } from '$lib/nav';
+  import { componentGroups, examples } from '$lib/nav';
 
   const cards = [
     ...componentGroups.map((g) => ({
@@ -14,9 +14,9 @@
   ];
 </script>
 
-<svelte:head><title>Orchard UI</title></svelte:head>
+<svelte:head><title>Overview - Orchard UI</title></svelte:head>
 
-<h1 class="text-title-1 text-fg">Orchard UI</h1>
+<h1 class="text-title-1 text-fg">Overview</h1>
 <p class="mt-1 line-clamp-1 text-body text-muted">Tokens, components and example screens.</p>
 
 <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -37,10 +37,3 @@
     </a>
   {/each}
 </div>
-
-{#if componentCount === 0 && examples.length === 0}
-  <div class="mt-8 rounded-card border border-dashed border-edge-strong p-6">
-    <h2 class="text-headline text-fg">No component pages yet</h2>
-    <p class="mt-1 text-callout text-muted">Pages appear here as they are added.</p>
-  </div>
-{/if}

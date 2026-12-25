@@ -47,5 +47,10 @@ tar -C "$tmp/unpack" -xzf "$tmp/go.tgz"
 [ -x "$tmp/unpack/go/bin/go" ] || { echo "ensure-go: unpacked toolchain has no go binary" >&2; exit 1; }
 
 mkdir -p "$dest"
-rm -rf "$dest/go"
-mv "$tmp/unpack/go" "$dest/go"
+if [ -e "$dest/go" ] && [ ! -x "$dest/go/bin/go" ]; then
+  rm -rf "$dest/go"
+fi
+if ! mv "$tmp/unpack/go" "$dest/go" 2>/dev/null && [ ! -x "$dest/go/bin/go" ]; then
+  echo "ensure-go: could not install into $dest" >&2
+  exit 1
+fi
