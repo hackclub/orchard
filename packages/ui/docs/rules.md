@@ -20,6 +20,7 @@ Terms used below:
 - **R-COLOR-6** Color never carries a state alone. Example: a red dot has "Failed" beside it. ([Vercel](research/vercel-web-interface-guidelines.md), [Apple](research/apple-hig.md))
 - **R-COLOR-7** [tested] Neutral text steps get stronger in order: 8 faint, 9 muted, 10 default. ([Geist](research/vercel-geist.md))
 - **R-COLOR-8** Use a token for its named purpose only. Example: a border token is never a text color. ([Apple](research/apple-hig.md))
+- **R-COLOR-9** [tested] With high contrast on, faint text has at least 4.5:1 on every ground and is never weaker than with it off, in themes with pinned colors too. ([Apple](research/apple-hig.md))
 
 ## Focus
 

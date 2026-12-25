@@ -1,8 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contrastOver } from '../src/tokens/color';
-import type { Scheme } from '../src/tokens/spec';
+import { contrastOver, hexToOklch, oklch } from '../src/tokens/color';
+import { composePalette, type SimpleThemeColors } from '../src/tokens/generate';
+import { generateScales } from '../src/tokens/scales';
+import {
+  hueToAngle,
+  radiusFor,
+  sanitizeSpec,
+  type Scheme,
+  type ThemeSpec
+} from '../src/tokens/spec';
 import { SPRINGS, exitSpec, sampleSpring, type SpringSpec } from '../src/tokens/springs';
 import { DEFAULT_THEME, resolveTheme, themeVars } from '../src/tokens/theme';
 import { parseRules, readToken, resolve, scopeVars } from './css';
@@ -21,6 +29,50 @@ const GROUNDS = [
 const RESTING = GROUNDS.slice(0, 3);
 const STATUSES = ['success', 'warning', 'error', 'info', 'neutral'];
 const HUES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+const pinnedSpec = (hue: number, vividness: number) =>
+  sanitizeSpec({
+    angle: hueToAngle(hue),
+    radius: radiusFor(vividness),
+    count: 1,
+    blend: 0,
+    grain: 0
+  });
+const PINNED: Record<'cream' | 'light', { spec: ThemeSpec; colors: SimpleThemeColors }> = {
+  cream: {
+    spec: pinnedSpec(70, 0.5),
+    colors: {
+      accent: '#d53044',
+      accentForeground: '#ffffff',
+      background: '#f8f3e9',
+      foreground: '#372e22',
+      muted: '#8a7c68',
+      border: '#e9deca',
+      card: '#fffcf5',
+      sidebarBackground: '#f2ecdd',
+      sidebarForeground: '#372e22',
+      error: '#d53044',
+      success: '#33d6a6',
+      warning: '#ff8c37'
+    }
+  },
+  light: {
+    spec: pinnedSpec(20, 0.864),
+    colors: {
+      accent: '#d53044',
+      accentForeground: '#ffffff',
+      background: '#f6f5f6',
+      foreground: '#241d1e',
+      muted: '#7a6f70',
+      border: '#e6e2e3',
+      card: '#ffffff',
+      sidebarBackground: '#f6f5f6',
+      sidebarForeground: '#241d1e',
+      error: '#d53044',
+      success: '#12b886',
+      warning: '#e8820c'
+    }
+  }
+};
 const REDUCED_MEDIA = '@media (prefers-reduced-motion: reduce)';
 
 function splitReduced(css: string): { base: string; reduced: string } {
@@ -50,13 +102,25 @@ const root = scopeVars(base, ':root');
 
 function vars(
   scheme: Scheme,
-  { hue, highContrast }: { hue?: number; highContrast?: boolean } = {}
+  {
+    hue,
+    pinned,
+    highContrast
+  }: { hue?: number; pinned?: keyof typeof PINNED; highContrast?: boolean } = {}
 ) {
   const theme = hue === undefined ? DEFAULT_THEME : resolveTheme({ accent: { hue } });
-  const out: Vars = { ...root, ...themeVars(theme, 'light') };
+  const colors = (at: Scheme) => {
+    if (!pinned) return themeVars(theme, at);
+    const { spec, colors: overrides } = PINNED[pinned];
+    return {
+      ...themeVars(theme, at),
+      ...generateScales(spec, at, composePalette(spec, at, overrides))
+    };
+  };
+  const out: Vars = { ...root, ...colors('light') };
   if (highContrast) Object.assign(out, scopeVars(base, 'html.contrast-high'));
   if (scheme === 'light') return out;
-  Object.assign(out, scopeVars(base, ':root.dark'), themeVars(theme, 'dark'));
+  Object.assign(out, scopeVars(base, ':root.dark'), colors('dark'));
   if (highContrast) {
     Object.assign(
       out,
@@ -67,9 +131,21 @@ function vars(
   return out;
 }
 
+function mixOklab(a: string, b: string, weight: number): string {
+  const [x, y] = [a, b].map((hex) => {
+    const { l, c, h } = hexToOklch(hex);
+    const angle = (h * Math.PI) / 180;
+    return [l, c * Math.cos(angle), c * Math.sin(angle)];
+  });
+  const [l, u, v] = x.map((value, i) => value * weight + y[i] * (1 - weight));
+  return oklch(l, Math.hypot(u, v), (Math.atan2(v, u) * 180) / Math.PI);
+}
+
 function paint(name: string, all: Vars): { hex: string; alpha: number } {
   const value = resolve(`var(${name})`, all);
   if (value === 'oklch(1 0 0)') return { hex: '#ffffff', alpha: 1 };
+  const blend = value.match(/^color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, (#[0-9a-f]{6})\)$/);
+  if (blend) return { hex: mixOklab(blend[1], blend[3], Number(blend[2]) / 100), alpha: 1 };
   const mix = value.match(/^color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, transparent\)$/);
   if (mix) return { hex: mix[1], alpha: Number(mix[2]) / 100 };
   expect(value, name).toMatch(/^#[0-9a-f]{6}$/);
@@ -169,6 +245,29 @@ describe('color rules', () => {
       expect(steps, scheme).toEqual([...steps].sort((a, b) => a - b));
       expect(new Set(steps).size, scheme).toBe(steps.length);
     }
+  });
+
+  it('R-COLOR-9: high contrast keeps faint text at 4.5:1 and never weakens it', () => {
+    const themes: { scheme: Scheme; pinned?: keyof typeof PINNED }[] = [
+      { scheme: 'light' },
+      { scheme: 'dark' },
+      { scheme: 'light', pinned: 'cream' },
+      { scheme: 'light', pinned: 'light' }
+    ];
+    const out = themes.flatMap(({ scheme, pinned }) => {
+      const label = pinned ?? `default ${scheme}`;
+      const off = vars(scheme, { pinned });
+      const on = vars(scheme, { pinned, highContrast: true });
+      const ratio = (all: Vars, ground: string) =>
+        contrastOver(paint('--text-faint', all).hex, paint(ground, all).hex);
+      return [
+        ...low(['--text-faint'], GROUNDS, 4.5, on, label),
+        ...GROUNDS.filter((ground) => ratio(on, ground) < ratio(off, ground)).map(
+          (ground) => `weaker on ${ground} (${label})`
+        )
+      ];
+    });
+    expect(out).toEqual([]);
   });
 });
 

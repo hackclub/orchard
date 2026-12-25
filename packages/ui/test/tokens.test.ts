@@ -148,7 +148,7 @@ describe('contrast', () => {
     }
   });
 
-  it('keeps white text at 3:1 on solid status fills', () => {
+  it('keeps white icons at 3:1 on solid status fills', () => {
     for (const scheme of SCHEMES) {
       for (const kind of ['success', 'error', 'info']) {
         expect(

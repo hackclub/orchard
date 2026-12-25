@@ -70,4 +70,4 @@ To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.
 
 `pnpm --filter @orchardlabs/ui test` runs vitest. It checks that every color token resolves in light and dark, that text and background pairs meet WCAG AA, that radius grows with size, and that an accent override changes every accent-derived token and nothing else. `test/rules.test.ts` checks the rules marked **[tested]** in `docs/rules.md`.
 
-Solid status fills with white text are checked at 3:1 (large text), not 4.5:1. The success solid in light mode is 3.72:1.
+Status solids (`--status-*-solid`) carry only white icons, checked at 3:1. The success solid in light mode is 3.72:1. White text goes on `--{hue}-solid`, checked at 4.5:1.

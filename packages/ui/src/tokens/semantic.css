@@ -295,7 +295,7 @@
 html.contrast-high {
   --border-default: var(--neutral-6);
   --text-muted: color-mix(in oklab, var(--neutral-9) 70%, var(--neutral-10));
-  --text-faint: var(--neutral-9);
+  --text-faint: color-mix(in oklab, var(--neutral-8) 70%, var(--neutral-10));
   --surface-border: #9a7c7e !important;
   --dropdown-border: #9a7c7e !important;
   --surface-muted: #645254 !important;

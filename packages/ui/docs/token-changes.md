@@ -4,17 +4,23 @@ What changed in `src/tokens` to meet [the rules](rules.md), and why. Contrast is
 
 ## Color
 
-| Token                                   | Before                                     | After                                                        | Rule      |
-| --------------------------------------- | ------------------------------------------ | ------------------------------------------------------------ | --------- |
-| `--neutral-8`, `--text-faint`           | 3.12 to 3.93:1 light, 3.34 to 4.30:1 dark  | 4.54 to 5.72:1 light, 4.51 to 5.82:1 dark                    | R-COLOR-1 |
-| `--neutral-9`, `--text-muted`, dark     | 5.12 to 6.60:1                             | 5.65 to 7.29:1, so it stays stronger than faint              | R-COLOR-7 |
-| `--neutral-7` and `--neutral-8`, dark   | 8 was weaker than 7                        | 8 is stronger than 7                                         | R-COLOR-7 |
-| `--neutral-7`, `--status-neutral-solid` | 2.68 to 2.97:1 on resting grounds in light | 3.01 to 3.34:1; the theme engine now keeps it at 3:1 or more | R-COLOR-3 |
-| `--border-strong` with high contrast    | `--neutral-7`, 2.36 to 2.97:1 in light     | `--neutral-8`, 4.54:1 or more                                | R-COLOR-5 |
+| Token                                   | Before                                                             | After                                                                                      | Rule      |
+| --------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | --------- |
+| `--neutral-8`, `--text-faint`           | 3.12 to 3.93:1 light, 3.34 to 4.30:1 dark                          | 4.54 to 5.72:1 light, 4.51 to 5.82:1 dark                                                  | R-COLOR-1 |
+| `--neutral-9`, `--text-muted`, dark     | 5.12 to 6.60:1                                                     | 5.65 to 7.29:1, so it stays stronger than faint                                            | R-COLOR-7 |
+| `--neutral-7` and `--neutral-8`, dark   | 8 was weaker than 7                                                | 8 is stronger than 7                                                                       | R-COLOR-7 |
+| `--neutral-7`, `--status-neutral-solid` | 2.68 to 2.97:1 on resting grounds in light                         | 3.01 to 3.34:1; the theme engine now keeps it at 3:1 or more                               | R-COLOR-3 |
+| `--border-strong` with high contrast    | `--neutral-7`, 2.36 to 2.97:1 in light                             | `--neutral-8`, 4.54:1 or more                                                              | R-COLOR-5 |
+| `--text-faint` with high contrast       | `--neutral-9`, 3.18 to 4.00:1 in Cream and 3.88 to 4.84:1 in Light | 70% `--neutral-8` with `--neutral-10`, 5.86 to 7.36:1 in Cream and 6.51 to 8.12:1 in Light | R-COLOR-9 |
 
 The accent, the other status colors, the backgrounds and the default borders are the same as before.
 
-In the older "Cream" and "Light" themes, muted text is pinned at 3.68:1 and 4.45:1 on the page background. The engine never changes a pinned color, so faint text is now slightly stronger than muted there.
+The older "Cream" and "Light" themes pin their muted text, and the engine never changes a pinned color. Faint text is stronger than muted there:
+
+| Theme | Faint on the page | Muted on the page | Faint on all six grounds | Muted on all six grounds |
+| ----- | ----------------- | ----------------- | ------------------------ | ------------------------ |
+| Cream | 5.23:1            | 3.68:1            | 4.53 to 5.69:1           | 3.18 to 4.00:1           |
+| Light | 5.27:1            | 4.45:1            | 4.59 to 5.73:1           | 3.88 to 4.84:1           |
 
 ## Focus ring
 
