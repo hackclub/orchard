@@ -129,6 +129,14 @@ describe('Avatar', () => {
     expect(avatarInitials(null)).toBe('');
   });
 
+  it('skips punctuation and names without letters', () => {
+    expect(avatarInitials({ name: 'Jane Doe (Contractor)' })).toBe('JC');
+    expect(avatarInitials({ name: 'Ada "Countess"' })).toBe('AC');
+    expect(avatarInitials({ name: '   ', username: 'octocat' })).toBe('O');
+    expect(avatarInitials({ name: '🚀', email: 'alan.turing@example.com' })).toBe('AT');
+    expect(avatarInitials({ name: '—' }, 'platform')).toBe('P');
+  });
+
   it('shows the image when there is one', () => {
     const out = html(Avatar, { user: { name: 'Ada Lovelace', imageUrl: '/ada.png' }, alt: 'Ada' });
     expect(out).toMatch(/<img[^>]*src="\/ada\.png"/);
@@ -165,9 +173,22 @@ describe('Progress', () => {
   it.each([
     [150, 100, 100],
     [-5, 100, 0],
-    [5, 0, 0]
+    [5, 0, 0],
+    [NaN, 100, 0],
+    [0, NaN, 0],
+    [Infinity, Infinity, 0]
   ])('clamps %d of %d to %d', (value, max, now) => {
     expect(html(Progress, { value, max })).toContain(`aria-valuenow="${now}"`);
+  });
+
+  it('never prints NaN', () => {
+    expect(html(Progress, { value: NaN, max: 0, showValue: true })).not.toContain('NaN');
+  });
+
+  it('keeps a long label readable on hover', () => {
+    expect(html(Progress, { label: 'Uploading storefront' })).toContain(
+      'title="Uploading storefront"'
+    );
   });
 
   it('leaves the value out while it is unknown', () => {
@@ -203,6 +224,14 @@ describe('Card, Alert, EmptyState, Badge and Spinner', () => {
     const id = out.match(/<a [^>]*aria-labelledby="([^"]+)"/)?.[1];
     expect(id).toBeTruthy();
     expect(out).toMatch(new RegExp(`id="${id}"[^>]*>Domains<`));
+  });
+
+  it.each(['description', 'actions', 'footer'])('names an untitled link by its %s', (part) => {
+    const value = part === 'description' ? 'Open the logs' : text('Open the logs');
+    const out = html(Card, { href: '/logs', [part]: value });
+    const id = out.match(/<a [^>]*aria-labelledby="([^"]+)"/)?.[1];
+    expect(id).toBeTruthy();
+    expect(out).toContain(`id="${id}"`);
   });
 
   it('announces errors at once and the rest politely', () => {

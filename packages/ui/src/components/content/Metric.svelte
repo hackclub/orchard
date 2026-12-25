@@ -15,17 +15,19 @@
     tooltip = undefined,
     class: className = ''
   }: MetricProps = $props();
+
+  const full = (text: string) => (!tooltip && text.length > 32 ? text : undefined);
 </script>
 
 <div class="metric metric--{size} {className}" class:metric--stretch={stretch} title={tooltip}>
-  <span class="label">{label}</span>
+  <span class="label" title={full(label)}>{label}</span>
   <span class="value-line">
     <span class="value"
       >{#if roll}<NumberRoll value={String(value)} />{:else}{value}{/if}</span
     >
     {#if unit}<span class="unit">{unit}</span>{/if}
   </span>
-  {#if detail}<span class="detail detail--{tone}">{detail}</span>{/if}
+  {#if detail}<span class="detail detail--{tone}" title={full(detail)}>{detail}</span>{/if}
   {#if chart}<div class="chart">{@render chart()}</div>{/if}
 </div>
 
@@ -36,6 +38,14 @@
     gap: 0.25rem;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+  .label,
+  .detail {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
   .label {
     font-size: var(--text-callout);
@@ -61,7 +71,7 @@
     line-height: var(--lh-title-3);
   }
   .metric--sm .detail {
-    overflow: hidden;
+    display: block;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

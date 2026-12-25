@@ -41,6 +41,7 @@ ${'</'}script>
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="teal"/><circle cx="32" cy="25" r="11" fill="white"/><path d="M10 64a22 22 0 0 1 44 0" fill="white"/></svg>'
   )}`;
   const sizes = [20, 24, 32, 40, 64];
+  const sizeList = sizes.join(', ');
   const longName = 'Wilhelmina Featherstonehaugh-Cholmondeley of the Platform Infrastructure Team';
 </script>
 
@@ -69,14 +70,14 @@ ${'</'}script>
     </State>
     <State label="from a seed"><Avatar seed="platform" size={40} alt="Platform team" /></State>
     <State label="nobody"><Avatar size={40} alt="Unassigned" /></State>
-    <State label="sizes, image">
+    <State label="image at {sizeList} px">
       <div class="flex items-center gap-2">
         {#each sizes as size (size)}
           <Avatar user={{ name: 'Ada Lovelace', imageUrl: picture }} {size} />
         {/each}
       </div>
     </State>
-    <State label="sizes, initials">
+    <State label="initials at {sizeList} px">
       <div class="flex items-center gap-2">
         {#each sizes as size (size)}<Avatar user={{ name: 'Ada Lovelace' }} {size} />{/each}
       </div>

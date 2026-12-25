@@ -21,15 +21,16 @@
   } as const;
   const DefaultIcon = $derived(DEFAULT_ICONS[tone]);
 
-  let dismissed = $state(false);
+  const message = $derived(`${tone}:${title ?? ''}`);
+  let dismissedMessage = $state<string | null>(null);
 
   function dismiss() {
-    dismissed = true;
+    dismissedMessage = message;
     ondismiss?.();
   }
 </script>
 
-{#if !dismissed}
+{#if dismissedMessage !== message}
   <div class="notice notice--{tone} {className}" role={tone === 'error' ? 'alert' : 'status'}>
     <div class="main">
       <span class="icon" aria-hidden="true">

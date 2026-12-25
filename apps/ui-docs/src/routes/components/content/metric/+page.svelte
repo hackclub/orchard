@@ -48,22 +48,24 @@ ${'</'}script>
   {props}
 >
   <StateGrid>
-    <State label="neutral"><Metric label="Requests" value="48.2k" detail="Last 24 hours" /></State>
-    <State label="success">
+    <State align="start" label="neutral"
+      ><Metric label="Requests" value="48.2k" detail="Last 24 hours" /></State
+    >
+    <State align="start" label="success">
       <Metric label="Success rate" value="99.98" unit="%" detail="+0.4% this week" tone="success" />
     </State>
-    <State label="warning">
+    <State align="start" label="warning">
       <Metric label="Memory" value={870} unit="MB" detail="85% of the limit" tone="warning" />
     </State>
-    <State label="error">
+    <State align="start" label="error">
       <Metric label="Failed jobs" value={14} detail="+11 since yesterday" tone="error" />
     </State>
-    <State label="small">
+    <State align="start" label="small">
       <Metric size="sm" label="Median latency" value={42} unit="ms" detail="-6 ms" tone="success" />
     </State>
-    <State label="value only"><Metric label="Regions" value={3} /></State>
-    <State label="rolling digits">
-      <div class="flex w-full items-end justify-between gap-3" data-allow-clip>
+    <State align="start" label="value only"><Metric label="Regions" value={3} /></State>
+    <State align="start" label="rolling digits">
+      <div class="flex w-full items-start justify-between gap-3" data-allow-clip>
         <Metric label="Replicas" value={replicas} roll />
         <button
           type="button"
@@ -72,24 +74,25 @@ ${'</'}script>
         >
       </div>
     </State>
-    <State label="chart">
+    <State align="start" label="chart">
       <Metric class="w-full" label="Traffic" value="1.9" unit="GB" detail="Last 10 days">
         {#snippet chart()}
           <div class="flex h-10 items-end gap-1" aria-hidden="true">
             {#each bars as height, i (i)}
-              <span class="flex-1 rounded-t-sm bg-[var(--accent-6)]" style:height="{height}%"
+              <span class="flex-1 rounded-t-sm bg-[var(--neutral-6)]" style:height="{height}%"
               ></span>
             {/each}
           </div>
         {/snippet}
       </Metric>
     </State>
-    <State label="long text">
+    <State align="start" label="long text">
       <Metric
-        label="Requests served by storefront-production-eu-west-1"
+        class="w-full"
+        label="Requests served by storefront-production-eu-west-1-with-a-name-nobody-shortened-before-the-first-release"
         value="1,284,093,771"
         unit="requests"
-        detail="+1,093,771 compared with the same week last year"
+        detail="+1,093,771 compared with the same week last year, counted across every region and every preview environment"
         tone="success"
       />
     </State>

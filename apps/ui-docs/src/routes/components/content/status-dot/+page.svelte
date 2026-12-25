@@ -79,7 +79,7 @@ ${'</'}script>
         />
       </div>
     </State>
-    <State label="sizes">
+    <State label="6, 8, 12 and 16 px">
       <div class="flex items-center gap-4">
         {#each [6, 8, 12, 16] as size (size)}
           <StatusDot meta={statusMeta('success', 'Ready')} {size} label="Ready, {size} px" />

@@ -9,7 +9,12 @@ ${'</'}script>
 
 <Alert tone="warning" title="Certificate expires in 3 days">
   Renew it to keep shop.example.com on HTTPS.
-  {#snippet actions()}<a href="/domains">Renew</a>{/snippet}
+  {#snippet actions()}
+    <a
+      class="inline-flex h-7 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
+      href="/domains">Renew</a
+    >
+  {/snippet}
 </Alert>`;
 
   const props = [
@@ -27,10 +32,13 @@ ${'</'}script>
       name: 'dismissible',
       type: 'boolean',
       default: 'false',
-      description: 'Adds a Dismiss button.'
+      description: 'Adds a Dismiss button. A new title or tone shows the alert again.'
     },
     { name: 'ondismiss', type: '() => void', description: 'Runs after Dismiss.' }
   ];
+
+  const longMessage =
+    'It returned 503 after 4 attempts to pull registry.internal.example.com/storefront/checkout-service@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 for the production release in eu-west-1.';
 
   let round = $state(0);
   let dismissed = $state(false);
@@ -53,7 +61,10 @@ ${'</'}script>
     <Alert tone="warning" title="Certificate expires in 3 days">
       Renew it to keep shop.example.com on HTTPS.
       {#snippet actions()}
-        <a class="text-callout font-medium text-link" href="/components/content/badge">Renew</a>
+        <a
+          class="inline-flex h-7 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
+          href="/components/content/badge">Renew</a
+        >
       {/snippet}
     </Alert>
     <Alert tone="error" title="Build failed">The Dockerfile has no CMD or ENTRYPOINT.</Alert>
@@ -63,8 +74,7 @@ ${'</'}script>
       Copy it now. It won't be shown again.
     </Alert>
     <Alert tone="error" title="Couldn't reach registry.internal.example.com">
-      registry.internal.example.com/storefront/checkout-service@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
-      returned 503 after 4 attempts.
+      <span class="-my-1 line-clamp-2 py-1" title={longMessage} data-allow-clip>{longMessage}</span>
     </Alert>
     {#key round}
       <Alert

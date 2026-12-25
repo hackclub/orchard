@@ -93,7 +93,7 @@
     place-items: center;
     width: 100%;
     height: 100%;
-    font-size: 40cqi;
+    font-size: max(40cqi, 0.5625rem);
     font-weight: var(--weight-semibold);
     line-height: 1;
     user-select: none;

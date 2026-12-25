@@ -27,7 +27,7 @@ ${'</'}script>
   const tones = [
     ['neutral', 'Draft'],
     ['accent', 'New'],
-    ['success', 'Healthy'],
+    ['success', 'Paid'],
     ['warning', 'Expiring'],
     ['error', 'Revoked'],
     ['info', 'Beta']
@@ -43,7 +43,7 @@ ${'</'}script>
 >
   <StateGrid>
     {#each tones as [tone, text] (tone)}
-      <State label={tone}>
+      <State label="{tone}, md and sm">
         <div class="flex items-center gap-2">
           <Badge {tone}>{text}</Badge>
           <Badge {tone} size="sm">{text}</Badge>

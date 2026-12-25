@@ -4,11 +4,16 @@
   import { ComponentDoc } from '$lib';
 
   const usage = `<script>
+  import { Database } from 'lucide-svelte';
   import { EmptyState } from '@orchardlabs/ui';
 ${'</'}script>
 
 <EmptyState title="No databases" description="Databases you create show up here.">
-  <a href="/databases/new">Create database</a>
+  {#snippet icon()}<Database size={24} />{/snippet}
+  <a
+    class="inline-flex h-9 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
+    href="/databases/new">Create database</a
+  >
 </EmptyState>`;
 
   const props = [
@@ -25,27 +30,35 @@ ${'</'}script>
   {usage}
   {props}
 >
-  <div class="grid items-start gap-4 lg:grid-cols-2">
-    <Card padding="none">
-      <EmptyState title="No databases" description="Databases you create show up here.">
-        {#snippet icon()}<Database size={24} />{/snippet}
-        <a
-          class="inline-flex h-9 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
-          href="/components/content/card">Create database</a
-        >
-      </EmptyState>
-    </Card>
-    <Card padding="none">
-      <EmptyState title="No matches" description="Try a shorter name.">
-        {#snippet icon()}<SearchX size={24} />{/snippet}
-      </EmptyState>
-    </Card>
-    <Card padding="none"><EmptyState title="No events yet" /></Card>
-    <Card padding="none">
-      <EmptyState
-        title="No results for storefront-production-eu-west-1-with-a-name-nobody-shortened"
-        description="Names are matched from the start, so a shorter one finds more."
-      />
-    </Card>
+  <div class="grid gap-4 lg:grid-cols-2">
+    <Card padding="none"
+      ><div class="grid h-full content-center">
+        <EmptyState title="No databases" description="Databases you create show up here.">
+          {#snippet icon()}<Database size={24} />{/snippet}
+          <a
+            class="inline-flex h-9 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
+            href="/components/content/card">Create database</a
+          >
+        </EmptyState>
+      </div></Card
+    >
+    <Card padding="none"
+      ><div class="grid h-full content-center">
+        <EmptyState title="No matches" description="Try a shorter name.">
+          {#snippet icon()}<SearchX size={24} />{/snippet}
+        </EmptyState>
+      </div></Card
+    >
+    <Card padding="none"
+      ><div class="grid h-full content-center"><EmptyState title="No events yet" /></div></Card
+    >
+    <Card padding="none"
+      ><div class="grid h-full content-center">
+        <EmptyState
+          title="No results for storefront-production-eu-west-1-with-a-name-nobody-shortened"
+          description="Names match from the start."
+        />
+      </div></Card
+    >
   </div>
 </ComponentDoc>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Badge, Card } from '@orchardlabs/ui';
+  import { ChevronRight } from 'lucide-svelte';
   import { ComponentDoc } from '$lib';
 
   const usage = `<script>
@@ -53,7 +54,8 @@ ${'</'}script>
       name: 'fill',
       type: 'boolean',
       default: 'false',
-      description: 'Takes the height left in a flex column and scrolls inside.'
+      description:
+        'Takes the height left in a flex column and scrolls inside. With a link, the header opens it.'
     }
   ];
 
@@ -71,7 +73,7 @@ ${'</'}script>
   <div class="grid gap-8">
     <section class="grid gap-3" aria-labelledby="card-slots">
       <h2 id="card-slots" class="text-headline text-fg">Header, body and footer</h2>
-      <div class="grid items-start gap-4 lg:grid-cols-2">
+      <div class="grid gap-4 lg:grid-cols-2">
         <Card title="Domains" description="Where this app answers.">
           {#snippet actions()}<Badge tone="success">2 live</Badge>{/snippet}
           <ul class="grid gap-2 text-body text-fg">
@@ -84,7 +86,9 @@ ${'</'}script>
         </Card>
         <Card title={long} description="A long name wraps and the badge keeps its place.">
           {#snippet actions()}<Badge>Draft</Badge>{/snippet}
-          <p class="text-body text-muted">{long}</p>
+          <p class="text-body text-muted">
+            Runs 3 replicas in eu-west-1 and restarts when the health check fails twice in a row.
+          </p>
         </Card>
         <Card size="sm" title="Small" description="Tighter space for dense pages.">
           <p class="text-callout text-muted">12 rows imported</p>
@@ -117,16 +121,26 @@ ${'</'}script>
 
     <section class="grid gap-3" aria-labelledby="card-interactive">
       <h2 id="card-interactive" class="text-headline text-fg">Interactive</h2>
-      <div class="grid items-start gap-4 lg:grid-cols-2" data-testid="interactive-cards">
+      <div class="grid gap-4 lg:grid-cols-2" data-testid="interactive-cards">
         <Card href="/components/content/badge">
-          <span class="block text-headline text-fg">Badge</span>
-          <span class="mt-1 block text-callout text-muted">Opens the Badge page</span>
+          <span class="flex items-center justify-between gap-3">
+            <span class="min-w-0">
+              <span class="block text-headline text-fg">Badge</span>
+              <span class="mt-1 block text-callout text-muted">Opens the Badge page</span>
+            </span>
+            <ChevronRight size={16} class="shrink-0 text-muted" aria-hidden="true" />
+          </span>
         </Card>
         <Card onclick={() => (opened += 1)}>
-          <span class="block text-headline text-fg">Button card</span>
-          <span class="mt-1 block text-callout text-muted" aria-live="polite">
-            Pressed {opened}
-            {opened === 1 ? 'time' : 'times'}
+          <span class="flex items-center justify-between gap-3">
+            <span class="min-w-0">
+              <span class="block text-headline text-fg">Button card</span>
+              <span class="mt-1 block text-callout text-muted" aria-live="polite">
+                Pressed {opened}
+                {opened === 1 ? 'time' : 'times'}
+              </span>
+            </span>
+            <ChevronRight size={16} class="shrink-0 text-muted" aria-hidden="true" />
           </span>
         </Card>
         <Card href="/components/content/metric" title="Metric" description="Opens the Metric page">
@@ -136,16 +150,25 @@ ${'</'}script>
               href="/components/content/progress">Progress</a
             >
           {/snippet}
-          <p class="text-body text-muted">The header link stays separate.</p>
+          <p class="text-body text-muted">
+            The header link stays separate, and so does
+            <a class="text-link underline" href="/components/content/alert">Alert</a>.
+          </p>
         </Card>
       </div>
     </section>
 
     <section class="grid gap-3" aria-labelledby="card-padding">
       <h2 id="card-padding" class="text-headline text-fg">Padding</h2>
-      <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {#each ['none', 'sm', 'md', 'lg'] as const as padding (padding)}
-          <Card {padding}><span class="text-body text-fg">{padding}</span></Card>
+          <Card {padding}>
+            <span
+              class="block h-full bg-active p-2 text-body text-fg {padding === 'none'
+                ? 'rounded-[inherit] [corner-shape:inherit]'
+                : 'rounded-control'}">{padding}</span
+            >
+          </Card>
         {/each}
       </div>
     </section>

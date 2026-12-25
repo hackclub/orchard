@@ -68,8 +68,19 @@
 {#if props?.length}
   <section aria-labelledby="props-heading" class="mt-8">
     <h2 id="props-heading" class="text-title-3 text-fg">Props</h2>
+    <dl class="mt-3 rounded-card border border-edge md:hidden">
+      {#each props as prop, i (prop.name)}
+        <div class="p-3 {i > 0 ? 'border-t border-edge' : ''}">
+          <dt class="font-mono text-caption text-fg">{prop.name}</dt>
+          <dd class="mt-1 text-callout">{prop.description}</dd>
+          <dd class="mt-1 font-mono text-caption break-words text-muted">
+            {prop.type}{prop.default ? `, default ${prop.default}` : ''}
+          </dd>
+        </div>
+      {/each}
+    </dl>
     <div
-      class="mt-3 overflow-x-auto rounded-card border border-edge"
+      class="mt-3 hidden overflow-x-auto rounded-card border border-edge md:block"
       tabindex="0"
       role="region"
       aria-label="Props table"
@@ -85,7 +96,7 @@
         </thead>
         <tbody>
           {#each props as prop (prop.name)}
-            <tr class="border-t border-edge align-top">
+            <tr class="border-t border-edge align-baseline">
               <td class="px-3 py-2 font-mono text-caption">{prop.name}</td>
               <td class="px-3 py-2 font-mono text-caption text-muted">{prop.type}</td>
               <td class="px-3 py-2 font-mono text-caption text-muted">{prop.default ?? ''}</td>

@@ -10,12 +10,12 @@
   }: BadgeProps = $props();
 </script>
 
-<span class="badge badge--{tone} badge--{size} {className}" title={tooltip}
-  ><span class="badge-text">{@render children()}</span></span
+<span class="ui-badge ui-badge--{tone} ui-badge--{size} {className}" title={tooltip}
+  ><span class="ui-badge-text">{@render children()}</span></span
 >
 
 <style>
-  .badge {
+  .ui-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -33,41 +33,41 @@
     --rond: var(--rond-data);
     text-box: trim-both cap alphabetic;
   }
-  .badge--sm {
+  .ui-badge--sm {
     height: 1rem;
     padding: 0 0.25rem;
     border-radius: calc(0.25rem * var(--corner-scale));
   }
-  .badge-text {
+  .ui-badge-text {
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;
   }
-  .badge-text > :global(svg) {
+  .ui-badge-text > :global(svg) {
     display: inline-block;
     vertical-align: middle;
   }
-  .badge--neutral {
+  .ui-badge--neutral {
     background: var(--bg-active);
     color: var(--text-muted);
   }
-  .badge--accent {
+  .ui-badge--accent {
     background: var(--accent-3);
     color: var(--accent-9);
   }
-  .badge--success {
+  .ui-badge--success {
     background: var(--green-3);
     color: var(--green-9);
   }
-  .badge--warning {
+  .ui-badge--warning {
     background: var(--amber-3);
     color: var(--amber-9);
   }
-  .badge--error {
+  .ui-badge--error {
     background: var(--red-3);
     color: var(--red-9);
   }
-  .badge--info {
+  .ui-badge--info {
     background: var(--blue-3);
     color: var(--blue-9);
   }

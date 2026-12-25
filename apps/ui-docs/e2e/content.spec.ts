@@ -43,8 +43,29 @@ test.describe('content components', () => {
     await cards.getByRole('link', { name: 'Progress' }).click();
     await expect(page).toHaveURL(/\/content\/progress$/);
     await page.goBack();
-    await cards.getByText('The header link stays separate.').click({ force: true });
+    await cards
+      .getByText('The header link stays separate')
+      .click({ force: true, position: { x: 8, y: 8 } });
     await expect(page).toHaveURL(/\/content\/metric$/);
+    await page.goBack();
+    await cards.getByRole('link', { name: 'Alert' }).click();
+    await expect(page).toHaveURL(/\/content\/alert$/);
+  });
+
+  test('tiles in a row share their edges', async ({ page }) => {
+    for (const name of ['avatar', 'badge', 'metric', 'skeleton']) {
+      await gotoDocs(page, route(name));
+      const uneven = await page.getByRole('main').evaluate((main) => {
+        const rows = new Map<number, Set<number>>();
+        for (const figure of main.querySelectorAll('figure')) {
+          const top = Math.round(figure.getBoundingClientRect().top);
+          const caption = figure.querySelector('figcaption')!.getBoundingClientRect().top;
+          rows.set(top, (rows.get(top) ?? new Set()).add(Math.round(caption)));
+        }
+        return [...rows.values()].filter((captions) => captions.size > 1).length;
+      });
+      expect(uneven, name).toBe(0);
+    }
   });
 
   test('status dot turns only while something runs', async ({ page }) => {

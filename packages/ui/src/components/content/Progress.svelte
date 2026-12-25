@@ -15,9 +15,8 @@
   }: ProgressProps = $props();
 
   const indeterminate = $derived(value == null);
-  const ratio = $derived(
-    indeterminate || max <= 0 ? 0 : Math.min(1, Math.max(0, (value ?? 0) / max))
-  );
+  const share = $derived(max > 0 ? (value ?? 0) / max : 0);
+  const ratio = $derived(Number.isNaN(share) ? 0 : Math.min(1, Math.max(0, share)));
   const percent = $derived(Math.round(ratio * 100));
   const showHead = $derived(!!label && !labelHidden);
 </script>
@@ -29,7 +28,7 @@
 >
   {#if showHead}
     <div class="head">
-      <span class="label">{label}</span>
+      <span class="label" title={label}>{label}</span>
       {#if detail}
         <span class="value">{detail}</span>
       {:else if showValue && !indeterminate}

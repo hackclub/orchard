@@ -22,7 +22,13 @@
     !!(title || description || actions || footer || flush || fill || size || tone !== 'default')
   );
   const interactive = $derived(!!(href || onclick));
-  const labelledby = $derived(title ? `${uid}-title` : `${uid}-body`);
+  const labelledby = $derived.by(() => {
+    if (title) return `${uid}-title`;
+    if (children) return `${uid}-body`;
+    if (description) return `${uid}-desc`;
+    if (footer) return `${uid}-foot`;
+    return actions ? `${uid}-actions` : undefined;
+  });
 </script>
 
 {#if structured}
@@ -40,15 +46,15 @@
       <header class="head">
         <div class="heading">
           {#if title}<h2 class="title" id="{uid}-title">{title}</h2>{/if}
-          {#if description}<p class="desc">{description}</p>{/if}
+          {#if description}<p class="desc" id="{uid}-desc">{description}</p>{/if}
         </div>
-        {#if actions}<div class="actions">{@render actions()}</div>{/if}
+        {#if actions}<div class="actions" id="{uid}-actions">{@render actions()}</div>{/if}
       </header>
     {/if}
     {#if children}
       <div class="body" class:body--flush={flush} id="{uid}-body">{@render children()}</div>
     {/if}
-    {#if footer}<footer class="foot">{@render footer()}</footer>{/if}
+    {#if footer}<footer class="foot" id="{uid}-foot">{@render footer()}</footer>{/if}
   </section>
 {:else if href}
   <a {href} {onclick} class="panel panel--interactive panel--pad-{padding} {className}"
@@ -201,14 +207,15 @@
   .head:is(:last-child, :has(+ .body:empty:last-child)) .actions {
     margin-bottom: var(--section-control-shift);
   }
-  .actions:not(:has(:global(button, a, input, .sb, .pill))) {
+  .actions:not(:has(:global(button, a, input, .sb, .pill, .ui-badge))) {
     margin-right: 0;
   }
-  .actions > :global(:is(.sb, .pill)) {
+  .actions > :global(:is(.sb, .pill, .ui-badge)) {
     box-sizing: border-box;
     min-height: var(--section-control-h);
     padding-inline: 0.75rem;
     border-radius: 999px;
+    corner-shape: round;
   }
   .actions > :global(.button) {
     border-radius: 999px;
@@ -267,9 +274,18 @@
   .section--interactive:hover {
     box-shadow: var(--shadow-floating);
   }
-  .section--interactive :is(.actions, .foot) {
+  .section--interactive :is(.actions, .body, .foot) {
     position: relative;
     z-index: 1;
+  }
+  .section--interactive .body {
+    pointer-events: none;
+  }
+  .section--interactive.section--fill .head + .body,
+  .section--interactive
+    .body
+    :global(:is(a[href], button, input, select, textarea, summary, label, [tabindex])) {
+    pointer-events: auto;
   }
   .hit {
     position: absolute;

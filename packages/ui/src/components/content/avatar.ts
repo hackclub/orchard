@@ -1,13 +1,21 @@
 import type { AvatarUser } from '../../contracts';
 
-const firstLetter = (word: string) => [...word][0]?.toUpperCase() ?? '';
+const firstLetter = (word: string) => word.match(/[\p{L}\p{N}]/u)?.[0].toUpperCase() ?? '';
 
 export function avatarInitials(user?: AvatarUser | null, seed?: string): string {
-  const full = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
-  const handle = user?.username || user?.email?.split('@')[0] || seed || '';
-  const source = (user?.name || full || handle).trim();
-  const words = source.split(/[\s._-]+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
-  if (!words.length) return '';
-  const last = words.length > 1 ? words[words.length - 1] : '';
-  return firstLetter(words[0]) + firstLetter(last);
+  const sources = [
+    user?.name,
+    [user?.firstName, user?.lastName].filter(Boolean).join(' '),
+    user?.username,
+    user?.email?.split('@')[0],
+    seed
+  ];
+  for (const source of sources) {
+    const letters = (source ?? '')
+      .split(/[\s._-]+/)
+      .map(firstLetter)
+      .filter(Boolean);
+    if (letters.length) return letters[0] + (letters.length > 1 ? letters[letters.length - 1] : '');
+  }
+  return '';
 }
