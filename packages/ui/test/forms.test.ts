@@ -166,6 +166,28 @@ describe('Checkbox, Switch, ToggleRow and Radio', () => {
   });
 });
 
+describe('Radio ids', () => {
+  it('keep the name and description when a value has spaces', () => {
+    const body = html(Radio, {
+      label: 'Plan',
+      value: '',
+      options: [
+        { value: 'a b', label: 'Small', description: '1 GB', meta: 'Free' },
+        { value: 'a "b" c', label: 'Large' }
+      ]
+    });
+    const [small, large] = [...body.matchAll(/<input\b[^>]*>/g)].map((match) => match[0]);
+    for (const input of [small, large]) {
+      expect(attr(input, 'id')).toMatch(/^\S+$/);
+      expect(attr(input, 'aria-labelledby')).toMatch(/^\S+$/);
+      expect(byId(body, attr(input, 'aria-labelledby')!)).toBe(true);
+    }
+    const described = attr(small, 'aria-describedby')!.split(' ');
+    expect(described).toHaveLength(2);
+    expect(described.every((id) => byId(body, id))).toBe(true);
+  });
+});
+
 describe('SegmentedControl', () => {
   const options = [
     { value: 'day', label: 'Day' },
@@ -204,6 +226,46 @@ describe('Kbd', () => {
 });
 
 describe('Field', () => {
+  it.each([
+    ['Checkbox', Checkbox, {}, 'input'],
+    ['Checkbox with a tooltip', Checkbox, { tooltip: 'Runs nightly' }, 'input'],
+    ['Switch', Switch, {}, 'button']
+  ])('names a %s by its label and passes on error and required', (_, component, props, name) => {
+    const body = html(Field, {
+      label: 'Backups',
+      error: 'Turn on backups first',
+      required: true,
+      children: inside(component, props)
+    });
+    const control = tag(body, name);
+    expect(attr(control, 'aria-label')).toBeUndefined();
+    expect(attr(control, 'id')).toBeTruthy();
+    expect(attr(tag(body, 'label'), 'for')).toBe(attr(control, 'id'));
+    expect(attr(control, 'aria-invalid')).toBe('true');
+    expect(attr(control, 'aria-required')).toBe('true');
+    expect(byId(body, attr(control, 'aria-describedby')!.split(' ')[0])).toBe(true);
+  });
+
+  it('names a SelectTrigger by its label and value, unless the caller named it', () => {
+    const body = html(Field, {
+      label: 'Branch',
+      children: inside(SelectTrigger, { value: 'release' })
+    });
+    const [label, value] = attr(tag(body, 'button'), 'aria-labelledby')!.split(' ');
+    expect(attr(tag(body, 'label'), 'id')).toBe(label);
+    expect(body).toMatch(new RegExp(`id="${value}"[^>]*>\\s*release`));
+
+    const own = html(Field, {
+      label: 'Branch',
+      error: 'Pick a branch',
+      children: inside(SelectTrigger, { value: 'release', 'aria-label': 'Source branch' })
+    });
+    const button = tag(own, 'button');
+    expect(attr(button, 'aria-label')).toBe('Source branch');
+    expect(attr(button, 'aria-labelledby')).toBeUndefined();
+    expect(byId(own, attr(button, 'aria-describedby')!)).toBe(true);
+  });
+
   it.each([
     ['input', Input, {}],
     ['textarea', Textarea, {}],

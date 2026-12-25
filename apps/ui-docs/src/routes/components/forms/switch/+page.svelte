@@ -41,6 +41,11 @@
     </State>
     <State label="Disabled"><Switch disabled label="Auto deploy" /></State>
     <State label="Disabled, on"><Switch checked disabled label="Auto deploy" /></State>
+    <State label="Invalid">
+      <Field layout="row" label="Backups" error="Turn on backups first" required class="w-full">
+        <Switch />
+      </Field>
+    </State>
     <State label="Tooltip">
       <Switch label="Auto deploy" tooltip="Deploys every push to main" />
     </State>

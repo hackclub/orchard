@@ -19,7 +19,10 @@
     ...rest
   }: InputProps = $props();
 
-  const field = useField(() => rest.id as string | undefined);
+  const field = useField(
+    () => rest.id as string | undefined,
+    () => !!(label || rest['aria-label'] || rest['aria-labelledby'])
+  );
   const invalid = $derived(error || field.invalid);
   let suffixWidth = $state(0);
 </script>

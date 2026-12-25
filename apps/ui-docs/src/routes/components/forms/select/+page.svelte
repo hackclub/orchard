@@ -7,6 +7,7 @@
 
   let region = $state('hel');
   let cleared = $state<string | null>('Helsinki');
+  let branch = $state<string | null>('release');
 
   const usage = `<script lang="ts">
   import { Field, Select } from '@orchardlabs/ui';
@@ -95,6 +96,11 @@
         value={cleared}
         onclear={() => (cleared = null)}
       />
+    </State>
+    <State label="In a field">
+      <Field label="Branch" class="w-full">
+        <SelectTrigger placeholder="main" value={branch} block onclear={() => (branch = null)} />
+      </Field>
     </State>
     <State label="Loading"><SelectTrigger value="Helsinki" loading /></State>
     <State label="Disabled"><SelectTrigger value="Helsinki" disabled /></State>

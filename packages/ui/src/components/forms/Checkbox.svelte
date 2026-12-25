@@ -21,6 +21,7 @@
   const uid = $props.id();
   const field = useField(
     () => id,
+    () => !!(ariaLabel || label),
     () => !!label
   );
   const inputId = $derived(field.id ?? `cb-${uid}`);
@@ -42,8 +43,9 @@
         {name}
         {value}
         {disabled}
-        aria-label={ariaLabel ?? (label ? undefined : (tooltip ?? 'Select'))}
+        aria-label={ariaLabel ?? (label || field.labelId ? undefined : (tooltip ?? 'Select'))}
         aria-invalid={field.invalid || undefined}
+        aria-required={field.required}
         aria-describedby={ids(hintId, field.describedby, tipId)}
         bind:checked
         bind:indeterminate
@@ -114,7 +116,7 @@
     corner-shape: var(--corner);
     background: var(--bg-raised);
     box-shadow:
-      inset 0 0 0 1px var(--border-strong),
+      inset 0 0 0 1px var(--neutral-8),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
     appearance: none;
     cursor: inherit;
@@ -122,9 +124,10 @@
       background-color var(--dur-fast) ease,
       box-shadow var(--dur-fast) ease;
   }
-  .choice:hover:not(.choice--disabled) .native:not(:checked, :indeterminate) {
+  .choice:hover:not(.choice--disabled)
+    .native:not(:checked, :indeterminate, [aria-invalid='true']) {
     box-shadow:
-      inset 0 0 0 1px var(--neutral-6),
+      inset 0 0 0 1px var(--neutral-9),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
   }
   .native:checked,

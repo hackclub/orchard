@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { Checkbox, Field, Input, Select, Switch } from '@orchardlabs/ui';
+  import {
+    Checkbox,
+    Field,
+    Input,
+    SegmentedControl,
+    Select,
+    SelectTrigger,
+    Switch
+  } from '@orchardlabs/ui';
   import ComponentDoc from '$lib/ComponentDoc.svelte';
   import State from '$lib/State.svelte';
   import StateGrid from '$lib/StateGrid.svelte';
@@ -8,6 +16,8 @@
   const error = $derived(
     /^[a-z0-9-]+$/.test(name) ? null : 'Use lowercase letters, numbers and dashes'
   );
+
+  let unit = $state('limit');
 
   const usage = `<script lang="ts">
   import { Field, Input } from '@orchardlabs/ui';
@@ -37,7 +47,11 @@
       default: 'false',
       description: 'Shows a mark and sets aria-required.'
     },
-    { name: 'for', type: 'string', description: 'Id of the control when it sets its own.' },
+    {
+      name: 'for',
+      type: 'string',
+      description: 'Id of the control to label when it sets its own.'
+    },
     {
       name: 'layout',
       type: "'stack' | 'row'",
@@ -48,7 +62,7 @@
       name: 'split',
       type: 'boolean',
       default: 'false',
-      description: 'In a row, gives text and control equal space.'
+      description: 'In a row, gives the control about 60% of the width.'
     }
   ];
 </script>
@@ -95,6 +109,27 @@
           <option value="hel">Helsinki</option>
           <option value="fra">Frankfurt</option>
         </Select>
+      </Field>
+    </State>
+    <State label="Two controls">
+      <Field label="Repository" error="Pick a repository" required class="w-full">
+        <div class="flex min-w-0 gap-2">
+          <div class="shrink-0"><SelectTrigger value="GitHub" aria-label="Git provider" /></div>
+          <SelectTrigger placeholder="Choose a repository" block />
+        </div>
+      </Field>
+    </State>
+    <State label="Two controls, one named by for">
+      <Field label="CPU" hint="Cores for each app" for="field-cpu" class="w-full">
+        <SegmentedControl
+          label="CPU allowance"
+          bind:value={unit}
+          options={[
+            { value: 'none', label: 'No limit' },
+            { value: 'limit', label: 'Limit' }
+          ]}
+        />
+        <Input id="field-cpu" value="2" suffix="cores" />
       </Field>
     </State>
     <State label="Long text">

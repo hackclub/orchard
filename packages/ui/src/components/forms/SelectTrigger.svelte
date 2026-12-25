@@ -44,13 +44,25 @@
     ...rest
   }: SelectTriggerProps = $props();
 
-  const field = useField(() => rest.id as string | undefined);
+  const uid = $props.id();
+  const named = $derived(!!(label || rest['aria-label'] || rest['aria-labelledby']));
+  const field = useField(
+    () => rest.id as string | undefined,
+    () => named
+  );
+  let trigger = $state<HTMLButtonElement | null>(null);
   const clearable = $derived(!!onclear && !!value && !disabled);
+
+  function clear() {
+    onclear?.();
+    trigger?.focus();
+  }
 </script>
 
 {#snippet control(tipId?: string)}
   <span class="wrap" class:wrap--block={block}>
     <button
+      bind:this={trigger}
       type="button"
       class="trigger trigger--{size} {className}"
       class:trigger--capsule={shape === 'capsule'}
@@ -60,21 +72,28 @@
       {disabled}
       aria-label={label}
       aria-busy={loading || undefined}
+      aria-invalid={field.invalid || undefined}
       {...rest}
       id={field.id}
+      aria-labelledby={named || !field.labelId
+        ? ids(rest['aria-labelledby'])
+        : ids(field.labelId, prefix && `${uid}-prefix`, `${uid}-value`)}
       aria-describedby={ids(rest['aria-describedby'], field.describedby, tipId)}
     >
       {#if leading}<span class="leading">{@render leading()}</span>{/if}
-      {#if prefix}<span class="prefix">{prefix}</span>{/if}
-      <span class="value" class:value--empty={!value} class:value--mono={mono && !!value}
-        >{value || placeholder}</span
+      {#if prefix}<span class="prefix" id="{uid}-prefix">{prefix}</span>{/if}
+      <span
+        class="value"
+        id="{uid}-value"
+        class:value--empty={!value}
+        class:value--mono={mono && !!value}>{value || placeholder}</span
       >
       <span class="chev">
         {#if loading}<Spinner size={14} />{:else}<Glyph name="chevrons" />{/if}
       </span>
     </button>
     {#if clearable}
-      <button type="button" class="clear" aria-label="Clear" onclick={onclear}
+      <button type="button" class="clear" aria-label="Clear" onclick={clear}
         ><Glyph name="cross" size={13} /></button
       >
     {/if}

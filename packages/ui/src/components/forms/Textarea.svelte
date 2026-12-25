@@ -20,7 +20,10 @@
   }: TextareaProps = $props();
 
   const uid = $props.id();
-  const field = useField(() => rest.id as string | undefined);
+  const field = useField(
+    () => rest.id as string | undefined,
+    () => !!(label || rest['aria-label'] || rest['aria-labelledby'])
+  );
   const invalid = $derived(error || field.invalid);
   const counted = $derived(counter && maxlength != null);
   let el = $state<HTMLTextAreaElement | null>(null);

@@ -20,6 +20,7 @@
   const uid = $props.id();
   const field = useField(
     () => undefined,
+    () => !!label,
     () => true
   );
   const groupName = $derived(name ?? `radio-${uid}`);
@@ -67,9 +68,9 @@
     aria-required={field.required}
     aria-disabled={disabled || undefined}
   >
-    {#each options as opt (opt.value)}
+    {#each options as opt, index (opt.value)}
       {@const off = disabled || !!opt.disabled}
-      {@const id = `${groupName}-${opt.value}`}
+      {@const id = `${uid}-${index}`}
       <label class="opt" class:opt--off={off} class:opt--on={value === opt.value} for={id}>
         {#if variant === 'cards'}
           {@const Glyph = opt.icon}
@@ -169,7 +170,7 @@
     border-radius: var(--radius-pill);
     background: var(--bg-raised);
     box-shadow:
-      inset 0 0 0 1px var(--border-strong),
+      inset 0 0 0 1px var(--neutral-8),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
     appearance: none;
     cursor: inherit;
@@ -190,9 +191,9 @@
       opacity var(--fade-in) var(--curve-out),
       transform var(--spring-pop-duration) var(--spring-pop);
   }
-  .opt:hover:not(.opt--off, .opt--on) .native {
+  .choices:not(.choices--error) .opt:hover:not(.opt--off, .opt--on) .native {
     box-shadow:
-      inset 0 0 0 1px var(--neutral-6),
+      inset 0 0 0 1px var(--neutral-9),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
   }
   .opt:active:not(.opt--off) .native {
@@ -228,6 +229,7 @@
     line-height: var(--lh-body);
     font-weight: var(--weight-regular);
     color: var(--text-default);
+    overflow-wrap: anywhere;
     text-box: trim-both cap alphabetic;
   }
   .meta {
@@ -345,7 +347,6 @@
     flex: 1;
     align-self: center;
     font-weight: var(--weight-medium);
-    overflow-wrap: anywhere;
   }
   .glyph {
     display: flex;

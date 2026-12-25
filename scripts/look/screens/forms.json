@@ -1,6 +1,11 @@
 {
   "screens": [
     { "name": "org-settings", "path": "/ysws/settings" },
-    { "name": "user-settings", "path": "/user/settings" }
+    { "name": "user-settings", "path": "/user/settings" },
+    {
+      "name": "new-app-github",
+      "path": "/ysws/projects/hackclub-site/deployments/new?source=github"
+    },
+    { "name": "new-app-git", "path": "/ysws/projects/hackclub-site/deployments/new?source=git" }
   ]
 }

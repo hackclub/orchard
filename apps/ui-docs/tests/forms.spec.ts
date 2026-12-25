@@ -94,6 +94,19 @@ test('SelectTrigger clears its value', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(trigger.getByText('Any region')).toBeVisible();
   await expect(trigger.getByRole('button', { name: 'Clear' })).toHaveCount(0);
+  await expect(trigger.getByRole('button')).toBeFocused();
+});
+
+test('SelectTrigger in a Field is named by the label and its value', async ({ page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const field = state(page, 'In a field');
+  const trigger = field.getByRole('button').first();
+  await expect(trigger).toHaveAccessibleName('Branch release');
+  await field.getByText('Branch', { exact: true }).click();
+  await expect(trigger).toBeFocused();
+  await field.getByRole('button', { name: 'Clear' }).click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAccessibleName('Branch main');
 });
 
 test('SegmentedControl moves with arrows, Home and End', async ({ page }) => {
@@ -126,6 +139,19 @@ test('SegmentedControl explains an unavailable option and does not pick it', asy
   await expect(month).toHaveAccessibleDescription('Needs a month of data');
 });
 
+test('SegmentedControl keeps short labels whole when slightly squeezed', async ({ page }) => {
+  await gotoDocs(page, '/components/forms/segmented-control');
+  const group = state(page, 'Small').getByRole('radiogroup');
+  const natural = await group.evaluate((el) => el.getBoundingClientRect().width);
+  const labels = group.locator('.text');
+  const widths = () =>
+    labels.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width * 10)));
+  const whole = await widths();
+  await group.evaluate((el, width) => (el.style.maxWidth = `${width}px`), natural - 3);
+  expect(await group.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(natural);
+  expect(await widths()).toEqual(whole);
+});
+
 test('IconButton shows its label on keyboard focus', async ({ page }) => {
   await gotoDocs(page, '/components/forms/icon-button');
   const ghost = state(page, 'Ghost');
@@ -146,4 +172,56 @@ test('Field announces an error and clears it', async ({ page }) => {
   await input.fill('storefront');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
   await expect(input).toHaveAccessibleDescription('Part of the address');
+});
+
+test('Field with two controls labels the one without its own name', async ({ page }) => {
+  await gotoDocs(page, '/components/forms/field');
+  const field = state(page, 'Two controls');
+  const provider = field.getByRole('button', { name: 'Git provider', exact: true });
+  const repo = field.getByRole('button', { name: 'Repository Choose a repository', exact: true });
+  await expect(repo).toHaveAccessibleDescription('Pick a repository');
+  await expect(repo).toHaveAttribute('aria-invalid', 'true');
+  await expect(provider).toHaveAccessibleDescription('');
+  await expect(provider).not.toHaveAttribute('aria-invalid', 'true');
+  await field.locator('label').click();
+  await expect(repo).toBeFocused();
+});
+
+test('Field describes the control its for names', async ({ page }) => {
+  await gotoDocs(page, '/components/forms/field');
+  const field = state(page, 'Two controls, one named by for');
+  const input = field.getByRole('textbox', { name: 'CPU', exact: true });
+  await expect(input).toHaveAccessibleDescription('Cores for each app');
+  await expect(field.getByRole('radiogroup')).toHaveAccessibleDescription('');
+  await field.locator('label').click();
+  await expect(input).toBeFocused();
+});
+
+test('Checkbox and Radio outlines stand out from their background', async ({ page }) => {
+  const contrast = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => {
+        const canvas = document.createElement('canvas').getContext('2d', {
+          willReadFrequently: true
+        })!;
+        const luminance = (color: string) => {
+          canvas.fillStyle = color;
+          canvas.fillRect(0, 0, 1, 1);
+          const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((byte) => {
+            const part = byte / 255;
+            return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const style = getComputedStyle(el);
+        const outline = luminance(style.boxShadow.match(/^[a-z]+\([^)]*\)/)![0]);
+        const fill = luminance(style.backgroundColor);
+        return (Math.max(outline, fill) + 0.05) / (Math.min(outline, fill) + 0.05);
+      });
+  await gotoDocs(page, '/components/forms/checkbox');
+  expect(await contrast('main input[type=checkbox]:not(:checked)')).toBeGreaterThanOrEqual(3);
+  await gotoDocs(page, '/components/forms/radio');
+  expect(await contrast('main input[type=radio]:not(:checked)')).toBeGreaterThanOrEqual(3);
 });

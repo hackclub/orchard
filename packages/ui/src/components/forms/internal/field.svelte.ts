@@ -4,7 +4,7 @@ const KEY = Symbol('orchard-ui-field');
 const NATIVE =
   'input:not([type=hidden], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset]), select, textarea';
 
-type Claim = { id: () => string | undefined; group: boolean };
+type Claim = { id: () => string | undefined; group: boolean; named: boolean };
 
 export function ids(...values: unknown[]): string | undefined {
   const list = values.filter((value) => typeof value === 'string' && value !== '');
@@ -13,6 +13,7 @@ export function ids(...values: unknown[]): string | undefined {
 
 type FieldOptions = {
   uid: string;
+  labelled: () => boolean;
   htmlFor: () => string | undefined;
   described: () => boolean;
   invalid: () => boolean;
@@ -23,6 +24,7 @@ export class FieldState {
   #options: FieldOptions;
   #claims = $state.raw<Claim[]>([]);
   #nativeId = $state<string>();
+  #nativeTarget = $state(false);
 
   constructor(options: FieldOptions) {
     this.#options = options;
@@ -30,6 +32,10 @@ export class FieldState {
 
   get fallbackId() {
     return this.#options.htmlFor() ?? `${this.#options.uid}-control`;
+  }
+
+  get labelId() {
+    return this.#options.labelled() ? `${this.#options.uid}-label` : undefined;
   }
 
   get messageId() {
@@ -49,10 +55,19 @@ export class FieldState {
   }
 
   get labelFor() {
-    const owner = this.#claims[0];
+    const owner = this.owner;
     if (this.#options.htmlFor()) return this.#options.htmlFor();
     if (owner?.group) return undefined;
     return owner?.id() ?? this.#nativeId ?? this.fallbackId;
+  }
+
+  get owner(): Claim | undefined {
+    const htmlFor = this.#options.htmlFor();
+    const target = htmlFor && this.#claims.find((claim) => claim.id() === htmlFor);
+    if (target) return target;
+    if (htmlFor && this.#nativeTarget) return undefined;
+    const open = htmlFor ? this.#claims.filter((claim) => !claim.id()) : this.#claims;
+    return open.find((claim) => !claim.named) ?? open[0];
   }
 
   claim(claim: Claim) {
@@ -63,23 +78,25 @@ export class FieldState {
   }
 
   owns(claim: Claim) {
-    return this.#claims[0] === claim;
+    return this.owner === claim;
   }
 
   wireNative = (root: HTMLElement) => {
     $effect(() => {
-      if (this.#claims.length) return;
+      const { owner } = this;
       const htmlFor = this.#options.htmlFor();
+      if (owner && (!htmlFor || owner.id() === htmlFor)) return;
       const { describedby, invalid, required, fallbackId } = this;
       let undo = () => {};
       const sync = () => {
         undo();
-        const el = htmlFor
-          ? root.querySelector(`#${CSS.escape(htmlFor)}`)
-          : root.querySelector(NATIVE);
+        undo = () => {};
+        const found = root.querySelectorAll(htmlFor ? `#${CSS.escape(htmlFor)}` : NATIVE);
+        this.#nativeTarget = !!htmlFor && found.length > (owner && !owner.group ? 1 : 0);
+        if (owner) return;
+        const el = found[0];
         if (!el) {
           this.#nativeId = undefined;
-          undo = () => {};
           return;
         }
         if (!el.id) el.id = fallbackId;
@@ -118,12 +135,19 @@ export function provideField(options: FieldOptions) {
   return setContext(KEY, new FieldState(options));
 }
 
-export function useField(id: () => string | undefined, group: () => boolean = () => false) {
+export function useField(
+  id: () => string | undefined,
+  named: () => boolean,
+  group: () => boolean = () => false
+) {
   const field = getContext<FieldState | undefined>(KEY);
   const claim: Claim = {
     id,
     get group() {
       return group();
+    },
+    get named() {
+      return named();
     }
   };
   if (field) onDestroy(field.claim(claim));
@@ -131,6 +155,9 @@ export function useField(id: () => string | undefined, group: () => boolean = ()
   return {
     get id() {
       return id() ?? (group() ? undefined : owner?.fallbackId);
+    },
+    get labelId() {
+      return owner?.labelId;
     },
     get describedby() {
       return owner?.describedby;

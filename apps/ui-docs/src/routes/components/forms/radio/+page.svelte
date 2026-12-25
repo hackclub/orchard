@@ -55,7 +55,7 @@
       description: 'Use this for a process that should run at all times, such as a queue consumer',
       meta: 'Recommended'
     },
-    { value: 'b', label: 'Leave it stopped' }
+    { value: 'b', label: 'billing.storefront.example.com/customerinvoicesexportwithtimezones' }
   ];
 
   const usage = `<script lang="ts">

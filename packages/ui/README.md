@@ -19,7 +19,7 @@ Each component has a page in the docs app with every state and copyable usage.
 <StatusBadge meta={resourceStatus('running')} />
 ```
 
-`Field` gives the control inside it an id, `aria-describedby`, `aria-invalid` and `aria-required`, so a control in a Field needs none of them.
+`Field` gives the control inside it an id, `aria-describedby`, `aria-invalid` and `aria-required`, so a control in a Field needs none of them. With several controls inside, the first one without its own `label` or `aria-label` gets them, unless the Field's `for` names another by id.
 
 ## Overlays
 

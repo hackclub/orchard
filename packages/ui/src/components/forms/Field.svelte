@@ -18,6 +18,7 @@
   const uid = $props.id();
   const field = provideField({
     uid,
+    labelled: () => !!label,
     htmlFor: () => htmlFor,
     described: () => !!(error || hint),
     invalid: () => !!error,
@@ -26,7 +27,7 @@
 </script>
 
 {#snippet name()}
-  {#if label}<label class="label" for={field.labelFor}
+  {#if label}<label class="label" id={field.labelId} for={field.labelFor}
       >{label}{#if required}<span class="req" aria-hidden="true">*</span>{/if}</label
     >{/if}
 {/snippet}

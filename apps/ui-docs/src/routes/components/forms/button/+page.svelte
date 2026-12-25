@@ -78,7 +78,9 @@
 <ComponentDoc title="Button" description="Starts an action or opens a page." {usage} {props}>
   <StateGrid>
     {#each variants as variant (variant)}
-      <State label={names[variant]}><Button {variant}>Deploy</Button></State>
+      <State label={names[variant]}
+        ><Button {variant}>{variant === 'danger' ? 'Delete' : 'Deploy'}</Button></State
+      >
     {/each}
     <State label="Media, on an image">
       <div class="rounded-control bg-[linear-gradient(135deg,var(--blue-7),var(--accent-7))] p-2">

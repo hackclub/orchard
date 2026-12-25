@@ -20,6 +20,7 @@
 
   const field = useField(
     () => undefined,
+    () => !!label,
     () => true
   );
   const buttons: Record<string, HTMLButtonElement | null> = $state({});
@@ -90,6 +91,7 @@
     aria-label={label}
     aria-describedby={ids(field.describedby, tipId)}
     aria-invalid={field.invalid || undefined}
+    aria-required={field.required}
     aria-disabled={disabled || undefined}
   >
     <span class="thumb" aria-hidden="true" {@attach stretchIndicator(() => buttons[value])}></span>
@@ -154,10 +156,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: calc(var(--space-1) * 1.5);
+    --opt-gap: calc(var(--space-1) * 1.5);
+    --opt-pad: var(--space-3);
+    gap: var(--opt-gap);
     height: calc(var(--space-1) * 7);
     min-width: var(--space-8);
-    padding: 0 var(--space-3);
+    padding: 0;
     border: none;
     border-radius: calc((var(--radius-control) - var(--space-1) / 2) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -173,6 +177,16 @@
       color var(--dur-fast) ease,
       transform var(--spring-press-duration) var(--spring-press),
       font-variation-settings var(--spring-smooth-duration) var(--spring-smooth);
+  }
+  .opt::before,
+  .opt::after {
+    content: '';
+    flex-shrink: 9999;
+    width: calc(var(--opt-pad) - var(--opt-gap));
+  }
+  .seg--icons .opt::before,
+  .seg--icons .opt::after {
+    content: none;
   }
   .opt > :global(svg) {
     flex-shrink: 0;
@@ -201,14 +215,13 @@
     opacity: 0.4;
   }
   .seg--sm .opt {
+    --opt-pad: var(--space-2);
     height: var(--space-6);
-    padding: 0 var(--space-2);
     font-size: var(--text-caption);
   }
   .seg--icons .opt {
     width: var(--space-8);
     min-width: 0;
-    padding: 0;
   }
   .seg--icons.seg--sm .opt {
     width: calc(var(--space-1) * 7);

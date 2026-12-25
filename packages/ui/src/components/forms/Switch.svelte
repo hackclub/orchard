@@ -15,7 +15,10 @@
     'aria-describedby': describedby = undefined
   }: SwitchProps & { 'aria-describedby'?: string } = $props();
 
-  const field = useField(() => id);
+  const field = useField(
+    () => id,
+    () => !!(ariaLabel || label)
+  );
 
   function toggle() {
     checked = !checked;
@@ -31,6 +34,8 @@
     class="switch {className}"
     aria-checked={checked}
     aria-label={ariaLabel ?? label}
+    aria-invalid={field.invalid || undefined}
+    aria-required={field.required}
     aria-describedby={ids(describedby, field.describedby, tipId)}
     {disabled}
     onclick={toggle}
@@ -69,6 +74,9 @@
   }
   .switch[aria-checked='true'] {
     background: var(--green-7);
+  }
+  .switch[aria-invalid='true'] {
+    box-shadow: 0 0 0 1.5px var(--red-solid);
   }
   .switch:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

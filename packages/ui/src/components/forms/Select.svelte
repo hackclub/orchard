@@ -14,7 +14,10 @@
     ...rest
   }: SelectProps = $props();
 
-  const field = useField(() => rest.id as string | undefined);
+  const field = useField(
+    () => rest.id as string | undefined,
+    () => !!(label || rest['aria-label'] || rest['aria-labelledby'])
+  );
 </script>
 
 {#snippet control(tipId?: string)}
