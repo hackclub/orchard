@@ -1,0 +1,96 @@
+export interface Shortcut {
+  key: string;
+  mod: boolean;
+  ctrl: boolean;
+  alt: boolean;
+  shift: boolean;
+}
+
+export type KeyPress = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'>;
+
+const SYMBOLS: Record<string, string> = {
+  '⌘': 'mod',
+  '⌃': 'ctrl',
+  '⌥': 'alt',
+  '⇧': 'shift',
+  '↵': 'enter',
+  '⏎': 'enter',
+  '⌫': 'backspace'
+};
+
+const NAMES: Record<string, string> = {
+  cmd: 'mod',
+  command: 'mod',
+  meta: 'mod',
+  control: 'ctrl',
+  option: 'alt',
+  esc: 'escape',
+  return: 'enter',
+  space: ' '
+};
+
+const CAPS: Record<string, [mac: string, other: string]> = {
+  mod: ['⌘', 'Ctrl'],
+  ctrl: ['⌃', 'Ctrl'],
+  alt: ['⌥', 'Alt'],
+  shift: ['⇧', 'Shift'],
+  enter: ['↵', 'Enter'],
+  escape: ['Esc', 'Esc'],
+  backspace: ['⌫', 'Backspace'],
+  arrowup: ['↑', '↑'],
+  arrowdown: ['↓', '↓'],
+  arrowleft: ['←', '←'],
+  arrowright: ['→', '→'],
+  ' ': ['Space', 'Space']
+};
+
+const MODIFIERS = new Set(['mod', 'ctrl', 'alt', 'shift']);
+
+function parts(shortcut: string) {
+  const spaced = shortcut.replace(/[⌘⌃⌥⇧↵⏎⌫]/g, (symbol) => ` ${symbol} `);
+  return spaced
+    .split(/[\s+]+/)
+    .filter(Boolean)
+    .map((part) => {
+      const lower = part.toLowerCase();
+      return SYMBOLS[part] ?? NAMES[lower] ?? lower;
+    });
+}
+
+export function parseShortcut(shortcut: string): Shortcut {
+  const list = parts(shortcut);
+  return {
+    key: list.filter((part) => !MODIFIERS.has(part)).at(-1) ?? '',
+    mod: list.includes('mod'),
+    ctrl: list.includes('ctrl'),
+    alt: list.includes('alt'),
+    shift: list.includes('shift')
+  };
+}
+
+export function matchesShortcut(press: KeyPress, shortcut: string) {
+  const want = parseShortcut(shortcut);
+  if (!want.key || press.key.toLowerCase() !== want.key) return false;
+  if (press.altKey !== want.alt) return false;
+  if (press.shiftKey !== want.shift && !(press.shiftKey && /^[^a-z0-9]$/.test(want.key)))
+    return false;
+  if (want.mod) return press.metaKey || press.ctrlKey;
+  return press.ctrlKey === want.ctrl && !press.metaKey;
+}
+
+export function isMac() {
+  return typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform);
+}
+
+export function shortcutCaps(shortcut: string, mac = isMac()) {
+  return parts(shortcut).map((part) => {
+    const cap = CAPS[part];
+    if (cap) return cap[mac ? 0 : 1];
+    return part.length === 1 ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1);
+  });
+}
+
+export function shortcutChips(shortcut: string) {
+  const text = shortcut.trim();
+  return /[\s+]/.test(text) && text !== '+' ? text.split(/[\s+]+/).filter(Boolean) : [text];
+}
