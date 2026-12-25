@@ -74,23 +74,43 @@
     if (clipped) showHint(clipped, clipped.textContent?.trim());
   }
 
-  function onpointerleave() {
+  function letGo() {
     if (over) hideHint(over);
     over = null;
   }
 
+  function onfocusin(event: FocusEvent) {
+    const on = event.target as HTMLElement;
+    const row = on.matches('.hit:focus-visible');
+    const text = row ? on.parentElement?.querySelector<HTMLElement>('.text') : on;
+    if (!text?.matches('.text') || !isTruncated(text)) return;
+    over = text;
+    showHint(text, text.textContent?.trim(), 'top', 0);
+  }
+
   function box(node: HTMLElement) {
     const measure = () => {
+      const texts = [...node.querySelectorAll<HTMLElement>('.text:not(.hit ~ *)')];
+      const cut = texts.filter(isTruncated);
       node.style.setProperty('--frame-w', `${node.clientWidth}px`);
       const scrolls =
         node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
       if (scrolls && !node.querySelector('a[href], button, input')) node.tabIndex = 0;
       else node.removeAttribute('tabindex');
+      for (const text of texts) {
+        if (cut.includes(text)) text.tabIndex = 0;
+        else text.removeAttribute('tabindex');
+      }
     };
     const sizes = new ResizeObserver(measure);
     sizes.observe(node);
     sizes.observe(node.firstElementChild!);
-    return () => sizes.disconnect();
+    const content = new MutationObserver(measure);
+    content.observe(node, { childList: true, characterData: true, subtree: true });
+    return () => {
+      sizes.disconnect();
+      content.disconnect();
+    };
   }
 </script>
 
@@ -122,18 +142,25 @@
               aria-sort={ariaSort(sort, col)}
             >
               {#if col.sortable}
+                {@const on = sort?.id === col.id}
                 <button
                   type="button"
                   class="sorter"
-                  class:sorter--on={sort?.id === col.id}
+                  class:sorter--on={on}
                   onclick={() => toggle(col)}
                 >
                   <span class="th-label">{col.label ?? ''}</span>
                   <span
                     class="chev"
-                    class:chev--desc={sort?.id === col.id && sort.dir === 'desc'}
-                    aria-hidden="true"><Glyph name="chevron-up" size={12} strokeWidth={2.5} /></span
+                    class:chev--desc={on && sort?.dir === 'desc'}
+                    aria-hidden="true"
                   >
+                    <Glyph
+                      name={on ? 'chevron-up' : 'chevrons-up-down'}
+                      size={12}
+                      strokeWidth={2.5}
+                    />
+                  </span>
                 </button>
               {:else}
                 <span class="th-label">{col.label ?? ''}</span>
@@ -146,7 +173,14 @@
         </tr>
       </thead>
     {/if}
-    <tbody class="tbody" class:tbody--stale={loading && !waiting} {onpointermove} {onpointerleave}>
+    <tbody
+      class="tbody"
+      class:tbody--stale={loading && !waiting}
+      {onpointermove}
+      onpointerleave={letGo}
+      {onfocusin}
+      onfocusout={letGo}
+    >
       {#if waiting}
         {#each { length: loadingRows } as _, i (i)}
           <tr class="tr">
@@ -424,18 +458,13 @@
   .chev {
     display: flex;
     color: var(--text-faint);
-    opacity: 0;
     transition:
-      opacity var(--dur-fast) ease,
+      color var(--dur-fast) ease,
       transform var(--spring-glide-duration) var(--spring-glide);
   }
   .sorter:hover .chev,
-  .sorter:focus-visible .chev {
-    opacity: 1;
-  }
   .sorter--on .chev {
-    color: var(--text-muted);
-    opacity: 1;
+    color: var(--text-default);
   }
   .chev--desc {
     transform: rotate(180deg);
@@ -449,6 +478,11 @@
     color: var(--text-default);
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+  .text:focus-visible {
+    border-radius: var(--radius-floor);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 1px;
   }
   .hit {
     position: absolute;

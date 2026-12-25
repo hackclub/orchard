@@ -1,7 +1,8 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { NavItem, Sidebar, Table, Tabs } from '../src/components/navigation';
-import { nextIndex } from '../src/components/navigation/keys';
+import { initial } from '../src/components/navigation/initial';
+import { nextIndex, uniqueKeys } from '../src/components/navigation/keys';
 import { ariaSort, nextSort, sortRows } from '../src/components/navigation/sort';
 import type { TableColumn } from '../src/contracts';
 
@@ -120,6 +121,29 @@ describe('active nav item', () => {
     const current = tags(html, 'a').filter((tag) => tag.includes('aria-current="page"'));
     expect(current).toHaveLength(1);
     expect(current[0]).toContain('href="/mercury"');
+  });
+});
+
+describe('sidebar items', () => {
+  it('draws two links to the same place', () => {
+    const items = ['Home', 'Projects'].map((label) => ({ label, href: '/' }));
+    const props = {
+      org: { name: 'Flavortown' },
+      user: { handle: 'marlowe' },
+      sections: [{ items }]
+    };
+    expect(tags(render(Sidebar, { props }).body, 'a')).toHaveLength(2);
+    expect(uniqueKeys(['/', '/usage', '/', '/'])).toEqual(['/', '/usage', '/ 1', '/ 2']);
+  });
+
+  it('takes the whole first character for an initial', () => {
+    expect(['mercury', '🚀 launch', '👩‍🚀 crew', ' élan', ''].map(initial)).toEqual([
+      'M',
+      '🚀',
+      '👩‍🚀',
+      'É',
+      ''
+    ]);
   });
 });
 

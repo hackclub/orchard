@@ -11,6 +11,7 @@
     title,
     mono = false,
     status,
+    badge,
     description,
     meta,
     actions,
@@ -41,7 +42,7 @@
     <h1 class="title" class:title--mono={mono} data-allow-clip {@attach hint(full, 'bottom')}>
       {title}
     </h1>
-    {#if status}<StatusMark meta={status} />{/if}
+    {#if badge}{@render badge()}{:else if status}<StatusMark meta={status} />{/if}
     <div class="spacer"></div>
     {#if actions}
       {#if collapse}
@@ -54,7 +55,7 @@
           popovertarget="{id}-actions"
           {@attach hint(() => (open ? null : collapseLabel), 'bottom')}
         >
-          <Glyph name="ellipsis" size={18} />
+          <Glyph name="ellipsis" size={20} strokeWidth={3} />
         </button>
         <div
           id="{id}-actions"

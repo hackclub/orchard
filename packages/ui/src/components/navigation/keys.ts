@@ -24,3 +24,12 @@ export function nextIndex(
   }
   return null;
 }
+
+export function uniqueKeys(values: string[]): string[] {
+  const seen = new Map<string, number>();
+  return values.map((value) => {
+    const times = seen.get(value) ?? 0;
+    seen.set(value, times + 1);
+    return times ? `${value} ${times}` : value;
+  });
+}

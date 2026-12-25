@@ -40,7 +40,7 @@
     });
     return [
       { items: pages.map(withLink) },
-      { label: 'Projects', tiles: true, items: projects.map(withLink) }
+      { label: 'Pinned', tiles: true, items: projects.map(withLink) }
     ];
   }
 
@@ -51,6 +51,16 @@
   let liquid = $state('Usage');
   let liquidCollapsed = $state(false);
   let searches = $state(0);
+
+  const activity = [
+    ['web deployed', '2 min ago'],
+    ['mercury stopped responding', '18 min ago'],
+    ['marlowe invited two people', '1 hour ago'],
+    ['Nightly backup finished', '9 hours ago'],
+    ['terra paused', 'Yesterday'],
+    ['api scaled to 3 copies', 'Yesterday'],
+    ['flavortown moved to us-east', '3 days ago']
+  ];
 
   const org = { name: 'Flavortown Kitchen', plan: 'Team' };
   const long = { name: 'The Very Long Named Community Robotics Collective', plan: 'Open source' };
@@ -131,13 +141,19 @@
 
 {#snippet frame(name: string, open: string)}
   <div class="@container min-w-0 flex-1 bg-surface p-4">
-    <p
-      class="hidden truncate text-headline @min-[6rem]:block"
-      data-allow-clip
-      data-testid="{name}-open"
-    >
-      {open}
-    </p>
+    <div class="hidden gap-4 @min-[6rem]:grid">
+      <p class="truncate text-headline" data-allow-clip data-testid="{name}-open">{open}</p>
+      <ul class="hidden @min-[9rem]:grid">
+        {#each activity as [what, when] (what)}
+          <li
+            class="flex flex-wrap items-center justify-between gap-x-4 border-t border-edge py-3 text-callout"
+          >
+            <span>{what}</span>
+            <span class="text-muted">{when}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
   </div>
 {/snippet}
 

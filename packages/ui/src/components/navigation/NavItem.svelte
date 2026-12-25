@@ -35,6 +35,7 @@
   type={href ? undefined : 'button'}
   class={['item', className]}
   class:item--active={active}
+  class:item--danger={tone === 'danger'}
   class:item--liquid={liquid}
   class:item--collapsed={collapsed}
   aria-current={active ? (href ? 'page' : 'true') : undefined}
@@ -92,6 +93,9 @@
   .item:active {
     transform: scale(0.98);
   }
+  .item--danger {
+    color: var(--status-error);
+  }
   .item--active,
   .item--active:hover {
     background: var(--nav-active-bg);
@@ -121,7 +125,7 @@
     transition: color var(--dur-fast) ease;
   }
   .tile--danger {
-    color: var(--red-9);
+    color: var(--status-error);
   }
   .item--active .tile {
     color: var(--nav-active-icon);

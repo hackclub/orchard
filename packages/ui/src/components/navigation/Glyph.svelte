@@ -1,6 +1,8 @@
 <script lang="ts" module>
   const PATHS = {
     'chevron-up': 'm18 15-6-6-6 6',
+    'chevron-left': 'm15 18-6-6 6-6',
+    'chevron-right': 'm9 18 6-6-6-6',
     'arrow-left': 'm12 19-7-7 7-7M19 12H5',
     'chevrons-up-down': 'm7 15 5 5 5-5M7 9l5-5 5 5',
     ellipsis: 'M12 12h.01M19 12h.01M5 12h.01',

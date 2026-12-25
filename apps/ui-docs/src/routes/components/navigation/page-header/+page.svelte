@@ -6,7 +6,7 @@
   const live: StatusMeta = { kind: 'success', label: 'Live', icon: CircleCheck };
   const failed: StatusMeta = { kind: 'error', label: 'Build failed', icon: CircleX };
 
-  let last = $state('Nothing pressed');
+  let last = $state('none');
 
   const usage = `<script lang="ts">
   import { PageHeader } from '@orchardlabs/ui';
@@ -46,6 +46,7 @@
     },
     { name: 'icon', type: 'Snippet', description: 'Drawn before the title.' },
     { name: 'status', type: 'StatusMeta', description: 'A badge after the title.' },
+    { name: 'badge', type: 'Snippet', description: 'Your own badge in its place.' },
     { name: 'mono', type: 'boolean', default: 'false', description: 'For identifiers.' },
     { name: 'meta', type: 'Snippet', description: 'A wrapping row of details.' }
   ];
@@ -55,8 +56,13 @@
   {#each ['View logs', 'Settings', 'Deploy'] as name (name)}
     <button
       type="button"
-      class="h-9 rounded-control border border-edge bg-surface px-3 text-left text-callout whitespace-nowrap hover:bg-hover"
-      onclick={() => (last = `${name} pressed`)}
+      class={[
+        'h-9 rounded-control border px-3 text-left text-callout whitespace-nowrap',
+        name === 'Deploy'
+          ? 'border-transparent bg-[var(--accent-solid)] text-[var(--on-solid)] hover:bg-[var(--accent-solid-hover)]'
+          : 'border-edge bg-surface hover:bg-hover'
+      ]}
+      onclick={() => (last = name)}
     >
       {name}
     </button>
@@ -70,7 +76,7 @@
   {props}
 >
   <div class="grid gap-6">
-    <State label="Title, one line and actions. {last}">
+    <State label="Title, one line and actions. Last pressed: {last}">
       <div class="w-0 min-w-0 flex-1" data-testid="actions">
         <PageHeader
           title="flavortown"
@@ -80,7 +86,10 @@
       </div>
     </State>
     <State label="In a narrow column, with the actions behind a button">
-      <div class="w-full max-w-80 min-w-0" data-testid="narrow">
+      <div
+        class="w-full max-w-80 min-w-0 rounded-card border border-edge bg-surface p-4"
+        data-testid="narrow"
+      >
         <PageHeader
           title="flavortown"
           description="Three services and two databases in us-east"
@@ -98,7 +107,11 @@
         >
           {#snippet icon()}<Box size={20} />{/snippet}
           {#snippet meta()}
-            <span>Deployed 4 minutes ago</span><span>2 of 2 running</span><span>us-east</span>
+            <span>Deployed 4 min ago</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>2 running</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>us-east</span>
           {/snippet}
         </PageHeader>
       </div>
@@ -107,7 +120,6 @@
       <div class="w-0 min-w-0 flex-1">
         <PageHeader
           title="background-image-processing-worker-high-priority-us-east-production"
-          mono
           status={failed}
           description="Resizes uploads, writes thumbnails to object storage, and reports each finished batch to the gallery service so that new pictures show up without a refresh"
           {actions}

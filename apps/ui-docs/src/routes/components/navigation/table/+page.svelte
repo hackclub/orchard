@@ -8,29 +8,28 @@
   const services: Service[] = [
     {
       name: 'web',
-      image: 'registry.example.com/flavortown/web:9f3c2ab17e4d',
+      image: 'flavortown/web:9f3c2ab17e4d',
       region: 'us-east',
       memory: 512,
       updated: '2 min ago'
     },
     {
       name: 'background-image-processing-worker-high-priority',
-      image:
-        'registry.example.com/flavortown/background-image-processing-worker-high-priority:4be01c77d2a9',
+      image: 'flavortown/background-image-processing-worker-high-priority:4be01c77d2a9',
       region: 'us-east',
       memory: 2048,
       updated: '1 hour ago'
     },
     {
       name: 'api',
-      image: 'registry.example.com/flavortown/api:9f3c2ab17e4d',
+      image: 'flavortown/api:9f3c2ab17e4d',
       region: 'eu-central',
       memory: 1024,
       updated: 'Yesterday'
     },
     {
       name: 'cron',
-      image: 'registry.example.com/flavortown/cron:71aa0e3f5c18',
+      image: 'flavortown/cron:71aa0e3f5c18',
       region: 'us-west',
       memory: 256,
       updated: '3 days ago'
@@ -38,8 +37,8 @@
   ];
 
   const columns: TableColumn<Service>[] = [
-    { id: 'name', label: 'Name', sortable: true },
-    { id: 'image', label: 'Image', width: 'minmax(9rem, 2fr)' },
+    { id: 'name', label: 'Name', width: 'minmax(11rem, 1.5fr)', sortable: true },
+    { id: 'image', label: 'Image', width: 'minmax(12rem, 1.5fr)' },
     { id: 'region', label: 'Region', sortable: true },
     { id: 'updated', label: 'Updated' },
     { id: 'memory', label: 'Memory (MB)', numeric: true, sortable: true }
@@ -146,7 +145,7 @@
 
 <ComponentDoc title="Table" description="Lists things that share the same columns." {usage} {props}>
   <div class="grid gap-6">
-    <State label="Sorted by memory, with long values cut short and shown in full on hover">
+    <State label="Sorted by memory, with long values cut short and shown in full on hover or focus">
       <div class="w-0 min-w-0 flex-1" data-testid="sorted">
         <Table
           {columns}

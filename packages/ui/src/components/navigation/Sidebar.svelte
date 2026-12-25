@@ -1,12 +1,13 @@
 <script lang="ts">
   import { on } from 'svelte/events';
-  import type { SidebarItem, SidebarProps } from '../../contracts';
+  import type { SidebarItem, SidebarProps, StatusMeta } from '../../contracts';
   import { edges } from './edges.svelte';
   import { flyout } from './float';
   import Glyph from './Glyph.svelte';
   import { hint, isTruncated } from './hint';
   import { indicator } from './indicator.svelte';
-  import { nextIndex } from './keys';
+  import { initial } from './initial';
+  import { nextIndex, uniqueKeys } from './keys';
   import NavItem from './NavItem.svelte';
   import StatusMark from './StatusMark.svelte';
 
@@ -56,10 +57,13 @@
   const roving = (node: HTMLElement) => on(node, 'keydown', move);
 
   function find(node: HTMLElement) {
-    $effect(() => {
-      void sections;
+    const look = () => {
       current = node.querySelector<HTMLElement>('[aria-current]') ?? undefined;
-    });
+    };
+    const changes = new MutationObserver(look);
+    changes.observe(node, { childList: true, subtree: true, attributeFilter: ['aria-current'] });
+    look();
+    return () => changes.disconnect();
   }
 
   const hintFor = (text: string, open: boolean) => (el: HTMLElement) => {
@@ -74,9 +78,13 @@
       : undefined;
 </script>
 
+{#snippet word(status?: StatusMeta)}
+  {#if status && !collapsed}<span class="word" aria-hidden="true">{status.label}</span>{/if}
+{/snippet}
+
 {#snippet orgFace()}
   <span class="avatar avatar--org">
-    {#if org.avatar}<img src={org.avatar} alt="" />{:else}{org.name.charAt(0).toUpperCase()}{/if}
+    {#if org.avatar}<img src={org.avatar} alt="" />{:else}{initial(org.name)}{/if}
   </span>
   <span class="words">
     <span class="name" data-allow-clip>{org.name}</span>
@@ -91,9 +99,9 @@
       {#if userAvatar}{@render userAvatar()}{:else if user.avatar}<img
           src={user.avatar}
           alt=""
-        />{:else}{user.handle.charAt(0).toUpperCase()}{/if}
+        />{:else}{initial(user.handle)}{/if}
     </span>
-    {#if userBadge > 0}<span class="pip">{userBadge}</span>{/if}
+    {#if userBadge > 0}<span class="pip">{userBadge > 99 ? '99+' : userBadge}</span>{/if}
   </span>
   <span class="words"><span class="handle" data-allow-clip>@{user.handle}</span></span>
 {/snippet}
@@ -155,9 +163,10 @@
       <span class="marker" aria-hidden="true" {@attach indicator(() => current, { axis: 'y' })}
       ></span>
       {#each sections as section, s (s)}
+        {@const keys = uniqueKeys(section.items.map((item) => item.href))}
         {#if section.label}<p class="heading" id="{id}-{s}"><span>{section.label}</span></p>{/if}
         <ul class="items" aria-labelledby={section.label ? `${id}-${s}` : undefined}>
-          {#each section.items as item (item.href)}
+          {#each section.items as item, i (keys[i])}
             <li>
               {#if section.tiles}
                 <NavItem
@@ -172,12 +181,13 @@
                 >
                   {#snippet leading()}
                     <span class="tile">
-                      {item.label.charAt(0).toUpperCase()}
+                      {initial(item.label)}
                       {#if item.status}<span class="state"
                           ><StatusMark meta={item.status} dot /></span
                         >{/if}
                     </span>
                   {/snippet}
+                  {#snippet trailing()}{@render word(item.status)}{/snippet}
                 </NavItem>
               {:else}
                 <NavItem
@@ -192,6 +202,7 @@
                   data-on-pill={item.active ? '' : undefined}
                 >
                   {#snippet trailing()}
+                    {@render word(item.status)}
                     {#if item.status}<span class="trail"><StatusMark meta={item.status} dot /></span
                       >{/if}
                   {/snippet}
@@ -365,14 +376,14 @@
   }
   .pip {
     position: absolute;
-    top: -0.25rem;
-    right: -0.375rem;
+    top: -0.625rem;
+    right: -0.625rem;
     display: grid;
     place-items: center;
     min-width: 1rem;
     height: 1rem;
     box-sizing: border-box;
-    padding: 0 0.25rem;
+    padding: 0 0.1875rem;
     border-radius: var(--radius-pill);
     background: var(--accent-solid);
     box-shadow: 0 0 0 1.5px var(--bg-sunken);
@@ -526,6 +537,11 @@
     padding: 2px;
     border-radius: 50%;
     background: var(--bg-sunken);
+  }
+  .word {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: var(--text-caption);
   }
   .trail {
     display: flex;

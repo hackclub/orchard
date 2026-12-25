@@ -13,9 +13,16 @@ let bubble: {
 } | null = null;
 let anchor: Element | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let frame = 0;
 let closedAt = -Infinity;
+let removals: MutationObserver | undefined;
 
 const hide = () => hideHint();
+
+function cancel() {
+  clearTimeout(timer);
+  cancelAnimationFrame(frame);
+}
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') hide();
@@ -29,25 +36,31 @@ function open(target: Element, text: string, side: Side) {
   }
   anchor = target;
   bubble.open(target, text, side);
+  removals ??= new MutationObserver(() => {
+    if (!anchor?.isConnected) hide();
+  });
+  removals.observe(document.body, { childList: true, subtree: true });
   window.addEventListener('scroll', hide, true);
   window.addEventListener('keydown', onKeydown, true);
 }
 
 export function showHint(target: Element, text: Text, side: Side = 'top', delay = DELAY) {
-  clearTimeout(timer);
+  cancel();
   if (!text) return hide();
   if (anchor === target) return;
   const recent = anchor !== null || performance.now() - closedAt < FOLLOW_ON;
-  if (delay === 0 || recent) open(target, text, side);
+  if (delay === 0) frame = requestAnimationFrame(() => open(target, text, side));
+  else if (recent) open(target, text, side);
   else timer = setTimeout(() => open(target, text, side), delay);
 }
 
 export function hideHint(target?: Element) {
-  clearTimeout(timer);
+  cancel();
   if (!anchor || (target && anchor !== target)) return;
   anchor = null;
   closedAt = performance.now();
   bubble?.close();
+  removals?.disconnect();
   window.removeEventListener('scroll', hide, true);
   window.removeEventListener('keydown', onKeydown, true);
 }

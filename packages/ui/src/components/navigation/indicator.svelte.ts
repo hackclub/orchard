@@ -29,7 +29,7 @@ export function indicator(
     let placed = false;
     let frame = 0;
     let last = 0;
-    let watched: HTMLElement | null = null;
+    let watched = new Set<Element>();
 
     const paint = () => {
       const pull = 1 + Math.min(STRETCH_CAP, Math.abs(speed) / STRETCH_VELOCITY) * stretch;
@@ -71,17 +71,23 @@ export function indicator(
       frame = requestAnimationFrame(tick);
     };
 
-    const sizes = new ResizeObserver(() => {
-      if (!frame) put(false);
+    const follow = () => put(frame !== 0);
+    const sizes = new ResizeObserver(follow);
+    const content = new MutationObserver(() => {
+      watch();
+      follow();
     });
+
+    function watch() {
+      const now = new Set<Element>(track!.children);
+      now.delete(el);
+      for (const child of watched) if (!now.has(child)) sizes.unobserve(child);
+      for (const child of now) if (!watched.has(child)) sizes.observe(child);
+      watched = now;
+    }
 
     function put(animated: boolean) {
       const target = getActive();
-      if (target !== watched) {
-        if (watched) sizes.unobserve(watched);
-        if (target) sizes.observe(target);
-        watched = target ?? null;
-      }
       if (!target || target.offsetWidth === 0) {
         el.style.opacity = '0';
         placed = false;
@@ -103,6 +109,8 @@ export function indicator(
     }
 
     sizes.observe(track);
+    content.observe(track, { childList: true, subtree: true });
+    watch();
 
     $effect(() => {
       getActive();
@@ -111,6 +119,7 @@ export function indicator(
 
     return () => {
       sizes.disconnect();
+      content.disconnect();
       cancelAnimationFrame(frame);
     };
   };

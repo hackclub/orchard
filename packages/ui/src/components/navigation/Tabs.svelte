@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends string">
   import type { TabsProps } from '../../contracts';
   import { edges } from './edges.svelte';
+  import Glyph from './Glyph.svelte';
   import { hint } from './hint';
   import { indicator } from './indicator.svelte';
   import { nextIndex } from './keys';
@@ -17,7 +18,7 @@
     class: className
   }: TabsProps<T> = $props();
 
-  const REVEAL = 40;
+  const REVEAL = 56;
   const els: Record<string, HTMLElement | undefined> = $state({});
   let track: HTMLElement;
   let revealed = false;
@@ -50,6 +51,11 @@
     if (tabs[next].id !== value) el?.click();
   }
 
+  function page(direction: 1 | -1) {
+    const left = direction * Math.max(REVEAL, track.clientWidth - REVEAL * 2);
+    track.scrollBy({ left, behavior: motionLevel() === 'full' ? 'smooth' : 'auto' });
+  }
+
   $effect(() => {
     const el = value === undefined ? undefined : els[value];
     if (!el) return;
@@ -66,6 +72,20 @@
     revealed = true;
   });
 </script>
+
+{#snippet nudge(side: 'start' | 'end', text: string)}
+  <button
+    type="button"
+    class="nudge nudge--{side}"
+    tabindex="-1"
+    aria-hidden="true"
+    onmousedown={(event) => event.preventDefault()}
+    onclick={() => page(side === 'start' ? -1 : 1)}
+    {@attach hint(() => text, 'bottom')}
+  >
+    <Glyph name={side === 'start' ? 'chevron-left' : 'chevron-right'} size={16} />
+  </button>
+{/snippet}
 
 <div
   class={['tabs', `tabs--${variant}`, className]}
@@ -120,6 +140,8 @@
       </svelte:element>
     {/each}
   </div>
+  {@render nudge('start', 'Earlier tabs')}
+  {@render nudge('end', 'More tabs')}
 </div>
 
 <style>
@@ -128,6 +150,7 @@
     isolation: isolate;
     min-width: 0;
     max-width: 100%;
+    overflow: clip;
     outline: none;
   }
   .tabs--pill {
@@ -183,19 +206,56 @@
     border-bottom: 1px solid var(--border-default);
   }
   .track:global([data-more-end]) {
-    mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(
+      to right,
+      black calc(100% - 3.25rem),
+      transparent calc(100% - 2rem)
+    );
   }
   .track:global([data-more-start]) {
-    mask-image: linear-gradient(to left, black calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to left, black calc(100% - 3.25rem), transparent calc(100% - 2rem));
   }
   .track:global([data-more-start][data-more-end]) {
     mask-image: linear-gradient(
       to right,
-      transparent,
-      black 2rem,
-      black calc(100% - 2rem),
-      transparent
+      transparent 2rem,
+      black 3.25rem,
+      black calc(100% - 3.25rem),
+      transparent calc(100% - 2rem)
     );
+  }
+  .nudge {
+    position: absolute;
+    inset-block: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    padding: 0;
+    border: none;
+    border-radius: inherit;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      color var(--dur-fast) ease,
+      opacity var(--dur-fast) ease;
+  }
+  .nudge:hover {
+    color: var(--text-default);
+  }
+  .nudge--start {
+    left: 0;
+  }
+  .nudge--end {
+    right: 0;
+  }
+  .track:global([data-more-start]) ~ .nudge--start,
+  .track:global([data-more-end]) ~ .nudge--end {
+    opacity: 1;
+    visibility: visible;
   }
 
   .tab {

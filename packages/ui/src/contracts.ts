@@ -493,6 +493,7 @@ export interface PageHeaderProps {
   title: string;
   mono?: boolean;
   status?: StatusMeta;
+  badge?: Snippet;
   description?: string;
   meta?: Snippet;
   actions?: Snippet;

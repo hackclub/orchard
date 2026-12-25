@@ -1,6 +1,7 @@
 <script lang="ts">
   import '../app.css';
   import { onMount } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { page } from '$app/state';
   import { afterNavigate } from '$app/navigation';
   import { Menu, X, Sun, Moon, Palette, RotateCcw } from 'lucide-svelte';
@@ -9,6 +10,7 @@
 
   let { children } = $props();
 
+  const narrow = new MediaQuery('width < 48rem');
   let navOpen = $state(false);
   let accentOpen = $state(false);
   let accentButton = $state<HTMLButtonElement>();
@@ -204,7 +206,7 @@
       </ul>
     </nav>
 
-    <main class="min-w-0 px-4 py-8 md:px-8">
+    <main inert={navOpen && narrow.current} class="min-w-0 px-4 py-8 md:px-8">
       <div class="mx-auto w-full max-w-5xl">
         {@render children()}
       </div>

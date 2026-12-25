@@ -93,14 +93,23 @@ export function flyout(getAnchor: () => HTMLElement | null | undefined, options:
       el.hidePopover();
     };
 
+    const onFocusout = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      if (!next || el.contains(next) || getAnchor()?.contains(next)) return;
+      if (el.querySelector('[aria-expanded="true"]')) return;
+      if (el.matches(':popover-open')) el.hidePopover();
+    };
+
     el.addEventListener('toggle', onToggle);
     el.addEventListener('keydown', onKeydown);
     el.addEventListener('click', onClick);
+    el.addEventListener('focusout', onFocusout);
     return () => {
       stop?.();
       el.removeEventListener('toggle', onToggle);
       el.removeEventListener('keydown', onKeydown);
       el.removeEventListener('click', onClick);
+      el.removeEventListener('focusout', onFocusout);
     };
   };
 }
