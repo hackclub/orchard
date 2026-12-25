@@ -1,0 +1,70 @@
+# @orchardlabs/ui
+
+Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component contracts and the group barrels that components will land in. The frontend and the docs app (`apps/ui-docs`) both build from it.
+
+There are no components in the package yet. `src/contracts.ts` holds the prop types they must satisfy, and `src/components/{forms,overlays,content,navigation}/index.ts` are empty on purpose.
+
+## Use it
+
+```css
+@import 'tailwindcss';
+@import '@orchardlabs/ui/tokens.css';
+@import '@orchardlabs/ui/theme.css';
+```
+
+| Export                         | What it is                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `@orchardlabs/ui/tokens.css`   | Plain CSS: fonts, color scales, semantic tokens, springs. No Tailwind needed. |
+| `@orchardlabs/ui/theme.css`    | Tailwind 4 `@theme`: text scale, fonts, radius and color utilities.           |
+| `@orchardlabs/ui`              | Components and types (`contracts`).                                           |
+| `@orchardlabs/ui/components/*` | One component per path.                                                       |
+| `@orchardlabs/ui/tokens`       | `applyTheme`, `themeCss`, `DEFAULT_THEME` and friends.                        |
+| `@orchardlabs/ui/tokens/*`     | The generator modules (`color`, `scales`, `spec`, `springs`).                 |
+| `@orchardlabs/ui/fonts/*`      | Bundled font files.                                                           |
+
+## What the tokens cover
+
+- Color, light and dark: `--neutral-*`, `--accent-*` and the red, amber, green and blue status scales, then semantic tokens on top (`--text-*`, `--surface-*`, `--border-*`, `--accent`, `--link`, status tints).
+- Type scale and font weights.
+- Spacing.
+- Radius that grows with size: `--radius-control`, `-card`, `-panel`, `-widget`, `-sheet` and `-xs` to `-2xl`.
+- Elevation.
+- Motion: `--spring-*` curves, `--dur-*`, fades, easings. Reduced motion shortens them, through `prefers-reduced-motion` and the `html.motion-reduce` class.
+- Focus ring.
+
+## Theme contract
+
+A project overrides three things. Every other token is derived from them.
+
+| Override                                | Token                                                              | Default              |
+| --------------------------------------- | ------------------------------------------------------------------ | -------------------- |
+| Accent: hue (0-360) and vividness (0-1) | `--accent-*`, and the neutrals, which are tinted by the accent hue | 20, 0.864            |
+| Radius scale                            | `--radius-scale`, a multiplier on every radius                     | 1                    |
+| Font families                           | `--font-sans`, `--font-mono`                                       | Allo, JetBrains Mono |
+
+Red, amber, green and blue status hues stay fixed.
+
+Generate a stylesheet for a project:
+
+```sh
+pnpm --filter @orchardlabs/ui gen:tokens --out theme-overrides.css \
+  --accent-hue 250 --accent-vividness 0.7 --radius-scale 1.25 \
+  --font-sans "'Inter', sans-serif"
+```
+
+Or apply it at runtime:
+
+```ts
+import { applyTheme } from '@orchardlabs/ui/tokens';
+
+applyTheme(document.documentElement, { accent: { hue: 250 }, radiusScale: 1.25 }, 'light');
+applyTheme(document.documentElement, null, 'light');
+```
+
+To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.ts`, the one place both the stylesheet and the frontend's runtime theme read from, and run `pnpm --filter @orchardlabs/ui gen:tokens`, which rewrites `scales.css` and `springs.css`.
+
+## Checks
+
+`pnpm --filter @orchardlabs/ui test` runs vitest. It checks that every color token resolves in light and dark, that text and background pairs meet WCAG AA, that radius grows with size, and that an accent override changes every accent-derived token and nothing else.
+
+Solid status fills with white text are checked at 3:1 (large text), not 4.5:1. The success solid in light mode is 3.72:1.

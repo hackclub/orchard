@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 const pkg = resolve(import.meta.dirname, '..');
 const lib = resolve(pkg, '../../apps/frontend/src/lib');
+const ui = resolve(pkg, '../ui');
 const out = join(pkg, 'src');
 if (!existsSync(lib)) {
   if (!existsSync(join(out, 'index.ts')))
@@ -42,7 +43,9 @@ while (queue.length) {
   const rel = queue.shift();
   if (seen.has(rel)) continue;
   seen.add(rel);
-  const source = readFileSync(join(lib, rel), 'utf8');
+  let source = readFileSync(join(lib, rel), 'utf8');
+  const tokenShim = source.match(/^export \* from '@orchardlabs\/ui\/tokens\/([\w-]+)';\s*$/);
+  if (tokenShim) source = readFileSync(join(ui, 'src', 'tokens', `${tokenShim[1]}.ts`), 'utf8');
   const rewritten = source.replace(
     STATEMENT,
     (statement, typeOnly, _q1, spec1, _q2, spec2, _q3, spec3) => {
@@ -89,8 +92,8 @@ writeFileSync(
 );
 writeFileSync(
   join(out, 'tokens.css'),
-  ['scales.css', 'tokens.css', 'springs.css']
-    .map((file) => readFileSync(resolve(lib, 'design', file), 'utf8'))
+  ['scales.css', 'semantic.css', 'springs.css']
+    .map((file) => readFileSync(resolve(ui, 'src', 'tokens', file), 'utf8'))
     .join('\n')
 );
 for (const spec of shimsUsed) {

@@ -1,9 +1,9 @@
-import alloFont from '$lib/assets/fonts/Allo/Allo-Variable.woff2';
-import jakartaFont from '$lib/assets/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2';
-import serifFont from '$lib/assets/fonts/Source_Serif_4/SourceSerif4-VariableFont_opsz,wght.woff2';
-import monoFont from '$lib/assets/fonts/JetBrains_Mono/JetBrainsMono-Regular.woff2';
-import hyperlegibleFont from '$lib/assets/fonts/Atkinson_Hyperlegible/AtkinsonHyperlegibleNext-VariableFont_wght.woff2';
-import dyslexicFont from '$lib/assets/fonts/OpenDyslexic/OpenDyslexic-Regular.woff2';
+import alloFont from '@orchardlabs/ui/fonts/Allo/Allo-Variable.woff2';
+import jakartaFont from '@orchardlabs/ui/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2';
+import serifFont from '@orchardlabs/ui/fonts/Source_Serif_4/SourceSerif4-VariableFont_opsz,wght.woff2';
+import monoFont from '@orchardlabs/ui/fonts/JetBrains_Mono/JetBrainsMono-Regular.woff2';
+import hyperlegibleFont from '@orchardlabs/ui/fonts/Atkinson_Hyperlegible/AtkinsonHyperlegibleNext-VariableFont_wght.woff2';
+import dyslexicFont from '@orchardlabs/ui/fonts/OpenDyslexic/OpenDyslexic-Regular.woff2';
 
 export type FontId =
 	| 'default'

@@ -1,0 +1,662 @@
+import type { Component, Snippet } from 'svelte';
+
+export type Size = 'sm' | 'md' | 'lg';
+export type Shape = 'rounded' | 'capsule';
+export type Tone = 'success' | 'warning' | 'error' | 'info' | 'neutral';
+export type StatusKind = Tone | 'progress';
+export type IconComponent = Component<any>;
+export type Side = 'top' | 'right' | 'bottom' | 'left';
+export type Placement = Side | `${Side}-start` | `${Side}-end`;
+
+export interface StatusMeta {
+  kind: StatusKind;
+  label: string;
+  icon: IconComponent;
+  pulse?: boolean;
+}
+
+export type DotStep = 'done' | 'active' | 'failed' | 'pending';
+
+export interface ControlBase {
+  class?: string;
+  tooltip?: string;
+  'aria-label'?: string;
+  [key: string]: unknown;
+}
+
+export interface ButtonProps extends ControlBase {
+  variant?: 'primary' | 'secondary' | 'tinted' | 'ghost' | 'danger' | 'media';
+  size?: Size;
+  shape?: Shape;
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  loading?: boolean;
+  disabled?: boolean;
+  icon?: IconComponent;
+  iconRight?: IconComponent;
+  leading?: Snippet;
+  label?: string;
+  shortcut?: string;
+  children?: Snippet;
+}
+
+export interface IconButtonProps extends ControlBase {
+  icon: IconComponent;
+  label: string;
+  variant?: 'primary' | 'secondary' | 'tinted' | 'ghost' | 'danger' | 'media';
+  size?: Size;
+  shape?: Shape;
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  loading?: boolean;
+  disabled?: boolean;
+  shortcut?: string;
+}
+
+export interface InputProps extends ControlBase {
+  value?: string | number | null;
+  element?: HTMLInputElement | null;
+  error?: boolean;
+  icon?: IconComponent;
+  size?: Size;
+  shape?: Shape;
+  suffix?: string | Snippet;
+  mono?: boolean;
+  width?: 'full' | 'short';
+  label?: string;
+  disabled?: boolean;
+}
+
+export interface TextareaProps extends ControlBase {
+  value?: string | null;
+  rows?: number;
+  autoGrow?: boolean;
+  maxRows?: number;
+  error?: boolean;
+  mono?: boolean;
+  maxlength?: number;
+  counter?: boolean;
+  size?: 'md' | 'lg';
+  label?: string;
+  disabled?: boolean;
+}
+
+export interface SelectProps extends ControlBase {
+  value?: string;
+  size?: 'sm' | 'md';
+  label?: string;
+  disabled?: boolean;
+  children: Snippet;
+}
+
+export interface CheckboxProps {
+  checked?: boolean;
+  indeterminate?: boolean;
+  disabled?: boolean;
+  label?: string;
+  hint?: string;
+  id?: string;
+  name?: string;
+  value?: string;
+  onchange?: (checked: boolean) => void;
+  class?: string;
+  tooltip?: string;
+  'aria-label'?: string;
+}
+
+export interface SwitchProps {
+  checked?: boolean;
+  disabled?: boolean;
+  label?: string;
+  id?: string;
+  onchange?: (checked: boolean) => void;
+  class?: string;
+  tooltip?: string;
+  'aria-label'?: string;
+}
+
+export interface RadioOption {
+  value: string;
+  label: string;
+  description?: string;
+  meta?: string;
+  icon?: IconComponent;
+  tone?: StatusKind | 'accent';
+  disabled?: boolean;
+}
+
+export interface RadioProps {
+  options: readonly RadioOption[];
+  value?: string;
+  label: string;
+  name?: string;
+  variant?: 'list' | 'cards';
+  columns?: number;
+  disabled?: boolean;
+  onchange?: (value: string) => void;
+  extra?: Snippet<[RadioOption]>;
+  class?: string;
+  tooltip?: string;
+}
+
+export interface FieldProps {
+  label?: string;
+  hint?: string | Snippet;
+  error?: string | null;
+  for?: string;
+  required?: boolean;
+  layout?: 'stack' | 'row';
+  split?: boolean;
+  class?: string;
+  children: Snippet;
+}
+
+export interface SegmentedOption {
+  value: string;
+  label: string;
+  hint?: string;
+  icon?: IconComponent;
+  optionClass?: string;
+  disabled?: boolean;
+  tip?: string;
+}
+
+export interface SegmentedControlProps {
+  options: readonly SegmentedOption[];
+  value: string;
+  label: string;
+  onchange?: (value: string) => void;
+  grow?: boolean;
+  size?: 'sm' | 'md';
+  shape?: Shape;
+  iconOnly?: boolean;
+  disabled?: boolean;
+  class?: string;
+  tooltip?: string;
+}
+
+export interface ToggleRowProps {
+  checked?: boolean;
+  label: string;
+  hint?: string | null;
+  disabled?: boolean;
+  onchange?: (() => void) | undefined;
+  class?: string;
+  tooltip?: string;
+}
+
+export interface CardProps {
+  href?: string;
+  onclick?: (e: MouseEvent) => void;
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  title?: string;
+  description?: string;
+  actions?: Snippet;
+  footer?: Snippet;
+  flush?: boolean;
+  fill?: boolean;
+  size?: 'sm' | 'md';
+  tone?: 'default' | 'danger';
+  class?: string;
+  children?: Snippet;
+}
+
+export interface BadgeProps {
+  tone?: Tone | 'accent';
+  size?: 'sm' | 'md';
+  tooltip?: string;
+  class?: string;
+  children: Snippet;
+}
+
+export interface StatusBadgeProps {
+  meta: StatusMeta;
+  variant?: 'subtle' | 'plain' | 'solid';
+  tone?: 'deploy';
+  steps?: DotStep[];
+  tooltip?: string;
+  class?: string;
+}
+
+export interface StatusDotProps {
+  meta: StatusMeta;
+  size?: number;
+  tone?: 'deploy';
+  steps?: DotStep[];
+  orbit?: number;
+  label?: string;
+  tooltip?: string;
+  class?: string;
+}
+
+export interface AlertProps {
+  tone?: 'error' | 'warning' | 'info' | 'success';
+  title?: string;
+  icon?: Snippet;
+  actions?: Snippet;
+  children?: Snippet;
+  dismissible?: boolean;
+  ondismiss?: () => void;
+  class?: string;
+}
+
+export interface TabItem<T extends string = string> {
+  id: T;
+  label: string;
+  icon?: IconComponent;
+  count?: number;
+  href?: string;
+  badge?: string | number;
+  disabled?: boolean;
+  tooltip?: string;
+}
+
+export interface TabsProps<T extends string = string> {
+  tabs: readonly TabItem<T>[];
+  value?: T;
+  label?: string;
+  onchange?: (value: T) => void;
+  variant?: 'pill' | 'underline' | 'toolbar';
+  icons?: boolean;
+  tab?: Snippet<[TabItem<T>, boolean]>;
+  class?: string;
+}
+
+export interface MenuProps {
+  placement?: Placement;
+  open?: boolean;
+  sameWidth?: boolean;
+  size?: 'md' | 'lg';
+  width?: number;
+  inside?: (target: Element | Window | Document) => boolean;
+  trigger: Snippet<[Record<string, unknown>, boolean]>;
+  children: Snippet;
+  label?: string;
+  class?: string;
+}
+
+export interface MenuItemProps {
+  onclick?: (e: MouseEvent) => void;
+  href?: string;
+  danger?: boolean;
+  disabled?: boolean;
+  icon?: IconComponent;
+  shortcut?: string;
+  trailing?: Snippet;
+  checked?: boolean;
+  leading?: Snippet;
+  plain?: boolean;
+  keepOpen?: boolean;
+  description?: string;
+  wrap?: boolean;
+  children?: Snippet;
+  tooltip?: string;
+  [key: string]: unknown;
+}
+
+export interface DropdownOption {
+  value: string;
+  label: string;
+  description?: string;
+  mono?: boolean;
+  icon?: IconComponent;
+  disabled?: boolean;
+}
+
+export interface DropdownProps {
+  value?: string;
+  options: DropdownOption[];
+  placeholder?: string;
+  id?: string;
+  disabled?: boolean;
+  placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
+  onchange?: (value: string) => void;
+  icon?: Snippet<[string]>;
+  trigger?: Snippet<[Record<string, unknown>, boolean, DropdownOption | null]>;
+  size?: Size;
+  shape?: Shape;
+  loading?: boolean;
+  mono?: boolean;
+  ariaLabel?: string;
+  ariaLabelledby?: string;
+  tooltip?: string;
+  class?: string;
+}
+
+export interface DialogProps {
+  open?: boolean;
+  title?: string;
+  description?: string;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  align?: 'content' | 'viewport';
+  closable?: boolean;
+  dismissable?: boolean;
+  onclose?: () => void;
+  labelledby?: string;
+  header?: Snippet;
+  children: Snippet;
+  footer?: Snippet;
+  class?: string;
+}
+
+export interface SheetProps {
+  open?: boolean;
+  title?: string;
+  description?: string;
+  size?: Size;
+  side?: 'right' | 'left' | 'bottom';
+  dismissable?: boolean;
+  onclose?: () => void;
+  header?: Snippet;
+  children: Snippet;
+  footer?: Snippet;
+  class?: string;
+}
+
+export interface PopoverProps {
+  placement?: Placement;
+  open?: boolean;
+  sameWidth?: boolean;
+  class?: string;
+  trigger: Snippet<[Record<string, unknown>, boolean]>;
+  children: Snippet<[{ close: () => void }]>;
+  label?: string;
+  [key: string]: unknown;
+}
+
+export interface TooltipProps {
+  text: string;
+  placement?: Placement;
+  shortcut?: string;
+  delay?: number;
+  children: Snippet;
+}
+
+export type ToastColor = 'success' | 'error' | 'warning' | 'info' | 'loading';
+
+export type ToastPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
+
+export interface ToastProps {
+  id?: string;
+  title: string;
+  description?: string;
+  color: ToastColor;
+  duration?: number;
+  position?: ToastPosition;
+  action?: { label: string; onClick: () => void };
+  exiting?: boolean;
+  version?: number;
+}
+
+export interface TableColumn<T = unknown> {
+  id: string;
+  label?: string;
+  width?: string;
+  align?: 'start' | 'end';
+  numeric?: boolean;
+  sortable?: boolean;
+  sortValue?: (item: T) => string | number | null | undefined;
+}
+
+export interface TableSort {
+  id: string;
+  dir: 'asc' | 'desc';
+}
+
+export interface TableProps<T = unknown> {
+  columns: TableColumn<T>[];
+  rows: T[];
+  cell?: Snippet<[T, TableColumn<T>, number]>;
+  row?: Snippet<[T, number]>;
+  rowKey?: (item: T, i: number) => unknown;
+  rowHref?: (item: T) => string;
+  onRowClick?: (item: T) => void;
+  rowActive?: (item: T) => boolean;
+  rowLabel?: (item: T) => string;
+  rowSelected?: (item: T) => boolean;
+  onRowContextMenu?: (item: T, event: MouseEvent) => void;
+  sort?: TableSort | null;
+  onsort?: (sort: TableSort | null) => void;
+  empty?: Snippet;
+  emptyText?: string;
+  maxHeight?: string;
+  dense?: boolean;
+  compact?: boolean;
+  inset?: boolean;
+  label?: string;
+  class?: string;
+}
+
+export interface EmptyStateProps {
+  title: string;
+  description?: string;
+  icon?: Snippet;
+  children?: Snippet;
+  class?: string;
+}
+
+export interface SkeletonProps {
+  width?: string;
+  height?: string;
+  rounded?: string;
+  class?: string;
+}
+
+export interface SpinnerProps {
+  size?: number;
+  label?: string;
+  class?: string;
+}
+
+export interface AvatarUser {
+  id?: string | null;
+  imageUrl?: string | null;
+  username?: string | null;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  name?: string | null;
+}
+
+export interface AvatarProps {
+  user?: AvatarUser | null;
+  seed?: string;
+  mood?: string;
+  alive?: boolean | 'always';
+  eyes?: (node: Element) => void | (() => void);
+  size?: number;
+  alt?: string;
+  class?: string;
+  style?: string;
+  loading?: 'eager' | 'lazy';
+}
+
+export interface KbdProps {
+  keys: string | string[];
+  class?: string;
+}
+
+export interface PageHeaderProps {
+  back?: { label: string; href?: string; onclick?: () => void };
+  icon?: Snippet;
+  title: string;
+  mono?: boolean;
+  status?: StatusMeta;
+  meta?: Snippet;
+  actions?: Snippet;
+  children?: Snippet;
+  class?: string;
+}
+
+export interface SidebarItem {
+  label: string;
+  href: string;
+  icon?: IconComponent;
+  active?: boolean;
+  status?: StatusMeta;
+  count?: number;
+}
+
+export interface SidebarSection {
+  label?: string;
+  items: SidebarItem[];
+  tiles?: boolean;
+}
+
+export interface SidebarProps {
+  org: { name: string; plan?: string; avatar?: string | null };
+  user: { handle: string; avatar?: string | null };
+  sections?: SidebarSection[];
+  onSearch?: () => void;
+  liquid?: boolean;
+  collapsed?: boolean;
+  onToggle?: () => void;
+  orgMenu?: Snippet;
+  userMenu?: Snippet;
+  userAvatar?: Snippet;
+  userBadge?: number;
+  children?: Snippet;
+  label?: string;
+  class?: string;
+}
+
+export interface NavItemProps {
+  label: string;
+  href?: string;
+  onclick?: (e: MouseEvent) => void;
+  icon?: IconComponent;
+  active?: boolean;
+  tone?: 'default' | 'danger';
+  count?: number;
+  countTone?: 'default' | 'danger';
+  leading?: Snippet;
+  trailing?: Snippet;
+  liquid?: boolean;
+  tooltip?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+export interface MetricProps {
+  label: string;
+  value: string | number;
+  unit?: string;
+  detail?: string;
+  tone?: 'neutral' | 'success' | 'warning' | 'error';
+  chart?: Snippet;
+  roll?: boolean;
+  stretch?: boolean;
+  size?: 'sm' | 'md';
+  tooltip?: string;
+  class?: string;
+}
+
+export interface ProgressProps {
+  value?: number | null;
+  max?: number;
+  size?: Size;
+  tone?: 'accent' | 'neutral' | 'success' | 'warning' | 'error';
+  label?: string;
+  labelHidden?: boolean;
+  showValue?: boolean;
+  detail?: string;
+  delay?: number;
+  class?: string;
+}
+
+export interface CommandItem {
+  id: string;
+  label: string;
+  icon?: IconComponent;
+  hint?: string;
+  shortcut?: string[];
+}
+
+export interface CommandGroup {
+  label: string;
+  items: CommandItem[];
+}
+
+export interface PaletteItem {
+  id: string;
+  label: string;
+  sublabel?: string;
+  kind: 'project' | 'deployment' | 'database' | 'job';
+  icon?: string | null;
+  project?: string;
+  projectIcon?: string | null;
+  status?: StatusMeta;
+  href: string;
+  url?: string;
+}
+
+export interface PaletteAction {
+  id: string;
+  label: string;
+  hint?: string;
+  icon: IconComponent;
+  keywords?: string[];
+  shortcut?: string;
+  run: () => void;
+}
+
+export interface CommandPaletteProps {
+  open?: boolean;
+  origin?: () => Element | null | undefined;
+  items?: PaletteItem[];
+  actions?: PaletteAction[];
+  groups?: CommandGroup[];
+  query?: string;
+  onSelect?: (item: PaletteItem) => void;
+  onselect?: (id: string) => void;
+  placeholder?: string;
+  label?: string;
+}
+
+export interface ComponentContracts {
+  Button: ButtonProps;
+  IconButton: IconButtonProps;
+  Input: InputProps;
+  Textarea: TextareaProps;
+  Select: SelectProps;
+  Checkbox: CheckboxProps;
+  Switch: SwitchProps;
+  Radio: RadioProps;
+  Field: FieldProps;
+  SegmentedControl: SegmentedControlProps;
+  ToggleRow: ToggleRowProps;
+  Card: CardProps;
+  Badge: BadgeProps;
+  StatusBadge: StatusBadgeProps;
+  StatusDot: StatusDotProps;
+  Alert: AlertProps;
+  Tabs: TabsProps;
+  Menu: MenuProps;
+  MenuItem: MenuItemProps;
+  Dropdown: DropdownProps;
+  Dialog: DialogProps;
+  Sheet: SheetProps;
+  Popover: PopoverProps;
+  Tooltip: TooltipProps;
+  Toast: ToastProps;
+  Table: TableProps;
+  EmptyState: EmptyStateProps;
+  Skeleton: SkeletonProps;
+  Spinner: SpinnerProps;
+  Avatar: AvatarProps;
+  Kbd: KbdProps;
+  PageHeader: PageHeaderProps;
+  Sidebar: SidebarProps;
+  NavItem: NavItemProps;
+  Metric: MetricProps;
+  Progress: ProgressProps;
+  CommandPalette: CommandPaletteProps;
+}
+
+export type ComponentName = keyof ComponentContracts;

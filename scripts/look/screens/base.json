@@ -1,0 +1,6 @@
+{
+  "screens": [
+    { "name": "dashboard", "path": "/ysws" },
+    { "name": "login", "path": "/", "signedIn": false }
+  ]
+}
