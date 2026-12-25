@@ -1,0 +1,404 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { contrastOver } from '../src/tokens/color';
+import type { Scheme } from '../src/tokens/spec';
+import { SPRINGS, exitSpec, sampleSpring, type SpringSpec } from '../src/tokens/springs';
+import { DEFAULT_THEME, resolveTheme, themeVars } from '../src/tokens/theme';
+import { parseRules, readToken, resolve, scopeVars } from './css';
+
+type Vars = Record<string, string>;
+
+const SCHEMES: Scheme[] = ['light', 'dark'];
+const GROUNDS = [
+  '--bg-app',
+  '--bg-surface',
+  '--bg-raised',
+  '--bg-sunken',
+  '--bg-hover',
+  '--bg-active'
+];
+const RESTING = GROUNDS.slice(0, 3);
+const STATUSES = ['success', 'warning', 'error', 'info', 'neutral'];
+const HUES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+const REDUCED_MEDIA = '@media (prefers-reduced-motion: reduce)';
+
+function splitReduced(css: string): { base: string; reduced: string } {
+  let base = css;
+  let reduced = '';
+  for (let at = base.indexOf(REDUCED_MEDIA); at >= 0; at = base.indexOf(REDUCED_MEDIA)) {
+    const open = base.indexOf('{', at);
+    let end = open + 1;
+    for (let depth = 1; depth > 0; end++) {
+      if (base[end] === '{') depth++;
+      if (base[end] === '}') depth--;
+    }
+    reduced += base.slice(open + 1, end - 1);
+    base = base.slice(0, at) + base.slice(end);
+  }
+  return { base, reduced };
+}
+
+const files = ['semantic.css', 'springs.css'].map((file) => splitReduced(readToken(file)));
+const base = files.flatMap((file) => parseRules(file.base));
+const reducedMedia = scopeVars(
+  files.flatMap((file) => parseRules(file.reduced)),
+  ':root'
+);
+const reducedClass = scopeVars(base, 'html.motion-reduce');
+const root = scopeVars(base, ':root');
+
+function vars(
+  scheme: Scheme,
+  { hue, highContrast }: { hue?: number; highContrast?: boolean } = {}
+) {
+  const theme = hue === undefined ? DEFAULT_THEME : resolveTheme({ accent: { hue } });
+  const out: Vars = { ...root, ...themeVars(theme, 'light') };
+  if (highContrast) Object.assign(out, scopeVars(base, 'html.contrast-high'));
+  if (scheme === 'light') return out;
+  Object.assign(out, scopeVars(base, ':root.dark'), themeVars(theme, 'dark'));
+  if (highContrast) {
+    Object.assign(
+      out,
+      scopeVars(base, 'html.contrast-high'),
+      scopeVars(base, 'html.dark.contrast-high')
+    );
+  }
+  return out;
+}
+
+function paint(name: string, all: Vars): { hex: string; alpha: number } {
+  const value = resolve(`var(${name})`, all);
+  if (value === 'oklch(1 0 0)') return { hex: '#ffffff', alpha: 1 };
+  const mix = value.match(/^color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, transparent\)$/);
+  if (mix) return { hex: mix[1], alpha: Number(mix[2]) / 100 };
+  expect(value, name).toMatch(/^#[0-9a-f]{6}$/);
+  return { hex: value, alpha: 1 };
+}
+
+function low(names: string[], grounds: string[], target: number, all: Vars, label: string) {
+  return names.flatMap((name) =>
+    grounds.flatMap((ground) => {
+      const { hex, alpha } = paint(name, all);
+      const ratio = contrastOver(hex, paint(ground, all).hex, alpha);
+      return ratio < target ? [`${name} on ${ground} (${label}): ${ratio.toFixed(2)}`] : [];
+    })
+  );
+}
+
+function px(name: string, all: Vars = root): number {
+  const value = resolve(`var(${name})`, all);
+  const match = value.match(/^(?:calc\()?([\d.]+)(rem|px)(?: \* ([\d.]+)\))?$/);
+  expect(match, `${name}: ${value}`).not.toBeNull();
+  return Number(match![1]) * (match![2] === 'rem' ? 16 : 1) * Number(match![3] ?? 1);
+}
+
+function ms(value: string | undefined): number | null {
+  const match = value?.match(/^(?:calc\()?([\d.]+)ms(?: \* var\(--tempo\)\))?$/);
+  return match ? Number(match[1]) : null;
+}
+
+function token(name: string): number {
+  const value = ms(root[name]);
+  expect(value, name).not.toBeNull();
+  return value!;
+}
+
+function visible(spec: SpringSpec, scale = 1): number {
+  const step = 1;
+  const { points } = sampleSpring(spec, step, scale);
+  return (points.findLastIndex((x) => Math.abs(x - 1) > 0.05) + 1) * step;
+}
+
+function overshoot(spec: SpringSpec): number {
+  return Math.max(...sampleSpring(spec, 1, 1).points) - 1;
+}
+
+function expectBetween(values: Record<string, number>, min: number, max: number) {
+  const out = Object.entries(values).filter(([, value]) => value < min || value > max);
+  expect(Object.fromEntries(out)).toEqual({});
+}
+
+describe('color rules', () => {
+  it('R-COLOR-1: text has 4.5:1 on every ground', () => {
+    const names = ['--text-default', '--text-muted', '--text-faint', '--text-link'];
+    expect(SCHEMES.flatMap((scheme) => low(names, GROUNDS, 4.5, vars(scheme), scheme))).toEqual([]);
+  });
+
+  it('R-COLOR-2: status text has 4.5:1 on its tint and the resting grounds', () => {
+    expect(
+      SCHEMES.flatMap((scheme) =>
+        STATUSES.flatMap((kind) =>
+          low([`--status-${kind}`], [`--status-${kind}-bg`, ...RESTING], 4.5, vars(scheme), scheme)
+        )
+      )
+    ).toEqual([]);
+  });
+
+  it('R-COLOR-3: status fills have 3:1 on the resting grounds, except amber', () => {
+    const names = STATUSES.filter((kind) => kind !== 'warning').map(
+      (kind) => `--status-${kind}-solid`
+    );
+    expect(SCHEMES.flatMap((scheme) => low(names, RESTING, 3, vars(scheme), scheme))).toEqual([]);
+  });
+
+  it('R-COLOR-4: white text has 4.5:1 on the solid fills', () => {
+    const fills = ['accent', 'red', 'amber', 'green', 'blue'].flatMap((hue) => [
+      `--${hue}-solid`,
+      `--${hue}-solid-hover`
+    ]);
+    expect(
+      SCHEMES.flatMap((scheme) => low(['--on-solid'], fills, 4.5, vars(scheme), scheme))
+    ).toEqual([]);
+  });
+
+  it('R-COLOR-5: strong borders have 3:1 with high contrast on', () => {
+    expect(
+      SCHEMES.flatMap((scheme) =>
+        low(['--border-strong'], GROUNDS, 3, vars(scheme, { highContrast: true }), scheme)
+      )
+    ).toEqual([]);
+  });
+
+  it('R-COLOR-7: neutral text steps get stronger in order', () => {
+    for (const scheme of SCHEMES) {
+      const all = vars(scheme);
+      const steps = ['--neutral-7', '--neutral-8', '--neutral-9', '--neutral-10'].map((name) =>
+        contrastOver(paint(name, all).hex, paint('--bg-app', all).hex)
+      );
+      expect(steps, scheme).toEqual([...steps].sort((a, b) => a - b));
+      expect(new Set(steps).size, scheme).toBe(steps.length);
+    }
+  });
+});
+
+describe('focus rules', () => {
+  it('R-FOCUS-1: the ring is 2px wide at a 2px offset', () => {
+    expect(px('--focus-ring-width')).toBe(2);
+    expect(px('--focus-ring-offset')).toBe(2);
+  });
+
+  it('R-FOCUS-2: the ring has 3:1 on every ground for any accent', () => {
+    const names = ['--focus-ring', '--focus-ring-color'];
+    expect(
+      SCHEMES.flatMap((scheme) =>
+        [undefined, ...HUES].flatMap((hue) =>
+          low(names, GROUNDS, 3, vars(scheme, { hue }), `${scheme}, hue ${hue ?? 'default'}`)
+        )
+      )
+    ).toEqual([]);
+  });
+});
+
+describe('size rules', () => {
+  const sizes = [
+    ['--control-sm', '--radius-control-sm'],
+    ['--control-md', '--radius-control'],
+    ['--control-lg', '--radius-control-lg']
+  ];
+
+  it('R-SIZE-1: controls are 28, 32 and 40px high', () => {
+    expect(sizes.map(([height]) => px(height))).toEqual([28, 32, 40]);
+  });
+
+  it('R-RADIUS-1: radius strictly grows with size', () => {
+    const ladder = [
+      '--radius-floor',
+      '--radius-control-sm',
+      '--radius-control',
+      '--radius-control-lg',
+      '--radius-card',
+      '--radius-panel',
+      '--radius-widget',
+      '--radius-sheet'
+    ].map((name) => px(name));
+    expect(ladder).toEqual([...new Set(ladder)].sort((a, b) => a - b));
+  });
+
+  it('R-RADIUS-3: a control radius is less than half its height', () => {
+    for (const [height, radius] of sizes) expect(px(radius)).toBeLessThan(px(height) / 2);
+  });
+});
+
+describe('type rules', () => {
+  const steps = {
+    display: 32,
+    'title-1': 24,
+    'title-2': 20,
+    'title-3': 17,
+    headline: 15,
+    body: 14,
+    callout: 13,
+    caption: 12,
+    micro: 11
+  };
+  const names = Object.keys(steps);
+
+  it('R-TYPE-1: the steps are fixed', () => {
+    expect(Object.fromEntries(names.map((name) => [name, px(`--text-${name}`)]))).toEqual(steps);
+  });
+
+  it('R-TYPE-2: no step is under 11px', () => {
+    const sizes = Object.keys(root).filter(
+      (name) => name.startsWith('--text-') && root[name].endsWith('rem')
+    );
+    expect(sizes.length).toBeGreaterThanOrEqual(names.length);
+    for (const name of sizes) expect(px(name), name).toBeGreaterThanOrEqual(11);
+  });
+
+  it('R-TYPE-3: line height fits the size', () => {
+    const out = names.flatMap((name) => {
+      const size = px(`--text-${name}`);
+      const ratio = px(`--lh-${name}`) / size;
+      const [min, max] = size <= 15 ? [1.33, 1.5] : [1.2, 1.35];
+      return ratio < min || ratio > max ? [`${name}: ${ratio.toFixed(2)}`] : [];
+    });
+    expect(out).toEqual([]);
+  });
+
+  it('R-TYPE-4: the Tailwind steps match the tokens', () => {
+    const theme = readToken('theme.css');
+    for (const name of names) {
+      expect(theme).toContain(`--text-${name}: ${root[`--text-${name}`]};`);
+      expect(theme).toContain(`--text-${name}--line-height: ${root[`--lh-${name}`]};`);
+    }
+  });
+});
+
+describe('spacing rules', () => {
+  it('R-SPACE-1: spacing steps are multiples of 4px', () => {
+    const steps = Object.keys(root).filter((name) => /^--space-\d+$/.test(name));
+    expect(steps.length).toBeGreaterThan(0);
+    for (const name of steps) expect(px(name) % 4, name).toBe(0);
+  });
+});
+
+describe('motion rules', () => {
+  const PACE_MAX = 1.6;
+
+  it('R-MOTION-1: feedback takes at most 160ms', () => {
+    expectBetween(
+      {
+        press: visible(SPRINGS.press),
+        '--dur-fast': token('--dur-fast'),
+        '--fade-in': token('--fade-in'),
+        '--fade-out': token('--fade-out')
+      },
+      50,
+      160
+    );
+  });
+
+  it('R-MOTION-2: small moves take 120 to 250ms', () => {
+    const { settle, pop, snap, morph, glide } = SPRINGS;
+    expectBetween(
+      {
+        settle: visible(settle),
+        pop: visible(pop),
+        snap: visible(snap),
+        morph: visible(morph),
+        glide: visible(glide),
+        '--dur-base': token('--dur-base')
+      },
+      120,
+      250
+    );
+  });
+
+  it('R-MOTION-3: panels take 180 to 320ms', () => {
+    expectBetween(
+      {
+        glide: visible(SPRINGS.glide),
+        'glide, longest': visible(SPRINGS.glide, PACE_MAX),
+        '--fade-long': token('--fade-long')
+      },
+      180,
+      320
+    );
+  });
+
+  it('R-MOTION-4: nothing takes more than 500ms', () => {
+    expectBetween(
+      Object.fromEntries(Object.entries(SPRINGS).map(([name, spec]) => [name, visible(spec)])),
+      0,
+      500
+    );
+  });
+
+  it('R-MOTION-5: leaving is faster than entering', () => {
+    const slow = Object.entries(SPRINGS).flatMap(([name, spec]) => [
+      ...(visible(exitSpec(spec)) < visible(spec) ? [] : [`${name} to the eye`]),
+      ...(token(`--spring-${name}-exit-duration`) < token(`--spring-${name}-duration`)
+        ? []
+        : [`--spring-${name}`])
+    ]);
+    if (token('--fade-out') >= token('--fade-in')) slow.push('--fade-out');
+    expect(slow).toEqual([]);
+  });
+
+  it('R-MOTION-6: springs barely overshoot, and exits never do', () => {
+    for (const [name, spec] of Object.entries(SPRINGS)) {
+      expect(overshoot(spec), name).toBeLessThanOrEqual(name === 'bouncy' ? 0.1 : 0.02);
+      expect(overshoot(exitSpec(spec)), `${name} exit`).toBeLessThanOrEqual(0.001);
+    }
+  });
+});
+
+describe('reduced motion rules', () => {
+  const durations = Object.keys(root).filter((name) => ms(root[name]) !== null);
+  const scopes = { class: reducedClass, media: reducedMedia };
+
+  it('R-REDUCED-1: every duration has a reduced value', () => {
+    for (const name of ['--dur-fast', '--fade-in', '--spring-snap-duration']) {
+      expect(durations).toContain(name);
+    }
+    for (const [scope, reduced] of Object.entries(scopes)) {
+      expect(
+        durations.filter((name) => ms(reduced[name]) === null),
+        scope
+      ).toEqual([]);
+    }
+  });
+
+  it('R-REDUCED-2: reduced durations are short and never longer than the full ones', () => {
+    for (const [scope, reduced] of Object.entries(scopes)) {
+      const long = durations.filter((name) => {
+        const value = ms(reduced[name]);
+        return value !== null && value > Math.min(150, token(name));
+      });
+      expect(long, scope).toEqual([]);
+    }
+  });
+
+  it('R-REDUCED-3: reduced springs use a plain ease', () => {
+    for (const reduced of Object.values(scopes)) {
+      for (const name of Object.keys(SPRINGS)) {
+        expect(reduced[`--spring-${name}`]).toBe('ease');
+        expect(reduced[`--spring-${name}-exit`]).toBe('ease');
+      }
+    }
+  });
+});
+
+describe('docs/rules.md', () => {
+  const here = import.meta.dirname;
+  const doc = readFileSync(join(here, '..', 'docs', 'rules.md'), 'utf8');
+  const ids = [...doc.matchAll(/^- \*\*(R-[A-Z]+-\d+)\*\*( \[tested\])?/gm)];
+
+  it('gives every rule its own ID', () => {
+    const all = ids.map((match) => match[1]);
+    expect(all.length).toBeGreaterThan(0);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('marks exactly the rules this file tests', () => {
+    const source = readFileSync(join(here, 'rules.test.ts'), 'utf8');
+    const tested = [...source.matchAll(/it\('(R-[A-Z]+-\d+):/g)].map((match) => match[1]);
+    expect(
+      ids
+        .filter((match) => match[2])
+        .map((match) => match[1])
+        .sort()
+    ).toEqual(tested.sort());
+  });
+});

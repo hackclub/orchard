@@ -28,8 +28,8 @@
   --accent: var(--accent-7);
   --accent-hover: var(--accent-8);
   --accent-subtle: var(--accent-2);
-  --focus-ring: color-mix(in oklab, var(--accent-7) 24%, transparent);
-  --focus-ring-color: var(--accent-7);
+  --focus-ring: color-mix(in oklab, var(--accent-9) 80%, transparent);
+  --focus-ring-color: var(--accent-9);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
@@ -87,7 +87,12 @@
     0 32px 64px rgb(0 0 0 / 0.14);
 
   --radius-scale: 1;
+  --control-sm: 1.75rem;
+  --control-md: 2rem;
+  --control-lg: 2.5rem;
+  --radius-control-sm: calc(0.5rem * var(--radius-scale));
   --radius-control: calc(0.625rem * var(--radius-scale));
+  --radius-control-lg: calc(0.75rem * var(--radius-scale));
   --radius-card: calc(0.875rem * var(--radius-scale));
   --radius-panel: calc(1.125rem * var(--radius-scale));
   --radius-widget: calc(1.375rem * var(--radius-scale));
@@ -234,7 +239,7 @@
   --text-caption: 0.75rem;
   --text-micro: 0.6875rem;
 
-  --lh-display: 2.375rem;
+  --lh-display: 2.5rem;
   --lh-title-1: 1.875rem;
   --lh-title-2: 1.625rem;
   --lh-title-3: 1.375rem;
@@ -243,7 +248,7 @@
   --lh-callout: 1.125rem;
   --lh-footnote: 1.125rem;
   --lh-caption: 1rem;
-  --lh-micro: 0.875rem;
+  --lh-micro: 1rem;
 
   --track-title: -0.012em;
   --track-headline: -0.012em;
@@ -294,12 +299,12 @@ html.contrast-high {
   --surface-border: #9a7c7e !important;
   --dropdown-border: #9a7c7e !important;
   --surface-muted: #645254 !important;
-  --border-strong: var(--neutral-7);
+  --border-strong: var(--neutral-8);
 }
 
 html.dark.contrast-high {
   --border-default: var(--neutral-6);
-  --border-strong: var(--neutral-7);
+  --border-strong: var(--neutral-8);
   --surface-border: #80696b !important;
   --dropdown-border: #80696b !important;
   --surface-muted: #efdddf !important;
@@ -445,6 +450,9 @@ html.motion-reduce *::after {
 
 html.motion-reduce {
   --skullet-animation: none;
+  --dur-fast: 0.01ms;
+  --dur-base: 0.01ms;
+  --font-wave-stride: 0ms;
 }
 
 html.motion-off *,
@@ -516,5 +524,6 @@ html[data-overlay] main *::after {
   :root {
     --dur-fast: 0.01ms;
     --dur-base: 0.01ms;
+    --font-wave-stride: 0ms;
   }
 }
