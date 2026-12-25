@@ -1,0 +1,153 @@
+<script lang="ts">
+  import { Badge, Card } from '@orchardlabs/ui';
+  import { ComponentDoc } from '$lib';
+
+  const usage = `<script>
+  import { Card } from '@orchardlabs/ui';
+${'</'}script>
+
+<Card title="Domains" description="Where this app answers.">
+  {#snippet actions()}<a href="/domains/new">Add domain</a>{/snippet}
+  <p>shop.example.com</p>
+  {#snippet footer()}<span>Checked 2 minutes ago</span>{/snippet}
+</Card>
+
+<Card href="/projects/storefront">Storefront</Card>`;
+
+  const props = [
+    { name: 'title', type: 'string', description: 'Heading in the header.' },
+    { name: 'description', type: 'string', description: 'One quiet line under the title.' },
+    { name: 'actions', type: 'Snippet', description: 'Controls at the end of the header.' },
+    { name: 'footer', type: 'Snippet', description: 'Row under the body, on a sunken fill.' },
+    { name: 'href', type: 'string', description: 'Makes the whole card a link.' },
+    {
+      name: 'onclick',
+      type: '(e: MouseEvent) => void',
+      description: 'Makes the whole card a button, or runs with the link.'
+    },
+    {
+      name: 'padding',
+      type: "'none' | 'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: 'Inner space of a card without header or footer.'
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md'",
+      default: "'md'",
+      description: 'Density of the header and body.'
+    },
+    {
+      name: 'tone',
+      type: "'default' | 'danger'",
+      default: "'default'",
+      description: 'Danger marks destructive settings.'
+    },
+    {
+      name: 'flush',
+      type: 'boolean',
+      default: 'false',
+      description: 'Body runs edge to edge, for lists and tables.'
+    },
+    {
+      name: 'fill',
+      type: 'boolean',
+      default: 'false',
+      description: 'Takes the height left in a flex column and scrolls inside.'
+    }
+  ];
+
+  const long =
+    'storefront-production-eu-west-1-with-a-name-nobody-shortened-before-the-first-release';
+  let opened = $state(0);
+</script>
+
+<ComponentDoc
+  title="Card"
+  description="A surface for one thing. The whole card can be a link or a button."
+  {usage}
+  {props}
+>
+  <div class="grid gap-8">
+    <section class="grid gap-3" aria-labelledby="card-slots">
+      <h2 id="card-slots" class="text-headline text-fg">Header, body and footer</h2>
+      <div class="grid items-start gap-4 lg:grid-cols-2">
+        <Card title="Domains" description="Where this app answers.">
+          {#snippet actions()}<Badge tone="success">2 live</Badge>{/snippet}
+          <ul class="grid gap-2 text-body text-fg">
+            <li>shop.example.com</li>
+            <li>www.shop.example.com</li>
+          </ul>
+          {#snippet footer()}
+            <span class="text-callout text-muted">Checked 2 minutes ago</span>
+          {/snippet}
+        </Card>
+        <Card title={long} description="A long name wraps and the badge keeps its place.">
+          {#snippet actions()}<Badge>Draft</Badge>{/snippet}
+          <p class="text-body text-muted">{long}</p>
+        </Card>
+        <Card size="sm" title="Small" description="Tighter space for dense pages.">
+          <p class="text-callout text-muted">12 rows imported</p>
+        </Card>
+        <Card
+          tone="danger"
+          title="Delete database"
+          description="Removes the database and its backups."
+        >
+          <p class="text-body text-muted">orders-primary, 4.2 GB</p>
+        </Card>
+        <Card flush title="Flush body">
+          <ul class="text-body text-fg">
+            {#each ['web', 'worker', 'scheduler'] as name (name)}
+              <li class="border-t border-edge px-4 py-2">{name}</li>
+            {/each}
+          </ul>
+        </Card>
+        <div class="flex h-48 flex-col">
+          <Card fill title="Fill">
+            <ul class="grid gap-2 text-body text-muted">
+              {#each Array.from({ length: 12 }, (_, i) => i + 1) as n (n)}
+                <li>Release {n}</li>
+              {/each}
+            </ul>
+          </Card>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid gap-3" aria-labelledby="card-interactive">
+      <h2 id="card-interactive" class="text-headline text-fg">Interactive</h2>
+      <div class="grid items-start gap-4 lg:grid-cols-2" data-testid="interactive-cards">
+        <Card href="/components/content/badge">
+          <span class="block text-headline text-fg">Badge</span>
+          <span class="mt-1 block text-callout text-muted">Opens the Badge page</span>
+        </Card>
+        <Card onclick={() => (opened += 1)}>
+          <span class="block text-headline text-fg">Button card</span>
+          <span class="mt-1 block text-callout text-muted" aria-live="polite">
+            Pressed {opened}
+            {opened === 1 ? 'time' : 'times'}
+          </span>
+        </Card>
+        <Card href="/components/content/metric" title="Metric" description="Opens the Metric page">
+          {#snippet actions()}
+            <a
+              class="inline-flex h-7 items-center rounded-full border border-edge px-3 text-callout text-fg hover:bg-hover"
+              href="/components/content/progress">Progress</a
+            >
+          {/snippet}
+          <p class="text-body text-muted">The header link stays separate.</p>
+        </Card>
+      </div>
+    </section>
+
+    <section class="grid gap-3" aria-labelledby="card-padding">
+      <h2 id="card-padding" class="text-headline text-fg">Padding</h2>
+      <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {#each ['none', 'sm', 'md', 'lg'] as const as padding (padding)}
+          <Card {padding}><span class="text-body text-fg">{padding}</span></Card>
+        {/each}
+      </div>
+    </section>
+  </div>
+</ComponentDoc>

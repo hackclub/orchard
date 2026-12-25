@@ -1,0 +1,103 @@
+<script lang="ts">
+  import { StatusDot, statusMeta, type DotStep, type StatusKind } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+
+  const usage = `<script>
+  import { StatusDot, resourceStatus } from '@orchardlabs/ui';
+${'</'}script>
+
+<StatusDot meta={resourceStatus('running')} label="Running" />`;
+
+  const props = [
+    {
+      name: 'meta',
+      type: 'StatusMeta',
+      description: 'Kind picks the colour. The ring turns only while pulse is true.'
+    },
+    { name: 'size', type: 'number', default: '8', description: 'Diameter in pixels.' },
+    { name: 'tone', type: "'deploy'", description: 'Violet, for a rollout in progress.' },
+    {
+      name: 'steps',
+      type: "('done' | 'active' | 'failed' | 'pending')[]",
+      description: 'Draws the steps of a run as a gauge.'
+    },
+    { name: 'orbit', type: 'number', default: '2.25 x size', description: 'Ring diameter.' },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Name for screen readers. Leave out when text sits beside the dot.'
+    },
+    { name: 'tooltip', type: 'string', description: 'Shown on hover.' }
+  ];
+
+  const kinds: StatusKind[] = ['success', 'warning', 'error', 'info', 'neutral'];
+  const steps: DotStep[] = ['done', 'done', 'active', 'pending'];
+  const failed: DotStep[] = ['done', 'failed', 'pending', 'pending'];
+  let running = $state(false);
+  const meta = $derived(
+    running ? statusMeta('progress', 'Building', true) : statusMeta('success', 'Ready')
+  );
+</script>
+
+<ComponentDoc
+  title="Status Dot"
+  description="State at a glance, next to a name. Still unless something is running."
+  {usage}
+  {props}
+>
+  <StateGrid>
+    {#each kinds as kind (kind)}
+      <State label={kind}><StatusDot meta={statusMeta(kind, kind)} label={kind} /></State>
+    {/each}
+    <State label="progress, running">
+      <div class="flex px-2">
+        <StatusDot meta={statusMeta('progress', 'Building', true)} label="Building" />
+      </div>
+    </State>
+    <State label="deploy tone, running">
+      <div class="flex px-2">
+        <StatusDot
+          meta={statusMeta('progress', 'Deploying', true)}
+          tone="deploy"
+          label="Deploying"
+        />
+      </div>
+    </State>
+    <State label="steps">
+      <div class="flex gap-8 px-3">
+        <StatusDot
+          meta={statusMeta('progress', 'Building', true)}
+          size={12}
+          {steps}
+          label="Step 3 of 4"
+        />
+        <StatusDot
+          meta={statusMeta('error', 'Failed')}
+          size={12}
+          steps={failed}
+          label="Step 2 failed"
+        />
+      </div>
+    </State>
+    <State label="sizes">
+      <div class="flex items-center gap-4">
+        {#each [6, 8, 12, 16] as size (size)}
+          <StatusDot meta={statusMeta('success', 'Ready')} {size} label="Ready, {size} px" />
+        {/each}
+      </div>
+    </State>
+    <State label="starting and finishing">
+      <div class="flex w-full items-center gap-3 pl-2">
+        <StatusDot {meta} />
+        <span class="text-body text-fg" aria-live="polite">{meta.label}</span>
+        <button
+          type="button"
+          class="ml-auto h-9 rounded-control border border-edge bg-surface px-3 text-callout hover:bg-hover"
+          onclick={() => (running = !running)}
+        >
+          {running ? 'Finish' : 'Start'}
+        </button>
+      </div>
+    </State>
+  </StateGrid>
+</ComponentDoc>

@@ -33,3 +33,5 @@ export { default as Card } from './Card.svelte';
 export { default as Spinner } from './Spinner.svelte';
 export { default as LoadingBar } from './LoadingBar.svelte';
 export { default as Kbd } from './Kbd.svelte';
+export { default as Metric } from './Metric.svelte';
+export { default as Progress } from './Progress.svelte';

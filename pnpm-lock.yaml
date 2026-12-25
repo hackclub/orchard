@@ -823,6 +823,9 @@ importers:
 
   packages/ui:
     dependencies:
+      lucide-svelte:
+        specifier: ^0.510.0
+        version: 0.510.0(svelte@5.57.0)
       melt:
         specifier: ^0.42.0
         version: 0.42.0(@floating-ui/dom@1.7.4)(svelte@5.57.0)

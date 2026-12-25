@@ -55,7 +55,7 @@ A graft bundles its copy of the kit. A graft built against an older version keep
 
 ## Development
 
-In the Orchard repository, `src/` is copied from `apps/frontend/src/lib` and is not checked in. To refresh it, run:
+In the Orchard repository, `src/` is copied from `apps/frontend/src/lib`, with the parts of `packages/ui` it uses under `src/library`, and is not checked in. To refresh it, run:
 
 ```sh
 pnpm --filter @orchardlabs/graft-ui sync
