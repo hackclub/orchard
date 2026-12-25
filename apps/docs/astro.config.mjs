@@ -24,7 +24,7 @@ export default defineConfig({
       favicon: '/favicon/favicon.ico',
       customCss: [
         './src/styles/palette.css',
-        '../frontend/src/lib/design/tokens.css',
+        '../../packages/ui/src/tokens/semantic.css',
         './src/styles/orchard.css'
       ],
       lastUpdated: true,

@@ -1,0 +1,94 @@
+import { generateScales } from './scales';
+import {
+  DEFAULT_ACCENT,
+  DEFAULT_PRESET_ID,
+  hueToAngle,
+  presetById,
+  radiusFor,
+  sanitizeSpec,
+  type Scheme,
+  type ThemeSpec
+} from './spec';
+
+export type UiTheme = {
+  accent: { hue: number; vividness: number };
+  radiusScale: number;
+  fonts: { sans: string; mono: string };
+};
+
+export type UiThemeOverrides = {
+  accent?: Partial<UiTheme['accent']>;
+  radiusScale?: number;
+  fonts?: Partial<UiTheme['fonts']>;
+};
+
+const base = presetById(DEFAULT_PRESET_ID)!.spec;
+
+export const DEFAULT_THEME: UiTheme = {
+  accent: { ...DEFAULT_ACCENT },
+  radiusScale: 1,
+  fonts: {
+    sans: "'Allo', ui-sans-serif, system-ui, sans-serif",
+    mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace"
+  }
+};
+
+const defined = <T extends object>(value: T | undefined): Partial<T> =>
+  Object.fromEntries(Object.entries(value ?? {}).filter(([, v]) => v !== undefined)) as Partial<T>;
+
+export function resolveTheme(overrides: UiThemeOverrides = {}): UiTheme {
+  return {
+    accent: { ...DEFAULT_THEME.accent, ...defined(overrides.accent) },
+    radiusScale: overrides.radiusScale ?? DEFAULT_THEME.radiusScale,
+    fonts: { ...DEFAULT_THEME.fonts, ...defined(overrides.fonts) }
+  };
+}
+
+export function themeSpec(theme: UiTheme): ThemeSpec {
+  return sanitizeSpec({
+    ...base,
+    angle: hueToAngle(theme.accent.hue),
+    radius: radiusFor(theme.accent.vividness)
+  });
+}
+
+export function accentVars(theme: UiTheme, scheme: Scheme): Record<string, string> {
+  return generateScales(themeSpec(theme), scheme);
+}
+
+export function themeVars(theme: UiTheme, scheme: Scheme): Record<string, string> {
+  return {
+    ...accentVars(theme, scheme),
+    '--radius-scale': String(theme.radiusScale),
+    '--font-sans': theme.fonts.sans,
+    '--font-mono': theme.fonts.mono
+  };
+}
+
+const block = (selector: string, vars: Record<string, string>) =>
+  [`${selector} {`, ...Object.entries(vars).map(([k, v]) => `\t${k}: ${v};`), '}'].join('\n');
+
+export function themeCss(theme: UiTheme): string {
+  return [
+    block(':root', themeVars(theme, 'light')),
+    '',
+    block(':root.dark', themeVars(theme, 'dark')),
+    ''
+  ].join('\n');
+}
+
+export function applyTheme(
+  root: HTMLElement,
+  overrides: UiThemeOverrides | null,
+  scheme: Scheme
+): void {
+  const names = new Set([
+    ...Object.keys(themeVars(DEFAULT_THEME, 'light')),
+    ...Object.keys(themeVars(DEFAULT_THEME, 'dark'))
+  ]);
+  for (const name of names) root.style.removeProperty(name);
+  if (!overrides) return;
+  for (const [name, value] of Object.entries(themeVars(resolveTheme(overrides), scheme))) {
+    root.style.setProperty(name, value);
+  }
+}

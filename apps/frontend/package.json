@@ -15,7 +15,6 @@
 		"format": "oxfmt .",
 		"lint": "oxlint .",
 		"check:design": "node scripts/check-design.mjs",
-		"gen:design": "tsx scripts/gen-design.ts",
 		"test": "tsx --test 'src/**/*.test.ts' '../../packages/health/test/*.test.ts'",
 		"test:e2e": "playwright test"
 	},
@@ -43,6 +42,7 @@
 		"@blobatar/svelte": "^2.7.0",
 		"@jis3r/icons": "^2.7.0",
 		"@number-flow/svelte": "^0.3.9",
+		"@orchardlabs/ui": "workspace:*",
 		"@simplewebauthn/browser": "^13.2.2",
 		"@tanstack/svelte-query": "^6.1.28",
 		"@wterm/dom": "^0.5.4",

@@ -38,6 +38,12 @@
         "useTabs": true,
         "svelte": true
       }
+    },
+    {
+      "files": ["packages/ui/**", "apps/ui-docs/**"],
+      "options": {
+        "svelte": true
+      }
     }
   ]
 }

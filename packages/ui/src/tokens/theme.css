@@ -1,0 +1,74 @@
+@theme {
+  --text-display: 2rem;
+  --text-display--line-height: 2.375rem;
+  --text-display--letter-spacing: -0.012em;
+  --text-display--font-weight: 650;
+  --text-title-1: 1.5rem;
+  --text-title-1--line-height: 1.875rem;
+  --text-title-1--letter-spacing: -0.01em;
+  --text-title-1--font-weight: 650;
+  --text-title-2: 1.25rem;
+  --text-title-2--line-height: 1.625rem;
+  --text-title-2--letter-spacing: -0.008em;
+  --text-title-2--font-weight: 650;
+  --text-title-3: 1.0625rem;
+  --text-title-3--line-height: 1.375rem;
+  --text-title-3--letter-spacing: -0.006em;
+  --text-title-3--font-weight: 650;
+  --text-headline: 0.9375rem;
+  --text-headline--line-height: 1.25rem;
+  --text-headline--font-weight: 650;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-callout: 0.8125rem;
+  --text-callout--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 0.875rem;
+
+  --font-weight-normal: 450;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
+
+  --font-sans: 'Allo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  --font-mono-terminal:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+}
+
+@theme inline {
+  --radius-control: calc(0.625rem * var(--radius-scale));
+  --radius-card: calc(0.875rem * var(--radius-scale));
+  --radius-panel: calc(1.125rem * var(--radius-scale));
+  --radius-widget: calc(1.375rem * var(--radius-scale));
+  --radius-sheet: calc(1.75rem * var(--radius-scale));
+  --radius-floor: calc(0.25rem * var(--radius-scale));
+}
+
+@theme inline {
+  --color-fg: var(--text-default);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-app: var(--bg-app);
+  --color-sheet: var(--bg-sheet);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-sunken: var(--bg-sunken);
+  --color-hover: var(--bg-hover);
+  --color-active: var(--bg-active);
+  --color-edge: var(--border-default);
+  --color-edge-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-subtle);
+  --color-on-accent: var(--text-on-accent);
+  --color-link: var(--text-link);
+  --color-success: var(--status-success);
+  --color-success-soft: var(--status-success-bg);
+  --color-warning: var(--status-warning);
+  --color-warning-soft: var(--status-warning-bg);
+  --color-error: var(--status-error);
+  --color-error-soft: var(--status-error-bg);
+  --color-info: var(--status-info);
+  --color-info-soft: var(--status-info-bg);
+}
