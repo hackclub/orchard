@@ -9,6 +9,7 @@
 	import GitHubSourceCard from './GitHubSourceCard.svelte';
 	import HealthChecks from './HealthChecks.svelte';
 	import ImageSource from './ImageSource.svelte';
+	import NotesCard from './NotesCard.svelte';
 	import ResourcesTab from './ResourcesTab.svelte';
 	import UpdatesCard from './UpdatesCard.svelte';
 	import VolumesTab from './VolumesTab.svelte';
@@ -21,6 +22,7 @@
 		hrefFor,
 		onSourceUpdated,
 		onDeploymentUpdated,
+		canEditNotes = true,
 		onRebuild,
 		rebuilding,
 		strategyValue = $bindable<'rollingUpdate' | 'recreate' | 'blueGreen'>('rollingUpdate'),
@@ -101,6 +103,7 @@
 		hrefFor: (id: string) => string;
 		onSourceUpdated: (updated: any) => void;
 		onDeploymentUpdated?: (updated: any) => void;
+		canEditNotes?: boolean;
 		onRebuild: () => void;
 		rebuilding: boolean;
 		strategyValue: 'rollingUpdate' | 'recreate' | 'blueGreen';
@@ -184,7 +187,8 @@
 			items: [
 				{ id: 'source', label: 'Source & build', href: hrefFor('source') },
 				{ id: 'resources', label: 'Resources', href: hrefFor('resources') },
-				{ id: 'storage', label: 'Storage', href: hrefFor('storage') }
+				{ id: 'storage', label: 'Storage', href: hrefFor('storage') },
+				{ id: 'notes', label: 'Notes', href: hrefFor('notes') }
 			]
 		},
 		{
@@ -256,6 +260,8 @@
 				{savingVolumes}
 				onSave={onSaveVolumes}
 			/>
+		{:else if activeSection === 'notes'}
+			<NotesCard {deployment} canEdit={canEditNotes} onUpdated={onDeploymentUpdated} />
 		{:else if activeSection === 'health'}
 			<HealthChecks
 				{deployment}

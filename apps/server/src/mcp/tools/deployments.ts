@@ -537,6 +537,23 @@ Only the display name changes. The Kubernetes workload name, service DNS, genera
   );
 
   server.registerTool(
+    'set_deployment_notes',
+    {
+      description: `Set the free-text notes on a deployment, or clear them with an empty string.
+
+Notes are for how the app is deployed and run: setup steps, gotchas, who owns it. They replace the previous notes, so read them from \`get_deployment\` first and send the full text. Nothing in the cluster changes.`,
+      inputSchema: {
+        deploymentId: z.guid().describe('The deployment UUID'),
+        notes: z.string().max(10000).describe('The full notes text; empty clears it')
+      }
+    },
+    async ({ deploymentId, notes }) => {
+      const result = await client.patch(path`/deployments/${deploymentId}/notes`, { notes });
+      return json(result);
+    }
+  );
+
+  server.registerTool(
     'update_deployment_github_repo',
     {
       description: `Point a deployment at a different GitHub repository or branch without recreating it.

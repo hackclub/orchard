@@ -1799,6 +1799,25 @@ export class DeploymentsController {
     });
   }
 
+  @Patch(':id/notes')
+  async updateDeploymentNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null },
+    @Request() req
+  ) {
+    const { user, access } = await this.projectAccess.assertDeploymentView(id, req.user.sub, {
+      email: req.user.email,
+      username: req.user.username,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      imageUrl: req.user.imageUrl
+    });
+    if (!access.canEdit) {
+      throw new ForbiddenException("Your role doesn't allow you to edit notes");
+    }
+    return this.deployments.updateDeploymentNotes(id, body?.notes ?? null, user.id);
+  }
+
   @Patch(':id/name')
   async renameDeployment(@Param('id') id: string, @Body() body: { name?: string }, @Request() req) {
     return this.deployments.renameDeployment(id, body?.name ?? '', req.user.sub, {

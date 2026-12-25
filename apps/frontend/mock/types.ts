@@ -92,6 +92,7 @@ export interface MockDeployment {
 	environmentId: string;
 	name: string;
 	displayName: string | null;
+	notes?: string | null;
 	icon?: string | null;
 	status: string;
 	buildStatus: 'none' | 'pending' | 'building' | 'succeeded' | 'failed' | 'canceled';

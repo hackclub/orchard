@@ -278,6 +278,7 @@
 		'source',
 		'resources',
 		'storage',
+		'notes',
 		'health',
 		'behavior',
 		'notifications',
@@ -3419,6 +3420,7 @@
 							hrefFor={settingsHref}
 							onSourceUpdated={handleSourceUpdated}
 							onDeploymentUpdated={handleDeploymentUpdated}
+							canEditNotes={can('project.edit')}
 							onRebuild={rebuild}
 							{rebuilding}
 							bind:strategyValue

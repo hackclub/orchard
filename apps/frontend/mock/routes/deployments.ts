@@ -1639,6 +1639,15 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 			return { displayName: d.displayName };
 		})
 	);
+	r.patch(
+		'/deployments/:id/notes',
+		withDep((d, { body }) => {
+			const notes = typeof body?.notes === 'string' && body.notes.trim() ? body.notes : null;
+			d.notes = notes;
+			changed(d);
+			return deploymentDetail(store, d);
+		})
+	);
 	r.put(
 		'/deployments/:id/env',
 		withDep((d, { body }) => {

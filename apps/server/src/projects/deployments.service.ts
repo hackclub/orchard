@@ -169,6 +169,7 @@ const ROLLBACK_GATE_TIMEOUT_MS = 90_000;
 // this, and it keeps a fat-fingered value from being stored as a number the
 // replica count can never satisfy.
 const MAX_PDB_MIN_AVAILABLE = 100;
+const MAX_DEPLOYMENT_NOTES = 10_000;
 
 /**
  * Recovery's own vocabulary for why it acted, mapped onto the build-outcome
@@ -3168,6 +3169,31 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     });
 
     return this.getDeployment(deploymentId);
+  }
+
+  async updateDeploymentNotes(deploymentId: string, notes: unknown, userId: string) {
+    const deployment = await this.prisma.deployment.findUnique({
+      where: { id: deploymentId },
+      select: { id: true, projectId: true, notes: true, displayName: true, name: true }
+    });
+    if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
+
+    await this.authz.requireProjectEdit(deployment.projectId, userId, 'edit deployment notes');
+
+    if (notes !== null && notes !== undefined && typeof notes !== 'string') {
+      throw new BadRequestException('Notes must be text');
+    }
+    if (typeof notes === 'string' && notes.length > MAX_DEPLOYMENT_NOTES) {
+      throw new BadRequestException(`Notes are too long (max ${MAX_DEPLOYMENT_NOTES} characters)`);
+    }
+    const next = typeof notes === 'string' && notes.trim() ? notes : null;
+
+    await this.prisma.deployment.update({
+      where: { id: deploymentId },
+      data: { notes: next }
+    });
+
+    return this.getDeployment(deploymentId, true, userId);
   }
 
   async renameDeployment(

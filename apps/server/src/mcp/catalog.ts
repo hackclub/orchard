@@ -82,6 +82,7 @@ export const TOOL_CATALOG: Record<string, ToolSpec> = {
   stop_deployment: t('deployments', 'destructive'),
   start_deployment: t('deployments', 'update'),
   rename_deployment: t('deployments', 'update'),
+  set_deployment_notes: t('deployments', 'update'),
   update_deployment_github_repo: t('deployments', 'update', { openWorld: true }),
   retry_deployment_apply: t('deployments', 'action'),
   update_deployment_placement: t('deployments', 'update'),

@@ -179,6 +179,7 @@ export function deploymentSummary(store: Store, d: MockDeployment) {
 		id: d.id,
 		name: d.name,
 		displayName: d.displayName,
+		notes: d.notes ?? null,
 		icon: d.icon ?? null,
 		status: d.status,
 		buildStatus: d.buildStatus,
