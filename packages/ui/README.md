@@ -27,10 +27,13 @@ There are no components in the package yet. `src/contracts.ts` holds the prop ty
 - Color, light and dark: `--neutral-*`, `--accent-*` and the red, amber, green and blue status scales, then semantic tokens on top (`--text-*`, `--surface-*`, `--border-*`, `--accent`, `--link`, status tints).
 - Type scale and font weights.
 - Spacing.
-- Radius that grows with size: `--radius-control`, `-card`, `-panel`, `-widget`, `-sheet` and `-xs` to `-2xl`.
+- Control heights: `--control-sm`, `-md` and `-lg`.
+- Radius that grows with size: `--radius-control-sm`, `--radius-control`, `-control-lg`, `-card`, `-panel`, `-widget`, `-sheet` and `-xs` to `-2xl`.
 - Elevation.
-- Motion: `--spring-*` curves, `--dur-*`, fades, easings. Reduced motion shortens them, through `prefers-reduced-motion` and the `html.motion-reduce` class.
-- Focus ring.
+- Motion: `--spring-*` curves, `--dur-*`, fades, easings. Reduced motion shortens every one of them, through `prefers-reduced-motion` and the `html.motion-reduce` class.
+- Focus ring, at least 3:1 on every background for any accent.
+
+[docs/rules.md](docs/rules.md) has the design rules these tokens follow, each with an ID to cite. [docs/token-changes.md](docs/token-changes.md) lists what changed to meet them, and `docs/research/` has the sources.
 
 ## Theme contract
 
@@ -65,6 +68,6 @@ To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.
 
 ## Checks
 
-`pnpm --filter @orchardlabs/ui test` runs vitest. It checks that every color token resolves in light and dark, that text and background pairs meet WCAG AA, that radius grows with size, and that an accent override changes every accent-derived token and nothing else.
+`pnpm --filter @orchardlabs/ui test` runs vitest. It checks that every color token resolves in light and dark, that text and background pairs meet WCAG AA, that radius grows with size, and that an accent override changes every accent-derived token and nothing else. `test/rules.test.ts` checks the rules marked **[tested]** in `docs/rules.md`.
 
-Solid status fills with white text are checked at 3:1 (large text), not 4.5:1. The success solid in light mode is 3.72:1.
+Status solids (`--status-*-solid`) carry only white icons, checked at 3:1. The success solid in light mode is 3.72:1. White text goes on `--{hue}-solid`, checked at 4.5:1.

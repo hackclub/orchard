@@ -113,11 +113,11 @@ describe('contrast', () => {
     }
   });
 
-  it('keeps faint text at 3:1 on every ground', () => {
+  it('keeps faint text AA on every ground', () => {
     for (const scheme of SCHEMES) {
       for (const bg of grounds) {
         const ratio = contrastOver(color('--text-faint', scheme), color(bg, scheme));
-        expect(ratio, `--text-faint on ${bg} (${scheme})`).toBeGreaterThanOrEqual(3);
+        expect(ratio, `--text-faint on ${bg} (${scheme})`).toBeGreaterThanOrEqual(AA);
       }
     }
   });
@@ -148,7 +148,7 @@ describe('contrast', () => {
     }
   });
 
-  it('keeps white text at 3:1 on solid status fills', () => {
+  it('keeps white icons at 3:1 on solid status fills', () => {
     for (const scheme of SCHEMES) {
       for (const kind of ['success', 'error', 'info']) {
         expect(

@@ -11,7 +11,8 @@ export type NeutralScale = (typeof NEUTRAL_SCALES)[number];
 export type ScaleVars = Record<string, string>;
 
 export const TEXT_TARGET = 4.5;
-export const FAINT_TARGET = 3;
+export const FAINT_TARGET = 4.5;
+export const GRAPHIC_TARGET = 3;
 
 type Tone = { l: number; c: number };
 type NeutralLadder = { steps: Tone[]; app: Tone; surface: Tone; raised: Tone };
@@ -29,7 +30,7 @@ const NEUTRAL: Record<Scheme, NeutralLadder> = {
       { l: 0.86, c: 0.011 },
       { l: 0.78, c: 0.01 },
       { l: 0.67, c: 0.01 },
-      { l: 0.6, c: 0.01 },
+      { l: 0.51, c: 0.01 },
       { l: 0.52, c: 0.012 },
       { l: 0.23, c: 0.01 }
     ]
@@ -46,7 +47,7 @@ const NEUTRAL: Record<Scheme, NeutralLadder> = {
       { l: 0.37, c: 0.014 },
       { l: 0.47, c: 0.013 },
       { l: 0.62, c: 0.012 },
-      { l: 0.58, c: 0.012 },
+      { l: 0.65, c: 0.012 },
       { l: 0.74, c: 0.012 },
       { l: 0.95, c: 0.008 }
     ]
@@ -151,7 +152,7 @@ function enforce(
   const out = { ...scale };
   out['9'] = ensureContrastAll(out['9'], [...grounds, ...own], TEXT_TARGET);
   out['10'] = ensureContrastAll(out['10'], [...grounds, ...own], TEXT_TARGET + 2);
-  if (scheme === 'dark') out['8'] = ensureContrastAll(out['8'], grounds, FAINT_TARGET);
+  if (scheme === 'dark') out['8'] = ensureContrastAll(out['8'], grounds, GRAPHIC_TARGET);
   return out;
 }
 
@@ -206,7 +207,12 @@ export function generateScales(
         TEXT_TARGET + 3
       );
     }
-    fitted['8'] = ensureContrastAll(scale['8'], grounds, FAINT_TARGET);
+    fitted['7'] = ensureContrastAll(scale['7'], grounds, GRAPHIC_TARGET);
+    fitted['8'] = ensureContrastAll(
+      scale['8'],
+      [...grounds, scale['1'], scale['2'], scale['3']],
+      FAINT_TARGET
+    );
     for (const [step, value] of Object.entries(fitted)) vars[`--${name}-${step}`] = value;
   }
 

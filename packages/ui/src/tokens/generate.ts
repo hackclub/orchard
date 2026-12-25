@@ -168,7 +168,7 @@ const LADDERS: Record<Scheme, Ladder> = {
     border: 0.262,
     ink: 0.947,
     inkStrong: 0.99,
-    muted: 0.652,
+    muted: 0.7,
     accent: 0.625,
     accentChroma: 0.9,
     statusVividness: 0.78,
