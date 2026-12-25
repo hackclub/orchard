@@ -1,4 +1,4 @@
-import { normalizeNotes } from '../projects/notes';
+import { normalizeNotes, parseExpectedNotes, writeNotes } from '../projects/notes';
 import {
   Injectable,
   BadRequestException,
@@ -210,10 +210,11 @@ export class JobsService {
     return jobs.map((job) => this.serializeJob(job));
   }
 
-  async updateJobNotes(jobId: string, notes: unknown) {
+  async updateJobNotes(jobId: string, notes: unknown, previous?: unknown) {
     const next = normalizeNotes(notes);
+    const expected = parseExpectedNotes(previous);
     const job = await this.getJobOrThrow(jobId);
-    await this.prisma.job.update({ where: { id: jobId }, data: { notes: next } });
+    await writeNotes(this.prisma.job, jobId, next, expected);
     this.emitJobChanged(job.project.organizationId, jobId, job.projectId);
     return this.getJobDetail(jobId);
   }

@@ -1,4 +1,4 @@
-import { normalizeNotes } from './notes';
+import { normalizeNotes, parseExpectedNotes, writeNotes } from './notes';
 import { assertOrgCanExposeNodePort, assertOrgCanExposePublicPort } from './public-exposure-quota';
 import {
   assertNotHostReservedPort,
@@ -1599,6 +1599,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     const deployments = await this.prisma.deployment.findMany({
       where: { projectId },
+      omit: { notes: true },
       include: {
         services: {
           include: {
@@ -3246,7 +3247,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       firstName?: string;
       lastName?: string;
       imageUrl?: string;
-    }
+    },
+    previous?: unknown
   ) {
     const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
     if (!user) throw new NotFoundException('User not found');
@@ -3266,11 +3268,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     await this.authz.requireProjectEdit(deployment.projectId, user.id, 'edit deployment notes');
 
     const next = normalizeNotes(notes);
-
-    await this.prisma.deployment.update({
-      where: { id: deploymentId },
-      data: { notes: next }
-    });
+    await writeNotes(this.prisma.deployment, deploymentId, next, parseExpectedNotes(previous));
 
     void this.audit.log({
       action: 'deployment.notes_updated',

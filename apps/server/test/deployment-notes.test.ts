@@ -125,3 +125,87 @@ test('job notes are normalized before saving', async () => {
     ['o1', 'j1', 'p1']
   ]);
 });
+
+test('a stale previous value is a conflict and writes nothing', async () => {
+  const calls: any[] = [];
+  const service = Object.create(JobsService.prototype) as any;
+  service.prisma = {
+    job: {
+      updateMany: async (args: any) => {
+        calls.push(args);
+        return { count: args.where.notes === 'current' ? 1 : 0 };
+      },
+      findUnique: async () => ({ notes: 'current' })
+    }
+  };
+  service.getJobDetail = async () => ({ id: 'j1' });
+  service.getJobOrThrow = async () => ({ projectId: 'p1', project: { organizationId: 'o1' } });
+  service.emitJobChanged = () => undefined;
+  await service.updateJobNotes('j1', 'new', ' current ');
+  await assert.rejects(
+    service.updateJobNotes('j1', 'new', 'stale'),
+    (e: any) => e.getStatus() === 409 && e.getResponse().notes === 'current'
+  );
+  await service.updateJobNotes('j1', 'new', null).catch(() => undefined);
+  assert.deepEqual(
+    calls.map((c) => c.where.notes),
+    ['current', 'stale', null]
+  );
+});
+
+test('job lists leave notes out and job details carry them', async () => {
+  const row = {
+    id: 'j1',
+    name: 'nightly',
+    projectId: 'p1',
+    notes: 'secret runbook',
+    steps: [],
+    runs: [],
+    project: { id: 'p1', name: 'P', slug: 'p', organizationId: 'o' }
+  };
+  const service = Object.create(JobsService.prototype) as any;
+  service.listRunsInclude = {};
+  service.prisma = {
+    job: { findMany: async () => [row], findUnique: async () => row }
+  };
+  const listed = [
+    ...(await service.listOrgJobs('o', {})),
+    ...(await service.listProjectJobs('p1'))
+  ];
+  assert.equal(listed.length, 2);
+  for (const job of listed) assert.equal('notes' in job, false);
+  assert.equal((await service.getJobDetail('j1')).notes, 'secret runbook');
+});
+
+test('database and deployment lists omit notes from the query', async () => {
+  let dbArgs: any;
+  const databases = Object.create(DatabasesService.prototype) as any;
+  databases.prisma = {
+    database: {
+      findMany: async (args: any) => {
+        dbArgs = args;
+        return [];
+      }
+    }
+  };
+  databases.mirroredPodsFor = async () => new Map();
+  await databases.getProjectDatabases('p1');
+  assert.deepEqual(dbArgs.omit, { notes: true });
+
+  let depArgs: any;
+  const deployments = Object.create(DeploymentsService.prototype) as any;
+  deployments.usersService = { findOrCreateByClerkId: async () => ({ id: 'u' }) };
+  deployments.authz = { requireProjectView: async () => ({ canEdit: true }) };
+  deployments.prisma = {
+    project: { findUnique: async () => ({ id: 'p1' }) },
+    deployment: {
+      findMany: async (args: any) => {
+        depArgs = args;
+        return [];
+      }
+    }
+  };
+  deployments.fetchMirroredPods = async () => [];
+  await deployments.getProjectDeployments('p1', 'clerk');
+  assert.deepEqual(depArgs.omit, { notes: true });
+});

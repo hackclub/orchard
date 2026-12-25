@@ -1,4 +1,4 @@
-import { normalizeNotes } from './notes';
+import { normalizeNotes, parseExpectedNotes, writeNotes } from './notes';
 import { assertOrgCanExposePublicPort } from './public-exposure-quota';
 import {
   pickFreePublicPort,
@@ -2208,7 +2208,8 @@ export class DatabasesService {
       firstName?: string;
       lastName?: string;
       imageUrl?: string;
-    }
+    },
+    previous?: unknown
   ) {
     const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
     if (!user) throw new NotFoundException('User not found');
@@ -2227,10 +2228,10 @@ export class DatabasesService {
     await this.authz.requireProjectEdit(database.projectId, user.id, 'edit database notes');
 
     const next = normalizeNotes(notes);
-    const updated = await this.prisma.database.update({
-      where: { id: databaseId },
-      data: { notes: next }
-    });
+    const expected = parseExpectedNotes(previous);
+    const written = await writeNotes(this.prisma.database, databaseId, next, expected);
+    const updated =
+      written ?? (await this.prisma.database.findUniqueOrThrow({ where: { id: databaseId } }));
 
     void this.audit.log({
       action: 'database.notes_updated',

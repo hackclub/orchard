@@ -147,11 +147,11 @@ export class JobsController {
   @Patch('jobs/:id/notes')
   async updateJobNotes(
     @Param('id') id: string,
-    @Body() body: { notes?: string | null },
+    @Body() body: { notes?: string | null; previous?: string | null },
     @Request() req
   ) {
     const { job, user } = await this.assertJobEdit(id, req, 'edit job notes');
-    const updated = await this.jobs.updateJobNotes(id, body?.notes);
+    const updated = await this.jobs.updateJobNotes(id, body?.notes, body?.previous);
     await this.audit.log({
       action: 'job.notes_updated',
       actorUserId: user.id,
