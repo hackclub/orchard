@@ -1,0 +1,6 @@
+{
+  "screens": [
+    { "name": "org-settings", "path": "/ysws/settings" },
+    { "name": "user-settings", "path": "/user/settings" }
+  ]
+}

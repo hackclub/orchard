@@ -1,0 +1,75 @@
+<script lang="ts">
+  import type { ToggleRowProps } from '../../contracts';
+  import Tip from './internal/Tip.svelte';
+  import Switch from './Switch.svelte';
+
+  let {
+    checked = $bindable(false),
+    label,
+    hint = null,
+    disabled = false,
+    onchange = undefined,
+    class: className = '',
+    tooltip = undefined
+  }: ToggleRowProps = $props();
+
+  const id = $props.id();
+</script>
+
+{#snippet control(tipId?: string)}
+  <div class="row {className}" class:row--disabled={disabled}>
+    <label class="info" for={id}>
+      <span class="label">{label}</span>
+      {#if hint}<span class="hint" id="{id}-hint">{hint}</span>{/if}
+    </label>
+    <Switch
+      {id}
+      {label}
+      bind:checked
+      {disabled}
+      aria-describedby={[hint ? `${id}-hint` : '', tipId ?? ''].filter(Boolean).join(' ') ||
+        undefined}
+      onchange={() => onchange?.()}
+    />
+  </div>
+{/snippet}
+
+{#if tooltip}
+  <Tip text={tooltip} block>{#snippet children(tipId)}{@render control(tipId)}{/snippet}</Tip>
+{:else}
+  {@render control()}
+{/if}
+
+<style>
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+  }
+  .row--disabled {
+    opacity: 0.6;
+  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--space-1) / 2);
+    min-width: 0;
+    cursor: pointer;
+  }
+  .row--disabled .info {
+    cursor: not-allowed;
+  }
+  .label {
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-medium);
+    color: var(--text-default);
+  }
+  .hint {
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    color: var(--text-muted);
+  }
+</style>

@@ -1,0 +1,255 @@
+import { createRawSnippet, type Component, type Snippet } from 'svelte';
+import { render } from 'svelte/server';
+import { describe, expect, it } from 'vitest';
+import type { IconButtonProps } from '../src/contracts';
+import {
+  Button,
+  Checkbox,
+  Field,
+  IconButton,
+  Input,
+  Kbd,
+  Radio,
+  SegmentedControl,
+  Select,
+  SelectTrigger,
+  Switch,
+  Textarea,
+  ToggleRow
+} from '../src/components/forms';
+import Icon from '../src/components/forms/internal/Glyph.svelte';
+
+const text = (value: string) => createRawSnippet(() => ({ render: () => `<span>${value}</span>` }));
+
+const html = (component: unknown, props: Record<string, unknown>) =>
+  render(component as Component<Record<string, unknown>>, { props }).body.replace(
+    /<!--.*?-->/g,
+    ''
+  );
+
+const inside =
+  (component: unknown, props: Record<string, unknown>): Snippet =>
+  (...args: unknown[]) =>
+    (component as (payload: unknown, props: Record<string, unknown>) => void)(
+      args[0],
+      props
+    ) as never;
+
+const tag = (markup: string, name: string) => {
+  const found = markup.match(new RegExp(`<${name}\\b[^>]*>`));
+  if (!found) throw new Error(`no <${name}> in ${markup}`);
+  return found[0];
+};
+
+const attr = (element: string, name: string) =>
+  element.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+
+const byId = (markup: string, id: string) => markup.includes(` id="${id}"`);
+
+describe('Button', () => {
+  it('renders variant, size, type and content', () => {
+    const body = html(Button, {
+      variant: 'primary',
+      size: 'lg',
+      type: 'submit',
+      children: text('Save')
+    });
+    const button = tag(body, 'button');
+    expect(attr(button, 'type')).toBe('submit');
+    expect(button).toContain('button--primary');
+    expect(button).toContain('button--lg');
+    expect(body).toContain('Save');
+  });
+
+  it('is a link with an href, and a disabled button when it cannot be followed', () => {
+    expect(attr(tag(html(Button, { href: '/apps', children: text('Apps') }), 'a'), 'href')).toBe(
+      '/apps'
+    );
+    for (const state of [{ disabled: true }, { loading: true }]) {
+      const body = html(Button, { href: '/apps', children: text('Apps'), ...state });
+      expect(body).not.toContain('<a');
+      expect(tag(body, 'button')).toMatch(/\sdisabled/);
+    }
+  });
+
+  it('cannot be pressed while loading and says it is busy', () => {
+    const button = tag(html(Button, { loading: true, children: text('Save') }), 'button');
+    expect(button).toMatch(/\sdisabled/);
+    expect(attr(button, 'aria-busy')).toBe('true');
+  });
+});
+
+describe('IconButton', () => {
+  it('uses the label as its name and tooltip', () => {
+    const body = html(IconButton, { icon: Icon, label: 'Restart' });
+    expect(attr(tag(body, 'button'), 'aria-label')).toBe('Restart');
+    expect(body).toMatch(/role="tooltip"[^>]*>Restart/);
+  });
+
+  it('throws without a label', () => {
+    // @ts-expect-error label is required
+    const missing: IconButtonProps = { icon: Icon };
+    expect(() => html(IconButton, missing)).toThrow('IconButton needs a label');
+    expect(() => html(IconButton, { icon: Icon, label: '  ' })).toThrow('IconButton needs a label');
+  });
+});
+
+describe('Input, Textarea and Select', () => {
+  it('render value, state and name', () => {
+    const input = tag(
+      html(Input, { value: 'web', label: 'Name', error: true, disabled: true }),
+      'input'
+    );
+    expect(attr(input, 'value')).toBe('web');
+    expect(attr(input, 'aria-label')).toBe('Name');
+    expect(attr(input, 'aria-invalid')).toBe('true');
+    expect(input).toMatch(/\sdisabled/);
+
+    const body = html(Textarea, { value: 'hello', counter: true, maxlength: 20, label: 'Note' });
+    expect(attr(tag(body, 'textarea'), 'maxlength')).toBe('20');
+    expect(body).toContain('5/20');
+    expect(byId(body, attr(tag(body, 'textarea'), 'aria-describedby')!)).toBe(true);
+
+    const select = tag(
+      html(Select, { label: 'Region', size: 'sm', children: text('x') }),
+      'select'
+    );
+    expect(attr(select, 'aria-label')).toBe('Region');
+    expect(select).toContain('select--sm');
+  });
+
+  it('SelectTrigger shows its value or placeholder', () => {
+    expect(html(SelectTrigger, { placeholder: 'Pick a region' })).toContain('Pick a region');
+    const body = html(SelectTrigger, { value: 'Helsinki', prefix: 'Region', loading: true });
+    expect(body).toContain('Helsinki');
+    expect(attr(tag(body, 'button'), 'aria-busy')).toBe('true');
+  });
+});
+
+describe('Checkbox, Switch, ToggleRow and Radio', () => {
+  it('Checkbox ties its label and hint to the input', () => {
+    const body = html(Checkbox, { checked: true, label: 'Notify me', hint: 'By email' });
+    const input = tag(body, 'input');
+    expect(input).toMatch(/\schecked/);
+    expect(attr(tag(body, 'label'), 'for')).toBe(attr(input, 'id'));
+    expect(byId(body, attr(input, 'aria-describedby')!)).toBe(true);
+  });
+
+  it('Switch reports its state', () => {
+    const button = tag(html(Switch, { checked: true, label: 'Auto deploy' }), 'button');
+    expect(attr(button, 'role')).toBe('switch');
+    expect(attr(button, 'aria-checked')).toBe('true');
+    expect(attr(button, 'aria-label')).toBe('Auto deploy');
+  });
+
+  it('ToggleRow labels its switch and describes it with the hint', () => {
+    const body = html(ToggleRow, { label: 'Auto deploy', hint: 'On every push' });
+    const button = tag(body, 'button');
+    expect(attr(tag(body, 'label'), 'for')).toBe(attr(button, 'id'));
+    expect(byId(body, attr(button, 'aria-describedby')!)).toBe(true);
+  });
+
+  it('Radio checks the current value and disables single options', () => {
+    const body = html(Radio, {
+      label: 'Plan',
+      value: 'b',
+      options: [
+        { value: 'a', label: 'Small', disabled: true },
+        { value: 'b', label: 'Large', description: '4 GB' }
+      ]
+    });
+    const [small, large] = [...body.matchAll(/<input\b[^>]*>/g)].map((match) => match[0]);
+    expect(small).toMatch(/\sdisabled/);
+    expect(large).toMatch(/\schecked/);
+    expect(attr(small, 'name')).toBe(attr(large, 'name'));
+    expect(byId(body, attr(large, 'aria-describedby')!)).toBe(true);
+  });
+});
+
+describe('SegmentedControl', () => {
+  const options = [
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month', disabled: true, tip: 'Needs a month of data' }
+  ];
+
+  it('has one tab stop, on the current option', () => {
+    const body = html(SegmentedControl, { options, value: 'week', label: 'Range' });
+    const buttons = [...body.matchAll(/<button\b[^>]*>/g)].map((match) => match[0]);
+    expect(buttons.map((button) => attr(button, 'tabindex'))).toEqual(['-1', '0', '-1']);
+    expect(buttons.map((button) => attr(button, 'aria-checked'))).toEqual([
+      'false',
+      'true',
+      'false'
+    ]);
+    expect(attr(buttons[2], 'aria-disabled')).toBe('true');
+  });
+
+  it('names icon-only options', () => {
+    const body = html(SegmentedControl, {
+      options: [{ value: 'grid', label: 'Grid', icon: Icon }],
+      value: 'grid',
+      label: 'View',
+      iconOnly: true
+    });
+    expect(attr(tag(body, 'button'), 'aria-label')).toBe('Grid');
+  });
+});
+
+describe('Kbd', () => {
+  it('renders one key per entry', () => {
+    expect(html(Kbd, { keys: ['Ctrl', 'K'] }).match(/<kbd/g)).toHaveLength(2);
+    expect(html(Kbd, { keys: 'Esc' }).match(/<kbd/g)).toHaveLength(1);
+  });
+});
+
+describe('Field', () => {
+  it.each([
+    ['input', Input, {}],
+    ['textarea', Textarea, {}],
+    ['select', Select, { children: text('x') }]
+  ])('wires label, error and required to a %s', (name, component, props) => {
+    const body = html(Field, {
+      label: 'Name',
+      hint: 'Lowercase only',
+      error: 'That name is taken',
+      required: true,
+      children: inside(component, props)
+    });
+    const control = tag(body, name);
+    const label = tag(body, 'label');
+    expect(attr(label, 'for')).toBeTruthy();
+    expect(attr(label, 'for')).toBe(attr(control, 'id'));
+    expect(attr(control, 'aria-invalid')).toBe('true');
+    expect(attr(control, 'aria-required')).toBe('true');
+    const message = attr(control, 'aria-describedby')!;
+    expect(byId(body, message)).toBe(true);
+    expect(body).toContain('That name is taken');
+    expect(body).not.toContain('Lowercase only');
+  });
+
+  it('describes a valid control with the hint only', () => {
+    const body = html(Field, {
+      label: 'Name',
+      hint: 'Lowercase only',
+      children: inside(Input, {})
+    });
+    const input = tag(body, 'input');
+    expect(attr(input, 'aria-invalid')).toBeUndefined();
+    expect(byId(body, attr(input, 'aria-describedby')!)).toBe(true);
+    expect(body).toContain('Lowercase only');
+  });
+
+  it('keeps an id and description the caller set', () => {
+    const body = html(Field, {
+      label: 'Name',
+      for: 'app-name',
+      hint: 'Lowercase only',
+      children: inside(Input, { id: 'app-name', 'aria-describedby': 'other' })
+    });
+    const input = tag(body, 'input');
+    expect(attr(tag(body, 'label'), 'for')).toBe('app-name');
+    expect(attr(input, 'id')).toBe('app-name');
+    expect(attr(input, 'aria-describedby')).toMatch(/^other \S+-message$/);
+  });
+});

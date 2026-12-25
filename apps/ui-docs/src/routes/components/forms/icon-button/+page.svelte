@@ -1,0 +1,117 @@
+<script lang="ts">
+  import { Copy, ExternalLink, Pencil, RotateCw, Search, Trash2 } from 'lucide-svelte';
+  import { IconButton } from '@orchardlabs/ui';
+  import ComponentDoc from '$lib/ComponentDoc.svelte';
+  import State from '$lib/State.svelte';
+  import StateGrid from '$lib/StateGrid.svelte';
+  import { show } from '../pseudo';
+
+  const variants = ['ghost', 'secondary', 'primary', 'tinted', 'danger'] as const;
+  const names = {
+    primary: 'Primary',
+    secondary: 'Secondary',
+    tinted: 'Tinted',
+    ghost: 'Ghost',
+    danger: 'Danger'
+  };
+
+  const usage = `<script lang="ts">
+  import { IconButton } from '@orchardlabs/ui';
+  import { RotateCw } from 'lucide-svelte';
+</${'script'}>
+
+<IconButton icon={RotateCw} label="Restart" onclick={restart} />`;
+
+  const props = [
+    { name: 'icon', type: 'IconComponent', description: 'Required.' },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Required. The accessible name, and the tooltip unless one is set.'
+    },
+    {
+      name: 'variant',
+      type: "'primary' | 'secondary' | 'tinted' | 'ghost' | 'danger' | 'media'",
+      default: "'ghost'",
+      description: 'Same looks as Button.'
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: 'Same heights as Button.'
+    },
+    {
+      name: 'shape',
+      type: "'rounded' | 'capsule'",
+      default: "'rounded'",
+      description: 'Corner shape.'
+    },
+    { name: 'href', type: 'string', description: 'Renders a link.' },
+    {
+      name: 'type',
+      type: "'button' | 'submit' | 'reset'",
+      default: "'button'",
+      description: 'Native button type.'
+    },
+    {
+      name: 'loading',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows a spinner and blocks presses.'
+    },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks presses.' },
+    { name: 'shortcut', type: 'string', description: 'Key shown in the tooltip.' },
+    { name: 'tooltip', type: 'string', description: 'Tooltip text when it differs from the label.' }
+  ];
+</script>
+
+<ComponentDoc
+  title="Icon Button"
+  description="An action shown as an icon, named by its tooltip."
+  {usage}
+  {props}
+>
+  <StateGrid>
+    {#each variants as variant (variant)}
+      <State label={names[variant]}><IconButton {variant} icon={RotateCw} label="Restart" /></State>
+    {/each}
+    <State label="Media, on an image">
+      <div class="rounded-control bg-[linear-gradient(135deg,var(--blue-7),var(--accent-7))] p-2">
+        <IconButton variant="media" icon={RotateCw} label="Restart" />
+      </div>
+    </State>
+    <State label="Hover">
+      <div class="flex min-w-0" {@attach show('hover', '.button')}>
+        <IconButton icon={RotateCw} label="Restart" />
+      </div>
+    </State>
+    <State label="Focus">
+      <div class="flex min-w-0" {@attach show('focus', '.button')}>
+        <IconButton icon={RotateCw} label="Restart" />
+      </div>
+    </State>
+    <State label="Disabled"><IconButton icon={RotateCw} label="Restart" disabled /></State>
+    <State label="Loading"><IconButton icon={RotateCw} label="Restarting" loading /></State>
+    <State label="Small"><IconButton size="sm" icon={Copy} label="Copy" /></State>
+    <State label="Large"><IconButton size="lg" icon={Copy} label="Copy" /></State>
+    <State label="Capsule">
+      <IconButton variant="secondary" shape="capsule" icon={Pencil} label="Rename" />
+    </State>
+    <State label="Link"><IconButton href="/" icon={ExternalLink} label="Overview" /></State>
+    <State label="Shortcut"><IconButton icon={Search} label="Search" shortcut="/" /></State>
+    <State label="Row">
+      <div class="flex gap-1">
+        <IconButton icon={Copy} label="Copy" />
+        <IconButton icon={Pencil} label="Rename" />
+        <IconButton icon={Trash2} label="Delete" />
+      </div>
+    </State>
+    <State label="Long label">
+      <IconButton
+        icon={RotateCw}
+        label="Restart customer-invoices-export-worker and every process that depends on it"
+      />
+    </State>
+  </StateGrid>
+</ComponentDoc>

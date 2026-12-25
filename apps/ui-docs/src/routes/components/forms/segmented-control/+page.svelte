@@ -1,0 +1,134 @@
+<script lang="ts">
+  import { LayoutGrid, List, Monitor, Moon, Sun } from 'lucide-svelte';
+  import { SegmentedControl } from '@orchardlabs/ui';
+  import ComponentDoc from '$lib/ComponentDoc.svelte';
+  import State from '$lib/State.svelte';
+  import StateGrid from '$lib/StateGrid.svelte';
+  import { show } from '../pseudo';
+
+  let range = $state('week');
+  let view = $state('grid');
+  let small = $state('day');
+  let theme = $state('system');
+  let grown = $state('week');
+  let capsule = $state('day');
+  let partial = $state('day');
+
+  const ranges = [
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' }
+  ];
+  const views = [
+    { value: 'grid', label: 'Grid', icon: LayoutGrid },
+    { value: 'list', label: 'List', icon: List }
+  ];
+  const themes = [
+    { value: 'light', label: 'Light', icon: Sun },
+    { value: 'dark', label: 'Dark', icon: Moon },
+    { value: 'system', label: 'System', icon: Monitor }
+  ];
+  const partly = [
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week', disabled: true },
+    { value: 'month', label: 'Month', disabled: true, tip: 'Needs a month of data' }
+  ];
+  const long = [
+    { value: 'a', label: 'Production deployments' },
+    { value: 'b', label: 'Pull request previews' }
+  ];
+
+  const usage = `<script lang="ts">
+  import { SegmentedControl } from '@orchardlabs/ui';
+
+  let range = $state('week');
+  const options = [
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' }
+  ];
+</${'script'}>
+
+<SegmentedControl label="Range" {options} bind:value={range} />`;
+
+  const props = [
+    {
+      name: 'options',
+      type: 'SegmentedOption[]',
+      description: 'Required. value and label, plus icon, hint, disabled, tip.'
+    },
+    { name: 'value', type: 'string', description: 'Required. Bindable.' },
+    { name: 'label', type: 'string', description: 'Required. Accessible name of the group.' },
+    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Height.' },
+    {
+      name: 'shape',
+      type: "'rounded' | 'capsule'",
+      default: "'rounded'",
+      description: 'Corner shape.'
+    },
+    { name: 'grow', type: 'boolean', default: 'false', description: 'Fills the width evenly.' },
+    {
+      name: 'iconOnly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows icons, with labels as tooltips.'
+    },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks every option.' },
+    { name: 'onchange', type: '(value: string) => void', description: 'Runs after a change.' },
+    { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
+  ];
+</script>
+
+<ComponentDoc
+  title="Segmented Control"
+  description="Switches between two to five short views."
+  {usage}
+  {props}
+>
+  <StateGrid>
+    <State label="Default">
+      <SegmentedControl label="Range" options={ranges} bind:value={range} />
+    </State>
+    <State label="Hover">
+      <div class="flex min-w-0" {@attach show('hover', '.opt:first-of-type')}>
+        <SegmentedControl label="Range, hover" options={ranges} value="week" />
+      </div>
+    </State>
+    <State label="Focus">
+      <div class="flex min-w-0" {@attach show('focus', '[aria-checked=true]')}>
+        <SegmentedControl label="Range, focus" options={ranges} value="week" />
+      </div>
+    </State>
+    <State label="Disabled">
+      <SegmentedControl label="Range, disabled" options={ranges} value="week" disabled />
+    </State>
+    <State label="Options disabled">
+      <SegmentedControl label="Range, partly disabled" options={partly} bind:value={partial} />
+    </State>
+    <State label="Icons and text">
+      <SegmentedControl label="View" options={views} bind:value={view} />
+    </State>
+    <State label="Icons only">
+      <SegmentedControl label="Theme" options={themes} bind:value={theme} iconOnly />
+    </State>
+    <State label="Small">
+      <SegmentedControl label="Range, small" size="sm" options={ranges} bind:value={small} />
+    </State>
+    <State label="Capsule">
+      <SegmentedControl
+        label="Range, capsule"
+        shape="capsule"
+        options={ranges}
+        bind:value={capsule}
+      />
+    </State>
+    <State label="Fills the width">
+      <SegmentedControl label="Range, full width" options={ranges} bind:value={grown} grow />
+    </State>
+    <State label="Long text">
+      <div class="w-full min-w-0" data-allow-clip>
+        <SegmentedControl label="Deployments" options={long} value="a" grow />
+      </div>
+    </State>
+  </StateGrid>
+</ComponentDoc>

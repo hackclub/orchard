@@ -98,6 +98,16 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
         const rect = html.getBoundingClientRect();
         if (rect.width === 0 && rect.height === 0) continue;
         if (el instanceof HTMLInputElement && el.type === 'radio' && el.name) {
+          const checked = candidates.find(
+            (other) =>
+              other instanceof HTMLInputElement &&
+              other.type === 'radio' &&
+              other.name === el.name &&
+              other.form === el.form &&
+              other.checked &&
+              !other.disabled
+          );
+          if (checked && checked !== el) continue;
           const key = `${el.form ? 'f' : ''}${el.name}`;
           if (radios.has(key)) continue;
           radios.add(key);

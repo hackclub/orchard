@@ -1,0 +1,100 @@
+<script lang="ts">
+  import { Search } from 'lucide-svelte';
+  import { Field, Input } from '@orchardlabs/ui';
+  import ComponentDoc from '$lib/ComponentDoc.svelte';
+  import State from '$lib/State.svelte';
+  import StateGrid from '$lib/StateGrid.svelte';
+  import { show } from '../pseudo';
+
+  const usage = `<script lang="ts">
+  import { Field, Input } from '@orchardlabs/ui';
+
+  let name = $state('');
+</${'script'}>
+
+<Field label="App name" hint="Lowercase letters, numbers and dashes">
+  <Input bind:value={name} placeholder="my-app" />
+</Field>`;
+
+  const props = [
+    { name: 'value', type: 'string | number | null', default: "''", description: 'Bindable.' },
+    {
+      name: 'element',
+      type: 'HTMLInputElement | null',
+      default: 'null',
+      description: 'Bindable. The input itself.'
+    },
+    { name: 'label', type: 'string', description: 'Accessible name when there is no Field.' },
+    { name: 'error', type: 'boolean', default: 'false', description: 'Marks the value invalid.' },
+    { name: 'icon', type: 'IconComponent', description: 'Icon at the start.' },
+    { name: 'suffix', type: 'string | Snippet', description: 'Unit or control at the end.' },
+    { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height.' },
+    {
+      name: 'shape',
+      type: "'rounded' | 'capsule'",
+      default: "'rounded'",
+      description: 'Corner shape.'
+    },
+    {
+      name: 'width',
+      type: "'full' | 'short'",
+      default: "'full'",
+      description: 'Short suits numbers and codes.'
+    },
+    { name: 'mono', type: 'boolean', default: 'false', description: 'Monospace text.' },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks typing.' },
+    { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
+  ];
+</script>
+
+<ComponentDoc title="Input" description="One line of text." {usage} {props}>
+  <StateGrid>
+    <State label="Empty"><Input label="App name" placeholder="my-app" /></State>
+    <State label="Filled"><Input label="App name" value="storefront" /></State>
+    <State label="Hover">
+      <div class="w-full" {@attach show('hover', '.control')}>
+        <Input label="App name" value="storefront" />
+      </div>
+    </State>
+    <State label="Focus">
+      <div class="w-full" {@attach show('focus', '.control')}>
+        <Input label="App name" value="storefront" />
+      </div>
+    </State>
+    <State label="Disabled"><Input label="App name" value="storefront" disabled /></State>
+    <State label="Read only"><Input label="App ID" value="app_7f3k9d" mono readonly /></State>
+    <State label="Invalid">
+      <Field label="App name" error="That name is taken" class="w-full">
+        <Input value="storefront" />
+      </Field>
+    </State>
+    <State label="Icon">
+      <Input
+        type="search"
+        icon={Search}
+        label="Search apps"
+        placeholder="Search apps"
+        class="w-full"
+      />
+    </State>
+    <State label="Suffix"><Input label="Memory" value="512" suffix="MB" class="w-full" /></State>
+    <State label="Short"><Input label="Port" value="8080" width="short" /></State>
+    <State label="Small"><Input size="sm" label="App name" value="storefront" /></State>
+    <State label="Large"><Input size="lg" label="App name" value="storefront" /></State>
+    <State label="Capsule">
+      <Input shape="capsule" icon={Search} label="Search" placeholder="Search" class="w-full" />
+    </State>
+    <State label="Monospace">
+      <Input mono label="Start command" value="node build/index.js" />
+    </State>
+    <State label="Long text">
+      <div class="w-full" data-allow-clip>
+        <Field label="Address customers open when they pay an invoice from an email" class="w-full">
+          <Input
+            value="https://billing.internal.storefront.example.com/invoices/2026/december?export=pdf"
+          />
+        </Field>
+      </div>
+    </State>
+  </StateGrid>
+</ComponentDoc>
