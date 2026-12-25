@@ -495,11 +495,13 @@
 					<Button variant="primary" loading={saving} onclick={saveSettings}>Save changes</Button>
 				</div>
 
-				<NotesCard
-					endpoint={`/apiv1/jobs/${jobId}/notes`}
-					notes={job?.notes ?? null}
-					onSaved={(updated) => queryClient.setQueryData(['job', jobId], updated)}
-				/>
+				<div class="job-notes">
+					<NotesCard
+						endpoint={`/apiv1/jobs/${jobId}/notes`}
+						notes={job?.notes ?? null}
+						onSaved={(updated) => queryClient.setQueryData(['job', jobId], updated)}
+					/>
+				</div>
 
 				<div class="job-danger-zone">
 					<div class="job-danger-zone-text">
