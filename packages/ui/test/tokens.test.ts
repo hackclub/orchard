@@ -102,13 +102,22 @@ describe('contrast', () => {
   const grounds = ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sheet'];
   const AA = 4.5;
 
-  it('keeps body, muted and faint text AA on every ground', () => {
+  it('keeps body and muted text AA on every ground', () => {
     for (const scheme of SCHEMES) {
-      for (const fg of ['--text-default', '--text-muted', '--text-faint']) {
+      for (const fg of ['--text-default', '--text-muted']) {
         for (const bg of grounds) {
           const ratio = contrastOver(color(fg, scheme), color(bg, scheme));
           expect(ratio, `${fg} on ${bg} (${scheme})`).toBeGreaterThanOrEqual(AA);
         }
+      }
+    }
+  });
+
+  it('keeps faint text AA on every ground', () => {
+    for (const scheme of SCHEMES) {
+      for (const bg of grounds) {
+        const ratio = contrastOver(color('--text-faint', scheme), color(bg, scheme));
+        expect(ratio, `--text-faint on ${bg} (${scheme})`).toBeGreaterThanOrEqual(AA);
       }
     }
   });
