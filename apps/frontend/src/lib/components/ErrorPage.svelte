@@ -100,7 +100,7 @@
 	.nf-orb-2 {
 		width: 350px;
 		height: 350px;
-		background: color-mix(in srgb, var(--color-primary-600) 50%, #818cf8);
+		background: color-mix(in srgb, var(--color-primary-600) 50%, var(--hue-violet));
 		bottom: -8%;
 		left: -5%;
 		animation: nf-float-2 22s ease-in-out infinite;
@@ -109,7 +109,7 @@
 	.nf-orb-3 {
 		width: 250px;
 		height: 250px;
-		background: color-mix(in srgb, var(--color-primary-600) 40%, var(--online-indicator));
+		background: color-mix(in srgb, var(--color-primary-600) 40%, var(--hue-green));
 		top: 40%;
 		left: 50%;
 		animation: nf-float-3 15s ease-in-out infinite;

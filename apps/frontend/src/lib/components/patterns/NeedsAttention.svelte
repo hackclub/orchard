@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Widget from '$lib/components/ui/Widget.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import ResourceTile from './ResourceTile.svelte';
 	import { blurRiseList } from '$lib/components/ui/widgetMotion.svelte';
 	import type { FailingApp } from './sidebar';
@@ -14,7 +14,7 @@
 </script>
 
 {#if items.length > 0}
-	<Widget {title}>
+	<Card {title}>
 		<div class="rows">
 			{#each items as item (item.href)}
 				<a
@@ -32,7 +32,7 @@
 				</a>
 			{/each}
 		</div>
-	</Widget>
+	</Card>
 {/if}
 
 <style>
@@ -46,7 +46,9 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.5rem;
-		border-radius: calc((var(--widget-r) - var(--widget-pad) + 0.5rem) * var(--corner-scale));
+		border-radius: calc(
+			(var(--section-r, var(--radius-card)) - var(--section-pad) + 0.5rem) * var(--corner-scale)
+		);
 		corner-shape: var(--corner);
 		color: inherit;
 		text-decoration: none;
@@ -78,7 +80,7 @@
 		font-size: var(--text-body);
 	}
 	.reason {
-		color: var(--red-9);
+		color: var(--status-error);
 		font-size: var(--text-caption);
 	}
 </style>

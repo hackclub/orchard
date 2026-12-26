@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { IconButton, StatusDot, statusMeta } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { Plus, ArrowRight, ChevronRight } from 'lucide-svelte';
@@ -129,11 +129,23 @@
 		{/if}
 		<div class="actions">
 			{#if onNew}
-				<button type="button" class="round" onclick={onNew} aria-label="New in {name}"
-					><Plus size={15} /></button
-				>
+				<IconButton
+					icon={Plus}
+					label="New in {name}"
+					variant={mesh ? 'media' : 'secondary'}
+					size={density === 'compact' ? 'sm' : 'md'}
+					shape="capsule"
+					onclick={onNew}
+				/>
 			{/if}
-			<a class="round" {href} aria-label="Open {name}"><ArrowRight size={15} /></a>
+			<IconButton
+				icon={ArrowRight}
+				label="Open {name}"
+				variant={mesh ? 'media' : 'secondary'}
+				size={density === 'compact' ? 'sm' : 'md'}
+				shape="capsule"
+				{href}
+			/>
 		</div>
 	</header>
 
@@ -162,6 +174,7 @@
 		box-shadow: var(--shadow-raised);
 		overflow: clip;
 		isolation: isolate;
+		container: project / inline-size;
 	}
 	.project--compact {
 		--head-h: 2.75rem;
@@ -189,10 +202,6 @@
 	.project--compact .chev {
 		width: 1.5rem;
 		height: 1.5rem;
-	}
-	.project--compact .round {
-		width: 1.75rem;
-		height: 1.75rem;
 	}
 	.project--compact .owner {
 		color: var(--h-muted);
@@ -423,31 +432,6 @@
 		color: var(--h-fg);
 		font-weight: var(--weight-semibold);
 	}
-	.round {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.25rem;
-		height: 1.75rem;
-		border: none;
-		border-radius: var(--radius-pill);
-		background: var(--h-fill);
-		color: var(--h-fg);
-		font: inherit;
-		font-variation-settings: 'ROND' var(--rond);
-		font-size: var(--text-callout);
-		font-weight: var(--weight-semibold);
-		text-decoration: none;
-		cursor: pointer;
-		transition: background-color var(--dur-fast) ease;
-	}
-	.round {
-		width: 2rem;
-		height: 2rem;
-	}
-	.round:hover {
-		background: var(--h-fill-hover);
-	}
 
 	.body {
 		overflow: clip;
@@ -487,7 +471,36 @@
 		padding: 0.375rem 0.5rem;
 		background: none;
 	}
+	@media (hover: hover) and (min-width: 721px) {
+		@container project (max-width: 36rem) {
+			.head {
+				position: relative;
+			}
+			.actions {
+				position: absolute;
+				right: 1.25rem;
+			}
+			.summary {
+				transition: opacity var(--dur-fast) ease;
+			}
+			.project:hover .summary,
+			.head:has(:focus-visible) .summary {
+				opacity: 0;
+			}
+		}
+	}
 	@media (max-width: 720px) {
+		.summary {
+			width: auto;
+		}
+		.summary-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
 		.cards {
 			grid-template-columns: minmax(0, 1fr);
 		}

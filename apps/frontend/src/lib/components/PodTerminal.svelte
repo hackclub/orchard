@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { Button } from '@orchardlabs/ui';
 	import {
 		createTerminal,
 		createFitScheduler,
@@ -500,7 +501,7 @@
 	{#if error}
 		<div class="pod-terminal-status pod-terminal-error">
 			<span>{error}</span>
-			<button onclick={reconnect}>Reconnect</button>
+			<Button size="sm" variant="danger" onclick={reconnect}>Reconnect</Button>
 		</div>
 	{:else if note}
 		<div class="pod-terminal-status pod-terminal-note">{note}</div>
@@ -600,19 +601,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-	}
-	.pod-terminal-error button {
-		padding: 0.125rem 0.5rem;
-		border-radius: var(--radius-xs);
-		background: color-mix(in srgb, var(--status-error) 22%, transparent);
-		color: var(--status-error);
-		font-size: var(--text-micro);
-		line-height: var(--lh-micro);
-		border: none;
-		cursor: pointer;
-	}
-	.pod-terminal-error button:hover {
-		background: color-mix(in srgb, var(--status-error) 32%, transparent);
 	}
 
 	.pod-terminal-note,

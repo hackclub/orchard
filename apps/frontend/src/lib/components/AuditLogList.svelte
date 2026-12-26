@@ -3,8 +3,9 @@
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
 	import { RefreshCw } from 'lucide-svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import { Avatar, List, ListRow, SearchField } from '$lib/components/ui';
-	import { Button, Card, Skeleton } from '@orchardlabs/ui';
+	import { List, ListRow, SearchField } from '$lib/components/ui';
+	import { Avatar, Button, Card, Skeleton } from '@orchardlabs/ui';
+	import BlobFace from './BlobFace.svelte';
 
 	interface Props {
 		scope: 'global' | { organizationId: string } | { deploymentId: string };
@@ -184,11 +185,10 @@
 			{#each entries as entry (entry.id)}
 				<ListRow flush title={entryTitle(entry)}>
 					{#snippet leading()}
-						<Avatar
-							user={entry.actor}
-							seed={entry.actor ? undefined : (entry.actorEmail ?? 'system')}
-							size={28}
-						/>
+						{@const seed = entry.actor ? undefined : (entry.actorEmail ?? 'system')}
+						<Avatar user={entry.actor} {seed} size={28}>
+							{#snippet fallback()}<BlobFace user={entry.actor} {seed} size={28} />{/snippet}
+						</Avatar>
 					{/snippet}
 					{#snippet subtitle()}
 						{@const meta = formatMetadata(entry.metadata)}

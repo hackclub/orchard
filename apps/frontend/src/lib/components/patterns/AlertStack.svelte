@@ -143,20 +143,22 @@
 						{/if}
 					{/each}
 					{#if i === 0 && many}
-						<button
-							type="button"
-							class="counts"
+						<Button
+							variant="ghost"
+							size="sm"
 							aria-expanded={open}
 							aria-label="{all.length} problems, {pinned ? 'unpin' : 'pin open'}"
 							onclick={() => (pinned = !pinned)}
 						>
-							{#each counts as c (c.tone)}
-								{@const CountGlyph = ICON[c.tone]}
-								<span class="count count--{c.tone}"
-									><CountGlyph size={13} strokeWidth={2.25} aria-hidden="true" />{c.n}</span
-								>
-							{/each}
-						</button>
+							<span class="counts">
+								{#each counts as c (c.tone)}
+									{@const CountGlyph = ICON[c.tone]}
+									<span class="count count--{c.tone}"
+										><CountGlyph size={13} strokeWidth={2.25} aria-hidden="true" />{c.n}</span
+									>
+								{/each}
+							</span>
+						</Button>
 					{:else if alert.dismissible && ondismiss}
 						<Button
 							variant="ghost"
@@ -285,17 +287,6 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.625rem;
-		height: 1.75rem;
-		padding: 0 0.625rem;
-		border: none;
-		border-radius: calc(0.5625rem * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: color-mix(in oklab, var(--tone) 10%, transparent);
-		cursor: pointer;
-	}
-	.counts:hover,
-	.counts[aria-expanded='true'] {
-		background: color-mix(in oklab, var(--tone) 16%, transparent);
 	}
 	.count {
 		display: inline-flex;

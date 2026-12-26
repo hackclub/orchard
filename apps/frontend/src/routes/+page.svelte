@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './home-page.css';
 	import AuthShell from '$lib/components/patterns/AuthShell.svelte';
-	import { Button } from '@orchardlabs/ui';
+	import { Alert, Button, Card, EmptyState, Input, Metric } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import type { LoginProvider, DiscoveredOrg } from '$lib/components/login';
 	import { page } from '$app/stores';
@@ -309,6 +309,13 @@
 			color: 'success'
 		});
 	}
+
+	const stats = $derived([
+		{ label: 'Projects', value: organizationWorkspaces.length, icon: FolderKanban },
+		{ label: 'Apps', value: deploymentCount, icon: Rocket },
+		{ label: 'Databases', value: databaseCount, icon: Database },
+		{ label: 'Domains', value: ingressCount, icon: Globe }
+	]);
 </script>
 
 <svelte:head>
@@ -354,99 +361,68 @@
 				<h1 class="hp-greeting">{greeting}{userName ? `, ${userName}` : ''}</h1>
 			</div>
 			{#if $selectedOrganization}
-				<a href={`/${$selectedOrganization.slug}/new`} class="hp-new-btn">
-					<Plus size={15} />
+				<Button variant="primary" icon={Plus} href={`/${$selectedOrganization.slug}/new`}>
 					New app
-				</a>
+				</Button>
 			{/if}
 		</div>
 
 		{#if error}
-			<div class="hp-error">{error}</div>
+			<div class="hp-error"><Alert tone="error" title={error} /></div>
 		{/if}
 
 		{#if loading}
 			<div class="hp-stats">
 				{#each Array(4) as _, i (i)}
-					<div class="hp-stat">
-						<div
-							class="hp-bone"
-							style="width: 2rem; height: 2rem; border-radius: var(--radius-sm);"
-						></div>
-						<div class="hp-stat-info">
-							<div class="hp-bone" style="width: 2rem; height: 1.25rem;"></div>
-							<div class="hp-bone" style="width: 4rem; height: 0.75rem;"></div>
+					<Card>
+						<div class="hp-stat">
+							<div class="hp-bone" style="width: 2.25rem; height: 2.25rem;"></div>
+							<div class="hp-bone" style="width: 4rem; height: 2rem;"></div>
 						</div>
-					</div>
+					</Card>
 				{/each}
 			</div>
 			<div class="hp-grid">
 				{#each Array(4) as _, i (i)}
-					<div class="hp-card hp-skeleton-card">
-						<div class="hp-card-top">
-							<div class="hp-bone hp-bone--icon"></div>
+					<Card padding="lg">
+						<div class="hp-card">
+							<div class="hp-card-top">
+								<div class="hp-bone hp-bone--icon"></div>
+							</div>
+							<div class="hp-card-body">
+								<div class="hp-bone hp-bone--title"></div>
+								<div class="hp-bone hp-bone--desc"></div>
+							</div>
+							<div class="hp-card-footer">
+								<div class="hp-bone hp-bone--badge"></div>
+								<div class="hp-bone hp-bone--badge"></div>
+							</div>
 						</div>
-						<div class="hp-card-body">
-							<div class="hp-bone hp-bone--title"></div>
-							<div class="hp-bone hp-bone--desc"></div>
-						</div>
-						<div class="hp-card-footer">
-							<div class="hp-bone hp-bone--badge"></div>
-							<div class="hp-bone hp-bone--badge"></div>
-						</div>
-					</div>
+					</Card>
 				{/each}
 			</div>
 		{:else}
 			<div class="hp-stats">
-				<div class="hp-stat">
-					<div class="hp-stat-icon hp-stat-icon--workspaces">
-						<FolderKanban size={18} />
-					</div>
-					<div class="hp-stat-info">
-						<span class="hp-stat-value">{organizationWorkspaces.length}</span>
-						<span class="hp-stat-label">Projects</span>
-					</div>
-				</div>
-				<div class="hp-stat">
-					<div class="hp-stat-icon hp-stat-icon--deployments">
-						<Rocket size={18} />
-					</div>
-					<div class="hp-stat-info">
-						<span class="hp-stat-value">{deploymentCount}</span>
-						<span class="hp-stat-label">Apps</span>
-					</div>
-				</div>
-				<div class="hp-stat">
-					<div class="hp-stat-icon hp-stat-icon--databases">
-						<Database size={18} />
-					</div>
-					<div class="hp-stat-info">
-						<span class="hp-stat-value">{databaseCount}</span>
-						<span class="hp-stat-label">Databases</span>
-					</div>
-				</div>
-				<div class="hp-stat">
-					<div class="hp-stat-icon hp-stat-icon--ingresses">
-						<Globe size={18} />
-					</div>
-					<div class="hp-stat-info">
-						<span class="hp-stat-value">{ingressCount}</span>
-						<span class="hp-stat-label">Domains</span>
-					</div>
-				</div>
+				{#each stats as stat (stat.label)}
+					<Card>
+						<div class="hp-stat">
+							<span class="hp-stat-icon"><stat.icon size={18} /></span>
+							<Metric label={stat.label} value={stat.value} size="sm" />
+						</div>
+					</Card>
+				{/each}
 			</div>
 
 			<div class="hp-section">
 				<div class="hp-section-header">
 					<h2 class="hp-section-title">Projects</h2>
 					{#if organizationWorkspaces.length > 3}
-						<div class="hp-search-wrap">
-							<Search size={14} class="hp-search-icon" />
-							<input
+						<div class="hp-search">
+							<Input
 								type="search"
+								icon={Search}
 								placeholder="Filter"
-								class="hp-search"
+								label="Filter projects"
 								bind:value={searchQuery}
 							/>
 						</div>
@@ -454,61 +430,60 @@
 				</div>
 
 				{#if !organizationWorkspaces.length}
-					<div class="hp-empty hp-empty--dashed">
-						<div class="hp-empty-icon">
-							<Sparkles size={24} />
-						</div>
+					<EmptyState
+						title={$selectedOrganization
+							? 'Deploy your first app'
+							: "You aren't in an organization yet"}
+						description={$selectedOrganization
+							? 'Projects keep your apps, databases and team together.'
+							: 'Ask an administrator to invite you to one.'}
+					>
+						{#snippet icon()}<Sparkles size={22} />{/snippet}
 						{#if $selectedOrganization}
-							<h3 class="hp-empty-title">Deploy your first app</h3>
-							<p class="hp-empty-desc">Projects keep your apps, databases and team together.</p>
-							<a href={`/${$selectedOrganization.slug}/new`} class="hp-new-btn">
-								<Plus size={16} />
+							<Button variant="primary" icon={Plus} href={`/${$selectedOrganization.slug}/new`}>
 								New app
-							</a>
-						{:else}
-							<h3 class="hp-empty-title">You aren't in an organization yet</h3>
-							<p class="hp-empty-desc">Ask an administrator to invite you to one.</p>
+							</Button>
 						{/if}
-					</div>
+					</EmptyState>
 				{:else if filteredWorkspaces.length}
 					<div class="hp-grid">
 						{#each filteredWorkspaces as workspace (workspace.id)}
-							<a
+							<Card
 								href={projectPath(workspace)}
 								onclick={(event) => handleWorkspaceClick(event, workspace)}
-								class="hp-card"
+								padding="lg"
 							>
-								<div class="hp-card-top">
-									<div class="hp-card-icon">
-										<FolderKanban size={18} />
+								<div class="hp-card">
+									<div class="hp-card-top">
+										<div class="hp-card-icon">
+											<FolderKanban size={18} />
+										</div>
+										<div class="hp-card-arrow">
+											<ArrowRight size={14} />
+										</div>
 									</div>
-									<div class="hp-card-arrow">
-										<ArrowRight size={14} />
+									<div class="hp-card-body">
+										<span class="hp-card-name" title={workspace.name}>{workspace.name}</span>
+										{#if workspace.description}
+											<span class="hp-card-desc">{workspace.description}</span>
+										{/if}
+									</div>
+									<div class="hp-card-footer">
+										<span class="hp-card-count">
+											<FolderKanban size={11} />
+											{workspace._count?.projects ?? workspace.projects?.length ?? 0}
+										</span>
+										<span class="hp-card-count">
+											<Users size={11} />
+											{workspace._count?.members ?? workspace.members?.length ?? 0}
+										</span>
 									</div>
 								</div>
-								<div class="hp-card-body">
-									<span class="hp-card-name" title={workspace.name}>{workspace.name}</span>
-									{#if workspace.description}
-										<span class="hp-card-desc">{workspace.description}</span>
-									{/if}
-								</div>
-								<div class="hp-card-footer">
-									<span class="hp-card-count">
-										<FolderKanban size={11} />
-										{workspace._count?.projects ?? workspace.projects?.length ?? 0}
-									</span>
-									<span class="hp-card-count">
-										<Users size={11} />
-										{workspace._count?.members ?? workspace.members?.length ?? 0}
-									</span>
-								</div>
-							</a>
+							</Card>
 						{/each}
 					</div>
 				{:else}
-					<div class="hp-empty">
-						<p>No projects match "{searchQuery}"</p>
-					</div>
+					<EmptyState title={`No projects match “${searchQuery}”`} />
 				{/if}
 			</div>
 		{/if}

@@ -5,6 +5,7 @@
 
 <script lang="ts">
 	import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { IconButton } from '@orchardlabs/ui';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
@@ -154,20 +155,24 @@
 				>{/if}
 			{#if !autoScroll && (canPrev || canNext)}
 				<span class="pager">
-					<button
-						type="button"
-						class="page-btn"
-						aria-label="Previous"
+					<IconButton
+						icon={ChevronLeft}
+						label="Previous"
+						variant="secondary"
+						size="sm"
+						shape="capsule"
 						disabled={!canPrev}
-						onclick={() => page(-1)}><ChevronLeft size={16} /></button
-					>
-					<button
-						type="button"
-						class="page-btn"
-						aria-label="Next"
+						onclick={() => page(-1)}
+					/>
+					<IconButton
+						icon={ChevronRight}
+						label="Next"
+						variant="secondary"
+						size="sm"
+						shape="capsule"
 						disabled={!canNext}
-						onclick={() => page(1)}><ChevronRight size={16} /></button
-					>
+						onclick={() => page(1)}
+					/>
 				</span>
 			{/if}
 		{/snippet}
@@ -287,36 +292,6 @@
 		.pager {
 			opacity: 1;
 		}
-	}
-	.page-btn {
-		display: grid;
-		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		padding: 0;
-		border: none;
-		border-radius: 50%;
-		background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-		color: var(--text-default);
-		cursor: pointer;
-		transition:
-			background-color var(--dur-fast) ease,
-			opacity var(--dur-fast) ease,
-			transform var(--spring-press-duration) var(--spring-press);
-	}
-	.page-btn:hover:not(:disabled) {
-		background: color-mix(in oklab, var(--neutral-10) 11%, transparent);
-	}
-	.page-btn:active:not(:disabled) {
-		transform: scale(0.94);
-	}
-	.page-btn:disabled {
-		opacity: 0.35;
-		cursor: default;
-	}
-	.page-btn:focus-visible {
-		outline: none;
-		box-shadow: 0 0 0 3px var(--focus-ring);
 	}
 
 	.scroller {

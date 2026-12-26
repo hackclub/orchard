@@ -19,6 +19,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { Check, CircleAlert } from 'lucide-svelte';
+	import { Button } from '@orchardlabs/ui';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import {
 		SpringValue,
@@ -583,17 +584,15 @@
 									</p>
 								{/if}
 								<div class="sheet-actions">
-									<button type="button" class="act act--open" onclick={() => onOpen?.(f.id)}
-										>Open</button
-									>
-									<button
-										type="button"
-										class="act"
+									<Button variant="primary" onclick={() => onOpen?.(f.id)}>Open</Button>
+									<Button
 										onclick={() => {
 											close();
 											onDismiss?.(f.id);
-										}}>{f.status === 'running' ? 'Cancel' : 'Dismiss'}</button
+										}}
 									>
+										{f.status === 'running' ? 'Cancel' : 'Dismiss'}
+									</Button>
 								</div>
 							</div>
 						{/if}
@@ -914,39 +913,14 @@
 		color: var(--island-muted);
 	}
 	.sheet-actions {
+		--neutral-10: var(--island-fg);
+		--text-default: var(--island-fg);
 		display: flex;
 		gap: 0.5rem;
 	}
-	.act {
-		display: flex;
+	.sheet-actions > :global(.button) {
 		flex: 1;
-		align-items: center;
-		justify-content: center;
-		height: 2rem;
-		padding: 0 0.75rem;
-		border: none;
-		border-radius: calc(0.5rem * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: color-mix(in oklab, var(--island-fg) 14%, transparent);
-		color: var(--island-fg);
-		font: inherit;
-		font-variation-settings: 'ROND' var(--rond);
-		font-size: var(--text-callout);
-		font-weight: var(--weight-medium);
-		cursor: pointer;
-		transition: background-color var(--dur-fast) ease;
 	}
-	.act:hover {
-		background: color-mix(in oklab, var(--island-fg) 22%, transparent);
-	}
-	.act--open {
-		background: var(--island-fg);
-		color: var(--island-fill);
-	}
-	.act--open:hover {
-		background: color-mix(in oklab, var(--island-fg) 88%, var(--island-fill));
-	}
-	.act:focus-visible,
 	.hit:focus-visible {
 		outline: none;
 		box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 55%, transparent);

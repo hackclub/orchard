@@ -86,9 +86,11 @@
 			>
 		</p>
 
-		<button class="tp-peek" onclick={() => (showPayload = !showPayload)}>
-			{showPayload ? 'Hide the report' : 'See the exact report'}
-		</button>
+		<div class="tp-peek">
+			<Button size="sm" aria-expanded={showPayload} onclick={() => (showPayload = !showPayload)}>
+				{showPayload ? 'Hide the report' : 'See the exact report'}
+			</Button>
+		</div>
 		{#if showPayload}
 			<TelemetryPayload class="tp-payload" />
 		{/if}
@@ -146,19 +148,7 @@
 
 	.tp-peek {
 		margin-top: 0.875rem;
-		padding: 0;
-		border: 0;
-		background: none;
-		cursor: pointer;
-		font: inherit;
-		font-variation-settings: 'ROND' var(--rond);
-		font-size: var(--text-caption);
-		font-weight: 500;
-		color: var(--text-link);
-		text-decoration: underline;
-		text-underline-offset: 2px;
 	}
-
 	.tp :global(.tp-payload) {
 		max-height: 10rem;
 		margin-top: 0.625rem;

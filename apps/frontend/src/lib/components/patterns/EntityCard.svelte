@@ -4,7 +4,12 @@
 	import RemoteImg from '$lib/components/ui/RemoteImg.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Sparkline from '$lib/components/ui/Sparkline.svelte';
-	import { StatusDot, Tooltip, type StatusMeta, type IconComponent as Icon } from '@orchardlabs/ui';
+	import {
+		IconButton,
+		StatusDot,
+		type StatusMeta,
+		type IconComponent as Icon
+	} from '@orchardlabs/ui';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
 	import { crashShiver } from '$lib/components/ui/cardMotion.svelte';
@@ -120,15 +125,9 @@
 					style:--k={p}
 					style:--back={fanCount - 1 - p}
 				>
-					<Tooltip text={q.label}>
-						{#if q.href}
-							<a class="fan-btn" href={q.href} aria-label={q.label}><q.icon size={14} /></a>
-						{:else}
-							<button type="button" class="fan-btn" aria-label={q.label} onclick={q.onclick}
-								><q.icon size={14} /></button
-							>
-						{/if}
-					</Tooltip>
+					<span class="fan-shell">
+						<IconButton icon={q.icon} label={q.label} size="sm" href={q.href} onclick={q.onclick} />
+					</span>
 				</span>
 			{/each}
 			{#if actions}
@@ -317,7 +316,6 @@
 		transform: translate(var(--fx), var(--fy));
 		transition: opacity var(--spring-snappy-duration) ease;
 	}
-	.fan-btn,
 	.fan-shell {
 		display: grid;
 		place-items: center;
@@ -331,17 +329,6 @@
 		transition:
 			background-color var(--dur-fast) ease,
 			color var(--dur-fast) ease;
-	}
-	.fan-btn {
-		padding: 0;
-		border: none;
-		cursor: pointer;
-	}
-	.fan-btn:hover {
-		background: var(--bg-active);
-		color: var(--text-default);
-	}
-	.fan-shell {
 		overflow: clip;
 	}
 	.fan-shell:has(:global(:focus-visible)) {

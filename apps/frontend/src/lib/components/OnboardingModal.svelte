@@ -2,8 +2,10 @@
 	import { fly } from '$lib/utils/transitions';
 	import { user, showOnboarding, lastAcceptedOrganization, apiFetch, toasts } from '$lib/stores';
 	import { Loader2, User, Github, PartyPopper, ArrowRight, Check, Link2 } from 'lucide-svelte';
-	import { Avatar } from '$lib/components/ui';
-	import { Dialog, Button, Field, Input } from '@orchardlabs/ui';
+	import BlobFace from './BlobFace.svelte';
+	import { Avatar, Dialog, Button, Field, Input } from '@orchardlabs/ui';
+
+	const FACE = 'h-14 w-14 rounded-2xl object-cover ring-2 ring-[var(--border-default)]';
 
 	type Step = 'profile' | 'github' | 'welcome';
 
@@ -140,7 +142,7 @@
 						class:bg-primary-600={getStepIndex(currentStep) >= i}
 						class:text-on-accent={getStepIndex(currentStep) >= i}
 						style={getStepIndex(currentStep) < i
-							? 'background-color: var(--control-bg); color: var(--text-muted);'
+							? 'background-color: var(--bg-surface); color: var(--text-muted);'
 							: ''}
 					>
 						{#if getStepIndex(currentStep) > i}
@@ -194,15 +196,19 @@
 						{#if currentUser}
 							<div
 								class="flex items-center gap-4 rounded-xl p-4"
-								style="background-color: var(--control-bg);"
+								style="background-color: var(--bg-surface);"
 							>
-								<Avatar
-									user={currentUser}
-									alive="always"
-									mood={saving ? 'thinking' : 'idle'}
-									alt="Profile"
-									class="h-14 w-14 rounded-2xl object-cover ring-2 ring-[var(--border-default)]"
-								/>
+								<Avatar user={currentUser} alt="Profile" class={FACE}>
+									{#snippet fallback()}
+										<BlobFace
+											user={currentUser}
+											alive="always"
+											mood={saving ? 'thinking' : 'idle'}
+											alt="Profile"
+											class={FACE}
+										/>
+									{/snippet}
+								</Avatar>
 								<div class="min-w-0">
 									<p class="font-medium" style="color: var(--text-default);">
 										{firstName || currentUser.firstName || 'Your'}
@@ -251,14 +257,14 @@
 					{:else if githubLinked}
 						<div
 							class="rounded-xl border p-4"
-							style="border-color: var(--border-default); background-color: var(--control-bg);"
+							style="border-color: var(--border-default); background-color: var(--bg-surface);"
 						>
 							<div class="flex items-center gap-3">
 								<div
 									class="flex h-10 w-10 items-center justify-center rounded-full"
-									style="background-color: color-mix(in srgb, var(--online-indicator) 15%, transparent);"
+									style="background-color: color-mix(in srgb, var(--status-success) 15%, transparent);"
 								>
-									<Check class="h-5 w-5" style="color: var(--success-muted);" />
+									<Check class="h-5 w-5" style="color: var(--status-success);" />
 								</div>
 								<div>
 									<p class="font-medium" style="color: var(--text-default);">GitHub connected</p>
@@ -342,7 +348,7 @@
 
 						<div
 							class="mt-8 rounded-xl border p-4 text-left"
-							style="border-color: var(--border-default); background-color: var(--control-bg);"
+							style="border-color: var(--border-default); background-color: var(--bg-surface);"
 						>
 							<p class="text-sm font-medium" style="color: var(--text-default);">To get started:</p>
 							<ul class="mt-2 space-y-2 text-sm" style="color: var(--text-muted);">

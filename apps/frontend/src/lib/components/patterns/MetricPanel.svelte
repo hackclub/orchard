@@ -1,9 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ChartArea, ChartBarDecreasing, ChartColumn, ChartLine, Info } from 'lucide-svelte';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
-	import { SegmentedControl, Tooltip } from '@orchardlabs/ui';
+	import { Card, SegmentedControl, Tooltip } from '@orchardlabs/ui';
 	import TimeChart from '$lib/components/ui/TimeChart.svelte';
 	import SeriesTable, { type SeriesRow } from '$lib/components/ui/SeriesTable.svelte';
 	import TopList from '$lib/components/ui/TopList.svelte';
@@ -152,7 +151,7 @@
 	id={anchor}
 	{@attach stateEcho(() => (focus?.panel === anchor ? focus.key : null))}
 >
-	<Widget {title} {meta} class="metric-panel">
+	<Card {title} actions={meta} class="metric-panel">
 		<div class="body">
 			<div class="view" style:height="{height}px">
 				{#if mode === 'top'}
@@ -204,7 +203,7 @@
 			{/if}
 			{#if note}<div class="note">{@render note()}</div>{/if}
 		</div>
-	</Widget>
+	</Card>
 </div>
 
 <style>
@@ -216,7 +215,7 @@
 		corner-shape: var(--corner);
 		scroll-margin-top: 1rem;
 	}
-	.anchor > :global(.widget) {
+	.anchor > :global(.metric-panel) {
 		flex: 1;
 	}
 	.body {
