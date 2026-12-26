@@ -362,7 +362,7 @@ func dbProtectCmd() *cobra.Command {
 				output.Successf("updated protection for %s", args[0])
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return emitDatabase(cmd.Context(), cl, args[0], raw)
 			}
 			output.KV(dbTrimEmpty([][2]string{
 				{"deletion protection", dbOnOffLabel(raw["deletionProtection"])},
@@ -473,7 +473,7 @@ func dbPoolerSetCmd() *cobra.Command {
 			}
 			output.Successf("updated pooler for %s", args[0])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return emitDatabase(cmd.Context(), cl, args[0], raw)
 			}
 			dbRenderPooler(raw)
 			return nil
@@ -551,7 +551,7 @@ required: every commit waits for a standby, so writes stop when no standby is up
 			}
 			output.Successf("replication for %s set to %s", args[0], m)
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return emitDatabase(cmd.Context(), cl, args[0], raw)
 			}
 			dbRenderReplication(raw)
 			return nil
@@ -621,7 +621,7 @@ func dbUserCreateCmd() *cobra.Command {
 			}
 			output.Successf("created user %s with %s access", pick(raw, "name"), pick(raw, "access"))
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return emitDatabase(cmd.Context(), cl, args[0], raw)
 			}
 			output.KV(dbTrimEmpty([][2]string{
 				{"name", pick(raw, "name")},
@@ -655,7 +655,7 @@ func dbUserRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("dropped user %s", args[1])
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], map[string]any{"user": args[1], "removed": true})
 		},
 	}
 }

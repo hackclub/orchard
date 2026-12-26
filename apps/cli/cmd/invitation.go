@@ -97,7 +97,7 @@ func invitationAcceptCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},
@@ -120,7 +120,7 @@ func invitationDeclineCmd() *cobra.Command {
 			}
 			output.Successf("declined invitation %s", args[0])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},

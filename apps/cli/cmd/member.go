@@ -217,7 +217,7 @@ func memberRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("turned off member %s", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"disabled": true})
 		},
 	}
 }
@@ -240,7 +240,7 @@ func memberEnableCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("turned member %s back on", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"disabled": false})
 		},
 	}
 }
@@ -287,7 +287,7 @@ func memberSetRoleCmd() *cobra.Command {
 			}
 			output.Successf("member %s is now %s", args[0], args[1])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},
@@ -369,7 +369,7 @@ func memberInvitesCancelCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("canceled invitation %s", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"canceled": true})
 		},
 	}
 }
@@ -399,7 +399,7 @@ func memberInvitesResendCmd() *cobra.Command {
 				output.Successf("resent invitation %s", args[0])
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			printInviteLink(raw)
 			return nil

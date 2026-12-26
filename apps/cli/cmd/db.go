@@ -70,7 +70,7 @@ func dbListCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
-		Short:   "List databases (scoped to the current project or organization when set)",
+		Short:   "List databases (in the current project, or the whole organization with only --org)",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, cfg, err := client()
@@ -78,7 +78,7 @@ func dbListCmd() *cobra.Command {
 				return err
 			}
 			path := "/databases"
-			if v := scopedProject(cfg); v != "" {
+			if v := listProject(cfg); v != "" {
 				p, rerr := resolveProject(cmd.Context(), cl, v)
 				if rerr != nil {
 					return rerr
@@ -255,22 +255,10 @@ func dbCreateCmd() *cobra.Command {
 			}
 			id := str(raw["id"])
 			output.Successf("created database %s (%s)", name, id)
-			if fmtFlag() == output.FormatJSON {
-				if err := output.JSON(raw); err != nil {
-					return err
-				}
-			}
 			if *wait && id != "" {
-				// The provisioning endpoint reconciles CNPG state server-side, so
-				// polling it alone is enough to flip provisioning → ready.
-				return runWait(cmd.Context(), cl, api.WaitSpec{
-					Path:    "/databases/" + url.PathEscape(id) + "/provisioning",
-					Field:   "status",
-					Success: []string{"ready"},
-					Failure: []string{"error"},
-				}, *timeout)
+				return waitAndEmitStatus(cmd.Context(), cl, raw, dbReadyWaitSpec(id), *timeout)
 			}
-			return nil
+			return emitJSON(raw)
 		},
 	}
 	c.Flags().StringVar(&name, "name", "", "database display name (required)")
@@ -283,6 +271,35 @@ func dbCreateCmd() *cobra.Command {
 	_ = c.MarkFlagRequired("name")
 	wait, timeout = addWaitFlags(c)
 	return c
+}
+
+func dbReadyWaitSpec(id string) api.WaitSpec {
+	return api.WaitSpec{
+		Path:    "/databases/" + url.PathEscape(id) + "/provisioning",
+		Field:   "status",
+		Success: []string{"ready"},
+		Failure: []string{"error", "failed"},
+		FailWhen: func(raw map[string]any) string {
+			if str(raw["status"]) == "ready" || str(raw["importStatus"]) != "failed" {
+				return ""
+			}
+			return "the data import failed: " + dbStepError(raw)
+		},
+		Describe: dbStepError,
+	}
+}
+
+func dbStepError(raw map[string]any) string {
+	for _, step := range asList(raw["steps"]) {
+		if str(step["status"]) != "error" {
+			continue
+		}
+		if detail := pick(step, "detail"); detail != "" {
+			return pick(step, "label") + ": " + detail
+		}
+		return pick(step, "label") + ": " + pick(step, "description")
+	}
+	return ""
 }
 
 func dbDeleteCmd() *cobra.Command {
@@ -311,8 +328,10 @@ The server refuses while deletion protection is on (` + "`orchard db protect <id
 			} else {
 				output.Successf("deleted database %s", args[0])
 			}
-			if fmtFlag() == output.FormatJSON && raw != nil {
-				return output.JSON(raw)
+			if fmtFlag() == output.FormatJSON {
+				fields := withID(raw, args[0]).(map[string]any)
+				fields["deleted"] = true
+				return output.JSON(fields)
 			}
 			if until := pick(raw, "recoverableUntil"); until != "" {
 				output.KV([][2]string{{"recoverable until", until}})
@@ -577,7 +596,7 @@ func dbExtensionInstallCmd() *cobra.Command {
 			if preload {
 				output.Warnf("added to shared_preload_libraries, so the database is restarting")
 			}
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], map[string]any{"extension": args[1], "installed": true})
 		},
 	}
 	c.Flags().BoolVar(&preload, "preload", false, "add to shared_preload_libraries (causes a database restart)")
@@ -606,7 +625,7 @@ func dbExtensionUninstallCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("uninstalled extension %s", args[1])
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], map[string]any{"extension": args[1], "installed": false})
 		},
 	}
 	c.Flags().BoolVar(&removePreload, "remove-preload", false, "also remove from shared_preload_libraries (causes a database restart)")
@@ -697,7 +716,7 @@ func dbSettingsSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated %d parameter(s)", len(updates))
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], map[string]any{"parameters": merged})
 		},
 	}
 }
@@ -727,7 +746,7 @@ func dbPublicEnableCmd() *cobra.Command {
 			}
 			output.Successf("public access on")
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return emitDatabase(cmd.Context(), cl, args[0], raw)
 			}
 			output.KV(dbTrimEmpty([][2]string{
 				{"host", pick(raw, "host", "publicHostname")},
@@ -754,7 +773,7 @@ func dbPublicDisableCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("public access off")
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], map[string]any{"publicEnabled": false})
 		},
 	}
 }
@@ -806,7 +825,7 @@ func dbResourcesSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated resources for %s", args[0])
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], body)
 		},
 	}
 	c.Flags().IntVar(&cpu, "cpu", 0, "CPU request in millicores (0 clears back to default)")
@@ -839,10 +858,12 @@ func dbStorageExpandCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("storage expansion to %s started", size)
+			storageFields := map[string]any{"storageSize": size}
 			if w := str(raw["warning"]); w != "" {
 				output.Warnf("%s", w)
+				storageFields["warning"] = w
 			}
-			return nil
+			return emitDatabase(cmd.Context(), cl, args[0], storageFields)
 		},
 	}
 	c.Flags().StringVar(&size, "size", "", `new volume size, e.g. "10Gi" (required)`)

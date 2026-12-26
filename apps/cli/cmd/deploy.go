@@ -98,7 +98,7 @@ func deployListCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
-		Short:   "List deployments (scoped to the current project when one is set)",
+		Short:   "List deployments (in the current project, or the whole organization with only --org)",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, cfg, err := client()
@@ -106,12 +106,18 @@ func deployListCmd() *cobra.Command {
 				return err
 			}
 			path := "/deployments"
-			if scope := scopedProject(cfg); scope != "" {
+			if scope := listProject(cfg); scope != "" {
 				proj, rerr := resolveProject(cmd.Context(), cl, scope)
 				if rerr != nil {
 					return rerr
 				}
 				path = "/projects/" + url.PathEscape(str(proj["id"])) + "/deployments"
+			} else if scope := scopedOrg(cfg); scope != "" {
+				org, rerr := resolveOrg(cmd.Context(), cl, scope)
+				if rerr != nil {
+					return rerr
+				}
+				path += "?orgId=" + url.QueryEscape(str(org["id"]))
 			}
 			var raw any
 			if err := cl.GetJSON(cmd.Context(), path, &raw); err != nil {
@@ -398,7 +404,7 @@ func deployCreateCmd() *cobra.Command {
 			}
 			r, werr := waitRollout(cmd.Context(), cl, id, api.PinFrom(raw), *timeout, legacy)
 			if fmtFlag() == output.FormatJSON {
-				if err := output.JSON(mergeRollout(raw, r)); err != nil && werr == nil {
+				if err := output.JSON(mergeRollout(cmd.Context(), cl, raw, r)); err != nil && werr == nil {
 					werr = err
 				}
 			}
@@ -478,7 +484,7 @@ func deployDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted deployment %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }
@@ -508,7 +514,7 @@ func deployScaleCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitRunning(args[0]))
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -529,7 +535,7 @@ func deployStopCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("stopped %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 }
@@ -565,7 +571,7 @@ func deployStartCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, legacy)
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	c.Flags().BoolVar(&build, "build", false, "rebuild from source before starting")
@@ -593,7 +599,7 @@ func deployRestartCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitRunning(args[0]))
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -620,7 +626,7 @@ func deployRebuildCmd() *cobra.Command {
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitBuild(args[0]))
 			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], rolloutFields(raw))
 		},
 	}
 	wait, timeout = addWaitFlags(c)
@@ -641,7 +647,7 @@ func deployCancelCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("canceled build of %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 }
@@ -704,7 +710,7 @@ func deployLogsCmd() *cobra.Command {
 			pods := asList(podsRaw)
 			if len(pods) == 0 {
 				output.Warnf("no pods found for deployment %s", args[0])
-				return nil
+				return emitJSON([]any{})
 			}
 			entries := []map[string]any{}
 			for _, p := range pods {
@@ -907,7 +913,7 @@ func deployIconSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("app picture updated for %s", args[0])
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], nil)
 		},
 	}
 }

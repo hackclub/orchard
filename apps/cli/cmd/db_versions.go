@@ -254,7 +254,7 @@ non-C collation, because the new OS can sort text differently and corrupt text i
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(res)
+				return emitDatabase(cmd.Context(), cl, args[0], res)
 			}
 			output.Printf("updating to Postgres %s; instances restart one at a time\n", pick(res, "to"))
 			return nil

@@ -34,6 +34,7 @@ import {
   secretBuildArgNotice
 } from './build-args';
 import {
+  buildFailureReason,
   maskSecretValues,
   registryHostsOf,
   sanitizeBuildLogMessage,
@@ -4086,7 +4087,9 @@ fi
               where: { id: deploymentId },
               data: {
                 buildStatus: 'failed',
-                buildError: error.message
+                buildError: buildFailureReason(error, (m) =>
+                  this.sanitizeLogMessage(m, deploymentId)
+                )
               }
             });
           }

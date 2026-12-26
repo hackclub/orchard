@@ -322,7 +322,7 @@ func authTokenRevokeCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("revoked token %s", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"revoked": true})
 		},
 	}
 }
@@ -416,7 +416,7 @@ func authSessionRevokeCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("revoked session %s", args[0])
-			return nil
+			return emitChange(args[0], map[string]any{"revoked": true})
 		},
 	}
 }

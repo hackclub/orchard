@@ -481,7 +481,7 @@ func dbOpsCancelCmd() *cobra.Command {
 			}
 			output.Successf("canceled operation %s", args[0])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(op)
+				return output.JSON(withID(op, args[0]))
 			}
 			dbRenderOperation(op)
 			return nil
@@ -827,10 +827,7 @@ func dbCheckpointRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed checkpoint %s", args[0])
-			if fmtFlag() == output.FormatJSON && raw != nil {
-				return output.JSON(raw)
-			}
-			return nil
+			return emitJSON(withID(raw, args[0]))
 		},
 	}
 }

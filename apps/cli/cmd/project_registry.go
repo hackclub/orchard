@@ -139,7 +139,7 @@ func projectRegistryRemoveCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("removed registry credential %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }

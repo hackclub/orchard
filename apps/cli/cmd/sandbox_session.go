@@ -184,7 +184,7 @@ func sandboxSessionArchiveCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[1]))
 			}
 			if restore {
 				output.Successf("restored session %s", pick(raw, "slug"))

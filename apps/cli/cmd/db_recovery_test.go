@@ -444,6 +444,7 @@ func TestDbProtect(t *testing.T) {
 func TestDbPooler(t *testing.T) {
 	f, srv := newDBFake(t, map[string]func(w http.ResponseWriter, r *http.Request){
 		"GET /databases/db1/pooler": reply(`{"enabled":true,"config":{"poolMode":"transaction","instances":1}}`),
+		"GET /databases/db1":        reply(`{"id":"db1","status":"ready"}`),
 		"PUT /databases/db1/pooler": reply(`{"enabled":true,"config":{"poolMode":"session","instances":2}}`),
 	})
 	if err := runDB(t, srv.URL, "db", "pooler", "get", "db1"); err != nil {
@@ -495,6 +496,7 @@ func TestDbDeletePrintsServerMessage(t *testing.T) {
 
 func TestDbReplicationAndUsers(t *testing.T) {
 	f, srv := newDBFake(t, map[string]func(w http.ResponseWriter, r *http.Request){
+		"GET /databases/db1":                 reply(`{"id":"db1","status":"ready"}`),
 		"GET /databases/db1/replication":     reply(`{"mode":"async","instances":2}`),
 		"PATCH /databases/db1/replication":   reply(`{"mode":"preferred","instances":2}`),
 		"GET /databases/db1/users":           reply(`[{"name":"reader","access":"read","present":true}]`),

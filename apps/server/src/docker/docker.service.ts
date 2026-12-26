@@ -21,6 +21,7 @@ import {
 import { ImageBuilderService } from './image-builder.service';
 import { localBuildArgs, redactBuildArgv } from './build-args';
 import {
+  buildFailureReason,
   maskSecretValues,
   registryHostsOf,
   sanitizeBuildLogMessage,
@@ -1671,7 +1672,7 @@ export class DockerService {
           where: { id: deploymentId },
           data: {
             status: 'failed',
-            buildError: error.message
+            buildError: buildFailureReason(error, (m) => this.redactBuildLog(deploymentId, m))
           }
         });
       }

@@ -159,7 +159,7 @@ func deployBindCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(out)
+				return output.JSON(withID(out, args[0]))
 			}
 			output.Printf("Connected to %s as %s\n", output.SanitizeLine(pick(match, "name")), output.SanitizeLine(pick(out, "name")))
 			if k := pick(out, "addedEnvKey"); k != "" {
@@ -210,8 +210,8 @@ func deployUnbindCmd() *cobra.Command {
 			if err := cl.Send(cmd.Context(), http.MethodDelete, path, nil, nil); err != nil {
 				return err
 			}
-			output.Printf("Disconnected %s\n", args[1])
-			return nil
+			output.Successf("disconnected %s", args[1])
+			return emitDeployment(cmd.Context(), cl, args[0], map[string]any{"binding": args[1], "removed": true})
 		},
 	}
 }
@@ -242,7 +242,7 @@ func dbRotatePasswordCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(out)
+				return emitDatabase(cmd.Context(), cl, args[0], out)
 			}
 			names := []string{}
 			for _, n := range asStrings(out["reapplied"]) {

@@ -339,7 +339,7 @@ func templateInstanceDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted template instance %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }
@@ -416,7 +416,7 @@ func templateAdminUpdateCmd() *cobra.Command {
 			}
 			output.Successf("updated template %s", args[0])
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			return nil
 		},
@@ -444,7 +444,7 @@ func templateAdminDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted template %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }

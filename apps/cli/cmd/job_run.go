@@ -149,7 +149,7 @@ func jobRunCancelCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("canceled job run %s", args[0])
-			return nil
+			return emitWithStatus(cmd.Context(), cl, jobRunPath(args[0]), args[0], nil)
 		},
 	}
 }

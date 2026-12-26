@@ -87,6 +87,12 @@ orchard context show
 
 To link a directory to a project, run `orchard link --project my-app` in that directory. The command writes `.orchard/project.json`. Commands that you run from that directory then use the project.
 
+To list every app, database, or job in an organization, pass only `--org`. The saved or linked project does not apply to that list:
+
+```bash
+orchard db list --org my-org
+```
+
 ## Common commands
 
 | Task                                                                                   | Command                              |
@@ -106,6 +112,12 @@ The CLI writes JSON to stdout when stdout is not a terminal. To request JSON in 
 
 ```bash
 orchard deploy list -o json | jq -r '.[].name'
+```
+
+Every command that changes something prints one JSON document with the `id` of the resource, and its `status` when it has one. Projects, environments, domains, and jobs have no status:
+
+```bash
+orchard db create --name appdb --wait -o json | jq -r .status
 ```
 
 Destructive commands ask for confirmation in a terminal. Without a terminal, they fail with exit code `2` unless you pass `--yes`.
