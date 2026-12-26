@@ -24,24 +24,20 @@
 	} from '$lib/stores';
 	import {
 		Button,
+		ConfirmDialog,
 		Dropdown,
 		EmptyState,
 		Input,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
-		SectionTitle,
-		SettingRow,
-		SettingsList,
 		Skeleton,
 		StatusDot,
-		statusMeta
-	} from '$lib/components/ui';
-	import type { StatusMeta } from '$lib/components/ui';
+		statusMeta,
+		type StatusMeta
+	} from '@orchardlabs/ui';
+	import { List, ListRow, SectionTitle, SettingRow, SettingsList } from '$lib/components/ui';
 	import Widget from '$lib/components/ui/Widget.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { backupKind, backupSize, describeCron, formatWhen } from './BackupFormat';
 	import RestoreSheet from './RestoreSheet.svelte';
@@ -1091,7 +1087,7 @@
 
 <CheckpointModal bind:open={checkpointOpen} saving={checkpointSaving} onsave={takeCheckpoint} />
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={confirmUndo}
 	danger={false}
 	title="Undo this restore?"
@@ -1103,7 +1099,7 @@
 	oncancel={() => (undoTarget = null)}
 />
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={confirmOff}
 	danger={false}
 	title="Turn off scheduled backups?"
@@ -1114,7 +1110,7 @@
 />
 
 {#if onRestoreConfirmed}
-	<ConfirmModal
+	<ConfirmDialog
 		bind:open={confirmRestore}
 		danger={false}
 		title={`Restore the ${restoreWhen} backup?`}

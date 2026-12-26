@@ -1,6 +1,9 @@
 import { Eraser, Flag, RefreshCcw, Rocket } from 'lucide-svelte';
-import { statusMeta, type StatusMeta } from '$lib/components/ui/status';
-import type { DotStep } from '$lib/components/ui/status-dot';
+import {
+	statusMeta,
+	type DotStep,
+	type StatusMeta
+} from '@orchardlabs/ui/components/content/status';
 import { formatWhen } from './BackupFormat';
 import type {
 	CheckpointKind,

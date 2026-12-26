@@ -3,7 +3,7 @@
 	import { Play, MoreVertical, Pause, Pencil, Trash2, CalendarClock } from 'lucide-svelte';
 	import { springHover } from '$lib/utils/motion.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
-	import { Button, Menu, MenuItem } from '$lib/components/ui';
+	import { Button, Menu, MenuItem } from '@orchardlabs/ui';
 	import type { Job } from '$lib/types/jobs';
 	import JobStatusBadge from './JobStatusBadge.svelte';
 	import ScheduleBadge from './ScheduleBadge.svelte';

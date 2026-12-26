@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Field, Dropdown } from '$lib/components/ui';
+	import { Dropdown, Field } from '@orchardlabs/ui';
 	import type { ScriptRuntime } from '$lib/types/jobs';
 
 	let {

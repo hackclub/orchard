@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import { Alert, Button, SectionCard, Stepper } from '$lib/components/ui';
+	import { Alert, Button, Card, ConfirmDialog } from '@orchardlabs/ui';
+	import { Stepper } from '$lib/components/ui';
 	import CapacityList from '$lib/components/ui/CapacityList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
@@ -107,7 +107,7 @@
 	}
 </script>
 
-<SectionCard title="Storage">
+<Card title="Storage">
 	{#if paused || warning || live?.archiving?.ok === false}
 		<div class="notices">
 			{#if paused}
@@ -157,9 +157,9 @@
 			/>
 		</SettingRow>
 	</SettingsList>
-</SectionCard>
+</Card>
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={confirmOpen}
 	title="Grow storage to {bytes(draftBytes)}?"
 	description={`Every instance's volume grows from ${size(database.storageSize)} to ${bytes(draftBytes)} without a restart. Storage can't shrink later.`}

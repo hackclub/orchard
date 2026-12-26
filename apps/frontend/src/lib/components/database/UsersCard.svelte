@@ -5,18 +5,16 @@
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Button,
+		Card,
+		ConfirmDialog,
+		Dialog,
+		DialogIntro,
 		Field,
 		Input,
-		List,
-		ListRow,
-		Modal,
-		ModalIntro,
-		SecretString,
-		SectionCard,
 		SegmentedControl,
 		Skeleton
-	} from '$lib/components/ui';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	} from '@orchardlabs/ui';
+	import { List, ListRow, SecretString } from '$lib/components/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail } from './types';
 
@@ -127,7 +125,7 @@
 	onMount(load);
 </script>
 
-<SectionCard title="Users">
+<Card title="Users">
 	{#snippet actions()}
 		<Button size="sm" icon={UserPlus} disabled={database.mode !== 'cnpg'} onclick={openAdd}
 			>Add user</Button
@@ -168,9 +166,9 @@
 			{/each}
 		</List>
 	{/if}
-</SectionCard>
+</Card>
 
-<Modal
+<Dialog
 	bind:open={addOpen}
 	size={created ? 'md' : 'sm'}
 	closable={false}
@@ -179,14 +177,17 @@
 >
 	{#if created}
 		<div class="form">
-			<ModalIntro
+			<DialogIntro
 				id="{uid}-title"
-				icon={UserPlus}
-				tone="success"
-				solid
 				title={`${created.name} can log in`}
 				description="Copy the password now. It isn't shown again."
-			/>
+			>
+				{#snippet media()}
+					<ToneTile tone="success" solid size={44}
+						><UserPlus size={20} strokeWidth={2.25} /></ToneTile
+					>
+				{/snippet}
+			</DialogIntro>
 			<Field label="Password">
 				<SecretString
 					masked={'•'.repeat(24)}
@@ -210,7 +211,7 @@
 				add();
 			}}
 		>
-			<ModalIntro id="{uid}-title" icon={UserPlus} tone="accent" title="Add a user" />
+			<DialogIntro id="{uid}-title" icon={UserPlus} tone="accent" title="Add a user" />
 			<Field label="Name" for="{uid}-name" error={nameProblem ?? addError}>
 				<Input
 					id="{uid}-name"
@@ -237,9 +238,9 @@
 			>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={confirmRemove}
 	title={`Remove ${removeTarget?.name ?? 'this user'}?`}
 	description="Anything logged in as this user is disconnected and can't log in again."

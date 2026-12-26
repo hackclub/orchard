@@ -4,6 +4,17 @@
 	padding: 2rem 1.5rem 4rem;
 }
 
+.job-page .job-panel.job-panel {
+	padding: 1.25rem;
+	border: 1px solid var(--surface-border);
+	border-radius: var(--radius-xl);
+	corner-shape: round;
+	box-shadow:
+		0 1px 3px rgb(0 0 0 / 0.04),
+		0 1px 2px rgb(0 0 0 / 0.02);
+	color: var(--text-default);
+}
+
 .job-page-header {
 	display: flex;
 	align-items: flex-end;
@@ -34,7 +45,7 @@
 	font-size: var(--text-title-2);
 	line-height: var(--lh-title-2);
 	font-weight: 700;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 }
 
 .job-page-subtitle {
@@ -80,7 +91,7 @@
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	font-weight: 600;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 }
 
 .job-overview-link:hover {
@@ -99,7 +110,7 @@
 	gap: 0.45rem;
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
-	color: var(--center-channel-color);
+	color: var(--text-default);
 }
 
 .job-runs-table {
@@ -126,7 +137,7 @@
 .job-runs-table td {
 	padding: 0.6rem 0.75rem;
 	border-bottom: 1px solid var(--surface-border);
-	color: var(--center-channel-color);
+	color: var(--text-default);
 }
 
 .job-runs-table tbody tr:last-child td {
@@ -174,7 +185,7 @@
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
 	font-weight: 600;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	letter-spacing: -0.01em;
 }
 

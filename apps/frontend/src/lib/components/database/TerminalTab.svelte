@@ -15,14 +15,13 @@
 	import {
 		Button,
 		EmptyState,
-		LogViewer,
 		Menu,
 		MenuItem,
 		SelectTrigger,
-		SessionTabs,
-		StatusDot
-	} from '$lib/components/ui';
-	import { statusMeta } from '$lib/components/ui/status';
+		StatusDot,
+		statusMeta
+	} from '@orchardlabs/ui';
+	import { LogViewer, SessionTabs } from '$lib/components/ui';
 	import { ansiLogLines } from '$lib/utils/log-sources.svelte';
 	import ConsoleKilled from './ConsoleKilled.svelte';
 	import type { DatabaseDetail, DatabasePod, TerminalTab as TerminalTabType } from './types';

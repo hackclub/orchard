@@ -32,13 +32,13 @@
 	{#each envVars as row, i (i)}
 		<div class="job-env-row">
 			<input
-				class="input job-env-input font-mono"
+				class="job-env-input font-mono"
 				placeholder="KEY"
 				bind:value={row.key}
 				onpaste={(e) => onPaste(e, i)}
 			/>
 			<input
-				class="input job-env-input font-mono"
+				class="job-env-input font-mono"
 				type={row.secret ? 'password' : 'text'}
 				placeholder={row.secret ? 'Sealed, type to replace' : 'value'}
 				bind:value={row.value}

@@ -1,11 +1,17 @@
 <script lang="ts">
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import { Button, SectionCard, StatusDot, Stepper, podStatus } from '$lib/components/ui';
+	import {
+		Button,
+		Card,
+		ConfirmDialog,
+		StatusDot,
+		podStatus,
+		type StatusMeta
+	} from '@orchardlabs/ui';
+	import { Stepper } from '$lib/components/ui';
 	import List from '$lib/components/ui/List.svelte';
 	import ListRow from '$lib/components/ui/ListRow.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import type { StatusMeta } from '$lib/components/ui/status';
 	import type { DatabaseDetail } from './types';
 
 	type Pod = NonNullable<DatabaseDetail['pods']>[number];
@@ -95,7 +101,7 @@
 	}
 </script>
 
-<SectionCard title="Instances">
+<Card title="Instances">
 	<SettingsList label="Instances">
 		<SettingRow label={topology} for="database-instances" {hint}>
 			<span class="commit" class:commit--on={replicasDirty} aria-hidden={!replicasDirty}>
@@ -136,9 +142,9 @@
 			</List>
 		{/if}
 	</SettingsList>
-</SectionCard>
+</Card>
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={confirmOpen}
 	title="Scale down to {replicas}?"
 	description={`${removal} The primary keeps running.`}

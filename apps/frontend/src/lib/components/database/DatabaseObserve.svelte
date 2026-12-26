@@ -2,15 +2,8 @@
 	import { untrack } from 'svelte';
 	import { Activity, TriangleAlert } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
-	import {
-		Alert,
-		Button,
-		Disclosure,
-		EmptyState,
-		Skeleton,
-		Swap,
-		UnderlineTabs
-	} from '$lib/components/ui';
+	import { Alert, Button, EmptyState, Skeleton, Tabs } from '@orchardlabs/ui';
+	import { Disclosure, Swap } from '$lib/components/ui';
 	import MetricPanel from '$lib/components/patterns/MetricPanel.svelte';
 	import { provideChartAxis } from '$lib/components/ui/chart-axis.svelte';
 	import type {
@@ -447,7 +440,9 @@
 		<div class="toolbar" class:toolbar--tabs={VIEWS.length > 1}>
 			{#if VIEWS.length > 1}
 				<div class="views">
-					<UnderlineTabs
+					<Tabs
+						variant="accent"
+						icons={false}
 						label="Observe"
 						tabs={VIEWS}
 						bind:value={() => current, (v) => (view = v as View)}

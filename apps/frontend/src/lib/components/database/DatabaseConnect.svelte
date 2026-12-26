@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { apiFetch } from '$lib/stores';
-	import { ActionRow, Button, SecretString, SegmentedControl, Swap } from '$lib/components/ui';
+	import { Button, SegmentedControl } from '@orchardlabs/ui';
+	import { ActionRow, SecretString, Swap } from '$lib/components/ui';
 	import PublicAddressLine from '$lib/components/deployment/network/PublicAddressLine.svelte';
 	import { formatConnection, parsePublicAddress, type ConnectionFormat } from './connection';
 	import type { DatabaseDetail } from './types';

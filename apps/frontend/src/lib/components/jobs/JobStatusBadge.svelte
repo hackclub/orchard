@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { RunStatus } from '$lib/types/jobs';
-	import { StatusBadge, runStatus } from '$lib/components/ui';
+	import { StatusBadge, runStatus } from '@orchardlabs/ui';
 
 	let { status }: { status: RunStatus } = $props();
 </script>

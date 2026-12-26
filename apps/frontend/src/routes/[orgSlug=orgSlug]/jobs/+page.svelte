@@ -12,8 +12,7 @@
 	} from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { jobsQueryOptions } from '$lib/queries/jobs';
-	import { Button, Dropdown, Skeleton } from '$lib/components/ui';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import { Button, ConfirmDialog, Dropdown, Skeleton } from '@orchardlabs/ui';
 	import { JobCard } from '$lib/components/jobs';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 	import type { Job } from '$lib/types/jobs';
@@ -205,7 +204,7 @@
 	{/if}
 </div>
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={deleteModalOpen}
 	title="Delete job?"
 	description={`This permanently deletes "${deleteTarget?.name ?? ''}" and its run history.`}

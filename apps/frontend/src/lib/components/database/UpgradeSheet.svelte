@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { CircleArrowUp } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
-	import { Alert, Button, Dropdown, Field, Modal, ModalIntro, ToggleRow } from '$lib/components/ui';
+	import { Alert, Button, Dialog, DialogIntro, Dropdown, Field, ToggleRow } from '@orchardlabs/ui';
 	import { duration, errorMessage } from './recovery';
 	import { loadVersions, upgradeMajors, versionNote } from './versions';
 	import type {
@@ -100,7 +100,7 @@
 	}
 </script>
 
-<Modal bind:open size="md" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open size="md" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		class="sheet"
 		onsubmit={(e) => {
@@ -108,7 +108,7 @@
 			submit();
 		}}
 	>
-		<ModalIntro
+		<DialogIntro
 			id="{uid}-title"
 			icon={CircleArrowUp}
 			tone="accent"
@@ -146,7 +146,7 @@
 			Upgrade to Postgres {major}
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.sheet {

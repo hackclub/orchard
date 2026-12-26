@@ -22,15 +22,16 @@
 	import { Timer } from 'lucide-svelte';
 	import {
 		Button,
+		Dialog,
 		EmptyState,
-		Modal,
-		SectionTitle,
 		SegmentedControl,
 		Skeleton,
-		Table
-	} from '$lib/components/ui';
+		Table,
+		type TableColumn,
+		type TableSort
+	} from '@orchardlabs/ui';
+	import { SectionTitle } from '$lib/components/ui';
 	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
-	import type { TableColumn, TableSort } from '$lib/components/ui/Table.svelte';
 	import ObserveQueryControls from './ObserveQueryControls.svelte';
 	import type { DatabaseDetail } from './types';
 
@@ -217,11 +218,11 @@
 	{/if}
 </div>
 
-<Modal bind:open={reading} title="Query" size="lg">
+<Dialog bind:open={reading} title="Query" size="lg">
 	{#if picked}
 		<CodeBlock code={picked.query} language="sql" wrap maxHeight="24rem" />
 	{/if}
-</Modal>
+</Dialog>
 
 <style>
 	.queries {

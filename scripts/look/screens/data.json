@@ -1,0 +1,44 @@
+{
+  "screens": [
+    {
+      "name": "database-overview",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc"
+    },
+    {
+      "name": "database-backups",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc?tab=backups"
+    },
+    {
+      "name": "database-metrics",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc?tab=observe"
+    },
+    {
+      "name": "database-users",
+      "path": "/ysws/databases/368ef229-42f2-4440-8029-84302f1703dc?tab=settings&s=users"
+    },
+    {
+      "name": "jobs",
+      "path": "/ysws/jobs"
+    },
+    {
+      "name": "jobs-empty",
+      "path": "/hq/jobs"
+    },
+    {
+      "name": "job",
+      "path": "/ysws/jobs/952fb737-0d6a-45a9-893d-e28fe9747f53"
+    },
+    {
+      "name": "job-settings",
+      "path": "/ysws/jobs/32c55bde-c72a-423c-87e1-82c2dbef7b87?tab=settings"
+    },
+    {
+      "name": "job-run-logs",
+      "path": "/ysws/jobs/32c55bde-c72a-423c-87e1-82c2dbef7b87/runs/b9c29288-859a-4442-8376-925d16178f7b"
+    },
+    {
+      "name": "job-new",
+      "path": "/ysws/jobs/new"
+    }
+  ]
+}

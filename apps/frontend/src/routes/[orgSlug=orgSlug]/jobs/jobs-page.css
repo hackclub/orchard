@@ -17,7 +17,7 @@
 	font-size: var(--text-title-2);
 	line-height: var(--lh-title-2);
 	font-weight: 700;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 }
 
 .jobs-page-header-actions {
@@ -50,7 +50,7 @@
 	font-size: var(--text-headline);
 	line-height: var(--lh-headline);
 	font-weight: 600;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	margin-top: 1.5rem;
 }
 

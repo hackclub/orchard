@@ -11,7 +11,7 @@
 	} from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { jobRunQueryOptions } from '$lib/queries/jobs';
-	import { Button, Skeleton, EmptyState, Alert } from '$lib/components/ui';
+	import { Alert, Button, Card, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import { JobStatusBadge, StepPipeline, RunStepLogs, LiveDuration } from '$lib/components/jobs';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import type { JobRun } from '$lib/types/jobs';
@@ -140,7 +140,7 @@
 			</div>
 		{/if}
 
-		<div class="card rounded-2xl p-5">
+		<Card class="job-panel">
 			<StepPipeline
 				expandable
 				bind:expanded
@@ -174,7 +174,7 @@
 					{/if}
 				{/snippet}
 			</StepPipeline>
-		</div>
+		</Card>
 	{/if}
 </div>
 
