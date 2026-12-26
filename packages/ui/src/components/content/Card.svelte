@@ -253,8 +253,13 @@
   .section--sm .head + .body--flush {
     padding-top: 0.25rem;
   }
+  .section:has(> .foot) {
+    display: flex;
+    flex-direction: column;
+  }
   .foot {
     display: flex;
+    margin-top: auto;
     align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
@@ -298,6 +303,30 @@
     cursor: pointer;
   }
   .hit:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .section--interactive.section--fill:not(:has(> .head)) {
+    display: grid;
+    grid-template-rows: minmax(max-content, 1fr) auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .section--interactive.section--fill:not(:has(> .head)) > .hit {
+    position: relative;
+    grid-area: 1 / 1;
+  }
+  .section--interactive.section--fill:not(:has(> .head)) > .body {
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: auto;
+    overflow: visible;
+  }
+  .section--interactive.section--fill:not(:has(> .head)) > .foot {
+    position: sticky;
+    bottom: 0;
+  }
+  .section--interactive.section--fill:not(:has(> .head)):has(> .hit:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
   @media (prefers-reduced-motion: reduce) {

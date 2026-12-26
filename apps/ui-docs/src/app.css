@@ -32,6 +32,11 @@ body {
   outline: none;
 }
 
+code,
+.font-mono {
+  font-variant-ligatures: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:not(.motion-full),
   html:not(.motion-full) *,

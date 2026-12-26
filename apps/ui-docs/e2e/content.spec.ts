@@ -128,6 +128,63 @@ test.describe('content components', () => {
     await expect(failed.getByRole('img', { name: 'Grace Hopper' })).toHaveText('GH');
   });
 
+  test('avatar without a size is 32 pixels', async ({ page }) => {
+    await gotoDocs(page, route('avatar'));
+    for (const label of ['image, default size', 'initials, default size']) {
+      const box = await page
+        .locator('figure', { hasText: label })
+        .locator('.ui-avatar')
+        .boundingBox();
+      expect([box?.width, box?.height], label).toEqual([32, 32]);
+    }
+  });
+
+  test('metric values and prop tables stay whole at every width', async ({ page }) => {
+    await gotoDocs(page, route('metric'));
+    for (const width of [320, 375, 640, 768, 800, 1024, 1100, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const broken = await page.getByRole('main').evaluate((main) => {
+        const lines = (node: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+        };
+        const table = main.querySelector('[aria-label="Props table"]')!;
+        return [
+          ...[...main.querySelectorAll('.value:not(:has(.roll)), .unit')]
+            .filter((node) => lines(node) > 1)
+            .map((node) => node.textContent),
+          ...(table.scrollWidth > table.clientWidth ? ['props table'] : [])
+        ];
+      });
+      expect(broken, `${width}px`).toEqual([]);
+    }
+  });
+
+  test('filled link card without a header scrolls and opens', async ({ page }) => {
+    await gotoDocs(page, route('card'));
+    const card = page
+      .getByTestId('interactive-cards')
+      .locator('section', { has: page.getByRole('link', { name: /Skeleton/ }) });
+    await card.scrollIntoViewIfNeeded();
+    await card.hover();
+    await page.mouse.wheel(0, 60);
+    await expect.poll(() => card.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+    const box = (await card.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12);
+    await expect(page).toHaveURL(/\/content\/skeleton$/);
+  });
+
+  test('long alert message can be shown in full', async ({ page }) => {
+    await gotoDocs(page, route('alert'));
+    const message = page.locator('#long-message');
+    const hidden = () => message.evaluate((node) => node.scrollHeight - node.clientHeight);
+    expect(await hidden()).toBeGreaterThan(4);
+    await page.getByRole('button', { name: 'Show all' }).click();
+    await expect(page.getByRole('button', { name: 'Show less' })).toBeVisible();
+    expect(await hidden()).toBeLessThanOrEqual(1);
+  });
+
   test('alert can be dismissed', async ({ page }) => {
     await gotoDocs(page, route('alert'));
     await page.getByRole('button', { name: 'Dismiss' }).click();

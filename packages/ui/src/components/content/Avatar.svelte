@@ -24,9 +24,11 @@
   let ready = $state<string | null>(null);
 
   const initials = $derived(avatarInitials(user, seed));
+  const first = $derived([...initials][0] ?? '');
+  const rest = $derived(initials.slice(first.length));
   const cls = $derived(className ? `ui-avatar ${className}` : 'ui-avatar');
   const box = $derived(size ? `width:${size}px;height:${size}px;${style ?? ''}` : style);
-  const initialsBox = $derived(box ?? (className ? undefined : 'width:2rem;height:2rem'));
+  const defaultBox = $derived(box ?? (className ? undefined : 'width:2rem;height:2rem'));
 
   function markReady(url: string) {
     loaded.add(url);
@@ -48,7 +50,9 @@
     {alt}
     class="photo {cls}"
     class:photo--ready={ready === src || loaded.has(src)}
-    style={box}
+    style={defaultBox}
+    width={size ?? 32}
+    height={size ?? 32}
     loading={loading ?? 'eager'}
     fetchpriority={loading === 'lazy' ? 'auto' : 'high'}
     decoding="async"
@@ -61,13 +65,13 @@
 {:else}
   <span
     class="{cls} ui-avatar--initials"
-    style={initialsBox}
+    style={defaultBox}
     role={alt ? 'img' : undefined}
     aria-label={alt || undefined}
     aria-hidden={alt ? undefined : 'true'}
   >
     <span class="letters" aria-hidden="true">
-      {#if initials}{initials}{:else}<UserRound size="1.25em" />{/if}
+      {#if initials}{first}<span class="rest">{rest}</span>{:else}<UserRound size="1.25em" />{/if}
     </span>
   </span>
 {/if}
@@ -89,14 +93,23 @@
     }
   }
   .letters {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     height: 100%;
     font-size: max(40cqi, 0.5625rem);
     font-weight: var(--weight-semibold);
     line-height: 1;
     user-select: none;
+  }
+  @container (max-width: 1.5rem) {
+    .letters {
+      font-size: 50cqi;
+    }
+    .rest {
+      display: none;
+    }
   }
   :global(:where(.ui-avatar)) {
     flex-shrink: 0;
@@ -110,6 +123,8 @@
     display: inline-block;
     overflow: hidden;
     container-type: inline-size;
+    contain-intrinsic-inline-size: 2rem;
+    aspect-ratio: 1;
     background: var(--accent-3);
     color: var(--accent-9);
     vertical-align: middle;

@@ -10,10 +10,9 @@ ${'</'}script>
 <Alert tone="warning" title="Certificate expires in 3 days">
   Renew it to keep shop.example.com on HTTPS.
   {#snippet actions()}
-    <a
-      class="inline-flex h-7 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
-      href="/domains">Renew</a
-    >
+    <a href="/domains" class="rounded-control border border-edge bg-surface px-3 py-1 text-callout hover:bg-hover">
+      Renew
+    </a>
   {/snippet}
 </Alert>`;
 
@@ -38,8 +37,9 @@ ${'</'}script>
   ];
 
   const longMessage =
-    'It returned 503 after 4 attempts to pull registry.internal.example.com/storefront/checkout-service@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 for the production release in eu-west-1.';
+    'It returned 503 after 4 attempts to pull registry.internal.example.com/storefront/checkout-service@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 for the production release in eu-west-1. The release from Tuesday keeps serving traffic, and the next attempt starts when the registry answers its health check.';
 
+  let expanded = $state(false);
   let round = $state(0);
   let dismissed = $state(false);
 
@@ -51,7 +51,7 @@ ${'</'}script>
 
 <ComponentDoc
   title="Alert"
-  description="Something on this page needs to be known, with the way to fix it beside it."
+  description="A message about this page, with the action that fixes it."
   {usage}
   {props}
 >
@@ -62,9 +62,11 @@ ${'</'}script>
       Renew it to keep shop.example.com on HTTPS.
       {#snippet actions()}
         <a
-          class="inline-flex h-7 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
-          href="/components/content/badge">Renew</a
+          href="/components/content/badge"
+          class="rounded-control border border-edge bg-surface px-3 py-1 text-callout hover:bg-hover"
         >
+          Renew
+        </a>
       {/snippet}
     </Alert>
     <Alert tone="error" title="Build failed">The Dockerfile has no CMD or ENTRYPOINT.</Alert>
@@ -75,10 +77,21 @@ ${'</'}script>
     </Alert>
     <Alert tone="error" title="Couldn't reach registry.internal.example.com">
       <span
-        class="-my-1 line-clamp-2 py-1 [text-box:trim-both_cap_alphabetic]"
-        title={longMessage}
+        id="long-message"
+        class="-my-1 py-1 [text-box:trim-both_cap_alphabetic] {expanded ? 'block' : 'line-clamp-2'}"
         data-allow-clip>{longMessage}</span
       >
+      {#snippet actions()}
+        <button
+          type="button"
+          class="rounded-control border border-edge bg-surface px-3 py-1 text-callout hover:bg-hover"
+          aria-expanded={expanded}
+          aria-controls="long-message"
+          onclick={() => (expanded = !expanded)}
+        >
+          {expanded ? 'Show less' : 'Show all'}
+        </button>
+      {/snippet}
     </Alert>
     {#key round}
       <Alert

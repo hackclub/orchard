@@ -87,7 +87,11 @@ ${'</'}script>
     <State label="delay, 1 second">
       <div class="flex w-full items-center justify-between gap-4">
         <div class="min-w-0 flex-1" data-allow-clip>
-          {#if running}<Progress label="Exporting" delay={1000} />{/if}
+          {#if running}
+            <Progress label="Exporting" delay={1000} />
+          {:else}
+            <span class="text-callout text-muted">Not started</span>
+          {/if}
         </div>
         <button
           type="button"

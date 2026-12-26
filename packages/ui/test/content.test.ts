@@ -148,7 +148,7 @@ describe('Avatar', () => {
     const out = html(Avatar, { user: { name: 'Ada Lovelace' }, alt: 'Ada Lovelace', size: 40 });
     expect(out).not.toContain('<img');
     expect(out).toMatch(/role="img"[^>]*aria-label="Ada Lovelace"/);
-    expect(out).toContain('AL');
+    expect(out.replace(/<[^>]*>/g, '')).toContain('AL');
     expect(out).toContain('width:40px');
     expect(html(Avatar, { user: null })).toContain('<svg');
   });
@@ -156,7 +156,7 @@ describe('Avatar', () => {
   it('prefers a custom fallback over initials', () => {
     const out = html(Avatar, { user: { name: 'Ada Lovelace' }, fallback: text('custom') });
     expect(out).toContain('custom');
-    expect(out).not.toContain('AL');
+    expect(out.replace(/<[^>]*>/g, '')).not.toContain('AL');
   });
 });
 

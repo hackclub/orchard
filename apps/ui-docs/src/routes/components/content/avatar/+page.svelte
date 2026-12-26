@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Bot } from 'lucide-svelte';
   import { Avatar } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
@@ -70,6 +71,21 @@ ${'</'}script>
     </State>
     <State label="from a seed"><Avatar seed="platform" size={40} alt="Platform team" /></State>
     <State label="nobody"><Avatar size={40} alt="Unassigned" /></State>
+    <State label="custom fallback">
+      <Avatar size={40}>
+        {#snippet fallback()}
+          <span class="grid size-10 place-items-center rounded-control bg-active text-muted">
+            <Bot size={20} />
+          </span>
+        {/snippet}
+      </Avatar>
+    </State>
+    <State label="image, default size">
+      <Avatar user={{ name: 'Ada Lovelace', imageUrl: picture }} class="shrink-0" />
+    </State>
+    <State label="initials, default size">
+      <Avatar user={{ name: 'Ada Lovelace' }} class="shrink-0" />
+    </State>
     <State label="image at {sizeList} px">
       <div class="flex items-center gap-2">
         {#each sizes as size (size)}
@@ -84,7 +100,7 @@ ${'</'}script>
     </State>
     <State label="beside a long name">
       <div class="flex w-full min-w-0 items-center gap-2" data-allow-clip>
-        <Avatar user={{ name: longName }} />
+        <Avatar user={{ name: longName }} class="shrink-0" />
         <span class="truncate text-body text-fg" title={longName}>{longName}</span>
       </div>
     </State>

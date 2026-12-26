@@ -11,9 +11,11 @@ ${'</'}script>
 <EmptyState title="No databases" description="Databases you create show up here.">
   {#snippet icon()}<Database size={24} />{/snippet}
   <a
-    class="inline-flex h-9 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
-    href="/databases/new">Create database</a
+    href="/databases/new"
+    class="rounded-control border border-edge bg-surface px-3 py-2 text-callout hover:bg-hover"
   >
+    Create database
+  </a>
 </EmptyState>`;
 
   const props = [
@@ -36,9 +38,11 @@ ${'</'}script>
         <EmptyState title="No databases" description="Databases you create show up here.">
           {#snippet icon()}<Database size={24} />{/snippet}
           <a
-            class="inline-flex h-9 items-center rounded-control border border-edge bg-surface px-3 text-callout text-fg hover:bg-hover"
-            href="/components/content/card">Create database</a
+            href="/components/content/card"
+            class="rounded-control border border-edge bg-surface px-3 py-2 text-callout hover:bg-hover"
           >
+            Create database
+          </a>
         </EmptyState>
       </div></Card
     >
@@ -56,7 +60,7 @@ ${'</'}script>
       ><div class="grid h-full content-center">
         <EmptyState
           title="No results for storefront-production-eu-west-1-with-a-name-nobody-shortened"
-          description="Names match from the start."
+          description="Names match from the start, so try the first few letters or clear the filter."
         />
       </div></Card
     >

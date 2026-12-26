@@ -55,7 +55,7 @@ ${'</'}script>
       type: 'boolean',
       default: 'false',
       description:
-        'Takes the height left in a flex column and scrolls inside. With a link, the header opens it.'
+        'Takes the height left in a flex column and scrolls inside. With a link, the header opens it, or the whole card without one.'
     }
   ];
 
@@ -150,11 +150,30 @@ ${'</'}script>
               href="/components/content/progress">Progress</a
             >
           {/snippet}
-          <p class="text-body text-muted">
-            The header link stays separate, and so does
-            <a class="text-link underline" href="/components/content/alert">Alert</a>.
-          </p>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-body text-muted">
+              The header link stays separate, and so does
+              <a class="text-link underline" href="/components/content/alert">Alert</a>.
+            </p>
+            <ChevronRight size={16} class="shrink-0 text-muted" aria-hidden="true" />
+          </div>
         </Card>
+        <div class="flex h-32 flex-col">
+          <Card fill href="/components/content/skeleton">
+            <span class="flex items-center justify-between gap-3">
+              <span class="min-w-0">
+                <span class="block text-headline text-fg">Skeleton</span>
+                <span class="mt-1 block text-callout text-muted">Opens the Skeleton page</span>
+              </span>
+              <ChevronRight size={16} class="shrink-0 text-muted" aria-hidden="true" />
+            </span>
+            <ul class="mt-2 grid gap-2 text-callout text-muted">
+              {#each ['width', 'height', 'rounded', 'class'] as name (name)}
+                <li>{name}</li>
+              {/each}
+            </ul>
+          </Card>
+        </div>
       </div>
     </section>
 

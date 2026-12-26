@@ -54,8 +54,13 @@
   }
   .value-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.25rem;
+    column-gap: 0.25rem;
+  }
+  .value,
+  .unit {
+    min-width: 0;
   }
   .value {
     font-size: var(--text-title-2);
