@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.106.1](https://github.com/hackclub/orchard/compare/server/v2.106.0...server/v2.106.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **server:** collapse queued engine updates ([f859248](https://github.com/hackclub/orchard/commit/f859248dc1c18dc124df81ce512caa33c3d492d9))
+
 ## [2.106.0](https://github.com/hackclub/orchard/compare/server/v2.105.0...server/v2.106.0) (2026-12-26)
 
 
