@@ -1,6 +1,6 @@
 # Token changes
 
-What changed in `src/tokens` to meet [the rules](rules.md), and why. Contrast is measured on the default theme over all six grounds.
+What `refined.css` and `refined: true` change to meet [the rules](rules.md), and why. **Before** is Orchard's value and the default. **After** applies only when a project turns the refined look on. Contrast is measured on the default theme over all six grounds.
 
 ## Color
 

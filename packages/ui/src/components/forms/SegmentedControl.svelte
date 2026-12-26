@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { SegmentedControlProps, SegmentedOption } from '../../contracts';
+  import { ui } from '../../config.svelte';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
-  import { stretchIndicator } from './internal/indicator.svelte';
+  import { stretchIndicator } from '../../indicator.svelte';
   import Tip from './internal/Tip.svelte';
 
   let {
@@ -47,7 +48,7 @@
   }
 
   function keydown(e: KeyboardEvent, current: string) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!ui.refined || e.ctrlKey || e.metaKey || e.altKey) return;
     const at = reachable.findIndex((opt) => opt.value === current);
     const last = reachable.length - 1;
     const to = {
@@ -69,7 +70,7 @@
     bind:this={buttons[opt.value]}
     type="button"
     role="radio"
-    tabindex={opt.value === stop ? 0 : -1}
+    tabindex={!ui.refined || opt.value === stop ? 0 : -1}
     aria-checked={value === opt.value}
     aria-label={iconOnly ? opt.label : opt.hint}
     aria-describedby={opt.tip ? tipId : undefined}
@@ -131,7 +132,6 @@
     align-items: center;
     flex-shrink: 0;
     width: fit-content;
-    max-width: 100%;
     padding: calc(var(--space-1) / 2);
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -158,7 +158,10 @@
     border-radius: calc((var(--radius-control) - var(--space-1) / 2) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
-    box-shadow: var(--shadow-raised);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.06),
+      0 1px 2px rgb(0 0 0 / 0.1),
+      0 2px 6px rgb(0 0 0 / 0.04);
     pointer-events: none;
     will-change: transform;
   }
@@ -172,7 +175,7 @@
     gap: var(--opt-gap);
     height: calc(var(--space-1) * 7);
     min-width: var(--space-8);
-    padding: 0;
+    padding: 0 var(--opt-pad);
     border: none;
     border-radius: calc((var(--radius-control) - var(--space-1) / 2) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -189,32 +192,11 @@
       transform var(--spring-press-duration) var(--spring-press),
       font-variation-settings var(--spring-smooth-duration) var(--spring-smooth);
   }
-  .opt::before,
-  .opt::after {
-    content: '';
-    flex-shrink: 9999;
-    width: calc(var(--opt-pad) - var(--opt-gap));
-  }
-  .seg--icons .opt::before,
-  .seg--icons .opt::after {
-    content: none;
-  }
-  .opt > :global(svg) {
-    flex-shrink: 0;
-  }
-  .text {
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-  }
-  .opt:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
-  }
   .opt:active:not(:disabled):not([aria-disabled='true']) {
     transform: scale(0.96);
   }
-  :global(html.motion-reduce) .opt:active:not(:disabled):not([aria-disabled='true']) {
+  :global(html.motion-reduce:where(.ui-refined))
+    .opt:active:not(:disabled):not([aria-disabled='true']) {
     transform: none;
   }
   .opt:disabled,
@@ -233,6 +215,7 @@
   .seg--icons .opt {
     width: var(--space-8);
     min-width: 0;
+    padding: 0;
   }
   .seg--icons.seg--sm .opt {
     width: calc(var(--space-1) * 7);
@@ -243,8 +226,35 @@
     border-radius: var(--radius-pill);
     corner-shape: round;
   }
-  .opt:hover:not(:disabled, [aria-disabled='true']),
+  .opt:hover:not([aria-disabled='true']),
   .opt--active {
     color: var(--text-default);
+  }
+  .opt:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  :global(:where(html.ui-refined)) .seg {
+    max-width: 100%;
+  }
+  :global(:where(html.ui-refined)) .opt {
+    padding: 0;
+  }
+  :global(:where(html.ui-refined)) .seg:not(.seg--icons) .opt::before,
+  :global(:where(html.ui-refined)) .seg:not(.seg--icons) .opt::after {
+    content: '';
+    flex-shrink: 9999;
+    width: calc(var(--opt-pad) - var(--opt-gap));
+  }
+  :global(:where(html.ui-refined)) .opt > :global(svg) {
+    flex-shrink: 0;
+  }
+  :global(:where(html.ui-refined)) .text {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+  :global(:where(html.ui-refined)) .opt:focus-visible {
+    outline-offset: 0;
   }
 </style>

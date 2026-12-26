@@ -5,7 +5,7 @@
   import { page } from '$app/state';
   import { afterNavigate } from '$app/navigation';
   import { Button, IconButton, NavItem, Sheet } from '@orchardlabs/ui';
-  import { Menu, Moon, Search as SearchIcon, Sun } from 'lucide-svelte';
+  import { Menu, Moon, Search as SearchIcon, Sparkles, Sun } from 'lucide-svelte';
   import AccentPicker from '$lib/AccentPicker.svelte';
   import Search from '$lib/Search.svelte';
   import { componentGroups, examples, placeOf } from '$lib/nav';
@@ -143,6 +143,14 @@
           </span>
           <AccentPicker />
           <IconButton
+            icon={Sparkles}
+            label="Refined look"
+            tooltip={theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
+            aria-pressed={theme.refined}
+            data-testid="refined-toggle"
+            onclick={() => theme.toggleRefined()}
+          />
+          <IconButton
             icon={theme.dark ? Sun : Moon}
             label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
             data-testid="scheme-toggle"
@@ -173,6 +181,9 @@
   }
   header[data-scrolled] {
     border-color: var(--border-default);
+  }
+  header :global([data-testid='refined-toggle'][aria-pressed='true']) {
+    background: var(--bg-active);
   }
   .home {
     display: inline-flex;

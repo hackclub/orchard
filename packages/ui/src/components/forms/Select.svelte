@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../../config.svelte';
   import type { SelectProps } from '../../contracts';
   import { ids, useField } from './internal/field.svelte';
   import Glyph from './internal/Glyph.svelte';
@@ -24,7 +25,7 @@
   <span class="wrap {className}">
     <select
       class="select select--{size}"
-      class:select--error={field.invalid || rest['aria-invalid'] === true}
+      class:select--error={ui.refined && (field.invalid || rest['aria-invalid'] === true)}
       aria-label={label}
       aria-invalid={field.invalid || undefined}
       aria-required={field.required}
@@ -65,7 +66,6 @@
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--text-body);
-    text-overflow: ellipsis;
     appearance: none;
     cursor: pointer;
     transition: background-color var(--dur-fast) ease;
@@ -83,8 +83,8 @@
   .select:focus-visible {
     outline: var(--focus-ring-width) solid transparent;
     box-shadow:
-      inset 0 0 0 1px var(--focus-ring-color),
-      0 0 0 calc(var(--focus-ring-width) * 1.5) var(--focus-ring);
+      inset 0 0 0 1px var(--accent),
+      0 0 0 3px var(--focus-ring);
   }
   .select:disabled {
     opacity: 0.5;
@@ -95,11 +95,17 @@
     top: 50%;
     right: var(--space-2);
     display: flex;
-    color: var(--text-muted);
+    color: var(--text-faint);
     transform: translateY(-50%);
     pointer-events: none;
   }
-  .select:disabled + .chev {
+  :global(:where(html.ui-refined)) .select {
+    text-overflow: ellipsis;
+  }
+  :global(:where(html.ui-refined)) .chev {
+    color: var(--text-muted);
+  }
+  :global(:where(html.ui-refined)) .select:disabled + .chev {
     opacity: 0.5;
   }
 </style>

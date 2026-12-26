@@ -1,7 +1,8 @@
 <script lang="ts">
   import './overlays.css';
+  import { ui } from '../../config.svelte';
   import type { DropdownOption, DropdownProps } from '../../contracts';
-  import DropdownTrigger from './DropdownTrigger.svelte';
+  import SelectTrigger from '../forms/SelectTrigger.svelte';
   import Glyph from './Glyph.svelte';
   import Popover from './Popover.svelte';
   import Spinner from './Spinner.svelte';
@@ -78,11 +79,11 @@
   }
 
   function onListKeydown(e: KeyboardEvent) {
-    if (e.key === 'Tab') {
+    if (ui.refined && e.key === 'Tab') {
       e.preventDefault();
       return;
     }
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (ui.refined && (e.metaKey || e.ctrlKey || e.altKey)) return;
     let next = -1;
     if (e.key === 'ArrowDown') next = firstEnabled(active + 1, 1);
     else if (e.key === 'ArrowUp')
@@ -136,7 +137,7 @@
   role="listbox"
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledby}
-  aria-describedby={options.length === 0 ? `${base}-note` : undefined}
+  aria-describedby={ui.refined && options.length === 0 ? `${base}-note` : undefined}
   aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
   onkeydown={onListKeydown}
 >
@@ -154,8 +155,9 @@
         selected
       )}
     {:else}
-      <DropdownTrigger
+      <SelectTrigger
         {...props}
+        block
         id={base}
         {size}
         {shape}
@@ -178,7 +180,7 @@
   {/snippet}
   {#snippet children()}
     <div class="ui-dropdown-list" role="presentation">
-      {#if options.length === 0}
+      {#if ui.refined && options.length === 0}
         <p class="ui-dropdown-note" id="{base}-note" role="presentation">
           {#if loading}<Spinner size={14} /> Loading{:else}No options{/if}
         </p>
@@ -208,7 +210,7 @@
           <span class="ui-dropdown-option-main">
             <span class="ui-dropdown-text">{@render text(option)}</span>
             {#if option.description}
-              <span class="ui-dropdown-option-desc ui-dropdown-option-desc--wrap"
+              <span class="ui-dropdown-option-desc" class:ui-dropdown-option-desc--wrap={ui.refined}
                 >{option.description}</span
               >
             {/if}

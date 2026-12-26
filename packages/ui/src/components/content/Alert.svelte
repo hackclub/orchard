@@ -1,5 +1,6 @@
 <script lang="ts">
   import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-svelte';
+  import { ui } from '../../config.svelte';
   import type { AlertProps } from '../../contracts';
 
   let {
@@ -21,33 +22,39 @@
   } as const;
   const DefaultIcon = $derived(DEFAULT_ICONS[tone]);
 
-  const message = $derived(`${tone}:${title ?? ''}`);
-  let dismissedMessage = $state<string | null>(null);
+  const identity = $derived(`${tone}:${title ?? ''}`);
+  let dismissed = $state<string | null>(null);
 
   function dismiss() {
-    dismissedMessage = message;
+    dismissed = identity;
     ondismiss?.();
   }
 </script>
 
-{#if dismissedMessage !== message}
+{#if dismissed !== identity}
   <div class="notice notice--{tone} {className}" role={tone === 'error' ? 'alert' : 'status'}>
-    <div class="main">
-      <span class="icon" aria-hidden="true">
-        {#if icon}{@render icon()}{:else}<DefaultIcon size={16} />{/if}
-      </span>
-      <div class="content">
-        {#if title}<p class="title">{title}</p>{/if}
-        {#if children}<div class="body">{@render children()}</div>{/if}
+    {#if ui.refined}
+      <div class="main">
+        {@render message()}
+        {#if dismissible && !actions}{@render close()}{/if}
       </div>
-      {#if dismissible && !actions}{@render close()}{/if}
-    </div>
-    {#if actions}
-      <div class="actions">{@render actions()}</div>
-      {#if dismissible}{@render close()}{/if}
+    {:else}
+      {@render message()}
     {/if}
+    {#if actions}<div class="actions">{@render actions()}</div>{/if}
+    {#if dismissible && (actions || !ui.refined)}{@render close()}{/if}
   </div>
 {/if}
+
+{#snippet message()}
+  <span class="icon" aria-hidden="true">
+    {#if icon}{@render icon()}{:else}<DefaultIcon size={16} />{/if}
+  </span>
+  <div class="content">
+    {#if title}<p class="title">{title}</p>{/if}
+    {#if children}<div class="body">{@render children()}</div>{/if}
+  </div>
+{/snippet}
 
 {#snippet close()}
   <button type="button" class="dismiss" aria-label="Dismiss" title="Dismiss" onclick={dismiss}>
@@ -58,10 +65,8 @@
 <style>
   .notice {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.75rem 0.625rem;
+    align-items: flex-start;
+    gap: 0.625rem;
     padding: 0.875rem;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -128,8 +133,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    flex-wrap: wrap;
-    min-width: 0;
+    flex-shrink: 0;
+    align-self: center;
   }
   .dismiss {
     display: grid;
@@ -156,5 +161,17 @@
   .dismiss:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
+  }
+  :global(:where(html.ui-refined)) .notice {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem 0.625rem;
+  }
+  :global(:where(html.ui-refined)) .actions {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    align-self: auto;
+    min-width: 0;
   }
 </style>

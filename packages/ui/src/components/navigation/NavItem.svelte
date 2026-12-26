@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../../config.svelte';
   import type { NavItemProps } from '../../contracts';
   import { hint, isTruncated } from './hint';
 
@@ -24,6 +25,7 @@
 
   const tip = () => {
     if (tooltip) return tooltip;
+    if (!ui.refined) return null;
     if (collapsed) return count === undefined ? label : `${label}, ${count}`;
     return text && isTruncated(text) ? label : null;
   };
@@ -65,7 +67,7 @@
     height: var(--nav-row-h, 2.25rem);
     padding: 0 0.5rem 0 0.375rem;
     border: none;
-    border-radius: var(--nav-radius, calc(var(--radius-control) * var(--corner-scale)));
+    border-radius: var(--nav-radius, calc(0.625rem * var(--corner-scale)));
     corner-shape: var(--corner);
     background: none;
     color: var(--text-default);
@@ -84,17 +86,13 @@
       font-variation-settings var(--spring-smooth-duration) var(--spring-smooth);
   }
   .item:hover {
-    background: var(--float-hover);
+    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
   }
   .item:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: -2px;
   }
   .item:active {
     transform: scale(0.98);
-  }
-  .item--danger {
-    color: var(--status-error);
   }
   .item--active,
   .item--active:hover {
@@ -122,10 +120,12 @@
     width: 1.5rem;
     height: 1.5rem;
     color: var(--text-muted);
-    transition: color var(--dur-fast) ease;
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
   }
   .tile--danger {
-    color: var(--status-error);
+    color: var(--red-9);
   }
   .item--active .tile {
     color: var(--nav-active-icon);
@@ -156,7 +156,7 @@
     min-width: 1.25rem;
     height: 1.25rem;
     padding: 0 0.375rem;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    border-radius: calc(0.375rem * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
     color: var(--text-muted);
@@ -182,5 +182,18 @@
     padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  :global(:where(html.ui-refined)) .item:not(.item--liquid, .item--active):hover {
+    background: var(--float-hover);
+  }
+  :global(:where(html.ui-refined)) .item:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: -2px;
+  }
+  :global(:where(html.ui-refined)) .item--danger:not(.item--active) {
+    color: var(--status-error);
+  }
+  :global(:where(html.ui-refined)) .tile--danger {
+    color: var(--status-error);
   }
 </style>

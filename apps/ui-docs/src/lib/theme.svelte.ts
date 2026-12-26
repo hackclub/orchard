@@ -1,3 +1,4 @@
+import { configureUi } from '@orchardlabs/ui/config';
 import {
   applyTheme,
   DEFAULT_THEME,
@@ -8,10 +9,17 @@ import {
 
 const SCHEME_KEY = 'ui-docs:scheme';
 const ACCENT_KEY = 'ui-docs:accent';
+const REFINED_KEY = 'ui-docs:refined';
 
 const TINT = 0;
 
-export const chromeCss = themeCss(resolveTheme({ tint: TINT })).replaceAll(':root', 'html:root');
+const chrome = (refined: boolean, root: string) =>
+  themeCss(resolveTheme({ tint: TINT, refined })).replaceAll(':root', root);
+
+export const chromeCss = [
+  chrome(false, 'html:root'),
+  chrome(true, 'html:root:where(.ui-refined)')
+].join('\n');
 
 export const PRESETS = [
   { name: 'Orchard', hue: DEFAULT_THEME.accent.hue },
@@ -41,15 +49,18 @@ function write(key: string, value: string | null) {
 class DocsTheme {
   dark = $state(false);
   hue = $state<number | null>(null);
+  refined = $state(false);
 
   get overrides(): UiThemeOverrides {
-    return this.hue === null ? { tint: TINT } : { tint: TINT, accent: { hue: this.hue } };
+    const base = { tint: TINT, refined: this.refined };
+    return this.hue === null ? base : { ...base, accent: { hue: this.hue } };
   }
 
   init() {
     this.dark = document.documentElement.classList.contains('dark');
     const stored = read(ACCENT_KEY);
     this.hue = stored === null || Number.isNaN(Number(stored)) ? null : Number(stored);
+    this.refined = read(REFINED_KEY) === 'true';
     this.apply();
   }
 
@@ -57,12 +68,19 @@ class DocsTheme {
     const root = document.documentElement;
     root.classList.toggle('dark', this.dark);
     root.style.colorScheme = this.dark ? 'dark' : 'light';
+    configureUi({ refined: this.refined });
     applyTheme(root, this.hue === null ? null : this.overrides, this.dark ? 'dark' : 'light');
   }
 
   toggleScheme() {
     this.dark = !this.dark;
     write(SCHEME_KEY, this.dark ? 'dark' : 'light');
+    this.apply();
+  }
+
+  toggleRefined() {
+    this.refined = !this.refined;
+    write(REFINED_KEY, this.refined ? 'true' : null);
     this.apply();
   }
 

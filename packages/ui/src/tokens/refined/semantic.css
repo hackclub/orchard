@@ -1,0 +1,38 @@
+:root:where(.ui-refined) {
+  --focus-ring: color-mix(in oklab, var(--accent-9) 80%, transparent);
+  --focus-ring-color: var(--accent-9);
+
+  --control-sm: 1.75rem;
+  --control-md: 2rem;
+  --control-lg: 2.5rem;
+  --radius-control-sm: 0.5rem;
+  --radius-control-lg: 0.75rem;
+
+  --lh-display: 2.5rem;
+  --text-display--line-height: 2.5rem;
+  --lh-micro: 1rem;
+  --text-micro--line-height: 1rem;
+}
+
+html.contrast-high:where(.ui-refined) {
+  --text-faint: color-mix(in oklab, var(--neutral-8) 70%, var(--neutral-10));
+  --border-strong: var(--neutral-8);
+}
+
+html.dark.contrast-high:where(.ui-refined) {
+  --border-strong: var(--neutral-8);
+}
+
+html.motion-reduce:where(.ui-refined) {
+  --dur-fast: 0.01ms;
+  --dur-base: 0.01ms;
+  --font-wave-stride: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:where(.ui-refined) {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --font-wave-stride: 0ms;
+  }
+}

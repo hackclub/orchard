@@ -222,9 +222,9 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full))) .orbit,
-    :global(:where(html:not(.motion-full))) .seg,
-    :global(:where(html:not(.motion-full))) .dot--settle .core {
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .orbit,
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .seg,
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .dot--settle .core {
       animation: none;
     }
   }

@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { SPRINGS, physics } from '../../tokens/springs';
-import { motionLevel } from './motion';
+import { motionLevel } from '../../motion';
 
 export type IndicatorOptions = { axis?: 'x' | 'y'; stretch?: number };
 

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectAllFocusable, expectNoOverflow, gotoDocs } from '../e2e/helpers';
+import { expectAllFocusable, expectNoOverflow, gotoDocs, useRefined } from '../e2e/helpers';
 
 const pages = [
   ['button', 'Button'],
@@ -15,6 +15,8 @@ const pages = [
   ['toggle-row', 'Toggle row'],
   ['kbd', 'Kbd']
 ] as const;
+
+test.beforeEach(({ page }) => useRefined(page));
 
 const state = (page: Page, label: string) =>
   page
@@ -280,7 +282,7 @@ test('Checkbox and Radio outlines stand out from their background', async ({ pag
   await gotoDocs(page, '/components/forms/checkbox');
   expect(await contrast('main input[type=checkbox]:not(:checked)')).toBeGreaterThanOrEqual(3);
   await gotoDocs(page, '/components/forms/radio');
-  expect(await contrast('main input[type=radio]:not(:checked)')).toBeGreaterThanOrEqual(3);
+  expect(await contrast('main input[type=radio]:not(:checked) ~ .dot')).toBeGreaterThanOrEqual(3);
 });
 
 const showsAllOrScrolls = (area: Locator) =>

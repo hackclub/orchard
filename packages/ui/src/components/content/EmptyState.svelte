@@ -25,13 +25,17 @@
     gap: 0.25rem;
     padding: 3rem 1.5rem;
     text-align: center;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
   }
   .icon {
-    display: flex;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
     margin-bottom: 0.5rem;
-    color: var(--text-faint);
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-active);
+    color: var(--text-muted);
   }
   .title {
     --rond: var(--rond-hero);
@@ -48,9 +52,23 @@
   }
   .action {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
     gap: 0.5rem;
     margin-top: 1rem;
+  }
+  :global(:where(html.ui-refined)) .empty {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  :global(:where(html.ui-refined)) .icon {
+    display: flex;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: var(--text-faint);
+  }
+  :global(:where(html.ui-refined)) .action {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 </style>

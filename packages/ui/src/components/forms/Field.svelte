@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { FieldProps } from '../../contracts';
   import { provideField } from './internal/field.svelte';
-  import { reveal } from './internal/motion';
+  import { reveal } from '../../motion';
 
   let {
     label = undefined,
@@ -74,7 +74,6 @@
     line-height: var(--lh-callout);
     font-weight: var(--weight-medium);
     color: var(--text-default);
-    overflow-wrap: anywhere;
   }
   .field--row {
     flex-direction: row;
@@ -108,13 +107,15 @@
     min-width: 0;
   }
   .msg {
-    margin: 0;
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     color: var(--text-muted);
-    overflow-wrap: anywhere;
   }
   .msg--error {
     color: var(--status-error);
+  }
+  :global(:where(html.ui-refined)) .label,
+  :global(:where(html.ui-refined)) .msg {
+    overflow-wrap: anywhere;
   }
 </style>

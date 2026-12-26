@@ -25,9 +25,9 @@ Each component has a page in the docs app with every state and copyable usage.
 
 ## Overlays
 
-Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and CommandPalette. Focus moves in on open, stays inside while modal, and returns to the opener. Escape closes.
+Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and CommandPalette. Escape closes. With the [refined look](#refined-look) on, focus also cycles inside modals and returns to the opener.
 
-- Toasts: render `<ToastViewport />` once in the root layout, then call `toasts.add({ title: 'Domain added', color: 'success' })` from anywhere. Errors stay until they are dismissed. Set lifetimes with `createToastStore({ duration, durations })` and pass that store to the viewport.
+- Toasts: render `<ToastViewport />` once in the root layout, then call `toasts.add({ title: 'Domain added', color: 'success' })` from anywhere. Set lifetimes with `createToastStore({ duration, durations })` and pass that store to the viewport.
 - Command palette: the `shortcut` prop sets the keys that open it. It defaults to `mod+k`; `null` turns it off.
 - Motion: overlays follow `prefers-reduced-motion`. `configureOverlays({ motionLevel })` connects an app setting instead.
 
@@ -43,11 +43,31 @@ Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and Comma
 | ------------------------------ | ----------------------------------------------------------------------------- |
 | `@orchardlabs/ui/tokens.css`   | Plain CSS: fonts, color scales, semantic tokens, springs. No Tailwind needed. |
 | `@orchardlabs/ui/theme.css`    | Tailwind 4 `@theme`: text scale, fonts, radius and color utilities.           |
+| `@orchardlabs/ui/refined.css`  | Optional: the refined token values. Import it after `tokens.css`.             |
+| `@orchardlabs/ui/config`       | `configureUi`, also exported from the root.                                   |
 | `@orchardlabs/ui`              | Components and types (`contracts`).                                           |
 | `@orchardlabs/ui/components/*` | One component per path.                                                       |
 | `@orchardlabs/ui/tokens`       | `applyTheme`, `themeCss`, `DEFAULT_THEME` and friends.                        |
 | `@orchardlabs/ui/tokens/*`     | The generator modules (`color`, `scales`, `spec`, `springs`).                 |
 | `@orchardlabs/ui/fonts/*`      | Bundled font files.                                                           |
+
+## Refined look
+
+By default every token, component and theme matches Orchard as it ships. The refined look changes some of those values to meet [the design rules](docs/rules.md): stronger faint text and focus rings, taller small type, faster exits, and extra component behavior. [docs/token-changes.md](docs/token-changes.md) lists the token values. It is off unless a project turns it on:
+
+```css
+@import '@orchardlabs/ui/tokens.css';
+@import '@orchardlabs/ui/refined.css';
+@import '@orchardlabs/ui/theme.css';
+```
+
+```ts
+import { configureUi } from '@orchardlabs/ui';
+
+configureUi({ refined: true });
+```
+
+`configureUi` puts `ui-refined` on `<html>`. Put that class in the server's HTML as well to avoid a flash. Pass `refined: true` to `applyTheme` or `themeCss` when you generate a theme. Orchard's own frontend never turns it on, and `pnpm --filter frontend test:look` fails if its look changes.
 
 ## What the tokens cover
 
@@ -58,9 +78,9 @@ Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and Comma
 - Radius that grows with size: `--radius-control-sm`, `--radius-control`, `-control-lg`, `-card`, `-panel`, `-widget`, `-sheet` and `-xs` to `-2xl`.
 - Elevation.
 - Motion: `--spring-*` curves, `--dur-*`, fades, easings. Reduced motion shortens every one of them, through `prefers-reduced-motion` and the `html.motion-reduce` class. Content components also hold still for either one. Set `html.motion-full` only when a person picks full motion in your app: they then move even if the system asks for less. `motion-reduce` and `motion-off` win over it, and it does not lengthen the tokens.
-- Focus ring, at least 3:1 on every background for any accent.
+- Focus ring. The refined ring has at least 3:1 on every background for any accent.
 
-[docs/rules.md](docs/rules.md) has the design rules these tokens follow, each with an ID to cite. [docs/token-changes.md](docs/token-changes.md) lists what changed to meet them, and `docs/research/` has the sources.
+[docs/rules.md](docs/rules.md) has the design rules the refined look follows, each with an ID to cite. [docs/token-changes.md](docs/token-changes.md) lists the values it changes, and `docs/research/` has the sources.
 
 ## Theme contract
 

@@ -178,7 +178,6 @@
     flex-direction: column;
     gap: 0.5rem;
     min-width: 0;
-    overflow-wrap: anywhere;
   }
   .title {
     font-size: var(--text-headline);
@@ -215,7 +214,6 @@
     min-height: var(--section-control-h);
     padding-inline: 0.75rem;
     border-radius: 999px;
-    corner-shape: round;
   }
   .actions > :global(.button) {
     border-radius: 999px;
@@ -253,17 +251,12 @@
   .section--sm .head + .body--flush {
     padding-top: 0.25rem;
   }
-  .section:has(> .foot) {
-    display: flex;
-    flex-direction: column;
-  }
   .foot {
     display: flex;
-    margin-top: auto;
     align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
-    padding: 0.75rem var(--section-pad);
+    padding: 0.75rem 1.25rem;
     border-top: 1px solid var(--border-default);
     background: var(--bg-sunken);
   }
@@ -330,8 +323,22 @@
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full))) .panel--interactive:active {
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .panel--interactive:active {
       transform: none;
     }
+  }
+  :global(:where(html.ui-refined)) .heading {
+    overflow-wrap: anywhere;
+  }
+  :global(:where(html.ui-refined)) .actions > :global(:is(.sb, .pill, .ui-badge)) {
+    corner-shape: round;
+  }
+  :global(:where(html.ui-refined)) .section:has(> .foot) {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(:where(html.ui-refined)) .foot {
+    margin-top: auto;
+    padding-inline: var(--section-pad);
   }
 </style>

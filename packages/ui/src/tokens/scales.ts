@@ -11,8 +11,8 @@ export type NeutralScale = (typeof NEUTRAL_SCALES)[number];
 export type ScaleVars = Record<string, string>;
 
 export const TEXT_TARGET = 4.5;
-export const FAINT_TARGET = 4.5;
-export const GRAPHIC_TARGET = 3;
+export const FAINT_TARGET = 3;
+export const REFINED_FAINT_TARGET = 4.5;
 
 type Tone = { l: number; c: number };
 type NeutralLadder = { steps: Tone[]; app: Tone; surface: Tone; raised: Tone };
@@ -30,7 +30,7 @@ const NEUTRAL: Record<Scheme, NeutralLadder> = {
       { l: 0.86, c: 0.011 },
       { l: 0.78, c: 0.01 },
       { l: 0.67, c: 0.01 },
-      { l: 0.51, c: 0.01 },
+      { l: 0.6, c: 0.01 },
       { l: 0.52, c: 0.012 },
       { l: 0.23, c: 0.01 }
     ]
@@ -47,11 +47,16 @@ const NEUTRAL: Record<Scheme, NeutralLadder> = {
       { l: 0.37, c: 0.014 },
       { l: 0.47, c: 0.013 },
       { l: 0.62, c: 0.012 },
-      { l: 0.65, c: 0.012 },
+      { l: 0.58, c: 0.012 },
       { l: 0.74, c: 0.012 },
       { l: 0.95, c: 0.008 }
     ]
   }
+};
+
+const REFINED_FAINT: Record<Scheme, Tone> = {
+  light: { l: 0.51, c: 0.01 },
+  dark: { l: 0.65, c: 0.012 }
 };
 
 type HueLadder = { l: number[]; c: number[] };
@@ -92,7 +97,11 @@ function meanHue(hues: number[]): number {
 
 const CHROME_MIX: Record<Scheme, string> = { light: '84%', dark: '86%' };
 
-function neutralScale(palette: ComposedPalette, scheme: Scheme): Record<string, string> {
+function neutralScale(
+  palette: ComposedPalette,
+  scheme: Scheme,
+  refined: boolean
+): Record<string, string> {
   const ladder = NEUTRAL[scheme];
   const { colors } = palette;
   const ground = hexToOklch(colors.centerChannelBg);
@@ -111,6 +120,7 @@ function neutralScale(palette: ComposedPalette, scheme: Scheme): Record<string, 
     raised: oklch(raisedL, Math.min(card.c, maxChroma(card.h, raisedL)), card.h)
   };
   ladder.steps.forEach((tone, i) => (out[String(i + 1)] = at(tone, i < 6 ? lift : lift / 2)));
+  if (refined) out['8'] = at(REFINED_FAINT[scheme], lift / 2);
   out['9'] = colors.surfaceMuted;
   out['10'] = colors.centerChannelColor;
   return out;
@@ -152,7 +162,7 @@ function enforce(
   const out = { ...scale };
   out['9'] = ensureContrastAll(out['9'], [...grounds, ...own], TEXT_TARGET);
   out['10'] = ensureContrastAll(out['10'], [...grounds, ...own], TEXT_TARGET + 2);
-  if (scheme === 'dark') out['8'] = ensureContrastAll(out['8'], grounds, GRAPHIC_TARGET);
+  if (scheme === 'dark') out['8'] = ensureContrastAll(out['8'], grounds, FAINT_TARGET);
   return out;
 }
 
@@ -178,13 +188,15 @@ const STATUS_PIN: Record<Exclude<HueScale, 'accent' | 'blue'>, keyof SimpleTheme
 export function generateScales(
   spec: ThemeSpec,
   scheme: Scheme,
-  palette: ComposedPalette = composePalette(spec, scheme)
+  palette?: ComposedPalette,
+  refined = false
 ): ScaleVars {
   const { accent, vividness } = paletteHues(spec);
-  const { simple, colors, pinned } = palette;
+  const composed = palette ?? composePalette(spec, scheme, {}, refined);
+  const { simple, colors, pinned } = composed;
 
   const neutrals: Record<NeutralScale, Record<string, string>> = {
-    neutral: neutralScale(palette, scheme)
+    neutral: neutralScale(composed, scheme, refined)
   };
 
   const vars: ScaleVars = {};
@@ -207,12 +219,14 @@ export function generateScales(
         TEXT_TARGET + 3
       );
     }
-    fitted['7'] = ensureContrastAll(scale['7'], grounds, GRAPHIC_TARGET);
-    fitted['8'] = ensureContrastAll(
-      scale['8'],
-      [...grounds, scale['1'], scale['2'], scale['3']],
-      FAINT_TARGET
-    );
+    if (refined) fitted['7'] = ensureContrastAll(scale['7'], grounds, FAINT_TARGET);
+    fitted['8'] = refined
+      ? ensureContrastAll(
+          scale['8'],
+          [...grounds, scale['1'], scale['2'], scale['3']],
+          REFINED_FAINT_TARGET
+        )
+      : ensureContrastAll(scale['8'], grounds, FAINT_TARGET);
     for (const [step, value] of Object.entries(fitted)) vars[`--${name}-${step}`] = value;
   }
 

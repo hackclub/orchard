@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../../config.svelte';
   import type { SheetProps } from '../../contracts';
   import './overlays.css';
   import Glyph from './Glyph.svelte';
@@ -34,7 +35,7 @@
     const field = el.querySelector<HTMLElement>(
       '[data-sheet-body] :is(input, textarea, select, [contenteditable]):not(:disabled)'
     );
-    (field ?? el).focus({ preventScroll: true });
+    (field ?? (ui.refined ? el : null))?.focus({ preventScroll: true });
   }
 
   function away(el: HTMLElement): Pose {
@@ -66,7 +67,9 @@
     onclick={(e) => {
       if (e.target === dialogEl) dismiss();
     }}
-    onkeydown={(e) => modalKeys(e, dialogEl, dismiss)}
+    onkeydown={(e) => {
+      if (ui.refined) modalKeys(e, dialogEl, dismiss);
+    }}
     oncancel={(e) => {
       if (e.target !== dialogEl) return;
       e.preventDefault();
@@ -98,7 +101,7 @@
             type="button"
             class="close"
             aria-label="Close"
-            title="Close"
+            title={ui.refined ? 'Close' : undefined}
             onclick={requestClose}
           >
             <Glyph name="close" />
@@ -106,7 +109,11 @@
         </div>
         {#if description}<p class="desc" id="{uid}-desc">{description}</p>{/if}
       </header>
-      <div class="body ui-scroll-body" data-sheet-body {@attach scrollStop}>
+      <div
+        class="body ui-scroll-body"
+        data-sheet-body
+        {@attach ui.refined ? scrollStop : undefined}
+      >
         {@render children()}
       </div>
       {#if footer}
@@ -120,7 +127,7 @@
   .sheet {
     position: fixed;
     inset: 0.5rem 0.5rem 0.5rem auto;
-    width: min(calc(100% - 1rem), 28rem);
+    width: min(calc(100vw - 1rem), 28rem);
     height: auto;
     max-width: none;
     max-height: none;
@@ -135,10 +142,10 @@
     overflow: hidden;
   }
   .sheet--sm {
-    width: min(calc(100% - 1rem), 24rem);
+    width: min(calc(100vw - 1rem), 24rem);
   }
   .sheet--lg {
-    width: min(calc(100% - 1rem), 36rem);
+    width: min(calc(100vw - 1rem), 36rem);
   }
   .sheet--left {
     inset: 0.5rem auto 0.5rem 0.5rem;
@@ -220,7 +227,7 @@
     height: 2rem;
     margin-left: auto;
     border: none;
-    border-radius: calc((var(--radius-panel) - 0.5rem) * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) - 0.5rem);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
@@ -255,5 +262,8 @@
     gap: 0.5rem;
     padding: 0.75rem 1.25rem;
     box-shadow: inset 0 1px 0 var(--border-default);
+  }
+  :global(:where(html.ui-refined)) .close {
+    border-radius: calc((var(--radius-panel) - 0.5rem) * var(--corner-scale));
   }
 </style>

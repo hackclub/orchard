@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@orchardlabs/ui/tokens.css';
 @import '@orchardlabs/ui/theme.css';
+@import '@orchardlabs/ui/refined.css';
 
 @theme {
   --text-display--letter-spacing: -0.02em;

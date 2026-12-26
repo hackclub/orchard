@@ -6,6 +6,7 @@
   import type { Snippet } from 'svelte';
   import { UserRound } from 'lucide-svelte';
   import type { AvatarProps } from '../../contracts';
+  import { ui } from '../../config.svelte';
   import { avatarInitials } from './avatar';
 
   let {
@@ -47,11 +48,11 @@
   <img
     {src}
     {alt}
-    class="photo {cls}"
+    class="ui-remote-img photo {cls}"
     class:photo--ready={ready === src || loaded.has(src)}
     style={box}
-    width={size ?? 32}
-    height={size ?? 32}
+    width={ui.refined ? (size ?? 32) : undefined}
+    height={ui.refined ? (size ?? 32) : undefined}
     loading={loading ?? 'eager'}
     fetchpriority={loading === 'lazy' ? 'auto' : 'high'}
     decoding="async"
@@ -59,6 +60,7 @@
     onerror={() => (failed = src)}
     {@attach settle(src)}
   />
+{:else if src && !ui.refined}{''}
 {:else if fallback}
   {@render fallback()}
 {:else}
@@ -83,11 +85,12 @@
   .photo--ready {
     opacity: 1;
   }
+  :global(html.motion-off) .photo,
   :global(html.motion-reduce) .photo {
     transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full))) .photo {
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .photo {
       transition: none;
     }
   }
@@ -127,7 +130,7 @@
     vertical-align: middle;
   }
   @layer base {
-    :where(.photo) {
+    :global(:where(html.ui-refined)) :where(.photo) {
       aspect-ratio: 1;
     }
     :global(:where(.ui-avatar--initials)) {

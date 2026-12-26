@@ -74,26 +74,50 @@
     color: var(--text-muted);
   }
 
-  .sb--solid {
-    color: var(--on-solid);
-  }
   .sb--solid.sb--success {
-    background: var(--green-solid);
+    background: var(--green-7);
+    color: var(--green-contrast);
   }
   .sb--solid.sb--warning,
   .sb--solid.sb--progress {
-    background: var(--amber-solid);
+    background: var(--amber-7);
+    color: var(--amber-contrast);
   }
   .sb--solid.sb--error {
-    background: var(--red-solid);
+    background: var(--red-7);
+    color: var(--red-contrast);
   }
   .sb--solid.sb--info {
-    background: var(--blue-solid);
-  }
-  .sb--solid.sb--deploy {
-    background: color-mix(in oklab, var(--status-deploy-solid) 86%, black);
+    background: var(--blue-7);
+    color: var(--blue-contrast);
   }
   .sb--solid.sb--neutral {
+    background: var(--neutral-7);
+    color: var(--neutral-app);
+  }
+  :global(:where(html.ui-refined)) .sb--solid.sb--success {
+    background: var(--green-solid);
+    color: var(--on-solid);
+  }
+  :global(:where(html.ui-refined)) .sb--solid.sb--warning,
+  :global(:where(html.ui-refined)) .sb--solid.sb--progress {
+    background: var(--amber-solid);
+    color: var(--on-solid);
+  }
+  :global(:where(html.ui-refined)) .sb--solid.sb--error {
+    background: var(--red-solid);
+    color: var(--on-solid);
+  }
+  :global(:where(html.ui-refined)) .sb--solid.sb--info {
+    background: var(--blue-solid);
+    color: var(--on-solid);
+  }
+  :global(:where(html.ui-refined)) .sb--solid.sb--deploy {
+    background: color-mix(in oklab, var(--status-deploy-solid) 86%, black);
+    color: var(--on-solid);
+  }
+  :global(:where(html.ui-refined)) .sb--solid.sb--neutral {
     background: color-mix(in oklab, var(--neutral-8) 84%, black);
+    color: var(--on-solid);
   }
 </style>
