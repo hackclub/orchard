@@ -2,6 +2,7 @@ import { untrack } from 'svelte';
 import type { TransitionConfig } from 'svelte/transition';
 import {
   EASE,
+  REDUCED,
   SPRINGS,
   exitSpec,
   physics,
@@ -25,7 +26,6 @@ export interface Pose {
   y?: number;
 }
 
-const REDUCED_MS = 260;
 const DRIFT = 6;
 
 let held = 0;
@@ -62,7 +62,7 @@ export function springTiming(
 ): KeyframeAnimationOptions {
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
-  if (level === 'reduced') return { duration: REDUCED_MS, easing: EASE.inOut };
+  if (level === 'reduced') return { duration: REDUCED.spring, easing: EASE.inOut };
   const pace = opts.distance ? Math.min(1.6, Math.max(0.55, Math.sqrt(opts.distance / 420))) : 1;
   const scale = Math.round(tempo() * pace * 20) / 20;
   const key = `${name}:${opts.exit ? 1 : 0}:${scale}`;
@@ -291,7 +291,7 @@ export function morphHeight(outer: HTMLElement) {
 export function rise(_node: Element): TransitionConfig {
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
-  if (level === 'reduced') return { duration: REDUCED_MS, css: (t) => `opacity: ${t}` };
+  if (level === 'reduced') return { duration: REDUCED.spring, css: (t) => `opacity: ${t}` };
   const glide = springEasing(SPRINGS.glide);
   return {
     duration: glide.duration,

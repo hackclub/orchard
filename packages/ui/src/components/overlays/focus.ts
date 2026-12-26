@@ -69,5 +69,5 @@ export function restoreFocus(opener: HTMLElement | null) {
 export function landFocus(root: HTMLElement) {
   const landed = document.activeElement;
   if (landed && root.contains(landed) && landed.matches('input, textarea, select')) return;
-  root.focus({ preventScroll: true });
+  (root.querySelector<HTMLElement>('[data-focus-first]') ?? root).focus({ preventScroll: true });
 }

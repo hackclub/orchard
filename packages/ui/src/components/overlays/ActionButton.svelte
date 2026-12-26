@@ -4,17 +4,25 @@
   let {
     variant,
     disabled = false,
+    focusFirst = false,
     onclick,
     children
   }: {
     variant: 'ghost' | 'danger' | 'primary';
     disabled?: boolean;
+    focusFirst?: boolean;
     onclick: () => void;
     children: Snippet;
   } = $props();
 </script>
 
-<button type="button" class="action action--{variant}" {disabled} {onclick}>
+<button
+  type="button"
+  class="action action--{variant}"
+  data-focus-first={focusFirst ? '' : undefined}
+  {disabled}
+  {onclick}
+>
   <span class="text">{@render children()}</span>
 </button>
 

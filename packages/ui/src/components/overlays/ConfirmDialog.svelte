@@ -92,7 +92,7 @@
     {/if}
   </div>
   {#snippet footer()}
-    <ActionButton variant="ghost" onclick={cancel}>{cancelLabel}</ActionButton>
+    <ActionButton variant="ghost" focusFirst={danger} onclick={cancel}>{cancelLabel}</ActionButton>
     <ActionButton variant={danger ? 'danger' : 'primary'} disabled={!ready} onclick={confirm}>
       {confirmLabel}
     </ActionButton>

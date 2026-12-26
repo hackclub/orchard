@@ -92,7 +92,7 @@
       name: 'ConfirmDialog danger',
       type: 'boolean',
       default: 'true',
-      description: 'Colours the confirm button as destructive.'
+      description: 'Colours the confirm button as destructive and starts on Cancel.'
     },
     {
       name: 'ConfirmDialog onconfirm',

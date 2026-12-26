@@ -195,6 +195,18 @@ test('a typed confirm stays off until the name matches', async ({ page }) => {
   await expect(page.getByText('Project deleted')).toBeVisible();
 });
 
+test('a destructive confirm starts on Cancel', async ({ page }) => {
+  await gotoDocs(page, at('dialog'));
+  const opener = button(page, 'Delete deployment');
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.locator('dialog[open]');
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test('a confirm answers once however fast it is clicked', async ({ page }) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Restart service').click();
