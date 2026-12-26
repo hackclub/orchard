@@ -318,6 +318,22 @@ test('palette says when nothing matches and Escape clears first', async ({ page 
   await expect(palette).toBeHidden();
 });
 
+for (const [opener, indented] of [
+  ['Pick a region', true],
+  ['Pick a flush region', false]
+] as const) {
+  test(`palette "${opener}" ${indented ? 'keeps' : 'drops'} the icon column`, async ({ page }) => {
+    await gotoDocs(page, at('command-palette'));
+    await page.getByRole('button', { name: opener, exact: true }).click();
+    const row = page.getByRole('dialog', { name: opener }).getByRole('option').first();
+    await expect(row).toHaveText('Amsterdam');
+    const [box, name] = [await row.boundingBox(), await row.locator('.name').boundingBox()];
+    const inset = name!.x - box!.x;
+    if (indented) expect(inset).toBeGreaterThan(24);
+    else expect(inset).toBeLessThan(12);
+  });
+}
+
 test('palette runs the chosen row once', async ({ page }) => {
   await gotoDocs(page, at('command-palette'));
   await button(page, 'Search').click();

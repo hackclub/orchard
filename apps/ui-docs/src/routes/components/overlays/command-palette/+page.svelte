@@ -18,6 +18,8 @@
   let empty = $state(false);
   let loading = $state(false);
   let slash = $state(false);
+  let plain = $state(false);
+  let flush = $state(false);
   let created = $state(0);
   let picked = $state('');
 
@@ -32,6 +34,13 @@
         { id: 'members', label: 'Members', icon: Users, shortcut: ['g', 'm'] },
         { id: 'settings', label: 'Settings', icon: Settings, shortcut: ['mod+,'] }
       ]
+    }
+  ];
+
+  const regions: CommandGroup[] = [
+    {
+      label: 'Regions',
+      items: ['Amsterdam', 'Frankfurt', 'Singapore'].map((label) => ({ id: label, label }))
     }
   ];
 
@@ -117,6 +126,12 @@
       description: 'Placeholder rows until there is something to show.'
     },
     { name: 'limit', type: 'number', default: '8', description: 'Most rows under one heading.' },
+    {
+      name: 'flush',
+      type: 'boolean',
+      default: 'false',
+      description: 'Drops the icon column from lists where no row has an icon.'
+    },
     { name: 'placeholder', type: 'string', description: 'Hint in the search field.' }
   ];
 
@@ -157,6 +172,12 @@
     </State>
     <State label="Loading">
       <Button onclick={() => (loading = true)}>Open before it loads</Button>
+    </State>
+    <State label="Rows without icons">
+      <Button onclick={() => (plain = true)}>Pick a region</Button>
+    </State>
+    <State label="Rows without icons, flush">
+      <Button onclick={() => (flush = true)}>Pick a flush region</Button>
     </State>
   </StateGrid>
   <p class="text-callout text-muted" class:sr-only={!picked} role="status">{picked}</p>
@@ -215,4 +236,21 @@
   placeholder="riverside"
   items={items.filter((item) => item.kind === 'project')}
   onSelect={(item) => (picked = `Chose ${item.label}`)}
+/>
+<CommandPalette
+  bind:open={plain}
+  shortcut={null}
+  label="Pick a region"
+  placeholder="Frankfurt"
+  groups={regions}
+  oncommand={(id) => (picked = `Chose ${id}`)}
+/>
+<CommandPalette
+  bind:open={flush}
+  shortcut={null}
+  flush
+  label="Pick a flush region"
+  placeholder="Frankfurt"
+  groups={regions}
+  oncommand={(id) => (picked = `Chose ${id}`)}
 />

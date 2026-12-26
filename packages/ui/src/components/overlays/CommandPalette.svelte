@@ -29,7 +29,8 @@
     label = 'Command palette',
     shortcut = 'mod+k',
     loading = false,
-    limit = 8
+    limit = 8,
+    flush = false
   }: PaletteProps = $props();
 
   const uid = $props.id();
@@ -278,7 +279,7 @@
               <div class="set" role="group" aria-labelledby="{uid}-title-{section.key}">
                 <div class="heading" id="{uid}-title-{section.key}">{section.title}</div>
                 {#each section.rows as row (row.key)}
-                  {@render option(row, section.rows.some(pictured))}
+                  {@render option(row, !flush || section.rows.some(pictured))}
                 {/each}
               </div>
             {/each}
@@ -305,7 +306,7 @@
   <div
     id={optionId(row)}
     class="option"
-    class:option--plain={!led}
+    class:option--flush={!led}
     role="option"
     tabindex="-1"
     aria-selected={row === current}
@@ -507,7 +508,7 @@
     cursor: pointer;
     user-select: none;
   }
-  .option--plain {
+  .option--flush {
     padding-left: 0.5rem;
   }
   .option:active {

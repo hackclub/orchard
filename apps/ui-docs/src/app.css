@@ -2,6 +2,10 @@
 @import '@orchardlabs/ui/tokens.css';
 @import '@orchardlabs/ui/theme.css';
 
+@theme {
+  --text-display--letter-spacing: -0.02em;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {

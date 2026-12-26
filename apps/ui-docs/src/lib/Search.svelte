@@ -42,6 +42,7 @@
   {groups}
   {actions}
   limit={99}
+  flush
   label="Search components"
   placeholder="Dialog"
   oncommand={(href) => goto(href)}
