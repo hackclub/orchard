@@ -13,7 +13,12 @@ const pkg = resolve(import.meta.dirname, '..');
 const lib = resolve(pkg, '../../apps/frontend/src/lib');
 const ui = resolve(pkg, '../ui');
 const uiSrc = join(ui, 'src');
-const out = process.argv[2] ? resolve(process.argv[2]) : join(pkg, 'src');
+const args = process.argv.slice(2);
+const dir = args.find((arg) => !arg.startsWith('--'));
+const out = dir ? resolve(dir) : join(pkg, 'src');
+const bundle =
+  args.includes('--bundle') ||
+  (!args.includes('--link') && ['pack', 'publish'].includes(process.env.npm_command));
 if (!existsSync(lib)) {
   if (!existsSync(join(out, 'index.ts')))
     throw new Error('graft-ui: apps/frontend/src/lib is missing; run this inside the Orchard repo');
@@ -22,9 +27,60 @@ if (!existsSync(lib)) {
 }
 const EXTRA = ['components/ConfirmModal.svelte'];
 const LIBRARY = '@orchardlabs/ui';
+const OWNED = {
+  Alert: 'content/Alert',
+  Badge: 'content/Badge',
+  Card: 'content/Card',
+  EmptyState: 'content/EmptyState',
+  Metric: 'content/Metric',
+  Progress: 'content/Progress',
+  Skeleton: 'content/Skeleton',
+  Spinner: 'content/Spinner',
+  StatusBadge: 'content/StatusBadge',
+  StatusDot: 'content/StatusDot',
+  Button: 'forms/Button',
+  Field: 'forms/Field',
+  Input: 'forms/Input',
+  Kbd: 'forms/Kbd',
+  RadioGroup: 'forms/Radio',
+  SegmentedControl: 'forms/SegmentedControl',
+  Select: 'forms/Select',
+  SelectTrigger: 'forms/SelectTrigger',
+  Switch: 'forms/Switch',
+  Textarea: 'forms/Textarea',
+  ToggleRow: 'forms/ToggleRow',
+  NavItem: 'navigation/NavItem',
+  Dropdown: 'overlays/Dropdown',
+  Menu: 'overlays/Menu',
+  MenuHeader: 'overlays/MenuHeader',
+  MenuItem: 'overlays/MenuItem',
+  MenuLabel: 'overlays/MenuLabel',
+  MenuSeparator: 'overlays/MenuSeparator',
+  Modal: 'overlays/Dialog',
+  PopoverPanel: 'overlays/Popover',
+  Tooltip: 'overlays/Tooltip'
+};
+const MOTION = "import './overlay-motion';\n";
+const BESIDE = {
+  Dropdown: MOTION,
+  Menu: MOTION,
+  Modal: MOTION,
+  PopoverPanel: MOTION,
+  StatusDot: `export type { DotStep } from '${LIBRARY}/contracts';\n`
+};
+const reexports = new Map(
+  Object.entries(OWNED).map(([name, path]) => [
+    join(lib, `components/ui/${name}.svelte`),
+    `${BESIDE[name] ?? ''}export { default } from '${LIBRARY}/components/${path}.svelte';\n`
+  ])
+);
+reexports.set(
+  join(lib, 'components/ui/status.ts'),
+  `export * from '${LIBRARY}/components/content/status';\n`
+);
 const LIBRARY_EXPORTS = JSON.parse(readFileSync(join(ui, 'package.json'), 'utf8')).exports;
 const STATEMENT =
-  /(?:import|export)\s+(type\s+)?[^'"]*?from\s*(['"])([^'"]+)\2|import\s*\(\s*(['"])([^'"]+)\4\s*\)|import\s+(['"])([^'"]+)\6/g;
+  /(?:import|export)\s+[^'"]*?from\s*(['"])([^'"]+)\1|import\s*\(\s*(['"])([^'"]+)\3\s*\)|import\s+(['"])([^'"]+)\5/g;
 const SHIMS = {
   '$app/environment':
     "export const browser = typeof window !== 'undefined';\nexport const dev = false;\nexport const building = false;\nexport const version = 'graft';\n"
@@ -56,8 +112,12 @@ function libraryPath(spec) {
 }
 
 function resolveSpec(file, spec) {
-  if (spec.startsWith('$lib/')) return findFile(join(lib, spec.slice('$lib/'.length)));
-  if (spec.startsWith('.')) return findFile(join(dirname(file), spec));
+  if (spec.startsWith('$lib/') || spec.startsWith('.')) {
+    const base = spec.startsWith('.')
+      ? join(dirname(file), spec)
+      : join(lib, spec.slice('$lib/'.length));
+    return [base, `${base}.ts`].find((path) => reexports.has(path)) ?? findFile(base);
+  }
   const path = libraryPath(spec);
   return path && findFile(path);
 }
@@ -75,7 +135,10 @@ function pathBetween(file, target) {
   return path.startsWith('.') ? path : `./${path}`;
 }
 
-const queue = ['components/ui/index.ts', ...EXTRA].map((rel) => join(lib, rel));
+const queue = [
+  ...['components/ui/index.ts', ...EXTRA].map((rel) => join(lib, rel)),
+  ...reexports.keys()
+];
 const seen = new Set();
 const shimsUsed = new Set();
 rmSync(out, { recursive: true, force: true });
@@ -83,15 +146,16 @@ while (queue.length) {
   const file = queue.shift();
   if (seen.has(file)) continue;
   seen.add(file);
-  const dest = destination(file);
+  const reexport = reexports.get(file);
+  const dest = destination(file) + (reexport && file.endsWith('.svelte') ? '.ts' : '');
   mkdirSync(dirname(dest), { recursive: true });
   if (!/\.(ts|js|svelte)$/.test(file)) {
     copyFileSync(file, dest);
     continue;
   }
-  const rewritten = readFileSync(file, 'utf8').replace(
+  const rewritten = (reexport ?? readFileSync(file, 'utf8')).replace(
     STATEMENT,
-    (statement, typeOnly, _q1, spec1, _q2, spec2, _q3, spec3) => {
+    (statement, _q1, spec1, _q2, spec2, _q3, spec3) => {
       const spec = spec1 ?? spec2 ?? spec3;
       if (spec in SHIMS) {
         shimsUsed.add(spec);
@@ -108,32 +172,34 @@ while (queue.length) {
         return statement;
       }
       const target = resolveSpec(file, spec);
-      const needed = !typeOnly || isLibrary(spec) || inLibrary(file);
-      if (!target) {
-        if (!needed) return statement;
-        throw new Error(`${relative(lib, file)} imports ${spec}, which does not exist`);
-      }
-      if (needed) queue.push(target);
+      if (!target) throw new Error(`${relative(lib, file)} imports ${spec}, which does not exist`);
+      if (isLibrary(spec) && !bundle) return statement;
+      queue.push(target);
       if (spec.startsWith('.')) return statement;
       return statement.replace(spec, pathBetween(file, destination(target)).replace(/\.ts$/, ''));
     }
   );
   writeFileSync(dest, rewritten);
 }
+const names = Object.keys(OWNED).map(
+  (name) => `export { default as ${name} } from './components/ui/${name}.svelte';\n`
+);
 writeFileSync(
   join(out, 'index.ts'),
-  "export * from './components/ui/index';\nexport { default as ConfirmModal } from './components/ConfirmModal.svelte';\n"
+  `export * from './components/ui/index';\n${names.join('')}export { default as ConfirmModal } from './components/ConfirmModal.svelte';\n`
 );
 writeFileSync(
   join(out, 'tokens.css'),
-  ['scales.css', 'semantic.css', 'springs.css']
-    .map((file) => readFileSync(join(uiSrc, 'tokens', file), 'utf8'))
-    .join('\n')
+  bundle
+    ? ['scales.css', 'semantic.css', 'springs.css']
+        .map((file) => readFileSync(join(uiSrc, 'tokens', file), 'utf8'))
+        .join('\n')
+    : `@import '${LIBRARY}/tokens.css';\n`
 );
 for (const spec of shimsUsed) {
   mkdirSync(join(out, 'shims'), { recursive: true });
   writeFileSync(join(out, 'shims', `${spec.replace(/[$/]/g, '_')}.ts`), SHIMS[spec]);
 }
 process.stdout.write(
-  `graft-ui: synced ${seen.size} files from apps/frontend/src/lib and packages/ui/src\n`
+  `graft-ui: synced ${seen.size - reexports.size} files, ${reexports.size} re-exported from ${bundle ? 'the bundled library' : LIBRARY}\n`
 );

@@ -55,10 +55,18 @@ A graft bundles its copy of the kit. A graft built against an older version keep
 
 ## Development
 
-In the Orchard repository, `src/` is copied from `apps/frontend/src/lib`, with the parts of `packages/ui` it uses under `src/library`, and is not checked in. To refresh it, run:
+In the Orchard repository, `src/` is generated and is not checked in. Components that `@orchardlabs/ui` (`packages/ui`) owns are one-line modules that re-export it, so a library change needs no sync. Everything else, such as `ConfirmModal`, the motion helpers and the preferences store, is copied from `apps/frontend/src/lib`. To refresh the copies, run:
 
 ```sh
 pnpm --filter @orchardlabs/graft-ui sync
 ```
 
-The copy also runs on `prepare` and `prepack`.
+The sync also runs on `prepare`. To re-export another library component, add it to `OWNED` in `scripts/sync.mjs` and to `exports` in `package.json`.
+
+`@orchardlabs/ui` is not on npm, so it is a dev dependency and `prepack` puts the parts the kit uses in the published package, under `src/library`. The published `tokens.css` leaves out the font files.
+
+To check that every import in `grafts/` still resolves, run:
+
+```sh
+pnpm --filter @orchardlabs/graft-ui test
+```
