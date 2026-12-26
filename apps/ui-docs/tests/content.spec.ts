@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { expectAllFocusable, expectNoOverflow, gotoDocs } from './helpers';
+import { expectAllFocusable, expectNoOverflow, gotoDocs } from '../e2e/helpers';
 
 const PAGES = [
   ['alert', 'Alert'],
   ['avatar', 'Avatar'],
   ['badge', 'Badge'],
   ['card', 'Card'],
-  ['empty-state', 'Empty State'],
+  ['empty-state', 'Empty state'],
   ['metric', 'Metric'],
   ['progress', 'Progress'],
   ['skeleton', 'Skeleton'],
   ['spinner', 'Spinner'],
-  ['status-badge', 'Status Badge'],
-  ['status-dot', 'Status Dot']
+  ['status-badge', 'Status badge'],
+  ['status-dot', 'Status dot']
 ] as const;
 
 const route = (name: string) => `/components/content/${name}`;

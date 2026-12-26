@@ -50,7 +50,7 @@ ${'</'}script>
 </script>
 
 <ComponentDoc
-  title="Status Badge"
+  title="Status badge"
   description="The state of a resource as a dot and a word. The dot moves only while work runs."
   {usage}
   {props}

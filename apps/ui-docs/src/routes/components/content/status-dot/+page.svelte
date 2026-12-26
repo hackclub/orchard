@@ -40,7 +40,7 @@ ${'</'}script>
 </script>
 
 <ComponentDoc
-  title="Status Dot"
+  title="Status dot"
   description="State at a glance, next to a name. Still unless something is running."
   {usage}
   {props}

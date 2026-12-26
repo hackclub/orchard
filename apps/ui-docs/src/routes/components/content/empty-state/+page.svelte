@@ -27,7 +27,7 @@ ${'</'}script>
 </script>
 
 <ComponentDoc
-  title="Empty State"
+  title="Empty state"
   description="Holds the place of a list with nothing in it, and offers the first step."
   {usage}
   {props}
