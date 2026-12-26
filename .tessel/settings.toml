@@ -13,7 +13,7 @@ verify = [
   "pnpm lint",
   "pnpm format:check",
   "pnpm --filter docs check:generated",
-  "cd apps/cli && go_bin=\"$(bash ../../scripts/ensure-go.sh --path)\"; PATH=\"${go_bin:+$go_bin:}$PATH\" go test ./... -count=1",
+  "bash scripts/ensure-go.sh && cd apps/cli && go_bin=\"$(bash ../../scripts/ensure-go.sh --path)\"; PATH=\"${go_bin:+$go_bin:}$PATH\" go test ./... -count=1",
   "pnpm --filter @orchardlabs/ui test",
   "UI_DOCS_PORT=${TESSEL_PORT:-5180} PW_CHROMIUM_PATH=${PW_CHROMIUM_PATH:-$(command -v chromium || true)} pnpm --filter ui-docs test:e2e",
   "pnpm --filter frontend check:types",
