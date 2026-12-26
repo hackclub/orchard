@@ -1,23 +1,19 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import {
+  everyMode,
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
-  setScheme,
-  useRefined
+  isNarrow,
+  test
 } from '../e2e/helpers';
 
 const ROOT = resolve(import.meta.dirname, '../src/routes/examples');
 const SCREENS = ['dashboard', 'databases', 'settings'];
 
-test.beforeEach(async ({ page }, info) => {
-  await setScheme(page, info.project.name.endsWith('dark') ? 'dark' : 'light');
-  await useRefined(page);
-});
-
-const narrow = (page: Page) => page.viewportSize()!.width < 768;
+test.use({ refined: true });
 
 const show = (page: Page, state: string) =>
   page
@@ -82,18 +78,22 @@ test('the examples are built only from @orchardlabs/ui', () => {
 });
 
 for (const screen of SCREENS) {
-  test(`${screen} fits and is reachable by keyboard in every state`, async ({ page }) => {
-    test.setTimeout(90_000);
-    await gotoDocs(page, `/examples/${screen}`);
-    await expect(page.locator('main h1').filter({ visible: true }).first()).toBeVisible();
-    await expectSound(page);
-    for (const state of ['Loading', 'Empty', 'Error']) {
-      await show(page, state);
+  test(
+    `${screen} fits and is reachable by keyboard in every state`,
+    everyMode,
+    async ({ warmPage: page }) => {
+      test.setTimeout(90_000);
+      await gotoDocs(page, `/examples/${screen}`);
+      await expect(page.locator('main h1').filter({ visible: true }).first()).toBeVisible();
       await expectSound(page);
+      for (const state of ['Loading', 'Empty', 'Error']) {
+        await show(page, state);
+        await expectSound(page);
+      }
     }
-  });
+  );
 
-  test(`${screen} recovers from its error`, async ({ page }) => {
+  test(`${screen} recovers from its error`, async ({ warmPage: page }) => {
     await gotoDocs(page, `/examples/${screen}`);
     await show(page, 'Error');
     await expect(page.getByRole('alert')).toContainText('did not load');
@@ -103,13 +103,36 @@ for (const screen of SCREENS) {
   });
 }
 
-test('dashboard opens an app and creates one', async ({ page }) => {
+test(
+  'dashboard fits with an app open and when a search finds nothing',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, '/examples/dashboard');
+    await page.getByRole('button', { name: 'allergen-label-generator-and-print-service' }).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.getByRole('button', { name: 'Restart app' })).toBeInViewport({ ratio: 1 });
+    await expectNoOverflow(page, sheet);
+    await sheet.getByRole('button', { name: 'Close' }).last().click();
+    await expect(sheet).toHaveCount(0);
+
+    await page.getByRole('searchbox', { name: 'Search apps' }).fill('zzz');
+    await expect(page.getByText('No apps match “zzz”')).toBeVisible();
+    await expectSound(page);
+
+    await page
+      .getByRole('radiogroup', { name: 'Filter by status' })
+      .getByRole('radio', { name: 'Failing' })
+      .click();
+    await expect(page.getByText('No apps match “zzz” with this status')).toBeVisible();
+    await expectSound(page);
+  }
+);
+
+test('dashboard opens an app and creates one', async ({ warmPage: page }) => {
   await gotoDocs(page, '/examples/dashboard');
   await page.getByRole('button', { name: 'allergen-label-generator-and-print-service' }).click();
   const sheet = page.getByRole('dialog');
   await expect(sheet).toContainText('riverside/kitchen-label-printing-tools');
-  await expect(sheet.getByRole('button', { name: 'Restart app' })).toBeInViewport({ ratio: 1 });
-  await expectNoOverflow(page, sheet);
   await sheet.getByRole('button', { name: 'Close' }).last().click();
   await expect(sheet).toHaveCount(0);
 
@@ -135,12 +158,11 @@ test('dashboard opens an app and creates one', async ({ page }) => {
 
   await page.getByRole('searchbox', { name: 'Search apps' }).fill('zzz');
   await expect(page.getByText('No apps match “zzz”')).toBeVisible();
-  await expectSound(page);
   await page.getByRole('button', { name: 'Clear search' }).click();
   await expect(page.getByRole('button', { name: 'seed-library' })).toBeVisible();
 });
 
-test('dashboard shows no name error while the create dialog closes', async ({ page }) => {
+test('dashboard shows no name error while the create dialog closes', async ({ warmPage: page }) => {
   await gotoDocs(page, '/examples/dashboard');
   await page.getByRole('button', { name: 'Create app' }).click();
   const dialog = page.getByRole('dialog', { name: 'Create app' });
@@ -151,7 +173,7 @@ test('dashboard shows no name error while the create dialog closes', async ({ pa
   expect(await seen()).toEqual(['Create app']);
 });
 
-test('dashboard creates one app when the form is submitted twice', async ({ page }) => {
+test('dashboard creates one app when the form is submitted twice', async ({ warmPage: page }) => {
   await gotoDocs(page, '/examples/dashboard');
   await page.getByRole('button', { name: 'Create app' }).click();
   const dialog = page.getByRole('dialog', { name: 'Create app' });
@@ -165,7 +187,9 @@ test('dashboard creates one app when the form is submitted twice', async ({ page
   await expect(page.getByRole('button', { name: 'seed-library' })).toHaveCount(1);
 });
 
-test('dashboard accepts a name from the full view while it is empty', async ({ page }) => {
+test('dashboard accepts a name from the full view while it is empty', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, '/examples/dashboard');
   await show(page, 'Empty');
   await page.getByRole('button', { name: 'Create app' }).click();
@@ -190,21 +214,37 @@ test('dashboard accepts a name from the full view while it is empty', async ({ p
   await failing.click();
   await search.fill('web ');
   await expect(page.getByText('No apps match “web” with this status')).toBeVisible();
-  await expectSound(page);
   await page.getByRole('button', { name: 'Clear search and filter' }).click();
   await expect(search).toHaveValue('');
   await expect(page.getByRole('button', { name: 'web', exact: true })).toBeVisible();
 });
 
-test('databases shows each tab of a long name and deletes it', async ({ page }) => {
+test(
+  'databases fits on each tab of a long name and with no backups',
+  everyMode,
+  async ({ warmPage: page }) => {
+    const name = 'harvest-festival-volunteer-registration';
+    await gotoDocs(page, '/examples/databases');
+    await page.getByRole('button', { name }).click();
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    for (const tab of ['Overview', 'Backups', 'Connect']) {
+      await page.getByRole('tab', { name: tab }).click();
+      await expectSound(page);
+    }
+    if (isNarrow(page)) await page.getByRole('button', { name: 'All databases' }).click();
+    await page.getByRole('button', { name: 'session-cache' }).click();
+    await page.getByRole('tab', { name: 'Backups' }).click();
+    await expect(page.getByText('No backups yet')).toBeVisible();
+    await expectSound(page);
+  }
+);
+
+test('databases deletes one with a long name', async ({ warmPage: page }) => {
   const name = 'harvest-festival-volunteer-registration';
   await gotoDocs(page, '/examples/databases');
   await page.getByRole('button', { name }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
-  for (const tab of ['Overview', 'Backups', 'Connect']) {
-    await page.getByRole('tab', { name: tab }).click();
-    await expectSound(page);
-  }
+  await page.getByRole('tab', { name: 'Connect' }).click();
 
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Delete database' }).click();
@@ -230,16 +270,13 @@ test('databases backs up one at a time and shows the right address', async ({ pa
 
   await page.getByRole('tab', { name: 'Backups' }).click();
   await expect(page.getByText('No backups yet')).toBeVisible();
-  await expectSound(page);
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 60_000);
   const backUp = page.getByRole('button', { name: 'Back up now' });
   await backUp.click();
   await expect(backUp).toBeDisabled();
-  if (narrow(page)) await page.getByRole('button', { name: 'All databases' }).click();
   await list.getByRole('button', { name: 'orders' }).click();
   await expect(backUp).toBeEnabled();
-  if (narrow(page)) await page.getByRole('button', { name: 'All databases' }).click();
   await list.getByRole('button', { name: 'session-cache' }).click();
   await page.clock.runFor(1500);
   await page.clock.resume();
@@ -247,7 +284,7 @@ test('databases backs up one at a time and shows the right address', async ({ pa
   await expect(page.getByRole('cell', { name: 'Just now' })).toBeVisible();
 });
 
-test('databases shows the address when it cannot be copied', async ({ page }) => {
+test('databases shows the address when it cannot be copied', async ({ warmPage: page }) => {
   await gotoDocs(page, '/examples/databases');
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('NotAllowedError'));
@@ -262,20 +299,23 @@ test('databases shows the address when it cannot be copied', async ({ page }) =>
   await expect(page.getByText('orders.db.riverside.internal:5432')).toBeVisible();
 });
 
-test('settings shows every section and saves one', async ({ page }) => {
+test('settings fits in every section', everyMode, async ({ warmPage: page }) => {
   test.setTimeout(90_000);
   await gotoDocs(page, '/examples/settings');
   const sections = page.locator('main').getByRole('navigation', { name: 'Settings' });
   for (const name of ['Notifications', 'Members', 'Access', 'Delete workspace', 'General']) {
     await sections.getByRole('button', { name }).click();
     await expectSound(page);
-    if (narrow(page)) {
+    if (isNarrow(page)) {
       await page.getByRole('button', { name: 'All settings' }).click();
       await expect(sections).toBeVisible();
     }
   }
-  if (narrow(page)) await sections.getByRole('button', { name: 'General' }).click();
+});
 
+test('settings saves a section', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/examples/settings');
+  await openSettings(page, 'General');
   const save = page.getByRole('button', { name: 'Save changes' });
   await expect(save).toBeDisabled();
   await page.getByRole('textbox', { name: 'Address' }).fill('No Spaces');
@@ -288,7 +328,9 @@ test('settings shows every section and saves one', async ({ page }) => {
   await expect(save).toBeDisabled();
 });
 
-test('settings rejects a blank name and an address that ends in a hyphen', async ({ page }) => {
+test('settings rejects a blank name and an address that ends in a hyphen', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, '/examples/settings');
   await openSettings(page, 'General');
   const name = page.getByRole('textbox', { name: 'Name' });
@@ -329,7 +371,9 @@ test('settings saves what was submitted while people keep editing', async ({ pag
   await expect(save).toBeDisabled();
 });
 
-test('settings keeps one entry when a removed member is invited again', async ({ page }) => {
+test('settings keeps one entry when a removed member is invited again', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, '/examples/settings');
   await openSettings(page, 'Members');
   const priya = page.getByText(/^priya@riverside\.example$/i);
@@ -347,14 +391,16 @@ test('settings keeps one entry when a removed member is invited again', async ({
   await expect(page.getByRole('alert')).toContainText('already a member');
 });
 
-test('settings offers an invitation while there is nobody else', async ({ page }) => {
+test('settings offers an invitation while there is nobody else', async ({ warmPage: page }) => {
   await gotoDocs(page, '/examples/settings');
   await show(page, 'Empty');
   await page.getByRole('button', { name: 'Invite someone' }).click();
   await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
 });
 
-test('settings still shows its other states once the workspace is deleted', async ({ page }) => {
+test('settings still shows its other states once the workspace is deleted', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, '/examples/settings');
   await openSettings(page, 'Delete workspace');
   await page.getByRole('button', { name: 'Delete workspace' }).last().click();

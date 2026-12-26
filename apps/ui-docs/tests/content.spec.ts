@@ -1,5 +1,12 @@
-import { expect, test } from '@playwright/test';
-import { expectAllFocusable, expectNoOverflow, gotoDocs, useRefined } from '../e2e/helpers';
+import { expect } from '@playwright/test';
+import {
+  bothWidths,
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  test
+} from '../e2e/helpers';
 
 const PAGES = [
   ['alert', 'Alert'],
@@ -17,26 +24,35 @@ const PAGES = [
 
 const route = (name: string) => `/components/content/${name}`;
 
-test.beforeEach(({ page }) => useRefined(page));
+test.use({ refined: true });
 
 test.describe('content components', () => {
   for (const [name, title] of PAGES) {
-    test(`${name} fits the window and is reachable by keyboard`, async ({ page }) => {
-      const errors: string[] = [];
-      page.on('pageerror', (error) => errors.push(error.message));
-      await gotoDocs(page, route(name));
-      await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
-      await expectNoOverflow(page);
-      await expectAllFocusable(page, page.getByRole('main'));
-      expect(errors).toEqual([]);
-    });
+    test(
+      `${name} fits the window and is reachable by keyboard`,
+      everyMode,
+      async ({ warmPage: page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await gotoDocs(page, route(name));
+        await expect(
+          page.getByRole('heading', { level: 1, name: title, exact: true })
+        ).toBeVisible();
+        await expectNoOverflow(page);
+        await expectAllFocusable(page, page.getByRole('main'));
+        expect(errors).toEqual([]);
+      }
+    );
   }
 
-  test('interactive cards take focus, press and keep inner links separate', async ({ page }) => {
+  test('interactive cards take focus', everyMode, async ({ warmPage: page }) => {
+    await gotoDocs(page, route('card'));
+    await expectAllFocusable(page, page.getByTestId('interactive-cards'));
+  });
+
+  test('interactive cards press and keep inner links separate', async ({ warmPage: page }) => {
     await gotoDocs(page, route('card'));
     const cards = page.getByTestId('interactive-cards');
-    await expectAllFocusable(page, cards);
-
     const button = cards.getByRole('button', { name: /Button card/ });
     await button.focus();
     await page.keyboard.press('Enter');
@@ -54,7 +70,7 @@ test.describe('content components', () => {
     await expect(page).toHaveURL(/\/content\/alert$/);
   });
 
-  test('tiles in a row share their edges', async ({ page }) => {
+  test('tiles in a row share their edges', everyMode, async ({ warmPage: page }) => {
     for (const name of ['avatar', 'badge', 'metric', 'skeleton']) {
       await gotoDocs(page, route(name));
       const uneven = await page.getByRole('main').evaluate((main) => {
@@ -70,7 +86,7 @@ test.describe('content components', () => {
     }
   });
 
-  test('status dot turns only while something runs', async ({ page }) => {
+  test('status dot turns only while something runs', async ({ warmPage: page }) => {
     await gotoDocs(page, route('status-dot'));
     const row = page.locator('figure', { hasText: 'starting and finishing' });
     await expect(row.locator('svg')).toHaveCount(0);
@@ -104,7 +120,7 @@ test.describe('content components', () => {
     await expect(orbit).toHaveCSS('animation-iteration-count', '1');
   });
 
-  test('delayed progress waits with reduced motion', async ({ page }) => {
+  test('delayed progress waits with reduced motion', async ({ warmPage: page }) => {
     await gotoDocs(page, route('progress'));
     const tile = page.locator('figure', { hasText: 'delay, 1 second' });
     const waited = await tile.evaluate(async (figure) => {
@@ -124,13 +140,13 @@ test.describe('content components', () => {
     expect(waited).toBeLessThan(5000);
   });
 
-  test('avatar replaces an image that fails with initials', async ({ page }) => {
+  test('avatar replaces an image that fails with initials', async ({ warmPage: page }) => {
     await gotoDocs(page, route('avatar'));
     const failed = page.locator('figure', { hasText: 'image that fails' });
     await expect(failed.getByRole('img', { name: 'Grace Hopper' })).toHaveText('GH');
   });
 
-  test('avatar without a size is 32 pixels', async ({ page }) => {
+  test('avatar without a size is 32 pixels', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, route('avatar'));
     for (const label of ['image, default size', 'initials, default size']) {
       const box = await page
@@ -141,80 +157,96 @@ test.describe('content components', () => {
     }
   });
 
-  test('avatar without a size takes the size its page gives it', async ({ page }) => {
-    await gotoDocs(page, route('avatar'));
-    await page.addStyleTag({
-      content: `
+  test(
+    'avatar without a size takes the size its page gives it',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, route('avatar'));
+      await page.addStyleTag({
+        content: `
         .sizes-child > * { width: 56px; height: 56px; }
         @layer utilities { .sizes-itself { width: 48px; height: 48px; } }
       `
-    });
-    for (const label of ['image, default size', 'initials, default size']) {
-      const avatar = page.locator('figure', { hasText: label }).locator('.ui-avatar');
-      await avatar.evaluate((node) => node.classList.add('sizes-itself'));
-      const own = await avatar.boundingBox();
-      expect([own?.width, own?.height], `${label}, own class`).toEqual([48, 48]);
-      await avatar.evaluate((node) => node.parentElement?.classList.add('sizes-child'));
-      const parent = await avatar.boundingBox();
-      expect([parent?.width, parent?.height], `${label}, parent`).toEqual([56, 56]);
-    }
-  });
-
-  test('metric values and prop tables stay whole at every width', async ({ page }) => {
-    await gotoDocs(page, route('metric'));
-    for (const width of [320, 375, 640, 768, 800, 1024, 1100, 1280, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 900 });
-      const broken = await page.getByRole('main').evaluate((main) => {
-        const lines = (node: Element) => {
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
-        };
-        const table = main.querySelector('[aria-label="Props table"]')!;
-        return [
-          ...[...main.querySelectorAll('.value:not(:has(.roll)), .unit')]
-            .filter((node) => lines(node) > 1)
-            .map((node) => node.textContent),
-          ...(table.scrollWidth > table.clientWidth ? ['props table'] : [])
-        ];
       });
-      expect(broken, `${width}px`).toEqual([]);
+      for (const label of ['image, default size', 'initials, default size']) {
+        const avatar = page.locator('figure', { hasText: label }).locator('.ui-avatar');
+        await avatar.evaluate((node) => node.classList.add('sizes-itself'));
+        const own = await avatar.boundingBox();
+        expect([own?.width, own?.height], `${label}, own class`).toEqual([48, 48]);
+        await avatar.evaluate((node) => node.parentElement?.classList.add('sizes-child'));
+        const parent = await avatar.boundingBox();
+        expect([parent?.width, parent?.height], `${label}, parent`).toEqual([56, 56]);
+      }
     }
-  });
+  );
 
-  test('filled link card without a header scrolls and opens', async ({ page }) => {
-    await gotoDocs(page, route('card'));
-    const card = page
-      .getByTestId('interactive-cards')
-      .locator('section', { has: page.getByRole('link', { name: /Skeleton/ }) });
-    await card.scrollIntoViewIfNeeded();
-    await card.hover();
-    await page.mouse.wheel(0, 60);
-    await expect.poll(() => card.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
-    const box = (await card.boundingBox())!;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12);
-    await expect(page).toHaveURL(/\/content\/skeleton$/);
-  });
+  test(
+    'metric values and prop tables stay whole at every width',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, route('metric'));
+      for (const width of [320, 375, 640, 768, 800, 1024, 1100, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const broken = await page.getByRole('main').evaluate((main) => {
+          const lines = (node: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+          };
+          const table = main.querySelector('[aria-label="Props table"]')!;
+          return [
+            ...[...main.querySelectorAll('.value:not(:has(.roll)), .unit')]
+              .filter((node) => lines(node) > 1)
+              .map((node) => node.textContent),
+            ...(table.scrollWidth > table.clientWidth ? ['props table'] : [])
+          ];
+        });
+        expect(broken, `${width}px`).toEqual([]);
+      }
+    }
+  );
 
-  test('alert output is shown in full on its own line and copies', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await gotoDocs(page, route('alert'));
-    const output = page.locator('#pull-output');
-    await expect(output).toBeHidden();
-    await page.getByRole('button', { name: 'Show output' }).click();
-    await expect(output).toBeVisible();
-    const text = output.locator('code');
-    expect(await text.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
-    await expectNoOverflow(page);
-    await page.getByRole('button', { name: 'Copy output' }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      await text.textContent()
-    );
-    await page.getByRole('button', { name: 'Hide output' }).click();
-    await expect(output).toBeHidden();
-  });
+  test(
+    'filled link card without a header scrolls and opens',
+    bothWidths,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, route('card'));
+      const card = page
+        .getByTestId('interactive-cards')
+        .locator('section', { has: page.getByRole('link', { name: /Skeleton/ }) });
+      await card.scrollIntoViewIfNeeded();
+      await card.hover();
+      await page.mouse.wheel(0, 60);
+      await expect.poll(() => card.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+      const box = (await card.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12);
+      await expect(page).toHaveURL(/\/content\/skeleton$/);
+    }
+  );
 
-  test('an empty search names what was typed and clears', async ({ page }) => {
+  test(
+    'alert output is shown in full on its own line and copies',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      await gotoDocs(page, route('alert'));
+      const output = page.locator('#pull-output');
+      await expect(output).toBeHidden();
+      await page.getByRole('button', { name: 'Show output' }).click();
+      await expect(output).toBeVisible();
+      const text = output.locator('code');
+      expect(await text.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+      await expectNoOverflow(page);
+      await page.getByRole('button', { name: 'Copy output' }).click();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        await text.textContent()
+      );
+      await page.getByRole('button', { name: 'Hide output' }).click();
+      await expect(output).toBeHidden();
+    }
+  );
+
+  test('an empty search names what was typed and clears', async ({ warmPage: page }) => {
     await gotoDocs(page, route('empty-state'));
     const tile = page.locator('figure', { hasText: 'Nothing found' });
     await expect(tile.getByText('No matches for “checkout”')).toBeVisible();
@@ -225,7 +257,7 @@ test.describe('content components', () => {
     await expect(tile.getByText('No matches for “zebra”')).toBeVisible();
   });
 
-  test('alert can be dismissed', async ({ page }) => {
+  test('alert can be dismissed', async ({ warmPage: page }) => {
     await gotoDocs(page, route('alert'));
     await page.getByRole('button', { name: 'Dismiss' }).click();
     await expect(page.getByText('Import finished')).toBeHidden();
@@ -233,7 +265,7 @@ test.describe('content components', () => {
     await expect(page.getByText('Import finished')).toBeVisible();
   });
 
-  test('solid status text is readable on every fill', async ({ page }) => {
+  test('solid status text is readable on every fill', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, route('status-badge'));
     const low = await page.locator('.sb--solid').evaluateAll((nodes) => {
       const canvas = document.createElement('canvas');

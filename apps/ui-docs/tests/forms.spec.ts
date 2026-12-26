@@ -1,5 +1,12 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectAllFocusable, expectNoOverflow, gotoDocs, useRefined } from '../e2e/helpers';
+import { expect, type Locator, type Page } from '@playwright/test';
+import {
+  bothWidths,
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  test
+} from '../e2e/helpers';
 
 const pages = [
   ['button', 'Button'],
@@ -16,7 +23,7 @@ const pages = [
   ['kbd', 'Kbd']
 ] as const;
 
-test.beforeEach(({ page }) => useRefined(page));
+test.use({ refined: true });
 
 const state = (page: Page, label: string) =>
   page
@@ -24,7 +31,7 @@ const state = (page: Page, label: string) =>
     .filter({ has: page.locator('figcaption', { hasText: new RegExp(`^${label}$`) }) });
 
 for (const [name, title] of pages) {
-  test(`${title}: fits, and every control shows focus`, async ({ page }) => {
+  test(`${title}: fits, and every control shows focus`, everyMode, async ({ warmPage: page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await gotoDocs(page, `/components/forms/${name}`);
@@ -36,7 +43,7 @@ for (const [name, title] of pages) {
   });
 }
 
-test('Checkbox toggles with Space', async ({ page }) => {
+test('Checkbox toggles with Space', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/checkbox');
   const box = state(page, 'Default').getByRole('checkbox');
   await box.focus();
@@ -49,7 +56,7 @@ test('Checkbox toggles with Space', async ({ page }) => {
   await expect(state(page, 'Disabled').getByRole('checkbox')).toBeDisabled();
 });
 
-test('Switch toggles with Space and Enter', async ({ page }) => {
+test('Switch toggles with Space and Enter', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/switch');
   const toggle = state(page, 'Off').getByRole('switch');
   await toggle.focus();
@@ -59,7 +66,7 @@ test('Switch toggles with Space and Enter', async ({ page }) => {
   await expect(toggle).not.toBeChecked();
 });
 
-test('ToggleRow switches from its label', async ({ page }) => {
+test('ToggleRow switches from its label', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/toggle-row');
   const row = state(page, 'On');
   await expect(row.getByRole('switch')).toHaveAccessibleDescription('Deploys every push to main');
@@ -67,7 +74,7 @@ test('ToggleRow switches from its label', async ({ page }) => {
   await expect(row.getByRole('switch')).not.toBeChecked();
 });
 
-test('Radio is one tab stop and moves with the arrows', async ({ page }) => {
+test('Radio is one tab stop and moves with the arrows', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/radio');
   const group = state(page, 'Default');
   await group.getByRole('radio', { name: 'On failure' }).focus();
@@ -80,7 +87,7 @@ test('Radio is one tab stop and moves with the arrows', async ({ page }) => {
   await expect(group.locator(':focus')).toHaveCount(0);
 });
 
-test('Select changes with the keyboard', async ({ page }) => {
+test('Select changes with the keyboard', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/select');
   const select = state(page, 'Default').getByRole('combobox');
   await expect(select).toHaveValue('hel');
@@ -89,7 +96,7 @@ test('Select changes with the keyboard', async ({ page }) => {
   await expect(select).toHaveValue('fra');
 });
 
-test('SelectTrigger clears its value', async ({ page }) => {
+test('SelectTrigger clears its value', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/select');
   const trigger = state(page, 'Clearable');
   await trigger.getByRole('button', { name: 'Clear' }).focus();
@@ -99,7 +106,7 @@ test('SelectTrigger clears its value', async ({ page }) => {
   await expect(trigger.getByRole('button')).toBeFocused();
 });
 
-test('SelectTrigger in a Field is named by the label and its value', async ({ page }) => {
+test('SelectTrigger in a Field is named by the label and its value', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/select');
   const field = state(page, 'In a field');
   const trigger = field.getByRole('button').first();
@@ -111,7 +118,9 @@ test('SelectTrigger in a Field is named by the label and its value', async ({ pa
   await expect(trigger).toHaveAccessibleName('Branch main');
 });
 
-test('SegmentedControl moves focus with arrows and picks with Space or Enter', async ({ page }) => {
+test('SegmentedControl moves focus with arrows and picks with Space or Enter', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, '/components/forms/segmented-control');
   const figure = state(page, 'With onchange');
   const option = (name: string) => figure.getByRole('radio', { name });
@@ -132,7 +141,9 @@ test('SegmentedControl moves focus with arrows and picks with Space or Enter', a
   }
 });
 
-test('SegmentedControl Home and End move focus, and Tab leaves in one press', async ({ page }) => {
+test('SegmentedControl Home and End move focus, and Tab leaves in one press', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, '/components/forms/segmented-control');
   const group = state(page, 'Default');
   const option = (name: string) => group.getByRole('radio', { name });
@@ -151,7 +162,9 @@ test('SegmentedControl Home and End move focus, and Tab leaves in one press', as
   }
 });
 
-test('SegmentedControl explains an unavailable option and does not pick it', async ({ page }) => {
+test('SegmentedControl explains an unavailable option and does not pick it', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, '/components/forms/segmented-control');
   const group = state(page, 'Options disabled');
   await group.getByRole('radio', { name: 'Day' }).focus();
@@ -167,20 +180,26 @@ test('SegmentedControl explains an unavailable option and does not pick it', asy
   await expect(group.getByRole('radio', { name: 'Day' })).toBeChecked();
 });
 
-test('SegmentedControl keeps short labels whole when slightly squeezed', async ({ page }) => {
-  await gotoDocs(page, '/components/forms/segmented-control');
-  const group = state(page, 'Small').getByRole('radiogroup');
-  const natural = await group.evaluate((el) => el.getBoundingClientRect().width);
-  const labels = group.locator('.text');
-  const widths = () =>
-    labels.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width * 10)));
-  const whole = await widths();
-  await group.evaluate((el, width) => (el.style.maxWidth = `${width}px`), natural - 3);
-  expect(await group.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(natural);
-  expect(await widths()).toEqual(whole);
-});
+test(
+  'SegmentedControl keeps short labels whole when slightly squeezed',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/forms/segmented-control');
+    const group = state(page, 'Small').getByRole('radiogroup');
+    const natural = await group.evaluate((el) => el.getBoundingClientRect().width);
+    const labels = group.locator('.text');
+    const widths = () =>
+      labels.evaluateAll((els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().width * 10))
+      );
+    const whole = await widths();
+    await group.evaluate((el, width) => (el.style.maxWidth = `${width}px`), natural - 3);
+    expect(await group.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(natural);
+    expect(await widths()).toEqual(whole);
+  }
+);
 
-test('Field clears the invalid mark on an input that sets its own', async ({ page }) => {
+test('Field clears the invalid mark on an input that sets its own', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/field');
   const input = state(page, 'Your own input').getByLabel('Port');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
@@ -192,7 +211,7 @@ test('Field clears the invalid mark on an input that sets its own', async ({ pag
   await expect(input).toHaveAccessibleDescription('Use a number');
 });
 
-test('Cut text shows in full on hover', async ({ page }) => {
+test('Cut text shows in full on hover', bothWidths, async ({ warmPage: page }) => {
   for (const [name, text, full] of [
     ['segmented-control', 'Production deployments', 'Production deployments'],
     [
@@ -211,7 +230,7 @@ test('Cut text shows in full on hover', async ({ page }) => {
   await expect(whole).not.toHaveAttribute('title');
 });
 
-test('IconButton shows its label on keyboard focus', async ({ page }) => {
+test('IconButton shows its label on keyboard focus', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/icon-button');
   const ghost = state(page, 'Ghost');
   await expect(ghost.getByRole('tooltip')).toBeHidden();
@@ -222,7 +241,7 @@ test('IconButton shows its label on keyboard focus', async ({ page }) => {
   await expect(ghost.getByRole('tooltip')).toHaveText('Restart');
 });
 
-test('Field announces an error and clears it', async ({ page }) => {
+test('Field announces an error and clears it', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/field');
   const field = state(page, 'Error');
   const input = field.getByLabel('App name');
@@ -233,7 +252,7 @@ test('Field announces an error and clears it', async ({ page }) => {
   await expect(input).toHaveAccessibleDescription('Part of the address');
 });
 
-test('Field with two controls labels the one without its own name', async ({ page }) => {
+test('Field with two controls labels the one without its own name', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/field');
   const field = state(page, 'Two controls');
   const provider = field.getByRole('button', { name: 'Git provider', exact: true });
@@ -246,7 +265,7 @@ test('Field with two controls labels the one without its own name', async ({ pag
   await expect(repo).toBeFocused();
 });
 
-test('Field describes the control its for names', async ({ page }) => {
+test('Field describes the control its for names', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/field');
   const field = state(page, 'Two controls, one named by for');
   const input = field.getByRole('textbox', { name: 'CPU', exact: true });
@@ -256,34 +275,38 @@ test('Field describes the control its for names', async ({ page }) => {
   await expect(input).toBeFocused();
 });
 
-test('Checkbox and Radio outlines stand out from their background', async ({ page }) => {
-  const contrast = (selector: string) =>
-    page
-      .locator(selector)
-      .first()
-      .evaluate((el) => {
-        const canvas = document.createElement('canvas').getContext('2d', {
-          willReadFrequently: true
-        })!;
-        const luminance = (color: string) => {
-          canvas.fillStyle = color;
-          canvas.fillRect(0, 0, 1, 1);
-          const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((byte) => {
-            const part = byte / 255;
-            return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-          });
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        };
-        const style = getComputedStyle(el);
-        const outline = luminance(style.boxShadow.match(/^[a-z]+\([^)]*\)/)![0]);
-        const fill = luminance(style.backgroundColor);
-        return (Math.max(outline, fill) + 0.05) / (Math.min(outline, fill) + 0.05);
-      });
-  await gotoDocs(page, '/components/forms/checkbox');
-  expect(await contrast('main input[type=checkbox]:not(:checked)')).toBeGreaterThanOrEqual(3);
-  await gotoDocs(page, '/components/forms/radio');
-  expect(await contrast('main input[type=radio]:not(:checked) ~ .dot')).toBeGreaterThanOrEqual(3);
-});
+test(
+  'Checkbox and Radio outlines stand out from their background',
+  everyMode,
+  async ({ warmPage: page }) => {
+    const contrast = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const canvas = document.createElement('canvas').getContext('2d', {
+            willReadFrequently: true
+          })!;
+          const luminance = (color: string) => {
+            canvas.fillStyle = color;
+            canvas.fillRect(0, 0, 1, 1);
+            const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((byte) => {
+              const part = byte / 255;
+              return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const style = getComputedStyle(el);
+          const outline = luminance(style.boxShadow.match(/^[a-z]+\([^)]*\)/)![0]);
+          const fill = luminance(style.backgroundColor);
+          return (Math.max(outline, fill) + 0.05) / (Math.min(outline, fill) + 0.05);
+        });
+    await gotoDocs(page, '/components/forms/checkbox');
+    expect(await contrast('main input[type=checkbox]:not(:checked)')).toBeGreaterThanOrEqual(3);
+    await gotoDocs(page, '/components/forms/radio');
+    expect(await contrast('main input[type=radio]:not(:checked) ~ .dot')).toBeGreaterThanOrEqual(3);
+  }
+);
 
 const showsAllOrScrolls = (area: Locator) =>
   area.evaluate((el) => {
@@ -297,32 +320,43 @@ const showsAllOrScrolls = (area: Locator) =>
   });
 
 for (const lines of [6, 20]) {
-  test(`Textarea grows to ${lines} lines set while it was hidden`, async ({ page }) => {
-    await gotoDocs(page, '/components/forms/textarea');
-    const example = page.locator('figure', { hasText: 'Grows with its text' });
-    const area = example.locator('textarea');
-    await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
-    await example.evaluate((el) => (el.style.display = 'none'));
-    await area.evaluate((el: HTMLTextAreaElement, count) => {
-      el.value = Array.from({ length: count }, (_, i) => `Line ${i + 1}`).join('\n');
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    }, lines);
-    await example.evaluate((el) => (el.style.display = ''));
-    await expect(area).toBeVisible();
-    await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
-  });
+  test(
+    `Textarea grows to ${lines} lines set while it was hidden`,
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, '/components/forms/textarea');
+      const example = page.locator('figure', { hasText: 'Grows with its text' });
+      const area = example.locator('textarea');
+      await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
+      await example.evaluate(async (el) => {
+        el.style.display = 'none';
+        await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+      });
+      await area.evaluate((el: HTMLTextAreaElement, count) => {
+        el.value = Array.from({ length: count }, (_, i) => `Line ${i + 1}`).join('\n');
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }, lines);
+      await example.evaluate((el) => (el.style.display = ''));
+      await expect(area).toBeVisible();
+      await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
+    }
+  );
 }
 
-test('Textarea grows when a narrower window wraps its text', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await gotoDocs(page, '/components/forms/textarea');
-  const area = state(page, 'Grows with its text').locator('textarea');
-  await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
-  const width = await area.evaluate((el) => el.clientWidth);
-  await page.setViewportSize({ width: 320, height: 800 });
-  await expect.poll(() => area.evaluate((el) => el.clientWidth)).toBeLessThan(width);
-  await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
-});
+test(
+  'Textarea grows when a narrower window wraps its text',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoDocs(page, '/components/forms/textarea');
+    const area = state(page, 'Grows with its text').locator('textarea');
+    await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
+    const width = await area.evaluate((el) => el.clientWidth);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect.poll(() => area.evaluate((el) => el.clientWidth)).toBeLessThan(width);
+    await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
+  }
+);
 
 test('held states still draw beside a stylesheet from another site', async ({ page }) => {
   const errors: string[] = [];

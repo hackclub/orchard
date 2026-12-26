@@ -7,7 +7,7 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 - `pnpm --filter ui-docs dev --port <port>` (or `PORT=<port>`)
 - `pnpm --filter ui-docs build`
 - `TESSEL_PORT=<port> TESSEL_SHOTS=<folder> node scripts/look/index.mjs` from the repository root starts the docs and the dashboard on two free ports from `<port>` and saves a screenshot of every page. It uses an installed Chromium when Playwright's own is missing.
-- `pnpm --filter ui-docs test:e2e` (port from `UI_DOCS_PORT`, default 5180; set `PW_CHROMIUM_CHANNEL` or `PW_CHROMIUM_PATH` to use an installed Chrome)
+- `pnpm --filter ui-docs test:e2e` builds the site, serves it and tests that (port from `UI_DOCS_PORT`, default 5180; set `PW_CHROMIUM_CHANNEL` or `PW_CHROMIUM_PATH` to use an installed Chrome, `UI_DOCS_REUSE_SERVER=1` to test what already runs on the port). Add `--trace on` to record each test.
 
 ## What the site borrows
 
@@ -39,7 +39,17 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 
 ## Tests
 
-The shell, home, search and page layout specs are in `e2e/`, each component group's in `tests/<group>.spec.ts`. They run in narrow and wide, light and dark, and share `e2e/helpers.ts`:
+The shell, home, search and page layout specs are in `e2e/`, each component group's in `tests/<group>.spec.ts`. They import `test` from `e2e/helpers.ts`. A test runs once, wide and light, unless it is given one of these after its title:
+
+- `everyMode`: narrow and wide, light and dark. For anything that measures: layout, overflow, contrast, focus rings. `expectNoOverflow` and `expectAllFocusable` fail without it.
+- `bothWidths`: narrow and wide, for behaviour that changes with the width. `isNarrow(page)` needs this or `everyMode`.
+- `bothThemes`: light and dark, for behaviour that changes with the theme.
+
+Take `warmPage` rather than `page`: it is kept between tests, with storage, permissions and size put back, and is much faster. Take `page` for a test that installs a clock, routes requests, adds init scripts or emulates media, since those would outlive it.
+
+The specs in `tests/` for component groups check the refined look with `test.use({ refined: true })`. Without it a test sees Orchard's look.
+
+Helpers:
 
 - `expectAllFocusable(page, scope?)`
 - `expectFocusTrap(page, { opener, dialog })`
