@@ -2580,16 +2580,6 @@ Copyright 2024 Justin Ridgewell <justin@ridgewell.name>
 The rest of LICENSE is word for word the text printed under @jridgewell/gen-mapping 0.3.13.
 
 ================================================================================
-@jridgewell/sourcemap-codec 1.5.5
-Ships in: API server
-Project: https://github.com/jridgewell/sourcemaps
-Source for this version: https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.5.5.tgz
-License: MIT
-
-Copyright 2024 Justin Ridgewell <justin@ridgewell.name>
-The rest of LICENSE is word for word the text printed under @jridgewell/gen-mapping 0.3.13.
-
-================================================================================
 @jridgewell/sourcemap-codec 1.6.0
 Ships in: API server
 Project: https://github.com/jridgewell/sourcemaps
@@ -3989,10 +3979,10 @@ Copyright 2019 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 The rest of LICENSE is word for word the text printed under @aws-sdk/checksums 3.1000.29.
 
 ================================================================================
-@standard-schema/spec 1.0.0
+@standard-schema/spec 1.1.0
 Ships in: API server
 Project: https://github.com/standard-schema/standard-schema
-Source for this version: https://registry.npmjs.org/@standard-schema/spec/-/spec-1.0.0.tgz
+Source for this version: https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz
 License: MIT
 
 Copyright (c) 2024 Colin McDonnell
@@ -7548,10 +7538,10 @@ Copyright (c) 2015 konpa
 The rest of LICENSE is word for word the text printed under @borewit/text-codec 0.1.1.
 
 ================================================================================
-dom-serializer 1.4.1
+dom-serializer 2.0.0
 Ships in: API server
-Project: https://github.com/cheeriojs/dom-renderer
-Source for this version: https://registry.npmjs.org/dom-serializer/-/dom-serializer-1.4.1.tgz
+Project: https://github.com/cheeriojs/dom-serializer
+Source for this version: https://registry.npmjs.org/dom-serializer/-/dom-serializer-2.0.0.tgz
 License: MIT
 
 License
@@ -7567,20 +7557,30 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-dom-serializer 2.0.0
+dom-serializer 3.2.0
 Ships in: API server
 Project: https://github.com/cheeriojs/dom-serializer
-Source for this version: https://registry.npmjs.org/dom-serializer/-/dom-serializer-2.0.0.tgz
+Source for this version: https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.2.0.tgz
 License: MIT
 
-Copyright (c) 2014 The cheeriojs contributors
-The rest of LICENSE is word for word the text printed under dom-serializer 1.4.1.
+Copyright © 2022 The Cheerio contributors
+The rest of LICENSE is word for word the text printed under cytoscape 3.34.2.
 
 ================================================================================
 domelementtype 2.3.0
 Ships in: API server
 Project: https://github.com/fb55/domelementtype
 Source for this version: https://registry.npmjs.org/domelementtype/-/domelementtype-2.3.0.tgz
+License: BSD-2-Clause
+
+Copyright (c) Felix Böhm
+The rest of LICENSE is word for word the text printed under cheerio-select 2.1.0.
+
+================================================================================
+domelementtype 3.0.0
+Ships in: API server
+Project: https://github.com/fb55/domelementtype
+Source for this version: https://registry.npmjs.org/domelementtype/-/domelementtype-3.0.0.tgz
 License: BSD-2-Clause
 
 Copyright (c) Felix Böhm
@@ -7601,6 +7601,16 @@ domhandler 5.0.3
 Ships in: API server
 Project: https://github.com/fb55/domhandler
 Source for this version: https://registry.npmjs.org/domhandler/-/domhandler-5.0.3.tgz
+License: BSD-2-Clause
+
+Copyright (c) Felix Böhm
+The rest of LICENSE is word for word the text printed under cheerio-select 2.1.0.
+
+================================================================================
+domhandler 6.0.1
+Ships in: API server
+Project: https://github.com/fb55/domhandler
+Source for this version: https://registry.npmjs.org/domhandler/-/domhandler-6.0.1.tgz
 License: BSD-2-Clause
 
 Copyright (c) Felix Böhm
@@ -7991,20 +8001,10 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ================================================================================
-domutils 2.8.0
+domutils 4.1.2
 Ships in: API server
 Project: https://github.com/fb55/domutils
-Source for this version: https://registry.npmjs.org/domutils/-/domutils-2.8.0.tgz
-License: BSD-2-Clause
-
-Copyright (c) Felix Böhm
-The rest of LICENSE is word for word the text printed under cheerio-select 2.1.0.
-
-================================================================================
-domutils 3.2.2
-Ships in: API server
-Project: https://github.com/fb55/domutils
-Source for this version: https://registry.npmjs.org/domutils/-/domutils-3.2.2.tgz
+Source for this version: https://registry.npmjs.org/domutils/-/domutils-4.1.2.tgz
 License: BSD-2-Clause
 
 Copyright (c) Felix Böhm
@@ -8142,16 +8142,6 @@ Copyright (c) 2022 Felix Boehm <me@feedic.com>
 The rest of LICENSE is word for word the text printed under @jridgewell/gen-mapping 0.3.13.
 
 ================================================================================
-entities 2.2.0
-Ships in: API server
-Project: https://github.com/fb55/entities
-Source for this version: https://registry.npmjs.org/entities/-/entities-2.2.0.tgz
-License: BSD-2-Clause
-
-Copyright (c) Felix Böhm
-The rest of LICENSE is word for word the text printed under cheerio-select 2.1.0.
-
-================================================================================
 entities 3.0.1
 Ships in: API server
 Project: https://github.com/fb55/entities
@@ -8172,20 +8162,20 @@ Copyright (c) Felix Böhm
 The rest of LICENSE is word for word the text printed under cheerio-select 2.1.0.
 
 ================================================================================
-entities 6.0.1
+entities 7.0.1
 Ships in: API server
 Project: https://github.com/fb55/entities
-Source for this version: https://registry.npmjs.org/entities/-/entities-6.0.1.tgz
+Source for this version: https://registry.npmjs.org/entities/-/entities-7.0.1.tgz
 License: BSD-2-Clause
 
 Copyright (c) Felix Böhm
 The rest of LICENSE is word for word the text printed under cheerio-select 2.1.0.
 
 ================================================================================
-entities 7.0.1
+entities 9.0.0
 Ships in: API server
 Project: https://github.com/fb55/entities
-Source for this version: https://registry.npmjs.org/entities/-/entities-7.0.1.tgz
+Source for this version: https://registry.npmjs.org/entities/-/entities-9.0.0.tgz
 License: BSD-2-Clause
 
 Copyright (c) Felix Böhm
@@ -8262,10 +8252,10 @@ Copyright (c) 2022 ECMAScript Shims
 The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
 
 ================================================================================
-es-toolkit 1.51.0
+es-toolkit 1.54.0
 Ships in: Docs
 Project: https://github.com/toss/es-toolkit
-Source for this version: https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.51.0.tgz
+Source for this version: https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.54.0.tgz
 License: MIT
 
 Copyright (c) 2024 Viva Republica, Inc.
@@ -13310,10 +13300,10 @@ Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 The rest of license is word for word the text printed under @astrojs/starlight 0.43.1.
 
 ================================================================================
-parse5 7.3.0
+parse5 8.1.1
 Ships in: API server
 Project: https://github.com/inikulin/parse5
-Source for this version: https://registry.npmjs.org/parse5/-/parse5-7.3.0.tgz
+Source for this version: https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz
 License: MIT
 
 Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)
@@ -13900,10 +13890,10 @@ Copyright (c) Ben Briggs <beneb.info@gmail.com> (http://beneb.info)
 The rest of LICENSE-MIT is word for word the text printed under @jridgewell/gen-mapping 0.3.13.
 
 ================================================================================
-postcss-selector-parser 7.1.7
+postcss-selector-parser 7.2.1
 Ships in: API server
 Project: https://github.com/postcss/postcss-selector-parser
-Source for this version: https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.7.tgz
+Source for this version: https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.2.1.tgz
 License: MIT
 
 Copyright (c) Ben Briggs <beneb.info@gmail.com> (http://beneb.info)
@@ -15123,10 +15113,10 @@ Copyright (c) 2016-present Sultan Tarimo
 The rest of LICENSE is word for word the text printed under @astrojs/starlight 0.43.1.
 
 ================================================================================
-svelte 5.57.0
+svelte 5.57.1
 Ships in: Web app, Website
 Project: https://github.com/sveltejs/svelte
-Source for this version: https://registry.npmjs.org/svelte/-/svelte-5.57.0.tgz
+Source for this version: https://registry.npmjs.org/svelte/-/svelte-5.57.1.tgz
 License: MIT
 
 Copyright (c) 2016-2025 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
