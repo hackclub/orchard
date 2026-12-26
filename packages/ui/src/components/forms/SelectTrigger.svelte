@@ -20,6 +20,7 @@
 </script>
 
 <script lang="ts">
+  import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import Glyph from './internal/Glyph.svelte';
   import Spinner from './internal/Spinner.svelte';
@@ -86,7 +87,8 @@
         class="value"
         id="{uid}-value"
         class:value--empty={!value}
-        class:value--mono={mono && !!value}>{value || placeholder}</span
+        class:value--mono={mono && !!value}
+        {@attach tooltip ? undefined : fullText}>{value || placeholder}</span
       >
       <span class="chev">
         {#if loading}<Spinner size={14} />{:else}<Glyph name="chevrons" />{/if}

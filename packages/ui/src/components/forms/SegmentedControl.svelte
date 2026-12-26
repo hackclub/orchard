@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SegmentedControlProps, SegmentedOption } from '../../contracts';
+  import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import { stretchIndicator } from './internal/indicator.svelte';
   import Tip from './internal/Tip.svelte';
@@ -76,7 +77,8 @@
       {@const Glyph = opt.icon}
       <Glyph size={size === 'sm' ? 14 : 16} strokeWidth={1.75} aria-hidden="true" />
     {/if}
-    {#if !iconOnly}<span class="text">{opt.label}</span>{/if}
+    {#if !iconOnly}<span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span
+      >{/if}
   </button>
 {/snippet}
 

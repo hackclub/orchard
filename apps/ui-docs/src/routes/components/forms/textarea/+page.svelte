@@ -62,7 +62,7 @@
       </div>
     </State>
     <State label="Disabled"><Textarea label="Notes" value={note} disabled class="w-full" /></State>
-    <State label="Invalid">
+    <State label="Invalid, in a Field with an error">
       <Field label="Notes" error="Write at least 10 characters" class="w-full">
         <Textarea value="Shop" />
       </Field>

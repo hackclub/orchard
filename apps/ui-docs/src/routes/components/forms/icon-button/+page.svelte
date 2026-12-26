@@ -18,6 +18,10 @@
   const usage = `<script lang="ts">
   import { IconButton } from '@orchardlabs/ui';
   import { RotateCw } from 'lucide-svelte';
+
+  async function restart() {
+    await fetch('/api/restart', { method: 'POST' });
+  }
 </${'script'}>
 
 <IconButton icon={RotateCw} label="Restart" onclick={restart} />`;

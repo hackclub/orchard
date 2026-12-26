@@ -63,7 +63,7 @@
     </State>
     <State label="Disabled"><Input label="App name" value="storefront" disabled /></State>
     <State label="Read only"><Input label="App ID" value="app_7f3k9d" mono readonly /></State>
-    <State label="Invalid">
+    <State label="Invalid, in a Field with an error">
       <Field label="App name" error="That name is taken" class="w-full">
         <Input value="storefront" />
       </Field>

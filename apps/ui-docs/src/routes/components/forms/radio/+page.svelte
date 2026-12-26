@@ -119,7 +119,7 @@
         value="failure"
       />
     </State>
-    <State label="Invalid">
+    <State label="Invalid, in a Field with an error">
       <Field label="Restart policy" error="Pick a restart policy">
         <Radio label="Restart policy" options={policies} />
       </Field>

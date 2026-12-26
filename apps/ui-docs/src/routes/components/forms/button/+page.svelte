@@ -20,6 +20,12 @@
   import { Rocket } from 'lucide-svelte';
 
   let deploying = $state(false);
+
+  async function deploy() {
+    deploying = true;
+    await fetch('/api/deploy', { method: 'POST' });
+    deploying = false;
+  }
 </${'script'}>
 
 <Button variant="primary" icon={Rocket} loading={deploying} onclick={deploy}>Deploy</Button>
@@ -102,7 +108,8 @@
     <State label="Trailing icon"><Button iconRight={ArrowRight}>Continue</Button></State>
     <State label="Link"><Button href="/">Overview</Button></State>
     <State label="Shortcut"><Button icon={Plus} shortcut="N">New app</Button></State>
-    <State label="Tooltip"><Button tooltip="Deploy the main branch">Deploy</Button></State>
+    <State label="Tooltip, on hover"><Button tooltip="Deploy the main branch">Deploy</Button></State
+    >
     <State label="Row">
       <div class="flex flex-wrap gap-2">
         <Button>Cancel</Button>

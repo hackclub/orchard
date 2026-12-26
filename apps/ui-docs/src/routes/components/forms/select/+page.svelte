@@ -61,7 +61,7 @@
     <State label="Disabled">
       <Select label="Region" value="hel" disabled>{@render regions()}</Select>
     </State>
-    <State label="Invalid">
+    <State label="Invalid, in a Field with an error">
       <Field label="Region" error="Frankfurt is full" class="w-full">
         <Select value="fra">{@render regions()}</Select>
       </Field>

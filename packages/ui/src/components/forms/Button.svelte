@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ButtonProps } from '../../contracts';
+  import { fullText } from './internal/clipped';
   import { ids } from './internal/field.svelte';
   import Spinner from './internal/Spinner.svelte';
   import Tip from './internal/Tip.svelte';
@@ -38,7 +39,9 @@
   {:else if leading}
     <span class="leading" aria-hidden="true">{@render leading()}</span>
   {/if}
-  {#if children}<span class="label">{@render children()}</span>{/if}
+  {#if children}<span class="label" {@attach tooltip ? undefined : fullText}
+      >{@render children()}</span
+    >{/if}
   {#if shortcut && !tooltip && !iconOnly}<Kbd keys={shortcut} />{/if}
   {#if iconRight && !loading}
     {@const Trailing = iconRight}

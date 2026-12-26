@@ -17,6 +17,9 @@
     /^[a-z0-9-]+$/.test(name) ? null : 'Use lowercase letters, numbers and dashes'
   );
 
+  let port = $state('80 80');
+  const portInvalid = $derived(!/^\d+$/.test(port));
+
   let unit = $state('limit');
 
   const usage = `<script lang="ts">
@@ -130,6 +133,16 @@
           ]}
         />
         <Input id="field-cpu" value="2" suffix="cores" />
+      </Field>
+    </State>
+    <State label="Your own input">
+      <Field label="Port" error={portInvalid ? 'Use a number' : null} class="w-full">
+        <input
+          bind:value={port}
+          aria-invalid={portInvalid || undefined}
+          inputmode="numeric"
+          class="w-full rounded-control border border-edge-strong bg-transparent px-3 py-2 text-fg aria-invalid:border-error"
+        />
       </Field>
     </State>
     <State label="Long text">

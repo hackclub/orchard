@@ -64,7 +64,7 @@
     <State label="Disabled, checked">
       <Checkbox checked disabled label="Deploy pull requests" />
     </State>
-    <State label="Invalid">
+    <State label="Invalid, in a Field with an error">
       <Field error="Accept the terms to continue">
         <Checkbox label="I accept the terms" />
       </Field>

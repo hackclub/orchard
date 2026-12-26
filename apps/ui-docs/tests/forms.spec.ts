@@ -152,6 +152,37 @@ test('SegmentedControl keeps short labels whole when slightly squeezed', async (
   expect(await widths()).toEqual(whole);
 });
 
+test('Field clears the invalid mark on an input that sets its own', async ({ page }) => {
+  await gotoDocs(page, '/components/forms/field');
+  const input = state(page, 'Your own input').getByLabel('Port');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await input.fill('8080');
+  await expect(input).toHaveAccessibleDescription('');
+  await expect(input).not.toHaveAttribute('aria-invalid');
+  await input.fill('80 80');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(input).toHaveAccessibleDescription('Use a number');
+});
+
+test('Cut text shows in full on hover', async ({ page }) => {
+  for (const [name, text, full] of [
+    ['segmented-control', 'Production deployments', 'Production deployments'],
+    [
+      'button',
+      'Deploy feature/',
+      'Deploy feature/customer-invoices-export-with-timezones to production'
+    ]
+  ]) {
+    await gotoDocs(page, `/components/forms/${name}`);
+    const cut = state(page, 'Long text').getByText(text);
+    await cut.hover();
+    await expect(cut).toHaveAttribute('title', full);
+  }
+  const whole = state(page, 'Primary').getByText('Deploy');
+  await whole.hover();
+  await expect(whole).not.toHaveAttribute('title');
+});
+
 test('IconButton shows its label on keyboard focus', async ({ page }) => {
   await gotoDocs(page, '/components/forms/icon-button');
   const ghost = state(page, 'Ghost');

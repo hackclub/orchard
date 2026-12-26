@@ -87,10 +87,23 @@ export class FieldState {
       const htmlFor = this.#options.htmlFor();
       if (owner && (!htmlFor || owner.id() === htmlFor)) return;
       const { describedby, invalid, required, fallbackId } = this;
-      let undo = () => {};
+      const own = new Map<string, string | null>();
+      let wired: Element | undefined;
+      const absorb = (records: MutationRecord[]) => {
+        for (const { target, attributeName: name } of records) {
+          if (name && target === wired && own.has(name)) own.set(name, wired.getAttribute(name));
+        }
+      };
+      const undo = () => {
+        for (const [name, value] of own) {
+          if (value === null) wired?.removeAttribute(name);
+          else wired?.setAttribute(name, value);
+        }
+        own.clear();
+        wired = undefined;
+      };
       const sync = () => {
         undo();
-        undo = () => {};
         const found = root.querySelectorAll(htmlFor ? `#${CSS.escape(htmlFor)}` : NATIVE);
         this.#nativeTarget = !!htmlFor && found.length > (owner && !owner.group ? 1 : 0);
         if (owner) return;
@@ -101,29 +114,31 @@ export class FieldState {
         }
         if (!el.id) el.id = fallbackId;
         this.#nativeId = el.id;
-        const own = el.getAttribute('aria-describedby');
+        wired = el;
         const next: Record<string, string | undefined> = {
-          'aria-describedby': describedby && ids(own, describedby),
+          'aria-describedby': describedby && ids(el.getAttribute('aria-describedby'), describedby),
           'aria-invalid': invalid ? 'true' : undefined,
           'aria-required': required ? 'true' : undefined
         };
-        const before = Object.entries(next).flatMap(([name, value]) => {
-          if (!value) return [];
-          const previous = el.getAttribute(name);
+        for (const [name, value] of Object.entries(next)) {
+          if (!value) continue;
+          own.set(name, el.getAttribute(name));
           el.setAttribute(name, value);
-          return [[name, previous] as const];
-        });
-        undo = () => {
-          for (const [name, previous] of before) {
-            if (previous === null) el.removeAttribute(name);
-            else el.setAttribute(name, previous);
-          }
-        };
+        }
       };
+      const observer = new MutationObserver((records) => {
+        absorb(records);
+        sync();
+        observer.takeRecords();
+      });
       untrack(sync);
-      const observer = new MutationObserver(sync);
-      observer.observe(root, { childList: true, subtree: true });
+      observer.observe(root, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ['aria-describedby', 'aria-invalid', 'aria-required']
+      });
       return () => {
+        absorb(observer.takeRecords());
         observer.disconnect();
         undo();
       };

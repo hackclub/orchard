@@ -63,6 +63,27 @@ test.describe('docs shell', () => {
     await expectAllFocusable(page, page.getByRole('navigation', { name: 'Documentation' }));
   });
 
+  test('open navigation keeps focus off the page behind it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoDocs(page, '/components/forms/button');
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const nav = page.getByRole('navigation', { name: 'Documentation' });
+    await nav.getByRole('link').last().focus();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('main'))).toBe(false);
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await expect(page.locator('main')).not.toHaveAttribute('inert');
+  });
+
+  test('prop descriptions are on screen', async ({ page }) => {
+    await gotoDocs(page, '/components/forms/button');
+    const box = await page
+      .getByText('One primary per view. Media sits on images.')
+      .filter({ visible: true })
+      .boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  });
+
   for (const path of ['/', '/tokens']) {
     test(`no overflow on ${path}`, async ({ page }) => {
       await gotoDocs(page, path);

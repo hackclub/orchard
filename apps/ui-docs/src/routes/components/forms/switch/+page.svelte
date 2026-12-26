@@ -13,7 +13,7 @@
   let auto = $state(false);
 </${'script'}>
 
-<Switch bind:checked={auto} label="Auto deploy" onchange={save} />`;
+<Switch bind:checked={auto} label="Auto deploy" />`;
 
   const props = [
     { name: 'checked', type: 'boolean', default: 'false', description: 'Bindable.' },
@@ -41,12 +41,12 @@
     </State>
     <State label="Disabled"><Switch disabled label="Auto deploy" /></State>
     <State label="Disabled, on"><Switch checked disabled label="Auto deploy" /></State>
-    <State label="Invalid">
+    <State label="Invalid, in a Field with an error">
       <Field layout="row" label="Backups" error="Turn on backups first" required class="w-full">
         <Switch />
       </Field>
     </State>
-    <State label="Tooltip">
+    <State label="Tooltip, on hover">
       <Switch label="Auto deploy" tooltip="Deploys every push to main" />
     </State>
     <State label="Long label">
