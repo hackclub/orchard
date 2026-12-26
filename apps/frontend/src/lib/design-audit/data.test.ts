@@ -28,31 +28,34 @@ const KEPT_RAW: Kept = {
 	'jobs/EnvVarsEditor.svelte': {
 		count: 4,
 		reason:
-			'compact key and value cells with their add and remove buttons, denser than Input and Button'
+			'outlined key and value fields, a muted remove icon and a dashed Add variable button, which Input and Button would restyle'
 	},
 	'jobs/JobCard.svelte': {
 		count: 1,
-		reason: 'the menu trigger over the card, smaller and quieter than a library Button'
+		reason: 'the 30px muted icon that opens the card menu, which Button would resize and recolour'
 	},
 	'jobs/RunHistoryStrip.svelte': {
 		count: 1,
-		reason: 'a run bar a few pixels wide, far smaller than any library Button'
+		reason: 'a run bar 6px wide and 18px tall, far smaller than any library Button'
 	},
 	'jobs/RunStepLogs.svelte': {
 		count: 1,
-		reason: 'the refresh icon in the log toolbar, coloured for the dark log panel'
+		reason: 'the 26px refresh icon in the log toolbar, coloured with the console tokens'
 	},
 	'jobs/ScriptEditor.svelte': {
 		count: 1,
-		reason: 'a bare textarea laid over the highlighted script, so it has no field of its own'
+		reason:
+			'a console coloured code field with its own border and violet focus border, which Textarea would restyle'
 	},
 	'jobs/StepEditor.svelte': {
 		count: 1,
-		reason: 'the inline Advanced toggle, whose arrow springs as the section opens'
+		reason:
+			'the Advanced toggle, bare caption text with a springing arrow and none of the padding of Button'
 	},
 	'jobs/StepList.svelte': {
 		count: 8,
-		reason: 'the step cards and their handles, which library Buttons would resize and restyle'
+		reason:
+			'full width step toggles, 26px move and remove icons, dashed step type tiles and a dashed Add step button, which Button would restyle'
 	}
 };
 
@@ -68,22 +71,23 @@ const KEPT_CSS: Record<string, { hex: number; tokens: number; reason: string }> 
 	'jobs/jobs-page.css': {
 		hex: 0,
 		tokens: 9,
-		reason: 'surface and border tokens that differ from the library ones in high contrast'
+		reason: 'surface, border, muted and control tokens the library has no exact match for'
 	},
 	'jobs/[id]/job-page.css': {
 		hex: 0,
 		tokens: 13,
-		reason: 'surface and border tokens that differ from the library ones in high contrast'
+		reason: 'surface, border, muted, control and error tokens the library has no exact match for'
 	},
 	'database/database.css': {
 		hex: 0,
 		tokens: 8,
-		reason: 'surface, border and error tokens the library has no exact match for'
+		reason: 'border, muted and error tokens the library has no exact match for'
 	},
 	'jobs/jobs.css': {
 		hex: 23,
-		tokens: 105,
-		reason: 'the violet and green of script and app steps, and tokens without an exact match'
+		tokens: 107,
+		reason:
+			'violet for schedules, scripts and running work and green for finished work, and old tokens the library has no exact match for'
 	}
 };
 

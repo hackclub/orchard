@@ -316,8 +316,8 @@
 
 .job-env-input:focus {
 	outline-style: none;
-	border-color: var(--color-primary-500);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 12%, transparent);
+	border-color: var(--sidebar-text-active-border);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
 }
 
 .job-env-input::placeholder {
