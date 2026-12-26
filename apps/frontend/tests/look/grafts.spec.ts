@@ -59,7 +59,7 @@ const SCREENS: Record<string, Screen> = {
 	'greenhouse asleep': { path: '/sandboxes/sbx-docs', ready: 'docs-preview' },
 	'greenhouse session': {
 		path: '/sandboxes/sbx-leaf?session=11111111-1111-4111-8111-111111111111',
-		ready: 'Fix the login redirect loop'
+		ready: 'Nice. Now make the callback keep returnTo.'
 	},
 	'greenhouse admin': {
 		path: '/admin/greenhouse',

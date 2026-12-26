@@ -136,7 +136,7 @@ export async function visit(page: Page, path: string, storage: Storage = {}) {
 	await answered(page);
 }
 
-async function fitHeight(page: Page) {
+export async function fitHeight(page: Page) {
 	const height = await page.evaluate(() => {
 		const scrolled = [...document.querySelectorAll('*')]
 			.filter((el) => el.checkVisibility({ visibilityProperty: true }))
@@ -150,7 +150,7 @@ async function fitHeight(page: Page) {
 	await quiet(page);
 }
 
-async function hideVersion(page: Page) {
+export async function hideVersion(page: Page) {
 	await page.evaluate(() => {
 		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 		while (walker.nextNode()) {

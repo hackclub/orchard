@@ -201,3 +201,93 @@ export function announcementData(): MockAnnouncement[] {
 		}
 	];
 }
+
+export function agentChat(session: { id: string; title: string }, minutes: number) {
+	const at = (left: number) => Date.now() - left * 60_000;
+	const model = { providerID: 'anthropic', modelID: 'claude-sonnet-4-5', agent: 'build' };
+	const user = (id: string, left: number, text: string) => ({
+		info: { id, sessionID: session.id, role: 'user', time: { created: at(left) } },
+		parts: [{ id: `${id}_1`, sessionID: session.id, messageID: id, type: 'text', text }]
+	});
+	const assistant = (
+		id: string,
+		left: number,
+		took: number,
+		cost: number,
+		parts: Record<string, unknown>[]
+	) => ({
+		info: {
+			id,
+			sessionID: session.id,
+			role: 'assistant',
+			time: { created: at(left), completed: at(left - took) },
+			cost,
+			tokens: { input: 18_400, output: 2_150, reasoning: 640, cache: { read: 41_200, write: 0 } },
+			...model
+		},
+		parts: parts.map((part, index) => ({
+			id: `${id}_${index}`,
+			sessionID: session.id,
+			messageID: id,
+			time: { start: at(left), end: at(left - took / 2) },
+			...part
+		}))
+	});
+	const tool = (name: string, input: Record<string, string>, output: string) => ({
+		type: 'tool',
+		tool: name,
+		callID: `call_${name}`,
+		state: { status: 'completed', input, output }
+	});
+	const messages = [
+		user(
+			'msg_u1',
+			minutes,
+			'Logging in on app.orchard.my bounces me back to the login page forever. Can you find out why and fix it?'
+		),
+		assistant('msg_a1', minutes, 2, 0.12, [
+			{
+				type: 'reasoning',
+				text: 'The callback sets the cookie on one host and the app reads it on another, so I should check its domain first.'
+			},
+			tool(
+				'grep',
+				{ pattern: "cookie\\('session'", path: 'apps/server/src' },
+				'auth/auth.controller.ts:15'
+			),
+			tool(
+				'edit',
+				{
+					filePath: 'apps/server/src/auth/auth.controller.ts',
+					oldString: "res.cookie('session', token, { sameSite: 'lax' });",
+					newString:
+						"res.cookie('session', token, {\n  domain: process.env.COOKIE_DOMAIN,\n  sameSite: 'lax',\n  secure: true\n});"
+				},
+				'Edited'
+			),
+			tool('bash', { command: 'pnpm test auth' }, 'Tests  14 passed (14)'),
+			{
+				type: 'text',
+				text: 'The session cookie was scoped to `app.orchard.my`, but the login callback lands on `orchard.my`.\n\n- The cookie now uses the **parent domain**\n- A new test covers logging in across both hosts\n\n```ts\ndomain: process.env.COOKIE_DOMAIN\n```'
+			}
+		]),
+		user('msg_u3', minutes / 2, 'Nice. Now make the callback keep returnTo.'),
+		assistant('msg_a3', minutes / 2, 1, 0.05, [
+			tool(
+				'read',
+				{ filePath: 'apps/server/src/auth/oauth-state.ts' },
+				'export function sign() {}'
+			),
+			{
+				type: 'text',
+				text: 'Done. `readReturnTo(state)` checks that the path is on the same origin before redirecting.'
+			}
+		])
+	];
+	const info = {
+		...session,
+		directory: '/persist/home/orchard',
+		time: { created: at(minutes), updated: at(minutes / 2 - 1) }
+	};
+	return { info, messages };
+}

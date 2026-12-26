@@ -1,22 +1,19 @@
 import { existsSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { announcementData, forumData } from '../graft-data.ts';
+import { openStream } from '../events.ts';
+import { agentChat, announcementData, forumData } from '../graft-data.ts';
 import { ago, freshId } from '../ids.ts';
 import type { MockContext } from '../plugin.ts';
-import { notFound, type Router } from '../router.ts';
+import { notFound, STREAMING, type Router } from '../router.ts';
 
-const DEMO = new URL(
-	'../../../../grafts/greenhouse/ui/src/components/greenhouse/demo/data.ts',
-	import.meta.url
-).href;
+const DEMO = '../../../../grafts/greenhouse/ui/src/components/greenhouse/demo/data.ts';
 
 export function servedGrafts(): string[] {
 	const root = process.env.ORCHARD_GRAFTS_DIR;
 	if (!root || !existsSync(root)) return [];
 	return readdirSync(root).filter((id) => existsSync(join(root, id, 'graft.json')));
 }
-
-const greenhouse = servedGrafts().includes('greenhouse') ? await import(DEMO) : null;
 
 function forumRoutes(r: Router, { store }: MockContext) {
 	const { categories, threads } = forumData();
@@ -148,8 +145,10 @@ function announcementRoutes(r: Router, { store }: MockContext) {
 }
 
 function greenhouseRoutes(r: Router, { store }: MockContext) {
+	const greenhouse = createRequire(import.meta.url)(DEMO);
 	const list = greenhouse.list();
 	const sessions = greenhouse.sessions();
+	const chat = agentChat({ id: sessions[0].opencodeSessionId, title: sessions[0].title }, 40);
 	const limits = new Map<string, number | null>(
 		store.state.users.map((user, index) => [user.id, [null, 5, 10, null, 0][index % 5]])
 	);
@@ -197,6 +196,41 @@ function greenhouseRoutes(r: Router, { store }: MockContext) {
 		commands: [{ id: 'dev', label: 'Dev server', icon: 'globe', running: true }]
 	}));
 	r.get('/sandboxes/:id/opencode/file', ({ query }) => greenhouse.dir(query.get('path') ?? ''));
+	r.get('/sandboxes/:id/sessions/:sid/chats', ({ params }) => {
+		const session = sessions.find(({ id }: { id: string }) => id === params.sid);
+		if (!session) return notFound();
+		const { opencodeSessionId: id, title, createdAt } = session;
+		return { chats: id ? [{ id, title, createdAt }] : [] };
+	});
+	r.get('/sandboxes/:id/sessions/:sid/agent-chats', () => ({ chats: [] }));
+	r.get('/sandboxes/:id/sessions/:sid/comments', () => ({ comments: [] }));
+	r.get('/sandboxes/:id/sessions/:sid/authors', () => ({ authors: { msg_u3: greenhouse.ALEX } }));
+	r.get('/sandboxes/:id/agents', () => ({ available: false, probing: false, agents: [] }));
+	r.get('/sandboxes/:id/agent/usage', () => ({ available: false, reason: 'no_token' }));
+	r.get('/sandboxes/:id/opencode/doc', () => ({}));
+	r.get('/sandboxes/:id/opencode/config/providers', () => ({
+		providers: [
+			{
+				id: 'anthropic',
+				name: 'Anthropic',
+				models: { 'claude-sonnet-4-5': { name: 'Claude Sonnet 4.5', limit: { context: 200_000 } } }
+			}
+		]
+	}));
+	for (const path of ['agent', 'command', 'permission', 'question'])
+		r.get(`/sandboxes/:id/opencode/${path}`, () => []);
+	r.get('/sandboxes/:id/opencode/global/event', ({ res }) => {
+		openStream(res);
+		return STREAMING;
+	});
+	r.get('/sandboxes/:id/opencode/session', () => [chat.info]);
+	r.get('/sandboxes/:id/opencode/session/status', () => ({}));
+	r.get('/sandboxes/:id/opencode/session/:chat', ({ params }) =>
+		params.chat === chat.info.id ? chat.info : notFound()
+	);
+	r.get('/sandboxes/:id/opencode/session/:chat/message', ({ params }) =>
+		params.chat === chat.info.id ? chat.messages : []
+	);
 	r.get('/me/context', () => ({ items: [] }));
 	r.get('/ssh-identities', () => ({
 		identities: [
