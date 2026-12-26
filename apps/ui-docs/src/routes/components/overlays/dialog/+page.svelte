@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { ConfirmDialog, Dialog, DialogIntro } from '@orchardlabs/ui';
-  import { CircleCheck } from 'lucide-svelte';
+  import { Button, ConfirmDialog, Dialog, DialogIntro, Field, Input } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import DemoButton from '../DemoButton.svelte';
+  import Panel from '$lib/Panel.svelte';
+  import { CircleCheck } from 'lucide-svelte';
 
   let basic = $state(false);
   let long = $state(false);
@@ -29,31 +29,6 @@
     'Release command'
   ];
 
-  const usage = `<script lang="ts">
-  import { ConfirmDialog, Dialog } from '@orchardlabs/ui';
-
-  let editing = $state(false);
-  let removing = $state(false);
-</${'script'}>
-
-<button type="button" onclick={() => (editing = true)}>Rename</button>
-
-<Dialog bind:open={editing} title="Rename project">
-  <label>Name <input name="name" /></label>
-  {#snippet footer()}
-    <button type="button" onclick={() => (editing = false)}>Cancel</button>
-    <button type="button" onclick={save}>Save</button>
-  {/snippet}
-</Dialog>
-
-<ConfirmDialog
-  bind:open={removing}
-  title="Delete project"
-  description="This removes every deployment in it."
-  confirmText="riverside"
-  onconfirm={remove}
-/>`;
-
   const props = [
     {
       name: 'open',
@@ -66,7 +41,7 @@
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg' | 'xl'",
-      default: 'md',
+      default: "'md'",
       description: 'Widest it gets. It always fits the screen.'
     },
     {
@@ -100,38 +75,61 @@
       description: 'Called on confirm. The dialog closes itself.'
     }
   ];
+
+  const keys = [
+    { keys: ['Esc'], action: 'Closes the dialog and cancels' },
+    { keys: ['Tab'], action: 'Moves through the controls inside it' }
+  ];
 </script>
 
 <ComponentDoc
   title="Dialog"
   description="Holds one task over the page until it is finished or closed."
-  {usage}
   {props}
+  guide={['Name the action on the button.', 'Make people reread the title to answer.']}
+  {keys}
 >
   <StateGrid>
     <State label="Title, body and footer">
-      <DemoButton onclick={() => (basic = true)}>Rename project</DemoButton>
+      <Button onclick={() => (basic = true)}>Rename project</Button>
     </State>
     <State label="Long content scrolls">
-      <DemoButton onclick={() => (long = true)}>Edit settings</DemoButton>
+      <Button onclick={() => (long = true)}>Edit settings</Button>
     </State>
     <State label="Centred intro">
-      <DemoButton onclick={() => (intro = true)}>Finish setup</DemoButton>
+      <Button onclick={() => (intro = true)}>Finish setup</Button>
     </State>
     <State label="Must be answered">
-      <DemoButton onclick={() => (locked = true)}>Show recovery code</DemoButton>
+      <Button onclick={() => (locked = true)}>Show recovery code</Button>
     </State>
     <State label="Destructive confirm">
-      <DemoButton onclick={() => (confirm = true)}>Delete deployment</DemoButton>
+      <Button onclick={() => (confirm = true)}>Delete deployment</Button>
     </State>
     <State label="Destructive confirm, name typed first">
-      <DemoButton onclick={() => (typed = true)}>Delete project</DemoButton>
+      <Button onclick={() => (typed = true)}>Delete project</Button>
     </State>
     <State label="Confirm without danger">
-      <DemoButton onclick={() => (caution = true)}>Restart service</DemoButton>
+      <Button onclick={() => (caution = true)}>Restart service</Button>
     </State>
   </StateGrid>
-  <p class="text-callout text-muted" class:mt-4={outcome} role="status">{outcome}</p>
+  <p class="text-callout text-muted" class:sr-only={!outcome} role="status">{outcome}</p>
+
+  {#snippet good()}
+    <Panel title="Delete storefront" text="The site stops at once.">
+      {#snippet footer()}
+        <Button size="sm">Cancel</Button>
+        <Button size="sm" variant="danger">Delete project</Button>
+      {/snippet}
+    </Panel>
+  {/snippet}
+  {#snippet bad()}
+    <Panel title="Are you sure?" text="Please confirm that you want to continue.">
+      {#snippet footer()}
+        <Button size="sm">No</Button>
+        <Button size="sm" variant="danger">Yes</Button>
+      {/snippet}
+    </Panel>
+  {/snippet}
 </ComponentDoc>
 
 <Dialog
@@ -140,33 +138,22 @@
   description="The address stays the same."
   size="sm"
 >
-  <label class="grid gap-1.5 text-callout text-muted">
-    Name
-    <input
-      class="h-9 w-full rounded-control border border-edge bg-surface px-3 text-body text-fg"
-      value="riverside"
-    />
-  </label>
+  <Field label="Name"><Input value="riverside" /></Field>
   {#snippet footer()}
-    <DemoButton onclick={() => (basic = false)}>Cancel</DemoButton>
-    <DemoButton primary onclick={() => (basic = false)}>Save</DemoButton>
+    <Button onclick={() => (basic = false)}>Cancel</Button>
+    <Button variant="primary" onclick={() => (basic = false)}>Save name</Button>
   {/snippet}
 </Dialog>
 
 <Dialog bind:open={long} title="Edit settings">
   <div class="grid gap-4">
     {#each settings as name (name)}
-      <label class="grid gap-1.5 text-callout text-muted">
-        {name}
-        <input
-          class="h-9 w-full rounded-control border border-edge bg-surface px-3 text-body text-fg"
-        />
-      </label>
+      <Field label={name}><Input /></Field>
     {/each}
   </div>
   {#snippet footer()}
-    <DemoButton onclick={() => (long = false)}>Cancel</DemoButton>
-    <DemoButton primary onclick={() => (long = false)}>Save</DemoButton>
+    <Button onclick={() => (long = false)}>Cancel</Button>
+    <Button variant="primary" onclick={() => (long = false)}>Save settings</Button>
   {/snippet}
 </Dialog>
 
@@ -179,8 +166,8 @@
     tone="success"
   />
   {#snippet footer()}
-    <DemoButton onclick={() => (intro = false)}>Close</DemoButton>
-    <DemoButton primary onclick={() => (intro = false)}>Add domain</DemoButton>
+    <Button onclick={() => (intro = false)}>Close</Button>
+    <Button variant="primary" onclick={() => (intro = false)}>Add domain</Button>
   {/snippet}
 </Dialog>
 
@@ -193,21 +180,22 @@
 >
   <p class="m-0 font-mono text-body text-fg">maple-harbor-lantern-42</p>
   {#snippet footer()}
-    <DemoButton primary onclick={() => (locked = false)}>I saved it</DemoButton>
+    <Button variant="primary" onclick={() => (locked = false)}>Hide code</Button>
   {/snippet}
 </Dialog>
 
 <ConfirmDialog
   bind:open={confirm}
-  title="Delete deployment"
+  title="Delete storefront-7f3k9d"
   description="The site stops at once and its logs are removed."
+  confirmLabel="Delete deployment"
   onconfirm={() => (outcome = 'Deployment deleted')}
   oncancel={() => (outcome = 'Nothing was deleted')}
 />
 
 <ConfirmDialog
   bind:open={typed}
-  title="Delete project"
+  title="Delete riverside"
   description="This removes every deployment and database in it."
   confirmText="riverside"
   confirmLabel="Delete project"
@@ -217,9 +205,9 @@
 
 <ConfirmDialog
   bind:open={caution}
-  title="Restart service"
+  title="Restart worker"
   description="Requests wait for a few seconds while it starts."
-  confirmLabel="Restart"
+  confirmLabel="Restart service"
   danger={false}
   onconfirm={() => {
     restarts += 1;

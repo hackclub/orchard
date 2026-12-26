@@ -1,4 +1,8 @@
 @theme {
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 4.25rem;
+  --text-hero--letter-spacing: -0.035em;
+  --text-hero--font-weight: 650;
   --text-display: 2rem;
   --text-display--line-height: 2.5rem;
   --text-display--letter-spacing: -0.012em;

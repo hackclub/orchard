@@ -1,7 +1,17 @@
-import { applyTheme, DEFAULT_THEME } from '@orchardlabs/ui/tokens';
+import {
+  applyTheme,
+  DEFAULT_THEME,
+  resolveTheme,
+  themeCss,
+  type UiThemeOverrides
+} from '@orchardlabs/ui/tokens';
 
 const SCHEME_KEY = 'ui-docs:scheme';
 const ACCENT_KEY = 'ui-docs:accent';
+
+const TINT = 0;
+
+export const chromeCss = themeCss(resolveTheme({ tint: TINT })).replaceAll(':root', 'html:root');
 
 export const PRESETS = [
   { name: 'Orchard', hue: DEFAULT_THEME.accent.hue },
@@ -32,6 +42,10 @@ class DocsTheme {
   dark = $state(false);
   hue = $state<number | null>(null);
 
+  get overrides(): UiThemeOverrides {
+    return this.hue === null ? { tint: TINT } : { tint: TINT, accent: { hue: this.hue } };
+  }
+
   init() {
     this.dark = document.documentElement.classList.contains('dark');
     const stored = read(ACCENT_KEY);
@@ -43,11 +57,7 @@ class DocsTheme {
     const root = document.documentElement;
     root.classList.toggle('dark', this.dark);
     root.style.colorScheme = this.dark ? 'dark' : 'light';
-    applyTheme(
-      root,
-      this.hue === null ? null : { accent: { hue: this.hue } },
-      this.dark ? 'dark' : 'light'
-    );
+    applyTheme(root, this.hue === null ? null : this.overrides, this.dark ? 'dark' : 'light');
   }
 
   toggleScheme() {

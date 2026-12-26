@@ -1,26 +1,11 @@
 <script lang="ts">
   import { Field, Select, SelectTrigger } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
   let region = $state('hel');
   let cleared = $state<string | null>('Helsinki');
   let branch = $state<string | null>('release');
-
-  const usage = `<script lang="ts">
-  import { Field, Select } from '@orchardlabs/ui';
-
-  let region = $state('hel');
-</${'script'}>
-
-<Field label="Region">
-  <Select bind:value={region}>
-    <option value="hel">Helsinki</option>
-    <option value="fra">Frankfurt</option>
-  </Select>
-</Field>`;
 
   const props = [
     { name: 'value', type: 'string', default: "''", description: 'Bindable.' },
@@ -29,6 +14,11 @@
     { name: 'label', type: 'string', description: 'Accessible name when there is no Field.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks changes.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
+  ];
+
+  const keys = [
+    { keys: ['Space'], action: 'Opens the list' },
+    { keys: ['↑', '↓'], action: 'Moves to another option' }
   ];
 </script>
 
@@ -41,8 +31,9 @@
 <ComponentDoc
   title="Select"
   description="Picks one option from the browser's own list. SelectTrigger is the button for a custom one."
-  {usage}
   {props}
+  guide={['Use it for a list everyone knows.', 'Hide two options behind a list.']}
+  {keys}
 >
   <StateGrid>
     <State label="Default">
@@ -84,7 +75,7 @@
     </State>
   </StateGrid>
 
-  <h2 class="mb-4 mt-8 text-headline text-fg">SelectTrigger</h2>
+  <h3 class="mt-4 text-title-3 text-fg">SelectTrigger</h3>
   <StateGrid>
     <State label="Empty"><SelectTrigger placeholder="Pick a region" /></State>
     <State label="Filled"><SelectTrigger prefix="Region" value="Helsinki" /></State>
@@ -112,4 +103,15 @@
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Field label="Location" class="w-full max-w-60">
+      <Select value="hel">{@render regions()}</Select>
+    </Field>
+  {/snippet}
+  {#snippet bad()}
+    <Field label="Backups" class="w-full max-w-60">
+      <Select value="on"><option value="on">On</option><option value="off">Off</option></Select>
+    </Field>
+  {/snippet}
 </ComponentDoc>

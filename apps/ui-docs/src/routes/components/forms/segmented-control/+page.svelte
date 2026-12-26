@@ -1,9 +1,7 @@
 <script lang="ts">
   import { LayoutGrid, List, Monitor, Moon, Sun } from 'lucide-svelte';
   import { SegmentedControl } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
   let range = $state('week');
@@ -40,19 +38,6 @@
     { value: 'b', label: 'Pull request previews' }
   ];
 
-  const usage = `<script lang="ts">
-  import { SegmentedControl } from '@orchardlabs/ui';
-
-  let range = $state('week');
-  const options = [
-    { value: 'day', label: 'Day' },
-    { value: 'week', label: 'Week' },
-    { value: 'month', label: 'Month' }
-  ];
-</${'script'}>
-
-<SegmentedControl label="Range" {options} bind:value={range} />`;
-
   const props = [
     {
       name: 'options',
@@ -83,13 +68,19 @@
     },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
+
+  const keys = [
+    { keys: ['←', '→'], action: 'Moves between options' },
+    { keys: ['Enter', 'Space'], action: 'Picks the focused option' }
+  ];
 </script>
 
 <ComponentDoc
   title="Segmented control"
   description="Switches between two to five short views."
-  {usage}
   {props}
+  guide={['Keep labels to one short word.', 'Fit whole sentences into the segments.']}
+  {keys}
 >
   <StateGrid>
     <State label="Default">
@@ -148,4 +139,18 @@
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <SegmentedControl label="Layout" value="grid" options={views} />
+  {/snippet}
+  {#snippet bad()}
+    <SegmentedControl
+      label="Layout"
+      value="a"
+      options={[
+        { value: 'a', label: 'Show as a grid' },
+        { value: 'b', label: 'Show as a list' }
+      ]}
+    />
+  {/snippet}
 </ComponentDoc>

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Table, type TableColumn, type TableSort } from '@orchardlabs/ui';
+  import { IconButton, Table, type TableColumn, type TableSort } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { ArrowUpToLine, Trash2 } from 'lucide-svelte';
-  import { ComponentDoc, State } from '$lib';
 
   type Service = { name: string; image: string; region: string; memory: number; updated: string };
 
@@ -60,25 +60,6 @@
   let picked = $state('api');
   let running = $state(services);
 
-  const usage = `<script lang="ts">
-  import { Table, type TableColumn } from '@orchardlabs/ui';
-
-  type Service = { name: string; region: string; memory: number };
-
-  const columns: TableColumn<Service>[] = [
-    { id: 'name', label: 'Name', sortable: true },
-    { id: 'region', label: 'Region', sortable: true },
-    { id: 'memory', label: 'Memory (MB)', numeric: true, sortable: true }
-  ];
-  let { services, loading }: { services: Service[]; loading: boolean } = $props();
-<${'/script'}>
-
-<Table {columns} rows={services} rowKey={(s) => s.name} {loading} label="Services">
-  {#snippet actions(service)}
-    <button type="button" aria-label="Restart {service.name}">Restart</button>
-  {/snippet}
-</Table>`;
-
   const props = [
     {
       name: 'columns',
@@ -129,24 +110,28 @@
       description: 'How narrow a flexible column gets before the table scrolls sideways.'
     }
   ];
+
+  const keys = [
+    { keys: ['Tab'], action: 'Moves through headers, rows and actions' },
+    { keys: ['Enter', 'Space'], action: 'Sorts by the focused column' },
+    { keys: ['Enter'], action: 'Opens the focused row' }
+  ];
 </script>
 
 {#snippet iconButton(Icon: typeof Trash2, label: string, onclick: () => void)}
-  <button
-    type="button"
-    class="grid size-8 place-items-center rounded-control text-muted hover:bg-active hover:text-fg"
-    aria-label={label}
-    title={label}
-    {onclick}
-  >
-    <Icon size={16} />
-  </button>
+  <IconButton icon={Icon} {label} {onclick} />
 {/snippet}
 
-<ComponentDoc title="Table" description="Lists things that share the same columns." {usage} {props}>
-  <div class="grid gap-6">
+<ComponentDoc
+  title="Table"
+  description="Lists things that share the same columns."
+  {props}
+  guide={['Line numbers up on the right.', 'Mix units inside one column.']}
+  {keys}
+>
+  <StateGrid columns={1}>
     <State label="Sorted by memory, with long values cut short and shown in full on hover or focus">
-      <div class="w-0 min-w-0 flex-1" data-testid="sorted">
+      <div class="w-full min-w-0" data-testid="sorted">
         <Table
           {columns}
           rows={services}
@@ -157,7 +142,7 @@
       </div>
     </State>
     <State label="Rows that open, with actions of their own">
-      <div class="w-0 min-w-0 flex-1" data-testid="actions">
+      <div class="w-full min-w-0" data-testid="actions">
         <Table
           columns={short}
           rows={running}
@@ -180,7 +165,7 @@
       </div>
     </State>
     <State label="Scrolling under a fixed header">
-      <div class="w-0 min-w-0 flex-1" data-testid="scrolling">
+      <div class="w-full min-w-0" data-testid="scrolling">
         <Table
           columns={buildColumns}
           rows={history}
@@ -192,19 +177,50 @@
       </div>
     </State>
     <State label="Loading for the first time">
-      <div class="w-0 min-w-0 flex-1" data-testid="loading">
+      <div class="w-full min-w-0" data-testid="loading">
         <Table {columns} rows={[]} loading loadingRows={4} label="Services, loading" />
       </div>
     </State>
     <State label="Loading again with rows in place">
-      <div class="w-0 min-w-0 flex-1">
+      <div class="w-full min-w-0">
         <Table columns={short} rows={services.slice(0, 2)} loading label="Services, refreshing" />
       </div>
     </State>
     <State label="Empty">
-      <div class="w-0 min-w-0 flex-1" data-testid="empty">
+      <div class="w-full min-w-0" data-testid="empty">
         <Table {columns} rows={[]} emptyText="No services yet" label="Services, empty" />
       </div>
     </State>
-  </div>
+  </StateGrid>
+
+  {#snippet good()}
+    <div class="w-full">
+      <Table
+        label="Memory"
+        rows={[
+          { id: 'web', memory: 512 },
+          { id: 'api', memory: 1024 }
+        ]}
+        columns={[
+          { id: 'id', label: 'Service' },
+          { id: 'memory', label: 'Memory (MB)', numeric: true }
+        ]}
+      />
+    </div>
+  {/snippet}
+  {#snippet bad()}
+    <div class="w-full">
+      <Table
+        label="Memory"
+        rows={[
+          { id: 'web', memory: '512 MB' },
+          { id: 'api', memory: '1 GB of RAM' }
+        ]}
+        columns={[
+          { id: 'id', label: 'Service' },
+          { id: 'memory', label: 'Memory' }
+        ]}
+      />
+    </div>
+  {/snippet}
 </ComponentDoc>

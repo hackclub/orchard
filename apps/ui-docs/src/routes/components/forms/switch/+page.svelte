@@ -1,19 +1,9 @@
 <script lang="ts">
   import { Field, Switch } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
   let auto = $state(false);
-
-  const usage = `<script lang="ts">
-  import { Switch } from '@orchardlabs/ui';
-
-  let auto = $state(false);
-</${'script'}>
-
-<Switch bind:checked={auto} label="Auto deploy" />`;
 
   const props = [
     { name: 'checked', type: 'boolean', default: 'false', description: 'Bindable.' },
@@ -23,9 +13,17 @@
     { name: 'id', type: 'string', description: 'Id of the switch, for a label.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
+
+  const keys = [{ keys: ['Space'], action: 'Turns the setting on or off' }];
 </script>
 
-<ComponentDoc title="Switch" description="Turns one setting on or off right away." {usage} {props}>
+<ComponentDoc
+  title="Switch"
+  description="Turns one setting on or off right away."
+  {props}
+  guide={['Name the thing that turns on.', 'Describe both positions in the label.']}
+  {keys}
+>
   <StateGrid>
     <State label="Off"><Switch bind:checked={auto} label="Auto deploy" /></State>
     <State label="On"><Switch checked label="Auto deploy" /></State>
@@ -59,4 +57,13 @@
       </Field>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Field layout="row" label="Backups" class="w-full max-w-60"><Switch checked /></Field>
+  {/snippet}
+  {#snippet bad()}
+    <Field layout="row" label="Turn backups on or off" class="w-full max-w-60"
+      ><Switch checked /></Field
+    >
+  {/snippet}
 </ComponentDoc>

@@ -29,12 +29,20 @@ function copyRules(rules: CSSRuleList): string {
   return [...rules].map(copyRule).filter(Boolean).join('\n');
 }
 
+function readable(item: CSSStyleSheet): string {
+  try {
+    return copyRules(item.cssRules);
+  } catch {
+    return '';
+  }
+}
+
 function refresh() {
   if (!sheet) {
     sheet = new CSSStyleSheet();
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   }
-  sheet.replaceSync([...document.styleSheets].map((item) => copyRules(item.cssRules)).join('\n'));
+  sheet.replaceSync([...document.styleSheets].map(readable).join('\n'));
 }
 
 export function show(state: State, selector: string) {

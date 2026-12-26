@@ -62,21 +62,24 @@ Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and Comma
 
 ## Theme contract
 
-A project overrides three things. Every other token is derived from them.
+A project overrides four things. Every other token is derived from them.
 
-| Override                                | Token                                                              | Default              |
-| --------------------------------------- | ------------------------------------------------------------------ | -------------------- |
-| Accent: hue (0-360) and vividness (0-1) | `--accent-*`, and the neutrals, which are tinted by the accent hue | 20, 0.864            |
-| Radius scale                            | `--radius-scale`, a multiplier on every radius                     | 1                    |
-| Font families                           | `--font-sans`, `--font-mono`                                       | Allo, JetBrains Mono |
+| Override                                              | Token                                                              | Default              |
+| ----------------------------------------------------- | ------------------------------------------------------------------ | -------------------- |
+| Accent: hue (0-360) and vividness (0-1)               | `--accent-*`, and the neutrals, which are tinted by the accent hue | 20, 0.864            |
+| Tint: how much of the accent the neutrals carry (0-1) | `--neutral-*`; 0 is plain grey                                     | 1                    |
+| Radius scale                                          | `--radius-scale`, a multiplier on every radius                     | 1                    |
+| Font families                                         | `--font-sans`, `--font-mono`                                       | Allo, JetBrains Mono |
 
 Red, amber, green and blue status hues stay fixed.
+
+`data-scheme="light"` or `data-scheme="dark"` on any element shows that part of the page in one scheme. Give it `themeVars(resolveTheme(overrides), scheme)` as inline style so the colour scales switch too.
 
 Generate a stylesheet for a project:
 
 ```sh
 pnpm --filter @orchardlabs/ui gen:tokens --out theme-overrides.css \
-  --accent-hue 250 --accent-vividness 0.7 --radius-scale 1.25 \
+  --accent-hue 250 --accent-vividness 0.7 --tint 0 --radius-scale 1.25 \
   --font-sans "'Inter', sans-serif"
 ```
 
