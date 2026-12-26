@@ -107,13 +107,24 @@ function installedChromium() {
 
 const slug = (value) => value.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'home';
 
-async function shoot(browser, { url, name, responses, ready, viewport, scheme }) {
+async function openEarlyAccess(page) {
+  await page.route('**/apiv1/instance/features', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), earlyAccessOpen: true }
+    });
+  });
+}
+
+async function shoot(browser, { url, name, earlyAccess, responses, ready, viewport, scheme }) {
   const context = await browser.newContext({
     viewport,
     colorScheme: scheme,
     reducedMotion: 'reduce'
   });
   const page = await context.newPage();
+  if (earlyAccess) await openEarlyAccess(page);
   for (const [path, json] of Object.entries(responses ?? {})) {
     await page.route(`${new URL(url).origin}${path}`, (route) => route.fulfill({ json }));
   }

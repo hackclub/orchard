@@ -2,7 +2,11 @@
   "screens": [
     { "name": "org-database", "path": "/ysws/settings?tab=database" },
     { "name": "org-members", "path": "/ysws/settings?tab=members" },
-    { "name": "org-notifications", "path": "/ysws/settings?tab=notifications" },
+    {
+      "name": "org-notifications",
+      "path": "/ysws/settings?tab=notifications",
+      "earlyAccess": true
+    },
     { "name": "usage", "path": "/ysws/usage" },
     { "name": "user-profile", "path": "/user/settings?tab=profile" },
     { "name": "theme", "path": "/user/settings?tab=appearance" },
