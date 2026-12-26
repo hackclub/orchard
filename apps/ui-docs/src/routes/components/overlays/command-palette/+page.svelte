@@ -28,7 +28,7 @@
       items: [
         { id: 'home', label: 'Home', icon: House, shortcut: ['g', 'h'] },
         { id: 'members', label: 'Members', icon: Users, shortcut: ['g', 'm'] },
-        { id: 'settings', label: 'Settings', icon: Settings, shortcut: ['⌘,'] }
+        { id: 'settings', label: 'Settings', icon: Settings, shortcut: ['mod+,'] }
       ]
     }
   ];
@@ -76,7 +76,7 @@
       label: 'Switch theme',
       icon: Moon,
       keywords: ['dark', 'light'],
-      shortcut: '⇧⌘L',
+      shortcut: 'mod+shift+l',
       run: () => (picked = 'Chose Switch theme')
     }
   ];

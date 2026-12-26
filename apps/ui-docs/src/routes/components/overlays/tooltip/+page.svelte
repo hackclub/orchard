@@ -8,13 +8,17 @@
   import { Tooltip } from '@orchardlabs/ui';
 </${'script'}>
 
-<Tooltip text="Copy link" shortcut="⌘C">
+<Tooltip text="Copy link" shortcut="mod+c">
   <button type="button" aria-label="Copy link">...</button>
 </Tooltip>`;
 
   const props = [
     { name: 'text', type: 'string', description: 'What it says. Keep it to a few words.' },
-    { name: 'shortcut', type: 'string', description: 'Keys shown after the text.' },
+    {
+      name: 'shortcut',
+      type: 'string',
+      description: 'Keys shown after the text. mod is ⌘ on a Mac, Ctrl elsewhere.'
+    },
     {
       name: 'placement',
       type: 'Placement',
@@ -44,7 +48,7 @@
       </Tooltip>
     </State>
     <State label="With a shortcut">
-      <Tooltip text="Search" shortcut="⌘K">
+      <Tooltip text="Search" shortcut="mod+k">
         <DemoButton aria-label="Search"><Search size={16} /></DemoButton>
       </Tooltip>
     </State>

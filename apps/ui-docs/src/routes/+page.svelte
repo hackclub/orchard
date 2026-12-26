@@ -22,7 +22,9 @@
 <svelte:head><title>Overview - Orchard UI</title></svelte:head>
 
 <h1 class="text-title-1 text-fg">Overview</h1>
-<p class="mt-1 line-clamp-1 text-body text-muted">Tokens, components and example screens.</p>
+<p class="mt-1 line-clamp-1 text-body text-muted">
+  {examples.length ? 'Tokens, components and example screens.' : 'Tokens and components.'}
+</p>
 
 <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
   <a

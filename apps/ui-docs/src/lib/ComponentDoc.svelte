@@ -52,7 +52,7 @@
       <h2 id="usage-heading" class="text-title-3 text-fg">Usage</h2>
       <button
         type="button"
-        class="inline-flex h-9 items-center gap-2 rounded-control border border-edge bg-surface px-3 text-callout hover:bg-hover"
+        class="inline-flex h-9 items-center gap-2 rounded-control border border-edge bg-surface px-3.5 text-body font-medium hover:bg-hover"
         aria-label="Copy usage"
         title="Copy usage"
         onclick={copy}

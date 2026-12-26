@@ -321,3 +321,86 @@ test('a plain key opens the palette but still types in it', async ({ page }) => 
   await expect(field).toHaveValue('/');
   await expect(palette).toBeVisible();
 });
+
+for (const width of [768, 1024, 1100, 1440]) {
+  test(`dropdown shows whole descriptions at ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await gotoDocs(page, at('dropdown'));
+    await page.getByRole('button', { name: /^Type/ }).click();
+    const list = page.getByRole('listbox', { name: 'Type' });
+    await expect(list).toBeVisible();
+    await expectNoOverflow(page, list);
+  });
+}
+
+for (const key of ['ArrowDown', 'PageDown', 'Space', 'End']) {
+  test(`${key} scrolls an open side panel, not the page behind`, async ({ page }) => {
+    await gotoDocs(page, at('sheet'));
+    await button(page, 'Open logs').focus();
+    await page.keyboard.press('Enter');
+    const body = page.locator('dialog[open] [data-sheet-body]');
+    await expect(body).toBeVisible();
+    const behind = await page.evaluate(() => window.scrollY);
+    await page.keyboard.press(key);
+    await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+    expect(await page.evaluate(() => window.scrollY)).toBe(behind);
+  });
+}
+
+test('a long side panel can be tabbed to and scrolled from its close button', async ({ page }) => {
+  await gotoDocs(page, at('sheet'));
+  await button(page, 'Open logs').focus();
+  await page.keyboard.press('Enter');
+  const body = page.locator('dialog[open] [data-sheet-body]');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('dialog[open]').getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+  await page.keyboard.press('Tab');
+  await expect(body).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
+test('a long popover scrolls with the keyboard', async ({ page }) => {
+  await gotoDocs(page, at('popover'));
+  await button(page, 'Release notes').focus();
+  await page.keyboard.press('Enter');
+  const panel = page.getByRole('dialog', { name: 'Release notes' });
+  const body = panel.locator('.ui-scroll-body');
+  await expect(panel).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+  await page.keyboard.press('Tab');
+  await expect(body).toBeFocused();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Home');
+  await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
+for (const key of ['Tab', 'Escape']) {
+  test(`${key} leaves a toast for where you were`, async ({ page }) => {
+    await gotoDocs(page, at('toast'));
+    const opener = button(page, 'Show info');
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    const reload = page.getByRole('region', { name: 'Notifications' }).getByRole('button');
+    await expect(reload).toHaveCount(1);
+    await page.keyboard.press('F8');
+    await expect(reload).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(opener).toBeFocused();
+  });
+}
+
+test('an open navigation keeps focus off the page under it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoDocs(page, at('menu'));
+  await button(page, 'Open navigation').click();
+  await page.getByRole('navigation').getByRole('link').last().focus();
+  await page.keyboard.press('Tab');
+  const hidden = await page.evaluate(() => !!document.activeElement?.closest('main'));
+  expect(hidden).toBe(false);
+  await page.keyboard.press('Escape');
+  await expect(button(page, 'Open navigation')).toBeFocused();
+});

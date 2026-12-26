@@ -23,7 +23,7 @@
     height: 2.25rem;
     padding: 0 0.875rem;
     border: 1px solid var(--border-default);
-    border-radius: 999px;
+    border-radius: var(--radius-control);
     background: var(--bg-surface);
     color: var(--text-default);
     font-size: var(--text-body);
@@ -31,6 +31,9 @@
     white-space: nowrap;
     cursor: pointer;
     transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  :global(dialog) .demo {
+    border-radius: var(--radius-pill);
   }
   .demo:hover {
     background: var(--bg-hover);

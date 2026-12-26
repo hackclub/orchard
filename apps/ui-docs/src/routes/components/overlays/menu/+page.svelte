@@ -50,7 +50,7 @@
   {#snippet trigger(props)}
     <button type="button" {...props}>Actions</button>
   {/snippet}
-  <MenuItem icon={Pencil} shortcut="⌘E" onclick={edit}>Edit</MenuItem>
+  <MenuItem icon={Pencil} shortcut="mod+e" onclick={edit}>Edit</MenuItem>
   <MenuSeparator />
   <MenuItem icon={Trash2} danger onclick={remove}>Delete</MenuItem>
 </Menu>`;
@@ -81,10 +81,15 @@
     { name: 'size', type: "'md' | 'lg'", default: 'md', description: 'Row height and padding.' },
     { name: 'sameWidth', type: 'boolean', default: 'false', description: 'Match the trigger.' },
     { name: 'width', type: 'number', description: 'Fixed width in pixels.' },
+    { name: 'MenuItem onclick', type: '(event) => void', description: 'Called when it is picked.' },
+    { name: 'MenuItem href', type: 'string', description: 'Makes the row a link.' },
+    { name: 'MenuItem icon', type: 'IconComponent', description: 'Drawn before the text.' },
+    { name: 'MenuItem description', type: 'string', description: 'A smaller line under the text.' },
     {
       name: 'MenuItem shortcut',
       type: 'string',
-      description: 'Keys shown at the end of the row. The app still binds them.'
+      description:
+        'Keys shown at the end of the row. mod is ⌘ on a Mac, Ctrl elsewhere. The app still binds them.'
     },
     {
       name: 'MenuItem checked',
@@ -102,6 +107,22 @@
       type: 'boolean',
       default: 'false',
       description: 'Colours a destructive row.'
+    },
+    {
+      name: 'MenuItem disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Turns the row off.'
+    },
+    {
+      name: 'MenuLabel children',
+      type: 'Snippet',
+      description: 'A heading for the rows below it.'
+    },
+    {
+      name: 'MenuHeader title, subtitle',
+      type: 'string',
+      description: 'Who or what the menu is about, at the top.'
     }
   ];
 </script>
@@ -118,9 +139,9 @@
         {#snippet trigger(attrs)}
           <DemoButton {...attrs}>Actions <ChevronDown size={14} /></DemoButton>
         {/snippet}
-        <MenuItem icon={Pencil} shortcut="⌘E">Edit</MenuItem>
-        <MenuItem icon={Copy} shortcut="⌘D">Duplicate</MenuItem>
-        <MenuItem icon={RotateCcw} shortcut="⇧⌘R">Restart</MenuItem>
+        <MenuItem icon={Pencil} shortcut="mod+e">Edit</MenuItem>
+        <MenuItem icon={Copy} shortcut="mod+d">Duplicate</MenuItem>
+        <MenuItem icon={RotateCcw} shortcut="mod+shift+r">Restart</MenuItem>
         <MenuItem icon={ExternalLink} disabled>Open site</MenuItem>
         <MenuSeparator />
         <MenuItem icon={Trash2} danger>Delete</MenuItem>
