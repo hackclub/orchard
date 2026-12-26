@@ -13,7 +13,7 @@
 	} from '$lib/stores';
 	import type { User } from '$lib/stores';
 	import { Loader2, Building2, UserPlus, AlertCircle, LogOut } from 'lucide-svelte';
-	import { Alert, Badge, Button, Field, Input } from '$lib/components/ui';
+	import { Alert, Badge, Button, Field, Input } from '@orchardlabs/ui';
 	import { rememberReturnTo } from '$lib/utils/url-secrets';
 	import { passkeyErrorMessage, passkeysSupported, registerPasskey } from '$lib/utils/passkey';
 	import { setOwnPassword } from '$lib/utils/set-password';
@@ -251,7 +251,7 @@
 
 <div
 	class="flex min-h-screen items-center justify-center p-6"
-	style="background-color: var(--center-channel-bg);"
+	style="background-color: var(--bg-app);"
 >
 	<div class="w-full max-w-md">
 		<div class="mb-8 text-center">
@@ -271,7 +271,7 @@
 				>
 					<AlertCircle class="h-6 w-6" style="color: var(--error-text-color);" />
 				</div>
-				<h1 class="mb-2 text-xl font-semibold" style="color: var(--center-channel-color);">
+				<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 					Invalid invitation
 				</h1>
 				<p class="mb-6" style="color: var(--surface-muted);">{error}</p>
@@ -285,7 +285,7 @@
 				>
 					<LogOut class="h-6 w-6" style="color: var(--warning-text);" />
 				</div>
-				<h1 class="mb-2 text-xl font-semibold" style="color: var(--center-channel-color);">
+				<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 					No organization access
 				</h1>
 				<p class="mb-6" style="color: var(--surface-muted);">
@@ -313,13 +313,10 @@
 							<Building2 class="h-8 w-8 text-primary-600" />
 						{/if}
 					</div>
-					<h1 class="text-xl font-semibold" style="color: var(--center-channel-color);">
+					<h1 class="text-xl font-semibold" style="color: var(--text-default);">
 						You're invited to join
 					</h1>
-					<h2
-						class="mt-1 text-2xl font-bold wrap-anywhere"
-						style="color: var(--center-channel-color);"
-					>
+					<h2 class="mt-1 text-2xl font-bold wrap-anywhere" style="color: var(--text-default);">
 						{invitation.organization.name}
 					</h2>
 				</div>
@@ -350,7 +347,7 @@
 								</p>
 								<p
 									class="font-medium truncate"
-									style="color: var(--center-channel-color);"
+									style="color: var(--text-default);"
 									title={invitation.email}
 								>
 									{invitation.email}

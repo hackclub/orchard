@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { user, isSignedIn, apiFetch, authConfig } from '$lib/stores';
 	import { KeyRound } from 'lucide-svelte';
-	import { Button, Input } from '$lib/components/ui';
+	import { Button, Input } from '@orchardlabs/ui';
 	import ConsentSignIn from '$lib/components/login/ConsentSignIn.svelte';
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import { motionStagger } from '$lib/utils/motion.svelte';

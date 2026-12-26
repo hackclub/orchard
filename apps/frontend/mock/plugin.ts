@@ -8,7 +8,7 @@ import { terminalServer } from './terminal.ts';
 
 const PREFIX = '/apiv1';
 const METHODS = new Set<Method>(['GET', 'POST', 'PATCH', 'PUT', 'DELETE']);
-const PUBLIC = /^\/(auth|sso|health|setup\/status|invitations\/[^/]+$)/;
+const PUBLIC = /^\/(auth|sso|health|status|setup\/status|invitations\/[^/]+$)/;
 
 export interface MockUpload {
 	filename: string;

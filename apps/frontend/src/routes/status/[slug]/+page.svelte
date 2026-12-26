@@ -2,8 +2,7 @@
 	import { onMount } from 'svelte';
 	import { env } from '$env/dynamic/public';
 	import { Loader2 } from 'lucide-svelte';
-	import { StatusBadge, statusMeta } from '$lib/components/ui';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
+	import { StatusBadge, StatusDot, statusMeta } from '@orchardlabs/ui';
 	import { motionStagger, stateEcho } from '$lib/utils/motion.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import {

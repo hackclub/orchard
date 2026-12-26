@@ -3,6 +3,7 @@ import type { Router } from '../router.ts';
 import { adminOrgRoutes } from './admin-orgs.ts';
 import { adminPeopleRoutes } from './admin-people.ts';
 import { adminSystemRoutes } from './admin-system.ts';
+import { authRoutes } from './auth.ts';
 import { databaseRoutes } from './databases.ts';
 import { deploymentRoutes } from './deployments.ts';
 import { edgeRoutes } from './edge.ts';
@@ -21,6 +22,7 @@ import { shellRoutes } from './shell.ts';
 export function registerRoutes(router: Router, ctx: MockContext) {
 	adminSystemRoutes(router, ctx);
 	shellRoutes(router, ctx);
+	authRoutes(router, ctx);
 	adminOrgRoutes(router, ctx);
 	deploymentRoutes(router, ctx);
 	edgeRoutes(router, ctx);

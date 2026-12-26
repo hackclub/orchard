@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, RadioGroup } from '$lib/components/ui';
+	import { Button, Radio } from '@orchardlabs/ui';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 
 	let { onDone }: { onDone: () => Promise<void> | void } = $props();
@@ -54,7 +54,7 @@
 	<p>You can change this later in Instance admin.</p>
 
 	<div class="setup-body setup-fields">
-		<RadioGroup
+		<Radio
 			label="Resource limits"
 			variant="cards"
 			columns={1}

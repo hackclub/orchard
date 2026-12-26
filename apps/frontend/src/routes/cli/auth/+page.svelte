@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { user, isSignedIn, apiFetch } from '$lib/stores';
 	import { Terminal } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
 	import ConsentSignIn from '$lib/components/login/ConsentSignIn.svelte';
 	import TokenOrgScope from '$lib/components/user-settings/TokenOrgScope.svelte';
 	import SsoFirstPrompt from '$lib/components/user-settings/SsoFirstPrompt.svelte';

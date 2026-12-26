@@ -107,15 +107,19 @@ function installedChromium() {
 
 const slug = (value) => value.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'home';
 
-async function shoot(browser, { url, name, viewport, scheme }) {
+async function shoot(browser, { url, name, responses, ready, viewport, scheme }) {
   const context = await browser.newContext({
     viewport,
     colorScheme: scheme,
     reducedMotion: 'reduce'
   });
   const page = await context.newPage();
+  for (const [path, json] of Object.entries(responses ?? {})) {
+    await page.route(`${new URL(url).origin}${path}`, (route) => route.fulfill({ json }));
+  }
   await page.goto(url, { waitUntil: 'load', timeout: 120000 });
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+  if (ready) await page.getByText(ready).waitFor();
   await page.waitForTimeout(800);
   await page.screenshot({
     path: join(SHOTS, `${name}-${viewport.width}x${viewport.height}-${scheme}.png`),
@@ -160,6 +164,7 @@ for (const signedIn of [true, false]) {
     screens
       .filter((screen) => screen.signedIn === signedIn)
       .map((screen) => ({
+        ...screen,
         url: `${FRONTEND}${screen.path}`,
         name: `${screen.area}-${screen.name}`
       }))

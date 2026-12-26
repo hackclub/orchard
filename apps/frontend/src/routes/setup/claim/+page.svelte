@@ -3,7 +3,7 @@
 	import { page } from '$app/stores';
 	import { ShieldCheck, Loader2 } from 'lucide-svelte';
 	import { user, isSignedIn, isSuperAdmin, apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Field, Input, SectionCard } from '$lib/components/ui';
+	import { Alert, Button, Card, Field, Input } from '@orchardlabs/ui';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 
 	type State = 'checking' | 'ready' | 'claimed' | 'unavailable';
@@ -77,7 +77,8 @@
 		</div>
 	{:else}
 		<div class="claim-card" {@attach motionStagger({ index: 0 })}>
-			<SectionCard
+			<Card
+				size="md"
 				title="Claim this instance"
 				description="The first person to redeem the setup token becomes the superadmin."
 			>
@@ -140,7 +141,7 @@
 						</div>
 					</form>
 				{/if}
-			</SectionCard>
+			</Card>
 		</div>
 	{/if}
 </div>
