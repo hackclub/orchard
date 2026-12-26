@@ -336,6 +336,24 @@ test.describe('sidebar', () => {
     await expect.poll(async () => (await nav.boundingBox())!.width).toBeGreaterThan(220);
   });
 
+  test('the fold button drops its old tooltip when pressed from the keyboard', async ({ page }) => {
+    await open(page, 'sidebar');
+    const nav = page.getByRole('navigation', { name: 'Open example' });
+    for (const [key, before, after] of [
+      ['Enter', 'Collapse sidebar', 'Expand sidebar'],
+      ['Space', 'Expand sidebar', 'Collapse sidebar']
+    ]) {
+      await nav.getByRole('button', { name: before }).focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      await expect(nav.getByRole('button', { name: before })).toBeFocused();
+      await expect(page.getByRole('tooltip')).toHaveText(before);
+      await page.keyboard.press(key);
+      await expect(nav.getByRole('button', { name: after })).toBeFocused();
+      await expect(page.getByRole('tooltip').filter({ hasText: before })).toHaveCount(0);
+    }
+  });
+
   test('every collapsed item has a tooltip', async ({ page }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Collapsed example' });

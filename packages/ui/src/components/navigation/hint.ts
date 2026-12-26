@@ -78,9 +78,13 @@ export function hint(getText: (target: HTMLElement) => Text, side: Side = 'top')
       if (target.matches(':focus-visible')) showHint(target, getText(target), side, 0);
     };
     const onLeave = () => hideHint(target);
+    const onPress = (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') onLeave();
+    };
     target.addEventListener('pointerenter', onEnter);
     target.addEventListener('pointerleave', onLeave);
     target.addEventListener('pointerdown', onLeave);
+    target.addEventListener('keydown', onPress);
     target.addEventListener('focus', onFocus);
     target.addEventListener('blur', onLeave);
     return () => {
@@ -88,6 +92,7 @@ export function hint(getText: (target: HTMLElement) => Text, side: Side = 'top')
       target.removeEventListener('pointerenter', onEnter);
       target.removeEventListener('pointerleave', onLeave);
       target.removeEventListener('pointerdown', onLeave);
+      target.removeEventListener('keydown', onPress);
       target.removeEventListener('focus', onFocus);
       target.removeEventListener('blur', onLeave);
     };
