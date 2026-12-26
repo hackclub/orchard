@@ -5,18 +5,14 @@
 		Alert,
 		Button,
 		Card,
+		Dialog,
 		Dropdown,
 		Field,
 		Input,
-		Modal,
-		SectionTitle,
-		SettingRow,
-		SettingsList,
-		Stack,
 		Textarea,
-		ToggleRow,
-		ToneTile
-	} from '$lib/components/ui';
+		ToggleRow
+	} from '@orchardlabs/ui';
+	import { SectionTitle, SettingRow, SettingsList, Stack, ToneTile } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { ProviderIcon } from '$lib/components/login';
 	import type { ProviderDraft, SsoProvider, SsoProviderPreset } from './sso-types';
@@ -171,7 +167,7 @@
 	</Field>
 {/snippet}
 
-<Modal
+<Dialog
 	bind:open
 	size="lg"
 	title={editing ? `Edit ${editing.name}` : 'Add an identity provider'}
@@ -457,7 +453,7 @@
 			</Button>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.lede {

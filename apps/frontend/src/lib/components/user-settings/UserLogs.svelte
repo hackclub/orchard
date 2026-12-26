@@ -1,12 +1,6 @@
 <script lang="ts">
-	import {
-		Button,
-		SectionCard,
-		SegmentedControl,
-		SettingRow,
-		SettingsList,
-		ToggleRow
-	} from '$lib/components/ui';
+	import { Button, Card, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 	import { ansiToHtml } from '$lib/utils/format';
 	import {
 		logDisplay,
@@ -60,7 +54,7 @@
 	});
 </script>
 
-<SectionCard title="Timestamps" description="Hover a timestamp in any log for the full detail.">
+<Card title="Timestamps" description="Hover a timestamp in any log for the full detail.">
 	{#snippet actions()}
 		<Button variant="ghost" size="sm" disabled={isDefault} onclick={resetLogDisplay}>Reset</Button>
 	{/snippet}
@@ -97,7 +91,7 @@
 			bind:checked={() => logDisplay.milliseconds, (on) => setLogDisplay('milliseconds', on)}
 		/>
 	</SettingsList>
-</SectionCard>
+</Card>
 
 <style>
 	.preview {

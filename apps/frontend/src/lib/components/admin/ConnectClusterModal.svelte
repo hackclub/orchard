@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Alert, Button, Disclosure, Field, FieldGrid, Input, Modal } from '$lib/components/ui';
+	import { Alert, Button, Dialog, Field, Input } from '@orchardlabs/ui';
+	import { Disclosure, FieldGrid } from '$lib/components/ui';
 	import Snippet from '$lib/components/ui/Snippet.svelte';
 	import KubeconfigField from './KubeconfigField.svelte';
 	import MessageLines from './MessageLines.svelte';
@@ -61,7 +62,7 @@
 	}
 </script>
 
-<Modal bind:open title="Connect a cluster" size="lg">
+<Dialog bind:open title="Connect a cluster" size="lg">
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -104,7 +105,7 @@
 			Connect
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.form {

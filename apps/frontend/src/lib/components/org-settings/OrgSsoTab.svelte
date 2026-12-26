@@ -3,24 +3,26 @@
 	import {
 		Alert,
 		Button,
-		ColorField,
-		FormActions,
+		Card,
 		Input,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
-		SectionCard,
-		SettingRow,
-		SettingsList,
 		Select,
 		Skeleton,
 		Spinner,
 		StatusBadge,
-		ToggleRow,
-		ToneTile,
 		statusMeta,
-		type StatusMeta
+		type StatusMeta,
+		ToggleRow
+	} from '@orchardlabs/ui';
+	import {
+		ColorField,
+		FormActions,
+		List,
+		ListRow,
+		SettingRow,
+		SettingsList,
+		ToneTile
 	} from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import DnsRecord from '$lib/components/ui/DnsRecord.svelte';
@@ -418,7 +420,7 @@
 </script>
 
 {#if loading || loadError || !settings || !overview}
-	<SectionCard title="Single sign-on">
+	<Card title="Single sign-on">
 		{#if loadError}
 			<Alert tone="error">{loadError}</Alert>
 		{:else}
@@ -431,9 +433,9 @@
 				{/each}
 			</SettingsList>
 		{/if}
-	</SectionCard>
+	</Card>
 {:else}
-	<SectionCard title="Single sign-on">
+	<Card title="Single sign-on">
 		{#if turnedOff}
 			<div class="notice">
 				<Alert tone="warning" title="Turned off by an instance admin">
@@ -477,9 +479,9 @@
 				onchange={() => patchSettings({ enforced: !settings.enforced })}
 			/>
 		</SettingsList>
-	</SectionCard>
+	</Card>
 
-	<SectionCard title="Connections">
+	<Card title="Connections">
 		{#snippet actions()}
 			{#if isOwner}
 				<Button
@@ -567,11 +569,11 @@
 				Connect Google, Microsoft, Okta, GitHub, or any OpenID Connect or SAML provider.
 			</p>
 		{/if}
-	</SectionCard>
+	</Card>
 
 	{#if rulesProvider && organization}
 		{#if mappable.length > 1}
-			<SectionCard title="Group rules">
+			<Card title="Group rules">
 				<SettingsList>
 					<SettingRow
 						label="Connection"
@@ -590,7 +592,7 @@
 						</Select>
 					</SettingRow>
 				</SettingsList>
-			</SectionCard>
+			</Card>
 		{/if}
 		<GroupRulesEditor
 			baseUrl={providerUrl(rulesProvider.id)}
@@ -611,7 +613,7 @@
 		/>
 	{/if}
 
-	<SectionCard
+	<Card
 		title="Email domains"
 		description="Verified domains route work addresses here and let your providers create accounts for new people. Until then, people join by invitation."
 	>
@@ -695,10 +697,10 @@
 				</div>
 			{/each}
 		</SettingsList>
-	</SectionCard>
+	</Card>
 
 	{#if isOwner}
-		<SectionCard title="Sign-in page">
+		<Card title="Sign-in page">
 			{#snippet actions()}
 				{#if overview?.loginUrl}
 					<Button
@@ -771,11 +773,11 @@
 					</Button>
 				</FormActions>
 			</div>
-		</SectionCard>
+		</Card>
 	{/if}
 
 	{#if isOwner && baseDomain}
-		<SectionCard title="Vanity address">
+		<Card title="Vanity address">
 			<SettingsList>
 				<form
 					onsubmit={(e) => {
@@ -805,7 +807,7 @@
 					</SettingRow>
 				</form>
 			</SettingsList>
-		</SectionCard>
+		</Card>
 	{/if}
 {/if}
 

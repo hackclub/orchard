@@ -1,16 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import {
-		Badge,
-		Button,
-		FormActions,
-		Input,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		ToggleRow
-	} from '$lib/components/ui';
+	import { Badge, Button, Card, Input, ToggleRow } from '@orchardlabs/ui';
+	import { FormActions, SettingRow, SettingsList } from '$lib/components/ui';
 
 	interface Toggle {
 		enabled: boolean;
@@ -150,7 +142,7 @@
 {/snippet}
 
 {#if state}
-	<SectionCard title="Public ports">
+	<Card title="Public ports">
 		<div class="body">
 			<SettingsList>
 				{#if state.keep.envOverride !== null}
@@ -260,7 +252,7 @@
 				</FormActions>
 			{/if}
 		</div>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

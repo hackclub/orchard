@@ -1,18 +1,7 @@
 <script lang="ts">
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import {
-		Alert,
-		Badge,
-		Button,
-		FormActions,
-		Input,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		Select,
-		Skeleton,
-		ToggleRow
-	} from '$lib/components/ui';
+	import { Alert, Badge, Button, Card, Input, Select, Skeleton, ToggleRow } from '@orchardlabs/ui';
+	import { FormActions, SettingRow, SettingsList } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { ROLE_OPTIONS, describeSaveError, newRow, type RuleRow } from './group-rules';
 	import type { AutoCreateRule, IdentityPolicy, MappableRole, SsoProvider } from './sso-types';
@@ -193,7 +182,7 @@
 </script>
 
 {#if mappable.length}
-	<SectionCard
+	<Card
 		title="Identity provider access"
 		description="Decide what a group from an instance provider is allowed to create or become."
 	>
@@ -227,10 +216,10 @@
 				{/if}
 			</SettingsList>
 		{/if}
-	</SectionCard>
+	</Card>
 
 	{#if autoProvider}
-		<SectionCard
+		<Card
 			title="Organizations from groups"
 			description="A group on {autoProvider.name} that creates its own organization the first time someone in it signs in. The role is what members of that group get."
 		>
@@ -314,11 +303,11 @@
 					</Button>
 				</FormActions>
 			</div>
-		</SectionCard>
+		</Card>
 	{/if}
 
 	{#if policy}
-		<SectionCard
+		<Card
 			title="Superadmin group"
 			description="People in this group on the chosen provider become superadmins at sign-in, and stop being one when they leave it. Organization providers can never do this. The last superadmin is never removed."
 		>
@@ -362,7 +351,7 @@
 					</Button>
 				</FormActions>
 			</div>
-		</SectionCard>
+		</Card>
 	{/if}
 {/if}
 

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch } from '$lib/stores';
-	import { Alert, Card, SectionTitle, Skeleton, Stack, Swap } from '$lib/components/ui';
-	import Metric from '$lib/components/ui/Metric.svelte';
+	import { Alert, Card, Metric, Skeleton } from '@orchardlabs/ui';
+	import { SectionTitle, Stack, Swap } from '$lib/components/ui';
 	import { SetupChecklist } from '$lib/components/setup';
 
 	interface Stats {

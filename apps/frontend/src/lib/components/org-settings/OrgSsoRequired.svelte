@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { Button, EmptyState } from '$lib/components/ui';
+	import { Button, EmptyState } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
 	import LeaveOrganizationButton from './LeaveOrganizationButton.svelte';
 

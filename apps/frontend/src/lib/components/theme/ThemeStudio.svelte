@@ -2,7 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import { get } from 'svelte/store';
 	import { Moon, Sun, SunMoon } from 'lucide-svelte';
-	import { SegmentedControl, SettingRow, SettingsList, Slider, Stepper } from '$lib/components/ui';
+	import { SegmentedControl } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList, Slider, Stepper } from '$lib/components/ui';
 	import SwatchPicker from '$lib/components/ui/SwatchPicker.svelte';
 	import { themeStore } from '$lib/stores/theme';
 	import {

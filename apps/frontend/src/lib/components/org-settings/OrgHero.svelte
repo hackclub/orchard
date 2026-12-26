@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { Pencil } from 'lucide-svelte';
 	import { Avatar as AvatarBuilder } from 'melt/builders';
-	import { AvatarEdit, Button, Field, Input, Modal, Textarea } from '$lib/components/ui';
+	import { Button, Dialog, Field, Input, Textarea } from '@orchardlabs/ui';
+	import { AvatarEdit } from '$lib/components/ui';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 
 	interface Organization {
@@ -98,7 +99,7 @@
 	{/snippet}
 </ResourceHeader>
 
-<Modal bind:open={isEditing} size="sm" title="Edit organization" onclose={onCancelEditing}>
+<Dialog bind:open={isEditing} size="sm" title="Edit organization" onclose={onCancelEditing}>
 	<div class="form">
 		<Field label="Name" for="oh-org-name">
 			<Input id="oh-org-name" name="name" bind:value={editingName} />
@@ -111,7 +112,7 @@
 		<Button variant="ghost" onclick={onCancelEditing}>Cancel</Button>
 		<Button variant="primary" onclick={onSave} loading={updating}>Save</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.logo,

@@ -1,16 +1,9 @@
 <script lang="ts">
 	import { env } from '$env/dynamic/public';
 	import { SvelteSet } from 'svelte/reactivity';
-	import {
-		SectionCard,
-		SegmentedControl,
-		SettingRow,
-		SettingsList,
-		Swap,
-		ToggleRow
-	} from '$lib/components/ui';
+	import { Card, Kbd, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList, Swap } from '$lib/components/ui';
 	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
-	import Kbd from '$lib/components/ui/Kbd.svelte';
 	import CommandSnippet from '$lib/components/ui/Snippet.svelte';
 
 	const MCP_URL = env.PUBLIC_MCP_URL || '';
@@ -115,7 +108,7 @@
 }`);
 </script>
 
-<SectionCard
+<Card
 	title="MCP server"
 	description="Lets Claude and other AI tools manage your apps, databases, variables and networking."
 >
@@ -170,10 +163,10 @@
 			<CommandSnippet command="sudo orchardctl mcp enable" wrap />
 		</div>
 	{/if}
-</SectionCard>
+</Card>
 
 {#if MCP_URL}
-	<SectionCard title="Connect a client">
+	<Card title="Connect a client">
 		{#snippet actions()}
 			<SegmentedControl
 				label="MCP client"
@@ -222,7 +215,7 @@
 				{/if}
 			</div>
 		</Swap>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

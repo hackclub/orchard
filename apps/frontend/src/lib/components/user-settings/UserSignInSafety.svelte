@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { apiFetch, toasts, user } from '$lib/stores';
-	import { Alert, SectionCard, SettingsList, ToggleRow } from '$lib/components/ui';
+	import { Alert, Card, ToggleRow } from '@orchardlabs/ui';
+	import { SettingsList } from '$lib/components/ui';
 
 	let { passkeyCount }: { passkeyCount: number } = $props();
 
@@ -39,7 +40,7 @@
 	}
 </script>
 
-<SectionCard
+<Card
 	title="Email codes"
 	description="Whoever can read your inbox can sign in with an email code. Turn codes off and only your passkeys sign you in."
 >
@@ -63,7 +64,7 @@
 			onchange={() => toggle(passkeyOnly)}
 		/>
 	</SettingsList>
-</SectionCard>
+</Card>
 
 <style>
 	.notice {

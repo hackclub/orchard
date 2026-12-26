@@ -3,23 +3,18 @@
 	import {
 		Badge,
 		Button,
+		Card,
+		Checkbox,
+		Dialog,
 		Dropdown,
 		Field,
 		Input,
-		List,
-		ListRow,
-		Modal,
-		ModalIntro,
-		SecretString,
-		SectionCard,
 		SegmentedControl,
 		Skeleton,
-		Stack,
 		StatusBadge,
-		ToneTile,
 		statusMeta
-	} from '$lib/components/ui';
-	import Checkbox from '$lib/components/ui/Checkbox.svelte';
+	} from '@orchardlabs/ui';
+	import { List, ListRow, ModalIntro, SecretString, Stack, ToneTile } from '$lib/components/ui';
 	import { emailEnabled, toasts } from '$lib/stores';
 	import {
 		createChannel,
@@ -231,7 +226,7 @@
 	}
 </script>
 
-<SectionCard title={isOrg ? 'Rules' : 'Team channels'}>
+<Card size="md" title={isOrg ? 'Rules' : 'Team channels'}>
 	{#snippet actions()}
 		{#if canEdit && !loading}
 			<Button size="sm" icon={Plus} onclick={openCreate}>{addLabel}</Button>
@@ -285,10 +280,10 @@
 			{/each}
 		</List>
 	{/if}
-</SectionCard>
+</Card>
 
 {#if canEdit}
-	<Modal bind:open={formOpen} title={formMute ? `Mute ${muteTarget} here` : addLabel}>
+	<Dialog bind:open={formOpen} title={formMute ? `Mute ${muteTarget} here` : addLabel}>
 		<form
 			id="{uid}-form"
 			onsubmit={(e) => {
@@ -385,10 +380,10 @@
 				{formMute ? 'Mute here' : creatingChannel ? 'Add destination' : 'Add rule'}
 			</Button>
 		{/snippet}
-	</Modal>
+	</Dialog>
 {/if}
 
-<Modal
+<Dialog
 	bind:open={
 		() => !!webhookSecret,
 		(v) => {
@@ -418,7 +413,7 @@
 	{#snippet footer()}
 		<Button variant="primary" shape="capsule" onclick={() => (webhookSecret = null)}>Done</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.placeholder {

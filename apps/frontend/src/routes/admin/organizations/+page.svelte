@@ -14,34 +14,36 @@
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
 		Alert,
-		Avatar,
 		Button,
+		Card,
+		Dialog,
 		Dropdown,
 		EmptyState,
 		Field,
-		FieldGrid,
 		Input,
+		Menu,
+		MenuItem,
+		Metric,
+		SegmentedControl,
+		Skeleton,
+		Table,
+		type TableColumn,
+		Textarea
+	} from '@orchardlabs/ui';
+	import {
+		Avatar,
+		FieldGrid,
 		ItemLabel,
 		List,
 		ListRow,
-		Menu,
-		MenuItem,
-		Modal,
 		ModalIntro,
 		RelativeTime,
 		SearchField,
 		SearchPicker,
-		SectionCard,
 		SectionTitle,
-		SegmentedControl,
-		Skeleton,
 		Stack,
-		Swap,
-		Table,
-		Textarea
+		Swap
 	} from '$lib/components/ui';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import MessageLines from '$lib/components/admin/MessageLines.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';
@@ -677,7 +679,7 @@
 	</span>
 {/snippet}
 
-<SectionCard
+<Card
 	title="Organizations"
 	description={view === 'rows' ? `${total.toLocaleString()} total` : undefined}
 	flush
@@ -737,6 +739,7 @@
 			{/if}
 		{:else}
 			<Table
+				columnMin="0"
 				columns={COLUMNS}
 				rows={organizations}
 				rowKey={(org) => org.id}
@@ -786,9 +789,9 @@
 			</Table>
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>
 
-<Modal bind:open={showCreate} title="New organization">
+<Dialog bind:open={showCreate} title="New organization">
 	<div class="form">
 		<Field label="Name" for="create-org-name">
 			<Input
@@ -844,9 +847,9 @@
 			Create
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
-<Modal bind:open={editOpen} title="Edit organization">
+<Dialog bind:open={editOpen} title="Edit organization">
 	<div class="form">
 		<Field label="Name" for="edit-org-name">
 			<Input id="edit-org-name" bind:value={editName} />
@@ -875,7 +878,7 @@
 		<Button variant="ghost" onclick={closeEdit}>Cancel</Button>
 		<Button variant="primary" onclick={saveOrg} loading={saving}>Save changes</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <ConfirmModal
 	bind:open={deleteOpen}
@@ -887,7 +890,7 @@
 	oncancel={() => undefined}
 />
 
-<Modal bind:open={quotaOpen} size="lg" labelledby="quota-title">
+<Dialog bind:open={quotaOpen} size="lg" labelledby="quota-title">
 	<div class="form form--wide">
 		<ModalIntro
 			id="quota-title"
@@ -1058,7 +1061,7 @@
 			Save quotas
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.search {

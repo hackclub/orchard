@@ -10,17 +10,14 @@
 		Dropdown,
 		EmptyState,
 		Input,
-		ItemLabel,
-		SectionCard,
+		Metric,
 		Skeleton,
-		Stack,
 		StatusBadge,
-		Swap,
+		statusMeta,
 		Table,
-		statusMeta
-	} from '$lib/components/ui';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
+		type TableColumn
+	} from '@orchardlabs/ui';
+	import { ItemLabel, Stack, Swap } from '$lib/components/ui';
 
 	interface Recommendation {
 		cpuMilli: number;
@@ -211,14 +208,14 @@
 			{/snippet}
 		</Alert>
 	{:else if stage === 'empty'}
-		<SectionCard flush>
+		<Card flush>
 			<EmptyState
 				title="Nothing to backfill"
 				description="Every app and database has resource requests set."
 			>
 				<Button variant="secondary" icon={RefreshCw} {loading} onclick={load}>Refresh</Button>
 			</EmptyState>
-		</SectionCard>
+		</Card>
 	{:else}
 		<Stack gap="md">
 			<div class="metrics">
@@ -227,13 +224,20 @@
 				<Card><Metric label="Missing metrics" value={summary.noMetrics} /></Card>
 			</div>
 
-			<SectionCard
+			<Card
 				title="Unsized resources"
 				description="Created before resource limits existed. Applying a size restarts them with the new limits."
 				actions={headerActions}
 				flush
 			>
-				<Table columns={COLUMNS} {rows} {rowKey} inset={false} label="Unsized resources">
+				<Table
+					columnMin="0"
+					columns={COLUMNS}
+					{rows}
+					{rowKey}
+					inset={false}
+					label="Unsized resources"
+				>
 					{#snippet cell(r, col)}
 						{@const key = rowKey(r)}
 						{#if col.id === 'target'}
@@ -307,7 +311,7 @@
 						{/if}
 					{/snippet}
 				</Table>
-			</SectionCard>
+			</Card>
 		</Stack>
 	{/if}
 </Swap>

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import { Badge, SectionCard, SettingRow, SettingsList, ToggleRow } from '$lib/components/ui';
+	import { Badge, Card, ToggleRow } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 	import SettingCommand from '$lib/components/setup/SettingCommand.svelte';
 	import type { SettingChange } from '$lib/components/setup/setting-changes';
 
@@ -52,7 +53,7 @@
 </script>
 
 {#if state}
-	<SectionCard
+	<Card
 		title="Model Context Protocol"
 		description="Lets AI assistants manage apps, databases and networking through the same API the dashboard uses."
 	>
@@ -81,5 +82,5 @@
 				/>
 			{/if}
 		</SettingsList>
-	</SectionCard>
+	</Card>
 {/if}

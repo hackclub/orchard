@@ -7,34 +7,36 @@
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
 		Alert,
-		Avatar,
 		Badge,
 		Button,
-		Combobox,
+		Card,
+		Dialog,
 		Dropdown,
 		EmptyState,
 		Field,
+		Input,
+		Progress,
+		SegmentedControl,
+		Sheet,
+		Skeleton,
+		StatusBadge,
+		statusMeta,
+		Table,
+		type TableColumn
+	} from '@orchardlabs/ui';
+	import {
+		Avatar,
+		Combobox,
 		FieldGrid,
 		FormActions,
-		Input,
 		ItemLabel,
 		List,
 		ListRow,
-		Modal,
 		RowList,
-		SectionCard,
 		SectionTitle,
-		SegmentedControl,
-		Skeleton,
 		Stack,
-		StatusBadge,
-		Swap,
-		Table,
-		statusMeta
+		Swap
 	} from '$lib/components/ui';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
-	import Progress from '$lib/components/ui/Progress.svelte';
-	import Sheet from '$lib/components/ui/Sheet.svelte';
 	import CapacityList, { capacityTone } from '$lib/components/ui/CapacityList.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NodePoolsPanel from '$lib/components/admin/NodePoolsPanel.svelte';
@@ -533,7 +535,7 @@
 	</span>
 {/snippet}
 
-<SectionCard title="Nodes" description={nodesSummary} flush>
+<Card title="Nodes" description={nodesSummary} flush>
 	{#snippet actions()}
 		{#if view === 'rows'}
 			{#if multiCluster}
@@ -577,6 +579,7 @@
 			</EmptyState>
 		{:else}
 			<Table
+				columnMin="0"
 				columns={COLUMNS}
 				rows={shownNodes}
 				rowKey={(node) => node.id}
@@ -619,7 +622,7 @@
 			</Table>
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>
 
 <NodePoolsPanel {clusters} cluster={clusterFilter} />
 
@@ -702,6 +705,7 @@
 					{#if labelRows.length > 0}
 						<div class="bleed">
 							<Table
+								columnMin="0"
 								columns={LABEL_COLUMNS}
 								rows={labelRows}
 								rowKey={(entry) => entry[0]}
@@ -798,7 +802,7 @@
 	</Swap>
 </Sheet>
 
-<Modal bind:open={assignOpen} title="Add assignment">
+<Dialog bind:open={assignOpen} title="Add assignment">
 	<div class="form">
 		<Field label="Organization">
 			<Combobox
@@ -845,7 +849,7 @@
 			Save assignment
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <ConfirmModal
 	bind:open={removeAssignmentOpen}

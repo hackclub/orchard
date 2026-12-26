@@ -4,25 +4,27 @@
 	import { ChevronLeft, ChevronRight, Pencil, UserCheck, UserX } from 'lucide-svelte';
 	import {
 		Alert,
-		Avatar,
 		Badge,
 		Button,
+		Card,
+		Dialog,
 		EmptyState,
 		Field,
-		FieldGrid,
 		Input,
+		Skeleton,
+		Table,
+		type TableColumn,
+		ToggleRow
+	} from '@orchardlabs/ui';
+	import {
+		Avatar,
+		FieldGrid,
 		ItemLabel,
-		Modal,
 		RelativeTime,
 		SearchField,
-		SectionCard,
-		Skeleton,
 		Stack,
-		Swap,
-		Table,
-		ToggleRow
+		Swap
 	} from '$lib/components/ui';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	interface UserItem {
@@ -232,7 +234,7 @@
 	</div>
 {/snippet}
 
-<SectionCard
+<Card
 	title="Users"
 	description={loaded ? `${total.toLocaleString()} total` : undefined}
 	footer={showPager ? pager : undefined}
@@ -269,7 +271,14 @@
 				</Alert>
 			</div>
 		{:else}
-			<Table columns={COLUMNS} rows={users} rowKey={(user) => user.id} inset={false} label="Users">
+			<Table
+				columnMin="0"
+				columns={COLUMNS}
+				rows={users}
+				rowKey={(user) => user.id}
+				inset={false}
+				label="Users"
+			>
 				{#snippet cell(user, col)}
 					{#if col.id === 'user'}
 						<ItemLabel
@@ -326,9 +335,9 @@
 			</Table>
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>
 
-<Modal bind:open={editOpen} title="Edit user">
+<Dialog bind:open={editOpen} title="Edit user">
 	{#if editingUser}
 		<Stack gap="md">
 			<Field label="Email" for="edit-user-email">
@@ -349,7 +358,7 @@
 		<Button variant="ghost" onclick={() => (editOpen = false)}>Cancel</Button>
 		<Button variant="primary" onclick={saveUser} loading={saving}>Save changes</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <ConfirmModal
 	bind:open={deleteOpen}

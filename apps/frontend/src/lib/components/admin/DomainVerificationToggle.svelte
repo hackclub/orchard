@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Badge, SectionCard, SettingRow, SettingsList, ToggleRow } from '$lib/components/ui';
+	import { Badge, Card, ToggleRow } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 
 	interface State {
 		enabled: boolean;
@@ -52,7 +53,7 @@
 </script>
 
 {#if state}
-	<SectionCard title="Custom domains">
+	<Card title="Custom domains">
 		<SettingsList>
 			{#if state.envOverride !== null}
 				<SettingRow label="Require proof of domain ownership">
@@ -72,5 +73,5 @@
 				/>
 			{/if}
 		</SettingsList>
-	</SectionCard>
+	</Card>
 {/if}

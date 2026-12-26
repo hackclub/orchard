@@ -12,21 +12,23 @@
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import {
 		Button,
-		Disclosure,
+		Card,
+		Dialog,
 		Dropdown,
 		Field,
 		Input,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
-		Modal,
-		ModalIntro,
-		SectionCard,
-		SettingRow,
-		SettingsList,
 		Textarea,
 		ToggleRow
+	} from '@orchardlabs/ui';
+	import {
+		Disclosure,
+		List,
+		ListRow,
+		ModalIntro,
+		SettingRow,
+		SettingsList
 	} from '$lib/components/ui';
 	import SwatchPicker from '$lib/components/ui/SwatchPicker.svelte';
 
@@ -139,7 +141,7 @@
 	onchange={readFile}
 />
 
-<SectionCard title="Theme" description="Drag the wheel to move every color at once.">
+<Card title="Theme" description="Drag the wheel to move every color at once.">
 	{#snippet actions()}
 		<Button size="sm" onclick={startNaming}>Save theme</Button>
 		<Menu>
@@ -176,10 +178,10 @@
 			<ThemeAdvanced />
 		</Disclosure>
 	</div>
-</SectionCard>
+</Card>
 
 {#if $savedThemes.length}
-	<SectionCard title="Saved themes">
+	<Card title="Saved themes">
 		<List inset={false} label="Saved themes">
 			{#each $savedThemes as theme (theme.id)}
 				{@const applied = isApplied(theme)}
@@ -211,10 +213,10 @@
 				</ListRow>
 			{/each}
 		</List>
-	</SectionCard>
+	</Card>
 {/if}
 
-<SectionCard title="Interface">
+<Card title="Interface">
 	<SettingsList>
 		<SettingRow
 			label="Typeface"
@@ -238,9 +240,9 @@
 			onchange={() => projectGradientEnabled.set(gradientOn)}
 		/>
 	</SettingsList>
-</SectionCard>
+</Card>
 
-<Modal bind:open={naming} size="sm" closable={false} dismissable labelledby="{uid}-save">
+<Dialog bind:open={naming} size="sm" closable={false} dismissable labelledby="{uid}-save">
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -257,9 +259,9 @@
 		<Button variant="ghost" shape="capsule" onclick={() => (naming = false)}>Cancel</Button>
 		<Button variant="primary" shape="capsule" onclick={saveTheme}>Save theme</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
-<Modal bind:open={showImport} size="md" closable={false} dismissable labelledby="{uid}-import">
+<Dialog bind:open={showImport} size="md" closable={false} dismissable labelledby="{uid}-import">
 	<div class="form">
 		<ModalIntro
 			id="{uid}-import"
@@ -283,7 +285,7 @@
 			>Import</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
 {#if pendingDelete}
 	<ConfirmModal

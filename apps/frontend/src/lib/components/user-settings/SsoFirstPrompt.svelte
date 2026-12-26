@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Alert, Button } from '$lib/components/ui';
+	import { Alert, Button } from '@orchardlabs/ui';
 	import { apiFetch, organizations, user } from '$lib/stores';
 
 	let { returnTo, purpose }: { returnTo: string; purpose: string } = $props();

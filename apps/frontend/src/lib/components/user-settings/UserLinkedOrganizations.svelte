@@ -3,16 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { Building2, ExternalLink, Unlink } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import {
-		Badge,
-		Button,
-		Field,
-		Input,
-		List,
-		ListRow,
-		SectionCard,
-		ToneTile
-	} from '$lib/components/ui';
+	import { Badge, Button, Card, Field, Input } from '@orchardlabs/ui';
+	import { List, ListRow, ToneTile } from '$lib/components/ui';
 	import RemoteImg from '$lib/components/ui/RemoteImg.svelte';
 
 	interface LinkedOrganization {
@@ -65,7 +57,7 @@
 </script>
 
 {#if links.length > 0}
-	<SectionCard
+	<Card
 		title="Work organizations"
 		description="Organizations you open with their single sign-on. They never see or control this account."
 	>
@@ -136,7 +128,7 @@
 				{/each}
 			</List>
 		</div>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

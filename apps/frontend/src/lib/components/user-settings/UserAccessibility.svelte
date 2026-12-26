@@ -1,11 +1,6 @@
 <script lang="ts">
-	import {
-		SectionCard,
-		SegmentedControl,
-		SettingRow,
-		SettingsList,
-		ToggleRow
-	} from '$lib/components/ui';
+	import { Card, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 	import {
 		animationLevel,
 		contrastLevel,
@@ -44,7 +39,7 @@
 	}
 </script>
 
-<SectionCard title="Motion and sound">
+<Card title="Motion and sound">
 	<SettingsList>
 		<SettingRow label="Animation" hint={animationHint}>
 			<SegmentedControl
@@ -60,9 +55,9 @@
 			bind:checked={() => $soundCues, setSound}
 		/>
 	</SettingsList>
-</SectionCard>
+</Card>
 
-<SectionCard title="Display">
+<Card title="Display">
 	<SettingsList>
 		<SettingRow label="Text size" hint={textHint}>
 			<SegmentedControl
@@ -85,4 +80,4 @@
 			bind:checked={() => $reduceTransparency, (on) => reduceTransparency.set(on)}
 		/>
 	</SettingsList>
-</SectionCard>
+</Card>

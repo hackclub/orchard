@@ -6,23 +6,17 @@
 		Alert,
 		Badge,
 		Button,
+		Card,
+		Dialog,
 		Dropdown,
 		EmptyState,
 		Field,
-		FieldGrid,
 		Input,
-		List,
-		ListRow,
-		Modal,
-		RowList,
-		SectionCard,
-		SectionTitle,
 		SegmentedControl,
 		Skeleton,
-		Stack,
-		Swap,
 		ToggleRow
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { FieldGrid, List, ListRow, RowList, SectionTitle, Stack, Swap } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import UserspaceSchedulingToggle from './UserspaceSchedulingToggle.svelte';
 	import { clusterName, type ClusterView } from './clusters';
@@ -297,7 +291,7 @@
 
 <UserspaceSchedulingToggle />
 
-<SectionCard
+<Card
 	title="Node pools"
 	description="A pool names a set of nodes. Workloads assigned to it run on those nodes."
 >
@@ -354,9 +348,9 @@
 			</List>
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>
 
-<Modal bind:open={modalOpen} title={editing ? 'Edit node pool' : 'New node pool'} size="xl">
+<Dialog bind:open={modalOpen} title={editing ? 'Edit node pool' : 'New node pool'} size="xl">
 	<div class="form">
 		<FieldGrid>
 			<Field label="Name" for="pool-name">
@@ -460,7 +454,7 @@
 			{editing ? 'Save pool' : 'Create pool'}
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <ConfirmModal
 	bind:open={removeOpen}

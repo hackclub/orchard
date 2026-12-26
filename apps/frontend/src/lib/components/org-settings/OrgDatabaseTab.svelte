@@ -1,14 +1,6 @@
 <script lang="ts">
-	import {
-		ActionRow,
-		Button,
-		FormActions,
-		Input,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		Switch
-	} from '$lib/components/ui';
+	import { Button, Card, Input, Switch } from '@orchardlabs/ui';
+	import { ActionRow, FormActions, SettingRow, SettingsList } from '$lib/components/ui';
 
 	let {
 		canEditOrg,
@@ -42,7 +34,7 @@
 	);
 </script>
 
-<SectionCard title="Postgres updates">
+<Card title="Postgres updates">
 	{#if canEditOrg}
 		<SettingsList>
 			<ActionRow label="Apply minor updates automatically" hint={autoHint}>
@@ -57,9 +49,9 @@
 	{:else}
 		<p class="quiet">Only admins and owners can change this.</p>
 	{/if}
-</SectionCard>
+</Card>
 
-<SectionCard title="Public database IP">
+<Card title="Public database IP">
 	{#if canEditOrg}
 		<form
 			onsubmit={(e) => {
@@ -97,7 +89,7 @@
 	{:else}
 		<p class="quiet">Only admins and owners can change this.</p>
 	{/if}
-</SectionCard>
+</Card>
 
 <style>
 	.save {

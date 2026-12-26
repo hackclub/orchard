@@ -1,19 +1,15 @@
 <script lang="ts">
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import {
-		ActionRow,
 		Alert,
 		Button,
-		CheckList,
-		SectionCard,
-		SettingsList,
+		Card,
 		Skeleton,
-		Stack,
 		StatusBadge,
-		ToggleRow,
 		statusMeta,
-		type CheckItem
-	} from '$lib/components/ui';
+		ToggleRow
+	} from '@orchardlabs/ui';
+	import { ActionRow, CheckList, SettingsList, Stack, type CheckItem } from '$lib/components/ui';
 	import type { EdgeStatus } from '$lib/components/deployment/edge/edge-api';
 	import { formatRelativeTime } from '$lib/utils/format';
 
@@ -162,7 +158,7 @@
 	{#if headline}<StatusBadge meta={headline} />{/if}
 {/snippet}
 
-<SectionCard title="Edge protection" actions={headline ? headerBadge : undefined}>
+<Card title="Edge protection" actions={headline ? headerBadge : undefined}>
 	{#if loading && !status}
 		<Skeleton height="6rem" />
 	{:else if error && !status}
@@ -199,7 +195,7 @@
 			{/if}
 		</Stack>
 	{/if}
-</SectionCard>
+</Card>
 
 <ConfirmModal
 	bind:open={confirmOpen}

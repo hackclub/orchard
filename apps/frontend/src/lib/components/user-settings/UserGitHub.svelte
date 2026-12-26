@@ -1,17 +1,7 @@
 <script lang="ts">
 	import { Building2, ExternalLink, GitBranch, Plus } from 'lucide-svelte';
-	import {
-		Button,
-		Field,
-		Input,
-		List,
-		ListRow,
-		Modal,
-		ModalIntro,
-		SectionCard,
-		Skeleton,
-		ToneTile
-	} from '$lib/components/ui';
+	import { Button, Card, Dialog, Field, Input, Skeleton } from '@orchardlabs/ui';
+	import { List, ListRow, ModalIntro, ToneTile } from '$lib/components/ui';
 	import GitHostMark from '$lib/components/ui/GitHostMark.svelte';
 	import { createGithubApp, installationSettingsUrl } from '$lib/queries/github';
 	import { isSuperAdmin, toasts } from '$lib/stores';
@@ -72,7 +62,7 @@
 	);
 </script>
 
-<SectionCard
+<Card
 	title="GitHub"
 	description={!loading && !githubLinked && !appConfigured && !$isSuperAdmin
 		? 'An instance admin needs to set up GitHub first'
@@ -115,9 +105,9 @@
 			</ListRow>
 		</List>
 	{/if}
-</SectionCard>
+</Card>
 
-<Modal bind:open={showSetup} size="md" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open={showSetup} size="md" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		id="{uid}-form"
 		class="setup-form"
@@ -149,10 +139,10 @@
 			Create GitHub App
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 {#if !loading && showAccess}
-	<SectionCard
+	<Card
 		title="Repository access"
 		description={githubInstallations.length === 0
 			? 'Pick the accounts and organizations Orchard can deploy from'
@@ -200,7 +190,7 @@
 				{/each}
 			</List>
 		{/if}
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

@@ -11,33 +11,36 @@
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import {
 		Alert,
+		Button,
+		Card,
+		Dialog,
+		EmptyState,
+		Field,
+		Input,
+		Metric,
+		Progress,
+		SegmentedControl,
+		StatusBadge,
+		statusMeta,
+		Table,
+		type TableColumn,
+		type TableSort,
+		Tabs
+	} from '@orchardlabs/ui';
+	import {
 		ActionRow,
 		Avatar,
 		Breadcrumbs,
-		Button,
 		CheckList,
-		EmptyState,
-		Field,
 		ItemLabel,
-		Input,
-		Modal,
 		ModalIntro,
-		PageTabs,
 		SearchField,
-		SectionCard,
-		SegmentedControl,
 		SettingsList,
 		LoadingBar,
-		StatusBadge,
-		Table,
 		TopList
 	} from '$lib/components/ui';
-	import type { TableColumn, TableSort } from '$lib/components/ui/Table.svelte';
 	import Widget from '$lib/components/ui/Widget.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
-	import Progress from '$lib/components/ui/Progress.svelte';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
 
 	const formatPods = (n: number) => `${n}`;
 
@@ -869,7 +872,9 @@
 	{#if availableTabs.length > 1 || showRange}
 		<div class="usage-bar">
 			{#if availableTabs.length > 1}
-				<PageTabs
+				<Tabs
+					variant="pill"
+					class="capsule"
 					label="Usage sections"
 					tabs={availableTabs}
 					value={activeTab}
@@ -904,7 +909,7 @@
 			{#each orgTiles as t (t.label)}{@render tile(t)}{/each}
 		</div>
 		<div class="split">
-			<SectionCard title="By project">
+			<Card title="By project">
 				{#snippet actions()}
 					<SegmentedControl
 						label="Rank projects by"
@@ -919,8 +924,8 @@
 				{:else}
 					<p class="quiet">No projects yet.</p>
 				{/if}
-			</SectionCard>
-			<SectionCard title="Right-sizing">
+			</Card>
+			<Card title="Right-sizing">
 				{#snippet actions()}
 					<Button size="sm" variant="ghost" href={tabHref('provisioning')}>Details</Button>
 				{/snippet}
@@ -932,13 +937,13 @@
 				{:else}
 					<p class="quiet">No workload has enough history yet.</p>
 				{/if}
-			</SectionCard>
+			</Card>
 		</div>
 	{:else if activeTab === 'me' && myUsage}
 		<div class="tiles tiles--2">
 			{#each myTiles as t (t.label)}{@render tile(t)}{/each}
 		</div>
-		<SectionCard title="By workload">
+		<Card title="By workload">
 			{#snippet actions()}
 				<SegmentedControl
 					label="Rank workloads by"
@@ -953,12 +958,12 @@
 			{:else}
 				<p class="quiet">Nothing of yours is running yet.</p>
 			{/if}
-		</SectionCard>
+		</Card>
 	{:else if activeTab === 'members' && membersData}
 		<div class="tiles tiles--2">
 			{#each commitTiles as t (t.label)}{@render tile(t)}{/each}
 		</div>
-		<SectionCard title="Default allowance">
+		<Card title="Default allowance">
 			<SettingsList>
 				<ActionRow
 					label={`${allowanceText(membersData.org.defaultMemberCpuMilli, formatCpuMilli)} CPU · ${allowanceText(membersData.org.defaultMemberMemoryBytes, formatMemoryBytes)} memory`}
@@ -967,12 +972,13 @@
 					<Button size="sm" icon={Pencil} onclick={startEditDefault}>Edit</Button>
 				</ActionRow>
 			</SettingsList>
-		</SectionCard>
-		<SectionCard title="Members">
+		</Card>
+		<Card title="Members">
 			{#snippet actions()}
 				<SearchField size="sm" placeholder="Search members" bind:value={memberQuery} />
 			{/snippet}
 			<Table
+				columnMin="0"
 				columns={MEMBER_COLUMNS}
 				rows={visibleMembers}
 				rowKey={(m) => m.user.id}
@@ -1021,22 +1027,22 @@
 					{/if}
 				{/snippet}
 			</Table>
-		</SectionCard>
+		</Card>
 	{:else if activeTab === 'provisioning'}
 		<div class="tiles tiles--4">
 			{#each rightTiles as t (t.label)}{@render tile(t)}{/each}
 		</div>
 		{#if topWasters.byCpu.length || topWasters.byMem.length}
 			<div class="split split--even">
-				<SectionCard title="Most unused CPU">
+				<Card title="Most unused CPU">
 					<TopList label="Unused CPU" items={wasteCpuItems} format={formatCpuMilli} />
-				</SectionCard>
-				<SectionCard title="Most unused memory">
+				</Card>
+				<Card title="Most unused memory">
 					<TopList label="Unused memory" items={wasteMemItems} format={formatMemoryBytes} />
-				</SectionCard>
+				</Card>
 			</div>
 		{/if}
-		<SectionCard title="Workloads">
+		<Card title="Workloads">
 			{#snippet actions()}
 				<SegmentedControl
 					label="Verdict"
@@ -1048,6 +1054,7 @@
 				<SearchField size="sm" placeholder="Search workloads" bind:value={workloadQuery} />
 			{/snippet}
 			<Table
+				columnMin="0"
 				columns={WORKLOAD_COLUMNS}
 				rows={visibleWorkloads}
 				rowKey={(r) => `${r.kind}:${r.id}`}
@@ -1100,7 +1107,7 @@
 					{/if}
 				{/snippet}
 			</Table>
-		</SectionCard>
+		</Card>
 	{:else if activeGraftTab && orgId}
 		<GraftMount
 			graftId={activeGraftTab.graftId}
@@ -1116,7 +1123,7 @@
 	{/if}
 </div>
 
-<Modal bind:open={editingDefault} size="sm" labelledby="usage-default-title">
+<Dialog bind:open={editingDefault} size="sm" labelledby="usage-default-title">
 	<div class="form">
 		<ModalIntro id="usage-default-title" icon={Gauge} tone="accent" title="Default allowance" />
 		<Field label="CPU" for="usage-default-cpu">
@@ -1170,9 +1177,9 @@
 		<Button variant="ghost" onclick={() => (editingDefault = false)}>Cancel</Button>
 		<Button variant="primary" loading={savingDefault} onclick={saveDefault}>Save</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
-<Modal
+<Dialog
 	bind:open={() => editingMemberId !== null, (v) => !v && (editingMemberId = null)}
 	size="sm"
 	labelledby="usage-member-title"
@@ -1241,7 +1248,7 @@
 		<Button variant="ghost" onclick={() => (editingMemberId = null)}>Cancel</Button>
 		<Button variant="primary" loading={savingMember} onclick={saveMember}>Save</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.limits-off {

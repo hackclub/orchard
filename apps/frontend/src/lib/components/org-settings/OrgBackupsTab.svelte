@@ -1,16 +1,13 @@
 <script lang="ts">
 	import { Archive, KeyRound, Pencil } from 'lucide-svelte';
+	import { Button, Card, Input, Skeleton } from '@orchardlabs/ui';
 	import {
-		Button,
 		FormActions,
-		Input,
 		List,
 		ListRow,
 		SecretInput,
-		SectionCard,
 		SettingRow,
 		SettingsList,
-		Skeleton,
 		Swap,
 		ToneTile
 	} from '$lib/components/ui';
@@ -64,7 +61,7 @@
 	const endpointHost = $derived(backupEndpoint.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 </script>
 
-<SectionCard
+<Card
 	title="Database backups"
 	description={canEditOrg && reading && !isOwner
 		? 'Only the organization owner can change these.'
@@ -189,7 +186,7 @@
 			</form>
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>
 
 <style>
 	.quiet {

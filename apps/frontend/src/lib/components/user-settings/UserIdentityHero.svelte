@@ -4,7 +4,8 @@
 	import 'blobatar/gaze.css';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
 	import { effectiveAnimation } from '$lib/stores';
-	import { Avatar, AvatarEdit, Button, Field, Input, Modal } from '$lib/components/ui';
+	import { Button, Dialog, Field, Input } from '@orchardlabs/ui';
+	import { Avatar, AvatarEdit } from '$lib/components/ui';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 
 	interface UserData {
@@ -154,7 +155,7 @@
 	{/snippet}
 </ResourceHeader>
 
-<Modal bind:open={isEditing} size="sm" title="Edit profile" onclose={onCancelEditing}>
+<Dialog bind:open={isEditing} size="sm" title="Edit profile" onclose={onCancelEditing}>
 	<div class="uh-form">
 		<div class="uh-form-row">
 			<Field label="First name" for="uh-first-name">
@@ -173,7 +174,7 @@
 		<Button variant="ghost" onclick={onCancelEditing}>Cancel</Button>
 		<Button variant="primary" onclick={onSave} loading={saving}>Save</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.mono {

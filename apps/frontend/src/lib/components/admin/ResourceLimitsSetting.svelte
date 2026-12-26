@@ -1,19 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import {
-		Alert,
-		Badge,
-		Button,
-		Field,
-		FieldGrid,
-		Input,
-		Modal,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		ToggleRow
-	} from '$lib/components/ui';
+	import { Alert, Badge, Button, Card, Dialog, Field, Input, ToggleRow } from '@orchardlabs/ui';
+	import { FieldGrid, SettingRow, SettingsList } from '$lib/components/ui';
 	import {
 		formatCpu,
 		formatMemory,
@@ -205,7 +194,7 @@
 </script>
 
 {#if state}
-	<SectionCard
+	<Card
 		title="Resource limits"
 		description="Choose whether apps and databases are held to a limit on this server."
 	>
@@ -245,9 +234,9 @@
 				</Alert>
 			{/if}
 		</div>
-	</SectionCard>
+	</Card>
 
-	<Modal
+	<Dialog
 		bind:open={
 			() => dialog === 'off',
 			(v) => {
@@ -265,9 +254,9 @@
 			<Button variant="ghost" disabled={saving} onclick={() => (dialog = null)}>Cancel</Button>
 			<Button variant="primary" loading={saving} onclick={confirm}>Turn off limits</Button>
 		{/snippet}
-	</Modal>
+	</Dialog>
 
-	<Modal
+	<Dialog
 		bind:open={
 			() => dialog === 'on',
 			(v) => {
@@ -328,7 +317,7 @@
 			<Button variant="ghost" disabled={saving} onclick={() => (dialog = null)}>Cancel</Button>
 			<Button variant="primary" loading={saving} onclick={confirm}>Turn on limits</Button>
 		{/snippet}
-	</Modal>
+	</Dialog>
 {/if}
 
 <style>

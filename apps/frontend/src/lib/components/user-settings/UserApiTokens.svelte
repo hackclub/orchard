@@ -10,19 +10,14 @@
 	import {
 		Alert,
 		Button,
+		Card,
+		Dialog,
 		Field,
 		Input,
-		List,
-		ListRow,
-		Modal,
-		ModalIntro,
-		SecretString,
-		SectionCard,
 		SegmentedControl,
-		Skeleton,
-		Swap,
-		ToneTile
-	} from '$lib/components/ui';
+		Skeleton
+	} from '@orchardlabs/ui';
+	import { List, ListRow, ModalIntro, SecretString, Swap, ToneTile } from '$lib/components/ui';
 	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 
@@ -220,7 +215,7 @@
 	});
 </script>
 
-<SectionCard title="API tokens">
+<Card title="API tokens">
 	{#snippet actions()}
 		<Button size="sm" icon={Plus} onclick={openCreate}>New token</Button>
 	{/snippet}
@@ -267,9 +262,9 @@
 			{/each}
 		</List>
 	{/if}
-</SectionCard>
+</Card>
 
-<SectionCard title="Usage">
+<Card title="Usage">
 	{#snippet actions()}
 		<SegmentedControl
 			label="Usage example"
@@ -286,9 +281,9 @@
 			<CodeBlock code={curl} title="curl" />
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>
 
-<Modal
+<Dialog
 	bind:open={showCreate}
 	size={createdToken ? 'md' : 'sm'}
 	closable={false}
@@ -359,7 +354,7 @@
 			>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>
 
 {#if tokenToRename}
 	<RenameModal

@@ -1,17 +1,7 @@
 <script lang="ts">
 	import { Globe } from 'lucide-svelte';
-	import {
-		Button,
-		Field,
-		Input,
-		List,
-		ListRow,
-		Modal,
-		ModalIntro,
-		SecretInput,
-		SectionCard,
-		ToneTile
-	} from '$lib/components/ui';
+	import { Button, Card, Dialog, Field, Input } from '@orchardlabs/ui';
+	import { List, ListRow, ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
 
 	let {
 		tailscaleLoading,
@@ -51,7 +41,7 @@
 	}
 </script>
 
-<SectionCard title="Tailscale" description="Reach your apps from your private network">
+<Card title="Tailscale" description="Reach your apps from your private network">
 	{#snippet actions()}
 		{#if !tailscaleLoading && !tailscaleLinked}
 			<Button size="sm" onclick={() => (showTailscaleForm = true)}>Connect</Button>
@@ -69,9 +59,9 @@
 			</ListRow>
 		</List>
 	{/if}
-</SectionCard>
+</Card>
 
-<Modal
+<Dialog
 	bind:open={showTailscaleForm}
 	size="md"
 	closable={false}
@@ -135,7 +125,7 @@
 			form="{uid}-form">Connect</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.form {

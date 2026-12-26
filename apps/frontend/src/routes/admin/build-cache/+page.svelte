@@ -4,20 +4,15 @@
 	import {
 		Alert,
 		Button,
-		FormActions,
+		Card,
+		Dialog,
 		Input,
-		Modal,
-		SectionCard,
-		SettingRow,
-		SettingsList,
+		Metric,
 		Skeleton,
-		Stack,
-		Swap,
 		Switch,
-		ToggleRow,
-		TopList
-	} from '$lib/components/ui';
-	import Metric from '$lib/components/ui/Metric.svelte';
+		ToggleRow
+	} from '@orchardlabs/ui';
+	import { FormActions, SettingRow, SettingsList, Stack, Swap, TopList } from '$lib/components/ui';
 	import { formatMemory } from '$lib/utils/format';
 
 	interface Settings {
@@ -193,16 +188,16 @@
 
 <Swap key={view ? 'ready' : loadError ? 'error' : 'loading'}>
 	{#if view && !view.available}
-		<SectionCard title="Build cache">
+		<Card title="Build cache">
 			<Alert tone="info" title="This instance has no shared build cache">
 				Builds keep their layers in BuildKit or S3 instead. Turn on <code
 					>builders.localCache.enabled</code
 				> in the Helm values to give builds a shared cache volume.
 			</Alert>
-		</SectionCard>
+		</Card>
 	{:else if view}
 		<Stack>
-			<SectionCard
+			<Card
 				title="Build cache"
 				description="Builds reuse layers from earlier builds of the same app, so unchanged steps are skipped."
 			>
@@ -215,9 +210,9 @@
 						onchange={toggleEnabled}
 					/>
 				</SettingsList>
-			</SectionCard>
+			</Card>
 
-			<SectionCard
+			<Card
 				title="Disk usage"
 				description={view.pvcName
 					? `Stored on the ${view.pvcName} volume${view.pvcSize ? `, requested at ${view.pvcSize}` : ''}.`
@@ -274,9 +269,9 @@
 						</Button>
 					</FormActions>
 				</div>
-			</SectionCard>
+			</Card>
 
-			<SectionCard
+			<Card
 				title="Automatic pruning"
 				description="Checked before every build. A cache with a build running, or used in the last {view.idleMinutes} minutes, is never removed."
 			>
@@ -335,7 +330,7 @@
 						</FormActions>
 					{/if}
 				</div>
-			</SectionCard>
+			</Card>
 		</Stack>
 	{:else if loadError}
 		<Alert tone="error" title="Couldn't load the build cache">{loadError}</Alert>
@@ -347,7 +342,7 @@
 	{/if}
 </Swap>
 
-<Modal bind:open={confirmAll} title="Prune the whole build cache?" size="sm">
+<Dialog bind:open={confirmAll} title="Prune the whole build cache?" size="sm">
 	<p class="muted">
 		Every environment's next build starts from scratch and takes longer. Environments with a build
 		running right now are left alone.
@@ -358,7 +353,7 @@
 			<Button variant="danger" onclick={() => prune('all')}>Prune everything</Button>
 		</FormActions>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.body {

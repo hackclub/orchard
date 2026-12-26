@@ -3,21 +3,23 @@
 	import {
 		Badge,
 		Button,
+		Card,
+		Dialog,
 		Dropdown,
 		Field,
 		Input,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
-		Modal,
-		ModalIntro,
-		SectionCard,
 		SegmentedControl,
+		Skeleton,
+		Switch
+	} from '@orchardlabs/ui';
+	import {
+		List,
+		ListRow,
+		ModalIntro,
 		SettingRow,
 		SettingsList,
-		Skeleton,
-		Switch,
 		ToneTile
 	} from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
@@ -248,22 +250,22 @@
 </script>
 
 {#if loading}
-	<SectionCard title="Your defaults">
+	<Card title="Your defaults">
 		<div class="placeholder">
 			<Skeleton height="2.5rem" />
 			<Skeleton height="2.5rem" />
 			<Skeleton height="2.5rem" />
 		</div>
-	</SectionCard>
+	</Card>
 {:else if !settings}
-	<SectionCard title="Notifications">
+	<Card title="Notifications">
 		{#snippet actions()}
 			<Button variant="ghost" size="sm" onclick={load}>Retry</Button>
 		{/snippet}
 		<p class="quiet">Couldn't load your notification settings.</p>
-	</SectionCard>
+	</Card>
 {:else}
-	<SectionCard
+	<Card
 		title="Your defaults"
 		description="Applies everywhere unless you override it on a project or app. Team channels your organization set up are separate."
 	>
@@ -285,9 +287,9 @@
 				</SettingRow>
 			{/each}
 		</SettingsList>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Where they go"
 		description="Nothing is sent until you turn one on. Your account email plus up to three Slack or Discord webhooks."
 	>
@@ -333,9 +335,9 @@
 				{/each}
 			</List>
 		{/if}
-	</SectionCard>
+	</Card>
 
-	<SectionCard title="Overrides" description="Everywhere you have changed your defaults.">
+	<Card title="Overrides" description="Everywhere you have changed your defaults.">
 		{#if settings.overrides.length === 0}
 			<p class="quiet">None. Your defaults apply everywhere.</p>
 		{:else}
@@ -365,10 +367,10 @@
 				{/each}
 			</List>
 		{/if}
-	</SectionCard>
+	</Card>
 {/if}
 
-<Modal bind:open={addOpen} size="sm" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open={addOpen} size="sm" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -414,7 +416,7 @@
 			onclick={submitDestination}>Add webhook</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.placeholder {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { apiFetch, toasts, user } from '$lib/stores';
-	import { SectionCard, SettingsList, ToggleRow } from '$lib/components/ui';
+	import { Card, ToggleRow } from '@orchardlabs/ui';
+	import { SettingsList } from '$lib/components/ui';
 
 	let saving = $state(false);
 	let plainText = $state(false);
@@ -35,7 +36,7 @@
 	}
 </script>
 
-<SectionCard title="Email">
+<Card title="Email">
 	<SettingsList>
 		<ToggleRow
 			bind:checked={plainText}
@@ -45,4 +46,4 @@
 			onchange={() => toggle(plainText)}
 		/>
 	</SettingsList>
-</SectionCard>
+</Card>

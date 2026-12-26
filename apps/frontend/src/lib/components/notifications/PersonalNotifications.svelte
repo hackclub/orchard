@@ -1,12 +1,6 @@
 <script lang="ts">
-	import {
-		Button,
-		SectionCard,
-		SegmentedControl,
-		SettingRow,
-		SettingsList,
-		Skeleton
-	} from '$lib/components/ui';
+	import { Button, Card, SegmentedControl, Skeleton } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 	import { toasts } from '$lib/stores';
 	import { fetchScopeSettings, saveScopeSettings } from './api';
 	import {
@@ -101,7 +95,7 @@
 	}
 </script>
 
-<SectionCard title="Your notifications">
+<Card title="Your notifications">
 	{#if loading && !settings}
 		<div class="placeholder">
 			<Skeleton height="2.75rem" />
@@ -130,7 +124,7 @@
 			<Button variant="ghost" size="sm" onclick={load}>Retry</Button>
 		{/if}
 	{/snippet}
-</SectionCard>
+</Card>
 
 <style>
 	.placeholder {
