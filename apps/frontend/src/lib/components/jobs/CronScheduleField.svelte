@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Field, Input, Dropdown } from '$lib/components/ui';
+	import { Dropdown, Field, Input } from '@orchardlabs/ui';
 	import { CRON_PRESETS, describeCron, validateCron } from '$lib/utils/cron';
 
 	let {

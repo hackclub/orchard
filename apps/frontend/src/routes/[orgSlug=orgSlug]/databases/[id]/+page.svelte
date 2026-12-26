@@ -12,7 +12,17 @@
 		sseStatusFor
 	} from '$lib/stores';
 	import type { PageData } from './$types';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import {
+		Alert,
+		Button,
+		Card,
+		ConfirmDialog,
+		Dialog,
+		EmptyState,
+		Skeleton,
+		Switch,
+		Tabs
+	} from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import {
@@ -25,19 +35,7 @@
 		Settings as SettingsIcon,
 		ShieldCheck
 	} from 'lucide-svelte';
-	import {
-		ActionRow,
-		SecretString,
-		Alert,
-		Button,
-		EmptyState,
-		Modal,
-		PageTabs,
-		SectionCard,
-		SettingsRail,
-		Skeleton,
-		Switch
-	} from '$lib/components/ui';
+	import { ActionRow, SecretString, SettingsRail } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import DatabaseProvisioning from '$lib/components/DatabaseProvisioning.svelte';
 	import ResourceLimits from '$lib/components/ResourceLimits.svelte';
@@ -1643,7 +1641,9 @@
 		/>
 
 		<div class="db-tabs-bar">
-			<PageTabs
+			<Tabs
+				variant="pill"
+				class="capsule"
 				label="Database sections"
 				tabs={TABS}
 				value={activeTab}
@@ -1786,7 +1786,7 @@
 					/>
 					<div class="db-stack">
 						{#if settingsSection === 'general'}
-							<SectionCard title="General">
+							<Card title="General">
 								<SettingsList>
 									<ActionRow label="Name" hint={database.name}>
 										<Button size="sm" icon={Pencil} onclick={() => (renameOpen = true)}
@@ -1806,7 +1806,7 @@
 										<span></span>
 									</ActionRow>
 								</SettingsList>
-							</SectionCard>
+							</Card>
 						{:else if settingsSection === 'resources'}
 							{#if database.mode === 'shared'}
 								<EmptyState
@@ -1910,7 +1910,7 @@
 								onUninstallExtension={uninstallExtension}
 							/>
 						{:else if settingsSection === 'network'}
-							<SectionCard title="Public access">
+							<Card title="Public access">
 								<SettingsList>
 									<ActionRow
 										label="Reachable from the internet"
@@ -1939,9 +1939,9 @@
 										/>
 									</div>
 								{/if}
-							</SectionCard>
+							</Card>
 						{:else if settingsSection === 'danger'}
-							<SectionCard title="Danger zone" tone="danger">
+							<Card title="Danger zone" tone="danger">
 								<SettingsList>
 									{#if dbStopped}
 										<ActionRow label="Start this database" hint="Apps reconnect once it is ready.">
@@ -1988,7 +1988,7 @@
 										>
 									</ActionRow>
 								</SettingsList>
-							</SectionCard>
+							</Card>
 						{/if}
 					</div>
 				</section>
@@ -1998,7 +1998,7 @@
 </div>
 
 {#if database}
-	<Modal bind:open={connectOpen} title="Connect to {database.name}" size="md">
+	<Dialog bind:open={connectOpen} title="Connect to {database.name}" size="md">
 		<DatabaseConnect
 			{database}
 			settingsHref={hrefFor('settings', 'network')}
@@ -2006,7 +2006,7 @@
 			onenablepublic={enablePublic}
 			enabling={togglingPublic}
 		/>
-	</Modal>
+	</Dialog>
 	<RenameModal
 		bind:open={renameOpen}
 		title="Rename database"
@@ -2035,7 +2035,7 @@
 	{/if}
 {/if}
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={showDisablePublicModal}
 	title="Turn off public access?"
 	description="Clients connecting over the public address are disconnected. Apps in this project keep working."
@@ -2044,7 +2044,7 @@
 	oncancel={resetPublicSwitch}
 />
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={showStopModal}
 	title="Stop this database?"
 	description="Apps using it will lose their connection until you start it again. Your data stays on disk."
@@ -2053,7 +2053,7 @@
 	oncancel={() => {}}
 />
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={showRestartModal}
 	title="Restart this database?"
 	description="Instances restart one at a time. Expect a brief interruption while connections fail over."
@@ -2063,7 +2063,7 @@
 	oncancel={() => {}}
 />
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={showResetStatsModal}
 	title="Reset query statistics?"
 	description="All recorded query timings and counts start over from zero. This doesn't affect your data or running queries."

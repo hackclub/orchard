@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { Flag } from 'lucide-svelte';
-	import { Button, Field, Input, Modal, ModalIntro } from '$lib/components/ui';
+	import { Button, Dialog, DialogIntro, Field, Input } from '@orchardlabs/ui';
 
 	let {
 		open = $bindable(false),
@@ -32,7 +32,7 @@
 	}
 </script>
 
-<Modal bind:open size="sm" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open size="sm" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -40,7 +40,7 @@
 			submit();
 		}}
 	>
-		<ModalIntro
+		<DialogIntro
 			id="{uid}-title"
 			icon={Flag}
 			tone="accent"
@@ -61,7 +61,7 @@
 		<Button variant="ghost" disabled={saving} onclick={() => (open = false)}>Cancel</Button>
 		<Button variant="primary" loading={saving} onclick={submit}>Take checkpoint</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.form {

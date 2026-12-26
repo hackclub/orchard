@@ -1,5 +1,5 @@
 import { apiFetch } from '$lib/stores';
-import type { DropdownOption } from '$lib/components/ui';
+import type { DropdownOption } from '@orchardlabs/ui';
 import type { Severity } from '$lib/components/ui/severity';
 import type { DatabaseSecurity, DatabaseVersion, DatabaseVersions, MinorUpdate } from './types';
 

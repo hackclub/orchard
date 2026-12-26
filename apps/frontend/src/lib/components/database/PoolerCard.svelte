@@ -1,20 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import {
-		ActionRow,
-		Button,
-		Dropdown,
-		FormActions,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		Skeleton,
-		StatusDot,
-		Stepper,
-		Switch,
-		statusMeta
-	} from '$lib/components/ui';
+	import { Button, Card, Dropdown, Skeleton, StatusDot, Switch, statusMeta } from '@orchardlabs/ui';
+	import { ActionRow, FormActions, SettingRow, SettingsList, Stepper } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { errorMessage } from './recovery';
@@ -125,7 +113,7 @@
 	onMount(load);
 </script>
 
-<SectionCard title="Connection pooler">
+<Card title="Connection pooler">
 	{#if !pooler || !draft}
 		<SettingsList>
 			<div class="skeleton-row">
@@ -223,7 +211,7 @@
 			</div>
 		{/if}
 	{/if}
-</SectionCard>
+</Card>
 
 <style>
 	.address {

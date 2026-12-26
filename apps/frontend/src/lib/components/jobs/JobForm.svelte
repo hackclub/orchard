@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Field, Input, Dropdown } from '$lib/components/ui';
+	import { Dropdown, Field, Input } from '@orchardlabs/ui';
 	import type { JobStepDraft } from '$lib/types/jobs';
 	import CronScheduleField from './CronScheduleField.svelte';
 	import StepList from './StepList.svelte';

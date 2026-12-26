@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { apiFetch, toasts } from '$lib/stores';
-	import { ActionRow, SectionCard, SettingsList, Switch } from '$lib/components/ui';
+	import { Card, Switch } from '@orchardlabs/ui';
+	import { ActionRow, SettingsList } from '$lib/components/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail, DatabaseProtection } from './types';
 
@@ -78,7 +79,7 @@
 	}
 </script>
 
-<SectionCard title="Protection">
+<Card title="Protection">
 	<SettingsList>
 		{#each ROWS as row (row.key)}
 			<ActionRow
@@ -94,4 +95,4 @@
 			</ActionRow>
 		{/each}
 	</SettingsList>
-</SectionCard>
+</Card>

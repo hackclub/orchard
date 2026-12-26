@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Alert, Dropdown, Input } from '$lib/components/ui';
+	import { Alert, Dropdown, Input } from '@orchardlabs/ui';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import type { ParamMeta } from './types';
 

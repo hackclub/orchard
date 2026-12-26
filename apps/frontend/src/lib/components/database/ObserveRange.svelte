@@ -2,15 +2,15 @@
 	import { CalendarRange, ChevronLeft, ChevronRight, Pause, Play, ZoomOut } from 'lucide-svelte';
 	import {
 		Button,
-		ControlGroup,
+		Dialog,
 		Field,
 		Input,
 		Menu,
 		MenuItem,
 		MenuSeparator,
-		Modal,
 		SelectTrigger
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { ControlGroup } from '$lib/components/ui';
 	import { RANGES, type MetricsState } from '$lib/components/deployment/observe/metrics.svelte';
 
 	let { metrics }: { metrics: MetricsState } = $props();
@@ -138,7 +138,7 @@
 	<ControlGroup label="Time range" parts={[rangePart, zoomPart, livePart]} />
 </div>
 
-<Modal bind:open={customOpen} title="Custom range" size="sm">
+<Dialog bind:open={customOpen} title="Custom range" size="sm">
 	<div class="custom">
 		<Field label="From">
 			<Input type="datetime-local" bind:value={customFrom} />
@@ -151,7 +151,7 @@
 		<Button variant="ghost" onclick={() => (customOpen = false)}>Cancel</Button>
 		<Button variant="primary" onclick={applyCustom}>Show range</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.observe-range {

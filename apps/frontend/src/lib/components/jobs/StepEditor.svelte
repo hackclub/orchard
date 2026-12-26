@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ChevronDown } from 'lucide-svelte';
-	import { Field, Input, Dropdown, TabBar } from '$lib/components/ui';
+	import { Dropdown, Field, Input, Tabs } from '@orchardlabs/ui';
 	import { springRotate } from '$lib/utils/motion.svelte';
 	import type { JobStepDraft } from '$lib/types/jobs';
 	import ScriptEditor from './ScriptEditor.svelte';
@@ -31,7 +31,7 @@
 	</Field>
 
 	<div class="job-step-type-switch">
-		<TabBar tabs={typeTabs} bind:value={step.type} />
+		<Tabs variant="toolbar" tabs={typeTabs} bind:value={step.type} />
 	</div>
 
 	{#if step.type === 'script'}

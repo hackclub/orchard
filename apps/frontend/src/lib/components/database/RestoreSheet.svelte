@@ -4,16 +4,15 @@
 	import {
 		Alert,
 		Button,
+		Dialog,
+		DialogIntro,
 		Dropdown,
 		Field,
-		FieldGrid,
 		Input,
-		Modal,
-		ModalIntro,
-		SegmentedControl,
-		Swap
-	} from '$lib/components/ui';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
+		Radio,
+		SegmentedControl
+	} from '@orchardlabs/ui';
+	import { FieldGrid, Swap } from '$lib/components/ui';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { formatWhen } from './BackupFormat';
 	import { checkpointTitle, errorMessage, fromLocalInput, toLocalInput } from './recovery';
@@ -190,7 +189,7 @@
 	}
 </script>
 
-<Modal bind:open size="md" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open size="md" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		class="sheet"
 		onsubmit={(e) => {
@@ -198,7 +197,7 @@
 			submit();
 		}}
 	>
-		<ModalIntro
+		<DialogIntro
 			id="{uid}-title"
 			icon={mode === 'fork' ? Copy : RotateCcw}
 			tone="accent"
@@ -252,7 +251,7 @@
 
 		<div class="group">
 			<span class="label">Where</span>
-			<RadioGroup
+			<Radio
 				label="Where to restore"
 				options={modeOptions}
 				bind:value={() => mode, (v) => (mode = v as Mode)}
@@ -293,7 +292,7 @@
 			{mode === 'fork' ? 'Create copy' : 'Restore'}
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.sheet {
