@@ -153,8 +153,6 @@
     opacity: 0.4;
   }
   .glyph {
-    position: relative;
-    z-index: 1;
     grid-area: 1 / 1;
     width: var(--space-4);
     height: var(--space-4);
