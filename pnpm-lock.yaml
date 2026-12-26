@@ -814,6 +814,13 @@ importers:
       svelte:
         specifier: ^5.0.0
         version: 5.57.0
+    devDependencies:
+      '@orchardlabs/ui':
+        specifier: workspace:*
+        version: link:../ui
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
 
   packages/health:
     devDependencies:

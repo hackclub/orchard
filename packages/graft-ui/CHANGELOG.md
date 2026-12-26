@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/hackclub/orchard/compare/graft-ui/v1.1.1...graft-ui/v1.2.0) (2026-12-26)
+
+
+### Features
+
+* **graft-ui:** re-export the components and tokens of @orchardlabs/ui instead of synced copies; every import path, name and prop stays the same
+
 ## [1.1.1](https://github.com/hackclub/orchard/compare/graft-ui/v1.1.0...graft-ui/v1.1.1) (2026-11-01)
 
 
