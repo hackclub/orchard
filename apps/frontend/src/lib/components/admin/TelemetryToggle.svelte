@@ -1,14 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { telemetry, toasts } from '$lib/stores';
-	import {
-		Badge,
-		Disclosure,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		ToggleRow
-	} from '$lib/components/ui';
+	import { Badge, Card, ToggleRow } from '@orchardlabs/ui';
+	import { Disclosure, SettingRow, SettingsList } from '$lib/components/ui';
 	import { TELEMETRY_SENT, TELEMETRY_NEVER, TELEMETRY_DOCS_URL } from '$lib/telemetry';
 	import TelemetryPayload from '$lib/components/telemetry/TelemetryPayload.svelte';
 
@@ -39,7 +33,7 @@
 </script>
 
 {#if $telemetry}
-	<SectionCard
+	<Card
 		title="Anonymous usage reports"
 		description="A short daily report to the Orchard team about which features are in use and which crashes to fix first."
 	>
@@ -84,7 +78,7 @@
 				{/if}
 			</Disclosure>
 		</div>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

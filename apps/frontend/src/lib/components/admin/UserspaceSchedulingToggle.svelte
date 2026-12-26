@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, SectionCard, Skeleton, Swap, ToggleRow } from '$lib/components/ui';
+	import { Alert, Button, Card, Skeleton, ToggleRow } from '@orchardlabs/ui';
+	import { Swap } from '$lib/components/ui';
 
 	interface Setting {
 		enabled: boolean;
@@ -55,7 +56,7 @@
 	onMount(load);
 </script>
 
-<SectionCard title="Userspace scheduling">
+<Card title="Userspace scheduling">
 	<Swap key={loading ? 'loading' : setting ? 'setting' : 'error'}>
 		{#if loading}
 			<Skeleton height="2.5rem" />
@@ -80,4 +81,4 @@
 			/>
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>

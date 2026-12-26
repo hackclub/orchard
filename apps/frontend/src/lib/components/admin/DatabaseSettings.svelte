@@ -2,16 +2,8 @@
 	import { onMount } from 'svelte';
 	import { Play } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import {
-		Badge,
-		Button,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		StatusBadge,
-		ToggleRow,
-		statusMeta
-	} from '$lib/components/ui';
+	import { Badge, Button, Card, StatusBadge, statusMeta, ToggleRow } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 
 	type Key = 'ddlCheckpoints' | 'restoreDrills' | 'pluginMigration' | 'poolerByDefault';
 
@@ -130,7 +122,7 @@
 </script>
 
 {#if state}
-	<SectionCard title="Databases">
+	<Card title="Databases">
 		<SettingsList>
 			{#each ROWS as row (row.key)}
 				{@const t = state[row.key]}
@@ -165,5 +157,5 @@
 				{/if}
 			{/each}
 		</SettingsList>
-	</SectionCard>
+	</Card>
 {/if}

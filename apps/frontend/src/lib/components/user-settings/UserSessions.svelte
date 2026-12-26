@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { LogOut, Monitor, Smartphone } from 'lucide-svelte';
-	import { Alert, Badge, Button, List, ListRow, SectionCard, ToneTile } from '$lib/components/ui';
+	import { Alert, Badge, Button, Card } from '@orchardlabs/ui';
+	import { List, ListRow, ToneTile } from '$lib/components/ui';
 	import DataPane from '$lib/components/ui/DataPane.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 
@@ -69,7 +70,7 @@
 	}
 </script>
 
-<SectionCard title="Devices">
+<Card title="Devices">
 	{#snippet actions()}
 		{#if !sessionsLoading && sessions.length > 1}
 			<Button size="sm" icon={LogOut} onclick={onShowRevokeAll}>Sign out others</Button>
@@ -130,7 +131,7 @@
 			{/snippet}
 		</DataPane>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.body {

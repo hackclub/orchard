@@ -2,25 +2,27 @@
 	import { onMount } from 'svelte';
 	import { ChevronDown, ExternalLink, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-svelte';
 	import {
-		ActionRow,
 		Alert,
 		Badge,
 		Button,
-		Chip,
+		Card,
 		EmptyState,
+		Progress,
+		Skeleton,
+		StatusBadge,
+		statusMeta,
+		Table
+	} from '@orchardlabs/ui';
+	import {
+		ActionRow,
+		Chip,
 		List,
 		ListRow,
-		SectionCard,
 		SettingRow,
 		SettingsList,
-		Skeleton,
 		Stack,
-		StatusBadge,
-		Swap,
-		Table,
-		statusMeta
+		Swap
 	} from '$lib/components/ui';
-	import Progress from '$lib/components/ui/Progress.svelte';
 	import Snippet from '$lib/components/ui/Snippet.svelte';
 	import { apiFetch } from '$lib/stores';
 	import { springCollapse, springRotate } from '$lib/utils/motion.svelte';
@@ -306,18 +308,18 @@
 			</Stack>
 		{:else}
 			<Stack>
-				<SectionCard title="Trust policy" description={TRUST_COPY[trust]}>
+				<Card title="Trust policy" description={TRUST_COPY[trust]}>
 					{#snippet actions()}
 						<Badge tone={trust === 'any' ? 'warning' : trust === 'taps' ? 'info' : 'neutral'}>
 							{TRUST_BADGE[trust]}
 						</Badge>
 					{/snippet}
-				</SectionCard>
+				</Card>
 
 				{#if overview.database}
 					{@const db = overview.database}
 					{#if db.level === 'ok'}
-						<SectionCard
+						<Card
 							title="Database connections"
 							description="{db.summary} {db.inUse} are open right now."
 						>
@@ -329,7 +331,7 @@
 								label="Database connections at peak"
 								labelHidden
 							/>
-						</SectionCard>
+						</Card>
 					{:else}
 						<Alert
 							tone={db.level === 'over' ? 'error' : 'warning'}
@@ -345,16 +347,16 @@
 				{/if}
 
 				{#if overview.grafts.length === 0}
-					<SectionCard>
+					<Card size="md">
 						<EmptyState
 							title="No grafts installed"
 							description="Grafts add pages, APIs and integrations. Pick one from the Extension Marketplace, then install it on your Orchard server."
 						>
 							<Snippet command="orchardctl graft add <id> --apply" />
 						</EmptyState>
-					</SectionCard>
+					</Card>
 				{:else}
-					<SectionCard
+					<Card
 						title="Installed"
 						description="{overview.grafts.length} {overview.grafts.length === 1
 							? 'graft'
@@ -429,6 +431,7 @@
 														to anyone
 													</p>
 													<Table
+														columnMin="0"
 														dense
 														inset={false}
 														label="{g.name} routes"
@@ -456,11 +459,11 @@
 								</div>
 							{/each}
 						</List>
-					</SectionCard>
+					</Card>
 				{/if}
 
 				{#if overview.taps?.length}
-					<SectionCard
+					<Card
 						title="Taps"
 						description="Graft catalogues you added with orchardctl graft tap add. Orchard hasn't checked them. Grafts from a tap must be signed with its key{trust ===
 							'taps' || trust === 'any'
@@ -476,7 +479,7 @@
 								</ListRow>
 							{/each}
 						</List>
-					</SectionCard>
+					</Card>
 				{/if}
 			</Stack>
 		{/if}

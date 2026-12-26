@@ -11,23 +11,20 @@
 		X
 	} from 'lucide-svelte';
 	import {
-		Avatar,
-		ItemLabel,
 		Badge,
 		Button,
+		Card,
 		Dropdown,
 		Field,
 		Input,
-		List,
-		ListRow,
-		PopoverPanel,
-		SearchField,
-		SectionCard,
+		Popover,
 		SegmentedControl,
-		Table
-	} from '$lib/components/ui';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
-	import type { TableColumn, TableSort } from '$lib/components/ui/Table.svelte';
+		Table,
+		type TableColumn,
+		type TableSort,
+		Tooltip
+	} from '@orchardlabs/ui';
+	import { Avatar, ItemLabel, List, ListRow, SearchField } from '$lib/components/ui';
 	import { apiFetch, toasts, user } from '$lib/stores';
 
 	type MemberRole = 'owner' | 'admin' | 'security_manager' | 'member' | 'guest';
@@ -289,7 +286,7 @@
 	const hasAccessColumn = $derived(members.some((m) => m.role === 'member' || m.role === 'guest'));
 </script>
 
-<SectionCard title="Members" flush>
+<Card title="Members" flush>
 	{#snippet actions()}
 		<div class="filters">
 			<SegmentedControl
@@ -304,7 +301,7 @@
 			<SearchField size="sm" placeholder="Search members" bind:value={search} />
 		</div>
 		{#if canInvite}
-			<PopoverPanel placement="bottom-end">
+			<Popover placement="bottom-end">
 				{#snippet trigger(attrs)}
 					<Button {...attrs} size="sm" shape="capsule" icon={UserPlus}>Invite</Button>
 				{/snippet}
@@ -348,11 +345,12 @@
 						</div>
 					</form>
 				{/snippet}
-			</PopoverPanel>
+			</Popover>
 		{/if}
 	{/snippet}
 
 	<Table
+		columnMin="0"
 		columns={memberColumns}
 		rows={visibleMembers}
 		rowKey={(m) => m.user.id}
@@ -381,7 +379,7 @@
 					</Tooltip>
 				{:else if projects.length > 0}
 					<span class="pull">
-						<PopoverPanel placement="bottom-start">
+						<Popover placement="bottom-start">
 							{#snippet trigger(attrs, open)}
 								<Button
 									{...attrs}
@@ -429,7 +427,7 @@
 									</List>
 								</div>
 							{/snippet}
-						</PopoverPanel>
+						</Popover>
 					</span>
 				{:else if memberRole(member) === 'security_manager'}
 					<Tooltip text="Security managers can see every project">
@@ -495,11 +493,12 @@
 			{/if}
 		{/snippet}
 	</Table>
-</SectionCard>
+</Card>
 
 {#if canInvite && invitations.length > 0}
-	<SectionCard title="Pending invitations" flush>
+	<Card title="Pending invitations" flush>
 		<Table
+			columnMin="0"
 			columns={inviteColumns}
 			rows={invitations}
 			rowKey={(inv) => inv.id}
@@ -544,7 +543,7 @@
 				{/if}
 			{/snippet}
 		</Table>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

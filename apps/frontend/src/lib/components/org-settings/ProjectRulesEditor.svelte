@@ -1,14 +1,7 @@
 <script lang="ts">
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import {
-		Alert,
-		Button,
-		FormActions,
-		Input,
-		SectionCard,
-		Select,
-		Skeleton
-	} from '$lib/components/ui';
+	import { Alert, Button, Card, Input, Select, Skeleton } from '@orchardlabs/ui';
+	import { FormActions } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 
 	interface ProjectChoice {
@@ -126,7 +119,7 @@
 	}
 </script>
 
-<SectionCard
+<Card
 	title="Project access"
 	description="Give people in a {providerName} group a role on a project. It only applies to people who are already in the project's organization, and never changes access someone was given by hand."
 >
@@ -217,7 +210,7 @@
 			</div>
 		{/if}
 	{/if}
-</SectionCard>
+</Card>
 
 <style>
 	.rules {

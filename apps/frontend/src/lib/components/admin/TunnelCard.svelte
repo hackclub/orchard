@@ -1,19 +1,6 @@
 <script lang="ts">
-	import {
-		Alert,
-		Button,
-		Field,
-		FieldGrid,
-		FormActions,
-		Input,
-		List,
-		ListRow,
-		SecretInput,
-		SectionCard,
-		Stack,
-		StatusBadge,
-		statusMeta
-	} from '$lib/components/ui';
+	import { Alert, Button, Card, Field, Input, StatusBadge, statusMeta } from '@orchardlabs/ui';
+	import { FieldGrid, FormActions, List, ListRow, SecretInput, Stack } from '$lib/components/ui';
 
 	export interface TunnelRoute {
 		role: string;
@@ -78,7 +65,7 @@
 	<StatusBadge meta={statusMeta('success', `Connected to ${state?.tunnelName ?? 'this tunnel'}`)} />
 {/snippet}
 
-<SectionCard
+<Card
 	title="Cloudflare"
 	description="Used by Cloudflare Tunnel and edge protection."
 	actions={connected ? headerActions : undefined}
@@ -162,7 +149,7 @@
 			{/if}
 		{/if}
 	</Stack>
-</SectionCard>
+</Card>
 
 <style>
 	.routes {

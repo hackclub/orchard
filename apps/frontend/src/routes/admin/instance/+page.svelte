@@ -5,19 +5,21 @@
 	import {
 		Alert,
 		Button,
-		Disclosure,
+		Card,
 		Dropdown,
 		Field,
+		Input,
+		Skeleton,
+		ToggleRow
+	} from '@orchardlabs/ui';
+	import {
+		Disclosure,
 		FieldGrid,
 		FormActions,
-		Input,
 		SecretInput,
-		SectionCard,
 		SettingsList,
-		Skeleton,
 		Stack,
-		Swap,
-		ToggleRow
+		Swap
 	} from '$lib/components/ui';
 	import { presence } from '$lib/utils/transitions';
 	import McpToggle from '$lib/components/admin/McpToggle.svelte';
@@ -440,7 +442,7 @@
 				{@const allLocked = section.lockedFields.length === Object.keys(meta.fields).length}
 				{@const names = namesIn(section, meta)}
 				<div id={section.id}>
-					<SectionCard title={meta.title} description={meta.description}>
+					<Card size="md" title={meta.title} description={meta.description}>
 						<div class="form">
 							{#if section.id === 'storage' && !allLocked}
 								{#if $instanceFeatures.storage.backups === 'local'}
@@ -527,7 +529,7 @@
 								</FormActions>
 							{/if}
 						</div>
-					</SectionCard>
+					</Card>
 				</div>
 			{/each}
 

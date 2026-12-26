@@ -8,7 +8,7 @@
 	import { env } from '$env/dynamic/public';
 	import AuditLogList from '$lib/components/AuditLogList.svelte';
 	import RegistryCredentials from '$lib/components/project/RegistryCredentials.svelte';
-	import { Alert, SectionCard, Skeleton } from '$lib/components/ui';
+	import { Alert, Card, Skeleton } from '@orchardlabs/ui';
 	import SettingsShell from '$lib/components/patterns/SettingsShell.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import LeaveOrganizationButton from '$lib/components/org-settings/LeaveOrganizationButton.svelte';
@@ -1110,12 +1110,12 @@
 				emailFailed={inviteEmailFailed}
 			/>
 			{#if currentUserRole && currentUserRole !== 'owner' && organization}
-				<SectionCard
+				<Card
 					title="Leave organization"
 					description="You lose access to its projects. Your account and your other organizations stay as they are."
 				>
 					<LeaveOrganizationButton {organization} />
-				</SectionCard>
+				</Card>
 			{/if}
 		{/if}
 		{#if activeTab === 'registries' && canEditOrg}

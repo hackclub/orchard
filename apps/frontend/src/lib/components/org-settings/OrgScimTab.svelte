@@ -1,18 +1,13 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
+	import { Button, Card, Dialog, Field, Input, Skeleton } from '@orchardlabs/ui';
 	import {
-		Button,
-		Field,
-		Input,
 		List,
 		ListRow,
-		Modal,
 		ModalIntro,
-		SectionCard,
 		SettingRow,
 		SettingsList,
-		Skeleton,
 		ToneTile
 	} from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
@@ -98,11 +93,11 @@
 </script>
 
 {#if !isOwner}
-	<SectionCard title="SCIM provisioning">
+	<Card title="SCIM provisioning">
 		<p class="quiet">Only the organization owner can manage SCIM provisioning.</p>
-	</SectionCard>
+	</Card>
 {:else}
-	<SectionCard title="SCIM provisioning" {description}>
+	<Card title="SCIM provisioning" {description}>
 		<SettingsList>
 			<SettingRow
 				label="Endpoint"
@@ -118,9 +113,9 @@
 				{/if}
 			</SettingRow>
 		</SettingsList>
-	</SectionCard>
+	</Card>
 
-	<SectionCard title="Tokens">
+	<Card title="Tokens">
 		{#snippet actions()}
 			<Button size="sm" shape="capsule" icon={Plus} onclick={openCreate}>New token</Button>
 		{/snippet}
@@ -151,9 +146,9 @@
 				{/each}
 			</List>
 		{/if}
-	</SectionCard>
+	</Card>
 
-	<Modal
+	<Dialog
 		bind:open={() => sheetOpen, (v) => !v && close()}
 		size={scimCreatedToken ? 'md' : 'sm'}
 		closable={false}
@@ -216,7 +211,7 @@
 				</Button>
 			{/if}
 		{/snippet}
-	</Modal>
+	</Dialog>
 {/if}
 
 <style>

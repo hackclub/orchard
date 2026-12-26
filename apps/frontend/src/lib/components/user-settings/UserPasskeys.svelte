@@ -1,20 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { Fingerprint, Pencil, Plus, Trash2 } from 'lucide-svelte';
-	import {
-		Alert,
-		Button,
-		Field,
-		Input,
-		List,
-		ListRow,
-		Modal,
-		ModalIntro,
-		SecretInput,
-		SectionCard,
-		Skeleton,
-		ToneTile
-	} from '$lib/components/ui';
+	import { Alert, Button, Card, Dialog, Field, Input, Skeleton } from '@orchardlabs/ui';
+	import { List, ListRow, ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 
@@ -89,7 +77,7 @@
 	}
 </script>
 
-<SectionCard title="Passkeys" description="Sign in with Touch ID, Face ID or Windows Hello.">
+<Card title="Passkeys" description="Sign in with Touch ID, Face ID or Windows Hello.">
 	{#snippet actions()}
 		<Button size="sm" icon={Plus} onclick={() => (showAddPasskey = true)}>Add passkey</Button>
 	{/snippet}
@@ -143,9 +131,9 @@
 			</List>
 		{/if}
 	</div>
-</SectionCard>
+</Card>
 
-<Modal
+<Dialog
 	bind:open={showAddPasskey}
 	size="sm"
 	closable={false}
@@ -198,7 +186,7 @@
 			>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>
 
 <RenameModal
 	bind:open={() => editingPasskeyId !== null, (open) => !open && onCancelRenaming()}

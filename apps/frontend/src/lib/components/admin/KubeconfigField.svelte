@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Upload } from 'lucide-svelte';
-	import { Button, Field, Textarea } from '$lib/components/ui';
+	import { Button, Field, Textarea } from '@orchardlabs/ui';
 
 	let {
 		value = $bindable(''),

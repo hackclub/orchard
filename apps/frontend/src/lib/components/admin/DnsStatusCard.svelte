@@ -3,18 +3,14 @@
 	import {
 		Alert,
 		Button,
+		Card,
 		EmptyState,
-		List,
-		ListRow,
-		RelativeTime,
-		SectionCard,
 		Skeleton,
-		Stack,
 		StatusBadge,
-		Swap,
+		type StatusKind,
 		statusMeta
-	} from '$lib/components/ui';
-	import type { StatusKind } from '$lib/components/ui/status';
+	} from '@orchardlabs/ui';
+	import { List, ListRow, RelativeTime, Stack, Swap } from '$lib/components/ui';
 
 	export interface DnsRow {
 		role: string;
@@ -75,7 +71,7 @@
 	</Button>
 {/snippet}
 
-<SectionCard
+<Card
 	title="DNS"
 	description="Every hostname must point to the same place as the dashboard, or it can't get a certificate."
 	actions={stage === 'ready' ? headerActions : undefined}
@@ -130,7 +126,7 @@
 			</div>
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>
 
 <style>
 	.checked {

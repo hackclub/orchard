@@ -1,15 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import {
-		Alert,
-		Field,
-		FieldGrid,
-		FormActions,
-		Button,
-		Input,
-		SectionCard
-	} from '$lib/components/ui';
+	import { Alert, Button, Card, Field, Input } from '@orchardlabs/ui';
+	import { FieldGrid, FormActions } from '$lib/components/ui';
 
 	const MIB = 1024 ** 2;
 
@@ -126,7 +119,7 @@
 </script>
 
 {#if state}
-	<SectionCard
+	<Card
 		title="New organization limits"
 		description="The limits a new organization starts with. Blank means no limit."
 	>
@@ -165,7 +158,7 @@
 				<Button variant="primary" loading={saving} disabled={!dirty} onclick={save}>Save</Button>
 			</FormActions>
 		</div>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

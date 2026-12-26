@@ -3,19 +3,16 @@
 	import { BellRing, Pause, Play, Plus, Trash2 } from 'lucide-svelte';
 	import {
 		Button,
+		Card,
+		Dialog,
 		Dropdown,
-		Input,
 		Field,
-		List,
-		ListRow,
-		Modal,
-		ModalIntro,
-		SectionCard,
+		Input,
 		Skeleton,
 		StatusBadge,
-		ToneTile,
 		statusMeta
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { List, ListRow, ModalIntro, ToneTile } from '$lib/components/ui';
 	import { stateEcho } from '$lib/utils/motion.svelte';
 	import { toasts } from '$lib/stores';
 	import type { NotificationScopeType } from './types';
@@ -179,7 +176,7 @@
 	const formId = $props.id();
 </script>
 
-<SectionCard title="Alerts">
+<Card title="Alerts">
 	{#snippet actions()}
 		{#if canEdit}
 			<Button size="sm" icon={Plus} onclick={openCreate} disabled={loading}>Add alert</Button>
@@ -256,9 +253,9 @@
 			{/each}
 		</List>
 	{/if}
-</SectionCard>
+</Card>
 
-<Modal bind:open={formOpen} size="md" labelledby="{formId}-title">
+<Dialog bind:open={formOpen} size="md" labelledby="{formId}-title">
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -309,7 +306,7 @@
 			>Add alert</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.loading,

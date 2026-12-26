@@ -1,21 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import {
-		Alert,
-		Badge,
-		Button,
-		FormActions,
-		Input,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		Skeleton,
-		Stack,
-		Swap,
-		Switch,
-		ToggleRow
-	} from '$lib/components/ui';
+	import { Alert, Badge, Button, Card, Input, Skeleton, Switch, ToggleRow } from '@orchardlabs/ui';
+	import { FormActions, SettingRow, SettingsList, Stack, Swap } from '$lib/components/ui';
 
 	type LimitValue = number | 'off';
 
@@ -323,7 +310,7 @@
 	{#if state}
 		<Stack>
 			{#each GROUPS as group (group.id)}
-				<SectionCard title={group.title} description={group.description}>
+				<Card size="md" title={group.title} description={group.description}>
 					<div class="body">
 						<SettingsList>
 							{#each group.names as name (name)}
@@ -368,7 +355,7 @@
 							</FormActions>
 						{/if}
 					</div>
-				</SectionCard>
+				</Card>
 			{/each}
 		</Stack>
 	{:else if loadError}

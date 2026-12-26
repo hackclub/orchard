@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import { Alert, Button, FormActions, Input, SectionCard, Skeleton } from '$lib/components/ui';
+	import { Alert, Button, Card, Input, Skeleton } from '@orchardlabs/ui';
+	import { FormActions } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 
 	const ROLE = 'security_manager';
@@ -74,7 +75,7 @@
 	}
 </script>
 
-<SectionCard
+<Card
 	title="Security managers"
 	description="Members in these {providerName} groups become security managers when they sign in. Removing a group takes the role away and signs those people out."
 >
@@ -146,7 +147,7 @@
 			</div>
 		{/if}
 	{/if}
-</SectionCard>
+</Card>
 
 <style>
 	.rules {

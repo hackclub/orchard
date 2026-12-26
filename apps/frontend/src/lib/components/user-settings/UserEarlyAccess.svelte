@@ -1,14 +1,8 @@
 <script lang="ts">
 	import { ArrowUpRight } from 'lucide-svelte';
 	import type { EarlyAccessFeature } from '$lib/posthog';
-	import {
-		Button,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		Skeleton,
-		Switch
-	} from '$lib/components/ui';
+	import { Button, Card, Skeleton, Switch } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 
 	let {
 		earlyAccessFeatures,
@@ -31,7 +25,7 @@
 	}
 </script>
 
-<SectionCard title="Early access" description="Features still in development. Expect rough edges.">
+<Card title="Early access" description="Features still in development. Expect rough edges.">
 	{#if earlyAccessLoading}
 		<div class="placeholder">
 			<Skeleton height="2.5rem" />
@@ -68,7 +62,7 @@
 			{/each}
 		</SettingsList>
 	{/if}
-</SectionCard>
+</Card>
 
 <style>
 	.placeholder {

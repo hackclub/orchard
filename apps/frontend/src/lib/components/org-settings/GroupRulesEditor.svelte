@@ -1,17 +1,7 @@
 <script lang="ts">
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import {
-		Alert,
-		Button,
-		FormActions,
-		Input,
-		SectionCard,
-		SettingRow,
-		SettingsList,
-		Select,
-		Skeleton,
-		Textarea
-	} from '$lib/components/ui';
+	import { Alert, Button, Card, Input, Select, Skeleton, Textarea } from '@orchardlabs/ui';
+	import { FormActions, SettingRow, SettingsList } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		ROLE_OPTIONS,
@@ -154,7 +144,7 @@
 	}
 </script>
 
-<SectionCard
+<Card
 	title="Group rules"
 	description="Map groups from {providerName} to a role. Matching is exact and case sensitive, and the highest role wins."
 >
@@ -275,10 +265,10 @@
 			</div>
 		{/if}
 	{/if}
-</SectionCard>
+</Card>
 
 {#if !loading && !loadError}
-	<SectionCard
+	<Card
 		title="Try a sign-in"
 		description="Paste the groups a person has, one per line, and see what the saved rules do."
 	>
@@ -315,7 +305,7 @@
 				</Alert>
 			</div>
 		{/if}
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

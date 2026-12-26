@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Field, Select } from '$lib/components/ui';
+	import { Field, Select } from '@orchardlabs/ui';
 	import { user } from '$lib/stores';
 
 	let { value = $bindable(''), id }: { value?: string; id: string } = $props();

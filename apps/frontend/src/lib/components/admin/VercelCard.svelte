@@ -1,17 +1,6 @@
 <script lang="ts">
-	import {
-		Alert,
-		Button,
-		Field,
-		FieldGrid,
-		FormActions,
-		Input,
-		SecretInput,
-		SectionCard,
-		Stack,
-		StatusBadge,
-		statusMeta
-	} from '$lib/components/ui';
+	import { Alert, Button, Card, Field, Input, StatusBadge, statusMeta } from '@orchardlabs/ui';
+	import { FieldGrid, FormActions, SecretInput, Stack } from '$lib/components/ui';
 	import type { TunnelSection } from './TunnelCard.svelte';
 
 	let {
@@ -41,7 +30,7 @@
 	<StatusBadge meta={statusMeta('success', 'Connected')} />
 {/snippet}
 
-<SectionCard title="Vercel" actions={connected ? headerBadge : undefined}>
+<Card title="Vercel" actions={connected ? headerBadge : undefined}>
 	{#if section}
 		{#if allLocked}
 			<Alert tone="info" title="Set by the environment">
@@ -75,4 +64,4 @@
 			</Stack>
 		{/if}
 	{/if}
-</SectionCard>
+</Card>

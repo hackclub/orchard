@@ -6,19 +6,15 @@
 	import { ChevronRight, RefreshCw } from 'lucide-svelte';
 	import {
 		Alert,
-		Avatar,
 		Button,
 		Card,
 		EmptyState,
-		ItemLabel,
-		SectionCard,
+		Metric,
 		Skeleton,
-		Stack,
-		Swap,
-		Table
-	} from '$lib/components/ui';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
+		Table,
+		type TableColumn
+	} from '@orchardlabs/ui';
+	import { Avatar, ItemLabel, Stack, Swap } from '$lib/components/ui';
 
 	interface UsageRow {
 		organization: { id: string; name: string; slug: string; avatarUrl: string | null };
@@ -117,11 +113,11 @@
 			{/snippet}
 		</Alert>
 	{:else if stage === 'empty'}
-		<SectionCard flush>
+		<Card flush>
 			<EmptyState title="No workloads running yet">
 				<Button variant="secondary" icon={RefreshCw} onclick={load}>Refresh</Button>
 			</EmptyState>
-		</SectionCard>
+		</Card>
 	{:else}
 		<Stack gap="md">
 			<div class="metrics">
@@ -135,6 +131,7 @@
 			</div>
 
 			<Table
+				columnMin="0"
 				columns={COLUMNS}
 				rows={tableRows}
 				rowKey={(row) => row.key}

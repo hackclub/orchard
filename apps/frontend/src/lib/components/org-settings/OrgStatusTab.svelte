@@ -3,19 +3,21 @@
 	import {
 		Badge,
 		Button,
+		Card,
+		Dialog,
 		Dropdown,
 		Field,
-		FieldGrid,
 		Input,
+		Skeleton,
+		ToggleRow
+	} from '@orchardlabs/ui';
+	import {
+		FieldGrid,
 		List,
 		ListRow,
-		Modal,
 		RowList,
-		SectionCard,
 		SettingsList,
-		Skeleton,
 		Stack,
-		ToggleRow,
 		ToneTile
 	} from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -226,7 +228,7 @@
 	}
 </script>
 
-<SectionCard title="Status pages">
+<Card title="Status pages">
 	{#snippet actions()}
 		{#if isOwner}
 			<Button size="sm" icon={Plus} onclick={startCreate} disabled={loading}>New page</Button>
@@ -280,10 +282,10 @@
 			{/each}
 		</List>
 	{/if}
-</SectionCard>
+</Card>
 
 {#if isOwner}
-	<Modal bind:open={creating} size="lg" title={editing ? 'Edit status page' : 'New status page'}>
+	<Dialog bind:open={creating} size="lg" title={editing ? 'Edit status page' : 'New status page'}>
 		<form
 			id={formId}
 			onsubmit={(e) => {
@@ -402,7 +404,7 @@
 				{editing ? 'Save' : 'Create page'}
 			</Button>
 		{/snippet}
-	</Modal>
+	</Dialog>
 {/if}
 
 <ConfirmModal

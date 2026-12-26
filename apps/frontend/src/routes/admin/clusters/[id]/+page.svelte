@@ -16,25 +16,27 @@
 		Alert,
 		Badge,
 		Button,
-		Disclosure,
+		Card,
+		clusterStatus,
+		Dialog,
 		Dropdown,
 		EmptyState,
-		FormActions,
 		Input,
 		Menu,
 		MenuItem,
 		MenuSeparator,
-		Modal,
+		Skeleton,
+		StatusBadge
+	} from '@orchardlabs/ui';
+	import {
+		Disclosure,
+		FormActions,
 		RelativeTime,
-		SectionCard,
 		SettingRow,
 		SettingsList,
-		Skeleton,
 		Stack,
-		StatusBadge,
 		Swap,
-		TagInput,
-		clusterStatus
+		TagInput
 	} from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import Snippet from '$lib/components/ui/Snippet.svelte';
@@ -356,12 +358,12 @@
 			<Skeleton height="14rem" />
 		</Stack>
 	{:else if view === 'missing'}
-		<SectionCard>
+		<Card size="md">
 			<EmptyState title="No cluster called {id}">
 				{#snippet icon()}<Server size={20} />{/snippet}
 				<Button href="/admin/clusters">All clusters</Button>
 			</EmptyState>
-		</SectionCard>
+		</Card>
 	{:else if view === 'error'}
 		<Alert tone="error" title="Couldn't load the cluster">
 			{loadError}
@@ -372,7 +374,7 @@
 	{:else if cluster}
 		{@const c = cluster}
 		<Stack gap="lg">
-			<SectionCard title={c.name}>
+			<Card size="md" title={c.name}>
 				{#snippet actions()}
 					<Button
 						size="sm"
@@ -444,11 +446,11 @@
 						</Disclosure>
 					{/if}
 				</div>
-			</SectionCard>
+			</Card>
 
 			{#each SETTING_GROUPS as group (group.id)}
 				{@const dirty = groupDirty(group, draft, saved)}
-				<SectionCard title={group.title}>
+				<Card size="md" title={group.title}>
 					<div class="group">
 						<SettingsList label={group.title}>
 							{#each group.fields as field (field.key)}
@@ -476,7 +478,7 @@
 							</FormActions>
 						{/if}
 					</div>
-				</SectionCard>
+				</Card>
 			{/each}
 		</Stack>
 	{/if}
@@ -491,7 +493,7 @@
 	onSave={rename}
 />
 
-<Modal bind:open={kubeconfigOpen} title="Replace kubeconfig" size="lg">
+<Dialog bind:open={kubeconfigOpen} title="Replace kubeconfig" size="lg">
 	<div class="form">
 		<KubeconfigField id="replace-kubeconfig" bind:value={kubeconfig} error={!!replaceFailure} />
 		{#if replaceFailure}
@@ -511,7 +513,7 @@
 			Replace
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <ConfirmModal
 	bind:open={deleteOpen}

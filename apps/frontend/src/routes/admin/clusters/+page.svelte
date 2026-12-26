@@ -7,20 +7,17 @@
 		Alert,
 		Badge,
 		Button,
-		ItemLabel,
+		Card,
+		clusterStatus,
 		Menu,
 		MenuItem,
 		MenuSeparator,
-		RelativeTime,
-		SectionCard,
 		Skeleton,
-		Stack,
 		StatusBadge,
-		Swap,
 		Table,
-		clusterStatus
-	} from '$lib/components/ui';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
+		type TableColumn
+	} from '@orchardlabs/ui';
+	import { ItemLabel, RelativeTime, Stack, Swap } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import ConnectClusterModal from '$lib/components/admin/ConnectClusterModal.svelte';
 	import {
@@ -158,7 +155,7 @@
 	onMount(load);
 </script>
 
-<SectionCard title="Clusters" description={summary} flush>
+<Card title="Clusters" description={summary} flush>
 	{#snippet actions()}
 		{#if view === 'rows'}
 			<Button variant="primary" size="sm" icon={Plus} onclick={() => (connectOpen = true)}>
@@ -186,6 +183,7 @@
 			</div>
 		{:else}
 			<Table
+				columnMin="0"
 				columns={COLUMNS}
 				rows={clusters}
 				rowKey={(c) => c.id}
@@ -251,7 +249,7 @@
 			</Table>
 		{/if}
 	</Swap>
-</SectionCard>
+</Card>
 
 <ConnectClusterModal
 	bind:open={connectOpen}

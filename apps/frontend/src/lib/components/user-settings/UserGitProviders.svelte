@@ -2,21 +2,16 @@
 	import { Ellipsis, GitBranch, KeyRound, Link, Plus, Trash2 } from 'lucide-svelte';
 	import {
 		Button,
+		Card,
+		Dialog,
 		Dropdown,
 		Field,
-		FieldGrid,
 		Input,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
-		MenuSeparator,
-		Modal,
-		ModalIntro,
-		SecretInput,
-		SectionCard,
-		ToneTile
-	} from '$lib/components/ui';
+		MenuSeparator
+	} from '@orchardlabs/ui';
+	import { FieldGrid, List, ListRow, ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
 	import GitHostMark, { gitHostOf } from '$lib/components/ui/GitHostMark.svelte';
 	import { toasts } from '$lib/stores';
 	import { env } from '$env/dynamic/public';
@@ -175,7 +170,7 @@
 	<GitHostMark host={gitHostOf(kind)} />
 {/snippet}
 
-<SectionCard
+<Card
 	title="Git providers"
 	description="Deploy from GitLab, Gitea, Codeberg, Bitbucket or any git host"
 >
@@ -238,9 +233,9 @@
 			{/each}
 		</List>
 	{/if}
-</SectionCard>
+</Card>
 
-<Modal bind:open={formOpen} size="md" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open={formOpen} size="md" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		id="{uid}-form"
 		class="form"
@@ -293,7 +288,7 @@
 			>Connect</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.form {

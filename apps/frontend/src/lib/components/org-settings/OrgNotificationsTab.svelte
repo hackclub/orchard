@@ -13,26 +13,21 @@
 	import {
 		Badge,
 		Button,
+		Card,
+		Dialog,
 		Field,
 		Input,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
 		MenuSeparator,
-		Modal,
-		ModalIntro,
-		SecretString,
-		SectionCard,
+		Radio,
 		Skeleton,
-		Stack,
 		StatusBadge,
 		StatusDot,
-		ToneTile,
+		type StatusKind,
 		statusMeta
-	} from '$lib/components/ui';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
-	import type { StatusKind } from '$lib/components/ui/status';
+	} from '@orchardlabs/ui';
+	import { List, ListRow, ModalIntro, SecretString, Stack, ToneTile } from '$lib/components/ui';
 	import {
 		CHANNEL_TYPE_META,
 		NotificationRules,
@@ -311,7 +306,7 @@
 	{/if}
 {/snippet}
 
-<SectionCard
+<Card
 	title="Notifications"
 	description={channels.length > 0 ? 'Rules decide what each destination receives.' : undefined}
 	actions={add}
@@ -323,7 +318,7 @@
 {/if}
 
 {#if canEditOrg}
-	<Modal bind:open={formOpen} title={editingId ? 'Edit destination' : 'Add destination'}>
+	<Dialog bind:open={formOpen} title={editingId ? 'Edit destination' : 'Add destination'}>
 		<form
 			id={formId}
 			onsubmit={(e) => {
@@ -333,7 +328,7 @@
 		>
 			<Stack>
 				<Field label="Send to">
-					<RadioGroup
+					<Radio
 						label="Destination type"
 						variant="cards"
 						columns={2}
@@ -402,10 +397,10 @@
 				{editingId ? 'Save destination' : 'Add destination'}
 			</Button>
 		{/snippet}
-	</Modal>
+	</Dialog>
 {/if}
 
-<Modal
+<Dialog
 	bind:open={
 		() => !!createdSecret,
 		(v) => {
@@ -441,7 +436,7 @@
 	{#snippet footer()}
 		<Button variant="primary" shape="capsule" onclick={onDismissSecret}>Done</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.placeholder {

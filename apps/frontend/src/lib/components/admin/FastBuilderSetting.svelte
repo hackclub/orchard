@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import { Alert, Badge, Button, SectionCard } from '$lib/components/ui';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
+	import { Alert, Badge, Button, Card, Radio } from '@orchardlabs/ui';
 
 	type Routing = 'all' | 'per_app' | 'off' | 'flag';
 
@@ -102,7 +101,7 @@
 </script>
 
 {#if state}
-	<SectionCard title="Fast builder" description="Choose which apps build with the fast builder.">
+	<Card title="Fast builder" description="Choose which apps build with the fast builder.">
 		<div class="body">
 			{#if !state.available}
 				<Alert tone="info" title="Fast builder hosts aren't running">
@@ -121,7 +120,7 @@
 					{/snippet}
 				</Alert>
 			{/if}
-			<RadioGroup
+			<Radio
 				label="Fast builder routing"
 				variant="cards"
 				columns={options.length === 4 ? 2 : 3}
@@ -134,7 +133,7 @@
 						<Badge>Default</Badge>
 					{/if}
 				{/snippet}
-			</RadioGroup>
+			</Radio>
 			{#if state.dbValue !== null}
 				<div class="reset">
 					<Button size="sm" variant="ghost" disabled={saving} onclick={() => save(null)}>
@@ -143,7 +142,7 @@
 				</div>
 			{/if}
 		</div>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

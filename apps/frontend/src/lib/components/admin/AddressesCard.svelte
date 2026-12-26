@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { ActionRow, Button, Modal, SectionCard, SettingsList } from '$lib/components/ui';
+	import { Button, Card, Dialog } from '@orchardlabs/ui';
+	import { ActionRow, SettingsList } from '$lib/components/ui';
 	import SettingCommand from '$lib/components/setup/SettingCommand.svelte';
 	import { settingChanges, type SettingChange } from '$lib/components/setup/setting-changes';
 	import type { SetupOverview } from '$lib/components/setup/setup-overview';
@@ -27,7 +28,7 @@
 </script>
 
 {#if rows.length > 0}
-	<SectionCard
+	<Card
 		title="Addresses"
 		description={overview?.installer
 			? 'Change these with a command on the server.'
@@ -40,11 +41,11 @@
 				</ActionRow>
 			{/each}
 		</SettingsList>
-	</SectionCard>
+	</Card>
 
-	<Modal bind:open={showing} title={open?.title ?? ''}>
+	<Dialog bind:open={showing} title={open?.title ?? ''}>
 		{#if open}
 			<SettingCommand change={open} />
 		{/if}
-	</Modal>
+	</Dialog>
 {/if}

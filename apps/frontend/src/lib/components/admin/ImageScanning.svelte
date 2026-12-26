@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Badge, SectionCard, SettingRow, SettingsList } from '$lib/components/ui';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
+	import { Badge, Card, Radio } from '@orchardlabs/ui';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 
 	type Scanner = 'off' | 'harbor' | 'trivy';
 
@@ -83,7 +83,7 @@
 </script>
 
 {#if state}
-	<SectionCard
+	<Card
 		title="Image scanning"
 		description="Checks each app's image for known vulnerabilities and shows them on its Security tab."
 	>
@@ -98,7 +98,7 @@
 				</SettingRow>
 			</SettingsList>
 		{:else}
-			<RadioGroup
+			<Radio
 				label="Scanner"
 				variant="cards"
 				columns={3}
@@ -107,5 +107,5 @@
 				onchange={choose}
 			/>
 		{/if}
-	</SectionCard>
+	</Card>
 {/if}

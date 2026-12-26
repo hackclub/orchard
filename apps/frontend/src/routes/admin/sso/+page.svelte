@@ -5,25 +5,27 @@
 		Alert,
 		Badge,
 		Button,
+		Card,
 		EmptyState,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
-		SearchField,
-		SectionCard,
-		SettingRow,
-		SettingsList,
 		Select,
 		Skeleton,
 		Spinner,
-		Stack,
 		StatusBadge,
-		Swap,
+		statusMeta,
 		Switch,
-		ToggleRow,
-		ToneTile,
-		statusMeta
+		ToggleRow
+	} from '@orchardlabs/ui';
+	import {
+		List,
+		ListRow,
+		SearchField,
+		SettingRow,
+		SettingsList,
+		Stack,
+		Swap,
+		ToneTile
 	} from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import GroupRulesEditor from '$lib/components/org-settings/GroupRulesEditor.svelte';
@@ -435,7 +437,7 @@
 				<Alert tone="error">{loadError}</Alert>
 			{/if}
 
-			<SectionCard
+			<Card
 				title="Platform sign-in"
 				description="Identity providers on this instance's sign-in page."
 			>
@@ -531,10 +533,10 @@
 						<Button icon={Plus} onclick={addProvider}>Add provider</Button>
 					</EmptyState>
 				{/if}
-			</SectionCard>
+			</Card>
 
 			{#if enforcement}
-				<SectionCard
+				<Card
 					title="Sign-in policy"
 					description="Superadmins can always sign in without a provider, so a broken one can't lock you out."
 				>
@@ -560,12 +562,12 @@
 							/>
 						{/if}
 					</SettingsList>
-				</SectionCard>
+				</Card>
 			{/if}
 
 			{#if rulesProvider}
 				{#if mappable.length > 1}
-					<SectionCard
+					<Card
 						title="Group rules"
 						description="Map groups from a provider into organizations on this instance."
 					>
@@ -583,7 +585,7 @@
 								</Select>
 							</SettingRow>
 						</SettingsList>
-					</SectionCard>
+					</Card>
 				{/if}
 				<GroupRulesEditor
 					baseUrl={providerUrl(rulesProvider.id)}
@@ -613,7 +615,7 @@
 				onDismissCreatedToken={() => (scimCreatedToken = null)}
 			/>
 
-			<SectionCard
+			<Card
 				title="Organization access"
 				description="Single sign-on stays off for an organization until you allow it here. Turning it off keeps its setup, and its owner can't turn it back on."
 			>
@@ -656,7 +658,7 @@
 						<Button href="/admin/organizations">View organizations</Button>
 					</EmptyState>
 				{/if}
-			</SectionCard>
+			</Card>
 		</Stack>
 	{/if}
 </Swap>
