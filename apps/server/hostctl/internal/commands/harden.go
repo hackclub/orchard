@@ -265,7 +265,18 @@ data:
         "rootDirectory": "/var/lib/registry",
         "gc": true,
         "gcDelay": "1h",
-        "gcInterval": "24h"
+        "gcInterval": "24h",
+        "retention": {
+          "dryRun": false,
+          "policies": [
+            {
+              "repositories": ["**"],
+              "deleteReferrers": false,
+              "deleteUntagged": true,
+              "keepTags": [{ "mostRecentlyPushedCount": 3 }]
+            }
+          ]
+        }
       },
       "http": {
         "address": "0.0.0.0",
