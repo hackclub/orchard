@@ -1,0 +1,29 @@
+@supports (color: rgb(from red round(r, 1) g b)) {
+  :root:not(.dark) {
+    --graft-ui-neutral-7: oklab(
+      from var(--neutral-5) calc(l / 2 + 0.24) calc(a * 0.91) calc(b * 0.91)
+    );
+    --graft-ui-neutral-8: oklab(
+      from var(--neutral-5) calc(l / 2 + 0.17) calc(a * 0.91) calc(b * 0.91)
+    );
+    --neutral-7: rgb(from var(--graft-ui-neutral-7) round(r, 1) round(g, 1) round(b, 1));
+    --neutral-8: rgb(from var(--graft-ui-neutral-8) round(r, 1) round(g, 1) round(b, 1));
+  }
+
+  :root.dark {
+    --graft-ui-neutral-8: oklab(
+      from var(--neutral-6) calc(l / 2 + 0.345) calc(a * 0.923) calc(b * 0.923)
+    );
+    --graft-ui-neutral-9: oklab(
+      from var(--graft-ui-page-muted) calc(l - 0.0265) calc(a * 1.0175 - b * 0.0712)
+        calc(b * 1.0175 + a * 0.0712)
+    );
+    --neutral-8: rgb(from var(--graft-ui-neutral-8) round(r, 1) round(g, 1) round(b, 1));
+    --neutral-9: rgb(from var(--graft-ui-neutral-9) round(r, 1) round(g, 1) round(b, 1));
+    --surface-muted: var(--neutral-9);
+  }
+
+  :root.dark.contrast-high {
+    --surface-muted: #efdddf;
+  }
+}

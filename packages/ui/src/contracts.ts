@@ -81,6 +81,22 @@ export interface TextareaProps extends ControlBase {
   disabled?: boolean;
 }
 
+export interface SelectTriggerProps extends ControlBase {
+  prefix?: string;
+  value?: string | null;
+  placeholder?: string;
+  leading?: Snippet;
+  open?: boolean;
+  loading?: boolean;
+  disabled?: boolean;
+  size?: Size;
+  shape?: Shape;
+  block?: boolean;
+  mono?: boolean;
+  label?: string;
+  onclear?: () => void;
+}
+
 export interface SelectProps extends ControlBase {
   value?: string;
   size?: 'sm' | 'md';

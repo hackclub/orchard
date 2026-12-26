@@ -1,6 +1,15 @@
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync
+} from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -43,7 +52,11 @@ function stopAll() {
     }
   }
 }
-process.on('exit', stopAll);
+const GRAFTS = mkdtempSync(join(tmpdir(), 'look-grafts-'));
+process.on('exit', () => {
+  stopAll();
+  rmSync(GRAFTS, { recursive: true, force: true });
+});
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
 
 async function waitFor(url) {
@@ -95,6 +108,26 @@ function frontendScreens() {
     );
 }
 
+function buildGrafts(screens) {
+  for (const id of new Set(screens.flatMap((screen) => screen.graft ?? []))) {
+    const cwd = join(ROOT, 'grafts', id);
+    const { status } = spawnSync('pnpm', ['run', 'build'], {
+      cwd,
+      stdio: ['ignore', 'ignore', 'inherit']
+    });
+    if (status !== 0) throw new Error(`look: the ${id} graft did not build`);
+    cpSync(join(cwd, 'dist'), join(GRAFTS, id), { recursive: true });
+  }
+}
+
+async function serveGraft(page, graft, responses) {
+  const answers = { '/apiv1/grafts': [{ id: graft }], ...responses };
+  await page.route('**/apiv1/**', (route) => {
+    const json = answers[new URL(route.request().url()).pathname];
+    return json ? route.fulfill({ json }) : route.fallback();
+  });
+}
+
 function installedChromium() {
   const named = process.env.LOOK_CHROMIUM || process.env.PW_CHROMIUM_PATH;
   if (named) return named;
@@ -107,13 +140,14 @@ function installedChromium() {
 
 const slug = (value) => value.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'home';
 
-async function shoot(browser, { url, name, viewport, scheme }) {
+async function shoot(browser, { url, name, graft, responses, viewport, scheme }) {
   const context = await browser.newContext({
     viewport,
     colorScheme: scheme,
     reducedMotion: 'reduce'
   });
   const page = await context.newPage();
+  if (graft) await serveGraft(page, graft, responses);
   await page.goto(url, { waitUntil: 'load', timeout: 120000 });
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(800);
@@ -137,8 +171,11 @@ async function shootAll(browser, pages) {
 }
 
 mkdirSync(SHOTS, { recursive: true });
+const screens = frontendScreens();
+buildGrafts(screens);
 start(join(ROOT, 'apps', 'frontend'), ['--port', String(BASE), '--strictPort'], {
-  ORCHARD_MOCK: '1'
+  ORCHARD_MOCK: '1',
+  ORCHARD_GRAFTS_DIR: GRAFTS
 });
 start(join(ROOT, 'apps', 'ui-docs'), ['--port', String(BASE + 1), '--strictPort']);
 await Promise.all([waitFor(`${FRONTEND}/`), waitFor(`${DOCS}/`)]);
@@ -152,7 +189,6 @@ let saved = await shootAll(
   docsRoutes().map((route) => ({ url: `${DOCS}${route}`, name: `ui-docs-${slug(route)}` }))
 );
 
-const screens = frontendScreens();
 for (const signedIn of [true, false]) {
   if (!signedIn) await fetch(`${FRONTEND}/apiv1/auth/logout`, { method: 'POST' });
   saved += await shootAll(
@@ -160,6 +196,7 @@ for (const signedIn of [true, false]) {
     screens
       .filter((screen) => screen.signedIn === signedIn)
       .map((screen) => ({
+        ...screen,
         url: `${FRONTEND}${screen.path}`,
         name: `${screen.area}-${screen.name}`
       }))

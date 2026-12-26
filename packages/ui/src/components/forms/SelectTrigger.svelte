@@ -1,25 +1,9 @@
 <script lang="ts" module>
-  import type { Snippet } from 'svelte';
-  import type { ControlBase, Shape, Size } from '../../contracts';
-
-  export interface SelectTriggerProps extends ControlBase {
-    prefix?: string;
-    value?: string | null;
-    placeholder?: string;
-    leading?: Snippet;
-    open?: boolean;
-    loading?: boolean;
-    disabled?: boolean;
-    size?: Size;
-    shape?: Shape;
-    block?: boolean;
-    mono?: boolean;
-    label?: string;
-    onclear?: () => void;
-  }
+  export type { SelectTriggerProps } from '../../contracts';
 </script>
 
 <script lang="ts">
+  import type { SelectTriggerProps } from '../../contracts';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import Glyph from './internal/Glyph.svelte';

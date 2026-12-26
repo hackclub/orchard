@@ -55,10 +55,32 @@ A graft bundles its copy of the kit. A graft built against an older version keep
 
 ## Development
 
-In the Orchard repository, `src/` is copied from `apps/frontend/src/lib`, with the parts of `packages/ui` it uses under `src/library`, and is not checked in. To refresh it, run:
+In the Orchard repository, `src/` is generated and is not checked in. Existing grafts must keep the look, behavior and props they have, so each file comes from one of three places:
+
+- `MenuHeader`, `MenuSeparator` and the status helpers are the same in `@orchardlabs/ui` (`packages/ui`), so they re-export it.
+- `kept/` has the components that Orchard has since changed, as grafts use them.
+- Everything else is copied from `apps/frontend/src/lib`.
+
+To refresh `src/`, run:
 
 ```sh
 pnpm --filter @orchardlabs/graft-ui sync
 ```
 
-The copy also runs on `prepare` and `prepack`.
+The sync also runs on `prepare`. To re-export another component, first make sure the library's version renders the same. Then remove its file from `kept/`, add it to `OWNED` in `scripts/sync.mjs` and to `exports` in `package.json`, and add the version it replaces to `test/today/`.
+
+`@orchardlabs/ui` is not on npm, so it is a dev dependency and `prepack` puts the parts the kit uses in the published package, under `src/library`.
+
+The kit also brings its own styles, in `styles/`. Orchard's page takes its colors and shared classes from `@orchardlabs/ui`, which can change, so the kit holds the values that grafts have today:
+
+- `tokens.css` and `springs.css` have the variables that differ from the library's.
+- `neutrals.css` works out the grays from the page's colors, so an instance's custom theme still applies. `scales.css` has the same grays as fixed values, for `tokens.css` in the published package.
+- `shared.css` has the rules for `.ui-menu`, `.ui-popover`, `.ui-modal` and `.ui-dropdown`.
+
+The sync marks the outer elements of every component with `data-graft-ui` and limits these styles to them and to Orchard's `.graft-screen`. They never apply to Orchard's own screens. The components add them to the page when a graft loads.
+
+To check that every import in `grafts/` still resolves and that the kit is unchanged, run:
+
+```sh
+pnpm --filter @orchardlabs/graft-ui test
+```

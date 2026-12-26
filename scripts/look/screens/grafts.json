@@ -1,0 +1,172 @@
+{
+  "screens": [
+    {
+      "name": "forum",
+      "path": "/grove",
+      "graft": "forum",
+      "responses": {
+        "/apiv1/forum/categories": [
+          {
+            "id": "c1",
+            "slug": "bugs",
+            "name": "Bugs",
+            "emoji": "🐛",
+            "description": "Something broke",
+            "threadCount": 2
+          },
+          {
+            "id": "c2",
+            "slug": "ideas",
+            "name": "Ideas",
+            "emoji": "💡",
+            "description": "What to build next",
+            "threadCount": 1
+          }
+        ],
+        "/apiv1/forum/threads": [
+          {
+            "id": "t1",
+            "number": 1,
+            "title": "Deploy logs stop after a minute",
+            "snippet": "Made-up report used to show the screen.",
+            "status": "in-progress",
+            "priority": "high",
+            "scope": "platform",
+            "pinned": true,
+            "locked": false,
+            "createdAt": "2026-12-20T10:00:00.000Z",
+            "lastActivityAt": "2026-12-20T10:00:00.000Z",
+            "author": {
+              "id": "maple",
+              "username": "maple",
+              "imageUrl": null
+            },
+            "category": {
+              "id": "c1",
+              "slug": "bugs",
+              "name": "Bugs",
+              "emoji": "🐛",
+              "description": "Something broke",
+              "threadCount": 2
+            },
+            "replyCount": 1,
+            "votes": 4,
+            "myVote": false,
+            "images": []
+          },
+          {
+            "id": "t2",
+            "number": 2,
+            "title": "Dark theme flickers on load",
+            "snippet": "Made-up report used to show the screen.",
+            "status": "fixed",
+            "priority": "low",
+            "scope": "platform",
+            "pinned": false,
+            "locked": false,
+            "createdAt": "2026-12-20T10:00:00.000Z",
+            "lastActivityAt": "2026-12-20T10:00:00.000Z",
+            "author": {
+              "id": "maple",
+              "username": "maple",
+              "imageUrl": null
+            },
+            "category": {
+              "id": "c1",
+              "slug": "bugs",
+              "name": "Bugs",
+              "emoji": "🐛",
+              "description": "Something broke",
+              "threadCount": 2
+            },
+            "replyCount": 1,
+            "votes": 4,
+            "myVote": false,
+            "images": []
+          },
+          {
+            "id": "t3",
+            "number": 3,
+            "title": "Let me name a preview",
+            "snippet": "Made-up report used to show the screen.",
+            "status": "open",
+            "priority": "none",
+            "scope": "platform",
+            "pinned": false,
+            "locked": false,
+            "createdAt": "2026-12-20T10:00:00.000Z",
+            "lastActivityAt": "2026-12-20T10:00:00.000Z",
+            "author": {
+              "id": "maple",
+              "username": "maple",
+              "imageUrl": null
+            },
+            "category": {
+              "id": "c2",
+              "slug": "ideas",
+              "name": "Ideas",
+              "emoji": "💡",
+              "description": "What to build next",
+              "threadCount": 1
+            },
+            "replyCount": 1,
+            "votes": 9,
+            "myVote": true,
+            "images": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "announcements",
+      "path": "/announcements",
+      "graft": "announcements",
+      "responses": {
+        "/apiv1/announcements/announcements": [
+          {
+            "id": "a1",
+            "body": "Maintenance on Saturday from 10:00 to 11:00.",
+            "tone": "warning",
+            "createdAt": "2026-12-20T10:00:00.000Z",
+            "expiresAt": null,
+            "author": "alfd"
+          },
+          {
+            "id": "a2",
+            "body": "Preview deploys are twice as fast.",
+            "tone": "success",
+            "createdAt": "2026-12-20T10:00:00.000Z",
+            "expiresAt": null,
+            "author": "alfd"
+          }
+        ]
+      }
+    },
+    {
+      "name": "greenhouse",
+      "path": "/admin/greenhouse",
+      "graft": "greenhouse",
+      "responses": {
+        "/apiv1/greenhouse/admin/limits": {
+          "total": 2,
+          "users": [
+            {
+              "id": "u1",
+              "username": "maple",
+              "email": "maple@example.test",
+              "imageUrl": null,
+              "maxSandboxes": 5
+            },
+            {
+              "id": "u2",
+              "username": "birch",
+              "email": "birch@example.test",
+              "imageUrl": null,
+              "maxSandboxes": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

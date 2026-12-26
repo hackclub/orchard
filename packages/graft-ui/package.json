@@ -1,6 +1,6 @@
 {
   "name": "@orchardlabs/graft-ui",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "license": "AGPL-3.0-only",
   "description": "Orchard's UI components and design tokens for graft screens",
   "repository": {
@@ -23,15 +23,18 @@
       "default": "./src/index.ts"
     },
     "./tokens.css": "./src/tokens.css",
+    "./components/ui/MenuHeader.svelte": "./src/components/ui/MenuHeader.svelte.ts",
+    "./components/ui/MenuSeparator.svelte": "./src/components/ui/MenuSeparator.svelte.ts",
     "./components/*": "./src/components/*",
     "./utils/*": "./src/utils/*.ts",
     "./stores/*": "./src/stores/*.ts"
   },
   "scripts": {
     "sync": "node scripts/sync.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test \"test/*.test.*\"",
     "prepare": "node scripts/sync.mjs",
-    "prepack": "node scripts/sync.mjs"
+    "prepack": "node scripts/sync.mjs --bundle",
+    "postpack": "node scripts/sync.mjs --link"
   },
   "dependencies": {
     "lucide-svelte": "^0.510.0",
@@ -43,5 +46,9 @@
   },
   "peerDependencies": {
     "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "@orchardlabs/ui": "workspace:*",
+    "typescript": "^5.9.3"
   }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/hackclub/orchard/compare/graft-ui/v1.1.1...graft-ui/v1.2.0) (2026-12-26)
+
+
+### Features
+
+* **graft-ui:** re-export `MenuHeader`, `MenuSeparator` and the status helpers from @orchardlabs/ui; every component looks and works the same, with the same import paths, names and props
+* **graft-ui:** the kit brings its own menu, popover and dialog styles and the colors that differ from Orchard's page, limited to graft screens and kit components
+
 ## [1.1.1](https://github.com/hackclub/orchard/compare/graft-ui/v1.1.0...graft-ui/v1.1.1) (2026-11-01)
 
 

@@ -8,7 +8,6 @@ export { default as Radio } from './Radio.svelte';
 export { default as SegmentedControl } from './SegmentedControl.svelte';
 export { default as Select } from './Select.svelte';
 export { default as SelectTrigger } from './SelectTrigger.svelte';
-export type { SelectTriggerProps } from './SelectTrigger.svelte';
 export { default as Switch } from './Switch.svelte';
 export { default as Textarea } from './Textarea.svelte';
 export { default as ToggleRow } from './ToggleRow.svelte';
