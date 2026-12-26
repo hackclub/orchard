@@ -321,3 +321,30 @@ test('Textarea grows when a narrower window wraps its text', async ({ page }) =>
   await expect.poll(() => area.evaluate((el) => el.clientWidth)).toBeLessThan(width);
   await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
 });
+
+test('held states still draw beside a stylesheet from another site', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('https://styles.example/**', (route) =>
+    route.fulfill({ contentType: 'text/css', body: '.unused:hover { color: red; }' })
+  );
+  await gotoDocs(page, '/');
+  await page.addStyleTag({ url: 'https://styles.example/a.css' });
+  expect(
+    await page.evaluate(() => {
+      try {
+        return [...document.styleSheets].map((sheet) => sheet.cssRules.length) && 'readable';
+      } catch {
+        return 'blocked';
+      }
+    })
+  ).toBe('blocked');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Button', exact: true })
+    .evaluate((link: HTMLElement) => link.click());
+  await expect(page.getByRole('heading', { level: 1, name: 'Button' })).toBeVisible();
+  const held = page.locator('.show-focus').first();
+  await expect(held).toHaveCSS('outline-style', 'solid');
+  expect(errors).toEqual([]);
+});

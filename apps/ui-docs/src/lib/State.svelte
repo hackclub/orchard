@@ -18,7 +18,7 @@
   );
 </script>
 
-<figure class="m-0 grid min-w-0 grid-cols-1 grid-rows-[1fr_auto] gap-2.5">
+<figure class="m-0 grid min-w-0 grid-cols-1 grid-rows-[1fr_auto] gap-3">
   <div
     class="grid min-h-30 min-w-0 grid-cols-1 rounded-card border border-edge p-5 [:where(&)>*]:max-w-full [:where(&)>*]:min-w-0 {place} {ground ===
     'app'

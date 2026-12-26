@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Database, SearchX } from 'lucide-svelte';
-  import { Button, EmptyState } from '@orchardlabs/ui';
+  import { Database, Search, SearchX } from 'lucide-svelte';
+  import { Button, EmptyState, Input } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -9,6 +9,10 @@
     { name: 'icon', type: 'Snippet', description: 'A plain icon above the title.' },
     { name: 'children', type: 'Snippet', description: 'The action that fills it.' }
   ];
+
+  const databases = ['orders-primary', 'orders-replica', 'sessions'];
+  let query = $state('checkout');
+  const found = $derived(databases.filter((name) => name.includes(query.trim().toLowerCase())));
 </script>
 
 <ComponentDoc
@@ -25,15 +29,34 @@
       </EmptyState>
     </State>
     <State label="Nothing found">
-      <EmptyState title="No matches" description="Try a shorter name.">
-        {#snippet icon()}<SearchX size={24} />{/snippet}
-      </EmptyState>
+      <div class="grid w-full gap-4 self-start">
+        <Input
+          type="search"
+          icon={Search}
+          label="Search databases"
+          placeholder="orders"
+          class="w-full"
+          bind:value={query}
+        />
+        {#if found.length}
+          <ul class="text-body text-fg">
+            {#each found as name (name)}
+              <li class="flex h-10 items-center border-b border-edge">{name}</li>
+            {/each}
+          </ul>
+        {:else}
+          <EmptyState title="No matches for “{query.trim()}”" description="Try a shorter name.">
+            {#snippet icon()}<SearchX size={24} />{/snippet}
+            <Button onclick={() => (query = '')}>Clear search</Button>
+          </EmptyState>
+        {/if}
+      </div>
     </State>
     <State label="Title only"><EmptyState title="No events yet" /></State>
     <State label="Long text">
       <EmptyState
-        title="No results for storefront-production-eu-west-1-with-a-name-nobody-shortened"
-        description="Names match from the start, so try the first few letters or clear the filter."
+        title="No deployments in storefront-production-eu-west-1-with-a-name-nobody-shortened"
+        description="A deployment shows up here once its first build has finished and its health check passes."
       />
     </State>
   </StateGrid>

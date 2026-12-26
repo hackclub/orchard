@@ -73,13 +73,13 @@
       <Field label="Replicas"><Input value="2" /></Field>
       {#snippet footer()}
         <Button size="sm">Cancel</Button>
-        <Button size="sm" variant="primary">Save</Button>
+        <Button size="sm" variant="primary">Save service</Button>
       {/snippet}
     </Panel>
   {/snippet}
   {#snippet bad()}
     <Panel title="Edit service">
-      <div><Button size="sm" variant="primary">Save</Button></div>
+      <div><Button size="sm" variant="primary">Save service</Button></div>
       <Field label="Replicas"><Input value="2" /></Field>
     </Panel>
   {/snippet}
@@ -96,7 +96,7 @@
   </dl>
   {#snippet footer()}
     <Button onclick={() => (right = false)}>Close</Button>
-    <Button variant="primary" onclick={() => (right = false)}>Redeploy</Button>
+    <Button variant="primary" onclick={() => (right = false)}>Redeploy app</Button>
   {/snippet}
 </Sheet>
 
@@ -116,7 +116,7 @@
 </Sheet>
 
 <Sheet bind:open={long} title="Logs" size="lg">
-  <ol class="m-0 grid list-none gap-1.5 p-0 font-mono text-caption">
+  <ol class="m-0 grid list-none gap-2 p-0 font-mono text-caption">
     {#each lines as line (line.id)}
       <li class="flex gap-3">
         <span class="text-muted">{line.time}</span>

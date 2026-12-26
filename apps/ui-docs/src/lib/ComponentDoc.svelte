@@ -46,7 +46,7 @@
       {@render demo()}
     </div>
     <p class="flex items-start gap-2 text-body text-muted">
-      <span class="mt-0.5 shrink-0 {kind === 'Do' ? 'text-success' : 'text-error'}">
+      <span class="flex h-5 shrink-0 items-center {kind === 'Do' ? 'text-success' : 'text-error'}">
         {#if kind === 'Do'}
           <CircleCheck size={16} aria-hidden="true" />
         {:else}
@@ -97,12 +97,12 @@
         <tbody>
           {#each props as prop (prop.name)}
             <tr class="border-b border-edge align-baseline">
-              <td class="py-3 pr-6 font-mono text-callout font-medium">{prop.name}</td>
-              <td class="py-3 pr-6 font-mono text-callout text-muted">{prop.type}</td>
+              <td class="py-2 pr-6 font-mono text-callout font-medium">{prop.name}</td>
+              <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.type}</td>
               {#if defaults}
-                <td class="py-3 pr-6 font-mono text-callout text-muted">{prop.default ?? ''}</td>
+                <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.default ?? ''}</td>
               {/if}
-              <td class="py-3">{prop.description}</td>
+              <td class="py-2">{prop.description}</td>
             </tr>
           {/each}
         </tbody>
@@ -120,12 +120,12 @@
         <tbody class="border-t border-edge">
           {#each keys as key (key.action)}
             <tr class="border-b border-edge">
-              <td class="w-36 py-2.5 pr-4 sm:w-52">
+              <td class="w-36 py-2 pr-4 sm:w-52">
                 <span class="flex flex-wrap gap-1">
                   {#each key.keys as cap (cap)}<Kbd keys={cap} />{/each}
                 </span>
               </td>
-              <td class="py-2.5">{key.action}</td>
+              <td class="py-2">{key.action}</td>
             </tr>
           {/each}
         </tbody>

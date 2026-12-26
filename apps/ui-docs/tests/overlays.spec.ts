@@ -102,7 +102,7 @@ test('open overlays stay inside the window', async ({ page }) => {
   await button(page, 'Edit settings').click();
   const dialog = page.locator('dialog[open]');
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport({ ratio: 1 });
+  await expect(dialog.getByRole('button', { name: 'Save settings' })).toBeInViewport({ ratio: 1 });
   await expectNoOverflow(page, dialog);
 
   await gotoDocs(page, at('sheet'));
@@ -179,7 +179,7 @@ test('a dialog that must be answered ignores Escape', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'I saved it' }).click();
+  await dialog.getByRole('button', { name: 'Hide code' }).click();
   await expect(dialog).toBeHidden();
 });
 
@@ -187,6 +187,7 @@ test('a typed confirm stays off until the name matches', async ({ page }) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Delete project').first().click();
   const dialog = page.locator('dialog[open]');
+  await expect(dialog.getByRole('heading', { name: 'Delete riverside' })).toBeVisible();
   const confirm = dialog.getByRole('button', { name: 'Delete project' });
   await expect(confirm).toBeDisabled();
   await dialog.getByRole('textbox').fill('riverside');
@@ -211,7 +212,7 @@ test('a confirm answers once however fast it is clicked', async ({ page }) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Restart service').click();
   const dialog = page.locator('dialog[open]');
-  await dialog.getByRole('button', { name: 'Restart' }).dblclick();
+  await dialog.getByRole('button', { name: 'Restart service' }).dblclick();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('status')).toHaveText('Service restarted');
 });

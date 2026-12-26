@@ -92,7 +92,7 @@
   </StateGrid>
 
   {#snippet good()}
-    <span class="flex items-center gap-2.5 text-body text-fg">
+    <span class="flex items-center gap-2 text-body text-fg">
       <StatusDot meta={statusMeta('success', 'Live')} /> storefront is live
     </span>
   {/snippet}

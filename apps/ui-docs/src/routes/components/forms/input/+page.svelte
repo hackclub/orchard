@@ -33,12 +33,15 @@
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks typing.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
+
+  const keys = [{ keys: ['Tab'], action: 'Moves to the field and selects its text' }];
 </script>
 
 <ComponentDoc
   title="Input"
   description="One line of text."
   {props}
+  {keys}
   guide={['Show the shape of a value in the placeholder.', 'Use the placeholder as the label.']}
 >
   <StateGrid>
@@ -66,7 +69,7 @@
         type="search"
         icon={Search}
         label="Search apps"
-        placeholder="Search apps"
+        placeholder="storefront"
         class="w-full"
       />
     </State>
@@ -75,7 +78,7 @@
     <State label="Small"><Input size="sm" label="App name" value="storefront" /></State>
     <State label="Large"><Input size="lg" label="App name" value="storefront" /></State>
     <State label="Capsule">
-      <Input shape="capsule" icon={Search} label="Search" placeholder="Search" class="w-full" />
+      <Input shape="capsule" icon={Search} label="Search" placeholder="riverside" class="w-full" />
     </State>
     <State label="Monospace">
       <Input mono label="Start command" value="node build/index.js" />

@@ -47,6 +47,12 @@
     }
   ];
 
+  const keys = [
+    { keys: ['Tab'], action: 'Moves to the card, then to each control inside it' },
+    { keys: ['Enter'], action: 'Opens a link card or presses a button card' },
+    { keys: ['Space'], action: 'Presses a button card' }
+  ];
+
   const long =
     'storefront-production-eu-west-1-with-a-name-nobody-shortened-before-the-first-release';
   let opened = $state(0);
@@ -56,6 +62,7 @@
   title="Card"
   description="A surface for one thing. The whole card can be a link or a button."
   {props}
+  {keys}
   guide={['Give each card one subject.', 'Nest cards inside cards.']}
 >
   <div class="grid gap-8">

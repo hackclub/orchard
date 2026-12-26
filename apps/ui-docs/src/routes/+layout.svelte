@@ -82,7 +82,7 @@
     {#each sections as section (section.id)}
       <div>
         {#if section.title}<h2 class="group-title">{section.title}</h2>{/if}
-        <ul class="grid gap-px">
+        <ul class="grid">
           {#each section.items as item (item.href)}
             <li><NavItem label={item.title} href={item.href} active={path === item.href} /></li>
           {/each}
@@ -110,8 +110,11 @@
   </aside>
 
   <div class="min-w-0">
-    <header class="sticky top-0 z-30 px-4 md:px-8" data-scrolled={scrollY > 4 || undefined}>
-      <div class="mx-auto flex h-14 max-w-[66rem] items-center gap-1">
+    <header
+      class="touch-hit sticky top-0 z-30 px-4 md:px-8"
+      data-scrolled={scrollY > 4 || undefined}
+    >
+      <div class="mx-auto flex h-14 max-w-[66rem] items-center gap-2 pointer-coarse:gap-3">
         <span class="contents md:hidden">
           <span class="-ml-2 flex"
             ><IconButton
@@ -130,7 +133,7 @@
             <span class="text-fg">{place.current.title}</span>
           </p>
         {/if}
-        <div class="-mr-2 ml-auto flex items-center gap-1">
+        <div class="-mr-2 ml-auto flex items-center gap-2 pointer-coarse:gap-3">
           <span class="contents md:hidden">
             <IconButton
               icon={SearchIcon}
@@ -190,10 +193,10 @@
     font-weight: 400;
   }
   aside {
-    --nav-row-h: 1.875rem;
+    --nav-row-h: 2rem;
   }
   .touch {
-    --nav-row-h: 2.75rem;
+    --nav-row-h: 3rem;
   }
   .group-title {
     margin: 0 0 0.25rem;

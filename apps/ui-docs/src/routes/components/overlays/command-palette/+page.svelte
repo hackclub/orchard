@@ -212,7 +212,7 @@
   bind:open={slash}
   shortcut="/"
   label="Find a project"
-  placeholder="Find a project"
+  placeholder="riverside"
   items={items.filter((item) => item.kind === 'project')}
   onSelect={(item) => (picked = `Chose ${item.label}`)}
 />

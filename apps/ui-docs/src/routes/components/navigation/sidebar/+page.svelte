@@ -208,14 +208,14 @@
   </StateGrid>
 
   {#snippet good()}
-    <div class="grid w-full max-w-52 gap-0.5 rounded-card border border-edge bg-app p-2">
+    <div class="grid w-full max-w-52 rounded-card border border-edge bg-app p-2">
       <NavItem label="Projects" icon={LayoutGrid} active />
       <NavItem label="Jobs" icon={Clock} />
       <NavItem label="Settings" icon={Settings} />
     </div>
   {/snippet}
   {#snippet bad()}
-    <div class="grid w-full max-w-52 gap-0.5 rounded-card border border-edge bg-app p-2">
+    <div class="grid w-full max-w-52 rounded-card border border-edge bg-app p-2">
       {#each ['Projects', 'Jobs', 'Job history', 'Job settings', 'Usage', 'Usage by day'] as label (label)}
         <NavItem {label} icon={LayoutGrid} />
       {/each}

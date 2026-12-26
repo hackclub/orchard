@@ -11,7 +11,7 @@
   ];
 </script>
 
-<div class="grid w-full max-w-60 gap-0.5 rounded-card border border-edge bg-app p-2">
+<div class="grid w-full max-w-60 rounded-card border border-edge bg-app p-2">
   {#each places as item (item.label)}
     <NavItem {...item} active={place === item.label} onclick={() => (place = item.label)} />
   {/each}

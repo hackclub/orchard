@@ -43,6 +43,6 @@
   {actions}
   limit={99}
   label="Search components"
-  placeholder="Search components"
+  placeholder="Dialog"
   oncommand={(href) => goto(href)}
 />

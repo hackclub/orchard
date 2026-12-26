@@ -2,6 +2,7 @@
   import { KeyRound } from 'lucide-svelte';
   import { Alert, Button } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
+  import CopyButton from '$lib/CopyButton.svelte';
 
   const props = [
     {
@@ -23,8 +24,13 @@
     { name: 'ondismiss', type: '() => void', description: 'Runs after Dismiss.' }
   ];
 
-  const longMessage =
-    'It returned 503 after 4 attempts to pull registry.internal.example.com/storefront/checkout-service@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 for the production release in eu-west-1. The release from Tuesday keeps serving traffic, and the next attempt starts when the registry answers its health check.';
+  const keys = [
+    { keys: ['Tab'], action: 'Moves to its action, then to Dismiss' },
+    { keys: ['Enter', 'Space'], action: 'Presses the focused button' }
+  ];
+
+  const output =
+    '503 registry.internal.example.com/storefront/checkout-service@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
 
   let expanded = $state(false);
   let round = $state(0);
@@ -40,6 +46,7 @@
   title="Alert"
   description="A message about this page, with the action that fixes it."
   {props}
+  {keys}
   guide={['Say what happened, then offer the fix.', 'Leave people without a next step.']}
 >
   <StateGrid columns={2}
@@ -56,7 +63,7 @@
         <Alert tone="warning" title="Certificate expires in 3 days">
           Renew it to keep shop.example.com on HTTPS.
           {#snippet actions()}
-            <Button size="sm" href="/components/content/badge">Renew</Button>
+            <Button size="sm" href="/components/content/badge">Renew certificate</Button>
           {/snippet}
         </Alert>
       </div></State
@@ -75,24 +82,22 @@
           ci-deploy can now publish to production.
         </Alert>
       </div></State
-    ><State label="Long message"
+    ><State label="Raw output on its own line"
       ><div class="grid w-full gap-3">
         <Alert tone="error" title="Couldn't reach registry.internal.example.com">
-          <span
-            id="long-message"
-            class="-my-1 py-1 [text-box:trim-both_cap_alphabetic] {expanded
-              ? 'block'
-              : 'line-clamp-2'}"
-            data-allow-clip>{longMessage}</span
-          >
+          The last release keeps serving. Check that the registry is running, then deploy again.
+          <span id="pull-output" class="mt-3 flex items-start gap-2" hidden={!expanded}>
+            <code class="min-w-0 flex-1 font-mono text-caption break-all text-muted">{output}</code>
+            <CopyButton text={output} label="Copy output" />
+          </span>
           {#snippet actions()}
             <Button
               size="sm"
               aria-expanded={expanded}
-              aria-controls="long-message"
+              aria-controls="pull-output"
               onclick={() => (expanded = !expanded)}
             >
-              {expanded ? 'Show less' : 'Show all'}
+              {expanded ? 'Hide output' : 'Show output'}
             </Button>
           {/snippet}
         </Alert>

@@ -15,7 +15,7 @@
     margin: 0;
     font-family: var(--font-mono);
     font-size: var(--text-callout);
-    line-height: 1.65;
+    line-height: 1.5;
     tab-size: 2;
   }
   .keyword {

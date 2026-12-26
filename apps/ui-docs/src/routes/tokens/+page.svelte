@@ -85,7 +85,7 @@
 {#snippet scaleRows()}
   <ul class="grid gap-3">
     {#each scales as scale (scale)}
-      <li class="grid gap-1.5 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:items-center">
+      <li class="grid gap-1 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:items-center">
         <code class="font-mono text-caption text-muted">{scale}</code>
         <span class="grid grid-cols-10 overflow-hidden rounded-control">
           {#each steps as step (step)}
@@ -103,9 +103,9 @@
     {#each semantic as set (set.group)}
       <div>
         <h4 class="mb-2 text-callout font-medium text-fg">{set.group}</h4>
-        <ul class="grid gap-1.5">
+        <ul class="grid gap-2">
           {#each set.names as name (name)}
-            <li class="flex items-center gap-2.5">
+            <li class="flex items-center gap-2">
               <span
                 class="size-5 shrink-0 rounded-floor border border-edge-strong"
                 style:background="var(--{name})"
@@ -140,7 +140,7 @@
 {/snippet}
 
 {#snippet spacing()}
-  <ul class="grid gap-2.5">
+  <ul class="grid gap-3">
     {#each space as n (n)}
       <li class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-6">
         <code class="font-mono text-caption text-muted">space-{n}</code>
@@ -153,7 +153,7 @@
 {#snippet radius()}
   <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
     {#each radii as name (name)}
-      <li class="grid gap-2.5">
+      <li class="grid gap-2">
         <span
           class="block h-24 border border-edge-strong bg-surface"
           style:border-radius="var(--radius-{name})"

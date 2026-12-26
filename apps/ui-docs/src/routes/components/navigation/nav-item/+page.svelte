@@ -90,13 +90,13 @@
   </StateGrid>
 
   {#snippet good()}
-    <div class="grid w-full max-w-56 gap-0.5 rounded-card border border-edge bg-app p-2">
+    <div class="grid w-full max-w-56 rounded-card border border-edge bg-app p-2">
       <NavItem label="Projects" icon={LayoutGrid} active />
       <NavItem label="Jobs" icon={Clock} />
     </div>
   {/snippet}
   {#snippet bad()}
-    <div class="grid w-full max-w-56 gap-0.5 rounded-card border border-edge bg-app p-2">
+    <div class="grid w-full max-w-56 rounded-card border border-edge bg-app p-2">
       <NavItem label="View your projects" icon={LayoutGrid} active />
       <NavItem label="Manage your jobs" icon={Clock} />
     </div>

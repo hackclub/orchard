@@ -91,7 +91,7 @@
   {/snippet}
   {#snippet bad()}
     <Panel width="15rem">
-      <div class="grid gap-2.5">
+      <div class="grid gap-3">
         {#each ['Name', 'Email', 'Role', 'Team'] as label (label)}
           <Field {label}><Input size="sm" /></Field>
         {/each}

@@ -11,7 +11,7 @@
     <IconButton {...attrs} icon={Palette} label="Accent colour" data-open={open || undefined} />
   {/snippet}
   {#snippet children()}
-    <div class="grid w-60 gap-4 p-4">
+    <div class="touch-hit grid w-60 gap-4 p-4">
       <div class="flex justify-between">
         {#each PRESETS as preset (preset.name)}
           <button
@@ -60,9 +60,6 @@
   .swatch[aria-pressed='true'] {
     box-shadow: 0 0 0 2px var(--swatch);
   }
-  .swatch:focus-visible {
-    outline-offset: 4px;
-  }
   .hue {
     width: 100%;
     height: 1.5rem;
@@ -71,6 +68,11 @@
     background: none;
     appearance: none;
     cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .hue {
+      height: 2.75rem;
+    }
   }
   .hue::-webkit-slider-runnable-track {
     height: 0.5rem;

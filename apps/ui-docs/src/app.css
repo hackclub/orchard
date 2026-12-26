@@ -38,6 +38,21 @@ code,
   font-variant-ligatures: none;
 }
 
+@media (pointer: coarse) {
+  .touch-hit button {
+    position: relative;
+  }
+  .touch-hit button::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+    content: '';
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:not(.motion-full),
   html:not(.motion-full) *,

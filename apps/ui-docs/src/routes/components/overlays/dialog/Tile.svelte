@@ -7,6 +7,6 @@
   <Field label="Name"><Input value="riverside" /></Field>
   {#snippet footer()}
     <Button size="sm">Cancel</Button>
-    <Button size="sm" variant="primary">Save</Button>
+    <Button size="sm" variant="primary">Save name</Button>
   {/snippet}
 </Panel>

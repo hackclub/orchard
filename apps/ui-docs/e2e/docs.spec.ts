@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { gotoDocs } from './helpers';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expectNoOverflow, gotoDocs } from './helpers';
 
 const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 const search = (page: Page) => page.getByRole('dialog', { name: 'Search components' });
@@ -40,6 +40,147 @@ test.describe('home', () => {
     await page.getByRole('button', { name: 'Copy install command' }).click();
     await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
     expect(await clipboard(page)).toBe('pnpm add @orchardlabs/ui --workspace');
+  });
+});
+
+const NARROW_TO_WIDE = [320, 360, 390, 640, 768, 1024, 1440];
+
+test.describe('home fits', () => {
+  test('no preview is cut off by its tile', async ({ page }) => {
+    await gotoDocs(page, '/');
+    for (const width of NARROW_TO_WIDE) {
+      await page.setViewportSize({ width, height: 900 });
+      const cut = await page.locator('.canvas').evaluateAll((all) =>
+        all.flatMap((canvas) => {
+          const frame = canvas.getBoundingClientRect();
+          const name = canvas.parentElement!.querySelector(':scope > a')!.textContent!.trim();
+          const clipped = (el: Element) => {
+            for (let p = el.parentElement; p && p !== canvas; p = p.parentElement)
+              if (getComputedStyle(p).overflowX !== 'visible') return true;
+            return false;
+          };
+          const draws = (el: Element) => {
+            const style = getComputedStyle(el);
+            return (
+              !el.childElementCount ||
+              parseFloat(style.borderTopWidth) > 0 ||
+              style.boxShadow !== 'none' ||
+              style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+            );
+          };
+          const over = [...canvas.querySelectorAll('*')].some((el) => {
+            const box = el.getBoundingClientRect();
+            if (box.width <= 1 || box.height <= 1 || !draws(el) || clipped(el)) return false;
+            return (
+              box.left < frame.left ||
+              box.right > frame.right ||
+              box.top < frame.top ||
+              box.bottom > frame.bottom
+            );
+          });
+          return over ? [name] : [];
+        })
+      );
+      expect(cut, `${width}px`).toEqual([]);
+      await expectNoOverflow(page);
+    }
+  });
+
+  test('the install command stays clear of its copy button', async ({ page }) => {
+    await gotoDocs(page, '/');
+    const button = page.getByRole('button', { name: 'Copy install command' });
+    const command = page.locator('code', { hasText: 'pnpm add' });
+    for (const width of NARROW_TO_WIDE) {
+      await page.setViewportSize({ width, height: 900 });
+      const [text, copy] = [(await command.boundingBox())!, (await button.boundingBox())!];
+      expect(text.x + text.width, `${width}px`).toBeLessThanOrEqual(copy.x);
+      expect(copy.x + copy.width, `${width}px`).toBeLessThan(width);
+      const reach = await command.evaluate((el) => {
+        el.scrollLeft = el.scrollWidth;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().right - el.getBoundingClientRect().right;
+      });
+      expect(reach, `${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+test.describe('copying', () => {
+  for (const [name, stub] of [
+    ['missing', undefined],
+    ['refused', 'reject']
+  ] as const) {
+    test(`says so when the clipboard is ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.addInitScript((kind) => {
+        const writeText = () => Promise.reject(new DOMException('Denied', 'NotAllowedError'));
+        Object.defineProperty(navigator, 'clipboard', {
+          value: kind ? { writeText } : undefined,
+          configurable: true
+        });
+      }, stub);
+      await gotoDocs(page, '/');
+      await page.getByRole('button', { name: 'Copy install command' }).click();
+      await expect(page.getByRole('button', { name: 'Copy failed' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Copied' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Copy install command' })).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe('touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  const reach = (control: Locator) =>
+    control.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      return [
+        [x - 21, y],
+        [x + 21, y],
+        [x, y - 21],
+        [x, y + 21]
+      ].every(([px, py]) => el.contains(document.elementFromPoint(px, py)));
+    });
+
+  test('header, copy and accent controls take a 44px touch', async ({ page }) => {
+    await gotoDocs(page, '/');
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+    for (const control of [
+      ...(await page.getByRole('banner').getByRole('button').all()),
+      page.getByRole('button', { name: 'Copy install command' })
+    ])
+      expect(await reach(control), await control.getAttribute('aria-label')).toBe(true);
+    await page.getByRole('button', { name: 'Accent colour' }).click();
+    const picker = page.getByRole('dialog', { name: 'Accent colour' });
+    for (const swatch of await picker.getByRole('button', { name: 'Accent preset' }).all())
+      await expect
+        .poll(() => reach(swatch), { message: (await swatch.getAttribute('aria-label'))! })
+        .toBe(true);
+    const slider = picker.getByRole('slider');
+    await expect
+      .poll(async () => Math.round((await slider.boundingBox())!.height))
+      .toBeGreaterThanOrEqual(44);
+  });
+
+  test('header controls sit 12px apart and menu rows are 48px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await gotoDocs(page, '/');
+    await expectNoOverflow(page);
+    const boxes = await Promise.all(
+      (await page.getByRole('banner').getByRole('button').all()).map((b) => b.boundingBox())
+    );
+    for (const [i, box] of boxes.slice(1).entries())
+      expect(box!.x - boxes[i]!.x - boxes[i]!.width).toBeGreaterThanOrEqual(12);
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const rows = page.getByRole('navigation', { name: 'Documentation' }).getByRole('link');
+    const heights = await rows.evaluateAll((all) =>
+      all.map((el) => (el as HTMLElement).offsetHeight)
+    );
+    expect(new Set(heights)).toEqual(new Set([48]));
   });
 });
 

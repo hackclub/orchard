@@ -16,7 +16,11 @@
 <section aria-label={title} class="grid min-w-0 gap-3">
   <div class="flex h-9 items-center gap-3">
     {#if title !== 'Preview'}<h2 class="text-title-3 text-fg">{title}</h2>{/if}
-    <div class="ml-auto flex items-center gap-1 {title === 'Preview' ? 'w-full' : ''}">
+    <div
+      class="ml-auto flex items-center gap-2 pointer-coarse:gap-3 {title === 'Preview'
+        ? 'w-full'
+        : ''}"
+    >
       <Tabs
         tabs={[
           { id: 'preview', label: 'Preview' },

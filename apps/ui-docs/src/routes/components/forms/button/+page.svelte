@@ -103,7 +103,7 @@
     <State label="Row">
       <div class="flex flex-wrap gap-2">
         <Button>Cancel</Button>
-        <Button variant="danger" icon={Trash2}>Delete</Button>
+        <Button variant="danger" icon={Trash2}>Delete app</Button>
       </div>
     </State>
     <State label="Long text">
@@ -118,14 +118,14 @@
   {#snippet good()}
     <div class="flex flex-wrap justify-center gap-2">
       <Button>Cancel</Button>
-      <Button variant="primary">Save</Button>
+      <Button variant="primary">Save changes</Button>
     </div>
   {/snippet}
   {#snippet bad()}
     <div class="flex flex-wrap justify-center gap-2">
       <Button variant="primary">Cancel</Button>
-      <Button variant="primary">Preview</Button>
-      <Button variant="primary">Save</Button>
+      <Button variant="primary">Preview changes</Button>
+      <Button variant="primary">Save changes</Button>
     </div>
   {/snippet}
 </ComponentDoc>

@@ -15,6 +15,6 @@
   </div>
   {#snippet footer()}
     <Button onclick={() => (open = false)}>Cancel</Button>
-    <Button variant="primary" onclick={() => (open = false)}>Save</Button>
+    <Button variant="primary" onclick={() => (open = false)}>Save service</Button>
   {/snippet}
 </Sheet>

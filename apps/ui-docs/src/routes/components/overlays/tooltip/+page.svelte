@@ -63,13 +63,13 @@
 
   {#snippet good()}
     <div class="grid justify-items-center gap-2">
-      <p class="rounded-control bg-fg px-2.5 py-1.5 text-callout text-[var(--bg-app)]">Copy link</p>
+      <p class="rounded-control bg-fg px-2 py-1.5 text-callout text-[var(--bg-app)]">Copy link</p>
       <IconButton variant="secondary" icon={Copy} label="Copy link" />
     </div>
   {/snippet}
   {#snippet bad()}
     <div class="grid justify-items-center gap-2">
-      <p class="max-w-56 rounded-control bg-fg px-2.5 py-1.5 text-callout text-[var(--bg-app)]">
+      <p class="max-w-56 rounded-control bg-fg px-2 py-1.5 text-callout text-[var(--bg-app)]">
         Deleting removes every backup and stops the site for good
       </p>
       <IconButton variant="secondary" icon={Trash2} label="Delete" />

@@ -98,8 +98,7 @@
         onclick={() =>
           toasts.add({
             color: 'error',
-            title: 'Build failed',
-            description: 'The install step ran out of memory. Raise the limit and try again.'
+            title: 'Build failed: out of memory'
           })}>Show error</Button
       >
     </State>
@@ -119,7 +118,7 @@
           toasts.add({
             color: 'info',
             title: 'A new version is ready',
-            action: { label: 'Reload', onClick: () => {} }
+            action: { label: 'Reload page', onClick: () => {} }
           })}>Show info</Button
       >
     </State>

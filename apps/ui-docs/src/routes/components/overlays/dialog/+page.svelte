@@ -141,7 +141,7 @@
   <Field label="Name"><Input value="riverside" /></Field>
   {#snippet footer()}
     <Button onclick={() => (basic = false)}>Cancel</Button>
-    <Button variant="primary" onclick={() => (basic = false)}>Save</Button>
+    <Button variant="primary" onclick={() => (basic = false)}>Save name</Button>
   {/snippet}
 </Dialog>
 
@@ -153,7 +153,7 @@
   </div>
   {#snippet footer()}
     <Button onclick={() => (long = false)}>Cancel</Button>
-    <Button variant="primary" onclick={() => (long = false)}>Save</Button>
+    <Button variant="primary" onclick={() => (long = false)}>Save settings</Button>
   {/snippet}
 </Dialog>
 
@@ -180,21 +180,22 @@
 >
   <p class="m-0 font-mono text-body text-fg">maple-harbor-lantern-42</p>
   {#snippet footer()}
-    <Button variant="primary" onclick={() => (locked = false)}>I saved it</Button>
+    <Button variant="primary" onclick={() => (locked = false)}>Hide code</Button>
   {/snippet}
 </Dialog>
 
 <ConfirmDialog
   bind:open={confirm}
-  title="Delete deployment"
+  title="Delete storefront-7f3k9d"
   description="The site stops at once and its logs are removed."
+  confirmLabel="Delete deployment"
   onconfirm={() => (outcome = 'Deployment deleted')}
   oncancel={() => (outcome = 'Nothing was deleted')}
 />
 
 <ConfirmDialog
   bind:open={typed}
-  title="Delete project"
+  title="Delete riverside"
   description="This removes every deployment and database in it."
   confirmText="riverside"
   confirmLabel="Delete project"
@@ -204,9 +205,9 @@
 
 <ConfirmDialog
   bind:open={caution}
-  title="Restart service"
+  title="Restart worker"
   description="Requests wait for a few seconds while it starts."
-  confirmLabel="Restart"
+  confirmLabel="Restart service"
   danger={false}
   onconfirm={() => {
     restarts += 1;
