@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { RefreshCw, RotateCcw } from 'lucide-svelte';
-	import { Button, SearchField } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
+	import { SearchField } from '$lib/components/ui';
 
 	let {
 		querySearch = $bindable(''),

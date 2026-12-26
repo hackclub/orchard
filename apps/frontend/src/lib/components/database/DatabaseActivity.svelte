@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { apiFetch } from '$lib/stores';
-	import { Button } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
 	import Sparkline from '$lib/components/ui/Sparkline.svelte';
 	import Widget from '$lib/components/ui/Widget.svelte';
 

@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { SectionCard, Skeleton } from '$lib/components/ui';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
+	import { Card, Radio, Skeleton } from '@orchardlabs/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail } from './types';
 
@@ -89,7 +88,7 @@
 	onMount(load);
 </script>
 
-<SectionCard title="High availability">
+<Card title="High availability">
 	{#if mode === null}
 		<div class="placeholder">
 			<Skeleton height="2.75rem" />
@@ -98,7 +97,7 @@
 		</div>
 	{:else}
 		<div class="body">
-			<RadioGroup
+			<Radio
 				label="When a write counts as saved"
 				{options}
 				value={mode}
@@ -112,7 +111,7 @@
 			{/if}
 		</div>
 	{/if}
-</SectionCard>
+</Card>
 
 <style>
 	.body,

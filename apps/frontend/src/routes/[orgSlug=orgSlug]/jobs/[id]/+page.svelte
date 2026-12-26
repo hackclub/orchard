@@ -24,8 +24,7 @@
 	} from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { jobQueryOptions, jobRunsQueryOptions } from '$lib/queries/jobs';
-	import { Button, TabBar, Skeleton, Alert, EmptyState } from '$lib/components/ui';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import { Alert, Button, Card, ConfirmDialog, EmptyState, Skeleton, Tabs } from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import {
 		JobForm,
@@ -361,12 +360,12 @@
 		</div>
 
 		<div class="job-page-tabs">
-			<TabBar {tabs} bind:value={activeTab} />
+			<Tabs variant="toolbar" {tabs} bind:value={activeTab} />
 		</div>
 
 		{#if activeTab === 'overview'}
 			<div class="job-overview">
-				<div class="card rounded-2xl p-5">
+				<Card class="job-panel">
 					<p class="job-form-section-title mb-3">Pipeline</p>
 					<StepPipeline
 						steps={(job.steps ?? []).map((s) => ({
@@ -376,10 +375,10 @@
 							summary: stepSummary(s)
 						}))}
 					/>
-				</div>
+				</Card>
 
 				<div class="job-overview-cards">
-					<div class="card rounded-2xl p-5">
+					<Card class="job-panel">
 						<p class="job-form-section-title mb-2">Latest run</p>
 						{#if job.lastRun}
 							<div class="job-overview-lastrun">
@@ -397,20 +396,20 @@
 						{:else}
 							<p class="job-overview-muted">No runs yet</p>
 						{/if}
-					</div>
+					</Card>
 					{#if job.scheduleCron && job.enabled && job.nextRunAt}
-						<div class="card rounded-2xl p-5">
+						<Card class="job-panel">
 							<p class="job-form-section-title mb-2">Next run</p>
 							<p class="job-overview-next">
 								<CalendarClock size={14} />
 								{relTime(job.nextRunAt)}
 							</p>
-						</div>
+						</Card>
 					{/if}
 				</div>
 			</div>
 		{:else if activeTab === 'runs'}
-			<div class="card rounded-2xl p-5">
+			<Card class="job-panel">
 				{#if runs.length === 0}
 					<EmptyState title="No runs yet">
 						<Button variant="primary" loading={runningNow} onclick={runNow}>Run now</Button>
@@ -479,7 +478,7 @@
 						</div>
 					{/if}
 				{/if}
-			</div>
+			</Card>
 		{:else if activeTab === 'settings'}
 			<div class="job-settings">
 				<JobForm
@@ -525,7 +524,7 @@
 	{/if}
 </div>
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={deleteModalOpen}
 	title="Delete job?"
 	description={`This permanently deletes "${job?.name ?? ''}" and its run history.`}

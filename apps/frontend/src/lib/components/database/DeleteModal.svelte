@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { AlertTriangle, Trash2 } from 'lucide-svelte';
-	import { Modal, Button } from '$lib/components/ui';
+	import { Button, Dialog } from '@orchardlabs/ui';
 
 	let {
 		databaseName,
@@ -23,7 +23,7 @@
 	let open = $state(true);
 </script>
 
-<Modal bind:open size="sm" title={`Delete "${databaseName}"?`} onclose={onCancelDelete}>
+<Dialog bind:open size="sm" title={`Delete "${databaseName}"?`} onclose={onCancelDelete}>
 	<div class="modal-icon-danger">
 		<AlertTriangle size={20} />
 	</div>
@@ -65,4 +65,4 @@
 			</Button>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>

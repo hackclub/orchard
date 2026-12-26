@@ -1,13 +1,6 @@
 <script lang="ts">
-	import {
-		Alert,
-		Button,
-		EmptyState,
-		FormActions,
-		SectionCard,
-		SectionTitle,
-		Skeleton
-	} from '$lib/components/ui';
+	import { Alert, Button, Card, EmptyState, Skeleton } from '@orchardlabs/ui';
+	import { FormActions, SectionTitle } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import ParamRow from './ParamRow.svelte';
@@ -129,11 +122,11 @@
 </script>
 
 {#if database.mode !== 'cnpg'}
-	<SectionCard title="Postgres parameters">
+	<Card title="Postgres parameters">
 		<EmptyState title="Parameters need a dedicated database" />
-	</SectionCard>
+	</Card>
 {:else if !everLoaded && !settingsLoaded}
-	<SectionCard title="Postgres parameters">
+	<Card title="Postgres parameters">
 		<SettingsList>
 			{#each [0, 1, 2, 3] as i (i)}
 				<div class="param-skeleton">
@@ -142,9 +135,9 @@
 				</div>
 			{/each}
 		</SettingsList>
-	</SectionCard>
+	</Card>
 {:else}
-	<SectionCard title="Postgres parameters">
+	<Card title="Postgres parameters">
 		<div class="params">
 			{#each looseAdvisories as a (a.key)}
 				<Alert tone="warning">{a.message}</Alert>
@@ -182,7 +175,7 @@
 				</div>
 			{/if}
 		</div>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

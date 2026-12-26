@@ -4,19 +4,17 @@
 	import { page } from '$app/stores';
 	import { ArrowUpRight, CircleArrowUp, RefreshCw, ShieldCheck } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import {
-		ActionRow,
 		Alert,
 		Button,
+		Card,
+		ConfirmDialog,
 		EmptyState,
-		SectionCard,
-		SectionTitle,
-		SettingsList,
 		Skeleton,
-		Table
-	} from '$lib/components/ui';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
+		Table,
+		type TableColumn
+	} from '@orchardlabs/ui';
+	import { ActionRow, SectionTitle, SettingsList } from '$lib/components/ui';
 	import SeverityMeter from '$lib/components/ui/SeverityMeter.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
@@ -153,7 +151,7 @@
 	}
 </script>
 
-<SectionCard title="Version and security">
+<Card title="Version and security">
 	{#if failed}
 		<EmptyState title="Couldn't load version details">
 			<Button variant="secondary" icon={RefreshCw} onclick={load}>Try again</Button>
@@ -239,7 +237,7 @@
 			</SettingsList>
 		</div>
 	{/if}
-</SectionCard>
+</Card>
 
 {#if security && sorted.length > 0}
 	<section class="vulns" aria-label="Known vulnerabilities">
@@ -283,7 +281,7 @@
 {/if}
 
 {#if security?.minorUpdate && !security.minorUpdate.blocked}
-	<ConfirmModal
+	<ConfirmDialog
 		bind:open={confirmMinor}
 		title={`Update ${database.name} to Postgres ${security.minorUpdate.to}?`}
 		description={database.replicas && database.replicas > 1

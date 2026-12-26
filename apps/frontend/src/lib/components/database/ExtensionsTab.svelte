@@ -1,14 +1,14 @@
 <script lang="ts">
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import {
 		Button,
+		Card,
+		ConfirmDialog,
 		EmptyState,
-		SearchField,
-		SectionCard,
 		Skeleton,
 		Spinner,
 		Switch
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { SearchField } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import type { DatabaseDetail, ExtInfo } from './types';
@@ -114,7 +114,7 @@
 	}
 </script>
 
-<SectionCard title="Extensions">
+<Card title="Extensions">
 	{#snippet actions()}
 		{#if database.mode === 'cnpg'}
 			<div class="ext-search">
@@ -179,9 +179,9 @@
 			</SettingsList>
 		</div>
 	{/if}
-</SectionCard>
+</Card>
 
-<ConfirmModal
+<ConfirmDialog
 	bind:open={confirmOpen}
 	title={confirmCopy.title}
 	description={confirmCopy.description}
