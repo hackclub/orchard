@@ -5,10 +5,10 @@
 	import { SYMPTOM_PANELS, momentLink, releaseLink } from './permalink';
 	import { goto } from '$app/navigation';
 	import { Boxes, GitCommitHorizontal, Info, TriangleAlert } from 'lucide-svelte';
-	import { Button, Disclosure, EmptyState, LogViewer, Modal, Table } from '$lib/components/ui';
+	import { Button, Dialog, EmptyState, Table, Tooltip } from '@orchardlabs/ui';
+	import { Disclosure, LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import LoadingBar from '$lib/components/ui/LoadingBar.svelte';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 	import TopList from '$lib/components/ui/TopList.svelte';
 	import Widget from '$lib/components/ui/Widget.svelte';
 	import AlertStack from '$lib/components/patterns/AlertStack.svelte';
@@ -1121,6 +1121,7 @@
 			<div class="grid grid--lists">
 				<Widget title="Latest errors" meta={errorsMeta} class="metric-panel">
 					<Table
+						columnMin="0"
 						label="Latest errors"
 						dense
 						inset={false}
@@ -1220,7 +1221,7 @@
 	{/if}
 </div>
 
-<Modal
+<Dialog
 	bind:open={reading}
 	title={picked?.timestamp
 		? `Error at ${new Date(picked.timestamp).toLocaleTimeString()}`
@@ -1249,7 +1250,7 @@
 			</div>
 		</div>
 	{/if}
-</Modal>
+</Dialog>
 
 <style>
 	.waiting {

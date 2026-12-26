@@ -2,7 +2,7 @@
 	import { tick, type Snippet } from 'svelte';
 	import { HardDrive, Pencil } from 'lucide-svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
+	import { Input } from '@orchardlabs/ui';
 	import { pathSegments, resolvePath } from '$lib/utils/pod-files';
 
 	let {

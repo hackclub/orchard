@@ -22,22 +22,18 @@
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import {
 		Alert,
-		Breadcrumbs,
 		Button,
+		Card,
 		EmptyState,
-		List,
 		Menu,
 		MenuItem,
 		MenuSeparator,
-		Page,
-		SectionCard,
-		SectionTitle,
 		Skeleton,
-		Stack,
 		StatusBadge,
 		ToggleRow,
 		resourceStatus
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { Breadcrumbs, List, Page, SectionTitle, Stack } from '$lib/components/ui';
 
 	interface ChildDeployment {
 		id: string;
@@ -322,7 +318,7 @@
 			</section>
 
 			{#if stack.githubRepo}
-				<SectionCard>
+				<Card size="md">
 					<ToggleRow
 						label="Deploy on push to {branch}"
 						hint="Rebuilds the services that build from the repo"
@@ -330,7 +326,7 @@
 						disabled={savingAutoDeploy}
 						onchange={() => saveAutoDeploy(autoDeploy)}
 					/>
-				</SectionCard>
+				</Card>
 			{/if}
 
 			<section class="block">

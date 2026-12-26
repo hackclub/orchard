@@ -2,9 +2,9 @@
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import type { Service, ServiceFormState, ServicePortForm } from '$lib/types/deployment';
 	import { Plug } from 'lucide-svelte';
-	import { Alert, Button, Field, Input, Modal, ModalIntro } from '$lib/components/ui';
+	import { Alert, Button, Checkbox, Dialog, Field, Input } from '@orchardlabs/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import { publicPortOptions } from '$lib/stores';
-	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import DomainsCard from './network/DomainsCard.svelte';
 	import PortsCard from './network/PortsCard.svelte';
 	import DomainModal from './network/DomainModal.svelte';
@@ -396,7 +396,13 @@
 
 <EdgeModals {edge} />
 
-<Modal bind:open={openPortOpen} size="sm" closable={false} dismissable labelledby="open-port-title">
+<Dialog
+	bind:open={openPortOpen}
+	size="sm"
+	closable={false}
+	dismissable
+	labelledby="open-port-title"
+>
 	<div class="open-port">
 		<ModalIntro
 			id="open-port-title"
@@ -437,7 +443,7 @@
 			Make public
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <DomainModal
 	bind:open={showDomainForm}

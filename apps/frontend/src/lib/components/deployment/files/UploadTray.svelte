@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { Check, CircleAlert, RotateCcw, Upload, X } from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Progress from '$lib/components/ui/Progress.svelte';
-	import Spinner from '$lib/components/ui/Spinner.svelte';
+	import { Button, Progress, Spinner } from '@orchardlabs/ui';
 	import { formatFileSize } from '$lib/utils/pod-files';
 	import { presence } from '$lib/utils/transitions';
 	import type { UploadQueue } from './upload-queue.svelte';

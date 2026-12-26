@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import { Dropdown, SectionCard } from '$lib/components/ui';
+	import { Card, Dropdown, ToggleRow } from '@orchardlabs/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
-	import ToggleRow from '$lib/components/ui/ToggleRow.svelte';
 
 	let {
 		deploymentId,
@@ -78,7 +77,7 @@
 </script>
 
 {#if rows.length > 0}
-	<SectionCard title="Devices">
+	<Card size="md" title="Devices">
 		<SettingsList>
 			{#each rows as row (row.resource)}
 				{#if row.limit <= 1 && row.offered}
@@ -110,7 +109,7 @@
 				{/if}
 			{/each}
 		</SettingsList>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

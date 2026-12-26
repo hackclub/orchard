@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { EdgeProviderMark, Menu, MenuItem, SelectTrigger } from '$lib/components/ui';
+	import { Menu, MenuItem, SelectTrigger } from '@orchardlabs/ui';
+	import { EdgeProviderMark } from '$lib/components/ui';
 	import { EDGE_PROVIDERS, type EdgeDomain, type EdgeProvider } from './edge-api';
 	import { PROVIDER_NAMES } from './edge-health';
 

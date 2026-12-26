@@ -1,5 +1,5 @@
 <script lang="ts">
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
+	import { StatusDot } from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { PUBLIC_ADDRESS_DOCS, publicStatusMeta, type PublicStatus } from './network';
 

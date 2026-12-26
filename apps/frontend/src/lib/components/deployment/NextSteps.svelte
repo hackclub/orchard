@@ -2,7 +2,8 @@
 	import { X, Zap, Globe, Gauge, Bell, HeartPulse, Terminal } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
 	import { dismissedSteps, dismissStep, dismissAllSteps } from '$lib/stores/checklist';
-	import { Button, List, ListRow, PopoverPanel, ToneTile } from '$lib/components/ui';
+	import { Button, Popover } from '@orchardlabs/ui';
+	import { List, ListRow, ToneTile } from '$lib/components/ui';
 	import Ring from '$lib/components/ui/Ring.svelte';
 	import CliModal from '$lib/components/CliModal.svelte';
 
@@ -121,7 +122,7 @@
 </script>
 
 {#if visible.length > 0}
-	<PopoverPanel placement="bottom-end" class="ns">
+	<Popover placement="bottom-end" class="ns">
 		{#snippet trigger(attrs)}
 			<Button {...attrs} variant="ghost" aria-label="Set up, {visible.length} left">
 				{#snippet leading()}
@@ -170,7 +171,7 @@
 				{/each}
 			</List>
 		{/snippet}
-	</PopoverPanel>
+	</Popover>
 {/if}
 
 <CliModal bind:open={cliOpen} />

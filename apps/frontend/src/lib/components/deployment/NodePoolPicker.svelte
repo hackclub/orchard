@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts, isSuperAdmin } from '$lib/stores';
-	import { SectionCard, Dropdown } from '$lib/components/ui';
+	import { Card, Dropdown } from '@orchardlabs/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 
@@ -76,7 +76,7 @@
 </script>
 
 {#if loaded && pools.length > 0}
-	<SectionCard title="Placement">
+	<Card size="md" title="Placement">
 		<SettingsList>
 			<SettingRow label="Node pool" hint="Applies on the next deploy" for="{uid}-pool">
 				<div class="np-picker">
@@ -92,7 +92,7 @@
 				</div>
 			</SettingRow>
 		</SettingsList>
-	</SectionCard>
+	</Card>
 {/if}
 
 <style>

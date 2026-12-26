@@ -16,19 +16,18 @@
 	import { readMoment } from './observe/permalink';
 	import {
 		Button,
-		ControlGroup,
+		Dialog,
 		Dropdown,
 		Field,
 		Input,
 		Menu,
 		MenuItem,
 		MenuSeparator,
-		Modal,
 		SegmentedControl,
 		SelectTrigger,
-		Swap,
-		UnderlineTabs
-	} from '$lib/components/ui';
+		Tabs
+	} from '@orchardlabs/ui';
+	import { ControlGroup, Swap } from '$lib/components/ui';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import { runtimeName, uptime } from './observe/runtime';
 	import { demoOverview } from '$lib/utils/observe-demo';
@@ -374,7 +373,8 @@
 <div class="observe" bind:this={board}>
 	<div class="toolbar">
 		<div class="views">
-			<UnderlineTabs
+			<Tabs
+				variant="accent"
 				label="Observe"
 				tabs={VIEWS.map((v) => ({ id: v.value, label: v.label }))}
 				bind:value={() => view, (v) => (activeTab = v)}
@@ -478,7 +478,7 @@
 	</div>
 </div>
 
-<Modal bind:open={customOpen} title="Custom range" size="sm">
+<Dialog bind:open={customOpen} title="Custom range" size="sm">
 	<div class="custom">
 		<Field label="From">
 			<Input type="datetime-local" bind:value={customFrom} />
@@ -491,7 +491,7 @@
 		<Button variant="ghost" onclick={() => (customOpen = false)}>Cancel</Button>
 		<Button variant="primary" onclick={applyCustom}>Show range</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.observe {

@@ -1,15 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { EthernetPort } from 'lucide-svelte';
-	import {
-		Alert,
-		Button,
-		Field,
-		Input,
-		Modal,
-		ModalIntro,
-		SegmentedControl
-	} from '$lib/components/ui';
+	import { Alert, Button, Dialog, Field, Input, SegmentedControl } from '@orchardlabs/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import type { ServicePortForm } from '$lib/types/deployment';
 
 	let {
@@ -66,7 +59,7 @@
 	}
 </script>
 
-<Modal {open} size="sm" closable={false} dismissable labelledby="{uid}-title" onclose={onCancel}>
+<Dialog {open} size="sm" closable={false} dismissable labelledby="{uid}-title" onclose={onCancel}>
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -105,7 +98,7 @@
 			>{submitLabel}</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.form {

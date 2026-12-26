@@ -1,16 +1,12 @@
 <script lang="ts">
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { AlertTriangle, Download, FileQuestion, PenLine, RefreshCw, X } from 'lucide-svelte';
-	import Alert from '$lib/components/ui/Alert.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Alert, Button, Dialog, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
 	import CodeEditor from '$lib/components/ui/CodeEditor.svelte';
-	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import FormActions from '$lib/components/ui/FormActions.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
 	import ModalIntro from '$lib/components/ui/ModalIntro.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 	import { toasts } from '$lib/stores/toast';
 	import {
 		describeFileError,
@@ -279,7 +275,7 @@
 	</div>
 </div>
 
-<Modal bind:open={conflictOpen} size="md" closable={false} dismissable labelledby="{uid}-conflict">
+<Dialog bind:open={conflictOpen} size="md" closable={false} dismissable labelledby="{uid}-conflict">
 	<ModalIntro
 		id="{uid}-conflict"
 		icon={AlertTriangle}
@@ -296,7 +292,7 @@
 			Overwrite
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.preview {

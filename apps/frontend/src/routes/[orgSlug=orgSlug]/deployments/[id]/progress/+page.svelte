@@ -6,7 +6,7 @@
 	import { ArrowLeft, Loader2, ExternalLink, X } from 'lucide-svelte';
 	import DeploymentProgress from '$lib/components/DeploymentProgress.svelte';
 	import { ingressUrl } from '$lib/ingress-url';
-	import { Button, Alert, SectionCard, StatusDot, resourceStatus } from '$lib/components/ui';
+	import { Alert, Button, Card, StatusDot, resourceStatus } from '@orchardlabs/ui';
 
 	interface Deployment {
 		id: string;
@@ -210,7 +210,7 @@
 				<p class="mt-4 text-muted">Loading app…</p>
 			</div>
 		{:else if deployment}
-			<SectionCard>
+			<Card size="md">
 				<div class="text-center mb-8">
 					<h1 class="progress-headline">
 						{#if statusChip}
@@ -293,7 +293,7 @@
 						>
 					{/if}
 				</div>
-			</SectionCard>
+			</Card>
 
 			{#if canCancel}
 				<div class="mt-6 text-center text-sm text-muted">

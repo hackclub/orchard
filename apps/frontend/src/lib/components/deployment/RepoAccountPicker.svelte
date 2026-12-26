@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Plus, Link2 } from 'lucide-svelte';
-	import { Avatar, Menu, MenuItem, SelectTrigger } from '$lib/components/ui';
-	import MenuSeparator from '$lib/components/ui/MenuSeparator.svelte';
+	import { Menu, MenuItem, MenuSeparator, SelectTrigger } from '@orchardlabs/ui';
+	import { Avatar } from '$lib/components/ui';
 
 	let {
 		accounts = [],

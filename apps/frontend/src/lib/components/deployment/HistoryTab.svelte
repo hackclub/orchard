@@ -17,19 +17,15 @@
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
 	import { stateEcho } from '$lib/utils/motion.svelte';
 	import {
-		ActivityGroup,
-		ActivityRow,
-		Avatar,
 		Button,
 		EmptyState,
 		SegmentedControl,
 		Skeleton,
 		StatusBadge,
-		Swap,
-		ToneTile,
-		statusMeta,
-		type StatusKind
-	} from '$lib/components/ui';
+		type StatusKind,
+		statusMeta
+	} from '@orchardlabs/ui';
+	import { ActivityGroup, ActivityRow, Avatar, Swap, ToneTile } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Widget from '$lib/components/ui/Widget.svelte';
 	import type { Deployment } from '$lib/types/deployment';

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { CornerUpRight } from 'lucide-svelte';
-	import { Button, Dropdown, Field, Input, Modal, ModalIntro } from '$lib/components/ui';
+	import { Button, Dialog, Dropdown, Field, Input } from '@orchardlabs/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import { REDIRECT_STATUS_OPTIONS, redirectLabel } from './network';
 
 	let {
@@ -51,7 +52,7 @@
 	}
 </script>
 
-<Modal bind:open size="sm" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open size="sm" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -81,7 +82,7 @@
 		<Button variant="ghost" disabled={saving} onclick={() => (open = false)}>Cancel</Button>
 		<Button variant="primary" loading={saving} disabled={!ready} onclick={submit}>Save</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.form {

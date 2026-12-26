@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Globe } from 'lucide-svelte';
-	import { Button, Modal, ModalIntro } from '$lib/components/ui';
+	import { Button, Dialog } from '@orchardlabs/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import DnsSetup from './DnsSetup.svelte';
 	import type { DnsCheck } from './network';
 
@@ -17,7 +18,7 @@
 	const uid = $props.id();
 </script>
 
-<Modal bind:open size="md" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open size="md" closable={false} dismissable labelledby="{uid}-title">
 	<div class="body">
 		<ModalIntro
 			id="{uid}-title"
@@ -32,7 +33,7 @@
 	{#snippet footer()}
 		<Button variant="primary" onclick={() => (open = false)}>Done</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.body {

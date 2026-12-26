@@ -1,6 +1,6 @@
 import { apiFetch } from '$lib/stores/api';
 import type { Severity } from '$lib/components/ui/severity';
-import type { ScanState } from '$lib/components/ui/status';
+import type { ScanState } from '@orchardlabs/ui';
 
 export type ScanReason =
 	| 'external_image'

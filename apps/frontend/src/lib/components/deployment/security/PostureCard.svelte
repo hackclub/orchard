@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { Button, List, ListRow, Skeleton } from '$lib/components/ui';
+	import { Button, Skeleton, StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { List, ListRow } from '$lib/components/ui';
 	import Widget from '$lib/components/ui/Widget.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
 	import SeverityMeter from '$lib/components/ui/SeverityMeter.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
 	import { imageTag } from '../deployment-helpers';
 	import type { PostureFinding, PostureKind } from './security-api';
 

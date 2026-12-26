@@ -25,12 +25,8 @@
 		PenLine,
 		Trash2
 	} from 'lucide-svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
-	import MenuSeparator from '$lib/components/ui/MenuSeparator.svelte';
+	import { Badge, Menu, MenuItem, MenuSeparator, Table, type TableColumn } from '@orchardlabs/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import Table, { type TableColumn } from '$lib/components/ui/Table.svelte';
 	import {
 		formatFileSize,
 		isDanglingLink,
@@ -278,6 +274,7 @@
 	>
 		<div style:height="{windowRange.start * rowHeight}px"></div>
 		<Table
+			columnMin="0"
 			{columns}
 			rows={visibleEntries}
 			rowKey={(e: PodFileEntry) => e.name}
@@ -306,7 +303,9 @@
 							{#if isDanglingLink(entry)}<span class="missing">missing</span>{/if}
 						{/if}
 						{#if mount}
-							<span class="badge"><Badge>{mountLabel(mount.type)}</Badge></span>
+							<span class="mount-badge px-2.5 py-1 text-xs font-semibold tracking-[0.02em]"
+								><Badge>{mountLabel(mount.type)}</Badge></span
+							>
 						{/if}
 					</span>
 				{:else if col.id === 'size'}
@@ -558,8 +557,9 @@
 		color: var(--status-error);
 		font-size: var(--text-caption);
 	}
-	.badge {
+	.mount-badge {
 		display: flex;
+		align-items: center;
 		flex-shrink: 0;
 	}
 	.num {

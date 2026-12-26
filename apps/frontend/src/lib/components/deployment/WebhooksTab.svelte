@@ -1,17 +1,8 @@
 <script lang="ts">
 	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import {
-		ActivityGroup,
-		ActivityRow,
-		Alert,
-		Button,
-		Input,
-		SegmentedControl,
-		SectionTitle,
-		Swap,
-		ToneTile
-	} from '$lib/components/ui';
+	import { Alert, Button, Input, SegmentedControl } from '@orchardlabs/ui';
+	import { ActivityGroup, ActivityRow, SectionTitle, Swap, ToneTile } from '$lib/components/ui';
 	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Snippet from '$lib/components/ui/Snippet.svelte';

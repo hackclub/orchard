@@ -1,5 +1,5 @@
-import type { DropdownOption } from '$lib/components/ui';
-import { statusMeta, type StatusMeta } from '$lib/components/ui/status';
+import type { DropdownOption } from '@orchardlabs/ui';
+import { type StatusMeta, statusMeta } from '@orchardlabs/ui/components/content/status';
 
 export const REDIRECT_STATUS_OPTIONS: DropdownOption[] = [
 	{ value: '307', label: '307 Temporary', description: 'Keeps the request method' },

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Button, LoadingBar } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
+	import { LoadingBar } from '$lib/components/ui';
 	import Widget from '$lib/components/ui/Widget.svelte';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
 	import Sparkline from '$lib/components/ui/Sparkline.svelte';

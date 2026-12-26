@@ -16,16 +16,15 @@
 	import {
 		Badge,
 		Button,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
 		MenuSeparator,
 		StatusDot,
-		ToneTile,
 		Tooltip,
-		edgeHealthStatus
-	} from '$lib/components/ui';
+		edgeHealthStatus,
+		statusMeta
+	} from '@orchardlabs/ui';
+	import { List, ListRow, ToneTile } from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import EdgeMenuItems from '../edge/EdgeMenuItems.svelte';
 	import EdgeProviderPicker from '../edge/EdgeProviderPicker.svelte';
@@ -33,7 +32,6 @@
 	import { domainHealth } from '../edge/edge-health';
 	import type { EdgeNetwork } from '../edge/edge-network.svelte';
 	import Widget from '$lib/components/ui/Widget.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
 	import { ingressUrl } from '$lib/ingress-url';
 	import { toasts } from '$lib/stores';
 	import { PROTECTION_LABELS, certificateMeta, protectionOf, redirectLabel } from './network';

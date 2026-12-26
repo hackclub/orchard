@@ -1,18 +1,7 @@
 <script lang="ts">
 	import { Shield } from 'lucide-svelte';
-	import {
-		Alert,
-		Button,
-		Field,
-		FieldGrid,
-		Input,
-		Modal,
-		ModalIntro,
-		SecretInput,
-		Swap,
-		Textarea
-	} from '$lib/components/ui';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
+	import { Alert, Button, Dialog, Field, Input, Radio, Textarea } from '@orchardlabs/ui';
+	import { FieldGrid, ModalIntro, SecretInput, Swap } from '$lib/components/ui';
 	import Snippet from '$lib/components/ui/Snippet.svelte';
 	import { apiFetch } from '$lib/stores';
 	import { displayHost, protectionOf, type ProtectionMode } from './network';
@@ -117,7 +106,7 @@
 	}
 </script>
 
-<Modal bind:open size="md" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open size="md" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -135,7 +124,7 @@
 		/>
 		<div>
 			<p class="label">Protection type</p>
-			<RadioGroup label="Protection type" options={OPTIONS} bind:value={mode} />
+			<Radio label="Protection type" options={OPTIONS} bind:value={mode} />
 			<Swap key={mode}>
 				{#if mode !== 'none'}
 					<div class="stack">
@@ -207,7 +196,7 @@
 			>Save</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.label {

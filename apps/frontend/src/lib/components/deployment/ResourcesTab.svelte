@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import ResourcePicker, { formatCpu, formatMemory } from '$lib/components/ResourcePicker.svelte';
-	import { Button, FormActions, SectionCard, SettingRow } from '$lib/components/ui';
+	import { Button, Card } from '@orchardlabs/ui';
+	import { FormActions, SettingRow } from '$lib/components/ui';
 	import { isDatabaseImage } from '$lib/presets';
 	import { apiFetch, instanceFeatures, isSuperAdmin } from '$lib/stores';
 	import NodePoolPicker from './NodePoolPicker.svelte';
@@ -87,7 +88,7 @@
 	}
 </script>
 
-<SectionCard title="CPU and memory">
+<Card size="md" title="CPU and memory">
 	<div class="rt-body">
 		<ResourcePicker
 			bind:cpuMilli={resourceCpuMilli}
@@ -123,7 +124,7 @@
 			</FormActions>
 		{/if}
 	</div>
-</SectionCard>
+</Card>
 
 {#if deployment?.id}
 	<NodePoolPicker

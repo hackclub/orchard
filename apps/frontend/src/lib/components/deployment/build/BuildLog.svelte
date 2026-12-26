@@ -1,6 +1,6 @@
 <script lang="ts">
 	import LogViewer from '$lib/components/ui/LogViewer.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
+	import { SegmentedControl } from '@orchardlabs/ui';
 	import { buildSummary, type ParsedBuildLogs } from '$lib/utils/buildkitParser';
 	import type { BuildFailure } from '$lib/utils/build-failure';
 	import type { LogLine } from '$lib/utils/log-lines';

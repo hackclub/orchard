@@ -4,14 +4,16 @@
 	import {
 		Alert,
 		Button,
+		Card,
 		EmptyState,
-		EnvVarEditor,
-		FormActions,
 		Menu,
 		MenuItem,
 		MenuLabel,
-		SectionCard,
-		SegmentedControl,
+		SegmentedControl
+	} from '@orchardlabs/ui';
+	import {
+		EnvVarEditor,
+		FormActions,
 		Swap,
 		type EnvVarEditorRow,
 		type EnvVarIssue
@@ -261,7 +263,7 @@
 	{/if}
 {/snippet}
 
-<SectionCard title="Environment variables">
+<Card size="md" title="Environment variables">
 	{#snippet actions()}
 		{#if !empty}
 			<SegmentedControl
@@ -347,7 +349,7 @@
 			</FormActions>
 		{/if}
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.body {

@@ -1,23 +1,21 @@
 <script lang="ts">
 	import { ExternalLink, Eye } from 'lucide-svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import CopyButton from '$lib/components/ui/CopyButton.svelte';
-	import { statusMeta as dotMeta } from '$lib/components/ui/status';
-	import { fetchWebhookSecret } from '$lib/components/user-settings/git-connections';
 	import {
 		Alert,
 		Button,
-		Disclosure,
-		FormActions,
+		Card,
 		Input,
-		SectionCard,
 		Spinner,
 		StatusBadge,
-		statusMeta,
+		StatusDot,
 		Textarea,
 		ToggleRow,
-		ActionRow
-	} from '$lib/components/ui';
+		statusMeta,
+		statusMeta as dotMeta
+	} from '@orchardlabs/ui';
+	import CopyButton from '$lib/components/ui/CopyButton.svelte';
+	import { fetchWebhookSecret } from '$lib/components/user-settings/git-connections';
+	import { Disclosure, FormActions, ActionRow } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import type { AutoDeployStatus, GitHubDeploymentRecord } from '$lib/types/deployment';
@@ -122,7 +120,7 @@
 	}
 </script>
 
-<SectionCard title="Auto-deploy">
+<Card size="md" title="Auto-deploy">
 	<div class="ad-body">
 		{#if problem}
 			<div class="ad-alert">
@@ -289,7 +287,7 @@
 			>
 		</FormActions>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.ad-body {
