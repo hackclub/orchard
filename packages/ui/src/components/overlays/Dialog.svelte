@@ -6,6 +6,7 @@
   import { landFocus } from './focus';
   import { modalKeys, modalLayer } from './modal.svelte';
   import { morphHeight, rise } from './motion.svelte';
+  import { scrollStop } from './scroll';
 
   let {
     open = $bindable(false),
@@ -99,7 +100,7 @@
         {/if}
       </div>
     {/if}
-    <div class="ui-modal-body">
+    <div class="ui-modal-body ui-scroll-body" {@attach scrollStop}>
       <div class="ui-modal-morph" {@attach morphHeight}>
         <div class="ui-modal-content" in:rise>
           {#if description}

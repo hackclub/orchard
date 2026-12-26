@@ -208,7 +208,9 @@
           <span class="ui-dropdown-option-main">
             <span class="ui-dropdown-text">{@render text(option)}</span>
             {#if option.description}
-              <span class="ui-dropdown-option-desc">{option.description}</span>
+              <span class="ui-dropdown-option-desc ui-dropdown-option-desc--wrap"
+                >{option.description}</span
+              >
             {/if}
           </span>
         </button>

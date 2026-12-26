@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Tooltip } from 'melt/builders';
   import type { TooltipProps } from '../../contracts';
-  import { shortcutChips } from './keys';
+  import { shortcutCaps } from './keys';
 
   let {
     text,
@@ -38,7 +38,7 @@
   {text}
   {#if shortcut}
     <span class="keys">
-      {#each shortcutChips(shortcut) as key, i (i)}<kbd class="kbd">{key}</kbd>{/each}
+      {#each shortcutCaps(shortcut) as key, i (i)}<kbd class="kbd">{key}</kbd>{/each}
     </span>
   {/if}
 </div>

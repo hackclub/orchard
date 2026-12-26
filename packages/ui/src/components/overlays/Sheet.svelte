@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { SheetProps } from '../../contracts';
+  import './overlays.css';
   import Glyph from './Glyph.svelte';
   import { modalKeys, modalLayer } from './modal.svelte';
   import { motionLevel, type Pose } from './motion.svelte';
+  import { scrollStop } from './scroll';
 
   let {
     open = $bindable(false),
@@ -104,7 +106,7 @@
         </div>
         {#if description}<p class="desc" id="{uid}-desc">{description}</p>{/if}
       </header>
-      <div class="body" data-sheet-body>
+      <div class="body ui-scroll-body" data-sheet-body {@attach scrollStop}>
         {@render children()}
       </div>
       {#if footer}

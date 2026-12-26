@@ -9,7 +9,7 @@
 <style>
   .label {
     padding: 0.75rem 0.5rem 0.5rem;
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     font-weight: var(--weight-medium);

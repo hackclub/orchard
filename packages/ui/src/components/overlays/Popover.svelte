@@ -4,6 +4,7 @@
   import type { PopoverProps } from '../../contracts';
   import { floatMotion } from './motion.svelte';
   import { PlacementLock, originOf } from './placement.svelte';
+  import { scrollKeys, scrollStop } from './scroll';
 
   let {
     placement = 'bottom-start',
@@ -16,6 +17,8 @@
     ...rest
   }: PopoverProps = $props();
 
+  let body = $state<HTMLElement>();
+
   const lock = new PlacementLock(
     () => placement,
     () => open
@@ -27,6 +30,11 @@
     sameWidth: false,
     floatingConfig: () => lock.config()
   });
+
+  function onkeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
+    if (typeof rest.onkeydown === 'function') rest.onkeydown(e);
+    if (body && body.scrollHeight > body.clientHeight + 1) scrollKeys(e, body);
+  }
 
   const close = () => {
     open = false;
@@ -49,9 +57,16 @@
   role={label ? 'dialog' : undefined}
   aria-label={label}
   {...rest}
+  {onkeydown}
   {style}
   class="ui-popover{sameWidth ? ' ui-popover--match' : ''}{className ? ` ${className}` : ''}"
   {@attach floatMotion(() => open)}
 >
-  <div class="ui-float-body">{@render children({ close })}</div>
+  <div
+    bind:this={body}
+    class="ui-float-body ui-scroll-body"
+    {@attach rest.role ? undefined : scrollStop}
+  >
+    {@render children({ close })}
+  </div>
 </div>

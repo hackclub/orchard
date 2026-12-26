@@ -247,4 +247,12 @@ describe('shortcuts', () => {
     expect(shortcutCaps('mod+k', true)).toEqual(['⌘', 'K']);
     expect(shortcutCaps('mod+k', false)).toEqual(['Ctrl', 'K']);
   });
+
+  it('puts the keys in the order the platform writes them', () => {
+    expect(shortcutCaps('⇧⌘R', false)).toEqual(['Ctrl', 'Shift', 'R']);
+    expect(shortcutCaps('mod+shift+r', true)).toEqual(['⇧', '⌘', 'R']);
+    expect(shortcutCaps('g h', false)).toEqual(['G', 'H']);
+    expect(shortcutCaps('+', false)).toEqual(['+']);
+    expect(shortcutCaps('F2', false)).toEqual(['F2']);
+  });
 });

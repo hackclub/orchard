@@ -2,6 +2,7 @@ import { untrack } from 'svelte';
 import type { SpringName } from '../../tokens/springs';
 import { hasOpenFloat, openerOf, restoreFocus, trapTab } from './focus';
 import { layerMotion, type Pose } from './motion.svelte';
+import { scrollKeys } from './scroll';
 
 const layers = new WeakMap<Element, { closing: () => boolean; opener: HTMLElement | null }>();
 
@@ -47,10 +48,17 @@ export function modalLayer(opts: {
   };
 }
 
+function bodyOf(root: HTMLElement) {
+  const bodies = root.querySelectorAll<HTMLElement>('.ui-scroll-body');
+  return [...bodies].find((el) => el.closest('[popover], dialog') === root);
+}
+
 export function modalKeys(event: KeyboardEvent, root: HTMLElement | null, escape: () => void) {
   if (!root || event.defaultPrevented || event.isComposing) return;
   if ((event.target as Element).closest('dialog') !== root) return;
   trapTab(event, root);
+  if ((event.target as Element).closest('[popover], dialog') === root)
+    scrollKeys(event, bodyOf(root));
   if (event.key !== 'Escape' || hasOpenFloat(root)) return;
   event.preventDefault();
   escape();

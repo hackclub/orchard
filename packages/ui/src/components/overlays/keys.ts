@@ -46,6 +46,9 @@ const CAPS: Record<string, [mac: string, other: string]> = {
 
 const MODIFIERS = new Set(['mod', 'ctrl', 'alt', 'shift']);
 
+const MAC_ORDER = ['ctrl', 'alt', 'shift', 'mod'];
+const OTHER_ORDER = ['mod', 'ctrl', 'alt', 'shift'];
+
 function parts(shortcut: string) {
   const spaced = shortcut.replace(/[⌘⌃⌥⇧↵⏎⌫]/g, (symbol) => ` ${symbol} `);
   return spaced
@@ -93,14 +96,13 @@ export function isMac() {
 }
 
 export function shortcutCaps(shortcut: string, mac = isMac()) {
-  return parts(shortcut).map((part) => {
+  const order = mac ? MAC_ORDER : OTHER_ORDER;
+  const rank = (part: string) => (MODIFIERS.has(part) ? order.indexOf(part) : order.length);
+  const list = parts(shortcut).sort((a, b) => rank(a) - rank(b));
+  if (list.length === 0) return [shortcut.trim()];
+  return list.map((part) => {
     const cap = CAPS[part];
     if (cap) return cap[mac ? 0 : 1];
     return part.length === 1 ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1);
   });
-}
-
-export function shortcutChips(shortcut: string) {
-  const text = shortcut.trim();
-  return /[\s+]/.test(text) && text !== '+' ? text.split(/[\s+]+/).filter(Boolean) : [text];
 }

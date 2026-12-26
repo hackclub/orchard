@@ -41,6 +41,11 @@
   outline: none;
 }
 
+.ui-scroll-body:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
 .ui-popover {
   padding: 0.75rem;
 }
@@ -407,6 +412,12 @@
   text-box: trim-both cap alphabetic;
   padding-block: 0.3em;
   margin-block: -0.3em;
+}
+
+.ui-dropdown-option-desc--wrap {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  white-space: normal;
 }
 
 .ui-dropdown-check {

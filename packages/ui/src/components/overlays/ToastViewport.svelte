@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ToastPosition } from '../../contracts';
+  import { tabbables } from './focus';
   import ToastItem from './ToastItem.svelte';
   import { isTextField, matchesShortcut, typesText } from './keys';
   import { DEFAULT_POSITION, toasts } from './toast';
@@ -26,6 +27,7 @@
   let hovered = $state<ToastPosition | null>(null);
   let focused = $state<ToastPosition | null>(null);
   let origin: HTMLElement | null = null;
+  let jumped = false;
 
   const groups = $derived.by(() => {
     const map = new Map<ToastPosition, Toast[]>();
@@ -60,6 +62,22 @@
     const { currentTarget, relatedTarget } = e;
     if ((currentTarget as HTMLElement).contains(relatedTarget as Node | null)) return;
     focused = null;
+    if (!region?.contains(relatedTarget as Node | null)) jumped = false;
+  }
+
+  function goBack(e: KeyboardEvent) {
+    if (!origin?.isConnected) return;
+    e.preventDefault();
+    origin.focus({ preventScroll: true });
+  }
+
+  function onkeydown(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.isComposing) return;
+    if (e.key === 'Escape') goBack(e);
+    if (e.key !== 'Tab' || !jumped || !region) return;
+    const stops = tabbables(region);
+    const edge = e.shiftKey ? stops[0] : stops.at(-1);
+    if (!edge || edge === document.activeElement) goBack(e);
   }
 
   function newest(selector: string) {
@@ -82,6 +100,7 @@
     if (!target) return;
     e.preventDefault();
     target.focus({ preventScroll: true });
+    jumped = true;
   }
 </script>
 
@@ -106,6 +125,7 @@
         onpointerleave={() => (hovered = null)}
         onfocusin={(e) => onfocusin(e, pos)}
         {onfocusout}
+        {onkeydown}
       >
         {#each list as toast (toast.id)}
           <ToastItem

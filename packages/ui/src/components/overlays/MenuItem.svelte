@@ -4,7 +4,7 @@
   import type { MenuItemProps } from '../../contracts';
   import Glyph from './Glyph.svelte';
   import Keys from './Keys.svelte';
-  import { shortcutChips } from './keys';
+  import { shortcutCaps } from './keys';
 
   let {
     onclick = undefined,
@@ -62,7 +62,7 @@
       <span class="label">{@render children?.()}</span>
     {/if}
     {#if trailing}<span class="trailing">{@render trailing()}</span>{/if}
-    {#if shortcut}<span class="shortcut"><Keys keys={shortcutChips(shortcut)} /></span>{/if}
+    {#if shortcut}<span class="shortcut"><Keys keys={shortcutCaps(shortcut)} /></span>{/if}
   {:else}
     {@render children?.()}
   {/if}
