@@ -1,31 +1,33 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import {
+  bothWidths,
+  everyMode,
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
-  setScheme,
-  useRefined
+  isNarrow,
+  test
 } from '../e2e/helpers';
 
 const pages = ['tabs', 'table', 'page-header', 'sidebar', 'nav-item'];
 const open = (page: Page, name: string) => gotoDocs(page, `/components/navigation/${name}`);
-const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
-test.beforeEach(async ({ page }, info) => {
-  await setScheme(page, info.project.name.endsWith('dark') ? 'dark' : 'light');
-  await useRefined(page);
-});
+test.use({ refined: true });
 
 for (const name of pages) {
-  test(`${name}: fits and every control shows a focus ring`, async ({ page }) => {
-    await open(page, name);
-    await expectNoOverflow(page);
-    await expectAllFocusable(page, page.locator('main'));
-  });
+  test(
+    `${name}: fits and every control shows a focus ring`,
+    everyMode,
+    async ({ warmPage: page }) => {
+      await open(page, name);
+      await expectNoOverflow(page);
+      await expectAllFocusable(page, page.locator('main'));
+    }
+  );
 }
 
 test.describe('tabs', () => {
-  test('arrow keys, Home and End switch tabs', async ({ page }) => {
+  test('arrow keys, Home and End switch tabs', async ({ warmPage: page }) => {
     await open(page, 'tabs');
     const list = page.getByRole('tablist', { name: 'People' });
     const tab = (name: string | RegExp) => list.getByRole('tab', { name });
@@ -44,7 +46,7 @@ test.describe('tabs', () => {
     await expect(tab(/Members/)).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('a list takes one Tab stop', async ({ page }) => {
+  test('a list takes one Tab stop', async ({ warmPage: page }) => {
     await open(page, 'tabs');
     await page
       .getByRole('tablist', { name: 'People' })
@@ -56,7 +58,7 @@ test.describe('tabs', () => {
     ).toBeFocused();
   });
 
-  test('a disabled tab is skipped, cannot be opened and says why', async ({ page }) => {
+  test('a disabled tab is skipped, cannot be opened and says why', async ({ warmPage: page }) => {
     await open(page, 'tabs');
     const list = page.getByRole('tablist', { name: 'Organization' });
     const locked = list.getByRole('tab', { name: 'Single sign-on' });
@@ -69,54 +71,66 @@ test.describe('tabs', () => {
     await expect(list.getByRole('tab', { name: 'Billing' })).toBeFocused();
   });
 
-  test('the open tab is scrolled into view when there are many', async ({ page }) => {
-    await open(page, 'tabs');
-    const list = page.getByRole('tablist', { name: 'Project, pill' });
-    await list.getByRole('tab', { name: 'Overview' }).focus();
-    await page.keyboard.press('End');
-    await expect(list.getByRole('tab', { name: 'Danger zone' })).toBeInViewport({ ratio: 1 });
-  });
+  test(
+    'the open tab is scrolled into view when there are many',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await open(page, 'tabs');
+      const list = page.getByRole('tablist', { name: 'Project, pill' });
+      await list.getByRole('tab', { name: 'Overview' }).focus();
+      await page.keyboard.press('End');
+      await expect(list.getByRole('tab', { name: 'Danger zone' })).toBeInViewport({ ratio: 1 });
+    }
+  );
 
-  test('buttons at the ends show there are more tabs and bring them in', async ({ page }) => {
-    await open(page, 'tabs');
-    const list = page.getByRole('tablist', { name: 'Project, pill' });
-    const track = list.locator('.track');
-    const [earlier, more] = [list.locator('.nudge--start'), list.locator('.nudge--end')];
-    await expect(more).toBeVisible();
-    await expect(earlier).toBeHidden();
-    await more.click();
-    await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(40);
-    await expect(earlier).toBeVisible();
-    await expect(list.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    await track.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
-    await expect(more).toBeHidden();
-  });
+  test(
+    'buttons at the ends show there are more tabs and bring them in',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await open(page, 'tabs');
+      const list = page.getByRole('tablist', { name: 'Project, pill' });
+      const track = list.locator('.track');
+      const [earlier, more] = [list.locator('.nudge--start'), list.locator('.nudge--end')];
+      await expect(more).toBeVisible();
+      await expect(earlier).toBeHidden();
+      await more.click();
+      await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(40);
+      await expect(earlier).toBeVisible();
+      await expect(list.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+      await track.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+      await expect(more).toBeHidden();
+    }
+  );
 
-  test('the highlight follows its tab when something is added before it', async ({ page }) => {
-    await open(page, 'tabs');
-    const list = page.getByRole('tablist', { name: 'People' });
-    await list.getByRole('tab', { name: 'Roles' }).click();
-    const gap = () =>
-      list.evaluate((el) => {
-        const ink = el.querySelector('.ink')!.getBoundingClientRect();
-        const tab = el.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
-        return Math.abs(ink.left - tab.left);
+  test(
+    'the highlight follows its tab when something is added before it',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await open(page, 'tabs');
+      const list = page.getByRole('tablist', { name: 'People' });
+      await list.getByRole('tab', { name: 'Roles' }).click();
+      const gap = () =>
+        list.evaluate((el) => {
+          const ink = el.querySelector('.ink')!.getBoundingClientRect();
+          const tab = el.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
+          return Math.abs(ink.left - tab.left);
+        });
+      await expect.poll(gap).toBeLessThan(1);
+      await list.locator('.ink').evaluate((ink) => {
+        const extra = document.createElement('span');
+        extra.style.cssText = 'flex: 0 0 40px; height: 1px';
+        ink.after(extra);
       });
-    await expect.poll(gap).toBeLessThan(1);
-    await list.locator('.ink').evaluate((ink) => {
-      const extra = document.createElement('span');
-      extra.style.cssText = 'flex: 0 0 40px; height: 1px';
-      ink.after(extra);
-    });
-    await expect.poll(gap).toBeLessThan(1);
-  });
+      await expect.poll(gap).toBeLessThan(1);
+    }
+  );
 });
 
 test.describe('table', () => {
-  test('header buttons sort and report the direction', async ({ page }) => {
+  test('header buttons sort and report the direction', async ({ warmPage: page }) => {
     await open(page, 'table');
     const table = page.getByTestId('sorted');
     const names = () => table.locator('tbody tr td:first-child .text').allTextContents();
@@ -135,7 +149,7 @@ test.describe('table', () => {
     await expect(name).toHaveAttribute('aria-sort', 'none');
   });
 
-  test('a cut off value is shown in full on hover', async ({ page }) => {
+  test('a cut off value is shown in full on hover', bothWidths, async ({ warmPage: page }) => {
     await open(page, 'table');
     const image = page
       .getByTestId('sorted')
@@ -148,7 +162,7 @@ test.describe('table', () => {
     await expect(page.getByRole('tooltip')).toBeHidden();
   });
 
-  test('a cut off value can be read with the keyboard', async ({ page }) => {
+  test('a cut off value can be read with the keyboard', bothWidths, async ({ warmPage: page }) => {
     await open(page, 'table');
     const table = page.getByTestId('sorted');
     await table.getByRole('columnheader', { name: 'Memory (MB)' }).getByRole('button').focus();
@@ -172,7 +186,7 @@ test.describe('table', () => {
     );
   });
 
-  test('the full value goes away with its row', async ({ page }) => {
+  test('the full value goes away with its row', async ({ warmPage: page }) => {
     await open(page, 'table');
     const table = page.getByTestId('actions');
     await table.getByText(/^background-image/).hover({ force: true });
@@ -183,7 +197,7 @@ test.describe('table', () => {
     await expect(page.getByRole('tooltip')).toBeHidden();
   });
 
-  test('a cut off value under a row link is shown too', async ({ page }) => {
+  test('a cut off value under a row link is shown too', bothWidths, async ({ warmPage: page }) => {
     await open(page, 'table');
     const name = page.getByTestId('actions').getByText(/^background-image/);
     await name.hover({ force: true });
@@ -192,7 +206,7 @@ test.describe('table', () => {
     );
   });
 
-  test('row actions work without opening the row', async ({ page }) => {
+  test('row actions work without opening the row', async ({ warmPage: page }) => {
     await open(page, 'table');
     const table = page.getByTestId('actions');
     await expect(table.getByRole('row', { selected: true })).toContainText('api');
@@ -204,7 +218,7 @@ test.describe('table', () => {
     await expect(table.getByRole('row', { selected: true })).toContainText('cron');
   });
 
-  test('the header stays put while the rows scroll', async ({ page }) => {
+  test('the header stays put while the rows scroll', everyMode, async ({ warmPage: page }) => {
     await open(page, 'table');
     const frame = page.getByTestId('scrolling').getByRole('group');
     const head = frame.locator('thead tr');
@@ -214,42 +228,48 @@ test.describe('table', () => {
     expect((await head.boundingBox())?.y).toBeCloseTo(before!.y, 0);
   });
 
-  test('a wide table scrolls inside its own box when narrow and fits otherwise', async ({
-    page
-  }) => {
-    await open(page, 'table');
-    const frame = page.getByTestId('sorted').getByRole('group');
-    expect(await frame.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(isNarrow(page));
-    const empty = page.getByTestId('empty');
-    const box = (await empty.boundingBox())!;
-    const text = (await empty.getByText('No services yet').boundingBox())!;
-    expect(text.x + text.width / 2).toBeCloseTo(box.x + box.width / 2, -1);
-  });
+  test(
+    'a wide table scrolls inside its own box when narrow and fits otherwise',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await open(page, 'table');
+      const frame = page.getByTestId('sorted').getByRole('group');
+      expect(await frame.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(isNarrow(page));
+      const empty = page.getByTestId('empty');
+      const box = (await empty.boundingBox())!;
+      const text = (await empty.getByText('No services yet').boundingBox())!;
+      expect(text.x + text.width / 2).toBeCloseTo(box.x + box.width / 2, -1);
+    }
+  );
 });
 
 test.describe('page header', () => {
-  test('actions move behind a button when there is no room', async ({ page }) => {
-    await open(page, 'page-header');
-    const header = page.getByTestId('narrow');
-    const more = header.getByRole('button', { name: 'Actions' });
-    const deploy = header.getByRole('button', { name: 'Deploy' });
-    await expect(deploy).toBeHidden();
-    await more.focus();
-    await page.keyboard.press('Enter');
-    await expect(header.getByRole('button', { name: 'View logs' })).toBeFocused();
-    await page.keyboard.press('ArrowUp');
-    await expect(deploy).toBeFocused();
-    await expect(deploy).toBeInViewport({ ratio: 1 });
-    await page.keyboard.press('Escape');
-    await expect(deploy).toBeHidden();
-    await expect(more).toBeFocused();
-    await page.keyboard.press('Enter');
-    await deploy.click();
-    await expect(page.getByText('Last pressed: Deploy')).toBeVisible();
-    await expect(deploy).toBeHidden();
-  });
+  test(
+    'actions move behind a button when there is no room',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await open(page, 'page-header');
+      const header = page.getByTestId('narrow');
+      const more = header.getByRole('button', { name: 'Actions' });
+      const deploy = header.getByRole('button', { name: 'Deploy' });
+      await expect(deploy).toBeHidden();
+      await more.focus();
+      await page.keyboard.press('Enter');
+      await expect(header.getByRole('button', { name: 'View logs' })).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await expect(deploy).toBeFocused();
+      await expect(deploy).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press('Escape');
+      await expect(deploy).toBeHidden();
+      await expect(more).toBeFocused();
+      await page.keyboard.press('Enter');
+      await deploy.click();
+      await expect(page.getByText('Last pressed: Deploy')).toBeVisible();
+      await expect(deploy).toBeHidden();
+    }
+  );
 
-  test('actions sit in the row only when there is room', async ({ page }) => {
+  test('actions sit in the row only when there is room', everyMode, async ({ warmPage: page }) => {
     await open(page, 'page-header');
     const header = page.getByTestId('actions');
     const narrow = isNarrow(page);
@@ -257,7 +277,7 @@ test.describe('page header', () => {
     await expect(header.getByRole('button', { name: 'Actions' })).toBeVisible({ visible: narrow });
   });
 
-  test('the actions close when Tab leaves them', async ({ page }) => {
+  test('the actions close when Tab leaves them', async ({ warmPage: page }) => {
     await open(page, 'page-header');
     const header = page.getByTestId('narrow');
     const deploy = header.getByRole('button', { name: 'Deploy' });
@@ -273,53 +293,61 @@ test.describe('page header', () => {
   });
 });
 
-test('the open docs menu keeps focus out of the page behind it', async ({ page }) => {
-  await open(page, 'tabs');
-  const main = page.locator('main');
-  const menu = page.getByRole('button', { name: 'Open navigation' });
-  const takesFocus = () =>
-    main.evaluate((el) => {
-      const link = el.querySelector<HTMLElement>('a[href], button')!;
-      link.focus();
-      return document.activeElement === link;
-    });
-  await expect(menu).toBeVisible({ visible: isNarrow(page) });
-  if (isNarrow(page)) await menu.click();
-  expect(await takesFocus()).toBe(!isNarrow(page));
-  await page.keyboard.press('Escape');
-  await expect.poll(takesFocus).toBe(true);
-});
+test(
+  'the open docs menu keeps focus out of the page behind it',
+  bothWidths,
+  async ({ warmPage: page }) => {
+    await open(page, 'tabs');
+    const main = page.locator('main');
+    const menu = page.getByRole('button', { name: 'Open navigation' });
+    const takesFocus = () =>
+      main.evaluate((el) => {
+        const link = el.querySelector<HTMLElement>('a[href], button')!;
+        link.focus();
+        return document.activeElement === link;
+      });
+    await expect(menu).toBeVisible({ visible: isNarrow(page) });
+    if (isNarrow(page)) await menu.click();
+    expect(await takesFocus()).toBe(!isNarrow(page));
+    await page.keyboard.press('Escape');
+    await expect.poll(takesFocus).toBe(true);
+  }
+);
 
 test.describe('sidebar', () => {
-  test('the marker follows its item when one is added above it', async ({ page }) => {
-    await open(page, 'sidebar');
-    const nav = page.getByRole('navigation', { name: 'Sliding example' });
-    const gap = () =>
-      nav.evaluate((el) => {
-        const marker = el.querySelector('.marker')!.getBoundingClientRect();
-        const item = el.querySelector('[aria-current]')!.getBoundingClientRect();
-        return Math.abs(marker.top - item.top);
-      });
-    await expect.poll(gap).toBeLessThan(1);
-    await nav
-      .locator('ul')
-      .first()
-      .evaluate((list) => {
-        const extra = document.createElement('li');
-        extra.style.height = '36px';
-        list.prepend(extra);
-      });
-    await expect.poll(gap).toBeLessThan(1);
-  });
+  test(
+    'the marker follows its item when one is added above it',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await open(page, 'sidebar');
+      const nav = page.getByRole('navigation', { name: 'Sliding example' });
+      const gap = () =>
+        nav.evaluate((el) => {
+          const marker = el.querySelector('.marker')!.getBoundingClientRect();
+          const item = el.querySelector('[aria-current]')!.getBoundingClientRect();
+          return Math.abs(marker.top - item.top);
+        });
+      await expect.poll(gap).toBeLessThan(1);
+      await nav
+        .locator('ul')
+        .first()
+        .evaluate((list) => {
+          const extra = document.createElement('li');
+          extra.style.height = '36px';
+          list.prepend(extra);
+        });
+      await expect.poll(gap).toBeLessThan(1);
+    }
+  );
 
-  test('states are written out, not only coloured', async ({ page }) => {
+  test('states are written out, not only coloured', async ({ warmPage: page }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Open example' });
     await expect(nav.locator('.word')).toHaveText(['Live', 'Down', 'Live', 'Paused']);
     await expect(nav.locator('.word').first()).toBeVisible();
   });
 
-  test('arrow keys move along the items and Enter opens one', async ({ page }) => {
+  test('arrow keys move along the items and Enter opens one', async ({ warmPage: page }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Open example' });
     const link = (name: string | RegExp) => nav.getByRole('link', { name });
@@ -338,7 +366,7 @@ test.describe('sidebar', () => {
     await expect(page.getByTestId('open-open')).toHaveText('Usage');
   });
 
-  test('the fold button collapses and expands it', async ({ page }) => {
+  test('the fold button collapses and expands it', everyMode, async ({ warmPage: page }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Open example' });
     await nav.getByRole('button', { name: 'Collapse sidebar' }).click();
@@ -349,7 +377,9 @@ test.describe('sidebar', () => {
     await expect.poll(async () => (await nav.boundingBox())!.width).toBeGreaterThan(220);
   });
 
-  test('the fold button drops its old tooltip when pressed from the keyboard', async ({ page }) => {
+  test('the fold button drops its old tooltip when pressed from the keyboard', async ({
+    warmPage: page
+  }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Open example' });
     for (const [key, before, after] of [
@@ -367,7 +397,7 @@ test.describe('sidebar', () => {
     }
   });
 
-  test('every collapsed item has a tooltip', async ({ page }) => {
+  test('every collapsed item has a tooltip', async ({ warmPage: page }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Collapsed example' });
     const links = nav.getByRole('link');
@@ -393,7 +423,9 @@ test.describe('sidebar', () => {
     await expect(page.getByRole('tooltip')).toHaveText('Search');
   });
 
-  test('the organization menu opens, closes on Escape and returns focus', async ({ page }) => {
+  test('the organization menu opens, closes on Escape and returns focus', async ({
+    warmPage: page
+  }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Open example' });
     const org = nav.getByRole('button', { name: /Flavortown Kitchen/ });

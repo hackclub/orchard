@@ -1,20 +1,28 @@
-import { expect, test } from '@playwright/test';
-import { ACCENT_KEY, expectAllFocusable, expectNoOverflow, gotoDocs } from './helpers';
+import { expect } from '@playwright/test';
+import {
+  ACCENT_KEY,
+  bothThemes,
+  bothWidths,
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  isNarrow,
+  test
+} from './helpers';
 
 const accent = (page: import('@playwright/test').Page) =>
   page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--accent-7').trim()
   );
 
-const isNarrow = (page: import('@playwright/test').Page) => (page.viewportSize()?.width ?? 0) < 768;
-
 test.describe('docs shell', () => {
-  test('home loads with a title', async ({ page }) => {
+  test('home loads with a title', async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
     await expect(page.getByRole('heading', { level: 1, name: 'Orchard UI' })).toBeVisible();
   });
 
-  test('navigation is present', async ({ page }) => {
+  test('navigation is present', bothWidths, async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
     const narrow = isNarrow(page);
     if (narrow) {
@@ -30,7 +38,7 @@ test.describe('docs shell', () => {
     if (narrow) await expect(nav).toBeHidden();
   });
 
-  test('theme toggle flips and persists', async ({ page }) => {
+  test('theme toggle flips and persists', bothThemes, async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
     const html = page.locator('html');
     const before = await html.evaluate((el) => el.classList.contains('dark'));
@@ -41,7 +49,7 @@ test.describe('docs shell', () => {
     expect(await html.evaluate((el) => el.classList.contains('dark'))).toBe(!before);
   });
 
-  test('accent control changes and resets the accent', async ({ page }) => {
+  test('accent control changes and resets the accent', bothThemes, async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
     const initial = await accent(page);
     await page.getByRole('button', { name: 'Accent colour' }).click();
@@ -56,17 +64,21 @@ test.describe('docs shell', () => {
     await expect.poll(() => accent(page)).toBe(initial);
   });
 
-  test('shell chrome is keyboard reachable with a visible focus ring', async ({ page }) => {
-    await gotoDocs(page, '/');
-    await expectAllFocusable(page, page.getByRole('banner'));
-    await page.getByRole('button', { name: 'Accent colour' }).click();
-    await expectAllFocusable(page, page.getByRole('dialog', { name: 'Accent colour' }));
-    await page.keyboard.press('Escape');
-    if (isNarrow(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
-    await expectAllFocusable(page, page.getByRole('navigation', { name: 'Documentation' }));
-  });
+  test(
+    'shell chrome is keyboard reachable with a visible focus ring',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, '/');
+      await expectAllFocusable(page, page.getByRole('banner'));
+      await page.getByRole('button', { name: 'Accent colour' }).click();
+      await expectAllFocusable(page, page.getByRole('dialog', { name: 'Accent colour' }));
+      await page.keyboard.press('Escape');
+      if (isNarrow(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
+      await expectAllFocusable(page, page.getByRole('navigation', { name: 'Documentation' }));
+    }
+  );
 
-  test('open navigation keeps focus off the page behind it', async ({ page }) => {
+  test('open navigation keeps focus off the page behind it', async ({ warmPage: page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoDocs(page, '/components/forms/button');
     await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -79,7 +91,7 @@ test.describe('docs shell', () => {
     await page.getByRole('button', { name: 'Copy code' }).first().click();
   });
 
-  test('prop descriptions are on screen', async ({ page }) => {
+  test('prop descriptions are on screen', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, '/components/forms/button');
     const box = await page
       .getByText('One primary per view. Media sits on images.')
@@ -110,7 +122,7 @@ test.describe('docs shell', () => {
   });
 
   for (const path of ['/', '/tokens']) {
-    test(`no overflow on ${path}`, async ({ page }) => {
+    test(`no overflow on ${path}`, everyMode, async ({ warmPage: page }) => {
       await gotoDocs(page, path);
       await expectNoOverflow(page);
     });

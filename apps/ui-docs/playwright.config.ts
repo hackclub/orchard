@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { bothThemes, bothWidths, everyMode } from './e2e/helpers';
 
 const port = Number(process.env.UI_DOCS_PORT ?? 5180);
 const channel = process.env.PW_CHROMIUM_CHANNEL;
@@ -9,9 +10,18 @@ const viewports = {
   wide: { width: 1440, height: 900 }
 };
 
+const groups = {
+  'wide-light': undefined,
+  'wide-dark': new RegExp(`${everyMode.tag}|${bothThemes.tag}`),
+  'narrow-light': new RegExp(`${everyMode.tag}|${bothWidths.tag}`),
+  'narrow-dark': new RegExp(everyMode.tag)
+};
+
 const modes = (['narrow', 'wide'] as const).flatMap((size) =>
-  (['light', 'dark'] as const).map((scheme) => ({
+  (['dark', 'light'] as const).map((scheme) => ({
     name: `${size}-${scheme}`,
+    grep: groups[`${size}-${scheme}`],
+    workers: size === 'wide' && scheme === 'light' ? '100%' : '25%',
     use: {
       ...devices['Desktop Chrome'],
       viewport: viewports[size],
@@ -28,17 +38,19 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  workers: '100%',
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     baseURL: `http://localhost:${port}`,
-    trace: 'retain-on-failure'
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure'
   },
   projects: modes,
   webServer: {
-    command: `pnpm exec vite dev --port ${port} --strictPort`,
+    command: `vite build && vite preview --port ${port} --strictPort`,
     url: `http://localhost:${port}/`,
-    reuseExistingServer: true,
+    reuseExistingServer: !!process.env.UI_DOCS_REUSE_SERVER,
     timeout: 120_000
   }
 });

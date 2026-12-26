@@ -1,11 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import {
+  everyMode,
   expectAllFocusable,
   expectFocusTrap,
   expectNoOverflow,
   gotoDocs,
-  setScheme,
-  useRefined
+  test
 } from '../e2e/helpers';
 
 const PAGES = [
@@ -22,13 +22,10 @@ const PAGES = [
 const at = (name: string) => `/components/overlays/${name}`;
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
-test.beforeEach(async ({ page }, info) => {
-  await setScheme(page, info.project.name.endsWith('dark') ? 'dark' : 'light');
-  await useRefined(page);
-});
+test.use({ refined: true });
 
 for (const name of PAGES) {
-  test(`${name} page fits and every control takes focus`, async ({ page }) => {
+  test(`${name} page fits and every control takes focus`, everyMode, async ({ warmPage: page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await gotoDocs(page, at(name));
@@ -39,7 +36,7 @@ for (const name of PAGES) {
 }
 
 for (const opener of ['Rename project', 'Edit settings', 'Finish setup', 'Delete deployment']) {
-  test(`dialog "${opener}" traps focus and gives it back`, async ({ page }) => {
+  test(`dialog "${opener}" traps focus and gives it back`, async ({ warmPage: page }) => {
     await gotoDocs(page, at('dialog'));
     await expectFocusTrap(page, {
       opener: button(page, opener),
@@ -49,7 +46,7 @@ for (const opener of ['Rename project', 'Edit settings', 'Finish setup', 'Delete
 }
 
 for (const opener of ['Open details', 'Open filters', 'Open share options']) {
-  test(`sheet "${opener}" traps focus and gives it back`, async ({ page }) => {
+  test(`sheet "${opener}" traps focus and gives it back`, async ({ warmPage: page }) => {
     await gotoDocs(page, at('sheet'));
     await expectFocusTrap(page, {
       opener: button(page, opener),
@@ -63,7 +60,7 @@ for (const [opener, label] of [
   ['More actions', 'More actions'],
   ['View', 'View options']
 ]) {
-  test(`menu "${opener}" traps focus and gives it back`, async ({ page }) => {
+  test(`menu "${opener}" traps focus and gives it back`, async ({ warmPage: page }) => {
     await gotoDocs(page, at('menu'));
     await expectFocusTrap(page, {
       opener: button(page, opener),
@@ -78,7 +75,7 @@ for (const opener of [
   'Search a new project',
   'Open before it loads'
 ]) {
-  test(`palette "${opener}" traps focus and gives it back`, async ({ page }) => {
+  test(`palette "${opener}" traps focus and gives it back`, async ({ warmPage: page }) => {
     await gotoDocs(page, at('command-palette'));
     await expectFocusTrap(page, {
       opener: page.getByRole('main').getByRole('button', { name: opener, exact: true }),
@@ -87,7 +84,7 @@ for (const opener of [
   });
 }
 
-test('popover takes focus, closes on Escape and gives focus back', async ({ page }) => {
+test('popover takes focus, closes on Escape and gives focus back', async ({ warmPage: page }) => {
   await gotoDocs(page, at('popover'));
   const opener = button(page, 'Share');
   await opener.click();
@@ -99,7 +96,7 @@ test('popover takes focus, closes on Escape and gives focus back', async ({ page
   await expect(opener).toBeFocused();
 });
 
-test('open overlays stay inside the window', async ({ page }) => {
+test('open overlays stay inside the window', everyMode, async ({ warmPage: page }) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Edit settings').click();
   const dialog = page.locator('dialog[open]');
@@ -125,7 +122,7 @@ test('open overlays stay inside the window', async ({ page }) => {
   await expect(palette.getByText(/results/).last()).toBeInViewport({ ratio: 1 });
 });
 
-test('menu moves with the arrow keys and opens on the first row', async ({ page }) => {
+test('menu moves with the arrow keys and opens on the first row', async ({ warmPage: page }) => {
   await gotoDocs(page, at('menu'));
   const opener = button(page, 'Actions');
   await opener.focus();
@@ -141,7 +138,9 @@ test('menu moves with the arrow keys and opens on the first row', async ({ page 
   await expect(opener).toBeFocused();
 });
 
-test('menu opened with the mouse still opens on the first row by keyboard', async ({ page }) => {
+test('menu opened with the mouse still opens on the first row by keyboard', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, at('menu'));
   const opener = button(page, 'Actions');
   const menu = page.getByRole('menu', { name: 'Deployment actions' });
@@ -154,18 +153,18 @@ test('menu opened with the mouse still opens on the first row by keyboard', asyn
   await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
 });
 
-test('dropdown with nothing to pick says it is loading', async ({ page }) => {
+test('dropdown with nothing to pick says it is loading', async ({ warmPage: page }) => {
   await gotoDocs(page, at('dropdown'));
   await page.getByRole('button', { name: /^Repository/ }).click();
   await expect(page.getByRole('listbox', { name: 'Repository' })).toContainText('Loading');
 });
 
-test('dropdown picks with the keyboard', async ({ page }) => {
+test('dropdown picks with the keyboard', async ({ warmPage: page }) => {
   await gotoDocs(page, at('dropdown'));
   const opener = page.getByRole('button', { name: /^Size/ }).first();
   await opener.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('listbox', { name: 'Size' })).toBeVisible();
+  await expect(page.getByRole('listbox', { name: 'Size' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('listbox', { name: 'Size' })).toBeHidden();
@@ -173,7 +172,7 @@ test('dropdown picks with the keyboard', async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
-test('a dialog that must be answered ignores Escape', async ({ page }) => {
+test('a dialog that must be answered ignores Escape', async ({ warmPage: page }) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Show recovery code').click();
   const dialog = page.locator('dialog[open]');
@@ -185,7 +184,7 @@ test('a dialog that must be answered ignores Escape', async ({ page }) => {
   await expect(dialog).toBeHidden();
 });
 
-test('a typed confirm stays off until the name matches', async ({ page }) => {
+test('a typed confirm stays off until the name matches', async ({ warmPage: page }) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Delete project').first().click();
   const dialog = page.locator('dialog[open]');
@@ -198,7 +197,7 @@ test('a typed confirm stays off until the name matches', async ({ page }) => {
   await expect(page.getByText('Project deleted')).toBeVisible();
 });
 
-test('a destructive confirm starts on Cancel', async ({ page }) => {
+test('a destructive confirm starts on Cancel', async ({ warmPage: page }) => {
   await gotoDocs(page, at('dialog'));
   const opener = button(page, 'Delete deployment');
   await opener.focus();
@@ -210,7 +209,7 @@ test('a destructive confirm starts on Cancel', async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
-test('a confirm answers once however fast it is clicked', async ({ page }) => {
+test('a confirm answers once however fast it is clicked', async ({ warmPage: page }) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Restart service').click();
   const dialog = page.locator('dialog[open]');
@@ -219,7 +218,7 @@ test('a confirm answers once however fast it is clicked', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Service restarted');
 });
 
-test('side panel fits beside a visible scrollbar', async ({ page }) => {
+test('side panel fits beside a visible scrollbar', everyMode, async ({ warmPage: page }) => {
   await gotoDocs(page, at('sheet'));
   await page.addStyleTag({
     content: 'html { overflow-y: scroll; } ::-webkit-scrollbar { width: 15px; }'
@@ -231,7 +230,7 @@ test('side panel fits beside a visible scrollbar', async ({ page }) => {
   await expect.poll(async () => (await sheet.boundingBox())?.x).toBeGreaterThanOrEqual(7);
 });
 
-test('tooltip shows on focus and Escape hides it', async ({ page }) => {
+test('tooltip shows on focus and Escape hides it', async ({ warmPage: page }) => {
   await gotoDocs(page, at('tooltip'));
   await page
     .getByRole('figure', { name: 'Icon button' })
@@ -263,7 +262,7 @@ test('errors stay in a polite region until dismissed', async ({ page }) => {
   await expect(region.getByText('Build failed')).toHaveCount(0);
 });
 
-test('dismissing a toast by keyboard moves on, then goes back', async ({ page }) => {
+test('dismissing a toast by keyboard moves on, then goes back', async ({ warmPage: page }) => {
   await gotoDocs(page, at('toast'));
   const opener = button(page, 'Show error');
   const dismiss = page.getByRole('region', { name: 'Notifications' }).getByRole('button', {
@@ -297,7 +296,9 @@ test('toasts keep leaving after the hovered one is dismissed', async ({ page }) 
   await expect(region.getByText('Deployment is live')).toHaveCount(0);
 });
 
-test('palette opens with its shortcut, filters, and runs the top result', async ({ page }) => {
+test('palette opens with its shortcut, filters, and runs the top result', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, at('command-palette'));
   await page.keyboard.press('Control+j');
   const palette = page.getByRole('dialog', { name: 'Command palette' });
@@ -309,7 +310,7 @@ test('palette opens with its shortcut, filters, and runs the top result', async 
   await expect(page.getByText('Chose settings')).toBeVisible();
 });
 
-test('palette says when nothing matches and Escape clears first', async ({ page }) => {
+test('palette says when nothing matches and Escape clears first', async ({ warmPage: page }) => {
   await gotoDocs(page, at('command-palette'));
   await button(page, 'Search for zebra').click();
   const palette = page.getByRole('dialog', { name: 'Command palette' });
@@ -324,19 +325,23 @@ for (const [opener, indented] of [
   ['Pick a region', true],
   ['Pick a flush region', false]
 ] as const) {
-  test(`palette "${opener}" ${indented ? 'keeps' : 'drops'} the icon column`, async ({ page }) => {
-    await gotoDocs(page, at('command-palette'));
-    await page.getByRole('button', { name: opener, exact: true }).click();
-    const row = page.getByRole('dialog', { name: opener }).getByRole('option').first();
-    await expect(row).toHaveText('Amsterdam');
-    const [box, name] = [await row.boundingBox(), await row.locator('.name').boundingBox()];
-    const inset = name!.x - box!.x;
-    if (indented) expect(inset).toBeGreaterThan(24);
-    else expect(inset).toBeLessThan(12);
-  });
+  test(
+    `palette "${opener}" ${indented ? 'keeps' : 'drops'} the icon column`,
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, at('command-palette'));
+      await page.getByRole('button', { name: opener, exact: true }).click();
+      const row = page.getByRole('dialog', { name: opener }).getByRole('option').first();
+      await expect(row).toHaveText('Amsterdam');
+      const [box, name] = [await row.boundingBox(), await row.locator('.name').boundingBox()];
+      const inset = name!.x - box!.x;
+      if (indented) expect(inset).toBeGreaterThan(24);
+      else expect(inset).toBeLessThan(12);
+    }
+  );
 }
 
-test('palette runs the chosen row once', async ({ page }) => {
+test('palette runs the chosen row once', async ({ warmPage: page }) => {
   await gotoDocs(page, at('command-palette'));
   await button(page, 'Search').click();
   const palette = page.getByRole('dialog', { name: 'Command palette' });
@@ -345,7 +350,7 @@ test('palette runs the chosen row once', async ({ page }) => {
   await expect(page.getByText('Created a deployment')).toBeVisible();
 });
 
-test('a plain key opens the palette but still types in it', async ({ page }) => {
+test('a plain key opens the palette but still types in it', async ({ warmPage: page }) => {
   await gotoDocs(page, at('command-palette'));
   await page.keyboard.press('/');
   const palette = page.getByRole('dialog', { name: 'Find a project' });
@@ -357,18 +362,22 @@ test('a plain key opens the palette but still types in it', async ({ page }) => 
 });
 
 for (const width of [768, 1024, 1100, 1440]) {
-  test(`dropdown shows whole descriptions at ${width} wide`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await gotoDocs(page, at('dropdown'));
-    await page.getByRole('button', { name: /^Type/ }).click();
-    const list = page.getByRole('listbox', { name: 'Type' });
-    await expect(list).toBeVisible();
-    await expectNoOverflow(page, list);
-  });
+  test(
+    `dropdown shows whole descriptions at ${width} wide`,
+    everyMode,
+    async ({ warmPage: page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoDocs(page, at('dropdown'));
+      await page.getByRole('button', { name: /^Type/ }).click();
+      const list = page.getByRole('listbox', { name: 'Type' });
+      await expect(list).toBeVisible();
+      await expectNoOverflow(page, list);
+    }
+  );
 }
 
 for (const key of ['ArrowDown', 'PageDown', 'Space', 'End']) {
-  test(`${key} scrolls an open side panel, not the page behind`, async ({ page }) => {
+  test(`${key} scrolls an open side panel, not the page behind`, async ({ warmPage: page }) => {
     await gotoDocs(page, at('sheet'));
     await button(page, 'Open logs').focus();
     await page.keyboard.press('Enter');
@@ -381,7 +390,9 @@ for (const key of ['ArrowDown', 'PageDown', 'Space', 'End']) {
   });
 }
 
-test('a long side panel can be tabbed to and scrolled from its close button', async ({ page }) => {
+test('a long side panel can be tabbed to and scrolled from its close button', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, at('sheet'));
   await button(page, 'Open logs').focus();
   await page.keyboard.press('Enter');
@@ -396,7 +407,7 @@ test('a long side panel can be tabbed to and scrolled from its close button', as
   await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBe(0);
 });
 
-test('a long popover scrolls with the keyboard', async ({ page }) => {
+test('a long popover scrolls with the keyboard', async ({ warmPage: page }) => {
   await gotoDocs(page, at('popover'));
   await button(page, 'Release notes').focus();
   await page.keyboard.press('Enter');
@@ -413,7 +424,7 @@ test('a long popover scrolls with the keyboard', async ({ page }) => {
 });
 
 for (const key of ['Tab', 'Escape']) {
-  test(`${key} leaves a toast for where you were`, async ({ page }) => {
+  test(`${key} leaves a toast for where you were`, async ({ warmPage: page }) => {
     await gotoDocs(page, at('toast'));
     const opener = button(page, 'Show info');
     await opener.focus();
@@ -427,7 +438,7 @@ for (const key of ['Tab', 'Escape']) {
   });
 }
 
-test('an open navigation keeps focus off the page under it', async ({ page }) => {
+test('an open navigation keeps focus off the page under it', async ({ warmPage: page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await gotoDocs(page, at('menu'));
   await button(page, 'Open navigation').click();

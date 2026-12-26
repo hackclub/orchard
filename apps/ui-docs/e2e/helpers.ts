@@ -1,10 +1,63 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
 export const SCHEME_KEY = 'ui-docs:scheme';
 export const ACCENT_KEY = 'ui-docs:accent';
 export const REFINED_KEY = 'ui-docs:refined';
 
+export const everyMode = { tag: '@every-mode' };
+export const bothThemes = { tag: '@both-themes' };
+export const bothWidths = { tag: '@both-widths' };
+
 export type Scope = Page | Locator;
+
+export const test = base.extend<{ refined: boolean; warmPage: Page }, { keptPage: Page }>({
+  refined: [false, { option: true }],
+  page: async ({ page, refined }, use) => {
+    if (refined) await useRefined(page);
+    await use(page);
+  },
+  keptPage: [
+    async ({ browser }, use, { project }) => {
+      const { baseURL, colorScheme, viewport } = project.use;
+      const context = await browser.newContext({ baseURL, colorScheme, viewport });
+      await use(await context.newPage());
+      await context.close();
+    },
+    { scope: 'worker' }
+  ],
+  warmPage: async ({ keptPage, refined, viewport }, use) => {
+    const size = keptPage.viewportSize()!;
+    if (size.width !== viewport!.width || size.height !== viewport!.height)
+      await keptPage.setViewportSize(viewport!);
+    const look = refined ? await useRefined(keptPage) : undefined;
+    await use(keptPage);
+    await look?.dispose();
+    keptPage.removeAllListeners();
+    await keptPage.context().clearPermissions();
+    await keptPage.mouse.move(-1, -1);
+    if (keptPage.url() !== 'about:blank')
+      await keptPage.evaluate(() => {
+        localStorage.clear();
+        sessionStorage.clear();
+      });
+  }
+});
+
+function requireTag(name: string, ...allowed: { tag: string }[]) {
+  if (!allowed.some(({ tag }) => base.info().tags.includes(tag)))
+    throw new Error(`${name} depends on the window: pass everyMode to this test`);
+}
+
+export function isNarrow(page: Page) {
+  requireTag('isNarrow', everyMode, bothWidths);
+  return page.viewportSize()!.width < 768;
+}
+
+declare global {
+  interface Window {
+    e2eFocus?: { read: () => Record<string, string>; stop: () => void };
+  }
+}
 
 const INTERACTIVE = [
   'a[href]',
@@ -66,8 +119,8 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark') {
   }
 }
 
-export async function useRefined(page: Page) {
-  await page.addInitScript((key) => localStorage.setItem(key, 'true'), REFINED_KEY);
+function useRefined(page: Page) {
+  return page.addInitScript((key) => localStorage.setItem(key, 'true'), REFINED_KEY);
 }
 
 export async function gotoDocs(page: Page, path = '/') {
@@ -77,6 +130,7 @@ export async function gotoDocs(page: Page, path = '/') {
 }
 
 export async function expectAllFocusable(page: Page, scope?: Scope) {
+  requireTag('expectAllFocusable', everyMode);
   const target = pageOf(scope, page);
   const total = await inScope(
     target,
@@ -134,12 +188,12 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
   await target.keyboard.press('Shift+Tab');
   await target.keyboard.press('Tab');
 
-  const visited = new Map<number, string>();
-  for (let i = 0; i < total * 2 + 10 && visited.size < total; i++) {
-    const info = await target.evaluate(() => {
-      const el = document.activeElement as HTMLElement | null;
+  await target.evaluate(() => {
+    const seen: Record<string, string> = {};
+    const record = () => {
+      const el = document.activeElement;
       const tag = el?.getAttribute('data-e2e-focus');
-      if (!el || tag === null || tag === undefined) return null;
+      if (!el || tag === null || tag === undefined || tag in seen) return;
       const style = getComputedStyle(el);
       const outline =
         style.outlineStyle !== 'none' &&
@@ -152,17 +206,30 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
         el.getAttribute('title') ||
         el.textContent?.trim().slice(0, 40) ||
         '';
-      return {
-        index: Number(tag),
-        indicator: outline || shadow,
-        name: `<${el.tagName.toLowerCase()}> ${label}`
-      };
-    });
-    if (info && !visited.has(info.index)) {
-      visited.set(info.index, info.indicator ? '' : `${info.name}: no visible focus indicator`);
-    }
-    await target.keyboard.press('Tab');
+      seen[tag] =
+        outline || shadow
+          ? ''
+          : `<${el.tagName.toLowerCase()}> ${label}: no visible focus indicator`;
+    };
+    window.addEventListener('keydown', record, true);
+    window.e2eFocus = {
+      read: () => {
+        record();
+        return seen;
+      },
+      stop: () => window.removeEventListener('keydown', record, true)
+    };
+  });
+
+  let visited: Record<string, string> = {};
+  let left = total * 2 + 10;
+  while (left > 0 && Object.keys(visited).length < total) {
+    const presses = Math.min(left, total - Object.keys(visited).length);
+    for (let i = 0; i < presses; i++) await target.keyboard.press('Tab');
+    left -= presses;
+    visited = await target.evaluate(() => window.e2eFocus!.read());
   }
+  await target.evaluate(() => window.e2eFocus!.stop());
 
   const offenders: string[] = [];
   const names = await target.evaluate(() =>
@@ -176,8 +243,8 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
     })
   );
   for (let i = 0; i < total; i++) {
-    if (!visited.has(i)) offenders.push(`${names[i]}: not reachable with Tab`);
-    else if (visited.get(i)) offenders.push(visited.get(i)!);
+    if (!(i in visited)) offenders.push(`${names[i]}: not reachable with Tab`);
+    else if (visited[i]) offenders.push(visited[i]);
   }
   expect(offenders, `focus problems:\n${offenders.join('\n')}`).toEqual([]);
 }
@@ -221,7 +288,18 @@ export async function expectFocusTrap(
 }
 
 export async function expectNoOverflow(page: Page, scope?: Scope) {
+  requireTag('expectNoOverflow', everyMode);
   const target = pageOf(scope, page);
+  if (scope && !isPage(scope))
+    await scope.evaluate(async (el) => {
+      const moving = el
+        .getAnimations({ subtree: true })
+        .filter(
+          (one) =>
+            one.playState === 'running' && one.effect?.getComputedTiming().endTime !== Infinity
+        );
+      await Promise.allSettled(moving.map((one) => one.finished));
+    });
   const document = await target.evaluate(() => ({
     scrollWidth: window.document.documentElement.scrollWidth,
     clientWidth: window.document.documentElement.clientWidth

@@ -1,41 +1,45 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectNoOverflow, gotoDocs } from './helpers';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { bothThemes, everyMode, expectNoOverflow, gotoDocs, test } from './helpers';
 
 const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 const search = (page: Page) => page.getByRole('dialog', { name: 'Search components' });
 
 test.describe('home', () => {
-  test('has a drawn preview for every component, and a tile opens its page', async ({ page }) => {
-    await gotoDocs(page, '/');
-    const tiles = page
-      .getByRole('main')
-      .getByRole('listitem')
-      .filter({ has: page.locator('.canvas') });
-    const hrefs = await tiles
-      .locator('> a')
-      .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-    const documented = await page
-      .locator('nav[aria-label="Documentation"] a[href^="/components/"]')
-      .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-    expect(hrefs).toEqual(documented);
-    expect(hrefs.length).toBeGreaterThan(30);
-    const blank = await tiles.evaluateAll((all) =>
-      all
-        .filter((tile) => {
-          const drawn = tile.querySelector('.canvas > *')?.getBoundingClientRect();
-          return !drawn || drawn.width < 4 || drawn.height < 4;
-        })
-        .map((tile) => tile.textContent?.trim())
-    );
-    expect(blank).toEqual([]);
-    await tiles
-      .filter({ has: page.getByRole('link', { name: 'Dialog', exact: true }) })
-      .click({ position: { x: 20, y: 20 } });
-    await expect(page).toHaveURL(/\/components\/overlays\/dialog$/);
-  });
+  test(
+    'has a drawn preview for every component, and a tile opens its page',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, '/');
+      const tiles = page
+        .getByRole('main')
+        .getByRole('listitem')
+        .filter({ has: page.locator('.canvas') });
+      const hrefs = await tiles
+        .locator('> a')
+        .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+      const documented = await page
+        .locator('nav[aria-label="Documentation"] a[href^="/components/"]')
+        .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+      expect(hrefs).toEqual(documented);
+      expect(hrefs.length).toBeGreaterThan(30);
+      const blank = await tiles.evaluateAll((all) =>
+        all
+          .filter((tile) => {
+            const drawn = tile.querySelector('.canvas > *')?.getBoundingClientRect();
+            return !drawn || drawn.width < 4 || drawn.height < 4;
+          })
+          .map((tile) => tile.textContent?.trim())
+      );
+      expect(blank).toEqual([]);
+      await tiles
+        .filter({ has: page.getByRole('link', { name: 'Dialog', exact: true }) })
+        .click({ position: { x: 20, y: 20 } });
+      await expect(page).toHaveURL(/\/components\/overlays\/dialog$/);
+    }
+  );
 
-  test('the install command copies', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  test('the install command copies', async ({ warmPage: page }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await gotoDocs(page, '/');
     await page.getByRole('button', { name: 'Copy install command' }).click();
     await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
@@ -46,7 +50,7 @@ test.describe('home', () => {
 const NARROW_TO_WIDE = [320, 360, 390, 640, 768, 1024, 1440];
 
 test.describe('home fits', () => {
-  test('no preview is cut off by its tile', async ({ page }) => {
+  test('no preview is cut off by its tile', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
     for (const width of NARROW_TO_WIDE) {
       await page.setViewportSize({ width, height: 900 });
@@ -86,24 +90,28 @@ test.describe('home fits', () => {
     }
   });
 
-  test('the install command stays clear of its copy button', async ({ page }) => {
-    await gotoDocs(page, '/');
-    const button = page.getByRole('button', { name: 'Copy install command' });
-    const command = page.locator('code', { hasText: 'pnpm add' });
-    for (const width of NARROW_TO_WIDE) {
-      await page.setViewportSize({ width, height: 900 });
-      const [text, copy] = [(await command.boundingBox())!, (await button.boundingBox())!];
-      expect(text.x + text.width, `${width}px`).toBeLessThanOrEqual(copy.x);
-      expect(copy.x + copy.width, `${width}px`).toBeLessThan(width);
-      const reach = await command.evaluate((el) => {
-        el.scrollLeft = el.scrollWidth;
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return range.getBoundingClientRect().right - el.getBoundingClientRect().right;
-      });
-      expect(reach, `${width}px`).toBeLessThanOrEqual(1);
+  test(
+    'the install command stays clear of its copy button',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, '/');
+      const button = page.getByRole('button', { name: 'Copy install command' });
+      const command = page.locator('code', { hasText: 'pnpm add' });
+      for (const width of NARROW_TO_WIDE) {
+        await page.setViewportSize({ width, height: 900 });
+        const [text, copy] = [(await command.boundingBox())!, (await button.boundingBox())!];
+        expect(text.x + text.width, `${width}px`).toBeLessThanOrEqual(copy.x);
+        expect(copy.x + copy.width, `${width}px`).toBeLessThan(width);
+        const reach = await command.evaluate((el) => {
+          el.scrollLeft = el.scrollWidth;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect().right - el.getBoundingClientRect().right;
+        });
+        expect(reach, `${width}px`).toBeLessThanOrEqual(1);
+      }
     }
-  });
+  );
 });
 
 test.describe('copying', () => {
@@ -146,7 +154,7 @@ test.describe('touch', () => {
       ].every(([px, py]) => el.contains(document.elementFromPoint(px, py)));
     });
 
-  test('header, copy and accent controls take a 44px touch', async ({ page }) => {
+  test('header, copy and accent controls take a 44px touch', everyMode, async ({ page }) => {
     await gotoDocs(page, '/');
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
     for (const control of [
@@ -166,7 +174,7 @@ test.describe('touch', () => {
       .toBeGreaterThanOrEqual(44);
   });
 
-  test('header controls sit 12px apart and menu rows are 48px', async ({ page }) => {
+  test('header controls sit 12px apart and menu rows are 48px', everyMode, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await gotoDocs(page, '/');
     await expectNoOverflow(page);
@@ -185,7 +193,7 @@ test.describe('touch', () => {
 });
 
 test.describe('search', () => {
-  test('the shortcut opens it and Enter jumps to a component', async ({ page }) => {
+  test('the shortcut opens it and Enter jumps to a component', async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
     await page.keyboard.press('Control+k');
     await expect(search(page).getByRole('combobox')).toBeFocused();
@@ -197,28 +205,32 @@ test.describe('search', () => {
     await expect(search(page)).toBeHidden();
   });
 
-  test('the button opens it and it lists every component', async ({ page }) => {
-    await gotoDocs(page, '/');
-    const tiles = await page.getByRole('main').locator('.canvas').count();
-    await page.getByRole('button', { name: 'Search components' }).click();
-    const listed = search(page).getByRole('option');
-    await expect(listed.first()).toBeVisible();
-    expect(await listed.count()).toBeGreaterThanOrEqual(tiles);
-    const inset = async (name: string) => {
-      const row = listed.filter({ hasText: name }).first();
-      const [box, text] = [await row.boundingBox(), await row.locator('.name').boundingBox()];
-      return text!.x - box!.x;
-    };
-    expect(await inset('Checkbox')).toBeLessThan(12);
-    await page.keyboard.type('theme');
-    await expect(listed.first()).toHaveText(/theme/);
-    expect(await inset('theme')).toBeGreaterThan(24);
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Search components' })).toBeFocused();
-  });
+  test(
+    'the button opens it and it lists every component',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, '/');
+      const tiles = await page.getByRole('main').locator('.canvas').count();
+      await page.getByRole('button', { name: 'Search components' }).click();
+      const listed = search(page).getByRole('option');
+      await expect(listed.first()).toBeVisible();
+      expect(await listed.count()).toBeGreaterThanOrEqual(tiles);
+      const inset = async (name: string) => {
+        const row = listed.filter({ hasText: name }).first();
+        const [box, text] = [await row.boundingBox(), await row.locator('.name').boundingBox()];
+        return text!.x - box!.x;
+      };
+      expect(await inset('Checkbox')).toBeLessThan(12);
+      await page.keyboard.type('theme');
+      await expect(listed.first()).toHaveText(/theme/);
+      expect(await inset('theme')).toBeGreaterThan(24);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('button', { name: 'Search components' })).toBeFocused();
+    }
+  );
 
-  test('it switches the theme and the accent', async ({ page }) => {
+  test('it switches the theme and the accent', bothThemes, async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
     const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
     const before = await dark();
@@ -240,30 +252,31 @@ test.describe('search', () => {
 });
 
 test.describe('component pages', () => {
-  test('Code shows the example without moving the page, and copies it', async ({
-    page,
-    context
-  }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await gotoDocs(page, '/components/forms/button');
-    const example = page.getByRole('region', { name: 'Preview', exact: true });
-    const before = await example.boundingBox();
-    await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeVisible();
-    await example.getByRole('tab', { name: 'Code' }).click();
-    const code = example.getByRole('tabpanel', { name: 'Preview code' });
-    await expect(code).toContainText('<Button');
-    await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeHidden();
-    expect(await example.boundingBox()).toEqual(before);
-    await example.getByRole('button', { name: 'Copy code' }).click();
-    await expect(example.getByRole('button', { name: 'Copied' })).toBeVisible();
-    const copied = await clipboard(page);
-    expect(copied).toContain("from '@orchardlabs/ui'");
-    expect(copied.replace(/\s+/g, '')).toBe((await code.innerText()).replace(/\s+/g, ''));
-    await example.getByRole('tab', { name: 'Preview' }).click();
-    await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeVisible();
-  });
+  test(
+    'Code shows the example without moving the page, and copies it',
+    everyMode,
+    async ({ warmPage: page }) => {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      await gotoDocs(page, '/components/forms/button');
+      const example = page.getByRole('region', { name: 'Preview', exact: true });
+      const before = await example.boundingBox();
+      await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeVisible();
+      await example.getByRole('tab', { name: 'Code' }).click();
+      const code = example.getByRole('tabpanel', { name: 'Preview code' });
+      await expect(code).toContainText('<Button');
+      await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeHidden();
+      expect(await example.boundingBox()).toEqual(before);
+      await example.getByRole('button', { name: 'Copy code' }).click();
+      await expect(example.getByRole('button', { name: 'Copied' })).toBeVisible();
+      const copied = await clipboard(page);
+      expect(copied).toContain("from '@orchardlabs/ui'");
+      expect(copied.replace(/\s+/g, '')).toBe((await code.innerText()).replace(/\s+/g, ''));
+      await example.getByRole('tab', { name: 'Preview' }).click();
+      await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeVisible();
+    }
+  );
 
-  test('the primary button follows the accent live', async ({ page }) => {
+  test('the primary button follows the accent live', bothThemes, async ({ warmPage: page }) => {
     await gotoDocs(page, '/components/forms/button');
     const primary = page.getByRole('main').getByRole('button', { name: 'Deploy' }).first();
     const paint = () => primary.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -275,30 +288,34 @@ test.describe('component pages', () => {
 });
 
 test.describe('tokens', () => {
-  test('light and dark sit side by side and both follow the accent', async ({ page }) => {
-    await gotoDocs(page, '/tokens');
-    const read = (scheme: string, name: string) =>
-      page
-        .locator(`main [data-scheme=${scheme}]`)
-        .first()
-        .evaluate((el, prop) => {
-          const probe = document.createElement('i');
-          probe.style.color = `var(${prop})`;
-          el.append(probe);
-          const color = getComputedStyle(probe).color;
-          probe.remove();
-          return color;
-        }, name);
-    expect(await read('light', '--bg-app')).not.toBe(await read('dark', '--bg-app'));
-    const light = await read('light', '--accent');
-    const dark = await read('dark', '--accent');
-    await page.getByRole('button', { name: 'Accent colour' }).click();
-    await page.getByRole('button', { name: 'Accent preset Green' }).click();
-    await expect.poll(() => read('light', '--accent')).not.toBe(light);
-    await expect.poll(() => read('dark', '--accent')).not.toBe(dark);
-  });
+  test(
+    'light and dark sit side by side and both follow the accent',
+    bothThemes,
+    async ({ warmPage: page }) => {
+      await gotoDocs(page, '/tokens');
+      const read = (scheme: string, name: string) =>
+        page
+          .locator(`main [data-scheme=${scheme}]`)
+          .first()
+          .evaluate((el, prop) => {
+            const probe = document.createElement('i');
+            probe.style.color = `var(${prop})`;
+            el.append(probe);
+            const color = getComputedStyle(probe).color;
+            probe.remove();
+            return color;
+          }, name);
+      expect(await read('light', '--bg-app')).not.toBe(await read('dark', '--bg-app'));
+      const light = await read('light', '--accent');
+      const dark = await read('dark', '--accent');
+      await page.getByRole('button', { name: 'Accent colour' }).click();
+      await page.getByRole('button', { name: 'Accent preset Green' }).click();
+      await expect.poll(() => read('light', '--accent')).not.toBe(light);
+      await expect.poll(() => read('dark', '--accent')).not.toBe(dark);
+    }
+  );
 
-  test('the motion demo plays again on each press', async ({ page }) => {
+  test('the motion demo plays again on each press', async ({ warmPage: page }) => {
     await gotoDocs(page, '/tokens');
     const puck = page.getByTestId('puck-dur-base');
     const x = async () => (await puck.boundingBox())!.x;
@@ -311,7 +328,7 @@ test.describe('tokens', () => {
   });
 });
 
-test('the mobile menu opens a page and comes back to where you are', async ({ page }) => {
+test('the mobile menu opens a page and comes back to where you are', async ({ warmPage: page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoDocs(page, '/');
   await page.getByRole('button', { name: 'Open navigation' }).click();
