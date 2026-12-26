@@ -2,6 +2,7 @@ import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { env } from '$env/dynamic/public';
 import { FONT_OPTIONS } from '$lib/theme/fonts';
 import { loadGraftRegistry } from '$lib/server/grafts';
+import { collectPreloads } from '$lib/server/preloads';
 import { setGraftRegistry } from '$lib/grafts/registry';
 
 const BASE_DOMAIN = env.PUBLIC_BASE_DOMAIN || '';
@@ -64,9 +65,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const grafts = loadGraftRegistry();
 	setGraftRegistry(grafts);
 	const graftScript = `<script>window.__ORCHARD_GRAFTS__=${JSON.stringify(grafts).replace(/</g, '\\u003c')}</script>`;
+	const preloads = collectPreloads();
 	const response = await resolve(event, {
+		preload: preloads.preload,
 		transformPageChunk: ({ html }) =>
-			html.replace('%orchard.fonts%', () => FONT_PRELOADS).replace('%orchard.grafts%', graftScript)
+			html
+				.replace('%orchard.fonts%', () => FONT_PRELOADS)
+				.replace('%orchard.preloads%', () => preloads.tags())
+				.replace('%orchard.grafts%', graftScript)
 	});
 	if (CONSENT_PAGE.test(pathname)) {
 		response.headers.set('X-Frame-Options', 'DENY');
