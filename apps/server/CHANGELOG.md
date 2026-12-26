@@ -261,7 +261,7 @@
 * **mcp:** enforce scope cap on graft tools and api ([e1df4f2](https://github.com/hackclub/orchard/commit/e1df4f2b4ba07bd527d07f26af42975175f58f64))
 * **server:** batch mirror heartbeats every 20s ([000dc2d](https://github.com/hackclub/orchard/commit/000dc2d554b699051e7dbe6cd06606d42de5a28d))
 * **server:** clone manual builds with the app token ([f59afd1](https://github.com/hackclub/orchard/commit/f59afd1cb61146dc41a0ee54b07aea3d0af7f816))
-* **server:** detach removed managed deployment volumes ([#268](https://github.com/hackclub/orchard/issues/268)) ([aab9fbd](https://github.com/hackclub/orchard/commit/aab9fbd4a8efc74f4b8c7a65a2f040c81e0184d0))
+* **server:** detach removed managed deployment volumes ([aab9fbd](https://github.com/hackclub/orchard/commit/aab9fbd4a8efc74f4b8c7a65a2f040c81e0184d0))
 * **server:** hide invitations from unverified accounts ([75fd751](https://github.com/hackclub/orchard/commit/75fd75185b36f5aef0e426ef607b4f070cfa218b))
 * **server:** keep a service domain in step with its ingress ([e884254](https://github.com/hackclub/orchard/commit/e884254f1c538d0a15ac0e084d033124ddd161d7))
 * **server:** keep shared s3 cache keys out of builds ([#4](https://github.com/hackclub/orchard/issues/4)) ([520ed46](https://github.com/hackclub/orchard/commit/520ed463f38c4b7f3e91afb3678bc6612790055e))
@@ -272,7 +272,7 @@
 * **server:** measure shared data dirs every five minutes ([fff677d](https://github.com/hackclub/orchard/commit/fff677d7b8ab9aba497b793881878b1ba85e2e56))
 * **server:** name the annotation a build sandbox refuses ([9e3bfc6](https://github.com/hackclub/orchard/commit/9e3bfc6f6e223b2af3f852f11bf9f7ae73f34bff))
 * **server:** never cache the orchardctl signing stage ([4df3d9b](https://github.com/hackclub/orchard/commit/4df3d9b872b2b9f5d47e9e0cf728d8462f570f9c))
-* **server:** prune old images on any registry ([#265](https://github.com/hackclub/orchard/issues/265)) ([f8806af](https://github.com/hackclub/orchard/commit/f8806afa446ab5581d70e94aa0d41181e0bc3469))
+* **server:** prune old images on any registry ([f8806af](https://github.com/hackclub/orchard/commit/f8806afa446ab5581d70e94aa0d41181e0bc3469))
 * **server:** read database stats from the metrics store ([3b80a48](https://github.com/hackclub/orchard/commit/3b80a4852b677ae1255d764ed7000269bda04485))
 * **server:** refuse yaml alias bombs in compose and score ([f7828b6](https://github.com/hackclub/orchard/commit/f7828b6f3ae69ffba03b76ed76d5d96c4ddd4573))
 * **server:** relax the primary lease on single-instance databases ([d407a0c](https://github.com/hackclub/orchard/commit/d407a0c2062cdb0b2b7a64a97296d44d95a7f42f))
@@ -487,7 +487,7 @@
 
 ### Features
 
-* **cli:** prompt for Orchard instance during login ([#199](https://github.com/hackclub/orchard/issues/199)) ([a06ab1d](https://github.com/hackclub/orchard/commit/a06ab1d53e39f219dea19d15fc7839f399f3ecca))
+* **cli:** prompt for Orchard instance during login ([a06ab1d](https://github.com/hackclub/orchard/commit/a06ab1d53e39f219dea19d15fc7839f399f3ecca))
 
 
 ### Bug Fixes
@@ -608,14 +608,14 @@
 
 ### Bug Fixes
 
-* **server:** forward saved registry credentials to Firecracker builds ([#188](https://github.com/hackclub/orchard/issues/188)) ([c2bab3b](https://github.com/hackclub/orchard/commit/c2bab3b75e5c7207fedf6cdc9795d7a8f2f6a987))
+* **server:** forward saved registry credentials to Firecracker builds ([c2bab3b](https://github.com/hackclub/orchard/commit/c2bab3b75e5c7207fedf6cdc9795d7a8f2f6a987))
 
 ## [2.81.0](https://github.com/hackclub/orchard/compare/server/v2.80.0...server/v2.81.0) (2026-10-26)
 
 
 ### Features
 
-* share organization registry credentials across projects ([#162](https://github.com/hackclub/orchard/issues/162)) ([ec5a3c2](https://github.com/hackclub/orchard/commit/ec5a3c2340e8ab71aa95d1e6623291174d4b98db))
+* share organization registry credentials across projects ([ec5a3c2](https://github.com/hackclub/orchard/commit/ec5a3c2340e8ab71aa95d1e6623291174d4b98db))
 
 
 ### Bug Fixes
@@ -637,7 +637,7 @@
 * pin job runtime, buildkit and redis images so nodes pull patched layers ([7dbf1f6](https://github.com/hackclub/orchard/commit/7dbf1f6961af9e2aaf819e082040daf54f76cda9))
 * **server:** drop the void operator oxlint rejects in the postgres image tests ([b42201a](https://github.com/hackclub/orchard/commit/b42201a94e6f7db02358eca72a994558669181cf))
 * **server:** prune old image tags without deleting the manifest a newer tag still uses ([22422ec](https://github.com/hackclub/orchard/commit/22422ecbcbe677f604ed307b15dd7f5bb88361a6))
-* **server:** restore passkey verification and harden ceremonies ([#179](https://github.com/hackclub/orchard/issues/179)) ([882b5c5](https://github.com/hackclub/orchard/commit/882b5c55ab56c8752a3b17aebd56cd377bb9fbbf))
+* **server:** restore passkey verification and harden ceremonies ([882b5c5](https://github.com/hackclub/orchard/commit/882b5c55ab56c8752a3b17aebd56cd377bb9fbbf))
 * **server:** run server and mcp on node alpine and drop the unused git, curl and docker cli ([9482cb6](https://github.com/hackclub/orchard/commit/9482cb68c182e5cfbac3e3f38f401dde3c174bf1))
 * **server:** send hsts, frame and nosniff headers on api responses and drop x-powered-by ([0d4a1ac](https://github.com/hackclub/orchard/commit/0d4a1ac97214b1a4d12aec38d1219e5654d6b51e))
 * **server:** spread default nightly backups across 01-05 utc instead of every database at 03:00 ([1bdfe9b](https://github.com/hackclub/orchard/commit/1bdfe9b93d21039d910afe60aeddc7a18723f461))
@@ -700,7 +700,7 @@
 ### Bug Fixes
 
 * **server:** engine re-derives a kind once when its consumer logic changes ([1d092d3](https://github.com/hackclub/orchard/commit/1d092d37fb99b3af6ba4c9a65115dd3a905c4ff5))
-* **server:** reduce build setup and cache export overhead ([#163](https://github.com/hackclub/orchard/issues/163)) ([7bae538](https://github.com/hackclub/orchard/commit/7bae53890ef8abf5c439bf10cf1626cae1726f66))
+* **server:** reduce build setup and cache export overhead ([7bae538](https://github.com/hackclub/orchard/commit/7bae53890ef8abf5c439bf10cf1626cae1726f66))
 
 ## [2.77.0](https://github.com/hackclub/orchard/compare/server/v2.76.0...server/v2.77.0) (2026-10-17)
 
@@ -1035,7 +1035,7 @@
 
 * a database near a full disk goes read-only instead of growing or dying ([8558b0f](https://github.com/hackclub/orchard/commit/8558b0f1fae04e23b98965cbff966171ef60d408))
 * databases grow their volume before it fills, and never go unwatched ([a0e2815](https://github.com/hackclub/orchard/commit/a0e28153ba05816b1524818e12f4c828f1cb5a63))
-* pause live logs while idle and hidden ([#112](https://github.com/hackclub/orchard/issues/112)) ([afb0cbe](https://github.com/hackclub/orchard/commit/afb0cbe2ad7428dfbcfacd98c6a7631a5c4cc8b7))
+* pause live logs while idle and hidden ([afb0cbe](https://github.com/hackclub/orchard/commit/afb0cbe2ad7428dfbcfacd98c6a7631a5c4cc8b7))
 
 
 ### Bug Fixes
@@ -1166,7 +1166,7 @@
 
 ### Bug Fixes
 
-* loading panel for metrics + HTTP tracing ([#95](https://github.com/hackclub/orchard/issues/95)) ([b2c7203](https://github.com/hackclub/orchard/commit/b2c72030c3b9bb62b17ff57d12134d860ddbbd57))
+* loading panel for metrics + HTTP tracing ([b2c7203](https://github.com/hackclub/orchard/commit/b2c72030c3b9bb62b17ff57d12134d860ddbbd57))
 
 ## [2.47.0](https://github.com/hackclub/orchard/compare/server/v2.46.1...server/v2.47.0) (2026-09-22)
 
@@ -1201,14 +1201,14 @@
 
 ### Bug Fixes
 
-* enforce ratelimits across the board ([#89](https://github.com/hackclub/orchard/issues/89)) ([145fa8f](https://github.com/hackclub/orchard/commit/145fa8ffe3ae6e1e670064146f5ed6dcc1f56c1f))
+* enforce ratelimits across the board ([145fa8f](https://github.com/hackclub/orchard/commit/145fa8ffe3ae6e1e670064146f5ed6dcc1f56c1f))
 
 ## [2.45.0](https://github.com/hackclub/orchard/compare/server/v2.44.0...server/v2.45.0) (2026-09-18)
 
 
 ### Features
 
-* further harden deployment rollout handling ([#85](https://github.com/hackclub/orchard/issues/85)) ([e9787a0](https://github.com/hackclub/orchard/commit/e9787a053ce8a17449d4372d5aef1f55a8bf0ac9))
+* further harden deployment rollout handling ([e9787a0](https://github.com/hackclub/orchard/commit/e9787a053ce8a17449d4372d5aef1f55a8bf0ac9))
 
 
 ### Bug Fixes
@@ -1245,7 +1245,7 @@
 
 ### Features
 
-* use better deploy strat ([#82](https://github.com/hackclub/orchard/issues/82)) ([5d87aa5](https://github.com/hackclub/orchard/commit/5d87aa54499c72bac03b61a327dab016d4342d74))
+* use better deploy strat ([5d87aa5](https://github.com/hackclub/orchard/commit/5d87aa54499c72bac03b61a327dab016d4342d74))
 
 
 ### Bug Fixes
@@ -1264,12 +1264,12 @@
 
 ### Features
 
-* allow users to stop apps ([#61](https://github.com/hackclub/orchard/issues/61)) ([d45734a](https://github.com/hackclub/orchard/commit/d45734ad527fa868c0734c2c312c4db002803883))
+* allow users to stop apps ([d45734a](https://github.com/hackclub/orchard/commit/d45734ad527fa868c0734c2c312c4db002803883))
 * **auth:** sign in with a host-minted link or a superadmin password ([3b6f20c](https://github.com/hackclub/orchard/commit/3b6f20c07bac939e25a0fa11a3eb2fbb8d5bca10))
 * **frontend:** mouse, paste, zoom, titles and a settings menu for the pod shell ([1817925](https://github.com/hackclub/orchard/commit/181792550b2984c93e2be4cd595188145fb7b725))
 * **hostctl:** stop, start and restart the instance ([4601393](https://github.com/hackclub/orchard/commit/460139364f7a3da00802880abe2a449e4ab4fd90))
 * let superadmins create unlimited sandboxes ([d30164e](https://github.com/hackclub/orchard/commit/d30164e70d2978c7c8aa776d9ef01979b7c11596))
-* link domains to redirect to ([#72](https://github.com/hackclub/orchard/issues/72)) ([77c1c46](https://github.com/hackclub/orchard/commit/77c1c4682a024d9b6a21168da0097b399a9371f9))
+* link domains to redirect to ([77c1c46](https://github.com/hackclub/orchard/commit/77c1c4682a024d9b6a21168da0097b399a9371f9))
 * **server:** durable pod shell sessions that survive a dropped connection ([89309ff](https://github.com/hackclub/orchard/commit/89309ff9f0d0a5b8843879ce0b11e63829714be1))
 * **setup:** offer a password where a passkey cannot be created ([9f9c8c7](https://github.com/hackclub/orchard/commit/9f9c8c7e25cf56c04f5ff17eaf257b12b1d4f8ac))
 
@@ -1277,8 +1277,8 @@
 ### Bug Fixes
 
 * **api:** return the URL for every ingress instead of letting clients guess it ([41226d7](https://github.com/hackclub/orchard/commit/41226d7f6edbcfe44af39bd06602eaa301fa7cd5))
-* ensure smooth cutover ([#70](https://github.com/hackclub/orchard/issues/70)) ([63edee2](https://github.com/hackclub/orchard/commit/63edee24a4a1fbf79c406d6d700f4a13bf4889a6))
-* handle query-statistics bug for JSON ([#60](https://github.com/hackclub/orchard/issues/60)) ([d45d892](https://github.com/hackclub/orchard/commit/d45d892e7d7adb3c0e2cc29c9ab835038fe0d54a))
+* ensure smooth cutover ([63edee2](https://github.com/hackclub/orchard/commit/63edee24a4a1fbf79c406d6d700f4a13bf4889a6))
+* handle query-statistics bug for JSON ([d45d892](https://github.com/hackclub/orchard/commit/d45d892e7d7adb3c0e2cc29c9ab835038fe0d54a))
 * **hostctl:** stop claiming a hostname works before it is deployed ([46a3b89](https://github.com/hackclub/orchard/commit/46a3b898d34da6fa1e03b68cb8056f286dded703))
 * **hostctl:** take the claim link's port from frontend_url ([f8b3ef9](https://github.com/hackclub/orchard/commit/f8b3ef92be902b1fead8862f3c0887600cfc1810))
 * **install:** make a lan install reachable at the addresses it actually has ([2026400](https://github.com/hackclub/orchard/commit/2026400797c9239aef919e55f368a67cfd4e7247))
@@ -1300,7 +1300,7 @@
 
 ### Features
 
-* link domains to redirect to ([#72](https://github.com/hackclub/orchard/issues/72)) ([77c1c46](https://github.com/hackclub/orchard/commit/77c1c4682a024d9b6a21168da0097b399a9371f9))
+* link domains to redirect to ([77c1c46](https://github.com/hackclub/orchard/commit/77c1c4682a024d9b6a21168da0097b399a9371f9))
 
 ## [2.40.0](https://github.com/hackclub/orchard/compare/server/v2.39.1...server/v2.40.0) (2026-09-16)
 
@@ -1313,7 +1313,7 @@
 
 ### Bug Fixes
 
-* ensure smooth cutover ([#70](https://github.com/hackclub/orchard/issues/70)) ([63edee2](https://github.com/hackclub/orchard/commit/63edee24a4a1fbf79c406d6d700f4a13bf4889a6))
+* ensure smooth cutover ([63edee2](https://github.com/hackclub/orchard/commit/63edee24a4a1fbf79c406d6d700f4a13bf4889a6))
 
 ## [2.39.1](https://github.com/hackclub/orchard/compare/server/v2.39.0...server/v2.39.1) (2026-09-15)
 
@@ -1353,12 +1353,12 @@
 
 ### Features
 
-* allow users to stop apps ([#61](https://github.com/hackclub/orchard/issues/61)) ([d45734a](https://github.com/hackclub/orchard/commit/d45734ad527fa868c0734c2c312c4db002803883))
+* allow users to stop apps ([d45734a](https://github.com/hackclub/orchard/commit/d45734ad527fa868c0734c2c312c4db002803883))
 
 
 ### Bug Fixes
 
-* handle query-statistics bug for JSON ([#60](https://github.com/hackclub/orchard/issues/60)) ([d45d892](https://github.com/hackclub/orchard/commit/d45d892e7d7adb3c0e2cc29c9ab835038fe0d54a))
+* handle query-statistics bug for JSON ([d45d892](https://github.com/hackclub/orchard/commit/d45d892e7d7adb3c0e2cc29c9ab835038fe0d54a))
 * **server:** keep a stopped app stopped through a rebuild ([981dff5](https://github.com/hackclub/orchard/commit/981dff503eff6ff08bc7c5a45f62e1f96ab170bf))
 
 ## [2.37.0](https://github.com/hackclub/orchard/compare/server/v2.36.0...server/v2.37.0) (2026-09-15)
@@ -1404,7 +1404,7 @@
 
 ### Bug Fixes
 
-* repair the seed script after the workspace models were removed ([#54](https://github.com/hackclub/orchard/issues/54)) ([187090b](https://github.com/hackclub/orchard/commit/187090bd7ec945edc2660c655b9869ff625de30e))
+* repair the seed script after the workspace models were removed ([187090b](https://github.com/hackclub/orchard/commit/187090bd7ec945edc2660c655b9869ff625de30e))
 * **server:** fill email placeholders the formatter padded ([a349bcb](https://github.com/hackclub/orchard/commit/a349bcbde184da5dccea73651d9491d25bf0e0c2))
 * **server:** give the pod shell its real size, a heartbeat and no nagle ([254dc97](https://github.com/hackclub/orchard/commit/254dc970ecc17a8d2b8b3e104a47bb9df998abf4))
 * **server:** put the sign-in details in the email that asks if it was you ([e197b34](https://github.com/hackclub/orchard/commit/e197b34346954f7f479292ad30bdb1bfffdade37))
@@ -1428,7 +1428,7 @@
 
 ### Features
 
-* probe apps with the HEALTHCHECK their Dockerfile declares ([#44](https://github.com/hackclub/orchard/issues/44)) ([4afc98b](https://github.com/hackclub/orchard/commit/4afc98b71eaf5e83ed2d4135c29c54cb43b00fde))
+* probe apps with the HEALTHCHECK their Dockerfile declares ([4afc98b](https://github.com/hackclub/orchard/commit/4afc98b71eaf5e83ed2d4135c29c54cb43b00fde))
 
 
 ### Bug Fixes
@@ -1441,7 +1441,7 @@
 
 ### Features
 
-* **server:** pull authenticated base images with app credentials ([#42](https://github.com/hackclub/orchard/issues/42)) ([6a20212](https://github.com/hackclub/orchard/commit/6a2021299d7fb217c2d8ffeee7896a660747dc8a))
+* **server:** pull authenticated base images with app credentials ([6a20212](https://github.com/hackclub/orchard/commit/6a2021299d7fb217c2d8ffeee7896a660747dc8a))
 
 ## [2.32.0](https://github.com/hackclub/orchard/compare/server/v2.31.0...server/v2.32.0) (2026-09-11)
 
@@ -1722,7 +1722,7 @@
 
 * bump sharp to 0.35.4 for patched libheif and libvips ([81969b8](https://github.com/hackclub/orchard/commit/81969b82cecf39c12b9554da6c633967f14a3952))
 
-## [2.17.0](https://github.com/LeafdTK/leaf/compare/server/v2.16.0...server/v2.17.0) (2026-08-28)
+## [2.17.0](https://github.com/hackclub/orchard/compare/server/v2.16.0...server/v2.17.0) (2026-08-28)
 
 
 ### Features
@@ -1735,7 +1735,7 @@
 * reconcile the pod mirror when a replica becomes leader ([5d17a64](https://github.com/LeafdTK/leaf/commit/5d17a6498084e1183c20aab2046fee77fb9669ff))
 * share one cluster snapshot instead of four full pod lists ([3e3bdc8](https://github.com/LeafdTK/leaf/commit/3e3bdc8d7fda779e897d2bea7e80f4eac21aa6e1))
 
-## [2.16.0](https://github.com/LeafdTK/leaf/compare/server/v2.15.0...server/v2.16.0) (2026-08-27)
+## [2.16.0](https://github.com/hackclub/orchard/compare/server/v2.15.0...server/v2.16.0) (2026-08-27)
 
 
 ### Features
@@ -1751,7 +1751,7 @@
 
 * size shared_buffers and backup compression from the memory limit ([95d1c77](https://github.com/LeafdTK/leaf/commit/95d1c77041e3d400720bbf1986ef4c661762bd75))
 
-## [2.15.0](https://github.com/LeafdTK/leaf/compare/server/v2.14.1...server/v2.15.0) (2026-08-25)
+## [2.15.0](https://github.com/hackclub/orchard/compare/server/v2.14.1...server/v2.15.0) (2026-08-25)
 
 
 ### Features
@@ -1767,28 +1767,28 @@
 * stop the build watch loop spinning when the informer reports a cached terminal ([08f5b56](https://github.com/LeafdTK/leaf/commit/08f5b567b8074b1a1233faf189652b4fffc0d784))
 * suspend github installations that github no longer has ([9a40d23](https://github.com/LeafdTK/leaf/commit/9a40d23117e6f9869597a2fd989220d4ae052498))
 
-## [2.14.1](https://github.com/LeafdTK/leaf/compare/server/v2.14.0...server/v2.14.1) (2026-08-25)
+## [2.14.1](https://github.com/hackclub/orchard/compare/server/v2.14.0...server/v2.14.1) (2026-08-25)
 
 
 ### Bug Fixes
 
 * give mcp grants their own session so role changes stop killing them ([7ab489c](https://github.com/LeafdTK/leaf/commit/7ab489c2fdaee21de8c2bd3374a4d3c1b6ee0fce))
 
-## [2.14.0](https://github.com/LeafdTK/leaf/compare/server/v2.13.0...server/v2.14.0) (2026-08-24)
+## [2.14.0](https://github.com/hackclub/orchard/compare/server/v2.13.0...server/v2.14.0) (2026-08-24)
 
 
 ### Features
 
 * multi-provider sso with org login pages and per-org admin controls ([00cc117](https://github.com/LeafdTK/leaf/commit/00cc1172b6cbf07c896f9dfe641b997f08686e07))
 
-## [2.13.0](https://github.com/LeafdTK/leaf/compare/server/v2.12.0...server/v2.13.0) (2026-08-24)
+## [2.13.0](https://github.com/hackclub/orchard/compare/server/v2.12.0...server/v2.13.0) (2026-08-24)
 
 
 ### Features
 
 * show the internal cluster address under every port ([7f77da8](https://github.com/LeafdTK/leaf/commit/7f77da80f41be677ec7acdcfc361ffcfc0542c62))
 
-## [2.12.0](https://github.com/LeafdTK/leaf/compare/server/v2.11.0...server/v2.12.0) (2026-08-24)
+## [2.12.0](https://github.com/hackclub/orchard/compare/server/v2.11.0...server/v2.12.0) (2026-08-24)
 
 
 ### Features
@@ -1800,7 +1800,7 @@
 
 * call them read replicas, not standbys ([168256f](https://github.com/LeafdTK/leaf/commit/168256fdf83841997f501fb1cc9af39ccf44d1bd))
 
-## [2.11.0](https://github.com/LeafdTK/leaf/compare/server/v2.10.0...server/v2.11.0) (2026-08-24)
+## [2.11.0](https://github.com/hackclub/orchard/compare/server/v2.10.0...server/v2.11.0) (2026-08-24)
 
 
 ### Features
@@ -1812,7 +1812,7 @@
 
 * stop scraping a dockerfile's own PATH into the env vars that run our builder ([0fb6e0d](https://github.com/LeafdTK/leaf/commit/0fb6e0d6b1cabcc084c8d5608b7c0edb19c110d9))
 
-## [2.10.0](https://github.com/LeafdTK/leaf/compare/server/v2.9.0...server/v2.10.0) (2026-08-20)
+## [2.10.0](https://github.com/hackclub/orchard/compare/server/v2.9.0...server/v2.10.0) (2026-08-20)
 
 
 ### Features
@@ -1820,14 +1820,14 @@
 * a fresh instance mints a setup token to claim superadmin ([a3742b9](https://github.com/LeafdTK/leaf/commit/a3742b98ae987937ffa4fef7061c651f6b351757))
 * github app is created through the manifest flow instead of six pasted values ([a81f05c](https://github.com/LeafdTK/leaf/commit/a81f05c6eeaa5a81b410d3a7682f2c09e1023170))
 
-## [2.9.0](https://github.com/LeafdTK/leaf/compare/server/v2.8.0...server/v2.9.0) (2026-08-18)
+## [2.9.0](https://github.com/hackclub/orchard/compare/server/v2.8.0...server/v2.9.0) (2026-08-18)
 
 
 ### Features
 
 * mcp goes stateless on the 2026-07-28 spec ([6631bec](https://github.com/LeafdTK/leaf/commit/6631bec61ac8e7a32693f03ce67396dc371d2797))
 
-## [2.8.0](https://github.com/LeafdTK/leaf/compare/server/v2.7.1...server/v2.8.0) (2026-08-18)
+## [2.8.0](https://github.com/hackclub/orchard/compare/server/v2.7.1...server/v2.8.0) (2026-08-18)
 
 
 ### Features
@@ -1841,28 +1841,28 @@
 * a running pod waiting on its health check said scheduled ([dbb5085](https://github.com/LeafdTK/leaf/commit/dbb508525e4dc847adfd54439a22edd13deef449))
 * the pod manifest handed env values to project viewers ([9f83ff4](https://github.com/LeafdTK/leaf/commit/9f83ff4934576962b056f30cbbd76ac75543bdcd))
 
-## [2.7.1](https://github.com/LeafdTK/leaf/compare/server/v2.7.0...server/v2.7.1) (2026-08-16)
+## [2.7.1](https://github.com/hackclub/orchard/compare/server/v2.7.0...server/v2.7.1) (2026-08-16)
 
 
 ### Bug Fixes
 
 * namespace sync overwriting deployment env from the live pod spec ([0f2e671](https://github.com/LeafdTK/leaf/commit/0f2e6717fdb83d3ce134fe3e195434e7370e0bf5))
 
-## [2.7.0](https://github.com/LeafdTK/leaf/compare/server/v2.6.1...server/v2.7.0) (2026-08-15)
+## [2.7.0](https://github.com/hackclub/orchard/compare/server/v2.6.1...server/v2.7.0) (2026-08-15)
 
 
 ### Features
 
 * notification channels can belong to one app instead of the whole org ([0ce6747](https://github.com/LeafdTK/leaf/commit/0ce6747bf35e020a73e5e4a77bb9781172349df1))
 
-## [2.6.1](https://github.com/LeafdTK/leaf/compare/server/v2.6.0...server/v2.6.1) (2026-08-15)
+## [2.6.1](https://github.com/hackclub/orchard/compare/server/v2.6.0...server/v2.6.1) (2026-08-15)
 
 
 ### Bug Fixes
 
 * the auth wall proxy kept the app's own host header ([488fac3](https://github.com/LeafdTK/leaf/commit/488fac3a2cff4bb1cbb1b50aa42327909c8c2d9c))
 
-## [2.6.0](https://github.com/LeafdTK/leaf/compare/server/v2.5.3...server/v2.6.0) (2026-08-14)
+## [2.6.0](https://github.com/hackclub/orchard/compare/server/v2.5.3...server/v2.6.0) (2026-08-14)
 
 
 ### Features
@@ -1875,28 +1875,28 @@
 * build job status tracking is level-triggered off a k8s informer ([3a14452](https://github.com/LeafdTK/leaf/commit/3a144524b3212f61019bcac8ade6aa66c93553ef))
 * marking an env var secret needs tenant secrets rbac ([e6cb59b](https://github.com/LeafdTK/leaf/commit/e6cb59b315ecaa95a923d6631042b7671f6274cc))
 
-## [2.5.3](https://github.com/LeafdTK/leaf/compare/server/v2.5.2...server/v2.5.3) (2026-08-12)
+## [2.5.3](https://github.com/hackclub/orchard/compare/server/v2.5.2...server/v2.5.3) (2026-08-12)
 
 
 ### Bug Fixes
 
 * backup schedule updates carry the resourceversion ([0276b22](https://github.com/LeafdTK/leaf/commit/0276b22c122f9f7ff0bd4c36944e658ecef22142))
 
-## [2.5.2](https://github.com/LeafdTK/leaf/compare/server/v2.5.1...server/v2.5.2) (2026-08-12)
+## [2.5.2](https://github.com/hackclub/orchard/compare/server/v2.5.1...server/v2.5.2) (2026-08-12)
 
 
 ### Bug Fixes
 
 * mirror adopts the cpu limit instead of the derived request ([e428cc0](https://github.com/LeafdTK/leaf/commit/e428cc01b5f2586b5fcea4a79350d325fd24d476))
 
-## [2.5.1](https://github.com/LeafdTK/leaf/compare/server/v2.5.0...server/v2.5.1) (2026-08-12)
+## [2.5.1](https://github.com/hackclub/orchard/compare/server/v2.5.0...server/v2.5.1) (2026-08-12)
 
 
 ### Bug Fixes
 
 * pod lists serve real containers from mirrored manifests ([5b37f27](https://github.com/LeafdTK/leaf/commit/5b37f277d4c2e9f3b87bfe703973c45e0212a15f))
 
-## [2.5.0](https://github.com/LeafdTK/leaf/compare/server/v2.4.2...server/v2.5.0) (2026-08-12)
+## [2.5.0](https://github.com/hackclub/orchard/compare/server/v2.4.2...server/v2.5.0) (2026-08-12)
 
 
 ### Features
@@ -1907,7 +1907,7 @@
 * reads served from the postgres mirror with live escape hatches ([a2b60b5](https://github.com/LeafdTK/leaf/commit/a2b60b5878933a8c19a5e3bd34b25e8f834c200d))
 * retrying apply queue takes kubernetes writes out of the request path ([6860c1b](https://github.com/LeafdTK/leaf/commit/6860c1b275dffc5776e90d35a55fec6e044af8c4))
 
-## [2.4.2](https://github.com/LeafdTK/leaf/compare/server/v2.4.1...server/v2.4.2) (2026-08-11)
+## [2.4.2](https://github.com/hackclub/orchard/compare/server/v2.4.1...server/v2.4.2) (2026-08-11)
 
 
 ### Bug Fixes
@@ -1915,7 +1915,7 @@
 * build args baked into image layers as ENV directives ([23ca1a6](https://github.com/LeafdTK/leaf/commit/23ca1a654217e782b84b744780efcfc4bcf1a1c6))
 * env vars removed from a config surviving in the running container ([8c62a39](https://github.com/LeafdTK/leaf/commit/8c62a3947c9bbedbb8f5c4b788e3bbd61053d369))
 
-## [2.4.1](https://github.com/LeafdTK/leaf/compare/server/v2.4.0...server/v2.4.1) (2026-08-10)
+## [2.4.1](https://github.com/hackclub/orchard/compare/server/v2.4.0...server/v2.4.1) (2026-08-10)
 
 
 ### Bug Fixes
@@ -1923,7 +1923,7 @@
 * railpack builds shipping a bash container when no start command is detected ([a5b210b](https://github.com/LeafdTK/leaf/commit/a5b210b3478ecd190173f604e89088131d328044))
 * tenant workloads reserving their full cpu limit on the node ([b0cb9b7](https://github.com/LeafdTK/leaf/commit/b0cb9b7670197dd93ea220e9d6369c8cae391597))
 
-## [2.4.0](https://github.com/LeafdTK/leaf/compare/server/v2.3.3...server/v2.4.0) (2026-08-08)
+## [2.4.0](https://github.com/hackclub/orchard/compare/server/v2.3.3...server/v2.4.0) (2026-08-08)
 
 
 ### Features
@@ -1935,7 +1935,7 @@
 
 * node pool placement type errors ([9c447e2](https://github.com/LeafdTK/leaf/commit/9c447e2638bf013cb1637cf6a160531d42e8754e))
 
-## [2.3.3](https://github.com/LeafdTK/leaf/compare/server/v2.3.2...server/v2.3.3) (2026-08-08)
+## [2.3.3](https://github.com/hackclub/orchard/compare/server/v2.3.2...server/v2.3.3) (2026-08-08)
 
 
 ### Bug Fixes
@@ -1943,7 +1943,7 @@
 * deny unresolvable hosts at the protection wall instead of allowing them ([26f62e2](https://github.com/LeafdTK/leaf/commit/26f62e221b52e974a6c913d4d5b2e8860bf008e7))
 * ingress rows cascade with their deployment and protection verifies it applied ([66862ae](https://github.com/LeafdTK/leaf/commit/66862ae4db1c225f8e34d15bc18d45e7315622e5))
 
-## [2.3.2](https://github.com/LeafdTK/leaf/compare/server/v2.3.1...server/v2.3.2) (2026-08-08)
+## [2.3.2](https://github.com/hackclub/orchard/compare/server/v2.3.1...server/v2.3.2) (2026-08-08)
 
 
 ### Bug Fixes
@@ -1951,14 +1951,14 @@
 * never ship wal without a backup schedule behind it ([a74fe22](https://github.com/LeafdTK/leaf/commit/a74fe22d85d3438bc06f6d92970b0f76b37847cb))
 * surface real kubernetes errors instead of http request failed ([0b833f0](https://github.com/LeafdTK/leaf/commit/0b833f0d769753f30bc5e3001997a0a94613f545))
 
-## [2.3.1](https://github.com/LeafdTK/leaf/compare/server/v2.3.0...server/v2.3.1) (2026-08-06)
+## [2.3.1](https://github.com/hackclub/orchard/compare/server/v2.3.0...server/v2.3.1) (2026-08-06)
 
 
 ### Bug Fixes
 
 * bound shared buildkit cache with tenant eviction ([5c34368](https://github.com/LeafdTK/leaf/commit/5c34368be478bed853393fddd73aef0ee410eaf1))
 
-## [2.3.0](https://github.com/LeafdTK/leaf/compare/server/v2.2.1...server/v2.3.0) (2026-08-05)
+## [2.3.0](https://github.com/hackclub/orchard/compare/server/v2.2.1...server/v2.3.0) (2026-08-05)
 
 
 ### Features
@@ -1972,21 +1972,21 @@
 * make scim provisioning rfc 7644 compliant ([56ab24a](https://github.com/LeafdTK/leaf/commit/56ab24a7c25cab878dcaefe7c333447bad88d51e))
 * scope scim-managed profiles to the provisioning org ([5588231](https://github.com/LeafdTK/leaf/commit/55882318fc0b22931a0aa51d2fe16afa40b5bc35))
 
-## [2.2.1](https://github.com/LeafdTK/leaf/compare/server/v2.2.0...server/v2.2.1) (2026-08-05)
+## [2.2.1](https://github.com/hackclub/orchard/compare/server/v2.2.0...server/v2.2.1) (2026-08-05)
 
 
 ### Bug Fixes
 
 * refresh sandbox secret and pod spec on start ([a5af781](https://github.com/LeafdTK/leaf/commit/a5af781ab3faa5b163dac8f7b806a25a95540072))
 
-## [2.2.0](https://github.com/LeafdTK/leaf/compare/server/v2.1.0...server/v2.2.0) (2026-08-05)
+## [2.2.0](https://github.com/hackclub/orchard/compare/server/v2.1.0...server/v2.2.0) (2026-08-05)
 
 
 ### Features
 
 * scope sandboxes to organizations with role based access ([7ae69e6](https://github.com/LeafdTK/leaf/commit/7ae69e67cbbf8b5d708b6e1a04f042d55975fabe))
 
-## [2.1.0](https://github.com/LeafdTK/leaf/compare/server/v2.0.0...server/v2.1.0) (2026-08-05)
+## [2.1.0](https://github.com/hackclub/orchard/compare/server/v2.0.0...server/v2.1.0) (2026-08-05)
 
 
 ### Features
@@ -2012,24 +2012,24 @@
 * argv chat prompt and gate greenhouse behind posthog flag ([3fc34d5](https://github.com/LeafdTK/leaf/commit/3fc34d596aa51af7742370f8c3f215514355bd53))
 * idle busy check understands opencode sessions ([1a142c0](https://github.com/LeafdTK/leaf/commit/1a142c04bb4206c46663044ef43debf1688fca0b))
 * inject agent token per chat exec instead of boot env ([57afb77](https://github.com/LeafdTK/leaf/commit/57afb77f59b67301fe2739538f4db5112016a373))
-* purge orphaned R2 backup objects when a database is deleted ([#153](https://github.com/LeafdTK/leaf/issues/153)) ([7b0285a](https://github.com/LeafdTK/leaf/commit/7b0285a81bf87b39ef203e197c3002e28042cf92))
+* purge orphaned R2 backup objects when a database is deleted ([7b0285a](https://github.com/LeafdTK/leaf/commit/7b0285a81bf87b39ef203e197c3002e28042cf92))
 * sandbox storage class falls back to cluster default ([aa335fe](https://github.com/LeafdTK/leaf/commit/aa335fe49633c138e5fb204d0d52338f2ae792f7))
 * shell syntax in repo listing and clone scripts ([32e707b](https://github.com/LeafdTK/leaf/commit/32e707b8a67409bd371e7e2eac32ebdddd18be5c))
 * strip whitespace from pasted agent tokens ([43381f8](https://github.com/LeafdTK/leaf/commit/43381f8c8901204edf5a4929d64ca1f06ebf2f3c))
 * surface sandbox k8s errors and show status message in list ([a31e74e](https://github.com/LeafdTK/leaf/commit/a31e74e2aea830f0824a86518ace9505ce98289c))
 
-## [2.0.0](https://github.com/LeafdTK/leaf/compare/server/v1.37.0...server/v2.0.0) (2026-08-04)
+## [2.0.0](https://github.com/hackclub/orchard/compare/server/v1.37.0...server/v2.0.0) (2026-08-04)
 
 
 ### ⚠ BREAKING CHANGES
 
-* ui version 2.0 ([#150](https://github.com/LeafdTK/leaf/issues/150))
+* ui version 2.0
 
 ### Features
 
-* ui version 2.0 ([#150](https://github.com/LeafdTK/leaf/issues/150)) ([12878ec](https://github.com/LeafdTK/leaf/commit/12878ec3e5987942f20bebc64bea06a56a189857))
+* ui version 2.0 ([12878ec](https://github.com/LeafdTK/leaf/commit/12878ec3e5987942f20bebc64bea06a56a189857))
 
-## [1.37.0](https://github.com/LeafdTK/leaf/compare/server/v1.36.0...server/v1.37.0) (2026-07-30)
+## [1.37.0](https://github.com/hackclub/orchard/compare/server/v1.36.0...server/v1.37.0) (2026-07-30)
 
 
 ### Features
@@ -2042,7 +2042,7 @@
 * **builder:** drop build retries and skip the cache instead of rebuilding ([9950e25](https://github.com/LeafdTK/leaf/commit/9950e2535fa45ad2aefeced1e285428e0e5f926a))
 * **builder:** stop retrying builds that failed inside a dockerfile step ([43569e1](https://github.com/LeafdTK/leaf/commit/43569e1b62f7004c919ba575a16b0b2d32770ca5))
 
-## [1.36.0](https://github.com/LeafdTK/leaf/compare/server/v1.35.4...server/v1.36.0) (2026-07-30)
+## [1.36.0](https://github.com/hackclub/orchard/compare/server/v1.35.4...server/v1.36.0) (2026-07-30)
 
 
 ### Features
@@ -2055,7 +2055,7 @@
 * **databases:** send sslrootcert=system when the import source verifies its certificate ([86468fd](https://github.com/LeafdTK/leaf/commit/86468fd941e36844c124a79523c8c7d5161ac6eb))
 * **network:** let in-cluster pods reach publicly exposed databases and deployments ([ba56e71](https://github.com/LeafdTK/leaf/commit/ba56e718c758a425bfd3cfe697577c8d3ad1428c))
 
-## [1.35.4](https://github.com/LeafdTK/leaf/compare/server/v1.35.3...server/v1.35.4) (2026-07-30)
+## [1.35.4](https://github.com/hackclub/orchard/compare/server/v1.35.3...server/v1.35.4) (2026-07-30)
 
 
 ### Bug Fixes
@@ -2065,7 +2065,7 @@
 * **deployments:** keep public port exposure across namespace sync and exposure toggle ([fb0fea7](https://github.com/LeafdTK/leaf/commit/fb0fea7b370b1cb2018395a8eb09722a378ec95c))
 * **quotas:** give database images a workable resource default ([a300234](https://github.com/LeafdTK/leaf/commit/a3002346c55ac27243dcd8e2cb7593a21fee98e8))
 
-## [1.35.3](https://github.com/LeafdTK/leaf/compare/server/v1.35.2...server/v1.35.3) (2026-07-30)
+## [1.35.3](https://github.com/hackclub/orchard/compare/server/v1.35.2...server/v1.35.3) (2026-07-30)
 
 
 ### Bug Fixes
@@ -2074,7 +2074,7 @@
 * **builder:** retry storage io errors and rebuild scratch filesystem before retrying ([99545bb](https://github.com/LeafdTK/leaf/commit/99545bbb5e4a32b824d52baa806a375cefdd89ba))
 * **builder:** stop stripping local cache export for sidecar push ([c522eac](https://github.com/LeafdTK/leaf/commit/c522eacabfcf4d4cebaed51874ff59b9e7caf1bb))
 
-## [1.35.2](https://github.com/LeafdTK/leaf/compare/server/v1.35.1...server/v1.35.2) (2026-07-30)
+## [1.35.2](https://github.com/hackclub/orchard/compare/server/v1.35.1...server/v1.35.2) (2026-07-30)
 
 
 ### Bug Fixes
@@ -2082,14 +2082,14 @@
 * **github:** only expose repos the user can access on github ([084d4d6](https://github.com/LeafdTK/leaf/commit/084d4d65fd378332d58d84266e4bcf96a5cc6bb8))
 * **mcp:** delete unreferenced remote entrypoint with unvalidated oauth redirect ([e97ee4b](https://github.com/LeafdTK/leaf/commit/e97ee4b2299b72ce44b6d6cb27eaeee1cffeb626))
 
-## [1.35.1](https://github.com/LeafdTK/leaf/compare/server/v1.35.0...server/v1.35.1) (2026-07-29)
+## [1.35.1](https://github.com/hackclub/orchard/compare/server/v1.35.0...server/v1.35.1) (2026-07-29)
 
 
 ### Bug Fixes
 
 * allow removing an org member who is the sole admin of a project ([3497ad6](https://github.com/LeafdTK/leaf/commit/3497ad6d30028378d92df0c0bcefb8988f4cefed))
 
-## [1.35.0](https://github.com/LeafdTK/leaf/compare/server/v1.34.3...server/v1.35.0) (2026-07-28)
+## [1.35.0](https://github.com/hackclub/orchard/compare/server/v1.34.3...server/v1.35.0) (2026-07-28)
 
 
 ### Features
@@ -2102,84 +2102,84 @@
 * **builder:** detect the sveltekit adapter from config, not installed deps ([60c281b](https://github.com/LeafdTK/leaf/commit/60c281bc3a1b877b9b1b93eb9bd928b669816a96))
 * **builder:** stop the local build path overwriting the chosen framework too ([82c9af5](https://github.com/LeafdTK/leaf/commit/82c9af5c49258f6a54168d77afb0cc3627e60f8e))
 
-## [1.34.3](https://github.com/LeafdTK/leaf/compare/server/v1.34.2...server/v1.34.3) (2026-07-28)
+## [1.34.3](https://github.com/hackclub/orchard/compare/server/v1.34.2...server/v1.34.3) (2026-07-28)
 
 
 ### Bug Fixes
 
 * **builder:** pin the railpack frontend to the cli version and stop spurious no-cache retries ([4ab7892](https://github.com/LeafdTK/leaf/commit/4ab7892c2e86ff3ac5cfa4da1fc206c6120ea9fb))
 
-## [1.34.2](https://github.com/LeafdTK/leaf/compare/server/v1.34.1...server/v1.34.2) (2026-07-28)
+## [1.34.2](https://github.com/hackclub/orchard/compare/server/v1.34.1...server/v1.34.2) (2026-07-28)
 
 
 ### Bug Fixes
 
 * **builder:** stop the cache prune and no-cache retry trampling live builds ([d3eda11](https://github.com/LeafdTK/leaf/commit/d3eda11cc70150c32caeb6084ef09ce7fa48bf4c))
 
-## [1.34.1](https://github.com/LeafdTK/leaf/compare/server/v1.34.0...server/v1.34.1) (2026-07-28)
+## [1.34.1](https://github.com/hackclub/orchard/compare/server/v1.34.0...server/v1.34.1) (2026-07-28)
 
 
 ### Bug Fixes
 
 * **builder:** stop the railpack binary squatting on railpack's cache dir ([12b5b07](https://github.com/LeafdTK/leaf/commit/12b5b073843e53288c848079be248823bb18aa65))
 
-## [1.34.0](https://github.com/LeafdTK/leaf/compare/server/v1.33.0...server/v1.34.0) (2026-07-28)
+## [1.34.0](https://github.com/hackclub/orchard/compare/server/v1.33.0...server/v1.34.0) (2026-07-28)
 
 
 ### Features
 
 * **builder:** detect frameworks and expose build overrides on railpack builds ([d827c87](https://github.com/LeafdTK/leaf/commit/d827c87780f095f389b3d06759aa5a529074e228))
 
-## [1.33.0](https://github.com/LeafdTK/leaf/compare/server/v1.32.6...server/v1.33.0) (2026-07-24)
+## [1.33.0](https://github.com/hackclub/orchard/compare/server/v1.32.6...server/v1.33.0) (2026-07-24)
 
 
 ### Features
 
 * **builder:** block-device scratch mode so build state lands on disk not ram ([5b2e8a8](https://github.com/LeafdTK/leaf/commit/5b2e8a83c04d420a423c45b99da048d34ac4bb28))
 
-## [1.32.6](https://github.com/LeafdTK/leaf/compare/server/v1.32.5...server/v1.32.6) (2026-07-24)
+## [1.32.6](https://github.com/hackclub/orchard/compare/server/v1.32.5...server/v1.32.6) (2026-07-24)
 
 
 ### Bug Fixes
 
 * **builder:** clear buildkit state before no-cache retry ([0cf60fb](https://github.com/LeafdTK/leaf/commit/0cf60fbab82aee5153fdf0cbff92b54ec81e82e3))
 
-## [1.32.5](https://github.com/LeafdTK/leaf/compare/server/v1.32.4...server/v1.32.5) (2026-07-24)
+## [1.32.5](https://github.com/hackclub/orchard/compare/server/v1.32.4...server/v1.32.5) (2026-07-24)
 
 
 ### Bug Fixes
 
 * **builder:** raise build vm memory so tmpfs fits large builds ([c11c07c](https://github.com/LeafdTK/leaf/commit/c11c07c3913b6072711edd828d4e6ef5f94665cd))
 
-## [1.32.4](https://github.com/LeafdTK/leaf/compare/server/v1.32.3...server/v1.32.4) (2026-07-24)
+## [1.32.4](https://github.com/hackclub/orchard/compare/server/v1.32.3...server/v1.32.4) (2026-07-24)
 
 
 ### Bug Fixes
 
 * **builder:** keep buildkit state on tmpfs, virtiofs causes ebadf ([c6bd76c](https://github.com/LeafdTK/leaf/commit/c6bd76cd3ceaa5c3fa7428af1978d3112769fb47))
 
-## [1.32.3](https://github.com/LeafdTK/leaf/compare/server/v1.32.2...server/v1.32.3) (2026-07-24)
+## [1.32.3](https://github.com/hackclub/orchard/compare/server/v1.32.2...server/v1.32.3) (2026-07-24)
 
 
 ### Bug Fixes
 
 * pin buildkit, retry builds without cache when it fills ([38e17be](https://github.com/LeafdTK/leaf/commit/38e17becb82086970c7ee88965ee0d35ead12ca7))
 
-## [1.32.2](https://github.com/LeafdTK/leaf/compare/server/v1.32.1...server/v1.32.2) (2026-07-24)
+## [1.32.2](https://github.com/hackclub/orchard/compare/server/v1.32.1...server/v1.32.2) (2026-07-24)
 
 
 ### Bug Fixes
 
 * buildkit gc so the cache volume stops filling up ([024b7ba](https://github.com/LeafdTK/leaf/commit/024b7ba2b032db04b81db934e4403f87191dc760))
 
-## [1.32.1](https://github.com/LeafdTK/leaf/compare/server/v1.32.0...server/v1.32.1) (2026-07-23)
+## [1.32.1](https://github.com/hackclub/orchard/compare/server/v1.32.0...server/v1.32.1) (2026-07-23)
 
 
 ### Bug Fixes
 
 * **builder:** move buildkit-state and output emptyDirs off tmpfs to disk ([fe4d790](https://github.com/LeafdTK/leaf/commit/fe4d79066a04908dedfeda6218bd182634cf4396))
 
-## [1.32.0](https://github.com/LeafdTK/leaf/compare/server/v1.31.0...server/v1.32.0) (2026-07-22)
+## [1.32.0](https://github.com/hackclub/orchard/compare/server/v1.31.0...server/v1.32.0) (2026-07-22)
 
 
 ### Features
@@ -2191,7 +2191,7 @@
 
 * parallel repo pagination, serve cached list instantly ([22ce7c7](https://github.com/LeafdTK/leaf/commit/22ce7c7817a369cc970bffd0a80efbc803241183))
 
-## [1.31.0](https://github.com/LeafdTK/leaf/compare/server/v1.30.1...server/v1.31.0) (2026-07-22)
+## [1.31.0](https://github.com/hackclub/orchard/compare/server/v1.30.1...server/v1.31.0) (2026-07-22)
 
 
 ### Features
@@ -2211,14 +2211,14 @@
 * resolve sub to uuid in project member filters, creamy card hover ([c71be35](https://github.com/LeafdTK/leaf/commit/c71be35e01850e73f5233eb0b66d1995cd756560))
 * timeout, parallelize and cache github repo listing ([fdae0be](https://github.com/LeafdTK/leaf/commit/fdae0be26ffa96821a9f953ec14fc8440bdc4f09))
 
-## [1.30.1](https://github.com/LeafdTK/leaf/compare/server/v1.30.0...server/v1.30.1) (2026-07-22)
+## [1.30.1](https://github.com/hackclub/orchard/compare/server/v1.30.0...server/v1.30.1) (2026-07-22)
 
 
 ### Bug Fixes
 
 * hoist logUrl so auto deploys stop crashing on scope ([4c1561b](https://github.com/LeafdTK/leaf/commit/4c1561bf89b1f984977139de3e4b6f80e584d04d))
 
-## [1.30.0](https://github.com/LeafdTK/leaf/compare/server/v1.29.1...server/v1.30.0) (2026-07-22)
+## [1.30.0](https://github.com/hackclub/orchard/compare/server/v1.29.1...server/v1.30.0) (2026-07-22)
 
 
 ### Features
@@ -2230,14 +2230,14 @@
 
 * platform db policy allows r2-proxy namespace ([1d3209c](https://github.com/LeafdTK/leaf/commit/1d3209ccdace68514679f2e25ae8e57d637ba977))
 
-## [1.29.1](https://github.com/LeafdTK/leaf/compare/server/v1.29.0...server/v1.29.1) (2026-07-22)
+## [1.29.1](https://github.com/hackclub/orchard/compare/server/v1.29.0...server/v1.29.1) (2026-07-22)
 
 
 ### Bug Fixes
 
 * watchdog timeout on build start so hung pre-job phases fail instead of spinning forever ([b91ee34](https://github.com/LeafdTK/leaf/commit/b91ee34859ee2b4308885be23185c5361f3badb4))
 
-## [1.29.0](https://github.com/LeafdTK/leaf/compare/server/v1.28.0...server/v1.29.0) (2026-07-22)
+## [1.29.0](https://github.com/hackclub/orchard/compare/server/v1.28.0...server/v1.29.0) (2026-07-22)
 
 
 ### Features
@@ -2250,21 +2250,21 @@
 * recover finished builds from job status or registry instead of marking lost ([e0763db](https://github.com/LeafdTK/leaf/commit/e0763db429e6451683859257ccdd0d77a8fb0745))
 * requeue builds orphaned by server restart instead of failing ([3e6e12f](https://github.com/LeafdTK/leaf/commit/3e6e12fc00003997ed01ce06366eac2ecf82c305))
 
-## [1.28.0](https://github.com/LeafdTK/leaf/compare/server/v1.27.1...server/v1.28.0) (2026-07-22)
+## [1.28.0](https://github.com/hackclub/orchard/compare/server/v1.27.1...server/v1.28.0) (2026-07-22)
 
 
 ### Features
 
 * pass GIT_SHA build arg with checked out commit to image builds ([b346611](https://github.com/LeafdTK/leaf/commit/b34661142bf858ca69258c65635094f056870efd))
 
-## [1.27.1](https://github.com/LeafdTK/leaf/compare/server/v1.27.0...server/v1.27.1) (2026-07-21)
+## [1.27.1](https://github.com/hackclub/orchard/compare/server/v1.27.0...server/v1.27.1) (2026-07-21)
 
 
 ### Bug Fixes
 
 * public db hostnames are namespace qualified to prevent cross org collisions ([60b424a](https://github.com/LeafdTK/leaf/commit/60b424a18fd5279cdbe82df4ca8efb2c78900863))
 
-## [1.27.0](https://github.com/LeafdTK/leaf/compare/server/v1.26.2...server/v1.27.0) (2026-07-21)
+## [1.27.0](https://github.com/hackclub/orchard/compare/server/v1.26.2...server/v1.27.0) (2026-07-21)
 
 
 ### Features
@@ -2278,7 +2278,7 @@
 * database page renders instantly, live stats load separately ([d7c90a7](https://github.com/LeafdTK/leaf/commit/d7c90a78d90115d5a8c15edca37b4e87d5ce4cdf))
 * database size and connection stats, psql vars do not expand in -c ([a632218](https://github.com/LeafdTK/leaf/commit/a6322189f7299765324a3636d76013076792033d))
 
-## [1.26.2](https://github.com/LeafdTK/leaf/compare/server/v1.26.1...server/v1.26.2) (2026-07-21)
+## [1.26.2](https://github.com/hackclub/orchard/compare/server/v1.26.1...server/v1.26.2) (2026-07-21)
 
 
 ### Bug Fixes
@@ -2286,14 +2286,14 @@
 * github checks link to orchard logs instead of embedding them, reclaim closes orphaned runs ([1a7943f](https://github.com/LeafdTK/leaf/commit/1a7943f415afc18946aaa1bd6831fe243eb5cd41))
 * redeploy forces recreate strategy when a pvc volume is mounted ([41d5f30](https://github.com/LeafdTK/leaf/commit/41d5f30cd1a55779d2250091ef0c2deb35404bcf))
 
-## [1.26.1](https://github.com/LeafdTK/leaf/compare/server/v1.26.0...server/v1.26.1) (2026-07-21)
+## [1.26.1](https://github.com/hackclub/orchard/compare/server/v1.26.0...server/v1.26.1) (2026-07-21)
 
 
 ### Bug Fixes
 
 * accept legacy hackclubid jwt claim in raw token readers ([3638dde](https://github.com/LeafdTK/leaf/commit/3638dde44c40476f088d9cb7f191e9cf0f02555e))
 
-## [1.26.0](https://github.com/LeafdTK/leaf/compare/server/v1.25.2...server/v1.26.0) (2026-07-21)
+## [1.26.0](https://github.com/hackclub/orchard/compare/server/v1.25.2...server/v1.26.0) (2026-07-21)
 
 
 ### Features
@@ -2312,35 +2312,35 @@
 * read legacy orchard.dev labels and annotations during rename transition ([c88528f](https://github.com/LeafdTK/leaf/commit/c88528f00ef9f58dbc4ba73d27a1fdf7b2308b17))
 * unify k8s label and annotation keys on orchard.my ([d1b42b2](https://github.com/LeafdTK/leaf/commit/d1b42b2c0d8c324f8a28fdc013ffb5983f962561))
 
-## [1.25.2](https://github.com/LeafdTK/leaf/compare/server/v1.25.1...server/v1.25.2) (2026-07-20)
+## [1.25.2](https://github.com/hackclub/orchard/compare/server/v1.25.1...server/v1.25.2) (2026-07-20)
 
 
 ### Bug Fixes
 
 * tenant namespaces allow cnpg operator to instance managers ([1082bae](https://github.com/LeafdTK/leaf/commit/1082bae50ac20872fcb2263369ee90fe4c3deabd))
 
-## [1.25.1](https://github.com/LeafdTK/leaf/compare/server/v1.25.0...server/v1.25.1) (2026-07-20)
+## [1.25.1](https://github.com/hackclub/orchard/compare/server/v1.25.0...server/v1.25.1) (2026-07-20)
 
 
 ### Bug Fixes
 
 * scrub credentials from clone logs and check run output ([581ed88](https://github.com/LeafdTK/leaf/commit/581ed886188fe76774bb6b73442a26b8057bfc3e))
 
-## [1.25.0](https://github.com/LeafdTK/leaf/compare/server/v1.24.1...server/v1.25.0) (2026-07-20)
+## [1.25.0](https://github.com/hackclub/orchard/compare/server/v1.24.1...server/v1.25.0) (2026-07-20)
 
 
 ### Features
 
 * version aware db imports, provision cluster at source pg major ([7d22a8a](https://github.com/LeafdTK/leaf/commit/7d22a8a4b27f89e35633c640b5ed132f5be6c543))
 
-## [1.24.1](https://github.com/LeafdTK/leaf/compare/server/v1.24.0...server/v1.24.1) (2026-07-18)
+## [1.24.1](https://github.com/hackclub/orchard/compare/server/v1.24.0...server/v1.24.1) (2026-07-18)
 
 
 ### Bug Fixes
 
 * hide org settings entry from non-admins ([c8c0250](https://github.com/LeafdTK/leaf/commit/c8c0250f2da931308425e6033975a841aabf497f))
 
-## [1.24.0](https://github.com/LeafdTK/leaf/compare/server/v1.23.0...server/v1.24.0) (2026-07-18)
+## [1.24.0](https://github.com/hackclub/orchard/compare/server/v1.23.0...server/v1.24.0) (2026-07-18)
 
 
 ### Features
@@ -2348,14 +2348,14 @@
 * rename apps via display name, k8s name stays frozen ([898fd5e](https://github.com/LeafdTK/leaf/commit/898fd5e2746646eb2c744629db38987df6ac47ed))
 * rename databases, compose stacks, template instances, environments and api tokens ([625ee58](https://github.com/LeafdTK/leaf/commit/625ee58d7657538e2127cd6a399221ab13c7a33b))
 
-## [1.23.0](https://github.com/LeafdTK/leaf/compare/server/v1.22.3...server/v1.23.0) (2026-07-18)
+## [1.23.0](https://github.com/hackclub/orchard/compare/server/v1.22.3...server/v1.23.0) (2026-07-18)
 
 
 ### Features
 
 * change github repo, branch and dockerfile of an app after creation ([c5b99da](https://github.com/LeafdTK/leaf/commit/c5b99da385ebe9d1f2951ddb71bd2322808be905))
 
-## [1.22.3](https://github.com/LeafdTK/leaf/compare/server/v1.22.2...server/v1.22.3) (2026-07-18)
+## [1.22.3](https://github.com/hackclub/orchard/compare/server/v1.22.2...server/v1.22.3) (2026-07-18)
 
 
 ### Bug Fixes
@@ -2363,21 +2363,21 @@
 * csrf-protect github link oauth flow with an httponly nonce cookie checked against state, rejects forged callbacks ([9bbfada](https://github.com/LeafdTK/leaf/commit/9bbfadab8538a442a49ea2633bb05743db850ed4))
 * github link threw account-exists for otp/passkey sessions, resolve existing user by hackclubid or internal id instead of findorcreate on sub ([c8d8173](https://github.com/LeafdTK/leaf/commit/c8d8173b45410070a802ab2780ff6e1ff2ed2d78))
 
-## [1.22.2](https://github.com/LeafdTK/leaf/compare/server/v1.22.1...server/v1.22.2) (2026-07-18)
+## [1.22.2](https://github.com/hackclub/orchard/compare/server/v1.22.1...server/v1.22.2) (2026-07-18)
 
 
 ### Bug Fixes
 
 * enqueue advisory lock threw deserializing void, use executeraw not queryraw ([18763b8](https://github.com/LeafdTK/leaf/commit/18763b80fcd95eba8ad81149dd8cf86c81e0fd00))
 
-## [1.22.1](https://github.com/LeafdTK/leaf/compare/server/v1.22.0...server/v1.22.1) (2026-07-18)
+## [1.22.1](https://github.com/hackclub/orchard/compare/server/v1.22.0...server/v1.22.1) (2026-07-18)
 
 
 ### Bug Fixes
 
 * build queue crash-looped the server on boot via circular dep, resolve with moduleref and a non-blocking claim lock ([4d28aec](https://github.com/LeafdTK/leaf/commit/4d28aec87c1984ca07beba548a92a1bcd3fe9d61))
 
-## [1.22.0](https://github.com/LeafdTK/leaf/compare/server/v1.21.0...server/v1.22.0) (2026-07-18)
+## [1.22.0](https://github.com/hackclub/orchard/compare/server/v1.21.0...server/v1.22.0) (2026-07-18)
 
 
 ### Features
@@ -2387,7 +2387,7 @@
 * build queue view in Deploys tab with live run states, buildRunStatus badges, read API ([e102780](https://github.com/LeafdTK/leaf/commit/e1027802011392494f65913609794eb5d2e02f20))
 * the build queue is real now, postgres skip-locked gates every build path through per-app and per-instance caps ([a8a1485](https://github.com/LeafdTK/leaf/commit/a8a1485118f6cf11006ef2970a3d699a34cfded5))
 
-## [1.21.0](https://github.com/LeafdTK/leaf/compare/server/v1.20.2...server/v1.21.0) (2026-07-17)
+## [1.21.0](https://github.com/hackclub/orchard/compare/server/v1.20.2...server/v1.21.0) (2026-07-17)
 
 
 ### Features
@@ -2405,21 +2405,21 @@
 * **server:** forum images restricted to own storage prefix, upload extension from validated mimetype ([a275058](https://github.com/LeafdTK/leaf/commit/a2750588294a60aaec0d7c4165e12b3d52f888f9))
 * volume attach failures now validated with real error messages, sizes and names normalized ([ba7fd9d](https://github.com/LeafdTK/leaf/commit/ba7fd9d0b88cf01cb278568364a71b6e4ab96fc9))
 
-## [1.20.2](https://github.com/LeafdTK/leaf/compare/server/v1.20.1...server/v1.20.2) (2026-07-16)
+## [1.20.2](https://github.com/hackclub/orchard/compare/server/v1.20.1...server/v1.20.2) (2026-07-16)
 
 
 ### Bug Fixes
 
 * **server:** sanitize auto-generated usernames from email local-parts across all signup paths ([d3f2357](https://github.com/LeafdTK/leaf/commit/d3f23575637f8cf670c9186338fc213d9e48bab3))
 
-## [1.20.1](https://github.com/LeafdTK/leaf/compare/server/v1.20.0...server/v1.20.1) (2026-07-16)
+## [1.20.1](https://github.com/hackclub/orchard/compare/server/v1.20.0...server/v1.20.1) (2026-07-16)
 
 
 ### Bug Fixes
 
 * username validation names the offending characters, strips invisible chars, backend enforces format ([4672510](https://github.com/LeafdTK/leaf/commit/46725103073c652bfeed0af0324b3da09e3522a4))
 
-## [1.20.0](https://github.com/LeafdTK/leaf/compare/server/v1.19.0...server/v1.20.0) (2026-07-15)
+## [1.20.0](https://github.com/hackclub/orchard/compare/server/v1.19.0...server/v1.20.0) (2026-07-15)
 
 
 ### Features
@@ -2432,14 +2432,14 @@
 
 * **server:** scrub ingress/db credential leaks, keep untouched secrets on shared-vars PUT, pod logs since params, per-PAT throttle, mcp validate_dns projectId ([eb7a3af](https://github.com/LeafdTK/leaf/commit/eb7a3af7bbd6aab3ddad6a1659b0ab719285ef36))
 
-## [1.19.0](https://github.com/LeafdTK/leaf/compare/server/v1.18.0...server/v1.19.0) (2026-07-09)
+## [1.19.0](https://github.com/hackclub/orchard/compare/server/v1.18.0...server/v1.19.0) (2026-07-09)
 
 
 ### Features
 
-* orchard jobs — scheduled multi-step pipelines on kubernetes ([#93](https://github.com/LeafdTK/leaf/issues/93)) ([721f190](https://github.com/LeafdTK/leaf/commit/721f190dfada0e2777e47c9b0f3d04bd1ba87535))
+* orchard jobs — scheduled multi-step pipelines on kubernetes ([721f190](https://github.com/LeafdTK/leaf/commit/721f190dfada0e2777e47c9b0f3d04bd1ba87535))
 
-## [1.18.0](https://github.com/LeafdTK/leaf/compare/server/v1.17.1...server/v1.18.0) (2026-07-09)
+## [1.18.0](https://github.com/hackclub/orchard/compare/server/v1.17.1...server/v1.18.0) (2026-07-09)
 
 
 ### Features
@@ -2451,7 +2451,7 @@
 
 * tailscale proxy apiserver egress via CiliumNetworkPolicy ([fcca09d](https://github.com/LeafdTK/leaf/commit/fcca09da032f0a44c233a1d305c5666a5ba379fc))
 
-## [1.17.1](https://github.com/LeafdTK/leaf/compare/server/v1.17.0...server/v1.17.1) (2026-07-08)
+## [1.17.1](https://github.com/hackclub/orchard/compare/server/v1.17.0...server/v1.17.1) (2026-07-08)
 
 
 ### Bug Fixes
@@ -2462,21 +2462,21 @@
 * run ANALYZE after cnpg import so restored dbs have planner stats ([6f8458a](https://github.com/LeafdTK/leaf/commit/6f8458a61f895bb0d6735374bd5b0aaf42288417))
 * surface real error when scaling fails ([bfb963b](https://github.com/LeafdTK/leaf/commit/bfb963bb820b12f5b1bc71a652a27b3e669a9560))
 
-## [1.17.0](https://github.com/LeafdTK/leaf/compare/server/v1.16.0...server/v1.17.0) (2026-07-08)
+## [1.17.0](https://github.com/hackclub/orchard/compare/server/v1.16.0...server/v1.17.0) (2026-07-08)
 
 
 ### Features
 
 * org notification channels for deploy, crash, and backup events ([ff906f1](https://github.com/LeafdTK/leaf/commit/ff906f10e4cb3041dc97094082fe11b7f595e2cc))
 
-## [1.16.0](https://github.com/LeafdTK/leaf/compare/server/v1.15.2...server/v1.16.0) (2026-07-07)
+## [1.16.0](https://github.com/hackclub/orchard/compare/server/v1.15.2...server/v1.16.0) (2026-07-07)
 
 
 ### Features
 
 * make warm cache a superadmin only setting ([6793747](https://github.com/LeafdTK/leaf/commit/6793747d4167d6c605267e4a4ea064acbc65f51f))
 
-## [1.15.2](https://github.com/LeafdTK/leaf/compare/server/v1.15.1...server/v1.15.2) (2026-07-07)
+## [1.15.2](https://github.com/hackclub/orchard/compare/server/v1.15.1...server/v1.15.2) (2026-07-07)
 
 
 ### Bug Fixes
@@ -2485,14 +2485,14 @@
 * restrict buildkit daemon ingress to build-job pods ([9e9709f](https://github.com/LeafdTK/leaf/commit/9e9709fa12a808545f389ebf301d3e04176f98b6))
 * tailscale proxy rbac and pod env for containerboot ([6e27afb](https://github.com/LeafdTK/leaf/commit/6e27afb05d4f93cea61fc6bd4f34e7c987811458))
 
-## [1.15.1](https://github.com/LeafdTK/leaf/compare/server/v1.15.0...server/v1.15.1) (2026-07-06)
+## [1.15.1](https://github.com/hackclub/orchard/compare/server/v1.15.0...server/v1.15.1) (2026-07-06)
 
 
 ### Bug Fixes
 
 * persist mcp oauth client registrations across restarts ([91b3ebc](https://github.com/LeafdTK/leaf/commit/91b3ebce0abf0ec90f69b2b397b4958bab2d52e8))
 
-## [1.15.0](https://github.com/LeafdTK/leaf/compare/server/v1.14.4...server/v1.15.0) (2026-07-06)
+## [1.15.0](https://github.com/hackclub/orchard/compare/server/v1.14.4...server/v1.15.0) (2026-07-06)
 
 
 ### Features
@@ -2500,7 +2500,7 @@
 * grow-only database storage expansion with mcp tool ([f422d4f](https://github.com/LeafdTK/leaf/commit/f422d4ff41c048ed5a9c02f91f7de4131d93ab72))
 * warn on failing wal archiving when expanding database storage ([95c4d39](https://github.com/LeafdTK/leaf/commit/95c4d3999be05a5a8c83bfb56d108cc531a35054))
 
-## [1.14.4](https://github.com/LeafdTK/leaf/compare/server/v1.14.3...server/v1.14.4) (2026-07-06)
+## [1.14.4](https://github.com/hackclub/orchard/compare/server/v1.14.3...server/v1.14.4) (2026-07-06)
 
 
 ### Bug Fixes
@@ -2508,14 +2508,14 @@
 * skip SecretsUsedInArgOrEnv lint so check=error dockerfiles build ([d6c0fa0](https://github.com/LeafdTK/leaf/commit/d6c0fa0d1a039c2589915773354a3f68f69147f0))
 * surface the real build error instead of container termination noise ([af67c68](https://github.com/LeafdTK/leaf/commit/af67c68343640b217c378f445644a2be81633031))
 
-## [1.14.3](https://github.com/LeafdTK/leaf/compare/server/v1.14.2...server/v1.14.3) (2026-07-06)
+## [1.14.3](https://github.com/hackclub/orchard/compare/server/v1.14.2...server/v1.14.3) (2026-07-06)
 
 
 ### Bug Fixes
 
 * proxy protected apps before body parsing and tunnel websockets ([7bc7922](https://github.com/LeafdTK/leaf/commit/7bc792217a27a278b13df99d132b9c6e1f58f071))
 
-## [1.14.2](https://github.com/LeafdTK/leaf/compare/server/v1.14.1...server/v1.14.2) (2026-07-06)
+## [1.14.2](https://github.com/hackclub/orchard/compare/server/v1.14.1...server/v1.14.2) (2026-07-06)
 
 
 ### Bug Fixes
@@ -2523,14 +2523,14 @@
 * mark protection proxy endpoints ready and restore orphaned backends ([3878314](https://github.com/LeafdTK/leaf/commit/3878314bd693f1209a86f230bcbfcb217563fd2e))
 * mcp crash on boot from required leader election dependency ([8b8cd11](https://github.com/LeafdTK/leaf/commit/8b8cd11ceb83c4f593e4c5c7098227e92d780eed))
 
-## [1.14.1](https://github.com/LeafdTK/leaf/compare/server/v1.14.0...server/v1.14.1) (2026-07-06)
+## [1.14.1](https://github.com/hackclub/orchard/compare/server/v1.14.0...server/v1.14.1) (2026-07-06)
 
 
 ### Bug Fixes
 
 * protection proxy endpoints no longer go stale on server redeploy ([7281c42](https://github.com/LeafdTK/leaf/commit/7281c429a0e7c3d3a0ddb0f911e51f5f212a7934))
 
-## [1.14.0](https://github.com/LeafdTK/leaf/compare/server/v1.13.0...server/v1.14.0) (2026-07-06)
+## [1.14.0](https://github.com/hackclub/orchard/compare/server/v1.13.0...server/v1.14.0) (2026-07-06)
 
 
 ### Features
@@ -2548,14 +2548,14 @@
 * gate singleton background jobs behind leader election ([92aa32a](https://github.com/LeafdTK/leaf/commit/92aa32a3bb76cabf43d462e99a0f5eaea30d31dd))
 * strip trailing dashes when truncating k8s resource names ([87bb10b](https://github.com/LeafdTK/leaf/commit/87bb10bd18f75a4424bd79ab00ae92c1c622af03))
 
-## [1.13.0](https://github.com/LeafdTK/leaf/compare/server/v1.12.2...server/v1.13.0) (2026-07-02)
+## [1.13.0](https://github.com/hackclub/orchard/compare/server/v1.12.2...server/v1.13.0) (2026-07-02)
 
 
 ### Features
 
-* informer-driven pod events on redis streams, OOM surfacing, killed-container logs ([#79](https://github.com/LeafdTK/leaf/issues/79)) ([2ba9309](https://github.com/LeafdTK/leaf/commit/2ba930913a6b3d4eaa8fe879081c66c24b114f85))
+* informer-driven pod events on redis streams, OOM surfacing, killed-container logs ([2ba9309](https://github.com/LeafdTK/leaf/commit/2ba930913a6b3d4eaa8fe879081c66c24b114f85))
 
-## [1.12.2](https://github.com/LeafdTK/leaf/compare/server/v1.12.1...server/v1.12.2) (2026-07-01)
+## [1.12.2](https://github.com/hackclub/orchard/compare/server/v1.12.1...server/v1.12.2) (2026-07-01)
 
 
 ### Bug Fixes
@@ -2564,14 +2564,14 @@
 * namespace sync only reaps successfully-built deployments missing from k8s, and logs it ([7d6bdcd](https://github.com/LeafdTK/leaf/commit/7d6bdcd35e757b55076f2f9a66e54ede8d5113a8))
 * zero-surge rolling updates (maxSurge 0) so deploys don't momentarily double pod resources ([9f14205](https://github.com/LeafdTK/leaf/commit/9f1420579394360094362687ff1a8c61c08bfd45))
 
-## [1.12.1](https://github.com/LeafdTK/leaf/compare/server/v1.12.0...server/v1.12.1) (2026-07-01)
+## [1.12.1](https://github.com/hackclub/orchard/compare/server/v1.12.0...server/v1.12.1) (2026-07-01)
 
 
 ### Bug Fixes
 
 * allow env var updates on compose-managed deployments, preserve them across redeploy ([67b95df](https://github.com/LeafdTK/leaf/commit/67b95df7a401fb3db033dda00da475ec8c551b99))
 
-## [1.12.0](https://github.com/LeafdTK/leaf/compare/server/v1.11.2...server/v1.12.0) (2026-06-30)
+## [1.12.0](https://github.com/hackclub/orchard/compare/server/v1.11.2...server/v1.12.0) (2026-06-30)
 
 
 ### Features
@@ -2583,82 +2583,82 @@
 
 * cap prisma connection pool to prevent postgres connection exhaustion ([79f7b24](https://github.com/LeafdTK/leaf/commit/79f7b2412b9401363fa3cc9ad8ed4f14ef986b9d))
 
-## [1.11.2](https://github.com/LeafdTK/leaf/compare/server/v1.11.1...server/v1.11.2) (2026-06-29)
+## [1.11.2](https://github.com/hackclub/orchard/compare/server/v1.11.1...server/v1.11.2) (2026-06-29)
 
 
 ### Bug Fixes
 
 * restore observe logs + http metrics after haproxy ingress switch ([47eda41](https://github.com/LeafdTK/leaf/commit/47eda417516a0d448de07eaa5d28fec3c99e260f))
 
-## [1.11.1](https://github.com/LeafdTK/leaf/compare/server/v1.11.0...server/v1.11.1) (2026-06-29)
+## [1.11.1](https://github.com/hackclub/orchard/compare/server/v1.11.0...server/v1.11.1) (2026-06-29)
 
 
 ### Bug Fixes
 
-* pass label selector in correct arg position for pod informer list ([#73](https://github.com/LeafdTK/leaf/issues/73)) ([b7af352](https://github.com/LeafdTK/leaf/commit/b7af35299b2ee31bc722cede1ccc48a05dd5183f))
+* pass label selector in correct arg position for pod informer list ([b7af352](https://github.com/LeafdTK/leaf/commit/b7af35299b2ee31bc722cede1ccc48a05dd5183f))
 
-## [1.11.0](https://github.com/LeafdTK/leaf/compare/server/v1.10.0...server/v1.11.0) (2026-06-29)
+## [1.11.0](https://github.com/hackclub/orchard/compare/server/v1.10.0...server/v1.11.0) (2026-06-29)
 
 
 ### Features
 
-* reliable live updates (redis streams bus, k8s pod informer, crash-loop surfacing) ([#72](https://github.com/LeafdTK/leaf/issues/72)) ([a710ece](https://github.com/LeafdTK/leaf/commit/a710ece69334fcfdfeee4ea5208954307865aec1))
+* reliable live updates (redis streams bus, k8s pod informer, crash-loop surfacing) ([a710ece](https://github.com/LeafdTK/leaf/commit/a710ece69334fcfdfeee4ea5208954307865aec1))
 
 
 ### Bug Fixes
 
 * make build-status SSE updates live and prompt reload on disconnect ([6a229dc](https://github.com/LeafdTK/leaf/commit/6a229dcb9b238d58fa049cedbf1c27c14ab473e2))
 
-## [1.10.0](https://github.com/LeafdTK/leaf/compare/server/v1.9.0...server/v1.10.0) (2026-06-28)
+## [1.10.0](https://github.com/hackclub/orchard/compare/server/v1.9.0...server/v1.10.0) (2026-06-28)
 
 
 ### Features
 
-* accurate build phases (scheduling builder) and skip pod-ready wait on deploy ([#69](https://github.com/LeafdTK/leaf/issues/69)) ([5eabbe9](https://github.com/LeafdTK/leaf/commit/5eabbe9d569439e54376a5b60bed43b1d4c6e147))
+* accurate build phases (scheduling builder) and skip pod-ready wait on deploy ([5eabbe9](https://github.com/LeafdTK/leaf/commit/5eabbe9d569439e54376a5b60bed43b1d4c6e147))
 
-## [1.9.0](https://github.com/LeafdTK/leaf/compare/server/v1.8.0...server/v1.9.0) (2026-06-28)
-
-
-### Features
-
-* surface registry push as its own build step with live pusher logs ([#67](https://github.com/LeafdTK/leaf/issues/67)) ([0015ef8](https://github.com/LeafdTK/leaf/commit/0015ef88537cb9fd7849d57387f3995f2e2ee19b))
-
-## [1.8.0](https://github.com/LeafdTK/leaf/compare/server/v1.7.2...server/v1.8.0) (2026-06-25)
+## [1.9.0](https://github.com/hackclub/orchard/compare/server/v1.8.0...server/v1.9.0) (2026-06-28)
 
 
 ### Features
 
-* grant SYS_CHROOT to tenant workloads ([#65](https://github.com/LeafdTK/leaf/issues/65)) ([7691dda](https://github.com/LeafdTK/leaf/commit/7691dda84655b0423599ee9a69640c9ab598759e))
+* surface registry push as its own build step with live pusher logs ([0015ef8](https://github.com/LeafdTK/leaf/commit/0015ef88537cb9fd7849d57387f3995f2e2ee19b))
 
-## [1.7.2](https://github.com/LeafdTK/leaf/compare/server/v1.7.1...server/v1.7.2) (2026-06-25)
+## [1.8.0](https://github.com/hackclub/orchard/compare/server/v1.7.2...server/v1.8.0) (2026-06-25)
+
+
+### Features
+
+* grant SYS_CHROOT to tenant workloads ([7691dda](https://github.com/LeafdTK/leaf/commit/7691dda84655b0423599ee9a69640c9ab598759e))
+
+## [1.7.2](https://github.com/hackclub/orchard/compare/server/v1.7.1...server/v1.7.2) (2026-06-25)
 
 
 ### Bug Fixes
 
-* re-apply health check probes on deployment rebuild ([#61](https://github.com/LeafdTK/leaf/issues/61)) ([80a3d2e](https://github.com/LeafdTK/leaf/commit/80a3d2e19c4d9aeff54aeae360b310cc69873388))
+* re-apply health check probes on deployment rebuild ([80a3d2e](https://github.com/LeafdTK/leaf/commit/80a3d2e19c4d9aeff54aeae360b310cc69873388))
 
-## [1.7.1](https://github.com/LeafdTK/leaf/compare/server/v1.7.0...server/v1.7.1) (2026-06-23)
+## [1.7.1](https://github.com/hackclub/orchard/compare/server/v1.7.0...server/v1.7.1) (2026-06-23)
 
 
 ### Bug Fixes
 
-* show webhook token banner on create ([#57](https://github.com/LeafdTK/leaf/issues/57)) ([e0d33f4](https://github.com/LeafdTK/leaf/commit/e0d33f4b5790cc1f31960378a7982de395b1e349))
+* show webhook token banner on create ([e0d33f4](https://github.com/LeafdTK/leaf/commit/e0d33f4b5790cc1f31960378a7982de395b1e349))
 
-## [1.7.0](https://github.com/LeafdTK/leaf/compare/server/v1.6.6...server/v1.7.0) (2026-06-23)
+## [1.7.0](https://github.com/hackclub/orchard/compare/server/v1.6.6...server/v1.7.0) (2026-06-23)
 
 
 ### Features
 
-* pull git-lfs files in builder clone ([#55](https://github.com/LeafdTK/leaf/issues/55)) ([76f1c32](https://github.com/LeafdTK/leaf/commit/76f1c323f46f338123f6be974ccaa08fb4a485d9))
+* pull git-lfs files in builder clone ([76f1c32](https://github.com/LeafdTK/leaf/commit/76f1c323f46f338123f6be974ccaa08fb4a485d9))
 
-## [1.6.6](https://github.com/LeafdTK/leaf/compare/server/v1.6.5...server/v1.6.6) (2026-06-23)
+## [1.6.6](https://github.com/hackclub/orchard/compare/server/v1.6.5...server/v1.6.6) (2026-06-23)
 
 
 ### Bug Fixes
 
-* migrate tenant ingress to haproxy class, drop lua redirect CEC ([#52](https://github.com/LeafdTK/leaf/issues/52)) ([1a5fd6b](https://github.com/LeafdTK/leaf/commit/1a5fd6ba7886dcdb5cc5c58c981b4ea92b14024c))
+* migrate tenant ingress to haproxy class, drop lua redirect CEC ([1a5fd6b](https://github.com/LeafdTK/leaf/commit/1a5fd6ba7886dcdb5cc5c58c981b4ea92b14024c))
 
-## [1.6.5](https://github.com/LeafdTK/leaf/compare/server/v1.6.4...server/v1.6.5) (2026-06-23)
+## [1.6.5](https://github.com/hackclub/orchard/compare/server/v1.6.4...server/v1.6.5) (2026-06-23)
 
 
 ### Bug Fixes
@@ -2677,118 +2677,118 @@
 * parallelize pre-build setup, reduce DB round trips in build pipeline ([2309a68](https://github.com/LeafdTK/leaf/commit/2309a680ecb6de3a33c2c0e7121feb2e6290c7e9))
 * SSE-first polling, emit build step events, skip cache export for sidecar push ([4779a49](https://github.com/LeafdTK/leaf/commit/4779a4907b8d17920e36b6785c8a8061d6173346))
 
-## [1.6.4](https://github.com/LeafdTK/leaf/compare/server/v1.6.3...server/v1.6.4) (2026-06-22)
+## [1.6.4](https://github.com/hackclub/orchard/compare/server/v1.6.3...server/v1.6.4) (2026-06-22)
 
 
 ### Bug Fixes
 
 * allow allowance overcommit, reconcile k8s replicas on redeploy/restart ([9f0520b](https://github.com/LeafdTK/leaf/commit/9f0520bcb18cd398558b7acea0aa1696d7640a5e))
 
-## [1.6.3](https://github.com/LeafdTK/leaf/compare/server/v1.6.2...server/v1.6.3) (2026-06-20)
+## [1.6.3](https://github.com/hackclub/orchard/compare/server/v1.6.2...server/v1.6.3) (2026-06-20)
 
 
 ### Bug Fixes
 
-* protection proxy security + restyle to match platform ([#48](https://github.com/LeafdTK/leaf/issues/48)) ([018cf71](https://github.com/LeafdTK/leaf/commit/018cf71fa58195c2fb72e2ba4f0c3e645a2257be))
+* protection proxy security + restyle to match platform ([018cf71](https://github.com/LeafdTK/leaf/commit/018cf71fa58195c2fb72e2ba4f0c3e645a2257be))
 
-## [1.6.2](https://github.com/LeafdTK/leaf/compare/server/v1.6.1...server/v1.6.2) (2026-06-20)
-
-
-### Bug Fixes
-
-* replace CEC-based protection with reverse proxy through orchard server ([#45](https://github.com/LeafdTK/leaf/issues/45)) ([c916942](https://github.com/LeafdTK/leaf/commit/c91694205f6d1c1df0e5bcbaf7bfef2d30399e72))
-
-## [1.6.1](https://github.com/LeafdTK/leaf/compare/server/v1.6.0...server/v1.6.1) (2026-06-20)
+## [1.6.2](https://github.com/hackclub/orchard/compare/server/v1.6.1...server/v1.6.2) (2026-06-20)
 
 
 ### Bug Fixes
 
-* backendServices.number must be string array, not integer ([#43](https://github.com/LeafdTK/leaf/issues/43)) ([18594b1](https://github.com/LeafdTK/leaf/commit/18594b1e9859ebb44733300968ecd1755ef13ddf))
+* replace CEC-based protection with reverse proxy through orchard server ([c916942](https://github.com/LeafdTK/leaf/commit/c91694205f6d1c1df0e5bcbaf7bfef2d30399e72))
 
-## [1.6.0](https://github.com/LeafdTK/leaf/compare/server/v1.5.2...server/v1.6.0) (2026-06-20)
+## [1.6.1](https://github.com/hackclub/orchard/compare/server/v1.6.0...server/v1.6.1) (2026-06-20)
+
+
+### Bug Fixes
+
+* backendServices.number must be string array, not integer ([18594b1](https://github.com/LeafdTK/leaf/commit/18594b1e9859ebb44733300968ecd1755ef13ddf))
+
+## [1.6.0](https://github.com/hackclub/orchard/compare/server/v1.5.2...server/v1.6.0) (2026-06-20)
 
 
 ### Features
 
-* add deployment protection (password + orchard sign-in) ([#40](https://github.com/LeafdTK/leaf/issues/40)) ([a44e598](https://github.com/LeafdTK/leaf/commit/a44e598182c7dd64307b6983007cb7a5a75af0ff))
+* add deployment protection (password + orchard sign-in) ([a44e598](https://github.com/LeafdTK/leaf/commit/a44e598182c7dd64307b6983007cb7a5a75af0ff))
 
-## [1.5.2](https://github.com/LeafdTK/leaf/compare/server/v1.5.1...server/v1.5.2) (2026-06-20)
-
-
-### Bug Fixes
-
-* add route_config to CECs, set force-https disabled on TLS ingresses ([#38](https://github.com/LeafdTK/leaf/issues/38)) ([f760c1f](https://github.com/LeafdTK/leaf/commit/f760c1fb62ebfb786a82ae1073d0d4b21e1468b7))
-
-## [1.5.1](https://github.com/LeafdTK/leaf/compare/server/v1.5.0...server/v1.5.1) (2026-06-20)
+## [1.5.2](https://github.com/hackclub/orchard/compare/server/v1.5.1...server/v1.5.2) (2026-06-20)
 
 
 ### Bug Fixes
 
-* replace force-https with per-service envoy lua redirect ([#36](https://github.com/LeafdTK/leaf/issues/36)) ([f24a517](https://github.com/LeafdTK/leaf/commit/f24a51762d04def745c1c83f1542917398cdef71))
+* add route_config to CECs, set force-https disabled on TLS ingresses ([f760c1f](https://github.com/LeafdTK/leaf/commit/f760c1fb62ebfb786a82ae1073d0d4b21e1468b7))
 
-## [1.5.0](https://github.com/LeafdTK/leaf/compare/server/v1.4.3...server/v1.5.0) (2026-06-20)
+## [1.5.1](https://github.com/hackclub/orchard/compare/server/v1.5.0...server/v1.5.1) (2026-06-20)
+
+
+### Bug Fixes
+
+* replace force-https with per-service envoy lua redirect ([f24a517](https://github.com/LeafdTK/leaf/commit/f24a51762d04def745c1c83f1542917398cdef71))
+
+## [1.5.0](https://github.com/hackclub/orchard/compare/server/v1.4.3...server/v1.5.0) (2026-06-20)
 
 
 ### Features
 
-* migrate ingress from traefik to cilium ([#33](https://github.com/LeafdTK/leaf/issues/33)) ([6f56338](https://github.com/LeafdTK/leaf/commit/6f56338ad3fbc98378cff94c32caa42a368176f7))
+* migrate ingress from traefik to cilium ([6f56338](https://github.com/LeafdTK/leaf/commit/6f56338ad3fbc98378cff94c32caa42a368176f7))
 
 
 ### Bug Fixes
 
-* add allow-cilium-ingress CNP to tenant namespace setup ([#35](https://github.com/LeafdTK/leaf/issues/35)) ([fc2a17d](https://github.com/LeafdTK/leaf/commit/fc2a17d79c2418c9046afa7ae75ba78a229da114))
+* add allow-cilium-ingress CNP to tenant namespace setup ([fc2a17d](https://github.com/LeafdTK/leaf/commit/fc2a17d79c2418c9046afa7ae75ba78a229da114))
 
-## [1.4.3](https://github.com/LeafdTK/leaf/compare/server/v1.4.2...server/v1.4.3) (2026-06-20)
-
-
-### Bug Fixes
-
-* add sharing-cross-namespace annotation for cilium lb ipam ([#32](https://github.com/LeafdTK/leaf/issues/32)) ([5000dbe](https://github.com/LeafdTK/leaf/commit/5000dbef9e9e141cbb3b1dae1cbd4b064cd73ac2))
-* use cilium lbipam sharing-key instead of metallb allow-shared-ip ([#30](https://github.com/LeafdTK/leaf/issues/30)) ([a7a29e8](https://github.com/LeafdTK/leaf/commit/a7a29e8bf269092afb1d0b6981ee4ec1b5aabc18))
-
-## [1.4.2](https://github.com/LeafdTK/leaf/compare/server/v1.4.1...server/v1.4.2) (2026-06-20)
+## [1.4.3](https://github.com/hackclub/orchard/compare/server/v1.4.2...server/v1.4.3) (2026-06-20)
 
 
 ### Bug Fixes
 
-* normalize .git suffix on github repo URLs for autodeploy matching ([#28](https://github.com/LeafdTK/leaf/issues/28)) ([8f3ba7d](https://github.com/LeafdTK/leaf/commit/8f3ba7d1335c4176033000c1acb40e1c95687674))
+* add sharing-cross-namespace annotation for cilium lb ipam ([5000dbe](https://github.com/LeafdTK/leaf/commit/5000dbef9e9e141cbb3b1dae1cbd4b064cd73ac2))
+* use cilium lbipam sharing-key instead of metallb allow-shared-ip ([a7a29e8](https://github.com/LeafdTK/leaf/commit/a7a29e8bf269092afb1d0b6981ee4ec1b5aabc18))
 
-## [1.4.1](https://github.com/LeafdTK/leaf/compare/server/v1.4.0...server/v1.4.1) (2026-06-16)
+## [1.4.2](https://github.com/hackclub/orchard/compare/server/v1.4.1...server/v1.4.2) (2026-06-20)
 
 
 ### Bug Fixes
 
-* observability dashboard uptime, HTTP stats, and multi-container logs ([#26](https://github.com/LeafdTK/leaf/issues/26)) ([1c7c18a](https://github.com/LeafdTK/leaf/commit/1c7c18afc9998ef4ea8ad0ddbecbdcac3d9b1948))
+* normalize .git suffix on github repo URLs for autodeploy matching ([8f3ba7d](https://github.com/LeafdTK/leaf/commit/8f3ba7d1335c4176033000c1acb40e1c95687674))
 
-## [1.4.0](https://github.com/LeafdTK/leaf/compare/server/v1.3.0...server/v1.4.0) (2026-06-16)
-
-
-### Features
-
-* observability dashboard with runtime detection and error tracking ([#24](https://github.com/LeafdTK/leaf/issues/24)) ([c3b2bca](https://github.com/LeafdTK/leaf/commit/c3b2bca293bda8b1b7ca63210baa915f6b2c85b0))
-
-## [1.3.0](https://github.com/LeafdTK/leaf/compare/server/v1.2.0...server/v1.3.0) (2026-06-16)
+## [1.4.1](https://github.com/hackclub/orchard/compare/server/v1.4.0...server/v1.4.1) (2026-06-16)
 
 
-### Features
+### Bug Fixes
 
-* show app version on user settings page ([#22](https://github.com/LeafdTK/leaf/issues/22)) ([26b0522](https://github.com/LeafdTK/leaf/commit/26b052287c7c3c4b0b7f32afa5b95c7d15c16dde))
+* observability dashboard uptime, HTTP stats, and multi-container logs ([1c7c18a](https://github.com/LeafdTK/leaf/commit/1c7c18afc9998ef4ea8ad0ddbecbdcac3d9b1948))
 
-## [1.2.0](https://github.com/LeafdTK/leaf/compare/server/v1.1.0...server/v1.2.0) (2026-06-16)
+## [1.4.0](https://github.com/hackclub/orchard/compare/server/v1.3.0...server/v1.4.0) (2026-06-16)
 
 
 ### Features
 
-* production hardening — probes/HA, rate limiting, LICENSE ([#18](https://github.com/LeafdTK/leaf/issues/18)) ([3031369](https://github.com/LeafdTK/leaf/commit/303136918d186e601437ac4da26608ed1601236b))
+* observability dashboard with runtime detection and error tracking ([c3b2bca](https://github.com/LeafdTK/leaf/commit/c3b2bca293bda8b1b7ca63210baa915f6b2c85b0))
 
-## [1.1.0](https://github.com/LeafdTK/leaf/compare/server/v1.0.1...server/v1.1.0) (2026-06-16)
+## [1.3.0](https://github.com/hackclub/orchard/compare/server/v1.2.0...server/v1.3.0) (2026-06-16)
 
 
 ### Features
 
-* SCIM 2.0 user/group provisioning ([#14](https://github.com/LeafdTK/leaf/issues/14)) ([eb242ee](https://github.com/LeafdTK/leaf/commit/eb242ee3cd19bc4b068a045d4772a4bcc17eefc0))
+* show app version on user settings page ([26b0522](https://github.com/LeafdTK/leaf/commit/26b052287c7c3c4b0b7f32afa5b95c7d15c16dde))
 
-## [1.0.1](https://github.com/LeafdTK/leaf/compare/server/v1.0.0...server/v1.0.1) (2026-06-16)
+## [1.2.0](https://github.com/hackclub/orchard/compare/server/v1.1.0...server/v1.2.0) (2026-06-16)
+
+
+### Features
+
+* production hardening — probes/HA, rate limiting, LICENSE ([3031369](https://github.com/LeafdTK/leaf/commit/303136918d186e601437ac4da26608ed1601236b))
+
+## [1.1.0](https://github.com/hackclub/orchard/compare/server/v1.0.1...server/v1.1.0) (2026-06-16)
+
+
+### Features
+
+* SCIM 2.0 user/group provisioning ([eb242ee](https://github.com/LeafdTK/leaf/commit/eb242ee3cd19bc4b068a045d4772a4bcc17eefc0))
+
+## [1.0.1](https://github.com/hackclub/orchard/compare/server/v1.0.0...server/v1.0.1) (2026-06-16)
 
 
 ### Bug Fixes

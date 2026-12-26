@@ -309,7 +309,7 @@
 ### Features
 
 * copy databases across projects ([6f9edcf](https://github.com/hackclub/orchard/commit/6f9edcfac63c275c045335f1a97eee266b9185bb))
-* **frontend:** add an Amp tab to the MCP settings ([#198](https://github.com/hackclub/orchard/issues/198)) ([2bcd2e6](https://github.com/hackclub/orchard/commit/2bcd2e67d5ca4755286e62543ab4593fbfb5a008))
+* **frontend:** add an Amp tab to the MCP settings ([2bcd2e6](https://github.com/hackclub/orchard/commit/2bcd2e67d5ca4755286e62543ab4593fbfb5a008))
 * **frontend:** edit project description ([28a5346](https://github.com/hackclub/orchard/commit/28a534631dfcf61e99cb46dc11f08dc5cd11feb5))
 * **frontend:** group build logs by docker stage ([a8c79c9](https://github.com/hackclub/orchard/commit/a8c79c93dd952b2d1903ce5f0a895204281da33d))
 * **frontend:** slow loads show a loading bar with real progress instead of skeletons, and the error rate card says when it didn't load ([eab21b1](https://github.com/hackclub/orchard/commit/eab21b1c50364f1a7a25507224dd27af6b186ad8))
@@ -437,7 +437,7 @@
 
 ### Features
 
-* share organization registry credentials across projects ([#162](https://github.com/hackclub/orchard/issues/162)) ([ec5a3c2](https://github.com/hackclub/orchard/commit/ec5a3c2340e8ab71aa95d1e6623291174d4b98db))
+* share organization registry credentials across projects ([ec5a3c2](https://github.com/hackclub/orchard/commit/ec5a3c2340e8ab71aa95d1e6623291174d4b98db))
 
 ## [1.71.2](https://github.com/hackclub/orchard/compare/frontend/v1.71.1...frontend/v1.71.2) (2026-10-23)
 
@@ -857,7 +857,7 @@
 
 * a database near a full disk goes read-only instead of growing or dying ([8558b0f](https://github.com/hackclub/orchard/commit/8558b0f1fae04e23b98965cbff966171ef60d408))
 * databases grow their volume before it fills, and never go unwatched ([a0e2815](https://github.com/hackclub/orchard/commit/a0e28153ba05816b1524818e12f4c828f1cb5a63))
-* pause live logs while idle and hidden ([#112](https://github.com/hackclub/orchard/issues/112)) ([afb0cbe](https://github.com/hackclub/orchard/commit/afb0cbe2ad7428dfbcfacd98c6a7631a5c4cc8b7))
+* pause live logs while idle and hidden ([afb0cbe](https://github.com/hackclub/orchard/commit/afb0cbe2ad7428dfbcfacd98c6a7631a5c4cc8b7))
 
 
 ### Bug Fixes
@@ -947,14 +947,14 @@
 
 ### Features
 
-* add role select for new project members ([#96](https://github.com/hackclub/orchard/issues/96)) ([560c579](https://github.com/hackclub/orchard/commit/560c579b28aced0da67140544fcdab1287f0683a))
+* add role select for new project members ([560c579](https://github.com/hackclub/orchard/commit/560c579b28aced0da67140544fcdab1287f0683a))
 * generate default avatars with blobatar ([c907888](https://github.com/hackclub/orchard/commit/c9078880ea9fcb864cb421d85b28517bfffe64ce))
 * make blobatars react to state, and follow the cursor on the settings hero ([5bd8055](https://github.com/hackclub/orchard/commit/5bd805572883071b4f38469b0d19cfc80d7d373c))
 
 
 ### Bug Fixes
 
-* loading panel for metrics + HTTP tracing ([#95](https://github.com/hackclub/orchard/issues/95)) ([b2c7203](https://github.com/hackclub/orchard/commit/b2c72030c3b9bb62b17ff57d12134d860ddbbd57))
+* loading panel for metrics + HTTP tracing ([b2c7203](https://github.com/hackclub/orchard/commit/b2c72030c3b9bb62b17ff57d12134d860ddbbd57))
 
 ## [1.40.0](https://github.com/hackclub/orchard/compare/frontend/v1.39.1...frontend/v1.40.0) (2026-09-22)
 
@@ -998,7 +998,7 @@
 
 ### Bug Fixes
 
-* enforce ratelimits across the board ([#89](https://github.com/hackclub/orchard/issues/89)) ([145fa8f](https://github.com/hackclub/orchard/commit/145fa8ffe3ae6e1e670064146f5ed6dcc1f56c1f))
+* enforce ratelimits across the board ([145fa8f](https://github.com/hackclub/orchard/commit/145fa8ffe3ae6e1e670064146f5ed6dcc1f56c1f))
 
 ## [1.38.1](https://github.com/hackclub/orchard/compare/frontend/v1.38.0...frontend/v1.38.1) (2026-09-18)
 
@@ -1012,7 +1012,7 @@
 
 ### Features
 
-* further harden deployment rollout handling ([#85](https://github.com/hackclub/orchard/issues/85)) ([e9787a0](https://github.com/hackclub/orchard/commit/e9787a053ce8a17449d4372d5aef1f55a8bf0ac9))
+* further harden deployment rollout handling ([e9787a0](https://github.com/hackclub/orchard/commit/e9787a053ce8a17449d4372d5aef1f55a8bf0ac9))
 
 
 ### Bug Fixes
@@ -1033,13 +1033,13 @@
 
 ### Features
 
-* use better deploy strat ([#82](https://github.com/hackclub/orchard/issues/82)) ([5d87aa5](https://github.com/hackclub/orchard/commit/5d87aa54499c72bac03b61a327dab016d4342d74))
+* use better deploy strat ([5d87aa5](https://github.com/hackclub/orchard/commit/5d87aa54499c72bac03b61a327dab016d4342d74))
 
 
 ### Bug Fixes
 
 * anchor the build timer to the build start, not the row's updatedAt ([e245ddf](https://github.com/hackclub/orchard/commit/e245ddff3d6b4769bf66d9b7d6623a1b0aee240e))
-* database breadcrumbs ([#83](https://github.com/hackclub/orchard/issues/83)) ([0514180](https://github.com/hackclub/orchard/commit/051418067e35928f574b587a9dc09bc2ca896974))
+* database breadcrumbs ([0514180](https://github.com/hackclub/orchard/commit/051418067e35928f574b587a9dc09bc2ca896974))
 
 ## [1.35.2](https://github.com/hackclub/orchard/compare/frontend/v1.35.1...frontend/v1.35.2) (2026-09-17)
 
@@ -1061,7 +1061,7 @@
 
 ### Features
 
-* link domains to redirect to ([#72](https://github.com/hackclub/orchard/issues/72)) ([77c1c46](https://github.com/hackclub/orchard/commit/77c1c4682a024d9b6a21168da0097b399a9371f9))
+* link domains to redirect to ([77c1c46](https://github.com/hackclub/orchard/commit/77c1c4682a024d9b6a21168da0097b399a9371f9))
 
 ## [1.34.0](https://github.com/hackclub/orchard/compare/frontend/v1.33.0...frontend/v1.34.0) (2026-09-16)
 
@@ -1095,8 +1095,8 @@
 
 ### Features
 
-* allow users to stop apps ([#61](https://github.com/hackclub/orchard/issues/61)) ([d45734a](https://github.com/hackclub/orchard/commit/d45734ad527fa868c0734c2c312c4db002803883))
-* **frontend:** add database storage expansion controls ([#59](https://github.com/hackclub/orchard/issues/59)) ([773b815](https://github.com/hackclub/orchard/commit/773b8154ea0b5183f321199974d4414f3ec8ac74))
+* allow users to stop apps ([d45734a](https://github.com/hackclub/orchard/commit/d45734ad527fa868c0734c2c312c4db002803883))
+* **frontend:** add database storage expansion controls ([773b815](https://github.com/hackclub/orchard/commit/773b8154ea0b5183f321199974d4414f3ec8ac74))
 
 
 ### Bug Fixes
@@ -1153,7 +1153,7 @@
 
 ### Features
 
-* make consoles follow the theme and improve log timestamps ([#52](https://github.com/hackclub/orchard/issues/52)) ([586d4d7](https://github.com/hackclub/orchard/commit/586d4d7a118820d3e34ecb46c0faeb9e7ee448c0))
+* make consoles follow the theme and improve log timestamps ([586d4d7](https://github.com/hackclub/orchard/commit/586d4d7a118820d3e34ecb46c0faeb9e7ee448c0))
 * **server:** make the pod shell fast, reconnecting and colour-capable ([d428970](https://github.com/hackclub/orchard/commit/d428970618d3b9232c53781f8a468bd9428ca239))
 * **server:** tell people when something signs in to their account ([f18f117](https://github.com/hackclub/orchard/commit/f18f117d079399033c5100a2515ae1a3ccbf5ac5))
 
@@ -1188,13 +1188,13 @@
 
 ### Features
 
-* probe apps with the HEALTHCHECK their Dockerfile declares ([#44](https://github.com/hackclub/orchard/issues/44)) ([4afc98b](https://github.com/hackclub/orchard/commit/4afc98b71eaf5e83ed2d4135c29c54cb43b00fde))
+* probe apps with the HEALTHCHECK their Dockerfile declares ([4afc98b](https://github.com/hackclub/orchard/commit/4afc98b71eaf5e83ed2d4135c29c54cb43b00fde))
 
 
 ### Bug Fixes
 
 * **frontend:** make the setup logo petals actually appear ([dd6e533](https://github.com/hackclub/orchard/commit/dd6e5333988b9e2c6f8d5a3fa6839ed7e2c28b42))
-* **frontend:** show the project icon you set, on the tile you set it for ([#45](https://github.com/hackclub/orchard/issues/45)) ([93f873e](https://github.com/hackclub/orchard/commit/93f873e347594867772d9d8e3a48fe9452cd8615))
+* **frontend:** show the project icon you set, on the tile you set it for ([93f873e](https://github.com/hackclub/orchard/commit/93f873e347594867772d9d8e3a48fe9452cd8615))
 * **server:** make a deployment's secret env vars write-only and encrypted at rest ([d5f82d9](https://github.com/hackclub/orchard/commit/d5f82d99b07ddfabd8995fcf96c37ae8875c25fb))
 
 ## [1.26.1](https://github.com/hackclub/orchard/compare/frontend/v1.26.0...frontend/v1.26.1) (2026-09-11)
@@ -1347,9 +1347,9 @@
 
 ### Bug Fixes
 
-* dont fire icon animations below the full motion tier ([#2](https://github.com/hackclub/orchard/issues/2)) ([0adb5d6](https://github.com/hackclub/orchard/commit/0adb5d600d377c97756a4e0009720b462306feac))
+* dont fire icon animations below the full motion tier ([0adb5d6](https://github.com/hackclub/orchard/commit/0adb5d600d377c97756a4e0009720b462306feac))
 
-## [1.16.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.15.0...frontend/v1.16.0) (2026-08-28)
+## [1.16.0](https://github.com/hackclub/orchard/compare/frontend/v1.15.0...frontend/v1.16.0) (2026-08-28)
 
 
 ### Features
@@ -1364,7 +1364,7 @@
 * move the command line entry into the sidebar menu that renders ([2defda8](https://github.com/LeafdTK/leaf/commit/2defda8d5110241e60fe28bd9740ad345de4b7bc))
 * share one cluster snapshot instead of four full pod lists ([3e3bdc8](https://github.com/LeafdTK/leaf/commit/3e3bdc8d7fda779e897d2bea7e80f4eac21aa6e1))
 
-## [1.15.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.14.0...frontend/v1.15.0) (2026-08-27)
+## [1.15.0](https://github.com/hackclub/orchard/compare/frontend/v1.14.0...frontend/v1.15.0) (2026-08-27)
 
 
 ### Features
@@ -1381,14 +1381,14 @@
 
 * size shared_buffers and backup compression from the memory limit ([95d1c77](https://github.com/LeafdTK/leaf/commit/95d1c77041e3d400720bbf1986ef4c661762bd75))
 
-## [1.14.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.13.0...frontend/v1.14.0) (2026-08-25)
+## [1.14.0](https://github.com/hackclub/orchard/compare/frontend/v1.13.0...frontend/v1.14.0) (2026-08-25)
 
 
 ### Features
 
 * dns-verified org domains, tenant-scoped sso sessions, sso off by default ([61eeaa7](https://github.com/LeafdTK/leaf/commit/61eeaa7716bad680433f7fdc93d1f7f87506b796))
 
-## [1.13.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.12.0...frontend/v1.13.0) (2026-08-24)
+## [1.13.0](https://github.com/hackclub/orchard/compare/frontend/v1.12.0...frontend/v1.13.0) (2026-08-24)
 
 
 ### Features
@@ -1400,14 +1400,14 @@
 
 * style the mcp and cli consent pages against the design system ([153103c](https://github.com/LeafdTK/leaf/commit/153103c3f514c3d81d8ac330bc509db081ed82c4))
 
-## [1.12.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.11.0...frontend/v1.12.0) (2026-08-24)
+## [1.12.0](https://github.com/hackclub/orchard/compare/frontend/v1.11.0...frontend/v1.12.0) (2026-08-24)
 
 
 ### Features
 
 * show the internal cluster address under every port ([7f77da8](https://github.com/LeafdTK/leaf/commit/7f77da80f41be677ec7acdcfc361ffcfc0542c62))
 
-## [1.11.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.10.0...frontend/v1.11.0) (2026-08-24)
+## [1.11.0](https://github.com/hackclub/orchard/compare/frontend/v1.10.0...frontend/v1.11.0) (2026-08-24)
 
 
 ### Features
@@ -1419,7 +1419,7 @@
 
 * call them read replicas, not standbys ([168256f](https://github.com/LeafdTK/leaf/commit/168256fdf83841997f501fb1cc9af39ccf44d1bd))
 
-## [1.10.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.9.0...frontend/v1.10.0) (2026-08-24)
+## [1.10.0](https://github.com/hackclub/orchard/compare/frontend/v1.9.0...frontend/v1.10.0) (2026-08-24)
 
 
 ### Features
@@ -1427,7 +1427,7 @@
 * everyone gets a mascot for a default profile picture ([73eaa67](https://github.com/LeafdTK/leaf/commit/73eaa6753645611a2c18a220110d40537252dbfd))
 * managed databases can run standby replicas ([f0c0ab3](https://github.com/LeafdTK/leaf/commit/f0c0ab3c2e425fe59605c71a9b34c9a6621bec5a))
 
-## [1.9.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.8.0...frontend/v1.9.0) (2026-08-20)
+## [1.9.0](https://github.com/hackclub/orchard/compare/frontend/v1.8.0...frontend/v1.9.0) (2026-08-20)
 
 
 ### Features
@@ -1435,7 +1435,7 @@
 * a fresh instance mints a setup token to claim superadmin ([a3742b9](https://github.com/LeafdTK/leaf/commit/a3742b98ae987937ffa4fef7061c651f6b351757))
 * github app is created through the manifest flow instead of six pasted values ([a81f05c](https://github.com/LeafdTK/leaf/commit/a81f05c6eeaa5a81b410d3a7682f2c09e1023170))
 
-## [1.8.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.7.1...frontend/v1.8.0) (2026-08-18)
+## [1.8.0](https://github.com/hackclub/orchard/compare/frontend/v1.7.1...frontend/v1.8.0) (2026-08-18)
 
 
 ### Features
@@ -1447,7 +1447,7 @@
 
 * a running pod waiting on its health check said scheduled ([dbb5085](https://github.com/LeafdTK/leaf/commit/dbb508525e4dc847adfd54439a22edd13deef449))
 
-## [1.7.1](https://github.com/LeafdTK/leaf/compare/frontend/v1.7.0...frontend/v1.7.1) (2026-08-16)
+## [1.7.1](https://github.com/hackclub/orchard/compare/frontend/v1.7.0...frontend/v1.7.1) (2026-08-16)
 
 
 ### Bug Fixes
@@ -1455,14 +1455,14 @@
 * app settings keep the previous app's values when switching mid-build ([64eeb32](https://github.com/LeafdTK/leaf/commit/64eeb324d7c5432bb9115c7fc8794e1ae3dee525))
 * app settings left blank when the page opens during a build ([b09cf5a](https://github.com/LeafdTK/leaf/commit/b09cf5a40d0cb8b3b9e52f1dba263e95208b0a13))
 
-## [1.7.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.6.0...frontend/v1.7.0) (2026-08-15)
+## [1.7.0](https://github.com/hackclub/orchard/compare/frontend/v1.6.0...frontend/v1.7.0) (2026-08-15)
 
 
 ### Features
 
 * notification channels can belong to one app instead of the whole org ([0ce6747](https://github.com/LeafdTK/leaf/commit/0ce6747bf35e020a73e5e4a77bb9781172349df1))
 
-## [1.6.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.5.1...frontend/v1.6.0) (2026-08-14)
+## [1.6.0](https://github.com/hackclub/orchard/compare/frontend/v1.5.1...frontend/v1.6.0) (2026-08-14)
 
 
 ### Features
@@ -1474,14 +1474,14 @@
 
 * marking an env var secret needs tenant secrets rbac ([e6cb59b](https://github.com/LeafdTK/leaf/commit/e6cb59b315ecaa95a923d6631042b7671f6274cc))
 
-## [1.5.1](https://github.com/LeafdTK/leaf/compare/frontend/v1.5.0...frontend/v1.5.1) (2026-08-12)
+## [1.5.1](https://github.com/hackclub/orchard/compare/frontend/v1.5.0...frontend/v1.5.1) (2026-08-12)
 
 
 ### Bug Fixes
 
 * relative timestamps tick in realtime ([7f3859b](https://github.com/LeafdTK/leaf/commit/7f3859b15d5a84073ea62e53f68778b839d7c27d))
 
-## [1.5.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.4.1...frontend/v1.5.0) (2026-08-12)
+## [1.5.0](https://github.com/hackclub/orchard/compare/frontend/v1.4.1...frontend/v1.5.0) (2026-08-12)
 
 
 ### Features
@@ -1489,21 +1489,21 @@
 * reads served from the postgres mirror with live escape hatches ([a2b60b5](https://github.com/LeafdTK/leaf/commit/a2b60b5878933a8c19a5e3bd34b25e8f834c200d))
 * retrying apply queue takes kubernetes writes out of the request path ([6860c1b](https://github.com/LeafdTK/leaf/commit/6860c1b275dffc5776e90d35a55fec6e044af8c4))
 
-## [1.4.1](https://github.com/LeafdTK/leaf/compare/frontend/v1.4.0...frontend/v1.4.1) (2026-08-08)
+## [1.4.1](https://github.com/hackclub/orchard/compare/frontend/v1.4.0...frontend/v1.4.1) (2026-08-08)
 
 
 ### Bug Fixes
 
 * node pool selector inputs collapsed to zero width in flex rows ([058179d](https://github.com/LeafdTK/leaf/commit/058179d1e1b204ab55458f2d35fc3326098d288e))
 
-## [1.4.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.3.0...frontend/v1.4.0) (2026-08-08)
+## [1.4.0](https://github.com/hackclub/orchard/compare/frontend/v1.3.0...frontend/v1.4.0) (2026-08-08)
 
 
 ### Features
 
 * node pools, taints, and workflow affinity scheduling ([a96caf3](https://github.com/LeafdTK/leaf/commit/a96caf3b8b1d7aa3d7d7116b8361cf2628dc3b83))
 
-## [1.3.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.2.1...frontend/v1.3.0) (2026-08-08)
+## [1.3.0](https://github.com/hackclub/orchard/compare/frontend/v1.2.1...frontend/v1.3.0) (2026-08-08)
 
 
 ### Features
@@ -1516,21 +1516,21 @@
 * allow fractional cpu and memory in the resource picker ([63ef2d6](https://github.com/LeafdTK/leaf/commit/63ef2d6f328c6d463034837fd23539f62f458158))
 * never ship wal without a backup schedule behind it ([a74fe22](https://github.com/LeafdTK/leaf/commit/a74fe22d85d3438bc06f6d92970b0f76b37847cb))
 
-## [1.2.1](https://github.com/LeafdTK/leaf/compare/frontend/v1.2.0...frontend/v1.2.1) (2026-08-06)
+## [1.2.1](https://github.com/hackclub/orchard/compare/frontend/v1.2.0...frontend/v1.2.1) (2026-08-06)
 
 
 ### Bug Fixes
 
 * sandbox boot progress, optimistic actions, terminal tabs, and layout polish ([0820116](https://github.com/LeafdTK/leaf/commit/0820116267467cc07a1e14bb1980bcf1f3b007d4))
 
-## [1.2.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.1.0...frontend/v1.2.0) (2026-08-05)
+## [1.2.0](https://github.com/hackclub/orchard/compare/frontend/v1.1.0...frontend/v1.2.0) (2026-08-05)
 
 
 ### Features
 
 * scope sandboxes to organizations with role based access ([7ae69e6](https://github.com/LeafdTK/leaf/commit/7ae69e67cbbf8b5d708b6e1a04f042d55975fabe))
 
-## [1.1.0](https://github.com/LeafdTK/leaf/compare/frontend/v1.0.0...frontend/v1.1.0) (2026-08-05)
+## [1.1.0](https://github.com/hackclub/orchard/compare/frontend/v1.0.0...frontend/v1.1.0) (2026-08-05)
 
 
 ### Features
@@ -1555,25 +1555,25 @@
 * argv chat prompt and gate greenhouse behind posthog flag ([3fc34d5](https://github.com/LeafdTK/leaf/commit/3fc34d596aa51af7742370f8c3f215514355bd53))
 * surface sandbox k8s errors and show status message in list ([a31e74e](https://github.com/LeafdTK/leaf/commit/a31e74e2aea830f0824a86518ace9505ce98289c))
 
-## [1.0.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.32.1...frontend/v1.0.0) (2026-08-04)
+## [1.0.0](https://github.com/hackclub/orchard/compare/frontend/v0.32.1...frontend/v1.0.0) (2026-08-04)
 
 
 ### ⚠ BREAKING CHANGES
 
-* ui version 2.0 ([#150](https://github.com/LeafdTK/leaf/issues/150))
+* ui version 2.0
 
 ### Features
 
-* ui version 2.0 ([#150](https://github.com/LeafdTK/leaf/issues/150)) ([12878ec](https://github.com/LeafdTK/leaf/commit/12878ec3e5987942f20bebc64bea06a56a189857))
+* ui version 2.0 ([12878ec](https://github.com/LeafdTK/leaf/commit/12878ec3e5987942f20bebc64bea06a56a189857))
 
-## [0.32.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.32.0...frontend/v0.32.1) (2026-07-29)
+## [0.32.1](https://github.com/hackclub/orchard/compare/frontend/v0.32.0...frontend/v0.32.1) (2026-07-29)
 
 
 ### Bug Fixes
 
 * allow removing an org member who is the sole admin of a project ([3497ad6](https://github.com/LeafdTK/leaf/commit/3497ad6d30028378d92df0c0bcefb8988f4cefed))
 
-## [0.32.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.31.0...frontend/v0.32.0) (2026-07-28)
+## [0.32.0](https://github.com/hackclub/orchard/compare/frontend/v0.31.0...frontend/v0.32.0) (2026-07-28)
 
 
 ### Features
@@ -1582,7 +1582,7 @@
 * **frontend:** auto-expand build settings for dockerfile and add a disclosure chevron ([366cf7e](https://github.com/LeafdTK/leaf/commit/366cf7e07d2414b72ac1d78a1010b60fc8a49729))
 * **frontend:** surface that build settings override a repo railpack.json ([5f21011](https://github.com/LeafdTK/leaf/commit/5f21011b3a6163b57bc9b77df520155ada1aecb4))
 
-## [0.31.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.30.0...frontend/v0.31.0) (2026-07-28)
+## [0.31.0](https://github.com/hackclub/orchard/compare/frontend/v0.30.0...frontend/v0.31.0) (2026-07-28)
 
 
 ### Features
@@ -1596,7 +1596,7 @@
 * **frontend:** show projects on the dashboard when they have no deployments ([6485beb](https://github.com/LeafdTK/leaf/commit/6485bebcc8648f80da543c8ff0bdb8557ae8e1ea))
 * **ui:** revive dead global rules, invisible skeletons and nested dropdown scrolling ([e4380bc](https://github.com/LeafdTK/leaf/commit/e4380bc2d411dbea2bcd7ecbb1f9b749d918ce0f))
 
-## [0.30.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.29.0...frontend/v0.30.0) (2026-07-22)
+## [0.30.0](https://github.com/hackclub/orchard/compare/frontend/v0.29.0...frontend/v0.30.0) (2026-07-22)
 
 
 ### Features
@@ -1624,28 +1624,28 @@
 * resolve sub to uuid in project member filters, creamy card hover ([c71be35](https://github.com/LeafdTK/leaf/commit/c71be35e01850e73f5233eb0b66d1995cd756560))
 * tidy source card, footer treatment for project name row ([b426f6e](https://github.com/LeafdTK/leaf/commit/b426f6e942067cd022d4689530391856b931bfb4))
 
-## [0.29.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.28.0...frontend/v0.29.0) (2026-07-22)
+## [0.29.0](https://github.com/hackclub/orchard/compare/frontend/v0.28.0...frontend/v0.29.0) (2026-07-22)
 
 
 ### Features
 
 * alert on failing wal archiving and missing backup schedules ([d9a2c3b](https://github.com/LeafdTK/leaf/commit/d9a2c3bdb824a5d82355319d84b89299899269ef))
 
-## [0.28.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.27.0...frontend/v0.28.0) (2026-07-22)
+## [0.28.0](https://github.com/hackclub/orchard/compare/frontend/v0.27.0...frontend/v0.28.0) (2026-07-22)
 
 
 ### Features
 
 * colors 1 darker ([d3bd882](https://github.com/LeafdTK/leaf/commit/d3bd882f58800e2b08a8089076e9fb0711e8a998))
 
-## [0.27.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.26.0...frontend/v0.27.0) (2026-07-22)
+## [0.27.0](https://github.com/hackclub/orchard/compare/frontend/v0.26.0...frontend/v0.27.0) (2026-07-22)
 
 
 ### Features
 
 * better contrast color scheme ([c0dfad1](https://github.com/LeafdTK/leaf/commit/c0dfad167a578c977e995fe7154f742b401e97f8))
 
-## [0.26.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.25.1...frontend/v0.26.0) (2026-07-22)
+## [0.26.0](https://github.com/hackclub/orchard/compare/frontend/v0.25.1...frontend/v0.26.0) (2026-07-22)
 
 
 ### Features
@@ -1659,7 +1659,7 @@
 * sidebar animations honor animation accessibility levels ([3678c72](https://github.com/LeafdTK/leaf/commit/3678c72da585db848842910d9e3cd0e76fb77b70))
 * stable strip and section head layout during sidebar collapse ([1b662e7](https://github.com/LeafdTK/leaf/commit/1b662e7e9ae00aad98915568e2be080967a91e47))
 
-## [0.25.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.25.0...frontend/v0.25.1) (2026-07-22)
+## [0.25.1](https://github.com/hackclub/orchard/compare/frontend/v0.25.0...frontend/v0.25.1) (2026-07-22)
 
 
 ### Bug Fixes
@@ -1667,14 +1667,14 @@
 * hide hero bleed when mesh gradient is active ([5f6d18a](https://github.com/LeafdTK/leaf/commit/5f6d18a264b32d090ccf32f201b42c76fcee2205))
 * project gradient bg continues under the sidebar ([61f42ed](https://github.com/LeafdTK/leaf/commit/61f42ed607611a9ebcc8929c3a01a7797785e2bb))
 
-## [0.25.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.24.0...frontend/v0.25.0) (2026-07-21)
+## [0.25.0](https://github.com/hackclub/orchard/compare/frontend/v0.24.0...frontend/v0.25.0) (2026-07-21)
 
 
 ### Features
 
 * **frontend:** prompt parked tabs to reload when a new version ships ([23d91ce](https://github.com/LeafdTK/leaf/commit/23d91ce07eebbbd33e328959b9203cda5776bfbd))
 
-## [0.24.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.23.0...frontend/v0.24.0) (2026-07-21)
+## [0.24.0](https://github.com/hackclub/orchard/compare/frontend/v0.23.0...frontend/v0.24.0) (2026-07-21)
 
 
 ### Features
@@ -1693,7 +1693,7 @@
 * full page navigation after deploys so stale tabs keep working ([3de4f0d](https://github.com/LeafdTK/leaf/commit/3de4f0d59c78013d9e27ee42fa016a3adb6d0481))
 * stale build reload guard only runs in production ([f26dc8c](https://github.com/LeafdTK/leaf/commit/f26dc8ccae4851be26612feee4b199e837d09f85))
 
-## [0.23.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.22.1...frontend/v0.23.0) (2026-07-21)
+## [0.23.0](https://github.com/hackclub/orchard/compare/frontend/v0.22.1...frontend/v0.23.0) (2026-07-21)
 
 
 ### Features
@@ -1703,14 +1703,14 @@
 * real env examples, dev compose stack, contributor docs and clerk cleanup ([e5b849b](https://github.com/LeafdTK/leaf/commit/e5b849b6fe08c181078af2209af0bde28524fd7f))
 * self-hosting docs, k3d quickstart and chart tenant knobs ([9989f77](https://github.com/LeafdTK/leaf/commit/9989f772e518df2d468b1cc819810fd15c2a50da))
 
-## [0.22.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.22.0...frontend/v0.22.1) (2026-07-20)
+## [0.22.1](https://github.com/hackclub/orchard/compare/frontend/v0.22.0...frontend/v0.22.1) (2026-07-20)
 
 
 ### Bug Fixes
 
 * empty projects show on the apps page ([b070d6f](https://github.com/LeafdTK/leaf/commit/b070d6fb837795b22596ffa6d83af2b3b421872b))
 
-## [0.22.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.21.1...frontend/v0.22.0) (2026-07-20)
+## [0.22.0](https://github.com/hackclub/orchard/compare/frontend/v0.21.1...frontend/v0.22.0) (2026-07-20)
 
 
 ### Features
@@ -1726,14 +1726,14 @@
 * deck panel uses raised surface tone ([edab8da](https://github.com/LeafdTK/leaf/commit/edab8da2e36b8d28dadf888eda01bc21a2be270b))
 * deck sidebar panel tint on app bg, drop customize mode ([2f028c0](https://github.com/LeafdTK/leaf/commit/2f028c09a9bd3f0da43e2904baabb531821ca460))
 
-## [0.21.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.21.0...frontend/v0.21.1) (2026-07-18)
+## [0.21.1](https://github.com/hackclub/orchard/compare/frontend/v0.21.0...frontend/v0.21.1) (2026-07-18)
 
 
 ### Bug Fixes
 
 * hide org settings entry from non-admins ([c8c0250](https://github.com/LeafdTK/leaf/commit/c8c0250f2da931308425e6033975a841aabf497f))
 
-## [0.21.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.20.0...frontend/v0.21.0) (2026-07-18)
+## [0.21.0](https://github.com/hackclub/orchard/compare/frontend/v0.20.0...frontend/v0.21.0) (2026-07-18)
 
 
 ### Features
@@ -1746,7 +1746,7 @@
 
 * cmd+k search falls back to selected org outside org routes ([afa45e9](https://github.com/LeafdTK/leaf/commit/afa45e9ec8aec6f53cb6dbe06a30ac10d878927d))
 
-## [0.20.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.19.1...frontend/v0.20.0) (2026-07-18)
+## [0.20.0](https://github.com/hackclub/orchard/compare/frontend/v0.19.1...frontend/v0.20.0) (2026-07-18)
 
 
 ### Features
@@ -1758,14 +1758,14 @@
 
 * friendly message when github is already linked elsewhere, and github-auth build failures now prompt to check repo access or reconnect (owner) ([f8e8402](https://github.com/LeafdTK/leaf/commit/f8e840288d264c6696d17b6050d50d63cf8584e3))
 
-## [0.19.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.19.0...frontend/v0.19.1) (2026-07-18)
+## [0.19.1](https://github.com/hackclub/orchard/compare/frontend/v0.19.0...frontend/v0.19.1) (2026-07-18)
 
 
 ### Bug Fixes
 
 * build queue widget froze the page, refetchinterval read reactive runs that its own effect wrote, breaking via q.state.data ([7658eae](https://github.com/LeafdTK/leaf/commit/7658eae44b5d07b1eaa782b9b110fce85462169b))
 
-## [0.19.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.18.0...frontend/v0.19.0) (2026-07-18)
+## [0.19.0](https://github.com/hackclub/orchard/compare/frontend/v0.18.0...frontend/v0.19.0) (2026-07-18)
 
 
 ### Features
@@ -1792,7 +1792,7 @@
 * **frontend:** realistic 40-char demo commit shas so github links are valid, gitignore local notes ([01c1a60](https://github.com/LeafdTK/leaf/commit/01c1a601330cc7a4237e82570d44cc34e7a49647))
 * **frontend:** scope build widget progress bar transition to width so collapse doesnt stutter ([280a74d](https://github.com/LeafdTK/leaf/commit/280a74d74f3b7f54df39c5d08f167d3c4de7dbc6))
 
-## [0.18.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.17.0...frontend/v0.18.0) (2026-07-17)
+## [0.18.0](https://github.com/hackclub/orchard/compare/frontend/v0.17.0...frontend/v0.18.0) (2026-07-17)
 
 
 ### Features
@@ -1812,7 +1812,7 @@
 * **frontend:** grove filters and admin controls on ui dropdown ([8ffe062](https://github.com/LeafdTK/leaf/commit/8ffe062006a1d1fe35b184f7124478fddb3ce679))
 * volume attach failures now validated with real error messages, sizes and names normalized ([ba7fd9d](https://github.com/LeafdTK/leaf/commit/ba7fd9d0b88cf01cb278568364a71b6e4ab96fc9))
 
-## [0.17.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.16.3...frontend/v0.17.0) (2026-07-16)
+## [0.17.0](https://github.com/hackclub/orchard/compare/frontend/v0.16.3...frontend/v0.17.0) (2026-07-16)
 
 
 ### Features
@@ -1828,7 +1828,7 @@
 
 * **frontend:** tighten compact group spacing ([9456f95](https://github.com/LeafdTK/leaf/commit/9456f95c004b3797bb7c541b903873abaeb8d85d))
 
-## [0.16.3](https://github.com/LeafdTK/leaf/compare/frontend/v0.16.2...frontend/v0.16.3) (2026-07-16)
+## [0.16.3](https://github.com/hackclub/orchard/compare/frontend/v0.16.2...frontend/v0.16.3) (2026-07-16)
 
 
 ### Bug Fixes
@@ -1840,14 +1840,14 @@
 
 * **frontend:** pause mesh spin layers at rest, throttle card tilt retargeting, drop transform from btn transitions, composited dash-card hover shadow ([6ef7d26](https://github.com/LeafdTK/leaf/commit/6ef7d26de396a1873f7fe2ece08ec0e83f26099a))
 
-## [0.16.2](https://github.com/LeafdTK/leaf/compare/frontend/v0.16.1...frontend/v0.16.2) (2026-07-16)
+## [0.16.2](https://github.com/hackclub/orchard/compare/frontend/v0.16.1...frontend/v0.16.2) (2026-07-16)
 
 
 ### Bug Fixes
 
 * username validation names the offending characters, strips invisible chars, backend enforces format ([4672510](https://github.com/LeafdTK/leaf/commit/46725103073c652bfeed0af0324b3da09e3522a4))
 
-## [0.16.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.16.0...frontend/v0.16.1) (2026-07-15)
+## [0.16.1](https://github.com/hackclub/orchard/compare/frontend/v0.16.0...frontend/v0.16.1) (2026-07-15)
 
 
 ### Bug Fixes
@@ -1861,7 +1861,7 @@
 * **frontend:** route github-link param cleanup through the router instead of raw history.replaceState ([3607ccd](https://github.com/LeafdTK/leaf/commit/3607ccd1c632f52b2b652b0f5b7fcd11927d0a02))
 * **frontend:** template deploy suggests free subdomain, drops double project label and alarm top bar ([ad5a3b5](https://github.com/LeafdTK/leaf/commit/ad5a3b53b1c6dd35141dfb819d389c164c371e18))
 
-## [0.16.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.15.0...frontend/v0.16.0) (2026-07-15)
+## [0.16.0](https://github.com/hackclub/orchard/compare/frontend/v0.15.0...frontend/v0.16.0) (2026-07-15)
 
 
 ### Features
@@ -1888,56 +1888,56 @@
 * **frontend:** two density modes only, gate accordion body springs behind animation setting ([14aac86](https://github.com/LeafdTK/leaf/commit/14aac8663b93dfa09977b3c1ea5052e86ae28463))
 * **server:** scrub ingress/db credential leaks, keep untouched secrets on shared-vars PUT, pod logs since params, per-PAT throttle, mcp validate_dns projectId ([eb7a3af](https://github.com/LeafdTK/leaf/commit/eb7a3af7bbd6aab3ddad6a1659b0ab719285ef36))
 
-## [0.15.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.14.0...frontend/v0.15.0) (2026-07-09)
+## [0.15.0](https://github.com/hackclub/orchard/compare/frontend/v0.14.0...frontend/v0.15.0) (2026-07-09)
 
 
 ### Features
 
-* orchard jobs — scheduled multi-step pipelines on kubernetes ([#93](https://github.com/LeafdTK/leaf/issues/93)) ([721f190](https://github.com/LeafdTK/leaf/commit/721f190dfada0e2777e47c9b0f3d04bd1ba87535))
+* orchard jobs — scheduled multi-step pipelines on kubernetes ([721f190](https://github.com/LeafdTK/leaf/commit/721f190dfada0e2777e47c9b0f3d04bd1ba87535))
 
-## [0.14.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.13.1...frontend/v0.14.0) (2026-07-09)
+## [0.14.0](https://github.com/hackclub/orchard/compare/frontend/v0.13.1...frontend/v0.14.0) (2026-07-09)
 
 
 ### Features
 
 * redesign notification channels UI with type tiles and event chips ([6995b2c](https://github.com/LeafdTK/leaf/commit/6995b2cd1d0cb5975d8203d2f9a251e4713ff5f9))
 
-## [0.13.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.13.0...frontend/v0.13.1) (2026-07-08)
+## [0.13.1](https://github.com/hackclub/orchard/compare/frontend/v0.13.0...frontend/v0.13.1) (2026-07-08)
 
 
 ### Bug Fixes
 
 * surface real error when scaling fails ([bfb963b](https://github.com/LeafdTK/leaf/commit/bfb963bb820b12f5b1bc71a652a27b3e669a9560))
 
-## [0.13.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.12.0...frontend/v0.13.0) (2026-07-08)
+## [0.13.0](https://github.com/hackclub/orchard/compare/frontend/v0.12.0...frontend/v0.13.0) (2026-07-08)
 
 
 ### Features
 
 * org notification channels for deploy, crash, and backup events ([ff906f1](https://github.com/LeafdTK/leaf/commit/ff906f10e4cb3041dc97094082fe11b7f595e2cc))
 
-## [0.12.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.11.2...frontend/v0.12.0) (2026-07-07)
+## [0.12.0](https://github.com/hackclub/orchard/compare/frontend/v0.11.2...frontend/v0.12.0) (2026-07-07)
 
 
 ### Features
 
 * make warm cache a superadmin only setting ([6793747](https://github.com/LeafdTK/leaf/commit/6793747d4167d6c605267e4a4ea064acbc65f51f))
 
-## [0.11.2](https://github.com/LeafdTK/leaf/compare/frontend/v0.11.1...frontend/v0.11.2) (2026-07-07)
+## [0.11.2](https://github.com/hackclub/orchard/compare/frontend/v0.11.1...frontend/v0.11.2) (2026-07-07)
 
 
 ### Bug Fixes
 
 * stop overview cards replaying expand/stagger animations on refetch ([4e52809](https://github.com/LeafdTK/leaf/commit/4e5280910a08a5af582df7f143854860218ba6bf))
 
-## [0.11.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.11.0...frontend/v0.11.1) (2026-07-06)
+## [0.11.1](https://github.com/hackclub/orchard/compare/frontend/v0.11.0...frontend/v0.11.1) (2026-07-06)
 
 
 ### Bug Fixes
 
 * mcp docs used invalid type url in claude code config ([08b3730](https://github.com/LeafdTK/leaf/commit/08b37307dc3771309ab275c1a20459767344996e))
 
-## [0.11.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.10.0...frontend/v0.11.0) (2026-07-06)
+## [0.11.0](https://github.com/hackclub/orchard/compare/frontend/v0.10.0...frontend/v0.11.0) (2026-07-06)
 
 
 ### Features
@@ -1949,7 +1949,7 @@
 
 * let anonymous visitors reach the protection auth page ([bbc6b76](https://github.com/LeafdTK/leaf/commit/bbc6b76d080bc466c18f7f1370ae81349ac87276))
 
-## [0.10.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.9.0...frontend/v0.10.0) (2026-07-06)
+## [0.10.0](https://github.com/hackclub/orchard/compare/frontend/v0.9.0...frontend/v0.10.0) (2026-07-06)
 
 
 ### Features
@@ -1963,14 +1963,14 @@
 
 * redirect expired sessions to login instead of dead deep links ([0d6ea7c](https://github.com/LeafdTK/leaf/commit/0d6ea7c2eeff2aeca0f85440eee3d39d30f83a28))
 
-## [0.9.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.8.0...frontend/v0.9.0) (2026-07-02)
+## [0.9.0](https://github.com/hackclub/orchard/compare/frontend/v0.8.0...frontend/v0.9.0) (2026-07-02)
 
 
 ### Features
 
-* informer-driven pod events on redis streams, OOM surfacing, killed-container logs ([#79](https://github.com/LeafdTK/leaf/issues/79)) ([2ba9309](https://github.com/LeafdTK/leaf/commit/2ba930913a6b3d4eaa8fe879081c66c24b114f85))
+* informer-driven pod events on redis streams, OOM surfacing, killed-container logs ([2ba9309](https://github.com/LeafdTK/leaf/commit/2ba930913a6b3d4eaa8fe879081c66c24b114f85))
 
-## [0.8.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.7.1...frontend/v0.8.0) (2026-06-30)
+## [0.8.0](https://github.com/hackclub/orchard/compare/frontend/v0.7.1...frontend/v0.8.0) (2026-06-30)
 
 
 ### Features
@@ -1982,61 +1982,61 @@
 
 * **frontend:** rename deployment/build UI labels to apps/deployments ([c3c1be9](https://github.com/LeafdTK/leaf/commit/c3c1be94a6ccd56c80d1225f8b6b6d90fb4b4258))
 
-## [0.7.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.7.0...frontend/v0.7.1) (2026-06-29)
+## [0.7.1](https://github.com/hackclub/orchard/compare/frontend/v0.7.0...frontend/v0.7.1) (2026-06-29)
 
 
 ### Bug Fixes
 
 * restore observe logs + http metrics after haproxy ingress switch ([47eda41](https://github.com/LeafdTK/leaf/commit/47eda417516a0d448de07eaa5d28fec3c99e260f))
 
-## [0.7.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.6.0...frontend/v0.7.0) (2026-06-29)
+## [0.7.0](https://github.com/hackclub/orchard/compare/frontend/v0.6.0...frontend/v0.7.0) (2026-06-29)
 
 
 ### Features
 
-* reliable live updates (redis streams bus, k8s pod informer, crash-loop surfacing) ([#72](https://github.com/LeafdTK/leaf/issues/72)) ([a710ece](https://github.com/LeafdTK/leaf/commit/a710ece69334fcfdfeee4ea5208954307865aec1))
+* reliable live updates (redis streams bus, k8s pod informer, crash-loop surfacing) ([a710ece](https://github.com/LeafdTK/leaf/commit/a710ece69334fcfdfeee4ea5208954307865aec1))
 
 
 ### Bug Fixes
 
 * make build-status SSE updates live and prompt reload on disconnect ([6a229dc](https://github.com/LeafdTK/leaf/commit/6a229dcb9b238d58fa049cedbf1c27c14ab473e2))
 
-## [0.6.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.5.0...frontend/v0.6.0) (2026-06-28)
+## [0.6.0](https://github.com/hackclub/orchard/compare/frontend/v0.5.0...frontend/v0.6.0) (2026-06-28)
 
 
 ### Features
 
-* accurate build phases (scheduling builder) and skip pod-ready wait on deploy ([#69](https://github.com/LeafdTK/leaf/issues/69)) ([5eabbe9](https://github.com/LeafdTK/leaf/commit/5eabbe9d569439e54376a5b60bed43b1d4c6e147))
+* accurate build phases (scheduling builder) and skip pod-ready wait on deploy ([5eabbe9](https://github.com/LeafdTK/leaf/commit/5eabbe9d569439e54376a5b60bed43b1d4c6e147))
 
-## [0.5.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.4.5...frontend/v0.5.0) (2026-06-28)
+## [0.5.0](https://github.com/hackclub/orchard/compare/frontend/v0.4.5...frontend/v0.5.0) (2026-06-28)
 
 
 ### Features
 
-* surface registry push as its own build step with live pusher logs ([#67](https://github.com/LeafdTK/leaf/issues/67)) ([0015ef8](https://github.com/LeafdTK/leaf/commit/0015ef88537cb9fd7849d57387f3995f2e2ee19b))
+* surface registry push as its own build step with live pusher logs ([0015ef8](https://github.com/LeafdTK/leaf/commit/0015ef88537cb9fd7849d57387f3995f2e2ee19b))
 
-## [0.4.5](https://github.com/LeafdTK/leaf/compare/frontend/v0.4.4...frontend/v0.4.5) (2026-06-25)
+## [0.4.5](https://github.com/hackclub/orchard/compare/frontend/v0.4.4...frontend/v0.4.5) (2026-06-25)
 
 
 ### Bug Fixes
 
 * ignore tsbuildinfo and .DS_Store ([bde19ad](https://github.com/LeafdTK/leaf/commit/bde19ada980e03ffe0c81d6feb08d40d06caae2f))
 
-## [0.4.4](https://github.com/LeafdTK/leaf/compare/frontend/v0.4.3...frontend/v0.4.4) (2026-06-23)
+## [0.4.4](https://github.com/hackclub/orchard/compare/frontend/v0.4.3...frontend/v0.4.4) (2026-06-23)
 
 
 ### Bug Fixes
 
-* forward newlyCreatedToken through DeploysTab to webhook banner ([#59](https://github.com/LeafdTK/leaf/issues/59)) ([0851ac9](https://github.com/LeafdTK/leaf/commit/0851ac9d6e5026dac9392c3cdad12e68e9f527b6))
+* forward newlyCreatedToken through DeploysTab to webhook banner ([0851ac9](https://github.com/LeafdTK/leaf/commit/0851ac9d6e5026dac9392c3cdad12e68e9f527b6))
 
-## [0.4.3](https://github.com/LeafdTK/leaf/compare/frontend/v0.4.2...frontend/v0.4.3) (2026-06-23)
+## [0.4.3](https://github.com/hackclub/orchard/compare/frontend/v0.4.2...frontend/v0.4.3) (2026-06-23)
 
 
 ### Bug Fixes
 
-* show webhook token banner on create ([#57](https://github.com/LeafdTK/leaf/issues/57)) ([e0d33f4](https://github.com/LeafdTK/leaf/commit/e0d33f4b5790cc1f31960378a7982de395b1e349))
+* show webhook token banner on create ([e0d33f4](https://github.com/LeafdTK/leaf/commit/e0d33f4b5790cc1f31960378a7982de395b1e349))
 
-## [0.4.2](https://github.com/LeafdTK/leaf/compare/frontend/v0.4.1...frontend/v0.4.2) (2026-06-23)
+## [0.4.2](https://github.com/hackclub/orchard/compare/frontend/v0.4.1...frontend/v0.4.2) (2026-06-23)
 
 
 ### Bug Fixes
@@ -2048,47 +2048,47 @@
 
 * SSE-first polling, emit build step events, skip cache export for sidecar push ([4779a49](https://github.com/LeafdTK/leaf/commit/4779a4907b8d17920e36b6785c8a8061d6173346))
 
-## [0.4.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.4.0...frontend/v0.4.1) (2026-06-20)
+## [0.4.1](https://github.com/hackclub/orchard/compare/frontend/v0.4.0...frontend/v0.4.1) (2026-06-20)
 
 
 ### Bug Fixes
 
-* protection proxy security + restyle to match platform ([#48](https://github.com/LeafdTK/leaf/issues/48)) ([018cf71](https://github.com/LeafdTK/leaf/commit/018cf71fa58195c2fb72e2ba4f0c3e645a2257be))
+* protection proxy security + restyle to match platform ([018cf71](https://github.com/LeafdTK/leaf/commit/018cf71fa58195c2fb72e2ba4f0c3e645a2257be))
 
-## [0.4.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.3.1...frontend/v0.4.0) (2026-06-20)
+## [0.4.0](https://github.com/hackclub/orchard/compare/frontend/v0.3.1...frontend/v0.4.0) (2026-06-20)
 
 
 ### Features
 
-* add deployment protection (password + orchard sign-in) ([#40](https://github.com/LeafdTK/leaf/issues/40)) ([a44e598](https://github.com/LeafdTK/leaf/commit/a44e598182c7dd64307b6983007cb7a5a75af0ff))
+* add deployment protection (password + orchard sign-in) ([a44e598](https://github.com/LeafdTK/leaf/commit/a44e598182c7dd64307b6983007cb7a5a75af0ff))
 
-## [0.3.1](https://github.com/LeafdTK/leaf/compare/frontend/v0.3.0...frontend/v0.3.1) (2026-06-16)
+## [0.3.1](https://github.com/hackclub/orchard/compare/frontend/v0.3.0...frontend/v0.3.1) (2026-06-16)
 
 
 ### Bug Fixes
 
-* observability dashboard uptime, HTTP stats, and multi-container logs ([#26](https://github.com/LeafdTK/leaf/issues/26)) ([1c7c18a](https://github.com/LeafdTK/leaf/commit/1c7c18afc9998ef4ea8ad0ddbecbdcac3d9b1948))
+* observability dashboard uptime, HTTP stats, and multi-container logs ([1c7c18a](https://github.com/LeafdTK/leaf/commit/1c7c18afc9998ef4ea8ad0ddbecbdcac3d9b1948))
 
-## [0.3.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.2.0...frontend/v0.3.0) (2026-06-16)
-
-
-### Features
-
-* observability dashboard with runtime detection and error tracking ([#24](https://github.com/LeafdTK/leaf/issues/24)) ([c3b2bca](https://github.com/LeafdTK/leaf/commit/c3b2bca293bda8b1b7ca63210baa915f6b2c85b0))
-
-## [0.2.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.1.0...frontend/v0.2.0) (2026-06-16)
+## [0.3.0](https://github.com/hackclub/orchard/compare/frontend/v0.2.0...frontend/v0.3.0) (2026-06-16)
 
 
 ### Features
 
-* show app version on user settings page ([#22](https://github.com/LeafdTK/leaf/issues/22)) ([26b0522](https://github.com/LeafdTK/leaf/commit/26b052287c7c3c4b0b7f32afa5b95c7d15c16dde))
+* observability dashboard with runtime detection and error tracking ([c3b2bca](https://github.com/LeafdTK/leaf/commit/c3b2bca293bda8b1b7ca63210baa915f6b2c85b0))
 
-## [0.1.0](https://github.com/LeafdTK/leaf/compare/frontend/v0.0.1...frontend/v0.1.0) (2026-06-16)
+## [0.2.0](https://github.com/hackclub/orchard/compare/frontend/v0.1.0...frontend/v0.2.0) (2026-06-16)
 
 
 ### Features
 
-* SCIM 2.0 user/group provisioning ([#14](https://github.com/LeafdTK/leaf/issues/14)) ([eb242ee](https://github.com/LeafdTK/leaf/commit/eb242ee3cd19bc4b068a045d4772a4bcc17eefc0))
+* show app version on user settings page ([26b0522](https://github.com/LeafdTK/leaf/commit/26b052287c7c3c4b0b7f32afa5b95c7d15c16dde))
+
+## [0.1.0](https://github.com/hackclub/orchard/compare/frontend/v0.0.1...frontend/v0.1.0) (2026-06-16)
+
+
+### Features
+
+* SCIM 2.0 user/group provisioning ([eb242ee](https://github.com/LeafdTK/leaf/commit/eb242ee3cd19bc4b068a045d4772a4bcc17eefc0))
 
 ## 0.0.2 (2026-06-16)
 
