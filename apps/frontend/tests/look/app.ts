@@ -1,7 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 import type { Scheme, Storage } from './preferences';
 
-export const PORT = Number(process.env.LOOK_PORT ?? 3100);
+export const PORT =
+	Number(process.env.LOOK_PORT ?? 3100) + Number(process.env.TEST_PARALLEL_INDEX ?? 0);
 export const ORIGIN = 'http://look.localhost';
 const NOW = new Date(Date.UTC(2026, 11, 1, 12));
 const TALLEST = 6000;
@@ -88,6 +89,7 @@ export async function visit(page: Page, path: string, storage: Storage = {}) {
 export async function fitHeight(page: Page) {
 	const height = await page.evaluate(() => {
 		const scrolled = [...document.querySelectorAll('*')]
+			.filter((el) => el.checkVisibility({ visibilityProperty: true }))
 			.filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY))
 			.map((el) => el.scrollHeight - el.clientHeight);
 		return innerHeight + Math.max(0, ...scrolled);

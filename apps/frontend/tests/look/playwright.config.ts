@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 import { ORIGIN, PORT } from './app';
@@ -5,7 +6,7 @@ import { ORIGIN, PORT } from './app';
 const channel = process.env.PW_CHROMIUM_CHANNEL;
 const executablePath = process.env.PW_CHROMIUM_PATH;
 const baseline = process.env.LOOK_BASELINE ?? fileURLToPath(new URL('baseline', import.meta.url));
-const freeze = new URL('freeze.mjs', import.meta.url).href;
+const workers = Number(process.env.LOOK_WORKERS ?? Math.min(availableParallelism(), 10));
 
 export default defineConfig({
 	testDir: '.',
@@ -13,8 +14,9 @@ export default defineConfig({
 	outputDir: '../../test-results/look',
 	snapshotPathTemplate: `${baseline}/{arg}{ext}`,
 	timeout: 90_000,
-	fullyParallel: false,
-	workers: 1,
+	fullyParallel: true,
+	workers,
+	globalSetup: './build.ts',
 	retries: 0,
 	reporter: 'list',
 	metadata: { baseline },
@@ -35,13 +37,5 @@ export default defineConfig({
 				'--disable-partial-raster'
 			]
 		}
-	},
-	webServer: {
-		command: `pnpm exec vite build && NODE_OPTIONS='--import ${freeze}' pnpm exec vite preview --port ${PORT} --strictPort`,
-		cwd: fileURLToPath(new URL('../..', import.meta.url)),
-		env: { ORCHARD_MOCK: '1' },
-		url: `http://localhost:${PORT}/login`,
-		reuseExistingServer: false,
-		timeout: 300_000
 	}
 });

@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Page, type TestInfo } from '@playwright/test';
 import {
 	deploymentPath,
 	fitHeight,
@@ -12,6 +12,7 @@ import {
 } from './app';
 import { drift, readRecorded, recordLooks } from './looks';
 import { PREFERENCES, PREFERENCE_SCREENS, SCHEMES } from './preferences';
+import { test } from './server';
 
 const WIDTHS = [1440, 390];
 const SCREENS: Record<string, string> = {
@@ -30,14 +31,20 @@ const OTHER_BROWSER = { threshold: 0.2, maxDiffPixelRatio: 0.01 };
 const folder = (info: TestInfo) => info.config.metadata.baseline as string;
 const slug = (name: string) => name.replaceAll(' ', '-');
 
-async function matches(page: Page, info: TestInfo, name: string) {
+async function matches(
+	page: Page,
+	info: TestInfo,
+	name: string,
+	open: () => Promise<void> = async () => {}
+) {
 	await fitHeight(page);
+	await open();
 	await hideVersion(page);
-	const recorded = readRecorded(folder(info)).chromium;
+	const recorded = SCHEMES.map((scheme) => readRecorded(folder(info), scheme)?.chromium);
 	const version = page.context().browser()!.version();
 	await expect(page).toHaveScreenshot(`${slug(name)}.png`, {
 		animations: 'disabled',
-		...(recorded === '' || recorded === version ? SAME_BROWSER : OTHER_BROWSER)
+		...(recorded.every((was) => !was || was === version) ? SAME_BROWSER : OTHER_BROWSER)
 	});
 }
 
@@ -56,7 +63,7 @@ test.describe('theme variables', () => {
 				recordLooks(folder(info), page.context().browser()!.version(), scheme, looks);
 				return;
 			}
-			expect(drift(readRecorded(folder(info)), scheme, looks)).toEqual([]);
+			expect(drift(readRecorded(folder(info), scheme), looks)).toEqual([]);
 		});
 	}
 });
@@ -72,6 +79,16 @@ test.describe('screens', () => {
 					await matches(page, info, `${name} ${width} ${scheme}`);
 				});
 			}
+
+			test(`repository picker at ${width} in ${scheme}`, async ({ page }, info) => {
+				await signIn();
+				await prepare(page, scheme, width);
+				await visit(page, '/ysws/projects/flavortown/deployments/new?source=github');
+				await matches(page, info, `repository picker ${width} ${scheme}`, async () => {
+					await page.getByRole('button', { name: 'Choose a repository' }).click();
+					await expect(page.getByPlaceholder('Search, or paste owner/repo')).toBeFocused();
+				});
+			});
 
 			test(`sign in at ${width} in ${scheme}`, async ({ page }, info) => {
 				await signOut();

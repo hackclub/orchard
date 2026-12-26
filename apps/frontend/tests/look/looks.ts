@@ -5,20 +5,15 @@ import type { Look } from './app';
 import type { Scheme } from './preferences';
 
 type Changes = Record<string, string | null>;
-type Recorded = {
-	chromium: string;
-	schemes: Partial<Record<Scheme, { default: Look; others: Record<string, Changes> }>>;
-};
+type Recorded = { chromium: string; default: Look; others: Record<string, Changes> };
 
-const FILE = 'looks.generated.json';
+const file = (folder: string, scheme: Scheme) => join(folder, `looks-${scheme}.generated.json`);
 const CLASSES = 'html classes';
 const BUILT = fileURLToPath(new URL('../../.svelte-kit/output/client/_app', import.meta.url));
 
-export function readRecorded(folder: string): Recorded {
-	const file = join(folder, FILE);
-	return existsSync(file)
-		? (JSON.parse(readFileSync(file, 'utf8')) as Recorded)
-		: { chromium: '', schemes: {} };
+export function readRecorded(folder: string, scheme: Scheme): Recorded | undefined {
+	const from = file(folder, scheme);
+	return existsSync(from) ? (JSON.parse(readFileSync(from, 'utf8')) as Recorded) : undefined;
 }
 
 function changes(from: Look, to: Look): Changes {
@@ -46,12 +41,8 @@ export function recordLooks(
 	const others = Object.fromEntries(
 		Object.entries(rest).map(([name, look]) => [name, changes(base, look)])
 	);
-	const { schemes } = readRecorded(folder);
 	mkdirSync(folder, { recursive: true });
-	writeFileSync(
-		join(folder, FILE),
-		JSON.stringify({ chromium, schemes: { ...schemes, [scheme]: { default: base, others } } })
-	);
+	writeFileSync(file(folder, scheme), JSON.stringify({ chromium, default: base, others }));
 }
 
 function builtCode() {
@@ -66,9 +57,8 @@ function keepsClasses(was: string, now = '') {
 	return was.split(' ').every((name) => has.includes(name));
 }
 
-export function drift(recorded: Recorded, scheme: Scheme, looks: Record<string, Look>): string[] {
-	const main = recorded.schemes[scheme];
-	if (!main) return [`nothing is recorded for ${scheme}`];
+export function drift(main: Recorded | undefined, looks: Record<string, Look>): string[] {
+	if (!main) return ['nothing is recorded'];
 	const code = builtCode();
 	const unused = (name: string) =>
 		name.startsWith('--') && !new RegExp(`${name}(?![\\w-])`).test(code);
