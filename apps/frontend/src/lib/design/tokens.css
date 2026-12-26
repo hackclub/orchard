@@ -1,0 +1,580 @@
+@property --setup-band {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+:root {
+	--bg-app: var(--neutral-app);
+	--bg-sheet: var(--neutral-surface);
+	--bg-surface: var(--neutral-surface);
+	--bg-raised: var(--neutral-raised);
+	--bg-sunken: var(--neutral-1);
+	--bg-hover: var(--neutral-2);
+	--bg-active: var(--neutral-3);
+	--bg-overlay: var(--neutral-raised);
+
+	--ink: var(--neutral-10);
+
+	--text-default: var(--neutral-10);
+	--text-muted: var(--neutral-9);
+	--text-faint: var(--neutral-8);
+	--text-link: var(--accent-9);
+	--text-on-accent: var(--accent-contrast);
+
+	--border-default: var(--neutral-border);
+	--border-strong: var(--neutral-5);
+
+	--accent: var(--accent-7);
+	--accent-hover: var(--accent-8);
+	--accent-subtle: var(--accent-2);
+	--focus-ring: color-mix(in oklab, var(--accent-7) 24%, transparent);
+	--focus-ring-color: var(--accent-7);
+	--focus-ring-width: 2px;
+	--focus-ring-offset: 2px;
+
+	--status-success: var(--green-9);
+	--status-warning: var(--amber-9);
+	--status-error: var(--red-9);
+	--status-info: var(--blue-9);
+	--status-neutral: var(--neutral-9);
+	--status-progress: var(--amber-9);
+
+	--status-success-solid: var(--green-7);
+	--status-warning-solid: var(--amber-7);
+	--status-error-solid: var(--red-7);
+	--status-info-solid: var(--blue-7);
+	--status-neutral-solid: var(--neutral-7);
+	--status-progress-solid: var(--amber-7);
+	--status-deploy-solid: oklch(0.62 0.19 293);
+	--status-deploy: oklch(0.5 0.19 293);
+	--status-deploy-bg: oklch(0.96 0.03 293);
+
+	--status-success-bg: var(--green-2);
+	--status-success-border: var(--green-4);
+	--status-warning-bg: var(--amber-2);
+	--status-warning-border: var(--amber-4);
+	--status-error-bg: var(--red-2);
+	--status-error-border: var(--red-4);
+	--status-info-bg: var(--blue-2);
+	--status-info-border: var(--blue-4);
+	--status-neutral-bg: var(--neutral-1);
+	--status-neutral-border: var(--neutral-4);
+	--status-progress-bg: var(--amber-2);
+	--status-progress-border: var(--amber-4);
+
+	--material-glass-bg: color-mix(in oklab, var(--neutral-raised) 78%, transparent);
+	--material-glass-filter: blur(16px) saturate(1.5);
+	--material-glass-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
+
+	--shadow-raised: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04);
+	--shadow-glass: 0 1px 2px rgb(0 0 0 / 0.06), 0 20px 44px -22px rgb(0 0 0 / 0.32);
+	--bevel-glass: inset 0 1px 14px rgb(255 255 255 / 0.08);
+	--rim-glass: linear-gradient(
+		135deg,
+		rgb(255 255 255 / 0.95) 0%,
+		rgb(255 255 255 / 0.45) 12%,
+		rgb(255 255 255 / 0.2) 32%,
+		rgb(255 255 255 / 0.14) 55%,
+		rgb(255 255 255 / 0.3) 82%,
+		rgb(255 255 255 / 0.8) 100%
+	);
+	--shadow-floating:
+		0 0 0 1px var(--material-glass-edge), 0 4px 12px rgb(0 0 0 / 0.06),
+		0 12px 32px rgb(0 0 0 / 0.08);
+	--shadow-overlay:
+		0 0 0 1px var(--material-glass-edge), 0 12px 24px rgb(0 0 0 / 0.1),
+		0 32px 64px rgb(0 0 0 / 0.14);
+
+	--radius-control: 0.625rem;
+	--radius-card: 0.875rem;
+	--radius-panel: 1.125rem;
+	--radius-widget: 1.375rem;
+	--radius-sheet: 1.75rem;
+	--float-pad: 0.375rem;
+	--float-r: calc(var(--radius-panel) * var(--corner-scale));
+	--float-item-r: calc((var(--radius-panel) - var(--float-pad)) * var(--corner-scale));
+	--float-item-h: 2.25rem;
+	--float-item-px: 0.5rem;
+	--float-item-gap: 0.625rem;
+	--float-hover: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+	--float-press: color-mix(in oklab, var(--neutral-10) 11%, transparent);
+	--radius-floor: 0.25rem;
+	--corner: round;
+	--corner-scale: 1;
+
+	--weight-regular: 450;
+	--weight-medium: 550;
+	--weight-semibold: 650;
+	--weight-display: 800;
+
+	--z-base: 0;
+	--z-sticky: 10;
+	--z-nav: 40;
+	--z-dropdown: 600;
+	--z-modal: 800;
+	--z-toast: 900;
+	--z-tooltip: 1000;
+
+	--nav-active-bg: var(--bg-surface);
+	--nav-active-fg: var(--text-default);
+	--nav-active-icon: var(--accent-9);
+	--nav-active-shadow: 0 1px 3px color-mix(in oklab, var(--neutral-10) 8%, transparent);
+	--material-chrome-bg: color-mix(
+		in oklab,
+		var(--neutral-chrome) var(--neutral-chrome-mix),
+		transparent
+	);
+	--material-chrome-edge: color-mix(in oklab, var(--neutral-10) 9%, transparent);
+	--on-solid: oklch(1 0 0);
+	--solid-sheen: linear-gradient(oklch(1 0 0 / 0.16), oklch(1 0 0 / 0));
+	--solid-edge: oklch(1 0 0 / 0.28);
+	--on-media: oklch(1 0 0);
+	--on-media-muted: oklch(1 0 0 / 0.74);
+	--on-media-fill: oklch(1 0 0 / 0.16);
+	--on-media-fill-hover: oklch(1 0 0 / 0.26);
+	--on-media-edge: oklch(1 0 0 / 0.22);
+	--on-media-shadow: 0 2px 8px oklch(0 0 0 / 0.18);
+	--media-veil:
+		linear-gradient(
+			90deg,
+			oklch(0 0 0 / 0.58) 0%,
+			oklch(0 0 0 / 0.34) 46%,
+			oklch(0 0 0 / 0.2) 100%
+		),
+		linear-gradient(180deg, oklch(0 0 0 / 0.06) 0%, oklch(0 0 0 / 0.22) 100%);
+	--on-media-pill: oklch(0 0 0 / 0.26);
+
+	--brand-field: var(--accent-solid);
+	--on-brand: oklch(1 0 0);
+	--on-brand-muted: color-mix(in oklab, oklch(0.99 0.02 95) 80%, transparent);
+	--mark-github: var(--text-default);
+	--mark-gitlab: #e24329;
+	--mark-gitlab-mid: #fc6d26;
+	--mark-gitlab-light: #fca326;
+	--mark-codeberg: #2185d0;
+	--mark-gitea: #609926;
+	--mark-bitbucket: #2684ff;
+	--mark-cloudflare: #f38020;
+	--mark-cloudflare-light: #faae40;
+	--mark-vercel: var(--text-default);
+	--toast-fill: var(--bg-raised);
+	--toast-ink: var(--text-default);
+	--toast-muted: var(--text-muted);
+	--toast-success: var(--green-solid);
+	--toast-success-on: var(--on-solid);
+	--toast-error: var(--red-solid);
+	--toast-error-on: var(--on-solid);
+	--toast-warning: var(--amber-solid);
+	--toast-warning-on: var(--on-solid);
+	--toast-info: var(--blue-solid);
+	--toast-info-on: var(--on-solid);
+	--toast-loading: color-mix(in oklab, var(--text-default) 10%, transparent);
+	--toast-loading-on: var(--text-default);
+
+	--page-narrow: 44rem;
+	--page-default: 64rem;
+	--page-wide: 84rem;
+
+	--setup-field: #f4f1ea;
+	--setup-paper: #fdfbf7;
+	--setup-paper-deep: #f8f2e7;
+	--setup-ink: #2a2320;
+	--setup-ink-soft: #8a7f76;
+	--setup-ink-faint: #b5aba2;
+	--setup-line: rgba(42, 35, 32, 0.13);
+	--setup-crimson: #bf3747;
+	--setup-crimson-deep: #96222f;
+	--setup-glow-warm: rgba(250, 178, 96, 0.62);
+	--setup-glow-rose: rgba(233, 120, 140, 0.62);
+
+	--hue-gray: #6b7280;
+	--hue-slate: #64748b;
+	--hue-blue: #3b82f6;
+	--hue-green: #10b981;
+	--hue-emerald: #22c55e;
+	--hue-violet: #8b5cf6;
+	--hue-pink: #ec4899;
+	--hue-red: #ef4444;
+	--hue-amber: #f59e0b;
+
+	--skeleton-base: color-mix(in srgb, var(--ink) 9%, transparent);
+	--skeleton-sheen: color-mix(in srgb, var(--ink) 4%, transparent);
+	--skullet-base: var(--skeleton-base);
+	--skullet-highlight: var(--skeleton-sheen);
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-10: 2.5rem;
+	--space-12: 3rem;
+	--space-16: 4rem;
+
+	--radius-xs: 0.375rem;
+	--radius-sm: 0.5rem;
+	--radius-md: 0.625rem;
+	--radius-lg: 0.875rem;
+	--radius-xl: 1.125rem;
+	--radius-2xl: 1.375rem;
+	--radius-pill: 999px;
+
+	--text-display: 2rem;
+	--text-title-1: 1.5rem;
+	--text-title-2: 1.25rem;
+	--text-title-3: 1.0625rem;
+	--text-headline: 0.9375rem;
+	--text-body: 0.875rem;
+	--text-callout: 0.8125rem;
+	--text-footnote: 0.8125rem;
+	--text-caption: 0.75rem;
+	--text-micro: 0.6875rem;
+
+	--lh-display: 2.375rem;
+	--lh-title-1: 1.875rem;
+	--lh-title-2: 1.625rem;
+	--lh-title-3: 1.375rem;
+	--lh-headline: 1.25rem;
+	--lh-body: 1.25rem;
+	--lh-callout: 1.125rem;
+	--lh-footnote: 1.125rem;
+	--lh-caption: 1rem;
+	--lh-micro: 0.875rem;
+
+	--track-title: -0.012em;
+	--track-headline: -0.012em;
+	--track-body: -0.006em;
+
+	--rule: color-mix(in srgb, var(--ink) 10%, transparent);
+	--rule-strong: color-mix(in srgb, var(--ink) 15%, transparent);
+	--fill-quiet: color-mix(in srgb, var(--ink) 4%, transparent);
+	--fill-soft: color-mix(in srgb, var(--ink) 6%, transparent);
+	--fill-medium: color-mix(in srgb, var(--ink) 10%, transparent);
+
+	--elev-1: var(--shadow-raised);
+	--elev-2:
+		0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.04);
+	--elev-3: var(--shadow-floating);
+	--elev-4: var(--shadow-overlay);
+
+	--ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+	--dur-fast: 140ms;
+	--dur-base: 220ms;
+
+	--console-bg: color-mix(in srgb, var(--bg-surface) 96%, var(--ink));
+	--console-text: var(--text-default);
+	--console-dim: var(--text-muted);
+	--console-faint: var(--text-faint);
+	--console-edge: color-mix(in srgb, var(--ink) 11%, transparent);
+	--console-raised: color-mix(in srgb, var(--bg-raised) 90%, var(--ink));
+	--console-hover: color-mix(in srgb, var(--ink) 7%, transparent);
+	--console-quiet: color-mix(in srgb, var(--ink) 4%, transparent);
+	--console-strong: var(--ink);
+
+	--syntax-mix: 62%;
+	--syntax-keyword: color-mix(in oklab, var(--hue-violet) var(--syntax-mix), var(--console-text));
+	--syntax-string: color-mix(in oklab, var(--hue-green) var(--syntax-mix), var(--console-text));
+	--syntax-number: color-mix(in oklab, var(--hue-amber) var(--syntax-mix), var(--console-text));
+	--syntax-literal: color-mix(in oklab, var(--hue-pink) var(--syntax-mix), var(--console-text));
+	--syntax-key: color-mix(in oklab, var(--hue-blue) var(--syntax-mix), var(--console-text));
+	--syntax-tag: color-mix(in oklab, var(--hue-blue) var(--syntax-mix), var(--console-text));
+	--syntax-heading: var(--console-text);
+	--syntax-comment: var(--console-faint);
+	--syntax-punct: var(--console-dim);
+}
+
+html.contrast-high {
+	--border-default: var(--neutral-6);
+	--text-muted: color-mix(in oklab, var(--neutral-9) 70%, var(--neutral-10));
+	--text-faint: var(--neutral-9);
+	--surface-border: #9a7c7e !important;
+	--dropdown-border: #9a7c7e !important;
+	--surface-muted: #645254 !important;
+	--border-strong: var(--neutral-7);
+}
+
+html.dark.contrast-high {
+	--border-default: var(--neutral-6);
+	--border-strong: var(--neutral-7);
+	--surface-border: #80696b !important;
+	--dropdown-border: #80696b !important;
+	--surface-muted: #efdddf !important;
+}
+
+html.contrast-high .dash-card,
+html.contrast-high .proj-card,
+html.contrast-high .cl-row,
+html.contrast-high .cl-head,
+html.contrast-high .ui-table-row,
+html.contrast-high .btn,
+html.contrast-high .console-btn,
+html.contrast-high .tree-node-content,
+html.contrast-high .sidebar-collapsed-icon,
+html.contrast-high .sidebar-search-trigger,
+html.contrast-high .stat-card,
+html.contrast-high .ua-seg-btn--active,
+html.contrast-high .density-btn--active {
+	outline: 1px solid var(--border-default);
+	outline-offset: -1px;
+}
+
+html:root.reduce-transparency {
+	--material-chrome-bg: var(--neutral-chrome);
+	--material-glass-bg: var(--bg-raised);
+	--material-glass-filter: none;
+	--glass-bg: var(--bg-surface);
+	--glass-blur: none;
+	--glass-border: var(--border-default);
+	--glass-shadow: 0 6px 24px rgb(0 0 0 / 0.08);
+	--on-media-muted: oklch(0.86 0 0);
+	--on-media-fill: oklch(0.28 0 0);
+	--on-media-fill-hover: oklch(0.34 0 0);
+	--on-media-edge: oklch(0.4 0 0);
+}
+
+html.reduce-transparency *,
+html.reduce-transparency *::before,
+html.reduce-transparency *::after {
+	backdrop-filter: none !important;
+}
+
+:root.dark {
+	--status-deploy-solid: oklch(0.68 0.17 293);
+	--status-deploy: oklch(0.78 0.13 293);
+	--status-deploy-bg: oklch(0.3 0.08 293);
+	--nav-active-bg: var(--neutral-3);
+	--nav-active-fg: var(--text-default);
+	--nav-active-icon: var(--accent-9);
+	--nav-active-shadow: inset 0 0 0 0.5px var(--border-default);
+	--border-strong: var(--neutral-4);
+	--brand-field: color-mix(in oklab, var(--accent-solid) 82%, black);
+
+	--shadow-raised: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.3);
+	--shadow-glass: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 52px -20px rgb(0 0 0 / 0.65);
+	--bevel-glass: inset 0 1px 16px rgb(255 255 255 / 0.05);
+	--rim-glass: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.07));
+	--shadow-floating:
+		0 0 0 1px var(--material-glass-edge), 0 4px 12px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.4);
+	--shadow-overlay:
+		0 0 0 1px var(--material-glass-edge), 0 12px 24px rgb(0 0 0 / 0.4), 0 32px 64px rgb(0 0 0 / 0.5);
+
+	--hue-gray: #9ca3af;
+	--hue-slate: #94a3b8;
+	--hue-blue: #60a5fa;
+	--hue-green: #34d399;
+	--hue-emerald: #4ade80;
+	--hue-violet: #a78bfa;
+	--hue-pink: #f472b6;
+	--hue-red: #f87171;
+	--hue-amber: #fbbf24;
+
+	--console-bg: color-mix(in srgb, var(--bg-surface) 93%, var(--ink));
+	--syntax-mix: 78%;
+}
+
+@theme {
+	--text-display: 2rem;
+	--text-display--line-height: 2.375rem;
+	--text-display--letter-spacing: -0.012em;
+	--text-display--font-weight: 650;
+	--text-title-1: 1.5rem;
+	--text-title-1--line-height: 1.875rem;
+	--text-title-1--letter-spacing: -0.01em;
+	--text-title-1--font-weight: 650;
+	--text-title-2: 1.25rem;
+	--text-title-2--line-height: 1.625rem;
+	--text-title-2--letter-spacing: -0.008em;
+	--text-title-2--font-weight: 650;
+	--text-title-3: 1.0625rem;
+	--text-title-3--line-height: 1.375rem;
+	--text-title-3--letter-spacing: -0.006em;
+	--text-title-3--font-weight: 650;
+	--text-headline: 0.9375rem;
+	--text-headline--line-height: 1.25rem;
+	--text-headline--font-weight: 650;
+	--text-body: 0.875rem;
+	--text-body--line-height: 1.25rem;
+	--text-callout: 0.8125rem;
+	--text-callout--line-height: 1.125rem;
+	--text-caption: 0.75rem;
+	--text-caption--line-height: 1rem;
+	--text-micro: 0.6875rem;
+	--text-micro--line-height: 0.875rem;
+
+	--font-weight-normal: 450;
+	--font-weight-medium: 550;
+	--font-weight-semibold: 650;
+
+	--radius-control: 0.625rem;
+	--radius-card: 0.875rem;
+	--radius-panel: 1.125rem;
+	--radius-widget: 1.375rem;
+	--radius-sheet: 1.75rem;
+	--radius-floor: 0.25rem;
+}
+
+:root {
+	--font-features-body: normal;
+	--font-features-ident: 'ss02', 'zero', 'tnum';
+	--font-features-caps: 'case';
+	--font-features-figures: 'tnum';
+	--font-features-fractions: 'frac';
+	--font-rond-sharp: 0;
+	--font-rond-friendly: 50;
+	--font-rond-round: 100;
+	--rond-body: 50;
+	--rond-heading: 70;
+	--rond-control: 85;
+	--rond-press: 100;
+	--rond-selected: 100;
+	--rond-hero: 100;
+	--rond-data: 30;
+	--rond-caps: 40;
+	--rond-ident: 10;
+	--font-opsz-display: 32;
+	--font-wave-stride: 40ms;
+}
+
+:root.dark {
+	--weight-regular: 430;
+	--weight-medium: 530;
+	--weight-semibold: 630;
+	--weight-display: 780;
+	--font-weight-normal: 430;
+	--font-weight-medium: 530;
+	--font-weight-semibold: 630;
+}
+
+@theme inline {
+	--color-fg: var(--text-default);
+	--color-muted: var(--text-muted);
+	--color-faint: var(--text-faint);
+	--color-app: var(--bg-app);
+	--color-sheet: var(--bg-sheet);
+	--color-surface: var(--bg-surface);
+	--color-raised: var(--bg-raised);
+	--color-sunken: var(--bg-sunken);
+	--color-hover: var(--bg-hover);
+	--color-active: var(--bg-active);
+	--color-edge: var(--border-default);
+	--color-edge-strong: var(--border-strong);
+	--color-accent: var(--accent);
+	--color-accent-soft: var(--accent-subtle);
+	--color-on-accent: var(--text-on-accent);
+	--color-link: var(--text-link);
+	--color-success: var(--status-success);
+	--color-success-soft: var(--status-success-bg);
+	--color-warning: var(--status-warning);
+	--color-warning-soft: var(--status-warning-bg);
+	--color-error: var(--status-error);
+	--color-error-soft: var(--status-error-bg);
+	--color-info: var(--status-info);
+	--color-info-soft: var(--status-info-bg);
+}
+
+.status--success {
+	color: var(--status-success);
+}
+
+.status--warning {
+	color: var(--status-warning);
+}
+
+.status--error {
+	color: var(--status-error);
+}
+
+.status--info {
+	color: var(--status-info);
+}
+
+.status--neutral {
+	color: var(--status-neutral);
+}
+
+.status--progress {
+	color: var(--status-progress);
+}
+
+/* Keyframe animation is opt-out by default below `full`, rather than a list of
+   class names that has to be kept in sync as the UI is rebuilt. Anything that
+   genuinely has to keep moving (progress indicators) opts back in below. */
+html.motion-reduce *,
+html.motion-reduce *::before,
+html.motion-reduce *::after {
+	animation-duration: 0.01ms !important;
+	animation-delay: 0ms !important;
+	animation-iteration-count: 1 !important;
+}
+
+html.motion-reduce {
+	--skullet-animation: none;
+}
+
+html.motion-off *,
+html.motion-off *::before,
+html.motion-off *::after {
+	transition-duration: 0.01ms !important;
+	transition-delay: 0ms !important;
+}
+
+/* movingicons wrappers (`<div role="img" aria-label>`) animate off their own
+   mouseenter, and the animated pose is a static transform: killing the
+   transition above only makes the icon snap into it instead of easing. Below
+   `full` the icon must never enter that state at all, so drop it out of hit
+   testing: the hover still lands on the button around it, which is what the
+   colour change reads from. Prop-driven `animate` is gated in JS by
+   `iconAnimation()`. */
+html.motion-reduce [role='img'][aria-label] {
+	pointer-events: none;
+}
+
+/* Blobatar's idle loop is decoration, and the rule above only reaches half of
+   it: the breathe, bob, blink and glance are keyframes and are already clamped,
+   but the hover lift is a transform and the expression morph is a transition,
+   and neither is an animation. Below `full` a blobatar holds still and adopts
+   its pose instantly - which is what the library itself does under
+   `prefers-reduced-motion`. The pose is not dropped, only the travel to it: an
+   expression carries state, and state arrives rather than animates. */
+html.motion-reduce .mo-root,
+html.motion-reduce .mo-root:hover {
+	--mo-amp: 0;
+	transform: none;
+	transition: none;
+}
+
+/* Progress indicators keep running at every tier: a frozen spinner reads as a
+   hung app, which is worse than the motion it saves. */
+html.motion-reduce .animate-spin,
+html.motion-reduce .spin,
+html.motion-reduce [data-motion='progress'] {
+	animation-duration: 1s !important;
+	animation-iteration-count: infinite !important;
+}
+
+html.motion-reduce .db-status-restarting::before,
+html.motion-reduce .job-ring-spinner {
+	animation-duration: 0.9s !important;
+	animation-iteration-count: infinite !important;
+}
+
+html.motion-reduce .lds-ellipsis div {
+	animation-duration: 0.6s !important;
+	animation-iteration-count: infinite !important;
+}
+
+@supports (corner-shape: superellipse(1.4)) {
+	:root {
+		--corner: superellipse(1.4);
+		--corner-scale: 1.25;
+	}
+}
+
+html[data-overlay] main *,
+html[data-overlay] main *::before,
+html[data-overlay] main *::after {
+	animation-play-state: paused !important;
+}

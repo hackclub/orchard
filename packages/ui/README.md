@@ -89,7 +89,7 @@ applyTheme(document.documentElement, { accent: { hue: 250 }, radiusScale: 1.25 }
 applyTheme(document.documentElement, null, 'light');
 ```
 
-To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.ts`, the one place both the stylesheet and the frontend's runtime theme read from, and run `pnpm --filter @orchardlabs/ui gen:tokens`, which rewrites `scales.css` and `springs.css`.
+To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.ts` and run `pnpm --filter @orchardlabs/ui gen:tokens`, which rewrites `scales.css` and `springs.css`. Orchard's own frontend keeps its values in `apps/frontend/src/lib/design` and `apps/frontend/src/lib/theme`.
 
 ## Checks
 

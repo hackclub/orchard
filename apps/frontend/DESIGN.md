@@ -102,9 +102,9 @@ These make a screen read as generic. The rule for each:
 - **Motion is interruptible and staged.** Shape first, content after. Closes settle
   flat (no bounce). Nothing teleports: if a thing leaves a list, the gap closes with it.
 
-## Tokens (`packages/ui/src/tokens/`)
+## Tokens (`src/lib/design/`)
 
-- `scales.css` is generated (`pnpm --filter @orchardlabs/ui gen:tokens`) from the theme engine: `--neutral-*`,
+- `scales.css` is generated (`pnpm gen:design`) from the theme engine: `--neutral-*`,
   `--accent-*`, `--red-*`, `--amber-*`, `--green-*`, `--blue-*`, steps 1 to 10, plus
   `-contrast` (text on step 7). The theme store repaints them live.
 - The neutral scale is built from the composed palette (wheel plus pinned colours), the
@@ -572,10 +572,10 @@ pod, email, path, client address) truncates or wraps on purpose; nothing grows i
 
 ## Motion
 
-One curve table, `CURVES` in `packages/ui/src/tokens/springs.ts`. Each curve is a **response** (seconds, the
+One curve table, `CURVES` in `src/lib/design/springs.ts`. Each curve is a **response** (seconds, the
 spring's period) and a **damping ratio** (1 = no overshoot, lower = more bounce), mirrored as CSS
-tokens in `packages/ui/src/tokens/springs.css` (`--spring-{name}`, `--spring-{name}-duration`,
-`--fade-in/out/long`, `--curve-out/in`) by `pnpm --filter @orchardlabs/ui gen:tokens`. Never write stiffness, damping, mass,
+tokens in `src/lib/design/springs.css` (`--spring-{name}`, `--spring-{name}-duration`,
+`--fade-in/out/long`, `--curve-out/in`) by `pnpm gen:design`. Never write stiffness, damping, mass,
 cubic-bezier or raw durations for interaction motion in a component. Name a curve. The motion
 utilities and their pitfalls are in `AGENTS.md`.
 
