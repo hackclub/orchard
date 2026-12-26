@@ -2,16 +2,8 @@
 	import { browser } from '$app/environment';
 	import { onDestroy, onMount, untrack, type Snippet } from 'svelte';
 	import { ChevronLeft, ChevronRight, KeyRound, Lock, Mail, Check, Sprout } from 'lucide-svelte';
-	import {
-		Alert,
-		Button,
-		CodeInput,
-		Divider,
-		Field,
-		Input,
-		Skeleton,
-		ToneTile
-	} from '$lib/components/ui';
+	import { Alert, Button, Field, Input, Skeleton } from '@orchardlabs/ui';
+	import { CodeInput, Divider, ToneTile } from '$lib/components/ui';
 	import List from '$lib/components/ui/List.svelte';
 	import ListRow from '$lib/components/ui/ListRow.svelte';
 	import Turnstile from '$lib/components/Turnstile.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Field, Input, Spinner } from '$lib/components/ui';
+	import { Button, Field, Input, Spinner } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';

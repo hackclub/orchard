@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { telemetry } from '$lib/stores';
 	import { presence } from '$lib/utils/transitions';

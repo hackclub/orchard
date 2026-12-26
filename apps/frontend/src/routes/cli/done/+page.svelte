@@ -24,10 +24,7 @@
 	<title>{ok ? 'Signed in' : 'Sign-in failed'} · Orchard CLI</title>
 </svelte:head>
 
-<div
-	class="flex min-h-screen items-center justify-center"
-	style="background-color: var(--center-channel-bg);"
->
+<div class="flex min-h-screen items-center justify-center" style="background-color: var(--bg-app);">
 	<div class="text-center" style="max-width: 26rem; padding: 0 1.5rem;">
 		<img src="/logo/logoiconcolor.svg" alt="Orchard" class="mx-auto mb-6 h-12 w-12" />
 		{#if ok}
@@ -35,9 +32,9 @@
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 				style="background-color: var(--control-bg);"
 			>
-				<CheckCircle2 class="h-6 w-6" style="color: var(--online-indicator, #22c55e);" />
+				<CheckCircle2 class="h-6 w-6" style="color: var(--online-indicator);" />
 			</div>
-			<h1 class="mb-2 text-xl font-semibold" style="color: var(--center-channel-color);">
+			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 				You're signed in
 			</h1>
 		{:else}
@@ -46,9 +43,7 @@
 			>
 				<AlertCircle class="h-6 w-6 text-red-600 dark:text-red-400" />
 			</div>
-			<h1 class="mb-2 text-xl font-semibold" style="color: var(--center-channel-color);">
-				Sign-in failed
-			</h1>
+			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">Sign-in failed</h1>
 		{/if}
 		<p class="mb-4" style="color: var(--surface-muted);">{message}</p>
 	</div>

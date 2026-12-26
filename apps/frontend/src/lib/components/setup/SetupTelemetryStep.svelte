@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
 	import { telemetry, toasts } from '$lib/stores';
 	import {
 		TELEMETRY_PITCH,

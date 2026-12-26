@@ -2,7 +2,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { apiBase, apiFetch } from '$lib/stores';
-	import { Button } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
 	import { rememberReturnTo } from '$lib/utils/url-secrets';
 	import ProviderIcon, { hasProviderMark } from './ProviderIcon.svelte';
 	import type { LoginProvider } from './types';

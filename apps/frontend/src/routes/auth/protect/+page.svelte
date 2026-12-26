@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { Loader2, Lock, ShieldX } from 'lucide-svelte';
-	import { Button, Input } from '$lib/components/ui';
+	import { Button, Input } from '@orchardlabs/ui';
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import ConsentSignIn from '$lib/components/login/ConsentSignIn.svelte';
 	import { motionStagger } from '$lib/utils/motion.svelte';
@@ -238,7 +238,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 1.5rem;
-		background: var(--center-channel-bg);
+		background: var(--bg-app);
 	}
 
 	.protect-stack {
@@ -263,7 +263,7 @@
 		border-radius: var(--radius-lg);
 		background: var(--surface-bg);
 		border: 1px solid var(--surface-border);
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin-bottom: 1.25rem;
 	}
 
@@ -277,7 +277,7 @@
 		font-size: var(--text-title-3);
 		font-weight: 600;
 		letter-spacing: -0.011em;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0 0 0.5rem;
 		line-height: 1.3;
 	}
@@ -290,7 +290,7 @@
 	}
 
 	.protect-host {
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 		font-size: var(--text-footnote);

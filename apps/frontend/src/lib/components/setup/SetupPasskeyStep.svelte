@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Button, Field, SecretInput } from '$lib/components/ui';
+	import { Button, Field } from '@orchardlabs/ui';
+	import { SecretInput } from '$lib/components/ui';
 	import { toasts, user } from '$lib/stores';
 	import { setOwnPassword } from '$lib/utils/set-password';
 	import { StepUpError } from '$lib/utils/step-up';

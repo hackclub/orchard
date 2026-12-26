@@ -4,7 +4,7 @@
 	import { page } from '$app/stores';
 	import { Github, Loader2, ExternalLink, Lock } from 'lucide-svelte';
 	import { isSignedIn, isSuperAdmin, apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Field, Input, SectionCard } from '$lib/components/ui';
+	import { Alert, Button, Card, Field, Input } from '@orchardlabs/ui';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 
 	interface Status {
@@ -103,14 +103,15 @@
 			<Loader2 size={20} class="animate-spin" />
 		</div>
 	{:else if !$isSuperAdmin}
-		<SectionCard title="Connect GitHub">
+		<Card size="md" title="Connect GitHub">
 			<Alert tone="info" title="Superadmin only">
 				Ask a superadmin to connect this instance to GitHub.
 			</Alert>
-		</SectionCard>
+		</Card>
 	{:else}
 		<div {@attach motionStagger({ index: 0 })}>
-			<SectionCard
+			<Card
+				size="md"
 				title="Connect GitHub"
 				description="Orchard deploys from GitHub through its own GitHub App. Create it here."
 			>
@@ -166,7 +167,7 @@
 						</div>
 					</div>
 				{/if}
-			</SectionCard>
+			</Card>
 		</div>
 	{/if}
 </div>

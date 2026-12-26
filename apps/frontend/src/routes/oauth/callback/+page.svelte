@@ -43,10 +43,7 @@
 	});
 </script>
 
-<div
-	class="flex min-h-screen items-center justify-center"
-	style="background-color: var(--center-channel-bg);"
->
+<div class="flex min-h-screen items-center justify-center" style="background-color: var(--bg-app);">
 	<div class="text-center">
 		<img src="/logo/logoiconcolor.svg" alt="Orchard" class="mx-auto mb-6 h-12 w-12" />
 		{#if isPrivateBeta}
@@ -56,7 +53,7 @@
 			>
 				<Lock class="h-6 w-6" style="color: var(--surface-muted);" />
 			</div>
-			<h1 class="mb-2 text-xl font-semibold" style="color: var(--center-channel-color);">
+			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
 				{signupsDisabled ? 'Sign-ups closed' : 'Invitation required'}
 			</h1>
 			<p class="mb-4" style="color: var(--surface-muted);">
@@ -71,9 +68,7 @@
 			>
 				<AlertCircle class="h-6 w-6 text-red-600 dark:text-red-400" />
 			</div>
-			<h1 class="mb-2 text-xl font-semibold" style="color: var(--center-channel-color);">
-				Sign-in failed
-			</h1>
+			<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">Sign-in failed</h1>
 			<p class="mb-4" style="color: var(--surface-muted);">{error}</p>
 			<a href="/" class="btn btn-primary"> Back to sign in </a>
 		{:else}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { List, ListRow, SectionCard, Skeleton, StatusDot } from '$lib/components/ui';
-	import { statusMeta } from '$lib/components/ui/status';
+	import { Card, Skeleton, StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { List, ListRow } from '$lib/components/ui';
 	import { instanceChecklist, instanceChecklistOutstanding } from '$lib/stores';
 
 	let loading = $state(true);
@@ -27,7 +27,8 @@
 {#if loading}
 	<Skeleton class="h-44 w-full" />
 {:else if total > 0}
-	<SectionCard
+	<Card
+		size="md"
 		title={heading}
 		description={left === 0 ? undefined : 'These are optional. Each one turns on a feature.'}
 	>
@@ -45,5 +46,5 @@
 				</ListRow>
 			{/each}
 		</List>
-	</SectionCard>
+	</Card>
 {/if}
