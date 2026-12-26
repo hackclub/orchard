@@ -29,7 +29,10 @@ export function parseRules(css: string): Rule[] {
         if (depth === 0) {
           const inner = body.slice(start, i);
           if (head.startsWith('@media') || head.startsWith('@supports')) walk(inner);
-          else if (!head.startsWith('@')) rules.push({ selector: head, decls: parseDecls(inner) });
+          else if (!head.startsWith('@')) {
+            const decls = parseDecls(inner);
+            for (const selector of head.split(/,\s*(?![^()]*\))/)) rules.push({ selector, decls });
+          }
           start = i + 1;
         }
       }

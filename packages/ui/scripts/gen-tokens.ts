@@ -51,6 +51,7 @@ const { values } = parseArgs({
     out: { type: 'string' },
     'accent-hue': { type: 'string' },
     'accent-vividness': { type: 'string' },
+    tint: { type: 'string' },
     'radius-scale': { type: 'string' },
     'font-sans': { type: 'string' },
     'font-mono': { type: 'string' }
@@ -61,6 +62,7 @@ if (values.out) {
   const num = (v?: string) => (v === undefined ? undefined : Number(v));
   const theme = resolveTheme({
     accent: { hue: num(values['accent-hue']), vividness: num(values['accent-vividness']) },
+    tint: num(values.tint),
     radiusScale: num(values['radius-scale']),
     fonts: { sans: values['font-sans'], mono: values['font-mono'] }
   });

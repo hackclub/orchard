@@ -256,6 +256,28 @@ describe('theme contract', () => {
     }
   });
 
+  it('drains the accent from the neutrals at tint 0 and leaves the accent alone', () => {
+    const grey = (hex: string) =>
+      Math.max(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))) -
+      Math.min(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+    for (const scheme of SCHEMES) {
+      const plain: UiThemeOverrides = { tint: 0 };
+      expect(grey(color('--bg-app', scheme))).toBeGreaterThan(1);
+      for (const name of ['--bg-app', '--bg-surface', '--bg-raised', '--border-default']) {
+        expect(grey(color(name, scheme, plain)), `${name} (${scheme})`).toBeLessThanOrEqual(1);
+      }
+      expect(color('--accent', scheme, plain)).toBe(color('--accent', scheme));
+      for (const fg of ['--text-default', '--text-muted', '--text-faint']) {
+        for (const bg of ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken']) {
+          expect(
+            contrastOver(color(fg, scheme, plain), color(bg, scheme, plain)),
+            `${fg} on ${bg} (${scheme})`
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
   it('emits radius scale and fonts with the accent in the generated css', () => {
     const css = themeCss(resolveTheme({ radiusScale: 1.5, fonts: { sans: 'Inter, sans-serif' } }));
     expect(css).toContain('--radius-scale: 1.5;');

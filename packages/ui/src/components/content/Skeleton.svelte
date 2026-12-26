@@ -14,6 +14,7 @@
   style:width
   style:height
   style:border-radius={rounded}
+  data-allow-clip
   aria-hidden="true"
 ></div>
 
