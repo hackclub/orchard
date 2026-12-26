@@ -21,6 +21,7 @@
     "./tokens": "./src/tokens/theme.ts",
     "./tokens/*": "./src/tokens/*.ts",
     "./contracts": "./src/contracts.ts",
+    "./components/content/status": "./src/components/content/status.ts",
     "./components/*": "./src/components/*",
     "./fonts/*": "./src/tokens/fonts/*"
   },
@@ -29,6 +30,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "lucide-svelte": "^0.510.0",
     "melt": "^0.42.0"
   },
   "peerDependencies": {

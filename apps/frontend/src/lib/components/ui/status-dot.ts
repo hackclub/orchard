@@ -1,1 +1,1 @@
-export type DotStep = 'done' | 'active' | 'failed' | 'pending';
+export type { DotStep } from '@orchardlabs/ui/contracts';

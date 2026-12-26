@@ -7,7 +7,7 @@ export default defineConfig({
       name: 'svelte-server',
       transform(code, id) {
         if (!id.endsWith('.svelte')) return;
-        return compile(code, { filename: id, generate: 'server' }).js;
+        return compile(code, { filename: id, generate: 'server', css: 'external' }).js;
       }
     },
     {
@@ -18,5 +18,6 @@ export default defineConfig({
         return compileModule(code, { filename: id, generate: 'server' }).js;
       }
     }
-  ]
+  ],
+  test: { server: { deps: { inline: ['lucide-svelte'] } } }
 });

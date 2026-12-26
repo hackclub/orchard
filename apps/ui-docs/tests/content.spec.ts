@@ -1,0 +1,240 @@
+import { expect, test } from '@playwright/test';
+import { expectAllFocusable, expectNoOverflow, gotoDocs } from '../e2e/helpers';
+
+const PAGES = [
+  ['alert', 'Alert'],
+  ['avatar', 'Avatar'],
+  ['badge', 'Badge'],
+  ['card', 'Card'],
+  ['empty-state', 'Empty state'],
+  ['metric', 'Metric'],
+  ['progress', 'Progress'],
+  ['skeleton', 'Skeleton'],
+  ['spinner', 'Spinner'],
+  ['status-badge', 'Status badge'],
+  ['status-dot', 'Status dot']
+] as const;
+
+const route = (name: string) => `/components/content/${name}`;
+
+test.describe('content components', () => {
+  for (const [name, title] of PAGES) {
+    test(`${name} fits the window and is reachable by keyboard`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await gotoDocs(page, route(name));
+      await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+      await expectNoOverflow(page);
+      await expectAllFocusable(page, page.getByRole('main'));
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('interactive cards take focus, press and keep inner links separate', async ({ page }) => {
+    await gotoDocs(page, route('card'));
+    const cards = page.getByTestId('interactive-cards');
+    await expectAllFocusable(page, cards);
+
+    const button = cards.getByRole('button', { name: /Button card/ });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toContainText('Pressed 1 time');
+
+    await cards.getByRole('link', { name: 'Progress' }).click();
+    await expect(page).toHaveURL(/\/content\/progress$/);
+    await page.goBack();
+    await cards
+      .getByText('The header link stays separate')
+      .click({ force: true, position: { x: 8, y: 8 } });
+    await expect(page).toHaveURL(/\/content\/metric$/);
+    await page.goBack();
+    await cards.getByRole('link', { name: 'Alert' }).click();
+    await expect(page).toHaveURL(/\/content\/alert$/);
+  });
+
+  test('tiles in a row share their edges', async ({ page }) => {
+    for (const name of ['avatar', 'badge', 'metric', 'skeleton']) {
+      await gotoDocs(page, route(name));
+      const uneven = await page.getByRole('main').evaluate((main) => {
+        const rows = new Map<number, Set<number>>();
+        for (const figure of main.querySelectorAll('figure')) {
+          const top = Math.round(figure.getBoundingClientRect().top);
+          const caption = figure.querySelector('figcaption')!.getBoundingClientRect().top;
+          rows.set(top, (rows.get(top) ?? new Set()).add(Math.round(caption)));
+        }
+        return [...rows.values()].filter((captions) => captions.size > 1).length;
+      });
+      expect(uneven, name).toBe(0);
+    }
+  });
+
+  test('status dot turns only while something runs', async ({ page }) => {
+    await gotoDocs(page, route('status-dot'));
+    const row = page.locator('figure', { hasText: 'starting and finishing' });
+    await expect(row.locator('svg')).toHaveCount(0);
+    await row.getByRole('button', { name: 'Start' }).click();
+    await expect(row.locator('.dot--live')).toHaveCount(1);
+    await row.getByRole('button', { name: 'Finish' }).click();
+    await expect(row.locator('svg')).toHaveCount(0);
+  });
+
+  test('status dot stays still with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoDocs(page, route('status-dot'));
+    const names = await page
+      .locator('.orbit')
+      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).animationName));
+    expect(names.length).toBeGreaterThan(0);
+    expect(new Set(names)).toEqual(new Set(['none']));
+  });
+
+  test('full motion overrides the system, but not a reduced choice', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoDocs(page, route('status-dot'));
+    const orbit = page.locator('.orbit').first();
+    const root = page.locator('html');
+    await expect(orbit).toHaveCSS('animation-name', 'none');
+    await root.evaluate((html) => html.classList.add('motion-full'));
+    await expect(orbit).not.toHaveCSS('animation-name', 'none');
+    await expect(orbit).toHaveCSS('animation-duration', '0.95s');
+    await expect(orbit).toHaveCSS('animation-iteration-count', 'infinite');
+    await root.evaluate((html) => html.classList.add('motion-reduce'));
+    await expect(orbit).toHaveCSS('animation-iteration-count', '1');
+  });
+
+  test('delayed progress waits with reduced motion', async ({ page }) => {
+    await gotoDocs(page, route('progress'));
+    const tile = page.locator('figure', { hasText: 'delay, 1 second' });
+    const waited = await tile.evaluate(async (figure) => {
+      document.documentElement.classList.add('motion-reduce');
+      const started = performance.now();
+      figure.querySelector('button')!.click();
+      while (performance.now() - started < 5000) {
+        await new Promise(requestAnimationFrame);
+        const bar = figure.querySelector('.progress');
+        if (bar && getComputedStyle(bar).visibility === 'visible') {
+          return performance.now() - started;
+        }
+      }
+      return Infinity;
+    });
+    expect(waited).toBeGreaterThan(900);
+    expect(waited).toBeLessThan(5000);
+  });
+
+  test('avatar replaces an image that fails with initials', async ({ page }) => {
+    await gotoDocs(page, route('avatar'));
+    const failed = page.locator('figure', { hasText: 'image that fails' });
+    await expect(failed.getByRole('img', { name: 'Grace Hopper' })).toHaveText('GH');
+  });
+
+  test('avatar without a size is 32 pixels', async ({ page }) => {
+    await gotoDocs(page, route('avatar'));
+    for (const label of ['image, default size', 'initials, default size']) {
+      const box = await page
+        .locator('figure', { hasText: label })
+        .locator('.ui-avatar')
+        .boundingBox();
+      expect([box?.width, box?.height], label).toEqual([32, 32]);
+    }
+  });
+
+  test('avatar without a size takes the size its page gives it', async ({ page }) => {
+    await gotoDocs(page, route('avatar'));
+    await page.addStyleTag({
+      content: `
+        .sizes-child > * { width: 56px; height: 56px; }
+        @layer utilities { .sizes-itself { width: 48px; height: 48px; } }
+      `
+    });
+    for (const label of ['image, default size', 'initials, default size']) {
+      const avatar = page.locator('figure', { hasText: label }).locator('.ui-avatar');
+      await avatar.evaluate((node) => node.classList.add('sizes-itself'));
+      const own = await avatar.boundingBox();
+      expect([own?.width, own?.height], `${label}, own class`).toEqual([48, 48]);
+      await avatar.evaluate((node) => node.parentElement?.classList.add('sizes-child'));
+      const parent = await avatar.boundingBox();
+      expect([parent?.width, parent?.height], `${label}, parent`).toEqual([56, 56]);
+    }
+  });
+
+  test('metric values and prop tables stay whole at every width', async ({ page }) => {
+    await gotoDocs(page, route('metric'));
+    for (const width of [320, 375, 640, 768, 800, 1024, 1100, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const broken = await page.getByRole('main').evaluate((main) => {
+        const lines = (node: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+        };
+        const table = main.querySelector('[aria-label="Props table"]')!;
+        return [
+          ...[...main.querySelectorAll('.value:not(:has(.roll)), .unit')]
+            .filter((node) => lines(node) > 1)
+            .map((node) => node.textContent),
+          ...(table.scrollWidth > table.clientWidth ? ['props table'] : [])
+        ];
+      });
+      expect(broken, `${width}px`).toEqual([]);
+    }
+  });
+
+  test('filled link card without a header scrolls and opens', async ({ page }) => {
+    await gotoDocs(page, route('card'));
+    const card = page
+      .getByTestId('interactive-cards')
+      .locator('section', { has: page.getByRole('link', { name: /Skeleton/ }) });
+    await card.scrollIntoViewIfNeeded();
+    await card.hover();
+    await page.mouse.wheel(0, 60);
+    await expect.poll(() => card.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+    const box = (await card.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12);
+    await expect(page).toHaveURL(/\/content\/skeleton$/);
+  });
+
+  test('long alert message can be shown in full', async ({ page }) => {
+    await gotoDocs(page, route('alert'));
+    const message = page.locator('#long-message');
+    const hidden = () => message.evaluate((node) => node.scrollHeight - node.clientHeight);
+    expect(await hidden()).toBeGreaterThan(4);
+    await page.getByRole('button', { name: 'Show all' }).click();
+    await expect(page.getByRole('button', { name: 'Show less' })).toBeVisible();
+    expect(await hidden()).toBeLessThanOrEqual(1);
+  });
+
+  test('alert can be dismissed', async ({ page }) => {
+    await gotoDocs(page, route('alert'));
+    await page.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.getByText('Import finished')).toBeHidden();
+    await page.getByRole('button', { name: 'Show the alert again' }).click();
+    await expect(page.getByText('Import finished')).toBeVisible();
+  });
+
+  test('solid status text is readable on every fill', async ({ page }) => {
+    await gotoDocs(page, route('status-badge'));
+    const low = await page.locator('.sb--solid').evaluateAll((nodes) => {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
+      const luminance = (value: string) => {
+        context.fillStyle = value;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((part) => {
+          const channel = part / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return nodes.flatMap((node) => {
+        const style = getComputedStyle(node);
+        const [dark, light] = [luminance(style.backgroundColor), luminance(style.color)].sort(
+          (a, b) => a - b
+        );
+        const ratio = (light + 0.05) / (dark + 0.05);
+        return ratio < 4.3 ? [`${node.textContent?.trim()}: ${ratio.toFixed(2)}`] : [];
+      });
+    });
+    expect(low).toEqual([]);
+  });
+});
