@@ -1,9 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectAllFocusable, expectNoOverflow, gotoDocs } from '../e2e/helpers';
 
 const pages = [
   ['button', 'Button'],
-  ['icon-button', 'Icon Button'],
+  ['icon-button', 'Icon button'],
   ['input', 'Input'],
   ['textarea', 'Textarea'],
   ['select', 'Select'],
@@ -11,8 +11,8 @@ const pages = [
   ['switch', 'Switch'],
   ['radio', 'Radio'],
   ['field', 'Field'],
-  ['segmented-control', 'Segmented Control'],
-  ['toggle-row', 'Toggle Row'],
+  ['segmented-control', 'Segmented control'],
+  ['toggle-row', 'Toggle row'],
   ['kbd', 'Kbd']
 ] as const;
 
@@ -281,4 +281,43 @@ test('Checkbox and Radio outlines stand out from their background', async ({ pag
   expect(await contrast('main input[type=checkbox]:not(:checked)')).toBeGreaterThanOrEqual(3);
   await gotoDocs(page, '/components/forms/radio');
   expect(await contrast('main input[type=radio]:not(:checked)')).toBeGreaterThanOrEqual(3);
+});
+
+const showsAllOrScrolls = (area: Locator) =>
+  area.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const cap =
+      parseFloat(style.lineHeight) * 12 +
+      parseFloat(style.paddingTop) +
+      parseFloat(style.paddingBottom);
+    const capped = style.overflowY === 'auto' && Math.abs(el.clientHeight - cap) <= 1;
+    return capped || el.scrollHeight - el.clientHeight <= 1;
+  });
+
+for (const lines of [6, 20]) {
+  test(`Textarea grows to ${lines} lines set while it was hidden`, async ({ page }) => {
+    await gotoDocs(page, '/components/forms/textarea');
+    const example = page.locator('figure', { hasText: 'Grows with its text' });
+    const area = example.locator('textarea');
+    await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
+    await example.evaluate((el) => (el.style.display = 'none'));
+    await area.evaluate((el: HTMLTextAreaElement, count) => {
+      el.value = Array.from({ length: count }, (_, i) => `Line ${i + 1}`).join('\n');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, lines);
+    await example.evaluate((el) => (el.style.display = ''));
+    await expect(area).toBeVisible();
+    await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
+  });
+}
+
+test('Textarea grows when a narrower window wraps its text', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoDocs(page, '/components/forms/textarea');
+  const area = state(page, 'Grows with its text').locator('textarea');
+  await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
+  const width = await area.evaluate((el) => el.clientWidth);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect.poll(() => area.evaluate((el) => el.clientWidth)).toBeLessThan(width);
+  await expect.poll(() => showsAllOrScrolls(area)).toBe(true);
 });

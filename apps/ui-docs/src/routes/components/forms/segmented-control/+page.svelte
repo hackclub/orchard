@@ -86,7 +86,7 @@
 </script>
 
 <ComponentDoc
-  title="Segmented Control"
+  title="Segmented control"
   description="Switches between two to five short views."
   {usage}
   {props}

@@ -24,7 +24,7 @@
   ];
 </script>
 
-<ComponentDoc title="Toggle Row" description="A setting with its switch." {usage} {props}>
+<ComponentDoc title="Toggle row" description="A setting with its switch." {usage} {props}>
   <div class="grid gap-4 lg:grid-cols-2">
     <State label="On">
       <ToggleRow

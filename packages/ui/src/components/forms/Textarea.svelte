@@ -46,6 +46,13 @@
     void value;
     fit();
   });
+
+  $effect(() => {
+    if (!el || !autoGrow) return;
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(el);
+    return () => sizes.disconnect();
+  });
 </script>
 
 {#snippet control(tipId?: string)}

@@ -71,7 +71,7 @@
 </script>
 
 <ComponentDoc
-  title="Icon Button"
+  title="Icon button"
   description="An action shown as an icon, named by its tooltip."
   {usage}
   {props}
