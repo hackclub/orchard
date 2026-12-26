@@ -38,7 +38,6 @@ WORKDIR /app
 
 # Copy only package files first for better layer caching
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
-COPY patches ./patches
 COPY apps/server/package.json ./apps/server/
 
 # Use BuildKit cache mount for pnpm store to speed up rebuilds
@@ -54,7 +53,6 @@ COPY --from=deps /app/apps/server/node_modules ./apps/server/node_modules
 # Copy source files
 COPY apps/server ./apps/server
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
-COPY patches ./patches
 
 WORKDIR /app/apps/server
 RUN pnpm prisma:generate
@@ -70,7 +68,6 @@ ENV no_proxy=localhost,127.0.0.1
 ENV CHECKPOINT_DISABLE=1
 
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
-COPY patches ./patches
 COPY --from=builder /app/apps/server/package.json ./apps/server/package.json
 COPY --from=builder /app/apps/server/dist ./apps/server/dist
 COPY --from=builder /app/apps/server/prisma ./apps/server/prisma

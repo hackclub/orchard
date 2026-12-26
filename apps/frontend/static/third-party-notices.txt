@@ -1413,9 +1413,9 @@ Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/sp
 The rest of OFL.txt is word for word the text printed under Atkinson Hyperlegible Next.
 
 ================================================================================
-svelte 5.57.1
+svelte 5.57.0
 Project: https://github.com/sveltejs/svelte
-Source for this version: https://registry.npmjs.org/svelte/-/svelte-5.57.1.tgz
+Source for this version: https://registry.npmjs.org/svelte/-/svelte-5.57.0.tgz
 License: MIT
 
 Copyright (c) 2016-2025 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
