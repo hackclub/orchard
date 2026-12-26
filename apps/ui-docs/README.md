@@ -47,7 +47,7 @@ The shell, home, search and page layout specs are in `e2e/`, each component grou
 
 Take `warmPage` rather than `page`: it is kept between tests, with storage, permissions and size put back, and is much faster. It starts each test at that test's `viewport`. Take `page` for a test that installs a clock, routes requests, adds init scripts or emulates media, since those would outlive it, and for one whose `test.use` sets other context options such as `hasTouch`, `isMobile` or `colorScheme`, since `warmPage` cannot apply them.
 
-The specs in `tests/` for component groups check the refined look with `test.use({ refined: true })`. Without it a test sees Orchard's look.
+The specs in `tests/` check the refined look with `test.use({ refined: true })`. Without it a test sees Orchard's look.
 
 Helpers:
 
