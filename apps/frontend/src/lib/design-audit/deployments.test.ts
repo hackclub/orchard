@@ -75,15 +75,32 @@ const KEPT_RAW: Kept = {
 };
 
 const KEPT: Record<string, Kept> = {
-	hexColors: {},
+	hexColors: {
+		'deployments/[id]/deployment-page.css': {
+			count: 7,
+			reason:
+				'the live deploy green (#22c55e, #15803d), which no library token matches, and a mixed white border that --on-solid renders one shade off'
+		}
+	},
 	legacyTokens: {
 		'BuildProgressModal.svelte': {
 			count: 4,
 			reason: '--surface-muted has its own value in high contrast that no library token matches'
+		},
+		'deployments/[id]/deployment-page.css': {
+			count: 107,
+			reason:
+				'surface, control, accent, presence, warning and error tokens that each differ from every library token in at least one theme'
 		}
 	},
 	legacyClasses: {},
-	statusTextFills: {},
+	statusTextFills: {
+		'deployments/[id]/deployment-page.css': {
+			count: 4,
+			reason:
+				'solid fills of the usage meters, the terminal bell dot and a hovered delete button, which carry no status text'
+		}
+	},
 	rawControls: KEPT_RAW
 };
 
@@ -97,11 +114,18 @@ const RENAMED = [
 	'UnderlineTabs'
 ];
 const FROM_APP = new Set(['Avatar']);
-const SAME_VALUE = /var\(--(?:center-channel-color|center-channel-bg|control-text)\b/g;
+const SAME_VALUE =
+	/var\(--(?:center-channel-color|center-channel-bg|control-text)\b|:\s*#fff(?:fff)?\b/gi;
 
 const short = (file: string) => file.replace(`${COMPONENTS}/`, '').replace(`${ORG}/`, '');
 const read = (file: string) => readFileSync(join(REPO_ROOT, file), 'utf8');
-const scanned = scanPaths(OWNED);
+const styles = OWNED.flatMap((path) =>
+	globSync('**/*.css', { cwd: join(REPO_ROOT, path) }).map((file) => `${path}/${file}`)
+);
+const scanned = {
+	...scanPaths(OWNED),
+	...Object.fromEntries(styles.map((file) => [file, scanSource(read(file), file)]))
+};
 
 for (const key of COUNT_KEYS) {
 	test(`the deployment screens have no ${key} beyond the listed ones`, () => {
@@ -152,7 +176,7 @@ test('the status helpers come from the library', () => {
 });
 
 test('the page styles use library tokens wherever one has the same value in every theme', () => {
-	assert.deepEqual(read(PAGE_CSS).match(SAME_VALUE) ?? [], []);
+	for (const file of styles) assert.deepEqual(read(file).match(SAME_VALUE) ?? [], [], file);
 });
 
 test('every listed exception says why it stays', () => {
@@ -163,6 +187,7 @@ test('every listed exception says why it stays', () => {
 
 test('the scan covers every deployment screen and still catches old markup', () => {
 	assert.ok(Object.keys(scanned).length > 60);
+	assert.ok(styles.includes(PAGE_CSS));
 	const old = `<button class="btn btn-primary">Deploy</button>
 <style>
 	.a { color: var(--surface-muted); border-color: #ff0000; background: var(--status-error); }

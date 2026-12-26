@@ -3,7 +3,7 @@
     { "name": "overview", "path": "/ysws/deployments/d0bca65b-72a9-4e08-801e-95eb749a777f" },
     {
       "name": "running-build",
-      "path": "/ysws/deployments/e9876a5b-7961-46c9-8864-19259030a97c?tab=deploys"
+      "path": "/ysws/compose-stacks/0e3dbc98-7982-49fd-804f-60424f543acd"
     },
     {
       "name": "logs",
