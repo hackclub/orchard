@@ -128,7 +128,7 @@
 </script>
 
 <Dialog open={isOpen} closable={false} size="lg">
-	<div>
+	<div class="onboarding">
 		<div
 			class="flex items-center justify-center gap-2 border-b p-4"
 			style="border-color: var(--border-default);"

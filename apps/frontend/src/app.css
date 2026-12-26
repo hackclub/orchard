@@ -4,6 +4,7 @@
 @import '@orchardlabs/ui/theme.css';
 @import '@orchardlabs/ui/components/overlays/overlays.css';
 @import './lib/components/setup/setup-step.css';
+@import './lib/theme/library-tokens.css';
 
 @theme {
 	--color-primary-50: #ffffff;

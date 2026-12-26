@@ -10,6 +10,7 @@ import {
 	scanPaths,
 	scanSource
 } from '../../../scripts/design-scan.mjs';
+import { parseRules, resolve } from '../../../../../packages/ui/test/css';
 
 const ROUTES = 'apps/frontend/src/routes';
 const COMPONENTS = 'apps/frontend/src/lib/components';
@@ -176,4 +177,157 @@ test('the scan covers the whole shell and still catches old markup', () => {
 </style>`;
 	const counts = scanSource(old, `${COMPONENTS}/Old.svelte`);
 	for (const key of COUNT_KEYS) assert.ok(counts[key] > 0, key);
+});
+
+const MUTED = { '--surface-muted': '--text-muted' };
+const BORDER = { '--surface-border': '--border-default' };
+const TEXT = { '--center-channel-color': '--text-default' };
+const PAGE = { '--center-channel-bg': '--bg-app' };
+const SURFACE = { '--surface-bg': '--bg-app' };
+const BUTTON = { '--button-bg': '--color-primary-600' };
+const ACTIVE = { '--sidebar-text-active-border': '--color-primary-500' };
+const STATUS = {
+	'--error-text-color': '--status-error',
+	'--success-text': '--status-success',
+	'--warning-text': '--status-warning'
+};
+const WARNING = {
+	'--warning-text': '--status-warning',
+	'--warning-bg': '--status-warning-bg',
+	'--control-bg': '--bg-sunken'
+};
+
+type Swap = { file: string; inside: string[]; pairs: Record<string, string> };
+
+const swap = (file: string, inside: string, ...pairs: Record<string, string>[]): Swap => ({
+	file,
+	inside: inside.split(' '),
+	pairs: Object.assign({}, ...pairs)
+});
+
+const SWAPS: Swap[] = [
+	swap('DatabaseProvisioning.svelte', '.prov', MUTED, BORDER, TEXT, BUTTON),
+	swap('DeploymentMetrics.svelte', '.mtx-brush', BORDER),
+	swap('DonutChart.svelte', '.donut-wrap', MUTED, BORDER, TEXT, BUTTON),
+	swap('ErrorPage.svelte', '.nf-page', BORDER, PAGE, BUTTON),
+	swap('ErrorPage.svelte', '.nf-page .nf-card', BORDER, TEXT, SURFACE),
+	swap('InvitationWelcome.svelte', '.setup-page', MUTED, BORDER, TEXT, PAGE, BUTTON),
+	swap('NewResourceModal.svelte', '.nr-overlay .nr-modal', MUTED, BORDER, TEXT, SURFACE, ACTIVE),
+	swap('NewResourceModal.svelte', '.nr-overlay .nr-modal .nr-search', MUTED, BORDER, TEXT, PAGE),
+	swap('NewResourceModal.svelte', '.nr-overlay .nr-modal .nr-quick-card', BORDER, PAGE, ACTIVE),
+	swap('OnboardingModal.svelte', '.onboarding', MUTED, BORDER, TEXT, SURFACE),
+	swap('PendingInvitationsModal.svelte', '.pending-invitations', MUTED, BORDER, TEXT, WARNING),
+	swap('Speedometer.svelte', '.speedo', MUTED, BORDER, TEXT, SURFACE, STATUS),
+	swap('anomalies/Anomalies.svelte', '.anom', MUTED, BORDER, SURFACE),
+	swap('+page.svelte', '.hp', MUTED, BORDER, TEXT, SURFACE, BUTTON, ACTIVE)
+];
+
+function sourceOf({ file }: { file: string }) {
+	const paths = file.startsWith('+') ? [`${ROUTES}/${file}`, HOME_CSS] : [`${COMPONENTS}/${file}`];
+	return paths.map((path) => readFileSync(join(REPO_ROOT, path), 'utf8')).join('\n');
+}
+
+type Vars = Record<string, string>;
+type Recorded = { default: Vars; others: Record<string, Record<string, string | null>> };
+
+const LOOKS = ['light', 'dark'].flatMap((scheme) => {
+	const { default: base, others } = JSON.parse(
+		readFileSync(
+			join(REPO_ROOT, `apps/frontend/tests/look/baseline/looks-${scheme}.generated.json`),
+			'utf8'
+		)
+	) as Recorded;
+	return Object.entries({ default: {}, ...others }).map(([name, changed]) => ({
+		name: `${scheme}, ${name}`,
+		highContrast: name.startsWith('high contrast'),
+		main: { ...base, ...changed } as Vars
+	}));
+});
+
+const MAPPING = parseRules(
+	readFileSync(join(REPO_ROOT, 'apps/frontend/src/lib/theme/library-tokens.css'), 'utf8')
+).map(({ selector, decls }) => {
+	const steps = selector.split(/\s+(?![^()]*\))/);
+	const highContrast = steps[0] === 'html.contrast-high';
+	return {
+		highContrast,
+		steps: (highContrast ? steps.slice(1) : steps).map((step) =>
+			step
+				.replace(/^:is\(|\)$/g, '')
+				.split(',')
+				.map((name) => name.trim())
+		),
+		decls
+	};
+});
+
+function varsInside(classes: string[], look: (typeof LOOKS)[number]): Vars {
+	let vars: Vars = {
+		...look.main,
+		'--library-text-muted': look.main['--text-muted'],
+		'--library-border-default': look.main['--border-default']
+	};
+	classes.forEach((name, depth) => {
+		const outer = vars;
+		for (const { highContrast, steps, decls } of MAPPING) {
+			if (highContrast && !look.highContrast) continue;
+			if (!steps.at(-1)?.includes(name)) continue;
+			const above = steps.slice(0, -1);
+			if (!above.every((step) => classes.slice(0, depth).some((c) => step.includes(c)))) continue;
+			const set = Object.entries(decls).map(([token, value]) => [token, resolve(value, outer)]);
+			vars = { ...vars, ...Object.fromEntries(set) };
+		}
+	});
+	return vars;
+}
+
+test('every swapped token has the value main gives the one it replaced', () => {
+	for (const scheme of ['light', 'dark']) {
+		for (const name of ['default', 'high contrast', 'high contrast midnight']) {
+			assert.ok(LOOKS.some((look) => look.name === `${scheme}, ${name}`));
+		}
+	}
+	const wrong = LOOKS.flatMap((look) =>
+		SWAPS.flatMap(({ inside, pairs }) => {
+			const now = varsInside(inside, look);
+			return Object.entries(pairs)
+				.filter(([was, token]) => !look.main[was] || now[token] !== look.main[was])
+				.map(
+					([was, token]) =>
+						`${look.name}, ${inside.join(' ')}: ${token} is ${now[token]}, ${was} was ${look.main[was]}`
+				);
+		})
+	);
+	assert.deepEqual(wrong, []);
+});
+
+test('library parts inside the shell keep the values main gives them', () => {
+	const PARTS = { Button: '.button', Field: '.field', Badge: '.ui-badge' };
+	const KEPT = ['--text-muted', '--border-default'];
+	const parts = SWAPS.flatMap((swapped) =>
+		Object.entries(PARTS)
+			.filter(([name]) => sourceOf(swapped).includes(`<${name}`))
+			.map(([, part]) => [...swapped.inside, part])
+	);
+	parts.push(['.anom', '.anom-age']);
+	const wrong = LOOKS.flatMap((look) =>
+		parts.flatMap((path) => {
+			const now = varsInside(path, look);
+			return KEPT.filter((token) => now[token] !== look.main[token]).map(
+				(token) => `${look.name}, ${path.join(' ')}: ${token} is ${now[token]}`
+			);
+		})
+	);
+	assert.ok(parts.length > 6);
+	assert.deepEqual(wrong, []);
+});
+
+test('the listed swaps are the ones the shell uses', () => {
+	for (const { file, inside, pairs } of SWAPS) {
+		const source = sourceOf({ file });
+		for (const name of inside) {
+			assert.match(source, new RegExp(`class="[^"]*(?<![\\w-])${name.slice(1)}(?![\\w-])`), file);
+		}
+		for (const token of Object.values(pairs)) assert.ok(source.includes(token), `${file} ${token}`);
+	}
 });
