@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Dropdown } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -19,7 +20,7 @@
 		Users,
 		Boxes
 	} from 'lucide-svelte';
-	import { Combobox, Dropdown } from '$lib/components/ui';
+	import { Combobox } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 
@@ -908,7 +909,7 @@
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
@@ -1102,7 +1103,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		background-color: color-mix(in srgb, var(--surface-border) 80%, var(--center-channel-bg));
+		background-color: color-mix(in srgb, var(--surface-border) 80%, var(--bg-app));
 		color: var(--center-channel-color);
 		flex-shrink: 0;
 	}

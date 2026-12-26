@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Alert, Button, Field, Input, Badge } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -13,7 +14,7 @@
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
-	import { Alert, Button, Field, Input, Badge, SearchPicker } from '$lib/components/ui';
+	import { SearchPicker } from '$lib/components/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 
 	interface Repository {
@@ -529,7 +530,7 @@
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-body);
 		line-height: var(--lh-body);

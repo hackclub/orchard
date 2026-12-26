@@ -1,4 +1,15 @@
 <script lang="ts">
+	import {
+		Button,
+		EmptyState,
+		Menu,
+		MenuItem,
+		MenuSeparator,
+		Card,
+		Skeleton,
+		StatusBadge,
+		resourceStatus
+	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onDestroy, onMount } from 'svelte';
@@ -21,21 +32,12 @@
 		ActionRow,
 		AvatarEdit,
 		Breadcrumbs,
-		Button,
-		EmptyState,
 		IconTile,
 		List,
 		ListRow,
-		Menu,
-		MenuItem,
-		MenuSeparator,
 		RelativeTime,
-		SectionCard,
 		SettingRow,
-		SettingsList,
-		Skeleton,
-		StatusBadge,
-		resourceStatus
+		SettingsList
 	} from '$lib/components/ui';
 	import { IMG_ICONS, favUrl, knownIcon } from '$lib/components/org-dashboard/helpers.svelte';
 
@@ -353,7 +355,7 @@
 		<div class="ti-body">
 			<div class="ti-main">
 				{#if resourceTotal}
-					<SectionCard title="Resources">
+					<Card title="Resources">
 						<List inset={false} label="Resources">
 							{#each instance.deployments as dep (dep.id)}
 								<EntityRow
@@ -411,10 +413,10 @@
 								</ListRow>
 							{/each}
 						</List>
-					</SectionCard>
+					</Card>
 				{/if}
 
-				<SectionCard title="Danger zone" tone="danger">
+				<Card title="Danger zone" tone="danger">
 					<SettingsList>
 						<ActionRow label="Delete {instance.name}">
 							<Button
@@ -425,11 +427,11 @@
 							>
 						</ActionRow>
 					</SettingsList>
-				</SectionCard>
+				</Card>
 			</div>
 
 			{#if params.length}
-				<SectionCard title="Parameters">
+				<Card title="Parameters">
 					<SettingsList label="Parameters">
 						{#each params as p (p.key)}
 							<SettingRow label={p.label}>
@@ -443,7 +445,7 @@
 							</SettingRow>
 						{/each}
 					</SettingsList>
-				</SectionCard>
+				</Card>
 			{/if}
 		</div>
 	{:else if loadError}

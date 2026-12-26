@@ -1,15 +1,7 @@
 <script lang="ts">
 	import { Crown } from 'lucide-svelte';
-	import {
-		Alert,
-		Avatar,
-		Button,
-		Dropdown,
-		Field,
-		Modal,
-		Stack,
-		type DropdownOption
-	} from '$lib/components/ui';
+	import { Alert, Button, Dropdown, Field, Dialog, type DropdownOption } from '@orchardlabs/ui';
+	import { Avatar, Stack } from '$lib/components/ui';
 	import type { ProjectMember } from './types';
 
 	let {
@@ -50,7 +42,7 @@
 	});
 </script>
 
-<Modal bind:open size="sm" title="Transfer ownership">
+<Dialog bind:open size="sm" title="Transfer ownership">
 	<Stack gap="md">
 		<p class="text-callout text-muted">
 			Ask another member to take ownership of {projectName}. Nothing moves until they accept.
@@ -94,4 +86,4 @@
 			Send request
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>

@@ -526,7 +526,7 @@
 		padding: 0.5rem 0.75rem 0.5rem 2.25rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);

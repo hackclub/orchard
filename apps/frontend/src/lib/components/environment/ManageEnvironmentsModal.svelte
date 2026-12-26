@@ -1,11 +1,11 @@
 <script lang="ts">
+	import { Dialog, Button, Input, Badge } from '@orchardlabs/ui';
 	import { escapeHtml } from '$lib/utils/html';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Star, Trash2, Plus, Pencil, Check, X } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { environmentsQueryOptions } from '$lib/queries/environments';
-	import { Modal, Button, Input, Badge } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import { envDotColor } from '$lib/utils/format';
 	import type { Environment } from '$lib/types/environments';
@@ -148,7 +148,7 @@
 	}
 </script>
 
-<Modal bind:open title="Environments" size="md">
+<Dialog bind:open title="Environments" size="md">
 	<div class="env-modal-list">
 		{#each environments as env (env.id)}
 			<div class="env-row">
@@ -235,7 +235,7 @@
 			</Button>
 		</div>
 	{/snippet}
-</Modal>
+</Dialog>
 
 {#if toDelete}
 	<ConfirmModal

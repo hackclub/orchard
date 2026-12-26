@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { Button, Input, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
 	import { apiFetch, selectedOrganization, toasts, subscribeOrgEvents } from '$lib/stores';
 	import { Plus, Users, Boxes, ArrowRight, Trash2 } from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import { Button, Input, EmptyState, Skeleton } from '$lib/components/ui';
 
 	const orgSlug = $derived($page.params.orgSlug);
 
@@ -303,7 +303,7 @@
 		margin-bottom: 1.5rem;
 		padding: 0.75rem;
 		border-radius: var(--radius-md);
-		background: var(--center-channel-bg);
+		background: var(--bg-app);
 		box-shadow:
 			0 0 0 1px color-mix(in srgb, var(--surface-border) 60%, transparent),
 			0 1px 3px rgba(0, 0, 0, 0.04);
@@ -325,7 +325,7 @@
 		gap: 0.75rem;
 		padding: 1rem;
 		border-radius: var(--radius-md);
-		background: var(--center-channel-bg);
+		background: var(--bg-app);
 		box-shadow:
 			0 0 0 1px color-mix(in srgb, var(--surface-border) 50%, transparent),
 			0 1px 3px rgba(0, 0, 0, 0.04);

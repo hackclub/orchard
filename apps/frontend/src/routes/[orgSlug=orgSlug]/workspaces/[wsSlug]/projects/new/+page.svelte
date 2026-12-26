@@ -1,11 +1,11 @@
 <script lang="ts">
+	import { Button, Field, Input } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { ArrowLeft } from 'lucide-svelte';
 	import { Progress } from 'melt/builders';
-	import { Button, Field, Input } from '$lib/components/ui';
 	import { cubicOut } from 'svelte/easing';
 	import NumberFlow from '@number-flow/svelte';
 
@@ -356,7 +356,7 @@
 							{#if showingProgress}
 								<div
 									class="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
-									style="background-color: var(--center-channel-bg);"
+									style="background-color: var(--bg-app);"
 								>
 									<div class="flex flex-col items-center gap-2" style={clrStyle}>
 										<span

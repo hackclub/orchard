@@ -1,4 +1,17 @@
 <script lang="ts">
+	import {
+		Alert,
+		Badge,
+		Button,
+		Dropdown,
+		Field,
+		Input,
+		Card,
+		SegmentedControl,
+		Skeleton,
+		Switch,
+		ToggleRow
+	} from '@orchardlabs/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -51,30 +64,19 @@
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
 	import SourcePath from '$lib/components/patterns/SourcePath.svelte';
 	import {
-		Alert,
-		Badge,
 		Breadcrumbs,
-		Button,
 		Disclosure,
 		DisclosureGroup,
 		Divider,
-		Dropdown,
 		EnvVarEditor,
-		Field,
 		FieldGrid,
 		FormActions,
-		Input,
 		Page,
 		RowList,
 		SearchPicker,
-		SectionCard,
-		SegmentedControl,
-		Skeleton,
 		Stack,
 		Stepper,
 		Swap,
-		Switch,
-		ToggleRow,
 		type DropdownOption
 	} from '$lib/components/ui';
 	import {
@@ -1276,7 +1278,7 @@
 	{#snippet aside()}
 		{#if !loading && (project || pendingProjectName)}
 			<Stack sticky>
-				<SectionCard title="Deploy into">
+				<Card title="Deploy into">
 					<Stack gap="sm">
 						<ProjectSwitcher
 							block
@@ -1289,10 +1291,10 @@
 							<EnvironmentSwitcher block projectId={project.id} bind:selectedEnvId />
 						{/if}
 					</Stack>
-				</SectionCard>
-				<SectionCard title="What gets created">
+				</Card>
+				<Card title="What gets created">
 					<ResourceList items={created} />
-				</SectionCard>
+				</Card>
 			</Stack>
 		{/if}
 	{/snippet}
@@ -1315,7 +1317,7 @@
 			}}
 		>
 			<Stack gap="lg">
-				<SectionCard title="Source">
+				<Card title="Source">
 					{#snippet actions()}
 						<SegmentedControl
 							label="Source"
@@ -1679,9 +1681,9 @@
 							</Alert>
 						{/if}
 					</Stack>
-				</SectionCard>
+				</Card>
 
-				<SectionCard title="Environment variables">
+				<Card title="Environment variables">
 					{#snippet actions()}
 						<SegmentedControl
 							label="Editor mode"
@@ -1699,9 +1701,9 @@
 						minRows={1}
 						onedit={() => (envsManuallyEdited = true)}
 					/>
-				</SectionCard>
+				</Card>
 
-				<SectionCard title="Networking">
+				<Card title="Networking">
 					<RowList
 						label="Ports"
 						items={ports}
@@ -1740,9 +1742,9 @@
 							/>
 						{/snippet}
 					</RowList>
-				</SectionCard>
+				</Card>
 
-				<SectionCard title="Advanced">
+				<Card title="Advanced">
 					<DisclosureGroup>
 						<Disclosure
 							title="Storage"
@@ -1797,7 +1799,7 @@
 							{/if}
 						</Disclosure>
 					</DisclosureGroup>
-				</SectionCard>
+				</Card>
 
 				{#if formError}
 					<Alert tone="error">{formError}</Alert>

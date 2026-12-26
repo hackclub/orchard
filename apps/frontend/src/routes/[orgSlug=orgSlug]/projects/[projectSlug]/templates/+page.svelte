@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, Input, Badge, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -15,7 +16,6 @@
 		Trash2
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import { Button, Input, Badge, EmptyState, Skeleton } from '$lib/components/ui';
 
 	interface Template {
 		id: string;

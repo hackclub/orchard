@@ -1,0 +1,10 @@
+{
+  "screens": [
+    { "name": "project-overview", "path": "/ysws/projects/terra" },
+    { "name": "project-environment", "path": "/ysws/projects/terra?tab=variables" },
+    { "name": "project-empty", "path": "/ysws/projects/slack-bots?tab=compose" },
+    { "name": "new-resource", "path": "/ysws/new" },
+    { "name": "workspace-list", "path": "/ysws/workspaces" },
+    { "name": "workspace-detail", "path": "/ysws/workspaces/terra" }
+  ]
+}

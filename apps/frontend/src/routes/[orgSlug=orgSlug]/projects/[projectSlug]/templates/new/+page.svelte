@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, Dropdown, Field, Input } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { apiFetch, toasts, buildBasePath } from '$lib/stores';
@@ -12,7 +13,6 @@
 		ChevronUp
 	} from 'lucide-svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
-	import { Button, Dropdown, Field, Input } from '$lib/components/ui';
 
 	type ParamType = 'string' | 'number' | 'boolean' | 'select';
 	type ResourceType = 'deployment' | 'database' | 'ingress';
@@ -1034,7 +1034,7 @@ resources:
 		padding: 1rem;
 		border-radius: var(--radius-md);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-family: var(--font-mono);
 		font-size: var(--text-footnote);
@@ -1120,7 +1120,7 @@ resources:
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
@@ -1179,7 +1179,7 @@ resources:
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 	}
 	.nt-param-header {
 		display: flex;
@@ -1198,7 +1198,7 @@ resources:
 		border: 1px solid var(--surface-border);
 		border-radius: var(--radius-md);
 		overflow: hidden;
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 	}
 	.nt-res-header {
 		display: flex;

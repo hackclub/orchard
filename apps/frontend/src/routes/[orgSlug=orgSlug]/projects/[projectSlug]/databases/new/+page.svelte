@@ -1,5 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import {
+		Radio,
+		Alert,
+		Button,
+		Field,
+		Input,
+		Card,
+		Dropdown,
+		SegmentedControl
+	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import {
@@ -13,7 +23,6 @@
 	import { Copy, Database, Link } from 'lucide-svelte';
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
 	import { fromLocalInput, toLocalInput } from '$lib/components/database/recovery';
 	import { formatWhen } from '$lib/components/database/BackupFormat';
 	import { loadVersions, versionNote, versionOptions } from '$lib/components/database/versions';
@@ -21,20 +30,7 @@
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
-	import {
-		Alert,
-		Breadcrumbs,
-		Button,
-		Field,
-		Input,
-		Page,
-		SectionCard,
-		Dropdown,
-		SegmentedControl,
-		Slider,
-		Stepper,
-		Swap
-	} from '$lib/components/ui';
+	import { Breadcrumbs, Page, Slider, Stepper, Swap } from '$lib/components/ui';
 
 	let project = $state<ProjectContext | null>(null);
 	let submitting = $state(false);
@@ -370,9 +366,9 @@
 				handleSubmit();
 			}}
 		>
-			<SectionCard title="Start from">
+			<Card title="Start from">
 				<div class="nd-stack">
-					<RadioGroup
+					<Radio
 						label="Start from"
 						variant="cards"
 						columns={3}
@@ -470,9 +466,9 @@
 						{/if}
 					</Swap>
 				</div>
-			</SectionCard>
+			</Card>
 
-			<SectionCard title="Database details">
+			<Card title="Database details">
 				<div class="nd-stack">
 					<Field label="Database name" for="db-name">
 						{#snippet hint()}
@@ -517,10 +513,10 @@
 						</Field>
 					{/if}
 				</div>
-			</SectionCard>
+			</Card>
 
 			{#if startFrom !== 'copy'}
-				<SectionCard title="Resources">
+				<Card title="Resources">
 					<div class="nd-stack">
 						<Field label="Instances" hint={replicaHint}>
 							<Slider
@@ -541,7 +537,7 @@
 							disabled={submitting}
 						/>
 					</div>
-				</SectionCard>
+				</Card>
 			{/if}
 		</form>
 	{/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { Alert, Button } from '@orchardlabs/ui';
 	import { Check, Crown, X } from 'lucide-svelte';
-	import { Alert, Button } from '$lib/components/ui';
 	import { type PendingTransfer, transferPartyName } from './types';
 
 	let {

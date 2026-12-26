@@ -1,18 +1,8 @@
 <script lang="ts">
+	import { Alert, Button, Dropdown, Field, Input, Dialog, Spinner } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { Building2 } from 'lucide-svelte';
-	import {
-		Alert,
-		Button,
-		Dropdown,
-		Field,
-		FieldGrid,
-		Input,
-		Modal,
-		RemoteImg,
-		Spinner,
-		Stack
-	} from '$lib/components/ui';
+	import { FieldGrid, RemoteImg, Stack } from '$lib/components/ui';
 	import { apiFetch, toasts, organizations } from '$lib/stores';
 
 	type PreviewMember = { id: string; username: string };
@@ -156,7 +146,7 @@
 	}
 </script>
 
-<Modal bind:open title="Move {projectName}">
+<Dialog bind:open title="Move {projectName}">
 	{#if eligibleOrgs.length === 0}
 		<p class="text-body text-muted">
 			You aren't in another organization where you can create projects. Ask one of its owners to add
@@ -273,7 +263,7 @@
 			</Button>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.org-avatar {
