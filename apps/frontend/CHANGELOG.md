@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.98.0](https://github.com/hackclub/orchard/compare/frontend/v1.97.0...frontend/v1.98.0) (2026-12-26)
+
+
+### Features
+
+* editable notes on deployments, databases and jobs ([#80](https://github.com/hackclub/orchard/issues/80)) ([58bccb9](https://github.com/hackclub/orchard/commit/58bccb95b266726a16bb4573c1ff019eeab521dd))
+
 ## [1.97.0](https://github.com/hackclub/orchard/compare/frontend/v1.96.0...frontend/v1.97.0) (2026-12-22)
 
 
