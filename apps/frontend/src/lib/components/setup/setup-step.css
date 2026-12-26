@@ -19,7 +19,8 @@
 	--bg-active: color-mix(in oklab, var(--setup-ink) 8%, transparent);
 	--border-default: var(--setup-line);
 	--border-strong: color-mix(in oklab, var(--setup-ink) 22%, transparent);
-	--focus-ring: 0 0 0 3px color-mix(in oklab, var(--setup-crimson) 28%, transparent);
+	--focus-ring: color-mix(in oklab, var(--setup-crimson) 28%, transparent);
+	--focus-ring-color: var(--setup-crimson);
 	--neutral-raised: var(--setup-paper);
 	color: var(--setup-ink);
 }

@@ -11,8 +11,9 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 ## Adding pages
 
 - Component pages: `src/routes/components/<group>/<name>/+page.svelte`, group one of `forms`, `overlays`, `content`, `navigation`.
+- `src/routes/components/forms/pseudo.ts`: `{@attach show('hover' | 'focus', selector)}` holds a control in its real hover or focus look, for the state grid.
 - Example screens: `src/routes/examples/<name>/+page.svelte`.
-- The nav is built from these paths with `import.meta.glob` in `src/lib/nav.ts`; the title is the folder name in title case. Nothing shared needs editing.
+- The nav is built from these paths with `import.meta.glob` in `src/lib/nav.ts`; the title is the folder name in sentence case. Nothing shared needs editing.
 
 ## Layout helpers (`$lib`)
 
@@ -21,7 +22,7 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 
 ## Tests
 
-`e2e/helpers.ts` is shared by every page's spec and runs in narrow and wide, light and dark:
+The shell's spec is in `e2e/`, each component group's in `tests/<group>.spec.ts`. They run in narrow and wide, light and dark, and share `e2e/helpers.ts`:
 
 - `expectAllFocusable(page, scope?)`
 - `expectFocusTrap(page, { opener, dialog })`

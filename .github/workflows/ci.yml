@@ -41,6 +41,7 @@ jobs:
               - 'apps/frontend/**'
               - 'packages/contracts/**'
               - 'packages/health/**'
+              - 'packages/ui/**'
               - 'scripts/typecheck.mjs'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'

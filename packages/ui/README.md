@@ -2,7 +2,14 @@
 
 Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component contracts and the Svelte 5 components themselves. The frontend and the docs app (`apps/ui-docs`) both build from it.
 
-`src/contracts.ts` holds the prop types components must satisfy. `src/components/content` has Card, Badge, StatusBadge, StatusDot, Alert, EmptyState, Skeleton, Spinner, Avatar, Metric and Progress, plus the status helpers such as `resourceStatus`. `src/components/navigation` has Tabs, Table, PageHeader, Sidebar and NavItem. `src/components/overlays` has the menus, dialogs, toasts and command palette. The other barrel, `src/components/forms/index.ts`, is empty until its components land. Each component has a page in the docs app with every state and copyable usage.
+`src/contracts.ts` holds the prop types components must satisfy. Components live in `src/components/<group>` and are exported from the root:
+
+- `forms`: Button, IconButton, Input, Textarea, Select, SelectTrigger, Checkbox, Switch, Radio, Field, SegmentedControl, ToggleRow, Kbd.
+- `content`: Card, Badge, StatusBadge, StatusDot, Alert, EmptyState, Skeleton, Spinner, Avatar, Metric and Progress, plus the status helpers such as `resourceStatus`.
+- `navigation`: Tabs, Table, PageHeader, Sidebar and NavItem.
+- `overlays`: Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, ToastViewport and CommandPalette.
+
+Each component has a page in the docs app with every state and copyable usage.
 
 ```svelte
 <script>
@@ -11,6 +18,8 @@ Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component c
 
 <StatusBadge meta={resourceStatus('running')} />
 ```
+
+`Field` gives the control inside it an id, `aria-describedby`, `aria-invalid` and `aria-required`, so a control in a Field needs none of them. With several controls inside, the first one without its own `label` or `aria-label` gets them, unless the Field's `for` names another by id.
 
 ## Overlays
 
@@ -84,6 +93,6 @@ To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.
 
 ## Checks
 
-`pnpm --filter @orchardlabs/ui test` runs vitest. It checks that every color token resolves in light and dark, that text and background pairs meet WCAG AA, that radius grows with size, and that an accent override changes every accent-derived token and nothing else. `test/rules.test.ts` checks the rules marked **[tested]** in `docs/rules.md`. `test/content.test.ts` renders the content components on the server and checks the status mapping, fallbacks and ARIA values.
+`pnpm --filter @orchardlabs/ui test` runs vitest. It checks that every color token resolves in light and dark, that text and background pairs meet WCAG AA, that radius grows with size, and that an accent override changes every accent-derived token and nothing else. `test/rules.test.ts` checks the rules marked **[tested]** in `docs/rules.md`. `test/content.test.ts` renders the content components on the server and checks the status mapping, fallbacks and ARIA values. `test/forms.test.ts` renders each form control and checks its names, states and Field wiring. Keyboard and layout checks run in the docs app: `pnpm --filter ui-docs test:e2e`.
 
 Status solids (`--status-*-solid`) carry only white icons, checked at 3:1. The success solid in light mode is 3.72:1. White text goes on `--{hue}-solid`, checked at 4.5:1.
