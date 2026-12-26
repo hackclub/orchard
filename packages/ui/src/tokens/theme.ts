@@ -12,12 +12,14 @@ import {
 
 export type UiTheme = {
   accent: { hue: number; vividness: number };
+  tint: number;
   radiusScale: number;
   fonts: { sans: string; mono: string };
 };
 
 export type UiThemeOverrides = {
   accent?: Partial<UiTheme['accent']>;
+  tint?: number;
   radiusScale?: number;
   fonts?: Partial<UiTheme['fonts']>;
 };
@@ -26,6 +28,7 @@ const base = presetById(DEFAULT_PRESET_ID)!.spec;
 
 export const DEFAULT_THEME: UiTheme = {
   accent: { ...DEFAULT_ACCENT },
+  tint: 1,
   radiusScale: 1,
   fonts: {
     sans: "'Allo', ui-sans-serif, system-ui, sans-serif",
@@ -39,6 +42,7 @@ const defined = <T extends object>(value: T | undefined): Partial<T> =>
 export function resolveTheme(overrides: UiThemeOverrides = {}): UiTheme {
   return {
     accent: { ...DEFAULT_THEME.accent, ...defined(overrides.accent) },
+    tint: overrides.tint ?? DEFAULT_THEME.tint,
     radiusScale: overrides.radiusScale ?? DEFAULT_THEME.radiusScale,
     fonts: { ...DEFAULT_THEME.fonts, ...defined(overrides.fonts) }
   };
@@ -47,6 +51,7 @@ export function resolveTheme(overrides: UiThemeOverrides = {}): UiTheme {
 export function themeSpec(theme: UiTheme): ThemeSpec {
   return sanitizeSpec({
     ...base,
+    blend: base.blend * theme.tint,
     angle: hueToAngle(theme.accent.hue),
     radius: radiusFor(theme.accent.vividness)
   });

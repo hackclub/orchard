@@ -1,13 +1,15 @@
 <script lang="ts">
   import {
+    Button,
     CommandPalette,
+    MenuItem,
     type CommandGroup,
     type PaletteAction,
     type PaletteItem
   } from '@orchardlabs/ui';
-  import { CircleCheck, CircleX, House, Moon, Plus, Search, Settings, Users } from 'lucide-svelte';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import DemoButton from '../DemoButton.svelte';
+  import Panel from '$lib/Panel.svelte';
+  import { CircleCheck, CircleX, House, Moon, Plus, Search, Settings, Users } from 'lucide-svelte';
 
   let main = $state(false);
   let results = $state(false);
@@ -16,6 +18,8 @@
   let empty = $state(false);
   let loading = $state(false);
   let slash = $state(false);
+  let plain = $state(false);
+  let flush = $state(false);
   let created = $state(0);
   let picked = $state('');
 
@@ -30,6 +34,13 @@
         { id: 'members', label: 'Members', icon: Users, shortcut: ['g', 'm'] },
         { id: 'settings', label: 'Settings', icon: Settings, shortcut: ['mod+,'] }
       ]
+    }
+  ];
+
+  const regions: CommandGroup[] = [
+    {
+      label: 'Regions',
+      items: ['Amsterdam', 'Frankfurt', 'Singapore'].map((label) => ({ id: label, label }))
     }
   ];
 
@@ -81,32 +92,6 @@
     }
   ];
 
-  const usage = `<script lang="ts">
-  import { CommandPalette, type PaletteAction, type PaletteItem } from '@orchardlabs/ui';
-  import { Plus } from 'lucide-svelte';
-  import { goto } from '$app/navigation';
-
-  let open = $state(false);
-
-  const items: PaletteItem[] = [
-    { id: 'web', label: 'web', kind: 'deployment', href: '/deployments/web' },
-    { id: 'orders', label: 'orders', kind: 'database', href: '/databases/orders' }
-  ];
-  const actions: PaletteAction[] = [
-    { id: 'new', label: 'New deployment', icon: Plus, run: () => goto('/deployments/new') }
-  ];
-</${'script'}>
-
-<button type="button" onclick={() => (open = true)}>Search</button>
-
-<CommandPalette
-  bind:open
-  shortcut="mod+k"
-  {items}
-  {actions}
-  onSelect={(item) => goto(item.href)}
-/>`;
-
   const props = [
     {
       name: 'open',
@@ -141,46 +126,83 @@
       description: 'Placeholder rows until there is something to show.'
     },
     { name: 'limit', type: 'number', default: '8', description: 'Most rows under one heading.' },
+    {
+      name: 'flush',
+      type: 'boolean',
+      default: 'false',
+      description: 'Drops the icon column from lists where no row has an icon.'
+    },
     { name: 'placeholder', type: 'string', description: 'Hint in the search field.' }
+  ];
+
+  const keys = [
+    { keys: ['↑', '↓'], action: 'Moves between results' },
+    { keys: ['Enter'], action: 'Opens the result' },
+    { keys: ['Esc'], action: 'Closes the palette' }
   ];
 </script>
 
 <ComponentDoc
   title="Command palette"
   description="Search and run anything from the keyboard. Type > for commands or # for projects."
-  {usage}
   {props}
+  {keys}
+  guide={['Name commands with a verb.', 'List bare nouns that hide the action.']}
 >
   <StateGrid>
-    <State label="Grouped results, opens with ⌘K or Ctrl K">
-      <DemoButton onclick={() => (main = true)}><Search size={16} /> Search</DemoButton>
+    <State label="Grouped results, opens with ⌘J or Ctrl J">
+      <Button icon={Search} onclick={() => (main = true)}>Search</Button>
     </State>
     <State label="Long list scrolls">
-      <DemoButton onclick={() => (results = true)}>Browse everything</DemoButton>
+      <Button onclick={() => (results = true)}>Browse everything</Button>
     </State>
     <State label="No matches">
-      <DemoButton
+      <Button
         onclick={() => {
           noneQuery = 'zebra';
           none = true;
-        }}>Search for zebra</DemoButton
+        }}>Search for zebra</Button
       >
     </State>
     <State label="Empty">
-      <DemoButton onclick={() => (empty = true)}>Search a new project</DemoButton>
+      <Button onclick={() => (empty = true)}>Search a new project</Button>
     </State>
     <State label="Opens with the / key">
-      <DemoButton onclick={() => (slash = true)}>Find a project</DemoButton>
+      <Button onclick={() => (slash = true)}>Find a project</Button>
     </State>
     <State label="Loading">
-      <DemoButton onclick={() => (loading = true)}>Open before it loads</DemoButton>
+      <Button onclick={() => (loading = true)}>Open before it loads</Button>
+    </State>
+    <State label="Rows without icons">
+      <Button onclick={() => (plain = true)}>Pick a region</Button>
+    </State>
+    <State label="Rows without icons, flush">
+      <Button onclick={() => (flush = true)}>Pick a flush region</Button>
     </State>
   </StateGrid>
-  <p class="text-callout text-muted" class:mt-4={picked} role="status">{picked}</p>
+  <p class="text-callout text-muted" class:sr-only={!picked} role="status">{picked}</p>
+
+  {#snippet good()}
+    <Panel pad={false}>
+      <div>
+        <MenuItem icon={Plus}>Create project</MenuItem>
+        <MenuItem icon={Moon}>Switch theme</MenuItem>
+      </div>
+    </Panel>
+  {/snippet}
+  {#snippet bad()}
+    <Panel pad={false}>
+      <div>
+        <MenuItem icon={Plus}>Project</MenuItem>
+        <MenuItem icon={Moon}>Theme</MenuItem>
+      </div>
+    </Panel>
+  {/snippet}
 </ComponentDoc>
 
 <CommandPalette
   bind:open={main}
+  shortcut="mod+j"
   {groups}
   items={items.slice(0, 4)}
   {actions}
@@ -211,7 +233,24 @@
   bind:open={slash}
   shortcut="/"
   label="Find a project"
-  placeholder="Find a project"
+  placeholder="riverside"
   items={items.filter((item) => item.kind === 'project')}
   onSelect={(item) => (picked = `Chose ${item.label}`)}
+/>
+<CommandPalette
+  bind:open={plain}
+  shortcut={null}
+  label="Pick a region"
+  placeholder="Frankfurt"
+  groups={regions}
+  oncommand={(id) => (picked = `Chose ${id}`)}
+/>
+<CommandPalette
+  bind:open={flush}
+  shortcut={null}
+  flush
+  label="Pick a flush region"
+  placeholder="Frankfurt"
+  groups={regions}
+  oncommand={(id) => (picked = `Chose ${id}`)}
 />

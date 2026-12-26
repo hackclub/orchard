@@ -11,6 +11,8 @@ Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component c
 
 Each component has a page in the docs app with every state and copyable usage.
 
+[AGENTS.md](AGENTS.md) is the guide to building screens with them: setup, which component to pick, layouts to copy and how to write the words. [SKILL.md](SKILL.md) points agents that load skills to it.
+
 ```svelte
 <script>
   import { StatusBadge, resourceStatus } from '@orchardlabs/ui';
@@ -25,7 +27,7 @@ Each component has a page in the docs app with every state and copyable usage.
 
 Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and CommandPalette. Focus moves in on open, stays inside while modal, and returns to the opener. Escape closes.
 
-- Toasts: render `<ToastViewport />` once in the root layout, then call `toasts.success('Saved')` from anywhere. Errors stay until they are dismissed. Set lifetimes with `createToastStore({ duration, durations })` and pass that store to the viewport.
+- Toasts: render `<ToastViewport />` once in the root layout, then call `toasts.add({ title: 'Domain added', color: 'success' })` from anywhere. Errors stay until they are dismissed. Set lifetimes with `createToastStore({ duration, durations })` and pass that store to the viewport.
 - Command palette: the `shortcut` prop sets the keys that open it. It defaults to `mod+k`; `null` turns it off.
 - Motion: overlays follow `prefers-reduced-motion`. `configureOverlays({ motionLevel })` connects an app setting instead.
 
@@ -62,21 +64,24 @@ Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and Comma
 
 ## Theme contract
 
-A project overrides three things. Every other token is derived from them.
+A project overrides four things. Every other token is derived from them.
 
-| Override                                | Token                                                              | Default              |
-| --------------------------------------- | ------------------------------------------------------------------ | -------------------- |
-| Accent: hue (0-360) and vividness (0-1) | `--accent-*`, and the neutrals, which are tinted by the accent hue | 20, 0.864            |
-| Radius scale                            | `--radius-scale`, a multiplier on every radius                     | 1                    |
-| Font families                           | `--font-sans`, `--font-mono`                                       | Allo, JetBrains Mono |
+| Override                                              | Token                                                              | Default              |
+| ----------------------------------------------------- | ------------------------------------------------------------------ | -------------------- |
+| Accent: hue (0-360) and vividness (0-1)               | `--accent-*`, and the neutrals, which are tinted by the accent hue | 20, 0.864            |
+| Tint: how much of the accent the neutrals carry (0-1) | `--neutral-*`; 0 is plain grey                                     | 1                    |
+| Radius scale                                          | `--radius-scale`, a multiplier on every radius                     | 1                    |
+| Font families                                         | `--font-sans`, `--font-mono`                                       | Allo, JetBrains Mono |
 
 Red, amber, green and blue status hues stay fixed.
+
+`data-scheme="light"` or `data-scheme="dark"` on any element shows that part of the page in one scheme. Give it `themeVars(resolveTheme(overrides), scheme)` as inline style so the colour scales switch too.
 
 Generate a stylesheet for a project:
 
 ```sh
 pnpm --filter @orchardlabs/ui gen:tokens --out theme-overrides.css \
-  --accent-hue 250 --accent-vividness 0.7 --radius-scale 1.25 \
+  --accent-hue 250 --accent-vividness 0.7 --tint 0 --radius-scale 1.25 \
   --font-sans "'Inter', sans-serif"
 ```
 
@@ -89,10 +94,10 @@ applyTheme(document.documentElement, { accent: { hue: 250 }, radiusScale: 1.25 }
 applyTheme(document.documentElement, null, 'light');
 ```
 
-To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.ts` and run `pnpm --filter @orchardlabs/ui gen:tokens`, which rewrites `scales.css` and `springs.css`. Orchard's own frontend keeps its values in `apps/frontend/src/lib/design` and `apps/frontend/src/lib/theme`.
+To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.ts`, the one place both the stylesheet and the frontend's runtime theme read from, and run `pnpm --filter @orchardlabs/ui gen:tokens`, which rewrites `scales.css` and `springs.css`.
 
 ## Checks
 
-`pnpm --filter @orchardlabs/ui test` runs vitest. It checks that every color token resolves in light and dark, that text and background pairs meet WCAG AA, that radius grows with size, and that an accent override changes every accent-derived token and nothing else. `test/rules.test.ts` checks the rules marked **[tested]** in `docs/rules.md`. `test/content.test.ts` renders the content components on the server and checks the status mapping, fallbacks and ARIA values. `test/forms.test.ts` renders each form control and checks its names, states and Field wiring. Keyboard and layout checks run in the docs app: `pnpm --filter ui-docs test:e2e`.
+`pnpm --filter @orchardlabs/ui test` runs vitest. It checks that every color token resolves in light and dark, that text and background pairs meet WCAG AA, that radius grows with size, and that an accent override changes every accent-derived token and nothing else. `test/rules.test.ts` checks the rules marked **[tested]** in `docs/rules.md`. `test/content.test.ts` renders the content components on the server and checks the status mapping, fallbacks and ARIA values. `test/forms.test.ts` renders each form control and checks its names, states and Field wiring. `test/agents.test.ts` compiles every sample in `AGENTS.md`. Keyboard and layout checks run in the docs app: `pnpm --filter ui-docs test:e2e`.
 
 Status solids (`--status-*-solid`) carry only white icons, checked at 3:1. The success solid in light mode is 3.72:1. White text goes on `--{hue}-solid`, checked at 4.5:1.

@@ -1,12 +1,6 @@
 <script lang="ts">
-  import { StatusDot, statusMeta, type DotStep, type StatusKind } from '@orchardlabs/ui';
+  import { Button, StatusDot, statusMeta, type DotStep, type StatusKind } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-
-  const usage = `<script>
-  import { StatusDot, resourceStatus } from '@orchardlabs/ui';
-${'</'}script>
-
-<StatusDot meta={resourceStatus('running')} label="Running" />`;
 
   const props = [
     {
@@ -42,19 +36,19 @@ ${'</'}script>
 <ComponentDoc
   title="Status dot"
   description="State at a glance, next to a name. Still unless something is running."
-  {usage}
   {props}
+  guide={['Put the name beside the dot.', 'Leave the colour to explain itself.']}
 >
   <StateGrid>
     {#each kinds as kind (kind)}
       <State label={kind}><StatusDot meta={statusMeta(kind, kind)} label={kind} /></State>
     {/each}
-    <State label="progress, running">
+    <State label="Progress, running">
       <div class="flex px-2">
         <StatusDot meta={statusMeta('progress', 'Building', true)} label="Building" />
       </div>
     </State>
-    <State label="deploy tone, running">
+    <State label="Deploy tone, running">
       <div class="flex px-2">
         <StatusDot
           meta={statusMeta('progress', 'Deploying', true)}
@@ -63,7 +57,7 @@ ${'</'}script>
         />
       </div>
     </State>
-    <State label="steps">
+    <State label="Steps">
       <div class="flex gap-8 px-3">
         <StatusDot
           meta={statusMeta('progress', 'Building', true)}
@@ -86,18 +80,23 @@ ${'</'}script>
         {/each}
       </div>
     </State>
-    <State label="starting and finishing">
+    <State label="Starting and finishing">
       <div class="flex w-full items-center gap-3 pl-2">
         <StatusDot {meta} />
         <span class="text-body text-fg" aria-live="polite">{meta.label}</span>
-        <button
-          type="button"
-          class="ml-auto h-9 rounded-control border border-edge bg-surface px-3 text-callout hover:bg-hover"
-          onclick={() => (running = !running)}
-        >
+        <Button size="sm" class="ml-auto" onclick={() => (running = !running)}>
           {running ? 'Finish' : 'Start'}
-        </button>
+        </Button>
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <span class="flex items-center gap-2 text-body text-fg">
+      <StatusDot meta={statusMeta('success', 'Live')} /> storefront is live
+    </span>
+  {/snippet}
+  {#snippet bad()}
+    <StatusDot meta={statusMeta('success', 'Live')} />
+  {/snippet}
 </ComponentDoc>

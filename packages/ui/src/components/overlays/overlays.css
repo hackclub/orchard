@@ -15,10 +15,7 @@
     inset 0 0.5px 0 rgb(255 255 255 / 0.14),
     var(--shadow-floating);
   min-width: 12rem;
-  max-height: var(
-    --float-room,
-    min(60vh, max(12rem, calc(var(--melt-popover-available-height, 60vh) - 0.5rem)))
-  );
+  max-height: min(60vh, max(12rem, calc(var(--melt-popover-available-height, 60vh) - 0.5rem)));
   overflow: hidden;
 }
 
@@ -55,10 +52,7 @@
 
 .ui-popover--menu {
   padding: var(--float-pad);
-  max-height: var(
-    --float-menu-room,
-    min(20rem, max(12rem, calc(var(--melt-popover-available-height, 20.5rem) - 0.5rem)))
-  );
+  max-height: min(20rem, max(12rem, calc(var(--melt-popover-available-height, 20.5rem) - 0.5rem)));
 }
 
 .ui-menu:not([data-open]),
@@ -151,7 +145,7 @@
   box-shadow:
     inset 0 0.5px 0 rgb(255 255 255 / 0.1),
     var(--shadow-overlay);
-  --modal-room: var(--modal-page-room, calc(100% - 2rem));
+  --modal-room: calc(100% - 2rem);
   --modal-pad: 1.5rem;
   width: min(var(--modal-room), 28rem);
   max-width: none;
@@ -164,7 +158,7 @@
 @media (min-width: 900px) {
   .ui-modal--content {
     inset-inline-start: var(--app-sidebar-w, 0px);
-    --modal-room: var(--modal-content-room, calc(100% - var(--app-sidebar-w, 0px) - 2rem));
+    --modal-room: calc(100% - var(--app-sidebar-w, 0px) - 2rem);
   }
 }
 

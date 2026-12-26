@@ -40,3 +40,16 @@ export const examples: NavItem[] = Object.keys(examplePages)
   .sort((a, b) => a.title.localeCompare(b.title));
 
 export const componentCount = componentGroups.reduce((n, g) => n + g.items.length, 0);
+
+export const allComponents = componentGroups.flatMap((g) => g.items);
+
+export function placeOf(pathname: string) {
+  const at = allComponents.findIndex((item) => item.href === pathname);
+  const group = componentGroups.find((g) => g.items.some((item) => item.href === pathname));
+  return {
+    group,
+    current: allComponents[at],
+    previous: at > 0 ? allComponents[at - 1] : undefined,
+    next: at === -1 ? undefined : allComponents[at + 1]
+  };
+}

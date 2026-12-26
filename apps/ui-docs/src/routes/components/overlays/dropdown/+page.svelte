@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Dropdown } from '@orchardlabs/ui';
-  import { Database, Globe, Server } from 'lucide-svelte';
   import { ComponentDoc, State, StateGrid } from '$lib';
+  import { Database, Globe, Server } from 'lucide-svelte';
 
   const plans = [
     { value: 'web', label: 'Web service', description: 'Answers requests on a URL', icon: Globe },
@@ -26,22 +26,6 @@
   let branch = $state('main');
   let zone = $state('9');
   let size = $state('');
-
-  const usage = `<script lang="ts">
-  import { Dropdown } from '@orchardlabs/ui';
-
-  let size = $state('');
-</${'script'}>
-
-<Dropdown
-  bind:value={size}
-  ariaLabel="Size"
-  placeholder="Pick a size"
-  options={[
-    { value: 's', label: 'Small' },
-    { value: 'm', label: 'Medium' }
-  ]}
-/>`;
 
   const props = [
     { name: 'value', type: 'string', description: 'The chosen value. Bindable.' },
@@ -71,13 +55,21 @@
       description: 'Replaces the built-in button.'
     }
   ];
+
+  const keys = [
+    { keys: ['↑', '↓'], action: 'Opens the list and moves between options' },
+    { keys: ['Home', 'End'], action: 'Goes to the first or last option' },
+    { keys: ['Enter', 'Space'], action: 'Picks the option' },
+    { keys: ['Esc'], action: 'Closes the list' }
+  ];
 </script>
 
 <ComponentDoc
   title="Dropdown"
   description="Pick one value from a list. Type a letter to jump to a match."
-  {usage}
   {props}
+  guide={['Name the choice in the placeholder.', 'Leave people guessing what to pick.']}
+  {keys}
 >
   <StateGrid>
     <State label="Icons and descriptions">
@@ -99,4 +91,11 @@
       <Dropdown value="m" options={sizes} ariaLabel="Locked size" disabled />
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Dropdown options={sizes} ariaLabel="Size" placeholder="Pick a size" />
+  {/snippet}
+  {#snippet bad()}
+    <Dropdown options={sizes} ariaLabel="Size" placeholder="Select" />
+  {/snippet}
 </ComponentDoc>

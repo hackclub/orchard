@@ -1,21 +1,18 @@
 <script lang="ts">
   import { Kbd } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
-
-  const usage = `<script lang="ts">
-  import { Kbd } from '@orchardlabs/ui';
-</${'script'}>
-
-<Kbd keys={['Ctrl', 'K']} />`;
+  import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
     { name: 'keys', type: 'string | string[]', description: 'Required. One key, or a combination.' }
   ];
 </script>
 
-<ComponentDoc title="Kbd" description="Shows a keyboard shortcut." {usage} {props}>
+<ComponentDoc
+  title="Kbd"
+  description="Shows a keyboard shortcut."
+  {props}
+  guide={['Give each key a cap of its own.', 'Write the whole shortcut in one cap.']}
+>
   <StateGrid>
     <State label="One key"><Kbd keys="/" /></State>
     <State label="Combination"><Kbd keys={['Ctrl', 'K']} /></State>
@@ -26,4 +23,11 @@
     </State>
     <State label="Long names"><Kbd keys={['Control', 'Shift', 'Backspace']} /></State>
   </StateGrid>
+
+  {#snippet good()}
+    <Kbd keys={['Ctrl', 'Shift', 'P']} />
+  {/snippet}
+  {#snippet bad()}
+    <Kbd keys="Ctrl+Shift+P" />
+  {/snippet}
 </ComponentDoc>

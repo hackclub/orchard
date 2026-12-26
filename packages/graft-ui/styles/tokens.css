@@ -1,0 +1,26 @@
+:root {
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --text-muted: var(--neutral-9);
+  --text-faint: var(--neutral-8);
+  --status-neutral: var(--neutral-9);
+  --status-neutral-solid: var(--neutral-7);
+  --toast-muted: var(--text-muted);
+  --console-dim: var(--text-muted);
+  --console-faint: var(--text-faint);
+  --syntax-comment: var(--console-faint);
+  --syntax-punct: var(--console-dim);
+  --focus-ring: color-mix(in oklab, var(--accent-7) 24%, transparent);
+  --focus-ring-color: var(--accent-7);
+  --lh-display: 2.375rem;
+  --lh-micro: 0.875rem;
+  --text-display--line-height: 2.375rem;
+  --text-micro--line-height: 0.875rem;
+  --font-wave-stride: 40ms;
+}
+
+html.contrast-high {
+  --text-muted: color-mix(in oklab, var(--neutral-9) 70%, var(--neutral-10));
+  --text-faint: var(--neutral-9);
+  --border-strong: var(--neutral-7);
+}

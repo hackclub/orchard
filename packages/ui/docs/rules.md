@@ -40,7 +40,7 @@ Terms used below:
 
 ## Type
 
-- **R-TYPE-1** [tested] Use the named steps only: 32, 24, 20, 17, 15, 14, 13, 12 and 11px. Body is 14. ([Carbon](research/ibm-carbon.md), [Geist](research/vercel-geist.md))
+- **R-TYPE-1** [tested] Use the named steps only: 56, 32, 24, 20, 17, 15, 14, 13, 12 and 11px. Body is 14. 56 is for the one heading on a landing page. ([Carbon](research/ibm-carbon.md), [Geist](research/vercel-geist.md))
 - **R-TYPE-2** [tested] Nothing is smaller than 11px. ([Apple](research/apple-hig.md))
 - **R-TYPE-3** [tested] Line height is 1.33 to 1.5 times the size up to 15px, and 1.2 to 1.35 times above that. ([Material](research/material-3.md), [Carbon](research/ibm-carbon.md))
 - **R-TYPE-4** [tested] The Tailwind text utilities and the `--text-*` and `--lh-*` tokens hold the same sizes and line heights.

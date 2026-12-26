@@ -8,9 +8,7 @@
     SelectTrigger,
     Switch
   } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
 
   let name = $state('Storefront');
   const error = $derived(
@@ -21,19 +19,6 @@
   const portInvalid = $derived(!/^\d+$/.test(port));
 
   let unit = $state('limit');
-
-  const usage = `<script lang="ts">
-  import { Field, Input } from '@orchardlabs/ui';
-
-  let name = $state('');
-  const error = $derived(
-    /^[a-z0-9-]*$/.test(name) ? null : 'Use lowercase letters, numbers and dashes'
-  );
-</${'script'}>
-
-<Field label="App name" hint="Part of the address" {error} required>
-  <Input bind:value={name} />
-</Field>`;
 
   const props = [
     { name: 'children', type: 'Snippet', description: 'Required. The control.' },
@@ -70,7 +55,12 @@
   ];
 </script>
 
-<ComponentDoc title="Field" description="Label, hint and error for one control." {usage} {props}>
+<ComponentDoc
+  title="Field"
+  description="Label, hint and error for one control."
+  {props}
+  guide={['Say how to fix the value.', 'Say only that the value is wrong.']}
+>
   <StateGrid>
     <State label="Label">
       <Field label="App name" class="w-full"><Input value="storefront" /></Field>
@@ -100,7 +90,7 @@
     </State>
   </StateGrid>
 
-  <div class="mt-4 grid gap-4">
+  <StateGrid columns={1}>
     <State label="Row">
       <Field layout="row" label="Auto deploy" hint="Deploys every push to main" class="w-full">
         <Switch checked />
@@ -154,5 +144,16 @@
         <Input value="billing.example.com" />
       </Field>
     </State>
-  </div>
+  </StateGrid>
+
+  {#snippet good()}
+    <Field label="Port" error="Use a number from 1 to 65535" class="w-full max-w-60">
+      <Input value="80 80" />
+    </Field>
+  {/snippet}
+  {#snippet bad()}
+    <Field label="Port" error="Invalid value" class="w-full max-w-60">
+      <Input value="80 80" />
+    </Field>
+  {/snippet}
 </ComponentDoc>

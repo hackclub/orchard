@@ -1,20 +1,8 @@
 <script lang="ts">
   import { Search } from 'lucide-svelte';
   import { Field, Input } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
-
-  const usage = `<script lang="ts">
-  import { Field, Input } from '@orchardlabs/ui';
-
-  let name = $state('');
-</${'script'}>
-
-<Field label="App name" hint="Lowercase letters, numbers and dashes">
-  <Input bind:value={name} placeholder="my-app" />
-</Field>`;
 
   const props = [
     { name: 'value', type: 'string | number | null', default: "''", description: 'Bindable.' },
@@ -45,9 +33,17 @@
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks typing.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
+
+  const keys = [{ keys: ['Tab'], action: 'Moves to the field and selects its text' }];
 </script>
 
-<ComponentDoc title="Input" description="One line of text." {usage} {props}>
+<ComponentDoc
+  title="Input"
+  description="One line of text."
+  {props}
+  {keys}
+  guide={['Show the shape of a value in the placeholder.', 'Use the placeholder as the label.']}
+>
   <StateGrid>
     <State label="Empty"><Input label="App name" placeholder="my-app" /></State>
     <State label="Filled"><Input label="App name" value="storefront" /></State>
@@ -73,7 +69,7 @@
         type="search"
         icon={Search}
         label="Search apps"
-        placeholder="Search apps"
+        placeholder="storefront"
         class="w-full"
       />
     </State>
@@ -82,7 +78,7 @@
     <State label="Small"><Input size="sm" label="App name" value="storefront" /></State>
     <State label="Large"><Input size="lg" label="App name" value="storefront" /></State>
     <State label="Capsule">
-      <Input shape="capsule" icon={Search} label="Search" placeholder="Search" class="w-full" />
+      <Input shape="capsule" icon={Search} label="Search" placeholder="riverside" class="w-full" />
     </State>
     <State label="Monospace">
       <Input mono label="Start command" value="node build/index.js" />
@@ -97,4 +93,11 @@
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Field label="Domain" class="w-full max-w-60"><Input placeholder="shop.example.com" /></Field>
+  {/snippet}
+  {#snippet bad()}
+    <div class="w-full max-w-60"><Input label="Domain" placeholder="Enter your domain here" /></div>
+  {/snippet}
 </ComponentDoc>

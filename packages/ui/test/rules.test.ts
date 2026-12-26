@@ -321,6 +321,7 @@ describe('size rules', () => {
 
 describe('type rules', () => {
   const steps = {
+    hero: 56,
     display: 32,
     'title-1': 24,
     'title-2': 20,

@@ -1,9 +1,17 @@
 <script lang="ts">
-  import { Copy, ExternalLink, Pencil, RotateCw, Search, Trash2 } from 'lucide-svelte';
+  import {
+    Copy,
+    ExternalLink,
+    Orbit,
+    Pencil,
+    RotateCw,
+    Search,
+    Shapes,
+    Trash2,
+    Waypoints
+  } from 'lucide-svelte';
   import { IconButton } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
   const variants = ['ghost', 'secondary', 'primary', 'tinted', 'danger'] as const;
@@ -14,17 +22,6 @@
     ghost: 'Ghost',
     danger: 'Danger'
   };
-
-  const usage = `<script lang="ts">
-  import { IconButton } from '@orchardlabs/ui';
-  import { RotateCw } from 'lucide-svelte';
-
-  async function restart() {
-    await fetch('/api/restart', { method: 'POST' });
-  }
-</${'script'}>
-
-<IconButton icon={RotateCw} label="Restart" onclick={restart} />`;
 
   const props = [
     { name: 'icon', type: 'IconComponent', description: 'Required.' },
@@ -68,13 +65,16 @@
     { name: 'shortcut', type: 'string', description: 'Key shown in the tooltip.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip text when it differs from the label.' }
   ];
+
+  const keys = [{ keys: ['Enter', 'Space'], action: 'Presses the button' }];
 </script>
 
 <ComponentDoc
   title="Icon button"
   description="An action shown as an icon, named by its tooltip."
-  {usage}
   {props}
+  guide={['Use icons people already know.', 'Use an icon that needs guessing.']}
+  {keys}
 >
   <StateGrid>
     {#each variants as variant (variant)}
@@ -118,4 +118,19 @@
       />
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <div class="flex gap-1">
+      <IconButton icon={Copy} label="Copy" />
+      <IconButton icon={Pencil} label="Rename" />
+      <IconButton icon={Trash2} label="Delete" />
+    </div>
+  {/snippet}
+  {#snippet bad()}
+    <div class="flex gap-1">
+      <IconButton icon={Orbit} label="Copy" />
+      <IconButton icon={Shapes} label="Rename" />
+      <IconButton icon={Waypoints} label="Delete" />
+    </div>
+  {/snippet}
 </ComponentDoc>

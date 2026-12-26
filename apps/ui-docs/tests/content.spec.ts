@@ -194,14 +194,33 @@ test.describe('content components', () => {
     await expect(page).toHaveURL(/\/content\/skeleton$/);
   });
 
-  test('long alert message can be shown in full', async ({ page }) => {
+  test('alert output is shown in full on its own line and copies', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await gotoDocs(page, route('alert'));
-    const message = page.locator('#long-message');
-    const hidden = () => message.evaluate((node) => node.scrollHeight - node.clientHeight);
-    expect(await hidden()).toBeGreaterThan(4);
-    await page.getByRole('button', { name: 'Show all' }).click();
-    await expect(page.getByRole('button', { name: 'Show less' })).toBeVisible();
-    expect(await hidden()).toBeLessThanOrEqual(1);
+    const output = page.locator('#pull-output');
+    await expect(output).toBeHidden();
+    await page.getByRole('button', { name: 'Show output' }).click();
+    await expect(output).toBeVisible();
+    const text = output.locator('code');
+    expect(await text.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+    await expectNoOverflow(page);
+    await page.getByRole('button', { name: 'Copy output' }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      await text.textContent()
+    );
+    await page.getByRole('button', { name: 'Hide output' }).click();
+    await expect(output).toBeHidden();
+  });
+
+  test('an empty search names what was typed and clears', async ({ page }) => {
+    await gotoDocs(page, route('empty-state'));
+    const tile = page.locator('figure', { hasText: 'Nothing found' });
+    await expect(tile.getByText('No matches for “checkout”')).toBeVisible();
+    await tile.getByRole('button', { name: 'Clear search' }).click();
+    await expect(tile.getByRole('listitem')).toHaveCount(3);
+    await expect(tile.getByRole('searchbox')).toHaveValue('');
+    await tile.getByRole('searchbox').fill('zebra');
+    await expect(tile.getByText('No matches for “zebra”')).toBeVisible();
   });
 
   test('alert can be dismissed', async ({ page }) => {

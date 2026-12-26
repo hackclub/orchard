@@ -1,23 +1,12 @@
 <script lang="ts">
-  import { PageHeader, type StatusMeta } from '@orchardlabs/ui';
+  import { Button, PageHeader, type StatusMeta } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { Box, CircleCheck, CircleX } from 'lucide-svelte';
-  import { ComponentDoc, State } from '$lib';
 
   const live: StatusMeta = { kind: 'success', label: 'Live', icon: CircleCheck };
   const failed: StatusMeta = { kind: 'error', label: 'Build failed', icon: CircleX };
 
   let last = $state('none');
-
-  const usage = `<script lang="ts">
-  import { PageHeader } from '@orchardlabs/ui';
-<${'/script'}>
-
-<PageHeader title="flavortown" description="Three services and two databases in us-east">
-  {#snippet actions()}
-    <button type="button">Settings</button>
-    <button type="button">Deploy</button>
-  {/snippet}
-</PageHeader>`;
 
   const props = [
     { name: 'title', type: 'string', description: 'The page heading.' },
@@ -50,34 +39,31 @@
     { name: 'mono', type: 'boolean', default: 'false', description: 'For identifiers.' },
     { name: 'meta', type: 'Snippet', description: 'A wrapping row of details.' }
   ];
+
+  const keys = [
+    { keys: ['Tab'], action: 'Moves through the actions' },
+    { keys: ['Enter', 'Space'], action: 'Presses the focused action' }
+  ];
 </script>
 
 {#snippet actions()}
   {#each ['View logs', 'Settings', 'Deploy'] as name (name)}
-    <button
-      type="button"
-      class={[
-        'h-9 rounded-control border px-3 text-left text-callout whitespace-nowrap',
-        name === 'Deploy'
-          ? 'border-transparent bg-[var(--accent-solid)] text-[var(--on-solid)] hover:bg-[var(--accent-solid-hover)]'
-          : 'border-edge bg-surface hover:bg-hover'
-      ]}
-      onclick={() => (last = name)}
+    <Button variant={name === 'Deploy' ? 'primary' : 'secondary'} onclick={() => (last = name)}
+      >{name}</Button
     >
-      {name}
-    </button>
   {/each}
 {/snippet}
 
 <ComponentDoc
   title="Page header"
   description="Names the page and holds what you can do there."
-  {usage}
   {props}
+  guide={['Title the page with the thing it shows.', 'Greet people or name the feature.']}
+  {keys}
 >
-  <div class="grid gap-6">
+  <StateGrid columns={1}>
     <State label="Title, one line and actions. Last pressed: {last}">
-      <div class="w-0 min-w-0 flex-1" data-testid="actions">
+      <div class="w-full min-w-0" data-testid="actions">
         <PageHeader
           title="flavortown"
           description="Three services and two databases in us-east"
@@ -86,10 +72,7 @@
       </div>
     </State>
     <State label="In a narrow column, with the actions behind a button">
-      <div
-        class="w-full max-w-80 min-w-0 rounded-card border border-edge bg-surface p-4"
-        data-testid="narrow"
-      >
+      <div class="w-full max-w-80 min-w-0" data-testid="narrow">
         <PageHeader
           title="flavortown"
           description="Three services and two databases in us-east"
@@ -98,7 +81,7 @@
       </div>
     </State>
     <State label="Back link, icon, status and details">
-      <div class="w-0 min-w-0 flex-1">
+      <div class="w-full min-w-0">
         <PageHeader
           back={{ label: 'flavortown', href: '/components/navigation/page-header' }}
           title="shipwright"
@@ -117,7 +100,7 @@
       </div>
     </State>
     <State label="Long title and line">
-      <div class="w-0 min-w-0 flex-1">
+      <div class="w-full min-w-0">
         <PageHeader
           title="background-image-processing-worker-high-priority-us-east-production"
           status={failed}
@@ -127,7 +110,16 @@
       </div>
     </State>
     <State label="Title only">
-      <div class="w-0 min-w-0 flex-1"><PageHeader title="Usage" /></div>
+      <div class="w-full min-w-0"><PageHeader title="Usage" /></div>
     </State>
-  </div>
+  </StateGrid>
+
+  {#snippet good()}
+    <div class="w-full"><PageHeader title="storefront" description="Live in us-east" /></div>
+  {/snippet}
+  {#snippet bad()}
+    <div class="w-full">
+      <PageHeader title="Welcome to your project" description="Manage all of your settings here" />
+    </div>
+  {/snippet}
 </ComponentDoc>

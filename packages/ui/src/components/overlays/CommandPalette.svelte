@@ -29,7 +29,8 @@
     label = 'Command palette',
     shortcut = 'mod+k',
     loading = false,
-    limit = 8
+    limit = 8,
+    flush = false
   }: PaletteProps = $props();
 
   const uid = $props.id();
@@ -50,6 +51,7 @@
   const waiting = $derived(loading && rows.length === 0);
   const count = $derived(waiting ? 'Loading' : countLabel(rows.length, results.total));
 
+  const pictured = (row: PaletteRow) => !!(row.image || row.icon || row.kind);
   const optionId = (row: PaletteRow) => `${uid}-${row.key}`;
 
   $effect(() => {
@@ -277,7 +279,7 @@
               <div class="set" role="group" aria-labelledby="{uid}-title-{section.key}">
                 <div class="heading" id="{uid}-title-{section.key}">{section.title}</div>
                 {#each section.rows as row (row.key)}
-                  {@render option(row)}
+                  {@render option(row, !flush || section.rows.some(pictured))}
                 {/each}
               </div>
             {/each}
@@ -300,10 +302,11 @@
         >{part.text}</mark
       >{:else}{part.text}{/if}{/each}{/snippet}
 
-{#snippet option(row: PaletteRow)}
+{#snippet option(row: PaletteRow, led: boolean)}
   <div
     id={optionId(row)}
     class="option"
+    class:option--flush={!led}
     role="option"
     tabindex="-1"
     aria-selected={row === current}
@@ -318,16 +321,18 @@
       if (e.key === 'Enter' && !e.repeat) choose(row);
     }}
   >
-    <span class="lead" aria-hidden="true">
-      {#if row.image}
-        <img class="image" src={row.image} alt="" />
-      {:else if row.icon}
-        {@const Icon = row.icon}
-        <Icon size={16} />
-      {:else if row.kind}
-        <Glyph name={row.kind} weight={1.75} />
-      {/if}
-    </span>
+    {#if led}
+      <span class="lead" aria-hidden="true">
+        {#if row.image}
+          <img class="image" src={row.image} alt="" />
+        {:else if row.icon}
+          {@const Icon = row.icon}
+          <Icon size={16} />
+        {:else if row.kind}
+          <Glyph name={row.kind} weight={1.75} />
+        {/if}
+      </span>
+    {/if}
     <span class="name">{@render marks(row.label)}</span>
     {#if row.detail}<span class="detail">{@render marks(row.detail)}</span>{/if}
     {#if row.status}
@@ -502,6 +507,9 @@
     font-size: var(--text-body);
     cursor: pointer;
     user-select: none;
+  }
+  .option--flush {
+    padding-left: 0.5rem;
   }
   .option:active {
     background: var(--float-press);

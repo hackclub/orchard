@@ -4,6 +4,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
+import { parse, parseCss } from 'svelte/compiler';
 import ts from 'typescript';
 
 const pkg = resolve(import.meta.dirname, '..');
@@ -12,10 +13,8 @@ const root = resolve(pkg, '../..');
 const today = join(import.meta.dirname, 'today');
 const IMPORT =
   /^\s*(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm;
-const SHARED_CLASSES = [
-  'motion-echo',
-  'motion-entering',
-  'motion-pinned',
+const PAGE_CLASSES = ['motion-echo', 'motion-entering', 'motion-pinned'];
+const KIT_CLASSES = [
   'ui-dropdown-check',
   'ui-dropdown-empty',
   'ui-dropdown-icon',
@@ -26,6 +25,7 @@ const SHARED_CLASSES = [
   'ui-dropdown-option-desc',
   'ui-dropdown-option-main',
   'ui-dropdown-text',
+  'ui-dropdown-trigger',
   'ui-float-body',
   'ui-menu',
   'ui-menu-item',
@@ -122,7 +122,12 @@ test('a kept component wins over the one Orchard uses', () => {
   const names = readdirSync(kept, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => relative(kept, join(entry.parentPath, entry.name)));
-  const local = (file) => readFileSync(file, 'utf8').replace(/(['"])(?:\$|\.)[^'"]*\1/g, '');
+  const local = (file) =>
+    readFileSync(file, 'utf8')
+      .replace(/^(?:<script>)?\s*import '[./]*styles\/index';(?:\s*<\/script>\s*)?/m, '')
+      .replaceAll(' data-graft-ui', '')
+      .replace(/(['"])(?:\$|\.)[^'"]*\1/g, '')
+      .replace(/\s+/g, ' ');
   assert.ok(names.length > 0);
   for (const name of names)
     for (const dir of [out, linked]) assert.equal(local(join(dir, name)), local(join(kept, name)));
@@ -138,7 +143,10 @@ test('a re-exported component is the one grafts have today', () => {
   const library = join(out, 'library/components');
   for (const name of ['MenuHeader.svelte', 'MenuSeparator.svelte'])
     assert.equal(component(join(library, 'overlays', name)), component(join(today, name)));
-  assert.match(readFileSync(join(out, 'tokens.css'), 'utf8'), /--radius-sm: 0\.5rem;/);
+  assert.match(
+    readFileSync(join(out, 'tokens.css'), 'utf8'),
+    /--radius-sm: calc\(0\.5rem \* var\(--radius-scale\)\);/
+  );
 
   const compiled = (file) =>
     ts
@@ -149,10 +157,76 @@ test('a re-exported component is the one grafts have today', () => {
   assert.equal(compiled(join(library, 'content/status.ts')), compiled(join(today, 'status.ts')));
 });
 
-test('Orchard still styles the shared classes the kit relies on', () => {
-  const css = readFileSync(join(root, 'apps/frontend/src/app.css'), 'utf8');
-  const missing = SHARED_CLASSES.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css));
+test('Orchard still styles the page classes the kit relies on', () => {
+  const css = ['apps/frontend/src/app.css', 'packages/ui/src/components/overlays/overlays.css']
+    .map((file) => readFileSync(join(root, file), 'utf8'))
+    .join('\n');
+  const missing = PAGE_CLASSES.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css));
   assert.deepEqual(missing, []);
+});
+
+const kitCss = () => {
+  const [, css] = /css = (".*");/.exec(readFileSync(join(out, 'styles/css.ts'), 'utf8'));
+  return JSON.parse(css);
+};
+
+test('the kit styles the menus, popovers, dialogs and dropdowns it draws', () => {
+  const css = kitCss();
+  const missing = KIT_CLASSES.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css));
+  assert.deepEqual(missing, []);
+});
+
+test('the kit styles nothing outside a graft', () => {
+  const selectors = [];
+  const visit = (node) => {
+    if (node.type === 'Rule') selectors.push(...node.prelude.children);
+    else (node.block ?? node).children?.forEach(visit);
+  };
+  const css = kitCss();
+  visit(parseCss(css));
+  const open = selectors
+    .map(({ start, end }) => css.slice(start, end))
+    .filter((selector) => !selector.includes('[data-graft-ui]'));
+  assert.deepEqual(open, [':root']);
+  assert.match(css, /^:root \{ --graft-ui-page-muted: var\(--neutral-9\); \}/);
+});
+
+test('every element a component starts with is marked as part of the kit', () => {
+  for (const name of ['Button', 'Menu', 'Modal', 'PopoverPanel', 'Tooltip', 'Dropdown', 'Alert'])
+    for (const dir of [out, linked]) {
+      const source = readFileSync(join(dir, `components/ui/${name}.svelte`), 'utf8');
+      const { fragment, instance } = parse(source, { modern: true });
+      const roots = [];
+      const visit = (node) => {
+        if (node.type === 'RegularElement' || node.type === 'SvelteElement') roots.push(node);
+        else if (node.type === 'Fragment') node.nodes.forEach(visit);
+        else
+          Object.values(node)
+            .filter((child) => child?.type === 'Fragment')
+            .forEach(visit);
+      };
+      visit(fragment);
+      assert.ok(roots.length > 0);
+      for (const node of roots)
+        assert.ok(node.attributes.some((attribute) => attribute.name === 'data-graft-ui'));
+      assert.match(
+        source.slice(instance.start, instance.end),
+        /import '\.\.\/\.\.\/styles\/index'/
+      );
+    }
+});
+
+test('tokens.css ends with the values grafts have today', () => {
+  const css = readFileSync(join(out, 'tokens.css'), 'utf8');
+  const last = (block, name) =>
+    [...css.matchAll(new RegExp(`(?:^|\\n)${block} \\{([^}]*)\\}`, 'g'))]
+      .flatMap(([, body]) => [...body.matchAll(new RegExp(`${name}: ([^;]+);`, 'g'))])
+      .at(-1)?.[1];
+  assert.equal(last(':root', '--neutral-8'), '#877c7c');
+  assert.equal(last(':root\\.dark', '--neutral-9'), '#a19594');
+  assert.equal(last(':root', '--focus-ring-color'), 'var(--accent-7)');
+  assert.equal(last(':root', '--lh-micro'), '0.875rem');
+  assert.equal(last(':root', '--fade-in'), 'calc(90ms * var(--tempo))');
 });
 
 test('every re-exported component keeps its import path', () => {

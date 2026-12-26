@@ -2,15 +2,6 @@
   import { StatusBadge, resourceStatus, statusMeta, type DotStep } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
-  const usage = `<script>
-  import { StatusBadge, resourceStatus } from '@orchardlabs/ui';
-
-  let { app } = $props();
-${'</'}script>
-
-<StatusBadge meta={resourceStatus(app.status, app.buildStatus)} />
-<StatusBadge meta={resourceStatus(app.status)} variant="solid" />`;
-
   const props = [
     {
       name: 'meta',
@@ -52,8 +43,8 @@ ${'</'}script>
 <ComponentDoc
   title="Status badge"
   description="The state of a resource as a dot and a word. The dot moves only while work runs."
-  {usage}
   {props}
+  guide={['Name the state in a word or two.', 'Rely on the colour alone.']}
 >
   <StateGrid>
     {#each metas as meta (meta.kind)}
@@ -63,18 +54,25 @@ ${'</'}script>
         </div>
       </State>
     {/each}
-    <State label="deploy tone">
+    <State label="Deploy tone">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
         {#each variants as variant (variant)}
           <StatusBadge meta={resourceStatus('deploying')} tone="deploy" {variant} />
         {/each}
       </div>
     </State>
-    <State label="steps">
+    <State label="Steps">
       <StatusBadge meta={resourceStatus('deploying')} tone="deploy" {steps} />
     </State>
-    <State label="long text">
+    <State label="Long text">
       <div class="flex w-full min-w-0" data-allow-clip><StatusBadge meta={long} /></div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <StatusBadge meta={resourceStatus('failed')} />
+  {/snippet}
+  {#snippet bad()}
+    <StatusBadge meta={statusMeta('error', 'Status')} />
+  {/snippet}
 </ComponentDoc>

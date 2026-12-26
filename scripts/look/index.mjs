@@ -1,7 +1,16 @@
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync
+} from 'node:fs';
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { delimiter, join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const BASE = Number(process.env.TESSEL_PORT);
@@ -18,6 +27,7 @@ const VIEWPORTS = [
   { width: 1440, height: 900 }
 ];
 const SCHEMES = ['light', 'dark'];
+const PARALLEL = 6;
 
 const { chromium } = createRequire(join(ROOT, 'apps', 'ui-docs', 'package.json'))(
   '@playwright/test'
@@ -42,7 +52,11 @@ function stopAll() {
     }
   }
 }
-process.on('exit', stopAll);
+const GRAFTS = mkdtempSync(join(tmpdir(), 'look-grafts-'));
+process.on('exit', () => {
+  stopAll();
+  rmSync(GRAFTS, { recursive: true, force: true });
+});
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
 
 async function waitFor(url) {
@@ -94,54 +108,101 @@ function frontendScreens() {
     );
 }
 
-const slug = (value) => value.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'home';
-
-async function shoot(browser, origin, path, name, count) {
-  for (const viewport of VIEWPORTS) {
-    for (const scheme of SCHEMES) {
-      const context = await browser.newContext({
-        viewport,
-        colorScheme: scheme,
-        reducedMotion: 'reduce'
-      });
-      const page = await context.newPage();
-      await page.goto(`${origin}${path}`, { waitUntil: 'load', timeout: 120000 });
-      await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
-      await page.waitForTimeout(800);
-      await page.screenshot({
-        path: join(SHOTS, `${name}-${viewport.width}x${viewport.height}-${scheme}.png`),
-        fullPage: true
-      });
-      await context.close();
-      count.n++;
-    }
+function buildGrafts(screens) {
+  for (const id of new Set(screens.flatMap((screen) => screen.graft ?? []))) {
+    const cwd = join(ROOT, 'grafts', id);
+    const { status } = spawnSync('pnpm', ['run', 'build'], {
+      cwd,
+      stdio: ['ignore', 'ignore', 'inherit']
+    });
+    if (status !== 0) throw new Error(`look: the ${id} graft did not build`);
+    cpSync(join(cwd, 'dist'), join(GRAFTS, id), { recursive: true });
   }
 }
 
+async function serveGraft(page, graft, responses) {
+  const answers = { '/apiv1/grafts': [{ id: graft }], ...responses };
+  await page.route('**/apiv1/**', (route) => {
+    const json = answers[new URL(route.request().url()).pathname];
+    return json ? route.fulfill({ json }) : route.fallback();
+  });
+}
+
+function installedChromium() {
+  const named = process.env.LOOK_CHROMIUM || process.env.PW_CHROMIUM_PATH;
+  if (named) return named;
+  if (existsSync(chromium.executablePath())) return undefined;
+  return (process.env.PATH ?? '')
+    .split(delimiter)
+    .flatMap((dir) => ['chromium', 'chromium-browser', 'google-chrome'].map((n) => join(dir, n)))
+    .find((file) => existsSync(file));
+}
+
+const slug = (value) => value.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'home';
+
+async function shoot(browser, { url, name, graft, responses, viewport, scheme }) {
+  const context = await browser.newContext({
+    viewport,
+    colorScheme: scheme,
+    reducedMotion: 'reduce'
+  });
+  const page = await context.newPage();
+  if (graft) await serveGraft(page, graft, responses);
+  await page.goto(url, { waitUntil: 'load', timeout: 120000 });
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(800);
+  await page.screenshot({
+    path: join(SHOTS, `${name}-${viewport.width}x${viewport.height}-${scheme}.png`),
+    fullPage: true
+  });
+  await context.close();
+}
+
+async function shootAll(browser, pages) {
+  const queue = pages.flatMap((page) =>
+    VIEWPORTS.flatMap((viewport) => SCHEMES.map((scheme) => ({ ...page, viewport, scheme })))
+  );
+  const total = queue.length;
+  const worker = async () => {
+    for (let shot = queue.shift(); shot; shot = queue.shift()) await shoot(browser, shot);
+  };
+  await Promise.all(Array.from({ length: PARALLEL }, worker));
+  return total;
+}
+
 mkdirSync(SHOTS, { recursive: true });
+const screens = frontendScreens();
+buildGrafts(screens);
 start(join(ROOT, 'apps', 'frontend'), ['--port', String(BASE), '--strictPort'], {
-  ORCHARD_MOCK: '1'
+  ORCHARD_MOCK: '1',
+  ORCHARD_GRAFTS_DIR: GRAFTS
 });
 start(join(ROOT, 'apps', 'ui-docs'), ['--port', String(BASE + 1), '--strictPort']);
 await Promise.all([waitFor(`${FRONTEND}/`), waitFor(`${DOCS}/`)]);
 
-const launch = { args: ['--no-sandbox'] };
-if (process.env.LOOK_CHROMIUM) launch.executablePath = process.env.LOOK_CHROMIUM;
-const browser = await chromium.launch(launch);
-const count = { n: 0 };
+const browser = await chromium.launch({
+  args: ['--no-sandbox'],
+  executablePath: installedChromium()
+});
+let saved = await shootAll(
+  browser,
+  docsRoutes().map((route) => ({ url: `${DOCS}${route}`, name: `ui-docs-${slug(route)}` }))
+);
 
-for (const route of docsRoutes()) {
-  await shoot(browser, DOCS, route, `ui-docs-${slug(route)}`, count);
-}
-
-const screens = frontendScreens();
 for (const signedIn of [true, false]) {
   if (!signedIn) await fetch(`${FRONTEND}/apiv1/auth/logout`, { method: 'POST' });
-  for (const screen of screens.filter((s) => s.signedIn === signedIn)) {
-    await shoot(browser, FRONTEND, screen.path, `${screen.area}-${screen.name}`, count);
-  }
+  saved += await shootAll(
+    browser,
+    screens
+      .filter((screen) => screen.signedIn === signedIn)
+      .map((screen) => ({
+        ...screen,
+        url: `${FRONTEND}${screen.path}`,
+        name: `${screen.area}-${screen.name}`
+      }))
+  );
 }
 
 await browser.close();
-console.log(`look: saved ${count.n} screenshots to ${SHOTS}`);
+console.log(`look: saved ${saved} screenshots to ${SHOTS}`);
 process.exit(0);

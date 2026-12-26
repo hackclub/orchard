@@ -2,13 +2,6 @@
   import { Badge } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
-  const usage = `<script>
-  import { Badge } from '@orchardlabs/ui';
-${'</'}script>
-
-<Badge>Preview</Badge>
-<Badge tone="accent" size="sm">New</Badge>`;
-
   const props = [
     {
       name: 'tone',
@@ -38,8 +31,8 @@ ${'</'}script>
 <ComponentDoc
   title="Badge"
   description="A short label for a count, a plan or a kind. Use StatusBadge for live state."
-  {usage}
   {props}
+  guide={['Use one or two words.', 'Put a sentence in a badge.']}
 >
   <StateGrid>
     {#each tones as [tone, text] (tone)}
@@ -50,11 +43,18 @@ ${'</'}script>
         </div>
       </State>
     {/each}
-    <State label="count"><Badge>1,284</Badge></State>
-    <State label="long text">
+    <State label="Count"><Badge>1,284</Badge></State>
+    <State label="Long text">
       <div class="flex w-full min-w-0" data-allow-clip>
         <Badge tooltip={long}>{long}</Badge>
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Badge tone="warning">Trial</Badge>
+  {/snippet}
+  {#snippet bad()}
+    <Badge tone="warning">Your trial ends in 3 days</Badge>
+  {/snippet}
 </ComponentDoc>

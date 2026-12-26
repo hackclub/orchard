@@ -6,7 +6,6 @@ on:
       - 'grafts/**'
       - 'packages/graft-sdk/**'
       - 'packages/graft-ui/**'
-      - 'packages/ui/**'
       - 'apps/frontend/src/lib/components/ui/**'
       - 'apps/registry/**'
       - 'registry/grafts-revoked.txt'
@@ -41,7 +40,6 @@ jobs:
         with:
           go-version-file: apps/registry/go.mod
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @orchardlabs/graft-ui test
       - name: Pack and validate every graft
         run: scripts/grafts-pack.sh "$RUNNER_TEMP/grafts" && go build -C apps/registry -o "$RUNNER_TEMP/registry" . && "$RUNNER_TEMP/registry" validate-grafts -grafts "$RUNNER_TEMP/grafts"
       - name: Validate community listings

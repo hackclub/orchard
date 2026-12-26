@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   copyFileSync,
   existsSync,
@@ -8,10 +9,12 @@ import {
   writeFileSync
 } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { parse, parseCss } from 'svelte/compiler';
 
 const pkg = resolve(import.meta.dirname, '..');
 const lib = resolve(pkg, '../../apps/frontend/src/lib');
 const kept = join(pkg, 'kept');
+const styles = join(pkg, 'styles');
 const ui = resolve(pkg, '../ui');
 const uiSrc = join(ui, 'src');
 const args = process.argv.slice(2);
@@ -49,6 +52,11 @@ const SHIMS = {
   '$app/environment':
     "export const browser = typeof window !== 'undefined';\nexport const dev = false;\nexport const building = false;\nexport const version = 'graft';\n"
 };
+
+const MARK = 'data-graft-ui';
+const ROOTS = `:where(.graft-screen, [${MARK}]:not(.graft-screen *, [${MARK}] *))`;
+const WITHIN = `:where([${MARK}], [${MARK}] *, .graft-screen *)`;
+const PAGE = ':root { --graft-ui-page-muted: var(--neutral-9); }';
 
 const isFile = (file) => statSync(file, { throwIfNoEntry: false })?.isFile();
 const keptPath = (file) => join(kept, relative(lib, file));
@@ -102,6 +110,68 @@ function pathBetween(file, target) {
   return path.startsWith('.') ? path : `./${path}`;
 }
 
+function edit(source, edits) {
+  return edits
+    .toSorted((a, b) => b.start - a.start)
+    .reduce(
+      (text, { start, end, text: next }) => text.slice(0, start) + next + text.slice(end),
+      source
+    );
+}
+
+const isElement = (node) => node.type === 'RegularElement' || node.type === 'SvelteElement';
+
+function rootsOf(node) {
+  if (isElement(node)) return [node];
+  if (node.type === 'Fragment') return node.nodes.flatMap(rootsOf);
+  return Object.values(node)
+    .filter((child) => child?.type === 'Fragment')
+    .flatMap(rootsOf);
+}
+
+function markRoots(source, stylesPath) {
+  const ast = parse(source, { modern: true });
+  const roots = rootsOf(ast.fragment);
+  if (!roots.length) return source;
+  const edits = roots.map((node) => {
+    const at = node.start + /^<[^\s/>]+/.exec(source.slice(node.start))[0].length;
+    return { start: at, end: at, text: ` ${MARK}` };
+  });
+  const load = `import '${stylesPath}';`;
+  const at = ast.instance?.content.start ?? 0;
+  const text = ast.instance ? `\n\t${load}` : `<script>\n\t${load}\n</script>\n\n`;
+  return edit(source, [...edits, { start: at, end: at, text }]);
+}
+
+function scopeSelectors(css, scope) {
+  const edits = [];
+  const visit = (node) => {
+    if (node.type === 'Rule')
+      for (const { start, end } of node.prelude.children)
+        edits.push({ start, end, text: scope(css.slice(start, end)) });
+    else (node.block ?? node).children?.forEach(visit);
+  };
+  visit(parseCss(css));
+  return edit(css, edits);
+}
+
+const readStyles = (...names) =>
+  names.map((name) => readFileSync(join(styles, `${name}.css`), 'utf8')).join('\n');
+const onRoots = (selector) => (selector === ':root' ? ROOTS : `:where(${selector}) ${ROOTS}`);
+const onClasses = (selector) => selector.replace(/\.ui-[\w-]+/, (name) => name + WITHIN);
+
+function kitStyles() {
+  const css = [
+    PAGE,
+    scopeSelectors(readStyles('neutrals', 'tokens', 'springs'), onRoots),
+    scopeSelectors(readStyles('shared'), onClasses)
+  ]
+    .join('\n')
+    .replace(/\s+/g, ' ');
+  const id = createHash('sha256').update(css).digest('hex').slice(0, 8);
+  return `export const id = '${id}';\nexport const css = ${JSON.stringify(css)};\n`;
+}
+
 const queue = [
   ...['components/ui/index.ts', ...EXTRA].map((rel) => join(lib, rel)),
   ...reexports.keys()
@@ -146,17 +216,28 @@ while (queue.length) {
       return statement.replace(spec, pathBetween(file, destination(target)).replace(/\.ts$/, ''));
     }
   );
-  writeFileSync(dest, rewritten);
+  writeFileSync(
+    dest,
+    file.endsWith('.svelte') && !reexport && !inLibrary(file)
+      ? markRoots(rewritten, pathBetween(file, join(out, 'styles/index')))
+      : rewritten
+  );
 }
+mkdirSync(join(out, 'styles'), { recursive: true });
+copyFileSync(join(styles, 'index.ts'), join(out, 'styles/index.ts'));
+writeFileSync(join(out, 'styles/css.ts'), kitStyles());
 writeFileSync(
   join(out, 'index.ts'),
-  "export * from './components/ui/index';\nexport { default as ConfirmModal } from './components/ConfirmModal.svelte';\n"
+  "import './styles/index';\nexport * from './components/ui/index';\nexport { default as ConfirmModal } from './components/ConfirmModal.svelte';\n"
 );
 writeFileSync(
   join(out, 'tokens.css'),
-  ['scales.css', 'tokens.css', 'springs.css']
-    .map((file) => readFileSync(join(lib, 'design', file), 'utf8'))
-    .join('\n')
+  [
+    ...['scales', 'semantic', 'springs', 'theme'].map((name) =>
+      readFileSync(join(uiSrc, `tokens/${name}.css`), 'utf8')
+    ),
+    readStyles('scales', 'tokens', 'springs')
+  ].join('\n')
 );
 for (const spec of shimsUsed) {
   mkdirSync(join(out, 'shims'), { recursive: true });

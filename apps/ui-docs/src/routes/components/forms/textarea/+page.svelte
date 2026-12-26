@@ -1,23 +1,11 @@
 <script lang="ts">
   import { Field, Textarea } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
   const note = 'Storefront for the spring sale.';
   const long =
     'Serves the storefront, the invoice pages customers open from email, and the export that finance downloads at the end of each month. Restart the worker after changing the timezone.';
-
-  const usage = `<script lang="ts">
-  import { Field, Textarea } from '@orchardlabs/ui';
-
-  let notes = $state('');
-</${'script'}>
-
-<Field label="Notes">
-  <Textarea bind:value={notes} maxlength={280} counter autoGrow />
-</Field>`;
 
   const props = [
     { name: 'value', type: 'string | null', default: "''", description: 'Bindable.' },
@@ -43,9 +31,20 @@
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks typing.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
+
+  const keys = [
+    { keys: ['Enter'], action: 'Starts a new line' },
+    { keys: ['Tab'], action: 'Leaves the field' }
+  ];
 </script>
 
-<ComponentDoc title="Textarea" description="Text over several lines." {usage} {props}>
+<ComponentDoc
+  title="Textarea"
+  description="Text over several lines."
+  {props}
+  guide={['Start at the height the text needs.', 'Ask for a sentence in a single line.']}
+  {keys}
+>
   <StateGrid>
     <State label="Empty"
       ><Textarea label="Notes" placeholder="What this app does" class="w-full" /></State
@@ -89,4 +88,11 @@
       </Field>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Field label="Notes" class="w-full max-w-60"><Textarea rows={3} value={note} /></Field>
+  {/snippet}
+  {#snippet bad()}
+    <Field label="Notes" class="w-full max-w-60"><Textarea rows={1} value={long} /></Field>
+  {/snippet}
 </ComponentDoc>

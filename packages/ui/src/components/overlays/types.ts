@@ -56,4 +56,5 @@ export interface PaletteProps extends CommandPaletteProps {
   shortcut?: string | null;
   loading?: boolean;
   limit?: number;
+  flush?: boolean;
 }

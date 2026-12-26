@@ -1,9 +1,7 @@
 <script lang="ts">
   import { Box, Database, Globe } from 'lucide-svelte';
   import { Field, Radio } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
   let policy = $state('failure');
@@ -58,19 +56,6 @@
     { value: 'b', label: 'billing.storefront.example.com/customerinvoicesexportwithtimezones' }
   ];
 
-  const usage = `<script lang="ts">
-  import { Radio } from '@orchardlabs/ui';
-
-  let policy = $state('failure');
-  const options = [
-    { value: 'always', label: 'Always' },
-    { value: 'failure', label: 'On failure' },
-    { value: 'never', label: 'Never' }
-  ];
-</${'script'}>
-
-<Radio label="Restart policy" {options} bind:value={policy} />`;
-
   const props = [
     {
       name: 'options',
@@ -87,13 +72,19 @@
     { name: 'extra', type: 'Snippet<[RadioOption]>', description: 'Extra content in each card.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
+
+  const keys = [
+    { keys: ['↑', '↓'], action: 'Moves to the next option and picks it' },
+    { keys: ['Tab'], action: 'Leaves the group' }
+  ];
 </script>
 
 <ComponentDoc
   title="Radio"
   description="Picks one of a few options that are all worth seeing."
-  {usage}
   {props}
+  guide={['Start with the safest option chosen.', 'Use a radio for a single on or off choice.']}
+  {keys}
 >
   <StateGrid>
     <State label="Default">
@@ -129,12 +120,34 @@
     </State>
   </StateGrid>
 
-  <div class="mt-4 grid gap-4">
+  <StateGrid columns={1}>
     <State label="Cards">
       <Radio label="Kind" variant="cards" options={kinds} bind:value={kind} class="w-full" />
     </State>
     <State label="Cards with a tone, one disabled">
       <Radio label="Kind, toned" variant="cards" options={toned} value="worker" class="w-full" />
     </State>
-  </div>
+  </StateGrid>
+
+  {#snippet good()}
+    <Radio
+      label="Backups"
+      value="nightly"
+      options={[
+        { value: 'nightly', label: 'Every night' },
+        { value: 'weekly', label: 'Every week' },
+        { value: 'off', label: 'Off' }
+      ]}
+    />
+  {/snippet}
+  {#snippet bad()}
+    <Radio
+      label="Backups"
+      value="on"
+      options={[
+        { value: 'on', label: 'On' },
+        { value: 'off', label: 'Off' }
+      ]}
+    />
+  {/snippet}
 </ComponentDoc>

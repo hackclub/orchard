@@ -2,10 +2,15 @@
 @import '@orchardlabs/ui/tokens.css';
 @import '@orchardlabs/ui/theme.css';
 
+@theme {
+  --text-display--letter-spacing: -0.02em;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: light;
+  scroll-padding-block: 5rem 2rem;
 }
 
 :root.dark {
@@ -35,6 +40,21 @@ body {
 code,
 .font-mono {
   font-variant-ligatures: none;
+}
+
+@media (pointer: coarse) {
+  .touch-hit button {
+    position: relative;
+  }
+  .touch-hit button::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+    content: '';
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

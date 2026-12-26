@@ -6,15 +6,17 @@ const accent = (page: import('@playwright/test').Page) =>
     getComputedStyle(document.documentElement).getPropertyValue('--accent-7').trim()
   );
 
+const isNarrow = (page: import('@playwright/test').Page) => (page.viewportSize()?.width ?? 0) < 768;
+
 test.describe('docs shell', () => {
   test('home loads with a title', async ({ page }) => {
     await gotoDocs(page, '/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Orchard UI' })).toBeVisible();
   });
 
   test('navigation is present', async ({ page }) => {
     await gotoDocs(page, '/');
-    const narrow = (page.viewportSize()?.width ?? 0) < 768;
+    const narrow = isNarrow(page);
     if (narrow) {
       await expect(page.getByRole('navigation', { name: 'Documentation' })).toBeHidden();
       await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -56,10 +58,11 @@ test.describe('docs shell', () => {
 
   test('shell chrome is keyboard reachable with a visible focus ring', async ({ page }) => {
     await gotoDocs(page, '/');
-    const narrow = (page.viewportSize()?.width ?? 0) < 768;
-    if (narrow) await page.getByRole('button', { name: 'Open navigation' }).click();
+    await expectAllFocusable(page, page.getByRole('banner'));
     await page.getByRole('button', { name: 'Accent colour' }).click();
-    await expectAllFocusable(page, page.locator('header'));
+    await expectAllFocusable(page, page.getByRole('dialog', { name: 'Accent colour' }));
+    await page.keyboard.press('Escape');
+    if (isNarrow(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
     await expectAllFocusable(page, page.getByRole('navigation', { name: 'Documentation' }));
   });
 
@@ -72,7 +75,8 @@ test.describe('docs shell', () => {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => !!document.activeElement?.closest('main'))).toBe(false);
     await page.setViewportSize({ width: 1024, height: 800 });
-    await expect(page.locator('main')).not.toHaveAttribute('inert');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Copy code' }).first().click();
   });
 
   test('prop descriptions are on screen', async ({ page }) => {

@@ -1,13 +1,6 @@
 <script lang="ts">
-  import { Metric } from '@orchardlabs/ui';
+  import { Button, Metric } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-
-  const usage = `<script>
-  import { Metric } from '@orchardlabs/ui';
-${'</'}script>
-
-<Metric label="Requests" value="48.2k" detail="+12% this week" tone="success" />
-<Metric label="Memory" value={612} unit="MB" roll />`;
 
   const props = [
     { name: 'label', type: 'string', description: 'What is measured.' },
@@ -44,8 +37,8 @@ ${'</'}script>
 <ComponentDoc
   title="Metric"
   description="One number with its name, and how it is doing."
-  {usage}
   {props}
+  guide={['Say what the change is compared with.', 'Show a number nobody can judge.']}
 >
   <StateGrid>
     <State align="start" label="neutral"
@@ -67,11 +60,7 @@ ${'</'}script>
     <State align="start" label="rolling digits">
       <div class="flex w-full items-start justify-between gap-3" data-allow-clip>
         <Metric label="Replicas" value={replicas} roll />
-        <button
-          type="button"
-          class="h-9 rounded-control border border-edge bg-surface px-3 text-callout hover:bg-hover"
-          onclick={() => (replicas += 1)}>Add one</button
-        >
+        <Button size="sm" onclick={() => (replicas += 1)}>Add one</Button>
       </div>
     </State>
     <State align="start" label="chart">
@@ -97,4 +86,11 @@ ${'</'}script>
       />
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Metric label="Requests" value="48.2k" detail="+12% this week" tone="success" />
+  {/snippet}
+  {#snippet bad()}
+    <Metric label="Requests" value="48,213" detail="+5,166" />
+  {/snippet}
 </ComponentDoc>
