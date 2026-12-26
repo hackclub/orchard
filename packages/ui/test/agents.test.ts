@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
-import { compile } from 'svelte/compiler';
+import { compile, compileModule } from 'svelte/compiler';
+import * as svelteClient from 'svelte/internal/client';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import * as ui from '../src/index';
@@ -42,19 +43,18 @@ function runSample<T>(section: string, returned: string, globals: Record<string,
   const script = code
     .match(/<script lang="ts">(.*?)<\/script>/s)![1]
     .replace(/import .*? from '[^']+';/gs, '');
-  const { outputText } = ts.transpileModule(script, {
+  const { outputText } = ts.transpileModule(`${script}\nexport const sample = ${returned};`, {
     compilerOptions: { target: ts.ScriptTarget.ESNext }
   });
+  const { js } = compileModule(outputText, { filename: 'sample.svelte.js', generate: 'client' });
+  const body = js.code.replace(/^import .*$/gm, '').replace('export const sample =', 'return');
   const toasted: Toast[] = [];
   const scope: Record<string, unknown> = {
-    $state: (value: unknown) => value,
-    $derived: (value: unknown) => value,
+    $: svelteClient,
     toasts: { add: (toast: Toast) => toasted.push(toast) },
     ...globals
   };
-  const run = runInThisContext(
-    `(({ ${Object.keys(scope).join(', ')} }) => { ${outputText}; return ${returned}; })`
-  );
+  const run = runInThisContext(`(({ ${Object.keys(scope).join(', ')} }) => {${body}})`);
   return { sample: run(scope) as T, toasted };
 }
 
@@ -145,6 +145,108 @@ describe('Undo in the guide', () => {
         .map(({ id }) => id)
         .toSorted()
     ).toEqual([first.id, second.id].toSorted());
+  });
+});
+
+describe('forms in the guide', () => {
+  const event = { preventDefault: () => {} };
+
+  it('keeps the old title when a task is saved blank', () => {
+    type Task = { id: number; title: string; due: string; done: boolean };
+    const { sample } = runSample<{
+      list: () => Task[];
+      edit: (task: Task) => void;
+      type: (title: string) => void;
+      save: (submit: typeof event) => void;
+      error: () => string | null;
+      open: () => boolean;
+    }>(
+      'Rows you tick and open',
+      '{ list: () => tasks, edit, type: (title) => (draft.title = title), save, error: () => titleError, open: () => open }'
+    );
+    const { title } = sample.list()[0];
+    sample.edit(sample.list()[0]);
+    sample.type('   ');
+    expect(sample.error()).toBeNull();
+    sample.save(event);
+    expect([sample.list()[0].title, sample.open()]).toEqual([title, true]);
+    expect(sample.error()).toContain('at least one character');
+
+    sample.edit(sample.list()[0]);
+    sample.type('');
+    expect(sample.error()).toBeNull();
+    sample.type('  Order rye flour ');
+    sample.save(event);
+    expect([sample.list()[0].title, sample.open()]).toEqual(['Order rye flour', false]);
+    sample.type('Changed while closing');
+    sample.save(event);
+    expect(sample.list()[0].title).toBe('Order rye flour');
+  });
+
+  const form = () =>
+    runSample<{
+      start: () => void;
+      type: (name: string) => void;
+      create: (submit: typeof event) => void;
+      error: () => string | null;
+    }>('Form', '{ start, type: (value) => (name = value), create, error: () => nameError }');
+
+  it('creates one app when the form is submitted twice', () => {
+    const { sample, toasted } = form();
+    sample.start();
+    sample.type('menu-planner');
+    sample.create(event);
+    sample.create(event);
+    expect(toasted.map(({ title }) => title)).toEqual(['App created']);
+  });
+
+  it.each([
+    ['', 'Start with a letter'],
+    ['web-', 'End with a letter or a number'],
+    ['w'.repeat(64), 'at most 63 characters']
+  ])('rejects the name "%s"', (name, error) => {
+    const { sample, toasted } = form();
+    sample.start();
+    sample.type(name);
+    sample.create(event);
+    expect(sample.error()).toContain(error);
+    expect(toasted).toEqual([]);
+  });
+});
+
+describe('the list in the guide', () => {
+  const list = () =>
+    runSample<{
+      find: (text: string, status: string) => void;
+      shown: () => unknown[];
+      nothing: () => { title: string; action: string };
+      apps: { name: string; status: string; requests: number }[];
+    }>(
+      'List and detail',
+      '{ apps, find: (text, status) => { query = text; filter = status; }, shown: () => shown, nothing: () => nothing }'
+    ).sample;
+
+  it('finds every kind of failure under Failing', () => {
+    const sample = list();
+    for (const status of ['unhealthy', 'failed']) {
+      sample.apps.push({ name: `app-${status}`, status, requests: 0 });
+    }
+    sample.find('', 'failing');
+    expect(sample.shown()).toHaveLength(3);
+  });
+
+  it('names what hides the apps', () => {
+    const sample = list();
+    sample.find(' menu-planner ', 'failing');
+    expect(sample.shown()).toEqual([]);
+    expect(sample.nothing()).toMatchObject({
+      title: 'No apps match “menu-planner” with this status',
+      action: 'Clear search and filter'
+    });
+    sample.find('zzz', 'all');
+    expect(sample.nothing().title).toBe('No apps match “zzz”');
+    sample.find('  ', 'failing');
+    expect(sample.nothing().title).toBe('No apps with this status');
   });
 });
 

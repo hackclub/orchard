@@ -344,18 +344,44 @@ A table whose rows open a Sheet. A phone keeps the columns that matter and finds
     { name: 'volunteer-rota', status: 'crashing', requests: 0 }
   ];
 
+  const failing = ['crashing', 'unhealthy', 'failed'];
+
   let query = $state('');
   let filter = $state('all');
   let width = $state(0);
   let opened = $state<App>();
   let open = $state(false);
 
+  const search = $derived(query.trim());
   const shown = $derived(
     apps.filter(
       (app) =>
-        app.name.includes(query.trim().toLowerCase()) && (filter === 'all' || app.status === filter)
+        app.name.includes(search.toLowerCase()) &&
+        (filter === 'all' ||
+          (filter === 'failing' ? failing.includes(app.status) : app.status === filter))
     )
   );
+  const nothing = $derived.by(() => {
+    if (search && filter !== 'all') {
+      return {
+        title: `No apps match “${search}” with this status`,
+        hint: 'Try another name or status.',
+        action: 'Clear search and filter'
+      };
+    }
+    if (search) {
+      return {
+        title: `No apps match “${search}”`,
+        hint: 'Try another name.',
+        action: 'Clear search'
+      };
+    }
+    return {
+      title: 'No apps with this status',
+      hint: 'Try another status.',
+      action: 'Show all apps'
+    };
+  });
   const columns = $derived([
     { id: 'name', label: 'App', width: 'minmax(0, 2fr)', sortable: true },
     { id: 'status', label: 'Status', width: '8rem' },
@@ -372,19 +398,14 @@ A table whose rows open a Sheet. A phone keeps the columns that matter and finds
 <div class="flex min-w-0 flex-col gap-3" bind:clientWidth={width}>
   <div class="flex flex-wrap items-center gap-2">
     <div class="min-w-48 flex-1">
-      <Input
-        type="search"
-        label="Search apps"
-        placeholder="Search, like menu-planner"
-        bind:value={query}
-      />
+      <Input type="search" label="Search apps" placeholder="menu-planner" bind:value={query} />
     </div>
     <SegmentedControl
       label="Filter by status"
       options={[
         { value: 'all', label: 'All' },
         { value: 'running', label: 'Running' },
-        { value: 'crashing', label: 'Failing' }
+        { value: 'failing', label: 'Failing' }
       ]}
       bind:value={filter}
     />
@@ -410,17 +431,14 @@ A table whose rows open a Sheet. A phone keeps the columns that matter and finds
       {/if}
     {/snippet}
     {#snippet empty()}
-      <EmptyState
-        title={query ? `No apps match “${query}”` : 'No apps with this status'}
-        description={query ? 'Try another name.' : 'Try another status.'}
-      >
+      <EmptyState title={nothing.title} description={nothing.hint}>
         <Button
           onclick={() => {
             query = '';
             filter = 'all';
           }}
         >
-          {query ? 'Clear search' : 'Show all apps'}
+          {nothing.action}
         </Button>
       </EmptyState>
     {/snippet}
@@ -461,6 +479,10 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
   ]);
   let draft = $state({ id: 0, title: '', due: '' });
   let open = $state(false);
+  let tried = $state(false);
+  let titleInput = $state<HTMLInputElement | null>(null);
+
+  const titleError = $derived(tried && !draft.title.trim() ? 'Use at least one character.' : null);
 
   const day = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
   const columns = [
@@ -470,6 +492,7 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
 
   function edit({ id, title, due }: Task) {
     draft = { id, title, due };
+    tried = false;
     open = true;
   }
 
@@ -490,7 +513,11 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
 
   function save(event: SubmitEvent) {
     event.preventDefault();
-    tasks = tasks.map((task) => (task.id === draft.id ? { ...task, ...draft } : task));
+    if (!open) return;
+    tried = true;
+    if (titleError) return titleInput?.focus();
+    const edited = { ...draft, title: draft.title.trim() };
+    tasks = tasks.map((task) => (task.id === edited.id ? { ...task, ...edited } : task));
     open = false;
   }
 </script>
@@ -539,8 +566,10 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
 </Table>
 
 <Sheet bind:open title="Edit task">
-  <form id="edit-task" class="flex flex-col gap-5" onsubmit={save}>
-    <Field label="Task"><Input bind:value={draft.title} /></Field>
+  <form id="edit-task" class="flex flex-col gap-5" novalidate onsubmit={save}>
+    <Field label="Task" error={titleError}>
+      <Input bind:value={draft.title} bind:element={titleInput} />
+    </Field>
     <Field label="Due"><Input type="date" bind:value={draft.due} /></Field>
   </form>
   {#snippet footer()}
@@ -734,7 +763,7 @@ Numbers in one card, then the list people came for. Two metrics to a row on a ph
 
 ### Form
 
-One column, label above, help below, buttons at the bottom right. Check on submit, then show the error under its field and focus it (R-ERROR-3, R-ERROR-4). In a Dialog the submit button sits in the footer and names the form by id.
+One column, label above, help below, buttons at the bottom right. Check on submit, then show the error under its field and focus it (R-ERROR-3, R-ERROR-4). In a Dialog the submit button sits in the footer and names the form by id. A Dialog or a Sheet can still be clicked while it closes, so the handler returns when `open` is already false; otherwise a double click submits twice.
 
 ```svelte
 <script lang="ts">
@@ -746,11 +775,14 @@ One column, label above, help below, buttons at the bottom right. Check on submi
   let tried = $state(false);
   let nameInput = $state<HTMLInputElement | null>(null);
 
-  const nameError = $derived(
-    tried && !/^[a-z][a-z0-9-]*$/.test(name)
-      ? 'Start with a letter, then use lowercase letters, numbers and hyphens.'
-      : null
-  );
+  const nameError = $derived.by(() => {
+    if (!tried) return null;
+    if (!/^[a-z][a-z0-9-]*$/.test(name)) {
+      return 'Start with a letter, then use lowercase letters, numbers and hyphens.';
+    }
+    if (name.length > 63) return 'Use at most 63 characters.';
+    return name.endsWith('-') ? 'End with a letter or a number.' : null;
+  });
 
   function start() {
     name = '';
@@ -761,6 +793,7 @@ One column, label above, help below, buttons at the bottom right. Check on submi
 
   function create(event: SubmitEvent) {
     event.preventDefault();
+    if (!open) return;
     tried = true;
     if (nameError) return nameInput?.focus();
     open = false;

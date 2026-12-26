@@ -115,13 +115,35 @@
     { value: 'running', label: 'Running' },
     { value: 'trouble', label: 'Failing' }
   ];
+  const search = $derived(query.trim());
   const shown = $derived(
     apps.filter(
       (app) =>
-        app.name.includes(query.trim().toLowerCase()) &&
+        app.name.includes(search.toLowerCase()) &&
         (filter === 'all' || (filter === 'running' ? app.status === 'running' : troubled(app)))
     )
   );
+  const nothing = $derived.by(() => {
+    if (search && filter !== 'all') {
+      return {
+        title: `No apps match “${search}” with this status`,
+        hint: 'Try another name or status.',
+        action: 'Clear search and filter'
+      };
+    }
+    if (search) {
+      return {
+        title: `No apps match “${search}”`,
+        hint: 'Try another name.',
+        action: 'Clear search'
+      };
+    }
+    return {
+      title: 'No apps with this status',
+      hint: 'Try another status.',
+      action: 'Show all apps'
+    };
+  });
   const running = $derived(apps.filter((app) => app.status === 'running').length);
   const failing = $derived(apps.filter(troubled).length);
   const total = $derived(apps.reduce((sum, app) => sum + app.requests, 0));
@@ -181,6 +203,7 @@
 
   function create(event: SubmitEvent) {
     event.preventDefault();
+    if (!creating) return;
     tried = true;
     if (nameError) return nameInput?.focus();
     tried = false;
@@ -240,7 +263,11 @@
             </div>
           {/each}
         {:else}
-          <Metric label="Running" value={running} detail="of {apps.length} apps" />
+          <Metric
+            label="Running"
+            value={running}
+            detail="of {apps.length} {apps.length === 1 ? 'app' : 'apps'}"
+          />
           <Metric
             label="Failing"
             value={failing}
@@ -259,7 +286,7 @@
           <Input
             type="search"
             label="Search apps"
-            placeholder="Search, like menu-planner"
+            placeholder="menu-planner"
             disabled={view === 'loading'}
             bind:value={query}
           />
@@ -295,11 +322,8 @@
           {/if}
         {/snippet}
         {#snippet empty()}
-          <EmptyState
-            title={query ? `No apps match “${query}”` : 'No apps with this status'}
-            description={query ? 'Try another name.' : 'Try another status.'}
-          >
-            <Button onclick={clear}>{query ? 'Clear search' : 'Show all apps'}</Button>
+          <EmptyState title={nothing.title} description={nothing.hint}>
+            <Button onclick={clear}>{nothing.action}</Button>
           </EmptyState>
         {/snippet}
       </Table>

@@ -144,6 +144,20 @@ test('dashboard shows no name error while the create dialog closes', async ({ pa
   expect(await seen()).toEqual(['Create app']);
 });
 
+test('dashboard creates one app when the form is submitted twice', async ({ page }) => {
+  await gotoDocs(page, '/examples/dashboard');
+  await page.getByRole('button', { name: 'Create app' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create app' });
+  await dialog.getByLabel('Name').fill('seed-library');
+  const seen = await watchText(page, 'dialog h2, dialog [role=alert]');
+  await dialog.getByRole('button', { name: 'Create app' }).dblclick();
+  await page.evaluate(() => document.querySelector<HTMLFormElement>('#new-app')?.requestSubmit());
+  await expect(dialog).toHaveCount(0);
+  expect(await seen()).toEqual(['Create app']);
+  await expect(page.getByText('App created')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'seed-library' })).toHaveCount(1);
+});
+
 test('dashboard accepts a name from the full view while it is empty', async ({ page }) => {
   await gotoDocs(page, '/examples/dashboard');
   await show(page, 'Empty');
@@ -154,13 +168,24 @@ test('dashboard accepts a name from the full view while it is empty', async ({ p
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'web', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'menu-planner' })).toHaveCount(0);
+  await expect(page.getByText('of 1 app', { exact: true })).toBeVisible();
 
-  await page
+  const failing = page
     .getByRole('radiogroup', { name: 'Filter by status' })
-    .getByRole('radio', { name: 'Failing' })
-    .click();
+    .getByRole('radio', { name: 'Failing' });
+  const search = page.getByRole('searchbox', { name: 'Search apps' });
+  await failing.click();
+  await search.fill('  ');
   await expect(page.getByText('No apps with this status')).toBeVisible();
   await page.getByRole('button', { name: 'Show all apps' }).click();
+  await expect(page.getByRole('button', { name: 'web', exact: true })).toBeVisible();
+
+  await failing.click();
+  await search.fill('web ');
+  await expect(page.getByText('No apps match “web” with this status')).toBeVisible();
+  await expectSound(page);
+  await page.getByRole('button', { name: 'Clear search and filter' }).click();
+  await expect(search).toHaveValue('');
   await expect(page.getByRole('button', { name: 'web', exact: true })).toBeVisible();
 });
 
@@ -213,6 +238,21 @@ test('databases backs up one at a time and shows the right address', async ({ pa
   await page.clock.resume();
   await expect(page.getByText('Backup finished')).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Just now' })).toBeVisible();
+});
+
+test('databases shows the address when it cannot be copied', async ({ page }) => {
+  await gotoDocs(page, '/examples/databases');
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('NotAllowedError'));
+  });
+  await page
+    .getByRole('navigation', { name: 'Databases' })
+    .getByRole('button', { name: 'orders' })
+    .click();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Copy address' }).click();
+  await expect(page.getByText('Address not copied')).toBeVisible();
+  await expect(page.getByText('orders.db.riverside.internal:5432')).toBeVisible();
 });
 
 test('settings shows every section and saves one', async ({ page }) => {

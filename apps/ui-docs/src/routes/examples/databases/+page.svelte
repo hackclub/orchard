@@ -207,6 +207,7 @@
       await navigator.clipboard.writeText(address);
       toasts.add({ title: 'Address copied', color: 'success' });
     } catch {
+      tab = 'connect';
       toasts.add({
         title: 'Address not copied',
         description: 'Select it and copy it by hand.',
@@ -249,7 +250,7 @@
         <Input
           type="search"
           label="Search databases"
-          placeholder="Search, like orders"
+          placeholder="orders"
           disabled={view === 'loading'}
           bind:value={query}
         />
