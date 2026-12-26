@@ -1,3 +1,5 @@
+<script lang="ts"></script>
+
 <div class="separator" role="separator"></div>
 
 <style>

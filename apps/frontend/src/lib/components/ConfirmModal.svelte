@@ -15,7 +15,7 @@
 		danger?: boolean;
 		confirmText?: string | null;
 		onconfirm: () => void;
-		oncancel: () => void;
+		oncancel?: () => void;
 		children?: Snippet;
 	}
 
