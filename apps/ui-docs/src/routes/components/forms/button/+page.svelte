@@ -1,9 +1,7 @@
 <script lang="ts">
   import { ArrowRight, GitBranch, Plus, Rocket, Trash2 } from 'lucide-svelte';
   import { Button } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
   const variants = ['primary', 'secondary', 'tinted', 'ghost', 'danger'] as const;
@@ -14,22 +12,6 @@
     ghost: 'Ghost',
     danger: 'Danger'
   };
-
-  const usage = `<script lang="ts">
-  import { Button } from '@orchardlabs/ui';
-  import { Rocket } from 'lucide-svelte';
-
-  let deploying = $state(false);
-
-  async function deploy() {
-    deploying = true;
-    await fetch('/api/deploy', { method: 'POST' });
-    deploying = false;
-  }
-</${'script'}>
-
-<Button variant="primary" icon={Rocket} loading={deploying} onclick={deploy}>Deploy</Button>
-<Button href="/apps">View apps</Button>`;
 
   const props = [
     {
@@ -79,9 +61,17 @@
     },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
+
+  const keys = [{ keys: ['Enter', 'Space'], action: 'Presses the button' }];
 </script>
 
-<ComponentDoc title="Button" description="Starts an action or opens a page." {usage} {props}>
+<ComponentDoc
+  title="Button"
+  description="Starts an action or opens a page."
+  {props}
+  guide={['Give each view one primary action.', 'Make every action compete for attention.']}
+  {keys}
+>
   <StateGrid>
     {#each variants as variant (variant)}
       <State label={names[variant]}
@@ -124,4 +114,18 @@
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <div class="flex flex-wrap justify-center gap-2">
+      <Button>Cancel</Button>
+      <Button variant="primary">Save</Button>
+    </div>
+  {/snippet}
+  {#snippet bad()}
+    <div class="flex flex-wrap justify-center gap-2">
+      <Button variant="primary">Cancel</Button>
+      <Button variant="primary">Preview</Button>
+      <Button variant="primary">Save</Button>
+    </div>
+  {/snippet}
 </ComponentDoc>

@@ -4,20 +4,37 @@
   import { MediaQuery } from 'svelte/reactivity';
   import { page } from '$app/state';
   import { afterNavigate } from '$app/navigation';
-  import { Menu, X, Sun, Moon, Palette, RotateCcw } from 'lucide-svelte';
-  import { componentGroups, examples } from '$lib/nav';
-  import { theme, PRESETS } from '$lib/theme.svelte';
+  import { Button, IconButton, NavItem, Sheet } from '@orchardlabs/ui';
+  import { Menu, Moon, Search as SearchIcon, Sun } from 'lucide-svelte';
+  import AccentPicker from '$lib/AccentPicker.svelte';
+  import Search from '$lib/Search.svelte';
+  import { componentGroups, examples, placeOf } from '$lib/nav';
+  import { capsOf } from '$lib/shortcut';
+  import { chromeCss, theme } from '$lib/theme.svelte';
 
   let { children } = $props();
 
   const narrow = new MediaQuery('width < 48rem');
   let navOpen = $state(false);
-  let accentOpen = $state(false);
-  let accentButton = $state<HTMLButtonElement>();
-  let menuButton = $state<HTMLButtonElement>();
+  let searchOpen = $state(false);
+  let scrollY = $state(0);
+  let searchKeys = $state('⌘K');
+
+  const path = $derived(page.url.pathname);
+  const place = $derived(placeOf(path));
+  const pages = [
+    { href: '/', title: 'Overview' },
+    { href: '/tokens', title: 'Tokens' }
+  ];
+  const sections = [
+    { id: 'pages', title: '', items: pages },
+    ...componentGroups,
+    ...(examples.length ? [{ id: 'examples', title: 'Examples', items: examples }] : [])
+  ];
 
   onMount(() => {
     theme.init();
+    searchKeys = capsOf('mod+k');
     document.documentElement.dataset.ready = '';
   });
 
@@ -25,236 +42,169 @@
     navOpen = false;
   });
 
-  const isActive = (href: string) =>
-    href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
+  $effect(() => {
+    if (!narrow.current) navOpen = false;
+  });
 
-  function onKeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape') return;
-    if (accentOpen) {
-      accentOpen = false;
-      accentButton?.focus();
-    } else if (navOpen) {
-      navOpen = false;
-      menuButton?.focus();
-    }
-  }
+  const reveal = (nav: HTMLElement) => {
+    const frame = requestAnimationFrame(() => {
+      const link = nav.querySelector<HTMLElement>('[aria-current=page]');
+      const scroller = nav.closest<HTMLElement>('[data-nav-scroll], [data-sheet-body]');
+      if (!link || !scroller) return;
+      const top = link.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      if (top > scroller.clientHeight - 64) scroller.scrollTop += top - scroller.clientHeight / 2;
+    });
+    return () => cancelAnimationFrame(frame);
+  };
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:head>
+  {@html `<style>${chromeCss}</style>`}
+</svelte:head>
 
-<div class="min-h-dvh bg-app text-fg">
-  <header
-    class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-edge bg-surface px-3 md:px-4"
-  >
-    <button
-      bind:this={menuButton}
-      type="button"
-      class="control inline-flex items-center justify-center md:hidden"
-      aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
-      title={navOpen ? 'Close navigation' : 'Open navigation'}
-      aria-expanded={navOpen}
-      aria-controls="docs-nav"
-      onclick={() => (navOpen = !navOpen)}
-    >
-      {#if navOpen}<X size={18} />{:else}<Menu size={18} />{/if}
-    </button>
-    <a
-      href="/"
-      class="rounded-control px-2 py-1 text-headline text-fg no-underline"
-      aria-label="Orchard UI home"
-      title="Orchard UI home"
-    >
-      Orchard UI
-    </a>
-    <div class="ml-auto flex items-center gap-2">
-      <div class="relative">
-        <button
-          bind:this={accentButton}
-          type="button"
-          class="control inline-flex items-center justify-center"
-          aria-label="Accent colour"
-          title="Accent colour"
-          aria-expanded={accentOpen}
-          aria-controls="accent-panel"
-          onclick={() => (accentOpen = !accentOpen)}
-        >
-          <Palette size={18} />
-        </button>
-        {#if accentOpen}
-          <div
-            id="accent-panel"
-            role="group"
-            aria-label="Accent colour"
-            class="absolute right-0 top-full mt-2 grid w-64 max-w-[calc(100vw-1.5rem)] gap-3 rounded-card border border-edge bg-raised p-3 shadow-[var(--elev-3)]"
-          >
-            <div class="flex items-center gap-2">
-              {#each PRESETS as preset (preset.name)}
-                <button
-                  type="button"
-                  class="size-7 shrink-0 rounded-full border border-edge-strong"
-                  style:background="oklch(0.62 0.19 {preset.hue - 20})"
-                  aria-label="Accent preset {preset.name}"
-                  aria-pressed={theme.hue === preset.hue}
-                  title={preset.name}
-                  onclick={() => theme.setHue(preset.hue)}
-                ></button>
-              {/each}
-            </div>
-            <label class="grid gap-1 text-callout text-muted">
-              Hue
-              <input
-                type="range"
-                min="0"
-                max="359"
-                step="1"
-                value={theme.hue ?? PRESETS[0].hue}
-                aria-label="Accent hue"
-                title="Accent hue"
-                class="accent-[var(--accent)]"
-                oninput={(e) => theme.setHue(e.currentTarget.valueAsNumber)}
-              />
-            </label>
-            <button
-              type="button"
-              class="control inline-flex items-center justify-center justify-self-start gap-2 px-3 text-callout"
-              aria-label="Reset accent"
-              title="Reset accent"
-              onclick={() => theme.reset()}
-            >
-              <RotateCcw size={16} />
-              Reset
-            </button>
-          </div>
-        {/if}
-      </div>
-      <button
-        type="button"
-        class="control inline-flex items-center justify-center"
-        aria-label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
-        title={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
-        aria-pressed={theme.dark}
-        data-testid="scheme-toggle"
-        onclick={() => theme.toggleScheme()}
-      >
-        {#if theme.dark}<Sun size={18} />{:else}<Moon size={18} />{/if}
-      </button>
-    </div>
-  </header>
+<svelte:window bind:scrollY />
 
-  <div class="md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
-    <nav
-      id="docs-nav"
-      aria-label="Documentation"
-      class="{navOpen
-        ? 'block'
-        : 'hidden'} docs-nav fixed inset-x-0 top-14 bottom-0 z-20 overflow-y-auto border-r border-edge bg-surface p-3 md:sticky md:top-14 md:block md:h-[calc(100dvh-3.5rem)] md:inset-x-auto md:w-60"
-    >
-      <ul class="grid gap-1">
-        <li>
-          <a href="/" class="nav-link" aria-current={page.url.pathname === '/' ? 'page' : undefined}
-            >Overview</a
-          >
-        </li>
-        <li>
-          <a
-            href="/tokens"
-            class="nav-link"
-            aria-current={isActive('/tokens') ? 'page' : undefined}
-          >
-            Tokens
-          </a>
-        </li>
-      </ul>
+{#snippet home()}
+  <a href="/" class="home" aria-label="Orchard UI home" title="Orchard UI home">
+    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="var(--text-default)" />
+      <path
+        fill="var(--bg-app)"
+        d="M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9zM20 17a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"
+      />
+    </svg>
+    Orchard UI
+  </a>
+{/snippet}
 
-      <h2 class="nav-heading">Components</h2>
-      {#if componentGroups.length === 0}
-        <p class="px-3 text-callout text-muted">No component pages yet</p>
-      {/if}
-      {#each componentGroups as group (group.id)}
-        <h3 class="px-3 pt-2 pb-1 text-callout font-medium text-muted">{group.title}</h3>
-        <ul class="ml-3 grid gap-1 border-l border-edge pl-2">
-          {#each group.items as item (item.href)}
-            <li>
-              <a
-                href={item.href}
-                class="nav-link"
-                aria-current={isActive(item.href) ? 'page' : undefined}
-              >
-                {item.title}
-              </a>
-            </li>
+{#snippet nav()}
+  <nav aria-label="Documentation" class="grid gap-5" {@attach reveal}>
+    {#each sections as section (section.id)}
+      <div>
+        {#if section.title}<h2 class="group-title">{section.title}</h2>{/if}
+        <ul class="grid gap-px">
+          {#each section.items as item (item.href)}
+            <li><NavItem label={item.title} href={item.href} active={path === item.href} /></li>
           {/each}
         </ul>
-      {/each}
-
-      <h2 class="nav-heading">Examples</h2>
-      {#if examples.length === 0}
-        <p class="px-3 text-callout text-muted">No examples yet</p>
-      {/if}
-      <ul class="grid gap-1">
-        {#each examples as item (item.href)}
-          <li>
-            <a
-              href={item.href}
-              class="nav-link"
-              aria-current={isActive(item.href) ? 'page' : undefined}
-            >
-              {item.title}
-            </a>
-          </li>
-        {/each}
-      </ul>
-    </nav>
-
-    <main inert={navOpen && narrow.current} class="min-w-0 px-4 py-8 md:px-8">
-      <div class="mx-auto w-full max-w-5xl">
-        {@render children()}
       </div>
+    {/each}
+  </nav>
+{/snippet}
+
+<div class="min-h-dvh bg-app text-fg md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
+  <aside class="sticky top-0 hidden h-dvh flex-col border-r border-edge md:flex">
+    <div class="flex h-14 shrink-0 items-center px-4">{@render home()}</div>
+    <div class="search px-3 pb-3">
+      <Button
+        icon={SearchIcon}
+        shortcut={searchKeys}
+        aria-label="Search components"
+        style="width: 100%"
+        onclick={() => (searchOpen = true)}>Search</Button
+      >
+    </div>
+    <div class="rail min-h-0 flex-1 overflow-y-auto px-3 pt-1 pb-10" data-nav-scroll>
+      {@render nav()}
+    </div>
+  </aside>
+
+  <div class="min-w-0">
+    <header class="sticky top-0 z-30 px-4 md:px-8" data-scrolled={scrollY > 4 || undefined}>
+      <div class="mx-auto flex h-14 max-w-[66rem] items-center gap-1">
+        <span class="contents md:hidden">
+          <span class="-ml-2 flex"
+            ><IconButton
+              icon={Menu}
+              label="Open navigation"
+              aria-expanded={navOpen}
+              onclick={() => (navOpen = true)}
+            /></span
+          >
+          {@render home()}
+        </span>
+        {#if place.group && place.current}
+          <p class="hidden items-center gap-2 text-callout text-muted md:flex">
+            {place.group.title}
+            <span class="text-faint" aria-hidden="true">/</span>
+            <span class="text-fg">{place.current.title}</span>
+          </p>
+        {/if}
+        <div class="-mr-2 ml-auto flex items-center gap-1">
+          <span class="contents md:hidden">
+            <IconButton
+              icon={SearchIcon}
+              label="Search components"
+              onclick={() => (searchOpen = true)}
+            />
+          </span>
+          <AccentPicker />
+          <IconButton
+            icon={theme.dark ? Sun : Moon}
+            label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
+            data-testid="scheme-toggle"
+            onclick={() => theme.toggleScheme()}
+          />
+        </div>
+      </div>
+    </header>
+
+    <main class="px-4 pt-6 pb-20 md:px-8 md:pt-10 md:pb-28">
+      <div class="mx-auto max-w-[66rem]">{@render children()}</div>
     </main>
   </div>
 </div>
 
+<Sheet bind:open={navOpen} title="Orchard UI" side="left" size="sm">
+  <div class="touch">{@render nav()}</div>
+</Sheet>
+
+<Search bind:open={searchOpen} />
+
 <style>
-  .control {
-    min-width: 2.25rem;
-    height: 2.25rem;
+  header {
+    border-bottom: 1px solid transparent;
+    background: color-mix(in oklab, var(--bg-app) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  header[data-scrolled] {
+    border-color: var(--border-default);
+  }
+  .home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     border-radius: var(--radius-control);
-    border: 1px solid var(--border-default);
-    background: var(--bg-surface);
     color: var(--text-default);
-    cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out);
-  }
-  .control:hover {
-    background: var(--bg-hover);
-  }
-  .docs-nav {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--neutral-10) 22%, transparent) transparent;
-  }
-  .nav-link {
-    display: block;
-    padding: 0.4rem 0.75rem;
-    border-radius: var(--radius-control);
-    color: var(--text-muted);
-    font-size: var(--text-body);
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .nav-link:hover {
-    background: var(--bg-hover);
-    color: var(--text-default);
-  }
-  .nav-link[aria-current='page'] {
-    background: var(--bg-active);
-    color: var(--text-default);
-    font-weight: 600;
-  }
-  .nav-heading {
-    margin: 1.5rem 0 0.25rem;
-    padding: 0 0.75rem;
-    font-size: var(--text-callout);
+    font-size: var(--text-headline);
     font-weight: 650;
-    color: var(--text-default);
+    letter-spacing: -0.015em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .search :global(.label) {
+    flex: 1;
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  aside {
+    --nav-row-h: 1.875rem;
+  }
+  .touch {
+    --nav-row-h: 2.75rem;
+  }
+  .group-title {
+    margin: 0 0 0.25rem;
+    padding: 0 0.375rem;
+    color: var(--text-muted);
+    font-size: var(--text-callout);
+    font-weight: 500;
+    line-height: var(--lh-callout);
+  }
+  .rail {
+    scrollbar-width: none;
+    mask-image: linear-gradient(transparent, black 0.5rem, black calc(100% - 3rem), transparent);
   }
 </style>

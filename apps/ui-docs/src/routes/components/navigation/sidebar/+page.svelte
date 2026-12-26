@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Sidebar, type SidebarSection, type StatusMeta } from '@orchardlabs/ui';
+  import { NavItem, Sidebar, type SidebarSection, type StatusMeta } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import {
     CircleAlert,
     CircleCheck,
@@ -10,7 +11,6 @@
     Settings,
     Users
   } from 'lucide-svelte';
-  import { ComponentDoc, State } from '$lib';
 
   const live: StatusMeta = { kind: 'success', label: 'Live', icon: CircleCheck };
   const down: StatusMeta = { kind: 'error', label: 'Down', icon: CircleAlert };
@@ -80,30 +80,6 @@
     return () => node.removeEventListener('click', handler);
   };
 
-  const usage = `<script lang="ts">
-  import { page } from '$app/state';
-  import { Sidebar } from '@orchardlabs/ui';
-  import { Gauge, LayoutGrid } from 'lucide-svelte';
-
-  let collapsed = $state(false);
-
-  const sections = $derived([
-    {
-      items: [
-        { label: 'Projects', href: '/', icon: LayoutGrid, active: page.url.pathname === '/' },
-        { label: 'Usage', href: '/usage', icon: Gauge, active: page.url.pathname === '/usage' }
-      ]
-    }
-  ]);
-<${'/script'}>
-
-<Sidebar
-  org={{ name: 'Flavortown Kitchen', plan: 'Team' }}
-  user={{ handle: 'marlowe' }}
-  {sections}
-  bind:collapsed
-/>`;
-
   const props = [
     { name: 'org', type: '{ name, plan?, avatar? }', description: 'Shown at the top.' },
     { name: 'user', type: '{ handle, avatar? }', description: 'Shown at the bottom.' },
@@ -137,6 +113,11 @@
     },
     { name: 'userBadge', type: 'number', default: '0', description: 'A count on the avatar.' }
   ];
+
+  const keys = [
+    { keys: ['↑', '↓'], action: 'Moves between rows' },
+    { keys: ['Enter'], action: 'Opens the page' }
+  ];
 </script>
 
 {#snippet frame(name: string, open: string)}
@@ -159,22 +140,21 @@
 
 {#snippet orgMenu()}
   {#each ['Switch organization', 'Organization settings'] as name (name)}
-    <button type="button" class="h-9 rounded-control px-3 text-left text-callout hover:bg-hover">
-      {name}
-    </button>
+    <NavItem label={name} />
   {/each}
 {/snippet}
 
 <ComponentDoc
   title="Sidebar"
   description="Moves between the main places in an app."
-  {usage}
   {props}
+  guide={['Keep the places people visit every day.', 'List every page the app has.']}
+  {keys}
 >
-  <div class="grid gap-6">
+  <StateGrid columns={1}>
     <State label="Open, with sections, search and an organization menu. Searched {searches} times">
       <div
-        class="flex h-[38rem] w-0 min-w-0 flex-1 overflow-hidden rounded-card border border-edge"
+        class="flex h-[38rem] w-full min-w-0 overflow-hidden rounded-card border border-edge"
         data-testid="open"
         {@attach catching((label) => (main = label))}
       >
@@ -192,7 +172,7 @@
     </State>
     <State label="Collapsed to icons">
       <div
-        class="flex h-[38rem] w-0 min-w-0 flex-1 overflow-hidden rounded-card border border-edge"
+        class="flex h-[38rem] w-full min-w-0 overflow-hidden rounded-card border border-edge"
         data-testid="collapsed"
         {@attach catching((label) => (folded = label))}
       >
@@ -210,7 +190,7 @@
     </State>
     <State label="Sliding highlight, long names, no search">
       <div
-        class="flex h-[34rem] w-0 min-w-0 flex-1 overflow-hidden rounded-card border border-edge"
+        class="flex h-[34rem] w-full min-w-0 overflow-hidden rounded-card border border-edge"
         data-testid="liquid"
         {@attach catching((label) => (liquid = label))}
       >
@@ -225,5 +205,20 @@
         {@render frame('liquid', liquid)}
       </div>
     </State>
-  </div>
+  </StateGrid>
+
+  {#snippet good()}
+    <div class="grid w-full max-w-52 gap-0.5 rounded-card border border-edge bg-app p-2">
+      <NavItem label="Projects" icon={LayoutGrid} active />
+      <NavItem label="Jobs" icon={Clock} />
+      <NavItem label="Settings" icon={Settings} />
+    </div>
+  {/snippet}
+  {#snippet bad()}
+    <div class="grid w-full max-w-52 gap-0.5 rounded-card border border-edge bg-app p-2">
+      {#each ['Projects', 'Jobs', 'Job history', 'Job settings', 'Usage', 'Usage by day'] as label (label)}
+        <NavItem {label} icon={LayoutGrid} />
+      {/each}
+    </div>
+  {/snippet}
 </ComponentDoc>

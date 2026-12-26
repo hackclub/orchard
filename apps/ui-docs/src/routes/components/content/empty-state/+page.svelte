@@ -1,22 +1,7 @@
 <script lang="ts">
   import { Database, SearchX } from 'lucide-svelte';
-  import { Card, EmptyState } from '@orchardlabs/ui';
-  import { ComponentDoc } from '$lib';
-
-  const usage = `<script>
-  import { Database } from 'lucide-svelte';
-  import { EmptyState } from '@orchardlabs/ui';
-${'</'}script>
-
-<EmptyState title="No databases" description="Databases you create show up here.">
-  {#snippet icon()}<Database size={24} />{/snippet}
-  <a
-    href="/databases/new"
-    class="rounded-control border border-edge bg-surface px-3 py-2 text-callout hover:bg-hover"
-  >
-    Create database
-  </a>
-</EmptyState>`;
+  import { Button, EmptyState } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
     { name: 'title', type: 'string', description: 'What is missing, in a few words.' },
@@ -29,40 +14,39 @@ ${'</'}script>
 <ComponentDoc
   title="Empty state"
   description="Holds the place of a list with nothing in it, and offers the first step."
-  {usage}
   {props}
+  guide={['Offer the first step.', 'Explain the feature at length.']}
 >
-  <div class="grid gap-4 lg:grid-cols-2">
-    <Card padding="none"
-      ><div class="grid h-full content-center">
-        <EmptyState title="No databases" description="Databases you create show up here.">
-          {#snippet icon()}<Database size={24} />{/snippet}
-          <a
-            href="/components/content/card"
-            class="rounded-control border border-edge bg-surface px-3 py-2 text-callout hover:bg-hover"
-          >
-            Create database
-          </a>
-        </EmptyState>
-      </div></Card
-    >
-    <Card padding="none"
-      ><div class="grid h-full content-center">
-        <EmptyState title="No matches" description="Try a shorter name.">
-          {#snippet icon()}<SearchX size={24} />{/snippet}
-        </EmptyState>
-      </div></Card
-    >
-    <Card padding="none"
-      ><div class="grid h-full content-center"><EmptyState title="No events yet" /></div></Card
-    >
-    <Card padding="none"
-      ><div class="grid h-full content-center">
-        <EmptyState
-          title="No results for storefront-production-eu-west-1-with-a-name-nobody-shortened"
-          description="Names match from the start, so try the first few letters or clear the filter."
-        />
-      </div></Card
-    >
-  </div>
+  <StateGrid columns={2}>
+    <State label="With an action">
+      <EmptyState title="No databases" description="Databases you create show up here.">
+        {#snippet icon()}<Database size={24} />{/snippet}
+        <Button href="/components/content/card">Create database</Button>
+      </EmptyState>
+    </State>
+    <State label="Nothing found">
+      <EmptyState title="No matches" description="Try a shorter name.">
+        {#snippet icon()}<SearchX size={24} />{/snippet}
+      </EmptyState>
+    </State>
+    <State label="Title only"><EmptyState title="No events yet" /></State>
+    <State label="Long text">
+      <EmptyState
+        title="No results for storefront-production-eu-west-1-with-a-name-nobody-shortened"
+        description="Names match from the start, so try the first few letters or clear the filter."
+      />
+    </State>
+  </StateGrid>
+
+  {#snippet good()}
+    <EmptyState title="No databases" description="Databases you create show up here.">
+      <Button>Create database</Button>
+    </EmptyState>
+  {/snippet}
+  {#snippet bad()}
+    <EmptyState
+      title="Nothing here yet"
+      description="Databases let you store data for your apps. There are many kinds to choose from."
+    />
+  {/snippet}
 </ComponentDoc>

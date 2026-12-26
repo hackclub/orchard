@@ -1,20 +1,8 @@
 <script lang="ts">
   import { Search } from 'lucide-svelte';
   import { Field, Input } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
-
-  const usage = `<script lang="ts">
-  import { Field, Input } from '@orchardlabs/ui';
-
-  let name = $state('');
-</${'script'}>
-
-<Field label="App name" hint="Lowercase letters, numbers and dashes">
-  <Input bind:value={name} placeholder="my-app" />
-</Field>`;
 
   const props = [
     { name: 'value', type: 'string | number | null', default: "''", description: 'Bindable.' },
@@ -47,7 +35,12 @@
   ];
 </script>
 
-<ComponentDoc title="Input" description="One line of text." {usage} {props}>
+<ComponentDoc
+  title="Input"
+  description="One line of text."
+  {props}
+  guide={['Show the shape of a value in the placeholder.', 'Use the placeholder as the label.']}
+>
   <StateGrid>
     <State label="Empty"><Input label="App name" placeholder="my-app" /></State>
     <State label="Filled"><Input label="App name" value="storefront" /></State>
@@ -97,4 +90,11 @@
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Field label="Domain" class="w-full max-w-60"><Input placeholder="shop.example.com" /></Field>
+  {/snippet}
+  {#snippet bad()}
+    <div class="w-full max-w-60"><Input label="Domain" placeholder="Enter your domain here" /></div>
+  {/snippet}
 </ComponentDoc>

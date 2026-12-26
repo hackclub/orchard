@@ -160,7 +160,7 @@ test('dropdown with nothing to pick says it is loading', async ({ page }) => {
 
 test('dropdown picks with the keyboard', async ({ page }) => {
   await gotoDocs(page, at('dropdown'));
-  const opener = page.getByRole('button', { name: /^Size/ });
+  const opener = page.getByRole('button', { name: /^Size/ }).first();
   await opener.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('listbox', { name: 'Size' })).toBeVisible();
@@ -185,7 +185,7 @@ test('a dialog that must be answered ignores Escape', async ({ page }) => {
 
 test('a typed confirm stays off until the name matches', async ({ page }) => {
   await gotoDocs(page, at('dialog'));
-  await button(page, 'Delete project').click();
+  await button(page, 'Delete project').first().click();
   const dialog = page.locator('dialog[open]');
   const confirm = dialog.getByRole('button', { name: 'Delete project' });
   await expect(confirm).toBeDisabled();
@@ -230,7 +230,10 @@ test('side panel fits beside a visible scrollbar', async ({ page }) => {
 
 test('tooltip shows on focus and Escape hides it', async ({ page }) => {
   await gotoDocs(page, at('tooltip'));
-  await page.getByRole('main').getByRole('button', { name: 'Copy link', exact: true }).focus();
+  await page
+    .getByRole('figure', { name: 'Icon button' })
+    .getByRole('button', { name: 'Copy link' })
+    .focus();
   const tip = page.getByRole('tooltip').filter({ hasText: 'Copy link' });
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
@@ -293,7 +296,7 @@ test('toasts keep leaving after the hovered one is dismissed', async ({ page }) 
 
 test('palette opens with its shortcut, filters, and runs the top result', async ({ page }) => {
   await gotoDocs(page, at('command-palette'));
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press('Control+j');
   const palette = page.getByRole('dialog', { name: 'Command palette' });
   await expect(palette.getByRole('combobox')).toBeFocused();
   await page.keyboard.type('sett');

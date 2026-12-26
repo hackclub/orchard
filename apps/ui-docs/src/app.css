@@ -6,6 +6,7 @@
 
 :root {
   color-scheme: light;
+  scroll-padding-block: 5rem 2rem;
 }
 
 :root.dark {

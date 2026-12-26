@@ -1,19 +1,7 @@
 <script lang="ts">
-  import { Badge, Card } from '@orchardlabs/ui';
-  import { ChevronRight } from 'lucide-svelte';
+  import { Badge, Button, Card } from '@orchardlabs/ui';
   import { ComponentDoc } from '$lib';
-
-  const usage = `<script>
-  import { Card } from '@orchardlabs/ui';
-${'</'}script>
-
-<Card title="Domains" description="Where this app answers.">
-  {#snippet actions()}<a href="/domains/new">Add domain</a>{/snippet}
-  <p>shop.example.com</p>
-  {#snippet footer()}<span>Checked 2 minutes ago</span>{/snippet}
-</Card>
-
-<Card href="/projects/storefront">Storefront</Card>`;
+  import { ChevronRight } from 'lucide-svelte';
 
   const props = [
     { name: 'title', type: 'string', description: 'Heading in the header.' },
@@ -67,12 +55,12 @@ ${'</'}script>
 <ComponentDoc
   title="Card"
   description="A surface for one thing. The whole card can be a link or a button."
-  {usage}
   {props}
+  guide={['Give each card one subject.', 'Nest cards inside cards.']}
 >
   <div class="grid gap-8">
     <section class="grid gap-3" aria-labelledby="card-slots">
-      <h2 id="card-slots" class="text-headline text-fg">Header, body and footer</h2>
+      <h3 id="card-slots" class="text-callout font-medium text-muted">Header, body and footer</h3>
       <div class="grid gap-4 lg:grid-cols-2">
         <Card title="Domains" description="Where this app answers.">
           {#snippet actions()}<Badge tone="success">2 live</Badge>{/snippet}
@@ -120,7 +108,7 @@ ${'</'}script>
     </section>
 
     <section class="grid gap-3" aria-labelledby="card-interactive">
-      <h2 id="card-interactive" class="text-headline text-fg">Interactive</h2>
+      <h3 id="card-interactive" class="text-callout font-medium text-muted">Interactive</h3>
       <div class="grid gap-4 lg:grid-cols-2" data-testid="interactive-cards">
         <Card href="/components/content/badge">
           <span class="flex items-center justify-between gap-3">
@@ -145,10 +133,7 @@ ${'</'}script>
         </Card>
         <Card href="/components/content/metric" title="Metric" description="Opens the Metric page">
           {#snippet actions()}
-            <a
-              class="inline-flex h-7 items-center rounded-full border border-edge px-3 text-callout text-fg hover:bg-hover"
-              href="/components/content/progress">Progress</a
-            >
+            <Button size="sm" href="/components/content/progress">Progress</Button>
           {/snippet}
           <div class="flex items-center justify-between gap-3">
             <p class="text-body text-muted">
@@ -178,7 +163,7 @@ ${'</'}script>
     </section>
 
     <section class="grid gap-3" aria-labelledby="card-padding">
-      <h2 id="card-padding" class="text-headline text-fg">Padding</h2>
+      <h3 id="card-padding" class="text-callout font-medium text-muted">Padding</h3>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {#each ['none', 'sm', 'md', 'lg'] as const as padding (padding)}
           <Card {padding}>
@@ -192,4 +177,13 @@ ${'</'}script>
       </div>
     </section>
   </div>
+
+  {#snippet good()}
+    <Card title="Domains"><p class="text-body text-muted">shop.example.com</p></Card>
+  {/snippet}
+  {#snippet bad()}
+    <Card title="Domains">
+      <Card padding="sm"><p class="text-body text-muted">shop.example.com</p></Card>
+    </Card>
+  {/snippet}
 </ComponentDoc>

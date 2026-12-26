@@ -1,5 +1,15 @@
 <script lang="ts">
-  import { Menu, MenuHeader, MenuItem, MenuLabel, MenuSeparator } from '@orchardlabs/ui';
+  import {
+    Button,
+    IconButton,
+    Menu,
+    MenuHeader,
+    MenuItem,
+    MenuLabel,
+    MenuSeparator
+  } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+  import Panel from '$lib/Panel.svelte';
   import {
     ArrowUpDown,
     ChevronDown,
@@ -10,8 +20,6 @@
     RotateCcw,
     Trash2
   } from 'lucide-svelte';
-  import { ComponentDoc, State, StateGrid } from '$lib';
-  import DemoButton from '../DemoButton.svelte';
 
   const regions = [
     'Amsterdam',
@@ -40,20 +48,6 @@
   let region = $state('Frankfurt');
   let logs = $state(true);
   let metrics = $state(false);
-
-  const usage = `<script lang="ts">
-  import { Menu, MenuItem, MenuSeparator } from '@orchardlabs/ui';
-  import { Pencil, Trash2 } from 'lucide-svelte';
-</${'script'}>
-
-<Menu label="Deployment actions">
-  {#snippet trigger(props)}
-    <button type="button" {...props}>Actions</button>
-  {/snippet}
-  <MenuItem icon={Pencil} shortcut="mod+e" onclick={edit}>Edit</MenuItem>
-  <MenuSeparator />
-  <MenuItem icon={Trash2} danger onclick={remove}>Delete</MenuItem>
-</Menu>`;
 
   const props = [
     {
@@ -125,19 +119,27 @@
       description: 'Who or what the menu is about, at the top.'
     }
   ];
+
+  const keys = [
+    { keys: ['↑', '↓'], action: 'Opens the menu and moves between items' },
+    { keys: ['Home', 'End'], action: 'Goes to the first or last item' },
+    { keys: ['Enter', 'Space'], action: 'Chooses the item' },
+    { keys: ['Esc'], action: 'Closes the menu' }
+  ];
 </script>
 
 <ComponentDoc
   title="Menu"
   description="A short list of actions or choices that opens from a button."
-  {usage}
   {props}
+  guide={['Keep the destructive item last, on its own.', 'Put it where a finger slips.']}
+  {keys}
 >
   <StateGrid>
     <State label="Actions with icons and shortcuts">
       <Menu label="Deployment actions" placement="bottom-start">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs}>Actions <ChevronDown size={14} /></DemoButton>
+          <Button {...attrs} iconRight={ChevronDown}>Actions</Button>
         {/snippet}
         <MenuItem icon={Pencil} shortcut="mod+e">Edit</MenuItem>
         <MenuItem icon={Copy} shortcut="mod+d">Duplicate</MenuItem>
@@ -151,9 +153,7 @@
     <State label="Icon trigger">
       <Menu label="More actions" placement="bottom-start">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs} aria-label="More actions" title="More actions">
-            <Ellipsis size={16} />
-          </DemoButton>
+          <IconButton {...attrs} variant="secondary" icon={Ellipsis} label="More actions" />
         {/snippet}
         <MenuItem icon={Copy}>Copy link</MenuItem>
         <MenuItem icon={Trash2} danger>Remove</MenuItem>
@@ -163,7 +163,7 @@
     <State label="Labels and choices">
       <Menu label="View options" placement="bottom-start">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs}><ArrowUpDown size={14} /> View</DemoButton>
+          <Button {...attrs} icon={ArrowUpDown}>View</Button>
         {/snippet}
         <MenuLabel>Sort by</MenuLabel>
         <MenuItem checked={sort === 'newest'} onclick={() => (sort = 'newest')}>Newest</MenuItem>
@@ -178,7 +178,7 @@
     <State label="Header, descriptions, large rows">
       <Menu label="Account" size="lg" width={280} placement="bottom-start">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs}>Account <ChevronDown size={14} /></DemoButton>
+          <Button {...attrs} iconRight={ChevronDown}>Account</Button>
         {/snippet}
         <MenuHeader title="Riverside Labs" subtitle="ops@riverside-labs.example" />
         <MenuSeparator />
@@ -192,7 +192,7 @@
     <State label="Long list scrolls">
       <Menu label="Region" placement="bottom-start">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs}>{region} <ChevronDown size={14} /></DemoButton>
+          <Button {...attrs} iconRight={ChevronDown}>{region}</Button>
         {/snippet}
         {#each regions as name (name)}
           <MenuItem checked={region === name} onclick={() => (region = name)}>{name}</MenuItem>
@@ -203,7 +203,7 @@
     <State label="Long names truncate">
       <Menu label="Branches" width={240} placement="bottom-start">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs}>Branch <ChevronDown size={14} /></DemoButton>
+          <Button {...attrs} iconRight={ChevronDown}>Branch</Button>
         {/snippet}
         <MenuItem checked>main</MenuItem>
         <MenuItem checked={false}>
@@ -212,4 +212,24 @@
       </Menu>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Panel pad={false} width="13rem">
+      <div>
+        <MenuItem icon={Pencil}>Rename</MenuItem>
+        <MenuItem icon={Copy}>Duplicate</MenuItem>
+        <MenuSeparator />
+        <MenuItem icon={Trash2} danger>Delete</MenuItem>
+      </div>
+    </Panel>
+  {/snippet}
+  {#snippet bad()}
+    <Panel pad={false} width="13rem">
+      <div>
+        <MenuItem icon={Pencil}>Rename</MenuItem>
+        <MenuItem icon={Trash2} danger>Delete</MenuItem>
+        <MenuItem icon={Copy}>Duplicate</MenuItem>
+      </div>
+    </Panel>
+  {/snippet}
 </ComponentDoc>

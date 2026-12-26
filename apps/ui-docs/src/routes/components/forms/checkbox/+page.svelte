@@ -1,19 +1,9 @@
 <script lang="ts">
   import { Checkbox, Field } from '@orchardlabs/ui';
-  import ComponentDoc from '$lib/ComponentDoc.svelte';
-  import State from '$lib/State.svelte';
-  import StateGrid from '$lib/StateGrid.svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
   let previews = $state(false);
-
-  const usage = `<script lang="ts">
-  import { Checkbox } from '@orchardlabs/ui';
-
-  let previews = $state(false);
-</${'script'}>
-
-<Checkbox bind:checked={previews} label="Deploy pull requests" hint="Each one gets its own address" />`;
 
   const props = [
     { name: 'checked', type: 'boolean', default: 'false', description: 'Bindable.' },
@@ -33,13 +23,16 @@
     { name: 'aria-label', type: 'string', description: 'Accessible name when there is no label.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
+
+  const keys = [{ keys: ['Space'], action: 'Checks or clears the box' }];
 </script>
 
 <ComponentDoc
   title="Checkbox"
   description="Turns options on in a form, or selects rows in a list."
-  {usage}
   {props}
+  guide={['Say what turns on when it is checked.', 'Word it so that checking turns something off.']}
+  {keys}
 >
   <StateGrid>
     <State label="Default">
@@ -77,4 +70,11 @@
       />
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Checkbox checked label="Email me when a build fails" />
+  {/snippet}
+  {#snippet bad()}
+    <Checkbox checked label="Don't email me when a build fails" />
+  {/snippet}
 </ComponentDoc>

@@ -1,13 +1,6 @@
 <script lang="ts">
-  import { Progress } from '@orchardlabs/ui';
+  import { Button, Progress } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-
-  const usage = `<script>
-  import { Progress } from '@orchardlabs/ui';
-${'</'}script>
-
-<Progress label="Uploading" value={42} showValue />
-<Progress label="Preparing" />`;
 
   const props = [
     {
@@ -60,8 +53,8 @@ ${'</'}script>
 <ComponentDoc
   title="Progress"
   description="How far along work is, or that it is running when that is unknown."
-  {usage}
   {props}
+  guide={['Show a value when you know it.', 'Fake one that never reaches the end.']}
 >
   <StateGrid>
     {#each tones as tone, i (tone)}
@@ -69,14 +62,14 @@ ${'</'}script>
         <Progress class="w-full" label="Storage" value={30 + i * 15} {tone} showValue />
       </State>
     {/each}
-    <State label="indeterminate">
+    <State label="Indeterminate">
       <div class="w-full" data-allow-clip><Progress label="Preparing" /></div>
     </State>
-    <State label="empty"><Progress class="w-full" label="Uploading" value={0} showValue /></State>
-    <State label="complete">
+    <State label="Empty"><Progress class="w-full" label="Uploading" value={0} showValue /></State>
+    <State label="Complete">
       <Progress class="w-full" label="Uploaded" value={100} tone="success" showValue />
     </State>
-    <State label="detail">
+    <State label="Detail">
       <Progress class="w-full" label="Memory" value={612} max={1024} detail="612 of 1,024 MB" />
     </State>
     {#each sizes as size (size)}
@@ -84,7 +77,7 @@ ${'</'}script>
         <Progress class="w-full" label="Uploading, {size}" labelHidden value={60} {size} />
       </State>
     {/each}
-    <State label="delay, 1 second">
+    <State label="Delay, 1 second">
       <div class="flex w-full items-center justify-between gap-4">
         <div class="min-w-0 flex-1" data-allow-clip>
           {#if running}
@@ -93,14 +86,12 @@ ${'</'}script>
             <span class="text-callout text-muted">Not started</span>
           {/if}
         </div>
-        <button
-          type="button"
-          class="h-9 w-16 shrink-0 rounded-control border border-edge bg-surface text-callout hover:bg-hover"
-          onclick={() => (running = !running)}>{running ? 'Stop' : 'Start'}</button
+        <Button size="sm" class="w-16" onclick={() => (running = !running)}
+          >{running ? 'Stop' : 'Start'}</Button
         >
       </div>
     </State>
-    <State label="long text">
+    <State label="Long text">
       <div class="w-full min-w-0" data-allow-clip>
         <Progress
           label="Uploading storefront-production-eu-west-1-database-export-2025.sql.gz"
@@ -110,4 +101,11 @@ ${'</'}script>
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Progress class="w-full max-w-60" label="Uploading" value={64} showValue />
+  {/snippet}
+  {#snippet bad()}
+    <Progress class="w-full max-w-60" label="Almost there" value={99} showValue />
+  {/snippet}
 </ComponentDoc>

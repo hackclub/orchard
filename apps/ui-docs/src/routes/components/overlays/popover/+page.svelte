@@ -1,23 +1,9 @@
 <script lang="ts">
-  import { Popover } from '@orchardlabs/ui';
+  import { Button, Field, Input, Popover } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import DemoButton from '../DemoButton.svelte';
+  import Panel from '$lib/Panel.svelte';
 
   const notes = Array.from({ length: 32 }, (_, i) => `Release ${40 - i} went out without errors`);
-
-  const usage = `<script lang="ts">
-  import { Popover } from '@orchardlabs/ui';
-</${'script'}>
-
-<Popover label="Share">
-  {#snippet trigger(props)}
-    <button type="button" {...props}>Share</button>
-  {/snippet}
-  {#snippet children({ close })}
-    <p>Anyone with the link can see this page.</p>
-    <button type="button" onclick={close}>Done</button>
-  {/snippet}
-</Popover>`;
 
   const props = [
     {
@@ -41,32 +27,32 @@
     },
     { name: 'sameWidth', type: 'boolean', default: 'false', description: 'Match the trigger.' }
   ];
+
+  const keys = [
+    { keys: ['Enter', 'Space'], action: 'Opens the popover from its button' },
+    { keys: ['Esc'], action: 'Closes it and returns to the button' }
+  ];
 </script>
 
 <ComponentDoc
   title="Popover"
   description="A small panel beside its button, for a form or a bit of detail."
-  {usage}
   {props}
+  guide={['Keep it to one short task.', 'Fit a whole settings page inside.']}
+  {keys}
 >
   <StateGrid>
     <State label="With a form">
       <Popover label="Share">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs}>Share</DemoButton>
+          <Button {...attrs}>Share</Button>
         {/snippet}
         {#snippet children({ close })}
           <div class="grid w-64 gap-3 p-3">
-            <label class="grid gap-1.5 text-callout text-muted">
-              Email
-              <input
-                type="email"
-                class="h-9 w-full rounded-control border border-edge bg-surface px-3 text-body text-fg"
-              />
-            </label>
+            <Field label="Email"><Input type="email" /></Field>
             <div class="flex justify-end gap-2">
-              <DemoButton onclick={close}>Cancel</DemoButton>
-              <DemoButton primary onclick={close}>Invite</DemoButton>
+              <Button onclick={close}>Cancel</Button>
+              <Button variant="primary" onclick={close}>Invite</Button>
             </div>
           </div>
         {/snippet}
@@ -75,7 +61,7 @@
     <State label="Above its button">
       <Popover label="Usage" placement="top-start">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs}>Usage</DemoButton>
+          <Button {...attrs}>Usage</Button>
         {/snippet}
         {#snippet children()}
           <p class="m-0 w-56 p-3 text-body text-fg">
@@ -87,7 +73,7 @@
     <State label="Long content scrolls">
       <Popover label="Release notes">
         {#snippet trigger(attrs)}
-          <DemoButton {...attrs}>Release notes</DemoButton>
+          <Button {...attrs}>Release notes</Button>
         {/snippet}
         {#snippet children()}
           <ul class="m-0 grid w-64 list-none gap-3 p-3 text-body text-fg">
@@ -97,4 +83,19 @@
       </Popover>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Panel width="15rem">
+      <Field label="Email"><Input placeholder="ada@example.com" /></Field>
+    </Panel>
+  {/snippet}
+  {#snippet bad()}
+    <Panel width="15rem">
+      <div class="grid gap-2.5">
+        {#each ['Name', 'Email', 'Role', 'Team'] as label (label)}
+          <Field {label}><Input size="sm" /></Field>
+        {/each}
+      </div>
+    </Panel>
+  {/snippet}
 </ComponentDoc>

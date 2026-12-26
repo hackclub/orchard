@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Sheet } from '@orchardlabs/ui';
+  import { Button, Checkbox, Field, Input, Sheet } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import DemoButton from '../DemoButton.svelte';
+  import Panel from '$lib/Panel.svelte';
 
   let right = $state(false);
   let left = $state(false);
@@ -13,18 +13,6 @@
     time: `12:${String(i % 60).padStart(2, '0')}:07`,
     text: i % 9 === 4 ? 'Retrying the connection to the database' : `Handled request ${1200 + i}`
   }));
-
-  const usage = `<script lang="ts">
-  import { Sheet } from '@orchardlabs/ui';
-
-  let open = $state(false);
-</${'script'}>
-
-<button type="button" onclick={() => (open = true)}>Details</button>
-
-<Sheet bind:open title="Details" side="right">
-  <p>Anything that needs more room than a menu.</p>
-</Sheet>`;
 
   const props = [
     {
@@ -51,28 +39,50 @@
     { name: 'onclose', type: '() => void', description: 'Called when someone closes it.' },
     { name: 'footer', type: 'Snippet', description: 'Buttons that stay put while text scrolls.' }
   ];
+
+  const keys = [
+    { keys: ['Esc'], action: 'Closes the sheet' },
+    { keys: ['Tab'], action: 'Moves through the controls inside it' }
+  ];
 </script>
 
 <ComponentDoc
   title="Sheet"
   description="Slides in from an edge for details or a longer form."
-  {usage}
   {props}
+  guide={['Keep the actions in the footer.', 'Leave them to scroll away with the form.']}
+  {keys}
 >
   <StateGrid>
     <State label="From the right">
-      <DemoButton onclick={() => (right = true)}>Open details</DemoButton>
+      <Button onclick={() => (right = true)}>Open details</Button>
     </State>
     <State label="From the left">
-      <DemoButton onclick={() => (left = true)}>Open filters</DemoButton>
+      <Button onclick={() => (left = true)}>Open filters</Button>
     </State>
     <State label="From the bottom">
-      <DemoButton onclick={() => (bottom = true)}>Open share options</DemoButton>
+      <Button onclick={() => (bottom = true)}>Open share options</Button>
     </State>
     <State label="Long content scrolls">
-      <DemoButton onclick={() => (long = true)}>Open logs</DemoButton>
+      <Button onclick={() => (long = true)}>Open logs</Button>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <Panel title="Edit service">
+      <Field label="Replicas"><Input value="2" /></Field>
+      {#snippet footer()}
+        <Button size="sm">Cancel</Button>
+        <Button size="sm" variant="primary">Save</Button>
+      {/snippet}
+    </Panel>
+  {/snippet}
+  {#snippet bad()}
+    <Panel title="Edit service">
+      <div><Button size="sm" variant="primary">Save</Button></div>
+      <Field label="Replicas"><Input value="2" /></Field>
+    </Panel>
+  {/snippet}
 </ComponentDoc>
 
 <Sheet bind:open={right} title="Deployment details" description="Live since this morning">
@@ -85,23 +95,23 @@
     {/each}
   </dl>
   {#snippet footer()}
-    <DemoButton onclick={() => (right = false)}>Close</DemoButton>
-    <DemoButton primary onclick={() => (right = false)}>Redeploy</DemoButton>
+    <Button onclick={() => (right = false)}>Close</Button>
+    <Button variant="primary" onclick={() => (right = false)}>Redeploy</Button>
   {/snippet}
 </Sheet>
 
 <Sheet bind:open={left} title="Filters" side="left" size="sm">
   <div class="grid gap-3 text-body text-fg">
     {#each ['Live', 'Building', 'Failed', 'Stopped'] as name (name)}
-      <label class="flex items-center gap-2"><input type="checkbox" checked /> {name}</label>
+      <Checkbox checked label={name} />
     {/each}
   </div>
 </Sheet>
 
 <Sheet bind:open={bottom} title="Share" side="bottom">
   <div class="flex flex-wrap gap-2">
-    <DemoButton onclick={() => (bottom = false)}>Copy link</DemoButton>
-    <DemoButton onclick={() => (bottom = false)}>Invite someone</DemoButton>
+    <Button onclick={() => (bottom = false)}>Copy link</Button>
+    <Button onclick={() => (bottom = false)}>Invite someone</Button>
   </div>
 </Sheet>
 

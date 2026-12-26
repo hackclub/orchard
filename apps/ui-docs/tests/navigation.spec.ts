@@ -270,11 +270,17 @@ test('the open docs menu keeps focus out of the page behind it', async ({ page }
   await open(page, 'tabs');
   const main = page.locator('main');
   const menu = page.getByRole('button', { name: 'Open navigation' });
+  const takesFocus = () =>
+    main.evaluate((el) => {
+      const link = el.querySelector<HTMLElement>('a[href], button')!;
+      link.focus();
+      return document.activeElement === link;
+    });
   await expect(menu).toBeVisible({ visible: isNarrow(page) });
   if (isNarrow(page)) await menu.click();
-  expect(await main.evaluate((el) => (el as HTMLElement).inert)).toBe(isNarrow(page));
+  expect(await takesFocus()).toBe(!isNarrow(page));
   await page.keyboard.press('Escape');
-  expect(await main.evaluate((el) => (el as HTMLElement).inert)).toBe(false);
+  await expect.poll(takesFocus).toBe(true);
 });
 
 test.describe('sidebar', () => {

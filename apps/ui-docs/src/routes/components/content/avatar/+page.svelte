@@ -3,14 +3,6 @@
   import { Avatar } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
-  const usage = `<script>
-  import { Avatar } from '@orchardlabs/ui';
-
-  let { user } = $props();
-${'</'}script>
-
-<Avatar {user} size={32} alt={user.name} />`;
-
   const props = [
     {
       name: 'user',
@@ -49,29 +41,29 @@ ${'</'}script>
 <ComponentDoc
   title="Avatar"
   description="A person or a team. Falls back to initials when there is no image or it fails."
-  {usage}
   {props}
+  guide={['Put the name beside a small avatar.', 'Expect initials alone to name someone.']}
 >
   <StateGrid>
-    <State label="image">
+    <State label="Image">
       <Avatar user={{ name: 'Ada Lovelace', imageUrl: picture }} size={40} alt="Ada Lovelace" />
     </State>
-    <State label="initials">
+    <State label="Initials">
       <Avatar user={{ name: 'Ada Lovelace' }} size={40} alt="Ada Lovelace" />
     </State>
-    <State label="image that fails">
+    <State label="Image that fails">
       <Avatar
         user={{ name: 'Grace Hopper', imageUrl: 'data:image/png;base64,AAAA' }}
         size={40}
         alt="Grace Hopper"
       />
     </State>
-    <State label="from an email">
+    <State label="From an email">
       <Avatar user={{ email: 'alan.turing@example.com' }} size={40} alt="Alan Turing" />
     </State>
-    <State label="from a seed"><Avatar seed="platform" size={40} alt="Platform team" /></State>
-    <State label="nobody"><Avatar size={40} alt="Unassigned" /></State>
-    <State label="custom fallback">
+    <State label="From a seed"><Avatar seed="platform" size={40} alt="Platform team" /></State>
+    <State label="Nobody"><Avatar size={40} alt="Unassigned" /></State>
+    <State label="Custom fallback">
       <Avatar size={40}>
         {#snippet fallback()}
           <span class="grid size-10 place-items-center rounded-control bg-active text-muted">
@@ -80,29 +72,41 @@ ${'</'}script>
         {/snippet}
       </Avatar>
     </State>
-    <State label="image, default size">
+    <State label="Image, default size">
       <Avatar user={{ name: 'Ada Lovelace', imageUrl: picture }} />
     </State>
-    <State label="initials, default size">
+    <State label="Initials, default size">
       <Avatar user={{ name: 'Ada Lovelace' }} />
     </State>
-    <State label="image at {sizeList} px">
+    <State label="Image at {sizeList} px">
       <div class="flex items-center gap-2">
         {#each sizes as size (size)}
           <Avatar user={{ name: 'Ada Lovelace', imageUrl: picture }} {size} />
         {/each}
       </div>
     </State>
-    <State label="initials at {sizeList} px">
+    <State label="Initials at {sizeList} px">
       <div class="flex items-center gap-2">
         {#each sizes as size (size)}<Avatar user={{ name: 'Ada Lovelace' }} {size} />{/each}
       </div>
     </State>
-    <State label="beside a long name">
+    <State label="Beside a long name">
       <div class="flex w-full min-w-0 items-center gap-2" data-allow-clip>
         <Avatar user={{ name: longName }} class="shrink-0" />
         <span class="truncate text-body text-fg" title={longName}>{longName}</span>
       </div>
     </State>
   </StateGrid>
+
+  {#snippet good()}
+    <div class="flex items-center gap-2 text-body text-fg">
+      <Avatar user={{ name: 'Ada Lovelace' }} size={28} /> Ada Lovelace
+    </div>
+  {/snippet}
+  {#snippet bad()}
+    <div class="flex gap-2">
+      <Avatar user={{ name: 'Ada Lovelace' }} size={28} />
+      <Avatar user={{ name: 'Alan Lee' }} size={28} />
+    </div>
+  {/snippet}
 </ComponentDoc>
