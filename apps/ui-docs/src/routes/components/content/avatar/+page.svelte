@@ -81,10 +81,10 @@ ${'</'}script>
       </Avatar>
     </State>
     <State label="image, default size">
-      <Avatar user={{ name: 'Ada Lovelace', imageUrl: picture }} class="shrink-0" />
+      <Avatar user={{ name: 'Ada Lovelace', imageUrl: picture }} />
     </State>
     <State label="initials, default size">
-      <Avatar user={{ name: 'Ada Lovelace' }} class="shrink-0" />
+      <Avatar user={{ name: 'Ada Lovelace' }} />
     </State>
     <State label="image at {sizeList} px">
       <div class="flex items-center gap-2">

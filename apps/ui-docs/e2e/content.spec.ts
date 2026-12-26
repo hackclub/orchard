@@ -139,6 +139,25 @@ test.describe('content components', () => {
     }
   });
 
+  test('avatar without a size takes the size its page gives it', async ({ page }) => {
+    await gotoDocs(page, route('avatar'));
+    await page.addStyleTag({
+      content: `
+        .sizes-child > * { width: 56px; height: 56px; }
+        @layer utilities { .sizes-itself { width: 48px; height: 48px; } }
+      `
+    });
+    for (const label of ['image, default size', 'initials, default size']) {
+      const avatar = page.locator('figure', { hasText: label }).locator('.ui-avatar');
+      await avatar.evaluate((node) => node.classList.add('sizes-itself'));
+      const own = await avatar.boundingBox();
+      expect([own?.width, own?.height], `${label}, own class`).toEqual([48, 48]);
+      await avatar.evaluate((node) => node.parentElement?.classList.add('sizes-child'));
+      const parent = await avatar.boundingBox();
+      expect([parent?.width, parent?.height], `${label}, parent`).toEqual([56, 56]);
+    }
+  });
+
   test('metric values and prop tables stay whole at every width', async ({ page }) => {
     await gotoDocs(page, route('metric'));
     for (const width of [320, 375, 640, 768, 800, 1024, 1100, 1280, 1440, 1920]) {

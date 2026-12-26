@@ -144,6 +144,15 @@ describe('Avatar', () => {
     expect(out).toContain('alt="Ada"');
   });
 
+  it('sets an inline size only when asked for one', () => {
+    const user = { name: 'Ada Lovelace', imageUrl: '/ada.png' };
+    expect(html(Avatar, { user })).not.toMatch(/style="[^"]*width:\s*2rem/);
+    expect(html(Avatar, { user: { name: 'Ada Lovelace' } })).not.toMatch(
+      /style="[^"]*width:\s*2rem/
+    );
+    expect(html(Avatar, { user, size: 40 })).toMatch(/<img[^>]*style="[^"]*width:40px/);
+  });
+
   it('falls back to named initials, then an icon', () => {
     const out = html(Avatar, { user: { name: 'Ada Lovelace' }, alt: 'Ada Lovelace', size: 40 });
     expect(out).not.toContain('<img');

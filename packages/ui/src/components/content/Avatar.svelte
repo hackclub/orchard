@@ -28,7 +28,6 @@
   const rest = $derived(initials.slice(first.length));
   const cls = $derived(className ? `ui-avatar ${className}` : 'ui-avatar');
   const box = $derived(size ? `width:${size}px;height:${size}px;${style ?? ''}` : style);
-  const defaultBox = $derived(box ?? (className ? undefined : 'width:2rem;height:2rem'));
 
   function markReady(url: string) {
     loaded.add(url);
@@ -50,7 +49,7 @@
     {alt}
     class="photo {cls}"
     class:photo--ready={ready === src || loaded.has(src)}
-    style={defaultBox}
+    style={box}
     width={size ?? 32}
     height={size ?? 32}
     loading={loading ?? 'eager'}
@@ -65,7 +64,7 @@
 {:else}
   <span
     class="{cls} ui-avatar--initials"
-    style={defaultBox}
+    style={box}
     role={alt ? 'img' : undefined}
     aria-label={alt || undefined}
     aria-hidden={alt ? undefined : 'true'}
@@ -123,10 +122,17 @@
     display: inline-block;
     overflow: hidden;
     container-type: inline-size;
-    contain-intrinsic-inline-size: 2rem;
-    aspect-ratio: 1;
     background: var(--accent-3);
     color: var(--accent-9);
     vertical-align: middle;
+  }
+  @layer base {
+    :where(.photo) {
+      aspect-ratio: 1;
+    }
+    :global(:where(.ui-avatar--initials)) {
+      width: 2rem;
+      height: 2rem;
+    }
   }
 </style>
