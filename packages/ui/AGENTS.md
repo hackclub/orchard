@@ -1,0 +1,897 @@
+# Building with @orchardlabs/ui
+
+Everything you need to build a screen that looks and reads like Orchard: setup, tokens, which component to pick, layouts to copy, and how to write the words. Rule IDs such as `R-WRITE-2` point to [docs/rules.md](docs/rules.md). Prop types are in [src/contracts.ts](src/contracts.ts). Both ship with the package, under `node_modules/@orchardlabs/ui/`.
+
+1. [Setup](#setup)
+2. [The look](#the-look)
+3. [Tokens](#tokens)
+4. [Pick a component](#pick-a-component)
+5. [Components](#components)
+6. [Layouts](#layouts)
+7. [Writing](#writing)
+8. [Do and don't](#do-and-dont)
+9. [Before you finish](#before-you-finish)
+
+## Setup
+
+Needs Svelte 5 with runes, Tailwind 4 and Vite. The package ships Svelte and TypeScript source, so your app compiles it.
+
+Install it, with `lucide-svelte` for icons. Inside the Orchard repository the version is `workspace:*`; elsewhere give the path to the packed file, as in `pnpm add ./orchardlabs-ui-0.0.0.tgz`.
+
+```sh
+pnpm add @orchardlabs/ui lucide-svelte@^0.510.0
+pnpm add -D tailwindcss @tailwindcss/vite
+```
+
+`vite.config.ts`. Keep any adapter or options the file already passes to `sveltekit()`. Without `exclude` the dev server stops on the package's TypeScript, and without `include` every page loads thousands of icon files.
+
+```ts
+import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [tailwindcss(), sveltekit()],
+  optimizeDeps: {
+    exclude: ['@orchardlabs/ui'],
+    include: ['@orchardlabs/ui > lucide-svelte', '@orchardlabs/ui > melt/builders']
+  }
+});
+```
+
+`src/app.css`, complete. The order of the imports matters.
+
+```css
+@import 'tailwindcss';
+@import '@orchardlabs/ui/tokens.css';
+@import '@orchardlabs/ui/theme.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-default);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+```
+
+Dark mode is the `dark` class on `<html>`. Set it in the `<head>` of `src/app.html`, before `%sveltekit.head%`, so the page never flashes. No stored value means it follows the system; [Light, dark or system](#light-dark-or-system) is the control for it.
+
+```html
+<script>
+  {
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const scheme = localStorage.getItem('scheme');
+      const dark = scheme ? scheme === 'dark' : system.matches;
+      document.documentElement.classList.toggle('dark', dark);
+    };
+    apply();
+    system.addEventListener('change', apply);
+  }
+</script>
+```
+
+Import `app.css` and render `<ToastViewport />` once in the root layout. [App shell](#app-shell) is a complete one.
+
+### Theme
+
+A project overrides three things, and every other token follows from them: the accent (hue 0 to 360, vividness 0 to 1), the radius scale and the fonts. Leave them alone to look like Orchard.
+
+```ts
+import { applyTheme } from '@orchardlabs/ui/tokens';
+
+const root = document.documentElement;
+const scheme = root.classList.contains('dark') ? 'dark' : 'light';
+
+applyTheme(
+  root,
+  {
+    accent: { hue: 250, vividness: 0.7 },
+    radiusScale: 1.25,
+    fonts: { sans: "'Inter', sans-serif" }
+  },
+  scheme
+);
+```
+
+Call it again when the scheme changes. `applyTheme(root, null, scheme)` goes back to the default.
+
+## The look
+
+- Calm and dense. Body text is 14px, controls are 32px, and most of the screen is neutral.
+- One accent. It marks the primary button and nothing else that competes with it.
+- Space separates first, then a hairline, then a card (R-SPACE-4). A card holds one thing people act on; it isn't a frame for every paragraph.
+- The title is at the top left and the main action at the top right, in line with the content below.
+- No decoration: no gradients, no icon in a tinted circle, no emoji, no line of small text above a title, no shadow on a resting card.
+
+## Tokens
+
+Use the utilities. Reach for `var(--…)` only where Tailwind has no name for it, such as `max-w-(--page-default)`.
+
+| Need            | Utilities                                                                                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text size       | `text-display` 32, `text-title-1` 24, `text-title-2` 20, `text-title-3` 17, `text-headline` 15, `text-body` 14, `text-callout` 13, `text-caption` 12, `text-micro` 11 |
+| Text color      | `text-fg`, `text-muted` for secondary, `text-faint` for the least important, `text-link`                                                                              |
+| Weight and face | `font-normal`, `font-medium`, `font-semibold`; `font-mono` for addresses, code and ids                                                                                |
+| Background      | `bg-app` page, `bg-surface` card, `bg-raised` floating, `bg-sunken` well, `bg-hover`, `bg-active`                                                                     |
+| Line            | `border-edge`, `divide-edge`, `border-edge-strong`                                                                                                                    |
+| Status          | `text-success`, `text-warning`, `text-error`, `text-info` and `bg-success-soft` and so on. Prefer StatusBadge, Badge or Alert.                                        |
+| Radius          | `rounded-control` 10, `rounded-card` 14, `rounded-panel` 18, `rounded-sheet` 28. Corners grow with size (R-RADIUS-1).                                                 |
+| Space           | Tailwind's scale, in steps of 4px. `gap-2` between controls, `gap-5` between fields, `gap-6` between sections (R-SPACE-1, R-SPACE-2).                                 |
+| Page width      | `max-w-(--page-narrow)` 704px for forms and reading, `max-w-(--page-default)` 1024px, `max-w-(--page-wide)` 1344px                                                    |
+| Control height  | `h-(--control-sm)` 28, `h-(--control-md)` 32, `h-(--control-lg)` 40                                                                                                   |
+| Motion          | `duration-(--dur-fast)` 140ms, `duration-(--dur-base)` 220ms. Both shorten by themselves under reduced motion (R-REDUCED-1).                                          |
+
+Every token has a light and a dark value, so you never write `dark:` for color. Numbers that change or line up use `tabular-nums` (R-TYPE-5).
+
+## Pick a component
+
+| Situation                                                                  | Use                                                                                  |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| A short task that needs an answer before going on, like creating one thing | **Dialog**                                                                           |
+| Details of a row, or a longer form, while the page stays in view           | **Sheet**                                                                            |
+| A small filter or extra detail beside the control that opened it           | **Popover**                                                                          |
+| Something that can't be undone                                             | **ConfirmDialog**, with `confirmText` if it takes a lot with it (R-DIALOG-1)         |
+| Something that can be undone                                               | Do it at once, then a toast with Undo                                                |
+| The state of a running thing: app, build, database                         | **StatusBadge**, with a dot and a word                                               |
+| The same state where there's no room for the word                          | **StatusDot** with `label` or `tooltip`                                              |
+| A fixed fact, like a plan, a role or "Beta"                                | **Badge**                                                                            |
+| Different content under one title                                          | **Tabs**                                                                             |
+| The same content, shown or filtered another way                            | **SegmentedControl**, for 2 to 5 short options. Good for light, dark and system too. |
+| Actions on one item                                                        | **Menu**, opened by a button                                                         |
+| Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                |
+| Choosing one value in a form                                               | **Radio** for 2 to 5 that need comparing, otherwise **Dropdown**                     |
+| A setting that applies at once                                             | **ToggleRow**, or **Switch** without a hint                                          |
+| A choice saved with the rest of a form                                     | **Checkbox**                                                                         |
+| Something the person must know, in the page                                | **Alert**                                                                            |
+| Something that just happened                                               | `toasts.add`                                                                         |
+| Comparing things across the same columns                                   | **Table**                                                                            |
+| Rows that open and also have a checkbox or a menu                          | **Table** with `onRowClick`; see [Rows you tick and open](#rows-you-tick-and-open)   |
+| Rows with their own fields or buttons that don't open                      | `<ul class="divide-y divide-edge">` in a **Card**                                    |
+| Waiting for content / for one action / for something that takes over 3s    | **Skeleton** / `loading` on the **Button** / **Progress** (R-LOAD-2, R-LOAD-4)       |
+
+## Components
+
+Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `open` can be bound. A prop in **bold** is required.
+
+**Forms**
+
+| Component          | Main props                                                                                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`           | `variant` primary, secondary (default), tinted, ghost, danger; `size` sm, md, lg; `href`; `type="submit"`; `loading`; `icon`                                         |
+| `IconButton`       | **`icon`**, **`label`**. The label is also the tooltip, so when it holds a long name add a short `tooltip`: `label="Actions for {name}" tooltip="Actions"`.          |
+| `Field`            | `label`, `hint`, `error`, `required`. Wires the id and ARIA of the control inside, so the control needs no label of its own.                                         |
+| `Input`            | `value`, `type` (`date` works), `suffix`, `mono`, `icon`, `element` to focus it. Outside a Field, give it `label`.                                                   |
+| `Textarea`         | `value`, `rows`, `autoGrow`, `maxlength`, `counter`                                                                                                                  |
+| `Dropdown`         | `value`, **`options`** of `{ value, label, description? }`, `placeholder`. Outside a Field, give it `ariaLabel`. `Select` is the native one, with `<option>` inside. |
+| `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`. Put it in a `wrap-anywhere` parent when people write the label.                                                         |
+| `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-4`. `Switch` is the bare control.                 |
+| `Radio`            | **`options`** of `{ value, label, description? }`, `value`, **`label`** (read aloud, not shown), `variant` list or cards                                             |
+| `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title)                                          |
+| `Kbd`              | `keys`                                                                                                                                                               |
+
+**Content**
+
+| Component                  | Main props                                                                                                                                                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Card`                     | `title`, `description`, `actions`, `footer` (lines its buttons up on the right; a Card with one needs something in its body, so put the text there and not in `description`), `padding` none, sm, md, lg, `tone="danger"`, `href` or `onclick` for the whole card |
+| `StatusBadge`, `StatusDot` | **`meta`** from `resourceStatus('running')` or `statusMeta('success', 'Paid')`, whose first argument is success, warning, error, info, neutral or progress                                                                                                        |
+| `Badge`                    | `tone`                                                                                                                                                                                                                                                            |
+| `Alert`                    | `tone` error, warning, info, success; `title`; `actions`; `dismissible`                                                                                                                                                                                           |
+| `EmptyState`               | **`title`**, `description`, and one Button as its child                                                                                                                                                                                                           |
+| `Skeleton`, `Spinner`      | `width`, `height`, `rounded`; `size`, `label`                                                                                                                                                                                                                     |
+| `Avatar`                   | `user` with `name`, `email`, `imageUrl`; `size`                                                                                                                                                                                                                   |
+| `Metric`                   | **`label`**, **`value`**, `unit`, `detail`, `tone`                                                                                                                                                                                                                |
+| `Progress`                 | `value` (null while unknown), `max`, `label`, `detail`, `tone`. Use `tone="neutral"` for storage and other plain amounts.                                                                                                                                         |
+
+**Navigation**
+
+| Component    | Main props                                                                                                                                                                                                                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageHeader` | **`title`** (the page's h1), `description`, `status`, `back`, `actions`. Actions fold into a menu when it's narrow; `collapse={false}` keeps a single button in view.                                                                                                                         |
+| `Sidebar`    | **`org`** `{ name }`, **`user`** `{ handle }`, `sections` of `{ label?, items: { label, href, icon, active, count }[] }`, `onSearch`, `collapsed`. Give every item an icon.                                                                                                                   |
+| `NavItem`    | **`label`**, `href` or `onclick`, `icon`, `active`, `count`                                                                                                                                                                                                                                   |
+| `Tabs`       | **`tabs`** of `{ id, label, count? }`, `value`, `label`                                                                                                                                                                                                                                       |
+| `Table`      | **`columns`** of `{ id, label, width, align, numeric, sortable }`, **`rows`**, `cell` snippet, `rowKey`, `rowLabel`, `onRowClick` or `rowHref`, `actions`, `loading` with `loadingRows`, `empty`, `label`. It draws its own frame: don't put it in a padded Card or a rounded box that clips. |
+
+**Overlays**
+
+| Component                           | Main props                                                                                                                                                        |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Dialog`, `Sheet`                   | `open`, `title`, `description`, `size`, `footer`; `side` on Sheet                                                                                                 |
+| `ConfirmDialog`                     | `open`, **`title`**, `description`, `confirmLabel`, `onconfirm`; `confirmText` is a name to type first, so leave it out when the thing has none                   |
+| `Menu`, `MenuItem`, `MenuSeparator` | **`trigger`** snippet, `label`; on items `onclick`, `icon`, `danger`, `shortcut`                                                                                  |
+| `Popover`                           | **`trigger`** snippet, `label`; its children get `{ close }`                                                                                                      |
+| `Tooltip`                           | **`text`**. Buttons and most controls take a `tooltip` prop instead.                                                                                              |
+| `toasts`, `ToastViewport`           | `toasts.add({ title, color, description?, action? })`, with `color` success, error, warning, info or loading; `toasts.promise(work, { loading, success, error })` |
+| `CommandPalette`                    | `actions` of `{ id, label, icon, run }`, `items`, `placeholder`                                                                                                   |
+
+Focus, Escape, arrow keys and returning focus are built in. Spread the `trigger` props onto the button that opens a Menu or Popover:
+
+```svelte
+<script lang="ts">
+  import { Button, Menu, MenuItem, MenuSeparator, toasts } from '@orchardlabs/ui';
+
+  let deleting = $state(false);
+</script>
+
+<Menu label="App actions">
+  {#snippet trigger(props)}<Button {...props}>More</Button>{/snippet}
+  <MenuItem onclick={() => toasts.add({ title: 'App restarted', color: 'success' })}>
+    Restart
+  </MenuItem>
+  <MenuSeparator />
+  <MenuItem danger onclick={() => (deleting = true)}>Delete app</MenuItem>
+</Menu>
+```
+
+## Layouts
+
+Copy one, then change the content. All of them work from 320px up. The shell's `main` puts 24px between sections; outside it, wrap a page in `flex flex-col gap-6`.
+
+### App shell
+
+`src/routes/+layout.svelte`. A sidebar from 768px; below that, a bar with a menu. Keep the `<svelte:head>` your layout already has.
+
+```svelte
+<script lang="ts">
+  import '../app.css';
+  import { page } from '$app/state';
+  import { Button, NavItem, Sheet, Sidebar, ToastViewport } from '@orchardlabs/ui';
+  import Boxes from 'lucide-svelte/icons/boxes';
+  import Settings from 'lucide-svelte/icons/settings';
+
+  let { children } = $props();
+  let menuOpen = $state(false);
+
+  const links = [
+    { label: 'Apps', href: '/', icon: Boxes },
+    { label: 'Settings', href: '/settings', icon: Settings }
+  ];
+  const items = $derived(
+    links.map((link) => ({ ...link, active: page.url.pathname === link.href }))
+  );
+</script>
+
+<div class="flex min-h-dvh">
+  <div class="sticky top-0 hidden h-dvh shrink-0 md:block">
+    <Sidebar
+      org={{ name: 'Riverside Kitchen' }}
+      user={{ handle: 'marlowe' }}
+      sections={[{ items }]}
+    />
+  </div>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex items-center justify-between border-b border-edge px-4 py-2 md:hidden">
+      <span class="text-callout font-medium">Riverside Kitchen</span>
+      <Button variant="ghost" aria-haspopup="dialog" onclick={() => (menuOpen = true)}>Menu</Button>
+    </header>
+    <main class="mx-auto flex w-full max-w-(--page-default) flex-col gap-6 p-4 md:p-8">
+      {@render children()}
+    </main>
+  </div>
+</div>
+
+<Sheet bind:open={menuOpen} title="Riverside Kitchen" side="left" size="sm">
+  <nav aria-label="Main" class="flex flex-col gap-1">
+    {#each items as item (item.href)}
+      <NavItem {...item} onclick={() => (menuOpen = false)} />
+    {/each}
+  </nav>
+</Sheet>
+
+<ToastViewport />
+```
+
+### List and detail
+
+A table whose rows open a Sheet. A phone keeps the columns that matter and finds the rest in the Sheet. Once a thing has tabs of its own, give it a page and use `rowHref` instead.
+
+```svelte
+<script lang="ts">
+  import {
+    Button,
+    EmptyState,
+    Input,
+    PageHeader,
+    SegmentedControl,
+    Sheet,
+    StatusBadge,
+    Table,
+    resourceStatus
+  } from '@orchardlabs/ui';
+
+  type App = { name: string; status: string; requests: number };
+
+  const apps: App[] = [
+    { name: 'menu-planner', status: 'running', requests: 48210 },
+    { name: 'volunteer-rota', status: 'crashing', requests: 0 }
+  ];
+
+  let query = $state('');
+  let filter = $state('all');
+  let width = $state(0);
+  let opened = $state<App>();
+  let open = $state(false);
+
+  const shown = $derived(
+    apps.filter(
+      (app) =>
+        app.name.includes(query.trim().toLowerCase()) && (filter === 'all' || app.status === filter)
+    )
+  );
+  const columns = $derived([
+    { id: 'name', label: 'App', width: 'minmax(0, 2fr)', sortable: true },
+    { id: 'status', label: 'Status', width: '8rem' },
+    ...(width >= 560
+      ? [{ id: 'requests', label: 'Requests', width: '8rem', numeric: true, sortable: true }]
+      : [])
+  ]);
+</script>
+
+<PageHeader title="Your apps" collapse={false}>
+  {#snippet actions()}<Button variant="primary">Create app</Button>{/snippet}
+</PageHeader>
+
+<div class="flex min-w-0 flex-col gap-3" bind:clientWidth={width}>
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="min-w-48 flex-1">
+      <Input
+        type="search"
+        label="Search apps"
+        placeholder="Search, like menu-planner"
+        bind:value={query}
+      />
+    </div>
+    <SegmentedControl
+      label="Filter by status"
+      options={[
+        { value: 'all', label: 'All' },
+        { value: 'running', label: 'Running' },
+        { value: 'crashing', label: 'Failing' }
+      ]}
+      bind:value={filter}
+    />
+  </div>
+  <Table
+    label="Apps"
+    {columns}
+    rows={shown}
+    rowKey={(app) => app.name}
+    rowLabel={(app) => app.name}
+    onRowClick={(app) => {
+      opened = app;
+      open = true;
+    }}
+  >
+    {#snippet cell(app, column)}
+      {#if column.id === 'name'}
+        <span class="font-medium wrap-anywhere">{app.name}</span>
+      {:else if column.id === 'status'}
+        <StatusBadge variant="plain" meta={resourceStatus(app.status)} />
+      {:else}
+        {app.requests.toLocaleString('en')}
+      {/if}
+    {/snippet}
+    {#snippet empty()}
+      <EmptyState
+        title={query ? `No apps match “${query}”` : 'No apps with this status'}
+        description={query ? 'Try another name.' : 'Try another status.'}
+      >
+        <Button
+          onclick={() => {
+            query = '';
+            filter = 'all';
+          }}
+        >
+          {query ? 'Clear search' : 'Show all apps'}
+        </Button>
+      </EmptyState>
+    {/snippet}
+  </Table>
+</div>
+
+<Sheet bind:open title={opened?.name} description="Requests since midnight">
+  <p class="text-title-1 tabular-nums">{opened?.requests.toLocaleString('en')}</p>
+  {#snippet footer()}<Button onclick={() => (open = false)}>Close</Button>{/snippet}
+</Sheet>
+```
+
+### Rows you tick and open
+
+A click anywhere opens the row; the checkbox and the menu keep their own clicks. A finished item is muted and struck through, so it reads as done without the tick. A date field gives `2026-03-06`; add `T00:00` before parsing it, or it shows a day early west of UTC.
+
+```svelte
+<script lang="ts">
+  import {
+    Button,
+    Checkbox,
+    Field,
+    IconButton,
+    Input,
+    Menu,
+    MenuItem,
+    Sheet,
+    Table,
+    toasts
+  } from '@orchardlabs/ui';
+  import Ellipsis from 'lucide-svelte/icons/ellipsis';
+
+  type Task = { id: number; title: string; due: string; done: boolean };
+
+  let tasks = $state<Task[]>([
+    { id: 1, title: 'Order flour and yeast for Saturday', due: '2026-03-06', done: false },
+    { id: 2, title: 'Send the rota to the volunteers', due: '', done: true }
+  ]);
+  let draft = $state({ id: 0, title: '', due: '' });
+  let open = $state(false);
+
+  const day = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
+  const columns = [
+    { id: 'done', label: 'Done', width: '4rem' },
+    { id: 'title', label: 'Task', width: 'minmax(0, 1fr)' }
+  ];
+
+  function edit({ id, title, due }: Task) {
+    draft = { id, title, due };
+    open = true;
+  }
+
+  function remove(task: Task) {
+    const before = tasks;
+    tasks = tasks.filter((other) => other.id !== task.id);
+    toasts.add({
+      title: 'Task deleted',
+      color: 'success',
+      action: { label: 'Undo', onClick: () => (tasks = before) }
+    });
+  }
+
+  function save(event: SubmitEvent) {
+    event.preventDefault();
+    tasks = tasks.map((task) => (task.id === draft.id ? { ...task, ...draft } : task));
+    open = false;
+  }
+</script>
+
+<Table
+  label="Tasks"
+  {columns}
+  rows={tasks}
+  rowKey={(task) => task.id}
+  rowLabel={(task) => `Edit ${task.title}`}
+  onRowClick={edit}
+  actionsLabel="Actions"
+>
+  {#snippet cell(task, column)}
+    {#if column.id === 'done'}
+      <Checkbox bind:checked={task.done} aria-label="{task.title} is done" />
+    {:else}
+      <div class="flex min-w-0 flex-col py-1.5">
+        <span class={['wrap-anywhere', task.done ? 'text-muted line-through' : 'font-medium']}>
+          {task.title}
+        </span>
+        {#if task.due}
+          <span class="text-callout text-muted"
+            >Due {day.format(new Date(`${task.due}T00:00`))}</span
+          >
+        {/if}
+      </div>
+    {/if}
+  {/snippet}
+  {#snippet actions(task)}
+    <Menu label="Actions for {task.title}" placement="bottom-end">
+      {#snippet trigger(props)}
+        <IconButton
+          {...props}
+          icon={Ellipsis}
+          variant="ghost"
+          size="sm"
+          label="Actions for {task.title}"
+          tooltip="Actions"
+        />
+      {/snippet}
+      <MenuItem onclick={() => edit(task)}>Edit task</MenuItem>
+      <MenuItem danger onclick={() => remove(task)}>Delete task</MenuItem>
+    </Menu>
+  {/snippet}
+</Table>
+
+<Sheet bind:open title="Edit task">
+  <form id="edit-task" class="flex flex-col gap-5" onsubmit={save}>
+    <Field label="Task"><Input bind:value={draft.title} /></Field>
+    <Field label="Due"><Input type="date" bind:value={draft.due} /></Field>
+  </form>
+  {#snippet footer()}
+    <Button onclick={() => (open = false)}>Cancel</Button>
+    <Button type="submit" form="edit-task" variant="primary">Save changes</Button>
+  {/snippet}
+</Sheet>
+```
+
+### Settings
+
+One column, one card per group. Fields save with their card's button at the bottom right; toggles apply at once and have no button. What can't be undone goes last.
+
+```svelte
+<script lang="ts">
+  import {
+    Button,
+    Card,
+    ConfirmDialog,
+    Dropdown,
+    Field,
+    Input,
+    PageHeader,
+    ToggleRow,
+    toasts
+  } from '@orchardlabs/ui';
+
+  let saved = $state({ name: 'Riverside Kitchen', region: 'helsinki' });
+  let draft = $state({ name: 'Riverside Kitchen', region: 'helsinki' });
+  let nameInput = $state<HTMLInputElement | null>(null);
+  let failed = $state(true);
+  let weekly = $state(false);
+  let deleting = $state(false);
+
+  const nameError = $derived(draft.name.trim() ? null : 'Use at least one character.');
+  const changed = $derived(draft.name !== saved.name || draft.region !== saved.region);
+
+  function save(event: SubmitEvent) {
+    event.preventDefault();
+    if (nameError) return nameInput?.focus();
+    saved = { ...draft };
+    toasts.add({ title: 'Workspace saved', color: 'success' });
+  }
+</script>
+
+<div class="flex max-w-(--page-narrow) flex-col gap-6">
+  <PageHeader title="Settings" />
+
+  <form novalidate onsubmit={save}>
+    <Card title="Workspace">
+      <div class="flex flex-col gap-5">
+        <Field label="Name" error={nameError}>
+          <Input bind:value={draft.name} bind:element={nameInput} />
+        </Field>
+        <Field label="Region" hint="New apps start here">
+          <Dropdown
+            bind:value={draft.region}
+            options={[
+              { value: 'helsinki', label: 'Helsinki' },
+              { value: 'ashburn', label: 'Ashburn' }
+            ]}
+          />
+        </Field>
+      </div>
+      {#snippet footer()}
+        <Button type="submit" variant="primary" disabled={!changed}>Save changes</Button>
+      {/snippet}
+    </Card>
+  </form>
+
+  <Card title="Email">
+    <div class="flex flex-col gap-4">
+      <ToggleRow label="Failed deploys" hint="Sent once per commit" bind:checked={failed} />
+      <ToggleRow label="Weekly summary" hint="Traffic and cost, on Mondays" bind:checked={weekly} />
+    </div>
+  </Card>
+
+  <Card tone="danger" title="Delete workspace">
+    <p class="text-callout text-muted">Deletes 2 apps and their data. This can't be undone.</p>
+    {#snippet footer()}
+      <Button variant="danger" onclick={() => (deleting = true)}>Delete workspace</Button>
+    {/snippet}
+  </Card>
+</div>
+
+<ConfirmDialog
+  bind:open={deleting}
+  title="Delete {saved.name}"
+  description="Both apps go offline right away."
+  confirmLabel="Delete workspace"
+  confirmText={saved.name}
+  onconfirm={() => toasts.add({ title: 'Workspace deleted', color: 'success' })}
+/>
+```
+
+### Light, dark or system
+
+Works with the `<head>` script from [Setup](#setup), which follows the system on every page.
+
+```svelte
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { Card, SegmentedControl } from '@orchardlabs/ui';
+
+  let scheme = $state('system');
+
+  function pick(value: string) {
+    scheme = value;
+    if (value === 'system') localStorage.removeItem('scheme');
+    else localStorage.setItem('scheme', value);
+    const system = matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle(
+      'dark',
+      value === 'system' ? system : value === 'dark'
+    );
+  }
+
+  onMount(() => {
+    scheme = localStorage.getItem('scheme') ?? 'system';
+  });
+</script>
+
+<Card title="Theme">
+  <SegmentedControl
+    label="Theme"
+    options={[
+      { value: 'light', label: 'Light' },
+      { value: 'dark', label: 'Dark' },
+      { value: 'system', label: 'System' }
+    ]}
+    value={scheme}
+    onchange={pick}
+  />
+</Card>
+```
+
+### Dashboard
+
+Numbers in one card, then the list people came for. Two metrics to a row on a phone.
+
+```svelte
+<script lang="ts">
+  import { Card, Metric, PageHeader, Progress, StatusBadge, resourceStatus } from '@orchardlabs/ui';
+
+  const deploys = [
+    { app: 'menu-planner', status: 'running', when: '3 min ago' },
+    { app: 'volunteer-rota', status: 'failed', when: '1 hour ago' }
+  ];
+</script>
+
+<PageHeader title="Overview" />
+
+<Card padding="lg">
+  <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+    <Metric label="Running" value={5} detail="of 6 apps" />
+    <Metric label="Failing" value={1} tone="error" detail="volunteer-rota" />
+    <Metric label="Requests" value="1,276,747" detail="Since midnight" />
+    <Metric label="Storage" value={318} unit="GB" detail="of 500 GB" />
+  </div>
+</Card>
+
+<Card title="Latest deploys">
+  <ul class="divide-y divide-edge">
+    {#each deploys as deploy (deploy.app)}
+      <li class="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+        <span class="min-w-0 flex-1 text-body font-medium wrap-anywhere">{deploy.app}</span>
+        <StatusBadge variant="plain" meta={resourceStatus(deploy.status)} />
+        <span class="text-callout text-muted tabular-nums">{deploy.when}</span>
+      </li>
+    {/each}
+  </ul>
+</Card>
+
+<Card title="Storage">
+  <Progress
+    label="Backups"
+    value={318}
+    max={500}
+    tone="neutral"
+    detail="318 of 500 GB"
+    showValue={false}
+  />
+</Card>
+```
+
+### Form
+
+One column, label above, help below, buttons at the bottom right. Check on submit, then show the error under its field and focus it (R-ERROR-3, R-ERROR-4). In a Dialog the submit button sits in the footer and names the form by id.
+
+```svelte
+<script lang="ts">
+  import { Button, Dialog, Field, Input, Textarea, toasts } from '@orchardlabs/ui';
+
+  let open = $state(false);
+  let name = $state('');
+  let about = $state('');
+  let tried = $state(false);
+  let nameInput = $state<HTMLInputElement | null>(null);
+
+  const nameError = $derived(
+    tried && !/^[a-z][a-z0-9-]*$/.test(name) ? 'Use lowercase letters, numbers and hyphens.' : null
+  );
+
+  function start() {
+    name = '';
+    about = '';
+    tried = false;
+    open = true;
+  }
+
+  function create(event: SubmitEvent) {
+    event.preventDefault();
+    tried = true;
+    if (nameError) return nameInput?.focus();
+    open = false;
+    toasts.add({ title: `${name} created`, color: 'success' });
+  }
+</script>
+
+<Button variant="primary" onclick={start}>Create app</Button>
+
+<Dialog bind:open title="Create app">
+  <form id="create-app" class="flex flex-col gap-5" novalidate onsubmit={create}>
+    <Field label="Name" hint="Its address starts with this" error={nameError}>
+      <Input
+        bind:value={name}
+        bind:element={nameInput}
+        placeholder="menu-planner"
+        autocomplete="off"
+      />
+    </Field>
+    <Field label="Description">
+      <Textarea bind:value={about} rows={3} maxlength={160} counter />
+    </Field>
+  </form>
+  {#snippet footer()}
+    <Button onclick={() => (open = false)}>Cancel</Button>
+    <Button type="submit" form="create-app" variant="primary">Create app</Button>
+  {/snippet}
+</Dialog>
+```
+
+### Loading, empty and error
+
+Every screen that loads something has all four states, in the same place, with the header always in view. While it's empty, the button in the empty state is the primary one, so the header leaves its own out. A skeleton has the shape of what replaces it (R-LOAD-3).
+
+```svelte
+<script lang="ts">
+  import { Alert, Button, Card, EmptyState, PageHeader, Skeleton } from '@orchardlabs/ui';
+
+  let {
+    view = 'filled',
+    names = [],
+    retry,
+    create
+  }: {
+    view?: 'loading' | 'error' | 'filled';
+    names?: string[];
+    retry: () => void;
+    create: () => void;
+  } = $props();
+</script>
+
+<PageHeader title="Databases" />
+
+{#if view === 'error'}
+  <Alert tone="error" title="Databases did not load">
+    <p>The server took longer than 10 seconds to answer. Nothing was changed.</p>
+    <p class="mt-1 font-mono text-caption text-muted select-all">
+      GET /databases, request 7f3a91c2
+    </p>
+    {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
+  </Alert>
+{:else if view === 'loading'}
+  <Card>
+    <div class="flex flex-col gap-4">
+      {#each ['40%', '28%', '34%'] as width (width)}<Skeleton {width} height="1.25rem" />{/each}
+    </div>
+  </Card>
+{:else if names.length === 0}
+  <Card>
+    <EmptyState title="No databases yet" description="Create one to connect it to your apps.">
+      <Button variant="primary" onclick={create}>Create database</Button>
+    </EmptyState>
+  </Card>
+{:else}
+  <Card>
+    <ul class="divide-y divide-edge">
+      {#each names as name (name)}
+        <li class="py-3 text-body font-medium wrap-anywhere first:pt-0 last:pb-0">{name}</li>
+      {/each}
+    </ul>
+  </Card>
+{/if}
+```
+
+`Table` does this for you: pass `loading` and `loadingRows` with no rows, and an `empty` snippet. Data that lives in `localStorage` isn't there on the server: start in the loading state and read it in `onMount`. Hide what can't work after an error, such as the search and the create button.
+
+### Undo instead of asking
+
+```svelte
+<script lang="ts">
+  import { Button, toasts } from '@orchardlabs/ui';
+
+  let members = $state(['Ada Okafor', 'Sam Reyes']);
+
+  function remove(name: string) {
+    const before = [...members];
+    members = members.filter((other) => other !== name);
+    toasts.add({
+      title: `${name} removed`,
+      color: 'success',
+      action: { label: 'Undo', onClick: () => (members = before) }
+    });
+  }
+</script>
+
+<ul class="divide-y divide-edge">
+  {#each members as name (name)}
+    <li class="flex items-center justify-between gap-4 py-2">
+      <span class="text-body">{name}</span>
+      <Button size="sm" variant="ghost" aria-label="Remove {name}" onclick={() => remove(name)}>
+        Remove
+      </Button>
+    </li>
+  {/each}
+</ul>
+```
+
+## Writing
+
+Write the words the person needs, then stop. If a sentence repeats the title, delete it.
+
+| Where        | Rule                                                                                 | Write                                                 | Not                            |
+| ------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------- | ------------------------------ |
+| Everywhere   | Sentence case (R-WRITE-1)                                                            | Add domain                                            | Add Domain                     |
+| Button       | A verb and its object, at most 4 words (R-WRITE-2)                                   | Create app                                            | Submit, OK, Yes                |
+| Title        | A statement of at most 48 characters, never a question (R-WRITE-4)                   | Delete menu-planner                                   | Are you sure?                  |
+| Error        | What happened, then how to fix it, at most 2 sentences (R-ERROR-1)                   | The build ran out of memory. Raise the limit to 2 GB. | Oops! Something went wrong     |
+| Field error  | What is needed (R-ERROR-3)                                                           | Use lowercase letters, numbers and hyphens.           | Invalid name                   |
+| Empty state  | A title of at most 6 words, 1 or 2 sentences, one button (R-EMPTY-1)                 | No apps yet                                           | Nothing to see here            |
+| Empty search | Quote what was typed and offer Clear search (R-EMPTY-2)                              | No apps match “blog”                                  | No results                     |
+| Toast        | The thing, then what happened, at most 64 characters (R-TOAST-1)                     | Domain added                                          | Success! Your domain was added |
+| Label        | A noun of at most 4 words. Help goes in `hint`.                                      | Name                                                  | Please enter a name            |
+| Placeholder  | An example value, never the label (R-WRITE-6)                                        | menu-planner                                          | Enter app name                 |
+| Link         | Names where it goes                                                                  | Build log                                             | Click here                     |
+| Confirmation | The title and the button share the verb, and the text says what is lost (R-DIALOG-2) | Every app goes offline and no backup is kept.         | This action is irreversible    |
+
+- No "please", "sorry", "oops" or "successfully" (R-WRITE-3). No exclamation marks, no emoji.
+- Say "you", not "we", and never blame the person.
+- One thing has one name on every screen. Delete ends the thing; remove only takes it out of a list (R-WRITE-5).
+- Leave names people wrote themselves out of toasts: they don't fit in 64 characters. Write "Task deleted".
+- Give every page a `<title>` with its heading first.
+- Use numerals and real plurals: "1 app", "3 apps", never "app(s)".
+- Leave labels room to grow by a third, for translations (R-WRITE-7).
+
+## Do and don't
+
+| Do                                                                   | Don't                                                    |
+| -------------------------------------------------------------------- | -------------------------------------------------------- |
+| One primary button per view                                          | A primary button on every row or card                    |
+| Put a word or an icon beside every status color (R-COLOR-6)          | A bare red dot                                           |
+| Use a token for what its name says (R-COLOR-8)                       | Hex values, `text-gray-500`, `bg-white`                  |
+| Give buttons in a row the same size, 8px apart (R-SIZE-3, R-SPACE-2) | A small button beside a medium one                       |
+| Name every icon button with `label`                                  | An icon alone that people must guess                     |
+| Use the component's props                                            | Restyling a component with `class` or your own `<style>` |
+| Keep a busy button's label and set `loading` (R-LOAD-5)              | Swapping the label for "Loading…"                        |
+| Let long names wrap with `min-w-0` and `wrap-anywhere`               | Fixed widths that cut a name off                         |
+| Keep the header still while content loads                            | A spinner in the middle of an empty page                 |
+| Put a list in one Card with hairlines                                | A card for every row, or a card inside a card            |
+| Remove at once and offer Undo (R-TOAST-2)                            | A dialog before every small step                         |
+
+## Before you finish
+
+1. Look at every screen in light and dark, at 1280px and at 375px. Nothing scrolls sideways and nothing is cut off.
+2. Tab through it. Every control shows the focus ring and has a name (R-FOCUS-1).
+3. See each state: loading, empty, error, filled, and with a very long name.
+4. Read every word aloud against [Writing](#writing).
