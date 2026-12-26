@@ -1,0 +1,9 @@
+:root {
+  --neutral-7: #9c9191;
+  --neutral-8: #877c7c;
+}
+
+:root.dark {
+  --neutral-8: #837475;
+  --neutral-9: #a19594;
+}
