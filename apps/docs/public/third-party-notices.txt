@@ -1227,9 +1227,9 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ================================================================================
-es-toolkit 1.51.0
+es-toolkit 1.54.0
 Project: https://github.com/toss/es-toolkit
-Source for this version: https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.51.0.tgz
+Source for this version: https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.54.0.tgz
 License: MIT
 
 Copyright (c) 2024 Viva Republica, Inc.
