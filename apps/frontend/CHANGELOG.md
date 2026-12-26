@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.98.1](https://github.com/hackclub/orchard/compare/frontend/v1.98.0...frontend/v1.98.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **frontend:** move preloads out of the Link header ([95f2540](https://github.com/hackclub/orchard/commit/95f25400db69aa79dbeac957483d0cad2d3590f2))
+
 ## [1.98.0](https://github.com/hackclub/orchard/compare/frontend/v1.97.0...frontend/v1.98.0) (2026-12-26)
 
 
