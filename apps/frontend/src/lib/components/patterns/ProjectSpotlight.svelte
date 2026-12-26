@@ -4,15 +4,12 @@
 </script>
 
 <script lang="ts">
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
+	import { StatusDot, statusMeta, type IconComponent as Icon, Button } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
-	import type { Icon } from '$lib/components/ui/types';
 	import { ArrowRight, ExternalLink } from 'lucide-svelte';
 	import Aura from '$lib/components/ui/Aura.svelte';
 	import RemoteImg from '$lib/components/ui/RemoteImg.svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import {
 		FADE,
 		functionalMotion,
@@ -835,8 +832,8 @@
 		corner-shape: var(--corner);
 		background: var(--rim-glass);
 		mask:
-			linear-gradient(#000 0 0) content-box exclude,
-			linear-gradient(#000 0 0);
+			linear-gradient(black 0 0) content-box exclude,
+			linear-gradient(black 0 0);
 	}
 	:global(html.vt-hero::view-transition-old(hero-rim)),
 	:global(html.vt-hero::view-transition-new(hero-rim)) {

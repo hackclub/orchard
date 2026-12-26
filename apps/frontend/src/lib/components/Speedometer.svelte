@@ -35,12 +35,12 @@
 
 	const fillColor = $derived(
 		isUnlimited
-			? 'var(--surface-muted)'
+			? 'var(--text-muted)'
 			: pct >= 0.9
-				? 'var(--error-text-color)'
+				? 'var(--status-error)'
 				: pct >= 0.7
-					? 'var(--warning-text)'
-					: 'var(--success-text)'
+					? 'var(--status-warning)'
+					: 'var(--status-success)'
 	);
 
 	const bgArc = $derived(`M ${cx - dims.r} ${cy} A ${dims.r} ${dims.r} 0 0 1 ${cx + dims.r} ${cy}`);
@@ -69,7 +69,7 @@
 	<svg viewBox="0 0 {dims.w} {dims.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 		<path
 			d={bgArc}
-			stroke="color-mix(in srgb, var(--surface-border) 60%, transparent)"
+			stroke="color-mix(in srgb, var(--border-default) 60%, transparent)"
 			stroke-width={dims.sw}
 			stroke-linecap="round"
 			fill="none"
@@ -91,7 +91,7 @@
 				y1={e.y1}
 				x2={e.x2}
 				y2={e.y2}
-				stroke="color-mix(in srgb, var(--surface-muted) 50%, transparent)"
+				stroke="color-mix(in srgb, var(--text-muted) 50%, transparent)"
 				stroke-width="1.5"
 				stroke-linecap="round"
 			/>
@@ -102,13 +102,13 @@
 				y1={cy}
 				x2={endX}
 				y2={endY}
-				stroke="var(--center-channel-color)"
+				stroke="var(--text-default)"
 				stroke-width="2.5"
 				stroke-linecap="round"
 				class="speedo-needle"
 			/>
-			<circle {cx} {cy} r="4" fill="var(--center-channel-color)" />
-			<circle {cx} {cy} r="2" fill="var(--surface-bg)" />
+			<circle {cx} {cy} r="4" fill="var(--text-default)" />
+			<circle {cx} {cy} r="2" fill="var(--bg-app)" />
 		{/if}
 	</svg>
 
@@ -136,8 +136,7 @@
 		{:else if remaining !== null}
 			<p class="speedo-caption">
 				{#if overLimit}
-					<span style="color: var(--error-text-color);">{formatValue(value - max!)} over limit</span
-					>
+					<span style="color: var(--status-error);">{formatValue(value - max!)} over limit</span>
 				{:else}
 					{formatValue(remaining)} remaining
 				{/if}
@@ -189,7 +188,7 @@
 		right: 0;
 		text-align: center;
 		font-weight: 700;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		letter-spacing: -0.011em;
 		pointer-events: none;
 	}
@@ -199,13 +198,13 @@
 		color: var(--fill-color);
 	}
 	.speedo-pct.over {
-		color: var(--error-text-color);
+		color: var(--status-error);
 	}
 	.speedo :global(.speedo-infinity) {
 		width: 1.5em;
 		height: 1.5em;
 		display: inline-block;
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 
 	.speedo-meta {
@@ -220,26 +219,26 @@
 		font-feature-settings: var(--font-features-caps);
 		--rond: var(--rond-caps);
 		letter-spacing: 0.05em;
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		margin: 0;
 	}
 	.speedo-values {
 		margin: 0.125rem 0 0;
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 	.speedo-strong {
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
 	}
 	.speedo-muted {
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		font-weight: 600;
 	}
 	.speedo-caption {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		margin: 0.25rem 0 0;
 	}
 </style>

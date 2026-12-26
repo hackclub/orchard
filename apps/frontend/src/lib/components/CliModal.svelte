@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Check, Copy, ExternalLink } from 'lucide-svelte';
-	import { Modal, Button } from '$lib/components/ui';
+	import { Dialog, Button } from '@orchardlabs/ui';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
@@ -42,7 +42,7 @@
 	}
 </script>
 
-<Modal bind:open title="Orchard on the command line" size="md">
+<Dialog bind:open title="Orchard on the command line" size="md">
 	<p class="cli-intro">Deploy, read logs and scale from your terminal.</p>
 
 	<div class="cli-section">
@@ -96,7 +96,7 @@
 		</Button>
 		<Button variant="primary" onclick={() => (open = false)}>Done</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.cli-intro {

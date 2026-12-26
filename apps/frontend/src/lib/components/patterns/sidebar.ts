@@ -1,5 +1,4 @@
-import type { StatusMeta } from '$lib/components/ui/status';
-import type { Icon } from '$lib/components/ui/types';
+import type { StatusMeta, IconComponent as Icon } from '@orchardlabs/ui';
 
 export type SidebarItem = {
 	label: string;

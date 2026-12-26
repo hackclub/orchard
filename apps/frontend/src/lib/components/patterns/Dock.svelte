@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { Icon } from '$lib/components/ui/types';
+	import { type IconComponent as Icon, Spinner, Badge } from '@orchardlabs/ui';
 
 	export type DockTone = 'ink' | 'blue' | 'green' | 'amber' | 'red' | 'accent' | 'paper';
 
@@ -16,9 +16,6 @@
 </script>
 
 <script lang="ts">
-	import Spinner from '$lib/components/ui/Spinner.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-
 	let {
 		items,
 		label,
@@ -62,7 +59,7 @@
 						<Glyph size={26} strokeWidth={1.75} />
 					{/if}
 				</span>
-				{#if item.badge}<span class="badge"><Badge tone="accent">{item.badge}</Badge></span>{/if}
+				{#if item.badge}<span class="tag"><Badge tone="accent">{item.badge}</Badge></span>{/if}
 			</span>
 			<span class="text">
 				<span class="label">{item.label}</span>
@@ -183,10 +180,15 @@
 		background: var(--bg-raised);
 		color: var(--text-default);
 	}
-	.badge {
+	.tag {
 		position: absolute;
 		top: 0.625rem;
 		right: 0.625rem;
+		display: flex;
+		align-items: center;
+		padding: 0.25rem 0.625rem;
+		font-size: 0.75rem;
+		letter-spacing: 0.02em;
 	}
 	.text {
 		display: flex;

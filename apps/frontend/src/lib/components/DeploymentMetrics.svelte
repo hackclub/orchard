@@ -21,8 +21,7 @@
 		Play,
 		CalendarRange
 	} from 'lucide-svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
+	import { StatusDot, statusMeta } from '@orchardlabs/ui';
 
 	type Props = {
 		kind: 'deployment' | 'database';
@@ -1649,7 +1648,7 @@
 		line-height: var(--lh-micro);
 	}
 	.metrics-foot-err {
-		color: #d04a4a;
+		color: var(--status-error);
 	}
 
 	.metrics-modal-backdrop {
@@ -1687,7 +1686,7 @@
 		animation: metrics-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 	:global(:root.dark) .metrics-modal {
-		background: #161618;
+		background: var(--bg-surface);
 		border-color: rgba(255, 255, 255, 0.08);
 	}
 	@keyframes metrics-pop {
@@ -1762,7 +1761,7 @@
 		flex-basis: 100%;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		color: #d04a4a;
+		color: var(--status-error);
 	}
 
 	.btn-mini {
@@ -1782,7 +1781,7 @@
 		background: rgba(120, 120, 128, 0.08);
 	}
 	.btn-mini--primary {
-		background: #5a3ed1;
+		background: var(--hue-violet);
 		color: white;
 		border-color: transparent;
 	}
@@ -1989,7 +1988,7 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		padding-top: var(--space-3);
-		border-top: 1px solid var(--border-subtle, var(--surface-border));
+		border-top: 1px solid var(--border-subtle, var(--border-default));
 	}
 	.mtx-brush-head {
 		display: flex;

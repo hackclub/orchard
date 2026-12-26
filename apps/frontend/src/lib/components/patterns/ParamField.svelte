@@ -46,13 +46,8 @@
 </script>
 
 <script lang="ts">
-	import Field from '$lib/components/ui/Field.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
+	import { Field, Input, Dropdown, SegmentedControl, ToggleRow, Button } from '@orchardlabs/ui';
 	import SecretInput from '$lib/components/ui/SecretInput.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import ToggleRow from '$lib/components/ui/ToggleRow.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 
 	let {
 		param,

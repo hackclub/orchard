@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowLeft } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
 
 	interface Props {
 		status?: number;
@@ -58,7 +58,7 @@
 		min-height: 100vh;
 		position: relative;
 		overflow: hidden;
-		background: var(--center-channel-bg);
+		background: var(--bg-app);
 	}
 
 	.nf-bg {
@@ -72,8 +72,8 @@
 		position: absolute;
 		inset: 0;
 		background-image:
-			linear-gradient(var(--surface-border) 1px, transparent 1px),
-			linear-gradient(90deg, var(--surface-border) 1px, transparent 1px);
+			linear-gradient(var(--border-default) 1px, transparent 1px),
+			linear-gradient(90deg, var(--border-default) 1px, transparent 1px);
 		background-size: 60px 60px;
 		opacity: 0.4;
 		mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 20%, transparent 100%);
@@ -91,7 +91,7 @@
 	.nf-orb-1 {
 		width: 420px;
 		height: 420px;
-		background: var(--button-bg);
+		background: var(--color-primary-600);
 		top: -12%;
 		right: -8%;
 		animation: nf-float-1 18s ease-in-out infinite;
@@ -100,7 +100,7 @@
 	.nf-orb-2 {
 		width: 350px;
 		height: 350px;
-		background: color-mix(in srgb, var(--button-bg) 50%, #818cf8);
+		background: color-mix(in srgb, var(--color-primary-600) 50%, #818cf8);
 		bottom: -8%;
 		left: -5%;
 		animation: nf-float-2 22s ease-in-out infinite;
@@ -109,7 +109,7 @@
 	.nf-orb-3 {
 		width: 250px;
 		height: 250px;
-		background: color-mix(in srgb, var(--button-bg) 40%, var(--online-indicator));
+		background: color-mix(in srgb, var(--color-primary-600) 40%, var(--online-indicator));
 		top: 40%;
 		left: 50%;
 		animation: nf-float-3 15s ease-in-out infinite;
@@ -158,8 +158,8 @@
 		padding: 2rem 2.5rem 2.5rem;
 		margin: 1.5rem;
 		border-radius: var(--radius-2xl);
-		border: 1px solid var(--surface-border);
-		background: color-mix(in srgb, var(--surface-bg) 90%, transparent);
+		border: 1px solid var(--border-default);
+		background: color-mix(in srgb, var(--bg-app) 90%, transparent);
 		backdrop-filter: blur(24px);
 		-webkit-backdrop-filter: blur(24px);
 		box-shadow:
@@ -180,7 +180,7 @@
 	.nf-title {
 		font-size: var(--text-title-3);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin-bottom: 1.5rem;
 		line-height: 1.5;
 	}

@@ -3,8 +3,7 @@
 	import { Check, X, Loader2, Database, ChevronDown } from 'lucide-svelte';
 	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
+	import { StatusDot, statusMeta } from '@orchardlabs/ui';
 
 	type StepStatus = 'pending' | 'running' | 'done' | 'error';
 	interface Step {
@@ -468,8 +467,8 @@
 		width: 2.25rem;
 		height: 2.25rem;
 		border-radius: var(--radius-md);
-		background-color: color-mix(in srgb, var(--button-bg) 14%, transparent);
-		color: var(--button-bg);
+		background-color: color-mix(in srgb, var(--color-primary-600) 14%, transparent);
+		color: var(--color-primary-600);
 	}
 	.prov-icon[data-status='ready'] {
 		background-color: color-mix(in srgb, var(--online-indicator) 18%, transparent);
@@ -485,7 +484,7 @@
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
 		font-weight: 700;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -495,7 +494,7 @@
 		margin-top: 0.125rem;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 
 	.prov-phase {
@@ -516,13 +515,13 @@
 		flex: 1;
 		height: 0.4rem;
 		border-radius: var(--radius-pill);
-		background-color: color-mix(in srgb, var(--surface-border) 70%, transparent);
+		background-color: color-mix(in srgb, var(--border-default) 70%, transparent);
 		overflow: hidden;
 	}
 
 	.prov-bar-fill {
 		height: 100%;
-		background-color: var(--button-bg);
+		background-color: var(--color-primary-600);
 		transition: width var(--dur-base) ease;
 	}
 	.prov-bar-fill[data-failed='true'] {
@@ -534,7 +533,7 @@
 		--rond: var(--rond-ident);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 
 	.prov-loading,
@@ -545,10 +544,10 @@
 		padding: 1rem 1.125rem;
 		border-radius: var(--radius-md);
 		background-color: var(--control-bg);
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 	.prov-error {
 		color: var(--error-text-color);
@@ -558,7 +557,7 @@
 	.prov-steps {
 		display: flex;
 		flex-direction: column;
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		border-radius: var(--radius-md);
 		background-color: var(--control-bg);
 		overflow: hidden;
@@ -569,13 +568,13 @@
 		grid-template-columns: auto 1fr;
 		gap: 0.875rem;
 		padding: 0.875rem 1rem;
-		border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 50%, transparent);
+		border-bottom: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
 	}
 	.prov-step:last-child {
 		border-bottom: none;
 	}
 	.prov-step-running {
-		background-color: color-mix(in srgb, var(--button-bg) 5%, transparent);
+		background-color: color-mix(in srgb, var(--color-primary-600) 5%, transparent);
 	}
 	.prov-step-error {
 		background-color: color-mix(in srgb, var(--error-text-color) 7%, transparent);
@@ -600,7 +599,7 @@
 		color: white;
 	}
 	.prov-step-icon[data-status='running'] {
-		color: var(--button-bg);
+		color: var(--color-primary-600);
 	}
 	.prov-step-icon[data-status='pending'] {
 		background-color: transparent;
@@ -610,14 +609,14 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.prov-step-desc {
 		margin-top: 0.125rem;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 
 	.prov-step-detail {
@@ -625,8 +624,8 @@
 		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		color: var(--center-channel-color);
-		background-color: color-mix(in srgb, var(--surface-border) 40%, transparent);
+		color: var(--text-default);
+		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
 		padding: 0.5rem 0.5rem;
 		border-radius: var(--radius-xs);
 		white-space: pre-wrap;
@@ -638,13 +637,13 @@
 	}
 
 	.prov-panel {
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		border-radius: var(--radius-md);
 		background-color: var(--control-bg);
 		overflow: hidden;
 	}
 	.prov-panel-warning {
-		border-color: color-mix(in srgb, var(--away-indicator) 40%, var(--surface-border));
+		border-color: color-mix(in srgb, var(--away-indicator) 40%, var(--border-default));
 	}
 
 	.prov-panel-header {
@@ -655,20 +654,20 @@
 		padding: 0.75rem 0.875rem;
 		background: transparent;
 		border: none;
-		border-bottom: 1px solid var(--surface-border);
+		border-bottom: 1px solid var(--border-default);
 		cursor: pointer;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		font-family: inherit;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		text-align: left;
 	}
 	.prov-panel-header:hover {
-		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
+		background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
 	}
 
 	.prov-chev {
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		transition: transform var(--dur-fast);
 	}
 
@@ -681,7 +680,7 @@
 		--rond: var(--rond-ident);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		margin-left: auto;
 		min-width: 0;
 		overflow-x: clip;
@@ -705,8 +704,8 @@
 		color: var(--online-indicator);
 	}
 	.prov-pill-running {
-		background-color: color-mix(in srgb, var(--button-bg) 18%, transparent);
-		color: var(--button-bg);
+		background-color: color-mix(in srgb, var(--color-primary-600) 18%, transparent);
+		color: var(--color-primary-600);
 	}
 	.prov-pill-error {
 		background-color: color-mix(in srgb, var(--error-text-color) 18%, transparent);
@@ -721,10 +720,10 @@
 		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 		font-size: var(--text-caption);
 		line-height: 1.5;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		white-space: pre-wrap;
 		word-break: break-word;
-		background-color: color-mix(in srgb, var(--surface-border) 25%, transparent);
+		background-color: color-mix(in srgb, var(--border-default) 25%, transparent);
 	}
 
 	.prov-warnings {
@@ -738,7 +737,7 @@
 		grid-template-columns: auto 1fr;
 		gap: 0.75rem;
 		padding: 0.75rem 0.875rem;
-		border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 50%, transparent);
+		border-bottom: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
 	}
 	.prov-warn:last-child {
 		border-bottom: none;
@@ -774,7 +773,7 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.prov-warn-kind {
@@ -783,7 +782,7 @@
 		--rond: var(--rond-ident);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 
 	.prov-warn-count {
@@ -800,14 +799,14 @@
 		margin-left: auto;
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 
 	.prov-warn-hint {
 		margin: 0.125rem 0 0;
 		font-size: var(--text-caption);
 		line-height: 1.45;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		opacity: 0.78;
 		word-break: break-word;
 	}
@@ -817,7 +816,7 @@
 		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 		font-size: var(--text-caption);
 		line-height: 1.45;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		opacity: 0.85;
 		white-space: pre-wrap;
 		word-break: break-word;
@@ -831,17 +830,17 @@
 		font-weight: 600;
 		padding: 0.1rem 0.45rem;
 		border-radius: var(--radius-xs);
-		border: 1px solid color-mix(in srgb, var(--surface-border) 80%, transparent);
+		border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
 		background: transparent;
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		transition:
 			background-color var(--dur-fast),
 			color var(--dur-fast);
 	}
 	.prov-warn-toggle:hover {
-		background-color: color-mix(in srgb, var(--surface-border) 40%, transparent);
-		color: var(--center-channel-color);
+		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
+		color: var(--text-default);
 	}
 
 	:global(.prov-warn-head-icon) {

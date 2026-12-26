@@ -22,7 +22,7 @@
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import { defaultProjectSlug, newHref } from '$lib/utils/new-routes';
 	import { jobsQueryOptions } from '$lib/queries/jobs';
-	import { resourceStatus, runStatus } from '$lib/components/ui/status';
+	import { resourceStatus, runStatus } from '@orchardlabs/ui';
 	import { knownIcon, favUrl, IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
 	import { ingressUrl } from '$lib/ingress-url';
 	import { selectedOrganization, toasts, user } from '$lib/stores';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Modal } from '$lib/components/ui';
+	import { Button, Dialog } from '@orchardlabs/ui';
 	import Snippet from '$lib/components/ui/Snippet.svelte';
 
 	let {
@@ -13,7 +13,7 @@
 	} = $props();
 </script>
 
-<Modal
+<Dialog
 	bind:open={() => links.length > 0, (open) => (links = open ? links : [])}
 	dismissable={false}
 	title={links.length === 1 ? 'Copy the invite link' : 'Copy the invite links'}
@@ -34,7 +34,7 @@
 	{#snippet footer()}
 		<Button variant="primary" onclick={() => (links = [])}>Done</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.body {

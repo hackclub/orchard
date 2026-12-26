@@ -20,7 +20,8 @@
 		Link2,
 		PartyPopper
 	} from 'lucide-svelte';
-	import { Avatar, Button, Field, Input } from '$lib/components/ui';
+	import { Avatar } from '$lib/components/ui';
+	import { Button, Field, Input } from '@orchardlabs/ui';
 
 	type Step = 'loading' | 'profile' | 'github' | 'done';
 
@@ -255,17 +256,17 @@
 					<span class="bouncing-dot"></span>
 					<span class="bouncing-dot"></span>
 				</div>
-				<p class="mt-4 text-sm" style="color: var(--surface-muted);">Setting up…</p>
+				<p class="mt-4 text-sm" style="color: var(--text-muted);">Setting up…</p>
 			</div>
 		{:else}
-			<div class="card setup-card">
-				<div class="card-header">
+			<div class="setup-card">
+				<div class="setup-card-head">
 					<div class="setup-steps">
 						{#each steps as step, i (step.key)}
 							<button
-								class="setup-step"
-								class:setup-step--active={getStepIndex(currentStep) >= i}
-								class:setup-step--done={getStepIndex(currentStep) > i}
+								class="setup-tab"
+								class:setup-tab--active={getStepIndex(currentStep) >= i}
+								class:setup-tab--done={getStepIndex(currentStep) > i}
 								onclick={() => {
 									if (getStepIndex(currentStep) > i) currentStep = step.key;
 								}}
@@ -290,7 +291,7 @@
 					</div>
 				</div>
 
-				<div class="card-body">
+				<div class="setup-card-body">
 					{#if currentStep === 'profile'}
 						<div in:fly={{ x: 20, duration: 200 }}>
 							<div class="setup-step-header">
@@ -489,7 +490,7 @@
 <style>
 	.setup-page {
 		min-height: 100vh;
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 		position: relative;
 	}
 
@@ -499,8 +500,8 @@
 		z-index: 0;
 		pointer-events: none;
 		background-image:
-			linear-gradient(var(--surface-border) 1px, transparent 1px),
-			linear-gradient(90deg, var(--surface-border) 1px, transparent 1px);
+			linear-gradient(var(--border-default) 1px, transparent 1px),
+			linear-gradient(90deg, var(--border-default) 1px, transparent 1px);
 		background-size: 60px 60px;
 		opacity: 0.5;
 		mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 100%);
@@ -509,7 +510,7 @@
 	.setup-header {
 		position: relative;
 		z-index: 1;
-		border-bottom: 3px solid var(--button-bg);
+		border-bottom: 3px solid var(--color-primary-600);
 		padding: 2.5rem 3rem 2rem;
 	}
 
@@ -527,17 +528,17 @@
 		font-size: var(--text-title-1);
 		font-weight: 800;
 		letter-spacing: -0.017em;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 2rem 0 0.5rem;
 		line-height: 1.2;
 	}
 
 	.setup-title-accent {
-		color: var(--button-bg);
+		color: var(--color-primary-600);
 	}
 
 	.setup-subtitle {
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		font-size: var(--text-headline);
 		margin: 0;
 		line-height: 1.5;
@@ -554,13 +555,21 @@
 	.setup-card {
 		width: 100%;
 		max-width: 32rem;
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-xl);
+		background-color: var(--bg-surface);
+		color: var(--text-default);
+		box-shadow:
+			0 1px 3px rgb(0 0 0 / 0.04),
+			0 1px 2px rgb(0 0 0 / 0.02);
 	}
 
-	.setup-card :global(.card-header) {
+	.setup-card-head {
 		padding: 1.5rem 2rem;
+		border-bottom: 1px solid var(--border-default);
 	}
 
-	.setup-card :global(.card-body) {
+	.setup-card-body {
 		padding: 2.5rem 2rem;
 	}
 
@@ -581,7 +590,8 @@
 		gap: 0.75rem;
 	}
 
-	.setup-step {
+	.setup-tab {
+		--focus-ring-color: var(--setup-crimson);
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -592,7 +602,7 @@
 		font-family: inherit;
 	}
 
-	.setup-step--done {
+	.setup-tab--done {
 		cursor: pointer;
 	}
 
@@ -607,15 +617,15 @@
 		line-height: var(--lh-micro);
 		font-weight: 700;
 		background-color: var(--control-bg);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		transition:
 			background-color var(--dur-fast),
 			color var(--dur-fast);
 		flex-shrink: 0;
 	}
 
-	.setup-step--active .setup-step-dot {
-		background-color: var(--button-bg);
+	.setup-tab--active .setup-step-dot {
+		background-color: var(--color-primary-600);
 		color: var(--button-color);
 	}
 
@@ -623,24 +633,24 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		transition: color var(--dur-fast);
 	}
 
-	.setup-step--active .setup-step-label {
-		color: var(--center-channel-color);
+	.setup-tab--active .setup-step-label {
+		color: var(--text-default);
 	}
 
 	.setup-step-line {
 		flex: 0 0 2rem;
 		height: 2px;
 		border-radius: var(--radius-xs);
-		background-color: var(--surface-border);
+		background-color: var(--border-default);
 		transition: background-color var(--dur-fast);
 	}
 
 	.setup-step-line--active {
-		background-color: var(--button-bg);
+		background-color: var(--color-primary-600);
 	}
 
 	.setup-step-header {
@@ -662,8 +672,8 @@
 	}
 
 	.setup-step-icon--primary {
-		background: color-mix(in srgb, var(--button-bg) 12%, transparent);
-		color: var(--button-bg);
+		background: color-mix(in srgb, var(--color-primary-600) 12%, transparent);
+		color: var(--color-primary-600);
 	}
 
 	.setup-step-icon--github {
@@ -679,14 +689,14 @@
 	.setup-step-title {
 		font-size: var(--text-title-3);
 		font-weight: 700;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0;
 		line-height: 1.3;
 	}
 
 	.setup-step-desc {
 		font-size: var(--text-callout);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		margin: 0.25rem 0 0;
 		line-height: 1.5;
 	}
@@ -713,7 +723,7 @@
 		font-weight: 600;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0;
 	}
 
@@ -721,7 +731,7 @@
 		overflow-wrap: anywhere;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		margin: 0.25rem 0 0;
 	}
 
@@ -742,7 +752,7 @@
 		gap: 0.75rem;
 		margin-top: 2.5rem;
 		padding-top: 2rem;
-		border-top: 1px solid var(--surface-border);
+		border-top: 1px solid var(--border-default);
 	}
 
 	.setup-actions--stacked {
@@ -761,13 +771,13 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		transition: color var(--dur-fast);
 	}
 
 	.setup-back-link:hover {
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.setup-github-connected {
@@ -791,7 +801,7 @@
 	}
 
 	.setup-github-info {
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		border-radius: var(--radius-lg);
 		padding: 1.5rem 1.75rem;
 		background-color: var(--control-bg);
@@ -801,7 +811,7 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0 0 0.75rem;
 	}
 
@@ -809,7 +819,7 @@
 		list-style: disc;
 		padding-left: 1.25rem;
 		font-size: var(--text-callout);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		margin: 0;
 		display: flex;
 		flex-direction: column;

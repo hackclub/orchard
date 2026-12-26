@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './home-page.css';
 	import AuthShell from '$lib/components/patterns/AuthShell.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Button } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import type { LoginProvider, DiscoveredOrg } from '$lib/components/login';
 	import { page } from '$app/stores';
@@ -370,12 +370,12 @@
 				{#each Array(4) as _, i (i)}
 					<div class="hp-stat">
 						<div
-							class="skeleton"
+							class="hp-bone"
 							style="width: 2rem; height: 2rem; border-radius: var(--radius-sm);"
 						></div>
 						<div class="hp-stat-info">
-							<div class="skeleton" style="width: 2rem; height: 1.25rem;"></div>
-							<div class="skeleton" style="width: 4rem; height: 0.75rem;"></div>
+							<div class="hp-bone" style="width: 2rem; height: 1.25rem;"></div>
+							<div class="hp-bone" style="width: 4rem; height: 0.75rem;"></div>
 						</div>
 					</div>
 				{/each}
@@ -384,15 +384,15 @@
 				{#each Array(4) as _, i (i)}
 					<div class="hp-card hp-skeleton-card">
 						<div class="hp-card-top">
-							<div class="skeleton skeleton-icon"></div>
+							<div class="hp-bone hp-bone--icon"></div>
 						</div>
 						<div class="hp-card-body">
-							<div class="skeleton skeleton-title"></div>
-							<div class="skeleton skeleton-desc"></div>
+							<div class="hp-bone hp-bone--title"></div>
+							<div class="hp-bone hp-bone--desc"></div>
 						</div>
 						<div class="hp-card-footer">
-							<div class="skeleton skeleton-badge"></div>
-							<div class="skeleton skeleton-badge"></div>
+							<div class="hp-bone hp-bone--badge"></div>
+							<div class="hp-bone hp-bone--badge"></div>
 						</div>
 					</div>
 				{/each}

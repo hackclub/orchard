@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import { isSignedIn, isSuperAdmin, showOnboarding, telemetry, toasts, user } from '$lib/stores';
-	import { Modal, Button } from '$lib/components/ui';
+	import { Dialog, Button } from '@orchardlabs/ui';
 	import {
 		TELEMETRY_PITCH,
 		TELEMETRY_SENT,
@@ -66,7 +66,7 @@
 	</div>
 {/snippet}
 
-<Modal bind:open size="md" align="viewport" closable={false} dismissable={false} {footer}>
+<Dialog bind:open size="md" align="viewport" closable={false} dismissable={false} {footer}>
 	<div class="tp">
 		<div class="tp-head">
 			<h2 class="tp-title">Help improve Orchard</h2>
@@ -97,7 +97,7 @@
 			Only instance admins see this. Change this in Instance admin, under Configuration.
 		</p>
 	</div>
-</Modal>
+</Dialog>
 
 <style>
 	.tp-head {

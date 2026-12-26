@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import Alert from '$lib/components/ui/Alert.svelte';
+	import { Alert } from '@orchardlabs/ui';
 	import { selectedOrganization } from '$lib/stores';
 	import { engineHealth } from '$lib/stores/engineHealth';
 

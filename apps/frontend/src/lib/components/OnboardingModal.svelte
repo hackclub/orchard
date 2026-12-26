@@ -2,7 +2,8 @@
 	import { fly } from '$lib/utils/transitions';
 	import { user, showOnboarding, lastAcceptedOrganization, apiFetch, toasts } from '$lib/stores';
 	import { Loader2, User, Github, PartyPopper, ArrowRight, Check, Link2 } from 'lucide-svelte';
-	import { Avatar, Modal, Button, Field, Input } from '$lib/components/ui';
+	import { Avatar } from '$lib/components/ui';
+	import { Dialog, Button, Field, Input } from '@orchardlabs/ui';
 
 	type Step = 'profile' | 'github' | 'welcome';
 
@@ -126,11 +127,11 @@
 	}
 </script>
 
-<Modal open={isOpen} closable={false} size="lg">
+<Dialog open={isOpen} closable={false} size="lg">
 	<div>
 		<div
 			class="flex items-center justify-center gap-2 border-b p-4"
-			style="border-color: var(--surface-border);"
+			style="border-color: var(--border-default);"
 		>
 			{#each steps as step, i (step.key)}
 				<div class="flex items-center gap-2">
@@ -139,7 +140,7 @@
 						class:bg-primary-600={getStepIndex(currentStep) >= i}
 						class:text-on-accent={getStepIndex(currentStep) >= i}
 						style={getStepIndex(currentStep) < i
-							? 'background-color: var(--control-bg); color: var(--surface-muted);'
+							? 'background-color: var(--control-bg); color: var(--text-muted);'
 							: ''}
 					>
 						{#if getStepIndex(currentStep) > i}
@@ -153,7 +154,7 @@
 							class="h-0.5 w-8 transition-colors"
 							class:bg-primary-600={getStepIndex(currentStep) > i}
 							style={getStepIndex(currentStep) <= i
-								? 'background-color: var(--surface-border);'
+								? 'background-color: var(--border-default);'
 								: ''}
 						></div>
 					{/if}
@@ -170,10 +171,10 @@
 						>
 							<User class="h-7 w-7 text-primary-600" />
 						</div>
-						<h2 class="text-xl font-semibold" style="color: var(--center-channel-color);">
+						<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 							Confirm your profile
 						</h2>
-						<p class="mt-1" style="color: var(--surface-muted);">Make sure your name looks right</p>
+						<p class="mt-1" style="color: var(--text-muted);">Make sure your name looks right</p>
 					</div>
 
 					<div class="space-y-4">
@@ -200,16 +201,16 @@
 									alive="always"
 									mood={saving ? 'thinking' : 'idle'}
 									alt="Profile"
-									class="h-14 w-14 rounded-2xl object-cover ring-2 ring-[var(--surface-border)]"
+									class="h-14 w-14 rounded-2xl object-cover ring-2 ring-[var(--border-default)]"
 								/>
 								<div class="min-w-0">
-									<p class="font-medium" style="color: var(--center-channel-color);">
+									<p class="font-medium" style="color: var(--text-default);">
 										{firstName || currentUser.firstName || 'Your'}
 										{lastName || currentUser.lastName || 'Name'}
 									</p>
 									<p
 										class="truncate text-sm"
-										style="color: var(--surface-muted);"
+										style="color: var(--text-muted);"
 										title={currentUser.email}
 									>
 										{currentUser.email}
@@ -235,10 +236,10 @@
 						>
 							<Github class="h-7 w-7 text-white dark:text-gray-900" />
 						</div>
-						<h2 class="text-xl font-semibold" style="color: var(--center-channel-color);">
+						<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 							Connect GitHub
 						</h2>
-						<p class="mt-1" style="color: var(--surface-muted);">
+						<p class="mt-1" style="color: var(--text-muted);">
 							Deploy directly from your repositories
 						</p>
 					</div>
@@ -250,7 +251,7 @@
 					{:else if githubLinked}
 						<div
 							class="rounded-xl border p-4"
-							style="border-color: var(--surface-border); background-color: var(--control-bg);"
+							style="border-color: var(--border-default); background-color: var(--control-bg);"
 						>
 							<div class="flex items-center gap-3">
 								<div
@@ -260,11 +261,9 @@
 									<Check class="h-5 w-5" style="color: var(--success-muted);" />
 								</div>
 								<div>
-									<p class="font-medium" style="color: var(--center-channel-color);">
-										GitHub connected
-									</p>
+									<p class="font-medium" style="color: var(--text-default);">GitHub connected</p>
 									{#if githubUsername}
-										<p class="text-sm" style="color: var(--surface-muted);">
+										<p class="text-sm" style="color: var(--text-muted);">
 											@{githubUsername}
 										</p>
 									{/if}
@@ -282,10 +281,10 @@
 						<div class="space-y-4">
 							<div
 								class="rounded-xl border-2 border-dashed p-6 text-center"
-								style="border-color: var(--surface-border);"
+								style="border-color: var(--border-default);"
 							>
-								<Github class="mx-auto h-10 w-10" style="color: var(--surface-muted);" />
-								<p class="mt-3 text-sm" style="color: var(--surface-muted);">
+								<Github class="mx-auto h-10 w-10" style="color: var(--text-muted);" />
+								<p class="mt-3 text-sm" style="color: var(--text-muted);">
 									Sign in with GitHub to deploy from your repositories. You can deploy any
 									repository your GitHub account can see.
 								</p>
@@ -293,12 +292,12 @@
 
 							<div
 								class="rounded-xl border p-4"
-								style="border-color: var(--surface-border); background-color: var(--surface-bg);"
+								style="border-color: var(--border-default); background-color: var(--bg-app);"
 							>
-								<p class="text-sm font-medium" style="color: var(--center-channel-color);">
+								<p class="text-sm font-medium" style="color: var(--text-default);">
 									With GitHub you can:
 								</p>
-								<ul class="mt-2 list-inside list-disc text-sm" style="color: var(--surface-muted);">
+								<ul class="mt-2 list-inside list-disc text-sm" style="color: var(--text-muted);">
 									<li>Deploy directly from your repositories</li>
 									<li>Auto-build images from commits</li>
 									<li>View deployment history with commit info</li>
@@ -330,27 +329,23 @@
 						>
 							<PartyPopper class="h-8 w-8 text-primary-600" />
 						</div>
-						<h2 class="text-2xl font-bold" style="color: var(--center-channel-color);">
-							You're all set
-						</h2>
+						<h2 class="text-2xl font-bold" style="color: var(--text-default);">You're all set</h2>
 						{#if organization}
-							<p class="mt-2" style="color: var(--surface-muted);">
+							<p class="mt-2" style="color: var(--text-muted);">
 								Welcome to <strong>{organization.name}</strong>. You're ready to start deploying.
 							</p>
 						{:else}
-							<p class="mt-2" style="color: var(--surface-muted);">
+							<p class="mt-2" style="color: var(--text-muted);">
 								You're ready to start using Orchard.
 							</p>
 						{/if}
 
 						<div
 							class="mt-8 rounded-xl border p-4 text-left"
-							style="border-color: var(--surface-border); background-color: var(--control-bg);"
+							style="border-color: var(--border-default); background-color: var(--control-bg);"
 						>
-							<p class="text-sm font-medium" style="color: var(--center-channel-color);">
-								To get started:
-							</p>
-							<ul class="mt-2 space-y-2 text-sm" style="color: var(--surface-muted);">
+							<p class="text-sm font-medium" style="color: var(--text-default);">To get started:</p>
+							<ul class="mt-2 space-y-2 text-sm" style="color: var(--text-muted);">
 								<li class="flex items-start gap-2">
 									<span
 										class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xs text-on-accent"
@@ -384,4 +379,4 @@
 			{/if}
 		</div>
 	</div>
-</Modal>
+</Dialog>

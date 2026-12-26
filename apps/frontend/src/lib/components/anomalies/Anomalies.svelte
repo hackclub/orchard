@@ -80,8 +80,8 @@
 	.anom {
 		--anom-tone: var(--status-warning);
 		border-radius: var(--radius-xl);
-		border: 1px solid color-mix(in srgb, var(--anom-tone) 28%, var(--surface-border));
-		background: color-mix(in srgb, var(--anom-tone) 6%, var(--surface-bg));
+		border: 1px solid color-mix(in srgb, var(--anom-tone) 28%, var(--border-default));
+		background: color-mix(in srgb, var(--anom-tone) 6%, var(--bg-app));
 		margin-bottom: var(--space-5);
 		overflow: hidden;
 	}
@@ -106,7 +106,7 @@
 		--row-tone: var(--status-error);
 	}
 	.anom-row + .anom-row {
-		border-top: 1px solid color-mix(in srgb, var(--anom-tone) 14%, var(--surface-border));
+		border-top: 1px solid color-mix(in srgb, var(--anom-tone) 14%, var(--border-default));
 	}
 	.anom-icon {
 		display: grid;
@@ -149,7 +149,7 @@
 		white-space: nowrap;
 	}
 	.anom-age {
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 	.anom-action {
 		flex-shrink: 0;
@@ -158,7 +158,7 @@
 		font-weight: 600;
 		padding: 0.375rem 0.625rem;
 		border-radius: var(--radius-md);
-		border: 1px solid color-mix(in srgb, var(--row-tone) 30%, var(--surface-border));
+		border: 1px solid color-mix(in srgb, var(--row-tone) 30%, var(--border-default));
 		color: var(--row-tone);
 		text-decoration: none;
 		background: transparent;

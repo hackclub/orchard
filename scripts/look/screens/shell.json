@@ -1,0 +1,13 @@
+{
+  "screens": [
+    { "name": "dashboard", "path": "/ysws" },
+    {
+      "name": "sidebar-collapsed",
+      "path": "/ysws",
+      "storage": { "sidebar-collapsed": "1" },
+      "widths": [1280, 1440]
+    },
+    { "name": "command-palette", "path": "/ysws", "press": "Control+k" },
+    { "name": "mobile-nav", "path": "/ysws", "click": "Open navigation", "widths": [375] }
+  ]
+}
