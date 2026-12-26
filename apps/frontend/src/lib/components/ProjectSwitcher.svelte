@@ -5,9 +5,15 @@
 	import { Check, Plus, Sparkles } from 'lucide-svelte';
 	import { tick } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Button, Input, Menu, MenuItem, SelectTrigger } from '$lib/components/ui';
-	import MenuLabel from '$lib/components/ui/MenuLabel.svelte';
-	import MenuSeparator from '$lib/components/ui/MenuSeparator.svelte';
+	import {
+		Button,
+		Input,
+		Menu,
+		MenuItem,
+		SelectTrigger,
+		MenuLabel,
+		MenuSeparator
+	} from '@orchardlabs/ui';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 
 	interface Props {

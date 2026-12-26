@@ -1,8 +1,15 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { PenLine } from 'lucide-svelte';
-	import type { Icon } from '$lib/components/ui/types';
-	import { Modal, ModalIntro, Button, Input, Field } from '$lib/components/ui';
+	import {
+		Button,
+		Dialog,
+		DialogIntro,
+		Field,
+		Input,
+		type IconComponent as Icon
+	} from '@orchardlabs/ui';
+	import { ToneTile } from '$lib/components/ui';
 
 	let {
 		open = $bindable(false),
@@ -33,6 +40,7 @@
 	} = $props();
 
 	const uid = $props.id();
+	const Glyph = $derived(icon);
 	let name = $state('');
 
 	$effect(() => {
@@ -69,7 +77,7 @@
 	}
 </script>
 
-<Modal bind:open size="sm" closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open size="sm" closable={false} dismissable labelledby="{uid}-title">
 	<form
 		class="form"
 		onsubmit={(e) => {
@@ -77,7 +85,11 @@
 			submit();
 		}}
 	>
-		<ModalIntro id="{uid}-title" {icon} {title} />
+		<DialogIntro id="{uid}-title" {title}>
+			{#snippet media()}
+				<ToneTile tone="accent" size={44}><Glyph size={20} strokeWidth={2} /></ToneTile>
+			{/snippet}
+		</DialogIntro>
 		<Field {label} for="{uid}-input" error={problem ?? shownError}>
 			<Input
 				id="{uid}-input"
@@ -101,7 +113,7 @@
 			>{actionLabel}</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.form {

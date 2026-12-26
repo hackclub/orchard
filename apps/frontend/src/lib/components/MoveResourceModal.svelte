@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { FolderInput } from 'lucide-svelte';
+	import { Stack } from '$lib/components/ui';
 	import {
 		Alert,
 		Button,
 		Dropdown,
 		Field,
 		Input,
-		Modal,
+		Dialog,
 		Spinner,
-		Stack,
 		type DropdownOption
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores/api';
 	import { toasts } from '$lib/stores';
 
@@ -316,7 +316,7 @@
 	});
 </script>
 
-<Modal bind:open size="md" title="Move {label} to another project">
+<Dialog bind:open size="md" title="Move {label} to another project">
 	<Stack gap="md">
 		{#if loadingProjects}
 			<div class="move-loading">
@@ -417,7 +417,7 @@
 			Move {label}
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.move-loading {

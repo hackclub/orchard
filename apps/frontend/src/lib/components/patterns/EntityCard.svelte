@@ -4,14 +4,11 @@
 	import RemoteImg from '$lib/components/ui/RemoteImg.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Sparkline from '$lib/components/ui/Sparkline.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
+	import { StatusDot, Tooltip, type StatusMeta, type IconComponent as Icon } from '@orchardlabs/ui';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
 	import { crashShiver } from '$lib/components/ui/cardMotion.svelte';
 	import { trafficReading, type Traffic } from '$lib/components/ui/traffic';
-	import type { StatusMeta } from '$lib/components/ui/status';
-	import type { Icon } from '$lib/components/ui/types';
 
 	let {
 		kind,

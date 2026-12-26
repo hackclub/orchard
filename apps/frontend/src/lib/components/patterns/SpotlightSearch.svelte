@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { StatusMeta } from '$lib/components/ui/status';
+	import { type StatusMeta, StatusDot } from '@orchardlabs/ui';
 
 	export type SpotlightItem = {
 		id: string;
@@ -17,7 +17,6 @@
 	import { goto } from '$app/navigation';
 	import { Search } from 'lucide-svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
 	import {
 		decorativeMotion,
 		fade,

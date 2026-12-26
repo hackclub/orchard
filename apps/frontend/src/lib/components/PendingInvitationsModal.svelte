@@ -10,7 +10,7 @@
 		type PendingInvitation
 	} from '$lib/stores';
 	import { Building2, UserPlus, LogOut } from 'lucide-svelte';
-	import { Modal, Button, Badge } from '$lib/components/ui';
+	import { Dialog, Button, Badge } from '@orchardlabs/ui';
 
 	let accepting = $state<string | null>(null);
 	let declining = $state<string | null>(null);
@@ -122,19 +122,19 @@
 	}
 </script>
 
-<Modal open={isOpen} {closable} size="lg" onclose={handleClose}>
+<Dialog open={isOpen} {closable} size="lg" onclose={handleClose}>
 	{#if showLogoutWarning}
 		<div class="p-2 text-center">
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
-				style="background-color: var(--warning-bg);"
+				style="background-color: var(--status-warning-bg);"
 			>
-				<LogOut class="h-6 w-6" style="color: var(--warning-text);" />
+				<LogOut class="h-6 w-6" style="color: var(--status-warning);" />
 			</div>
-			<h2 class="text-xl font-semibold" style="color: var(--center-channel-color);">
+			<h2 class="text-xl font-semibold" style="color: var(--text-default);">
 				No organization access
 			</h2>
-			<p class="mt-2" style="color: var(--surface-muted);">
+			<p class="mt-2" style="color: var(--text-muted);">
 				You need an organization to use Orchard. You declined all invitations, so Orchard will sign
 				you out.
 			</p>
@@ -146,7 +146,7 @@
 	{:else}
 		<div
 			class="mb-4 flex items-center gap-3 border-b pb-4"
-			style="border-color: var(--surface-border);"
+			style="border-color: var(--border-default);"
 		>
 			<div
 				class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"
@@ -154,10 +154,8 @@
 				<UserPlus class="h-5 w-5 text-primary-600" />
 			</div>
 			<div>
-				<h2 class="font-semibold" style="color: var(--center-channel-color);">
-					Pending invitations
-				</h2>
-				<p class="text-sm" style="color: var(--surface-muted);">
+				<h2 class="font-semibold" style="color: var(--text-default);">Pending invitations</h2>
+				<p class="text-sm" style="color: var(--text-muted);">
 					{invitations.length} organization{invitations.length === 1 ? '' : 's'} want you to join
 				</p>
 			</div>
@@ -167,7 +165,7 @@
 			{#each invitations as invitation (invitation.id)}
 				<div
 					class="rounded-xl border p-4"
-					style="border-color: var(--surface-border); background-color: var(--control-bg);"
+					style="border-color: var(--border-default); background-color: var(--bg-sunken);"
 				>
 					<div class="flex items-start gap-3">
 						<div
@@ -185,14 +183,14 @@
 						</div>
 						<div class="min-w-0 flex-1">
 							<div class="flex items-start justify-between gap-2">
-								<h3 class="font-semibold" style="color: var(--center-channel-color);">
+								<h3 class="font-semibold" style="color: var(--text-default);">
 									{invitation.organization.name}
 								</h3>
 								<span class="shrink-0 capitalize">
 									<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
 								</span>
 							</div>
-							<p class="mt-1 text-sm" style="color: var(--surface-muted);">
+							<p class="mt-1 text-sm" style="color: var(--text-muted);">
 								Invited by {pendingInvitations.getInviterName(invitation.inviter)}
 							</p>
 							<div class="mt-3 flex gap-2">
@@ -223,4 +221,4 @@
 			{/each}
 		</div>
 	{/if}
-</Modal>
+</Dialog>

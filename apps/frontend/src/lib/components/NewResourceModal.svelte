@@ -108,7 +108,7 @@
 			case 'database':
 				return '#f59e0b';
 			default:
-				return 'var(--surface-muted)';
+				return 'var(--text-muted)';
 		}
 	}
 
@@ -249,19 +249,19 @@
 							{#each Array(4) as _, i (i)}
 								<div class="nr-tpl-card nr-tpl-skeleton">
 									<div
-										class="skeleton"
+										class="nr-bone"
 										style="width: 2.25rem; height: 2.25rem; border-radius: var(--radius-md); flex-shrink: 0;"
 									></div>
 									<div style="flex: 1; display: flex; flex-direction: column; gap: 0.25rem;">
-										<div class="skeleton" style="height: 0.8125rem; width: 60%;"></div>
-										<div class="skeleton" style="height: 0.6875rem; width: 80%;"></div>
+										<div class="nr-bone" style="height: 0.8125rem; width: 60%;"></div>
+										<div class="nr-bone" style="height: 0.6875rem; width: 80%;"></div>
 									</div>
 								</div>
 							{/each}
 						</div>
 					{:else if filteredTemplates.length === 0}
 						<div class="nr-tpl-empty">
-							<LayoutTemplate class="h-6 w-6" style="color: var(--surface-muted)" />
+							<LayoutTemplate class="h-6 w-6" style="color: var(--text-muted)" />
 							<span
 								>{search.trim() ? 'No templates match your search' : 'No templates available'}</span
 							>
@@ -318,8 +318,8 @@
 	}
 
 	.nr-modal {
-		background-color: var(--center-channel-bg);
-		border: 1px solid var(--surface-border);
+		background-color: var(--bg-app);
+		border: 1px solid var(--border-default);
 		border-radius: var(--radius-lg);
 		width: 100%;
 		max-width: 38rem;
@@ -340,7 +340,7 @@
 		font-size: var(--text-headline);
 		line-height: var(--lh-headline);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0;
 	}
 
@@ -353,7 +353,7 @@
 		border-radius: var(--radius-xs);
 		border: none;
 		background: none;
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		cursor: pointer;
 		transition:
 			color var(--dur-fast),
@@ -361,8 +361,8 @@
 	}
 
 	.nr-close:hover {
-		color: var(--center-channel-color);
-		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
+		color: var(--text-default);
+		background-color: color-mix(in srgb, var(--border-default) 50%, transparent);
 	}
 
 	.nr-search-wrap {
@@ -375,7 +375,7 @@
 		left: 2.25rem;
 		top: 50%;
 		transform: translateY(-50%);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		pointer-events: none;
 	}
 
@@ -383,20 +383,20 @@
 		width: 100%;
 		padding: 0.5rem 0.75rem 0.5rem 2.25rem;
 		border-radius: var(--radius-sm);
-		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
-		color: var(--center-channel-color);
+		border: 1px solid var(--border-default);
+		background-color: var(--bg-app);
+		color: var(--text-default);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
 
 	.nr-search::placeholder {
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 
 	.nr-search:focus {
 		outline: none;
-		border-color: var(--sidebar-text-active-border);
+		border-color: var(--color-primary-500);
 	}
 
 	.nr-body {
@@ -422,14 +422,14 @@
 		font-feature-settings: var(--font-features-caps);
 		--rond: var(--rond-caps);
 		letter-spacing: 0.05em;
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		margin: 0 0 0.75rem;
 	}
 
 	.nr-browse-link {
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		color: var(--sidebar-text-active-border);
+		color: var(--color-primary-500);
 		background: none;
 		border: none;
 		cursor: pointer;
@@ -452,9 +452,9 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.875rem 1rem;
-		border: 1px solid var(--surface-border);
+		border: 1px solid var(--border-default);
 		border-radius: var(--radius-md);
-		background-color: var(--surface-bg);
+		background-color: var(--bg-app);
 		cursor: pointer;
 		transition:
 			border-color var(--dur-fast),
@@ -463,8 +463,8 @@
 	}
 
 	.nr-quick-card:hover {
-		border-color: var(--sidebar-text-active-border);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-text-active-border) 25%, transparent);
+		border-color: var(--color-primary-500);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 25%, transparent);
 	}
 
 	.nr-quick-icon {
@@ -487,13 +487,13 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.nr-quick-desc {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 
 	.nr-tpl-grid {
@@ -519,12 +519,34 @@
 	}
 
 	.nr-tpl-card:hover {
-		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
-		border-color: var(--surface-border);
+		background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
+		border-color: var(--border-default);
 	}
 
 	.nr-tpl-skeleton {
 		pointer-events: none;
+	}
+
+	.nr-bone {
+		background: linear-gradient(
+			90deg,
+			var(--skeleton-base) 25%,
+			var(--skeleton-sheen) 50%,
+			var(--skeleton-base) 75%
+		);
+		background-size: 200% 100%;
+		animation: nr-shimmer 1.5s ease-in-out infinite;
+		border-radius: calc(var(--radius-xs) * var(--corner-scale));
+		corner-shape: var(--corner);
+	}
+
+	@keyframes nr-shimmer {
+		0% {
+			background-position: -200% 0;
+		}
+		100% {
+			background-position: 200% 0;
+		}
 	}
 
 	.nr-tpl-icon {
@@ -549,13 +571,13 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.nr-tpl-desc {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -577,7 +599,7 @@
 		gap: 0.5rem;
 		padding: 1.5rem;
 		justify-content: center;
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}

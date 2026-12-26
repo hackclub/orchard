@@ -12,8 +12,8 @@
 	z-index: 0;
 	pointer-events: none;
 	background-image:
-		linear-gradient(var(--surface-border) 1px, transparent 1px),
-		linear-gradient(90deg, var(--surface-border) 1px, transparent 1px);
+		linear-gradient(var(--border-default) 1px, transparent 1px),
+		linear-gradient(90deg, var(--border-default) 1px, transparent 1px);
 	background-size: 60px 60px;
 	opacity: 0.32;
 	mask-image: radial-gradient(ellipse 70% 50% at 50% 0%, black 10%, transparent 100%);
@@ -33,7 +33,7 @@
 	font-size: var(--text-title-2);
 	font-weight: 700;
 	letter-spacing: -0.014em;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	margin: 0;
 	line-height: 1.2;
 }
@@ -67,15 +67,15 @@
 	gap: 0.875rem;
 	padding: 1rem 1.125rem;
 	border-radius: var(--radius-lg);
-	background: var(--surface-bg);
-	border: 1px solid color-mix(in srgb, var(--surface-border) 70%, transparent);
+	background: var(--bg-app);
+	border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
 	box-shadow: var(--elev-1);
 	transition:
 		border-color var(--dur-fast),
 		box-shadow var(--dur-fast);
 }
 .hp-stat:hover {
-	border-color: var(--surface-border);
+	border-color: var(--border-default);
 	box-shadow:
 		0 1px 3px rgb(0 0 0 / 0.04),
 		0 4px 12px rgb(0 0 0 / 0.03);
@@ -90,8 +90,8 @@
 	flex-shrink: 0;
 }
 .hp-stat-icon--workspaces {
-	background: color-mix(in srgb, var(--button-bg) 10%, transparent);
-	color: var(--button-bg);
+	background: color-mix(in srgb, var(--color-primary-600) 10%, transparent);
+	color: var(--color-primary-600);
 }
 .hp-stat-icon--deployments {
 	background: color-mix(in srgb, #3b82f6 10%, transparent);
@@ -112,14 +112,14 @@
 .hp-stat-value {
 	font-size: var(--text-title-3);
 	font-weight: 700;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	line-height: 1.1;
 	letter-spacing: -0.011em;
 }
 .hp-stat-label {
 	font-size: var(--text-micro);
 	line-height: var(--lh-micro);
-	color: var(--surface-muted);
+	color: var(--text-muted);
 	font-weight: 600;
 	margin-top: 0.0625rem;
 	text-transform: lowercase;
@@ -141,7 +141,7 @@
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
 	font-weight: 600;
-	color: var(--surface-muted);
+	color: var(--text-muted);
 	margin: 0;
 	text-transform: uppercase;
 	font-feature-settings: var(--font-features-caps);
@@ -155,15 +155,15 @@
 	width: 12rem;
 	padding: 0 0.75rem;
 	border-radius: var(--radius-sm);
-	border: 1px solid var(--surface-border);
+	border: 1px solid var(--border-default);
 	background: var(--control-bg);
 	transition:
 		border-color var(--dur-fast),
 		box-shadow var(--dur-fast);
 }
 .hp-search-wrap:focus-within {
-	border-color: var(--sidebar-text-active-border);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--sidebar-text-active-border) 10%, transparent);
+	border-color: var(--color-primary-500);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 10%, transparent);
 }
 .hp-search {
 	flex: 1;
@@ -171,13 +171,13 @@
 	padding: 0.5rem 0;
 	border: none;
 	background: transparent;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	outline: none;
 }
 .hp-search::placeholder {
-	color: color-mix(in srgb, var(--surface-muted) 65%, transparent);
+	color: color-mix(in srgb, var(--text-muted) 65%, transparent);
 }
 .hp-new-btn {
 	display: inline-flex;
@@ -188,7 +188,7 @@
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	font-weight: 600;
-	background: var(--button-bg);
+	background: var(--color-primary-600);
 	color: var(--button-color);
 	border: none;
 	cursor: pointer;
@@ -221,13 +221,13 @@
 	align-items: center;
 	gap: 0.75rem;
 	padding: 4rem 2rem;
-	color: var(--surface-muted);
+	color: var(--text-muted);
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
 	text-align: center;
 }
 .hp-empty--dashed {
-	border: 2px dashed color-mix(in srgb, var(--surface-border) 80%, transparent);
+	border: 2px dashed color-mix(in srgb, var(--border-default) 80%, transparent);
 	border-radius: var(--radius-lg);
 	background: color-mix(in srgb, var(--control-bg) 30%, transparent);
 }
@@ -235,8 +235,8 @@
 	width: 3rem;
 	height: 3rem;
 	border-radius: var(--radius-md);
-	background: color-mix(in srgb, var(--button-bg) 8%, transparent);
-	color: var(--button-bg);
+	background: color-mix(in srgb, var(--color-primary-600) 8%, transparent);
+	color: var(--color-primary-600);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -245,13 +245,13 @@
 .hp-empty-title {
 	font-size: var(--text-headline);
 	font-weight: 600;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	margin: 0;
 	line-height: 1.3;
 }
 .hp-empty-desc {
 	font-size: var(--text-footnote);
-	color: var(--surface-muted);
+	color: var(--text-muted);
 	max-width: 24rem;
 	margin: 0;
 	line-height: 1.5;
@@ -269,11 +269,11 @@
 	flex-direction: column;
 	gap: 0.875rem;
 	padding: 1.25rem;
-	border: 1px solid color-mix(in srgb, var(--surface-border) 70%, transparent);
+	border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
 	border-radius: var(--radius-lg);
-	background: var(--surface-bg);
+	background: var(--bg-app);
 	text-decoration: none;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	cursor: pointer;
 	box-shadow: var(--elev-1);
 	transition:
@@ -282,11 +282,11 @@
 		transform var(--dur-fast);
 }
 .hp-card:hover {
-	border-color: color-mix(in srgb, var(--sidebar-text-active-border) 40%, var(--surface-border));
+	border-color: color-mix(in srgb, var(--color-primary-500) 40%, var(--border-default));
 	box-shadow:
 		0 2px 4px rgb(0 0 0 / 0.04),
 		0 8px 20px rgb(0 0 0 / 0.05);
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	transform: translateY(-1px);
 }
 .hp-card:hover .hp-card-arrow {
@@ -305,15 +305,15 @@
 	width: 2.25rem;
 	height: 2.25rem;
 	border-radius: var(--radius-md);
-	background: color-mix(in srgb, var(--sidebar-text-active-border) 10%, transparent);
-	color: var(--sidebar-text-active-border);
+	background: color-mix(in srgb, var(--color-primary-500) 10%, transparent);
+	color: var(--color-primary-500);
 	flex-shrink: 0;
 }
 .hp-card-arrow {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--surface-muted);
+	color: var(--text-muted);
 	opacity: 0;
 	transform: translateX(-3px);
 	transition:
@@ -333,12 +333,12 @@
 	white-space: nowrap;
 	font-size: var(--text-body);
 	font-weight: 600;
-	color: var(--center-channel-color);
+	color: var(--text-default);
 	line-height: 1.3;
 }
 .hp-card-desc {
 	font-size: var(--text-footnote);
-	color: var(--surface-muted);
+	color: var(--text-muted);
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
@@ -351,7 +351,7 @@
 	align-items: center;
 	gap: 1rem;
 	padding-top: 0.75rem;
-	border-top: 1px solid color-mix(in srgb, var(--surface-border) 50%, transparent);
+	border-top: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
 }
 .hp-card-count {
 	display: inline-flex;
@@ -359,12 +359,50 @@
 	gap: 0.25rem;
 	font-size: var(--text-micro);
 	line-height: var(--lh-micro);
-	color: var(--surface-muted);
+	color: var(--text-muted);
 	font-weight: 600;
 }
 
 .hp-skeleton-card {
 	pointer-events: none;
+}
+.hp-bone {
+	background: linear-gradient(
+		90deg,
+		var(--skeleton-base) 25%,
+		var(--skeleton-sheen) 50%,
+		var(--skeleton-base) 75%
+	);
+	background-size: 200% 100%;
+	animation: hp-shimmer 1.5s ease-in-out infinite;
+	border-radius: calc(var(--radius-xs) * var(--corner-scale));
+	corner-shape: var(--corner);
+}
+
+@keyframes hp-shimmer {
+	0% {
+		background-position: -200% 0;
+	}
+	100% {
+		background-position: 200% 0;
+	}
+}
+.hp-bone--icon {
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: calc(var(--radius-md) * var(--corner-scale));
+}
+.hp-bone--title {
+	height: 1rem;
+	width: 60%;
+}
+.hp-bone--desc {
+	height: 0.75rem;
+	width: 80%;
+}
+.hp-bone--badge {
+	height: 0.875rem;
+	width: 2.5rem;
 }
 @media (max-width: 768px) {
 	.hp {

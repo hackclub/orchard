@@ -4,7 +4,7 @@
 	import { page } from '$app/stores';
 	import { isSignedIn, isSuperAdmin, showOnboarding, telemetry, user } from '$lib/stores';
 	import { unseenUpdate, markUpdateSeen } from '$lib/stores/updates';
-	import { Modal, Button } from '$lib/components/ui';
+	import { Dialog, Button } from '@orchardlabs/ui';
 	import AsciiVine from '$lib/components/ui/AsciiVine.svelte';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 	import type { Update } from '$lib/updates';
@@ -70,7 +70,7 @@
 {/snippet}
 
 {#if update}
-	<Modal
+	<Dialog
 		bind:open
 		size="md"
 		align="viewport"
@@ -114,7 +114,7 @@
 				{/each}
 			</ul>
 		</div>
-	</Modal>
+	</Dialog>
 {/if}
 
 <style>

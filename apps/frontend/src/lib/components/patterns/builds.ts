@@ -1,4 +1,4 @@
-import type { StatusMeta } from '$lib/components/ui/status';
+import type { StatusMeta } from '@orchardlabs/ui';
 
 export type BuildPhaseItem = { id: string; label: string; ms: number; live?: boolean };
 

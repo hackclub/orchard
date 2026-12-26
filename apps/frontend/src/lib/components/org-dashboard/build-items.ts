@@ -1,4 +1,4 @@
-import { buildStatusMeta } from '$lib/components/ui/status';
+import { buildStatusMeta } from '@orchardlabs/ui/components/content/status';
 import type { BuildItem } from '$lib/components/patterns/builds';
 import { buildPhases } from '$lib/components/deployment/build-phases';
 import { humanizeStep } from '$lib/components/deployment/timeline-rows';

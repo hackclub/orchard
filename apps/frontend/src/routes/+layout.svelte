@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import '@orchardlabs/ui/components/overlays/overlays.css';
+	import '$lib/components/ui/overlay-motion';
 	import 'blobatar/motion.css';
 	import { onMount, tick, untrack } from 'svelte';
 	import { browser, dev } from '$app/environment';

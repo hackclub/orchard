@@ -1,6 +1,5 @@
 <script lang="ts">
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
+	import { StatusDot, statusMeta } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { Plus, ArrowRight, ChevronRight } from 'lucide-svelte';

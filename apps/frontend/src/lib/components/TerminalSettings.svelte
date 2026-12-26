@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Settings2, Minus, Plus } from 'lucide-svelte';
-	import { Button, PopoverPanel, SegmentedControl, ToggleRow } from '$lib/components/ui';
+	import { Button, Popover, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
 	import {
 		terminalDisplay,
 		setTerminalDisplay,
@@ -27,7 +27,7 @@
 	}
 </script>
 
-<PopoverPanel placement="bottom-end" class="terminal-settings">
+<Popover placement="bottom-end" class="terminal-settings">
 	{#snippet trigger(attrs)}
 		<Button {...attrs} variant="ghost" size="sm" icon={Settings2} label="Terminal settings" />
 	{/snippet}
@@ -102,7 +102,7 @@
 			{/if}
 		</div>
 	{/snippet}
-</PopoverPanel>
+</Popover>
 
 <style>
 	:global(.ui-popover.terminal-settings) {

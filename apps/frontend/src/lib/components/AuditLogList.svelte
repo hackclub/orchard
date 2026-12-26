@@ -3,15 +3,8 @@
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
 	import { RefreshCw } from 'lucide-svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import {
-		Avatar,
-		Button,
-		List,
-		ListRow,
-		SearchField,
-		SectionCard,
-		Skeleton
-	} from '$lib/components/ui';
+	import { Avatar, List, ListRow, SearchField } from '$lib/components/ui';
+	import { Button, Card, Skeleton } from '@orchardlabs/ui';
 
 	interface Props {
 		scope: 'global' | { organizationId: string } | { deploymentId: string };
@@ -157,7 +150,7 @@
 	});
 </script>
 
-<SectionCard {title} description="Last 180 days">
+<Card {title} description="Last 180 days">
 	{#snippet actions()}
 		<div class="filter">
 			<SearchField
@@ -214,7 +207,7 @@
 			</div>
 		{/if}
 	{/if}
-</SectionCard>
+</Card>
 
 <style>
 	.filter {

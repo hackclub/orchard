@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { Button } from '$lib/components/ui';
-	import Alert from '$lib/components/ui/Alert.svelte';
+	import { Button, Alert } from '@orchardlabs/ui';
 	import { selectedOrganization, user } from '$lib/stores';
 
 	const orgId = $derived($user?.sessionOrganizationId ?? null);

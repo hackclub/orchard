@@ -1,13 +1,11 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import { ChevronsUpDown, PanelLeft } from 'lucide-svelte';
-	import NavItem from '$lib/components/ui/NavItem.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
+	import { NavItem, StatusDot, Menu } from '@orchardlabs/ui';
 	import RemoteImg from '$lib/components/ui/RemoteImg.svelte';
 	import type { SidebarSection } from './sidebar';
 	import SearchField from '$lib/components/ui/SearchField.svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
 	import { effectiveAnimation } from '$lib/stores/preferences';
 	import { SPRINGS, physics, type SpringName } from '$lib/design/springs';
 

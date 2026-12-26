@@ -82,8 +82,7 @@
 	import { goto } from '$app/navigation';
 	import { ArrowLeftRight, Box, Calculator, Check, Database, Search, Timer } from 'lucide-svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import Kbd from '$lib/components/ui/Kbd.svelte';
+	import { StatusDot, Kbd } from '@orchardlabs/ui';
 	import { calculate, type Calculation } from './palette/calc';
 	import { convert, type Conversion } from './palette/units';
 	import {

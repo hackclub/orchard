@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import { CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Button } from '@orchardlabs/ui';
 
 	let {
 		alerts,

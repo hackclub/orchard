@@ -26,18 +26,17 @@
 		formatValue = (n) => String(n)
 	}: Props = $props();
 
-	// Stable palette pulled from the platform's accent + chart-friendly hues.
 	const DEFAULT_PALETTE = [
-		'#ae2a3a', // primary (--button-bg)
-		'#4a8aff',
-		'#22c55e',
-		'#f59e0b',
-		'#a855f7',
-		'#06b6d4',
-		'#ec4899',
-		'#84cc16',
-		'#f97316',
-		'#14b8a6'
+		'var(--color-primary-600)',
+		'var(--hue-blue)',
+		'var(--hue-emerald)',
+		'var(--hue-amber)',
+		'var(--hue-violet)',
+		'var(--blue-5)',
+		'var(--hue-pink)',
+		'var(--green-5)',
+		'var(--hue-red)',
+		'var(--hue-green)'
 	];
 
 	const cx = $derived(size / 2);
@@ -92,11 +91,11 @@
 				{cy}
 				{r}
 				fill="none"
-				stroke="color-mix(in srgb, var(--surface-border) 60%, transparent)"
+				stroke="color-mix(in srgb, var(--border-default) 60%, transparent)"
 				stroke-width={thickness}
 			/>
 			{#if total <= 0}
-				<text x={cx} y={cy + 4} text-anchor="middle" font-size="11" fill="var(--surface-muted)"
+				<text x={cx} y={cy + 4} text-anchor="middle" font-size="11" fill="var(--text-muted)"
 					>No data</text
 				>
 			{:else}
@@ -184,13 +183,13 @@
 		font-size: var(--text-headline);
 		line-height: var(--lh-headline);
 		font-weight: 700;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		letter-spacing: -0.01em;
 	}
 	.donut-center-caption {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		margin-top: 0.125rem;
 	}
 
@@ -210,7 +209,7 @@
 		gap: 0.75rem;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 	.donut-legend-swatch {
 		width: 0.625rem;
@@ -238,7 +237,7 @@
 	.donut-legend-pct {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		color: var(--surface-muted);
+		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
 		min-width: 2.5rem;

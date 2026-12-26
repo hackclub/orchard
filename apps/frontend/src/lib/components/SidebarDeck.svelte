@@ -28,13 +28,18 @@
 	} from 'lucide-svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { overviewQueryOptions } from '$lib/queries/overview';
-	import { resourceStatus, Avatar, Badge, IconTile, MenuHeader } from '$lib/components/ui';
+	import { Avatar, IconTile } from '$lib/components/ui';
+	import {
+		resourceStatus,
+		Badge,
+		MenuHeader,
+		MenuItem,
+		SegmentedControl,
+		MenuSeparator
+	} from '@orchardlabs/ui';
 	import Monogram from '$lib/components/ui/Monogram.svelte';
 	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
 	import type { SidebarSection } from '$lib/components/patterns/sidebar';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import MenuSeparator from '$lib/components/ui/MenuSeparator.svelte';
 	import { motionEnabled, transition } from '$lib/utils/motion.svelte';
 	import { animate } from 'motion';
 	import {

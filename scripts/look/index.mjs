@@ -107,16 +107,24 @@ function installedChromium() {
 
 const slug = (value) => value.replace(/^\//, '').replace(/[^\w]+/g, '-') || 'home';
 
-async function shoot(browser, { url, name, viewport, scheme }) {
+async function shoot(browser, { url, name, viewport, scheme, storage, click, press }) {
   const context = await browser.newContext({
     viewport,
     colorScheme: scheme,
     reducedMotion: 'reduce'
   });
+  if (storage) {
+    await context.addInitScript((entries) => {
+      for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+    }, storage);
+  }
   const page = await context.newPage();
   await page.goto(url, { waitUntil: 'load', timeout: 120000 });
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(800);
+  if (click) await page.getByRole('button', { name: click, exact: true }).click();
+  if (press) await page.keyboard.press(press);
+  if (click || press) await page.waitForTimeout(800);
   await page.screenshot({
     path: join(SHOTS, `${name}-${viewport.width}x${viewport.height}-${scheme}.png`),
     fullPage: true
@@ -126,7 +134,9 @@ async function shoot(browser, { url, name, viewport, scheme }) {
 
 async function shootAll(browser, pages) {
   const queue = pages.flatMap((page) =>
-    VIEWPORTS.flatMap((viewport) => SCHEMES.map((scheme) => ({ ...page, viewport, scheme })))
+    VIEWPORTS.filter(({ width }) => !page.widths || page.widths.includes(width)).flatMap(
+      (viewport) => SCHEMES.map((scheme) => ({ ...page, viewport, scheme }))
+    )
   );
   const total = queue.length;
   const worker = async () => {
@@ -160,6 +170,7 @@ for (const signedIn of [true, false]) {
     screens
       .filter((screen) => screen.signedIn === signedIn)
       .map((screen) => ({
+        ...screen,
         url: `${FRONTEND}${screen.path}`,
         name: `${screen.area}-${screen.name}`
       }))
