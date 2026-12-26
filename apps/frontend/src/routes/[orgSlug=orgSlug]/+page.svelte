@@ -36,7 +36,6 @@
 		SegmentedControl,
 		Menu,
 		MenuItem,
-		PageHeader,
 		EmptyState,
 		Skeleton,
 		resourceStatus
@@ -761,41 +760,33 @@
 {/snippet}
 
 <Page title="Your apps" width="wide" aside={loading || loadError ? undefined : side}>
-	{#snippet header()}
-		<div class="dash-head">
-			<PageHeader title="Your apps" collapse={false}>
-				{#snippet actions()}
-					<SegmentedControl
-						label="Project density"
-						iconOnly
-						value={compact ? 'compact' : 'normal'}
-						onchange={(v) => dashboardDensity.set(v as 'compact' | 'normal')}
-						options={[
-							{ value: 'normal', label: 'Cards', icon: LayoutGrid },
-							{ value: 'compact', label: 'List', icon: List }
-						]}
-					/>
-					<SearchField
-						class="dash-search"
-						placeholder="Search apps"
-						shortcut="/"
-						bind:value={searchQuery}
-					/>
-					{#if $isSuperAdmin && isSyntheticMembership}
-						<Button variant="secondary" loading={joiningOrg} onclick={joinOrganization}>
-							Join organization
-						</Button>
-					{/if}
-					{#if canCreateProjects}
-						<LiquidNewButton
-							items={NEW_ITEMS}
-							onSelect={create}
-							onIntent={() => preloadNew(orgSlug, newProjectSlug)}
-						/>
-					{/if}
-				{/snippet}
-			</PageHeader>
-		</div>
+	{#snippet tools()}
+		<SegmentedControl
+			label="Project density"
+			size="sm"
+			iconOnly
+			value={compact ? 'compact' : 'normal'}
+			onchange={(v) => dashboardDensity.set(v as 'compact' | 'normal')}
+			options={[
+				{ value: 'normal', label: 'Cards', icon: LayoutGrid },
+				{ value: 'compact', label: 'List', icon: List }
+			]}
+		/>
+	{/snippet}
+	{#snippet actions()}
+		<SearchField placeholder="Search apps" shortcut="/" bind:value={searchQuery} />
+		{#if $isSuperAdmin && isSyntheticMembership}
+			<Button variant="secondary" loading={joiningOrg} onclick={joinOrganization}>
+				Join organization
+			</Button>
+		{/if}
+		{#if canCreateProjects}
+			<LiquidNewButton
+				items={NEW_ITEMS}
+				onSelect={create}
+				onIntent={() => preloadNew(orgSlug, newProjectSlug)}
+			/>
+		{/if}
 	{/snippet}
 
 	{#if loading}
@@ -864,25 +855,6 @@
 </Page>
 
 <style>
-	.dash-head {
-		grid-column: 1 / -1;
-	}
-	.dash-head :global(.dash-search) {
-		width: 14rem;
-	}
-	@media (max-width: 640px) {
-		.dash-head :global(.ph > .row) {
-			flex-wrap: wrap;
-		}
-		.dash-head :global(.ph > .row > .actions) {
-			flex: 1 1 100%;
-			flex-wrap: wrap;
-		}
-		.dash-head :global(.dash-search) {
-			flex: 1 1 8rem;
-			width: auto;
-		}
-	}
 	.side {
 		display: flex;
 		flex-direction: column;

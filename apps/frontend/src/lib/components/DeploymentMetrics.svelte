@@ -21,14 +21,7 @@
 		Play,
 		CalendarRange
 	} from 'lucide-svelte';
-	import {
-		Button,
-		IconButton,
-		Input,
-		SegmentedControl,
-		StatusDot,
-		statusMeta
-	} from '@orchardlabs/ui';
+	import { StatusDot, statusMeta } from '@orchardlabs/ui';
 
 	type Props = {
 		kind: 'deployment' | 'database';
@@ -921,41 +914,48 @@
 
 {#snippet controls()}
 	{#if canGroup}
-		<SegmentedControl
-			label="Group by"
-			size="sm"
-			value={groupBy}
-			onchange={(v) => (groupBy = v as 'none' | 'pod')}
-			options={[
-				{ value: 'none', label: 'Total' },
-				{ value: 'pod', label: 'By pod' }
-			]}
-		/>
+		<div class="metrics-rangepick" role="tablist" aria-label="Group by">
+			<button
+				class="metrics-rangebtn"
+				class:active={groupBy === 'none'}
+				onclick={() => (groupBy = 'none')}
+				type="button">Total</button
+			>
+			<button
+				class="metrics-rangebtn"
+				class:active={groupBy === 'pod'}
+				onclick={() => (groupBy = 'pod')}
+				type="button">By pod</button
+			>
+		</div>
 	{/if}
-	<SegmentedControl
-		label="Time range"
-		size="sm"
-		value={activeQuickId ?? ''}
-		onchange={(id) => {
-			const range = QUICK_RANGES.find((r) => r.id === id);
-			if (range) setQuickRange(range.ms);
-		}}
-		options={QUICK_RANGES.map((r) => ({ value: r.id, label: r.label }))}
-	/>
-	<IconButton
-		icon={CalendarRange}
-		label="Custom range"
-		variant={isCustom || showCustom ? 'tinted' : 'ghost'}
-		size="sm"
-		aria-expanded={showCustom}
-		onclick={toggleCustomPanel}
-	/>
-	<IconButton
-		icon={isLive ? Pause : Play}
-		label={isLive ? 'Pause' : isCustom ? 'Resume live' : 'Resume'}
-		size="sm"
+	<div class="metrics-rangepick" role="tablist" aria-label="Time range">
+		{#each QUICK_RANGES as r (r.id)}
+			<button
+				class="metrics-rangebtn"
+				class:active={activeQuickId === r.id}
+				onclick={() => setQuickRange(r.ms)}
+				type="button">{r.label}</button
+			>
+		{/each}
+		<button
+			class="metrics-rangebtn metrics-rangebtn--icon"
+			class:active={isCustom || showCustom}
+			onclick={toggleCustomPanel}
+			type="button"
+			title="Custom range"
+			aria-label="Custom range"><CalendarRange class="h-3.5 w-3.5" /></button
+		>
+	</div>
+	<button
+		class="metrics-iconbtn"
 		onclick={togglePause}
-	/>
+		type="button"
+		title={isLive ? 'Pause' : isCustom ? 'Resume live' : 'Resume'}
+		aria-label={isLive ? 'Pause' : 'Resume'}
+	>
+		{#if isLive}<Pause class="h-3.5 w-3.5" />{:else}<Play class="h-3.5 w-3.5" />{/if}
+	</button>
 {/snippet}
 
 {#snippet customPanel()}
@@ -963,25 +963,26 @@
 		<div class="metrics-custompanel" role="group" aria-label="Custom date range">
 			<label>
 				<span>From</span>
-				<Input type="datetime-local" bind:value={customStartInput} />
+				<input type="datetime-local" bind:value={customStartInput} />
 			</label>
 			<label>
 				<span>To</span>
-				<Input type="datetime-local" bind:value={customEndInput} />
+				<input type="datetime-local" bind:value={customEndInput} />
 			</label>
 			<div class="metrics-custompanel-actions">
-				<Button onclick={() => (showCustom = false)}>Cancel</Button>
-				<Button variant="primary" onclick={applyCustomRange}>Apply</Button>
+				<button class="btn-mini" type="button" onclick={() => (showCustom = false)}>Cancel</button>
+				<button class="btn-mini btn-mini--primary" type="button" onclick={applyCustomRange}
+					>Apply</button
+				>
 				{#if isCustom}
-					<Button
-						variant="ghost"
+					<button
+						class="btn-mini btn-mini--ghost"
+						type="button"
 						onclick={() => {
 							clearCustomRange();
 							showCustom = false;
-						}}
+						}}>Clear</button
 					>
-						Clear
-					</Button>
 				{/if}
 			</div>
 			{#if customError}<div class="metrics-custompanel-error">{customError}</div>{/if}
@@ -1015,12 +1016,13 @@
 					{c.formatter(hover ?? sum.current)}
 				</div>
 				{#if showExpand}
-					<IconButton
-						icon={Maximize2}
-						label="Expand {c.label}"
-						size="sm"
+					<button
+						class="metrics-iconbtn metrics-iconbtn--small"
 						onclick={() => (expandedCardId = c.id)}
-					/>
+						type="button"
+						title="Expand"
+						aria-label="Expand {c.label}"><Maximize2 class="h-3 w-3" /></button
+					>
 				{/if}
 			</div>
 		</div>
@@ -1091,12 +1093,13 @@
 			<span class="mtx-chip" style="background: {colorOf(c.id)}"></span>
 			<span class="mtx-cell-label">{c.label}</span>
 			<span class="mtx-cell-now">{c.formatter(sum.current)}</span>
-			<IconButton
-				icon={Maximize2}
-				label="Expand {c.label}"
-				size="sm"
+			<button
+				class="metrics-iconbtn metrics-iconbtn--small"
 				onclick={() => (expandedCardId = c.id)}
-			/>
+				type="button"
+				title="Expand"
+				aria-label="Expand {c.label}"><Maximize2 class="h-3 w-3" /></button
+			>
 		</div>
 		<div
 			class="mtx-cell-chart"
@@ -1244,7 +1247,12 @@
 				</div>
 				<div class="metrics-controls">
 					{@render controls()}
-					<IconButton icon={X} label="Close" size="sm" onclick={() => (expandedCardId = null)} />
+					<button
+						class="metrics-iconbtn"
+						onclick={() => (expandedCardId = null)}
+						type="button"
+						aria-label="Close"><X class="h-4 w-4" /></button
+					>
 				</div>
 			</header>
 
@@ -1279,7 +1287,7 @@
 						{/if}
 					</span>
 					{#if brushActive}
-						<Button size="sm" onclick={resetBrush}>Reset zoom</Button>
+						<button class="mtx-brush-reset" type="button" onclick={resetBrush}>Reset zoom</button>
 					{/if}
 				</div>
 				<div
@@ -1398,6 +1406,71 @@
 	.metrics-badge--custom {
 		background-color: var(--status-info-bg);
 		color: var(--status-info);
+	}
+
+	.metrics-rangepick {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.125rem;
+		padding: 0.25rem;
+		border-radius: var(--radius-md);
+		background-color: var(--bg-sunken);
+		border: 1px solid var(--border-default);
+	}
+	.metrics-rangebtn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.25rem;
+		min-width: 2rem;
+		padding: 0.3125rem var(--space-3);
+		font-size: var(--text-footnote);
+		line-height: var(--lh-footnote);
+		font-weight: 600;
+		border: 0;
+		background: none;
+		color: var(--text-muted);
+		border-radius: var(--radius-xs);
+		cursor: pointer;
+		transition:
+			background-color var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out);
+	}
+	.metrics-rangebtn--icon {
+		padding: 0.3125rem var(--space-2);
+	}
+	.metrics-rangebtn:hover {
+		color: var(--text-default);
+	}
+	.metrics-rangebtn.active {
+		background-color: var(--bg-surface);
+		color: var(--text-default);
+		box-shadow: var(--elev-1);
+	}
+
+	.metrics-iconbtn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.875rem;
+		height: 1.875rem;
+		padding: 0;
+		border-radius: var(--radius-sm);
+		border: 0;
+		cursor: pointer;
+		background-color: var(--fill-soft);
+		color: var(--text-muted);
+		transition:
+			background-color var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out);
+	}
+	.metrics-iconbtn:hover {
+		background-color: var(--fill-medium);
+		color: var(--text-default);
+	}
+	.metrics-iconbtn--small {
+		width: 1.375rem;
+		height: 1.375rem;
 	}
 
 	.metrics-rangelabel {
@@ -1667,6 +1740,19 @@
 		line-height: var(--lh-caption);
 		color: var(--text-muted, rgba(140, 140, 150, 0.95));
 	}
+	.metrics-custompanel input[type='datetime-local'] {
+		font: inherit;
+		font-variation-settings: 'ROND' var(--rond);
+		padding: 4px 8px;
+		border-radius: var(--radius-xs);
+		border: 1px solid rgba(120, 120, 128, 0.25);
+		background: var(--surface, white);
+		color: var(--text-primary, inherit);
+	}
+	:global(:root.dark) .metrics-custompanel input[type='datetime-local'] {
+		background: rgba(255, 255, 255, 0.04);
+		border-color: rgba(255, 255, 255, 0.1);
+	}
 	.metrics-custompanel-actions {
 		display: inline-flex;
 		gap: 8px;
@@ -1676,6 +1762,31 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--status-error);
+	}
+
+	.btn-mini {
+		font: inherit;
+		font-variation-settings: 'ROND' var(--rond);
+		font-size: var(--text-caption);
+		line-height: var(--lh-caption);
+		font-weight: 600;
+		padding: 4px 12px;
+		border-radius: var(--radius-xs);
+		cursor: pointer;
+		border: 1px solid rgba(120, 120, 128, 0.2);
+		background: transparent;
+		color: var(--text-primary, inherit);
+	}
+	.btn-mini:hover {
+		background: rgba(120, 120, 128, 0.08);
+	}
+	.btn-mini--primary {
+		background: var(--hue-violet);
+		color: white;
+		border-color: transparent;
+	}
+	.btn-mini--primary:hover {
+		filter: brightness(1.08);
 	}
 
 	.mtx-chip {
@@ -1865,6 +1976,12 @@
 		}
 	}
 
+	.btn-mini--ghost {
+		border: 0;
+		padding: 4px 8px;
+		color: var(--text-muted, rgba(140, 140, 150, 0.95));
+	}
+
 	.mtx-brush {
 		flex: 0 0 auto;
 		display: flex;
@@ -1885,6 +2002,19 @@
 		color: var(--text-faint);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
+	}
+	.mtx-brush-reset {
+		border: none;
+		background: none;
+		padding: 0;
+		font-size: var(--text-caption);
+		line-height: var(--lh-caption);
+		font-weight: 600;
+		color: var(--accent);
+		cursor: pointer;
+	}
+	.mtx-brush-reset:hover {
+		opacity: 0.75;
 	}
 	.mtx-brush-track {
 		position: relative;

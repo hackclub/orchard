@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Settings2, Minus, Plus } from 'lucide-svelte';
-	import { Button, IconButton, Popover, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
+	import { Button, Popover, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
 	import {
 		terminalDisplay,
 		setTerminalDisplay,
@@ -36,23 +36,25 @@
 			<div class="ts-row">
 				<span class="ts-label">Font size</span>
 				<span class="ts-stepper">
-					<IconButton
-						icon={Minus}
-						label="Smaller text"
-						variant="secondary"
-						size="sm"
+					<button
+						type="button"
+						class="ts-step"
+						aria-label="Smaller text"
 						disabled={terminalDisplay.fontSize <= TERMINAL_FONT_MIN}
 						onclick={() => bump(-1)}
-					/>
+					>
+						<Minus size={12} />
+					</button>
 					<span class="ts-value">{terminalDisplay.fontSize}px</span>
-					<IconButton
-						icon={Plus}
-						label="Larger text"
-						variant="secondary"
-						size="sm"
+					<button
+						type="button"
+						class="ts-step"
+						aria-label="Larger text"
 						disabled={terminalDisplay.fontSize >= TERMINAL_FONT_MAX}
 						onclick={() => bump(1)}
-					/>
+					>
+						<Plus size={12} />
+					</button>
 				</span>
 			</div>
 
@@ -94,7 +96,9 @@
 			</div>
 
 			{#if !isTerminalDisplayDefault()}
-				<Button size="sm" onclick={resetTerminalDisplay}>Reset to defaults</Button>
+				<button type="button" class="ts-reset" onclick={resetTerminalDisplay}>
+					Reset to defaults
+				</button>
 			{/if}
 		</div>
 	{/snippet}
@@ -136,6 +140,29 @@
 		gap: 0.25rem;
 	}
 
+	.ts-step {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: var(--radius-xs);
+		border: 1px solid var(--border-edge);
+		background: var(--bg-raised);
+		color: var(--text-muted);
+		cursor: pointer;
+	}
+
+	.ts-step:hover:not(:disabled) {
+		color: var(--text-fg);
+		border-color: var(--border-strong);
+	}
+
+	.ts-step:disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+
 	.ts-value {
 		min-width: 2.75rem;
 		text-align: center;
@@ -153,5 +180,20 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--text-faint);
+	}
+
+	.ts-reset {
+		align-self: flex-start;
+		font-size: var(--text-xs);
+		color: var(--text-muted);
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+	}
+
+	.ts-reset:hover {
+		color: var(--text-fg);
+		text-decoration: underline;
 	}
 </style>

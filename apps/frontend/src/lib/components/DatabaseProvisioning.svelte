@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { Check, X, Loader2, Database, ChevronDown, ChevronRight } from 'lucide-svelte';
+	import { Check, X, Loader2, Database, ChevronDown } from 'lucide-svelte';
 	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { Button, StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta } from '@orchardlabs/ui';
 
 	type StepStatus = 'pending' | 'running' | 'done' | 'error';
 	interface Step {
@@ -341,14 +341,12 @@
 
 		{#if data.hasImport && (data.importLogs || data.importPod)}
 			<div class="prov-panel">
-				<div class="prov-panel-header">
-					<Button
-						variant="ghost"
-						size="sm"
-						icon={logsOpen ? ChevronDown : ChevronRight}
-						aria-expanded={logsOpen}
-						onclick={() => (logsOpen = !logsOpen)}>Migration logs</Button
-					>
+				<button class="prov-panel-header" onclick={() => (logsOpen = !logsOpen)} type="button">
+					<ChevronDown
+						class="h-3.5 w-3.5 prov-chev"
+						style={logsOpen ? '' : 'transform: rotate(-90deg)'}
+					/>
+					<span class="prov-panel-title">Migration logs</span>
 					{#if data.importPod?.phase}
 						<span
 							class="prov-pill prov-pill-{data.importStatus === 'failed'
@@ -363,7 +361,7 @@
 					{#if data.importPod?.name}
 						<span class="prov-panel-sub" title={data.importPod.name}>{data.importPod.name}</span>
 					{/if}
-				</div>
+				</button>
 				{#if logsOpen}
 					<pre class="prov-logs" bind:this={logsRef}>{data.importLogs ||
 							'Waiting for migration job to start…'}</pre>
@@ -373,20 +371,22 @@
 
 		{#if warnings.length > 0}
 			<div class="prov-panel prov-panel-warning">
-				<div class="prov-panel-header">
-					<Button
-						variant="ghost"
-						size="sm"
-						icon={warningsOpen ? ChevronDown : ChevronRight}
-						aria-expanded={warningsOpen}
-						onclick={() => (warningsOpen = !warningsOpen)}>Warnings</Button
-					>
+				<button
+					class="prov-panel-header"
+					onclick={() => (warningsOpen = !warningsOpen)}
+					type="button"
+				>
+					<ChevronDown
+						class="h-3.5 w-3.5 prov-chev"
+						style={warningsOpen ? '' : 'transform: rotate(-90deg)'}
+					/>
 					<TriangleAlertIcon size={14} animate={true} class="prov-warn-head-icon" />
+					<span class="prov-panel-title">Warning</span>
 					<span class="prov-panel-sub">
 						{warnings.length}
 						{warnings.length === 1 ? 'issue' : 'issues'} from Kubernetes
 					</span>
-				</div>
+				</button>
 				{#if warningsOpen}
 					<div class="prov-warnings">
 						{#each warnings.slice(0, 25) as w (`${w.reason}::${w.message}`)}
@@ -418,11 +418,13 @@
 										<p class="prov-warn-raw">{w.message}</p>
 									{/if}
 									{#if human}
-										<div class="prov-warn-toggle">
-											<Button size="sm" onclick={() => toggleWarningRaw(wid)}>
-												{rawOpen ? 'Hide original message' : 'View original message'}
-											</Button>
-										</div>
+										<button
+											type="button"
+											class="prov-warn-toggle"
+											onclick={() => toggleWarningRaw(wid)}
+										>
+											{rawOpen ? 'Hide original message' : 'View original message'}
+										</button>
 									{/if}
 								</div>
 							</div>
@@ -469,12 +471,12 @@
 		color: var(--color-primary-600);
 	}
 	.prov-icon[data-status='ready'] {
-		background-color: color-mix(in srgb, var(--status-success) 18%, transparent);
-		color: var(--status-success);
+		background-color: color-mix(in srgb, var(--online-indicator) 18%, transparent);
+		color: var(--online-indicator);
 	}
 	.prov-icon[data-status='failed'] {
-		background-color: color-mix(in srgb, var(--status-error) 18%, transparent);
-		color: var(--status-error);
+		background-color: color-mix(in srgb, var(--error-text-color) 18%, transparent);
+		color: var(--error-text-color);
 	}
 
 	.prov-title {
@@ -523,7 +525,7 @@
 		transition: width var(--dur-base) ease;
 	}
 	.prov-bar-fill[data-failed='true'] {
-		background-color: var(--status-error-solid);
+		background-color: var(--error-text-color);
 	}
 
 	.prov-count {
@@ -541,15 +543,15 @@
 		gap: 0.5rem;
 		padding: 1rem 1.125rem;
 		border-radius: var(--radius-md);
-		background-color: var(--bg-surface);
+		background-color: var(--control-bg);
 		border: 1px solid var(--border-default);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--text-muted);
 	}
 	.prov-error {
-		color: var(--status-error);
-		border-color: color-mix(in srgb, var(--status-error) 40%, transparent);
+		color: var(--error-text-color);
+		border-color: color-mix(in srgb, var(--error-text-color) 40%, transparent);
 	}
 
 	.prov-steps {
@@ -557,7 +559,7 @@
 		flex-direction: column;
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-md);
-		background-color: var(--bg-surface);
+		background-color: var(--control-bg);
 		overflow: hidden;
 	}
 
@@ -575,7 +577,7 @@
 		background-color: color-mix(in srgb, var(--color-primary-600) 5%, transparent);
 	}
 	.prov-step-error {
-		background-color: color-mix(in srgb, var(--status-error) 7%, transparent);
+		background-color: color-mix(in srgb, var(--error-text-color) 7%, transparent);
 	}
 
 	.prov-step-icon {
@@ -589,11 +591,11 @@
 		margin-top: 0.125rem;
 	}
 	.prov-step-icon[data-status='done'] {
-		background-color: var(--status-success-solid);
+		background-color: var(--online-indicator);
 		color: white;
 	}
 	.prov-step-icon[data-status='error'] {
-		background-color: var(--status-error-solid);
+		background-color: var(--error-text-color);
 		color: white;
 	}
 	.prov-step-icon[data-status='running'] {
@@ -630,26 +632,47 @@
 		word-break: break-word;
 	}
 	.prov-step-detail-error {
-		color: var(--status-error);
-		background-color: color-mix(in srgb, var(--status-error) 10%, transparent);
+		color: var(--error-text-color);
+		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 	}
 
 	.prov-panel {
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-md);
-		background-color: var(--bg-surface);
+		background-color: var(--control-bg);
 		overflow: hidden;
 	}
 	.prov-panel-warning {
-		border-color: color-mix(in srgb, var(--status-warning) 40%, var(--border-default));
+		border-color: color-mix(in srgb, var(--away-indicator) 40%, var(--border-default));
 	}
 
 	.prov-panel-header {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0.5rem 0.875rem 0.5rem 0.375rem;
+		width: 100%;
+		padding: 0.75rem 0.875rem;
+		background: transparent;
+		border: none;
 		border-bottom: 1px solid var(--border-default);
+		cursor: pointer;
+		color: var(--text-default);
+		font-family: inherit;
+		font-size: var(--text-footnote);
+		line-height: var(--lh-footnote);
+		text-align: left;
+	}
+	.prov-panel-header:hover {
+		background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
+	}
+
+	.prov-chev {
+		color: var(--text-muted);
+		transition: transform var(--dur-fast);
+	}
+
+	.prov-panel-title {
+		font-weight: 600;
 	}
 
 	.prov-panel-sub {
@@ -677,16 +700,16 @@
 		letter-spacing: 0.04em;
 	}
 	.prov-pill-done {
-		background-color: color-mix(in srgb, var(--status-success) 18%, transparent);
-		color: var(--status-success);
+		background-color: color-mix(in srgb, var(--online-indicator) 18%, transparent);
+		color: var(--online-indicator);
 	}
 	.prov-pill-running {
 		background-color: color-mix(in srgb, var(--color-primary-600) 18%, transparent);
 		color: var(--color-primary-600);
 	}
 	.prov-pill-error {
-		background-color: color-mix(in srgb, var(--status-error) 18%, transparent);
-		color: var(--status-error);
+		background-color: color-mix(in srgb, var(--error-text-color) 18%, transparent);
+		color: var(--error-text-color);
 	}
 
 	.prov-logs {
@@ -727,8 +750,8 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: var(--radius-sm);
-		background-color: color-mix(in srgb, var(--status-warning) 15%, transparent);
-		color: var(--status-warning);
+		background-color: color-mix(in srgb, var(--away-indicator) 15%, transparent);
+		color: var(--away-indicator);
 		flex-shrink: 0;
 	}
 
@@ -767,8 +790,8 @@
 		line-height: var(--lh-micro);
 		padding: 0.05rem 0.4rem;
 		border-radius: var(--radius-pill);
-		background-color: color-mix(in srgb, var(--status-warning) 18%, transparent);
-		color: var(--status-warning);
+		background-color: color-mix(in srgb, var(--away-indicator) 18%, transparent);
+		color: var(--away-indicator);
 		font-weight: 600;
 	}
 
@@ -800,10 +823,27 @@
 	}
 
 	.prov-warn-toggle {
+		align-self: flex-start;
 		margin-top: 0.5rem;
+		font-size: var(--text-micro);
+		line-height: var(--lh-micro);
+		font-weight: 600;
+		padding: 0.1rem 0.45rem;
+		border-radius: var(--radius-xs);
+		border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
+		background: transparent;
+		color: var(--text-muted);
+		cursor: pointer;
+		transition:
+			background-color var(--dur-fast),
+			color var(--dur-fast);
+	}
+	.prov-warn-toggle:hover {
+		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
+		color: var(--text-default);
 	}
 
 	:global(.prov-warn-head-icon) {
-		color: var(--status-warning);
+		color: var(--away-indicator);
 	}
 </style>

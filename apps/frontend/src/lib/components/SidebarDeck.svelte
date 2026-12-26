@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { on } from 'svelte/events';
 	import { Lazy } from '$lib/utils/lazy.svelte';
 	import { registerShortcut } from '$lib/utils/shortcuts';
 	import { page } from '$app/stores';
@@ -29,9 +28,8 @@
 	} from 'lucide-svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { overviewQueryOptions } from '$lib/queries/overview';
-	import { IconTile } from '$lib/components/ui';
+	import { Avatar, IconTile } from '$lib/components/ui';
 	import {
-		Avatar,
 		resourceStatus,
 		Badge,
 		MenuHeader,
@@ -39,7 +37,6 @@
 		SegmentedControl,
 		MenuSeparator
 	} from '@orchardlabs/ui';
-	import BlobFace from './BlobFace.svelte';
 	import Monogram from '$lib/components/ui/Monogram.svelte';
 	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
 	import type { SidebarSection } from '$lib/components/patterns/sidebar';
@@ -331,27 +328,6 @@
 		if ($isSuperAdmin) instanceChecklist.load();
 	});
 
-	const keepMenuOpen = (row: HTMLElement) => on(row, 'click', (event) => event.stopPropagation());
-
-	const leaveByArrows = (row: HTMLElement) =>
-		on(
-			row,
-			'keydown',
-			(event) => {
-				if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-				const links = [
-					...(row.closest('[role="menu"]')?.querySelectorAll<HTMLElement>('[role="menuitem"]') ??
-						[])
-				];
-				const next = event.key === 'ArrowDown' ? links[0] : links.at(-1);
-				if (!next) return;
-				event.preventDefault();
-				event.stopPropagation();
-				next.focus();
-			},
-			{ capture: true }
-		);
-
 	const sourceHref = sourceUrl(env.PUBLIC_SOURCE_URL);
 </script>
 
@@ -435,20 +411,12 @@
 				{/each}
 			{/if}
 		{/snippet}
-		{#snippet userAvatar()}
-			<Avatar user={$user} class="deck-face">
-				{#snippet fallback()}<BlobFace user={$user} class="deck-face" alive />{/snippet}
-			</Avatar>
-		{/snippet}
+		{#snippet userAvatar()}<Avatar user={$user} alive />{/snippet}
 		{#snippet userMenu()}
 			<MenuHeader title={fullName} subtitle={$user?.email ?? `@${$user?.username ?? 'you'}`}>
-				{#snippet media()}
-					<Avatar user={$user} size={32}>
-						{#snippet fallback()}<BlobFace user={$user} size={32} />{/snippet}
-					</Avatar>
-				{/snippet}
+				{#snippet media()}<Avatar user={$user} size={32} />{/snippet}
 			</MenuHeader>
-			<div class="theme-row" {@attach keepMenuOpen} {@attach leaveByArrows}>
+			<div class="theme-row">
 				<span>Theme</span>
 				<SegmentedControl
 					size="sm"
@@ -510,17 +478,10 @@
 	.deck-host {
 		position: relative;
 		z-index: var(--z-nav);
-		width: 16rem;
+		width: 17.25rem;
 		height: 100%;
 		flex-shrink: 0;
-	}
-	.deck-host > :global(nav) {
-		width: 100%;
-		transition: none;
-	}
-	.deck-host :global(.deck-face) {
-		width: 100%;
-		height: 100%;
+		padding: 0.625rem;
 	}
 	.deck-scrim {
 		position: fixed;
@@ -542,7 +503,7 @@
 	.deck-host--drawer-open {
 		transform: none;
 	}
-	.deck-host--drawer > :global(nav) {
+	.deck-host--drawer :global(.panel) {
 		background: var(--bg-raised);
 	}
 	.deck-host--drawer :global(.fold) {

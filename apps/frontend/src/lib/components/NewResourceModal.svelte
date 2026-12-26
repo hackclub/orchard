@@ -12,7 +12,6 @@
 		Server,
 		FileText
 	} from 'lucide-svelte';
-	import { Button, Card, IconButton, Input } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
 
 	interface Props {
@@ -54,7 +53,7 @@
 			label: 'GitHub repository',
 			description: 'Build and deploy from a GitHub repo',
 			icon: Github,
-			color: 'var(--mark-github)'
+			color: '#6e5494'
 		},
 		{
 			id: 'deployment-image',
@@ -75,7 +74,7 @@
 			label: 'Database',
 			description: 'Create a managed database',
 			icon: Database,
-			color: 'var(--hue-amber)'
+			color: '#f59e0b'
 		}
 	];
 
@@ -101,13 +100,13 @@
 	function getCategoryColor(category?: string) {
 		switch (category) {
 			case 'cms':
-				return 'var(--hue-violet)';
+				return '#8b5cf6';
 			case 'backend':
-				return 'var(--hue-blue)';
+				return '#3b82f6';
 			case 'frontend':
-				return 'var(--hue-emerald)';
+				return '#22c55e';
 			case 'database':
-				return 'var(--hue-amber)';
+				return '#f59e0b';
 			default:
 				return 'var(--text-muted)';
 		}
@@ -191,16 +190,18 @@
 		>
 			<div class="nr-header">
 				<h2 class="nr-title">Create new resource</h2>
-				<IconButton icon={X} label="Close" size="sm" onclick={() => (open = false)} />
+				<button class="nr-close" onclick={() => (open = false)}>
+					<X size={16} />
+				</button>
 			</div>
 
 			<div class="nr-search-wrap">
-				<Input
-					bind:element={searchInput}
+				<Search class="h-4 w-4 nr-search-icon" />
+				<input
+					bind:this={searchInput}
 					type="search"
-					icon={Search}
 					placeholder="Search resources and templates"
-					label="Search resources and templates"
+					class="nr-search"
 					bind:value={search}
 				/>
 			</div>
@@ -212,20 +213,18 @@
 						<div class="nr-quick-grid">
 							{#each filteredActions as action (action.id)}
 								{@const Icon = action.icon}
-								<Card padding="sm" onclick={() => navigateToNew(action.id)}>
-									<div class="nr-quick-card">
-										<div
-											class="nr-quick-icon"
-											style="background-color: color-mix(in srgb, {action.color} 12%, transparent)"
-										>
-											<Icon class="h-5 w-5" style="color: {action.color}" />
-										</div>
-										<div class="nr-quick-info">
-											<span class="nr-quick-label">{action.label}</span>
-											<span class="nr-quick-desc">{action.description}</span>
-										</div>
+								<button class="nr-quick-card" onclick={() => navigateToNew(action.id)}>
+									<div
+										class="nr-quick-icon"
+										style="background-color: color-mix(in srgb, {action.color} 12%, transparent)"
+									>
+										<Icon class="h-5 w-5" style="color: {action.color}" />
 									</div>
-								</Card>
+									<div class="nr-quick-info">
+										<span class="nr-quick-label">{action.label}</span>
+										<span class="nr-quick-desc">{action.description}</span>
+									</div>
+								</button>
 							{/each}
 						</div>
 					</div>
@@ -234,16 +233,15 @@
 				<div class="nr-section">
 					<div class="nr-section-header">
 						<h3 class="nr-section-title">Templates</h3>
-						<Button
-							size="sm"
-							variant="ghost"
+						<button
+							class="nr-browse-link"
 							onclick={() => {
 								open = false;
 								goto(`${basePath}/templates`);
 							}}
 						>
 							Browse all
-						</Button>
+						</button>
 					</div>
 
 					{#if loadingTemplates}
@@ -272,34 +270,32 @@
 						<div class="nr-tpl-grid">
 							{#each filteredTemplates as template (template.id)}
 								{@const Icon = getIconForTemplate(template.icon)}
-								<Card padding="sm" onclick={() => navigateToTemplate(template.id)}>
-									<div class="nr-tpl-card">
-										<div
-											class="nr-tpl-icon"
-											style="background-color: color-mix(in srgb, {getCategoryColor(
-												template.category
-											)} 12%, transparent)"
-										>
-											<Icon class="h-4 w-4" style="color: {getCategoryColor(template.category)}" />
-										</div>
-										<div class="nr-tpl-info">
-											<span class="nr-tpl-name">{template.displayName}</span>
-											{#if template.description}
-												<span class="nr-tpl-desc">{template.description}</span>
-											{/if}
-										</div>
-										{#if template.category}
-											<span
-												class="nr-tpl-badge"
-												style="background-color: color-mix(in srgb, {getCategoryColor(
-													template.category
-												)} 15%, transparent); color: {getCategoryColor(template.category)}"
-											>
-												{template.category}
-											</span>
+								<button class="nr-tpl-card" onclick={() => navigateToTemplate(template.id)}>
+									<div
+										class="nr-tpl-icon"
+										style="background-color: color-mix(in srgb, {getCategoryColor(
+											template.category
+										)} 12%, transparent)"
+									>
+										<Icon class="h-4 w-4" style="color: {getCategoryColor(template.category)}" />
+									</div>
+									<div class="nr-tpl-info">
+										<span class="nr-tpl-name">{template.displayName}</span>
+										{#if template.description}
+											<span class="nr-tpl-desc">{template.description}</span>
 										{/if}
 									</div>
-								</Card>
+									{#if template.category}
+										<span
+											class="nr-tpl-badge"
+											style="background-color: color-mix(in srgb, {getCategoryColor(
+												template.category
+											)} 15%, transparent); color: {getCategoryColor(template.category)}"
+										>
+											{template.category}
+										</span>
+									{/if}
+								</button>
 							{/each}
 						</div>
 					{/if}
@@ -348,9 +344,59 @@
 		margin: 0;
 	}
 
+	.nr-close {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: var(--radius-xs);
+		border: none;
+		background: none;
+		color: var(--text-muted);
+		cursor: pointer;
+		transition:
+			color var(--dur-fast),
+			background-color var(--dur-fast);
+	}
+
+	.nr-close:hover {
+		color: var(--text-default);
+		background-color: color-mix(in srgb, var(--border-default) 50%, transparent);
+	}
+
 	.nr-search-wrap {
 		position: relative;
 		padding: 0.75rem 1.5rem;
+	}
+
+	.nr-search-wrap :global(.nr-search-icon) {
+		position: absolute;
+		left: 2.25rem;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+
+	.nr-search {
+		width: 100%;
+		padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-default);
+		background-color: var(--bg-app);
+		color: var(--text-default);
+		font-size: var(--text-footnote);
+		line-height: var(--lh-footnote);
+	}
+
+	.nr-search::placeholder {
+		color: var(--text-muted);
+	}
+
+	.nr-search:focus {
+		outline: none;
+		border-color: var(--color-primary-500);
 	}
 
 	.nr-body {
@@ -380,6 +426,21 @@
 		margin: 0 0 0.75rem;
 	}
 
+	.nr-browse-link {
+		font-size: var(--text-caption);
+		line-height: var(--lh-caption);
+		color: var(--color-primary-500);
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: 0;
+		margin-bottom: 0.75rem;
+	}
+
+	.nr-browse-link:hover {
+		text-decoration: underline;
+	}
+
 	.nr-quick-grid {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
@@ -390,6 +451,20 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
+		padding: 0.875rem 1rem;
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-md);
+		background-color: var(--bg-app);
+		cursor: pointer;
+		transition:
+			border-color var(--dur-fast),
+			box-shadow var(--dur-fast);
+		text-align: left;
+	}
+
+	.nr-quick-card:hover {
+		border-color: var(--color-primary-500);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 25%, transparent);
 	}
 
 	.nr-quick-icon {
@@ -431,11 +506,25 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		min-width: 0;
+		padding: 0.75rem 0.75rem;
+		border: 1px solid transparent;
+		border-radius: var(--radius-sm);
+		background: none;
+		cursor: pointer;
+		transition:
+			background-color var(--dur-fast),
+			border-color var(--dur-fast);
+		text-align: left;
+		width: 100%;
+	}
+
+	.nr-tpl-card:hover {
+		background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
+		border-color: var(--border-default);
 	}
 
 	.nr-tpl-skeleton {
-		padding: 0.75rem;
+		pointer-events: none;
 	}
 
 	.nr-bone {
