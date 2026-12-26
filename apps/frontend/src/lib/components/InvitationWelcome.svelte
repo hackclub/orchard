@@ -20,8 +20,8 @@
 		Link2,
 		PartyPopper
 	} from 'lucide-svelte';
-	import { Avatar } from '$lib/components/ui';
-	import { Button, Field, Input } from '@orchardlabs/ui';
+	import BlobFace from './BlobFace.svelte';
+	import { Avatar, Button, Field, Input } from '@orchardlabs/ui';
 
 	type Step = 'loading' | 'profile' | 'github' | 'done';
 
@@ -263,24 +263,28 @@
 				<div class="setup-card-head">
 					<div class="setup-steps">
 						{#each steps as step, i (step.key)}
-							<button
-								class="setup-tab"
-								class:setup-tab--active={getStepIndex(currentStep) >= i}
-								class:setup-tab--done={getStepIndex(currentStep) > i}
-								onclick={() => {
-									if (getStepIndex(currentStep) > i) currentStep = step.key;
-								}}
-								disabled={getStepIndex(currentStep) < i}
-							>
-								<div class="setup-step-dot">
-									{#if getStepIndex(currentStep) > i}
-										<Check class="h-3 w-3" />
-									{:else}
-										{i + 1}
-									{/if}
-								</div>
-								<span class="setup-step-label">{step.label}</span>
-							</button>
+							<span class="setup-tab" class:setup-tab--active={getStepIndex(currentStep) >= i}>
+								<Button
+									variant="ghost"
+									size="sm"
+									aria-current={currentStep === step.key ? 'step' : undefined}
+									onclick={() => {
+										if (getStepIndex(currentStep) > i) currentStep = step.key;
+									}}
+									disabled={getStepIndex(currentStep) < i}
+								>
+									{#snippet leading()}
+										<span class="setup-step-dot">
+											{#if getStepIndex(currentStep) > i}
+												<Check size={12} />
+											{:else}
+												{i + 1}
+											{/if}
+										</span>
+									{/snippet}
+									{step.label}
+								</Button>
+							</span>
 							{#if i < steps.length - 1}
 								<div
 									class="setup-step-line"
@@ -306,13 +310,17 @@
 
 							{#if currentUser}
 								<div class="setup-profile-preview">
-									<Avatar
-										user={currentUser}
-										alive="always"
-										mood={saving ? 'thinking' : 'idle'}
-										alt="Profile"
-										class="setup-profile-avatar"
-									/>
+									<Avatar user={currentUser} alt="Profile" class="setup-profile-avatar">
+										{#snippet fallback()}
+											<BlobFace
+												user={currentUser}
+												alive="always"
+												mood={saving ? 'thinking' : 'idle'}
+												alt="Profile"
+												class="setup-profile-avatar"
+											/>
+										{/snippet}
+									</Avatar>
 									<div>
 										<p class="setup-profile-name">
 											{firstName || 'First'}
@@ -380,7 +388,7 @@
 							{:else if githubLinked}
 								<div class="setup-github-connected">
 									<div class="setup-github-check">
-										<Check class="h-4 w-4" style="color: var(--success-muted);" />
+										<Check class="h-4 w-4" style="color: var(--status-success);" />
 									</div>
 									<div>
 										<p class="setup-profile-name">GitHub connected</p>
@@ -394,9 +402,7 @@
 									<Button variant="primary" class="w-full" onclick={handleGithubNext}>
 										Continue <ArrowRight class="h-4 w-4" />
 									</Button>
-									<button onclick={handleBack} class="setup-back-link">
-										<ArrowLeft class="h-3.5 w-3.5" /> Back
-									</button>
+									<Button variant="ghost" icon={ArrowLeft} onclick={handleBack}>Back</Button>
 								</div>
 							{:else if !githubAvailable}
 								<div class="setup-github-info">
@@ -417,9 +423,7 @@
 											<Link2 class="h-4 w-4" /> Connect GitHub
 										</Button>
 									</div>
-									<button onclick={handleBack} class="setup-back-link">
-										<ArrowLeft class="h-3.5 w-3.5" /> Back
-									</button>
+									<Button variant="ghost" icon={ArrowLeft} onclick={handleBack}>Back</Button>
 								</div>
 							{:else}
 								<div class="setup-github-info">
@@ -440,9 +444,7 @@
 											<Link2 class="h-4 w-4" /> Connect GitHub
 										</Button>
 									</div>
-									<button onclick={handleBack} class="setup-back-link">
-										<ArrowLeft class="h-3.5 w-3.5" /> Back
-									</button>
+									<Button variant="ghost" icon={ArrowLeft} onclick={handleBack}>Back</Button>
 								</div>
 							{/if}
 						</div>
@@ -475,9 +477,7 @@
 										Go to dashboard <ArrowRight class="h-4 w-4" />
 									{/if}
 								</Button>
-								<button onclick={handleBack} class="setup-back-link">
-									<ArrowLeft class="h-3.5 w-3.5" /> Back
-								</button>
+								<Button variant="ghost" icon={ArrowLeft} onclick={handleBack}>Back</Button>
 							</div>
 						</div>
 					{/if}
@@ -593,22 +593,11 @@
 	.setup-tab {
 		--focus-ring-color: var(--setup-crimson);
 		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		background: none;
-		border: none;
-		padding: 0;
-		cursor: default;
-		font-family: inherit;
-	}
-
-	.setup-tab--done {
-		cursor: pointer;
 	}
 
 	.setup-step-dot {
-		width: 1.625rem;
-		height: 1.625rem;
+		width: 1.25rem;
+		height: 1.25rem;
 		border-radius: var(--radius-pill);
 		display: flex;
 		align-items: center;
@@ -616,7 +605,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 700;
-		background-color: var(--control-bg);
+		background-color: var(--bg-surface);
 		color: var(--text-muted);
 		transition:
 			background-color var(--dur-fast),
@@ -626,19 +615,7 @@
 
 	.setup-tab--active .setup-step-dot {
 		background-color: var(--color-primary-600);
-		color: var(--button-color);
-	}
-
-	.setup-step-label {
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		color: var(--text-muted);
-		transition: color var(--dur-fast);
-	}
-
-	.setup-tab--active .setup-step-label {
-		color: var(--text-default);
+		color: var(--on-solid);
 	}
 
 	.setup-step-line {
@@ -677,13 +654,8 @@
 	}
 
 	.setup-step-icon--github {
-		background: #1f2937;
-		color: white;
-	}
-
-	:global(:root.dark) .setup-step-icon--github {
-		background: white;
-		color: #1f2937;
+		background: var(--mark-github);
+		color: var(--bg-surface);
 	}
 
 	.setup-step-title {
@@ -707,7 +679,7 @@
 		gap: 1.25rem;
 		padding: 1.25rem 1.5rem;
 		border-radius: var(--radius-lg);
-		background-color: var(--control-bg);
+		background-color: var(--bg-surface);
 		margin-bottom: 2rem;
 	}
 
@@ -760,40 +732,20 @@
 		align-items: center;
 	}
 
-	.setup-back-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		background: none;
-		border: none;
-		padding: 0.25rem 0;
-		font-family: inherit;
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		color: var(--text-muted);
-		cursor: pointer;
-		transition: color var(--dur-fast);
-	}
-
-	.setup-back-link:hover {
-		color: var(--text-default);
-	}
-
 	.setup-github-connected {
 		display: flex;
 		align-items: center;
 		gap: 1rem;
 		padding: 1.25rem 1.5rem;
 		border-radius: var(--radius-lg);
-		background-color: var(--control-bg);
+		background-color: var(--bg-surface);
 	}
 
 	.setup-github-check {
 		width: 2.25rem;
 		height: 2.25rem;
 		border-radius: var(--radius-pill);
-		background-color: color-mix(in srgb, var(--online-indicator) 15%, transparent);
+		background-color: color-mix(in srgb, var(--status-success) 15%, transparent);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -804,7 +756,7 @@
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-lg);
 		padding: 1.5rem 1.75rem;
-		background-color: var(--control-bg);
+		background-color: var(--bg-surface);
 	}
 
 	.setup-github-info-title {
@@ -838,6 +790,16 @@
 		}
 		.setup-content {
 			padding: 2.5rem 1.5rem 4rem;
+		}
+		.setup-card-head {
+			padding-inline: 1rem;
+		}
+		.setup-steps {
+			gap: 0;
+			justify-content: space-between;
+		}
+		.setup-step-line {
+			flex: 0 1 1rem;
 		}
 		.setup-form-row {
 			flex-direction: column;

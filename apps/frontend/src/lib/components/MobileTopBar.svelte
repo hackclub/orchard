@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { PanelLeft, Search } from 'lucide-svelte';
 	import { mobileNavOpen, selectedOrganization } from '$lib/stores';
+	import { IconButton } from '@orchardlabs/ui';
 	import { RemoteImg } from '$lib/components/ui';
 
 	let { scrolled = false }: { scrolled?: boolean } = $props();
 </script>
 
 <header class="topbar" class:topbar--raised={scrolled}>
-	<button
-		type="button"
-		class="topbar-btn"
-		aria-label="Open navigation"
+	<IconButton
+		icon={PanelLeft}
+		label="Open navigation"
+		size="lg"
+		shape="capsule"
 		onclick={() => mobileNavOpen.open()}
-	>
-		<PanelLeft size={19} />
-	</button>
+	/>
 	<span class="topbar-title" aria-hidden={!scrolled}>
 		<span class="topbar-org-avatar">
 			{#if $selectedOrganization?.avatarUrl}
@@ -25,14 +25,13 @@
 		</span>
 		<span class="topbar-org-name">{$selectedOrganization?.name ?? 'Orchard'}</span>
 	</span>
-	<button
-		type="button"
-		class="topbar-btn"
-		aria-label="Search"
+	<IconButton
+		icon={Search}
+		label="Search"
+		size="lg"
+		shape="capsule"
 		onclick={() => window.dispatchEvent(new CustomEvent('open-quick-search'))}
-	>
-		<Search size={19} />
-	</button>
+	/>
 </header>
 
 <style>
@@ -62,22 +61,9 @@
 		-webkit-backdrop-filter: saturate(180%) blur(20px);
 		box-shadow: 0 0.5px 0 var(--rule);
 	}
-	.topbar-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex-shrink: 0;
-		border: none;
-		border-radius: var(--radius-pill);
-		background: none;
+	.topbar :global(.button) {
+		--button-size: 2.75rem;
 		color: var(--accent);
-		cursor: pointer;
-		padding: 0;
-	}
-	.topbar-btn:active {
-		opacity: 0.5;
 	}
 	.topbar-title {
 		display: flex;

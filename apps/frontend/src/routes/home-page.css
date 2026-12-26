@@ -39,14 +39,6 @@
 }
 
 .hp-error {
-	padding: 0.75rem 1rem;
-	border-radius: var(--radius-md);
-	font-size: var(--text-callout);
-	line-height: var(--lh-callout);
-	background-color: color-mix(in srgb, var(--error-text-color) 8%, transparent);
-	color: var(--error-text-color);
-	border: 1px solid color-mix(in srgb, var(--error-text-color) 20%, transparent);
-	border-left-width: 3px;
 	margin-bottom: 1.5rem;
 	position: relative;
 	z-index: 1;
@@ -61,68 +53,22 @@
 	position: relative;
 	z-index: 1;
 }
+
 .hp-stat {
 	display: flex;
 	align-items: center;
-	gap: 0.875rem;
-	padding: 1rem 1.125rem;
-	border-radius: var(--radius-lg);
-	background: var(--bg-app);
-	border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
-	box-shadow: var(--elev-1);
-	transition:
-		border-color var(--dur-fast),
-		box-shadow var(--dur-fast);
-}
-.hp-stat:hover {
-	border-color: var(--border-default);
-	box-shadow:
-		0 1px 3px rgb(0 0 0 / 0.04),
-		0 4px 12px rgb(0 0 0 / 0.03);
+	gap: 0.75rem;
 }
 .hp-stat-icon {
-	display: flex;
-	align-items: center;
-	justify-content: center;
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: var(--radius-md);
-	flex-shrink: 0;
-}
-.hp-stat-icon--workspaces {
-	background: color-mix(in srgb, var(--color-primary-600) 10%, transparent);
-	color: var(--color-primary-600);
-}
-.hp-stat-icon--deployments {
-	background: color-mix(in srgb, #3b82f6 10%, transparent);
-	color: #3b82f6;
-}
-.hp-stat-icon--databases {
-	background: color-mix(in srgb, #8b5cf6 10%, transparent);
-	color: #8b5cf6;
-}
-.hp-stat-icon--ingresses {
-	background: color-mix(in srgb, #10b981 10%, transparent);
-	color: #10b981;
-}
-.hp-stat-info {
-	display: flex;
-	flex-direction: column;
-}
-.hp-stat-value {
-	font-size: var(--text-title-3);
-	font-weight: 700;
-	color: var(--text-default);
-	line-height: 1.1;
-	letter-spacing: -0.011em;
-}
-.hp-stat-label {
-	font-size: var(--text-micro);
-	line-height: var(--lh-micro);
+	border-radius: calc(var(--radius-md) * var(--corner-scale));
+	corner-shape: var(--corner);
+	background: var(--bg-active);
 	color: var(--text-muted);
-	font-weight: 600;
-	margin-top: 0.0625rem;
-	text-transform: lowercase;
 }
 
 .hp-section {
@@ -132,9 +78,10 @@
 }
 .hp-section-header {
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
+	min-height: 2rem;
 	margin-bottom: 1rem;
 }
 .hp-section-title {
@@ -148,114 +95,6 @@
 	--rond: var(--rond-caps);
 	letter-spacing: 0.06em;
 }
-.hp-search-wrap {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	width: 12rem;
-	padding: 0 0.75rem;
-	border-radius: var(--radius-sm);
-	border: 1px solid var(--border-default);
-	background: var(--control-bg);
-	transition:
-		border-color var(--dur-fast),
-		box-shadow var(--dur-fast);
-}
-.hp-search-wrap:focus-within {
-	border-color: var(--color-primary-500);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 10%, transparent);
-}
-.hp-search {
-	flex: 1;
-	min-width: 0;
-	padding: 0.5rem 0;
-	border: none;
-	background: transparent;
-	color: var(--text-default);
-	font-size: var(--text-footnote);
-	line-height: var(--lh-footnote);
-	outline: none;
-}
-.hp-search::placeholder {
-	color: color-mix(in srgb, var(--text-muted) 65%, transparent);
-}
-.hp-new-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	padding: 0.5rem 1rem;
-	border-radius: var(--radius-md);
-	font-size: var(--text-footnote);
-	line-height: var(--lh-footnote);
-	font-weight: 600;
-	background: var(--color-primary-600);
-	color: var(--button-color);
-	border: none;
-	cursor: pointer;
-	text-decoration: none;
-	white-space: nowrap;
-	transition: all var(--dur-fast) ease;
-	position: relative;
-	z-index: 1;
-	box-shadow:
-		0 1px 2px rgb(0 0 0 / 0.08),
-		0 1px 1px rgb(0 0 0 / 0.04);
-}
-.hp-new-btn:hover {
-	opacity: 0.95;
-	color: var(--button-color);
-	transform: translateY(-0.5px);
-	box-shadow:
-		0 2px 4px rgb(0 0 0 / 0.08),
-		0 4px 12px rgb(0 0 0 / 0.06);
-}
-.hp-new-btn:active {
-	transform: translateY(0);
-	box-shadow: var(--elev-1);
-}
-
-/* Empty state: generous spacing, clear hierarchy */
-.hp-empty {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 0.75rem;
-	padding: 4rem 2rem;
-	color: var(--text-muted);
-	font-size: var(--text-callout);
-	line-height: var(--lh-callout);
-	text-align: center;
-}
-.hp-empty--dashed {
-	border: 2px dashed color-mix(in srgb, var(--border-default) 80%, transparent);
-	border-radius: var(--radius-lg);
-	background: color-mix(in srgb, var(--control-bg) 30%, transparent);
-}
-.hp-empty-icon {
-	width: 3rem;
-	height: 3rem;
-	border-radius: var(--radius-md);
-	background: color-mix(in srgb, var(--color-primary-600) 8%, transparent);
-	color: var(--color-primary-600);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	margin-bottom: 0.25rem;
-}
-.hp-empty-title {
-	font-size: var(--text-headline);
-	font-weight: 600;
-	color: var(--text-default);
-	margin: 0;
-	line-height: 1.3;
-}
-.hp-empty-desc {
-	font-size: var(--text-footnote);
-	color: var(--text-muted);
-	max-width: 24rem;
-	margin: 0;
-	line-height: 1.5;
-}
 
 .hp-grid {
 	display: grid;
@@ -264,34 +103,17 @@
 	position: relative;
 	z-index: 1;
 }
+a:hover > .hp-card .hp-card-arrow {
+	opacity: 1;
+	transform: translateX(0);
+}
+.hp-search {
+	width: 12rem;
+}
 .hp-card {
 	display: flex;
 	flex-direction: column;
 	gap: 0.875rem;
-	padding: 1.25rem;
-	border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
-	border-radius: var(--radius-lg);
-	background: var(--bg-app);
-	text-decoration: none;
-	color: var(--text-default);
-	cursor: pointer;
-	box-shadow: var(--elev-1);
-	transition:
-		border-color var(--dur-fast),
-		box-shadow var(--dur-fast),
-		transform var(--dur-fast);
-}
-.hp-card:hover {
-	border-color: color-mix(in srgb, var(--color-primary-500) 40%, var(--border-default));
-	box-shadow:
-		0 2px 4px rgb(0 0 0 / 0.04),
-		0 8px 20px rgb(0 0 0 / 0.05);
-	color: var(--text-default);
-	transform: translateY(-1px);
-}
-.hp-card:hover .hp-card-arrow {
-	opacity: 1;
-	transform: translateX(0);
 }
 .hp-card-top {
 	display: flex;
@@ -363,9 +185,6 @@
 	font-weight: 600;
 }
 
-.hp-skeleton-card {
-	pointer-events: none;
-}
 .hp-bone {
 	background: linear-gradient(
 		90deg,

@@ -51,20 +51,15 @@
 			<div class="cli-block">
 				<div class="cli-block-head">
 					<span class="cli-label">{item.label}</span>
-					<button
-						class="cli-copy"
-						type="button"
+					<Button
+						size="sm"
+						variant="ghost"
+						icon={copied === item.id ? Check : Copy}
+						label={`Copy the ${item.label} install command`}
 						onclick={() => copy(item.command, item.id)}
-						aria-label={`Copy the ${item.label} install command`}
 					>
-						{#if copied === item.id}
-							<Check class="h-3 w-3" />
-							Copied
-						{:else}
-							<Copy class="h-3 w-3" />
-							Copy
-						{/if}
-					</button>
+						{copied === item.id ? 'Copied' : 'Copy'}
+					</Button>
 				</div>
 				<code class="cli-command">{item.command}</code>
 				<p class="cli-note">{item.note}</p>
@@ -138,21 +133,6 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		color: var(--text-fg);
-	}
-	.cli-copy {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-size: var(--text-micro);
-		line-height: var(--lh-micro);
-		color: var(--text-muted);
-		background: none;
-		border: none;
-		cursor: pointer;
-		padding: 0;
-	}
-	.cli-copy:hover {
 		color: var(--text-fg);
 	}
 	.cli-command {

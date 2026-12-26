@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { Card } from '@orchardlabs/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
 	import { blurRiseList, glideX, sweepIn } from '$lib/components/ui/widgetMotion.svelte';
 	import type { BuildItem, BuildPhaseItem } from './builds';
@@ -90,7 +90,9 @@
 	}
 </script>
 
-<Widget {title} meta="Today">
+{#snippet today()}<span class="today">Today</span>{/snippet}
+
+<Card {title} actions={today}>
 	{#if featured}
 		<a class="live live--{featured.status.kind}" href={featured.href}>
 			<span class="live-top">
@@ -170,13 +172,18 @@
 			</a>
 		{/each}
 	</div>
-</Widget>
+</Card>
 
 <style>
+	.today {
+		color: var(--text-muted);
+		font-size: var(--text-caption);
+	}
 	.live {
 		display: flex;
 		flex-direction: column;
 		gap: 0.875rem;
+		margin-bottom: 1rem;
 		color: inherit;
 		text-decoration: none;
 	}

@@ -32,78 +32,62 @@ const OWNED = [
 
 type Kept = Record<string, { count: number; reason: string }>;
 
-const NO_FIELD_TOKENS =
-	'the library has no token equal to the field fill, error text, online, away or muted success colour, or the text colour on a custom accent';
-const OWN_SHAPE =
-	'library Button always draws its own height, radius, fill and press scale, and this control is drawn differently';
-const BARE_FIELD = 'library Input always draws a bordered field, and this one is drawn bare';
-const UNRENDERED = 'nothing renders this file, and library Button and Input would change its look';
-
 const KEPT_HEX: Kept = {
-	'ErrorPage.svelte': { count: 1, reason: 'the indigo glow has no library colour' },
-	'InvitationWelcome.svelte': { count: 2, reason: 'the GitHub tile has no library brand colour' },
 	'NewResourceModal.svelte': {
-		count: 8,
-		reason:
-			'brand marks have no library colour, and library hues lighten in dark where these do not'
+		count: 2,
+		reason: 'the two Docker brand blues, which the library has no mark colour for'
 	}
 };
 
-const KEPT_TOKENS: Kept = {
-	'DatabaseProvisioning.svelte': { count: 25, reason: NO_FIELD_TOKENS },
-	'ErrorPage.svelte': { count: 1, reason: NO_FIELD_TOKENS },
-	'InvitationWelcome.svelte': { count: 7, reason: NO_FIELD_TOKENS },
-	'OnboardingModal.svelte': { count: 6, reason: NO_FIELD_TOKENS }
-};
-
 const KEPT_RAW: Kept = {
-	[`${ROUTES}/+page.svelte`]: { count: 1, reason: BARE_FIELD },
-	'patterns/AlertStack.svelte': { count: 1, reason: OWN_SHAPE },
-	'patterns/CommandPalette.svelte': { count: 1, reason: BARE_FIELD },
-	'patterns/EntityCard.svelte': { count: 1, reason: OWN_SHAPE },
-	'patterns/FeatureHero.svelte': { count: 1, reason: `slide dot: ${OWN_SHAPE}` },
-	'patterns/IslandPill.svelte': { count: 1, reason: OWN_SHAPE },
-	'patterns/LiquidNewButton.svelte': { count: 2, reason: `liquid menu: ${OWN_SHAPE}` },
-	'patterns/LiveIsland.svelte': { count: 4, reason: `liquid island: ${OWN_SHAPE}` },
-	'patterns/Notifier.svelte': { count: 5, reason: `liquid island: ${OWN_SHAPE}` },
-	'patterns/ProjectGroup.svelte': { count: 2, reason: OWN_SHAPE },
-	'patterns/ProjectSpotlight.svelte': { count: 1, reason: `slide dot: ${OWN_SHAPE}` },
-	'patterns/Shelf.svelte': { count: 2, reason: OWN_SHAPE },
-	'patterns/Sidebar.svelte': {
-		count: 5,
-		reason: `organization and account rows and the fold button: ${OWN_SHAPE}`
+	'patterns/FeatureHero.svelte': {
+		count: 1,
+		reason: 'a slide dot, far smaller than any library Button, inside a tab list'
 	},
-	'patterns/SpotlightSearch.svelte': { count: 1, reason: BARE_FIELD },
-	'telemetry/TelemetryPrompt.svelte': { count: 1, reason: `text link: ${OWN_SHAPE}` },
-	'CliModal.svelte': { count: 1, reason: OWN_SHAPE },
-	'DatabaseProvisioning.svelte': { count: 3, reason: `panel header rows: ${OWN_SHAPE}` },
-	'DeploymentMetrics.svelte': { count: 14, reason: UNRENDERED },
-	'InvitationWelcome.svelte': { count: 5, reason: `steps and back links: ${OWN_SHAPE}` },
-	'MobileTopBar.svelte': { count: 2, reason: OWN_SHAPE },
-	'NewResourceModal.svelte': {
-		count: 5,
-		reason: `picker cards and a bare search field: ${OWN_SHAPE}`
+	'patterns/IslandPill.svelte': {
+		count: 1,
+		reason: 'the island itself is the control, and its shape and size follow the island'
 	},
-	'PodTerminal.svelte': { count: 1, reason: `terminal overlay: ${OWN_SHAPE}` },
-	'TerminalSettings.svelte': { count: 3, reason: OWN_SHAPE }
+	'patterns/LiquidNewButton.svelte': {
+		count: 2,
+		reason: 'the trigger and options are the liquid shape as it pours, measured on every frame'
+	},
+	'patterns/LiveIsland.svelte': {
+		count: 2,
+		reason: 'invisible hit areas sized and placed over the liquid island on every frame'
+	},
+	'patterns/Notifier.svelte': {
+		count: 2,
+		reason: 'the island faces, which the island moves and resizes on every frame'
+	},
+	'patterns/ProjectGroup.svelte': {
+		count: 1,
+		reason: 'the whole two line project heading opens the group, and Button holds one line'
+	},
+	'patterns/ProjectSpotlight.svelte': {
+		count: 1,
+		reason: 'a slide dot that stretches as slides advance, far smaller than any library Button'
+	}
 };
 
 const KEPT: Record<string, Kept> = {
 	hexColors: KEPT_HEX,
-	legacyTokens: KEPT_TOKENS,
+	legacyTokens: {},
 	legacyClasses: {},
 	statusTextFills: {},
 	rawControls: KEPT_RAW
 };
 
-const KEPT_WRAPPERS: Kept = {
-	Avatar: { count: 4, reason: 'library Avatar has no blob face for people without a picture' }
-};
-
-const KEPT_HOME_CSS = {
-	hexColors: 6,
-	legacyTokens: 7,
-	reason: `stat tile hues lighten in dark in the library, and ${NO_FIELD_TOKENS}`
+const BUILT_ON: Record<string, string[]> = {
+	[`${COMPONENTS}/patterns/Sidebar.svelte`]: ['Sidebar', 'NavItem'],
+	[`${COMPONENTS}/patterns/CommandPalette.svelte`]: ['CommandPalette'],
+	[`${COMPONENTS}/patterns/SpotlightSearch.svelte`]: ['CommandPalette'],
+	[`${COMPONENTS}/SidebarDeck.svelte`]: ['Avatar'],
+	[`${ROUTES}/[orgSlug=orgSlug]/+page.svelte`]: ['PageHeader', 'EmptyState'],
+	[`${COMPONENTS}/patterns/NeedsAttention.svelte`]: ['Card'],
+	[`${COMPONENTS}/patterns/RecentBuilds.svelte`]: ['Card'],
+	[`${COMPONENTS}/patterns/EntityCard.svelte`]: ['StatusDot', 'IconButton'],
+	[`${ROUTES}/+page.svelte`]: ['Card', 'Metric', 'EmptyState']
 };
 
 const scanned = scanPaths(OWNED);
@@ -122,12 +106,9 @@ for (const key of COUNT_KEYS) {
 	});
 }
 
-test('the home page styles have no hex or legacy tokens beyond the listed ones', () => {
+test('the home page styles have no hex or legacy tokens', () => {
 	const css = readFileSync(join(REPO_ROOT, HOME_CSS), 'utf8');
-	assert.deepEqual(
-		{ hexColors: countHex(css), legacyTokens: countLegacyTokens(css) },
-		{ hexColors: KEPT_HOME_CSS.hexColors, legacyTokens: KEPT_HOME_CSS.legacyTokens }
-	);
+	assert.deepEqual([countHex(css), countLegacyTokens(css)], [0, 0]);
 });
 
 test('the shell takes every component the library has from the library', () => {
@@ -155,15 +136,24 @@ test('the shell takes every component the library has from the library', () => {
 		}
 	}
 	assert.ok(exported.has('CommandPalette'));
-	assert.deepEqual(
-		local,
-		Object.fromEntries(Object.entries(KEPT_WRAPPERS).map(([name, { count }]) => [name, count]))
-	);
+	assert.deepEqual(local, {});
+});
+
+test('the sidebar, palette, page header and dashboard cards are built on the library', () => {
+	for (const [file, names] of Object.entries(BUILT_ON)) {
+		const source = readFileSync(join(REPO_ROOT, file), 'utf8');
+		const imported = [...source.matchAll(/import \{([^}]*)\} from '@orchardlabs\/ui'/g)].flatMap(
+			(match) => match[1].split(',').map((name) => name.trim())
+		);
+		for (const name of names) {
+			assert.ok(imported.includes(name), `${file} imports ${name}`);
+			assert.match(source, new RegExp(`<${name}[\\s>]`), `${file} renders ${name}`);
+		}
+	}
 });
 
 test('every listed exception says why it stays', () => {
-	assert.ok(KEPT_HOME_CSS.reason.length > 20);
-	for (const list of [...Object.values(KEPT), KEPT_WRAPPERS]) {
+	for (const list of Object.values(KEPT)) {
 		for (const [file, { reason }] of Object.entries(list)) assert.ok(reason.length > 20, file);
 	}
 });

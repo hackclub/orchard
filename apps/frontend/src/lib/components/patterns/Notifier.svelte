@@ -6,7 +6,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { ArrowUpRight, Check, CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import { Spinner } from '@orchardlabs/ui';
+	import { Button, IconButton, Spinner } from '@orchardlabs/ui';
 	import { activity, type ActivityPhase } from '$lib/stores/activity';
 	import { toasts, type Toast, type ToastColor } from '$lib/stores/toast';
 	import { SPRINGS, sampleSpring, tempo, type SpringSpec } from '$lib/design/springs';
@@ -1107,15 +1107,15 @@
 							<div class="toast-more" {@attach measureToast(id, 'more')}>
 								{#if t.description}<p class="toast-desc">{t.description}</p>{/if}
 								{#if t.action}
-									<button
-										type="button"
-										class="toast-action"
-										data-tone={t.color}
+									<Button
+										size="sm"
 										onclick={() => {
 											t.action?.onClick();
 											toasts.remove(id);
-										}}>{t.action.label}</button
+										}}
 									>
+										{t.action.label}
+									</Button>
 								{/if}
 							</div>
 						{/if}
@@ -1202,19 +1202,19 @@
 									{/if}
 									<span class="nf-acts">
 										{#if onOpen && l.source === 'activity'}
-											<button
-												type="button"
-												class="nf-act"
-												aria-label="Open {l.app}"
-												onclick={() => onOpen?.(l.id)}><ArrowUpRight size={14} /></button
-											>
+											<IconButton
+												icon={ArrowUpRight}
+												label="Open {l.app}"
+												size="sm"
+												onclick={() => onOpen?.(l.id)}
+											/>
 										{/if}
-										<button
-											type="button"
-											class="nf-act"
-											aria-label="Dismiss {l.app}"
-											onclick={() => dismissLive(l)}><X size={14} /></button
-										>
+										<IconButton
+											icon={X}
+											label="Dismiss {l.app}"
+											size="sm"
+											onclick={() => dismissLive(l)}
+										/>
 									</span>
 								</div>
 								{#if l.phases.length > 0 && total > 0}
@@ -1552,30 +1552,6 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-footnote);
 	}
-	.toast-action {
-		display: flex;
-		align-items: center;
-		height: 1.75rem;
-		padding: 0 0.625rem;
-		border: none;
-		border-radius: calc(0.5rem * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: color-mix(in oklab, var(--tone) 14%, transparent);
-		color: var(--tone-ink);
-		font: inherit;
-		font-variation-settings: 'ROND' var(--rond);
-		font-size: var(--text-caption);
-		font-weight: var(--weight-medium);
-		cursor: pointer;
-		transition: background-color var(--dur-fast) ease;
-	}
-	.toast-action:hover {
-		background: color-mix(in oklab, var(--tone) 24%, transparent);
-	}
-	.toast-action:focus-visible {
-		outline: none;
-		box-shadow: 0 0 0 3px var(--focus-ring);
-	}
 
 	.sheet {
 		width: var(--card-w);
@@ -1681,30 +1657,6 @@
 	.nf-live:hover :is(.nf-state, .nf-clock),
 	.nf-live:focus-within :is(.nf-state, .nf-clock) {
 		opacity: 0;
-	}
-	.nf-act {
-		display: grid;
-		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
-		padding: 0;
-		border: none;
-		border-radius: calc(0.375rem * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: transparent;
-		color: var(--text-muted);
-		cursor: pointer;
-		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
-	}
-	.nf-act:hover {
-		background: var(--nf-wash-strong);
-		color: var(--text-default);
-	}
-	.nf-act:focus-visible {
-		outline: none;
-		box-shadow: 0 0 0 3px var(--focus-ring);
 	}
 	.nf-bar {
 		display: flex;
