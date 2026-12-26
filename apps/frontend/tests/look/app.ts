@@ -1,0 +1,150 @@
+import { expect, type Page } from '@playwright/test';
+import type { Scheme, Storage } from './preferences';
+
+export const PORT = Number(process.env.LOOK_PORT ?? 3100);
+export const ORIGIN = 'http://look.localhost';
+const NOW = new Date(Date.UTC(2026, 11, 1, 12));
+const TALLEST = 6000;
+const STILL = 500;
+const LONGEST = 8000;
+const UPDATE = { version: '1.0.0', url: null, publishedAt: null, markdown: '# 1.0.0\n' };
+
+async function api(path: string, method = 'GET') {
+	const response = await fetch(`http://localhost:${PORT}/apiv1${path}`, {
+		method,
+		...(method === 'POST' ? { headers: { 'content-type': 'application/json' }, body: '{}' } : {})
+	});
+	if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}`);
+	return response;
+}
+
+export const signIn = () => api('/auth/password', 'POST');
+export const signOut = () => api('/auth/logout', 'POST');
+
+export async function deploymentPath(name: string): Promise<string> {
+	const body = await (await api('/deployments')).json();
+	const deployments: { id: string; name: string }[] = Array.isArray(body) ? body : body.items;
+	const found = deployments.find((deployment) => deployment.name === name);
+	if (!found) throw new Error(`the mock data has no deployment called ${name}`);
+	return `/ysws/deployments/${found.id}`;
+}
+
+export async function prepare(page: Page, scheme: Scheme, width: number) {
+	await page.setViewportSize({ width, height: 900 });
+	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+	await page.clock.setFixedTime(NOW);
+	await page.addInitScript(() => {
+		Math.random = () => 0.5;
+	});
+	await page.route(
+		(url) => url.origin !== ORIGIN,
+		(route) => route.abort()
+	);
+	await page.route('**/apiv1/updates/latest', (route) => route.fulfill({ json: UPDATE }));
+}
+
+async function quiet(page: Page) {
+	await page.evaluate(
+		({ still, longest }) =>
+			new Promise<void>((done) => {
+				let timer = setTimeout(finish, still);
+				const last = setTimeout(finish, longest);
+				const again = () => {
+					clearTimeout(timer);
+					timer = setTimeout(finish, still);
+				};
+				const changes = new MutationObserver(again);
+				const loads = new PerformanceObserver(again);
+				function finish() {
+					clearTimeout(timer);
+					clearTimeout(last);
+					changes.disconnect();
+					loads.disconnect();
+					done();
+				}
+				changes.observe(document, {
+					subtree: true,
+					childList: true,
+					attributes: true,
+					characterData: true
+				});
+				loads.observe({ entryTypes: ['resource'] });
+			}),
+		{ still: STILL, longest: LONGEST }
+	);
+	await page.evaluate(() => document.fonts.ready);
+}
+
+export async function visit(page: Page, path: string, storage: Storage = {}) {
+	await page.goto('/look-blank', { waitUntil: 'commit' });
+	await page.evaluate((entries) => {
+		localStorage.clear();
+		for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+	}, storage);
+	await page.goto(path, { waitUntil: 'load' });
+	await quiet(page);
+}
+
+export async function fitHeight(page: Page) {
+	const height = await page.evaluate(() => {
+		const scrolled = [...document.querySelectorAll('*')]
+			.filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY))
+			.map((el) => el.scrollHeight - el.clientHeight);
+		return innerHeight + Math.max(0, ...scrolled);
+	});
+	const width = page.viewportSize()!.width;
+	await page.setViewportSize({ width, height: Math.min(height, TALLEST) });
+	await page.mouse.move(0, 0);
+	await quiet(page);
+}
+
+export async function hideVersion(page: Page) {
+	await page.evaluate(() => {
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		while (walker.nextNode()) {
+			const text = walker.currentNode as Text;
+			if (/^\s*\d+\.\d+\.\d+(\+\S+)?\s*$/.test(text.data)) text.data = '0.0.0';
+		}
+	});
+}
+
+export type Look = Record<string, string>;
+
+export async function readLook(page: Page): Promise<Look> {
+	const read = () =>
+		page.evaluate(() => {
+			const root = document.documentElement;
+			const styles = getComputedStyle(root);
+			const body = getComputedStyle(document.body);
+			const names = [...root.computedStyleMap()].map(([name]) => name);
+			return {
+				...Object.fromEntries(
+					names
+						.filter((name) => name.startsWith('--'))
+						.sort()
+						.map((name) => [name, styles.getPropertyValue(name).trim()])
+				),
+				'html classes': [...root.classList].sort().join(' '),
+				'html font size': styles.fontSize,
+				'body font family': body.fontFamily,
+				'body font size': body.fontSize,
+				'body line height': body.lineHeight,
+				'body letter spacing': body.letterSpacing,
+				'body color': body.color,
+				'body background': body.backgroundColor
+			};
+		});
+	let last = await read();
+	await expect
+		.poll(
+			async () => {
+				const next = await read();
+				const settled = JSON.stringify(next) === JSON.stringify(last);
+				last = next;
+				return settled;
+			},
+			{ intervals: [150], timeout: 10_000 }
+		)
+		.toBe(true);
+	return last;
+}

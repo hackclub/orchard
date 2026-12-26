@@ -756,4 +756,8 @@ first paint and the store removes that style element once it owns the values.
 usage, legacy classes and status text tokens used as fills (`statusTextFills`) in `.svelte`
 files against `design-baseline.json`; fails only on increases. After paying down debt, tighten with `pnpm check:design --update`.
 
+`pnpm --filter frontend test:look` compares the app with a baseline recorded from main and fails when they differ: every custom property on `:root` for each theme, font and accessibility preference, and screenshots of the key screens at 1440 and 390px in light and dark. New properties are fine, and so is dropping one that no built code uses. It builds the app with the mock API, so it needs no backend. `LOOK_PORT` picks the port, and `PW_CHROMIUM_PATH` a Chromium that is already installed. `src/lib/theme/drift.test.ts` does the same for the theme generator in `pnpm --filter frontend test`.
+
+When main's look changes on purpose, merge main and record it again with `pnpm --filter frontend look:baseline`. It builds the newest main commit the branch contains in a temporary folder, or the commit you name, and refuses commits that are not on `origin/main`, so a branch can't approve its own drift.
+
 `pnpm --filter frontend check:types` fails only on type errors missing from `type-errors-baseline.json`; refresh the type baseline with `pnpm --filter frontend check:types --update`.
