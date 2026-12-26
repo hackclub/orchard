@@ -86,7 +86,8 @@
       land: focusField,
       from: away,
       enter: 'snap',
-      leave: 'settle'
+      leave: 'settle',
+      hold: () => ui.refined
     })}
   >
     <div class="panel">

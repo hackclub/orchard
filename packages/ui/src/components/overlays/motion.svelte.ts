@@ -239,6 +239,7 @@ export function layerMotion(opts: {
   from: () => Pose;
   enter: SpringName;
   leave: SpringName;
+  hold?: () => boolean;
 }) {
   return (el: HTMLElement) => {
     const from = untrack(opts.from);
@@ -259,6 +260,7 @@ export function layerMotion(opts: {
       afterwards(el, back, () => settle(el, back));
     });
     $effect(() => {
+      if (opts.hold && !opts.hold()) return;
       settings.holdBackground(true);
       return () => settings.holdBackground(false);
     });
