@@ -11,6 +11,7 @@ FROM base AS deps
 WORKDIR /app
 
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
+COPY patches ./patches
 COPY apps/frontend/package.json ./apps/frontend/
 COPY packages/ui/package.json ./packages/ui/
 # Cache the pnpm store across builds (massive speedup on dep changes).
