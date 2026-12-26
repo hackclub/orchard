@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { Duplex, Readable, Writable } from 'node:stream';
 
