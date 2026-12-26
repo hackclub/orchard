@@ -5,7 +5,13 @@ import { parse } from 'svelte/compiler';
 export type Vars = Record<string, string>;
 export type Styles = Record<string, { value: string; palettes: string[][] }>;
 export type Colours = { styles: Styles; markup: { name: string; palettes: string[] }[] };
-type Place = { start: number; end: number; classes: string[]; palettes: string[] };
+type Place = {
+	name?: string;
+	start: number;
+	end: number;
+	classes: string[];
+	palettes: string[];
+};
 
 const SRC = join(import.meta.dirname, '../../src');
 const HOME = 'routes/+page.svelte';
@@ -67,12 +73,12 @@ export function rulesOf(source: string, css: string) {
 		.toArray();
 }
 
-function places(source: string): Place[] {
+export function places(source: string): Place[] {
 	const found: Place[] = [];
 	const walk = (node: unknown, above: string[]) => {
 		if (Array.isArray(node)) return node.forEach((child) => walk(child, above));
 		if (!node || typeof node !== 'object') return;
-		const { attributes, start, end } = node as { [key: string]: unknown } & Place;
+		const { attributes, name, start, end } = node as { [key: string]: unknown } & Place;
 		let here = above;
 		if (Array.isArray(attributes)) {
 			const own = attributes
@@ -80,7 +86,7 @@ function places(source: string): Place[] {
 				.flatMap((attribute) => source.slice(attribute.start, attribute.end).match(/[\w-]+/g) ?? [])
 				.slice(1);
 			here = [...above, ...own.filter((name) => PALETTES.includes(name))];
-			found.push({ start, end, classes: own, palettes: here });
+			found.push({ name, start, end, classes: own, palettes: here });
 		}
 		for (const [key, child] of Object.entries(node)) if (key !== 'parent') walk(child, here);
 	};

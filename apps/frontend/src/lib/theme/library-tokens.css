@@ -1,5 +1,15 @@
 :root {
+	--library-bg-app: var(--bg-app);
+	--library-bg-raised: var(--bg-raised);
+	--library-bg-sunken: var(--bg-sunken);
 	--library-border-default: var(--border-default);
+	--library-color-primary-500: var(--color-primary-500);
+	--library-color-primary-600: var(--color-primary-600);
+	--library-status-error: var(--status-error);
+	--library-status-success: var(--status-success);
+	--library-status-warning: var(--status-warning);
+	--library-status-warning-bg: var(--status-warning-bg);
+	--library-text-default: var(--text-default);
 	--library-text-muted: var(--text-muted);
 }
 
@@ -22,6 +32,16 @@
 }
 
 .library-palette {
+	--bg-app: var(--library-bg-app);
+	--bg-raised: var(--library-bg-raised);
+	--bg-sunken: var(--library-bg-sunken);
 	--border-default: var(--library-border-default);
+	--color-primary-500: var(--library-color-primary-500);
+	--color-primary-600: var(--library-color-primary-600);
+	--status-error: var(--library-status-error);
+	--status-success: var(--library-status-success);
+	--status-warning: var(--library-status-warning);
+	--status-warning-bg: var(--library-status-warning-bg);
+	--text-default: var(--library-text-default);
 	--text-muted: var(--library-text-muted);
 }

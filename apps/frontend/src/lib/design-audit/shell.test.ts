@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { globSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import {
 	COUNT_KEYS,
 	REPO_ROOT,
@@ -11,7 +11,15 @@ import {
 	scanSource
 } from '../../../scripts/design-scan.mjs';
 import { inside, LOOKS, MAPPED, resolve, RULES, type Look } from './shell-colours';
-import { record, shellFiles, sourcesOf, type Colours } from '../../../tests/look/shell-colours';
+import {
+	places,
+	record,
+	rulesOf,
+	shellFiles,
+	sourcesOf,
+	VAR,
+	type Colours
+} from '../../../tests/look/shell-colours';
 
 const ROUTES = 'apps/frontend/src/routes';
 const COMPONENTS = 'apps/frontend/src/lib/components';
@@ -284,6 +292,31 @@ function differences(look: Look) {
 	});
 }
 
+const LIBRARY_PARTS = Object.fromEntries(
+	globSync('packages/ui/src/components/**/*.svelte', { cwd: REPO_ROOT }).map((file) => [
+		basename(file, '.svelte'),
+		readFileSync(join(REPO_ROOT, file), 'utf8')
+	])
+);
+
+const libraryParts = shellFiles().flatMap((file) => {
+	const [source] = sourcesOf(file);
+	return places(source).flatMap(({ name = '', start, end, palettes }) => {
+		if (!LIBRARY_PARTS[name] || !palettes.length) return [];
+		const markup = source.slice(start, end);
+		const variant = name === 'Button' && markup.match(/variant="(\w+)"/)?.[1];
+		const drawn = rulesOf(LIBRARY_PARTS[name], '')
+			.filter(
+				({ selector }) =>
+					!variant || !selector.includes('.button--') || selector.includes(`.button--${variant}`)
+			)
+			.flatMap(({ value }) => [...value.matchAll(VAR)].map(([, token]) => token));
+		const tokens = MAPPED.filter((token) => drawn.includes(token));
+		const line = source.slice(0, start).split('\n').length;
+		return [{ where: `${file}:${line} ${name}`, tokens, palettes }];
+	});
+});
+
 test('every colour the shell uses has a counterpart on main', () => {
 	assert.deepEqual(
 		compared.flatMap(({ missing }) => missing),
@@ -297,6 +330,19 @@ for (const look of LOOKS) {
 		assert.deepEqual(differences(look), []);
 	});
 }
+
+test('library parts inside a swapped screen keep the library colours they have on main', () => {
+	assert.ok(libraryParts.length > 20);
+	const changed = LOOKS.flatMap((look) =>
+		libraryParts.flatMap(({ where, tokens, palettes }) => {
+			const here = inside(palettes, look.now);
+			return tokens
+				.filter((token) => here[token] !== look.main[token])
+				.map((token) => `${where} ${token}`);
+		})
+	);
+	assert.deepEqual([...new Set(changed)], []);
+});
 
 test('nothing but the theme and the shared palettes sets a swapped library token', () => {
 	const homes = new Set([
