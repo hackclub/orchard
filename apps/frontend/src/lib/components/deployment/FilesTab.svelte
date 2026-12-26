@@ -23,18 +23,20 @@
 	} from 'lucide-svelte';
 	import type { Pod } from '$lib/types/deployment';
 	import { getNewestPod, podLabel } from './deployment-helpers';
-	import Alert from '$lib/components/ui/Alert.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import EmptyState from '$lib/components/ui/EmptyState.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
+	import {
+		Alert,
+		Button,
+		Card,
+		EmptyState,
+		Input,
+		Menu,
+		MenuItem,
+		SelectTrigger,
+		Sheet,
+		Skeleton,
+		Tooltip
+	} from '@orchardlabs/ui';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import SelectTrigger from '$lib/components/ui/SelectTrigger.svelte';
-	import Sheet from '$lib/components/ui/Sheet.svelte';
-	import Skeleton from '$lib/components/ui/Skeleton.svelte';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 	import { toasts } from '$lib/stores/toast';
@@ -604,16 +606,16 @@
 {#if guides}<GoldenReticle golden={false} lines={guideLines} />{/if}
 
 {#if runningPods.length === 0}
-	<SectionCard>
+	<Card size="md">
 		<EmptyState
 			title="No running pods"
 			description="Files are read from a running pod. Start the app to browse them."
 		>
 			<Button size="sm" href="?tab=overview">Open overview</Button>
 		</EmptyState>
-	</SectionCard>
+	</Card>
 {:else if noShell}
-	<SectionCard>
+	<Card size="md">
 		<EmptyState
 			title="This image has no shell"
 			description="Orchard reads files through a shell inside the container, so this app's files can't be browsed. The terminal won't open either."
@@ -621,7 +623,7 @@
 			{#snippet icon()}<TerminalSquare size={20} />{/snippet}
 			<Button size="sm" icon={ScrollText} href="?tab=observe&view=logs">View logs</Button>
 		</EmptyState>
-	</SectionCard>
+	</Card>
 {:else}
 	<div class="files" bind:clientWidth={width} bind:this={root}>
 		<div class="toolbar" class:toolbar--compact={compact} data-guide="toolbar">

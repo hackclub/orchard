@@ -1,4 +1,4 @@
-import { statusMeta, type StatusMeta } from '$lib/components/ui/status';
+import { type StatusMeta, statusMeta } from '@orchardlabs/ui/components/content/status';
 
 export type VerdictLine = {
 	dimension: 'p95' | 'errors' | 'restarts' | 'memory';

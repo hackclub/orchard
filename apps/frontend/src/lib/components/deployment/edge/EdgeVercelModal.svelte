@@ -1,13 +1,6 @@
 <script lang="ts">
-	import {
-		Alert,
-		Button,
-		DnsRecord,
-		EdgeProviderMark,
-		Modal,
-		ModalIntro,
-		Stack
-	} from '$lib/components/ui';
+	import { Alert, Button, Dialog } from '@orchardlabs/ui';
+	import { DnsRecord, EdgeProviderMark, ModalIntro, Stack } from '$lib/components/ui';
 	import type { EdgeDomain } from './edge-api';
 	import { vercelNeedsDns } from './edge-health';
 
@@ -32,7 +25,7 @@
 
 {#snippet mark()}<EdgeProviderMark provider="vercel" size={20} />{/snippet}
 
-<Modal bind:open size={dns ? 'lg' : 'sm'} closable={false} dismissable labelledby="{uid}-title">
+<Dialog bind:open size={dns ? 'lg' : 'sm'} closable={false} dismissable labelledby="{uid}-title">
 	<Stack gap="lg">
 		<ModalIntro
 			id="{uid}-title"
@@ -52,4 +45,4 @@
 	{#snippet footer()}
 		<Button variant="primary" onclick={() => (open = false)}>Done</Button>
 	{/snippet}
-</Modal>
+</Dialog>

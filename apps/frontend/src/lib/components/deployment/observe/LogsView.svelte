@@ -3,9 +3,8 @@
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { SquareTerminal } from 'lucide-svelte';
-	import { Button, LogViewer } from '$lib/components/ui';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
+	import { Button, StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { LogViewer } from '$lib/components/ui';
 	import type { LogFilters } from '$lib/utils/log-lines';
 	import { queryFrom, type LogsState } from './logs.svelte';
 	import { filtersFromUrl, writeFilters } from './permalink';

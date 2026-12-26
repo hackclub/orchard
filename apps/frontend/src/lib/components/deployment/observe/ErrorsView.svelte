@@ -11,22 +11,20 @@
 		TriangleAlert
 	} from 'lucide-svelte';
 	import {
-		Avatar,
 		Badge,
 		Button,
 		EmptyState,
-		List,
-		ListRow,
 		Menu,
 		MenuItem,
 		MenuLabel,
 		MenuSeparator,
+		Skeleton,
 		Table
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { Avatar, List, ListRow } from '$lib/components/ui';
 	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 	import type { Mood } from '$lib/avatar';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { springCollapse, springRotate } from '$lib/utils/motion.svelte';
@@ -267,6 +265,7 @@
 							<MetaList items={facts(g)} />
 							{#if g.deploys?.length}
 								<Table
+									columnMin="0"
 									label="Deploys affected"
 									dense
 									inset={false}

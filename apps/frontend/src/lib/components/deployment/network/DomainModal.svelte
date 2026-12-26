@@ -5,17 +5,14 @@
 		Alert,
 		Badge,
 		Button,
-		Disclosure,
+		Dialog,
 		Dropdown,
 		Field,
-		FieldGrid,
 		Input,
-		Modal,
-		ModalIntro,
 		SegmentedControl,
-		Swap,
 		ToggleRow
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { Disclosure, FieldGrid, ModalIntro, Swap } from '$lib/components/ui';
 	import DnsSetup from './DnsSetup.svelte';
 	import { REDIRECT_STATUS_OPTIONS, type DnsCheck } from './network';
 
@@ -187,7 +184,7 @@
 	}
 </script>
 
-<Modal bind:open size="md" closable={false} dismissable labelledby="{uid}-title" onclose={onReset}>
+<Dialog bind:open size="md" closable={false} dismissable labelledby="{uid}-title" onclose={onReset}>
 	<Swap key={step}>
 		{#if step === 'dns'}
 			<div class="form">
@@ -321,7 +318,7 @@
 			>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.form {

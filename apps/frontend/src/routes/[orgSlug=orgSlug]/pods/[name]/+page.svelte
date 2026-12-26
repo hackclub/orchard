@@ -4,17 +4,18 @@
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
 	import { Loader2, RefreshCw, MoreVertical, Trash2, Terminal } from 'lucide-svelte';
 	import {
+		Alert,
 		Button,
 		Dropdown,
-		Alert,
 		Menu,
 		MenuItem,
-		StatusDot,
 		PageHeader,
-		LogViewer,
+		StatusBadge,
+		StatusDot,
 		podStatus,
 		statusMeta
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { LogViewer } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import { PodLogSource } from '$lib/utils/log-sources.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
@@ -190,8 +191,10 @@
 			back={{ label: 'Back', onclick: () => window.history.back() }}
 			title={pod.metadata.name}
 			mono
-			status={podStatus(pod.status.phase)}
+			collapse={false}
+			class="mb-6"
 		>
+			{#snippet badge()}<StatusBadge meta={podStatus(pod?.status.phase)} />{/snippet}
 			{#snippet meta()}
 				<span>{pod.metadata.namespace}</span>
 				{#if pod.status.startTime}

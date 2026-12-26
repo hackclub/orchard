@@ -3,13 +3,13 @@
 	import {
 		Alert,
 		Button,
+		Dialog,
 		Dropdown,
+		type DropdownOption,
 		Field,
-		Modal,
-		Spinner,
-		Stack,
-		type DropdownOption
-	} from '$lib/components/ui';
+		Spinner
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores/api';
 
 	interface DeploymentChoice {
@@ -162,7 +162,7 @@
 	});
 </script>
 
-<Modal bind:open size="md" title="Move domain">
+<Dialog bind:open size="md" title="Move domain">
 	<Stack gap="md">
 		{#if ingress}
 			<p class="text-callout text-muted">
@@ -234,7 +234,7 @@
 			Move domain
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <style>
 	.dm-loading {

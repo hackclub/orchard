@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { instanceFeatures, isSuperAdmin } from '$lib/stores';
-	import { SectionCard, SegmentedControl, ToggleRow } from '$lib/components/ui';
+	import { Card, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 
@@ -54,7 +54,7 @@
 	}
 </script>
 
-<SectionCard title="Builder">
+<Card size="md" title="Builder">
 	<SettingsList>
 		<ToggleRow
 			label="Build from repository root"
@@ -92,4 +92,4 @@
 			</SettingRow>
 		{/if}
 	</SettingsList>
-</SectionCard>
+</Card>

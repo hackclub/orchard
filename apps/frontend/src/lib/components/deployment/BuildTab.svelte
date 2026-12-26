@@ -1,13 +1,6 @@
 <script lang="ts">
-	import {
-		SectionCard,
-		Input,
-		Button,
-		Badge,
-		SegmentedControl,
-		FormActions,
-		Swap
-	} from '$lib/components/ui';
+	import { Badge, Button, Card, Input, SegmentedControl } from '@orchardlabs/ui';
+	import { FormActions, Swap } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import { frameworkLabel } from './deployment-helpers';
@@ -102,7 +95,7 @@
 	}
 </script>
 
-<SectionCard title="Build">
+<Card size="md" title="Build">
 	<div class="bt-body">
 		<SettingsList>
 			<SettingRow label="Method">
@@ -221,7 +214,7 @@
 			<Button variant="primary" onclick={save} loading={saving} disabled={!dirty}>Save</Button>
 		</FormActions>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.bt-body {

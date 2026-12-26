@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Button, FormActions, Input, SectionCard, SegmentedControl } from '$lib/components/ui';
+	import { Button, Card, Input, SegmentedControl } from '@orchardlabs/ui';
+	import { FormActions } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import { isMutableTag } from './deployment-helpers';
@@ -51,7 +52,7 @@
 	});
 </script>
 
-<SectionCard title="Source">
+<Card size="md" title="Source">
 	<div class="is-body">
 		<SettingsList>
 			<SettingRow label="Image" for="{uid}-image" wide>
@@ -75,9 +76,9 @@
 			>
 		</FormActions>
 	</div>
-</SectionCard>
+</Card>
 
-<SectionCard title="Pulling">
+<Card size="md" title="Pulling">
 	<SettingsList>
 		<SettingRow label="Pull policy" hint={policyHint}>
 			<SegmentedControl
@@ -100,7 +101,7 @@
 			image={imageInput || deployment?.image || ''}
 		/>
 	</SettingsList>
-</SectionCard>
+</Card>
 
 <style>
 	.is-body {

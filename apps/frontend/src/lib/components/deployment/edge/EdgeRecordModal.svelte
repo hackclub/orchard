@@ -1,12 +1,6 @@
 <script lang="ts">
-	import {
-		Button,
-		DnsRecord,
-		EdgeProviderMark,
-		Modal,
-		ModalIntro,
-		Stack
-	} from '$lib/components/ui';
+	import { Button, Dialog } from '@orchardlabs/ui';
+	import { DnsRecord, EdgeProviderMark, ModalIntro, Stack } from '$lib/components/ui';
 	import type { EdgeDomain } from './edge-api';
 
 	let {
@@ -38,7 +32,7 @@
 		size={mode === 'cloudflare' ? 22 : 20}
 	/>{/snippet}
 
-<Modal
+<Dialog
 	bind:open
 	size={typeof hint?.proxied === 'boolean' ? 'xl' : 'lg'}
 	closable={false}
@@ -63,4 +57,4 @@
 	{#snippet footer()}
 		<Button variant="primary" onclick={() => (open = false)}>Done</Button>
 	{/snippet}
-</Modal>
+</Dialog>

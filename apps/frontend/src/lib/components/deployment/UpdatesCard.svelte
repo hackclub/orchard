@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { SectionCard, SegmentedControl, Stepper } from '$lib/components/ui';
+	import { Card, SegmentedControl } from '@orchardlabs/ui';
+	import { Stepper } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 
@@ -77,7 +78,7 @@
 	});
 </script>
 
-<SectionCard title="Updates">
+<Card size="md" title="Updates">
 	<SettingsList>
 		<SettingRow label="Strategy" hint={strategyHint}>
 			<SegmentedControl
@@ -98,4 +99,4 @@
 			/>
 		</SettingRow>
 	</SettingsList>
-</SectionCard>
+</Card>

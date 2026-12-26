@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { FileText, Pause, Play, RefreshCw } from 'lucide-svelte';
-	import { EdgeProviderMark, MenuItem, MenuLabel, MenuSeparator } from '$lib/components/ui';
+	import { MenuItem, MenuLabel, MenuSeparator } from '@orchardlabs/ui';
+	import { EdgeProviderMark } from '$lib/components/ui';
 	import type { EdgeDomain } from './edge-api';
 	import { lockChoices } from './edge-health';
 	import type { EdgeNetwork } from './edge-network.svelte';

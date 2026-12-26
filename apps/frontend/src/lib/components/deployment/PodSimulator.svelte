@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { FlaskConical } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Button, PopoverPanel, Select } from '$lib/components/ui';
+	import { Button, Popover, Select } from '@orchardlabs/ui';
 
 	let {
 		deploymentId,
@@ -74,7 +74,7 @@
 	);
 </script>
 
-<PopoverPanel placement="top-end" class="sim">
+<Popover placement="top-end" class="sim">
 	{#snippet trigger(attrs)}
 		<Button
 			{...attrs}
@@ -137,7 +137,7 @@
 			<Button variant="ghost" size="sm" onclick={() => apply('healthy')}>Reset pods</Button>
 		</div>
 	{/snippet}
-</PopoverPanel>
+</Popover>
 
 <style>
 	:global(.sim) {

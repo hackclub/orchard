@@ -4,20 +4,20 @@
 	import { apiFetch } from '$lib/stores';
 	import {
 		Button,
+		Dialog,
 		Dropdown,
 		EmptyState,
 		Input,
-		LogViewer,
-		Modal,
 		SegmentedControl,
+		Skeleton,
 		StatusBadge,
-		Table
-	} from '$lib/components/ui';
+		Table,
+		type TableColumn,
+		httpStatus
+	} from '@orchardlabs/ui';
+	import { LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import { formatMemoryBytes } from '$lib/quantity';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
-	import Skeleton from '$lib/components/ui/Skeleton.svelte';
-	import { httpStatus } from '$lib/components/ui/status';
 	import { entryLine, type LogEntry } from './logs.svelte';
 
 	type RequestRow = {
@@ -312,6 +312,7 @@
 	</EmptyState>
 {:else}
 	<Table
+		columnMin="0"
 		label="Requests"
 		dense
 		columns={COLUMNS}
@@ -323,7 +324,7 @@
 	/>
 {/if}
 
-<Modal
+<Dialog
 	bind:open={contextOpen}
 	title={picked ? `${picked.method} ${picked.path}` : 'Request'}
 	size="lg"
@@ -352,7 +353,7 @@
 			{/snippet}
 		</LogViewer>
 	</div>
-</Modal>
+</Dialog>
 
 <style>
 	.mono {

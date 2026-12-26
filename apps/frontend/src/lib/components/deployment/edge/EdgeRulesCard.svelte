@@ -1,18 +1,7 @@
 <script lang="ts">
 	import { Plus, X } from 'lucide-svelte';
-	import {
-		Badge,
-		Button,
-		Divider,
-		List,
-		ListRow,
-		RadioGroup,
-		SectionTitle,
-		Stack,
-		StatusBadge,
-		Tooltip,
-		edgeRulesStatus
-	} from '$lib/components/ui';
+	import { Badge, Button, Radio, StatusBadge, Tooltip, edgeRulesStatus } from '@orchardlabs/ui';
+	import { Divider, List, ListRow, SectionTitle, Stack } from '$lib/components/ui';
 	import Widget from '$lib/components/ui/Widget.svelte';
 	import EdgeAddRuleModal from './EdgeAddRuleModal.svelte';
 	import type { DeploymentEdge, EdgePresets } from './edge-api';
@@ -84,7 +73,7 @@
 	<Stack gap="lg">
 		<Stack gap="sm">
 			<SectionTitle title="Protection" actions={level ? undefined : custom} />
-			<RadioGroup
+			<Radio
 				label="Protection level"
 				variant="cards"
 				columns={4}

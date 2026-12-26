@@ -16,11 +16,18 @@
 	import { motionStagger, springCollapse } from '$lib/utils/motion.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { ingressUrl } from '$lib/ingress-url';
-	import { Badge, StatusBadge, Button, Menu, MenuItem, MenuSeparator } from '$lib/components/ui';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
-	import type { StatusMeta } from '$lib/components/ui';
-	import type { DotStep } from '$lib/components/ui/StatusDot.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
+	import {
+		Badge,
+		Button,
+		type DotStep,
+		Menu,
+		MenuItem,
+		MenuSeparator,
+		StatusBadge,
+		type StatusMeta,
+		Tooltip,
+		statusMeta
+	} from '@orchardlabs/ui';
 	import { headerVerdict } from './verdict';
 	import { releaseLink } from './observe/permalink';
 	import { page } from '$app/stores';

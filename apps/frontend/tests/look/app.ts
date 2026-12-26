@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Request } from '@playwright/test';
 import type { Scheme, Storage } from './preferences';
 
 export const PORT =
@@ -8,6 +8,8 @@ const NOW = new Date(Date.UTC(2026, 11, 1, 12));
 const TALLEST = 6000;
 const STILL = 500;
 const LONGEST = 8000;
+const BLANK = '/look-blank';
+const waiting = new WeakMap<Page, Set<Request>>();
 const UPDATE = { version: '1.0.0', url: null, publishedAt: null, markdown: '# 1.0.0\n' };
 
 async function api(path: string, method = 'GET') {
@@ -41,7 +43,27 @@ export async function prepare(page: Page, scheme: Scheme, width: number) {
 		(url) => url.origin !== ORIGIN,
 		(route) => route.abort()
 	);
+	await page.route(`**${BLANK}`, (route) =>
+		route.fulfill({ contentType: 'text/html', body: '<!doctype html>' })
+	);
 	await page.route('**/apiv1/updates/latest', (route) => route.fulfill({ json: UPDATE }));
+	if (waiting.has(page)) return;
+	const unanswered = new Set<Request>();
+	waiting.set(page, unanswered);
+	page.on('framenavigated', (frame) => {
+		if (frame === page.mainFrame()) unanswered.clear();
+	});
+	page.on('request', (request) => {
+		if (['fetch', 'xhr'].includes(request.resourceType())) unanswered.add(request);
+	});
+	page.on('response', (response) => unanswered.delete(response.request()));
+	page.on('requestfailed', (request) => unanswered.delete(request));
+}
+
+async function answered(page: Page) {
+	const deadline = Date.now() + LONGEST;
+	await quiet(page);
+	while (waiting.get(page)?.size && Date.now() < deadline) await quiet(page);
 }
 
 async function quiet(page: Page) {
@@ -77,13 +99,13 @@ async function quiet(page: Page) {
 }
 
 export async function visit(page: Page, path: string, storage: Storage = {}) {
-	await page.goto('/look-blank', { waitUntil: 'commit' });
+	await page.goto(BLANK, { waitUntil: 'commit' });
 	await page.evaluate((entries) => {
 		localStorage.clear();
 		for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
 	}, storage);
 	await page.goto(path, { waitUntil: 'load' });
-	await quiet(page);
+	await answered(page);
 }
 
 export async function fitHeight(page: Page) {

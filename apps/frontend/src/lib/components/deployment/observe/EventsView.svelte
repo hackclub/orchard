@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { CircleCheck, Info, OctagonX, TriangleAlert } from 'lucide-svelte';
-	import { Button, EmptyState, List, ListRow, LogViewer, ToneTile } from '$lib/components/ui';
+	import { Button, EmptyState, Skeleton, type StatusKind } from '@orchardlabs/ui';
+	import { List, ListRow, LogViewer, ToneTile } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { explainExitCode, humanizeWarning, podLabel } from '$lib/utils/format';
 	import { ansiLogLines } from '$lib/utils/log-sources.svelte';
 	import { springCollapse } from '$lib/utils/motion.svelte';
-	import type { StatusKind } from '$lib/components/ui/status';
 	import type { EventsState, TimelineItem } from './events.svelte';
 
 	let {

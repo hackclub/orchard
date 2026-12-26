@@ -1,13 +1,6 @@
 <script lang="ts">
-	import {
-		Alert,
-		Button,
-		CodeBlock,
-		EdgeProviderMark,
-		Modal,
-		ModalIntro,
-		Stack
-	} from '$lib/components/ui';
+	import { Alert, Button, Dialog } from '@orchardlabs/ui';
+	import { CodeBlock, EdgeProviderMark, ModalIntro, Stack } from '$lib/components/ui';
 	import type { EdgeDomain } from './edge-api';
 
 	let {
@@ -31,7 +24,7 @@
 
 {#snippet mark()}<EdgeProviderMark provider="cloudflare" size={22} />{/snippet}
 
-<Modal bind:open size="md" closable={false} dismissable={!saving} labelledby="{uid}-title">
+<Dialog bind:open size="md" closable={false} dismissable={!saving} labelledby="{uid}-title">
 	<Stack gap="lg">
 		<ModalIntro
 			id="{uid}-title"
@@ -57,4 +50,4 @@
 			<Button variant="primary" loading={saving} onclick={onConfirm}>Use Cloudflare</Button>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>

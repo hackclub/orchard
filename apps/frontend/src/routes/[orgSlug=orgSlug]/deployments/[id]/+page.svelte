@@ -26,13 +26,15 @@
 		sanitizeLogs
 	} from '$lib/components/deployment/deployment-helpers';
 	import {
+		Checkbox,
+		Dialog,
 		Field,
-		ImageField,
-		Modal,
 		Skeleton,
+		Tabs as PageTabs,
 		resourceStatus,
 		statusMeta
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { ImageField } from '$lib/components/ui';
 	import {
 		apiFetch,
 		toasts,
@@ -63,7 +65,6 @@
 		RotateCw
 	} from 'lucide-svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
-	import PageTabs from '$lib/components/ui/PageTabs.svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import { Clock } from '@jis3r/icons';
 	import { scale, fade, slide } from '$lib/utils/transitions';
@@ -86,7 +87,6 @@
 	import GraftCards from '$lib/grafts/GraftCards.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 	import { anomalyFeed } from '$lib/components/anomalies/anomaly-feed.svelte';
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
@@ -3047,7 +3047,7 @@
 	{/if}
 
 	{#if error}
-		<div class="alert alert-error mb-6">{error}</div>
+		<div class="dep-error mb-6">{error}</div>
 	{/if}
 
 	{#if loading}
@@ -3111,7 +3111,7 @@
 				</div>
 			{/if}
 
-			<Modal bind:open={appPictureOpen} title="App picture" size="sm">
+			<Dialog bind:open={appPictureOpen} title="App picture" size="sm">
 				<Field label="Picture" for="app-picture-input">
 					<ImageField
 						id="app-picture-input"
@@ -3122,7 +3122,7 @@
 						removable={false}
 					/>
 				</Field>
-			</Modal>
+			</Dialog>
 			<DeploymentHeader
 				{deployment}
 				{headerCollapsed}
@@ -3174,6 +3174,8 @@
 
 			<div class="dep-tabs-bar">
 				<PageTabs
+					variant="pill"
+					class="capsule"
 					label="App sections"
 					tabs={visibleTabs.map((t) => ({ id: t.id, label: t.label, icon: t.icon ?? Puzzle }))}
 					value={tabs.value}
@@ -3606,7 +3608,7 @@
 	</ConfirmModal>
 {/if}
 
-<Modal bind:open={() => !!logModalId, (v) => !v && closeLogModal()} title="Build logs" size="xl">
+<Dialog bind:open={() => !!logModalId, (v) => !v && closeLogModal()} title="Build logs" size="xl">
 	<div class="build-log-body">
 		<BuildLog
 			parsed={logModalParsed}
@@ -3616,7 +3618,7 @@
 			filename="{deployment?.name ?? 'app'}-build"
 		/>
 	</div>
-</Modal>
+</Dialog>
 
 <style>
 	.limits-hint {

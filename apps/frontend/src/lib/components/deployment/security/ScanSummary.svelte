@@ -1,13 +1,10 @@
 <script lang="ts">
 	import { Box, Fingerprint, GitCommit, ScanLine, Tag } from 'lucide-svelte';
-	import { Button, Skeleton } from '$lib/components/ui';
+	import { Button, Progress, Skeleton, StatusDot, scanStatus, statusMeta } from '@orchardlabs/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import Progress from '$lib/components/ui/Progress.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Widget from '$lib/components/ui/Widget.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
 	import SeverityBar from '$lib/components/ui/SeverityBar.svelte';
-	import { scanStatus, statusMeta } from '$lib/components/ui/status';
 	import type { DeploymentSecurity } from './security-api';
 
 	let {

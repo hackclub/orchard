@@ -1,15 +1,7 @@
 <script lang="ts">
 	import { HardDrive, Plus } from 'lucide-svelte';
-	import {
-		Button,
-		EmptyState,
-		FormActions,
-		Input,
-		RowList,
-		SectionCard,
-		Swap,
-		Switch
-	} from '$lib/components/ui';
+	import { Button, Card, EmptyState, Input, Switch } from '@orchardlabs/ui';
+	import { FormActions, RowList, Swap } from '$lib/components/ui';
 
 	import type { VolumeObservation } from '$lib/types/deployment';
 
@@ -125,7 +117,7 @@
 	}
 </script>
 
-<SectionCard title="Volumes">
+<Card size="md" title="Volumes">
 	<div class="vt-body" oninput={() => (isEditing = true)}>
 		<Swap key={volumes.length === 0}>
 			{#if volumes.length === 0}
@@ -180,7 +172,7 @@
 			</FormActions>
 		{/if}
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.vt-body {

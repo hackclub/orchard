@@ -10,7 +10,7 @@
 		transition
 	} from '$lib/utils/motion.svelte';
 	import { motionPopover } from '$lib/utils/motion.svelte';
-	import { Button, Modal } from '$lib/components/ui';
+	import { Button, Dialog } from '@orchardlabs/ui';
 	import DeploymentProgress from '$lib/components/DeploymentProgress.svelte';
 	import BuildQueue from './BuildQueue.svelte';
 
@@ -183,7 +183,7 @@
 	}
 </script>
 
-<Modal
+<Dialog
 	bind:open={showBuildModal}
 	title={deployment?.name ?? 'Build'}
 	size="xl"
@@ -219,7 +219,7 @@
 			</Button>
 		{/if}
 	{/snippet}
-</Modal>
+</Dialog>
 
 <!-- Floating Build widget: current build + queued-behind, draggable + collapsible -->
 <div
@@ -360,8 +360,8 @@
 	}
 
 	.build-widget-btn:hover {
-		background-color: color-mix(in srgb, var(--center-channel-color) 8%, transparent);
-		color: var(--center-channel-color);
+		background-color: color-mix(in srgb, var(--text-default) 8%, transparent);
+		color: var(--text-default);
 	}
 
 	.build-widget--dragging {

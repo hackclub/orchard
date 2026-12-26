@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { ActionRow, Button, SectionCard, SettingsRail } from '$lib/components/ui';
+	import { Button, Card } from '@orchardlabs/ui';
+	import { ActionRow, SettingsRail } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import { ResourceNotifications, AlertRules } from '$lib/components/notifications';
 	import { earlyAccessFlag } from '$lib/stores';
@@ -310,7 +311,7 @@
 				<ResourceNotifications {organizationId} scopeType="deployment" scopeId={deployment.id} />
 			{/if}
 		{:else if activeSection === 'danger'}
-			<SectionCard title="Danger zone" tone="danger">
+			<Card size="md" title="Danger zone" tone="danger">
 				<SettingsList>
 					{#if onMove}
 						<ActionRow
@@ -326,7 +327,7 @@
 						</Button>
 					</ActionRow>
 				</SettingsList>
-			</SectionCard>
+			</Card>
 		{/if}
 	</div>
 </div>

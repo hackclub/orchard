@@ -2,17 +2,9 @@
 	import { Boxes, Maximize2, Minimize2, Pause, Play, SquareTerminal } from 'lucide-svelte';
 	import { untrack } from 'svelte';
 	import { page } from '$app/stores';
-	import {
-		Button,
-		Menu,
-		MenuItem,
-		LogViewer,
-		SelectTrigger,
-		SessionTabs
-	} from '$lib/components/ui';
+	import { Button, Menu, MenuItem, SelectTrigger, StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { LogViewer, SessionTabs } from '$lib/components/ui';
 	import UsageCard from './UsageCard.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
 	import ErrorsCard from './ErrorsCard.svelte';
 	import PodsList from './PodsList.svelte';
 	import { UsageHistory } from './usage-history.svelte';
