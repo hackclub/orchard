@@ -8,6 +8,7 @@
     "dev": "pnpm --parallel --stream --filter frontend --filter server --filter gateway dev",
     "dev:server": "pnpm --filter server dev",
     "dev:mock": "pnpm --filter frontend dev:mock",
+    "dev:grafts": "pnpm --filter frontend dev:grafts",
     "dev:gateway": "pnpm --filter gateway dev",
     "build": "pnpm --parallel run build",
     "build:server": "pnpm --filter server build",
