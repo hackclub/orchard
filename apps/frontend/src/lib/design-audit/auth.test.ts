@@ -101,5 +101,5 @@ test('the auth screens take every component the library has from the library', (
 		}
 	}
 	assert.ok(exported.has('Button'));
-	assert.deepEqual(local, ['setup/SetupStorageStep.svelte Dropdown']);
+	assert.deepEqual(local, []);
 });

@@ -56,6 +56,7 @@ export function isNarrow(page: Page) {
 declare global {
   interface Window {
     e2eFocus?: { read: () => Record<string, string>; stop: () => void };
+    e2eOutside?: (el: Element) => string;
   }
 }
 
@@ -173,7 +174,21 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
         }
         found.push(el);
       }
+      const outside = (el: Element) => {
+        const beside = [...(el.parentElement?.children ?? [])].filter((other) => other !== el);
+        const drawn = beside.flatMap((other) => [other, ...other.querySelectorAll('*')]);
+        const row = el.closest('tr, [role=row]');
+        return [
+          ...drawn.map((other) => {
+            const style = getComputedStyle(other);
+            return `${style.boxShadow} ${style.outlineStyle} ${style.outlineWidth}`;
+          }),
+          row ? getComputedStyle(row, '::after').opacity : ''
+        ].join('|');
+      };
+      window.e2eOutside = outside;
       found.forEach((el, i) => {
+        el.setAttribute('data-e2e-outside', outside(el));
         el.setAttribute('data-e2e-focus', String(i));
         el.setAttribute('data-e2e-shadow', getComputedStyle(el).boxShadow);
       });
@@ -194,6 +209,9 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
       const el = document.activeElement;
       const tag = el?.getAttribute('data-e2e-focus');
       if (!el || tag === null || tag === undefined || tag in seen) return;
+      const around = el.closest('tr, [role=row]') ?? el.parentElement ?? el;
+      for (const animation of around.getAnimations({ subtree: true }))
+        if (animation instanceof CSSTransition) animation.finish();
       const style = getComputedStyle(el);
       const outline =
         style.outlineStyle !== 'none' &&
@@ -207,7 +225,7 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
         el.textContent?.trim().slice(0, 40) ||
         '';
       seen[tag] =
-        outline || shadow
+        outline || shadow || window.e2eOutside!(el) !== el.getAttribute('data-e2e-outside')
           ? ''
           : `<${el.tagName.toLowerCase()}> ${label}: no visible focus indicator`;
     };
