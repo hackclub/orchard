@@ -15,6 +15,8 @@
   let noneQuery = $state('');
   let empty = $state(false);
   let loading = $state(false);
+  let slash = $state(false);
+  let created = $state(0);
   let picked = $state('');
 
   const live = { icon: CircleCheck, label: 'Live', kind: 'success' as const };
@@ -64,7 +66,10 @@
       label: 'New deployment',
       icon: Plus,
       keywords: ['create', 'add'],
-      run: () => (picked = 'New deployment')
+      run: () => {
+        created += 1;
+        picked = created === 1 ? 'Created a deployment' : `Created ${created} deployments`;
+      }
     },
     {
       id: 'theme',
@@ -72,15 +77,24 @@
       icon: Moon,
       keywords: ['dark', 'light'],
       shortcut: '⇧⌘L',
-      run: () => (picked = 'Switch theme')
+      run: () => (picked = 'Chose Switch theme')
     }
   ];
 
   const usage = `<script lang="ts">
-  import { CommandPalette } from '@orchardlabs/ui';
+  import { CommandPalette, type PaletteAction, type PaletteItem } from '@orchardlabs/ui';
+  import { Plus } from 'lucide-svelte';
   import { goto } from '$app/navigation';
 
   let open = $state(false);
+
+  const items: PaletteItem[] = [
+    { id: 'web', label: 'web', kind: 'deployment', href: '/deployments/web' },
+    { id: 'orders', label: 'orders', kind: 'database', href: '/databases/orders' }
+  ];
+  const actions: PaletteAction[] = [
+    { id: 'new', label: 'New deployment', icon: Plus, run: () => goto('/deployments/new') }
+  ];
 </${'script'}>
 
 <button type="button" onclick={() => (open = true)}>Search</button>
@@ -104,7 +118,7 @@
       name: 'shortcut',
       type: 'string | null',
       default: 'mod+k',
-      description: 'Keys that open and close it anywhere. mod is ⌘ on a Mac, Ctrl elsewhere.'
+      description: 'Keys that open and close it. mod is ⌘ on a Mac, Ctrl elsewhere. null for none.'
     },
     { name: 'query', type: 'string', description: 'What is typed. Bindable.' },
     { name: 'items', type: 'PaletteItem[]', description: 'Things to open, grouped by kind.' },
@@ -112,10 +126,14 @@
     {
       name: 'groups',
       type: 'CommandGroup[]',
-      description: 'Your own headed lists. onselect gets the id.'
+      description: 'Your own headed lists. oncommand gets the id.'
     },
-    { name: 'onSelect', type: '(item) => void', description: 'Called with the chosen item.' },
-    { name: 'onselect', type: '(id) => void', description: 'Called with the chosen command.' },
+    { name: 'onSelect', type: '(item) => void', description: 'Called with a row from items.' },
+    {
+      name: 'oncommand',
+      type: '(id) => void',
+      description: 'Called with the id of a row from groups.'
+    },
     {
       name: 'loading',
       type: 'boolean',
@@ -138,26 +156,27 @@
       <DemoButton onclick={() => (main = true)}><Search size={16} /> Search</DemoButton>
     </State>
     <State label="Long list scrolls">
-      <DemoButton onclick={() => (results = true)}>Open long list</DemoButton>
+      <DemoButton onclick={() => (results = true)}>Browse everything</DemoButton>
     </State>
     <State label="No matches">
       <DemoButton
         onclick={() => {
           noneQuery = 'zebra';
           none = true;
-        }}>Open no matches</DemoButton
+        }}>Search for zebra</DemoButton
       >
     </State>
     <State label="Empty">
-      <DemoButton onclick={() => (empty = true)}>Open empty</DemoButton>
+      <DemoButton onclick={() => (empty = true)}>Search a new project</DemoButton>
+    </State>
+    <State label="Opens with the / key">
+      <DemoButton onclick={() => (slash = true)}>Find a project</DemoButton>
     </State>
     <State label="Loading">
-      <DemoButton onclick={() => (loading = true)}>Open loading</DemoButton>
+      <DemoButton onclick={() => (loading = true)}>Open before it loads</DemoButton>
     </State>
   </StateGrid>
-  <p class="mt-4 min-h-5 text-callout text-muted" role="status">
-    {picked ? `Chose ${picked}` : ''}
-  </p>
+  <p class="text-callout text-muted" class:mt-4={picked} role="status">{picked}</p>
 </ComponentDoc>
 
 <CommandPalette
@@ -165,8 +184,8 @@
   {groups}
   items={items.slice(0, 4)}
   {actions}
-  onSelect={(item) => (picked = item.label)}
-  onselect={(id) => (picked = id)}
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
+  oncommand={(id) => (picked = `Chose ${id}`)}
 />
 <CommandPalette
   bind:open={results}
@@ -175,8 +194,8 @@
   {items}
   {actions}
   limit={20}
-  onSelect={(item) => (picked = item.label)}
-  onselect={(id) => (picked = id)}
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
+  oncommand={(id) => (picked = `Chose ${id}`)}
 />
 <CommandPalette
   bind:open={none}
@@ -184,7 +203,15 @@
   shortcut={null}
   {items}
   {actions}
-  onSelect={(item) => (picked = item.label)}
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
 />
 <CommandPalette bind:open={empty} shortcut={null} />
 <CommandPalette bind:open={loading} shortcut={null} loading />
+<CommandPalette
+  bind:open={slash}
+  shortcut="/"
+  label="Find a project"
+  placeholder="Find a project"
+  items={items.filter((item) => item.kind === 'project')}
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
+/>

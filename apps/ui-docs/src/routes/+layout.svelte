@@ -171,7 +171,7 @@
         <p class="px-3 text-callout text-muted">No component pages yet</p>
       {/if}
       {#each componentGroups as group (group.id)}
-        <h3 class="px-3 pt-3 pb-1 text-caption font-medium text-muted">{group.title}</h3>
+        <h3 class="px-3 pt-3 pb-1 text-callout font-medium text-muted">{group.title}</h3>
         <ul class="grid gap-1">
           {#each group.items as item (item.href)}
             <li>

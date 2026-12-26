@@ -56,6 +56,18 @@
       description: 'Name read out for the region.'
     },
     {
+      name: 'shortcut',
+      type: 'string | null',
+      default: 'F8',
+      description: 'Key that moves focus to the newest toast. null for none.'
+    },
+    {
+      name: 'urgent',
+      type: 'ToastColor[]',
+      default: '[]',
+      description: 'Colours read out at once. The rest wait their turn.'
+    },
+    {
       name: 'toasts.add',
       type: '(toast) => id',
       description: 'Takes title, color, and optional description, action, position, duration.'
@@ -90,7 +102,7 @@
     {/each}
   </div>
   <StateGrid>
-    <State label="Success">
+    <State label="Leaves after 6 seconds">
       <DemoButton
         onclick={() =>
           toasts.add({
@@ -100,7 +112,7 @@
           })}>Show success</DemoButton
       >
     </State>
-    <State label="Error, stays until dismissed">
+    <State label="Stays until dismissed">
       <DemoButton
         onclick={() =>
           toasts.add({
@@ -110,7 +122,7 @@
           })}>Show error</DemoButton
       >
     </State>
-    <State label="Warning">
+    <State label="Two lines">
       <DemoButton
         onclick={() =>
           toasts.add({
@@ -120,7 +132,7 @@
           })}>Show warning</DemoButton
       >
     </State>
-    <State label="Info with an action">
+    <State label="With an action">
       <DemoButton
         onclick={() =>
           toasts.add({
@@ -141,7 +153,7 @@
         }}>Show three</DemoButton
       >
     </State>
-    <State label="Clear">
+    <State label="Dismisses every toast">
       <DemoButton onclick={() => toasts.clear()}>Clear all</DemoButton>
     </State>
   </StateGrid>

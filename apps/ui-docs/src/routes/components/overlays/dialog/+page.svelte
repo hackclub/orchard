@@ -9,6 +9,7 @@
   let intro = $state(false);
   let locked = $state(false);
   let confirm = $state(false);
+  let restarts = $state(0);
   let typed = $state(false);
   let caution = $state(false);
   let outcome = $state('');
@@ -130,7 +131,7 @@
       <DemoButton onclick={() => (caution = true)}>Restart service</DemoButton>
     </State>
   </StateGrid>
-  <p class="mt-4 min-h-5 text-callout text-muted" role="status">{outcome}</p>
+  <p class="text-callout text-muted" class:mt-4={outcome} role="status">{outcome}</p>
 </ComponentDoc>
 
 <Dialog
@@ -220,6 +221,9 @@
   description="Requests wait for a few seconds while it starts."
   confirmLabel="Restart"
   danger={false}
-  onconfirm={() => (outcome = 'Service restarted')}
+  onconfirm={() => {
+    restarts += 1;
+    outcome = restarts === 1 ? 'Service restarted' : `Service restarted ${restarts} times`;
+  }}
   oncancel={() => (outcome = 'Nothing was restarted')}
 />
