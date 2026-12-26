@@ -6,5 +6,5 @@ const port = process.env.PORT ? Number(process.env.PORT) : undefined;
 
 export default defineConfig({
   plugins: [tailwindcss(), sveltekit()],
-  server: { port }
+  server: { port, fs: { allow: ['../../packages/ui'] } }
 });

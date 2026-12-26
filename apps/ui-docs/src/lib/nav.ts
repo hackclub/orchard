@@ -6,12 +6,9 @@ const examplePages = import.meta.glob('/src/routes/examples/*/+page.svelte');
 
 const GROUP_ORDER = ['forms', 'overlays', 'content', 'navigation'];
 
-export function titleCase(slug: string): string {
-  return slug
-    .split('-')
-    .filter(Boolean)
-    .map((word) => word[0].toUpperCase() + word.slice(1))
-    .join(' ');
+export function sentenceCase(slug: string): string {
+  const words = slug.split('-').filter(Boolean).join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 function routeOf(key: string): string {
@@ -22,7 +19,7 @@ const components = new Map<string, NavItem[]>();
 for (const key of Object.keys(componentPages)) {
   const [, , group, name] = routeOf(key).split('/');
   const items = components.get(group) ?? [];
-  items.push({ href: routeOf(key), title: titleCase(name) });
+  items.push({ href: routeOf(key), title: sentenceCase(name) });
   components.set(group, items);
 }
 
@@ -34,12 +31,12 @@ export const componentGroups: NavGroup[] = [...components.entries()]
   })
   .map(([id, items]) => ({
     id,
-    title: titleCase(id),
+    title: sentenceCase(id),
     items: items.sort((a, b) => a.title.localeCompare(b.title))
   }));
 
 export const examples: NavItem[] = Object.keys(examplePages)
-  .map((key) => ({ href: routeOf(key), title: titleCase(routeOf(key).split('/')[2]) }))
+  .map((key) => ({ href: routeOf(key), title: sentenceCase(routeOf(key).split('/')[2]) }))
   .sort((a, b) => a.title.localeCompare(b.title));
 
 export const componentCount = componentGroups.reduce((n, g) => n + g.items.length, 0);

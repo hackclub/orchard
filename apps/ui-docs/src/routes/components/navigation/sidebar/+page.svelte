@@ -1,0 +1,229 @@
+<script lang="ts">
+  import { Sidebar, type SidebarSection, type StatusMeta } from '@orchardlabs/ui';
+  import {
+    CircleAlert,
+    CircleCheck,
+    CirclePause,
+    Clock,
+    Gauge,
+    LayoutGrid,
+    Settings,
+    Users
+  } from 'lucide-svelte';
+  import { ComponentDoc, State } from '$lib';
+
+  const live: StatusMeta = { kind: 'success', label: 'Live', icon: CircleCheck };
+  const down: StatusMeta = { kind: 'error', label: 'Down', icon: CircleAlert };
+  const paused: StatusMeta = { kind: 'neutral', label: 'Paused', icon: CirclePause };
+
+  const pages = [
+    { label: 'Projects', icon: LayoutGrid },
+    { label: 'Jobs', icon: Clock, count: 3 },
+    { label: 'Usage', icon: Gauge },
+    { label: 'Members', icon: Users },
+    { label: 'Settings', icon: Settings }
+  ];
+  const projects = [
+    { label: 'flavortown', status: live },
+    { label: 'mercury', status: down },
+    { label: 'background-image-processing-pipeline', status: live },
+    { label: 'terra', status: paused }
+  ];
+
+  const slug = (label: string) => `#${label.toLowerCase().replaceAll(' ', '-')}`;
+
+  function sectionsFor(name: string, open: string): SidebarSection[] {
+    const withLink = <T extends { label: string }>(item: T) => ({
+      ...item,
+      href: `${slug(name)}-${slug(item.label).slice(1)}`,
+      active: item.label === open
+    });
+    return [
+      { items: pages.map(withLink) },
+      { label: 'Pinned', tiles: true, items: projects.map(withLink) }
+    ];
+  }
+
+  let main = $state('Projects');
+  let mainCollapsed = $state(false);
+  let folded = $state('mercury');
+  let foldedCollapsed = $state(true);
+  let liquid = $state('Usage');
+  let liquidCollapsed = $state(false);
+  let searches = $state(0);
+
+  const activity = [
+    ['web deployed', '2 min ago'],
+    ['mercury stopped responding', '18 min ago'],
+    ['marlowe invited two people', '1 hour ago'],
+    ['Nightly backup finished', '9 hours ago'],
+    ['terra paused', 'Yesterday'],
+    ['api scaled to 3 copies', 'Yesterday'],
+    ['flavortown moved to us-east', '3 days ago']
+  ];
+
+  const org = { name: 'Flavortown Kitchen', plan: 'Team' };
+  const long = { name: 'The Very Long Named Community Robotics Collective', plan: 'Open source' };
+  const user = { handle: 'marlowe' };
+
+  function follow(event: MouseEvent, pick: (label: string) => void) {
+    const link = (event.target as Element).closest('a[href^="#"]');
+    if (!link) return;
+    event.preventDefault();
+    const label = link.querySelector('[data-allow-clip]')?.textContent;
+    if (label) pick(label);
+  }
+
+  const catching = (pick: (label: string) => void) => (node: HTMLElement) => {
+    const handler = (event: MouseEvent) => follow(event, pick);
+    node.addEventListener('click', handler);
+    return () => node.removeEventListener('click', handler);
+  };
+
+  const usage = `<script lang="ts">
+  import { page } from '$app/state';
+  import { Sidebar } from '@orchardlabs/ui';
+  import { Gauge, LayoutGrid } from 'lucide-svelte';
+
+  let collapsed = $state(false);
+
+  const sections = $derived([
+    {
+      items: [
+        { label: 'Projects', href: '/', icon: LayoutGrid, active: page.url.pathname === '/' },
+        { label: 'Usage', href: '/usage', icon: Gauge, active: page.url.pathname === '/usage' }
+      ]
+    }
+  ]);
+<${'/script'}>
+
+<Sidebar
+  org={{ name: 'Flavortown Kitchen', plan: 'Team' }}
+  user={{ handle: 'marlowe' }}
+  {sections}
+  bind:collapsed
+/>`;
+
+  const props = [
+    { name: 'org', type: '{ name, plan?, avatar? }', description: 'Shown at the top.' },
+    { name: 'user', type: '{ handle, avatar? }', description: 'Shown at the bottom.' },
+    {
+      name: 'sections',
+      type: 'SidebarSection[]',
+      description: 'Groups of links. Set tiles to draw initials instead of icons.'
+    },
+    {
+      name: 'collapsed',
+      type: 'boolean',
+      default: 'false',
+      description: 'Icons only, each named by a tooltip. Bindable.'
+    },
+    {
+      name: 'onToggle',
+      type: '() => void',
+      description: 'Runs in place of flipping collapsed when the fold button is pressed.'
+    },
+    { name: 'onSearch', type: '() => void', description: 'Adds a search button.' },
+    {
+      name: 'liquid',
+      type: 'boolean',
+      default: 'false',
+      description: 'Slides the highlight to the item you open.'
+    },
+    {
+      name: 'orgMenu, userMenu',
+      type: 'Snippet',
+      description: 'Opens from the top or bottom row, which becomes a button.'
+    },
+    { name: 'userBadge', type: 'number', default: '0', description: 'A count on the avatar.' }
+  ];
+</script>
+
+{#snippet frame(name: string, open: string)}
+  <div class="@container min-w-0 flex-1 bg-surface p-4">
+    <div class="hidden gap-4 @min-[6rem]:grid">
+      <p class="truncate text-headline" data-allow-clip data-testid="{name}-open">{open}</p>
+      <ul class="hidden @min-[9rem]:grid">
+        {#each activity as [what, when] (what)}
+          <li
+            class="flex flex-wrap items-center justify-between gap-x-4 border-t border-edge py-3 text-callout"
+          >
+            <span>{what}</span>
+            <span class="text-muted">{when}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
+  </div>
+{/snippet}
+
+{#snippet orgMenu()}
+  {#each ['Switch organization', 'Organization settings'] as name (name)}
+    <button type="button" class="h-9 rounded-control px-3 text-left text-callout hover:bg-hover">
+      {name}
+    </button>
+  {/each}
+{/snippet}
+
+<ComponentDoc
+  title="Sidebar"
+  description="Moves between the main places in an app."
+  {usage}
+  {props}
+>
+  <div class="grid gap-6">
+    <State label="Open, with sections, search and an organization menu. Searched {searches} times">
+      <div
+        class="flex h-[38rem] w-0 min-w-0 flex-1 overflow-hidden rounded-card border border-edge"
+        data-testid="open"
+        {@attach catching((label) => (main = label))}
+      >
+        <Sidebar
+          {org}
+          {user}
+          sections={sectionsFor('open', main)}
+          bind:collapsed={mainCollapsed}
+          onSearch={() => searches++}
+          {orgMenu}
+          label="Open example"
+        />
+        {@render frame('open', main)}
+      </div>
+    </State>
+    <State label="Collapsed to icons">
+      <div
+        class="flex h-[38rem] w-0 min-w-0 flex-1 overflow-hidden rounded-card border border-edge"
+        data-testid="collapsed"
+        {@attach catching((label) => (folded = label))}
+      >
+        <Sidebar
+          {org}
+          {user}
+          userBadge={4}
+          sections={sectionsFor('collapsed', folded)}
+          bind:collapsed={foldedCollapsed}
+          onSearch={() => searches++}
+          label="Collapsed example"
+        />
+        {@render frame('collapsed', folded)}
+      </div>
+    </State>
+    <State label="Sliding highlight, long names, no search">
+      <div
+        class="flex h-[34rem] w-0 min-w-0 flex-1 overflow-hidden rounded-card border border-edge"
+        data-testid="liquid"
+        {@attach catching((label) => (liquid = label))}
+      >
+        <Sidebar
+          org={long}
+          user={{ handle: 'marlowe-the-exceptionally-verbose' }}
+          sections={sectionsFor('liquid', liquid)}
+          bind:collapsed={liquidCollapsed}
+          liquid
+          label="Sliding example"
+        />
+        {@render frame('liquid', liquid)}
+      </div>
+    </State>
+  </div>
+</ComponentDoc>

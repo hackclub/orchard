@@ -8,3 +8,5 @@ export { default as SettingsRail } from './SettingsRail.svelte';
 export { default as Breadcrumbs } from './Breadcrumbs.svelte';
 export { default as Tabs } from './Tabs.svelte';
 export { default as PageTabs } from './PageTabs.svelte';
+export { default as NavItem } from './NavItem.svelte';
+export { default as Table } from './Table.svelte';

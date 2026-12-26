@@ -23,8 +23,8 @@ const modes = (['narrow', 'wide'] as const).flatMap((size) =>
 );
 
 export default defineConfig({
-  testDir: './e2e',
-  testMatch: /.*\.spec\.ts/,
+  testDir: '.',
+  testMatch: /(e2e|tests)\/.*\.spec\.ts/,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
