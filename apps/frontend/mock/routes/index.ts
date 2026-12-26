@@ -9,6 +9,7 @@ import { deploymentRoutes } from './deployments.ts';
 import { edgeRoutes } from './edge.ts';
 import { fastBuilderRoutes } from './fast-builder.ts';
 import { gitRoutes } from './git.ts';
+import { graftRoutes } from './grafts.ts';
 import { podFileRoutes } from './pod-files.ts';
 import { jobRoutes } from './jobs.ts';
 import { projectRoutes } from './projects.ts';
@@ -37,5 +38,6 @@ export function registerRoutes(router: Router, ctx: MockContext) {
 	settingsRoutes(router, ctx);
 	fastBuilderRoutes(router, ctx);
 	gitRoutes(router, ctx);
+	graftRoutes(router, ctx);
 	adminPeopleRoutes(router, ctx);
 }

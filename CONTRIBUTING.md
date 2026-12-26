@@ -27,6 +27,7 @@ print to the server console when SMTP is not configured.
 You do not need a Kubernetes cluster for UI or API work. The server boots without one, and deploy and
 build features return 503 until you point `KUBECONFIG_PATH` at something. For UI work alone,
 `pnpm dev:mock` runs the dashboard on port 3000 with an in-memory API and no backend.
+`pnpm dev:grafts` does the same with every graft in `grafts/` built and installed.
 
 Per service:
 

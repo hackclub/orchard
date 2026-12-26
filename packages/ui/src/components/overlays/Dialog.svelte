@@ -80,7 +80,8 @@
       land: landFocus,
       from: () => ({ opacity: 0 }),
       enter: 'settle',
-      leave: 'settle'
+      leave: 'settle',
+      hold: () => ui.refined
     })}
   >
     {#if header || title || closable}

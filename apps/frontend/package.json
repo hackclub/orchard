@@ -7,6 +7,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"dev:mock": "ORCHARD_MOCK=1 vite dev",
+		"dev:grafts": "node mock/build-grafts.ts && ORCHARD_MOCK=1 ORCHARD_GRAFTS_DIR=node_modules/.orchard-grafts vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",

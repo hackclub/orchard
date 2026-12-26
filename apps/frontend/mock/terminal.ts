@@ -6,6 +6,7 @@ import { podsOf } from './routes/deployments.ts';
 import type { Store } from './store.ts';
 
 const EXEC = /^\/apiv1\/pods\/([^/]+)\/exec$/;
+const SANDBOX = /^\/apiv1\/sandboxes\/([^/]+)\/terminal$/;
 
 const FILES = [
 	'Dockerfile',
@@ -20,10 +21,10 @@ const FILES = [
 export function terminalServer(store: Store) {
 	const wss = new WebSocketServer({ noServer: true });
 
-	function session(ws: WebSocket, pod: string) {
+	function session(ws: WebSocket, pod: string, user = 'app', dir = '/app') {
 		const d = store.state.deployments.find((x) => podsOf(store, x).some((p) => p.name === pod));
 		const started = Date.now();
-		const prompt = `\x1b[32mapp@${pod}\x1b[0m:\x1b[34m/app\x1b[0m$ `;
+		const prompt = `\x1b[32m${user}@${pod}\x1b[0m:\x1b[34m${dir}\x1b[0m$ `;
 		let line = '';
 		const out = (s: string) => ws.send(Buffer.from(s.replace(/\n/g, '\r\n')));
 
@@ -40,9 +41,9 @@ export function terminalServer(store: Store) {
 				case 'ls':
 					return out(`${FILES.join('  ')}\n`);
 				case 'pwd':
-					return out('/app\n');
+					return out(`${dir}\n`);
 				case 'whoami':
-					return out('app\n');
+					return out(`${user}\n`);
 				case 'hostname':
 					return out(`${pod}\n`);
 				case 'date':
@@ -124,10 +125,15 @@ export function terminalServer(store: Store) {
 	return (req: IncomingMessage, socket: Duplex, head: Buffer) => {
 		const url = new URL(req.url ?? '/', 'http://mock');
 		const m = EXEC.exec(url.pathname);
-		if (!m || !store.state.signedIn) {
+		const sandbox = SANDBOX.exec(url.pathname);
+		if (!(m || sandbox) || !store.state.signedIn) {
 			socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
 			return;
 		}
-		wss.handleUpgrade(req, socket, head, (ws) => session(ws, decodeURIComponent(m[1])));
+		wss.handleUpgrade(req, socket, head, (ws) =>
+			m
+				? session(ws, decodeURIComponent(m[1]))
+				: session(ws, decodeURIComponent(sandbox![1]), 'dev', '/persist/home')
+		);
 	};
 }

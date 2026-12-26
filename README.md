@@ -125,7 +125,9 @@ lists the rest, grouped by area, with a workaround where one exists. Read it bef
 ## Contributing
 
 Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers running it locally and
-how commits drive releases. [DEVELOPERS.md](DEVELOPERS.md) explains how Orchard works for people changing it, and
+how commits drive releases. To see the dashboard with every graft and sample data, run
+`pnpm install && pnpm dev:grafts`, then open <http://localhost:3000/grove>.
+[DEVELOPERS.md](DEVELOPERS.md) explains how Orchard works for people changing it, and
 [Architecture](https://docs.orchard.hackclub.com/operate/architecture/) explains how the pieces fit
 together on a cluster. Report security issues privately, as [SECURITY.md](SECURITY.md) describes.
 

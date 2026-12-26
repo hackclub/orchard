@@ -4,12 +4,16 @@ import type { Scheme, Storage } from './preferences';
 export const PORT =
 	Number(process.env.LOOK_PORT ?? 3100) + Number(process.env.TEST_PARALLEL_INDEX ?? 0);
 export const ORIGIN = 'http://look.localhost';
+export const WIDTHS = [1440, 390];
+const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
 const NOW = new Date(Date.UTC(2026, 11, 1, 12));
 const TALLEST = 6000;
 const STILL = 500;
 const LONGEST = 8000;
 const BLANK = '/look-blank';
 const waiting = new WeakMap<Page, Set<Request>>();
+const SHOT = 30_000;
+const MOTION = 2000;
 const UPDATE = { version: '1.0.0', url: null, publishedAt: null, markdown: '# 1.0.0\n' };
 
 async function api(path: string, method = 'GET') {
@@ -30,6 +34,12 @@ export async function deploymentPath(name: string): Promise<string> {
 	const found = deployments.find((deployment) => deployment.name === name);
 	if (!found) throw new Error(`the mock data has no deployment called ${name}`);
 	return `/ysws/deployments/${found.id}`;
+}
+
+export async function whileTimePasses(page: Page, act: () => Promise<void>) {
+	await page.clock.setSystemTime(NOW);
+	await act();
+	await page.clock.setFixedTime(NOW);
 }
 
 export async function prepare(page: Page, scheme: Scheme, width: number) {
@@ -66,7 +76,24 @@ async function answered(page: Page) {
 	while (waiting.get(page)?.size && Date.now() < deadline) await quiet(page);
 }
 
-async function quiet(page: Page) {
+async function motionEnds(page: Page) {
+	await page.evaluate(
+		(longest) =>
+			Promise.race([
+				new Promise((done) => setTimeout(done, longest)),
+				Promise.allSettled(
+					document
+						.getAnimations()
+						.filter((motion) => Number.isFinite(motion.effect?.getComputedTiming().endTime))
+						.filter((motion) => motion.playState === 'running')
+						.map((motion) => motion.finished)
+				)
+			]).then(() => {}),
+		MOTION
+	);
+}
+
+export async function quiet(page: Page) {
 	await page.evaluate(
 		({ still, longest }) =>
 			new Promise<void>((done) => {
@@ -95,6 +122,7 @@ async function quiet(page: Page) {
 			}),
 		{ still: STILL, longest: LONGEST }
 	);
+	await motionEnds(page);
 	await page.evaluate(() => document.fonts.ready);
 }
 
@@ -130,6 +158,32 @@ export async function hideVersion(page: Page) {
 			if (/^\s*\d+\.\d+\.\d+(\+\S+)?\s*$/.test(text.data)) text.data = '0.0.0';
 		}
 	});
+}
+
+async function layerDialogs(page: Page) {
+	await page.evaluate(() => {
+		for (const dialog of document.querySelectorAll<HTMLElement>('dialog[open]'))
+			dialog.style.willChange = 'transform';
+	});
+}
+
+export async function shoot(page: Page, name: string) {
+	await hideVersion(page);
+	await layerDialogs(page);
+	await expect.soft(page).toHaveScreenshot(`${name.replaceAll(' ', '-')}.png`, {
+		animations: 'disabled',
+		timeout: SHOT,
+		...LIMITS
+	});
+}
+
+export async function matches(page: Page, name: string, open?: () => Promise<void>) {
+	await fitHeight(page);
+	if (open) {
+		await open();
+		await quiet(page);
+	}
+	await shoot(page, name);
 }
 
 export type Look = Record<string, string>;

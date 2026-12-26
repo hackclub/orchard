@@ -386,6 +386,10 @@ provisioning).
   The most specific pattern wins, so registration order does not matter.
 - **Gaps:** an unhandled GET answers `[]` and an unhandled mutation answers `{ ok: true }`, and both are
   logged once as `[mock] unhandled METHOD /apiv1/...` in the Vite console. That line is the to-do list.
+- **Grafts:** `pnpm --filter frontend dev:grafts` syncs `packages/graft-ui`, builds every graft in `grafts/` and
+  serves the mock with them installed, through the same loader production uses. `ORCHARD_GRAFTS_DIR` points `dev:mock` at any
+  other folder of built grafts. Their data is in `mock/graft-data.ts` and `mock/routes/grafts.ts`; Greenhouse
+  reuses its tour's fixtures.
 - `ORCHARD_MOCK_LATENCY=300` adds latency to every response. Mock mode uses its own Vite cache
   (`node_modules/.vite-mock`) so switching between `dev` and `dev:mock` does not re-optimize deps.
 

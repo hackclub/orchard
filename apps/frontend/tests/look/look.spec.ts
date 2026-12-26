@@ -1,20 +1,19 @@
-import { expect, type Page, type TestInfo } from '@playwright/test';
+import { expect, type TestInfo } from '@playwright/test';
 import {
 	deploymentPath,
-	fitHeight,
-	hideVersion,
+	matches,
 	prepare,
 	readLook,
 	signIn,
 	signOut,
 	visit,
+	WIDTHS,
 	type Look
 } from './app';
 import { drift, readRecorded, recordLooks } from './looks';
 import { PREFERENCES, PREFERENCE_SCREENS, SCHEMES } from './preferences';
 import { test } from './server';
 
-const WIDTHS = [1440, 390];
 const SCREENS: Record<string, string> = {
 	dashboard: '/ysws',
 	project: '/ysws/projects/flavortown',
@@ -25,17 +24,8 @@ const SCREENS: Record<string, string> = {
 	'admin users': '/admin/users',
 	'admin clusters': '/admin/clusters'
 };
-const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
 
 const folder = (info: TestInfo) => info.config.metadata.baseline as string;
-const slug = (name: string) => name.replaceAll(' ', '-');
-
-async function matches(page: Page, name: string, open: () => Promise<void> = async () => {}) {
-	await fitHeight(page);
-	await open();
-	await hideVersion(page);
-	await expect(page).toHaveScreenshot(`${slug(name)}.png`, { animations: 'disabled', ...LIMITS });
-}
 
 test.describe('theme variables', () => {
 	for (const scheme of SCHEMES) {

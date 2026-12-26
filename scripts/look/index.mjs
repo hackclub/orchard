@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { delimiter, join, resolve } from 'node:path';
@@ -117,12 +117,18 @@ async function openEarlyAccess(page) {
   });
 }
 
-async function shoot(browser, { url, name, earlyAccess, responses, ready, viewport, scheme }) {
+async function shoot(
+  browser,
+  { url, name, earlyAccess, responses, ready, storage = {}, viewport, scheme }
+) {
   const context = await browser.newContext({
     viewport,
     colorScheme: scheme,
     reducedMotion: 'reduce'
   });
+  await context.addInitScript((entries) => {
+    for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+  }, storage);
   const page = await context.newPage();
   if (earlyAccess) await openEarlyAccess(page);
   for (const [path, json] of Object.entries(responses ?? {})) {
@@ -152,8 +158,11 @@ async function shootAll(browser, pages) {
 }
 
 mkdirSync(SHOTS, { recursive: true });
-start(join(ROOT, 'apps', 'frontend'), ['--port', String(BASE), '--strictPort'], {
-  ORCHARD_MOCK: '1'
+const app = join(ROOT, 'apps', 'frontend');
+execFileSync(process.execPath, ['mock/build-grafts.ts'], { cwd: app, stdio: 'inherit' });
+start(app, ['--port', String(BASE), '--strictPort'], {
+  ORCHARD_MOCK: '1',
+  ORCHARD_GRAFTS_DIR: 'node_modules/.orchard-grafts'
 });
 start(join(ROOT, 'apps', 'ui-docs'), ['--port', String(BASE + 1), '--strictPort']);
 await Promise.all([waitFor(`${FRONTEND}/`), waitFor(`${DOCS}/`)]);
@@ -162,11 +171,7 @@ const browser = await chromium.launch({
   args: ['--no-sandbox'],
   executablePath: installedChromium()
 });
-let saved = await shootAll(
-  browser,
-  docsRoutes().map((route) => ({ url: `${DOCS}${route}`, name: `ui-docs-${slug(route)}` }))
-);
-
+let saved = 0;
 const screens = frontendScreens();
 for (const signedIn of [true, false]) {
   if (!signedIn) await fetch(`${FRONTEND}/apiv1/auth/logout`, { method: 'POST' });
@@ -181,6 +186,11 @@ for (const signedIn of [true, false]) {
       }))
   );
 }
+
+saved += await shootAll(
+  browser,
+  docsRoutes().map((route) => ({ url: `${DOCS}${route}`, name: `ui-docs-${slug(route)}` }))
+);
 
 await browser.close();
 console.log(`look: saved ${saved} screenshots to ${SHOTS}`);
