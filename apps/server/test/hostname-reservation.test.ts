@@ -5,13 +5,16 @@ import {
   isReservedHost,
   isReservedSubdomainLabel,
   normalizeHost,
-  lockHostnameClaims
+  lockHostnameClaims,
+  reservedHostSet
 } from '../src/instance-network/reserved-hosts';
 import { VanityDomainService } from '../src/sso/vanity-domain.service';
 import { StatusPagesService } from '../src/status-pages/status-pages.service';
 import { ProjectAccessService } from '../src/projects/project-access.service';
 
+const REGISTRY_KEYS = ['DOCKER_REGISTRY_PULL', 'DOCKER_REGISTRY_PUSH', 'HARBOR_API_URL'];
 const KEYS = [
+  ...REGISTRY_KEYS,
   'BASE_DOMAIN',
   'FRONTEND_URL',
   'MCP_BASE_URL',
@@ -213,6 +216,52 @@ test('custom domains share the same reservation, including spelling variants', a
     await assert.rejects(svc.assertHostnameAvailable(host, 'p1'), ConflictException, host);
   }
 });
+
+for (const key of REGISTRY_KEYS) {
+  test(`${key} reserves its host in every form it can be written`, () => {
+    for (const value of [
+      'images.example.com',
+      'images.example.com:5000',
+      'images.example.com/',
+      'images.example.com/project',
+      'images.example.com:5000/project/app',
+      'https://images.example.com',
+      'http://images.example.com:5000',
+      'https://images.example.com/api/v2.0/',
+      'HTTPS://Images.Example.Com:8443/project',
+      ' Images.Example.Com./project '
+    ]) {
+      const env = { [key]: value };
+      assert.deepEqual([...reservedHostSet(env)], ['images.example.com'], value);
+      for (const claimed of ['images.example.com', 'IMAGES.Example.com', 'images.example.com.']) {
+        assert.equal(isReservedHost(claimed, { env }), true, `${value} ${claimed}`);
+      }
+      assert.equal(isReservedHost('shop.example.com', { env }), false, value);
+      assert.equal(isReservedHost('example.com', { env }), false, value);
+      assert.equal(isReservedSubdomainLabel('images', 'example.com', env), true, value);
+    }
+  });
+
+  test(`${key} reserves nothing when unset or empty`, () => {
+    for (const value of [undefined, '', '  ', '/']) {
+      const env = { [key]: value };
+      assert.deepEqual([...reservedHostSet(env)], []);
+      assert.equal(isReservedHost('images.example.com', { env }), false);
+    }
+  });
+
+  test(`a custom domain cannot claim the ${key} host`, async () => {
+    for (const other of REGISTRY_KEYS) delete process.env[other];
+    const svc = Object.create(ProjectAccessService.prototype) as any;
+    svc.prisma = fakePrisma(fresh());
+    await svc.assertHostnameUnclaimed('images.example.com', 'p1');
+    process.env[key] = 'images.example.com:5000/project';
+    for (const host of ['images.example.com', 'Images.Example.Com.']) {
+      await assert.rejects(svc.assertHostnameUnclaimed(host, 'p1'), ConflictException, host);
+    }
+    await svc.assertHostnameUnclaimed('shop.example.com', 'p1');
+  });
+}
 
 test('lockHostnameClaims takes a transaction-scoped advisory lock', async () => {
   let sql = '';

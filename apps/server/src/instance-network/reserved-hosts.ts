@@ -50,6 +50,8 @@ const URL_ENV_KEYS = [
 
 const LIST_ENV_KEYS = ['RESERVED_HOSTS', 'REGISTRY_HTTP_HOSTS'];
 
+const REGISTRY_ENV_KEYS = ['DOCKER_REGISTRY_PULL', 'DOCKER_REGISTRY_PUSH', 'HARBOR_API_URL'];
+
 export function normalizeHost(raw: string | null | undefined): string {
   let value = String(raw ?? '')
     .trim()
@@ -73,6 +75,11 @@ function normalizeSuffix(raw: string): string {
   return normalizeHost(raw.trim().replace(/^\*?\./, ''));
 }
 
+function normalizeRegistryHost(raw: string | undefined): string {
+  const value = raw ?? '';
+  return normalizeHost(value.includes('://') ? value : value.split('/')[0]);
+}
+
 export function reservedHostSet(env: NodeJS.ProcessEnv = process.env): Set<string> {
   const hosts = new Set<string>();
   for (const key of URL_ENV_KEYS) {
@@ -84,6 +91,10 @@ export function reservedHostSet(env: NodeJS.ProcessEnv = process.env): Set<strin
       const host = normalizeHost(entry);
       if (host) hosts.add(host);
     }
+  }
+  for (const key of REGISTRY_ENV_KEYS) {
+    const host = normalizeRegistryHost(env[key]);
+    if (host) hosts.add(host);
   }
   return hosts;
 }
