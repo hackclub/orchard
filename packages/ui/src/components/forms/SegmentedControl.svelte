@@ -26,10 +26,19 @@
   );
   const buttons: Record<string, HTMLButtonElement | null> = $state({});
   const reachable = $derived(disabled ? [] : options.filter((opt) => !opt.disabled || opt.tip));
+  let focused = $state<string>();
   const stop = $derived(
-    reachable.find((opt) => opt.value === value)?.value ??
-      (reachable.find((opt) => !opt.disabled) ?? reachable[0])?.value
+    (
+      reachable.find((opt) => opt.value === focused) ??
+      reachable.find((opt) => opt.value === value) ??
+      reachable.find((opt) => !opt.disabled) ??
+      reachable[0]
+    )?.value
   );
+
+  $effect(() => {
+    if (!reachable.some((opt) => opt.value === focused)) focused = undefined;
+  });
 
   function select(next: string) {
     if (disabled || options.find((opt) => opt.value === next)?.disabled) return;
@@ -51,9 +60,7 @@
     }[e.key];
     if (to === undefined || at < 0) return;
     e.preventDefault();
-    const next = reachable[to].value;
-    buttons[next]?.focus();
-    if (next !== value) select(next);
+    buttons[reachable[to].value]?.focus();
   }
 </script>
 
@@ -71,6 +78,8 @@
     disabled={disabled || (opt.disabled && !opt.tip)}
     aria-disabled={opt.disabled && opt.tip ? 'true' : undefined}
     onclick={() => select(opt.value)}
+    onfocus={() => (focused = opt.value)}
+    onblur={() => (focused = undefined)}
     onkeydown={(e) => keydown(e, opt.value)}
   >
     {#if opt.icon}

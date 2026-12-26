@@ -109,22 +109,44 @@ test('SelectTrigger in a Field is named by the label and its value', async ({ pa
   await expect(trigger).toHaveAccessibleName('Branch main');
 });
 
-test('SegmentedControl moves with arrows, Home and End', async ({ page }) => {
+test('SegmentedControl moves focus with arrows and picks with Space or Enter', async ({ page }) => {
+  await gotoDocs(page, '/components/forms/segmented-control');
+  const figure = state(page, 'With onchange');
+  const option = (name: string) => figure.getByRole('radio', { name });
+  for (const [key, from, to, arrow, changes] of [
+    ['Space', 'Day', 'Month', 'ArrowRight', 1],
+    ['Enter', 'Month', 'Day', 'ArrowLeft', 2]
+  ] as const) {
+    await option(from).focus();
+    await page.keyboard.press(arrow);
+    await page.keyboard.press(arrow);
+    await expect(option(to)).toBeFocused();
+    await expect(option(from)).toBeChecked();
+    await expect(figure.getByText(`Changes: ${changes - 1}`)).toBeVisible();
+    await page.keyboard.press(key);
+    await expect(option(to)).toBeChecked();
+    await expect(option(to)).toBeFocused();
+    await expect(figure.getByText(`Changes: ${changes}`)).toBeVisible();
+  }
+});
+
+test('SegmentedControl Home and End move focus, and Tab leaves in one press', async ({ page }) => {
   await gotoDocs(page, '/components/forms/segmented-control');
   const group = state(page, 'Default');
   const option = (name: string) => group.getByRole('radio', { name });
-  await option('Week').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(option('Month')).toBeFocused();
-  await expect(option('Month')).toBeChecked();
-  await page.keyboard.press('ArrowRight');
-  await expect(option('Day')).toBeChecked();
-  await page.keyboard.press('End');
-  await expect(option('Month')).toBeChecked();
-  await page.keyboard.press('Home');
-  await expect(option('Day')).toBeChecked();
-  await page.keyboard.press('Tab');
-  await expect(group.locator(':focus')).toHaveCount(0);
+  for (const [move, name, leave] of [
+    ['End', 'Month', 'Shift+Tab'],
+    ['Home', 'Day', 'Tab']
+  ]) {
+    await option('Week').focus();
+    await page.keyboard.press(move);
+    await expect(option(name)).toBeFocused();
+    await expect(option('Week')).toBeChecked();
+    await page.keyboard.press(leave);
+    await expect(group.locator(':focus')).toHaveCount(0);
+    await page.keyboard.press(leave === 'Tab' ? 'Shift+Tab' : 'Tab');
+    await expect(option('Week')).toBeFocused();
+  }
 });
 
 test('SegmentedControl explains an unavailable option and does not pick it', async ({ page }) => {
@@ -137,6 +159,10 @@ test('SegmentedControl explains an unavailable option and does not pick it', asy
   await expect(month).not.toBeChecked();
   await expect(group.getByRole('tooltip')).toBeVisible();
   await expect(month).toHaveAccessibleDescription('Needs a month of data');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  await expect(month).not.toBeChecked();
+  await expect(group.getByRole('radio', { name: 'Day' })).toBeChecked();
 });
 
 test('SegmentedControl keeps short labels whole when slightly squeezed', async ({ page }) => {

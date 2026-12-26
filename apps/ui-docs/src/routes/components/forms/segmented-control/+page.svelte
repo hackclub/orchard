@@ -13,6 +13,8 @@
   let grown = $state('week');
   let capsule = $state('day');
   let partial = $state('day');
+  let counted = $state('day');
+  let changes = $state(0);
 
   const ranges = [
     { value: 'day', label: 'Day' },
@@ -74,7 +76,11 @@
       description: 'Shows icons, with labels as tooltips.'
     },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks every option.' },
-    { name: 'onchange', type: '(value: string) => void', description: 'Runs after a change.' },
+    {
+      name: 'onchange',
+      type: '(value: string) => void',
+      description: 'Runs on click, Space or Enter. Arrow keys only move focus.'
+    },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
 </script>
@@ -124,6 +130,17 @@
     </State>
     <State label="Fills the width">
       <SegmentedControl label="Range, full width" options={ranges} bind:value={grown} grow />
+    </State>
+    <State label="With onchange">
+      <div class="grid min-w-0 gap-2">
+        <SegmentedControl
+          label="Range, counted"
+          options={ranges}
+          bind:value={counted}
+          onchange={() => changes++}
+        />
+        <span class="text-caption text-muted">Changes: {changes}</span>
+      </div>
     </State>
     <State label="Long text">
       <div class="w-full min-w-0" data-allow-clip>
