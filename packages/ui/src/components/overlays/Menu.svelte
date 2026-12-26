@@ -25,7 +25,7 @@
   let opened = $state(false);
   let nav = $state<'keys' | 'pointer'>('pointer');
   let panel = $state<HTMLElement | null>(null);
-  let byKeyboard = false;
+  let byKeyboard = $state(false);
 
   const lock = new PlacementLock(
     () => placement,
@@ -39,7 +39,7 @@
     closeOnOutsideClick: (target: Element | Window | Document) => !inside?.(target),
     floatingConfig: () => lock.config(),
     focus: {
-      onOpen: () => (byKeyboard && panel ? (items(panel)[0] ?? panel) : panel)
+      onOpen: () => (open && byKeyboard && panel ? (items(panel)[0] ?? panel) : panel)
     }
   });
 

@@ -4,6 +4,7 @@
   import DropdownTrigger from './DropdownTrigger.svelte';
   import Glyph from './Glyph.svelte';
   import Popover from './Popover.svelte';
+  import Spinner from './Spinner.svelte';
 
   let {
     value = $bindable(''),
@@ -135,6 +136,7 @@
   role="listbox"
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledby}
+  aria-describedby={options.length === 0 ? `${base}-note` : undefined}
   aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
   onkeydown={onListKeydown}
 >
@@ -176,6 +178,11 @@
   {/snippet}
   {#snippet children()}
     <div class="ui-dropdown-list" role="presentation">
+      {#if options.length === 0}
+        <p class="ui-dropdown-note" id="{base}-note" role="presentation">
+          {#if loading}<Spinner size={14} /> Loading{:else}No options{/if}
+        </p>
+      {/if}
       {#each options as option, i (option.value)}
         <button
           type="button"

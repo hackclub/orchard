@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
 import type { CommandGroup, PaletteAction, PaletteItem } from '../src/contracts';
-import { matchesShortcut, shortcutCaps, type KeyPress } from '../src/components/overlays/keys';
-import { countLabel, searchPalette } from '../src/components/overlays/palette';
+import {
+  matchesShortcut,
+  shortcutCaps,
+  typesText,
+  type KeyPress
+} from '../src/components/overlays/keys';
+import { countLabel, searchPalette, selectedIndex } from '../src/components/overlays/palette';
 import {
   TOAST_DURATION,
   TOAST_EXIT_MS,
@@ -74,6 +79,18 @@ describe('toast store', () => {
     const copy = { loading: 'Saving', success: 'Saved', error: 'Failed' };
     await expect(store.promise(Promise.reject(new Error('no')), copy)).rejects.toThrow('no');
     vi.advanceTimersByTime(TOAST_DURATION * 10);
+    expect(get(store)).toMatchObject([{ title: 'Failed', color: 'error' }]);
+  });
+
+  it('still says so when the work fails after its loading toast is gone', async () => {
+    const store = createToastStore();
+    const copy = { loading: 'Saving', success: 'Saved', error: 'Failed' };
+    let fail = (_: Error) => {};
+    const work = store.promise(new Promise((_, reject) => (fail = reject)), copy);
+    store.clear();
+    fail(new Error('no'));
+    await expect(work).rejects.toThrow('no');
+    vi.advanceTimersByTime(TOAST_EXIT_MS);
     expect(get(store)).toMatchObject([{ title: 'Failed', color: 'error' }]);
   });
 
@@ -152,6 +169,33 @@ describe('palette search', () => {
     ]);
   });
 
+  it('marks the right letters when lowercasing changes the length', () => {
+    const [row] = searchPalette({ query: 'bul', items: [item('İstanbul', 'project')] }).rows;
+    expect(row.label).toEqual([
+      { text: 'İstan', hit: false },
+      { text: 'bul', hit: true }
+    ]);
+    expect(searchPalette({ query: 'istan', items: [item('İstanbul', 'project')] }).total).toBe(1);
+  });
+
+  it('keeps rows apart when two kinds share an id', () => {
+    const shared = [
+      { ...item('web', 'deployment'), id: '1' },
+      { ...item('web', 'project'), id: '1' }
+    ];
+    const keys = searchPalette({ query: '', items: shared }).rows.map((row) => row.key);
+    expect(new Set(keys).size).toBe(2);
+  });
+
+  it('keeps the chosen row when more results arrive above it', () => {
+    const before = searchPalette({ query: '', items: [items[4], items[5]] }).rows;
+    const after = searchPalette({ query: '', items }).rows;
+    const key = before[1].key;
+    expect(after[selectedIndex(after, key)].source).toEqual(before[1].source);
+    expect(selectedIndex(after, null)).toBe(0);
+    expect(selectedIndex(after, 'gone')).toBe(0);
+  });
+
   it('narrows with > and #', () => {
     expect(labels('>').map(([title]) => title)).toEqual(['Go to', 'Actions']);
     expect(labels('# sh')).toEqual([['Projects', ['shop']]]);
@@ -192,6 +236,11 @@ describe('shortcuts', () => {
     expect(matchesShortcut(press('P', { ctrlKey: true, shiftKey: true }), 'mod+shift+p')).toBe(
       true
     );
+  });
+
+  it('knows which shortcuts would type into a field', () => {
+    expect(['/', 'k', 'shift+k', 'enter'].map(typesText)).toEqual([true, true, true, true]);
+    expect(['mod+k', 'ctrl+/', 'alt+k', 'F8'].map(typesText)).toEqual([false, false, false, false]);
   });
 
   it('draws the keys for the platform', () => {

@@ -1,10 +1,17 @@
 <script lang="ts">
   import type { ToastPosition } from '../../contracts';
   import ToastItem from './ToastItem.svelte';
+  import { isTextField, matchesShortcut, typesText } from './keys';
   import { DEFAULT_POSITION, toasts } from './toast';
   import type { Toast, ToastViewportProps } from './types';
 
-  let { store = toasts, look = 'capsule', label = 'Notifications' }: ToastViewportProps = $props();
+  let {
+    store = toasts,
+    look = 'capsule',
+    label = 'Notifications',
+    shortcut = 'F8',
+    urgent = []
+  }: ToastViewportProps = $props();
 
   const POSITIONS: ToastPosition[] = [
     'top-left',
@@ -15,7 +22,10 @@
     'bottom-right'
   ];
 
+  let region = $state<HTMLElement>();
   let hovered = $state<ToastPosition | null>(null);
+  let focused = $state<ToastPosition | null>(null);
+  let origin: HTMLElement | null = null;
 
   const groups = $derived.by(() => {
     const map = new Map<ToastPosition, Toast[]>();
@@ -26,18 +36,65 @@
     return map;
   });
 
-  function enter(pos: ToastPosition) {
-    hovered = pos;
-    store.pause();
+  const held = $derived(hovered !== null || focused !== null);
+
+  $effect.pre(() => {
+    if (hovered && !groups.has(hovered)) hovered = null;
+    if (focused && !groups.has(focused)) focused = null;
+  });
+
+  $effect(() => {
+    if (!held) return;
+    const { pause, resume } = store;
+    pause();
+    return resume;
+  });
+
+  function onfocusin(e: FocusEvent, pos: ToastPosition) {
+    focused = pos;
+    const from = e.relatedTarget as HTMLElement | null;
+    if (!from || !region?.contains(from)) origin = from;
   }
 
-  function leave() {
-    hovered = null;
-    store.resume();
+  function onfocusout(e: FocusEvent) {
+    const { currentTarget, relatedTarget } = e;
+    if ((currentTarget as HTMLElement).contains(relatedTarget as Node | null)) return;
+    focused = null;
+  }
+
+  function newest(selector: string) {
+    const live = `.toast:not([data-exiting])${selector}`;
+    return [...(region?.querySelectorAll<HTMLElement>(live) ?? [])].at(-1);
+  }
+
+  function release() {
+    const active = document.activeElement as HTMLElement | null;
+    const next = active?.matches(':focus-visible') ? newest(' button') : undefined;
+    const target = next ?? (origin?.isConnected ? origin : null);
+    if (target) target.focus({ preventScroll: true });
+    else active?.blur();
+  }
+
+  function onwindowkeydown(e: KeyboardEvent) {
+    if (!shortcut || e.defaultPrevented || e.repeat || !matchesShortcut(e, shortcut)) return;
+    if (typesText(shortcut) && isTextField(e.target)) return;
+    const target = newest(' button') ?? newest('');
+    if (!target) return;
+    e.preventDefault();
+    target.focus({ preventScroll: true });
   }
 </script>
 
-<div role="region" aria-label={label} aria-live="polite" aria-relevant="additions text">
+<svelte:window onkeydown={onwindowkeydown} />
+
+<div
+  bind:this={region}
+  role="region"
+  aria-label={label}
+  aria-live="polite"
+  aria-relevant="additions text"
+  aria-keyshortcuts={shortcut ?? undefined}
+>
   {#each POSITIONS as pos (pos)}
     {@const list = groups.get(pos)}
     {#if list?.length}
@@ -45,10 +102,10 @@
         class="viewport"
         role="presentation"
         data-position={pos}
-        onpointerenter={() => enter(pos)}
-        onpointerleave={leave}
-        onfocusin={() => enter(pos)}
-        onfocusout={leave}
+        onpointerenter={() => (hovered = pos)}
+        onpointerleave={() => (hovered = null)}
+        onfocusin={(e) => onfocusin(e, pos)}
+        {onfocusout}
       >
         {#each list as toast (toast.id)}
           <ToastItem
@@ -57,7 +114,9 @@
             {look}
             expand={pos.startsWith('top') ? 'bottom' : 'top'}
             align={pos.endsWith('left') ? 'left' : pos.endsWith('center') ? 'center' : 'right'}
-            stackHovered={hovered === pos}
+            stackHovered={hovered === pos || focused === pos}
+            urgent={urgent.includes(toast.color)}
+            onrelease={release}
           />
         {/each}
       </div>
@@ -74,7 +133,7 @@
     display: flex;
     gap: 0.75rem;
     padding: 0.75rem;
-    max-width: calc(100vw - 1.5rem);
+    max-width: calc(100% - 1.5rem);
     pointer-events: none;
   }
   .viewport[data-position^='top'] {

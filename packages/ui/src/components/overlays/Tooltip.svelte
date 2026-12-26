@@ -60,7 +60,7 @@
     margin: 0;
     padding: 0.3125rem 0.5rem;
     border: none;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(var(--radius-xs) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--neutral-10);
     color: var(--neutral-app);
@@ -108,7 +108,7 @@
     min-width: 1rem;
     height: 1rem;
     padding: 0 0.1875rem;
-    border-radius: calc(0.1875rem * var(--corner-scale));
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--neutral-app) 16%, transparent);
     color: color-mix(in oklab, var(--neutral-app) 78%, transparent);

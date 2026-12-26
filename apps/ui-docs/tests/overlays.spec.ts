@@ -70,7 +70,12 @@ for (const [opener, label] of [
   });
 }
 
-for (const opener of ['Search', 'Open long list', 'Open empty', 'Open loading']) {
+for (const opener of [
+  'Search',
+  'Browse everything',
+  'Search a new project',
+  'Open before it loads'
+]) {
   test(`palette "${opener}" traps focus and gives it back`, async ({ page }) => {
     await gotoDocs(page, at('command-palette'));
     await expectFocusTrap(page, {
@@ -112,7 +117,7 @@ test('open overlays stay inside the window', async ({ page }) => {
   await expectNoOverflow(page, menu);
 
   await gotoDocs(page, at('command-palette'));
-  await button(page, 'Open long list').click();
+  await button(page, 'Browse everything').click();
   const palette = page.getByRole('dialog', { name: 'Command palette' });
   await expect(palette).toBeInViewport({ ratio: 1 });
   await expect(palette.getByText(/results/).last()).toBeInViewport({ ratio: 1 });
@@ -132,6 +137,25 @@ test('menu moves with the arrow keys and opens on the first row', async ({ page 
   await page.keyboard.press('Enter');
   await expect(menu).toBeHidden();
   await expect(opener).toBeFocused();
+});
+
+test('menu opened with the mouse still opens on the first row by keyboard', async ({ page }) => {
+  await gotoDocs(page, at('menu'));
+  const opener = button(page, 'Actions');
+  const menu = page.getByRole('menu', { name: 'Deployment actions' });
+  await opener.click();
+  await expect(menu).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(opener).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+});
+
+test('dropdown with nothing to pick says it is loading', async ({ page }) => {
+  await gotoDocs(page, at('dropdown'));
+  await page.getByRole('button', { name: /^Repository/ }).click();
+  await expect(page.getByRole('listbox', { name: 'Repository' })).toContainText('Loading');
 });
 
 test('dropdown picks with the keyboard', async ({ page }) => {
@@ -171,6 +195,27 @@ test('a typed confirm stays off until the name matches', async ({ page }) => {
   await expect(page.getByText('Project deleted')).toBeVisible();
 });
 
+test('a confirm answers once however fast it is clicked', async ({ page }) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Restart service').click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.getByRole('button', { name: 'Restart' }).dblclick();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('status')).toHaveText('Service restarted');
+});
+
+test('side panel fits beside a visible scrollbar', async ({ page }) => {
+  await gotoDocs(page, at('sheet'));
+  await page.addStyleTag({
+    content: 'html { overflow-y: scroll; } ::-webkit-scrollbar { width: 15px; }'
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button(page, 'Open details').click();
+  const sheet = page.locator('dialog[open]');
+  await expect(sheet.getByRole('button', { name: 'Redeploy' })).toBeVisible();
+  await expect.poll(async () => (await sheet.boundingBox())?.x).toBeGreaterThanOrEqual(7);
+});
+
 test('tooltip shows on focus and Escape hides it', async ({ page }) => {
   await gotoDocs(page, at('tooltip'));
   await page.getByRole('main').getByRole('button', { name: 'Copy link', exact: true }).focus();
@@ -200,6 +245,40 @@ test('errors stay in a polite region until dismissed', async ({ page }) => {
   await expect(region.getByText('Build failed')).toHaveCount(0);
 });
 
+test('dismissing a toast by keyboard moves on, then goes back', async ({ page }) => {
+  await gotoDocs(page, at('toast'));
+  const opener = button(page, 'Show error');
+  const dismiss = page.getByRole('region', { name: 'Notifications' }).getByRole('button', {
+    name: 'Dismiss'
+  });
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(dismiss).toHaveCount(2);
+  await page.keyboard.press('F8');
+  await expect(dismiss.last()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dismiss).toHaveCount(1);
+  await expect(dismiss).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(opener).toBeFocused();
+});
+
+test('toasts keep leaving after the hovered one is dismissed', async ({ page }) => {
+  await gotoDocs(page, at('toast'));
+  const region = page.getByRole('region', { name: 'Notifications' });
+  await button(page, 'Show error').click();
+  await region.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(region.getByText('Build failed')).toHaveCount(0);
+  await page.mouse.move(5, 5);
+  await page.clock.install();
+  await button(page, 'Show success').focus();
+  await page.keyboard.press('Enter');
+  await expect(region.getByText('Deployment is live').first()).toBeVisible();
+  await page.clock.runFor(8000);
+  await expect(region.getByText('Deployment is live')).toHaveCount(0);
+});
+
 test('palette opens with its shortcut, filters, and runs the top result', async ({ page }) => {
   await gotoDocs(page, at('command-palette'));
   await page.keyboard.press('Control+k');
@@ -214,11 +293,31 @@ test('palette opens with its shortcut, filters, and runs the top result', async 
 
 test('palette says when nothing matches and Escape clears first', async ({ page }) => {
   await gotoDocs(page, at('command-palette'));
-  await button(page, 'Open no matches').click();
+  await button(page, 'Search for zebra').click();
   const palette = page.getByRole('dialog', { name: 'Command palette' });
   await expect(palette.getByText('No matches for “zebra”')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
+});
+
+test('palette runs the chosen row once', async ({ page }) => {
+  await gotoDocs(page, at('command-palette'));
+  await button(page, 'Search').click();
+  const palette = page.getByRole('dialog', { name: 'Command palette' });
+  await palette.getByRole('option', { name: 'New deployment' }).dblclick();
+  await expect(palette).toBeHidden();
+  await expect(page.getByText('Created a deployment')).toBeVisible();
+});
+
+test('a plain key opens the palette but still types in it', async ({ page }) => {
+  await gotoDocs(page, at('command-palette'));
+  await page.keyboard.press('/');
+  const palette = page.getByRole('dialog', { name: 'Find a project' });
+  const field = palette.getByRole('combobox');
+  await expect(field).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(field).toHaveValue('/');
+  await expect(palette).toBeVisible();
 });

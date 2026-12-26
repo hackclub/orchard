@@ -78,6 +78,16 @@ export function matchesShortcut(press: KeyPress, shortcut: string) {
   return press.ctrlKey === want.ctrl && !press.metaKey;
 }
 
+export function typesText(shortcut: string) {
+  const { key, mod, ctrl, alt } = parseShortcut(shortcut);
+  return !mod && !ctrl && !alt && !/^f\d{1,2}$/.test(key);
+}
+
+export function isTextField(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || target.matches('input, textarea, select');
+}
+
 export function isMac() {
   return typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform);
 }

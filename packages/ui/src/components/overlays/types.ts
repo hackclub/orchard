@@ -48,6 +48,8 @@ export interface ToastViewportProps {
   store?: ToastSource;
   look?: ToastLook;
   label?: string;
+  shortcut?: string | null;
+  urgent?: readonly Toast['color'][];
 }
 
 export interface PaletteProps extends CommandPaletteProps {

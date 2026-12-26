@@ -30,7 +30,7 @@
     width: 2rem;
     height: 2rem;
     overflow: hidden;
-    border-radius: calc(0.5rem * var(--corner-scale));
+    border-radius: calc(var(--radius-sm) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .media > :global(*) {

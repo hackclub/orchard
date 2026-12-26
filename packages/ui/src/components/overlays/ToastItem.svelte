@@ -14,7 +14,9 @@
     look = 'capsule',
     expand,
     align,
-    stackHovered
+    stackHovered,
+    urgent = false,
+    onrelease = undefined
   }: {
     toast: Toast;
     store: ToastSource;
@@ -22,6 +24,8 @@
     expand: 'top' | 'bottom';
     align: 'left' | 'center' | 'right';
     stackHovered: boolean;
+    urgent?: boolean;
+    onrelease?: () => void;
   } = $props();
 
   const H = 40;
@@ -51,7 +55,9 @@
   const uid = $props.id();
   let width = $state(350);
   let ready = $state(false);
+  let root = $state<HTMLElement>();
   let hovered = $state(false);
+  let focused = $state(false);
   let auto = $state(false);
   let contentH = $state(0);
   let inner = $state<HTMLElement>();
@@ -74,7 +80,10 @@
   );
   const closable = $derived(life === 0 && !loading);
   const open = $derived(
-    hasMore && !loading && !toast.exiting && (hovered || (auto && (closable || !stackHovered)))
+    hasMore &&
+      !loading &&
+      !toast.exiting &&
+      (hovered || focused || (auto && (closable || !stackHovered)))
   );
 
   const openH = $derived(look !== 'tab' ? DESC_TOP + contentH : Math.max(MIN_OPEN, H + contentH));
@@ -192,7 +201,7 @@
   });
 
   onMount(() => {
-    width = Math.min(350, window.innerWidth - 24);
+    width = Math.min(350, document.documentElement.clientWidth - 24);
     measurePill();
     const raf = requestAnimationFrame(() => (ready = true));
     return () => {
@@ -200,6 +209,10 @@
       progress.stop();
       pill.stop();
     };
+  });
+
+  $effect(() => {
+    if (toast.exiting && root?.contains(document.activeElement)) untrack(() => onrelease?.());
   });
 
   let startY: number | null = null;
@@ -232,12 +245,13 @@
 </script>
 
 <div
+  bind:this={root}
   class="toast"
   data-ready={ready || undefined}
   data-exiting={toast.exiting || undefined}
   data-edge={expand}
   data-look={look}
-  role="group"
+  role={urgent ? 'alert' : 'group'}
   aria-label={toast.title}
   tabindex="-1"
   style:--w="{width}px"
@@ -247,8 +261,8 @@
   style:--trailing="{trailing}px"
   onpointerenter={() => (hovered = true)}
   onpointerleave={() => (hovered = false)}
-  onfocusin={() => (hovered = true)}
-  onfocusout={() => (hovered = false)}
+  onfocusin={() => (focused = true)}
+  onfocusout={() => (focused = false)}
   {onpointerdown}
   {onpointermove}
   {onpointerup}
@@ -466,6 +480,9 @@
     filter: drop-shadow(0 0 0.5px color-mix(in oklab, var(--neutral-10) 30%, transparent))
       drop-shadow(0 8px 20px rgb(0 0 0 / 0.16));
   }
+  .toast:focus-visible .canvas {
+    filter: drop-shadow(0 0 1px var(--accent-solid)) drop-shadow(0 0 1px var(--accent-solid));
+  }
   .canvas[data-edge='bottom'] {
     top: 0;
   }
@@ -586,7 +603,7 @@
     height: 1.5rem;
     margin-block: 8px;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--toast-muted);
     cursor: pointer;
@@ -679,6 +696,9 @@
     font-weight: var(--weight-medium);
     cursor: pointer;
     transition: background-color var(--dur-fast) ease;
+  }
+  .content--single .action:first-child {
+    margin-top: 0.25rem;
   }
   .action:hover {
     background: color-mix(in oklab, var(--tone) 40%, transparent);

@@ -4,10 +4,16 @@
   import Glyph from './Glyph.svelte';
   import Keys from './Keys.svelte';
   import Spinner from './Spinner.svelte';
-  import { matchesShortcut, parseShortcut, shortcutCaps } from './keys';
+  import { isTextField, matchesShortcut, parseShortcut, shortcutCaps, typesText } from './keys';
   import { modalKeys, modalLayer } from './modal.svelte';
   import { morphHeight } from './motion.svelte';
-  import { countLabel, searchPalette, type PaletteRow, type Segment } from './palette';
+  import {
+    countLabel,
+    searchPalette,
+    selectedIndex,
+    type PaletteRow,
+    type Segment
+  } from './palette';
   import type { PaletteProps } from './types';
 
   let {
@@ -18,7 +24,7 @@
     groups = [],
     origin = undefined,
     onSelect = undefined,
-    onselect = undefined,
+    oncommand = undefined,
     placeholder = 'Search or run a command',
     label = 'Command palette',
     shortcut = 'mod+k',
@@ -33,13 +39,14 @@
   let input = $state<HTMLInputElement | null>(null);
   let scroller = $state<HTMLElement | null>(null);
   let rendered = $state(false);
-  let active = $state(0);
+  let picked = $state<string | null>(null);
   let pill = $state({ y: 0, h: 0, glide: false });
   let edges = $state({ top: false, bottom: false });
 
   const results = $derived(searchPalette({ query, items, actions, groups, limit }));
   const rows = $derived(results.rows);
-  const current = $derived(rows[Math.min(active, rows.length - 1)]);
+  const active = $derived(selectedIndex(rows, picked));
+  const current = $derived<PaletteRow | undefined>(rows[active]);
   const waiting = $derived(loading && rows.length === 0);
   const count = $derived(waiting ? 'Loading' : countLabel(rows.length, results.total));
 
@@ -52,7 +59,7 @@
   $effect(() => {
     void query;
     untrack(() => {
-      active = 0;
+      picked = null;
       pill.glide = false;
       scroller?.scrollTo({ top: 0 });
     });
@@ -61,7 +68,7 @@
   $effect(() => {
     void results;
     void rendered;
-    void active;
+    void current;
     untrack(place);
   });
 
@@ -104,15 +111,15 @@
   function closed() {
     rendered = false;
     query = '';
-    active = 0;
+    picked = null;
   }
 
   function choose(row: PaletteRow | undefined) {
-    if (!row) return;
+    if (!row || !open) return;
     const { source } = row;
     close();
     if (source.type === 'action') source.action.run();
-    else if (source.type === 'command') onselect?.(source.command.id);
+    else if (source.type === 'command') oncommand?.(source.command.id);
     else if (onSelect) onSelect(source.item);
     else location.assign(source.item.href);
   }
@@ -120,7 +127,7 @@
   function move(step: 1 | -1) {
     if (rows.length === 0) return;
     pill.glide = true;
-    active = (Math.min(active, rows.length - 1) + step + rows.length) % rows.length;
+    picked = rows[(active + step + rows.length) % rows.length].key;
     requestAnimationFrame(() => {
       if (!current) return;
       if (active === 0) scroller?.scrollTo({ top: 0 });
@@ -148,7 +155,7 @@
     }
     if (e.key === 'Enter') {
       e.preventDefault();
-      choose(current);
+      if (!e.repeat) choose(current);
       return;
     }
     const direct = rows.find(
@@ -157,11 +164,12 @@
     if (!direct) return;
     e.preventDefault();
     e.stopPropagation();
-    choose(direct);
+    if (!e.repeat) choose(direct);
   }
 
   function onwindowkeydown(e: KeyboardEvent) {
     if (!shortcut || e.defaultPrevented || e.repeat || !matchesShortcut(e, shortcut)) return;
+    if (typesText(shortcut) && isTextField(e.target)) return;
     e.preventDefault();
     open = !open;
   }
@@ -302,12 +310,12 @@
     onpointermove={() => {
       if (row === current) return;
       pill.glide = true;
-      active = rows.indexOf(row);
+      picked = row.key;
     }}
     onmousedown={(e) => e.preventDefault()}
     onclick={() => choose(row)}
     onkeydown={(e) => {
-      if (e.key === 'Enter') choose(row);
+      if (e.key === 'Enter' && !e.repeat) choose(row);
     }}
   >
     <span class="lead" aria-hidden="true">
@@ -510,7 +518,7 @@
   .image {
     width: 1.25rem;
     height: 1.25rem;
-    border-radius: calc(0.3125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-xs) * var(--corner-scale));
     corner-shape: var(--corner);
     object-fit: cover;
   }
@@ -593,7 +601,7 @@
   }
   .bone {
     height: 0.625rem;
-    border-radius: 0.3125rem;
+    border-radius: var(--radius-xs);
     background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   }
   .bone--icon {

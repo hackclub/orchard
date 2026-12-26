@@ -110,7 +110,8 @@ export function createToastStore(options: ToastStoreOptions = {}) {
       position?: ToastPosition;
     }
   ): Promise<T> {
-    const id = add({ title: copy.loading, color: 'loading', position: copy.position });
+    const { position } = copy;
+    const id = add({ title: copy.loading, color: 'loading', position });
     try {
       const value = await work;
       const title = typeof copy.success === 'function' ? copy.success(value) : copy.success;
@@ -118,7 +119,8 @@ export function createToastStore(options: ToastStoreOptions = {}) {
       return value;
     } catch (error) {
       const title = typeof copy.error === 'function' ? copy.error(error) : copy.error;
-      update(id, { color: 'error', title });
+      if (get(store).some((t) => t.id === id && !t.exiting)) update(id, { color: 'error', title });
+      else add({ color: 'error', title, position });
       throw error;
     }
   }

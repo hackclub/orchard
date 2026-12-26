@@ -72,14 +72,14 @@
   .trigger--sm {
     height: 1.75rem;
     padding: 0 0.4375rem 0 0.5rem;
-    border-radius: calc(0.5rem * var(--corner-scale));
+    border-radius: calc(var(--radius-sm) * var(--corner-scale));
     font-size: var(--text-callout);
   }
   .trigger--lg {
     gap: 0.5rem;
     height: 2.25rem;
     padding: 0 0.5625rem 0 0.6875rem;
-    border-radius: calc(0.625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-md) * var(--corner-scale));
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
   }
@@ -127,7 +127,7 @@
     color: var(--text-muted);
   }
   .trigger--capsule {
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     corner-shape: round;
   }
   .trigger--capsule.trigger--sm {

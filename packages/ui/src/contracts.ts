@@ -624,7 +624,7 @@ export interface CommandPaletteProps {
   groups?: CommandGroup[];
   query?: string;
   onSelect?: (item: PaletteItem) => void;
-  onselect?: (id: string) => void;
+  oncommand?: (id: string) => void;
   placeholder?: string;
   label?: string;
 }

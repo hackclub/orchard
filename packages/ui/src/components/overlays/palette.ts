@@ -63,8 +63,15 @@ const KIND_ORDER: PaletteItem['kind'][] = ['deployment', 'project', 'database', 
 const DETAIL_SCORE = 8;
 const KEYWORD_SCORE = 6;
 
+function fold(text: string) {
+  return text.replace(/[^]/gu, (char) => {
+    const lower = char.toLowerCase();
+    return lower.length > char.length ? lower.slice(0, char.length) : lower;
+  });
+}
+
 export function locate(text: string, term: string): { score: number; ranges: Range[] } | null {
-  const haystack = text.toLowerCase();
+  const haystack = fold(text);
   const at = haystack.indexOf(term);
   if (at === 0) return { score: 0, ranges: [[0, term.length]] };
   if (at > 0) {
@@ -114,9 +121,9 @@ function rank(candidate: Candidate, term: string): PaletteRow | null {
   if (!term) return { ...row, label: plain(text), detail, score: 0 };
   const own = locate(text, term);
   if (own) return { ...row, label: segments(text, own.ranges), detail, score: own.score };
-  if (keywords?.some((word) => word.toLowerCase().startsWith(term)))
+  if (keywords?.some((word) => fold(word).startsWith(term)))
     return { ...row, label: plain(text), detail, score: KEYWORD_SCORE };
-  const at = note && searchNote ? note.toLowerCase().indexOf(term) : -1;
+  const at = note && searchNote ? fold(note).indexOf(term) : -1;
   if (!note || at < 0) return null;
   return {
     ...row,
@@ -127,7 +134,7 @@ function rank(candidate: Candidate, term: string): PaletteRow | null {
 }
 
 const fromItem = (item: PaletteItem): Candidate => ({
-  key: `item-${item.id}`,
+  key: `item-${item.kind}-${item.id}`,
   source: { type: 'item', item },
   text: item.label,
   note: item.sublabel ?? item.project,
@@ -165,7 +172,7 @@ export function searchPalette({
 }: PaletteSearch): PaletteResults {
   const typed = query.trim();
   const scope = typed.startsWith('>') ? 'commands' : typed.startsWith('#') ? 'projects' : 'all';
-  const term = (scope === 'all' ? typed : typed.slice(1)).trim().toLowerCase();
+  const term = fold((scope === 'all' ? typed : typed.slice(1)).trim());
 
   const pools: { key: string; title: string; from: Candidate[] }[] = [];
   if (scope !== 'projects') {
@@ -203,6 +210,13 @@ export function searchPalette({
   }
   if (term) sections.sort((a, b) => a.rows[0].score - b.rows[0].score);
   return { sections, rows: sections.flatMap((section) => section.rows), total, term };
+}
+
+export function selectedIndex(rows: readonly PaletteRow[], key: string | null) {
+  return Math.max(
+    0,
+    rows.findIndex((row) => row.key === key)
+  );
 }
 
 export function countLabel(shown: number, total: number) {

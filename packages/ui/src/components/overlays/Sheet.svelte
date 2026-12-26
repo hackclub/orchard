@@ -118,7 +118,7 @@
   .sheet {
     position: fixed;
     inset: 0.5rem 0.5rem 0.5rem auto;
-    width: min(calc(100vw - 1rem), 28rem);
+    width: min(calc(100% - 1rem), 28rem);
     height: auto;
     max-width: none;
     max-height: none;
@@ -133,10 +133,10 @@
     overflow: hidden;
   }
   .sheet--sm {
-    width: min(calc(100vw - 1rem), 24rem);
+    width: min(calc(100% - 1rem), 24rem);
   }
   .sheet--lg {
-    width: min(calc(100vw - 1rem), 36rem);
+    width: min(calc(100% - 1rem), 36rem);
   }
   .sheet--left {
     inset: 0.5rem auto 0.5rem 0.5rem;
@@ -218,7 +218,7 @@
     height: 2rem;
     margin-left: auto;
     border: none;
-    border-radius: calc(var(--radius-panel) - 0.5rem);
+    border-radius: calc((var(--radius-panel) - 0.5rem) * var(--corner-scale));
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;

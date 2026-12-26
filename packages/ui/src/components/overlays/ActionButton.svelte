@@ -27,7 +27,7 @@
     height: 2rem;
     padding: 0 0.8125rem;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--text-default);
     font: inherit;

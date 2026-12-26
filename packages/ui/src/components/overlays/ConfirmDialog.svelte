@@ -33,12 +33,13 @@
   });
 
   function cancel() {
+    if (!open) return;
     open = false;
     oncancel?.();
   }
 
   function confirm() {
-    if (!ready) return;
+    if (!open || !ready) return;
     open = false;
     onconfirm?.();
   }
@@ -123,7 +124,7 @@
   }
   .type-code {
     padding: 0.0625rem 0.3125rem;
-    border-radius: calc(0.3125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-xs) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-active);
     color: var(--text-default);
