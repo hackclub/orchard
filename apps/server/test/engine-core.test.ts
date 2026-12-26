@@ -368,3 +368,95 @@ test('bumping a revision re-derives every object once, then settles', async () =
   await list(i);
   assert.deepEqual(events, [], 'once re-derived under the new revision they are skipped again');
 });
+
+const gated = () => {
+  const i = informer();
+  const seen: string[] = [];
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  (i as any).config.onEvent = async (type: string, o: any) => {
+    seen.push(`${type}:${o.metadata.uid}@${o.metadata.resourceVersion}`);
+    if (seen.length === 1) await gate;
+  };
+  const internals = i as unknown as {
+    dispatch(phase: string, o: unknown): void;
+    drain(): Promise<void>;
+    waiting: Map<string, unknown>;
+  };
+  const send = (phase: string, o: FakeObject) => internals.dispatch(phase, structuredClone(o));
+  const started = async () => {
+    while (seen.length === 0) await new Promise((resolve) => setImmediate(resolve));
+  };
+  return { internals, seen, send, started, release: () => release() };
+};
+
+test('updates that arrive faster than the handler collapse into the newest one', async () => {
+  const { internals, seen, send, started, release } = gated();
+  send('MODIFIED', obj('a', 'thing-a', '1'));
+  await started();
+  for (let rv = 2; rv <= 5000; rv += 1) send('MODIFIED', obj('a', 'thing-a', String(rv)));
+  assert.equal(internals.waiting.size, 1);
+  release();
+  await internals.drain();
+
+  assert.deepEqual(seen, ['update:a@1', 'update:a@5000']);
+  assert.equal(store.rows.get('a')?.resourceVersion, '5000');
+  assert.equal(store.rows.get('a')?.derivedVersion, '5000');
+  assert.equal(internals.waiting.size, 0);
+});
+
+test('a waiting add that is then updated is still reported as an add', async () => {
+  const { internals, seen, send, started, release } = gated();
+  send('ADDED', obj('a', 'thing-a', '1'));
+  await started();
+  send('DELETED', obj('a', 'thing-a', '2'));
+  send('ADDED', obj('b', 'thing-a', '3'));
+  send('MODIFIED', obj('b', 'thing-a', '4'));
+  release();
+  await internals.drain();
+
+  assert.deepEqual(seen, ['add:a@1', 'delete:a@2', 'add:b@4']);
+  assert.deepEqual([...store.rows.keys()], ['b']);
+});
+
+test('a delete is never merged away and never overtaken', async () => {
+  const { internals, seen, send, started, release } = gated();
+  send('MODIFIED', obj('a', 'thing-a', '1'));
+  await started();
+  send('MODIFIED', obj('a', 'thing-a', '2'));
+  send('MODIFIED', obj('a', 'thing-a', '3'));
+  send('DELETED', obj('a', 'thing-a', '4'));
+  release();
+  await internals.drain();
+
+  assert.deepEqual(seen, ['update:a@1', 'update:a@3', 'delete:a@4']);
+  assert.equal(store.rows.size, 0);
+  assert.equal(store.tombstones.size, 0);
+});
+
+test('a replacement under the same name does not absorb the old object', async () => {
+  const { internals, seen, send, started, release } = gated();
+  send('MODIFIED', obj('a', 'thing-a', '1'));
+  await started();
+  send('MODIFIED', obj('a', 'thing-a', '2'));
+  send('MODIFIED', obj('b', 'thing-a', '3'));
+  release();
+  await internals.drain();
+
+  assert.deepEqual(seen, ['update:a@1', 'update:a@2', 'update:b@3']);
+});
+
+test('waiting updates of different objects do not collapse into each other', async () => {
+  const { internals, seen, send, started, release } = gated();
+  send('MODIFIED', obj('a', 'thing-a', '1'));
+  await started();
+  send('MODIFIED', obj('b', 'thing-b', '1'));
+  send('MODIFIED', obj('b', 'thing-b', '2'));
+  send('MODIFIED', obj('a', 'thing-a', '2'));
+  release();
+  await internals.drain();
+
+  assert.deepEqual([...seen].sort(), ['update:a@1', 'update:a@2', 'update:b@2']);
+});
