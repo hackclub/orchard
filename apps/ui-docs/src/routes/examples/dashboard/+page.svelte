@@ -130,7 +130,10 @@
     if (!/^[a-z][a-z0-9-]*$/.test(name)) {
       return 'Start with a letter, then use lowercase letters, numbers and hyphens';
     }
-    return apps.some((app) => app.name === name) ? 'Another app already uses this name' : null;
+    if (name.length > 63) return 'Use at most 63 characters';
+    if (name.endsWith('-')) return 'End with a letter or a number';
+    const taken = view !== 'empty' && apps.some((app) => app.name === name);
+    return taken ? 'Another app already uses this name' : null;
   });
 
   const wide = $derived(width >= 560);
@@ -166,7 +169,7 @@
     if (!app) return;
     settle(app, 'restarting');
     sheetOpen = false;
-    toasts.add({ title: `Restarting ${app.name}`, color: 'info' });
+    toasts.add({ title: 'App restarting', color: 'info' });
   }
 
   function newApp() {
@@ -180,6 +183,7 @@
     event.preventDefault();
     tried = true;
     if (nameError) return nameInput?.focus();
+    tried = false;
     if (view === 'empty') apps = [];
     apps.unshift({
       name,
@@ -194,7 +198,7 @@
     query = '';
     filter = 'all';
     creating = false;
-    toasts.add({ title: `Building ${name}`, color: 'info' });
+    toasts.add({ title: 'App created', color: 'success' });
   }
 
   function clear() {
@@ -204,7 +208,7 @@
 </script>
 
 <Example
-  page="Dashboard"
+  page="Apps"
   uses="Sidebar, PageHeader, Metric, Table, Sheet, Dialog and EmptyState"
   bind:view
 >
@@ -293,9 +297,9 @@
         {#snippet empty()}
           <EmptyState
             title={query ? `No apps match “${query}”` : 'No apps with this status'}
-            description="Try another name or status."
+            description={query ? 'Try another name.' : 'Try another status.'}
           >
-            <Button onclick={clear}>Clear search</Button>
+            <Button onclick={clear}>{query ? 'Clear search' : 'Show all apps'}</Button>
           </EmptyState>
         {/snippet}
       </Table>

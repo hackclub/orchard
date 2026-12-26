@@ -14,7 +14,6 @@
     Progress,
     Skeleton,
     StatusBadge,
-    StatusDot,
     Table,
     Tabs,
     resourceStatus,
@@ -36,7 +35,10 @@
     region: string;
     usedBy: string;
     backups: Backup[];
+    backingUp?: boolean;
   };
+
+  const ports: Record<string, number> = { Postgres: 5432, MySQL: 3306, Valkey: 6379 };
 
   const nightly = (size: number): Backup[] =>
     ['Today, 03:00', 'Yesterday, 03:00', '24 Dec, 03:00', '23 Dec, 03:00'].map((taken, i) => ({
@@ -54,7 +56,8 @@
   let showDetail = $state(false);
   let tab = $state('overview');
   let deleting = $state(false);
-  let backingUp = $state(false);
+  let deleteTarget = $state('');
+  let manualBackups = 0;
 
   let databases = $state<Database[]>([
     {
@@ -120,9 +123,7 @@
   const current = $derived(databases.find((database) => database.name === picked) ?? databases[0]);
   const used = $derived(current ? current.usedGb / current.limitGb : 0);
   const address = $derived(
-    current
-      ? `${current.name}.db.riverside.internal:${current.engine.startsWith('My') ? 3306 : 5432}`
-      : ''
+    current ? `${current.name}.db.riverside.internal:${ports[current.engine.split(' ')[0]]}` : ''
   );
   const nothing = $derived(view === 'empty' || (view === 'filled' && databases.length === 0));
 
@@ -144,17 +145,20 @@
 
   function backUp() {
     const target = current;
-    backingUp = true;
+    if (target.backingUp) return;
+    target.backingUp = true;
     setTimeout(() => {
+      target.backingUp = false;
+      if (!databases.includes(target)) return;
+      manualBackups += 1;
       target.backups.unshift({
-        id: crypto.randomUUID(),
+        id: `manual-${manualBackups}`,
         taken: 'Just now',
         size: `${target.usedGb.toFixed(1)} GB`,
         kind: 'Manual',
         status: 'Succeeded'
       });
-      backingUp = false;
-      toasts.add({ title: `Backed up ${target.name}`, color: 'success' });
+      toasts.add({ title: 'Backup finished', color: 'success' });
     }, 1400);
   }
 
@@ -164,17 +168,21 @@
     setTimeout(() => (target.status = 'running'), 1600);
   }
 
+  function askToDelete() {
+    deleteTarget = current.name;
+    deleting = true;
+  }
+
   function remove() {
-    const { name } = current;
-    databases = databases.filter((database) => database.name !== name);
+    databases = databases.filter((database) => database.name !== deleteTarget);
     showDetail = false;
-    toasts.add({ title: `Deleted ${name}`, color: 'success' });
+    toasts.add({ title: 'Database deleted', color: 'success' });
   }
 
   function create() {
+    if (view === 'empty') databases = [];
     let n = 1;
     while (databases.some((database) => database.name === `database-${n}`)) n += 1;
-    if (view === 'empty') databases = [];
     databases.push({
       name: `database-${n}`,
       engine: 'Postgres 17',
@@ -234,16 +242,10 @@
   {:else}
     <div class="grid min-w-0 gap-6 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
       <div class={['min-w-0 flex-col gap-4 @3xl:flex', showDetail ? 'hidden' : 'flex']}>
-        <PageHeader title="Databases" collapse={false}>
-          {#snippet actions()}
-            <Button
-              size="sm"
-              aria-label="Create database"
-              disabled={view === 'loading'}
-              onclick={create}>Create</Button
-            >
-          {/snippet}
-        </PageHeader>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="min-w-0 flex-[1_1_8rem]"><PageHeader title="Databases" /></div>
+          <Button disabled={view === 'loading'} onclick={create}>Create database</Button>
+        </div>
         <Input
           type="search"
           label="Search databases"
@@ -266,12 +268,7 @@
                 onclick={() => pick(database.name)}
               >
                 {#snippet trailing()}
-                  {@const meta = resourceStatus(database.status)}
-                  {#if meta.kind === 'success'}
-                    <StatusDot {meta} label={meta.label} />
-                  {:else}
-                    <StatusBadge variant="plain" {meta} />
-                  {/if}
+                  <StatusBadge variant="plain" meta={resourceStatus(database.status)} />
                 {/snippet}
               </NavItem>
             {/each}
@@ -321,13 +318,17 @@
                 />
               </div>
               <div class="flex gap-2">
-                <Button variant="primary" loading={backingUp} onclick={backUp}>Back up now</Button>
+                {#if tab !== 'backups' || current.backups.length}
+                  <Button variant="primary" loading={current.backingUp} onclick={backUp}>
+                    Back up now
+                  </Button>
+                {/if}
                 <Menu label="Database actions">
                   {#snippet trigger(props)}<Button {...props}>More</Button>{/snippet}
                   <MenuItem onclick={restart}>Restart</MenuItem>
                   <MenuItem onclick={copy}>Copy address</MenuItem>
                   <MenuSeparator />
-                  <MenuItem danger onclick={() => (deleting = true)}>Delete database</MenuItem>
+                  <MenuItem danger onclick={askToDelete}>Delete database</MenuItem>
                 </Menu>
               </div>
             </div>
@@ -381,8 +382,12 @@
               {#snippet empty()}
                 <EmptyState
                   title="No backups yet"
-                  description="Back up now to keep a copy you can restore."
-                />
+                  description="A backup is a copy you can restore."
+                >
+                  <Button variant="primary" loading={current.backingUp} onclick={backUp}>
+                    Back up now
+                  </Button>
+                </EmptyState>
               {/snippet}
             </Table>
           {:else}
@@ -397,13 +402,11 @@
   {/if}
 </Example>
 
-{#if current}
-  <ConfirmDialog
-    bind:open={deleting}
-    title="Delete {current.name}"
-    description="This deletes the data and every backup. Apps that use it stop working."
-    confirmLabel="Delete database"
-    confirmText={current.name}
-    onconfirm={remove}
-  />
-{/if}
+<ConfirmDialog
+  bind:open={deleting}
+  title="Delete {deleteTarget}"
+  description="This deletes the data and every backup. Apps that use it stop working."
+  confirmLabel="Delete database"
+  confirmText={deleteTarget}
+  onconfirm={remove}
+/>

@@ -36,11 +36,11 @@
     { value: 'error', label: 'Error' }
   ];
   const items = $derived(
-    ['Dashboard', 'Databases', 'Settings'].map((label) => ({
-      label,
-      href: `/examples/${label.toLowerCase()}`,
-      active: label === page
-    }))
+    [
+      { label: 'Apps', href: '/examples/dashboard' },
+      { label: 'Databases', href: '/examples/databases' },
+      { label: 'Settings', href: '/examples/settings' }
+    ].map((item) => ({ ...item, active: item.label === page }))
   );
 </script>
 

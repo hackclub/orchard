@@ -16,6 +16,20 @@ Everything you need to build a screen that looks and reads like Orchard: setup, 
 
 Needs Svelte 5 with runes, Tailwind 4 and Vite. The package ships Svelte and TypeScript source, so your app compiles it.
 
+No app yet? This makes a SvelteKit one with TypeScript, without asking anything:
+
+```sh
+pnpm dlx sv create my-app --template minimal --types ts --no-add-ons --install pnpm
+cd my-app
+```
+
+pnpm 11 stops an install when a dependency has a build script you haven't allowed, as `esbuild` does wherever it's installed. The command above allows that one in `pnpm-workspace.yaml`; in an app made another way, add it before you install:
+
+```yaml
+allowBuilds:
+  esbuild: true
+```
+
 Install it, with `lucide-svelte` for icons. Inside the Orchard repository the version is `workspace:*`; elsewhere give the path to the packed file, as in `pnpm add ./orchardlabs-ui-0.0.0.tgz`.
 
 ```sh
@@ -71,14 +85,19 @@ body {
 }
 ```
 
-Dark mode is the `dark` class on `<html>`. Set it in the `<head>` of `src/app.html`, before `%sveltekit.head%`, so the page never flashes. No stored value means it follows the system; [Light, dark or system](#light-dark-or-system) is the control for it.
+Dark mode is the `dark` class on `<html>`. Set it in the `<head>` of `src/app.html`, before `%sveltekit.head%`, so the page never flashes. No stored value, or a browser that blocks storage, means it follows the system; [Light, dark or system](#light-dark-or-system) is the control for it.
 
 ```html
 <script>
   {
     const system = matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
-      const scheme = localStorage.getItem('scheme');
+      let scheme;
+      try {
+        scheme = localStorage.getItem('scheme');
+      } catch {
+        scheme = null;
+      }
       const dark = scheme ? scheme === 'dark' : system.matches;
       document.documentElement.classList.toggle('dark', dark);
     };
@@ -455,12 +474,17 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
   }
 
   function remove(task: Task) {
-    const before = tasks;
+    const at = tasks.findIndex((other) => other.id === task.id);
     tasks = tasks.filter((other) => other.id !== task.id);
     toasts.add({
       title: 'Task deleted',
       color: 'success',
-      action: { label: 'Undo', onClick: () => (tasks = before) }
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!tasks.some((other) => other.id === task.id)) tasks.splice(at, 0, task);
+        }
+      }
     });
   }
 
@@ -614,7 +638,7 @@ One column, one card per group. Fields save with their card's button at the bott
 
 ### Light, dark or system
 
-Works with the `<head>` script from [Setup](#setup), which follows the system on every page.
+Works with the `<head>` script from [Setup](#setup), which follows the system on every page. If the browser blocks storage, the choice still applies until the page reloads.
 
 ```svelte
 <script lang="ts">
@@ -625,8 +649,10 @@ Works with the `<head>` script from [Setup](#setup), which follows the system on
 
   function pick(value: string) {
     scheme = value;
-    if (value === 'system') localStorage.removeItem('scheme');
-    else localStorage.setItem('scheme', value);
+    try {
+      if (value === 'system') localStorage.removeItem('scheme');
+      else localStorage.setItem('scheme', value);
+    } catch {}
     const system = matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.classList.toggle(
       'dark',
@@ -635,7 +661,11 @@ Works with the `<head>` script from [Setup](#setup), which follows the system on
   }
 
   onMount(() => {
-    scheme = localStorage.getItem('scheme') ?? 'system';
+    try {
+      scheme = localStorage.getItem('scheme') ?? 'system';
+    } catch {
+      scheme = 'system';
+    }
   });
 </script>
 
@@ -717,7 +747,9 @@ One column, label above, help below, buttons at the bottom right. Check on submi
   let nameInput = $state<HTMLInputElement | null>(null);
 
   const nameError = $derived(
-    tried && !/^[a-z][a-z0-9-]*$/.test(name) ? 'Use lowercase letters, numbers and hyphens.' : null
+    tried && !/^[a-z][a-z0-9-]*$/.test(name)
+      ? 'Start with a letter, then use lowercase letters, numbers and hyphens.'
+      : null
   );
 
   function start() {
@@ -732,7 +764,7 @@ One column, label above, help below, buttons at the bottom right. Check on submi
     tried = true;
     if (nameError) return nameInput?.focus();
     open = false;
-    toasts.add({ title: `${name} created`, color: 'success' });
+    toasts.add({ title: 'App created', color: 'success' });
   }
 </script>
 
@@ -817,6 +849,8 @@ Every screen that loads something has all four states, in the same place, with t
 
 ### Undo instead of asking
 
+Undo puts back only what was removed. Restoring a copy of the whole list would also throw away everything that changed since.
+
 ```svelte
 <script lang="ts">
   import { Button, toasts } from '@orchardlabs/ui';
@@ -824,12 +858,17 @@ Every screen that loads something has all four states, in the same place, with t
   let members = $state(['Ada Okafor', 'Sam Reyes']);
 
   function remove(name: string) {
-    const before = [...members];
+    const at = members.indexOf(name);
     members = members.filter((other) => other !== name);
     toasts.add({
-      title: `${name} removed`,
+      title: 'Member removed',
       color: 'success',
-      action: { label: 'Undo', onClick: () => (members = before) }
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!members.includes(name)) members.splice(at, 0, name);
+        }
+      }
     });
   }
 </script>

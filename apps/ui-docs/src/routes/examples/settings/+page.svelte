@@ -13,6 +13,7 @@
     PageHeader,
     Radio,
     Skeleton,
+    Spinner,
     Textarea,
     ToggleRow,
     toasts
@@ -47,7 +48,6 @@
   let view = $state<View>('filled');
   let section = $state('general');
   let showSection = $state(false);
-  let saving = $state(false);
   let deleting = $state(false);
   let deleted = $state(false);
 
@@ -58,36 +58,50 @@
       about: 'Meals, deliveries and volunteer shifts for the east side of the river.',
       region: 'helsinki'
     },
-    notifications: {
-      failed: true,
-      crashed: true,
-      weekly: false,
-      email: 'on-call-volunteers@riverside.example'
-    },
+    notifications: { email: 'on-call-volunteers@riverside.example' },
     access: { deploy: 'members', twoStep: true, previews: false }
   });
+  type Part = keyof typeof saved;
   let draft = $state($state.snapshot(saved));
+  let blank = $state({
+    general: { name: '', address: '', about: '', region: '' },
+    notifications: { email: '' },
+    access: { deploy: '', twoStep: false, previews: false }
+  });
+  let alerts = $state({ failed: true, crashed: true, weekly: false });
+  let noAlerts = $state({ failed: false, crashed: false, weekly: false });
+  let saving = $state<Record<Part, boolean>>({
+    general: false,
+    notifications: false,
+    access: false
+  });
   let teams = $state({ filled: [...everyone], empty: [everyone[0]] });
   let invite = $state('');
   let inviteTried = $state(false);
 
   const members = $derived(view === 'empty' ? teams.empty : teams.filled);
   const current = $derived(sections.find((item) => item.id === section) ?? sections[0]);
-  const dirty = (part: keyof typeof saved) =>
-    JSON.stringify(draft[part]) !== JSON.stringify(saved[part]);
+  const loading = $derived(view === 'loading');
+  const form = $derived(loading ? blank : draft);
+  const sent = $derived(loading ? noAlerts : alerts);
+  const dirty = (part: Part) => JSON.stringify(draft[part]) !== JSON.stringify(saved[part]);
   const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value);
-  const addressError = $derived(
-    /^[a-z0-9-]{3,32}$/.test(draft.general.address)
-      ? null
-      : 'Use 3 to 32 lowercase letters, numbers and hyphens'
-  );
+  const sameEmail = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  const nameError = $derived(draft.general.name.trim() ? null : 'Use at least one character');
+  const addressError = $derived.by(() => {
+    const { address } = draft.general;
+    if (!/^[a-z0-9-]{3,32}$/.test(address)) {
+      return 'Use 3 to 32 lowercase letters, numbers and hyphens';
+    }
+    return /^-|-$/.test(address) ? 'Start and end with a letter or a number' : null;
+  });
   const emailError = $derived(
     isEmail(draft.notifications.email) ? null : 'Use a full address, like team@riverside.example'
   );
   const inviteError = $derived.by(() => {
     if (!inviteTried) return null;
     if (!isEmail(invite)) return 'Use a full address, like team@riverside.example';
-    return members.some((member) => member.email === invite)
+    return members.some((member) => sameEmail(member.email, invite))
       ? 'This person is already a member'
       : null;
   });
@@ -102,19 +116,24 @@
     showSection = true;
   }
 
+  let nameInput = $state<HTMLInputElement | null>(null);
   let addressInput = $state<HTMLInputElement | null>(null);
   let emailInput = $state<HTMLInputElement | null>(null);
   let inviteInput = $state<HTMLInputElement | null>(null);
 
-  function save(event: SubmitEvent, part: keyof typeof saved) {
+  function save(event: SubmitEvent, part: Part) {
     event.preventDefault();
+    if (saving[part]) return;
+    if (part === 'general' && nameError) return nameInput?.focus();
     if (part === 'general' && addressError) return addressInput?.focus();
     if (part === 'notifications' && emailError) return emailInput?.focus();
-    saving = true;
+    const submitted = $state.snapshot(draft[part]);
+    const title = `${current.label} saved`;
+    saving[part] = true;
     setTimeout(() => {
-      Object.assign(saved, { [part]: $state.snapshot(draft[part]) });
-      saving = false;
-      toasts.add({ title: `${current.label} saved`, color: 'success' });
+      Object.assign(saved, { [part]: submitted });
+      saving[part] = false;
+      toasts.add({ title, color: 'success' });
     }, 900);
   }
 
@@ -133,11 +152,21 @@
     const team = members;
     const [gone] = team.splice(at, 1);
     toasts.add({
-      title: `Removed ${gone.name}`,
+      title: 'Member removed',
       color: 'success',
       duration: 8000,
-      action: { label: 'Undo', onClick: () => team.splice(at, 0, gone) }
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!team.some((other) => sameEmail(other.email, gone.email))) team.splice(at, 0, gone);
+        }
+      }
     });
+  }
+
+  function removeWorkspace() {
+    deleted = true;
+    view = 'filled';
   }
 
   function restore() {
@@ -147,10 +176,14 @@
   }
 </script>
 
-{#snippet saveBar(part: keyof typeof saved)}
-  <Button type="submit" variant="primary" loading={saving} disabled={!dirty(part)}>
+{#snippet saveBar(part: Part)}
+  <Button type="submit" variant="primary" loading={saving[part]} disabled={loading || !dirty(part)}>
     Save changes
   </Button>
+{/snippet}
+
+{#snippet busy()}
+  {#if loading}<Spinner size={16} label="Loading settings" />{/if}
 {/snippet}
 
 <Example
@@ -165,7 +198,7 @@
       code="GET /workspace timed out, request c4419b0e"
       bind:view
     />
-  {:else if deleted}
+  {:else if deleted && view === 'filled'}
     <PageHeader title="Settings" />
     <Card>
       <EmptyState title="Workspace deleted" description="Its apps, databases and backups are gone.">
@@ -189,38 +222,44 @@
           <Button size="sm" onclick={() => (showSection = false)}>All settings</Button>
         </div>
 
-        {#if view === 'loading'}
-          <Card title={current.label}>
-            <div class="flex flex-col gap-5">
-              {#each ['30%', '22%', '36%'] as width (width)}
-                <div class="flex flex-col gap-2">
-                  <Skeleton {width} height="0.875rem" />
-                  <Skeleton height="2rem" rounded="0.625rem" />
-                </div>
-              {/each}
-            </div>
-          </Card>
-        {:else if section === 'general'}
+        {#if section === 'general'}
           <form novalidate onsubmit={(event) => save(event, 'general')}>
-            <Card title="General">
+            <Card title="General" actions={busy}>
               <div class="flex flex-col gap-5">
-                <Field label="Name">
-                  <Input bind:value={draft.general.name} autocomplete="organization" />
-                </Field>
-                <Field label="Address" hint="Every app's address ends with it" error={addressError}>
+                <Field label="Name" error={loading ? null : nameError}>
                   <Input
-                    bind:value={draft.general.address}
+                    bind:value={form.general.name}
+                    bind:element={nameInput}
+                    disabled={loading}
+                    autocomplete="organization"
+                  />
+                </Field>
+                <Field
+                  label="Address"
+                  hint="Every app's address ends with it"
+                  error={loading ? null : addressError}
+                >
+                  <Input
+                    bind:value={form.general.address}
+                    disabled={loading}
                     bind:element={addressInput}
                     suffix=".orchard.example"
                     mono
                   />
                 </Field>
                 <Field label="About" hint="People see this when they accept an invitation">
-                  <Textarea bind:value={draft.general.about} rows={3} maxlength={160} counter />
+                  <Textarea
+                    bind:value={form.general.about}
+                    disabled={loading}
+                    rows={3}
+                    maxlength={160}
+                    counter
+                  />
                 </Field>
                 <Field label="Region" hint="New apps and databases start here">
                   <Dropdown
-                    bind:value={draft.general.region}
+                    bind:value={form.general.region}
+                    disabled={loading}
                     options={[
                       { value: 'helsinki', label: 'Helsinki', description: 'Finland' },
                       { value: 'ashburn', label: 'Ashburn', description: 'Virginia, USA' }
@@ -232,35 +271,39 @@
             </Card>
           </form>
         {:else if section === 'notifications'}
+          <Card title="Emails" actions={busy}>
+            <div class="flex flex-col gap-4">
+              <ToggleRow
+                label="Failed deploys"
+                hint="Sent once per failing commit"
+                disabled={loading}
+                bind:checked={sent.failed}
+              />
+              <ToggleRow
+                label="Crashed apps"
+                hint="Sent after three restarts in a row"
+                disabled={loading}
+                bind:checked={sent.crashed}
+              />
+              <ToggleRow
+                label="Weekly summary"
+                hint="Traffic, storage and cost, every Monday"
+                disabled={loading}
+                bind:checked={sent.weekly}
+              />
+            </div>
+          </Card>
           <form novalidate onsubmit={(event) => save(event, 'notifications')}>
-            <Card title="Notifications">
-              <div class="flex flex-col gap-5">
-                <div class="flex flex-col gap-4">
-                  <ToggleRow
-                    label="Failed deploys"
-                    hint="Sent once per failing commit"
-                    bind:checked={draft.notifications.failed}
-                  />
-                  <ToggleRow
-                    label="Crashed apps"
-                    hint="Sent after three restarts in a row"
-                    bind:checked={draft.notifications.crashed}
-                  />
-                  <ToggleRow
-                    label="Weekly summary"
-                    hint="Traffic, storage and cost, every Monday"
-                    bind:checked={draft.notifications.weekly}
-                  />
-                </div>
-                <Field label="Send to" error={emailError}>
-                  <Input
-                    type="email"
-                    bind:value={draft.notifications.email}
-                    bind:element={emailInput}
-                    autocomplete="email"
-                  />
-                </Field>
-              </div>
+            <Card title="Recipient">
+              <Field label="Email" error={loading ? null : emailError}>
+                <Input
+                  type="email"
+                  bind:value={form.notifications.email}
+                  bind:element={emailInput}
+                  disabled={loading}
+                  autocomplete="email"
+                />
+              </Field>
               {#snippet footer()}{@render saveBar('notifications')}{/snippet}
             </Card>
           </form>
@@ -272,16 +315,31 @@
                   type="email"
                   bind:value={invite}
                   bind:element={inviteInput}
+                  disabled={loading}
                   placeholder="sam@riverside.example"
                   autocomplete="off"
                 />
               </Field>
               <div class="flex justify-end">
-                <Button type="submit" variant="primary">Send invitation</Button>
+                <Button type="submit" variant="primary" disabled={loading}>Send invitation</Button>
               </div>
             </form>
           </Card>
-          {#if members.length > 1}
+          {#if loading}
+            <Card title="People">
+              <div class="flex flex-col gap-6">
+                {#each ['45%', '35%', '55%', '25%'] as width (width)}
+                  <div class="flex items-center gap-3">
+                    <Skeleton width="2rem" height="2rem" rounded="1rem" />
+                    <div class="flex min-w-0 flex-1 flex-col gap-2">
+                      <Skeleton {width} height="0.875rem" />
+                      <Skeleton width="60%" height="0.75rem" />
+                    </div>
+                  </div>
+                {/each}
+              </div>
+            </Card>
+          {:else if members.length > 1}
             <Card title="People">
               <ul class="flex flex-col divide-y divide-edge">
                 {#each members as member (member.email)}
@@ -324,17 +382,20 @@
               <EmptyState
                 title="Only you so far"
                 description="People you invite show up here with their role."
-              />
+              >
+                <Button onclick={() => inviteInput?.focus()}>Invite someone</Button>
+              </EmptyState>
             </Card>
           {/if}
         {:else if section === 'access'}
           <form novalidate onsubmit={(event) => save(event, 'access')}>
-            <Card title="Access">
+            <Card title="Access" actions={busy}>
               <div class="flex flex-col gap-6">
                 <Field label="Who can deploy">
                   <Radio
                     label="Who can deploy"
-                    bind:value={draft.access.deploy}
+                    bind:value={form.access.deploy}
+                    disabled={loading}
                     options={[
                       { value: 'members', label: 'All members' },
                       {
@@ -349,12 +410,14 @@
                   <Checkbox
                     label="Require two-step sign-in"
                     hint="People without it are asked to set it up"
-                    bind:checked={draft.access.twoStep}
+                    disabled={loading}
+                    bind:checked={form.access.twoStep}
                   />
                   <Checkbox
                     label="Make previews public"
                     hint="Anyone with the link can open them"
-                    bind:checked={draft.access.previews}
+                    disabled={loading}
+                    bind:checked={form.access.previews}
                   />
                 </div>
               </div>
@@ -363,11 +426,17 @@
           </form>
         {:else}
           <Card tone="danger" title="Delete workspace">
-            <p class="text-callout text-muted">
-              Deletes 8 apps, 5 databases and every backup. This can't be undone.
-            </p>
+            {#if loading}
+              <Skeleton width="70%" height="1.125rem" />
+            {:else}
+              <p class="text-callout text-muted">
+                Deletes 8 apps, 5 databases and every backup. This can't be undone.
+              </p>
+            {/if}
             {#snippet footer()}
-              <Button variant="danger" onclick={() => (deleting = true)}>Delete workspace</Button>
+              <Button variant="danger" disabled={loading} onclick={() => (deleting = true)}>
+                Delete workspace
+              </Button>
             {/snippet}
           </Card>
         {/if}
@@ -382,5 +451,5 @@
   description="Every app goes offline right away and no backup is kept."
   confirmLabel="Delete workspace"
   confirmText={saved.general.address}
-  onconfirm={() => (deleted = true)}
+  onconfirm={removeWorkspace}
 />
