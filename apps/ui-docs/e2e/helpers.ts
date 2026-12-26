@@ -26,6 +26,9 @@ export const test = base.extend<{ refined: boolean; warmPage: Page }, { keptPage
     { scope: 'worker' }
   ],
   warmPage: async ({ keptPage, refined, viewport }, use) => {
+    const size = keptPage.viewportSize()!;
+    if (size.width !== viewport!.width || size.height !== viewport!.height)
+      await keptPage.setViewportSize(viewport!);
     const look = refined ? await useRefined(keptPage) : undefined;
     await use(keptPage);
     await look?.dispose();
@@ -37,9 +40,6 @@ export const test = base.extend<{ refined: boolean; warmPage: Page }, { keptPage
         localStorage.clear();
         sessionStorage.clear();
       });
-    const size = keptPage.viewportSize()!;
-    if (size.width !== viewport!.width || size.height !== viewport!.height)
-      await keptPage.setViewportSize(viewport!);
   }
 });
 
@@ -225,7 +225,7 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
   let left = total * 2 + 10;
   while (left > 0 && Object.keys(visited).length < total) {
     const presses = Math.min(left, total - Object.keys(visited).length);
-    await Promise.all(Array.from({ length: presses }, () => target.keyboard.press('Tab')));
+    for (let i = 0; i < presses; i++) await target.keyboard.press('Tab');
     left -= presses;
     visited = await target.evaluate(() => window.e2eFocus!.read());
   }

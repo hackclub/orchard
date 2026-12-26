@@ -1,12 +1,5 @@
 import { expect } from '@playwright/test';
-import {
-  bothWidths,
-  everyMode,
-  expectAllFocusable,
-  expectNoOverflow,
-  gotoDocs,
-  test
-} from '../e2e/helpers';
+import { everyMode, expectAllFocusable, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
 
 const PAGES = [
   ['alert', 'Alert'],
@@ -208,7 +201,7 @@ test.describe('content components', () => {
 
   test(
     'filled link card without a header scrolls and opens',
-    bothWidths,
+    everyMode,
     async ({ warmPage: page }) => {
       await gotoDocs(page, route('card'));
       const card = page

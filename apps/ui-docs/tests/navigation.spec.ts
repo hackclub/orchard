@@ -73,7 +73,7 @@ test.describe('tabs', () => {
 
   test(
     'the open tab is scrolled into view when there are many',
-    bothWidths,
+    everyMode,
     async ({ warmPage: page }) => {
       await open(page, 'tabs');
       const list = page.getByRole('tablist', { name: 'Project, pill' });
@@ -85,7 +85,7 @@ test.describe('tabs', () => {
 
   test(
     'buttons at the ends show there are more tabs and bring them in',
-    bothWidths,
+    everyMode,
     async ({ warmPage: page }) => {
       await open(page, 'tabs');
       const list = page.getByRole('tablist', { name: 'Project, pill' });
@@ -246,7 +246,7 @@ test.describe('table', () => {
 test.describe('page header', () => {
   test(
     'actions move behind a button when there is no room',
-    bothWidths,
+    everyMode,
     async ({ warmPage: page }) => {
       await open(page, 'page-header');
       const header = page.getByTestId('narrow');
@@ -366,7 +366,7 @@ test.describe('sidebar', () => {
     await expect(page.getByTestId('open-open')).toHaveText('Usage');
   });
 
-  test('the fold button collapses and expands it', bothWidths, async ({ warmPage: page }) => {
+  test('the fold button collapses and expands it', everyMode, async ({ warmPage: page }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Open example' });
     await nav.getByRole('button', { name: 'Collapse sidebar' }).click();
