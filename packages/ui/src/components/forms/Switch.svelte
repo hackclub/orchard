@@ -52,7 +52,6 @@
 
 <style>
   .switch {
-    vertical-align: middle;
     --inset: calc(var(--space-1) / 2);
     --thumb: calc(var(--space-1) * 4.5);
     --travel: calc(var(--space-1) * 3.5);
@@ -67,7 +66,7 @@
     cursor: pointer;
     transition: background-color var(--dur-base) ease;
   }
-  .switch::after {
+  :global(:where(html.ui-refined)) .switch::after {
     content: '';
     position: absolute;
     inset: calc(var(--space-1) * -1.25) calc(var(--space-1) * -1);
@@ -75,13 +74,12 @@
   .switch[aria-checked='true'] {
     background: var(--green-7);
   }
-  .switch[aria-invalid='true'] {
+  :global(:where(html.ui-refined)) .switch[aria-invalid='true'] {
     box-shadow: 0 0 0 1.5px var(--red-solid);
   }
   .switch:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
-    border-radius: var(--radius-pill);
   }
   .switch:disabled {
     opacity: 0.4;
@@ -94,8 +92,10 @@
     width: var(--thumb);
     height: var(--thumb);
     border-radius: var(--radius-pill);
-    background: var(--on-solid);
-    box-shadow: var(--on-media-shadow);
+    background: white;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 2px 6px rgb(0 0 0 / 0.1);
     transition: transform var(--spring-glide-duration) var(--spring-glide);
   }
   .switch[aria-checked='true'] .thumb {
@@ -108,5 +108,8 @@
   .switch[aria-checked='true']:active:not(:disabled) .thumb {
     transform: translateX(var(--travel)) scaleX(1.15);
     transform-origin: right center;
+  }
+  :global(:where(html.ui-refined)) .switch {
+    vertical-align: middle;
   }
 </style>

@@ -30,7 +30,7 @@
     animation: spin 0.7s linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full))) .spinner {
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .spinner {
       animation-duration: 1.4s !important;
     }
   }

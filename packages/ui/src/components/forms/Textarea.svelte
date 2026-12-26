@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { TextareaProps } from '../../contracts';
+  import { ui } from '../../config.svelte';
   import { ids, useField } from './internal/field.svelte';
   import Tip from './internal/Tip.svelte';
 
@@ -48,7 +49,7 @@
   });
 
   $effect(() => {
-    if (!el || !autoGrow) return;
+    if (!ui.refined || !el || !autoGrow) return;
     const sizes = new ResizeObserver(fit);
     sizes.observe(el);
     return () => sizes.disconnect();
@@ -63,7 +64,7 @@
       {rows}
       {maxlength}
       class="area area--{size}"
-      class:area--error={invalid}
+      class:area--error={error || (ui.refined && field.invalid)}
       class:area--mono={mono}
       class:area--grow={autoGrow}
       aria-label={label}
@@ -120,6 +121,7 @@
   .area--lg {
     min-height: calc(var(--space-1) * 9);
     padding: calc(var(--space-1) * 1.75) var(--space-3);
+    border-radius: calc(0.625rem * var(--corner-scale));
     font-size: var(--text-headline);
   }
   .area--grow {
@@ -129,6 +131,7 @@
   .area--mono {
     font-family: var(--font-mono);
     font-size: var(--text-callout);
+    line-height: var(--lh-body);
   }
   .wrap--counter .area {
     padding-bottom: var(--space-6);
@@ -143,8 +146,8 @@
     outline: var(--focus-ring-width) solid transparent;
     background: var(--bg-surface);
     box-shadow:
-      inset 0 0 0 1px var(--focus-ring-color),
-      0 0 0 calc(var(--focus-ring-width) * 1.5) var(--focus-ring);
+      inset 0 0 0 1px var(--accent-solid),
+      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
   }
   .area--error,
   .area--error:hover:not(:focus) {
@@ -154,8 +157,7 @@
   .area--error:focus {
     box-shadow:
       inset 0 0 0 1px var(--red-solid),
-      0 0 0 calc(var(--focus-ring-width) * 1.5)
-        color-mix(in oklab, var(--red-solid) 24%, transparent);
+      0 0 0 3.5px color-mix(in oklab, var(--red-solid) 22%, transparent);
   }
   .area:disabled {
     opacity: 0.5;
@@ -168,7 +170,7 @@
     bottom: var(--space-2);
     font-size: var(--text-caption);
     line-height: 1;
-    color: var(--text-muted);
+    color: var(--text-faint);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     pointer-events: none;
@@ -176,5 +178,8 @@
   }
   .count--near {
     color: var(--status-warning);
+  }
+  :global(:where(html.ui-refined)) .count:not(.count--near) {
+    color: var(--text-muted);
   }
 </style>

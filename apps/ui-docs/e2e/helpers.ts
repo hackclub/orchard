@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 export const SCHEME_KEY = 'ui-docs:scheme';
 export const ACCENT_KEY = 'ui-docs:accent';
+export const REFINED_KEY = 'ui-docs:refined';
 
 export type Scope = Page | Locator;
 
@@ -63,6 +64,10 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark') {
       [SCHEME_KEY, scheme] as [string, string]
     );
   }
+}
+
+export async function useRefined(page: Page) {
+  await page.addInitScript((key) => localStorage.setItem(key, 'true'), REFINED_KEY);
 }
 
 export async function gotoDocs(page: Page, path = '/') {

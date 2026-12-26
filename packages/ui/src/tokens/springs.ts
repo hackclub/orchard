@@ -38,11 +38,17 @@ export const EASE = {
   inOut: 'cubic-bezier(0.65, 0, 0.35, 1)'
 } as const;
 
-export const FADE = { in: 110, out: 90, long: 260 } as const;
+export const FADE = { in: 90, out: 110, long: 260 } as const;
 
-export const REDUCED = { spring: 150, fade: 90 } as const;
+export const REDUCED = { spring: 260 } as const;
 
-export const EXIT_SCALE = 0.65;
+export const EXIT_SCALE = 0.8;
+
+export const REFINED = {
+  fade: { in: 110, out: 90, long: 260 },
+  exitScale: 0.65,
+  reduced: { spring: 150, fade: 90 }
+} as const;
 
 let runtimeTempo = TEMPO;
 
@@ -71,8 +77,8 @@ export function physics(spec: SpringSpec, scale = tempo()): PhysicalSpring {
   return fromResponse(spec.response * scale, spec.damping);
 }
 
-export function exitSpec(spec: SpringSpec): SpringSpec {
-  return { response: spec.response * EXIT_SCALE, damping: Math.max(1, spec.damping) };
+export function exitSpec(spec: SpringSpec, scale: number = EXIT_SCALE): SpringSpec {
+  return { response: spec.response * scale, damping: Math.max(1, spec.damping) };
 }
 
 export function samplePhysics({ mass, stiffness, damping }: PhysicalSpring, stepMs = 1000 / 120) {

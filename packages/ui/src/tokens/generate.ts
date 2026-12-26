@@ -168,7 +168,7 @@ const LADDERS: Record<Scheme, Ladder> = {
     border: 0.262,
     ink: 0.947,
     inkStrong: 0.99,
-    muted: 0.7,
+    muted: 0.652,
     accent: 0.625,
     accentChroma: 0.9,
     statusVividness: 0.78,
@@ -185,6 +185,8 @@ const LADDERS: Record<Scheme, Ladder> = {
     chromeOpacity: 0.7
   }
 };
+
+const REFINED_MUTED: Partial<Record<Scheme, number>> = { dark: 0.7 };
 
 export const CONTRAST = { text: 4.5, faintAlpha: 0.86, defaultAlpha: 0.88 };
 
@@ -270,8 +272,13 @@ export function pageWash(spec: ThemeSpec, scheme: Scheme): { hex: string; alpha:
   return { hex, alpha: clamp(spec.blend * L.chromeAlpha * L.chromeOpacity * coverage, 0, 1) };
 }
 
-export function deriveSimpleColors(spec: ThemeSpec, scheme: Scheme): SimpleThemeColors {
+export function deriveSimpleColors(
+  spec: ThemeSpec,
+  scheme: Scheme,
+  refined = false
+): SimpleThemeColors {
   const L = LADDERS[scheme];
+  const muted = (refined && REFINED_MUTED[scheme]) || L.muted;
   const samples = samplePalette(spec);
   const accent = samples[0];
   const neutralHue = meanHue(samples.map((s) => s.hue));
@@ -292,7 +299,7 @@ export function deriveSimpleColors(spec: ThemeSpec, scheme: Scheme): SimpleTheme
     accentForeground: readableOn(accentHex),
     background: mixHex(wash.hex, neutral(L.bg, L.surface.bg), wash.alpha),
     foreground: neutral(L.ink, L.surface.ink, 0),
-    muted: neutral(L.muted, L.surface.muted, 0.6),
+    muted: neutral(muted, L.surface.muted, 0.6),
     border: neutral(L.border, L.surface.border, 0.6),
     card: neutral(L.card, L.surface.card),
     sidebarBackground: neutral(L.sidebar, L.surface.sidebar),
@@ -448,12 +455,13 @@ export type ComposedPalette = {
 export function composePalette(
   spec: ThemeSpec,
   scheme: Scheme,
-  overrides: Partial<SimpleThemeColors> = {}
+  overrides: Partial<SimpleThemeColors> = {},
+  refined = false
 ): ComposedPalette {
   const pinned = new Set(
     (Object.keys(overrides) as (keyof SimpleThemeColors)[]).filter((key) => overrides[key])
   );
-  const simple = { ...deriveSimpleColors(spec, scheme), ...overrides };
+  const simple = { ...deriveSimpleColors(spec, scheme, refined), ...overrides };
   return { simple, pinned, colors: generateThemeColors(simple, scheme === 'dark', pinned) };
 }
 

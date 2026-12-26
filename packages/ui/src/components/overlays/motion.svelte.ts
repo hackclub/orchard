@@ -1,5 +1,7 @@
 import { untrack } from 'svelte';
+import { cubicInOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
+import { motionLevel as pageLevel, pace, springProgress, type MotionLevel } from '../../motion';
 import {
   EASE,
   REDUCED,
@@ -7,12 +9,11 @@ import {
   exitSpec,
   physics,
   springCurve,
-  springEasing,
   tempo,
   type SpringName
 } from '../../tokens/springs';
 
-export type MotionLevel = 'full' | 'reduced' | 'off';
+export type { MotionLevel };
 
 export interface OverlaySettings {
   motionLevel?: () => MotionLevel;
@@ -27,16 +28,24 @@ export interface Pose {
 }
 
 const DRIFT = 6;
+const REDUCED_CURVE = [0.33, 0, 0.2, 1] as const;
+const REDUCED_FADE = `cubic-bezier(${REDUCED_CURVE.join(', ')})`;
+
+function easeReduced(progress: number) {
+  const [x1, y1, x2, y2] = REDUCED_CURVE;
+  const along = (a: number, b: number, t: number) =>
+    3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 20; i++) {
+    const middle = (low + high) / 2;
+    if (along(x1, x2, middle) < progress) low = middle;
+    else high = middle;
+  }
+  return along(y1, y2, (low + high) / 2);
+}
 
 let held = 0;
-
-function pageLevel(): MotionLevel {
-  if (typeof document === 'undefined') return 'off';
-  const classes = document.documentElement.classList;
-  if (classes.contains('motion-off')) return 'off';
-  if (classes.contains('motion-reduce')) return 'reduced';
-  return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
-}
 
 function pageHold(on: boolean) {
   held = Math.max(0, held + (on ? 1 : -1));
@@ -63,8 +72,7 @@ export function springTiming(
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
   if (level === 'reduced') return { duration: REDUCED.spring, easing: EASE.inOut };
-  const pace = opts.distance ? Math.min(1.6, Math.max(0.55, Math.sqrt(opts.distance / 420))) : 1;
-  const scale = Math.round(tempo() * pace * 20) / 20;
+  const scale = Math.round(tempo() * pace(opts.distance) * 20) / 20;
   const key = `${name}:${opts.exit ? 1 : 0}:${scale}`;
   let curve = curves.get(key);
   if (!curve) {
@@ -72,6 +80,11 @@ export function springTiming(
     curves.set(key, curve);
   }
   return { duration: curve.durationMs, easing: curve.easing };
+}
+
+function poseTiming(name: SpringName, opts: { exit?: boolean; distance?: number }) {
+  const timing = springTiming(name, opts);
+  return motionLevel() === 'reduced' ? { ...timing, easing: REDUCED_FADE } : timing;
 }
 
 const running = new WeakMap<Element, Animation>();
@@ -95,7 +108,7 @@ export function moveTo(
       : { opacity: live.opacity, transform: live.transform };
   const animation = el.animate(
     [start, { opacity: String(to.opacity), transform: transformOf(to) }],
-    { ...springTiming(curve, opts), fill: 'both' }
+    { ...poseTiming(curve, opts), fill: 'both' }
   );
   previous?.cancel();
   running.set(el, animation);
@@ -291,12 +304,13 @@ export function morphHeight(outer: HTMLElement) {
 export function rise(_node: Element): TransitionConfig {
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
-  if (level === 'reduced') return { duration: REDUCED.spring, css: (t) => `opacity: ${t}` };
-  const glide = springEasing(SPRINGS.glide);
+  if (level === 'reduced')
+    return { duration: REDUCED.spring, easing: cubicInOut, css: (t) => `opacity: ${t}` };
+  const glide = springProgress('glide');
   return {
     duration: glide.duration,
     css: (t) => {
-      const p = glide.easing(t);
+      const p = glide.at(t * glide.duration);
       const opacity = Math.min(1, Math.max(0, p));
       return `opacity: ${opacity}; transform: translateY(${(1 - p) * DRIFT}px)`;
     }
@@ -317,9 +331,14 @@ export class Spring {
   to(target: number, name: SpringName = 'smooth', instant = false) {
     this.#target = target;
     cancelAnimationFrame(this.#frame);
-    if (instant || motionLevel() !== 'full') {
+    const level = motionLevel();
+    if (instant || level === 'off') {
       this.#velocity = 0;
       this.current = target;
+      return;
+    }
+    if (level === 'reduced') {
+      this.#ease(target);
       return;
     }
     const { mass, stiffness, damping } = physics(SPRINGS[name]);
@@ -342,6 +361,18 @@ export class Spring {
       }
       this.current = value;
       this.#frame = requestAnimationFrame(step);
+    };
+    this.#frame = requestAnimationFrame(step);
+  }
+
+  #ease(target: number) {
+    const from = this.current;
+    const start = performance.now();
+    this.#velocity = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / REDUCED.spring));
+      this.current = t === 1 ? target : from + (target - from) * easeReduced(t);
+      if (t < 1) this.#frame = requestAnimationFrame(step);
     };
     this.#frame = requestAnimationFrame(step);
   }

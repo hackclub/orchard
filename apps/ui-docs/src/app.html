@@ -8,13 +8,16 @@
     <script>
       (function () {
         var stored = null;
+        var refined = false;
         try {
           stored = localStorage.getItem('ui-docs:scheme');
+          refined = localStorage.getItem('ui-docs:refined') === 'true';
         } catch (e) {}
         var dark =
           stored === 'dark' ||
           (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.classList.toggle('ui-refined', refined);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
       })();
     </script>

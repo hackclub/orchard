@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../../config.svelte';
   import type { MetricProps } from '../../contracts';
   import NumberRoll from './NumberRoll.svelte';
 
@@ -16,7 +17,7 @@
     class: className = ''
   }: MetricProps = $props();
 
-  const full = (text: string) => (!tooltip && text.length > 32 ? text : undefined);
+  const full = (text: string) => (ui.refined && !tooltip && text.length > 32 ? text : undefined);
 </script>
 
 <div class="metric metric--{size} {className}" class:metric--stretch={stretch} title={tooltip}>
@@ -37,15 +38,6 @@
     flex-direction: column;
     gap: 0.25rem;
     min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .label,
-  .detail {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
   }
   .label {
     font-size: var(--text-callout);
@@ -54,13 +46,8 @@
   }
   .value-line {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    column-gap: 0.25rem;
-  }
-  .value,
-  .unit {
-    min-width: 0;
+    gap: 0.25rem;
   }
   .value {
     font-size: var(--text-title-2);
@@ -76,7 +63,7 @@
     line-height: var(--lh-title-3);
   }
   .metric--sm .detail {
-    display: block;
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -109,5 +96,23 @@
   .metric--stretch .chart {
     margin-top: auto;
     padding-top: 0.5rem;
+  }
+  :global(:where(html.ui-refined)) .metric {
+    overflow-wrap: anywhere;
+  }
+  :global(:where(html.ui-refined)) .label,
+  :global(:where(html.ui-refined)) .metric:not(.metric--sm) .detail {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  :global(:where(html.ui-refined)) .value-line {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  :global(:where(html.ui-refined)) :is(.value, .unit) {
+    min-width: 0;
   }
 </style>

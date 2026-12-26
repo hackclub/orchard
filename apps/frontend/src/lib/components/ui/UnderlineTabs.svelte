@@ -19,4 +19,4 @@
 	} = $props();
 </script>
 
-<Tabs {tabs} bind:value {variant} {label} {icons} />
+<Tabs {tabs} bind:value variant={variant === 'toolbar' ? 'card' : 'accent'} {label} {icons} />

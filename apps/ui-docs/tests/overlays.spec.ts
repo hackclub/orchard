@@ -4,7 +4,8 @@ import {
   expectFocusTrap,
   expectNoOverflow,
   gotoDocs,
-  setScheme
+  setScheme,
+  useRefined
 } from '../e2e/helpers';
 
 const PAGES = [
@@ -23,6 +24,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 
 test.beforeEach(async ({ page }, info) => {
   await setScheme(page, info.project.name.endsWith('dark') ? 'dark' : 'light');
+  await useRefined(page);
 });
 
 for (const name of PAGES) {

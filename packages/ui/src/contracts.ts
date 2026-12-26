@@ -256,7 +256,7 @@ export interface TabsProps<T extends string = string> {
   value?: T;
   label?: string;
   onchange?: (value: T) => void;
-  variant?: 'pill' | 'underline' | 'toolbar';
+  variant?: 'pill' | 'underline' | 'toolbar' | 'accent' | 'card';
   icons?: boolean;
   tab?: Snippet<[TabItem<T>, boolean]>;
   class?: string;

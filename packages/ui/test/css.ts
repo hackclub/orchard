@@ -9,6 +9,12 @@ export function readToken(file: string): string {
   return readFileSync(join(TOKENS, file), 'utf8');
 }
 
+const REFINED_ON = ':where(.ui-refined)';
+
+export function readRefined(file: string): string {
+  return `${readToken(file)}\n${readToken(join('refined', file)).replaceAll(REFINED_ON, '')}`;
+}
+
 export function parseRules(css: string): Rule[] {
   const rules: Rule[] = [];
   const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');

@@ -46,7 +46,6 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    width: 100%;
   }
   .row--disabled {
     opacity: 0.6;
@@ -58,9 +57,6 @@
     min-width: 0;
     cursor: pointer;
   }
-  .row--disabled .info {
-    cursor: not-allowed;
-  }
   .label {
     font-size: var(--text-body);
     line-height: var(--lh-body);
@@ -71,5 +67,11 @@
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
+  }
+  :global(:where(html.ui-refined)) .row {
+    width: 100%;
+  }
+  :global(:where(html.ui-refined)) .row--disabled .info {
+    cursor: not-allowed;
   }
 </style>

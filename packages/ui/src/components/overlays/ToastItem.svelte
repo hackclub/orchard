@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { ui } from '../../config.svelte';
   import { FADE, tempo } from '../../tokens/springs';
   import type { ToastColor } from '../../contracts';
   import Glyph, { type GlyphName } from './Glyph.svelte';
@@ -43,7 +44,7 @@
   const SWIPE_DISMISS = 30;
   const CLOSE = 28;
   const OPEN_SHIFT = 10;
-  const EXPAND_AFTER = 150;
+  const EXPAND_AFTER = 0.025;
 
   const ICONS: Record<Exclude<ToastColor, 'loading'>, GlyphName> = {
     success: 'check',
@@ -76,9 +77,9 @@
   const hasMore = $derived(!!(toast.description || toast.action));
   const loading = $derived(toast.color === 'loading');
   const life = $derived(
-    store.lifetime?.(toast) ?? toast.duration ?? (loading ? 0 : TOAST_DURATION)
+    store.lifetime?.(toast) ?? toast.duration ?? (ui.refined && loading ? 0 : TOAST_DURATION)
   );
-  const closable = $derived(life === 0 && !loading);
+  const closable = $derived(ui.refined && life === 0 && !loading);
   const open = $derived(
     hasMore &&
       !loading &&
@@ -103,7 +104,10 @@
       width,
       Math.min(
         OPEN_MAX,
-        Math.max(pillW + OPEN_SHIFT, Math.ceil(descNatural) + TEXT_X + TEXT_END + 2)
+        Math.max(
+          pillW + (ui.refined ? OPEN_SHIFT : 0),
+          Math.ceil(descNatural) + TEXT_X + TEXT_END + 2
+        )
       )
     )
   );
@@ -164,7 +168,7 @@
   $effect(() => {
     void toast.version;
     if (!hasMore || loading) return;
-    const expandAt = setTimeout(() => (auto = true), EXPAND_AFTER);
+    const expandAt = setTimeout(() => (auto = true), (life || TOAST_DURATION) * EXPAND_AFTER);
     if (closable) return () => clearTimeout(expandAt);
     const collapseAt = setTimeout(() => (auto = false), Math.max(life - 2000, life * 0.5));
     return () => {
@@ -177,7 +181,8 @@
 
   function measurePill() {
     if (!inner) return;
-    pill.to(Math.min(width, inner.scrollWidth + INSET + TAIL + trailing), 'morph', !ready);
+    const natural = inner.scrollWidth + INSET + TAIL + trailing;
+    pill.to(ui.refined ? Math.min(width, natural) : natural, 'morph', !ready);
   }
 
   $effect(() => {
@@ -201,7 +206,8 @@
   });
 
   onMount(() => {
-    width = Math.min(350, document.documentElement.clientWidth - 24);
+    const room = ui.refined ? document.documentElement.clientWidth : window.innerWidth;
+    width = Math.min(350, room - 24);
     measurePill();
     const raf = requestAnimationFrame(() => (ready = true));
     return () => {
@@ -261,7 +267,7 @@
   style:--trailing="{trailing}px"
   onpointerenter={() => (hovered = true)}
   onpointerleave={() => (hovered = false)}
-  onfocusin={() => (focused = true)}
+  onfocusin={() => (focused = ui.refined)}
   onfocusout={() => (focused = false)}
   {onpointerdown}
   {onpointermove}
@@ -480,7 +486,7 @@
     filter: drop-shadow(0 0 0.5px color-mix(in oklab, var(--neutral-10) 30%, transparent))
       drop-shadow(0 8px 20px rgb(0 0 0 / 0.16));
   }
-  .toast:focus-visible .canvas {
+  :global(:where(html.ui-refined)) .toast:focus-visible .canvas {
     filter: drop-shadow(0 0 1px var(--accent-solid)) drop-shadow(0 0 1px var(--accent-solid));
   }
   .canvas[data-edge='bottom'] {
@@ -624,7 +630,7 @@
     color: var(--toast-ink);
   }
   .close:focus-visible,
-  .action:focus-visible {
+  :global(:where(html.ui-refined)) .action:focus-visible {
     outline: 2px solid var(--toast-ink);
     outline-offset: 1px;
   }
@@ -697,7 +703,7 @@
     cursor: pointer;
     transition: background-color var(--dur-fast) ease;
   }
-  .content--single .action:first-child {
+  :global(:where(html.ui-refined)) .content--single .action:first-child {
     margin-top: 0.25rem;
   }
   .action:hover {

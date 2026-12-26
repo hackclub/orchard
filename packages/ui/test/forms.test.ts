@@ -1,6 +1,6 @@
 import { createRawSnippet, type Component, type Snippet } from 'svelte';
 import { render } from 'svelte/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { IconButtonProps } from '../src/contracts';
 import {
   Button,
@@ -17,6 +17,7 @@ import {
   Textarea,
   ToggleRow
 } from '../src/components/forms';
+import { configureUi } from '../src/config.svelte';
 import Icon from '../src/components/forms/internal/Glyph.svelte';
 
 const text = (value: string) => createRawSnippet(() => ({ render: () => `<span>${value}</span>` }));
@@ -189,13 +190,16 @@ describe('Radio ids', () => {
 });
 
 describe('SegmentedControl', () => {
+  afterEach(() => configureUi({}));
+
   const options = [
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Week' },
     { value: 'month', label: 'Month', disabled: true, tip: 'Needs a month of data' }
   ];
 
-  it('has one tab stop, on the current option', () => {
+  it('has one tab stop, on the current option, when refined', () => {
+    configureUi({ refined: true });
     const body = html(SegmentedControl, { options, value: 'week', label: 'Range' });
     const buttons = [...body.matchAll(/<button\b[^>]*>/g)].map((match) => match[0]);
     expect(buttons.map((button) => attr(button, 'tabindex'))).toEqual(['-1', '0', '-1']);

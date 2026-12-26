@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+  import { ui } from '../../config.svelte';
   import type { TableColumn, TableProps } from '../../contracts';
   import Glyph from './Glyph.svelte';
   import { hideHint, isTruncated, showHint } from './hint';
@@ -28,16 +29,17 @@
     dense = false,
     compact = false,
     inset = true,
-    columnMin = '7rem',
+    columnMin,
     label,
     class: className
   }: TableProps<T> = $props();
 
   const SKELETON = ['62%', '44%', '78%', '52%', '70%'];
 
+  const least = $derived(columnMin ?? (ui.refined ? '7rem' : '0'));
   const template = $derived(
     [
-      ...columns.map((c) => c.width ?? (c.numeric ? 'max-content' : `minmax(${columnMin}, 1fr)`)),
+      ...columns.map((c) => c.width ?? (c.numeric ? 'max-content' : `minmax(${least}, 1fr)`)),
       ...(actions ? ['max-content'] : [])
     ].join(' ')
   );
@@ -56,7 +58,7 @@
   }
 
   function onpointermove(event: PointerEvent) {
-    if (event.pointerType === 'touch') return;
+    if (!ui.refined || event.pointerType === 'touch') return;
     const body = event.currentTarget as HTMLElement;
     const clipped = document
       .elementsFromPoint(event.clientX, event.clientY)
@@ -80,6 +82,7 @@
   }
 
   function onfocusin(event: FocusEvent) {
+    if (!ui.refined) return;
     const on = event.target as HTMLElement;
     const row = on.matches('.hit:focus-visible');
     const text = row ? on.parentElement?.querySelector<HTMLElement>('.text') : on;
@@ -123,7 +126,7 @@
   style:max-height={maxHeight}
   role={label ? 'group' : undefined}
   aria-label={label}
-  {@attach box}
+  {@attach ui.refined && box}
 >
   <table
     class="tbl"
@@ -156,7 +159,7 @@
                     aria-hidden="true"
                   >
                     <Glyph
-                      name={on ? 'chevron-up' : 'chevrons-up-down'}
+                      name={on || !ui.refined ? 'chevron-up' : 'chevrons-up-down'}
                       size={12}
                       strokeWidth={2.5}
                     />
@@ -274,10 +277,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .frame:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
   .tbl {
     display: grid;
     width: 100%;
@@ -337,9 +336,6 @@
   }
   .tbody--stale .td {
     opacity: 0.55;
-  }
-  .td {
-    transition: opacity var(--dur-fast) ease;
   }
   .tr--interactive::after {
     content: '';
@@ -430,7 +426,7 @@
     margin: 0 -0.5rem;
     padding: 0 0.5rem;
     border: none;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    border-radius: calc(0.375rem * var(--corner-scale));
     corner-shape: var(--corner);
     background: none;
     color: inherit;
@@ -448,23 +444,23 @@
     background: var(--bg-hover);
     color: var(--text-default);
   }
-  .sorter:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
-  }
   .sorter--on {
     color: var(--text-default);
   }
   .chev {
     display: flex;
     color: var(--text-faint);
+    opacity: 0;
     transition:
-      color var(--dur-fast) ease,
+      opacity var(--dur-fast) ease,
       transform var(--spring-glide-duration) var(--spring-glide);
   }
-  .sorter:hover .chev,
+  .sorter:hover .chev {
+    opacity: 1;
+  }
   .sorter--on .chev {
-    color: var(--text-default);
+    color: var(--text-muted);
+    opacity: 1;
   }
   .chev--desc {
     transform: rotate(180deg);
@@ -479,24 +475,18 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .text:focus-visible {
-    border-radius: var(--radius-floor);
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 1px;
-  }
   .hit {
     position: absolute;
     inset: 0;
     z-index: 0;
     padding: 0;
     border: none;
-    border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
+    border-radius: 0;
     background: none;
     cursor: pointer;
   }
   .hit:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: -4px;
+    outline: none;
   }
   .bone {
     display: block;
@@ -509,11 +499,8 @@
     min-height: 7rem;
   }
   .td--empty {
-    position: sticky;
-    left: 0;
     grid-column: 1 / -1;
     justify-content: center;
-    width: var(--frame-w, 100%);
   }
   .empty-text {
     font-size: var(--text-callout);
@@ -539,5 +526,40 @@
     .bone {
       animation: none;
     }
+  }
+  :global(:where(html.ui-refined)) .frame:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  :global(:where(html.ui-refined)) .td {
+    transition: opacity var(--dur-fast) ease;
+  }
+  :global(:where(html.ui-refined)) .sorter:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 0;
+  }
+  :global(:where(html.ui-refined)) .chev {
+    opacity: 1;
+    transition:
+      color var(--dur-fast) ease,
+      transform var(--spring-glide-duration) var(--spring-glide);
+  }
+  :global(:where(html.ui-refined)) :is(.sorter:hover, .sorter--on) .chev {
+    color: var(--text-default);
+  }
+  :global(:where(html.ui-refined)) .text:focus-visible {
+    border-radius: var(--radius-floor);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 1px;
+  }
+  :global(:where(html.ui-refined)) .hit:focus-visible {
+    border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: -4px;
+  }
+  :global(:where(html.ui-refined)) .td--empty {
+    position: sticky;
+    left: 0;
+    width: var(--frame-w, 100%);
   }
 </style>

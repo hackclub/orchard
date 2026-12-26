@@ -11,9 +11,9 @@ import {
   type Scheme,
   type ThemeSpec
 } from '../src/tokens/spec';
-import { SPRINGS, exitSpec, sampleSpring, type SpringSpec } from '../src/tokens/springs';
-import { DEFAULT_THEME, resolveTheme, themeVars } from '../src/tokens/theme';
-import { parseRules, readToken, resolve, scopeVars } from './css';
+import { REFINED, SPRINGS, exitSpec, sampleSpring, type SpringSpec } from '../src/tokens/springs';
+import { resolveTheme, themeVars } from '../src/tokens/theme';
+import { parseRules, readRefined, readToken, resolve, scopeVars } from './css';
 
 type Vars = Record<string, string>;
 
@@ -91,7 +91,7 @@ function splitReduced(css: string): { base: string; reduced: string } {
   return { base, reduced };
 }
 
-const files = ['semantic.css', 'springs.css'].map((file) => splitReduced(readToken(file)));
+const files = ['semantic.css', 'springs.css'].map((file) => splitReduced(readRefined(file)));
 const base = files.flatMap((file) => parseRules(file.base));
 const reducedMedia = scopeVars(
   files.flatMap((file) => parseRules(file.reduced)),
@@ -108,13 +108,13 @@ function vars(
     highContrast
   }: { hue?: number; pinned?: keyof typeof PINNED; highContrast?: boolean } = {}
 ) {
-  const theme = hue === undefined ? DEFAULT_THEME : resolveTheme({ accent: { hue } });
+  const theme = resolveTheme({ refined: true, accent: hue === undefined ? {} : { hue } });
   const colors = (at: Scheme) => {
     if (!pinned) return themeVars(theme, at);
     const { spec, colors: overrides } = PINNED[pinned];
     return {
       ...themeVars(theme, at),
-      ...generateScales(spec, at, composePalette(spec, at, overrides))
+      ...generateScales(spec, at, composePalette(spec, at, overrides, true), true)
     };
   };
   const out: Vars = { ...root, ...colors('light') };
@@ -357,10 +357,14 @@ describe('type rules', () => {
   });
 
   it('R-TYPE-4: the Tailwind steps match the tokens', () => {
+    const shipped = scopeVars(parseRules(readToken('semantic.css')), ':root');
+    const refined = scopeVars(parseRules(readRefined('semantic.css')), ':root');
     const theme = readToken('theme.css');
     for (const name of names) {
-      expect(theme).toContain(`--text-${name}: ${root[`--text-${name}`]};`);
-      expect(theme).toContain(`--text-${name}--line-height: ${root[`--lh-${name}`]};`);
+      const height = `--text-${name}--line-height`;
+      expect(theme).toContain(`--text-${name}: ${shipped[`--text-${name}`]};`);
+      expect(theme).toContain(`${height}: ${shipped[`--lh-${name}`]};`);
+      expect(refined[height] ?? shipped[`--lh-${name}`], name).toBe(refined[`--lh-${name}`]);
     }
   });
 });
@@ -427,7 +431,7 @@ describe('motion rules', () => {
 
   it('R-MOTION-5: leaving is faster than entering', () => {
     const slow = Object.entries(SPRINGS).flatMap(([name, spec]) => [
-      ...(visible(exitSpec(spec)) < visible(spec) ? [] : [`${name} to the eye`]),
+      ...(visible(exitSpec(spec, REFINED.exitScale)) < visible(spec) ? [] : [`${name} to the eye`]),
       ...(token(`--spring-${name}-exit-duration`) < token(`--spring-${name}-duration`)
         ? []
         : [`--spring-${name}`])
@@ -439,7 +443,9 @@ describe('motion rules', () => {
   it('R-MOTION-6: springs barely overshoot, and exits never do', () => {
     for (const [name, spec] of Object.entries(SPRINGS)) {
       expect(overshoot(spec), name).toBeLessThanOrEqual(name === 'bouncy' ? 0.1 : 0.02);
-      expect(overshoot(exitSpec(spec)), `${name} exit`).toBeLessThanOrEqual(0.001);
+      expect(overshoot(exitSpec(spec, REFINED.exitScale)), `${name} exit`).toBeLessThanOrEqual(
+        0.001
+      );
     }
   });
 });

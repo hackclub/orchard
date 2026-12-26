@@ -39,8 +39,8 @@
     --sheen: color-mix(in oklab, var(--ink) 6%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full))) .bone,
-    :global(:where(html:not(.motion-full))) .bone::after {
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .bone,
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .bone::after {
       animation: none;
     }
   }

@@ -72,6 +72,7 @@
       {@const off = disabled || !!opt.disabled}
       {@const id = `${uid}-${index}`}
       <label class="opt" class:opt--off={off} class:opt--on={value === opt.value} for={id}>
+        {@render radio(opt, id)}
         {#if variant === 'cards'}
           {@const Glyph = opt.icon}
           {#if Glyph && opt.tone}
@@ -84,12 +85,12 @@
               <span class="glyph"><Glyph size={16} aria-hidden="true" /></span>
             {/if}
             <span class="title" id="{id}-label">{opt.label}</span>
-            {@render radio(opt, id)}
+            <span class="dot" aria-hidden="true"></span>
           </span>
           {@render details(opt, id)}
           {#if extra}<span class="extra">{@render extra(opt)}</span>{/if}
         {:else}
-          {@render radio(opt, id)}
+          <span class="dot" aria-hidden="true"></span>
           <span class="title" id="{id}-label">{opt.label}</span>
           {@render details(opt, id)}
         {/if}
@@ -117,16 +118,19 @@
   }
   @media (max-width: 48rem) {
     .choices--cards {
-      --col: calc((100% - (var(--cols-narrow) - 1) * var(--space-3)) / var(--cols-narrow));
-      grid-template-columns: repeat(
-        auto-fill,
-        minmax(min(100%, max(var(--space-16) * 2.25, var(--col))), 1fr)
-      );
+      grid-template-columns: repeat(var(--cols-narrow), minmax(0, 1fr));
     }
+  }
+  .native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
   }
   .opt {
     position: relative;
-    isolation: isolate;
     min-width: 0;
     cursor: pointer;
     user-select: none;
@@ -134,6 +138,7 @@
   .opt--off {
     cursor: not-allowed;
   }
+
   .choices--list .opt {
     display: grid;
     grid-template-columns: var(--space-4) minmax(0, 1fr) auto;
@@ -141,49 +146,32 @@
     column-gap: var(--space-2);
     row-gap: calc(var(--space-1) * 1.25);
   }
-  .choices--list .opt::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: calc(var(--space-1) * -1) 0;
-  }
-  .choices--list .native,
-  .choices--list .meta {
-    align-self: start;
-  }
-  .choices--list .title,
-  .choices--list .meta {
-    margin-block: calc((var(--space-4) - 1cap) / 2);
-  }
   .choices--list .desc {
     grid-column: 2 / -1;
   }
 
-  .native {
+  .dot {
     position: relative;
     display: grid;
     place-items: center;
     flex-shrink: 0;
     width: var(--space-4);
     height: var(--space-4);
-    margin: 0;
-    border-radius: var(--radius-pill);
+    border-radius: 50%;
     background: var(--bg-raised);
     box-shadow:
-      inset 0 0 0 1px var(--neutral-8),
+      inset 0 0 0 1px var(--border-strong),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
-    appearance: none;
-    cursor: inherit;
     transition:
       background-color var(--dur-fast) ease,
       box-shadow var(--dur-fast) ease,
       transform var(--spring-press-duration) var(--spring-press);
   }
-  .native::after {
+  .dot::after {
     content: '';
     width: calc(var(--space-1) * 1.5);
     height: calc(var(--space-1) * 1.5);
-    border-radius: var(--radius-pill);
+    border-radius: 50%;
     background: var(--text-on-accent);
     opacity: 0;
     transform: scale(0.2);
@@ -191,46 +179,51 @@
       opacity var(--fade-in) var(--curve-out),
       transform var(--spring-pop-duration) var(--spring-pop);
   }
-  .choices:not(.choices--error) .opt:hover:not(.opt--off, .opt--on) .native {
+  .opt:hover:not(.opt--off, .opt--on) .dot {
     box-shadow:
-      inset 0 0 0 1px var(--neutral-9),
+      inset 0 0 0 1px var(--neutral-6),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
   }
-  .opt:active:not(.opt--off) .native {
+  .opt:active:not(.opt--off) .dot {
     transform: scale(0.9);
   }
-  .choices--error .native:not(:checked) {
-    box-shadow: inset 0 0 0 1px var(--red-solid);
-  }
-  .native:checked {
+  .opt--on .dot {
     background: var(--accent);
     box-shadow:
       inset 0 0 0 0.5px color-mix(in oklab, var(--accent-10) 30%, transparent),
       inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
       0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent);
   }
-  .native:checked::after {
+  .opt--on .dot::after {
     opacity: 1;
     transform: none;
   }
-  .native:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    border-radius: var(--radius-pill);
+  .native:focus-visible ~ .dot,
+  .native:focus-visible ~ .card-head .dot {
+    box-shadow:
+      inset 0 0 0 1px var(--accent),
+      0 0 0 3px var(--focus-ring);
   }
-  .native:disabled {
+  .opt--off .dot {
     opacity: 0.4;
   }
 
   .title {
     display: block;
     min-width: 0;
+    overflow-x: clip;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
     font-size: var(--text-body);
     line-height: var(--lh-body);
-    font-weight: var(--weight-regular);
+    font-weight: var(--weight-medium);
     color: var(--text-default);
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
+  }
+  .choices--list .title {
+    font-weight: var(--weight-regular);
   }
   .meta {
     display: block;
@@ -249,6 +242,11 @@
     color: var(--text-muted);
     text-box: trim-both cap alphabetic;
   }
+  .opt--off .title,
+  .opt--off .meta,
+  .opt--off .desc {
+    color: var(--text-faint);
+  }
 
   .choices--cards .opt {
     display: flex;
@@ -261,24 +259,29 @@
     box-shadow: var(--shadow-raised);
     transition: transform var(--spring-press-duration) var(--spring-press);
   }
-  .choices--cards .opt::before,
+  .choices--cards .opt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: var(--bg-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) ease;
+  }
   .choices--cards .opt::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
     corner-shape: inherit;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--dur-fast) ease;
-  }
-  .choices--cards .opt::before {
-    background: var(--bg-hover);
-  }
-  .choices--cards .opt::after {
     box-shadow:
       inset 0 0 0 1.5px var(--accent),
       0 0 0 3px color-mix(in oklab, var(--accent-7) 14%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) ease;
   }
   .choices--cards .opt:hover:not(.opt--off, .opt--on)::before {
     opacity: 1;
@@ -289,14 +292,10 @@
   .choices--cards .opt:active:not(.opt--off) {
     transform: scale(0.985);
   }
-  :global(html.motion-reduce) .opt:active:not(.opt--off),
-  :global(html.motion-reduce) .opt:active:not(.opt--off) .native {
-    transform: none;
-  }
   .choices--cards .opt--off {
     background: var(--bg-sunken);
   }
-  .choices--cards .opt > * {
+  .choices--cards .opt > :not(.native) {
     position: relative;
   }
   .tile {
@@ -304,11 +303,13 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    align-self: flex-start;
     width: calc(var(--space-1) * 7);
     height: calc(var(--space-1) * 7);
     margin-bottom: var(--space-1);
     border-radius: calc(var(--radius-md) * var(--corner-scale));
     corner-shape: var(--corner);
+    overflow: hidden;
     background: var(--fill-quiet);
     color: var(--text-muted);
   }
@@ -338,15 +339,13 @@
   }
   .card-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    min-height: var(--space-4);
+    height: var(--space-4);
   }
   .card-head .title {
     flex: 1;
-    align-self: center;
-    font-weight: var(--weight-medium);
   }
   .glyph {
     display: flex;
@@ -365,15 +364,36 @@
   .choices--cards .desc {
     margin-top: calc(var(--space-1) / 2);
   }
-  .opt--off .title,
-  .choices .opt--off .meta,
-  .opt--off .desc {
-    color: var(--text-faint);
-  }
   .extra {
     display: flex;
     flex-wrap: wrap;
     gap: calc(var(--space-1) * 1.5);
     margin-top: var(--space-1);
+  }
+  :global(:where(html.ui-refined)) .dot {
+    box-shadow:
+      inset 0 0 0 1px var(--neutral-8),
+      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
+  }
+  :global(:where(html.ui-refined)) .opt:hover:not(.opt--off, .opt--on) .dot {
+    box-shadow:
+      inset 0 0 0 1px var(--neutral-9),
+      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
+  }
+  :global(:where(html.ui-refined)) .choices--error .opt:not(.opt--on) .dot {
+    box-shadow: inset 0 0 0 1px var(--red-solid);
+  }
+  :global(:where(html.ui-refined)) .title {
+    overflow-x: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  :global(:where(html.ui-refined)) .card-head {
+    height: auto;
+    min-height: var(--space-4);
+  }
+  :global(html.motion-reduce:where(.ui-refined)) .opt:active:not(.opt--off),
+  :global(html.motion-reduce:where(.ui-refined)) .opt:active:not(.opt--off) .dot {
+    transform: none;
   }
 </style>

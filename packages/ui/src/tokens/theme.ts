@@ -15,6 +15,7 @@ export type UiTheme = {
   tint: number;
   radiusScale: number;
   fonts: { sans: string; mono: string };
+  refined: boolean;
 };
 
 export type UiThemeOverrides = {
@@ -22,6 +23,7 @@ export type UiThemeOverrides = {
   tint?: number;
   radiusScale?: number;
   fonts?: Partial<UiTheme['fonts']>;
+  refined?: boolean;
 };
 
 const base = presetById(DEFAULT_PRESET_ID)!.spec;
@@ -33,8 +35,34 @@ export const DEFAULT_THEME: UiTheme = {
   fonts: {
     sans: "'Allo', ui-sans-serif, system-ui, sans-serif",
     mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace"
-  }
+  },
+  refined: false
 };
+
+const RADII = {
+  'control-sm': 0.5,
+  control: 0.625,
+  'control-lg': 0.75,
+  card: 0.875,
+  panel: 1.125,
+  widget: 1.375,
+  sheet: 1.75,
+  floor: 0.25,
+  xs: 0.375,
+  sm: 0.5,
+  md: 0.625,
+  lg: 0.875,
+  xl: 1.125,
+  '2xl': 1.375
+};
+
+const radiusVars = (): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(RADII).map(([name, rem]) => [
+      `--radius-${name}`,
+      `calc(${rem}rem * var(--radius-scale))`
+    ])
+  );
 
 const defined = <T extends object>(value: T | undefined): Partial<T> =>
   Object.fromEntries(Object.entries(value ?? {}).filter(([, v]) => v !== undefined)) as Partial<T>;
@@ -44,7 +72,8 @@ export function resolveTheme(overrides: UiThemeOverrides = {}): UiTheme {
     accent: { ...DEFAULT_THEME.accent, ...defined(overrides.accent) },
     tint: overrides.tint ?? DEFAULT_THEME.tint,
     radiusScale: overrides.radiusScale ?? DEFAULT_THEME.radiusScale,
-    fonts: { ...DEFAULT_THEME.fonts, ...defined(overrides.fonts) }
+    fonts: { ...DEFAULT_THEME.fonts, ...defined(overrides.fonts) },
+    refined: overrides.refined ?? DEFAULT_THEME.refined
   };
 }
 
@@ -58,13 +87,14 @@ export function themeSpec(theme: UiTheme): ThemeSpec {
 }
 
 export function accentVars(theme: UiTheme, scheme: Scheme): Record<string, string> {
-  return generateScales(themeSpec(theme), scheme);
+  return generateScales(themeSpec(theme), scheme, undefined, theme.refined);
 }
 
 export function themeVars(theme: UiTheme, scheme: Scheme): Record<string, string> {
   return {
     ...accentVars(theme, scheme),
     '--radius-scale': String(theme.radiusScale),
+    ...radiusVars(),
     '--font-sans': theme.fonts.sans,
     '--font-mono': theme.fonts.mono
   };

@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectAllFocusable, expectNoOverflow, gotoDocs, setScheme } from '../e2e/helpers';
+import {
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  setScheme,
+  useRefined
+} from '../e2e/helpers';
 
 const pages = ['tabs', 'table', 'page-header', 'sidebar', 'nav-item'];
 const open = (page: Page, name: string) => gotoDocs(page, `/components/navigation/${name}`);
@@ -7,6 +13,7 @@ const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
 test.beforeEach(async ({ page }, info) => {
   await setScheme(page, info.project.name.endsWith('dark') ? 'dark' : 'light');
+  await useRefined(page);
 });
 
 for (const name of pages) {

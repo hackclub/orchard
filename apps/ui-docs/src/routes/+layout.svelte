@@ -5,7 +5,7 @@
   import { page } from '$app/state';
   import { afterNavigate } from '$app/navigation';
   import { Button, IconButton, NavItem, Sheet } from '@orchardlabs/ui';
-  import { Menu, Moon, Search as SearchIcon, Sun } from 'lucide-svelte';
+  import { Menu, Moon, Search as SearchIcon, Sparkles, Sun } from 'lucide-svelte';
   import AccentPicker from '$lib/AccentPicker.svelte';
   import Search from '$lib/Search.svelte';
   import { componentGroups, examples, placeOf } from '$lib/nav';
@@ -142,6 +142,16 @@
             />
           </span>
           <AccentPicker />
+          <span class="hidden md:contents">
+            <IconButton
+              icon={Sparkles}
+              label="Refined look"
+              tooltip={theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
+              aria-pressed={theme.refined}
+              data-testid="refined-toggle"
+              onclick={() => theme.toggleRefined()}
+            />
+          </span>
           <IconButton
             icon={theme.dark ? Sun : Moon}
             label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -159,7 +169,12 @@
 </div>
 
 <Sheet bind:open={navOpen} title="Orchard UI" side="left" size="sm">
-  <div class="touch">{@render nav()}</div>
+  <div class="touch grid gap-5">
+    {@render nav()}
+    <Button icon={Sparkles} size="lg" onclick={() => theme.toggleRefined()}>
+      {theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
+    </Button>
+  </div>
 </Sheet>
 
 <Search bind:open={searchOpen} />
@@ -173,6 +188,9 @@
   }
   header[data-scrolled] {
     border-color: var(--border-default);
+  }
+  header :global([data-testid='refined-toggle'][aria-pressed='true']) {
+    background: var(--bg-active);
   }
   .home {
     display: inline-flex;

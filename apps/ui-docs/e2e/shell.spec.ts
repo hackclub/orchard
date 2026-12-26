@@ -88,6 +88,27 @@ test.describe('docs shell', () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
 
+  test('the refined look is off until it is turned on, and stays on after a reload', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoDocs(page, '/components/content/avatar');
+    const html = page.locator('html');
+    const toggle = page.getByTestId('refined-toggle');
+    const lineHeight = () =>
+      html.evaluate((el) => getComputedStyle(el).getPropertyValue('--lh-display').trim());
+    await expect(html).not.toHaveClass(/ui-refined/);
+    const orchard = await lineHeight();
+    await toggle.click();
+    await expect(html).toHaveClass(/ui-refined/);
+    expect(await lineHeight()).not.toBe(orchard);
+    await gotoDocs(page, '/components/content/avatar');
+    await expect(html).toHaveClass(/ui-refined/);
+    await toggle.click();
+    await expect(html).not.toHaveClass(/ui-refined/);
+    expect(await lineHeight()).toBe(orchard);
+  });
+
   for (const path of ['/', '/tokens']) {
     test(`no overflow on ${path}`, async ({ page }) => {
       await gotoDocs(page, path);

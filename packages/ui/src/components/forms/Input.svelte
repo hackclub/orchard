@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../../config.svelte';
   import type { InputProps } from '../../contracts';
   import { ids, useField } from './internal/field.svelte';
   import Tip from './internal/Tip.svelte';
@@ -35,7 +36,7 @@
     class:control--lead={!!icon}
     class:control--suffix={!!suffix}
     class:control--mono={mono}
-    class:control--error={invalid}
+    class:control--error={error || (ui.refined && field.invalid)}
     aria-label={label}
     aria-invalid={invalid || undefined}
     aria-required={field.required}
@@ -113,6 +114,7 @@
   .control--lg {
     height: calc(var(--space-1) * 9);
     padding: 0 var(--space-3);
+    border-radius: calc(0.625rem * var(--corner-scale));
     font-size: var(--text-headline);
   }
   .wrap--short,
@@ -150,8 +152,8 @@
     outline: var(--focus-ring-width) solid transparent;
     background: var(--bg-surface);
     box-shadow:
-      inset 0 0 0 1px var(--focus-ring-color),
-      0 0 0 calc(var(--focus-ring-width) * 1.5) var(--focus-ring);
+      inset 0 0 0 1px var(--accent-solid),
+      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
   }
   .control--error,
   .control--error:hover:not(:focus) {
@@ -161,8 +163,7 @@
   .control--error:focus {
     box-shadow:
       inset 0 0 0 1px var(--red-solid),
-      0 0 0 calc(var(--focus-ring-width) * 1.5)
-        color-mix(in oklab, var(--red-solid) 24%, transparent);
+      0 0 0 3.5px color-mix(in oklab, var(--red-solid) 22%, transparent);
   }
   .control:disabled {
     opacity: 0.5;

@@ -20,6 +20,7 @@
 </script>
 
 <script lang="ts">
+  import { ui } from '../../config.svelte';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import Glyph from './internal/Glyph.svelte';
@@ -52,11 +53,11 @@
     () => named
   );
   let trigger = $state<HTMLButtonElement | null>(null);
-  const clearable = $derived(!!onclear && !!value && !disabled);
+  const clearable = $derived(!!onclear && !!value && !(ui.refined && disabled));
 
   function clear() {
     onclear?.();
-    trigger?.focus();
+    if (ui.refined) trigger?.focus();
   }
 </script>
 
@@ -69,7 +70,7 @@
       class:trigger--capsule={shape === 'capsule'}
       class:trigger--open={open}
       class:trigger--clearable={clearable}
-      class:trigger--error={field.invalid}
+      class:trigger--error={ui.refined && field.invalid}
       {disabled}
       aria-label={label}
       aria-busy={loading || undefined}
@@ -91,7 +92,7 @@
         {@attach tooltip ? undefined : fullText}>{value || placeholder}</span
       >
       <span class="chev">
-        {#if loading}<Spinner size={14} />{:else}<Glyph name="chevrons" />{/if}
+        {#if loading}<Spinner size={13} />{:else}<Glyph name="chevrons" />{/if}
       </span>
     </button>
     {#if clearable}
@@ -113,7 +114,6 @@
     position: relative;
     display: inline-flex;
     min-width: 0;
-    max-width: 100%;
   }
   .wrap--block {
     display: flex;
@@ -153,6 +153,7 @@
   .trigger--lg {
     height: calc(var(--space-1) * 9);
     padding: 0 calc(var(--space-1) * 2.25) 0 calc(var(--space-1) * 2.75);
+    border-radius: calc(0.625rem * var(--corner-scale));
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
   }
@@ -172,8 +173,8 @@
   .trigger:focus-visible {
     outline: var(--focus-ring-width) solid transparent;
     box-shadow:
-      inset 0 0 0 1px var(--focus-ring-color),
-      0 0 0 calc(var(--focus-ring-width) * 1.5) var(--focus-ring);
+      inset 0 0 0 1px var(--accent-solid),
+      0 0 0 3px var(--focus-ring);
   }
   .trigger:disabled {
     opacity: 0.5;
@@ -225,7 +226,7 @@
     cursor: pointer;
     transform: translateY(-50%);
   }
-  .clear::after {
+  :global(:where(html.ui-refined)) .clear::after {
     content: '';
     position: absolute;
     inset: calc(var(--space-1) * -0.5);
@@ -236,7 +237,7 @@
   }
   .clear:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
+    outline-offset: var(--focus-ring-offset);
   }
   .trigger--capsule {
     border-radius: var(--radius-pill);
@@ -244,5 +245,8 @@
   }
   .trigger--capsule.trigger--sm {
     padding-inline: var(--space-3) var(--space-2);
+  }
+  :global(:where(html.ui-refined)) .wrap {
+    max-width: 100%;
   }
 </style>

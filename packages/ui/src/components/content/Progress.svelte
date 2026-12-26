@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../../config.svelte';
   import type { ProgressProps } from '../../contracts';
 
   let {
@@ -28,7 +29,7 @@
 >
   {#if showHead}
     <div class="head">
-      <span class="label" title={label}>{label}</span>
+      <span class="label" title={ui.refined ? label : undefined}>{label}</span>
       {#if detail}
         <span class="value">{detail}</span>
       {:else if showValue && !indeterminate}
@@ -151,7 +152,7 @@
     animation: progress-sweep 1.5s cubic-bezier(0.45, 0, 0.35, 1) infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full))) .sweep {
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .sweep {
       width: 100%;
       background: var(--tone);
       animation: progress-pulse 1.4s ease-in-out infinite alternate;

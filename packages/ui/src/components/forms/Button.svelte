@@ -123,7 +123,7 @@
     transform: scale(0.96);
     --rond: var(--rond-press);
   }
-  :global(html.motion-reduce) .button:active:not(:disabled) {
+  :global(html.motion-reduce:where(.ui-refined)) .button:active:not(:disabled) {
     transform: none;
   }
   .button:disabled {
@@ -136,14 +136,14 @@
   .button--sm {
     --button-size: calc(var(--space-1) * 7);
     padding: 0 calc(var(--space-1) * 2.5);
-    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    border-radius: calc(0.5625rem * var(--corner-scale));
     font-size: var(--text-callout);
     gap: calc(var(--space-1) * 1.25);
   }
   .button--lg {
     --button-size: var(--space-10);
     padding: 0 calc(var(--space-1) * 4.5);
-    border-radius: calc(var(--radius-lg) * var(--corner-scale));
+    border-radius: calc(0.75rem * var(--corner-scale));
     font-size: var(--text-headline);
     gap: var(--space-2);
   }

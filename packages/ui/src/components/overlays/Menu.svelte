@@ -2,10 +2,11 @@
   import './overlays.css';
   import { Popover } from 'melt/builders';
   import { setContext } from 'svelte';
+  import { ui } from '../../config.svelte';
   import type { MenuProps } from '../../contracts';
   import { tabbables } from './focus';
   import { floatMotion } from './motion.svelte';
-  import { PlacementLock, originOf } from './placement.svelte';
+  import { PlacementLock } from './placement.svelte';
 
   let {
     placement = 'bottom-end',
@@ -48,12 +49,12 @@
     'aria-haspopup': 'menu',
     'aria-expanded': open,
     onclick: (e: MouseEvent) => {
-      byKeyboard = e.detail === 0;
+      byKeyboard = ui.refined && e.detail === 0;
       if (byKeyboard) nav = 'keys';
       popover.trigger.onclick(e);
     },
     onkeydown: (e: KeyboardEvent) => {
-      if (open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+      if (!ui.refined || open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
       e.preventDefault();
       byKeyboard = true;
       nav = 'keys';
@@ -90,14 +91,14 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (e.defaultPrevented) return;
+    if (ui.refined && e.defaultPrevented) return;
     const root = e.currentTarget as HTMLElement;
-    if (e.key === 'Tab') {
+    if (ui.refined && e.key === 'Tab') {
       cycle(e, root);
       return;
     }
     if ((e.target as HTMLElement).closest('input, textarea, select')) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (ui.refined && (e.metaKey || e.ctrlKey || e.altKey)) return;
     const list = items(root);
     if (list.length === 0) return;
     const at = list.indexOf(document.activeElement as HTMLElement);
@@ -128,14 +129,18 @@
   function onpointerleave(e: PointerEvent) {
     const root = e.currentTarget as HTMLElement;
     const active = document.activeElement;
-    if (active?.matches('input, textarea, select')) return;
+    if (ui.refined && active?.matches('input, textarea, select')) return;
     if (root.contains(active) && active !== root) root.focus({ preventScroll: true });
   }
+
+  const origin = $derived(
+    `${placement.startsWith('top') ? 'bottom' : 'top'} ${placement.endsWith('end') ? 'right' : 'left'}`
+  );
 
   const style = $derived(
     [
       popover.content.style,
-      `transform-origin: ${originOf(placement)}`,
+      `transform-origin: ${origin}`,
       width ? `width: ${width}px; min-width: 0` : ''
     ]
       .filter(Boolean)

@@ -69,8 +69,6 @@
 
 <style>
   .choice {
-    position: relative;
-    isolation: isolate;
     display: inline-grid;
     grid-template-columns: var(--space-4) minmax(0, 1fr);
     align-items: center;
@@ -79,12 +77,6 @@
     min-width: 0;
     cursor: pointer;
     user-select: none;
-  }
-  .choice::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: calc(var(--space-1) * -1);
   }
   .choice--bare {
     display: inline-flex;
@@ -95,7 +87,6 @@
   .control {
     position: relative;
     display: grid;
-    align-self: start;
     place-items: center;
     width: var(--space-4);
     height: var(--space-4);
@@ -104,7 +95,7 @@
   .choice:active:not(.choice--disabled) .control {
     transform: scale(0.9);
   }
-  :global(html.motion-reduce) .choice:active:not(.choice--disabled) .control {
+  :global(html.motion-reduce:where(.ui-refined)) .choice:active:not(.choice--disabled) .control {
     transform: none;
   }
   .native {
@@ -112,11 +103,11 @@
     width: var(--space-4);
     height: var(--space-4);
     margin: 0;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    border-radius: calc(0.3125rem * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
     box-shadow:
-      inset 0 0 0 1px var(--neutral-8),
+      inset 0 0 0 1px var(--border-strong),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
     appearance: none;
     cursor: inherit;
@@ -124,10 +115,9 @@
       background-color var(--dur-fast) ease,
       box-shadow var(--dur-fast) ease;
   }
-  .choice:hover:not(.choice--disabled)
-    .native:not(:checked, :indeterminate, [aria-invalid='true']) {
+  .choice:hover:not(.choice--disabled) .native:not(:checked, :indeterminate) {
     box-shadow:
-      inset 0 0 0 1px var(--neutral-9),
+      inset 0 0 0 1px var(--neutral-6),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
   }
   .native:checked,
@@ -142,12 +132,23 @@
   .choice:hover:not(.choice--disabled) .native:indeterminate {
     background: var(--accent-hover);
   }
-  .native[aria-invalid='true']:not(:checked, :indeterminate) {
+  :global(:where(html.ui-refined))
+    .choice
+    .native[aria-invalid='true']:not(:checked, :indeterminate),
+  :global(:where(html.ui-refined))
+    .choice:hover:not(.choice--disabled)
+    .native[aria-invalid='true']:not(:checked, :indeterminate) {
     box-shadow: inset 0 0 0 1px var(--red-solid);
   }
   .native:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1px var(--accent),
+      0 0 0 3px var(--focus-ring);
+  }
+  .native:checked:focus-visible,
+  .native:indeterminate:focus-visible {
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
   .native:disabled {
     opacity: 0.4;
@@ -185,7 +186,6 @@
   .label {
     display: block;
     min-width: 0;
-    margin-block: calc((var(--space-4) - 1cap) / 2);
     font-size: var(--text-body);
     line-height: var(--lh-body);
     font-weight: var(--weight-regular);
@@ -203,5 +203,35 @@
   .choice--disabled .label,
   .choice--disabled .hint {
     color: var(--text-faint);
+  }
+  :global(:where(html.ui-refined)) .choice {
+    position: relative;
+    isolation: isolate;
+  }
+  :global(:where(html.ui-refined)) .choice::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--space-1) * -1);
+  }
+  :global(:where(html.ui-refined)) .control {
+    align-self: start;
+  }
+  :global(:where(html.ui-refined)) .label {
+    margin-block: calc((var(--space-4) - 1cap) / 2);
+  }
+  :global(:where(html.ui-refined)) .native {
+    --border-strong: var(--neutral-8);
+  }
+  :global(:where(html.ui-refined))
+    .choice:hover:not(.choice--disabled)
+    .native:not(:checked, :indeterminate, [aria-invalid='true']) {
+    box-shadow:
+      inset 0 0 0 1px var(--neutral-9),
+      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
+  }
+  :global(:where(html.ui-refined)) .native:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 </style>

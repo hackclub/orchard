@@ -3,8 +3,8 @@
   --curve-out: cubic-bezier(0.22, 1, 0.36, 1);
   --curve-in: cubic-bezier(0.4, 0, 1, 1);
   --curve-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --fade-in: calc(110ms * var(--tempo));
-  --fade-out: calc(90ms * var(--tempo));
+  --fade-in: calc(90ms * var(--tempo));
+  --fade-out: calc(110ms * var(--tempo));
   --fade-long: calc(260ms * var(--tempo));
   --spring-snap: linear(
     0,
@@ -35,42 +35,29 @@
   --spring-snap-duration: calc(367ms * var(--tempo));
   --spring-snap-exit: linear(
     0,
-    0.0606 3%,
-    0.1798 6.1%,
-    0.3147 9.1%,
-    0.4438 12.1%,
-    0.5577 15.2%,
-    0.6534 18.2%,
-    0.7314 21.2%,
-    0.7937 24.2%,
-    0.8426 27.3%,
-    0.8806 30.3%,
-    0.9098 33.3%,
-    0.9321 36.4%,
-    0.949 39.4%,
-    0.9618 42.4%,
-    0.9715 45.5%,
-    0.9787 48.5%,
-    0.9841 51.5%,
-    0.9882 54.5%,
-    0.9912 57.6%,
-    0.9935 60.6%,
-    0.9952 63.6%,
-    0.9964 66.7%,
-    0.9973 69.7%,
-    0.998 72.7%,
-    0.9985 75.8%,
-    0.9989 78.8%,
-    0.9992 81.8%,
-    0.9994 84.8%,
-    0.9996 87.9%,
-    0.9997 90.9%,
-    0.9998 93.9%,
-    0.9998 97%,
+    0.1294 5%,
+    0.3454 10%,
+    0.5422 15%,
+    0.6932 20%,
+    0.7999 25%,
+    0.8719 30%,
+    0.919 35%,
+    0.9493 40%,
+    0.9685 45%,
+    0.9805 50%,
+    0.988 55%,
+    0.9926 60%,
+    0.9955 65%,
+    0.9972 70%,
+    0.9983 75%,
+    0.999 80%,
+    0.9994 85%,
+    0.9996 90%,
+    0.9998 95%,
     1 100%,
     1
   );
-  --spring-snap-exit-duration: calc(275ms * var(--tempo));
+  --spring-snap-exit-duration: calc(333ms * var(--tempo));
   --spring-pop: linear(
     0,
     0.0812 4.4%,
@@ -100,45 +87,30 @@
   --spring-pop-duration: calc(375ms * var(--tempo));
   --spring-pop-exit: linear(
     0,
-    0.0519 2.8%,
-    0.157 5.6%,
-    0.2798 8.3%,
-    0.401 11.1%,
-    0.5113 13.9%,
-    0.607 16.7%,
-    0.6874 19.4%,
-    0.7534 22.2%,
-    0.8068 25%,
-    0.8495 27.8%,
-    0.8833 30.6%,
-    0.9098 33.3%,
-    0.9305 36.1%,
-    0.9466 38.9%,
-    0.9591 41.7%,
-    0.9687 44.4%,
-    0.9761 47.2%,
-    0.9817 50%,
-    0.9861 52.8%,
-    0.9894 55.6%,
-    0.9919 58.3%,
-    0.9939 61.1%,
-    0.9953 63.9%,
-    0.9965 66.7%,
-    0.9973 69.4%,
-    0.998 72.2%,
-    0.9985 75%,
-    0.9988 77.8%,
-    0.9991 80.6%,
-    0.9993 83.3%,
-    0.9995 86.1%,
-    0.9996 88.9%,
-    0.9997 91.7%,
-    0.9998 94.4%,
-    0.9998 97.2%,
-    1 100%,
+    0.1122 4.7%,
+    0.3083 9.3%,
+    0.4961 14%,
+    0.6475 18.6%,
+    0.7599 23.3%,
+    0.8394 27.9%,
+    0.894 32.6%,
+    0.9308 37.2%,
+    0.9551 41.9%,
+    0.971 46.5%,
+    0.9814 51.2%,
+    0.9881 55.8%,
+    0.9924 60.5%,
+    0.9952 65.1%,
+    0.9969 69.8%,
+    0.998 74.4%,
+    0.9988 79.1%,
+    0.9992 83.7%,
+    0.9995 88.4%,
+    0.9997 93%,
+    0.9998 97.7%,
     1
   );
-  --spring-pop-exit-duration: calc(300ms * var(--tempo));
+  --spring-pop-exit-duration: calc(358ms * var(--tempo));
   --spring-settle: linear(
     0,
     0.0444 2.6%,
@@ -185,36 +157,41 @@
   --spring-settle-duration: calc(325ms * var(--tempo));
   --spring-settle-exit: linear(
     0,
-    0.095 3.7%,
-    0.2632 7.4%,
-    0.4334 11.1%,
-    0.5791 14.8%,
-    0.6944 18.5%,
-    0.7815 22.2%,
-    0.8456 25.9%,
-    0.8917 29.6%,
-    0.9245 33.3%,
-    0.9477 37%,
-    0.9638 40.7%,
-    0.975 44.4%,
-    0.9828 48.1%,
-    0.9882 51.9%,
-    0.9919 55.6%,
-    0.9944 59.3%,
-    0.9962 63%,
-    0.9974 66.7%,
-    0.9982 70.4%,
-    0.9988 74.1%,
-    0.9992 77.8%,
-    0.9994 81.5%,
-    0.9996 85.2%,
-    0.9997 88.9%,
-    0.9998 92.6%,
-    0.9999 96.3%,
+    0.0662 3.1%,
+    0.1942 6.3%,
+    0.3361 9.4%,
+    0.4693 12.5%,
+    0.5846 15.6%,
+    0.6797 18.8%,
+    0.7558 21.9%,
+    0.8155 25%,
+    0.8615 28.1%,
+    0.8965 31.3%,
+    0.9231 34.4%,
+    0.943 37.5%,
+    0.9579 40.6%,
+    0.9689 43.8%,
+    0.9771 46.9%,
+    0.9832 50%,
+    0.9877 53.1%,
+    0.991 56.3%,
+    0.9934 59.4%,
+    0.9952 62.5%,
+    0.9965 65.6%,
+    0.9974 68.8%,
+    0.9981 71.9%,
+    0.9986 75%,
+    0.999 78.1%,
+    0.9993 81.3%,
+    0.9995 84.4%,
+    0.9996 87.5%,
+    0.9997 90.6%,
+    0.9998 93.8%,
+    0.9998 96.9%,
     1 100%,
     1
   );
-  --spring-settle-exit-duration: calc(225ms * var(--tempo));
+  --spring-settle-exit-duration: calc(267ms * var(--tempo));
   --spring-glide: linear(
     0,
     0.0598 4.7%,
@@ -243,29 +220,33 @@
   --spring-glide-duration: calc(358ms * var(--tempo));
   --spring-glide-exit: linear(
     0,
-    0.1225 4.9%,
-    0.3308 9.8%,
-    0.5244 14.6%,
-    0.6758 19.5%,
-    0.7849 24.4%,
-    0.8599 29.3%,
-    0.9099 34.1%,
-    0.9426 39%,
-    0.9637 43.9%,
-    0.9772 48.8%,
-    0.9857 53.7%,
-    0.9911 58.5%,
-    0.9945 63.4%,
-    0.9966 68.3%,
-    0.9979 73.2%,
-    0.9987 78%,
-    0.9992 82.9%,
-    0.9995 87.8%,
-    0.9997 92.7%,
-    0.9998 97.6%,
+    0.0866 4.1%,
+    0.2492 8.2%,
+    0.4178 12.2%,
+    0.5648 16.3%,
+    0.6826 20.4%,
+    0.7726 24.5%,
+    0.8392 28.6%,
+    0.8875 32.7%,
+    0.9218 36.7%,
+    0.9461 40.8%,
+    0.9629 44.9%,
+    0.9747 49%,
+    0.9827 53.1%,
+    0.9882 57.1%,
+    0.992 61.2%,
+    0.9946 65.3%,
+    0.9963 69.4%,
+    0.9975 73.5%,
+    0.9983 77.6%,
+    0.9989 81.6%,
+    0.9992 85.7%,
+    0.9995 89.8%,
+    0.9997 93.9%,
+    0.9998 98%,
     1
   );
-  --spring-glide-exit-duration: calc(342ms * var(--tempo));
+  --spring-glide-exit-duration: calc(408ms * var(--tempo));
   --spring-press: linear(
     0,
     0.0824 3.4%,
@@ -302,29 +283,33 @@
   --spring-press-duration: calc(242ms * var(--tempo));
   --spring-press-exit: linear(
     0,
-    0.1686 5%,
-    0.4139 10%,
-    0.616 15%,
-    0.7579 20%,
-    0.8507 25%,
-    0.9092 30%,
-    0.9452 35%,
-    0.9671 40%,
-    0.9803 45%,
-    0.9882 50%,
-    0.993 55%,
-    0.9958 60%,
-    0.9975 65%,
-    0.9985 70%,
-    0.9991 75%,
-    0.9995 80%,
-    0.9997 85%,
-    0.9998 90%,
-    0.9999 95%,
+    0.1204 4.2%,
+    0.3191 8.3%,
+    0.5055 12.5%,
+    0.654 16.7%,
+    0.7634 20.8%,
+    0.8407 25%,
+    0.8939 29.2%,
+    0.9298 33.3%,
+    0.9538 37.5%,
+    0.9697 41.7%,
+    0.9802 45.8%,
+    0.9871 50%,
+    0.9916 54.2%,
+    0.9945 58.3%,
+    0.9964 62.5%,
+    0.9977 66.7%,
+    0.9985 70.8%,
+    0.999 75%,
+    0.9994 79.2%,
+    0.9996 83.3%,
+    0.9997 87.5%,
+    0.9998 91.7%,
+    0.9999 95.8%,
     1 100%,
     1
   );
-  --spring-press-exit-duration: calc(167ms * var(--tempo));
+  --spring-press-exit-duration: calc(200ms * var(--tempo));
   --spring-bouncy: linear(
     0,
     0.1027 3.5%,
@@ -360,32 +345,36 @@
   --spring-bouncy-duration: calc(717ms * var(--tempo));
   --spring-bouncy-exit: linear(
     0,
-    0.0982 4.3%,
-    0.2765 8.7%,
-    0.4548 13%,
-    0.6047 17.4%,
-    0.7206 21.7%,
-    0.8061 26.1%,
-    0.8672 30.4%,
-    0.91 34.8%,
-    0.9394 39.1%,
-    0.9595 43.5%,
-    0.973 47.8%,
-    0.9821 52.2%,
-    0.9882 56.5%,
-    0.9922 60.9%,
-    0.9949 65.2%,
-    0.9966 69.6%,
-    0.9978 73.9%,
-    0.9985 78.3%,
-    0.999 82.6%,
-    0.9994 87%,
-    0.9996 91.3%,
-    0.9997 95.7%,
-    1 100%,
+    0.0688 3.6%,
+    0.2052 7.3%,
+    0.3551 10.9%,
+    0.4938 14.5%,
+    0.6117 18.2%,
+    0.7071 21.8%,
+    0.7818 25.5%,
+    0.8391 29.1%,
+    0.8823 32.7%,
+    0.9144 36.4%,
+    0.9381 40%,
+    0.9554 43.6%,
+    0.968 47.3%,
+    0.9771 50.9%,
+    0.9837 54.5%,
+    0.9884 58.2%,
+    0.9917 61.8%,
+    0.9941 65.5%,
+    0.9958 69.1%,
+    0.997 72.7%,
+    0.9979 76.4%,
+    0.9985 80%,
+    0.999 83.6%,
+    0.9993 87.3%,
+    0.9995 90.9%,
+    0.9996 94.5%,
+    0.9997 98.2%,
     1
   );
-  --spring-bouncy-exit-duration: calc(383ms * var(--tempo));
+  --spring-bouncy-exit-duration: calc(458ms * var(--tempo));
   --spring-morph: linear(
     0,
     0.0541 3.5%,
@@ -421,31 +410,35 @@
   --spring-morph-duration: calc(475ms * var(--tempo));
   --spring-morph-exit: linear(
     0,
-    0.1093 4.5%,
-    0.3019 9.1%,
-    0.488 13.6%,
-    0.6393 18.2%,
-    0.7525 22.7%,
-    0.8332 27.3%,
-    0.8891 31.8%,
-    0.927 36.4%,
-    0.9523 40.9%,
-    0.969 45.5%,
-    0.98 50%,
-    0.9871 54.5%,
-    0.9917 59.1%,
-    0.9947 63.6%,
-    0.9966 68.2%,
-    0.9978 72.7%,
-    0.9986 77.3%,
-    0.9991 81.8%,
-    0.9994 86.4%,
-    0.9996 90.9%,
-    0.9998 95.5%,
+    0.0769 3.8%,
+    0.2256 7.7%,
+    0.3848 11.5%,
+    0.5279 15.4%,
+    0.6462 19.2%,
+    0.7395 23.1%,
+    0.8106 26.9%,
+    0.8637 30.8%,
+    0.9027 34.6%,
+    0.9309 38.5%,
+    0.9512 42.3%,
+    0.9657 46.2%,
+    0.976 50%,
+    0.9832 53.8%,
+    0.9883 57.7%,
+    0.9919 61.5%,
+    0.9943 65.4%,
+    0.9961 69.2%,
+    0.9973 73.1%,
+    0.9981 76.9%,
+    0.9987 80.8%,
+    0.9991 84.6%,
+    0.9994 88.5%,
+    0.9996 92.3%,
+    0.9997 96.2%,
     1 100%,
     1
   );
-  --spring-morph-exit-duration: calc(367ms * var(--tempo));
+  --spring-morph-exit-duration: calc(433ms * var(--tempo));
   --spring-cinematic: linear(
     0,
     0.039 3.1%,
@@ -484,39 +477,45 @@
   --spring-cinematic-duration: calc(1058ms * var(--tempo));
   --spring-cinematic-exit: linear(
     0,
-    0.0498 3.3%,
-    0.1563 6.6%,
-    0.2818 9.9%,
-    0.4059 13.2%,
-    0.5187 16.5%,
-    0.616 19.8%,
-    0.6974 23.1%,
-    0.7639 26.4%,
-    0.8172 29.7%,
-    0.8594 33%,
-    0.8924 36.3%,
-    0.9181 39.6%,
-    0.9379 42.9%,
-    0.953 46.2%,
-    0.9646 49.5%,
-    0.9734 52.7%,
-    0.98 56%,
-    0.9851 59.3%,
-    0.9888 62.6%,
-    0.9917 65.9%,
-    0.9938 69.2%,
-    0.9954 72.5%,
-    0.9966 75.8%,
-    0.9975 79.1%,
-    0.9981 82.4%,
-    0.9986 85.7%,
-    0.999 89%,
-    0.9992 92.3%,
-    0.9994 95.6%,
-    0.9996 98.9%,
+    0.0343 2.8%,
+    0.112 5.5%,
+    0.2096 8.3%,
+    0.3127 11%,
+    0.4126 13.8%,
+    0.5046 16.5%,
+    0.5867 19.3%,
+    0.6582 22%,
+    0.7193 24.8%,
+    0.7709 27.5%,
+    0.814 30.3%,
+    0.8496 33%,
+    0.8789 35.8%,
+    0.9028 38.5%,
+    0.9222 41.3%,
+    0.9379 44%,
+    0.9506 46.8%,
+    0.9607 49.5%,
+    0.9689 52.3%,
+    0.9753 55%,
+    0.9805 57.8%,
+    0.9846 60.6%,
+    0.9879 63.3%,
+    0.9904 66.1%,
+    0.9925 68.8%,
+    0.9941 71.6%,
+    0.9954 74.3%,
+    0.9964 77.1%,
+    0.9971 79.8%,
+    0.9978 82.6%,
+    0.9982 85.3%,
+    0.9986 88.1%,
+    0.9989 90.8%,
+    0.9992 93.6%,
+    0.9993 96.3%,
+    0.9995 99.1%,
     1
   );
-  --spring-cinematic-exit-duration: calc(758ms * var(--tempo));
+  --spring-cinematic-exit-duration: calc(908ms * var(--tempo));
   --spring-smooth: linear(
     0,
     0.0598 4.7%,
@@ -545,29 +544,33 @@
   --spring-smooth-duration: calc(358ms * var(--tempo));
   --spring-smooth-exit: linear(
     0,
-    0.1225 4.9%,
-    0.3308 9.8%,
-    0.5244 14.6%,
-    0.6758 19.5%,
-    0.7849 24.4%,
-    0.8599 29.3%,
-    0.9099 34.1%,
-    0.9426 39%,
-    0.9637 43.9%,
-    0.9772 48.8%,
-    0.9857 53.7%,
-    0.9911 58.5%,
-    0.9945 63.4%,
-    0.9966 68.3%,
-    0.9979 73.2%,
-    0.9987 78%,
-    0.9992 82.9%,
-    0.9995 87.8%,
-    0.9997 92.7%,
-    0.9998 97.6%,
+    0.0866 4.1%,
+    0.2492 8.2%,
+    0.4178 12.2%,
+    0.5648 16.3%,
+    0.6826 20.4%,
+    0.7726 24.5%,
+    0.8392 28.6%,
+    0.8875 32.7%,
+    0.9218 36.7%,
+    0.9461 40.8%,
+    0.9629 44.9%,
+    0.9747 49%,
+    0.9827 53.1%,
+    0.9882 57.1%,
+    0.992 61.2%,
+    0.9946 65.3%,
+    0.9963 69.4%,
+    0.9975 73.5%,
+    0.9983 77.6%,
+    0.9989 81.6%,
+    0.9992 85.7%,
+    0.9995 89.8%,
+    0.9997 93.9%,
+    0.9998 98%,
     1
   );
-  --spring-smooth-exit-duration: calc(342ms * var(--tempo));
+  --spring-smooth-exit-duration: calc(408ms * var(--tempo));
   --spring-snappy: linear(
     0,
     0.0921 4.5%,
@@ -597,42 +600,29 @@
   --spring-snappy-duration: calc(367ms * var(--tempo));
   --spring-snappy-exit: linear(
     0,
-    0.0606 3%,
-    0.1798 6.1%,
-    0.3147 9.1%,
-    0.4438 12.1%,
-    0.5577 15.2%,
-    0.6534 18.2%,
-    0.7314 21.2%,
-    0.7937 24.2%,
-    0.8426 27.3%,
-    0.8806 30.3%,
-    0.9098 33.3%,
-    0.9321 36.4%,
-    0.949 39.4%,
-    0.9618 42.4%,
-    0.9715 45.5%,
-    0.9787 48.5%,
-    0.9841 51.5%,
-    0.9882 54.5%,
-    0.9912 57.6%,
-    0.9935 60.6%,
-    0.9952 63.6%,
-    0.9964 66.7%,
-    0.9973 69.7%,
-    0.998 72.7%,
-    0.9985 75.8%,
-    0.9989 78.8%,
-    0.9992 81.8%,
-    0.9994 84.8%,
-    0.9996 87.9%,
-    0.9997 90.9%,
-    0.9998 93.9%,
-    0.9998 97%,
+    0.1294 5%,
+    0.3454 10%,
+    0.5422 15%,
+    0.6932 20%,
+    0.7999 25%,
+    0.8719 30%,
+    0.919 35%,
+    0.9493 40%,
+    0.9685 45%,
+    0.9805 50%,
+    0.988 55%,
+    0.9926 60%,
+    0.9955 65%,
+    0.9972 70%,
+    0.9983 75%,
+    0.999 80%,
+    0.9994 85%,
+    0.9996 90%,
+    0.9998 95%,
     1 100%,
     1
   );
-  --spring-snappy-exit-duration: calc(275ms * var(--tempo));
+  --spring-snappy-exit-duration: calc(333ms * var(--tempo));
   --spring-interactive: linear(
     0,
     0.0824 3.4%,
@@ -669,129 +659,78 @@
   --spring-interactive-duration: calc(242ms * var(--tempo));
   --spring-interactive-exit: linear(
     0,
-    0.1686 5%,
-    0.4139 10%,
-    0.616 15%,
-    0.7579 20%,
-    0.8507 25%,
-    0.9092 30%,
-    0.9452 35%,
-    0.9671 40%,
-    0.9803 45%,
-    0.9882 50%,
-    0.993 55%,
-    0.9958 60%,
-    0.9975 65%,
-    0.9985 70%,
-    0.9991 75%,
-    0.9995 80%,
-    0.9997 85%,
-    0.9998 90%,
-    0.9999 95%,
+    0.1204 4.2%,
+    0.3191 8.3%,
+    0.5055 12.5%,
+    0.654 16.7%,
+    0.7634 20.8%,
+    0.8407 25%,
+    0.8939 29.2%,
+    0.9298 33.3%,
+    0.9538 37.5%,
+    0.9697 41.7%,
+    0.9802 45.8%,
+    0.9871 50%,
+    0.9916 54.2%,
+    0.9945 58.3%,
+    0.9964 62.5%,
+    0.9977 66.7%,
+    0.9985 70.8%,
+    0.999 75%,
+    0.9994 79.2%,
+    0.9996 83.3%,
+    0.9997 87.5%,
+    0.9998 91.7%,
+    0.9999 95.8%,
     1 100%,
     1
   );
-  --spring-interactive-exit-duration: calc(167ms * var(--tempo));
+  --spring-interactive-exit-duration: calc(200ms * var(--tempo));
 }
 
 html.motion-reduce {
-  --fade-in: 90ms;
-  --fade-out: 90ms;
-  --fade-long: 90ms;
   --spring-snap: ease;
-  --spring-snap-duration: 150ms;
+  --spring-snap-duration: 260ms;
   --spring-snap-exit: ease;
-  --spring-snap-exit-duration: 150ms;
+  --spring-snap-exit-duration: 260ms;
   --spring-pop: ease;
-  --spring-pop-duration: 150ms;
+  --spring-pop-duration: 260ms;
   --spring-pop-exit: ease;
-  --spring-pop-exit-duration: 150ms;
+  --spring-pop-exit-duration: 260ms;
   --spring-settle: ease;
-  --spring-settle-duration: 150ms;
+  --spring-settle-duration: 260ms;
   --spring-settle-exit: ease;
-  --spring-settle-exit-duration: 150ms;
+  --spring-settle-exit-duration: 260ms;
   --spring-glide: ease;
-  --spring-glide-duration: 150ms;
+  --spring-glide-duration: 260ms;
   --spring-glide-exit: ease;
-  --spring-glide-exit-duration: 150ms;
+  --spring-glide-exit-duration: 260ms;
   --spring-press: ease;
-  --spring-press-duration: 150ms;
+  --spring-press-duration: 260ms;
   --spring-press-exit: ease;
-  --spring-press-exit-duration: 150ms;
+  --spring-press-exit-duration: 260ms;
   --spring-bouncy: ease;
-  --spring-bouncy-duration: 150ms;
+  --spring-bouncy-duration: 260ms;
   --spring-bouncy-exit: ease;
-  --spring-bouncy-exit-duration: 150ms;
+  --spring-bouncy-exit-duration: 260ms;
   --spring-morph: ease;
-  --spring-morph-duration: 150ms;
+  --spring-morph-duration: 260ms;
   --spring-morph-exit: ease;
-  --spring-morph-exit-duration: 150ms;
+  --spring-morph-exit-duration: 260ms;
   --spring-cinematic: ease;
-  --spring-cinematic-duration: 150ms;
+  --spring-cinematic-duration: 260ms;
   --spring-cinematic-exit: ease;
-  --spring-cinematic-exit-duration: 150ms;
+  --spring-cinematic-exit-duration: 260ms;
   --spring-smooth: ease;
-  --spring-smooth-duration: 150ms;
+  --spring-smooth-duration: 260ms;
   --spring-smooth-exit: ease;
-  --spring-smooth-exit-duration: 150ms;
+  --spring-smooth-exit-duration: 260ms;
   --spring-snappy: ease;
-  --spring-snappy-duration: 150ms;
+  --spring-snappy-duration: 260ms;
   --spring-snappy-exit: ease;
-  --spring-snappy-exit-duration: 150ms;
+  --spring-snappy-exit-duration: 260ms;
   --spring-interactive: ease;
-  --spring-interactive-duration: 150ms;
+  --spring-interactive-duration: 260ms;
   --spring-interactive-exit: ease;
-  --spring-interactive-exit-duration: 150ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --fade-in: 90ms;
-    --fade-out: 90ms;
-    --fade-long: 90ms;
-    --spring-snap: ease;
-    --spring-snap-duration: 150ms;
-    --spring-snap-exit: ease;
-    --spring-snap-exit-duration: 150ms;
-    --spring-pop: ease;
-    --spring-pop-duration: 150ms;
-    --spring-pop-exit: ease;
-    --spring-pop-exit-duration: 150ms;
-    --spring-settle: ease;
-    --spring-settle-duration: 150ms;
-    --spring-settle-exit: ease;
-    --spring-settle-exit-duration: 150ms;
-    --spring-glide: ease;
-    --spring-glide-duration: 150ms;
-    --spring-glide-exit: ease;
-    --spring-glide-exit-duration: 150ms;
-    --spring-press: ease;
-    --spring-press-duration: 150ms;
-    --spring-press-exit: ease;
-    --spring-press-exit-duration: 150ms;
-    --spring-bouncy: ease;
-    --spring-bouncy-duration: 150ms;
-    --spring-bouncy-exit: ease;
-    --spring-bouncy-exit-duration: 150ms;
-    --spring-morph: ease;
-    --spring-morph-duration: 150ms;
-    --spring-morph-exit: ease;
-    --spring-morph-exit-duration: 150ms;
-    --spring-cinematic: ease;
-    --spring-cinematic-duration: 150ms;
-    --spring-cinematic-exit: ease;
-    --spring-cinematic-exit-duration: 150ms;
-    --spring-smooth: ease;
-    --spring-smooth-duration: 150ms;
-    --spring-smooth-exit: ease;
-    --spring-smooth-exit-duration: 150ms;
-    --spring-snappy: ease;
-    --spring-snappy-duration: 150ms;
-    --spring-snappy-exit: ease;
-    --spring-snappy-exit-duration: 150ms;
-    --spring-interactive: ease;
-    --spring-interactive-duration: 150ms;
-    --spring-interactive-exit: ease;
-    --spring-interactive-exit-duration: 150ms;
-  }
+  --spring-interactive-exit-duration: 260ms;
 }

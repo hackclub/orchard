@@ -1,8 +1,9 @@
 <script lang="ts">
-  import ActionButton from './ActionButton.svelte';
+  import { Trash2, TriangleAlert } from 'lucide-svelte';
+  import Button from '../forms/Button.svelte';
+  import Input from '../forms/Input.svelte';
   import Dialog from './Dialog.svelte';
   import DialogIntro from './DialogIntro.svelte';
-  import Glyph from './Glyph.svelte';
   import type { ConfirmDialogProps } from './types';
 
   let {
@@ -45,12 +46,6 @@
   }
 </script>
 
-{#snippet mark()}
-  <span class="mark" class:mark--danger={danger} aria-hidden="true">
-    <Glyph name={danger ? 'trash' : 'warning'} size={24} weight={1.75} />
-  </span>
-{/snippet}
-
 <Dialog
   bind:open
   size="sm"
@@ -64,8 +59,8 @@
       id="{uid}-title"
       {title}
       {description}
-      {icon}
-      media={media ?? (icon ? undefined : mark)}
+      icon={icon ?? (danger ? Trash2 : TriangleAlert)}
+      {media}
       tone={danger ? 'error' : 'warning'}
     />
     {#if children}{@render children()}{/if}
@@ -80,33 +75,27 @@
         <label class="type-label" for="{uid}-confirm">
           Type <code class="type-code">{confirmText}</code> to confirm
         </label>
-        <input
+        <Input
           id="{uid}-confirm"
-          class="field"
           bind:value={typed}
           placeholder={confirmText}
           autocomplete="off"
-          spellcheck="false"
+          spellcheck={false}
         />
       </form>
     {/if}
   </div>
   {#snippet footer()}
-    <ActionButton variant="ghost" focusFirst={danger} onclick={cancel}>{cancelLabel}</ActionButton>
-    <ActionButton variant={danger ? 'danger' : 'primary'} disabled={!ready} onclick={confirm}>
+    <Button variant="ghost" data-focus-first={danger || undefined} onclick={cancel}>
+      {cancelLabel}
+    </Button>
+    <Button variant={danger ? 'danger' : 'primary'} disabled={!ready} onclick={confirm}>
       {confirmLabel}
-    </ActionButton>
+    </Button>
   {/snippet}
 </Dialog>
 
 <style>
-  .mark {
-    display: inline-flex;
-    color: var(--status-warning);
-  }
-  .mark--danger {
-    color: var(--red-9);
-  }
   .confirm,
   .type {
     display: flex;
@@ -120,11 +109,10 @@
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
-    overflow-wrap: anywhere;
   }
   .type-code {
     padding: 0.0625rem 0.3125rem;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    border-radius: calc(0.3125rem * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-active);
     color: var(--text-default);
@@ -132,34 +120,7 @@
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
   }
-  .field {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    height: 2rem;
-    padding: 0 0.6875rem;
-    border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    color: var(--text-default);
-    font-size: var(--text-body);
-    transition:
-      box-shadow var(--dur-fast) ease,
-      background-color var(--dur-fast) ease;
-  }
-  .field::placeholder {
-    color: var(--text-muted);
-  }
-  .field:hover:not(:focus) {
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
-  }
-  .field:focus {
-    outline: none;
-    background: var(--bg-surface);
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
+  :global(:where(html.ui-refined)) .type-label {
+    overflow-wrap: anywhere;
   }
 </style>

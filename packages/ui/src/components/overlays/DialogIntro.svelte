@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../../config.svelte';
   import type { DialogIntroProps } from './types';
 
   let {
@@ -18,7 +19,9 @@
   {#if media}
     <div class="media">{@render media()}</div>
   {:else if Icon}
-    <span class="icon" data-tone={tone} aria-hidden="true"><Icon size={24} /></span>
+    <span class="icon" data-tone={tone} aria-hidden="true"
+      ><Icon size={ui.refined ? 24 : 20} /></span
+    >
   {/if}
   <div class="copy">
     <h2 class="title" {id}>{title}</h2>
@@ -42,23 +45,46 @@
   }
   .icon {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: calc(var(--radius-md) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: color-mix(in oklab, var(--accent-solid) 12%, transparent);
     color: var(--accent-9);
   }
   .icon[data-tone='error'] {
-    color: var(--red-9);
+    background: var(--status-error-bg);
+    color: var(--status-error);
   }
   .icon[data-tone='warning'] {
+    background: var(--status-warning-bg);
     color: var(--status-warning);
   }
   .icon[data-tone='success'] {
+    background: var(--status-success-bg);
     color: var(--status-success);
   }
-  .icon[data-tone='info'],
-  .icon[data-tone='progress'] {
+  .icon[data-tone='info'] {
+    background: var(--status-info-bg);
     color: var(--status-info);
   }
+  .icon[data-tone='progress'] {
+    background: var(--status-progress-bg);
+    color: var(--status-progress);
+  }
   .icon[data-tone='neutral'] {
+    background: var(--fill-quiet);
     color: var(--text-muted);
+  }
+  :global(:where(html.ui-refined)) .icon.icon[data-tone] {
+    width: auto;
+    height: auto;
+    background: none;
+  }
+  :global(:where(html.ui-refined)) .icon.icon[data-tone='error'] {
+    color: var(--red-9);
   }
   .copy {
     display: flex;

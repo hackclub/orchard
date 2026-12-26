@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectAllFocusable, expectNoOverflow, gotoDocs } from '../e2e/helpers';
+import { expectAllFocusable, expectNoOverflow, gotoDocs, useRefined } from '../e2e/helpers';
 
 const PAGES = [
   ['alert', 'Alert'],
@@ -16,6 +16,8 @@ const PAGES = [
 ] as const;
 
 const route = (name: string) => `/components/content/${name}`;
+
+test.beforeEach(({ page }) => useRefined(page));
 
 test.describe('content components', () => {
   for (const [name, title] of PAGES) {

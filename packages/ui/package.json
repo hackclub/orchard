@@ -20,9 +20,11 @@
       "default": "./src/index.ts"
     },
     "./tokens.css": "./src/tokens/index.css",
+    "./refined.css": "./src/tokens/refined/index.css",
     "./theme.css": "./src/tokens/theme.css",
     "./tokens": "./src/tokens/theme.ts",
     "./tokens/*": "./src/tokens/*.ts",
+    "./config": "./src/config.svelte.ts",
     "./contracts": "./src/contracts.ts",
     "./components/content/status": "./src/components/content/status.ts",
     "./components/*": "./src/components/*",

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Tooltip } from 'melt/builders';
   import type { Snippet } from 'svelte';
+  import { ui } from '../../../config.svelte';
   import type { Placement } from '../../../contracts';
   import Kbd from '../Kbd.svelte';
 
@@ -26,7 +27,8 @@
   });
 
   function focusin(e: FocusEvent) {
-    if (e.target instanceof Element && e.target.matches(':focus-visible')) tip.trigger.onfocus();
+    if (ui.refined && e.target instanceof Element && e.target.matches(':focus-visible'))
+      tip.trigger.onfocus();
   }
 </script>
 

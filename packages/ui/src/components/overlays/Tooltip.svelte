@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Tooltip } from 'melt/builders';
+  import { ui } from '../../config.svelte';
   import type { TooltipProps } from '../../contracts';
   import { shortcutCaps } from './keys';
 
@@ -18,13 +19,14 @@
     floatingConfig: () => ({
       computePosition: { placement },
       offset: { mainAxis: 6 },
-      shift: { padding: 8 }
+      ...(ui.refined && { shift: { padding: 8 } })
     })
   });
 
   let host = $state<HTMLElement>();
 
   function handleFocusIn(event: FocusEvent) {
+    if (!ui.refined) return;
     const target = event.target as HTMLElement;
     const inside = target.closest('[popover], dialog') === host?.closest('[popover], dialog');
     tip.open = inside && target.matches(':focus-visible');
@@ -36,11 +38,11 @@
 >
 <div class="tip" {...tip.content}>
   {text}
-  {#if shortcut}
+  {#if shortcut && ui.refined}
     <span class="keys">
-      {#each shortcutCaps(shortcut) as key, i (i)}<kbd class="kbd">{key}</kbd>{/each}
+      {#each shortcutCaps(shortcut) as key, i (i)}<kbd class="cap">{key}</kbd>{/each}
     </span>
-  {/if}
+  {:else if shortcut}<kbd class="kbd">{shortcut}</kbd>{/if}
 </div>
 
 <style>
@@ -102,6 +104,10 @@
     margin-right: -0.125rem;
   }
   .kbd {
+    color: color-mix(in oklab, var(--neutral-app) 60%, transparent);
+    font-family: inherit;
+  }
+  .cap {
     display: inline-flex;
     align-items: center;
     justify-content: center;
