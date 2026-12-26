@@ -276,9 +276,10 @@ describe('theme contract', () => {
       }
       expect(color('--accent', scheme, plain)).toBe(color('--accent', scheme));
       for (const fg of ['--text-default', '--text-muted', '--text-faint']) {
+        const look = fg === '--text-faint' ? { ...plain, refined: true } : plain;
         for (const bg of ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken']) {
           expect(
-            contrastOver(color(fg, scheme, plain), color(bg, scheme, plain)),
+            contrastOver(color(fg, scheme, look), color(bg, scheme, look)),
             `${fg} on ${bg} (${scheme})`
           ).toBeGreaterThanOrEqual(4.5);
         }

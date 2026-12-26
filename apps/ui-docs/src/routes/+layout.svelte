@@ -142,14 +142,16 @@
             />
           </span>
           <AccentPicker />
-          <IconButton
-            icon={Sparkles}
-            label="Refined look"
-            tooltip={theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
-            aria-pressed={theme.refined}
-            data-testid="refined-toggle"
-            onclick={() => theme.toggleRefined()}
-          />
+          <span class="hidden md:contents">
+            <IconButton
+              icon={Sparkles}
+              label="Refined look"
+              tooltip={theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
+              aria-pressed={theme.refined}
+              data-testid="refined-toggle"
+              onclick={() => theme.toggleRefined()}
+            />
+          </span>
           <IconButton
             icon={theme.dark ? Sun : Moon}
             label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -167,7 +169,12 @@
 </div>
 
 <Sheet bind:open={navOpen} title="Orchard UI" side="left" size="sm">
-  <div class="touch">{@render nav()}</div>
+  <div class="touch grid gap-5">
+    {@render nav()}
+    <Button icon={Sparkles} size="lg" onclick={() => theme.toggleRefined()}>
+      {theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
+    </Button>
+  </div>
 </Sheet>
 
 <Search bind:open={searchOpen} />
