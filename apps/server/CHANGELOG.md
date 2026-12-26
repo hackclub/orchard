@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.106.0](https://github.com/hackclub/orchard/compare/server/v2.105.0...server/v2.106.0) (2026-12-26)
+
+
+### Features
+
+* editable notes on deployments, databases and jobs ([#80](https://github.com/hackclub/orchard/issues/80)) ([58bccb9](https://github.com/hackclub/orchard/commit/58bccb95b266726a16bb4573c1ff019eeab521dd))
+
+
+### Bug Fixes
+
+* **server:** reserve the configured registry hosts ([#118](https://github.com/hackclub/orchard/issues/118)) ([8f87e0c](https://github.com/hackclub/orchard/commit/8f87e0cefd7a4ca806195db88a5cdb9b7d121a9d))
+
 ## [2.105.0](https://github.com/hackclub/orchard/compare/server/v2.104.0...server/v2.105.0) (2026-12-22)
 
 
