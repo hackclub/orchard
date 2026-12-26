@@ -5,11 +5,16 @@
     ...componentGroups.map((g) => ({
       href: g.items[0].href,
       title: g.title,
-      count: g.items.length,
-      noun: 'components'
+      note: g.items.map((item) => item.title).join(', ')
     })),
     ...(examples.length
-      ? [{ href: examples[0].href, title: 'Examples', count: examples.length, noun: 'screens' }]
+      ? [
+          {
+            href: examples[0].href,
+            title: 'Examples',
+            note: examples.map((item) => item.title).join(', ')
+          }
+        ]
       : [])
   ];
 </script>
@@ -17,7 +22,9 @@
 <svelte:head><title>Overview - Orchard UI</title></svelte:head>
 
 <h1 class="text-title-1 text-fg">Overview</h1>
-<p class="mt-1 line-clamp-1 text-body text-muted">Tokens, components and example screens.</p>
+<p class="mt-1 line-clamp-1 text-body text-muted">
+  {examples.length ? 'Tokens, components and example screens.' : 'Tokens and components.'}
+</p>
 
 <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
   <a
@@ -33,7 +40,7 @@
       class="block rounded-card border border-edge bg-surface p-4 no-underline shadow-[var(--elev-1)] hover:bg-hover"
     >
       <h2 class="text-headline text-fg">{card.title}</h2>
-      <p class="mt-1 text-callout text-muted">{card.count} {card.noun}</p>
+      <p class="mt-1 text-callout text-muted">{card.note}</p>
     </a>
   {/each}
 </div>

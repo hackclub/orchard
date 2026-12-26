@@ -1,0 +1,102 @@
+<script lang="ts">
+  import { Dropdown } from '@orchardlabs/ui';
+  import { Database, Globe, Server } from 'lucide-svelte';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+
+  const plans = [
+    { value: 'web', label: 'Web service', description: 'Answers requests on a URL', icon: Globe },
+    { value: 'worker', label: 'Worker', description: 'Runs in the background', icon: Server },
+    { value: 'database', label: 'Database', description: 'Keeps your data', icon: Database }
+  ];
+  const branches = ['main', 'staging', 'release/2026-12', 'fix/webhook-retries'].map((name) => ({
+    value: name,
+    label: name
+  }));
+  const zones = Array.from({ length: 24 }, (_, i) => ({
+    value: String(i),
+    label: `${String(i).padStart(2, '0')}:00 UTC`
+  }));
+  const sizes = [
+    { value: 's', label: 'Small' },
+    { value: 'm', label: 'Medium' },
+    { value: 'l', label: 'Large', disabled: true }
+  ];
+
+  let plan = $state('web');
+  let branch = $state('main');
+  let zone = $state('9');
+  let size = $state('');
+
+  const usage = `<script lang="ts">
+  import { Dropdown } from '@orchardlabs/ui';
+
+  let size = $state('');
+</${'script'}>
+
+<Dropdown
+  bind:value={size}
+  ariaLabel="Size"
+  placeholder="Pick a size"
+  options={[
+    { value: 's', label: 'Small' },
+    { value: 'm', label: 'Medium' }
+  ]}
+/>`;
+
+  const props = [
+    { name: 'value', type: 'string', description: 'The chosen value. Bindable.' },
+    {
+      name: 'options',
+      type: 'DropdownOption[]',
+      description: 'Value and label, with optional description, icon, mono and disabled.'
+    },
+    {
+      name: 'ariaLabel',
+      type: 'string',
+      description: 'Name for the button. Or point ariaLabelledby at a visible label.'
+    },
+    { name: 'placeholder', type: 'string', default: 'Select…', description: 'Shown when empty.' },
+    { name: 'onchange', type: '(value) => void', description: 'Called when the choice changes.' },
+    {
+      name: 'mono',
+      type: 'boolean',
+      default: 'false',
+      description: 'Clearer letters and digits for names and IDs.'
+    },
+    { name: 'loading', type: 'boolean', default: 'false', description: 'Shows a spinner.' },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Turns it off.' },
+    {
+      name: 'trigger',
+      type: 'Snippet<[props, open, option]>',
+      description: 'Replaces the built-in button.'
+    }
+  ];
+</script>
+
+<ComponentDoc
+  title="Dropdown"
+  description="Pick one value from a list. Type a letter to jump to a match."
+  {usage}
+  {props}
+>
+  <StateGrid>
+    <State label="Icons and descriptions">
+      <Dropdown bind:value={plan} options={plans} ariaLabel="Type" />
+    </State>
+    <State label="Nothing chosen, one option off">
+      <Dropdown bind:value={size} options={sizes} ariaLabel="Size" placeholder="Pick a size" />
+    </State>
+    <State label="Branch and ID names">
+      <Dropdown bind:value={branch} options={branches} ariaLabel="Branch" mono />
+    </State>
+    <State label="Long list scrolls">
+      <Dropdown bind:value={zone} options={zones} ariaLabel="Backup time" />
+    </State>
+    <State label="Loading">
+      <Dropdown options={[]} ariaLabel="Repository" placeholder="Loading" loading />
+    </State>
+    <State label="Disabled">
+      <Dropdown value="m" options={sizes} ariaLabel="Locked size" disabled />
+    </State>
+  </StateGrid>
+</ComponentDoc>

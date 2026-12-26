@@ -29,6 +29,7 @@
   },
   "scripts": {
     "sync": "node scripts/sync.mjs",
+    "test": "node --test test/*.test.mjs",
     "prepare": "node scripts/sync.mjs",
     "prepack": "node scripts/sync.mjs"
   },

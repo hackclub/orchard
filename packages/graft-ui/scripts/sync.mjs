@@ -1,10 +1,19 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const pkg = resolve(import.meta.dirname, '..');
 const lib = resolve(pkg, '../../apps/frontend/src/lib');
 const ui = resolve(pkg, '../ui');
-const out = join(pkg, 'src');
+const uiSrc = join(ui, 'src');
+const out = process.argv[2] ? resolve(process.argv[2]) : join(pkg, 'src');
 if (!existsSync(lib)) {
   if (!existsSync(join(out, 'index.ts')))
     throw new Error('graft-ui: apps/frontend/src/lib is missing; run this inside the Orchard repo');
@@ -12,6 +21,8 @@ if (!existsSync(lib)) {
   process.exit(0);
 }
 const EXTRA = ['components/ConfirmModal.svelte'];
+const LIBRARY = '@orchardlabs/ui';
+const LIBRARY_EXPORTS = JSON.parse(readFileSync(join(ui, 'package.json'), 'utf8')).exports;
 const STATEMENT =
   /(?:import|export)\s+(type\s+)?[^'"]*?from\s*(['"])([^'"]+)\2|import\s*\(\s*(['"])([^'"]+)\4\s*\)|import\s+(['"])([^'"]+)\6/g;
 const SHIMS = {
@@ -19,88 +30,95 @@ const SHIMS = {
     "export const browser = typeof window !== 'undefined';\nexport const dev = false;\nexport const building = false;\nexport const version = 'graft';\n"
 };
 
-const LIBRARY = 'library/';
-const LIBRARY_SPEC = /^@orchardlabs\/ui\/(components\/.+|contracts)$/;
+const isLibrary = (spec) => spec === LIBRARY || spec.startsWith(`${LIBRARY}/`);
+const inLibrary = (file) => file.startsWith(uiSrc + sep);
 
-const sourceOf = (rel) =>
-  rel.startsWith(LIBRARY) ? join(ui, 'src', rel.slice(LIBRARY.length)) : join(lib, rel);
-
-function resolveLibrary(path) {
-  const found = [path, `${path}.ts`, `${path}/index.ts`]
-    .map((candidate) => `${LIBRARY}${candidate}`)
-    .find((rel) => statSync(sourceOf(rel), { throwIfNoEntry: false })?.isFile());
-  if (!found) throw new Error(`cannot resolve @orchardlabs/ui/${path}`);
-  return found;
+function findFile(base) {
+  return [base, `${base}.ts`, `${base}.js`, `${base}/index.ts`, `${base}.svelte.ts`].find((file) =>
+    statSync(file, { throwIfNoEntry: false })?.isFile()
+  );
 }
 
-function resolveLib(spec) {
-  const rel = spec.slice('$lib/'.length);
-  for (const candidate of [rel, `${rel}.ts`, `${rel}.js`, `${rel}/index.ts`, `${rel}.svelte.ts`]) {
-    if (existsSync(join(lib, candidate)) && !candidate.endsWith('/')) {
-      const full = join(lib, candidate);
-      try {
-        readFileSync(full);
-        return candidate;
-      } catch {
-        continue;
-      }
-    }
+function libraryPath(spec) {
+  const name = `.${spec.slice(LIBRARY.length)}`;
+  const path = (entry) => (typeof entry === 'string' ? entry : entry.default);
+  if (LIBRARY_EXPORTS[name]) return join(ui, path(LIBRARY_EXPORTS[name]));
+  for (const [key, entry] of Object.entries(LIBRARY_EXPORTS)) {
+    const [start, end] = key.split('*');
+    if (end === undefined || !name.startsWith(start) || !name.endsWith(end)) continue;
+    const match = name.slice(start.length, name.length - end.length);
+    return join(
+      ui,
+      path(entry).replace('*', () => match)
+    );
   }
-  throw new Error(`cannot resolve ${spec}`);
+  return null;
 }
 
-const queue = ['components/ui/index.ts', ...EXTRA];
+function resolveSpec(file, spec) {
+  if (spec.startsWith('$lib/')) return findFile(join(lib, spec.slice('$lib/'.length)));
+  if (spec.startsWith('.')) return findFile(join(dirname(file), spec));
+  const path = libraryPath(spec);
+  return path && findFile(path);
+}
+
+function destination(file) {
+  return inLibrary(file)
+    ? join(out, 'library', relative(uiSrc, file))
+    : join(out, relative(lib, file));
+}
+
+function pathBetween(file, target) {
+  const path = relative(dirname(destination(file)), target)
+    .split('\\')
+    .join('/');
+  return path.startsWith('.') ? path : `./${path}`;
+}
+
+const queue = ['components/ui/index.ts', ...EXTRA].map((rel) => join(lib, rel));
 const seen = new Set();
 const shimsUsed = new Set();
 rmSync(out, { recursive: true, force: true });
 while (queue.length) {
-  const rel = queue.shift();
-  if (seen.has(rel)) continue;
-  seen.add(rel);
-  let source = readFileSync(sourceOf(rel), 'utf8');
-  const tokenShim = source.match(/^export \* from '@orchardlabs\/ui\/tokens\/([\w-]+)';\s*$/);
-  if (tokenShim) source = readFileSync(join(ui, 'src', 'tokens', `${tokenShim[1]}.ts`), 'utf8');
-  const rewritten = source.replace(
+  const file = queue.shift();
+  if (seen.has(file)) continue;
+  seen.add(file);
+  const dest = destination(file);
+  mkdirSync(dirname(dest), { recursive: true });
+  if (!/\.(ts|js|svelte)$/.test(file)) {
+    copyFileSync(file, dest);
+    continue;
+  }
+  const rewritten = readFileSync(file, 'utf8').replace(
     STATEMENT,
     (statement, typeOnly, _q1, spec1, _q2, spec2, _q3, spec3) => {
       const spec = spec1 ?? spec2 ?? spec3;
-      const runtime = !typeOnly;
-      let target = null;
-      const library = spec.match(LIBRARY_SPEC);
-      if (spec.startsWith('$lib/')) target = resolveLib(spec);
-      else if (library) target = resolveLibrary(library[1]);
-      else if (spec.startsWith('.')) {
-        const joined = join(dirname(rel), spec);
-        target =
-          [joined, `${joined}.ts`, `${joined}.js`].find(
-            (t) => existsSync(sourceOf(t)) && !t.endsWith('/')
-          ) ?? null;
-        if (target && (runtime || target.startsWith(LIBRARY))) queue.push(target);
-        return statement;
-      } else if (spec in SHIMS) {
+      if (spec in SHIMS) {
         shimsUsed.add(spec);
-        const shimPath = relative(
-          dirname(join(out, rel)),
-          join(out, 'shims', spec.replace(/[$/]/g, '_'))
-        )
-          .split('\\')
-          .join('/');
-        return statement.replace(spec, shimPath.startsWith('.') ? shimPath : `./${shimPath}`);
-      } else {
+        return statement.replace(
+          spec,
+          pathBetween(file, join(out, 'shims', spec.replace(/[$/]/g, '_')))
+        );
+      }
+      if (!spec.startsWith('$lib/') && !spec.startsWith('.') && !isLibrary(spec)) {
         if (spec.startsWith('$'))
-          throw new Error(`${rel} imports ${spec}, which a graft build cannot resolve`);
+          throw new Error(
+            `${relative(lib, file)} imports ${spec}, which a graft build cannot resolve`
+          );
         return statement;
       }
-      if (runtime || library) queue.push(target);
-      let path = relative(dirname(join(out, rel)), join(out, target))
-        .split('\\')
-        .join('/');
-      if (!path.startsWith('.')) path = `./${path}`;
-      return statement.replace(spec, path.replace(/\.ts$/, ''));
+      const target = resolveSpec(file, spec);
+      const needed = !typeOnly || isLibrary(spec) || inLibrary(file);
+      if (!target) {
+        if (!needed) return statement;
+        throw new Error(`${relative(lib, file)} imports ${spec}, which does not exist`);
+      }
+      if (needed) queue.push(target);
+      if (spec.startsWith('.')) return statement;
+      return statement.replace(spec, pathBetween(file, destination(target)).replace(/\.ts$/, ''));
     }
   );
-  mkdirSync(dirname(join(out, rel)), { recursive: true });
-  writeFileSync(join(out, rel), rewritten);
+  writeFileSync(dest, rewritten);
 }
 writeFileSync(
   join(out, 'index.ts'),
@@ -109,7 +127,7 @@ writeFileSync(
 writeFileSync(
   join(out, 'tokens.css'),
   ['scales.css', 'semantic.css', 'springs.css']
-    .map((file) => readFileSync(resolve(ui, 'src', 'tokens', file), 'utf8'))
+    .map((file) => readFileSync(join(uiSrc, 'tokens', file), 'utf8'))
     .join('\n')
 );
 for (const spec of shimsUsed) {
@@ -117,5 +135,5 @@ for (const spec of shimsUsed) {
   writeFileSync(join(out, 'shims', `${spec.replace(/[$/]/g, '_')}.ts`), SHIMS[spec]);
 }
 process.stdout.write(
-  `graft-ui: synced ${seen.size} files from apps/frontend/src/lib and packages/ui\n`
+  `graft-ui: synced ${seen.size} files from apps/frontend/src/lib and packages/ui/src\n`
 );

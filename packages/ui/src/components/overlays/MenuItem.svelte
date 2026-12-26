@@ -1,0 +1,205 @@
+<script lang="ts">
+  import './overlays.css';
+  import { getContext } from 'svelte';
+  import type { MenuItemProps } from '../../contracts';
+  import Glyph from './Glyph.svelte';
+  import Keys from './Keys.svelte';
+  import { shortcutCaps } from './keys';
+
+  let {
+    onclick = undefined,
+    href = undefined,
+    danger = false,
+    disabled = false,
+    icon = undefined,
+    shortcut = undefined,
+    trailing = undefined,
+    checked = undefined,
+    leading = undefined,
+    plain = false,
+    keepOpen = false,
+    description = undefined,
+    wrap = false,
+    tooltip = undefined,
+    children,
+    ...rest
+  }: MenuItemProps = $props();
+
+  const menu = getContext<{ close: () => void } | undefined>('ui-menu');
+
+  const structured = $derived(
+    !!icon || !!leading || !!shortcut || !!trailing || !!description || checked !== undefined
+  );
+  const role = $derived(checked === undefined ? 'menuitem' : 'menuitemcheckbox');
+
+  function handleClick(e: MouseEvent) {
+    onclick?.(e);
+    if (!keepOpen) menu?.close();
+  }
+</script>
+
+{#snippet body()}
+  {#if structured}
+    {#if checked !== undefined}
+      <span class="check" aria-hidden="true">
+        {#if checked}<Glyph name="check" weight={2.25} />{/if}
+      </span>
+    {/if}
+    {#if leading}
+      <span class="leading" class:leading--plain={plain} aria-hidden="true"
+        >{@render leading()}</span
+      >
+    {:else if icon}
+      {@const Icon = icon}
+      <span class="icon" aria-hidden="true"><Icon size={16} /></span>
+    {/if}
+    {#if description}
+      <span class="label label--stack">
+        <span class="label-main">{@render children?.()}</span>
+        <span class="desc" class:desc--wrap={wrap}>{description}</span>
+      </span>
+    {:else}
+      <span class="label">{@render children?.()}</span>
+    {/if}
+    {#if trailing}<span class="trailing">{@render trailing()}</span>{/if}
+    {#if shortcut}<span class="shortcut"><Keys keys={shortcutCaps(shortcut)} /></span>{/if}
+  {:else}
+    {@render children?.()}
+  {/if}
+{/snippet}
+
+{#if href && !disabled}
+  <a
+    {href}
+    class="ui-menu-item"
+    class:ui-menu-item--danger={danger}
+    class:ui-menu-item--reason={disabled && !!description}
+    {role}
+    aria-checked={checked}
+    tabindex="-1"
+    onclick={handleClick}
+    title={tooltip}
+    {...rest}
+  >
+    {@render body()}
+  </a>
+{:else}
+  <button
+    type="button"
+    class="ui-menu-item"
+    class:ui-menu-item--danger={danger}
+    class:ui-menu-item--reason={disabled && !!description}
+    {role}
+    aria-checked={checked}
+    tabindex="-1"
+    {disabled}
+    onclick={handleClick}
+    title={tooltip}
+    {...rest}
+  >
+    {@render body()}
+  </button>
+{/if}
+
+<style>
+  .leading {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: -0.125rem;
+    overflow: hidden;
+    border-radius: calc((var(--radius-panel) - var(--float-pad) - 0.375rem) * var(--corner-scale));
+    corner-shape: var(--corner);
+    box-shadow: inset 0 0 0 0.5px var(--rule);
+  }
+  .leading--plain {
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .leading--plain > :global(*) {
+    width: auto;
+    height: auto;
+  }
+  .leading:not(.leading--plain) > :global(*) {
+    width: 100%;
+    height: 100%;
+  }
+  .check,
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+  .check {
+    color: currentColor;
+  }
+  .icon {
+    color: var(--text-muted);
+  }
+  :global(.ui-menu-item--danger) .icon {
+    color: currentColor;
+  }
+  .label {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+  }
+  .label--stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    text-box: normal;
+    padding-block: 0;
+    margin-block: 0;
+  }
+  .label-main {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .desc {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
+    text-overflow: ellipsis;
+  }
+  .ui-menu-item--reason:disabled .icon,
+  .ui-menu-item--reason:disabled .leading,
+  .ui-menu-item--reason:disabled .label-main {
+    opacity: 0.45;
+  }
+  .desc--wrap {
+    white-space: normal;
+    text-wrap: pretty;
+  }
+  .trailing {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin-left: auto;
+    padding-left: 0.75rem;
+  }
+  .shortcut {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-block: -0.125rem;
+    margin-left: auto;
+    padding-left: 1.5rem;
+  }
+</style>

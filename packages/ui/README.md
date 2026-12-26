@@ -2,7 +2,7 @@
 
 Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component contracts and the Svelte 5 components themselves. The frontend and the docs app (`apps/ui-docs`) both build from it.
 
-`src/contracts.ts` holds the prop types components must satisfy. `src/components/content` has Card, Badge, StatusBadge, StatusDot, Alert, EmptyState, Skeleton, Spinner, Avatar, Metric and Progress, plus the status helpers such as `resourceStatus`. `src/components/navigation` has Tabs, Table, PageHeader, Sidebar and NavItem. The other barrels, `src/components/{forms,overlays}/index.ts`, are empty until their components land.
+`src/contracts.ts` holds the prop types components must satisfy. `src/components/content` has Card, Badge, StatusBadge, StatusDot, Alert, EmptyState, Skeleton, Spinner, Avatar, Metric and Progress, plus the status helpers such as `resourceStatus`. `src/components/navigation` has Tabs, Table, PageHeader, Sidebar and NavItem. `src/components/overlays` has the menus, dialogs, toasts and command palette. The other barrel, `src/components/forms/index.ts`, is empty until its components land. Each component has a page in the docs app with every state and copyable usage.
 
 ```svelte
 <script>
@@ -11,6 +11,14 @@ Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component c
 
 <StatusBadge meta={resourceStatus('running')} />
 ```
+
+## Overlays
+
+Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and CommandPalette. Focus moves in on open, stays inside while modal, and returns to the opener. Escape closes.
+
+- Toasts: render `<ToastViewport />` once in the root layout, then call `toasts.success('Saved')` from anywhere. Errors stay until they are dismissed. Set lifetimes with `createToastStore({ duration, durations })` and pass that store to the viewport.
+- Command palette: the `shortcut` prop sets the keys that open it. It defaults to `mod+k`; `null` turns it off.
+- Motion: overlays follow `prefers-reduced-motion`. `configureOverlays({ motionLevel })` connects an app setting instead.
 
 ## Use it
 

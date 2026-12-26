@@ -147,7 +147,7 @@
       aria-label="Documentation"
       class="{navOpen
         ? 'block'
-        : 'hidden'} fixed inset-x-0 top-14 bottom-0 z-20 overflow-y-auto border-r border-edge bg-surface p-3 md:sticky md:top-14 md:block md:h-[calc(100dvh-3.5rem)] md:inset-x-auto md:w-60"
+        : 'hidden'} docs-nav fixed inset-x-0 top-14 bottom-0 z-20 overflow-y-auto border-r border-edge bg-surface p-3 md:sticky md:top-14 md:block md:h-[calc(100dvh-3.5rem)] md:inset-x-auto md:w-60"
     >
       <ul class="grid gap-1">
         <li>
@@ -171,8 +171,8 @@
         <p class="px-3 text-callout text-muted">No component pages yet</p>
       {/if}
       {#each componentGroups as group (group.id)}
-        <h3 class="px-3 pt-3 pb-1 text-caption font-medium text-muted">{group.title}</h3>
-        <ul class="grid gap-1">
+        <h3 class="px-3 pt-2 pb-1 text-callout font-medium text-muted">{group.title}</h3>
+        <ul class="ml-3 grid gap-1 border-l border-edge pl-2">
           {#each group.items as item (item.href)}
             <li>
               <a
@@ -227,6 +227,10 @@
   }
   .control:hover {
     background: var(--bg-hover);
+  }
+  .docs-nav {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--neutral-10) 22%, transparent) transparent;
   }
   .nav-link {
     display: block;
