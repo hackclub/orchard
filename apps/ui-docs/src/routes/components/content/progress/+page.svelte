@@ -53,6 +53,8 @@ ${'</'}script>
 
   const tones = ['accent', 'neutral', 'success', 'warning', 'error'] as const;
   const sizes = ['sm', 'md', 'lg'] as const;
+
+  let running = $state(false);
 </script>
 
 <ComponentDoc
@@ -82,6 +84,18 @@ ${'</'}script>
         <Progress class="w-full" label="Uploading, {size}" labelHidden value={60} {size} />
       </State>
     {/each}
+    <State label="delay, 1 second">
+      <div class="flex w-full items-center justify-between gap-4">
+        <div class="min-w-0 flex-1" data-allow-clip>
+          {#if running}<Progress label="Exporting" delay={1000} />{/if}
+        </div>
+        <button
+          type="button"
+          class="h-9 w-16 shrink-0 rounded-control border border-edge bg-surface text-callout hover:bg-hover"
+          onclick={() => (running = !running)}>{running ? 'Stop' : 'Start'}</button
+        >
+      </div>
+    </State>
     <State label="long text">
       <div class="w-full min-w-0" data-allow-clip>
         <Progress

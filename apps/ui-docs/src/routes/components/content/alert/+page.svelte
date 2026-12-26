@@ -71,10 +71,14 @@ ${'</'}script>
     <Alert tone="info">A message without a title.</Alert>
     <Alert tone="info" title="API key created">
       {#snippet icon()}<KeyRound size={16} />{/snippet}
-      Copy it now. It won't be shown again.
+      ci-deploy can now publish to production.
     </Alert>
     <Alert tone="error" title="Couldn't reach registry.internal.example.com">
-      <span class="-my-1 line-clamp-2 py-1" title={longMessage} data-allow-clip>{longMessage}</span>
+      <span
+        class="-my-1 line-clamp-2 py-1 [text-box:trim-both_cap_alphabetic]"
+        title={longMessage}
+        data-allow-clip>{longMessage}</span
+      >
     </Alert>
     {#key round}
       <Alert

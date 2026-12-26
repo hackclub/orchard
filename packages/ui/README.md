@@ -38,7 +38,7 @@ Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component c
 - Control heights: `--control-sm`, `-md` and `-lg`.
 - Radius that grows with size: `--radius-control-sm`, `--radius-control`, `-control-lg`, `-card`, `-panel`, `-widget`, `-sheet` and `-xs` to `-2xl`.
 - Elevation.
-- Motion: `--spring-*` curves, `--dur-*`, fades, easings. Reduced motion shortens every one of them, through `prefers-reduced-motion` and the `html.motion-reduce` class.
+- Motion: `--spring-*` curves, `--dur-*`, fades, easings. Reduced motion shortens every one of them, through `prefers-reduced-motion` and the `html.motion-reduce` class. Content components also hold still for either one. Set `html.motion-full` only when a person picks full motion in your app: they then move even if the system asks for less. `motion-reduce` and `motion-off` win over it, and it does not lengthen the tokens.
 - Focus ring, at least 3:1 on every background for any accent.
 
 [docs/rules.md](docs/rules.md) has the design rules these tokens follow, each with an ID to cite. [docs/token-changes.md](docs/token-changes.md) lists what changed to meet them, and `docs/research/` has the sources.

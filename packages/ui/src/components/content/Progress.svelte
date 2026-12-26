@@ -64,7 +64,8 @@
     min-width: 0;
   }
   .progress--delayed {
-    animation: progress-appear 1ms linear var(--delay) both;
+    animation: progress-appear 1ms linear both;
+    animation-delay: var(--delay) !important;
   }
   .progress--sm {
     --bar: 0.125rem;
@@ -150,7 +151,7 @@
     animation: progress-sweep 1.5s cubic-bezier(0.45, 0, 0.35, 1) infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .sweep {
+    :global(:where(html:not(.motion-full))) .sweep {
       width: 100%;
       background: var(--tone);
       animation: progress-pulse 1.4s ease-in-out infinite alternate;

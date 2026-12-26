@@ -129,6 +129,7 @@ if (browser) {
 		currentEffective = level === 'system' ? (systemReduced ? 'reduced' : 'full') : level;
 		document.documentElement.classList.toggle('motion-reduce', currentEffective !== 'full');
 		document.documentElement.classList.toggle('motion-off', currentEffective === 'off');
+		document.documentElement.classList.toggle('motion-full', level === 'full');
 		// CSS !important cannot reach Motion's WAAPI/JS animations, so `off` has
 		// to be enforced in the library too or unguarded animate() calls survive.
 		MotionGlobalConfig.skipAnimations = currentEffective === 'off';

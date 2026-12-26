@@ -84,7 +84,7 @@
     transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .photo {
+    :global(:where(html:not(.motion-full))) .photo {
       transition: none;
     }
   }

@@ -301,7 +301,7 @@
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
   @media (prefers-reduced-motion: reduce) {
-    .panel--interactive:active {
+    :global(:where(html:not(.motion-full))) .panel--interactive:active {
       transform: none;
     }
   }

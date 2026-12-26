@@ -1,6 +1,7 @@
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { movementAllowed } from '../src/components/content/motion';
 import {
   Alert,
   Avatar,
@@ -264,5 +265,23 @@ describe('Card, Alert, EmptyState, Badge and Spinner', () => {
     expect(html(Badge, { children: text('main'), tooltip: 'refs/heads/main' })).toContain(
       'title="refs/heads/main"'
     );
+  });
+});
+
+describe('movementAllowed', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    [[], false, true],
+    [[], true, false],
+    [['motion-full'], true, true],
+    [['motion-reduce'], false, false],
+    [['motion-full', 'motion-reduce'], false, false],
+    [['motion-full', 'motion-off'], false, false]
+  ])('with classes %j and system reduced %s is %s', (classes, reduced, allowed) => {
+    const classList = { contains: (name: string) => (classes as string[]).includes(name) };
+    vi.stubGlobal('document', { documentElement: { classList } });
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) });
+    expect(movementAllowed()).toBe(allowed);
   });
 });

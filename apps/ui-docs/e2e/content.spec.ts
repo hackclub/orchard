@@ -88,6 +88,40 @@ test.describe('content components', () => {
     expect(new Set(names)).toEqual(new Set(['none']));
   });
 
+  test('full motion overrides the system, but not a reduced choice', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoDocs(page, route('status-dot'));
+    const orbit = page.locator('.orbit').first();
+    const root = page.locator('html');
+    await expect(orbit).toHaveCSS('animation-name', 'none');
+    await root.evaluate((html) => html.classList.add('motion-full'));
+    await expect(orbit).not.toHaveCSS('animation-name', 'none');
+    await expect(orbit).toHaveCSS('animation-duration', '0.95s');
+    await expect(orbit).toHaveCSS('animation-iteration-count', 'infinite');
+    await root.evaluate((html) => html.classList.add('motion-reduce'));
+    await expect(orbit).toHaveCSS('animation-iteration-count', '1');
+  });
+
+  test('delayed progress waits with reduced motion', async ({ page }) => {
+    await gotoDocs(page, route('progress'));
+    const tile = page.locator('figure', { hasText: 'delay, 1 second' });
+    const waited = await tile.evaluate(async (figure) => {
+      document.documentElement.classList.add('motion-reduce');
+      const started = performance.now();
+      figure.querySelector('button')!.click();
+      while (performance.now() - started < 5000) {
+        await new Promise(requestAnimationFrame);
+        const bar = figure.querySelector('.progress');
+        if (bar && getComputedStyle(bar).visibility === 'visible') {
+          return performance.now() - started;
+        }
+      }
+      return Infinity;
+    });
+    expect(waited).toBeGreaterThan(900);
+    expect(waited).toBeLessThan(5000);
+  });
+
   test('avatar replaces an image that fails with initials', async ({ page }) => {
     await gotoDocs(page, route('avatar'));
     const failed = page.locator('figure', { hasText: 'image that fails' });
