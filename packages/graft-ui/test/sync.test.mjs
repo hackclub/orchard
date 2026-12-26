@@ -4,11 +4,47 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
+import ts from 'typescript';
 
 const pkg = resolve(import.meta.dirname, '..');
 const manifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
+const root = resolve(pkg, '../..');
+const today = join(import.meta.dirname, 'today');
 const IMPORT =
   /^\s*(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm;
+const SHARED_CLASSES = [
+  'motion-echo',
+  'motion-entering',
+  'motion-pinned',
+  'ui-dropdown-check',
+  'ui-dropdown-empty',
+  'ui-dropdown-icon',
+  'ui-dropdown-list',
+  'ui-dropdown-mono',
+  'ui-dropdown-option',
+  'ui-dropdown-option--rich',
+  'ui-dropdown-option-desc',
+  'ui-dropdown-option-main',
+  'ui-dropdown-text',
+  'ui-float-body',
+  'ui-menu',
+  'ui-menu-item',
+  'ui-menu-item--danger',
+  'ui-menu-item--reason',
+  'ui-modal',
+  'ui-modal--closing',
+  'ui-modal--content',
+  'ui-modal-body',
+  'ui-modal-close',
+  'ui-modal-content',
+  'ui-modal-footer',
+  'ui-modal-header',
+  'ui-modal-morph',
+  'ui-modal-title',
+  'ui-popover',
+  'ui-popover--match',
+  'ui-popover--menu'
+];
 let out;
 let files;
 let linked;
@@ -73,20 +109,50 @@ test('every package it imports is a declared dependency', () => {
   assert.deepEqual(undeclared, []);
 });
 
-test('the overlays bring their styles', () => {
-  assert.ok(files.includes(join(out, 'library/components/overlays/overlays.css')));
-});
-
 test('the workspace package re-exports the library instead of copying it', () => {
   assert.ok(!linkedFiles.some((file) => relative(linked, file).startsWith('library')));
   assert.equal(
-    readFileSync(join(linked, 'components/ui/Button.svelte.ts'), 'utf8'),
-    "export { default } from '@orchardlabs/ui/components/forms/Button.svelte';\n"
+    readFileSync(join(linked, 'components/ui/MenuHeader.svelte.ts'), 'utf8'),
+    "export { default } from '@orchardlabs/ui/components/overlays/MenuHeader.svelte';\n"
   );
-  assert.equal(
-    readFileSync(join(linked, 'tokens.css'), 'utf8'),
-    "@import '@orchardlabs/ui/tokens.css';\n"
-  );
+});
+
+test('a kept component wins over the one Orchard uses', () => {
+  const kept = join(pkg, 'kept');
+  const names = readdirSync(kept, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(kept, join(entry.parentPath, entry.name)));
+  const local = (file) => readFileSync(file, 'utf8').replace(/(['"])(?:\$|\.)[^'"]*\1/g, '');
+  assert.ok(names.length > 0);
+  for (const name of names)
+    for (const dir of [out, linked]) assert.equal(local(join(dir, name)), local(join(kept, name)));
+});
+
+test('a re-exported component is the one grafts have today', () => {
+  const component = (file) =>
+    readFileSync(file, 'utf8')
+      .replace(/<script[^>]*>\s*<\/script>/, '')
+      .replaceAll('var(--radius-sm)', '0.5rem')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const library = join(out, 'library/components');
+  for (const name of ['MenuHeader.svelte', 'MenuSeparator.svelte'])
+    assert.equal(component(join(library, 'overlays', name)), component(join(today, name)));
+  assert.match(readFileSync(join(out, 'tokens.css'), 'utf8'), /--radius-sm: 0\.5rem;/);
+
+  const compiled = (file) =>
+    ts
+      .transpileModule(readFileSync(file, 'utf8'), {
+        compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext }
+      })
+      .outputText.replace(/\s+/g, ' ');
+  assert.equal(compiled(join(library, 'content/status.ts')), compiled(join(today, 'status.ts')));
+});
+
+test('Orchard still styles the shared classes the kit relies on', () => {
+  const css = readFileSync(join(root, 'apps/frontend/src/app.css'), 'utf8');
+  const missing = SHARED_CLASSES.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css));
+  assert.deepEqual(missing, []);
 });
 
 test('every re-exported component keeps its import path', () => {
@@ -96,7 +162,7 @@ test('every re-exported component keeps its import path', () => {
   ]) {
     const actual = found
       .map((file) => relative(dir, file))
-      .filter((file) => /^components\/.*\.svelte\.ts$/.test(file) && !file.includes('chart-axis'))
+      .filter((file) => /^components\/.*\/[A-Z]\w*\.svelte\.ts$/.test(file))
       .map((file) => [`./${file.slice(0, -3)}`, `./src/${file}`]);
     const declared = Object.entries(manifest.exports).filter(([path]) => path.endsWith('.svelte'));
     assert.deepEqual(actual.toSorted(), declared.toSorted());

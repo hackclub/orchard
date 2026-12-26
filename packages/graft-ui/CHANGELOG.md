@@ -5,7 +5,7 @@
 
 ### Features
 
-* **graft-ui:** re-export the components and tokens of @orchardlabs/ui instead of synced copies; every import path, name and prop stays the same
+* **graft-ui:** re-export `MenuHeader`, `MenuSeparator` and the status helpers from @orchardlabs/ui; every component looks and works the same, with the same import paths, names and props
 
 ## [1.1.1](https://github.com/hackclub/orchard/compare/graft-ui/v1.1.0...graft-ui/v1.1.1) (2026-11-01)
 

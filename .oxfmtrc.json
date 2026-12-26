@@ -33,7 +33,12 @@
   ],
   "overrides": [
     {
-      "files": ["apps/frontend/**", "apps/landing/**"],
+      "files": [
+        "apps/frontend/**",
+        "apps/landing/**",
+        "packages/graft-ui/kept/**",
+        "packages/graft-ui/test/today/**"
+      ],
       "options": {
         "useTabs": true,
         "svelte": true

@@ -11,6 +11,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const pkg = resolve(import.meta.dirname, '..');
 const lib = resolve(pkg, '../../apps/frontend/src/lib');
+const kept = join(pkg, 'kept');
 const ui = resolve(pkg, '../ui');
 const uiSrc = join(ui, 'src');
 const args = process.argv.slice(2);
@@ -28,50 +29,13 @@ if (!existsSync(lib)) {
 const EXTRA = ['components/ConfirmModal.svelte'];
 const LIBRARY = '@orchardlabs/ui';
 const OWNED = {
-  Alert: 'content/Alert',
-  Badge: 'content/Badge',
-  Card: 'content/Card',
-  EmptyState: 'content/EmptyState',
-  Metric: 'content/Metric',
-  Progress: 'content/Progress',
-  Skeleton: 'content/Skeleton',
-  Spinner: 'content/Spinner',
-  StatusBadge: 'content/StatusBadge',
-  StatusDot: 'content/StatusDot',
-  Button: 'forms/Button',
-  Field: 'forms/Field',
-  Input: 'forms/Input',
-  Kbd: 'forms/Kbd',
-  RadioGroup: 'forms/Radio',
-  SegmentedControl: 'forms/SegmentedControl',
-  Select: 'forms/Select',
-  SelectTrigger: 'forms/SelectTrigger',
-  Switch: 'forms/Switch',
-  Textarea: 'forms/Textarea',
-  ToggleRow: 'forms/ToggleRow',
-  NavItem: 'navigation/NavItem',
-  Dropdown: 'overlays/Dropdown',
-  Menu: 'overlays/Menu',
   MenuHeader: 'overlays/MenuHeader',
-  MenuItem: 'overlays/MenuItem',
-  MenuLabel: 'overlays/MenuLabel',
-  MenuSeparator: 'overlays/MenuSeparator',
-  Modal: 'overlays/Dialog',
-  PopoverPanel: 'overlays/Popover',
-  Tooltip: 'overlays/Tooltip'
-};
-const MOTION = "import './overlay-motion';\n";
-const BESIDE = {
-  Dropdown: MOTION,
-  Menu: MOTION,
-  Modal: MOTION,
-  PopoverPanel: MOTION,
-  StatusDot: `export type { DotStep } from '${LIBRARY}/contracts';\n`
+  MenuSeparator: 'overlays/MenuSeparator'
 };
 const reexports = new Map(
   Object.entries(OWNED).map(([name, path]) => [
     join(lib, `components/ui/${name}.svelte`),
-    `${BESIDE[name] ?? ''}export { default } from '${LIBRARY}/components/${path}.svelte';\n`
+    `export { default } from '${LIBRARY}/components/${path}.svelte';\n`
   ])
 );
 reexports.set(
@@ -86,12 +50,15 @@ const SHIMS = {
     "export const browser = typeof window !== 'undefined';\nexport const dev = false;\nexport const building = false;\nexport const version = 'graft';\n"
 };
 
+const isFile = (file) => statSync(file, { throwIfNoEntry: false })?.isFile();
+const keptPath = (file) => join(kept, relative(lib, file));
+const sourceOf = (file) => (!inLibrary(file) && isFile(keptPath(file)) ? keptPath(file) : file);
 const isLibrary = (spec) => spec === LIBRARY || spec.startsWith(`${LIBRARY}/`);
 const inLibrary = (file) => file.startsWith(uiSrc + sep);
 
 function findFile(base) {
   return [base, `${base}.ts`, `${base}.js`, `${base}/index.ts`, `${base}.svelte.ts`].find((file) =>
-    statSync(file, { throwIfNoEntry: false })?.isFile()
+    isFile(sourceOf(file))
   );
 }
 
@@ -150,10 +117,10 @@ while (queue.length) {
   const dest = destination(file) + (reexport && file.endsWith('.svelte') ? '.ts' : '');
   mkdirSync(dirname(dest), { recursive: true });
   if (!/\.(ts|js|svelte)$/.test(file)) {
-    copyFileSync(file, dest);
+    copyFileSync(sourceOf(file), dest);
     continue;
   }
-  const rewritten = (reexport ?? readFileSync(file, 'utf8')).replace(
+  const rewritten = (reexport ?? readFileSync(sourceOf(file), 'utf8')).replace(
     STATEMENT,
     (statement, _q1, spec1, _q2, spec2, _q3, spec3) => {
       const spec = spec1 ?? spec2 ?? spec3;
@@ -181,20 +148,15 @@ while (queue.length) {
   );
   writeFileSync(dest, rewritten);
 }
-const names = Object.keys(OWNED).map(
-  (name) => `export { default as ${name} } from './components/ui/${name}.svelte';\n`
-);
 writeFileSync(
   join(out, 'index.ts'),
-  `export * from './components/ui/index';\n${names.join('')}export { default as ConfirmModal } from './components/ConfirmModal.svelte';\n`
+  "export * from './components/ui/index';\nexport { default as ConfirmModal } from './components/ConfirmModal.svelte';\n"
 );
 writeFileSync(
   join(out, 'tokens.css'),
-  bundle
-    ? ['scales.css', 'semantic.css', 'springs.css']
-        .map((file) => readFileSync(join(uiSrc, 'tokens', file), 'utf8'))
-        .join('\n')
-    : `@import '${LIBRARY}/tokens.css';\n`
+  ['scales.css', 'tokens.css', 'springs.css']
+    .map((file) => readFileSync(join(lib, 'design', file), 'utf8'))
+    .join('\n')
 );
 for (const spec of shimsUsed) {
   mkdirSync(join(out, 'shims'), { recursive: true });
