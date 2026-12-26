@@ -57,7 +57,12 @@
     },
     { name: 'placeholder', type: 'string', default: 'Select…', description: 'Shown when empty.' },
     { name: 'onchange', type: '(value) => void', description: 'Called when the choice changes.' },
-    { name: 'mono', type: 'boolean', default: 'false', description: 'Monospaced options.' },
+    {
+      name: 'mono',
+      type: 'boolean',
+      default: 'false',
+      description: 'Clearer letters and digits for names and IDs.'
+    },
     { name: 'loading', type: 'boolean', default: 'false', description: 'Shows a spinner.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Turns it off.' },
     {
@@ -81,7 +86,7 @@
     <State label="Nothing chosen, one option off">
       <Dropdown bind:value={size} options={sizes} ariaLabel="Size" placeholder="Pick a size" />
     </State>
-    <State label="Monospaced">
+    <State label="Branch and ID names">
       <Dropdown bind:value={branch} options={branches} ariaLabel="Branch" mono />
     </State>
     <State label="Long list scrolls">
