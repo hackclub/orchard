@@ -14,7 +14,15 @@ const OWNED = [
 	`${ROUTES}/[orgSlug=orgSlug]/login`
 ];
 
-const RENAMED: Record<string, string> = { SectionCard: 'Card', RadioGroup: 'Radio' };
+const RENAMED: Record<string, string> = {
+	SectionCard: 'Card',
+	RadioGroup: 'Radio',
+	Modal: 'Dialog',
+	ModalIntro: 'DialogIntro',
+	PopoverPanel: 'Popover',
+	TabBar: 'Tabs',
+	UnderlineTabs: 'Tabs'
+};
 
 const MUTED =
 	'--surface-muted and --surface-border have their own high contrast values, which --text-muted and --border-default do not match';
@@ -59,6 +67,26 @@ const KEPT: Record<CountKey, Kept> = {
 	}
 };
 
+const UI_IMPORT =
+	/(?:import|export)\s+(?:type\s+)?([^'";]*?)\s*from\s*['"](?:\$lib\/components|[./]+(?:lib\/components)?)\/ui(?:\/([\w-]+))?(?:\.\w+)?['"]/g;
+const BARRELS = ['index', 'forms', 'content', 'overlays', 'navigation'];
+
+const localImports = (source: string) =>
+	[...source.matchAll(UI_IMPORT)].flatMap(([, clause, path = 'index']) => {
+		if (!BARRELS.includes(path)) return [path];
+		const named = clause.match(/\{([^}]*)\}/);
+		if (!named) return [clause];
+		return named[1]
+			.split(',')
+			.map((name) =>
+				name
+					.trim()
+					.replace(/^type\s+/, '')
+					.replace(/\s+as\s+\w+$/, '')
+			)
+			.filter(Boolean);
+	});
+
 const scanned = scanPaths(OWNED);
 const short = (file: string) => file.replace(`${COMPONENTS}/`, '').replace(`${ROUTES}/`, '');
 
@@ -87,16 +115,9 @@ test('the auth screens take every component the library has from the library', (
 	const local: string[] = [];
 	for (const file of Object.keys(scanned)) {
 		const source = readFileSync(join(REPO_ROOT, file), 'utf8');
-		const names = [
-			...[...source.matchAll(/import \{([^}]*)\} from '\$lib\/components\/ui'/g)].flatMap(
-				([, list]) => list.split(',').map((name) => name.trim())
-			),
-			...[...source.matchAll(/from '\$lib\/components\/ui\/(\w+)(?:\.svelte)?'/g)].map(
-				([, name]) => name
-			)
-		];
+		const names = localImports(source);
 		for (const name of names) {
-			if (name === 'status' || exported.has(RENAMED[name] ?? name))
+			if (name === 'status' || name.startsWith('*') || exported.has(RENAMED[name] ?? name))
 				local.push(`${short(file)} ${name}`);
 		}
 	}
