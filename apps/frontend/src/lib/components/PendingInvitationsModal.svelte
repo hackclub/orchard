@@ -124,7 +124,7 @@
 
 <Dialog open={isOpen} {closable} size="lg" onclose={handleClose}>
 	{#if showLogoutWarning}
-		<div class="pending-invitations p-2 text-center">
+		<div class="orchard-palette orchard-status p-2 text-center">
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 				style="background-color: var(--status-warning-bg);"
@@ -145,7 +145,7 @@
 		</div>
 	{:else}
 		<div
-			class="pending-invitations mb-4 flex items-center gap-3 border-b pb-4"
+			class="orchard-palette orchard-status mb-4 flex items-center gap-3 border-b pb-4"
 			style="border-color: var(--border-default);"
 		>
 			<div
@@ -161,7 +161,7 @@
 			</div>
 		</div>
 
-		<div class="pending-invitations max-h-96 space-y-3 overflow-y-auto">
+		<div class="orchard-palette orchard-status max-h-96 space-y-3 overflow-y-auto">
 			{#each invitations as invitation (invitation.id)}
 				<div
 					class="rounded-xl border p-4"
@@ -187,7 +187,9 @@
 									{invitation.organization.name}
 								</h3>
 								<span class="shrink-0 capitalize">
-									<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
+									<Badge class="library-palette" tone={getRoleTone(invitation.role)}
+										>{invitation.role}</Badge
+									>
 								</span>
 							</div>
 							<p class="mt-1 text-sm" style="color: var(--text-muted);">

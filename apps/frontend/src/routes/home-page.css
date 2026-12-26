@@ -67,7 +67,7 @@
 	gap: 0.875rem;
 	padding: 1rem 1.125rem;
 	border-radius: var(--radius-lg);
-	background: var(--bg-app);
+	background: var(--bg-raised);
 	border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
 	box-shadow: var(--elev-1);
 	transition:
@@ -271,7 +271,7 @@
 	padding: 1.25rem;
 	border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
 	border-radius: var(--radius-lg);
-	background: var(--bg-app);
+	background: var(--bg-raised);
 	text-decoration: none;
 	color: var(--text-default);
 	cursor: pointer;

@@ -27,16 +27,16 @@
 	}: Props = $props();
 
 	const DEFAULT_PALETTE = [
-		'var(--color-primary-600)',
-		'var(--hue-blue)',
-		'var(--hue-emerald)',
-		'var(--hue-amber)',
-		'var(--hue-violet)',
-		'var(--blue-5)',
-		'var(--hue-pink)',
-		'var(--green-5)',
-		'var(--hue-red)',
-		'var(--hue-green)'
+		'#ae2a3a',
+		'#4a8aff',
+		'#22c55e',
+		'#f59e0b',
+		'#a855f7',
+		'#06b6d4',
+		'#ec4899',
+		'#84cc16',
+		'#f97316',
+		'#14b8a6'
 	];
 
 	const cx = $derived(size / 2);
@@ -83,7 +83,7 @@
 	});
 </script>
 
-<div class="donut-wrap">
+<div class="donut-wrap orchard-palette">
 	<div class="donut-svg-wrap" style="width: {size}px; height: {size}px;">
 		<svg viewBox="0 0 {size} {size}" width={size} height={size} aria-hidden="true">
 			<circle

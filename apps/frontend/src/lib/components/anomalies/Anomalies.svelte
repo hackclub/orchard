@@ -46,7 +46,7 @@
 </script>
 
 {#if loaded && shown.length > 0}
-	<section class="anom anom--{worst}" aria-label="Alerts">
+	<section class="anom anom--{worst} orchard-palette" aria-label="Alerts">
 		<ul class="anom-list">
 			{#each shown as a (a.id)}
 				{@const Icon = icons[a.kind] ?? (a.resource.kind === 'database' ? Database : TriangleAlert)}
@@ -61,8 +61,8 @@
 								{a.title.replace(/^[a-z]/, (c) => c.toUpperCase())}
 							{/if}
 						</p>
-						<p class="anom-detail">
-							{a.detail}{#if anomalyAge(a.since)}<span class="anom-age">
+						<p class="anom-detail library-palette">
+							{a.detail}{#if anomalyAge(a.since)}<span class="anom-age orchard-palette">
 									· {anomalyAge(a.since)}</span
 								>{/if}
 						</p>
@@ -81,7 +81,7 @@
 		--anom-tone: var(--status-warning);
 		border-radius: var(--radius-xl);
 		border: 1px solid color-mix(in srgb, var(--anom-tone) 28%, var(--border-default));
-		background: color-mix(in srgb, var(--anom-tone) 6%, var(--bg-app));
+		background: color-mix(in srgb, var(--anom-tone) 6%, var(--bg-raised));
 		margin-bottom: var(--space-5);
 		overflow: hidden;
 	}

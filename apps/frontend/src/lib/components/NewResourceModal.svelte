@@ -182,7 +182,11 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div class="nr-overlay" transition:fade={{ duration: 150 }} onclick={() => (open = false)}>
+	<div
+		class="nr-overlay orchard-palette"
+		transition:fade={{ duration: 150 }}
+		onclick={() => (open = false)}
+	>
 		<div
 			class="nr-modal"
 			transition:scale={{ duration: 200, start: 0.95 }}
@@ -454,7 +458,7 @@
 		padding: 0.875rem 1rem;
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-md);
-		background-color: var(--bg-app);
+		background-color: var(--bg-raised);
 		cursor: pointer;
 		transition:
 			border-color var(--dur-fast),

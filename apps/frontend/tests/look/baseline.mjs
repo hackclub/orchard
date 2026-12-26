@@ -45,6 +45,9 @@ try {
 	run('pnpm', ['exec', 'tsx', 'src/lib/theme/drift.test.ts'], app, {
 		LOOK_RECORD_THEMES: join(RECORDED, 'themes.generated.json')
 	});
+	run('pnpm', ['exec', 'tsx', 'tests/look/shell-colours.ts'], app, {
+		LOOK_RECORD_SHELL: join(RECORDED, 'shell-colours.generated.json')
+	});
 	run(
 		'pnpm',
 		[

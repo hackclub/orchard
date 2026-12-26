@@ -25,7 +25,7 @@
 	const displayMessage = $derived(message || defaultMessages[status] || 'Something went wrong.');
 </script>
 
-<div class="nf-page">
+<div class="nf-page orchard-palette">
 	<div class="nf-bg">
 		<div class="nf-orb nf-orb-1"></div>
 		<div class="nf-orb nf-orb-2"></div>
@@ -159,7 +159,7 @@
 		margin: 1.5rem;
 		border-radius: var(--radius-2xl);
 		border: 1px solid var(--border-default);
-		background: color-mix(in srgb, var(--bg-app) 90%, transparent);
+		background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
 		backdrop-filter: blur(24px);
 		-webkit-backdrop-filter: blur(24px);
 		box-shadow:

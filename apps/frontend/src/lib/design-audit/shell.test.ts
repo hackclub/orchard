@@ -10,7 +10,8 @@ import {
 	scanPaths,
 	scanSource
 } from '../../../scripts/design-scan.mjs';
-import { parseRules, resolve } from '../../../../../packages/ui/test/css';
+import { inside, LOOKS, MAPPED, resolve, RULES, type Look } from './shell-colours';
+import { record, shellFiles, sourcesOf, type Colours } from '../../../tests/look/shell-colours';
 
 const ROUTES = 'apps/frontend/src/routes';
 const COMPONENTS = 'apps/frontend/src/lib/components';
@@ -41,6 +42,14 @@ const BARE_FIELD = 'library Input always draws a bordered field, and this one is
 const UNRENDERED = 'nothing renders this file, and library Button and Input would change its look';
 
 const KEPT_HEX: Kept = {
+	'DeploymentMetrics.svelte': {
+		count: 4,
+		reason: 'chart lines and the marker text have no library colour with the same value'
+	},
+	'DonutChart.svelte': {
+		count: 10,
+		reason: 'library hues lighten in dark where these slices do not'
+	},
 	'ErrorPage.svelte': { count: 1, reason: 'the indigo glow has no library colour' },
 	'InvitationWelcome.svelte': { count: 2, reason: 'the GitHub tile has no library brand colour' },
 	'NewResourceModal.svelte': {
@@ -108,6 +117,7 @@ const KEPT_HOME_CSS = {
 };
 
 const scanned = scanPaths(OWNED);
+const MAIN_COLOURS = 'apps/frontend/tests/look/baseline/shell-colours.generated.json';
 
 for (const key of COUNT_KEYS) {
 	test(`the shell has no ${key} beyond the listed ones`, () => {
@@ -179,155 +189,136 @@ test('the scan covers the whole shell and still catches old markup', () => {
 	for (const key of COUNT_KEYS) assert.ok(counts[key] > 0, key);
 });
 
-const MUTED = { '--surface-muted': '--text-muted' };
-const BORDER = { '--surface-border': '--border-default' };
-const TEXT = { '--center-channel-color': '--text-default' };
-const PAGE = { '--center-channel-bg': '--bg-app' };
-const SURFACE = { '--surface-bg': '--bg-app' };
-const BUTTON = { '--button-bg': '--color-primary-600' };
-const ACTIVE = { '--sidebar-text-active-border': '--color-primary-500' };
-const STATUS = {
-	'--error-text-color': '--status-error',
-	'--success-text': '--status-success',
-	'--warning-text': '--status-warning'
+const main = JSON.parse(readFileSync(join(REPO_ROOT, MAIN_COLOURS), 'utf8')) as Record<
+	string,
+	Colours
+>;
+const SRC = join(REPO_ROOT, 'apps/frontend/src');
+const HOME = 'routes/+page.svelte';
+const WELCOME = 'lib/components/InvitationWelcome.svelte';
+const NEW_RESOURCE = 'lib/components/NewResourceModal.svelte';
+const BONE = ['background', 'border-radius', 'corner-shape'];
+
+const MOVED: Record<string, [string, string]> = {
+	...Object.fromEntries(
+		BONE.flatMap((prop) => [
+			[`${HOME} .hp-bone { ${prop}`, ['app.css', `.skeleton { ${prop}`]],
+			[`${NEW_RESOURCE} .nr-bone { ${prop}`, ['app.css', `.skeleton { ${prop}`]]
+		])
+	),
+	[`${HOME} .hp-bone--icon { border-radius`]: ['app.css', '.skeleton-icon { border-radius'],
+	[`${WELCOME} .setup-card { border`]: ['app.css', '.card { border-color'],
+	[`${WELCOME} .setup-card { background-color`]: ['app.css', '.card { background-color'],
+	[`${WELCOME} .setup-card { color`]: ['app.css', '.card { color'],
+	[`${WELCOME} .setup-card-head { border-bottom`]: ['app.css', '.card-header { border-color'],
+	...Object.fromEntries(
+		['dot { background-color', 'dot { color', 'label { color'].map((end) => [
+			`${WELCOME} .setup-tab--active .setup-step-${end}`,
+			[WELCOME, `.setup-step--active .setup-step-${end}`]
+		])
+	)
 };
-const WARNING = {
-	'--warning-text': '--status-warning',
-	'--warning-bg': '--status-warning-bg',
-	'--control-bg': '--bg-sunken'
+
+const ADDED: Record<string, string> = {
+	[`${WELCOME} .setup-card { border-radius`]: 'main rounds the same card with rounded-xl',
+	[`${WELCOME} .setup-tab { --focus-ring-color`]: 'main gives every button here this focus ring'
 };
 
-type Swap = { file: string; inside: string[]; pairs: Record<string, string> };
+type Side = { value: string; palettes: string[] };
+type Pair = { where: string; was: Side; now: Side };
 
-const swap = (file: string, inside: string, ...pairs: Record<string, string>[]): Swap => ({
-	file,
-	inside: inside.split(' '),
-	pairs: Object.assign({}, ...pairs)
-});
-
-const SWAPS: Swap[] = [
-	swap('DatabaseProvisioning.svelte', '.prov', MUTED, BORDER, TEXT, BUTTON),
-	swap('DeploymentMetrics.svelte', '.mtx-brush', BORDER),
-	swap('DonutChart.svelte', '.donut-wrap', MUTED, BORDER, TEXT, BUTTON),
-	swap('ErrorPage.svelte', '.nf-page', BORDER, PAGE, BUTTON),
-	swap('ErrorPage.svelte', '.nf-page .nf-card', BORDER, TEXT, SURFACE),
-	swap('InvitationWelcome.svelte', '.setup-page', MUTED, BORDER, TEXT, PAGE, BUTTON),
-	swap('NewResourceModal.svelte', '.nr-overlay .nr-modal', MUTED, BORDER, TEXT, SURFACE, ACTIVE),
-	swap('NewResourceModal.svelte', '.nr-overlay .nr-modal .nr-search', MUTED, BORDER, TEXT, PAGE),
-	swap('NewResourceModal.svelte', '.nr-overlay .nr-modal .nr-quick-card', BORDER, PAGE, ACTIVE),
-	swap('OnboardingModal.svelte', '.onboarding', MUTED, BORDER, TEXT, SURFACE),
-	swap('PendingInvitationsModal.svelte', '.pending-invitations', MUTED, BORDER, TEXT, WARNING),
-	swap('Speedometer.svelte', '.speedo', MUTED, BORDER, TEXT, SURFACE, STATUS),
-	swap('anomalies/Anomalies.svelte', '.anom', MUTED, BORDER, SURFACE),
-	swap('+page.svelte', '.hp', MUTED, BORDER, TEXT, SURFACE, BUTTON, ACTIVE)
-];
-
-function sourceOf({ file }: { file: string }) {
-	const paths = file.startsWith('+') ? [`${ROUTES}/${file}`, HOME_CSS] : [`${COMPONENTS}/${file}`];
-	return paths.map((path) => readFileSync(join(REPO_ROOT, path), 'utf8')).join('\n');
-}
-
-type Vars = Record<string, string>;
-type Recorded = { default: Vars; others: Record<string, Record<string, string | null>> };
-
-const LOOKS = ['light', 'dark'].flatMap((scheme) => {
-	const { default: base, others } = JSON.parse(
-		readFileSync(
-			join(REPO_ROOT, `apps/frontend/tests/look/baseline/looks-${scheme}.generated.json`),
-			'utf8'
-		)
-	) as Recorded;
-	return Object.entries({ default: {}, ...others }).map(([name, changed]) => ({
-		name: `${scheme}, ${name}`,
-		highContrast: name.startsWith('high contrast'),
-		main: { ...base, ...changed } as Vars
-	}));
-});
-
-const MAPPING = parseRules(
-	readFileSync(join(REPO_ROOT, 'apps/frontend/src/lib/theme/library-tokens.css'), 'utf8')
-).map(({ selector, decls }) => {
-	const steps = selector.split(/\s+(?![^()]*\))/);
-	const highContrast = steps[0] === 'html.contrast-high';
-	return {
-		highContrast,
-		steps: (highContrast ? steps.slice(1) : steps).map((step) =>
-			step
-				.replace(/^:is\(|\)$/g, '')
-				.split(',')
-				.map((name) => name.trim())
-		),
-		decls
-	};
-});
-
-function varsInside(classes: string[], look: (typeof LOOKS)[number]): Vars {
-	let vars: Vars = {
-		...look.main,
-		'--library-text-muted': look.main['--text-muted'],
-		'--library-border-default': look.main['--border-default']
-	};
-	classes.forEach((name, depth) => {
-		const outer = vars;
-		for (const { highContrast, steps, decls } of MAPPING) {
-			if (highContrast && !look.highContrast) continue;
-			if (!steps.at(-1)?.includes(name)) continue;
-			const above = steps.slice(0, -1);
-			if (!above.every((step) => classes.slice(0, depth).some((c) => step.includes(c)))) continue;
-			const set = Object.entries(decls).map(([token, value]) => [token, resolve(value, outer)]);
-			vars = { ...vars, ...Object.fromEntries(set) };
+function pairs(file: string): { found: Pair[]; missing: string[] } {
+	const now = record(...sourcesOf(file));
+	const was = main[file] ?? { styles: {}, markup: [] };
+	const left = new Set(Object.keys(was.styles));
+	const missing: string[] = [];
+	const found: Pair[] = [];
+	for (const [key, { value, palettes }] of Object.entries(now.styles)) {
+		const where = `${file} ${key}`;
+		const moved = key in was.styles ? undefined : MOVED[where];
+		const [from, old] = moved ?? [file, key];
+		const before = main[from]?.styles[old];
+		if (from === file) left.delete(old);
+		if (!before) {
+			if (!ADDED[where]) missing.push(`${where} is not on main`);
+			continue;
 		}
+		palettes.forEach((around, index) =>
+			found.push({
+				where,
+				was: { value: before.value, palettes: before.palettes[index] ?? before.palettes[0] },
+				now: { value: moved ? value.replace('1px solid ', '') : value, palettes: around }
+			})
+		);
+	}
+	for (const key of left) missing.push(`${file} ${key} is gone`);
+	if (now.markup.length !== was.markup.length) missing.push(`${file} markup colours`);
+	const side = ({ name, palettes }: Colours['markup'][number]) => ({
+		value: `var(${name})`,
+		palettes
 	});
-	return vars;
+	was.markup.slice(0, now.markup.length).forEach((before, index) =>
+		found.push({
+			where: `${file} markup ${index}`,
+			was: side(before),
+			now: side(now.markup[index])
+		})
+	);
+	return { found, missing };
 }
 
-test('every swapped token has the value main gives the one it replaced', () => {
-	for (const scheme of ['light', 'dark']) {
-		for (const name of ['default', 'high contrast', 'high contrast midnight']) {
-			assert.ok(LOOKS.some((look) => look.name === `${scheme}, ${name}`));
-		}
-	}
-	const wrong = LOOKS.flatMap((look) =>
-		SWAPS.flatMap(({ inside, pairs }) => {
-			const now = varsInside(inside, look);
-			return Object.entries(pairs)
-				.filter(([was, token]) => !look.main[was] || now[token] !== look.main[was])
-				.map(
-					([was, token]) =>
-						`${look.name}, ${inside.join(' ')}: ${token} is ${now[token]}, ${was} was ${look.main[was]}`
-				);
-		})
+const compared = shellFiles().map(pairs);
+const swapped = compared.flatMap(({ found }) => found);
+
+function differences(look: Look) {
+	const scopes = new Map<string, Record<string, string>>();
+	const value = (at: 'main' | 'now', side: Side) => {
+		const scope = [at, ...side.palettes].join(' ');
+		if (!scopes.has(scope)) scopes.set(scope, inside(side.palettes, look[at]));
+		return resolve(side.value, scopes.get(scope)!);
+	};
+	return swapped.flatMap(({ where, was, now }) => {
+		const before = value('main', was);
+		const after = value('now', now);
+		return before === after ? [] : [`${where}: ${was.value} ${before} -> ${now.value} ${after}`];
+	});
+}
+
+test('every colour the shell uses has a counterpart on main', () => {
+	assert.deepEqual(
+		compared.flatMap(({ missing }) => missing),
+		[]
 	);
-	assert.deepEqual(wrong, []);
+	assert.ok(swapped.length > 500);
 });
 
-test('library parts inside the shell keep the values main gives them', () => {
-	const PARTS = { Button: '.button', Field: '.field', Badge: '.ui-badge' };
-	const KEPT = ['--text-muted', '--border-default'];
-	const parts = SWAPS.flatMap((swapped) =>
-		Object.entries(PARTS)
-			.filter(([name]) => sourceOf(swapped).includes(`<${name}`))
-			.map(([, part]) => [...swapped.inside, part])
-	);
-	parts.push(['.anom', '.anom-age']);
-	const wrong = LOOKS.flatMap((look) =>
-		parts.flatMap((path) => {
-			const now = varsInside(path, look);
-			return KEPT.filter((token) => now[token] !== look.main[token]).map(
-				(token) => `${look.name}, ${path.join(' ')}: ${token} is ${now[token]}`
-			);
-		})
-	);
-	assert.ok(parts.length > 6);
-	assert.deepEqual(wrong, []);
-});
+for (const look of LOOKS) {
+	test(`every colour in the shell equals main's: ${look.name}`, () => {
+		assert.deepEqual(differences(look), []);
+	});
+}
 
-test('the listed swaps are the ones the shell uses', () => {
-	for (const { file, inside, pairs } of SWAPS) {
-		const source = sourceOf({ file });
-		for (const name of inside) {
-			assert.match(source, new RegExp(`class="[^"]*(?<![\\w-])${name.slice(1)}(?![\\w-])`), file);
-		}
-		for (const token of Object.values(pairs)) assert.ok(source.includes(token), `${file} ${token}`);
-	}
+test('nothing but the theme and the shared palettes sets a swapped library token', () => {
+	const homes = new Set([
+		...['', '.dark', '.contrast-high', '.dark.contrast-high'].flatMap((mode) => [
+			`:root${mode}`,
+			`html${mode}`
+		]),
+		'.orchard-palette',
+		'.orchard-status',
+		'.library-palette',
+		'.setup-step',
+		'[data-scheme]'
+	]);
+	const sets = (decls: Record<string, string>) => MAPPED.filter((name) => name in decls);
+	const elsewhere = RULES.filter(({ selector }) => !homes.has(selector))
+		.filter(({ decls }) => sets(decls).length)
+		.map(({ selector, decls }) => `${selector}: ${sets(decls)}`);
+	const inFiles = globSync(['**/*.svelte', 'routes/**/*.css'], { cwd: SRC }).flatMap((file) => {
+		const source = readFileSync(join(SRC, file), 'utf8');
+		return MAPPED.filter((name) =>
+			new RegExp(`(?:[{;"'\`\\s]|style:)${name}\\s*[:=]`).test(source)
+		).map((name) => `${file}: ${name}`);
+	});
+	assert.deepEqual({ elsewhere, inFiles }, { elsewhere: [], inFiles: [] });
 });

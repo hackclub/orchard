@@ -128,7 +128,7 @@
 </script>
 
 <Dialog open={isOpen} closable={false} size="lg">
-	<div class="onboarding">
+	<div class="orchard-palette">
 		<div
 			class="flex items-center justify-center gap-2 border-b p-4"
 			style="border-color: var(--border-default);"
@@ -180,12 +180,12 @@
 					<div class="space-y-4">
 						<div class="flex gap-4">
 							<div class="flex-1">
-								<Field label="First name" for="first-name">
+								<Field class="library-palette" label="First name" for="first-name">
 									<Input id="first-name" bind:value={firstName} placeholder="First name" />
 								</Field>
 							</div>
 							<div class="flex-1">
-								<Field label="Last name" for="last-name">
+								<Field class="library-palette" label="Last name" for="last-name">
 									<Input id="last-name" bind:value={lastName} placeholder="Last name" />
 								</Field>
 							</div>
@@ -292,7 +292,7 @@
 
 							<div
 								class="rounded-xl border p-4"
-								style="border-color: var(--border-default); background-color: var(--bg-app);"
+								style="border-color: var(--border-default); background-color: var(--bg-raised);"
 							>
 								<p class="text-sm font-medium" style="color: var(--text-default);">
 									With GitHub you can:

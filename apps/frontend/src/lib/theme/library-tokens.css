@@ -1,47 +1,27 @@
-html.contrast-high {
+:root {
 	--library-border-default: var(--border-default);
 	--library-text-muted: var(--text-muted);
 }
 
-html.contrast-high
-	:is(
-		.anom,
-		.donut-wrap,
-		.hp,
-		.mtx-brush,
-		.nf-page,
-		.nr-overlay,
-		.onboarding,
-		.pending-invitations,
-		.prov,
-		.setup-page,
-		.speedo
-	) {
+.orchard-palette {
+	--bg-app: var(--center-channel-bg);
+	--bg-raised: var(--surface-bg);
 	--border-default: var(--surface-border);
+	--color-primary-500: var(--sidebar-text-active-border);
+	--color-primary-600: var(--button-bg);
+	--text-default: var(--center-channel-color);
 	--text-muted: var(--surface-muted);
 }
 
-html.contrast-high
-	:is(.hp, .nf-page, .nr-overlay, .onboarding, .pending-invitations, .prov, .setup-page)
-	:is(.button, .field, .ui-badge),
-html.contrast-high .anom .anom-age,
-html.contrast-high .mtx-brush > * {
-	--border-default: var(--library-border-default);
-	--text-muted: var(--library-text-muted);
-}
-
-:is(.anom, .hp, .nf-card, .nr-modal, .onboarding, .speedo) {
-	--bg-app: var(--surface-bg);
-}
-
-:is(.nr-quick-card, .nr-search) {
-	--bg-app: var(--center-channel-bg);
-}
-
-:is(.pending-invitations, .speedo) {
+.orchard-status {
 	--bg-sunken: var(--control-bg);
 	--status-error: var(--error-text-color);
 	--status-success: var(--success-text);
 	--status-warning: var(--warning-text);
 	--status-warning-bg: var(--warning-bg);
+}
+
+.library-palette {
+	--border-default: var(--library-border-default);
+	--text-muted: var(--library-text-muted);
 }

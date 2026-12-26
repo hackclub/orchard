@@ -228,7 +228,7 @@
 	}
 </script>
 
-<div class="setup-page">
+<div class="setup-page orchard-palette">
 	<div class="setup-grid"></div>
 
 	<header class="setup-header">
@@ -328,19 +328,19 @@
 
 							<div class="setup-form-row">
 								<div class="setup-form-field">
-									<Field label="First name" for="first-name">
+									<Field class="library-palette" label="First name" for="first-name">
 										<Input id="first-name" bind:value={firstName} placeholder="First name" />
 									</Field>
 								</div>
 								<div class="setup-form-field">
-									<Field label="Last name" for="last-name">
+									<Field class="library-palette" label="Last name" for="last-name">
 										<Input id="last-name" bind:value={lastName} placeholder="Last name" />
 									</Field>
 								</div>
 							</div>
 
 							<div class="setup-form-field" style="margin-top: 1rem;">
-								<Field label="Username" for="username">
+								<Field class="library-palette" label="Username" for="username">
 									<Input id="username" bind:value={username} placeholder="username" />
 								</Field>
 							</div>

@@ -1277,8 +1277,8 @@
 				</div>
 			{/if}
 
-			<div class="mtx-brush">
-				<div class="mtx-brush-head">
+			<div class="mtx-brush orchard-palette">
+				<div class="mtx-brush-head library-palette">
 					<span class="mtx-brush-label">
 						{#if brushActive}
 							Showing {fmtFull(viewFrom)} to {fmtFull(viewTo)}
@@ -1291,7 +1291,7 @@
 					{/if}
 				</div>
 				<div
-					class="mtx-brush-track"
+					class="mtx-brush-track library-palette"
 					bind:this={brushEl}
 					role="slider"
 					tabindex="0"
@@ -1648,7 +1648,7 @@
 		line-height: var(--lh-micro);
 	}
 	.metrics-foot-err {
-		color: var(--status-error);
+		color: #d04a4a;
 	}
 
 	.metrics-modal-backdrop {
@@ -1686,7 +1686,7 @@
 		animation: metrics-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 	:global(:root.dark) .metrics-modal {
-		background: var(--bg-surface);
+		background: #161618;
 		border-color: rgba(255, 255, 255, 0.08);
 	}
 	@keyframes metrics-pop {
@@ -1761,7 +1761,7 @@
 		flex-basis: 100%;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		color: var(--status-error);
+		color: #d04a4a;
 	}
 
 	.btn-mini {
@@ -1781,7 +1781,7 @@
 		background: rgba(120, 120, 128, 0.08);
 	}
 	.btn-mini--primary {
-		background: var(--hue-violet);
+		background: #5a3ed1;
 		color: white;
 		border-color: transparent;
 	}
