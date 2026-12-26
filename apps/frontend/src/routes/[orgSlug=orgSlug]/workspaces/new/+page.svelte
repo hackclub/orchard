@@ -195,15 +195,15 @@
 		width: 3rem;
 		height: 3rem;
 		border-radius: var(--radius-lg);
-		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 10%, transparent);
-		color: var(--sidebar-text-active-border);
+		background-color: color-mix(in srgb, var(--color-primary-500) 10%, transparent);
+		color: var(--color-primary-500);
 		flex-shrink: 0;
 	}
 
 	.nw-title {
 		font-size: var(--text-title-3);
 		font-weight: 700;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0;
 		letter-spacing: -0.011em;
 		line-height: 1.2;
@@ -280,8 +280,8 @@
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
-		color: var(--center-channel-color);
+		background-color: var(--bg-app);
+		color: var(--text-default);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		transition: border-color var(--dur-fast);
@@ -294,7 +294,7 @@
 
 	.nw-input:focus {
 		outline: none;
-		border-color: var(--sidebar-text-active-border);
+		border-color: var(--color-primary-500);
 	}
 
 	.nw-input-mono {
@@ -309,7 +309,7 @@
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
@@ -337,7 +337,7 @@
 		font-family: inherit;
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
-		color: var(--sidebar-text-active-border);
+		color: var(--color-primary-500);
 	}
 
 	.nw-actions {
@@ -371,7 +371,7 @@
 	}
 
 	.nw-btn-primary {
-		background-color: var(--sidebar-text-active-border);
+		background-color: var(--color-primary-500);
 		color: #fff;
 		box-shadow:
 			0 1px 2px rgb(0 0 0 / 0.08),
@@ -394,7 +394,7 @@
 
 	.nw-btn-secondary:hover:not(:disabled) {
 		background-color: var(--control-hover-bg);
-		color: var(--center-channel-color);
-		border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+		color: var(--text-default);
+		border-color: color-mix(in srgb, var(--surface-border) 60%, var(--text-default));
 	}
 </style>

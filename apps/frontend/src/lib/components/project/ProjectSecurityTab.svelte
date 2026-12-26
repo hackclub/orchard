@@ -1,21 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { CircleArrowUp, Database, RefreshCw } from 'lucide-svelte';
-	import { apiFetch, toasts } from '$lib/stores';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import {
-		ActionRow,
 		Button,
 		EmptyState,
-		SectionCard,
-		SectionTitle,
-		SettingsList,
+		Card,
 		Skeleton,
 		StatusDot,
 		Table,
-		resourceStatus
-	} from '$lib/components/ui';
-	import type { TableColumn } from '$lib/components/ui/Table.svelte';
+		resourceStatus,
+		type TableColumn
+	} from '@orchardlabs/ui';
+	import { apiFetch, toasts } from '$lib/stores';
+	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import { ActionRow, SectionTitle, SettingsList } from '$lib/components/ui';
 	import SeverityMeter from '$lib/components/ui/SeverityMeter.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { monthYear, severityOf, upgradeMajors } from '$lib/components/database/versions';
@@ -155,7 +153,7 @@
 	</EmptyState>
 {:else}
 	<div class="stack">
-		<SectionCard title="Postgres updates">
+		<Card title="Postgres updates">
 			<SettingsList>
 				<ActionRow label="Automatic minor updates" hint={autoLine}>
 					{#if !data.autoUpdate.enabled && data.autoUpdate.instance}
@@ -165,7 +163,7 @@
 					{/if}
 				</ActionRow>
 			</SettingsList>
-		</SectionCard>
+		</Card>
 
 		<section class="list" aria-label="Databases">
 			<SectionTitle
@@ -183,7 +181,7 @@
 					{/if}
 				{/snippet}
 			</SectionTitle>
-			<Table {columns} {rows} rowKey={(r) => r.id} label="Database security">
+			<Table columnMin="0" {columns} {rows} rowKey={(r) => r.id} label="Database security">
 				{#snippet cell(r, col)}
 					{#if col.id === 'name'}
 						<a class="name" href={securityHref(r)}>

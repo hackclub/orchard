@@ -4,16 +4,15 @@
 	import {
 		Button,
 		EmptyState,
-		List,
 		Menu,
 		MenuItem,
 		MenuLabel,
 		MenuSeparator,
-		SectionTitle,
 		Skeleton,
 		StatusDot,
 		resourceStatus
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { List, SectionTitle } from '$lib/components/ui';
 	import StackRow from '$lib/components/patterns/StackRow.svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import type { ComposeStackSummary } from './types';

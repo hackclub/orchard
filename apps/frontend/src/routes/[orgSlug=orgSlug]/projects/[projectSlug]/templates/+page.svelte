@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, Input, Badge, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -15,7 +16,6 @@
 		Trash2
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import { Button, Input, Badge, EmptyState, Skeleton } from '$lib/components/ui';
 
 	interface Template {
 		id: string;
@@ -346,7 +346,7 @@
 	}
 
 	.tpl-back:hover {
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.tpl-skel-back {
@@ -384,7 +384,7 @@
 		line-height: var(--lh-title-3);
 		font-weight: 700;
 		letter-spacing: -0.011em;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0;
 	}
 
@@ -484,13 +484,13 @@
 	}
 
 	.tpl-cat-btn:hover {
-		border-color: var(--center-channel-color);
-		color: var(--center-channel-color);
+		border-color: var(--text-default);
+		color: var(--text-default);
 	}
 
 	.tpl-cat-active {
-		background-color: var(--sidebar-text-active-border);
-		border-color: var(--sidebar-text-active-border);
+		background-color: var(--color-primary-500);
+		border-color: var(--color-primary-500);
 		color: var(--button-color);
 	}
 
@@ -513,7 +513,7 @@
 		border-radius: var(--radius-lg);
 		background-color: var(--surface-bg);
 		text-decoration: none;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		transition:
 			border-color var(--dur-fast),
 			box-shadow var(--dur-fast);
@@ -524,8 +524,8 @@
 	}
 
 	.tpl-card:hover {
-		border-color: var(--sidebar-text-active-border);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-text-active-border) 25%, transparent);
+		border-color: var(--color-primary-500);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 25%, transparent);
 	}
 
 	.tpl-card--skel {
@@ -546,8 +546,8 @@
 		height: 2.75rem;
 		border-radius: var(--radius-md);
 		flex-shrink: 0;
-		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
-		color: var(--sidebar-text-active-border);
+		background-color: color-mix(in srgb, var(--color-primary-500) 12%, transparent);
+		color: var(--color-primary-500);
 	}
 
 	.tpl-card-body {
@@ -564,7 +564,7 @@
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.tpl-card-top-right {

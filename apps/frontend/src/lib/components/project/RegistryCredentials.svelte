@@ -1,21 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
+	import { Button, Dropdown, Field, Input, Dialog, Card } from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
-	import {
-		Button,
-		Dropdown,
-		Field,
-		FieldGrid,
-		Input,
-		List,
-		ListRow,
-		Modal,
-		SecretInput,
-		SectionCard,
-		Stack,
-		ToneTile
-	} from '$lib/components/ui';
+	import { FieldGrid, List, ListRow, SecretInput, Stack, ToneTile } from '$lib/components/ui';
 	import { REGISTRY_PRESETS, registryHint, tokenLabel } from '$lib/utils/registry';
 
 	let {
@@ -166,7 +154,7 @@
 	{/if}
 {/snippet}
 
-<SectionCard
+<Card
 	title="Registry credentials"
 	description={organizationId ? 'Every project uses these unless it sets its own.' : undefined}
 	actions={add}
@@ -174,7 +162,7 @@
 />
 
 {#if canEdit}
-	<Modal
+	<Dialog
 		bind:open={editorOpen}
 		title={replacing ? 'Replace registry credential' : 'Add registry credential'}
 	>
@@ -225,5 +213,5 @@
 				{replacing ? 'Replace credential' : 'Add credential'}
 			</Button>
 		{/snippet}
-	</Modal>
+	</Dialog>
 {/if}

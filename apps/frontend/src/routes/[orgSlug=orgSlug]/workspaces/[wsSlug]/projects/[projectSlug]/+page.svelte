@@ -538,7 +538,7 @@
 				<h2 class="pj-section-title">
 					<LayoutTemplate
 						class="h-4 w-4"
-						style="color: var(--sidebar-text-active-border); display: inline;"
+						style="color: var(--color-primary-500); display: inline;"
 					/>
 					Template instances
 				</h2>
@@ -549,9 +549,9 @@
 						<div class="pj-deployment-card-top">
 							<div
 								class="pj-deployment-indicator"
-								style="background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent)"
+								style="background-color: color-mix(in srgb, var(--color-primary-500) 12%, transparent)"
 							>
-								<LayoutTemplate class="h-5 w-5" style="color: var(--sidebar-text-active-border)" />
+								<LayoutTemplate class="h-5 w-5" style="color: var(--color-primary-500)" />
 							</div>
 							<span
 								class="pj-deployment-status-badge"
@@ -695,7 +695,7 @@
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
 		font-weight: 700;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0;
 		letter-spacing: -0.011em;
 	}
@@ -739,7 +739,7 @@
 
 	.pj-stat-value {
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.pj-stat-code {
@@ -748,7 +748,7 @@
 		font-family: inherit;
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.pj-deployments-header {
@@ -787,8 +787,8 @@
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
-		color: var(--center-channel-color);
+		background-color: var(--bg-app);
+		color: var(--text-default);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
@@ -799,7 +799,7 @@
 
 	.pj-search-input:focus {
 		outline: none;
-		border-color: var(--sidebar-text-active-border);
+		border-color: var(--color-primary-500);
 	}
 
 	.pj-deployment-grid {
@@ -818,7 +818,7 @@
 		border-radius: var(--radius-lg);
 		background-color: var(--surface-bg);
 		text-decoration: none;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		transition:
 			border-color var(--dur-fast),
 			box-shadow var(--dur-fast);
@@ -830,8 +830,8 @@
 
 	.pj-deployment-card:hover,
 	.pj-deployment-card.is-highlighted {
-		border-color: var(--sidebar-text-active-border);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-text-active-border) 25%, transparent);
+		border-color: var(--color-primary-500);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 25%, transparent);
 	}
 
 	.pj-deployment-card-top {
@@ -901,7 +901,7 @@
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.pj-deployment-detail {
@@ -1023,7 +1023,7 @@
 	}
 
 	.pj-btn-primary {
-		background-color: var(--sidebar-text-active-border);
+		background-color: var(--color-primary-500);
 		color: #fff;
 		box-shadow:
 			0 1px 2px rgb(0 0 0 / 0.08),
@@ -1050,8 +1050,8 @@
 
 	.pj-btn-secondary:hover:not(:disabled) {
 		background-color: var(--control-hover-bg);
-		color: var(--center-channel-color);
-		border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+		color: var(--text-default);
+		border-color: color-mix(in srgb, var(--surface-border) 60%, var(--text-default));
 	}
 
 	.pj-btn-danger {
@@ -1095,8 +1095,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
-		color: var(--sidebar-text-active-border);
+		background: color-mix(in srgb, var(--color-primary-500) 12%, transparent);
+		color: var(--color-primary-500);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 700;
@@ -1113,7 +1113,7 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

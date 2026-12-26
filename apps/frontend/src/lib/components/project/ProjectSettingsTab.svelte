@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Crown, FolderInput, Trash2 } from 'lucide-svelte';
-	import { ActionRow, Button, SectionCard, Stack } from '$lib/components/ui';
+	import { Button, Card } from '@orchardlabs/ui';
+	import { ActionRow, Stack } from '$lib/components/ui';
 	import RegistryCredentials from './RegistryCredentials.svelte';
 
 	let {
@@ -32,7 +33,7 @@
 	<RegistryCredentials {projectId} {canEdit} />
 
 	{#if canTransferOwnership || canMoveToOrg || canDelete}
-		<SectionCard title="Danger zone" tone="danger">
+		<Card title="Danger zone" tone="danger">
 			<Stack gap="sm">
 				{#if canTransferOwnership}
 					<ActionRow
@@ -66,6 +67,6 @@
 					</ActionRow>
 				{/if}
 			</Stack>
-		</SectionCard>
+		</Card>
 	{/if}
 </Stack>

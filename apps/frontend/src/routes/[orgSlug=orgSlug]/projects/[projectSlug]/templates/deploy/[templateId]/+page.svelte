@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Alert, Badge, Button, Card, Skeleton } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -6,17 +7,7 @@
 	import { apiFetch, toasts, fetchProjectContext } from '$lib/stores';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
-	import {
-		Alert,
-		Badge,
-		Breadcrumbs,
-		FormActions,
-		Button,
-		Page,
-		SectionCard,
-		Skeleton,
-		Stack
-	} from '$lib/components/ui';
+	import { Breadcrumbs, FormActions, Page, Stack } from '$lib/components/ui';
 	import ParamField, {
 		paramProblem,
 		type ParamDef
@@ -253,15 +244,15 @@
 		{#snippet header()}{@render crumbs()}{/snippet}
 		{#snippet aside()}
 			<Stack sticky>
-				<SectionCard title="Deploy into">
+				<Card title="Deploy into">
 					<ProjectSwitcher
 						currentProjectName={project?.name || projectSlug}
 						pathSuffix={`/templates/deploy/${templateId}`}
 					/>
-				</SectionCard>
-				<SectionCard title="What gets created">
+				</Card>
+				<Card title="What gets created">
 					<ResourceList items={tpl.resources} />
-				</SectionCard>
+				</Card>
 			</Stack>
 		{/snippet}
 
@@ -288,7 +279,7 @@
 			{#if error}<Alert tone="error">{error}</Alert>{/if}
 
 			{#if settings.length}
-				<SectionCard title="Configure">
+				<Card title="Configure">
 					<Stack gap="lg">
 						{#each settings as param (param.name)}
 							<ParamField
@@ -304,11 +295,11 @@
 							/>
 						{/each}
 					</Stack>
-				</SectionCard>
+				</Card>
 			{/if}
 
 			{#if secrets.length}
-				<SectionCard
+				<Card
 					title="Secrets"
 					description="Leave them empty and Orchard generates strong values on deploy."
 				>
@@ -317,10 +308,10 @@
 							<ParamField {param} bind:value={paramValues[param.name]} disabled={deploying} />
 						{/each}
 					</Stack>
-				</SectionCard>
+				</Card>
 			{/if}
 
-			<SectionCard title="Resources">
+			<Card title="Resources">
 				<Stack gap="lg">
 					{#each sized as resource (resource.name)}
 						<div class="sized">
@@ -339,7 +330,7 @@
 						</div>
 					{/each}
 				</Stack>
-			</SectionCard>
+			</Card>
 
 			<FormActions>
 				<Button variant="ghost" href={`/${orgSlug}/new?projectSlug=${projectSlug}`}>Cancel</Button>

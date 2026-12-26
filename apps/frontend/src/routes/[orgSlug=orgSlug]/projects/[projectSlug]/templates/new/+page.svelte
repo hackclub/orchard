@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, Dropdown, Field, Input } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { apiFetch, toasts, buildBasePath } from '$lib/stores';
@@ -12,7 +13,6 @@
 		ChevronUp
 	} from 'lucide-svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
-	import { Button, Dropdown, Field, Input } from '$lib/components/ui';
 
 	type ParamType = 'string' | 'number' | 'boolean' | 'select';
 	type ResourceType = 'deployment' | 'database' | 'ingress';
@@ -426,7 +426,7 @@ resources:
 	</div>
 
 	<div class="nt-header">
-		<LayoutTemplate class="h-6 w-6" style="color: var(--sidebar-text-active-border)" />
+		<LayoutTemplate class="h-6 w-6" style="color: var(--color-primary-500)" />
 		<div>
 			<h1 class="nt-title">New template</h1>
 			<p class="nt-subtitle">Create a reusable app template</p>
@@ -955,7 +955,7 @@ resources:
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
 		font-weight: 700;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		margin: 0;
 		letter-spacing: -0.011em;
 	}
@@ -993,7 +993,7 @@ resources:
 		border-right: 1px solid var(--surface-border);
 	}
 	.nt-mode-active {
-		background-color: var(--sidebar-text-active-border);
+		background-color: var(--color-primary-500);
 		color: var(--button-color);
 	}
 
@@ -1022,7 +1022,7 @@ resources:
 	.nt-link {
 		background: none;
 		border: none;
-		color: var(--sidebar-text-active-border);
+		color: var(--color-primary-500);
 		cursor: pointer;
 		font-size: inherit;
 		padding: 0;
@@ -1034,8 +1034,8 @@ resources:
 		padding: 1rem;
 		border-radius: var(--radius-md);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
-		color: var(--center-channel-color);
+		background-color: var(--bg-app);
+		color: var(--text-default);
 		font-family: var(--font-mono);
 		font-size: var(--text-footnote);
 		line-height: 1.6;
@@ -1044,7 +1044,7 @@ resources:
 	}
 	.nt-yaml-editor:focus {
 		outline: none;
-		border-color: var(--sidebar-text-active-border);
+		border-color: var(--color-primary-500);
 	}
 
 	.nt-visual {
@@ -1120,14 +1120,14 @@ resources:
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
-		background-color: var(--center-channel-bg);
-		color: var(--center-channel-color);
+		background-color: var(--bg-app);
+		color: var(--text-default);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
 	.nt-input:focus {
 		outline: none;
-		border-color: var(--sidebar-text-active-border);
+		border-color: var(--color-primary-500);
 	}
 	.nt-input-sm {
 		padding: 0.5rem 0.75rem;
@@ -1157,7 +1157,7 @@ resources:
 		gap: 0.5rem;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		cursor: pointer;
 	}
 
@@ -1179,7 +1179,7 @@ resources:
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 	}
 	.nt-param-header {
 		display: flex;
@@ -1198,7 +1198,7 @@ resources:
 		border: 1px solid var(--surface-border);
 		border-radius: var(--radius-md);
 		overflow: hidden;
-		background-color: var(--center-channel-bg);
+		background-color: var(--bg-app);
 	}
 	.nt-res-header {
 		display: flex;
@@ -1229,7 +1229,7 @@ resources:
 		padding: 0.0625rem 0.5rem;
 		border-radius: var(--radius-xs);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.nt-sub-section {

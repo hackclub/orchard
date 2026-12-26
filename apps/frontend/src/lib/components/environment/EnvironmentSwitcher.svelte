@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Settings2, Plus } from 'lucide-svelte';
+	import { Badge, Menu, MenuItem, SelectTrigger, MenuSeparator } from '@orchardlabs/ui';
 	import { environmentsQueryOptions } from '$lib/queries/environments';
-	import { Badge, Menu, MenuItem, SelectTrigger } from '$lib/components/ui';
-	import MenuSeparator from '$lib/components/ui/MenuSeparator.svelte';
 	import { envDotColor } from '$lib/utils/format';
 	import type { Environment } from '$lib/types/environments';
 	import ManageEnvironmentsModal from './ManageEnvironmentsModal.svelte';

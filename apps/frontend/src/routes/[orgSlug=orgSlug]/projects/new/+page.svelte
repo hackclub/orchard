@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -12,7 +13,6 @@
 		ImagePlus
 	} from 'lucide-svelte';
 	import { springHover, motionStagger, springPop } from '$lib/utils/motion.svelte';
-	import { Button } from '$lib/components/ui';
 
 	const orgSlug = $derived($page.params.orgSlug);
 	const selectedOrgId = $derived($selectedOrganization?.id ?? '');
@@ -331,13 +331,13 @@
 		position: absolute;
 		inset: 0;
 		background:
-			radial-gradient(72% 68% at 50% 50%, rgba(0, 0, 0, 0) 0%, var(--center-channel-bg) 84%),
+			radial-gradient(72% 68% at 50% 50%, rgba(0, 0, 0, 0) 0%, var(--bg-app) 84%),
 			linear-gradient(
 				180deg,
-				var(--center-channel-bg) 0%,
+				var(--bg-app) 0%,
 				rgba(0, 0, 0, 0) 18%,
 				rgba(0, 0, 0, 0) 82%,
-				var(--center-channel-bg) 100%
+				var(--bg-app) 100%
 			);
 	}
 	@keyframes np-spin-a {
@@ -391,13 +391,13 @@
 	}
 
 	.np-form--glass {
-		background: color-mix(in srgb, var(--center-channel-bg) 60%, transparent);
+		background: color-mix(in srgb, var(--bg-app) 60%, transparent);
 		backdrop-filter: blur(22px) saturate(1.4);
 		-webkit-backdrop-filter: blur(22px) saturate(1.4);
-		border-color: color-mix(in srgb, var(--center-channel-color) 12%, transparent);
+		border-color: color-mix(in srgb, var(--text-default) 12%, transparent);
 		box-shadow:
 			0 8px 32px rgba(0, 0, 0, 0.12),
-			inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
+			inset 0 1px 0 color-mix(in srgb, var(--on-solid) 55%, transparent);
 	}
 
 	.np-form--glass::before {
@@ -410,25 +410,25 @@
 		background: linear-gradient(
 			90deg,
 			transparent,
-			color-mix(in srgb, #fff 70%, transparent),
+			color-mix(in srgb, var(--on-solid) 70%, transparent),
 			transparent
 		);
 		pointer-events: none;
 	}
 
 	:global(.dark) .np-form--glass {
-		background: color-mix(in srgb, var(--center-channel-bg) 55%, transparent);
-		border-color: color-mix(in srgb, #fff 10%, transparent);
+		background: color-mix(in srgb, var(--bg-app) 55%, transparent);
+		border-color: color-mix(in srgb, var(--on-solid) 10%, transparent);
 		box-shadow:
 			0 8px 32px rgba(0, 0, 0, 0.35),
-			inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+			inset 0 1px 0 color-mix(in srgb, var(--on-solid) 8%, transparent);
 	}
 
 	:global(.dark) .np-form--glass::before {
 		background: linear-gradient(
 			90deg,
 			transparent,
-			color-mix(in srgb, #fff 18%, transparent),
+			color-mix(in srgb, var(--on-solid) 18%, transparent),
 			transparent
 		);
 	}
@@ -443,7 +443,7 @@
 		height: 7rem;
 		border-radius: var(--radius-md);
 		border: 1px dashed var(--surface-border);
-		background: color-mix(in srgb, var(--center-channel-color) 4%, transparent);
+		background: color-mix(in srgb, var(--text-default) 4%, transparent);
 		background-size: cover;
 		background-position: center;
 		display: flex;
@@ -461,8 +461,8 @@
 	}
 
 	.np-banner:hover {
-		border-color: var(--sidebar-text-active-border);
-		color: var(--center-channel-color);
+		border-color: var(--color-primary-500);
+		color: var(--text-default);
 	}
 
 	.np-banner--set {
@@ -482,8 +482,8 @@
 		width: 4rem;
 		height: 4rem;
 		border-radius: var(--radius-xl);
-		border: 3px solid var(--center-channel-bg);
-		background: color-mix(in srgb, var(--center-channel-color) 6%, var(--center-channel-bg));
+		border: 3px solid var(--bg-app);
+		background: color-mix(in srgb, var(--text-default) 6%, var(--bg-app));
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -494,7 +494,7 @@
 	}
 
 	.np-icon-edit:hover {
-		color: var(--center-channel-color);
+		color: var(--text-default);
 	}
 
 	.np-icon-edit img {
@@ -510,7 +510,7 @@
 		border: none;
 		border-bottom: 2px solid var(--surface-border);
 		background: transparent;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
 		font-weight: 700;
@@ -526,7 +526,7 @@
 
 	.np-name:focus {
 		outline: none;
-		border-bottom-color: var(--button-bg);
+		border-bottom-color: var(--color-primary-600);
 	}
 
 	.np-starter {
@@ -561,7 +561,7 @@
 		border-radius: var(--radius-md);
 		text-align: left;
 		border: 1px solid var(--surface-border);
-		background: var(--center-channel-bg);
+		background: var(--bg-app);
 		cursor: pointer;
 		transition:
 			border-color var(--dur-fast),
@@ -569,12 +569,12 @@
 	}
 
 	.np-card:hover {
-		border-color: var(--sidebar-text-active-border);
+		border-color: var(--color-primary-500);
 	}
 
 	.np-card--on {
-		border-color: var(--sidebar-text-active-border);
-		box-shadow: 0 0 0 1px var(--sidebar-text-active-border);
+		border-color: var(--color-primary-500);
+		box-shadow: 0 0 0 1px var(--color-primary-500);
 	}
 
 	.np-cicon {
@@ -589,7 +589,7 @@
 	.np-clabel {
 		font-size: var(--text-caption);
 		font-weight: 600;
-		color: var(--center-channel-color);
+		color: var(--text-default);
 		line-height: 1.2;
 	}
 

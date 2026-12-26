@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Button, Field, ImageField, Input, Modal, Stack, Textarea } from '$lib/components/ui';
+	import { Button, Field, Input, Dialog, Textarea } from '@orchardlabs/ui';
+	import { ImageField, Stack } from '$lib/components/ui';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import type { Project } from './types';
 
@@ -67,7 +68,7 @@
 	}
 </script>
 
-<Modal bind:open title="Customize project">
+<Dialog bind:open title="Customize project">
 	<form
 		id={uid}
 		onsubmit={(e) => {
@@ -136,4 +137,4 @@
 			Save
 		</Button>
 	{/snippet}
-</Modal>
+</Dialog>

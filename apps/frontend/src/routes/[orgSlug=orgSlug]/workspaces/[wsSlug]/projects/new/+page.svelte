@@ -1,11 +1,11 @@
 <script lang="ts">
+	import { Button, Field, Input } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { ArrowLeft } from 'lucide-svelte';
 	import { Progress } from 'melt/builders';
-	import { Button, Field, Input } from '$lib/components/ui';
 	import { cubicOut } from 'svelte/easing';
 	import NumberFlow from '@number-flow/svelte';
 
@@ -226,7 +226,7 @@
 			onclick={() => window.history.back()}
 			class="mb-6 inline-flex items-center gap-2 text-sm cursor-pointer"
 			style="color: var(--surface-muted);"
-			onmouseenter={(e) => (e.currentTarget.style.color = 'var(--center-channel-color)')}
+			onmouseenter={(e) => (e.currentTarget.style.color = 'var(--text-default)')}
 			onmouseleave={(e) => (e.currentTarget.style.color = 'var(--surface-muted)')}
 		>
 			<ArrowLeft class="h-4 w-4" />
@@ -270,14 +270,12 @@
 			<div class="mx-auto max-w-2xl space-y-6">
 				<div
 					class="rounded-3xl border p-6 shadow-sm"
-					style="background-color: var(--surface-bg); border-color: var(--surface-border); color: var(--center-channel-color);"
+					style="background-color: var(--surface-bg); border-color: var(--surface-border); color: var(--text-default);"
 				>
 					<p class="text-xs uppercase type-caps tracking-wide" style="color: var(--surface-muted);">
 						Create
 					</p>
-					<h1 class="mt-1 text-2xl font-bold" style="color: var(--center-channel-color);">
-						New project
-					</h1>
+					<h1 class="mt-1 text-2xl font-bold" style="color: var(--text-default);">New project</h1>
 					<p class="mt-2 text-sm" style="color: var(--surface-muted);">
 						Create a new project in {workspace.name}
 					</p>
@@ -326,9 +324,9 @@
 								{#if slug && workspace.organization}
 									<div
 										class="rounded-2xl border p-4"
-										style="background-color: var(--control-bg); border-color: var(--surface-border); color: var(--center-channel-color);"
+										style="background-color: var(--control-bg); border-color: var(--surface-border); color: var(--text-default);"
 									>
-										<p class="text-sm font-medium" style="color: var(--center-channel-color);">
+										<p class="text-sm font-medium" style="color: var(--text-default);">
 											Namespace preview
 										</p>
 										<code
@@ -356,7 +354,7 @@
 							{#if showingProgress}
 								<div
 									class="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
-									style="background-color: var(--center-channel-bg);"
+									style="background-color: var(--bg-app);"
 								>
 									<div class="flex flex-col items-center gap-2" style={clrStyle}>
 										<span

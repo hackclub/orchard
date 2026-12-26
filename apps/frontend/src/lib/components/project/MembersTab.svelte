@@ -1,17 +1,13 @@
 <script lang="ts">
 	import { Crown, Eye, Pencil, ShieldCheck, Trash2, UserPlus, X } from 'lucide-svelte';
+	import { Badge, Button, Dropdown, EmptyState, Dialog, Radio } from '@orchardlabs/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import type { ProjectMember, OrgMember, PendingInvitation } from './types';
 	import { ROLE_OPTIONS } from './types';
 	import { user } from '$lib/stores';
 	import {
 		Avatar,
-		Badge,
-		Button,
 		Combobox,
-		Dropdown,
-		EmptyState,
-		Modal,
 		SearchField,
 		Stack,
 		Swap,
@@ -20,7 +16,6 @@
 		SectionTitle,
 		type DropdownOption
 	} from '$lib/components/ui';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
 
 	type Role = 'admin' | 'member' | 'viewer';
 	type Pick = {
@@ -342,7 +337,7 @@
 </Stack>
 
 {#if canManageMembers}
-	<Modal bind:open={inviting} title={step === 'people' ? 'Add people' : 'Choose a role'}>
+	<Dialog bind:open={inviting} title={step === 'people' ? 'Add people' : 'Choose a role'}>
 		<Swap key={step}>
 			{#if step === 'people'}
 				<Stack gap="md">
@@ -405,7 +400,7 @@
 					{/if}
 				</Stack>
 			{:else}
-				<RadioGroup
+				<Radio
 					label="Role"
 					variant="cards"
 					columns={1}
@@ -416,7 +411,7 @@
 						description: o.desc,
 						icon: ROLE_ICONS[o.value]
 					}))}
-				></RadioGroup>
+				></Radio>
 			{/if}
 		</Swap>
 		{#snippet footer()}
@@ -432,7 +427,7 @@
 				</Button>
 			{/if}
 		{/snippet}
-	</Modal>
+	</Dialog>
 {/if}
 
 <ConfirmModal
