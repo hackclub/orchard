@@ -426,7 +426,7 @@ resources:
 	</div>
 
 	<div class="nt-header">
-		<LayoutTemplate class="h-6 w-6" style="color: var(--color-primary-500)" />
+		<LayoutTemplate class="h-6 w-6" style="color: var(--sidebar-text-active-border)" />
 		<div>
 			<h1 class="nt-title">New template</h1>
 			<p class="nt-subtitle">Create a reusable app template</p>
@@ -955,7 +955,7 @@ resources:
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
 		font-weight: 700;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		margin: 0;
 		letter-spacing: -0.011em;
 	}
@@ -993,7 +993,7 @@ resources:
 		border-right: 1px solid var(--surface-border);
 	}
 	.nt-mode-active {
-		background-color: var(--color-primary-500);
+		background-color: var(--sidebar-text-active-border);
 		color: var(--button-color);
 	}
 
@@ -1022,7 +1022,7 @@ resources:
 	.nt-link {
 		background: none;
 		border: none;
-		color: var(--color-primary-500);
+		color: var(--sidebar-text-active-border);
 		cursor: pointer;
 		font-size: inherit;
 		padding: 0;
@@ -1035,7 +1035,7 @@ resources:
 		border-radius: var(--radius-md);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		font-family: var(--font-mono);
 		font-size: var(--text-footnote);
 		line-height: 1.6;
@@ -1044,7 +1044,7 @@ resources:
 	}
 	.nt-yaml-editor:focus {
 		outline: none;
-		border-color: var(--color-primary-500);
+		border-color: var(--sidebar-text-active-border);
 	}
 
 	.nt-visual {
@@ -1121,13 +1121,13 @@ resources:
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
 	.nt-input:focus {
 		outline: none;
-		border-color: var(--color-primary-500);
+		border-color: var(--sidebar-text-active-border);
 	}
 	.nt-input-sm {
 		padding: 0.5rem 0.75rem;
@@ -1157,7 +1157,7 @@ resources:
 		gap: 0.5rem;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		cursor: pointer;
 	}
 
@@ -1229,7 +1229,7 @@ resources:
 		padding: 0.0625rem 0.5rem;
 		border-radius: var(--radius-xs);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.nt-sub-section {

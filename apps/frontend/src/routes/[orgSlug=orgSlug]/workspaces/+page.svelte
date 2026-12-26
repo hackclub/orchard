@@ -286,7 +286,7 @@
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
 		font-weight: 700;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		margin: 0;
 	}
 	.pg-sub {
@@ -330,7 +330,7 @@
 			0 0 0 1px color-mix(in srgb, var(--surface-border) 50%, transparent),
 			0 1px 3px rgba(0, 0, 0, 0.04);
 		text-decoration: none;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		transition: box-shadow var(--dur-fast);
 		cursor: pointer;
 	}
@@ -357,8 +357,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: color-mix(in srgb, var(--color-primary-500) 10%, transparent);
-		color: var(--color-primary-500);
+		background: color-mix(in srgb, var(--sidebar-text-active-border) 10%, transparent);
+		color: var(--sidebar-text-active-border);
 	}
 	.ws-card-info {
 		flex: 1;

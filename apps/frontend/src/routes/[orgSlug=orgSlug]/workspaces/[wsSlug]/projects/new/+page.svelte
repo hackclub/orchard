@@ -226,7 +226,7 @@
 			onclick={() => window.history.back()}
 			class="mb-6 inline-flex items-center gap-2 text-sm cursor-pointer"
 			style="color: var(--surface-muted);"
-			onmouseenter={(e) => (e.currentTarget.style.color = 'var(--text-default)')}
+			onmouseenter={(e) => (e.currentTarget.style.color = 'var(--center-channel-color)')}
 			onmouseleave={(e) => (e.currentTarget.style.color = 'var(--surface-muted)')}
 		>
 			<ArrowLeft class="h-4 w-4" />
@@ -270,12 +270,14 @@
 			<div class="mx-auto max-w-2xl space-y-6">
 				<div
 					class="rounded-3xl border p-6 shadow-sm"
-					style="background-color: var(--surface-bg); border-color: var(--surface-border); color: var(--text-default);"
+					style="background-color: var(--surface-bg); border-color: var(--surface-border); color: var(--center-channel-color);"
 				>
 					<p class="text-xs uppercase type-caps tracking-wide" style="color: var(--surface-muted);">
 						Create
 					</p>
-					<h1 class="mt-1 text-2xl font-bold" style="color: var(--text-default);">New project</h1>
+					<h1 class="mt-1 text-2xl font-bold" style="color: var(--center-channel-color);">
+						New project
+					</h1>
 					<p class="mt-2 text-sm" style="color: var(--surface-muted);">
 						Create a new project in {workspace.name}
 					</p>
@@ -324,9 +326,9 @@
 								{#if slug && workspace.organization}
 									<div
 										class="rounded-2xl border p-4"
-										style="background-color: var(--control-bg); border-color: var(--surface-border); color: var(--text-default);"
+										style="background-color: var(--control-bg); border-color: var(--surface-border); color: var(--center-channel-color);"
 									>
-										<p class="text-sm font-medium" style="color: var(--text-default);">
+										<p class="text-sm font-medium" style="color: var(--center-channel-color);">
 											Namespace preview
 										</p>
 										<code

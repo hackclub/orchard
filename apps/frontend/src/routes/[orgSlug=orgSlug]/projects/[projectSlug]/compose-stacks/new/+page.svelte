@@ -445,13 +445,13 @@
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
 		font-weight: 700;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		margin: 0;
 		letter-spacing: -0.014em;
 		background: linear-gradient(
 			135deg,
-			var(--color-primary-500),
-			color-mix(in srgb, var(--color-primary-500) 60%, var(--link-color))
+			var(--sidebar-text-active-border),
+			color-mix(in srgb, var(--sidebar-text-active-border) 60%, var(--link-color))
 		);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
@@ -531,7 +531,7 @@
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: 600;
@@ -540,8 +540,8 @@
 
 	.cs-name-input:focus {
 		outline: none;
-		border-color: var(--color-primary-500);
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-500) 15%, transparent);
+		border-color: var(--sidebar-text-active-border);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--sidebar-text-active-border) 15%, transparent);
 	}
 
 	.cs-card-body {
@@ -596,7 +596,7 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.cs-toggle-desc {
@@ -623,7 +623,7 @@
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		margin: 0 0 0.25rem;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.cs-warning-desc {

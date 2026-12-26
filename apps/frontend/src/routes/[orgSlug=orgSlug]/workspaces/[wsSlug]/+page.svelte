@@ -839,7 +839,7 @@
 		line-height: var(--lh-title-3);
 		font-weight: 700;
 		letter-spacing: -0.011em;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		margin: 0;
 	}
 
@@ -871,7 +871,7 @@
 
 	.ws-stat-value {
 		font-weight: 600;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.ws-projects-header {
@@ -910,7 +910,7 @@
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
@@ -921,7 +921,7 @@
 
 	.ws-search-input:focus {
 		outline: none;
-		border-color: var(--color-primary-500);
+		border-color: var(--sidebar-text-active-border);
 	}
 
 	.ws-project-grid {
@@ -940,7 +940,7 @@
 		border-radius: var(--radius-lg);
 		background-color: var(--surface-bg);
 		text-decoration: none;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		transition:
 			border-color var(--dur-fast),
 			box-shadow var(--dur-fast);
@@ -952,8 +952,8 @@
 
 	.ws-project-card:hover,
 	.ws-project-card.is-highlighted {
-		border-color: var(--color-primary-500);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 25%, transparent);
+		border-color: var(--sidebar-text-active-border);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-text-active-border) 25%, transparent);
 	}
 
 	.ws-project-card-top {
@@ -969,8 +969,8 @@
 		width: 3rem;
 		height: 3rem;
 		border-radius: var(--radius-md);
-		background-color: color-mix(in srgb, var(--color-primary-500) 12%, transparent);
-		color: var(--color-primary-500);
+		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
+		color: var(--sidebar-text-active-border);
 		flex-shrink: 0;
 	}
 
@@ -988,7 +988,7 @@
 
 	.ws-project-deploy-count {
 		font-weight: 700;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.ws-project-card-body {
@@ -1001,7 +1001,7 @@
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: 600;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.ws-project-desc {
@@ -1104,7 +1104,7 @@
 		line-height: var(--lh-micro);
 		font-weight: 600;
 		background-color: color-mix(in srgb, var(--surface-border) 80%, var(--bg-app));
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		flex-shrink: 0;
 	}
 
@@ -1112,7 +1112,7 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.ws-team-role {
@@ -1151,7 +1151,7 @@
 	}
 
 	.ws-btn-primary {
-		background-color: var(--color-primary-500);
+		background-color: var(--sidebar-text-active-border);
 		color: #fff;
 		box-shadow:
 			0 1px 3px rgb(0 0 0 / 0.1),
@@ -1172,7 +1172,7 @@
 
 	.ws-btn-secondary {
 		background-color: color-mix(in srgb, var(--surface-border) 60%, transparent);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.ws-btn-secondary:hover:not(:disabled) {
@@ -1228,7 +1228,7 @@
 		border-radius: var(--radius-lg);
 		border: 1px solid var(--surface-border);
 		background-color: var(--surface-bg);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
 	}
 
@@ -1265,7 +1265,7 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.ws-field-hint {

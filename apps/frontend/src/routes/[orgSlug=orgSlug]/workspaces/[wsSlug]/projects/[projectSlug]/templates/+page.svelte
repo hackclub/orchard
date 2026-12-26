@@ -397,7 +397,7 @@
 	}
 
 	.tpl-back:hover {
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	/* Header: matches project page layout */
@@ -425,7 +425,7 @@
 		line-height: var(--lh-title-3);
 		font-weight: 700;
 		letter-spacing: -0.011em;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		margin: 0;
 	}
 
@@ -458,7 +458,7 @@
 
 	.tpl-stat-value {
 		font-weight: 600;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	/* Section header: matches project page deployments header */
@@ -527,7 +527,7 @@
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
@@ -538,7 +538,7 @@
 
 	.tpl-search:focus {
 		outline: none;
-		border-color: var(--color-primary-500);
+		border-color: var(--sidebar-text-active-border);
 	}
 
 	.tpl-categories {
@@ -563,13 +563,13 @@
 	}
 
 	.tpl-cat-btn:hover {
-		border-color: var(--text-default);
-		color: var(--text-default);
+		border-color: var(--center-channel-color);
+		color: var(--center-channel-color);
 	}
 
 	.tpl-cat-active {
-		background-color: var(--color-primary-500);
-		border-color: var(--color-primary-500);
+		background-color: var(--sidebar-text-active-border);
+		border-color: var(--sidebar-text-active-border);
 		color: #fff;
 	}
 
@@ -593,7 +593,7 @@
 		border-radius: var(--radius-lg);
 		background-color: var(--surface-bg);
 		text-decoration: none;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 		transition:
 			border-color var(--dur-fast),
 			box-shadow var(--dur-fast);
@@ -604,8 +604,8 @@
 	}
 
 	.tpl-card:hover {
-		border-color: var(--color-primary-500);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 25%, transparent);
+		border-color: var(--sidebar-text-active-border);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-text-active-border) 25%, transparent);
 	}
 
 	.tpl-card-top {
@@ -634,7 +634,7 @@
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: 600;
-		color: var(--text-default);
+		color: var(--center-channel-color);
 	}
 
 	.tpl-card-top-right {
@@ -728,7 +728,7 @@
 	}
 
 	.tpl-btn-primary {
-		background-color: var(--color-primary-500);
+		background-color: var(--sidebar-text-active-border);
 		color: #fff;
 		box-shadow:
 			0 1px 2px rgb(0 0 0 / 0.08),
