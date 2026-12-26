@@ -25,27 +25,16 @@ const SCREENS: Record<string, string> = {
 	'admin users': '/admin/users',
 	'admin clusters': '/admin/clusters'
 };
-const SAME_BROWSER = { threshold: 0.02, maxDiffPixels: 80 };
-const OTHER_BROWSER = { threshold: 0.2, maxDiffPixelRatio: 0.01 };
+const LIMITS = { threshold: 0.02, maxDiffPixels: 80 };
 
 const folder = (info: TestInfo) => info.config.metadata.baseline as string;
 const slug = (name: string) => name.replaceAll(' ', '-');
 
-async function matches(
-	page: Page,
-	info: TestInfo,
-	name: string,
-	open: () => Promise<void> = async () => {}
-) {
+async function matches(page: Page, name: string, open: () => Promise<void> = async () => {}) {
 	await fitHeight(page);
 	await open();
 	await hideVersion(page);
-	const recorded = SCHEMES.map((scheme) => readRecorded(folder(info), scheme)?.chromium);
-	const version = page.context().browser()!.version();
-	await expect(page).toHaveScreenshot(`${slug(name)}.png`, {
-		animations: 'disabled',
-		...(recorded.every((was) => !was || was === version) ? SAME_BROWSER : OTHER_BROWSER)
-	});
+	await expect(page).toHaveScreenshot(`${slug(name)}.png`, { animations: 'disabled', ...LIMITS });
 }
 
 test.describe('theme variables', () => {
@@ -72,29 +61,29 @@ test.describe('screens', () => {
 	for (const width of WIDTHS) {
 		for (const scheme of SCHEMES) {
 			for (const [name, path] of Object.entries(SCREENS)) {
-				test(`${name} at ${width} in ${scheme}`, async ({ page }, info) => {
+				test(`${name} at ${width} in ${scheme}`, async ({ page }) => {
 					await signIn();
 					await prepare(page, scheme, width);
 					await visit(page, path || (await deploymentPath('web')));
-					await matches(page, info, `${name} ${width} ${scheme}`);
+					await matches(page, `${name} ${width} ${scheme}`);
 				});
 			}
 
-			test(`repository picker at ${width} in ${scheme}`, async ({ page }, info) => {
+			test(`repository picker at ${width} in ${scheme}`, async ({ page }) => {
 				await signIn();
 				await prepare(page, scheme, width);
 				await visit(page, '/ysws/projects/flavortown/deployments/new?source=github');
-				await matches(page, info, `repository picker ${width} ${scheme}`, async () => {
+				await matches(page, `repository picker ${width} ${scheme}`, async () => {
 					await page.getByRole('button', { name: 'Choose a repository' }).click();
 					await expect(page.getByPlaceholder('Search, or paste owner/repo')).toBeFocused();
 				});
 			});
 
-			test(`sign in at ${width} in ${scheme}`, async ({ page }, info) => {
+			test(`sign in at ${width} in ${scheme}`, async ({ page }) => {
 				await signOut();
 				await prepare(page, scheme, width);
 				await visit(page, '/');
-				await matches(page, info, `sign in ${width} ${scheme}`);
+				await matches(page, `sign in ${width} ${scheme}`);
 				await signIn();
 			});
 		}
@@ -102,11 +91,11 @@ test.describe('screens', () => {
 
 	for (const scheme of SCHEMES) {
 		for (const preference of PREFERENCE_SCREENS) {
-			test(`dashboard with ${preference} in ${scheme}`, async ({ page }, info) => {
+			test(`dashboard with ${preference} in ${scheme}`, async ({ page }) => {
 				await signIn();
 				await prepare(page, scheme, 1440);
 				await visit(page, '/ysws', PREFERENCES[preference]);
-				await matches(page, info, `dashboard with ${preference} ${scheme}`);
+				await matches(page, `dashboard with ${preference} ${scheme}`);
 			});
 		}
 	}

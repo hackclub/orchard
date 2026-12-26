@@ -1,10 +1,11 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 const BASELINE = join(import.meta.dirname, 'baseline');
+const RECORDED = resolve(import.meta.dirname, '../../test-results/look-baseline');
 const CHECK = [
 	'apps/frontend/mock',
 	'apps/frontend/tests/look',
@@ -40,9 +41,9 @@ try {
 		});
 	}
 	run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], copy);
-	rmSync(BASELINE, { recursive: true, force: true });
+	rmSync(RECORDED, { recursive: true, force: true });
 	run('pnpm', ['exec', 'tsx', 'src/lib/theme/drift.test.ts'], app, {
-		LOOK_RECORD_THEMES: join(BASELINE, 'themes.generated.json')
+		LOOK_RECORD_THEMES: join(RECORDED, 'themes.generated.json')
 	});
 	run(
 		'pnpm',
@@ -55,9 +56,11 @@ try {
 			'--update-snapshots=all'
 		],
 		app,
-		{ LOOK_BASELINE: BASELINE }
+		{ LOOK_BASELINE: RECORDED }
 	);
-	writeFileSync(join(BASELINE, 'commit.txt'), `${commit}\n`);
+	writeFileSync(join(RECORDED, 'commit.txt'), `${commit}\n`);
+	rmSync(BASELINE, { recursive: true, force: true });
+	renameSync(RECORDED, BASELINE);
 	console.log(`recorded ${commit} in ${BASELINE}`);
 } finally {
 	rmSync(copy, { recursive: true, force: true });

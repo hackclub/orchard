@@ -7,12 +7,14 @@ import { PORT } from './app';
 
 const FREEZE = new URL('freeze.mjs', import.meta.url).href;
 const STARTUP = 60_000;
+const READY = 40_000;
+const ANSWER = 5_000;
 
 export const APP = fileURLToPath(new URL('../..', import.meta.url));
 export const MOCK = { ...process.env, ORCHARD_MOCK: '1' };
 
 const answers = (port: number) =>
-	fetch(`http://localhost:${port}/login`).then(
+	fetch(`http://localhost:${port}/login`, { signal: AbortSignal.timeout(ANSWER) }).then(
 		(response) => response.ok,
 		() => false
 	);
@@ -31,13 +33,17 @@ export const test = base.extend<object, { port: number; server: void }>({
 			});
 			const exited = once(server, 'exit');
 			try {
+				const deadline = Date.now() + READY;
 				while (!(await answers(port))) {
-					if (server.exitCode !== null) throw new Error(`the server on ${port} stopped`);
+					const stopped = server.exitCode ?? server.signalCode;
+					if (stopped !== null) throw new Error(`the server on ${port} stopped (${stopped})`);
+					if (Date.now() > deadline)
+						throw new Error(`the server on ${port} did not answer in ${READY / 1000} seconds`);
 					await new Promise((again) => setTimeout(again, 100));
 				}
 				await use();
 			} finally {
-				server.kill();
+				server.kill('SIGKILL');
 				await exited;
 			}
 		},
