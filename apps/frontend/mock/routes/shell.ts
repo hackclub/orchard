@@ -178,7 +178,6 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 	);
 	r.get('/organizations', () => store.myOrgs().map((o) => orgRow(store, o)));
 	r.get('/invitations/pending', () => []);
-	r.get('/grafts', () => []);
 	r.get('/instance/features', () => ({
 		mcp: true,
 		sandboxes: false,

@@ -11,7 +11,8 @@ const READY = 40_000;
 const ANSWER = 5_000;
 
 export const APP = fileURLToPath(new URL('../..', import.meta.url));
-export const MOCK = { ...process.env, ORCHARD_MOCK: '1' };
+export const GRAFTS = join(APP, 'test-results/look-grafts');
+export const MOCK = { ...process.env, ORCHARD_MOCK: '1', ORCHARD_GRAFTS_DIR: '' };
 
 const answers = (port: number) =>
 	fetch(`http://localhost:${port}/login`, { signal: AbortSignal.timeout(ANSWER) }).then(
@@ -19,16 +20,17 @@ const answers = (port: number) =>
 		() => false
 	);
 
-export const test = base.extend<object, { port: number; server: void }>({
+export const test = base.extend<object, { port: number; grafts: boolean; server: void }>({
+	grafts: [false, { scope: 'worker', option: true }],
 	port: [PORT, { scope: 'worker' }],
 	server: [
-		async ({ port }, use) => {
+		async ({ port, grafts }, use) => {
 			if (await answers(port)) throw new Error(`port ${port} is already in use`);
 			const vite = join(APP, 'node_modules/vite/bin/vite.js');
 			const args = ['preview', '--configLoader', 'runner', '--port', `${port}`, '--strictPort'];
 			const server = spawn(process.execPath, ['--import', FREEZE, vite, ...args], {
 				cwd: APP,
-				env: MOCK,
+				env: { ...MOCK, ...(grafts ? { ORCHARD_GRAFTS_DIR: GRAFTS } : {}) },
 				stdio: ['ignore', 'ignore', 'inherit']
 			});
 			const exited = once(server, 'exit');
