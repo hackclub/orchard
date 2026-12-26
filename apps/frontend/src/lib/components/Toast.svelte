@@ -4,4 +4,4 @@
 	import { toasts, toastLook } from '$lib/stores/toast';
 </script>
 
-<ToastViewport store={toasts} look={$toastLook} />
+<ToastViewport store={toasts} look={$toastLook} urgent={['error']} />
