@@ -6,6 +6,7 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 
 - `pnpm --filter ui-docs dev --port <port>` (or `PORT=<port>`)
 - `pnpm --filter ui-docs build`
+- `TESSEL_PORT=<port> TESSEL_SHOTS=<folder> node scripts/look/index.mjs` from the repository root starts the docs and the dashboard on two free ports from `<port>` and saves a screenshot of every page. It uses an installed Chromium when Playwright's own is missing.
 - `pnpm --filter ui-docs test:e2e` (port from `UI_DOCS_PORT`, default 5180; set `PW_CHROMIUM_CHANNEL` or `PW_CHROMIUM_PATH` to use an installed Chrome)
 
 ## What the site borrows
