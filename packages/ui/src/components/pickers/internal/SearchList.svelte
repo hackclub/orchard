@@ -51,7 +51,7 @@
   const CREATE = '\u0000create';
   const uid = $props.id();
 
-  let moved = $state<number | null>(null);
+  let moved = $state<string | null>(null);
   let wasOpen = false;
 
   const typed = $derived(query.trim());
@@ -62,7 +62,8 @@
   const picked = $derived(options.some((option) => chosen(option.value)));
 
   const active = $derived.by(() => {
-    if (moved !== null && rows[moved] && !rows[moved].disabled) return moved;
+    const kept = moved === null ? -1 : rows.findIndex((row) => row.value === moved);
+    if (kept >= 0 && !rows[kept].disabled) return kept;
     const at = typed || multiple ? -1 : rows.findIndex((row) => chosen(row.value));
     return at >= 0 ? at : nextEnabled(rows, 0, 1);
   });
@@ -90,7 +91,7 @@
   function pick(at: number) {
     const row = rows[at];
     if (!row || row.disabled) return;
-    moved = at;
+    moved = row.value;
     if (row.value === CREATE) oncreate?.(typed);
     else onpick(row);
     if (!multiple) open = false;
@@ -102,15 +103,17 @@
       e.preventDefault();
       if (!rows.length) return;
       const step = e.key === 'ArrowDown' ? 1 : -1;
-      moved = nextEnabled(rows, active + step, step);
+      moved = rows[nextEnabled(rows, active + step, step)]?.value ?? null;
       requestAnimationFrame(reveal);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (!loading) pick(active);
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      if (query) query = '';
-      else open = false;
+      if (query) {
+        e.stopPropagation();
+        query = '';
+      } else open = false;
     }
   }
 </script>
@@ -161,7 +164,7 @@
         class:ui-dropdown-option--rich={!!row.description}
         data-highlighted={i === active || undefined}
         onpointermove={() => {
-          if (!row.disabled) moved = i;
+          if (!row.disabled) moved = row.value;
         }}
         onpointerdown={(e) => {
           if (multiple) e.preventDefault();

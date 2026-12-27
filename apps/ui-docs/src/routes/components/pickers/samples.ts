@@ -29,6 +29,17 @@ export const projects: AccessItem[] = [
   { id: 'stock', name: 'Stock count', role: 'Viewer', href: '#stock' }
 ];
 
+export const eightProjects: AccessItem[] = [
+  'Storefront',
+  'Menu planner',
+  'Staff rota',
+  'Kitchen display',
+  'Stock count',
+  'Receipts',
+  'Press site',
+  'Table booking'
+].map((name, i) => ({ id: `eight-${i}`, name, role: 'Member', href: `#eight-${i}` }));
+
 export const manyProjects: AccessItem[] = Array.from({ length: 24 }, (_, i) => ({
   id: `site-${i + 1}`,
   name: `Site ${i + 1}`,

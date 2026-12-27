@@ -1,12 +1,13 @@
 <script lang="ts">
   import { AccessMenu, Button, List, ListRow } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { LONG, manyProjects, projects } from '../samples';
+  import { LONG, eightProjects, manyProjects, projects } from '../samples';
 
   let one = $state(projects.slice(0, 1));
   let slow = $state(projects);
   let revoking = $state<string | null>(null);
   let many = $state(manyProjects);
+  let eight = $state(eightProjects);
   let long = $state([
     { id: 'long', name: LONG, role: 'Security manager', href: '#long' },
     ...projects
@@ -100,6 +101,15 @@
         summary="{many.length} sites"
         searchPlaceholder="Search sites"
         onrevoke={({ id }) => (many = many.filter((item) => item.id !== id))}
+      />
+    </State>
+    <State label="Keeps its search">
+      <AccessMenu
+        items={eight}
+        label="Kept projects"
+        summary="{eight.length} projects"
+        searchPlaceholder="Search projects"
+        onrevoke={({ id }) => (eight = eight.filter((item) => item.id !== id))}
       />
     </State>
     <State label="Loading">

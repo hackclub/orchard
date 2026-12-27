@@ -50,6 +50,7 @@ export interface SearchPickerProps extends SearchListProps {
 
 export interface MultiSelectProps extends SearchListProps {
   values?: string[];
+  labels?: Record<string, string>;
   clearable?: boolean;
   summary?: (selected: DropdownOption[]) => string;
   onchange?: (values: string[]) => void;

@@ -67,3 +67,24 @@
   opacity: 0.4;
   cursor: default;
 }
+
+.sheet.ui-picker-sheet [data-sheet-body] {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.75rem 0.75rem;
+  overflow: hidden;
+}
+
+.ui-picker-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ui-picker-sheet .ui-picker-head {
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.ui-picker-sheet .ui-dropdown-option {
+  min-height: 2.75rem;
+}

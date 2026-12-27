@@ -1,6 +1,6 @@
 <script lang="ts">
   import '../overlays/overlays.css';
-  import { tick } from 'svelte';
+  import { untrack } from 'svelte';
   import { ChevronDown, Search } from 'lucide-svelte';
   import Spinner from '../content/Spinner.svelte';
   import Button from '../forms/Button.svelte';
@@ -31,38 +31,59 @@
 
   let list = $state<HTMLElement>();
   let query = $state('');
-  let last = 0;
+  let field = $state<HTMLInputElement | null>(null);
+  let held = $state(false);
+  let seen: string[] = [];
 
   const typed = $derived(query.trim());
-  const searchable = $derived(search ?? items.length >= SEARCH_FROM);
+  const searchable = $derived(held || (search ?? items.length >= SEARCH_FROM));
   const shown = $derived(
     searchable && typed
       ? items.filter(({ name }) => name.toLowerCase().includes(typed.toLowerCase()))
       : items
   );
 
-  $effect(() => {
-    if (!open) query = '';
-  });
-
   $effect.pre(() => {
-    void shown;
-    if (!open || !list?.contains(document.activeElement)) return;
-    const focused = document.activeElement as HTMLElement;
-    tick().then(() => {
-      if (focused.isConnected || !open) return;
-      const rows = [...(list?.querySelectorAll<HTMLElement>('.row') ?? [])];
-      const row = rows[Math.min(last, rows.length - 1)];
-      const next =
-        row?.querySelector<HTMLElement>('.revoke') ?? list?.closest<HTMLElement>('.ui-menu');
-      next?.focus();
+    if (!open) return;
+    untrack(() => {
+      query = '';
+      held = false;
     });
   });
 
-  function revoke(item: AccessItem, at: number) {
-    if (revoking) return;
-    last = at;
-    onrevoke?.(item);
+  $effect(() => {
+    if (open && searchable && !loading) held = true;
+  });
+
+  function rowOf(id: string | undefined) {
+    return [...(list?.querySelectorAll<HTMLElement>('.row') ?? [])].find(
+      (row) => row.dataset.id === id
+    );
+  }
+
+  $effect.pre(() => {
+    const ids = shown.map(({ id }) => id);
+    const before = seen;
+    seen = ids;
+    if (!open || !list?.contains(document.activeElement)) return;
+    const gone = document.activeElement?.closest<HTMLElement>('.row')?.dataset.id;
+    if (gone === undefined || ids.includes(gone)) return;
+    const at = before.indexOf(gone);
+    const near = [...before.slice(at + 1), ...before.slice(0, at).reverse()].find((id) =>
+      ids.includes(id)
+    );
+    const control = document.activeElement?.matches('.revoke') ? '.revoke' : '[role="menuitem"]';
+    const next =
+      rowOf(near)?.querySelector<HTMLElement>(control) ??
+      field ??
+      list.closest<HTMLElement>('.ui-menu');
+    next?.focus();
+  });
+
+  const removed = (target: EventTarget) => target instanceof Element && !target.isConnected;
+
+  function revoke(item: AccessItem) {
+    if (!revoking) onrevoke?.(item);
   }
 
   function onsearchkey(e: KeyboardEvent) {
@@ -77,7 +98,7 @@
   }
 </script>
 
-<Menu bind:open {placement} {label} class="ui-access">
+<Menu bind:open {placement} {label} inside={removed} class="ui-access">
   {#snippet trigger(props, isOpen)}
     <Button
       {...props}
@@ -91,9 +112,10 @@
     </Button>
   {/snippet}
   {#snippet children()}
-    {#if searchable && !loading}
+    {#if searchable && (held || !loading)}
       <div class="search">
         <Input
+          bind:element={field}
           bind:value={query}
           icon={Search}
           size="sm"
@@ -109,9 +131,9 @@
       {#if loading}
         <p class="ui-dropdown-note" role="presentation"><Spinner size={14} /> Loading</p>
       {:else}
-        {#each shown as item, i (item.id)}
+        {#each shown as item (item.id)}
           {#snippet role()}<span class="role">{item.role}</span>{/snippet}
-          <div class="row" role="none">
+          <div class="row" role="none" data-id={item.id}>
             <MenuItem
               href={item.href}
               tooltip={item.name}
@@ -127,7 +149,7 @@
                 aria-label="{revokeLabel} {item.name}"
                 aria-busy={revoking === item.id || undefined}
                 data-off={(revoking && revoking !== item.id) || undefined}
-                onclick={() => revoke(item, i)}
+                onclick={() => revoke(item)}
               >
                 <span class="word" class:word--busy={revoking === item.id}>{revokeLabel}</span>
                 {#if revoking === item.id}<span class="busy"><Spinner size={14} /></span>{/if}

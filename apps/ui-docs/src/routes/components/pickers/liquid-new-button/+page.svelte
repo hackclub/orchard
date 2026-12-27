@@ -8,6 +8,15 @@
   const plain = items.slice(0, 2).map(({ id, label, icon }) => ({ id, label, icon }));
   const long = [{ ...items[0], label: LONG, description: LONG }, ...items.slice(1, 3)];
 
+  let arrived = $state<typeof items>([]);
+  let asked = false;
+
+  function fetchItems() {
+    if (asked) return;
+    asked = true;
+    setTimeout(() => (arrived = items), 1200);
+  }
+
   const props = [
     {
       name: 'items',
@@ -52,6 +61,10 @@
 
 {#snippet waiting()}<LiquidNewButton items={[]} label="Import" loading />{/snippet}
 
+{#snippet arriving()}
+  <LiquidNewButton items={arrived} label="Invite" loading={!arrived.length} onIntent={fetchItems} />
+{/snippet}
+
 {#snippet nothing()}
   <LiquidNewButton items={[]} label="Restore" empty="No backups yet" />
 {/snippet}
@@ -71,6 +84,9 @@
     </State>
     <State label="Long name" align="fill">
       {@render room(longer)}
+    </State>
+    <State label="Items arrive while open" align="fill">
+      {@render room(arriving)}
     </State>
     <State label="Loading" align="fill">
       {@render room(waiting, 'min-h-24')}

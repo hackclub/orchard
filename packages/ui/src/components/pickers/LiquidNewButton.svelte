@@ -104,6 +104,13 @@
     };
   }
 
+  $effect(() => {
+    if (!open || !sheet) return;
+    const resize = new ResizeObserver(measure);
+    resize.observe(sheet);
+    return () => resize.disconnect();
+  });
+
   function options() {
     return sheet ? [...sheet.querySelectorAll<HTMLElement>('[role="menuitem"]')] : [];
   }

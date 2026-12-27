@@ -52,6 +52,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
+    if (e.isComposing) return;
     if (e.key === 'Enter' || e.key === ',' || (e.key === ' ' && draft.trim())) {
       e.preventDefault();
       commit(draft);

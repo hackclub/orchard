@@ -14,12 +14,34 @@
   let some = $state(['storefront']);
   let long = $state([LONG]);
 
+  let reviewers = $state(['priya']);
+  let asked = $state('');
+  let found = $state(people.slice(0, 3));
+  let searching = $state(false);
+
+  $effect(() => {
+    const text = asked.trim().toLowerCase();
+    searching = true;
+    const timer = setTimeout(() => {
+      found = text
+        ? people.filter(({ label }) => label.toLowerCase().includes(text))
+        : people.slice(0, 3);
+      searching = false;
+    }, 500);
+    return () => clearTimeout(timer);
+  });
+
   const props = [
     { name: 'values', type: 'string[]', description: 'The chosen values. Bindable.' },
     {
       name: 'options',
       type: 'DropdownOption[]',
       description: 'Value and label, with optional description, icon, mono and disabled.'
+    },
+    {
+      name: 'labels',
+      type: 'Record<string, string>',
+      description: 'Names for values chosen before their options have loaded, by value.'
     },
     { name: 'label', type: 'string', description: 'Its name for screen readers.' },
     {
@@ -117,6 +139,18 @@
         placeholder="No repositories"
         summary={(chosen) => `${chosen.length} of ${repos.length} repositories`}
         footer={everything}
+      />
+    </State>
+    <State label="Searches a server">
+      <MultiSelect
+        bind:values={reviewers}
+        bind:query={asked}
+        options={found}
+        labels={{ priya: 'Priya Raman' }}
+        label="Approvers"
+        searchPlaceholder="Search people"
+        filter={false}
+        {searching}
       />
     </State>
     <State label="One option off">
