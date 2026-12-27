@@ -18,8 +18,8 @@ async function sameBrowser(config: FullConfig) {
 		if (recorded === version) continue;
 		throw new Error(
 			recorded
-				? `the baseline was recorded with Chromium ${recorded}, but this is Chromium ${version}. Point PW_CHROMIUM_PATH at ${recorded}, or record main again with look:baseline`
-				: `no ${scheme} baseline is recorded. Record main with look:baseline`
+				? `the baseline was recorded with Chromium ${recorded}, but this is Chromium ${version}. Point PW_CHROMIUM_PATH at ${recorded}, or record the look again with look:accept`
+				: `no ${scheme} baseline is recorded. Record one with look:accept`
 		);
 	}
 }

@@ -4,7 +4,6 @@
 @import '@orchardlabs/ui/theme.css';
 @import '@orchardlabs/ui/components/overlays/overlays.css';
 @import './lib/components/setup/setup-step.css';
-@import './lib/theme/library-tokens.css';
 
 @theme {
 	--color-primary-50: #ffffff;
@@ -26,40 +25,40 @@
 	--sidebar-text: #302627;
 	--sidebar-unread-text: #161314;
 	--sidebar-text-hover-bg: #efdddf;
-	--sidebar-text-active-border: #d53044;
+	--sidebar-text-active-border: var(--accent);
 	--sidebar-text-active-color: #8a2c37;
 	--sidebar-text-active-bg: #efdddf;
 	--sidebar-header-bg: #ffffff;
 	--sidebar-header-text: #302627;
 	--sidebar-team-bar-bg: #ffffff;
-	--online-indicator: #33d6a6;
-	--away-indicator: #ff8c37;
-	--dnd-indicator: #d53044;
+	--online-indicator: var(--status-success-solid);
+	--away-indicator: var(--status-warning-solid);
+	--dnd-indicator: var(--status-error-solid);
 	--mention-bg: #d53044;
 	--mention-color: #ffffff;
-	--center-channel-bg: #ffffff;
-	--center-channel-color: #302627;
+	--center-channel-bg: var(--bg-app);
+	--center-channel-color: var(--text-default);
 	--new-message-separator: #ea485c;
-	--link-color: #8a2c37;
-	--button-bg: #ae2a3a;
-	--button-hover-bg: #8a2c37;
-	--button-color: #ffffff;
-	--error-text-color: #d53044;
+	--link-color: var(--text-link);
+	--button-bg: var(--accent);
+	--button-hover-bg: var(--accent-hover);
+	--button-color: var(--text-on-accent);
+	--error-text-color: var(--status-error);
 	--text-on-danger: #ffffff;
 	--mention-highlight-bg: #efdddf;
 	--mention-highlight-link: #8a2c37;
-	--warning-bg: #fef3c7;
-	--warning-border: #f59e0b;
-	--warning-text: #92400e;
-	--surface-bg: #ffffff;
-	--surface-border: #efdddf;
-	--surface-muted: #80696b;
-	--control-bg: #ffffff;
-	--control-hover-bg: #efdddf;
-	--control-text: #302627;
-	--dropdown-bg: #ffffff;
-	--dropdown-border: #efdddf;
-	--dropdown-hover-bg: #efdddf;
+	--warning-bg: var(--status-warning-bg);
+	--warning-border: var(--status-warning-border);
+	--warning-text: var(--status-warning);
+	--surface-bg: var(--bg-surface);
+	--surface-border: var(--border-default);
+	--surface-muted: var(--text-muted);
+	--control-bg: var(--bg-sunken);
+	--control-hover-bg: var(--bg-hover);
+	--control-text: var(--text-default);
+	--dropdown-bg: var(--bg-overlay);
+	--dropdown-border: var(--border-default);
+	--dropdown-hover-bg: var(--bg-hover);
 	/* Liquid-glass recipe (light). blur + saturate for vibrancy, a translucent
 	   fill, a hairline border, an inset top highlight for edge refraction, and
 	   a soft ambient shadow. */
@@ -69,12 +68,12 @@
 	--glass-shadow:
 		inset 0 1px 0 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.1),
 		0 6px 24px rgba(48, 38, 39, 0.08);
-	--divider-color: #efdddf;
+	--divider-color: var(--border-default);
 	--org-trigger-bg: #ffffff;
 	--org-trigger-hover-bg: #efdddf;
-	--card-bg: #ffffff;
-	--success-text: #065f46;
-	--success-muted: #047857;
+	--card-bg: var(--bg-surface);
+	--success-text: var(--status-success);
+	--success-muted: var(--status-success);
 }
 
 :root.dark {
@@ -83,41 +82,17 @@
 	--sidebar-text: #efdddf;
 	--sidebar-unread-text: #ffffff;
 	--sidebar-text-hover-bg: #161314;
-	--sidebar-text-active-border: #d53044;
 	--sidebar-text-active-color: #ffffff;
 	--sidebar-text-active-bg: #302627;
 	--sidebar-header-bg: #161314;
 	--sidebar-header-text: #efdddf;
 	--sidebar-team-bar-bg: #161314;
-	--online-indicator: #33d6a6;
-	--away-indicator: #f1c40f;
-	--dnd-indicator: #fb5e71;
 	--mention-bg: #d53044;
 	--mention-color: #efdddf;
-	--center-channel-bg: #161314;
-	--center-channel-color: #efdddf;
 	--new-message-separator: #ea485c;
-	--link-color: #fb5e71;
-	--button-bg: #ae2a3a;
-	--button-hover-bg: #8a2c37;
-	--button-color: #efdddf;
-	--error-text-color: #fb5e71;
 	--text-on-danger: #1b0d0f;
 	--mention-highlight-bg: #302627;
 	--mention-highlight-link: #fb5e71;
-	--warning-bg: #451a03;
-	--warning-border: #f59e0b;
-	--warning-text: #fef3c7;
-	--surface-bg: #161314;
-	--surface-border: #302627;
-	--surface-muted: #ba9da0;
-	--control-bg: #161314;
-	--control-hover-bg: #302627;
-	--control-text: #efdddf;
-	--dropdown-bg: #251e1f;
-	--dropdown-border: #302627;
-	--dropdown-hover-bg: #161314;
-	--divider-color: #302627;
 	--org-trigger-bg: #161314;
 	/* Liquid-glass recipe (dark). Darker translucent fill, a faint white top
 	   highlight for refraction, deeper ambient shadow. */
@@ -128,9 +103,6 @@
 		inset 0 1px 0 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.03),
 		0 8px 30px rgba(0, 0, 0, 0.4);
 	--org-trigger-hover-bg: #302627;
-	--card-bg: #251e1f;
-	--success-text: #86efac;
-	--success-muted: #4ade80;
 }
 
 @layer base {
@@ -393,11 +365,6 @@ html {
 /* Open and close are both driven by `overlayMotion`. A keyframe here would have
    no exit at all, because the rule above hides the panel outright the moment it
    closes. */
-
-.ui-modal-footer .button.button {
-	border-radius: 999px;
-	corner-shape: round;
-}
 
 .ui-tabs {
 	display: flex;

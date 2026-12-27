@@ -72,7 +72,8 @@
 		align-items: center;
 		flex-shrink: 0;
 		height: 1.75rem;
-		border-radius: 999px;
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		color: var(--console-dim, var(--text-muted));
 		font-size: var(--text-footnote);
 		font-weight: var(--weight-medium);

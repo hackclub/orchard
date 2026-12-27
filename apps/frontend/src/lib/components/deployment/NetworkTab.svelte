@@ -566,8 +566,4 @@
 		flex-direction: column;
 		gap: 1.25rem;
 	}
-	.network :global(.net-pill) {
-		border-radius: 999px;
-		corner-shape: round;
-	}
 </style>

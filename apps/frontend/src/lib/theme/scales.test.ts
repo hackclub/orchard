@@ -1,14 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contrastOver, hexToOklch } from './color';
-import {
-	FAINT_TARGET,
-	HUE_SCALES,
-	NEUTRAL_SCALES,
-	TEXT_TARGET,
-	generateScales,
-	type ScaleVars
-} from './scales';
+import { HUE_SCALES, NEUTRAL_SCALES, TEXT_TARGET, generateScales, type ScaleVars } from './scales';
 import { composePalette } from './generate';
 import { LEGACY_THEMES } from './legacy';
 import { PALETTE_PRESETS, sanitizeSpec, type Scheme, type ThemeSpec } from './spec';
@@ -30,7 +23,7 @@ function assertScales(vars: ScaleVars, label: string) {
 		}
 		for (const ground of ['app', 'surface', 'raised']) {
 			const faint = ratio(vars, `--${n}-8`, `--${n}-${ground}`);
-			assert.ok(faint >= FAINT_TARGET, `${label}: --${n}-8 on ${ground} is ${faint.toFixed(2)}`);
+			assert.ok(faint >= TEXT_TARGET, `${label}: --${n}-8 on ${ground} is ${faint.toFixed(2)}`);
 		}
 	}
 	for (const h of HUE_SCALES) {
@@ -119,7 +112,7 @@ test('pinned colours paint exactly and derived steps stay readable', () => {
 		assertOrdered(vars, label, theme.mode);
 		for (const ground of ['app', 'surface', 'raised']) {
 			const faint = ratio(vars, '--neutral-8', `--neutral-${ground}`);
-			assert.ok(faint >= FAINT_TARGET, `${label}: --neutral-8 on ${ground} is ${faint.toFixed(2)}`);
+			assert.ok(faint >= TEXT_TARGET, `${label}: --neutral-8 on ${ground} is ${faint.toFixed(2)}`);
 		}
 	}
 });

@@ -268,7 +268,7 @@
 	}
 </script>
 
-<div class="prov orchard-palette">
+<div class="prov">
 	<div class="prov-header">
 		<div class="prov-title-row">
 			<div class="prov-icon" data-status={overallStatus}>

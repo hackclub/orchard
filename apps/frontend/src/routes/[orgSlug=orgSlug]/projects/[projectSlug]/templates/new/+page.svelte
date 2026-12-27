@@ -1054,16 +1054,14 @@ resources:
 	}
 
 	.nt-section {
-		border: 1px solid var(--surface-border);
-		border-radius: var(--radius-lg);
-		padding: 1.5rem;
-		background-color: var(--surface-bg);
+		padding: 1rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1.125rem;
-		box-shadow:
-			0 1px 3px rgb(0 0 0 / 0.03),
-			0 1px 2px rgb(0 0 0 / 0.02);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 	.nt-section-header {
 		display: flex;

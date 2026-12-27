@@ -1317,4 +1317,23 @@
 		gap: var(--space-4);
 		min-width: 0;
 	}
+	@media (max-width: 640px) {
+		.hero {
+			padding: 1rem;
+		}
+		.bar {
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--space-3);
+		}
+		.bar-tools {
+			flex-shrink: 1;
+			min-width: 0;
+			margin-left: 0;
+		}
+		.bar-tools > :global(:first-child) {
+			flex: 1 1 0;
+			min-width: 0;
+		}
+	}
 </style>

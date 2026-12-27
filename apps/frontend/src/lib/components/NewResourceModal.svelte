@@ -182,11 +182,7 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div
-		class="nr-overlay orchard-palette"
-		transition:fade={{ duration: 150 }}
-		onclick={() => (open = false)}
-	>
+	<div class="nr-overlay" transition:fade={{ duration: 150 }} onclick={() => (open = false)}>
 		<div
 			class="nr-modal"
 			transition:scale={{ duration: 200, start: 0.95 }}
@@ -322,15 +318,15 @@
 	}
 
 	.nr-modal {
-		background-color: var(--bg-app);
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-lg);
 		width: 100%;
 		max-width: 38rem;
 		max-height: 80vh;
 		display: flex;
 		flex-direction: column;
-		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-raised);
+		box-shadow: var(--shadow-overlay);
 	}
 
 	.nr-header {

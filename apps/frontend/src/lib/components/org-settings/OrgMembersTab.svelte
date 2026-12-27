@@ -201,7 +201,7 @@
 	];
 
 	const COLUMNS = {
-		member: 'minmax(0, 1fr)',
+		member: 'minmax(12rem, 1fr)',
 		access: '9.5rem',
 		role: '10rem',
 		actions: '11rem'

@@ -1277,8 +1277,8 @@
 				</div>
 			{/if}
 
-			<div class="mtx-brush orchard-palette">
-				<div class="mtx-brush-head library-palette">
+			<div class="mtx-brush">
+				<div class="mtx-brush-head">
 					<span class="mtx-brush-label">
 						{#if brushActive}
 							Showing {fmtFull(viewFrom)} to {fmtFull(viewTo)}
@@ -1291,7 +1291,7 @@
 					{/if}
 				</div>
 				<div
-					class="mtx-brush-track library-palette"
+					class="mtx-brush-track"
 					bind:this={brushEl}
 					role="slider"
 					tabindex="0"
@@ -1675,15 +1675,15 @@
 		width: min(1000px, 100%);
 		max-height: calc(100vh - 48px);
 		overflow: auto;
-		background: var(--surface, white);
-		border-radius: var(--radius-lg);
-		border: 1px solid rgba(120, 120, 128, 0.18);
-		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-		padding: 18px 20px 20px;
+		padding: 1rem;
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 		animation: metrics-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-raised);
+		box-shadow: var(--shadow-overlay);
 	}
 	:global(:root.dark) .metrics-modal {
 		background: #161618;

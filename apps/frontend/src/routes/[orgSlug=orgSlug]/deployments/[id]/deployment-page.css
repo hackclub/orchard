@@ -157,17 +157,6 @@
 	padding: 0.25rem 0;
 }
 
-.dep-header-card {
-	position: relative;
-	padding: 1.5rem 1.5rem 1.25rem;
-	border: 1px solid var(--surface-border);
-	border-radius: var(--radius-lg);
-	background-color: var(--surface-bg);
-	overflow: hidden;
-	box-shadow:
-		0 1px 3px rgb(0 0 0 / 0.03),
-		0 1px 2px rgb(0 0 0 / 0.02);
-}
 /* Compact mode: tighter top/bottom padding, less generous spacing under the title.
 	   Body height is animated by motion; the card pads in sympathy. */
 .dep-header-card--collapsed {
@@ -1456,20 +1445,6 @@ a.dep-meta-lead-link:hover {
 }
 
 /* Domain add form */
-.dom-form {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-3);
-	padding: var(--space-4);
-	margin-bottom: var(--space-4);
-	border-radius: var(--radius-xl);
-	background-color: var(--bg-sunken);
-}
-
-.dom-form .ui-seg {
-	align-self: flex-start;
-}
-
 .dom-generated {
 	display: flex;
 	align-items: center;
@@ -1649,12 +1624,6 @@ a.dep-meta-lead-link:hover {
 	display: flex;
 	justify-content: flex-end;
 	gap: var(--space-2);
-}
-
-.dns-panel {
-	border-radius: var(--radius-lg);
-	background-color: var(--bg-surface);
-	padding: var(--space-3) var(--space-4) var(--space-4);
 }
 
 .dns-panel-title {
@@ -2217,11 +2186,12 @@ a.dep-meta-lead-link:hover {
 	display: flex;
 	align-items: center;
 	gap: 1rem;
-	padding: 1rem 1.25rem;
-	border-radius: var(--radius-lg);
+	padding: 1rem;
 	border: 1.5px solid color-mix(in srgb, var(--error-text-color) 45%, transparent);
 	background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
 	color: var(--error-text-color);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
 }
 
 .sse-reload-icon {
@@ -2342,14 +2312,6 @@ a.dep-meta-lead-link:hover {
 	color: var(--text-default);
 }
 
-.dep-toolbar {
-	background-color: var(--bg-raised);
-	border: none;
-	box-shadow: var(--elev-1);
-	border-radius: var(--radius-xl);
-	padding: var(--space-2);
-	min-width: 0;
-}
 .dep-toolbar-tabs {
 	display: flex;
 	align-items: center;

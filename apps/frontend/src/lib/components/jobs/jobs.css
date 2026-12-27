@@ -58,24 +58,17 @@
 	grid-template-columns: minmax(0, 1fr) auto minmax(9.5rem, auto) auto;
 	align-items: center;
 	gap: 1.5rem;
-	padding: 0.9rem 1.1rem;
-	border-radius: var(--radius-lg);
-	background: var(--surface-bg);
-	border: 1px solid var(--surface-border);
+	padding: 1rem;
 	cursor: pointer;
-	box-shadow:
-		0 1px 2px rgb(0 0 0 / 0.03),
-		0 4px 14px rgb(0 0 0 / 0.04);
-	transition:
-		box-shadow var(--dur-base) cubic-bezier(0.32, 0.72, 0, 1),
-		border-color var(--dur-base) cubic-bezier(0.32, 0.72, 0, 1);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
+	background: var(--bg-surface);
+	box-shadow: var(--shadow-raised);
+	transition: box-shadow var(--dur-fast);
 }
 
 .job-card:hover {
-	box-shadow:
-		0 2px 4px rgb(0 0 0 / 0.04),
-		0 10px 28px rgb(0 0 0 / 0.08);
-	border-color: color-mix(in srgb, var(--surface-muted) 22%, var(--surface-border));
+	box-shadow: var(--shadow-floating);
 }
 
 @media (max-width: 860px) {
@@ -153,7 +146,8 @@
 	line-height: var(--lh-caption);
 	font-weight: 600;
 	padding: 0.25rem 0.5rem;
-	border-radius: var(--radius-pill);
+	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background: color-mix(in srgb, #a855f7 9%, var(--surface-bg));
 	border: 1px solid color-mix(in srgb, #a855f7 22%, var(--surface-border));
 	color: var(--text-default);
@@ -210,16 +204,6 @@
 .job-card-menu-btn:hover {
 	background: var(--control-bg);
 	color: var(--text-default);
-}
-
-.job-form-card {
-	border: 1px solid var(--surface-border);
-	border-radius: var(--radius-lg);
-	background: var(--surface-bg);
-	overflow: hidden;
-	box-shadow:
-		0 1px 2px rgb(0 0 0 / 0.03),
-		0 4px 14px rgb(0 0 0 / 0.04);
 }
 
 .job-form-section {
@@ -411,16 +395,14 @@
 }
 
 .job-step-card {
-	border: 1px solid var(--surface-border);
-	border-radius: var(--radius-lg);
-	background: var(--surface-bg);
 	overflow: hidden;
-	box-shadow:
-		0 1px 2px rgb(0 0 0 / 0.03),
-		0 4px 12px rgb(0 0 0 / 0.04);
 	transition:
 		box-shadow var(--dur-base) cubic-bezier(0.32, 0.72, 0, 1),
 		border-color var(--dur-base) cubic-bezier(0.32, 0.72, 0, 1);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
+	background: var(--bg-surface);
+	box-shadow: var(--shadow-raised);
 }
 
 .job-step-card--open {
@@ -587,16 +569,17 @@
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 0.25rem;
-	padding: 0.9rem 1rem;
-	border-radius: var(--radius-lg);
-	border: 1px dashed var(--surface-border);
-	background: var(--control-bg);
+	padding: 1rem;
 	color: var(--surface-muted);
 	text-align: left;
 	transition:
 		border-color var(--dur-fast) ease,
 		color var(--dur-fast) ease,
 		background-color var(--dur-fast) ease;
+	border: 1px dashed var(--border-strong);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
+	background: var(--bg-sunken);
 }
 
 .job-step-type-tile:hover {
@@ -700,20 +683,18 @@
 	align-items: center;
 	gap: 0.65rem;
 	width: 100%;
-	padding: 0.8rem 1rem;
-	border-radius: var(--radius-lg);
+	padding: 0.75rem 1rem;
 	border-top-left-radius: 0;
-	background: var(--surface-bg);
-	border: 1px solid var(--surface-border);
 	position: relative;
 	text-align: left;
-	box-shadow:
-		0 1px 2px rgb(0 0 0 / 0.03),
-		0 6px 18px rgb(0 0 0 / 0.05);
 	transition:
 		box-shadow var(--dur-base) cubic-bezier(0.32, 0.72, 0, 1),
 		border-color var(--dur-base) cubic-bezier(0.32, 0.72, 0, 1),
 		background-color var(--dur-base) cubic-bezier(0.32, 0.72, 0, 1);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
+	background: var(--bg-surface);
+	box-shadow: var(--shadow-raised);
 }
 
 .job-pipeline-card--clickable {
@@ -792,9 +773,9 @@
 
 .job-logs-shell {
 	padding: 0.25rem;
-	border-radius: var(--radius-lg);
-	background: var(--control-bg);
-	border: 1px solid var(--surface-border);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
+	background: var(--bg-sunken);
 }
 
 .job-logs {

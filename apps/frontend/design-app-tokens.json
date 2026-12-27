@@ -15,8 +15,6 @@
 	"--island-muted": "Secondary text color inside the live island",
 	"--island-rule": "Hairline color inside the live island",
 	"--island-tone": "Status color of the live island",
-	"--library-status-error": "Library error color inside a page that uses the orchard palette",
-	"--library-status-warning": "Library warning color inside a page that uses the orchard palette",
 	"--melt-invoker-width": "Width of the control that opened a popover, set by melt",
 	"--melt-popover-available-height": "Room left for a popover, set by melt",
 	"--progress-h": "Height of the build progress view, set by BuildProgressModal",

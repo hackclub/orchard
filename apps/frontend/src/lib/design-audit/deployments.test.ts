@@ -85,12 +85,11 @@ const KEPT: Record<string, Kept> = {
 	legacyTokens: {
 		'BuildProgressModal.svelte': {
 			count: 4,
-			reason: '--surface-muted has its own value in high contrast that no library token matches'
+			reason: 'old names, most of which app.css now points at library tokens'
 		},
 		'deployments/[id]/deployment-page.css': {
-			count: 107,
-			reason:
-				'surface, control, accent, presence, warning and error tokens that each differ from every library token in at least one theme'
+			count: 105,
+			reason: 'old names, most of which app.css now points at library tokens'
 		}
 	},
 	legacyClasses: {},

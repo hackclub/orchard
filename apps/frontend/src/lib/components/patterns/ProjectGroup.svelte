@@ -492,4 +492,24 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
+	@media (max-width: 640px) {
+		.project:not(.project--compact) {
+			--head-h: 6.75rem;
+		}
+		.project:not(.project--compact) .head {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-rows: minmax(0, 1fr) auto;
+			row-gap: 0;
+			padding-bottom: 1rem;
+		}
+		.project:not(.project--compact) .actions {
+			grid-area: 1 / 2;
+		}
+		.project:not(.project--compact) .summary {
+			grid-area: 2 / 1;
+			width: auto;
+			padding-left: 2.5rem;
+		}
+	}
 </style>

@@ -17,6 +17,7 @@ import { effectiveAnimationLevel } from '$lib/stores/preferences';
 import {
 	EASE,
 	FADE,
+	REDUCED,
 	SPRINGS,
 	exitSpec,
 	physics,
@@ -40,17 +41,7 @@ type Options = Record<string, unknown>;
 const ECHO_DECAY = { type: 'spring', bounce: 0.2, duration: 0.8 };
 const ECHO_DECAY_REDUCED = { duration: 0.4, ease: 'linear' };
 
-/**
- * `reduced` is a cross-fade, not a fast-forward.
- *
- * Compressing the same choreography into a fraction of the time makes it worse
- * for the people who asked for less motion: a 500px panel closing in 120ms is a
- * snap, which is exactly the kind of abrupt change Reduce Motion exists to
- * avoid. So the tier keeps a calm, unhurried duration and drops the motion
- * instead: transforms are stripped by `adapt`, and opacity carries the change
- * on a gentle symmetric curve. Slower than `full`'s spring arrival, deliberately.
- */
-const REDUCED_DURATION = 0.26;
+const REDUCED_DURATION = REDUCED.spring / 1000;
 const REDUCED_EASE = [0.33, 0, 0.2, 1];
 
 /** The demo staggers at 25ms. Anything slower reads as a wave, not a group. */

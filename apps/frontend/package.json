@@ -20,7 +20,7 @@
 		"test": "tsx --test 'src/**/*.test.ts' 'scripts/*.test.mjs' '../../packages/health/test/*.test.ts'",
 		"test:e2e": "playwright test",
 		"test:look": "playwright test -c tests/look/playwright.config.ts",
-		"look:baseline": "node tests/look/baseline.mjs"
+		"look:accept": "node tests/look/accept.mjs"
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.63.0",

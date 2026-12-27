@@ -169,7 +169,6 @@
 										variant="secondary"
 										size="sm"
 										icon={Shield}
-										class="net-pill"
 										onclick={() => onProtection(ingress)}>Add protection</Button
 									>
 								{:else}

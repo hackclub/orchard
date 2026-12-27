@@ -4,17 +4,6 @@
 	padding: 2rem 1.5rem 4rem;
 }
 
-.job-page .job-panel.job-panel {
-	padding: 1.25rem;
-	border: 1px solid var(--surface-border);
-	border-radius: var(--radius-xl);
-	corner-shape: round;
-	box-shadow:
-		0 1px 3px rgb(0 0 0 / 0.04),
-		0 1px 2px rgb(0 0 0 / 0.02);
-	color: var(--text-default);
-}
-
 .job-page-header {
 	display: flex;
 	align-items: flex-end;
@@ -167,26 +156,6 @@
 	display: flex;
 	flex-direction: column;
 	gap: 1.25rem;
-}
-
-.job-danger-zone {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1.5rem;
-	flex-wrap: wrap;
-	padding: 1.25rem 1.5rem;
-	border-radius: var(--radius-lg);
-	border: 1px solid color-mix(in srgb, var(--error-text-color) 22%, var(--surface-border));
-	background: color-mix(in srgb, var(--error-text-color) 3%, var(--surface-bg));
-}
-
-.job-danger-zone-name {
-	font-size: var(--text-callout);
-	line-height: var(--lh-callout);
-	font-weight: 600;
-	color: var(--text-default);
-	letter-spacing: -0.01em;
 }
 
 .job-run-header {

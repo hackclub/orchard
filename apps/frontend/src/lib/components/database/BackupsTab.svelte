@@ -1277,4 +1277,18 @@
 		flex-direction: column;
 		gap: 0.375rem;
 	}
+	@media (max-width: 640px) {
+		.summary {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.schedule {
+			flex-direction: column;
+			align-items: flex-end;
+		}
+		.picker,
+		.cron {
+			width: 10rem;
+		}
+	}
 </style>
