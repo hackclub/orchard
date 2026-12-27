@@ -1,10 +1,10 @@
 <script lang="ts">
   import {
     Checkbox,
+    Dropdown,
     Field,
     Input,
     SegmentedControl,
-    Select,
     SelectTrigger,
     Switch
   } from '@orchardlabs/ui';
@@ -19,6 +19,12 @@
   const portInvalid = $derived(!/^\d+$/.test(port));
 
   let unit = $state('limit');
+
+  let region = $state('hel');
+  const regions = [
+    { value: 'hel', label: 'Helsinki' },
+    { value: 'fra', label: 'Frankfurt' }
+  ];
 
   const props = [
     { name: 'children', type: 'Snippet', description: 'Required. The control.' },
@@ -109,10 +115,7 @@
     </State>
     <State label="Row, split">
       <Field layout="row" split label="Region" hint="Where the app runs" class="w-full">
-        <Select value="hel">
-          <option value="hel">Helsinki</option>
-          <option value="fra">Frankfurt</option>
-        </Select>
+        <Dropdown bind:value={region} options={regions} ariaLabel="Region" />
       </Field>
     </State>
     <State label="Two controls">
