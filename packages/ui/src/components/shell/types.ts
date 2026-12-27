@@ -33,6 +33,7 @@ export interface AuraProps {
 }
 
 export interface AuthShellProps {
+  title?: string;
   bloom?: boolean;
   landed?: boolean;
   seed?: number;

@@ -11,6 +11,7 @@
     seed = 23,
     brand = null,
     ground = null,
+    title = undefined,
     headline = undefined,
     wordmark = undefined,
     tagline = null,
@@ -95,7 +96,10 @@
       {@attach enter({ index: headline ? 2 : 0, y: 10 })}
     >
       <div class="morph" {@attach (el) => morphHeight(el, () => (compact ? 'morph' : 'glide'))}>
-        <div class="body">{@render children()}</div>
+        <div class="body">
+          {#if title}<h1 class="title">{title}</h1>{/if}
+          {@render children()}
+        </div>
       </div>
     </div>
     {#if footer}
@@ -182,6 +186,14 @@
     flex-direction: column;
     gap: 1rem;
     max-width: 26rem;
+  }
+  .title {
+    margin-bottom: 1.5rem;
+    font-size: var(--text-title-2);
+    line-height: var(--lh-title-2);
+    font-weight: var(--weight-semibold);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
   .headline {
     --rond: var(--rond-hero);

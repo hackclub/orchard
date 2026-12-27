@@ -5,6 +5,7 @@
 
   const props = [
     { name: 'children', type: 'Snippet', description: 'What goes on the card.' },
+    { name: 'title', type: 'string', description: 'Heading on the card.' },
     {
       name: 'headline',
       type: 'Snippet',
@@ -40,7 +41,6 @@
 
 {#snippet form()}
   <div class="grid gap-5">
-    <p class="text-title-3">Sign in</p>
     <Field label="Email"><Input type="email" placeholder="you@example.com" /></Field>
     <Button variant="primary">Continue</Button>
   </div>
@@ -55,7 +55,7 @@
   <StateGrid columns={1}>
     <State label="With a headline" align="fill">
       <Stage
-        ><AuthShell
+        ><AuthShell title="Sign in"
           >{#snippet wordmark()}<Monogram name="North Pier" />North Pier{/snippet}{#snippet headline()}sign
             in to <em>North Pier</em
             >.{/snippet}{#snippet footer()}{@render links()}{/snippet}{@render form()}</AuthShell
@@ -64,13 +64,18 @@
     </State>
     <State label="Card alone" align="fill">
       <Stage
-        ><AuthShell>{#snippet footer()}{@render links()}{/snippet}{@render form()}</AuthShell
+        ><AuthShell title="Sign in"
+          >{#snippet footer()}{@render links()}{/snippet}{@render form()}</AuthShell
         ></Stage
       >
     </State>
     <State label="Brand colour, tagline and flowers" align="fill">
       <Stage
-        ><AuthShell brand="oklch(0.45 0.13 250)" tagline="Tickets and tide times" bloom
+        ><AuthShell
+          title="Sign in"
+          brand="oklch(0.45 0.13 250)"
+          tagline="Tickets and tide times"
+          bloom
           >{#snippet wordmark()}<Monogram name="Harbour" />Harbour Trust{/snippet}{#snippet headline()}sign
             in to <em>Harbour Trust</em>.{/snippet}{@render form()}</AuthShell
         ></Stage
@@ -79,7 +84,7 @@
     <State label="Signed in" align="fill">
       <div class="grid gap-3">
         <Stage
-          ><AuthShell {landed} bloom={landed}
+          ><AuthShell title={landed ? undefined : 'Sign in'} {landed} bloom={landed}
             >{#if landed}<p class="text-center text-headline">
                 Welcome back, Marlowe
               </p>{:else}{@render form()}{/if}</AuthShell
