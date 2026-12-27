@@ -102,7 +102,9 @@ export interface SelectProps extends ControlBase {
   size?: 'sm' | 'md';
   label?: string;
   disabled?: boolean;
-  children: Snippet;
+  options?: DropdownOption[];
+  placeholder?: string;
+  children?: Snippet;
 }
 
 export interface CheckboxProps {

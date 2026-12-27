@@ -40,6 +40,7 @@
   let creating = $state(false);
   let name = $state('');
   let branch = $state('main');
+  const branches = ['main', 'staging'].map((name) => ({ value: name, label: name }));
   let tried = $state(false);
 
   let apps = $state<App[]>([
@@ -361,10 +362,7 @@
       />
     </Field>
     <Field label="Branch" hint="Every push to it deploys">
-      <Select bind:value={branch}>
-        <option value="main">main</option>
-        <option value="staging">staging</option>
-      </Select>
+      <Select bind:value={branch} options={branches} />
     </Field>
   </form>
   {#snippet footer()}

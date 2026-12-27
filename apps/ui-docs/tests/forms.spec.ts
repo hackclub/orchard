@@ -89,11 +89,16 @@ test('Radio is one tab stop and moves with the arrows', async ({ warmPage: page 
 
 test('Select changes with the keyboard', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/select');
-  const select = state(page, 'Default').getByRole('combobox');
-  await expect(select).toHaveValue('hel');
+  const select = state(page, 'Default').getByRole('button');
+  await expect(select).toHaveAccessibleName('Region: Helsinki');
   await select.focus();
-  await page.keyboard.type('Fra');
-  await expect(select).toHaveValue('fra');
+  await page.keyboard.press('ArrowDown');
+  const list = page.getByRole('listbox', { name: 'Region' });
+  await expect(list).toBeFocused();
+  await page.keyboard.press('f');
+  await page.keyboard.press('Enter');
+  await expect(list).toBeHidden();
+  await expect(select).toHaveAccessibleName('Region: Frankfurt');
 });
 
 test('SelectTrigger clears its value', async ({ warmPage: page }) => {

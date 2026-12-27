@@ -1,14 +1,7 @@
 <script lang="ts">
-  import {
-    Checkbox,
-    Dropdown,
-    Field,
-    Input,
-    SegmentedControl,
-    SelectTrigger,
-    Switch
-  } from '@orchardlabs/ui';
+  import { Checkbox, Dropdown, Field, Input, SegmentedControl, Switch } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
+  import Picker from '../Picker.svelte';
 
   let name = $state('Storefront');
   const error = $derived(
@@ -25,6 +18,15 @@
     { value: 'hel', label: 'Helsinki' },
     { value: 'fra', label: 'Frankfurt' }
   ];
+
+  const providers = [
+    { value: 'github', label: 'GitHub' },
+    { value: 'gitlab', label: 'GitLab' }
+  ];
+  const repositories = ['storefront', 'invoices', 'menu-planner'].map((name) => ({
+    value: name,
+    label: name
+  }));
 
   const props = [
     { name: 'children', type: 'Snippet', description: 'Required. The control.' },
@@ -127,8 +129,20 @@
         class="w-full"
       >
         <div class="flex min-w-0 gap-2">
-          <div class="shrink-0"><SelectTrigger value="GitHub" aria-label="Git provider" /></div>
-          <SelectTrigger placeholder="Choose a repository" block />
+          <div class="shrink-0">
+            <Picker
+              name="Git provider"
+              options={providers}
+              value="github"
+              aria-label="Git provider"
+            />
+          </div>
+          <Picker
+            name="Repository"
+            options={repositories}
+            placeholder="Choose a repository"
+            block
+          />
         </div>
       </Field>
     </State>

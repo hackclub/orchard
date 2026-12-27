@@ -117,6 +117,15 @@ describe('Input, Textarea and Select', () => {
     );
     expect(attr(select, 'aria-label')).toBe('Region');
     expect(select).toContain('select--sm');
+
+    const listed = html(Select, {
+      label: 'Region',
+      value: 'fra',
+      options: [{ value: 'fra', label: 'Frankfurt' }]
+    });
+    expect(listed).not.toContain('<select');
+    expect(attr(tag(listed, 'button'), 'aria-label')).toBe('Region: Frankfurt');
+    expect(attr(tag(listed, 'button'), 'aria-haspopup')).toBe('listbox');
   });
 
   it('SelectTrigger shows its value or placeholder', () => {
