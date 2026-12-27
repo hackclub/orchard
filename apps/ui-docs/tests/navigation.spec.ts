@@ -163,9 +163,11 @@ test.describe('table', () => {
   test('a cut off value can be read with the keyboard', bothWidths, async ({ warmPage: page }) => {
     await open(page, 'table');
     const table = page.getByTestId('sorted');
+    const name = table.getByText(/^background-image/);
+    await expect(name).toHaveAttribute('tabindex', '0');
     await table.getByRole('columnheader', { name: 'Memory (MB)' }).getByRole('button').focus();
     await page.keyboard.press('Tab');
-    await expect(table.getByText(/^background-image/)).toBeFocused();
+    await expect(name).toBeFocused();
     await expect(page.getByRole('tooltip')).toHaveText(
       'background-image-processing-worker-high-priority'
     );
