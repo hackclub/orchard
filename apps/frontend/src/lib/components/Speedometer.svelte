@@ -65,10 +65,7 @@
 	const overLimit = $derived(!isUnlimited && max !== null && value > max);
 </script>
 
-<div
-	class="speedo orchard-palette orchard-status"
-	style="--fill-color: {fillColor}; --max-w: {dims.w}px;"
->
+<div class="speedo orchard-palette" style="--fill-color: {fillColor}; --max-w: {dims.w}px;">
 	<svg viewBox="0 0 {dims.w} {dims.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 		<path
 			d={bgArc}

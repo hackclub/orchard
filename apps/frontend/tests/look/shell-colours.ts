@@ -15,7 +15,7 @@ type Place = {
 
 const SRC = join(import.meta.dirname, '../../src');
 const HOME = 'routes/+page.svelte';
-export const PALETTES = ['orchard-palette', 'orchard-status', 'library-palette'];
+export const PALETTES = ['orchard-palette', 'library-palette'];
 const RECORD_TO = process.env.LOOK_RECORD_SHELL;
 export const VAR = /var\(\s*(--[\w-]+)\s*(?:,((?:[^()]|\((?:[^()]|\([^()]*\))*\))*))?\)/g;
 

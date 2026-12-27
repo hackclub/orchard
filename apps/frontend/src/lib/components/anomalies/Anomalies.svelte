@@ -78,7 +78,7 @@
 
 <style>
 	.anom {
-		--anom-tone: var(--status-warning);
+		--anom-tone: var(--library-status-warning);
 		border-radius: var(--radius-xl);
 		border: 1px solid color-mix(in srgb, var(--anom-tone) 28%, var(--border-default));
 		background: color-mix(in srgb, var(--anom-tone) 6%, var(--bg-raised));
@@ -87,7 +87,7 @@
 	}
 	.anom--error,
 	.anom--critical {
-		--anom-tone: var(--status-error);
+		--anom-tone: var(--library-status-error);
 	}
 	.anom-list {
 		list-style: none;
@@ -95,7 +95,7 @@
 		padding: 0;
 	}
 	.anom-row {
-		--row-tone: var(--status-warning);
+		--row-tone: var(--library-status-warning);
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
@@ -103,7 +103,7 @@
 	}
 	.anom-row--error,
 	.anom-row--critical {
-		--row-tone: var(--status-error);
+		--row-tone: var(--library-status-error);
 	}
 	.anom-row + .anom-row {
 		border-top: 1px solid color-mix(in srgb, var(--anom-tone) 14%, var(--border-default));

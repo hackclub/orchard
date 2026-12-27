@@ -351,7 +351,6 @@ test('nothing but the theme and the shared palettes sets a swapped library token
 			`html${mode}`
 		]),
 		'.orchard-palette',
-		'.orchard-status',
 		'.library-palette',
 		'.setup-step',
 		'[data-scheme]'

@@ -16,19 +16,16 @@
 .orchard-palette {
 	--bg-app: var(--center-channel-bg);
 	--bg-raised: var(--surface-bg);
+	--bg-sunken: var(--control-bg);
 	--border-default: var(--surface-border);
 	--color-primary-500: var(--sidebar-text-active-border);
 	--color-primary-600: var(--button-bg);
-	--text-default: var(--center-channel-color);
-	--text-muted: var(--surface-muted);
-}
-
-.orchard-status {
-	--bg-sunken: var(--control-bg);
 	--status-error: var(--error-text-color);
 	--status-success: var(--success-text);
-	--status-warning: var(--warning-text);
 	--status-warning-bg: var(--warning-bg);
+	--status-warning: var(--warning-text);
+	--text-default: var(--center-channel-color);
+	--text-muted: var(--surface-muted);
 }
 
 .library-palette {
