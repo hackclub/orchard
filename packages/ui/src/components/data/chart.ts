@@ -1,0 +1,214 @@
+import type { ChartPoint, ChartSeries, ChartTone } from './types';
+
+export type Spot = [number, number];
+
+const TONES: Record<ChartTone, string> = {
+  neutral: 'var(--neutral-9)',
+  accent: 'var(--accent-7)',
+  warning: 'var(--amber-7)',
+  error: 'var(--red-7)',
+  faint: 'var(--neutral-6)'
+};
+
+export const SERIES_COLORS = ['var(--blue-7)', 'var(--neutral-10)', 'var(--hue-pink)'] as const;
+
+export function seriesColor(series: ChartSeries, index = 0): string {
+  if (series.color) return series.color;
+  return series.tone ? TONES[series.tone] : SERIES_COLORS[index % SERIES_COLORS.length];
+}
+
+export function seriesDashed(series: ChartSeries, index = 0): boolean {
+  if (series.dashed !== undefined || series.color || series.tone) return !!series.dashed;
+  return Math.floor(index / SERIES_COLORS.length) % 2 === 1;
+}
+
+export function nearestPoint(points: readonly ChartPoint[], t: number): ChartPoint | null {
+  if (!points.length) return null;
+  let low = 0;
+  let high = points.length - 1;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (points[middle].x < t) low = middle + 1;
+    else high = middle;
+  }
+  const a = points[Math.max(0, low - 1)];
+  const b = points[low];
+  return Math.abs(a.x - t) <= Math.abs(b.x - t) ? a : b;
+}
+
+export function valueAt(
+  points: readonly ChartPoint[],
+  t: number,
+  tolerance: number
+): number | null {
+  const point = nearestPoint(points, t);
+  return point && Math.abs(point.x - t) <= tolerance ? point.y : null;
+}
+
+export function seriesStats(points: readonly ChartPoint[]) {
+  const values = points.flatMap((point) => (point.y === null ? [] : [point.y]));
+  if (!values.length) return null;
+  const sum = values.reduce((a, b) => a + b, 0);
+  return {
+    sum,
+    avg: sum / values.length,
+    min: values.reduce((a, b) => Math.min(a, b)),
+    max: values.reduce((a, b) => Math.max(a, b)),
+    last: points[points.length - 1].y
+  };
+}
+
+export function chartTime(t: number, span: number, seconds = false): string {
+  const date = new Date(t);
+  const time = date.toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: seconds ? '2-digit' : undefined,
+    hourCycle: 'h23'
+  });
+  if (span <= 86_400_000) return time;
+  return `${date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} ${time}`;
+}
+
+export function stepOf(series: readonly ChartSeries[], span: number, sparse: boolean): number {
+  const points = series.find((item) => item.points.length > 1)?.points;
+  if (sparse || !points) return span / (sparse ? 40 : 60);
+  const gaps = points.slice(1).map((point, i) => point.x - points[i].x);
+  return gaps.sort((a, b) => a - b)[gaps.length >> 1] || span / 60;
+}
+
+function niceStep(raw: number) {
+  const size = 10 ** Math.floor(Math.log10(raw));
+  const unit = raw / size;
+  return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 2.5 ? 2.5 : unit <= 5 ? 5 : 10) * size;
+}
+
+export function valueScale(
+  peak: number,
+  limits: number[],
+  integer: boolean,
+  format: (value: number) => string
+) {
+  const next = limits.filter((limit) => limit > peak).sort((a, b) => a - b)[0];
+  const top = next !== undefined && peak >= next * 0.4 ? next * 1.08 : peak;
+  const raw = niceStep(top > 0 ? (top * 1.08) / 3 : 1 / 3);
+  const unit = integer ? Math.max(1, Math.ceil(raw)) : raw;
+  const max = Math.max(unit, Math.ceil((top * 1.04) / unit) * unit);
+  const ticks: { value: number; text: string }[] = [];
+  for (let value = 0; value <= max + unit / 2; value += unit) {
+    const text = format(value);
+    if (text !== ticks[ticks.length - 1]?.text) ticks.push({ value, text });
+  }
+  return { max, ticks };
+}
+
+const TIME_STEPS = [
+  15_000, 30_000, 60_000, 120_000, 300_000, 600_000, 900_000, 1_200_000, 1_800_000, 3_600_000,
+  7_200_000, 10_800_000, 21_600_000, 43_200_000, 86_400_000, 172_800_000, 604_800_000
+];
+
+export function timeTicks(from: number, to: number, width: number) {
+  const span = to - from;
+  const target = Math.max(2, Math.floor(width / 72));
+  const every =
+    TIME_STEPS.find((step) => span / step <= target) ?? TIME_STEPS[TIME_STEPS.length - 1];
+  const offset = -new Date(from).getTimezoneOffset() * 60_000;
+  const ticks: { t: number; x: number; text: string }[] = [];
+  for (let t = Math.ceil((from + offset) / every) * every - offset; t <= to; t += every) {
+    const x = ((t - from) / span) * width;
+    if (x < 18 || x > width - 18) continue;
+    const date = new Date(t);
+    const midnight = date.getHours() === 0 && date.getMinutes() === 0;
+    const text =
+      every >= 86_400_000 || (span > 86_400_000 && midnight)
+        ? date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })
+        : date.toLocaleTimeString(undefined, {
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+          });
+    ticks.push({ t, x, text });
+  }
+  return ticks;
+}
+
+export function runsOf<T extends { x: number; y: number | null }>(
+  points: readonly T[],
+  widest: number
+): T[][] {
+  const runs: T[][] = [];
+  let run: T[] = [];
+  for (const point of points) {
+    if (point.y === null || (run.length && point.x - run[run.length - 1].x > widest)) {
+      if (run.length) runs.push(run);
+      run = [];
+    }
+    if (point.y !== null) run.push(point);
+  }
+  if (run.length) runs.push(run);
+  return runs;
+}
+
+export function emptySpans(covered: Spot[], from: number, to: number, least: number): Spot[] {
+  const out: Spot[] = [];
+  let at = from;
+  for (const [start, end] of [...covered].sort((a, b) => a[0] - b[0])) {
+    if (start - at > least) out.push([at, start]);
+    at = Math.max(at, end);
+  }
+  if (to - at > least) out.push([at, to]);
+  return out;
+}
+
+export function curve(points: Spot[]): string {
+  const n = points.length;
+  if (n === 0) return '';
+  if (n === 1) return `M${points[0][0]},${points[0][1]}`;
+  const dx: number[] = [];
+  const slope: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = points[i + 1][0] - points[i][0];
+    slope[i] = dx[i] ? (points[i + 1][1] - points[i][1]) / dx[i] : 0;
+  }
+  const tangent = points.map((_, i) => {
+    if (i === 0) return slope[0];
+    if (i === n - 1) return slope[n - 2];
+    if (slope[i - 1] * slope[i] <= 0) return 0;
+    return (
+      (3 * (dx[i - 1] + dx[i])) /
+      ((2 * dx[i] + dx[i - 1]) / slope[i - 1] + (dx[i] + 2 * dx[i - 1]) / slope[i])
+    );
+  });
+  let d = `M${points[0][0]},${points[0][1]}`;
+  for (let i = 0; i < n - 1; i++) {
+    const third = dx[i] / 3;
+    const [x0, y0] = points[i];
+    const [x1, y1] = points[i + 1];
+    d += `C${x0 + third},${y0 + tangent[i] * third} ${x1 - third},${y1 - tangent[i + 1] * third} ${x1},${y1}`;
+  }
+  return d;
+}
+
+export function areaBetween(top: Spot[], base: Spot[]): string {
+  return top.length > 1 ? `${curve(top)}L${curve([...base].reverse()).slice(1)}Z` : '';
+}
+
+export function peaksOf(points: Spot[], values: number[], count: number, apart: number): number[] {
+  if (!count || values.length < 5) return [];
+  const typical = [...values].sort((a, b) => a - b)[values.length >> 1];
+  const picked: number[] = [];
+  const tops = values
+    .map((value, i) => ({ value, i }))
+    .filter(
+      ({ value, i }) =>
+        value > typical * 1.4 &&
+        (i === 0 || value >= values[i - 1]) &&
+        (i === values.length - 1 || value >= values[i + 1])
+    )
+    .sort((a, b) => b.value - a.value);
+  for (const { i } of tops) {
+    if (picked.length >= count) break;
+    if (picked.every((other) => Math.abs(points[other][0] - points[i][0]) >= apart)) picked.push(i);
+  }
+  return picked;
+}

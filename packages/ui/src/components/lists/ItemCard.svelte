@@ -46,8 +46,8 @@
   <div class="top">
     <ItemTile {icon} {image} size="lg" />
     <div class="text">
-      <span class="name" title={name}>{name}</span>
-      {#if detail}<span class="detail" title={detail}>{detail}</span>{/if}
+      <span class="name" data-allow-clip title={name}>{name}</span>
+      {#if detail}<span class="detail" data-allow-clip title={detail}>{detail}</span>{/if}
     </div>
   </div>
   <HoverActions {actions} {menu} label="Actions for {name}" />

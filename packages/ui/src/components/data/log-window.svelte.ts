@@ -1,0 +1,205 @@
+import { untrack } from 'svelte';
+import { stripAnsi } from './log';
+import type { LogLine } from './types';
+
+const OVERSCAN = 12;
+const NEAR_END = 24;
+
+export class LogWindow {
+  scroller = $state<HTMLElement>();
+  body = $state<HTMLElement>();
+  viewport = $state(0);
+  top = $state(0);
+  head = $state(0);
+  rowHeight = $state(18);
+  charWidth = $state(7.2);
+  textLeft = $state(0);
+
+  #lines: () => readonly LogLine[];
+  #wrap: () => boolean;
+  #following: { get: () => boolean; set: (on: boolean) => void };
+  #columns = $state(0);
+  #version = $state(0);
+  #measured = new Map<LogLine['id'], number>();
+  #anchor: { id: LogLine['id']; delta: number } | null = null;
+  #last = 0;
+  #height = 0;
+
+  constructor(options: {
+    lines: () => readonly LogLine[];
+    wrap: () => boolean;
+    following: { get: () => boolean; set: (on: boolean) => void };
+  }) {
+    this.#lines = options.lines;
+    this.#wrap = options.wrap;
+    this.#following = options.following;
+
+    $effect(() => {
+      void this.#wrap();
+      this.#measured.clear();
+      untrack(() => this.#version++);
+    });
+
+    $effect(() => {
+      if (this.body) this.body.style.height = `${this.total}px`;
+      void this.offsets;
+      void this.head;
+      void this.viewport;
+      void this.#following.get();
+      untrack(() => this.#restore());
+    });
+  }
+
+  offsets = $derived.by(() => {
+    void this.#version;
+    const lines = this.#lines();
+    const out = new Float64Array(lines.length + 1);
+    for (let i = 0; i < lines.length; i++)
+      out[i + 1] = out[i] + (this.#measured.get(lines[i].id) ?? this.#estimate(lines[i].text));
+    return out;
+  });
+
+  positions = $derived.by(() => new Map(this.#lines().map((line, i) => [line.id, i])));
+  total = $derived(this.offsets[this.offsets.length - 1]);
+  start = $derived(Math.max(0, this.indexAt(this.top - this.head) - OVERSCAN));
+  end = $derived(
+    Math.min(
+      this.offsets.length - 1,
+      this.indexAt(this.top - this.head + this.viewport) + OVERSCAN + 1
+    )
+  );
+  before = $derived(this.offsets[this.start]);
+
+  #estimate(text: string) {
+    let rows = 0;
+    for (const part of stripAnsi(text).split('\n'))
+      rows += this.#wrap() && this.#columns ? Math.ceil(part.length / this.#columns) || 1 : 1;
+    return rows * this.rowHeight;
+  }
+
+  indexAt(y: number) {
+    let low = 0;
+    let high = Math.max(0, this.offsets.length - 2);
+    while (low < high) {
+      const middle = (low + high + 1) >>> 1;
+      if (this.offsets[middle] <= y) low = middle;
+      else high = middle - 1;
+    }
+    return low;
+  }
+
+  lineAt(clientY: number) {
+    if (!this.scroller) return 0;
+    return this.indexAt(clientY - this.scroller.getBoundingClientRect().top + this.top - this.head);
+  }
+
+  onscroll = () => {
+    const el = this.scroller;
+    if (!el) return;
+    const top = el.scrollTop;
+    const left = el.scrollHeight - top - el.clientHeight;
+    if (left <= 1 || (left <= NEAR_END && top >= this.#last)) this.#following.set(true);
+    else if (top < this.#last - 1 && el.scrollHeight === this.#height) this.#following.set(false);
+    this.#last = top;
+    this.#height = el.scrollHeight;
+    this.top = top;
+    this.#remember();
+  };
+
+  onwheel = (event: WheelEvent) => {
+    if (event.deltaY < 0 && this.top > 0) this.#following.set(false);
+  };
+
+  #remember() {
+    const index = this.indexAt(this.top - this.head);
+    const line = this.#lines()[index];
+    this.#anchor = line ? { id: line.id, delta: this.top - this.head - this.offsets[index] } : null;
+  }
+
+  #move(top: number) {
+    const el = this.scroller;
+    if (!el) return;
+    if (Math.abs(el.scrollTop - top) >= 0.5) el.scrollTop = top;
+    this.#last = el.scrollTop;
+    this.#height = el.scrollHeight;
+    this.top = el.scrollTop;
+  }
+
+  #restore() {
+    const el = this.scroller;
+    if (!el) return;
+    if (this.#following.get()) return this.#move(el.scrollHeight - el.clientHeight);
+    const index = this.#anchor && this.positions.get(this.#anchor.id);
+    if (index == null) return;
+    this.#move(this.head + this.offsets[index] + this.#anchor!.delta);
+  }
+
+  reveal(index: number, block: 'center' | 'nearest' = 'center') {
+    const el = this.scroller;
+    if (!el) return;
+    const from = this.head + this.offsets[index];
+    const height = this.offsets[index + 1] - this.offsets[index];
+    let top = from - (el.clientHeight - height) / 2;
+    if (block === 'nearest') {
+      if (from < this.top) top = from;
+      else if (from + height > this.top + el.clientHeight) top = from + height - el.clientHeight;
+      else return;
+    }
+    this.#following.set(false);
+    this.#move(top);
+    this.#remember();
+  }
+
+  measure(rows: HTMLElement) {
+    const text = rows.querySelector<HTMLElement>('[data-text]');
+    if (text) {
+      this.textLeft = text.offsetLeft;
+      const columns = Math.floor(text.clientWidth / this.charWidth);
+      if (this.#wrap() && columns !== this.#columns) {
+        this.#columns = columns;
+        this.#measured.clear();
+      }
+    }
+    const lines = this.#lines();
+    let changed = false;
+    for (const row of rows.children) {
+      const index = Number((row as HTMLElement).dataset.index);
+      const line = lines[index];
+      if (!line) continue;
+      const height = row.getBoundingClientRect().height;
+      if (!height || Math.abs(height - (this.offsets[index + 1] - this.offsets[index])) < 0.1)
+        continue;
+      this.#measured.set(line.id, height);
+      changed = true;
+    }
+    if (changed) this.#version++;
+  }
+
+  watch = (rows: HTMLElement) => {
+    const observer = new ResizeObserver(() => {
+      this.measure(rows);
+      this.#restore();
+    });
+    observer.observe(rows);
+    observer.observe(rows.parentElement!);
+    $effect(() => {
+      void this.start;
+      void this.end;
+      void this.#lines();
+      untrack(() => this.measure(rows));
+    });
+    return () => observer.disconnect();
+  };
+
+  probe = (el: HTMLElement) => {
+    const read = () => {
+      const box = el.getBoundingClientRect();
+      if (!box.width) return;
+      this.charWidth = box.width / 10;
+      this.rowHeight = box.height;
+    };
+    const observer = new ResizeObserver(read);
+    observer.observe(el);
+    return () => observer.disconnect();
+  };
+}

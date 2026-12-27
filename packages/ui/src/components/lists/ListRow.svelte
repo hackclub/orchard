@@ -54,13 +54,13 @@
   {#if leading}<div class="leading">{@render leading()}</div>{/if}
   <div class="text">
     <div class="title-line">
-      <span class="title" {title}>{title}</span>
+      <span class="title" data-allow-clip {title}>{title}</span>
       {#if titleSuffix}{@render titleSuffix()}{/if}
     </div>
     {#if subtitle}
       <div class="subtitle">
         {#if typeof subtitle === 'string'}
-          <span class="subtitle-text" title={subtitle}>{subtitle}</span>
+          <span class="subtitle-text" data-allow-clip title={subtitle}>{subtitle}</span>
         {:else}
           {@render subtitle()}
         {/if}

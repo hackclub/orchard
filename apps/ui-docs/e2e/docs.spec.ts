@@ -9,7 +9,7 @@ const installTab = (page: Page) => page.getByRole('tab', { name: 'Install', exac
 test.describe('home', () => {
   test('shows variations of every component', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, '/components?view=all');
-    const parts = page.locator('main article');
+    const parts = page.locator('main article.part');
     const hrefs = await parts
       .locator('h3 a')
       .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
