@@ -1,3 +1,4 @@
+import { materialVars } from '@orchardlabs/ui/tokens/materials';
 import { generateScales } from '$lib/theme/scales';
 import { writable, derived, get, type Readable } from 'svelte/store';
 import { browser } from '$app/environment';
@@ -292,7 +293,8 @@ function themeVars(state: ThemeState, scheme: Scheme): [string, string][] {
 	const palette = composeColors(state.spec, scheme, state.overrides);
 	const chrome = generateChrome(state.spec, scheme);
 	const vars: [string, string][] = VAR_MAP.map(([name, key]) => [name, palette.colors[key]]);
-	vars.push(...Object.entries(generateScales(state.spec, scheme, palette)));
+	const scales = generateScales(state.spec, scheme, palette);
+	vars.push(...Object.entries(scales), ...Object.entries(materialVars(scales, scheme)));
 	vars.push(
 		['--theme-grain', chrome.grain],
 		['--theme-accent-glow', chrome.accentGlow],

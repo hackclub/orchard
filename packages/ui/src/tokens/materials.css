@@ -1,0 +1,193 @@
+:root,
+[data-scheme] {
+  --material-thin-blur: 12px;
+  --material-thin-saturation: 180%;
+  --material-thin-filter: blur(var(--material-thin-blur)) saturate(var(--material-thin-saturation));
+  --material-thin-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-thin-strength, 60%),
+    transparent
+  );
+  --material-thin-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-thin-text: var(--text-default);
+  --material-thin-text-muted: var(--text-default);
+
+  --material-regular-blur: 20px;
+  --material-regular-saturation: 180%;
+  --material-regular-filter: blur(var(--material-regular-blur))
+    saturate(var(--material-regular-saturation));
+  --material-regular-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-regular-strength, 78%),
+    transparent
+  );
+  --material-regular-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-regular-text: var(--text-default);
+  --material-regular-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
+
+  --material-thick-blur: 32px;
+  --material-thick-saturation: 180%;
+  --material-thick-filter: blur(var(--material-thick-blur))
+    saturate(var(--material-thick-saturation));
+  --material-thick-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-thick-strength, 92%),
+    transparent
+  );
+  --material-thick-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --material-thick-text: var(--text-default);
+  --material-thick-text-muted: var(--text-muted);
+
+  --material-chrome-blur: 24px;
+  --material-chrome-saturation: 180%;
+  --material-chrome-filter: blur(var(--material-chrome-blur))
+    saturate(var(--material-chrome-saturation));
+  --material-chrome-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-chrome-strength, 78%),
+    transparent
+  );
+  --material-chrome-border: color-mix(in oklab, var(--ink) 9%, transparent);
+  --material-chrome-text: var(--text-default);
+  --material-chrome-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
+}
+
+:root.dark,
+[data-scheme='dark'] {
+  --material-thin-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-thin-strength, 74%),
+    transparent
+  );
+  --material-regular-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-regular-strength, 88%),
+    transparent
+  );
+  --material-thick-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-thick-strength, 96%),
+    transparent
+  );
+  --material-chrome-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-chrome-strength, 88%),
+    transparent
+  );
+}
+
+html:root.reduce-transparency,
+html:root.reduce-transparency [data-scheme],
+html:root.contrast-high,
+html:root.contrast-high [data-scheme] {
+  --material-thin-filter: none;
+  --material-thin-tint: var(--bg-raised);
+  --material-thin-border: var(--border-strong);
+  --material-regular-filter: none;
+  --material-regular-tint: var(--bg-raised);
+  --material-regular-border: var(--border-strong);
+  --material-thick-filter: none;
+  --material-thick-tint: var(--bg-raised);
+  --material-thick-border: var(--border-strong);
+  --material-chrome-filter: none;
+  --material-chrome-tint: var(--bg-raised);
+  --material-chrome-border: var(--border-strong);
+}
+
+html:root.contrast-high,
+html:root.contrast-high [data-scheme] {
+  --material-thick-text-muted: var(--material-regular-text-muted);
+}
+
+@media (prefers-contrast: more) {
+  html:root:root,
+  html:root:root [data-scheme] {
+    --material-thick-text-muted: var(--material-regular-text-muted);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html:root:root,
+  html:root:root [data-scheme] {
+    --material-thin-filter: none;
+    --material-thin-tint: var(--bg-raised);
+    --material-thin-border: var(--border-strong);
+    --material-regular-filter: none;
+    --material-regular-tint: var(--bg-raised);
+    --material-regular-border: var(--border-strong);
+    --material-thick-filter: none;
+    --material-thick-tint: var(--bg-raised);
+    --material-thick-border: var(--border-strong);
+    --material-chrome-filter: none;
+    --material-chrome-tint: var(--bg-raised);
+    --material-chrome-border: var(--border-strong);
+  }
+}
+
+[data-material='thin'] {
+  --material-filter: var(--material-thin-filter);
+  --material-tint: var(--material-thin-tint);
+  --material-border: var(--material-thin-border);
+  --material-text: var(--material-thin-text);
+  --material-text-muted: var(--material-thin-text-muted);
+}
+
+[data-material='regular'] {
+  --material-filter: var(--material-regular-filter);
+  --material-tint: var(--material-regular-tint);
+  --material-border: var(--material-regular-border);
+  --material-text: var(--material-regular-text);
+  --material-text-muted: var(--material-regular-text-muted);
+}
+
+[data-material='thick'] {
+  --material-filter: var(--material-thick-filter);
+  --material-tint: var(--material-thick-tint);
+  --material-border: var(--material-thick-border);
+  --material-text: var(--material-thick-text);
+  --material-text-muted: var(--material-thick-text-muted);
+}
+
+[data-material='chrome'] {
+  --material-filter: var(--material-chrome-filter);
+  --material-tint: var(--material-chrome-tint);
+  --material-border: var(--material-chrome-border);
+  --material-text: var(--material-chrome-text);
+  --material-text-muted: var(--material-chrome-text-muted);
+}
+
+[data-material] {
+  border: 1px solid var(--material-border);
+  background-color: var(--material-tint);
+  backdrop-filter: var(--material-filter);
+  color: var(--material-text);
+}
+
+[data-material='thin'] {
+  --focus-ring: var(--text-default);
+  --focus-ring-color: var(--text-default);
+}
+
+[data-material='chrome'] {
+  border-width: 0;
+  border-inline-end-width: 1px;
+}
+
+[data-material='chrome'][data-material-edge='bottom'] {
+  border-inline-end-width: 0;
+  border-block-end-width: 1px;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  html:root:root,
+  html:root:root [data-scheme] {
+    --material-thin-filter: none;
+    --material-thin-tint: var(--bg-raised);
+    --material-regular-filter: none;
+    --material-regular-tint: var(--bg-raised);
+    --material-thick-filter: none;
+    --material-thick-tint: var(--bg-raised);
+    --material-chrome-filter: none;
+    --material-chrome-tint: var(--bg-raised);
+  }
+}
