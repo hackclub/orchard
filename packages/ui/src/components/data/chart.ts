@@ -143,6 +143,26 @@ function monthTicks(from: number, to: number, width: number, target: number) {
   }
 }
 
+function clockTimes(from: number, to: number, every: number) {
+  const offset = -new Date(from).getTimezoneOffset() * 60_000;
+  const times: number[] = [];
+  for (let t = Math.ceil((from + offset) / every) * every - offset; t <= to; t += every)
+    times.push(t);
+  return times;
+}
+
+function midnights(from: number, to: number, days: number) {
+  const start = new Date(from);
+  const times: number[] = [];
+  const today = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()) / DAY;
+  for (let day = Math.ceil(today / days) * days; ; day += days) {
+    const date = new Date(day * DAY);
+    const t = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()).getTime();
+    if (t > to) return times;
+    if (t >= from) times.push(t);
+  }
+}
+
 export function timeTicks(from: number, to: number, width: number, daily = false) {
   const span = to - from;
   const target = Math.max(2, Math.floor(width / 72));
@@ -150,9 +170,9 @@ export function timeTicks(from: number, to: number, width: number, daily = false
   const every =
     TIME_STEPS.find((step) => span / step <= target && (!daily || step >= DAY)) ??
     TIME_STEPS[TIME_STEPS.length - 1];
-  const offset = -new Date(from).getTimezoneOffset() * 60_000;
+  const times = every >= DAY ? midnights(from, to, every / DAY) : clockTimes(from, to, every);
   const ticks: { t: number; x: number; text: string }[] = [];
-  for (let t = Math.ceil((from + offset) / every) * every - offset; t <= to; t += every) {
+  for (const t of times) {
     const x = ((t - from) / span) * width;
     if (x < 18 || x > width - 18) continue;
     const date = new Date(t);

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { chartTime, isDaily, timeTicks } from '../src/components/data/chart';
 
 const day = (month: number, date: number) => new Date(2026, month, date).getTime();
@@ -50,6 +50,39 @@ describe('daily charts', () => {
     expect(new Set(ticks.map(({ text }) => text)).size).toBe(ticks.length);
     for (const [i, tick] of ticks.slice(1).entries())
       expect(tick.x - ticks[i].x).toBeGreaterThan(60);
+  });
+});
+
+describe('ticks when the clocks change', () => {
+  const zone = process.env.TZ;
+  afterEach(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
+  const cases = [
+    ['America/New_York', 2],
+    ['America/New_York', 10],
+    ['Europe/Helsinki', 2],
+    ['Europe/Helsinki', 9]
+  ].flatMap(([tz, month]) =>
+    [300, 1000].map((width) => [String(tz), Number(month), width] as const)
+  );
+
+  it.each(cases)('stay at midnight in %s, month %i, at %ipx', (tz, month, width) => {
+    process.env.TZ = tz;
+    const [from, to] = [day(month, 1), day(month + 1, 5)];
+    expect(new Date(from).getTimezoneOffset()).not.toBe(new Date(to).getTimezoneOffset());
+    for (const daily of [true, false]) {
+      const ticks = timeTicks(from, to, width, daily);
+      expect(ticks.length).toBeGreaterThan(1);
+      for (const { t, text } of ticks) {
+        const date = new Date(t);
+        expect([date.getHours(), date.getMinutes()]).toEqual([0, 0]);
+        expect(text).toContain(String(date.getDate()));
+        expect(new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()).toBe(t);
+      }
+    }
   });
 });
 
