@@ -3,9 +3,11 @@
   import { page } from '$app/state';
   import { Button, IconButton, Kbd } from '@orchardlabs/ui';
   import { ArrowLeft, ArrowRight, CircleCheck, CircleX } from 'lucide-svelte';
+  import Block from './Block.svelte';
   import Example from './Example.svelte';
   import type { Example as ExampleData } from './examples';
   import Frame from './Frame.svelte';
+  import Page from './Page.svelte';
   import { placeOf } from './nav';
   import { inSheet } from './sheet';
 
@@ -37,7 +39,7 @@
 </script>
 
 <svelte:head>
-  {#if !sheet}<title>{title} - Orchard UI</title>{/if}
+  {#if !sheet}<title>{title} - Orchard Design System</title>{/if}
 </svelte:head>
 
 {#snippet verdict(kind: 'Do' | "Don't", text: string, demo: Snippet)}
@@ -64,38 +66,34 @@
 {#if sheet}
   {@render children()}
 {:else}
-  <div class="flex items-center gap-2">
-    <h1 class="mr-auto text-display text-fg">{title}</h1>
-    {#if place.previous}
-      <IconButton
-        icon={ArrowLeft}
-        variant="secondary"
-        label="Previous, {place.previous.title}"
-        href={place.previous.href}
-      />
-    {/if}
-    {#if place.next}
-      <IconButton
-        icon={ArrowRight}
-        variant="secondary"
-        label="Next, {place.next.title}"
-        href={place.next.href}
-      />
-    {/if}
-  </div>
-
-  <div class="mt-8 grid gap-12">
+  <Page {title}>
+    {#snippet actions()}
+      {#if place.previous}
+        <IconButton
+          icon={ArrowLeft}
+          variant="secondary"
+          label="Previous, {place.previous.title}"
+          href={place.previous.href}
+        />
+      {/if}
+      {#if place.next}
+        <IconButton
+          icon={ArrowRight}
+          variant="secondary"
+          label="Next, {place.next.title}"
+          href={place.next.href}
+        />
+      {/if}
+    {/snippet}
     {#each examples as example (example.title)}
       <Example {...example} />
     {/each}
 
-    <section aria-labelledby="states-heading" class="grid min-w-0 gap-4">
-      <h2 id="states-heading" class="text-title-2 text-fg">States</h2>
+    <Block title="States">
       <Frame>{@render children()}</Frame>
-    </section>
+    </Block>
 
-    <section aria-labelledby="props-heading" class="grid min-w-0 gap-3">
-      <h2 id="props-heading" class="text-title-2 text-fg">Props</h2>
+    <Block title="Props">
       <dl class="border-t border-edge lg:hidden">
         {#each props as prop (prop.name)}
           <div class="border-b border-edge py-3">
@@ -131,11 +129,10 @@
           </tbody>
         </table>
       </div>
-    </section>
+    </Block>
 
     {#if keys?.length}
-      <section aria-labelledby="keys-heading" class="grid min-w-0 gap-3">
-        <h2 id="keys-heading" class="text-title-2 text-fg">Keyboard</h2>
+      <Block title="Keyboard">
         <table class="w-full border-collapse text-left text-body">
           <thead class="sr-only">
             <tr><th>Key</th><th>Action</th></tr>
@@ -153,32 +150,14 @@
             {/each}
           </tbody>
         </table>
-      </section>
+      </Block>
     {/if}
 
-    <section aria-labelledby="guide-heading" class="grid min-w-0 gap-5">
-      <h2 id="guide-heading" class="text-title-2 text-fg">Guidelines</h2>
+    <Block title="Guidelines">
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
         {@render verdict('Do', guide[0], good)}
         {@render verdict("Don't", guide[1], bad)}
       </div>
-    </section>
-
-    <div class="flex justify-between gap-3 border-t border-edge pt-6">
-      {#if place.previous}
-        <span class="-ml-3 flex min-w-0"
-          ><Button variant="ghost" icon={ArrowLeft} href={place.previous.href}>
-            {place.previous.title}
-          </Button></span
-        >
-      {/if}
-      {#if place.next}
-        <span class="-mr-3 ml-auto flex min-w-0">
-          <Button variant="ghost" iconRight={ArrowRight} href={place.next.href}>
-            {place.next.title}
-          </Button>
-        </span>
-      {/if}
-    </div>
-  </div>
+    </Block>
+  </Page>
 {/if}

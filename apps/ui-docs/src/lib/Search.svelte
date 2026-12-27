@@ -10,13 +10,16 @@
   const row = (item: { href: string; title: string }) => ({ id: item.href, label: item.title });
   const groups = [
     ...componentGroups.map((group) => ({ label: group.title, items: group.items.map(row) })),
-    { label: 'Orchard screens', items: screens.map(row) },
+    { label: 'Screens', items: screens.map(row) },
     ...(examples.length ? [{ label: 'Examples', items: examples.map(row) }] : []),
     {
       label: 'Pages',
       items: [
-        { id: '/', label: 'Overview' },
+        { id: '/', label: 'Introduction' },
+        { id: '/components', label: 'All components' },
         { id: '/rules', label: 'Rules' },
+        { id: '/patterns', label: 'Patterns' },
+        { id: '/motion', label: 'Motion' },
         { id: '/tokens', label: 'Tokens' }
       ]
     }

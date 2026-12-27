@@ -15,7 +15,7 @@
     <Tile kind="app" />
     <div class="min-w-0">
       <p class="truncate text-body text-fg">worker</p>
-      <p class="text-caption text-error">Crashing</p>
+      <p class="text-caption font-semibold text-error">Crashing</p>
     </div>
   </div>
 </Widget>

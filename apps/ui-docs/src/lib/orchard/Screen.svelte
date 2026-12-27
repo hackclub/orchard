@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-  <title>{page} · Orchard UI</title>
+  <title>{page} · Orchard Design System</title>
 </svelte:head>
 
 <div class="screen"><Shell {page}>{@render children()}</Shell></div>

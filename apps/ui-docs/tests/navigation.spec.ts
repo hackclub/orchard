@@ -316,16 +316,16 @@ test(
 
 test.describe('sidebar', () => {
   test(
-    'the marker follows its item when one is added above it',
+    'the sliding highlight follows its item when one is added above it',
     everyMode,
     async ({ warmPage: page }) => {
       await open(page, 'sidebar');
       const nav = page.getByRole('navigation', { name: 'Sliding example' });
       const gap = () =>
         nav.evaluate((el) => {
-          const marker = el.querySelector('.marker')!.getBoundingClientRect();
+          const plate = el.querySelector('.plate')!.getBoundingClientRect();
           const item = el.querySelector('[aria-current]')!.getBoundingClientRect();
-          return Math.abs(marker.top - item.top);
+          return Math.abs(plate.top - item.top);
         });
       await expect.poll(gap).toBeLessThan(1);
       await nav

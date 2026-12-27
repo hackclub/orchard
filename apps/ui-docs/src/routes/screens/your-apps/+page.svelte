@@ -128,7 +128,7 @@
         { value: 'list', label: 'List', icon: List }
       ]}
     />
-    <div class="w-52 max-w-full">
+    <div class="flex-[1_1_11rem] sm:w-52 sm:flex-none">
       <Input bind:value={query} icon={Search} placeholder="hackclub-site" label="Search apps" />
     </div>
     <Button variant="primary" iconRight={ChevronRight} href="/screens/project">Open terra</Button>
@@ -151,7 +151,7 @@
             </span>
             <Identicon name={project.name} />
             <span class="grid min-w-0 flex-1 text-left">
-              <span class="truncate text-title-3 text-fg">{project.name}</span>
+              <span class="truncate text-title-3 font-medium text-fg">{project.name}</span>
               <span class="truncate text-callout text-muted">{about(project)}</span>
             </span>
             <span class="health">

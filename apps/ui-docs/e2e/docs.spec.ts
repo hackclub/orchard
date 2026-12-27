@@ -8,8 +8,8 @@ const installTab = (page: Page) => page.getByRole('tab', { name: 'Install', exac
 
 test.describe('home', () => {
   test('shows variations of every component', everyMode, async ({ warmPage: page }) => {
-    await gotoDocs(page, '/');
-    const parts = page.locator('#components article');
+    await gotoDocs(page, '/components?view=all');
+    const parts = page.locator('main article');
     const hrefs = await parts
       .locator('h3 a')
       .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
@@ -24,31 +24,22 @@ test.describe('home', () => {
     expect(bare).toEqual([]);
   });
 
-  test(
-    'shows the rules above the components, and copies them all',
-    everyMode,
-    async ({ warmPage: page }) => {
-      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-      await gotoDocs(page, '/');
-      const rules = page.getByRole('region', { name: 'Rules', exact: true });
-      await expect(rules).toContainText('Highlights never touch');
-      const [top, below] = [
-        await rules.boundingBox(),
-        await page.locator('#components').boundingBox()
-      ];
-      expect(top!.y).toBeLessThan(below!.y);
-      await rules.getByRole('button', { name: 'Copy rules' }).click();
-      await expect(rules.getByRole('button', { name: 'Copied' })).toBeVisible();
-      const copied = await clipboard(page);
-      await gotoDocs(page, '/rules');
-      const ids = await page
-        .locator('main li[id^="R-"]')
-        .evaluateAll((all) => all.map((li) => li.id));
-      expect(ids.length).toBeGreaterThan(80);
-      expect(ids.filter((id) => !copied.includes(`**${id}**`))).toEqual([]);
-      await expectNoOverflow(page);
-    }
-  );
+  test('shows the rules, and copies them all', everyMode, async ({ warmPage: page }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await gotoDocs(page, '/');
+    const rules = page.getByRole('region', { name: 'Rules', exact: true });
+    await expect(rules).toContainText('Highlights never touch');
+    await rules.getByRole('button', { name: 'Copy rules' }).click();
+    await expect(rules.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const copied = await clipboard(page);
+    await gotoDocs(page, '/rules');
+    const ids = await page
+      .locator('main li[id^="R-"]')
+      .evaluateAll((all) => all.map((li) => li.id));
+    expect(ids.length).toBeGreaterThan(80);
+    expect(ids.filter((id) => !copied.includes(`**${id}**`))).toEqual([]);
+    await expectNoOverflow(page);
+  });
 
   test('an agent can read the guide and the rules as text', async ({ request }) => {
     for (const path of ['/AGENTS.md', '/docs/rules.md']) {
@@ -69,7 +60,7 @@ test.describe('home', () => {
   });
 
   test('fits every width', everyMode, async ({ warmPage: page }) => {
-    await gotoDocs(page, '/');
+    await gotoDocs(page, '/components?view=all');
     for (const width of [320, 390, 640, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const size = await page.evaluate(() => [
@@ -178,7 +169,9 @@ test.describe('search', () => {
     everyMode,
     async ({ warmPage: page }) => {
       await gotoDocs(page, '/');
-      const tiles = await page.locator('#components article').count();
+      const tiles = await page
+        .locator('nav[aria-label="Documentation"] a[href^="/components/"]')
+        .count();
       await page.getByRole('button', { name: 'Search components' }).click();
       const listed = search(page).getByRole('option');
       await expect(listed.first()).toBeVisible();
@@ -220,11 +213,11 @@ test.describe('search', () => {
 });
 
 test.describe('component pages', () => {
-  test('View code opens the source, and it copies', everyMode, async ({ warmPage: page }) => {
+  test('Show code opens the source, and it copies', everyMode, async ({ warmPage: page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await gotoDocs(page, '/components/forms/button');
     const example = page.getByRole('region', { name: 'Preview', exact: true });
-    await example.getByRole('button', { name: /^View code/ }).click();
+    await example.getByRole('button', { name: /^Show code/ }).click();
     const code = example.getByRole('region', { name: 'Preview code' });
     await expect(code).toContainText('<Button');
     await example.getByRole('button', { name: 'Copy code' }).click();

@@ -2,6 +2,7 @@
   import { Button, SegmentedControl, ToastViewport, toasts, type ToastLook } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import Panel from '$lib/Panel.svelte';
+  import Shown from '$lib/ToastShown.svelte';
 
   const LOOKS: { value: ToastLook; label: string }[] = [
     { value: 'capsule', label: 'Capsule' },
@@ -81,6 +82,13 @@
   {keys}
 >
   <SegmentedControl label="Look" options={LOOKS} bind:value={look} />
+  <StateGrid>
+    <State label="Success"><Shown {look} color="success" title="Storefront is live" /></State>
+    <State label="Error"><Shown {look} color="error" title="Build failed" /></State>
+    <State label="Warning"><Shown {look} color="warning" title="Storage is almost full" /></State>
+    <State label="Info"><Shown {look} color="info" title="Backup starts at 02:00" /></State>
+    <State label="Loading"><Shown {look} color="loading" title="Deploying storefront" /></State>
+  </StateGrid>
   <StateGrid>
     <State label="Leaves after 6 seconds">
       <Button

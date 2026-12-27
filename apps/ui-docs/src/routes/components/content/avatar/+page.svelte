@@ -78,14 +78,14 @@
       <Avatar user={{ name: 'Ada Lovelace' }} />
     </State>
     <State label="Image at {sizeList} px">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         {#each sizes as size (size)}
           <Avatar user={{ name: 'Ada Lovelace', imageUrl: picture }} {size} />
         {/each}
       </div>
     </State>
     <State label="Initials at {sizeList} px">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         {#each sizes as size (size)}<Avatar user={{ name: 'Ada Lovelace' }} {size} />{/each}
       </div>
     </State>

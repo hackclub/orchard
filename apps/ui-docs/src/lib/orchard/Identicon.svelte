@@ -20,7 +20,7 @@
   shape-rendering="crispEdges"
   aria-hidden="true"
   style:color="oklch(0.62 0.15 {hue})"
-  style:background="oklch(0.94 0.03 {hue})"
+  style:background="color-mix(in oklab, currentColor 18%, var(--bg-surface))"
 >
   {#each cells as { x, y } (`${x}${y}`)}
     <rect x={x + 1} y={y + 1} width="1" height="1" fill="currentColor" />

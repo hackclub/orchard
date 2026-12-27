@@ -27,7 +27,10 @@ const modes = (['narrow', 'wide'] as const).flatMap((size) =>
       viewport: viewports[size],
       colorScheme: scheme,
       ...(channel ? { channel } : {}),
-      ...(executablePath ? { launchOptions: { executablePath } } : {})
+      launchOptions: {
+        args: ['--font-render-hinting=none'],
+        ...(executablePath ? { executablePath } : {})
+      }
     }
   }))
 );

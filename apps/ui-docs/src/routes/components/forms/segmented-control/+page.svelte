@@ -9,7 +9,6 @@
   let small = $state('day');
   let theme = $state('system');
   let grown = $state('week');
-  let capsule = $state('day');
   let partial = $state('day');
   let counted = $state('day');
   let changes = $state(0);
@@ -47,12 +46,6 @@
     { name: 'value', type: 'string', description: 'Required. Bindable.' },
     { name: 'label', type: 'string', description: 'Required. Accessible name of the group.' },
     { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Height.' },
-    {
-      name: 'shape',
-      type: "'rounded' | 'capsule'",
-      default: "'rounded'",
-      description: 'Corner shape.'
-    },
     { name: 'grow', type: 'boolean', default: 'false', description: 'Fills the width evenly.' },
     {
       name: 'iconOnly',
@@ -109,14 +102,6 @@
     </State>
     <State label="Small">
       <SegmentedControl label="Range, small" size="sm" options={ranges} bind:value={small} />
-    </State>
-    <State label="Capsule">
-      <SegmentedControl
-        label="Range, capsule"
-        shape="capsule"
-        options={ranges}
-        bind:value={capsule}
-      />
     </State>
     <State label="Fills the width">
       <SegmentedControl label="Range, full width" options={ranges} bind:value={grown} grow />

@@ -9,6 +9,7 @@
     MenuSeparator
   } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
+  import Backdrop from '$lib/Backdrop.svelte';
   import Panel from '$lib/Panel.svelte';
   import {
     ArrowUpDown,
@@ -134,6 +135,20 @@
   guide={['Keep the destructive item last, on its own.', 'Put it where a finger slips.']}
   {keys}
 >
+  <StateGrid columns={1}>
+    <State label="Glass, over content">
+      <Backdrop>
+        <div class="ui-menu glass-menu" data-open inert>
+          <MenuItem icon={Pencil} shortcut="mod+e">Edit</MenuItem>
+          <MenuItem icon={Copy} shortcut="mod+d">Duplicate</MenuItem>
+          <MenuItem icon={RotateCcw}>Restart</MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={Trash2} danger>Delete</MenuItem>
+        </div>
+      </Backdrop>
+    </State>
+  </StateGrid>
+
   <StateGrid>
     <State label="Actions with icons and shortcuts">
       <Menu label="Deployment actions" placement="bottom-start">
@@ -232,3 +247,10 @@
     </Panel>
   {/snippet}
 </ComponentDoc>
+
+<style>
+  .glass-menu {
+    position: relative;
+    width: 14rem;
+  }
+</style>

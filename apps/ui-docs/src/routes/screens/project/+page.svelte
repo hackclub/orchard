@@ -86,7 +86,7 @@
 
   <div class="flex flex-wrap items-center gap-3">
     <div class="mr-auto min-w-0"><Tabs label="Project" {tabs} bind:value={tab} /></div>
-    <div class="w-44 max-w-full">
+    <div class="flex-[1_1_9rem] sm:w-44 sm:flex-none">
       <Input bind:value={query} icon={Search} placeholder="worker" label="Search project" />
     </div>
     <div class="w-36">

@@ -51,8 +51,9 @@
   }
   code {
     padding: 0.0625rem 0.25rem;
-    border-radius: var(--radius-floor);
-    background: var(--code-ground);
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-active);
     font-family: var(--font-mono);
     font-size: var(--text-caption);
     overflow-wrap: anywhere;

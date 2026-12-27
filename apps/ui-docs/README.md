@@ -13,9 +13,10 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 
 Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, libraries.dev, evilcharts.com, affectui.com, kobra.systems and uistacks.dev. Patterns only.
 
-- Home: the prompt and the install command, the rules written out, then every variation of every component. Laid out like ui.shadcn.com: a top bar, one narrow column, the title outside the frame, the code under it.
-- Components: one frame per example, with a View code strip under it that opens the source.
-- Navigation: a top bar for the main pages and a plain text sidebar for the rest.
+- Shape: laid out like Geist and Cloudscape. Foundations first, then components and screens, with ruled sections and a Show code row under each example.
+- Introduction: the prompt and the install command, a tile for each part, then the rules. `/components` has every variation of every component on one page.
+- Components: one frame per example, with a Show code row under it that opens the source.
+- Navigation: one sidebar for everything, with search in the header.
 - Type: a confident heading, one muted line under it, small body text.
 - Colour: plain neutral pages, so the components carry the colour. Only the Orchard screens keep Orchard's tint. Light and dark are one click apart.
 - Motion: short hover and enter transitions only, off with reduced motion.

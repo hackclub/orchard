@@ -36,7 +36,7 @@ for (const [name, title] of pages) {
     page.on('pageerror', (error) => errors.push(error.message));
     await gotoDocs(page, `/components/forms/${name}`);
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^View code/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Show code/ }).first()).toBeVisible();
     await expectNoOverflow(page);
     await expectAllFocusable(page, page.getByRole('main'));
     expect(errors).toEqual([]);
@@ -364,7 +364,7 @@ test('held states still draw beside a stylesheet from another site', async ({ pa
   await page.route('https://styles.example/**', (route) =>
     route.fulfill({ contentType: 'text/css', body: '.unused:hover { color: red; }' })
   );
-  await gotoDocs(page, '/');
+  await gotoDocs(page, '/components');
   await page.addStyleTag({ url: 'https://styles.example/a.css' });
   expect(
     await page.evaluate(() => {
