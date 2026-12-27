@@ -19,11 +19,11 @@ const accent = (page: import('@playwright/test').Page) =>
 test.describe('docs shell', () => {
   test('home loads with a title', async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Orchard UI' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Point Claude at it/ })).toBeVisible();
   });
 
   test('navigation is present', bothWidths, async ({ warmPage: page }) => {
-    await gotoDocs(page, '/');
+    await gotoDocs(page, '/components/forms/button');
     const narrow = isNarrow(page);
     if (narrow) {
       await expect(page.getByRole('navigation', { name: 'Documentation' })).toBeHidden();
@@ -69,6 +69,8 @@ test.describe('docs shell', () => {
     everyMode,
     async ({ warmPage: page }) => {
       await gotoDocs(page, '/');
+      await expectAllFocusable(page, page.getByRole('banner'));
+      await gotoDocs(page, '/tokens');
       await expectAllFocusable(page, page.getByRole('banner'));
       await page.getByRole('button', { name: 'Accent colour' }).click();
       await expectAllFocusable(page, page.getByRole('dialog', { name: 'Accent colour' }));
