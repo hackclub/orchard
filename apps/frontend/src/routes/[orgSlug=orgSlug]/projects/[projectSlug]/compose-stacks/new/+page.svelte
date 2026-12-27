@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Alert, Button, Field, Input, Badge } from '@orchardlabs/ui';
+	import { Alert, Button, Field, Input, Badge, SearchPicker } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -14,7 +14,6 @@
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
-	import { SearchPicker } from '$lib/components/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 
 	interface Repository {

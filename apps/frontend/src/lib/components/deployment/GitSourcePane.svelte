@@ -10,9 +10,10 @@
 		MenuItem,
 		MenuSeparator,
 		SelectTrigger,
-		Spinner
+		Spinner,
+		SearchPicker
 	} from '@orchardlabs/ui';
-	import { GitHostMark, gitHostOf, SearchPicker } from '$lib/components/ui';
+	import { GitHostMark, gitHostOf } from '$lib/components/ui';
 	import {
 		detectGitRepo,
 		fetchGitBranches,

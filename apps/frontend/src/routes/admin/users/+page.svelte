@@ -14,17 +14,10 @@
 		Skeleton,
 		Table,
 		type TableColumn,
-		ToggleRow
+		ToggleRow,
+		SearchField
 	} from '@orchardlabs/ui';
-	import {
-		Avatar,
-		FieldGrid,
-		ItemLabel,
-		RelativeTime,
-		SearchField,
-		Stack,
-		Swap
-	} from '$lib/components/ui';
+	import { Avatar, FieldGrid, ItemLabel, RelativeTime, Stack, Swap } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	interface UserItem {

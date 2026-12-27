@@ -111,6 +111,14 @@ const SCREENS: Record<string, Screen> = {
 			await expect(row).toHaveCount(MANY);
 		}
 	},
+	'org member access': {
+		path: org('members'),
+		ready: 'Pending invitations',
+		open: async (page) => {
+			await page.getByRole('button', { name: '1 project' }).first().click();
+			await expect(page.getByRole('menuitem', { name: /^Revoke / })).toBeVisible();
+		}
+	},
 	'org invite': {
 		path: org('members'),
 		ready: 'Pending invitations',

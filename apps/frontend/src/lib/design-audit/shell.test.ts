@@ -77,7 +77,6 @@ const KEPT_RAW: Kept = {
 	'patterns/CommandPalette.svelte': { count: 1, reason: BARE_FIELD },
 	'patterns/FeatureHero.svelte': { count: 1, reason: `slide dot: ${OWN_SHAPE}` },
 	'patterns/IslandPill.svelte': { count: 1, reason: OWN_SHAPE },
-	'patterns/LiquidNewButton.svelte': { count: 2, reason: `liquid menu: ${OWN_SHAPE}` },
 	'patterns/LiveIsland.svelte': { count: 4, reason: `liquid island: ${OWN_SHAPE}` },
 	'patterns/Notifier.svelte': { count: 5, reason: `liquid island: ${OWN_SHAPE}` },
 	'patterns/ProjectGroup.svelte': { count: 2, reason: OWN_SHAPE },

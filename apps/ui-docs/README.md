@@ -29,7 +29,7 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 
 ## Adding pages
 
-- Component pages: `src/routes/components/<group>/<name>/+page.svelte`, group one of `forms`, `overlays`, `content`, `navigation`.
+- Component pages: `src/routes/components/<group>/<name>/+page.svelte`, group one of `forms`, `overlays`, `content`, `navigation`, `data`, `lists`, `pickers`.
 - The home page shows the `State`s of every component page, so a new state appears there by itself.
 - `Preview.svelte` beside the page is its first example. Its source is what Code shows and copies, so write it as someone would use it.
 - Any other capitalised file there is a further example, titled by its file name.

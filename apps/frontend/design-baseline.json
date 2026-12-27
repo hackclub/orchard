@@ -172,10 +172,6 @@
 	"apps/frontend/src/lib/components/patterns/IslandPill.svelte": {
 		"rawControls": 1
 	},
-	"apps/frontend/src/lib/components/patterns/LiquidNewButton.svelte": {
-		"rawControls": 2,
-		"unknownTokens": 4
-	},
 	"apps/frontend/src/lib/components/patterns/LiveIsland.svelte": {
 		"rawControls": 4,
 		"unknownTokens": 16

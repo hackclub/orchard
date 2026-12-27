@@ -9,12 +9,12 @@
 		SelectTrigger,
 		Menu,
 		MenuItem,
-		Badge
+		Badge,
+		Combobox,
+		SearchPicker,
+		type DropdownOption
 	} from '@orchardlabs/ui';
-	import Combobox from '$lib/components/ui/Combobox.svelte';
 	import SwatchPicker from '$lib/components/ui/SwatchPicker.svelte';
-	import SearchPicker from '$lib/components/ui/SearchPicker.svelte';
-	import type { DropdownOption } from '$lib/components/ui/dropdown';
 	import AmountSlider from '$lib/components/ui/AmountSlider.svelte';
 	import GitHostMark, { type GitHost } from '$lib/components/ui/GitHostMark.svelte';
 	const HOSTS: GitHost[] = ['github', 'gitlab', 'codeberg', 'gitea', 'bitbucket', 'generic'];

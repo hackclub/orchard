@@ -27,13 +27,15 @@
   let panel = $state<HTMLElement | null>(null);
   let byKeyboard = $state(false);
 
+  const isOpen = $derived(open);
+
   const lock = new PlacementLock(
     () => placement,
     () => open
   );
 
   const popover = new Popover({
-    open: () => open,
+    open: () => isOpen,
     onOpenChange: (next) => (open = next),
     sameWidth: false,
     closeOnOutsideClick: (target: Element | Window | Document) => !inside?.(target),

@@ -28,7 +28,8 @@
 		Skeleton,
 		StatusBadge,
 		CommandSnippet as Snippet,
-		Disclosure
+		Disclosure,
+		TagInput
 	} from '@orchardlabs/ui';
 	import {
 		FormActions,
@@ -36,8 +37,7 @@
 		SettingRow,
 		SettingsList,
 		Stack,
-		Swap,
-		TagInput
+		Swap
 	} from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';

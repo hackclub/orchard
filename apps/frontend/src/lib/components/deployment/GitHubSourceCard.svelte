@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Github } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Alert, Badge, Button, Card } from '@orchardlabs/ui';
-	import { SearchPicker, Swap, FormActions } from '$lib/components/ui';
+	import { Alert, Badge, Button, Card, SearchPicker } from '@orchardlabs/ui';
+	import { Swap, FormActions } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 

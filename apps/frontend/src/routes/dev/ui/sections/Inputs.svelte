@@ -6,10 +6,10 @@
 		Dropdown,
 		Switch,
 		ToggleRow,
-		SegmentedControl
+		SegmentedControl,
+		SearchField,
+		TagInput
 	} from '@orchardlabs/ui';
-	import SearchField from '$lib/components/ui/SearchField.svelte';
-	import TagInput from '$lib/components/ui/TagInput.svelte';
 
 	let seg = $state('day');
 	let on = $state(true);

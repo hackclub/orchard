@@ -8,6 +8,7 @@ Orchard's shared UI foundation: design tokens, the Tailwind 4 theme, component c
 - `content`: Card, Badge, StatusBadge, StatusDot, Alert, EmptyState, Skeleton, Spinner, Avatar, Metric and Progress, plus the status helpers such as `resourceStatus`.
 - `navigation`: Tabs, Table, PageHeader, Sidebar and NavItem.
 - `overlays`: Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, ToastViewport and CommandPalette.
+- `pickers`: Combobox, SearchPicker, MultiSelect, SearchField, CommandMenu, TagInput, LiquidNewButton and AccessMenu.
 
 Each component has a page in the docs app with every state and copyable usage.
 
