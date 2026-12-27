@@ -25,9 +25,9 @@
 		SecretString,
 		SettingsRail,
 		SettingsList,
-		Breadcrumbs
+		Breadcrumbs,
+		ActionRow
 	} from '@orchardlabs/ui';
-	import { ActionRow } from '$lib/components/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import {
 		Activity,
@@ -2026,11 +2026,13 @@
 			currentProjectId={database.projectId ?? database.project.id}
 			currentEnvironmentId={database.environmentId ?? null}
 			onmoved={(op) => {
-				toasts.success(
-					op?.status === 'succeeded'
-						? `Moved ${database.name} to another project`
-						: `Started moving ${database.name} to another project`
-				);
+				toasts.add({
+					color: 'success',
+					title:
+						op?.status === 'succeeded'
+							? `Moved ${database.name} to another project`
+							: `Started moving ${database.name} to another project`
+				});
 				void fetchDatabase(true);
 			}}
 		/>

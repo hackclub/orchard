@@ -10,6 +10,7 @@ import { demoErrors, demoKilled } from '$lib/utils/observe-demo';
 import type { KilledContainer, PodEvent } from './events.svelte';
 import type { ErrorGroup } from './errors.svelte';
 import type { LogEntry } from './logs.svelte';
+import { recognise, type SeenFinding } from './findings';
 
 export type Release = {
 	at: number;
@@ -220,6 +221,7 @@ export class MetricsState {
 	live = $derived(!this.paused && !this.custom);
 
 	#seq = 0;
+	#seen: { app: string; findings: SeenFinding[] } = { app: '', findings: [] };
 
 	setRange(ms: number) {
 		this.windowMs = ms;
@@ -338,7 +340,10 @@ export class MetricsState {
 		this.volumes = Array.isArray(volumes?.volumes) ? volumes.volumes : [];
 		this.builds = Array.isArray(builds?.builds) ? builds.builds : [];
 		this.changes = Array.isArray(findings?.changes) ? findings.changes : null;
-		this.findings = Array.isArray(findings?.findings) ? findings.findings : null;
+		if (this.#seen.app !== id) this.#seen = { app: id, findings: [] };
+		this.findings = Array.isArray(findings?.findings)
+			? recognise(this.#seen.findings, findings.findings as ServerFinding[])
+			: null;
 		this.storedLevels =
 			levels?.source === 'store' && levels.levels && typeof levels.levels === 'object'
 				? levels.levels

@@ -3,6 +3,7 @@
   import { tabbables } from './focus';
   import ToastItem from './ToastItem.svelte';
   import { isTextField, matchesShortcut, typesText } from './keys';
+  import { TOAST_GAP, TOAST_HEIGHT, TOAST_LIMIT, createTouchOrder, stackToasts } from './stack';
   import { DEFAULT_POSITION, toasts } from './toast';
   import type { Toast, ToastViewportProps } from './types';
 
@@ -11,7 +12,7 @@
     look = 'capsule',
     label = 'Notifications',
     shortcut = 'F8',
-    urgent = []
+    urgent = ['error']
   }: ToastViewportProps = $props();
 
   const POSITIONS: ToastPosition[] = [
@@ -22,6 +23,8 @@
     'bottom-center',
     'bottom-right'
   ];
+
+  const EDGE = 12;
 
   let region = $state<HTMLElement>();
   let hovered = $state<ToastPosition | null>(null);
@@ -38,6 +41,33 @@
     return map;
   });
 
+  const orderTouches = createTouchOrder();
+  const touchedAt = $derived(orderTouches($store));
+  const heights = $state<Record<string, number>>({});
+  let windowHeight = $state(0);
+  const roomFor = $derived(
+    Math.max(TOAST_LIMIT, Math.floor((windowHeight - EDGE * 2) / (TOAST_HEIGHT + TOAST_GAP)))
+  );
+  const places = $derived(
+    new Map(
+      [...groups].flatMap(([pos, list]) => [
+        ...stackToasts(
+          list,
+          touchedAt,
+          (id) => heights[id],
+          hovered === pos || focused === pos ? roomFor : TOAST_LIMIT
+        )
+      ])
+    )
+  );
+
+  const waiting = $derived(
+    [...places]
+      .filter(([, place]) => place.tucked)
+      .map(([id]) => id)
+      .join(' ')
+  );
+
   const held = $derived(hovered !== null || focused !== null);
 
   $effect.pre(() => {
@@ -50,6 +80,15 @@
     const { pause, resume } = store;
     pause();
     return resume;
+  });
+
+  $effect(() => {
+    store.hold?.(waiting ? waiting.split(' ') : []);
+  });
+
+  $effect(() => {
+    const { hold } = store;
+    return () => hold?.([]);
   });
 
   function onfocusin(e: FocusEvent, pos: ToastPosition) {
@@ -81,7 +120,7 @@
   }
 
   function newest(selector: string) {
-    const live = `.toast:not([data-exiting])${selector}`;
+    const live = `.toast:not([data-exiting], [data-tucked])${selector}`;
     return [...(region?.querySelectorAll<HTMLElement>(live) ?? [])].at(-1);
   }
 
@@ -104,7 +143,7 @@
   }
 </script>
 
-<svelte:window onkeydown={onwindowkeydown} />
+<svelte:window onkeydown={onwindowkeydown} bind:innerHeight={windowHeight} />
 
 <div
   bind:this={region}
@@ -136,6 +175,10 @@
             align={pos.endsWith('left') ? 'left' : pos.endsWith('center') ? 'center' : 'right'}
             stackHovered={hovered === pos || focused === pos}
             urgent={urgent.includes(toast.color)}
+            offset={places.get(toast.id)?.offset}
+            tucked={places.get(toast.id)?.tucked}
+            onheight={(height) => (heights[toast.id] = height)}
+            ongone={() => delete heights[toast.id]}
             onrelease={release}
           />
         {/each}
@@ -146,35 +189,29 @@
 
 <style>
   .viewport {
+    --edge: 0.75rem;
     position: fixed;
     z-index: var(--z-toast);
     isolation: isolate;
-    will-change: transform;
-    display: flex;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    max-width: calc(100vw - 1.5rem);
+    width: 0;
+    height: 0;
     pointer-events: none;
   }
   .viewport[data-position^='top'] {
-    top: 0;
-    flex-direction: column-reverse;
+    top: var(--edge);
+    transform: translateY(min(var(--island-room, 0px), 100dvh - 6rem));
+    transition: transform var(--spring-morph-duration) var(--spring-morph);
   }
   .viewport[data-position^='bottom'] {
-    bottom: 0;
-    flex-direction: column;
+    bottom: var(--edge);
   }
   .viewport[data-position$='left'] {
-    left: 0;
-    align-items: flex-start;
+    left: var(--edge);
   }
   .viewport[data-position$='right'] {
-    right: 0;
-    align-items: flex-end;
+    right: var(--edge);
   }
   .viewport[data-position$='center'] {
     left: 50%;
-    align-items: center;
-    transform: translateX(-50%);
   }
 </style>

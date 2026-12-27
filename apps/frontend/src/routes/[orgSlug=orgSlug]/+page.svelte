@@ -39,14 +39,15 @@
 		Page,
 		SearchField,
 		LiquidNewButton,
-		type NewMenuItem
+		type NewMenuItem,
+		NeedsAttention,
+		RecentBuilds
 	} from '@orchardlabs/ui';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityLine from '$lib/components/patterns/EntityLine.svelte';
-	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
-	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
-	import type { BuildItem } from '$lib/components/patterns/builds';
+	import { recentBuilds as toRecentBuilds, type BuildItem } from '$lib/components/patterns/builds';
 	import {
 		NEW_KINDS,
 		defaultProjectSlug,
@@ -55,7 +56,7 @@
 		type NewKind
 	} from '$lib/utils/new-routes';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
-	import type { FailingApp } from '$lib/components/patterns/failing';
+	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
 	import { IMG_ICONS, knownIcon, favUrl } from '$lib/components/org-dashboard/helpers.svelte';
 	import type {
 		DeploymentSummary,
@@ -679,8 +680,12 @@
 
 {#snippet side()}
 	<div class="side">
-		<NeedsAttention items={failing} />
-		{#if builds.length}<RecentBuilds {builds} />{/if}
+		<NeedsAttention items={attentionItems(failing)} />
+		{#if builds.length}<RecentBuilds
+				builds={toRecentBuilds(builds)}
+				meta="Today"
+				mark={projectMark}
+			/>{/if}
 	</div>
 {/snippet}
 

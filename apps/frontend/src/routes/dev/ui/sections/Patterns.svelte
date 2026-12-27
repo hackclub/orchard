@@ -12,16 +12,19 @@
 		Monogram,
 		Sidebar,
 		ProductHeader,
-		ProjectBackdrop
+		ProjectBackdrop,
+		NeedsAttention,
+		RecentBuilds
 	} from '@orchardlabs/ui';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
+	import { attentionItems } from '$lib/components/patterns/failing';
+	import { recentBuilds } from '$lib/components/patterns/builds';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
 	import { PROJECTS, SIDEBAR, BUILD_FEED } from '../fixtures';
-	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
-	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
 
 	const terra = PROJECTS[1];
 	const site = PROJECTS[0];
@@ -129,9 +132,9 @@
 <div class="flex flex-col gap-3">
 	<SectionTitle title="Widgets: needs attention, recent builds" />
 	<div class="grid grid-cols-3 items-start gap-4">
-		<NeedsAttention items={SIDEBAR.failing} />
-		<RecentBuilds builds={BUILD_FEED} />
-		<RecentBuilds builds={BUILD_FEED.slice(1)} />
+		<NeedsAttention items={attentionItems(SIDEBAR.failing)} />
+		<RecentBuilds builds={recentBuilds(BUILD_FEED)} meta="Today" mark={projectMark} />
+		<RecentBuilds builds={recentBuilds(BUILD_FEED.slice(1))} meta="Today" mark={projectMark} />
 	</div>
 </div>
 

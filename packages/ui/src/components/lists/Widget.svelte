@@ -34,6 +34,7 @@
     --widget-pad: 1rem;
     --widget-title-gap: 0.75rem;
     --widget-control-shift: calc(var(--widget-r) - var(--radius-control-sm) - var(--widget-pad));
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--widget-title-gap);

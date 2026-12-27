@@ -27,9 +27,11 @@
 		Widget,
 		Swap,
 		ToneTile,
-		RelativeTime
+		RelativeTime,
+		ActivityGroup,
+		ActivityRow
 	} from '@orchardlabs/ui';
-	import { ActivityGroup, ActivityRow, Avatar } from '$lib/components/ui';
+	import { Avatar } from '$lib/components/ui';
 	import type { Deployment } from '$lib/types/deployment';
 	import ReleaseCard from './ReleaseCard.svelte';
 	import {

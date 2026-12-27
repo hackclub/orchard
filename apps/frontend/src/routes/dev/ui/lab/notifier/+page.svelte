@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Notifier from '$lib/components/patterns/Notifier.svelte';
 	import { Button } from '@orchardlabs/ui';
+	import DevNotifier from '../../DevNotifier.svelte';
 	import { activity } from '$lib/stores/activity';
 	import { toasts } from '$lib/stores/toast';
 	import DevBar from '../../DevBar.svelte';
@@ -98,7 +98,7 @@
 	}
 </script>
 
-<Notifier takeOverToasts onOpen={(id) => (log = `Opened ${id}`)} />
+<DevNotifier onopen={(id) => (log = `Opened ${id}`)} />
 
 <div class="lab">
 	<section class="slot">

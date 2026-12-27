@@ -15,8 +15,12 @@
 		Swap,
 		ProjectSpotlight,
 		type ProjectSpotlightItem,
-		ProjectBackdrop
+		ProjectBackdrop,
+		NeedsAttention,
+		RecentBuilds
 	} from '@orchardlabs/ui';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
+	import { recentBuilds } from '$lib/components/patterns/builds';
 	import { settled } from '$lib/utils/view-transition';
 	import { goto, onNavigate } from '$app/navigation';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
@@ -32,10 +36,8 @@
 	import DeletedDatabases from '$lib/components/database/DeletedDatabases.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
 	import { fetchAnomalies } from '$lib/components/anomalies/anomalies';
-	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
-	import type { FailingApp } from '$lib/components/patterns/failing';
+	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { buildsQueryOptions } from '$lib/queries/overview';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
@@ -966,8 +968,12 @@
 
 {#snippet side()}
 	<div class="side">
-		{#if attention.length}<NeedsAttention items={attention} />{/if}
-		{#if builds.length}<RecentBuilds {builds} />{/if}
+		{#if attention.length}<NeedsAttention items={attentionItems(attention)} />{/if}
+		{#if builds.length}<RecentBuilds
+				builds={recentBuilds(builds)}
+				meta="Today"
+				mark={projectMark}
+			/>{/if}
 	</div>
 {/snippet}
 

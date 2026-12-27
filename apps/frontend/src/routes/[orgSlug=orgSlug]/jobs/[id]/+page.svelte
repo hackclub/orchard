@@ -534,9 +534,10 @@
 		organizationId={$selectedOrganization?.id ?? job.organizationId}
 		currentProjectId={job.projectId}
 		onmoved={(moved) => {
-			toasts.success(
-				`Moved ${moved?.name ?? job.name} to ${moved?.projectSlug ?? 'destination project'}`
-			);
+			toasts.add({
+				color: 'success',
+				title: `Moved ${moved?.name ?? job.name} to ${moved?.projectSlug ?? 'destination project'}`
+			});
 			void queryClient.invalidateQueries({ queryKey: ['job', job.id] });
 		}}
 	/>

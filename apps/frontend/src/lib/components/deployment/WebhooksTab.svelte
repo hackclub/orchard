@@ -12,9 +12,10 @@
 		SectionTitle,
 		Swap,
 		ToneTile,
-		RelativeTime
+		RelativeTime,
+		ActivityGroup,
+		ActivityRow
 	} from '@orchardlabs/ui';
-	import { ActivityGroup, ActivityRow } from '$lib/components/ui';
 	import type { WebhookToken } from '$lib/types/deployment';
 	import { presence } from '$lib/utils/transitions';
 

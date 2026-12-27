@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Button, Card, SettingsRail, SettingsList } from '@orchardlabs/ui';
-	import { ActionRow } from '$lib/components/ui';
+	import { Button, Card, SettingsRail, SettingsList, ActionRow } from '@orchardlabs/ui';
 	import { ResourceNotifications, AlertRules } from '$lib/components/notifications';
 	import { earlyAccessFlag } from '$lib/stores';
 	import AutoDeployCard from './AutoDeployCard.svelte';

@@ -357,7 +357,8 @@ export async function expectNoOverflow(page: Page, scope?: Scope) {
         }
         const clips = /(hidden|clip)/.test(style.overflowX);
         const html = el as HTMLElement;
-        if (clips && html.scrollWidth > html.clientWidth + 1) {
+        const shortened = style.textOverflow === 'ellipsis' && el.closest('[data-truncates]');
+        if (clips && !shortened && html.scrollWidth > html.clientWidth + 1) {
           out.push(`${describe(el)}: content clipped (${html.scrollWidth} > ${html.clientWidth})`);
         }
       }

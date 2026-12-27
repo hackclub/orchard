@@ -12,13 +12,13 @@
 		AvatarEdit,
 		RelativeTime,
 		Monogram,
-		Breadcrumbs
+		Breadcrumbs,
+		AvatarStack
 	} from '@orchardlabs/ui';
 	import Table, { type TableColumn, type TableSort } from '$lib/components/ui/Table.svelte';
 	import EnvVarRow from '$lib/components/ui/EnvVarRow.svelte';
 	import LogViewer from '$lib/components/ui/LogViewer.svelte';
 	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import AvatarStack from '$lib/components/ui/AvatarStack.svelte';
 	import ItemLabel from '$lib/components/ui/ItemLabel.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
 	import type { LogLine } from '$lib/utils/log-sources.svelte';
@@ -273,6 +273,10 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 	];
 </script>
 
+{#snippet face(person: { seed?: string; name?: string }, size: number)}
+	<Avatar seed={person.seed} {size} alt={person.name ?? ''} />
+{/snippet}
+
 <div class="flex flex-col gap-6">
 	<div class="flex flex-col gap-3">
 		<div class="flex items-center justify-between">
@@ -416,9 +420,9 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 					<Avatar seed="nora" size={32} mood="wink" />
 				</div>
 				<div class="flex items-center gap-6">
-					<AvatarStack people={PEOPLE.slice(0, 3)} size={24} />
-					<AvatarStack people={PEOPLE} size={24} />
-					<AvatarStack people={PEOPLE} size={32} max={5} />
+					<AvatarStack people={PEOPLE.slice(0, 3)} size={24} avatar={face} />
+					<AvatarStack people={PEOPLE} size={24} avatar={face} />
+					<AvatarStack people={PEOPLE} size={32} max={5} avatar={face} />
 				</div>
 				<div class="flex items-center gap-4">
 					<AvatarEdit label="Change photo" removable onchange={() => {}} onremove={() => {}}>

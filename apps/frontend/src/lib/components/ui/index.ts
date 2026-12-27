@@ -1,7 +1,4 @@
 export { default as LogViewer } from './LogViewer.svelte';
-export { default as ActionRow } from './ActionRow.svelte';
-export { default as ActivityRow } from './ActivityRow.svelte';
-export { default as ActivityGroup } from './ActivityGroup.svelte';
 export { default as Divider } from './Divider.svelte';
 export { default as Stack } from './Stack.svelte';
 export { default as GitHostMark } from './GitHostMark.svelte';
