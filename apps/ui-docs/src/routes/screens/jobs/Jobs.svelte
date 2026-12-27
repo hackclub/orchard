@@ -147,7 +147,12 @@
     toasts.add({
       title: `Deleted "${job.name}"`,
       color: 'success',
-      action: { label: 'Undo', onClick: () => (jobs = jobs.toSpliced(at, 0, job)) }
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!jobs.some((other) => other.name === job.name)) jobs = jobs.toSpliced(at, 0, job);
+        }
+      }
     });
   }
 

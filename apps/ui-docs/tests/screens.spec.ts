@@ -394,3 +394,114 @@ test('sign in takes the code that was sent and no other', async ({ warmPage: pag
   await code.fill('424242');
   await expect(page).toHaveURL(/\/screens\/your-apps$/);
 });
+
+test('jobs keeps one entry when a deleted job is made again', async ({ warmPage: page }) => {
+  await open(page, 'jobs');
+  const actions = stage(page).getByRole('button', { name: 'Actions for nightly-sync' });
+  await actions.click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await expect(actions).toHaveCount(0);
+  await stage(page).getByRole('button', { name: 'New job' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New job' });
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('nightly-sync');
+  await dialog.getByRole('textbox', { name: 'Command' }).fill('bin/sync');
+  await dialog.getByRole('button', { name: 'Create job' }).click();
+  await expect(actions).toHaveCount(1);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Deleted "nightly-sync"')).toHaveCount(0);
+  await expect(actions).toHaveCount(1);
+  await expect(stage(page).getByText('bin/sync')).toBeVisible();
+});
+
+test('jobs accepts a name from the full view while it is empty', async ({ warmPage: page }) => {
+  await open(page, 'jobs');
+  await show(page, 'Empty');
+  await stage(page).getByRole('button', { name: 'New job' }).last().click();
+  const dialog = page.getByRole('dialog', { name: 'New job' });
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('weekly-digest');
+  await dialog.getByRole('textbox', { name: 'Command' }).fill('bin/digest');
+  await dialog.getByRole('button', { name: 'Create job' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(stage(page).getByRole('button', { name: /^Actions for / })).toHaveCount(1);
+});
+
+test('members keeps one entry when a canceled invitation is sent again', async ({
+  warmPage: page
+}) => {
+  await open(page, 'members');
+  const resend = stage(page).getByRole('button', {
+    name: /^Resend the invitation to new-hire@example\.test$/i
+  });
+  await stage(page)
+    .getByRole('button', { name: 'Cancel the invitation to new-hire@example.test' })
+    .click();
+  await expect(resend).toHaveCount(0);
+  await stage(page).getByRole('button', { name: 'Invite', exact: true }).click();
+  const email = page.getByRole('textbox', { name: 'Email' });
+  await email.fill('New-Hire@example.test');
+  await email.press('Enter');
+  await expect(resend).toHaveCount(1);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Invitation canceled')).toHaveCount(0);
+  await expect(resend).toHaveCount(1);
+});
+
+test('members offers an invitation while there is nobody else', async ({ warmPage: page }) => {
+  await open(page, 'members');
+  await show(page, 'Empty');
+  await stage(page)
+    .getByRole('button', { name: /^Invite/ })
+    .last()
+    .click();
+  await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
+});
+
+test('database backs up one at a time', async ({ warmPage: page }) => {
+  await open(page, 'database');
+  await stage(page).getByRole('tab', { name: 'Backups' }).click();
+  const save = stage(page).getByRole('button', { name: 'Save a point' });
+  const backup = page.getByRole('menuitem', { name: 'Backup' });
+  await save.click();
+  await backup.click();
+  await save.click();
+  await expect(backup).toBeDisabled();
+  await expect(page.getByText('Backup finished')).toBeVisible();
+  await expect(backup).toBeEnabled();
+});
+
+test('project still shows its other states once it is deleted', async ({ warmPage: page }) => {
+  await open(page, 'project');
+  await stage(page).getByRole('tab', { name: 'Settings' }).click();
+  await stage(page).getByRole('button', { name: 'Delete', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox').fill('terra');
+  await dialog.getByRole('button', { name: 'Delete project' }).click();
+  const gone = page.getByText('This project was deleted');
+  await expect(gone).toBeVisible();
+  await show(page, 'Loading');
+  await expect(gone).toHaveCount(0);
+  await expect(stage(page).getByRole('status', { name: 'Loading terra' })).toBeVisible();
+  await show(page, 'Filled');
+  await expect(stage(page).getByRole('tab', { name: 'Overview' })).toBeVisible();
+});
+
+test('organization settings saves the sign-in page only when it changed', async ({
+  warmPage: page
+}) => {
+  await open(page, 'org-settings');
+  await stage(page).getByRole('link', { name: 'SSO' }).filter({ visible: true }).click();
+  const logo = stage(page).getByRole('textbox', { name: 'Logo' });
+  const form = stage(page)
+    .locator('form')
+    .filter({ has: page.locator('#brand-logo') });
+  const save = form.getByRole('button', { name: 'Save' });
+  await expect(save).toBeDisabled();
+  await logo.fill('acme');
+  await save.click();
+  await expect(form.getByRole('alert')).toContainText('starts with https://');
+  await expect(logo).toBeFocused();
+  await logo.fill('https://acme.example/logo.svg');
+  await save.click();
+  await expect(page.getByText('Sign-in page saved')).toBeVisible();
+  await expect(save).toBeDisabled();
+});
