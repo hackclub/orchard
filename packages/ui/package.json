@@ -8,6 +8,8 @@
   "files": [
     "src",
     "docs/rules.md",
+    "docs/motion.md",
+    "docs/patterns.md",
     "AGENTS.md",
     "SKILL.md",
     "README.md"
