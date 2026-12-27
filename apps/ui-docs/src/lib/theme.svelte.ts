@@ -11,7 +11,7 @@ const SCHEME_KEY = 'ui-docs:scheme';
 const ACCENT_KEY = 'ui-docs:accent';
 const REFINED_KEY = 'ui-docs:refined';
 
-const TINT = 0;
+const TINT = DEFAULT_THEME.tint;
 
 const chrome = (refined: boolean, root: string) =>
   themeCss(resolveTheme({ tint: TINT, refined })).replaceAll(':root', root);
