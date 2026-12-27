@@ -30,32 +30,32 @@ Response is in seconds. Damping 1 has no overshoot. "Seen" is the time until the
 | R-SPRING-10 | `bouncy`    | 0.32     | 0.6     | 266 ms | 9.5%      | A one-off celebration, never state. At most one on a screen  |
 | R-SPRING-11 | `cinematic` | 0.7      | 0.86    | 417 ms | 0.5%      | A full-screen move seen once, such as sign in to first app   |
 
-| Id          | Rule                                                | Number or example                                                                                        |
-| ----------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| R-SPRING-12 | An exit is its entrance made faster, with no bounce | Response x 0.65, damping 1. `snap` leaves on 0.143, `sheet` on 0.234                                     |
-| R-SPRING-13 | A long move gets a slower spring, but only a little | Response x 1 up to 240 px, x 1.25 from 720 px, linear between. `glide` ends at 0.35                      |
-| R-SPRING-14 | Opacity and color use fades, not springs            | In 110 ms, out 90 ms, long 260 ms for a scrim. Color on hover 140 ms                                     |
-| R-SPRING-15 | Nothing a person sees takes more than 500 ms        | The longest is `cinematic` at 417 ms. Spinners and live progress are the exception, since they show work |
-| R-SPRING-16 | Name the spring, never write its values             | `var(--spring-lift)` with `var(--spring-lift-duration)`, not `cubic-bezier(...)` or `200ms`              |
+| Id          | Rule                                                | Number or example                                                                                             |
+| ----------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| R-SPRING-12 | An exit is its entrance made faster, with no bounce | Response x 0.65, damping 1. `snap` leaves on 0.143, `sheet` on 0.234                                          |
+| R-SPRING-13 | A long move gets a slower spring, but only a little | Response x 1 up to 240 px, x 1.25 from 720 px, linear between. `glide` ends at 0.35. `cinematic` stays at 0.7 |
+| R-SPRING-14 | Opacity and color use fades, not springs            | In 110 ms, out 90 ms, long 260 ms for a scrim. Color on hover 140 ms                                          |
+| R-SPRING-15 | Nothing a person sees takes more than 500 ms        | The longest is `cinematic` at 417 ms. Spinners and live progress are the exception, since they show work      |
+| R-SPRING-16 | Name the spring, never write its values             | `var(--spring-lift)` with `var(--spring-lift-duration)`, not `cubic-bezier(...)` or `200ms`                   |
 
 ### What moves
 
-| Id        | Change                                  | Motion                                                                                                                 |
-| --------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| R-MOVE-1  | An element appears (overlays: R-GROW-1) | Opacity 0 to 1 on the 110 ms fade, scale 0.96 to 1 on `pop`. Never from scale 0                                        |
-| R-MOVE-2  | An element leaves                       | Opacity to 0 in 90 ms, scale to 0.96 on the exit of the spring it came in on. It stops taking space and clicks at once |
-| R-MOVE-3  | A row is added                          | The gap opens on `glide`, the row arrives on `pop` 50 ms later. Rows below move, they don't jump                       |
-| R-MOVE-4  | A row is removed                        | The row leaves as in R-MOVE-2, the gap closes on `settle` 50 ms later                                                  |
-| R-MOVE-5  | Rows change order                       | Each row moves from its old place on `glide`                                                                           |
-| R-MOVE-6  | A container changes size                | Height or width on `glide`, clipped, on that one container. Everything else moves with `transform`                     |
-| R-MOVE-7  | Content is swapped, such as a tab       | Old content fades in 90 ms, new content fades in 110 ms and rises 8 px on `glide`, the container follows R-MOVE-6      |
-| R-MOVE-8  | Selection moves                         | One indicator travels on `glide`. Two items never fade in and out separately                                           |
-| R-MOVE-9  | A label or icon changes in place        | Cross-fade of 110 ms at the same width. "Save" to a check mark doesn't resize the button                               |
-| R-MOVE-10 | The server changes something            | Rows follow R-MOVE-3 to R-MOVE-5. With more than 6 changes in one update, the list cross-fades once instead            |
-| R-MOVE-11 | A number changes on its own             | The new value cross-fades in 110 ms. It doesn't count up                                                               |
-| R-MOVE-12 | Content replaces a skeleton             | Cross-fade of 110 ms with 0 px of movement, because both have the same size                                            |
-| R-MOVE-13 | A page opens inside the app             | Page body fades in 110 ms, shared parts travel ([shared elements](#shared-elements)), sidebar and top bar stay still   |
-| R-MOVE-14 | A disclosure opens                      | Height on `glide`, chevron turns 90 degrees on `snap`, the closed body is `inert`                                      |
+| Id        | Change                                  | Motion                                                                                                                                                                  |
+| --------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-MOVE-1  | An element appears (overlays: R-GROW-1) | Opacity 0 to 1 on the 110 ms fade, scale 0.96 to 1 on `pop`. Never from scale 0                                                                                         |
+| R-MOVE-2  | An element leaves                       | Opacity to 0 in 90 ms, scale to 0.96 on the exit of the spring it came in on. It takes no clicks from its first frame, and no space either, except in a list (R-MOVE-4) |
+| R-MOVE-3  | A row is added                          | The gap opens on `glide`, the row arrives on `pop` 50 ms later. Rows below move, they don't jump                                                                        |
+| R-MOVE-4  | A row is removed                        | The row leaves as in R-MOVE-2, the gap closes on `settle` 50 ms later                                                                                                   |
+| R-MOVE-5  | Rows change order                       | Each row moves from its old place on `glide`                                                                                                                            |
+| R-MOVE-6  | A container changes size                | Height or width on `glide`, clipped, on that one container. Everything else moves with `transform`                                                                      |
+| R-MOVE-7  | Content is swapped, such as a tab       | Old content fades in 90 ms, new content fades in 110 ms and rises 8 px on `glide`, the container follows R-MOVE-6                                                       |
+| R-MOVE-8  | Selection moves                         | One indicator travels on `glide`. Two items never fade in and out separately                                                                                            |
+| R-MOVE-9  | A label or icon changes in place        | Cross-fade of 110 ms at the same width. "Save" to a check mark doesn't resize the button                                                                                |
+| R-MOVE-10 | The server changes something            | Rows follow R-MOVE-3 to R-MOVE-5. With more than 6 changes in one update, the list cross-fades once instead                                                             |
+| R-MOVE-11 | A number changes on its own             | The new value cross-fades in 110 ms. It doesn't count up                                                                                                                |
+| R-MOVE-12 | Content replaces a skeleton             | Cross-fade of 110 ms with 0 px of movement, because both have the same size                                                                                             |
+| R-MOVE-13 | A page opens inside the app             | Page body fades in 110 ms, shared parts travel ([shared elements](#shared-elements)), sidebar and top bar stay still                                                    |
+| R-MOVE-14 | A disclosure opens                      | Height on `glide`, chevron turns 90 degrees on `snap`, the closed body is `inert`                                                                                       |
 
 ### Interruption
 
