@@ -13,7 +13,7 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 
 Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, libraries.dev, evilcharts.com, affectui.com, kobra.systems and uistacks.dev. Patterns only.
 
-- Home: the name in large, tight type, one short line, the install command with a copy button, then live previews that open each page.
+- Home: how to install it, where an agent reads the guide and the rules, Orchard's screens, then every variation of every component on one grid.
 - Components: one preview per large, quiet canvas with room around it. Code sits behind a Preview/Code switch and always has a copy button.
 - Navigation: a slim grouped sidebar on the page's own background, search with its key hint at the top, a header that stays put and gains a hairline on scroll.
 - Type: a confident heading, one muted line under it, small body text.
@@ -29,8 +29,9 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 ## Adding pages
 
 - Component pages: `src/routes/components/<group>/<name>/+page.svelte`, group one of `forms`, `overlays`, `content`, `navigation`.
-- `Preview.svelte` beside the page is its first example and its tile on the home page. Its source is what Code shows and copies, so write it as someone would use it.
-- Any other capitalised file there is a further example, titled by its file name. `Tile.svelte` is not an example; it replaces the preview on the home page when the real one is too large or needs a click.
+- The home page shows the `State`s of every component page, so a new state appears there by itself.
+- `Preview.svelte` beside the page is its first example. Its source is what Code shows and copies, so write it as someone would use it.
+- Any other capitalised file there is a further example, titled by its file name.
 - `src/routes/components/forms/pseudo.ts`: `{@attach show('hover' | 'focus', selector)}` on a wrapper holds a control in its real hover or focus look, for the state grid.
 - Example screens: `src/routes/examples/<name>/+page.svelte`.
 - The nav, search and home grid are built from these paths in `src/lib/nav.ts`; the title is the folder name in sentence case. Nothing shared needs editing.
