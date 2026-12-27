@@ -42,7 +42,6 @@
 
 <ComponentDoc
   title="Status badge"
-  description="The state of a resource as a dot and a word. The dot moves only while work runs."
   {props}
   guide={['Name the state in a word or two.', 'Rely on the colour alone.']}
 >

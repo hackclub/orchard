@@ -31,7 +31,6 @@
 
 <ComponentDoc
   title="Nav item"
-  description="One row of a sidebar."
   {props}
   guide={['Name the place in a word or two.', 'Write an instruction in the row.']}
   {keys}

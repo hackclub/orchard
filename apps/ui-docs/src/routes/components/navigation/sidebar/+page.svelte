@@ -146,7 +146,6 @@
 
 <ComponentDoc
   title="Sidebar"
-  description="Moves between the main places in an app."
   {props}
   guide={['Keep the places people visit every day.', 'List every page the app has.']}
   {keys}

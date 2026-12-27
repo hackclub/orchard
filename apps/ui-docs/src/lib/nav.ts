@@ -4,6 +4,12 @@ export type NavGroup = { id: string; title: string; items: NavItem[] };
 const componentPages = import.meta.glob('/src/routes/components/*/*/+page.svelte');
 const examplePages = import.meta.glob('/src/routes/examples/*/+page.svelte');
 
+export const screens: NavItem[] = [
+  { href: '/screens/your-apps', title: 'Your apps' },
+  { href: '/screens/project', title: 'Project' },
+  { href: '/screens/app', title: 'App' }
+];
+
 const GROUP_ORDER = ['forms', 'overlays', 'content', 'navigation'];
 
 export function sentenceCase(slug: string): string {

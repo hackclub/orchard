@@ -8,7 +8,7 @@
   import { Menu, Moon, Search as SearchIcon, Sparkles, Sun } from 'lucide-svelte';
   import AccentPicker from '$lib/AccentPicker.svelte';
   import Search from '$lib/Search.svelte';
-  import { componentGroups, examples, placeOf } from '$lib/nav';
+  import { componentGroups, examples, placeOf, screens } from '$lib/nav';
   import { capsOf } from '$lib/shortcut';
   import { chromeCss, theme } from '$lib/theme.svelte';
 
@@ -24,10 +24,12 @@
   const place = $derived(placeOf(path));
   const pages = [
     { href: '/', title: 'Overview' },
+    { href: '/rules', title: 'Rules' },
     { href: '/tokens', title: 'Tokens' }
   ];
   const sections = [
     { id: 'pages', title: '', items: pages },
+    { id: 'screens', title: 'Orchard screens', items: screens },
     ...componentGroups,
     ...(examples.length ? [{ id: 'examples', title: 'Examples', items: examples }] : [])
   ];
@@ -66,13 +68,7 @@
 
 {#snippet home()}
   <a href="/" class="home" aria-label="Orchard UI home" title="Orchard UI home">
-    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="var(--text-default)" />
-      <path
-        fill="var(--bg-app)"
-        d="M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9zM20 17a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"
-      />
-    </svg>
+    <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-control-sm" />
     Orchard UI
   </a>
 {/snippet}
@@ -82,7 +78,7 @@
     {#each sections as section (section.id)}
       <div>
         {#if section.title}<h2 class="group-title">{section.title}</h2>{/if}
-        <ul class="grid">
+        <ul class="grid gap-1">
           {#each section.items as item (item.href)}
             <li><NavItem label={item.title} href={item.href} active={path === item.href} /></li>
           {/each}
@@ -92,20 +88,22 @@
   </nav>
 {/snippet}
 
-<div class="min-h-dvh bg-app text-fg md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
-  <aside class="sticky top-0 hidden h-dvh flex-col border-r border-edge md:flex">
-    <div class="flex h-14 shrink-0 items-center px-4">{@render home()}</div>
-    <div class="search px-3 pb-3">
-      <Button
-        icon={SearchIcon}
-        shortcut={searchKeys}
-        aria-label="Search components"
-        style="width: 100%; padding-inline: 0.625rem"
-        onclick={() => (searchOpen = true)}>Search</Button
-      >
-    </div>
-    <div class="rail min-h-0 flex-1 overflow-y-auto px-3 pt-1 pb-10" data-nav-scroll>
-      {@render nav()}
+<div class="min-h-dvh bg-app text-fg md:grid md:grid-cols-[16.625rem_minmax(0,1fr)]">
+  <aside class="sticky top-0 z-31 hidden h-dvh py-2.5 pl-2.5 md:block">
+    <div class="panel flex h-full flex-col">
+      <div class="flex h-14 shrink-0 items-center px-4">{@render home()}</div>
+      <div class="search px-3 pb-3">
+        <Button
+          icon={SearchIcon}
+          shortcut={searchKeys}
+          aria-label="Search components"
+          style="width: 100%"
+          onclick={() => (searchOpen = true)}>Search</Button
+        >
+      </div>
+      <div class="rail min-h-0 flex-1 overflow-y-auto px-3 pt-1 pb-10" data-nav-scroll>
+        {@render nav()}
+      </div>
     </div>
   </aside>
 
@@ -114,7 +112,7 @@
       class="touch-hit sticky top-0 z-30 px-4 md:px-8"
       data-scrolled={scrollY > 4 || undefined}
     >
-      <div class="mx-auto flex h-14 max-w-[66rem] items-center gap-2 pointer-coarse:gap-3">
+      <div class="mx-auto flex h-14 max-w-[76rem] items-center gap-2 pointer-coarse:gap-3">
         <span class="contents md:hidden">
           <span class="-ml-2 flex"
             ><IconButton
@@ -163,7 +161,7 @@
     </header>
 
     <main class="px-4 pt-6 pb-20 md:px-8 md:pt-10 md:pb-28">
-      <div class="mx-auto max-w-[66rem]">{@render children()}</div>
+      <div class="mx-auto max-w-[76rem]">{@render children()}</div>
     </main>
   </div>
 </div>
@@ -209,6 +207,16 @@
     text-align: left;
     color: var(--text-muted);
     font-weight: 400;
+  }
+  .panel {
+    overflow: hidden;
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--material-chrome-bg);
+    box-shadow:
+      inset 0 0 0 0.5px var(--material-chrome-edge),
+      0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent),
+      0 16px 40px -16px color-mix(in oklab, var(--neutral-10) 20%, transparent);
   }
   aside {
     --nav-row-h: 2rem;

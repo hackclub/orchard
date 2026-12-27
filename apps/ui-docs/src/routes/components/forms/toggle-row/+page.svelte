@@ -19,7 +19,6 @@
 
 <ComponentDoc
   title="Toggle row"
-  description="A setting with its switch."
   {props}
   guide={['Say what the setting does in the hint.', 'Repeat the label in the hint.']}
   {keys}

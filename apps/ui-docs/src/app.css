@@ -10,17 +10,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --brand: #f9445a;
-  --brand-deep: #c31026;
-  --brand-ink: #b30d21;
-  --field: #ffdfe3;
   color-scheme: light;
   scroll-padding-block: 5rem 2rem;
 }
 
 :root.dark {
-  --brand-ink: #ff919f;
-  --field: var(--bg-app);
   color-scheme: dark;
 }
 

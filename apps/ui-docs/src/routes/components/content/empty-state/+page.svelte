@@ -17,7 +17,6 @@
 
 <ComponentDoc
   title="Empty state"
-  description="Holds the place of a list with nothing in it, and offers the first step."
   {props}
   guide={['Offer the first step.', 'Explain the feature at length.']}
 >

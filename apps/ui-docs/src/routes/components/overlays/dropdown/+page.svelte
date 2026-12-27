@@ -66,7 +66,6 @@
 
 <ComponentDoc
   title="Dropdown"
-  description="Pick one value from a list. Type a letter to jump to a match."
   {props}
   guide={['Name the choice in the placeholder.', 'Leave people guessing what to pick.']}
   {keys}

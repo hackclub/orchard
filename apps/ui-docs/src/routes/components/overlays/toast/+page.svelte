@@ -76,7 +76,6 @@
 
 <ComponentDoc
   title="Toast"
-  description="Says what just happened, out of the way. Errors stay until they are dismissed."
   {props}
   guide={['Say what happened to which thing.', 'Announce that something worked.']}
   {keys}

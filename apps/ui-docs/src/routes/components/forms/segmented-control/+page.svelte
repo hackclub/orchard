@@ -77,7 +77,6 @@
 
 <ComponentDoc
   title="Segmented control"
-  description="Switches between two to five short views."
   {props}
   guide={['Keep labels to one short word.', 'Fit whole sentences into the segments.']}
   {keys}

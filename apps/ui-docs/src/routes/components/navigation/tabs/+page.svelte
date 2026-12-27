@@ -82,7 +82,6 @@
 
 <ComponentDoc
   title="Tabs"
-  description="Switches between views of the same thing."
   {props}
   guide={['Name each tab with one noun.', 'Use tabs as steps in a task.']}
   {keys}

@@ -33,7 +33,6 @@
 
 <ComponentDoc
   title="Tooltip"
-  description="Names an icon button on hover and focus. Escape hides it."
   {props}
   guide={['Name what the button does.', 'Hide something people must read.']}
   {keys}

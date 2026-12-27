@@ -30,7 +30,6 @@
 
 <ComponentDoc
   title="Select"
-  description="Picks one option from the browser's own list. SelectTrigger is the button for a custom one."
   {props}
   guide={['Use it for a list everyone knows.', 'Hide two options behind a list.']}
   {keys}

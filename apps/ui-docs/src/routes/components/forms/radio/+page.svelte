@@ -81,7 +81,6 @@
 
 <ComponentDoc
   title="Radio"
-  description="Picks one of a few options that are all worth seeing."
   {props}
   guide={['Start with the safest option chosen.', 'Use a radio for a single on or off choice.']}
   {keys}

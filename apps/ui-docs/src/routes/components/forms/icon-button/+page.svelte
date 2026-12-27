@@ -71,7 +71,6 @@
 
 <ComponentDoc
   title="Icon button"
-  description="An action shown as an icon, named by its tooltip."
   {props}
   guide={['Use icons people already know.', 'Use an icon that needs guessing.']}
   {keys}

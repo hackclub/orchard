@@ -40,7 +40,6 @@
 
 <ComponentDoc
   title="Avatar"
-  description="A person or a team. Falls back to initials when there is no image or it fails."
   {props}
   guide={['Put the name beside a small avatar.', 'Expect initials alone to name someone.']}
 >

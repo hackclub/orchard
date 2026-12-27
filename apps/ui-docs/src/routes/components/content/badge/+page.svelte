@@ -28,12 +28,7 @@
   const long = 'feature/checkout-with-a-very-long-branch-name-from-the-issue-tracker';
 </script>
 
-<ComponentDoc
-  title="Badge"
-  description="A short label for a count, a plan or a kind. Use StatusBadge for live state."
-  {props}
-  guide={['Use one or two words.', 'Put a sentence in a badge.']}
->
+<ComponentDoc title="Badge" {props} guide={['Use one or two words.', 'Put a sentence in a badge.']}>
   <StateGrid>
     {#each tones as [tone, text] (tone)}
       <State label="{tone}, md and sm">

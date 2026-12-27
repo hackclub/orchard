@@ -124,7 +124,6 @@
 
 <ComponentDoc
   title="Table"
-  description="Lists things that share the same columns."
   {props}
   guide={['Line numbers up on the right.', 'Mix units inside one column.']}
   {keys}
