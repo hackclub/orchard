@@ -20,6 +20,7 @@
 
 :root {
 	color-scheme: light;
+	--cell-y: 0;
 	--sidebar-bg: #ffffff;
 	--sidebar-text: #302627;
 	--sidebar-unread-text: #161314;

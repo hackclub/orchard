@@ -293,3 +293,17 @@ test('the mobile menu opens a page and comes back to where you are', async ({ wa
   await expect(nav.locator('[aria-current=page]')).toHaveText('Table');
   await expect(nav.locator('[aria-current=page]')).toBeInViewport();
 });
+
+test.describe('table', () => {
+  test('drops columns to fit, before any script runs', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    const page = await context.newPage();
+    const heads = page.getByTestId('stepped').locator('th:visible');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/components/navigation/table');
+    await expect(heads).toHaveText(['Name', 'Memory (MB)']);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(heads).toHaveText(['Name', 'Memory (MB)', 'Region', 'Updated']);
+    await context.close();
+  });
+});

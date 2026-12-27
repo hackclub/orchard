@@ -418,6 +418,7 @@ export interface TableColumn<T = unknown> {
   id: string;
   label?: string;
   width?: string;
+  from?: 'sm' | 'md' | 'lg';
   align?: 'start' | 'end';
   numeric?: boolean;
   sortable?: boolean;
