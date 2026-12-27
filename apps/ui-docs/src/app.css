@@ -10,7 +10,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --page: var(--bg-surface);
+  --page: var(--bg-app);
+  --page-x: 1rem;
   --code-ground: var(--bg-sunken);
   color-scheme: light;
   scroll-padding-block: 5rem 2rem;
@@ -44,6 +45,12 @@ body {
 code,
 .font-mono {
   font-variant-ligatures: none;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --page-x: 3rem;
+  }
 }
 
 @media (pointer: coarse) {

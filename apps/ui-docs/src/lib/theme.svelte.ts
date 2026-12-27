@@ -9,7 +9,6 @@ import {
 
 const SCHEME_KEY = 'ui-docs:scheme';
 const ACCENT_KEY = 'ui-docs:accent';
-const REFINED_KEY = 'ui-docs:refined';
 
 const TINT = 0;
 
@@ -49,7 +48,7 @@ function write(key: string, value: string | null) {
 class DocsTheme {
   dark = $state(false);
   hue = $state<number | null>(null);
-  refined = $state(false);
+  refined = $state(true);
 
   get overrides(): UiThemeOverrides {
     const base = { tint: TINT, refined: this.refined };
@@ -60,7 +59,6 @@ class DocsTheme {
     this.dark = document.documentElement.classList.contains('dark');
     const stored = read(ACCENT_KEY);
     this.hue = stored === null || Number.isNaN(Number(stored)) ? null : Number(stored);
-    this.refined = read(REFINED_KEY) === 'true';
     this.apply();
   }
 
@@ -75,12 +73,6 @@ class DocsTheme {
   toggleScheme() {
     this.dark = !this.dark;
     write(SCHEME_KEY, this.dark ? 'dark' : 'light');
-    this.apply();
-  }
-
-  toggleRefined() {
-    this.refined = !this.refined;
-    write(REFINED_KEY, this.refined ? 'true' : null);
     this.apply();
   }
 

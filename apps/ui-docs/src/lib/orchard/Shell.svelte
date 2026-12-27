@@ -97,21 +97,6 @@
     height: var(--screen-h);
     padding: 0.625rem 0 0.625rem 0.625rem;
   }
-  .side :global(nav.bar) {
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--material-chrome-bg);
-    box-shadow:
-      inset 0 0 0 0.5px var(--material-chrome-edge),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent),
-      0 16px 40px -16px color-mix(in oklab, var(--neutral-10) 20%, transparent);
-  }
-  .side :global(.items) {
-    background: none;
-  }
-  .side :global(.marker) {
-    display: none;
-  }
   .content {
     padding: 1rem;
   }

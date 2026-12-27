@@ -26,12 +26,6 @@
       default: "'md'",
       description: 'Buttons in a row share a size.'
     },
-    {
-      name: 'shape',
-      type: "'rounded' | 'capsule'",
-      default: "'rounded'",
-      description: 'Corner shape.'
-    },
     { name: 'href', type: 'string', description: 'Renders a link.' },
     {
       name: 'type',
@@ -78,7 +72,7 @@
       >
     {/each}
     <State label="Media, on an image">
-      <div class="rounded-control bg-[linear-gradient(135deg,var(--blue-7),var(--accent-7))] p-2">
+      <div class="rounded-panel bg-[linear-gradient(135deg,var(--blue-7),var(--accent-7))] p-2">
         <Button variant="media">Deploy</Button>
       </div>
     </State>
@@ -92,7 +86,6 @@
     <State label="Loading"><Button variant="primary" loading>Deploying</Button></State>
     <State label="Small"><Button size="sm">Deploy</Button></State>
     <State label="Large"><Button size="lg">Deploy</Button></State>
-    <State label="Capsule"><Button shape="capsule">Deploy</Button></State>
     <State label="Icon"><Button icon={Rocket}>Deploy</Button></State>
     <State label="Trailing icon"><Button iconRight={ArrowRight}>Continue</Button></State>
     <State label="Link"><Button href="/">Overview</Button></State>

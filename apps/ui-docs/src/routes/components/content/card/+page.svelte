@@ -176,7 +176,7 @@
             <span
               class="block h-full bg-active p-2 text-body text-fg {padding === 'none'
                 ? 'rounded-[inherit] [corner-shape:inherit]'
-                : 'rounded-control'}">{padding}</span
+                : 'rounded-floor'}">{padding}</span
             >
           </Card>
         {/each}

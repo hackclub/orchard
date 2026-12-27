@@ -44,7 +44,7 @@
   );
 </script>
 
-<svelte:head><title>{page} example · Orchard UI</title></svelte:head>
+<svelte:head><title>{page} example · Orchard Design System</title></svelte:head>
 
 <div class="flex flex-col gap-4">
   <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

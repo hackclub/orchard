@@ -3,6 +3,8 @@
   import { Button } from '@orchardlabs/ui';
   import { resolveTheme, themeVars } from '@orchardlabs/ui/tokens';
   import { Play } from 'lucide-svelte';
+  import Block from '$lib/Block.svelte';
+  import Page from '$lib/Page.svelte';
   import { theme } from '$lib/theme.svelte';
   import { show } from '../components/forms/pseudo';
 
@@ -55,16 +57,10 @@
       .join('; ');
 </script>
 
-<svelte:head><title>Tokens - Orchard UI</title></svelte:head>
+<svelte:head><title>Tokens - Orchard Design System</title></svelte:head>
 
 {#snippet section(id: string, title: string, body: Snippet, action?: Snippet)}
-  <section aria-labelledby="{id}-heading" class="grid min-w-0 gap-4">
-    <div class="flex min-h-8 items-center justify-between gap-3">
-      <h2 id="{id}-heading" class="text-title-3 text-fg">{title}</h2>
-      {@render action?.()}
-    </div>
-    {@render body()}
-  </section>
+  <Block {title} {id} actions={action}>{@render body()}</Block>
 {/snippet}
 
 {#snippet pair(demo: Snippet)}
@@ -123,6 +119,15 @@
 {#snippet semanticColors()}{@render pair(semanticRows)}{/snippet}
 
 {#snippet typeScale()}
+  <div class="mb-8 grid gap-4 sm:grid-cols-2">
+    {#each [{ name: 'Allo', use: 'Everything people read', font: 'var(--font-sans)' }, { name: 'JetBrains Mono', use: 'Code, logs and terminals', font: 'var(--font-mono)' }] as face (face.name)}
+      <div class="rounded-card border border-edge bg-surface p-6" style:font-family={face.font}>
+        <p class="text-title-1 text-fg">{face.name}</p>
+        <p class="mt-1 text-body text-muted">{face.use}</p>
+        <p class="mt-4 text-title-3 font-normal text-fg">AaBbCcDdEeFfGg 0123456789</p>
+      </div>
+    {/each}
+  </div>
   <ul class="border-t border-edge">
     {#each type as name (name)}
       <li
@@ -132,7 +137,7 @@
         <span
           class="truncate"
           style:font-size="var(--text-{name})"
-          style:line-height="var(--lh-{name})">Storefront</span
+          style:line-height="var(--lh-{name})">Allo</span
         >
       </li>
     {/each}
@@ -204,12 +209,7 @@
 {/snippet}
 {#snippet focus()}{@render pair(focusRow)}{/snippet}
 
-<h1 class="text-display text-fg">Tokens</h1>
-<p class="mt-2 text-headline font-normal text-muted">
-  CSS variables for colour, type, spacing, corners, depth and motion.
-</p>
-
-<div class="mt-10 grid gap-14">
+<Page title="Tokens">
   {@render section('scales', 'Colour scales', colorScales)}
   {@render section('semantic', 'Semantic colours', semanticColors)}
   {@render section('type', 'Type', typeScale)}
@@ -218,7 +218,7 @@
   {@render section('elevation', 'Elevation', elevation)}
   {@render section('motion', 'Motion', motion, play)}
   {@render section('focus', 'Focus ring', focus)}
-</div>
+</Page>
 
 <style>
   .track {
@@ -229,7 +229,8 @@
     display: block;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: var(--radius-control-sm);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--accent);
     transition: transform var(--ease-out);
   }

@@ -21,7 +21,7 @@
   guide={['Offer the first step.', 'Explain the feature at length.']}
 >
   <StateGrid columns={2}>
-    <State label="With an action">
+    <State align="fill" label="With an action">
       <EmptyState title="No databases" description="Databases you create show up here.">
         {#snippet icon()}<Database size={24} />{/snippet}
         <Button href="/components/content/card">Create database</Button>
@@ -51,7 +51,7 @@
         {/if}
       </div>
     </State>
-    <State label="Title only"><EmptyState title="No events yet" /></State>
+    <State align="fill" label="Title only"><EmptyState title="No events yet" /></State>
     <State label="Long text">
       <EmptyState
         title="No deployments in storefront-production-eu-west-1-with-a-name-nobody-shortened"

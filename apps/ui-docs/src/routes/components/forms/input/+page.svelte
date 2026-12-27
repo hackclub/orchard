@@ -18,12 +18,6 @@
     { name: 'suffix', type: 'string | Snippet', description: 'Unit or control at the end.' },
     { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height.' },
     {
-      name: 'shape',
-      type: "'rounded' | 'capsule'",
-      default: "'rounded'",
-      description: 'Corner shape.'
-    },
-    {
       name: 'width',
       type: "'full' | 'short'",
       default: "'full'",
@@ -76,9 +70,6 @@
     <State label="Short"><Input label="Port" value="8080" width="short" /></State>
     <State label="Small"><Input size="sm" label="App name" value="storefront" /></State>
     <State label="Large"><Input size="lg" label="App name" value="storefront" /></State>
-    <State label="Capsule">
-      <Input shape="capsule" icon={Search} label="Search" placeholder="riverside" class="w-full" />
-    </State>
     <State label="Monospace">
       <Input mono label="Start command" value="node build/index.js" />
     </State>

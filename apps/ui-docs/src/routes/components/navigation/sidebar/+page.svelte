@@ -153,7 +153,7 @@
   <StateGrid columns={1}>
     <State label="Open, with sections, search and an organization menu. Searched {searches} times">
       <div
-        class="flex h-[38rem] w-full min-w-0 overflow-hidden rounded-card border border-edge"
+        class="flex h-[38rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
         data-testid="open"
         {@attach catching((label) => (main = label))}
       >
@@ -171,7 +171,7 @@
     </State>
     <State label="Collapsed to icons">
       <div
-        class="flex h-[38rem] w-full min-w-0 overflow-hidden rounded-card border border-edge"
+        class="flex h-[38rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
         data-testid="collapsed"
         {@attach catching((label) => (folded = label))}
       >
@@ -189,7 +189,7 @@
     </State>
     <State label="Sliding highlight, long names, no search">
       <div
-        class="flex h-[34rem] w-full min-w-0 overflow-hidden rounded-card border border-edge"
+        class="flex h-[34rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
         data-testid="liquid"
         {@attach catching((label) => (liquid = label))}
       >

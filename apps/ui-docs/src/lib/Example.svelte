@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Component } from 'svelte';
+  import Block from './Block.svelte';
   import Frame from './Frame.svelte';
 
   let {
@@ -9,7 +10,6 @@
   }: { title: string; component: Component; code: string } = $props();
 </script>
 
-<section aria-label={title} class="grid min-w-0 gap-4">
-  {#if title !== 'Preview'}<h2 class="text-title-2 text-fg">{title}</h2>{/if}
-  <Frame {code} label={title} center><Demo /></Frame>
-</section>
+<Block title={title === 'Preview' ? undefined : title} label={title}>
+  <Frame {code} label={title}><Demo /></Frame>
+</Block>

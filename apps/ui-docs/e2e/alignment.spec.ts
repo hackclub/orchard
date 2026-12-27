@@ -1,0 +1,126 @@
+import { expect } from '@playwright/test';
+import { everyMode, gotoDocs, isNarrow, test } from './helpers';
+
+const PAGES = ['/', '/rules', '/patterns', '/motion', '/tokens', '/components', '/components/forms/button'];
+
+test('every page starts on the same left edge', everyMode, async ({ warmPage: page }) => {
+  const edges: Record<string, number[]> = {};
+  for (const path of PAGES) {
+    await gotoDocs(page, path);
+    edges[path] = await page.locator('main :is(h1, h2, .frame-box)').evaluateAll((all) => [
+      ...new Set(
+        all
+          .filter((el) => !el.closest('.art, .sheet'))
+          .map((el) => {
+            const inset = el.matches('h1, h2') ? parseFloat(getComputedStyle(el).paddingLeft) : 0;
+            return Math.round(el.getBoundingClientRect().left + inset);
+          })
+      )
+    ]);
+  }
+  const [first] = edges['/'];
+  expect(edges).toEqual(Object.fromEntries(PAGES.map((path) => [path, [first]])));
+});
+
+test('sidebar titles sit 8px over rows that are 4px apart', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/');
+  const groups = await page.locator('aside nav > div').evaluateAll((all) =>
+    all.map((group) => {
+      const title = group.querySelector('h2')!.getBoundingClientRect();
+      const rows = [...group.querySelectorAll('a')].map((row) => row.getBoundingClientRect());
+      return {
+        title: Math.round(rows[0].top - title.bottom),
+        rows: [...new Set(rows.slice(1).map((row, i) => Math.round(row.top - rows[i].bottom)))]
+      };
+    })
+  );
+  for (const group of groups) {
+    expect(group.title).toBe(8);
+    expect(group.rows.every((gap) => gap === 4)).toBe(true);
+  }
+});
+
+test('gallery tiles are even, centred and whole', everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components');
+  const tiles = await page.locator('.tiles > li').evaluateAll((all) =>
+    all.map((tile) => {
+      const art = tile.querySelector('.art')!.getBoundingClientRect();
+      const style = getComputedStyle(tile.querySelector('.art')!);
+      const shown = tile.querySelector('.art > *')!.getBoundingClientRect();
+      const top = art.top + parseFloat(style.paddingTop);
+      const bottom = art.bottom - parseFloat(style.paddingBottom);
+      return {
+        name: tile.lastElementChild!.textContent!.trim(),
+        height: Math.round(tile.getBoundingClientRect().height),
+        x: Math.abs(shown.left + shown.width / 2 - art.left - art.width / 2),
+        y: Math.abs(shown.top + shown.height / 2 - (top + bottom) / 2),
+        fits: shown.width <= art.width && shown.height <= art.height
+      };
+    })
+  );
+  expect(tiles.length).toBeGreaterThan(30);
+  expect(tiles.filter((tile) => tile.x > 1 || tile.y > 1 || !tile.fits)).toEqual([]);
+  if (!isNarrow(page)) expect(new Set(tiles.map((tile) => tile.height)).size).toBe(1);
+});
+
+test('controls of one height share one squircle corner', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components?view=all');
+  const corners = await page
+    .locator('main :is(.button, .control, .trigger, .select, .seg)')
+    .evaluateAll((all) => {
+      const found: Record<string, string[]> = {};
+      for (const el of all) {
+        if (el.closest('.section, dialog, [popover]') || el.matches('.tooltip, svg, svg *'))
+          continue;
+        const height = Math.round(el.getBoundingClientRect().height);
+        if (![28, 32, 40].includes(height)) continue;
+        const { backgroundColor, borderTopLeftRadius, cornerShape } = getComputedStyle(
+          el
+        ) as CSSStyleDeclaration & {
+          cornerShape?: string;
+        };
+        if (borderTopLeftRadius === '0px' && backgroundColor === 'rgba(0, 0, 0, 0)') continue;
+        const corner = `${borderTopLeftRadius} ${cornerShape ?? ''}`;
+        found[height] ??= [];
+        if (!found[height].includes(corner)) found[height].push(corner);
+      }
+      return found;
+    });
+  expect(Object.keys(corners)).toEqual(['28', '32', '40']);
+  for (const [height, found] of Object.entries(corners))
+    expect(found, `${height}px`).toHaveLength(1);
+});
+
+test('icons sit level with their text', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components?view=all');
+  const off = await page
+    .locator('main :is(.button, .trigger, .item:not(.item--collapsed))')
+    .evaluateAll((all) => {
+      const pen = document.createElement('canvas').getContext('2d')!;
+      return all.flatMap((el) => {
+        const icon = el.querySelector('svg')?.getBoundingClientRect();
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let node = walk.nextNode();
+        while (node && !node.textContent!.trim()) node = walk.nextNode();
+        if (!icon?.width || !node || el.closest('dialog, [popover]')) return [];
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const line = range.getClientRects()[0];
+        if (!line || line.width < 2) return [];
+        const style = getComputedStyle(node.parentElement!);
+        pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const m = pen.measureText('H');
+        const height = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
+        const cap =
+          line.top +
+          (line.height - height) / 2 +
+          m.fontBoundingBoxAscent -
+          m.actualBoundingBoxAscent / 2;
+        const gap = icon.top + icon.height / 2 - cap;
+        return Math.abs(gap) > 1
+          ? [`${el.textContent!.trim().slice(0, 30)}: ${gap.toFixed(1)}px`]
+          : [];
+      });
+    });
+  expect(off).toEqual([]);
+});
