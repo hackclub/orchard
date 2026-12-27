@@ -4,6 +4,98 @@
   initial-value: 0px;
 }
 
+@property --concentric-radius {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --concentric-outer {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --concentric-gap {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --gap-hint: var(--space-1);
+  --gap-control-sm: 0.375rem;
+  --gap-control: var(--space-2);
+  --gap-label: var(--space-2);
+  --gap-related: var(--space-2);
+  --gap-row: var(--space-3);
+  --gap-touch: var(--space-3);
+  --gap-field: var(--space-4);
+  --gap-card: var(--space-4);
+  --gap-group: var(--space-6);
+  --gap-page-title: var(--space-8);
+  --gap-section: var(--space-12);
+  --gap-page-end: var(--space-16);
+
+  --control-pad-sm: var(--space-2);
+  --control-pad: var(--space-3);
+  --control-pad-lg: var(--space-4);
+
+  --card-pad-sm: var(--space-3);
+  --card-pad: var(--space-4);
+  --card-pad-lg: var(--space-4);
+
+  --row-menu: 2.25rem;
+  --row-table: 2.5rem;
+  --row-list: 3rem;
+  --row-list-lg: 3.5rem;
+
+  --page-gutter: var(--space-4);
+  --nav-width: 16rem;
+  --nav-width-collapsed: 3.25rem;
+  --nav-pad: var(--space-2);
+  --bar-height: 3rem;
+  --measure: 65ch;
+}
+
+@media (width >= 48rem) {
+  html:root {
+    --card-pad-lg: var(--space-6);
+    --page-gutter: var(--space-6);
+  }
+}
+
+@media (width >= 80rem) {
+  html:root {
+    --page-gutter: var(--space-8);
+  }
+}
+
+@media (pointer: coarse) {
+  html:root {
+    --row-menu: 2.75rem;
+    --row-table: 2.75rem;
+  }
+}
+
+.concentric {
+  --concentric-outer: var(--concentric-radius, var(--radius-card));
+  --radius-inner: min(
+    var(--concentric-outer),
+    max(var(--radius-floor), var(--concentric-outer) - var(--concentric-gap))
+  );
+}
+
 :root,
 [data-scheme] {
   --bg-app: var(--neutral-app);
@@ -68,7 +160,7 @@
   --material-glass-filter: blur(16px) saturate(1.5);
   --material-glass-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 
-  --shadow-raised: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-raised: var(--elev-1);
   --shadow-glass: 0 1px 2px rgb(0 0 0 / 0.06), 0 20px 44px -22px rgb(0 0 0 / 0.32);
   --bevel-glass: inset 0 1px 14px rgb(255 255 255 / 0.08);
   --rim-glass: linear-gradient(
@@ -80,12 +172,9 @@
     rgb(255 255 255 / 0.3) 82%,
     rgb(255 255 255 / 0.8) 100%
   );
-  --shadow-floating:
-    0 0 0 1px var(--material-glass-edge), 0 4px 12px rgb(0 0 0 / 0.06),
-    0 12px 32px rgb(0 0 0 / 0.08);
-  --shadow-overlay:
-    0 0 0 1px var(--material-glass-edge), 0 12px 24px rgb(0 0 0 / 0.1),
-    0 32px 64px rgb(0 0 0 / 0.14);
+  --shadow-lifted: var(--elev-2);
+  --shadow-floating: var(--elev-3);
+  --shadow-overlay: var(--elev-4);
 
   --control-sm: 1.75rem;
   --control-md: 2rem;
@@ -103,9 +192,9 @@
   --float-pad: 0.375rem;
   --float-r: calc(var(--radius-panel) * var(--corner-scale));
   --float-item-r: calc((var(--radius-panel) - var(--float-pad)) * var(--corner-scale));
-  --float-item-h: 2.25rem;
+  --float-item-h: var(--row-menu);
   --float-item-px: 0.5rem;
-  --float-item-gap: 0.625rem;
+  --float-item-gap: var(--gap-control);
   --float-hover: color-mix(in oklab, var(--neutral-10) 7%, transparent);
   --float-press: color-mix(in oklab, var(--neutral-10) 11%, transparent);
   --radius-floor: 0.25rem;
@@ -181,7 +270,7 @@
   --toast-loading: color-mix(in oklab, var(--text-default) 10%, transparent);
   --toast-loading-on: var(--text-default);
 
-  --page-narrow: 44rem;
+  --page-narrow: 48rem;
   --page-default: 64rem;
   --page-wide: 84rem;
 
@@ -216,17 +305,6 @@
   --skullet-base: var(--skeleton-base);
   --skullet-highlight: var(--skeleton-sheen);
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-
   --radius-xs: 0.375rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.625rem;
@@ -243,25 +321,46 @@
   --text-headline: 0.9375rem;
   --text-body: 0.875rem;
   --text-callout: 0.8125rem;
-  --text-footnote: 0.8125rem;
-  --text-caption: 0.75rem;
+  --text-footnote: 0.75rem;
+  --text-caption: var(--text-footnote);
   --text-micro: 0.6875rem;
 
   --lh-hero: 4.25rem;
   --lh-display: 2.5rem;
-  --lh-title-1: 1.875rem;
-  --lh-title-2: 1.625rem;
-  --lh-title-3: 1.375rem;
+  --lh-title-1: 2rem;
+  --lh-title-2: 1.75rem;
+  --lh-title-3: 1.5rem;
   --lh-headline: 1.25rem;
   --lh-body: 1.25rem;
-  --lh-callout: 1.125rem;
-  --lh-footnote: 1.125rem;
-  --lh-caption: 1rem;
+  --lh-callout: 1.25rem;
+  --lh-footnote: 1rem;
+  --lh-caption: var(--lh-footnote);
   --lh-micro: 1rem;
 
-  --track-title: -0.012em;
-  --track-headline: -0.012em;
-  --track-body: -0.006em;
+  --track-hero: -0.035em;
+  --track-display: -0.022em;
+  --track-title-1: -0.018em;
+  --track-title-2: -0.014em;
+  --track-title-3: -0.01em;
+  --track-headline: -0.006em;
+  --track-body: 0em;
+  --track-callout: 0em;
+  --track-footnote: 0em;
+  --track-caption: var(--track-footnote);
+  --track-micro: 0.01em;
+  --track-title: var(--track-title-2);
+
+  --wt-hero: var(--weight-semibold);
+  --wt-display: var(--weight-semibold);
+  --wt-title-1: var(--weight-semibold);
+  --wt-title-2: var(--weight-semibold);
+  --wt-title-3: var(--weight-semibold);
+  --wt-headline: var(--weight-semibold);
+  --wt-body: var(--weight-regular);
+  --wt-callout: var(--weight-regular);
+  --wt-footnote: var(--weight-regular);
+  --wt-caption: var(--wt-footnote);
+  --wt-micro: var(--weight-medium);
 
   --rule: color-mix(in srgb, var(--ink) 10%, transparent);
   --rule-strong: color-mix(in srgb, var(--ink) 15%, transparent);
@@ -269,11 +368,13 @@
   --fill-soft: color-mix(in srgb, var(--ink) 6%, transparent);
   --fill-medium: color-mix(in srgb, var(--ink) 10%, transparent);
 
-  --elev-1: var(--shadow-raised);
+  --elev-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
+  --elev-0: 0 0 #0000;
+  --elev-1: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04);
   --elev-2:
-    0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.04);
-  --elev-3: var(--shadow-floating);
-  --elev-4: var(--shadow-overlay);
+    0 0 0 1px var(--border-default), 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.08);
+  --elev-3: 0 0 0 1px var(--elev-edge), 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.14);
+  --elev-4: 0 0 0 1px var(--elev-edge), 0 2px 4px rgb(0 0 0 / 0.06), 0 24px 64px rgb(0 0 0 / 0.22);
 
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-fast: 140ms;
@@ -301,16 +402,38 @@
   --syntax-punct: var(--console-dim);
 }
 
-html.contrast-high {
-  --border-default: var(--neutral-6);
+html.contrast-high,
+html.contrast-high [data-scheme] {
   --text-muted: color-mix(in oklab, var(--neutral-9) 70%, var(--neutral-10));
   --text-faint: color-mix(in oklab, var(--neutral-8) 70%, var(--neutral-10));
+  --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
   --border-strong: var(--neutral-8);
+  --elev-edge: var(--border-strong);
 }
 
-html.dark.contrast-high {
-  --border-default: var(--neutral-6);
+html.dark.contrast-high,
+html.contrast-high [data-scheme='dark'] {
+  --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
   --border-strong: var(--neutral-8);
+  --elev-edge: var(--border-strong);
+}
+
+@media (prefers-contrast: more) {
+  html:root,
+  html:root [data-scheme] {
+    --text-muted: color-mix(in oklab, var(--neutral-9) 70%, var(--neutral-10));
+    --text-faint: color-mix(in oklab, var(--neutral-8) 70%, var(--neutral-10));
+    --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
+    --border-strong: var(--neutral-8);
+    --elev-edge: var(--border-strong);
+  }
+
+  html:root.dark,
+  html:root [data-scheme='dark'] {
+    --border-default: color-mix(in oklab, var(--neutral-8) 50%, var(--neutral-7));
+    --border-strong: var(--neutral-8);
+    --elev-edge: var(--border-strong);
+  }
 }
 
 html.contrast-high .btn {
@@ -356,14 +479,21 @@ html.reduce-transparency *::after {
   --border-strong: var(--neutral-5);
   --brand-field: color-mix(in oklab, var(--accent-solid) 82%, black);
 
-  --shadow-raised: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.3);
+  --elev-1:
+    0 0 0 1px var(--border-default), inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.1);
+  --elev-2:
+    0 0 0 1px var(--border-default), inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 4px rgb(0 0 0 / 0.1), 0 8px 24px rgb(0 0 0 / 0.2);
+  --elev-3:
+    0 0 0 1px var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.15),
+    0 12px 32px rgb(0 0 0 / 0.35);
+  --elev-4:
+    0 0 0 1px var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.15),
+    0 24px 64px rgb(0 0 0 / 0.55);
   --shadow-glass: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 52px -20px rgb(0 0 0 / 0.65);
   --bevel-glass: inset 0 1px 16px rgb(255 255 255 / 0.05);
   --rim-glass: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.07));
-  --shadow-floating:
-    0 0 0 1px var(--material-glass-edge), 0 4px 12px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.4);
-  --shadow-overlay:
-    0 0 0 1px var(--material-glass-edge), 0 12px 24px rgb(0 0 0 / 0.4), 0 32px 64px rgb(0 0 0 / 0.5);
 
   --hue-gray: #9ca3af;
   --hue-slate: #94a3b8;
@@ -516,7 +646,8 @@ html.motion-reduce .lds-ellipsis div {
 }
 
 @supports (corner-shape: superellipse(1.4)) {
-  :root {
+  :root,
+  [data-scheme] {
     --corner: superellipse(1.4);
     --corner-scale: 1.25;
   }
@@ -526,4 +657,38 @@ html[data-overlay] main *,
 html[data-overlay] main *::before,
 html[data-overlay] main *::after {
   animation-play-state: paused !important;
+}
+
+@media (forced-colors: active) {
+  html:root:root,
+  html:root:root [data-scheme] {
+    --bg-app: Canvas;
+    --bg-sheet: Canvas;
+    --bg-surface: Canvas;
+    --bg-raised: Canvas;
+    --bg-sunken: Canvas;
+    --bg-hover: Canvas;
+    --bg-active: Canvas;
+    --bg-overlay: Canvas;
+    --ink: CanvasText;
+    --text-default: CanvasText;
+    --text-muted: CanvasText;
+    --text-faint: CanvasText;
+    --border-default: CanvasText;
+    --border-strong: CanvasText;
+    --elev-edge: CanvasText;
+    --status-success: CanvasText;
+    --status-warning: CanvasText;
+    --status-error: CanvasText;
+    --status-info: CanvasText;
+    --status-neutral: CanvasText;
+    --status-progress: CanvasText;
+    --status-deploy: CanvasText;
+    --text-link: LinkText;
+    --accent: Highlight;
+    --accent-hover: Highlight;
+    --focus-ring: Highlight;
+    --focus-ring-color: Highlight;
+    --text-on-accent: HighlightText;
+  }
 }

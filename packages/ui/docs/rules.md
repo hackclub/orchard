@@ -16,13 +16,13 @@ Terms used below:
 
 - **R-LAYOUT-1** Highlights never touch. Where one row can be selected while another is hovered, keep at least 4px between rows. Example: sidebar rows with `gap-1`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-2** A block shares one text column: every line in it starts at the same x. Status dots and their labels line up down a list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-LAYOUT-3** Padding is the same on all sides of a card, and at least 1.5 times the gap between the things inside it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-3** Padding is the same on all sides of a card: `--card-pad-sm` 12 for a tile, `--card-pad` 16 for a card, `--card-pad-lg` 24 for dialogs and sheets, 16 below 768px. It's never less than the gap between the things inside. ([R-MEASURE-3](../DESIGN.md))
 - **R-LAYOUT-4** A card title sits 12px above its content. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-5** No bordered card inside a bordered card. Nest only raised cards in a sunken tray. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-6** Size to content. A one-line note gets a one-line card. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-7** A fact sits on the thing it describes, never as a loose caption under a toolbar. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-8** In a one-column form every label sits above a full-width control. Label and control share a row only in a settings list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-LAYOUT-9** A group title in a menu or sidebar sits 8px above its first row, twice the 4px between rows, and about 28px below the group before it. Example: "Foundations" over "Introduction". ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-9** A group title in a menu or sidebar sits 8px above its first row, twice the 4px between rows, and 24px below the group before it. Example: "Foundations" over "Introduction". ([R-GAP-11](../DESIGN.md))
 
 ## Emphasis
 
@@ -41,19 +41,19 @@ Terms used below:
 
 ## Color and contrast
 
-- **R-COLOR-1** [tested] Default, muted, faint and link text has at least 4.5:1 on every ground, in light and dark. ([Apple](research/apple-hig.md), [Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
+- **R-COLOR-1** [tested] Default, muted, faint and link text has at least 4.5:1 on every ground, in light, dark and high contrast. Default text has 7:1 on the resting grounds. ([R-TONE-1](../DESIGN.md), [R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md), [Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
 - **R-COLOR-2** [tested] Status text has at least 4.5:1 on its own tint and on the resting grounds. ([Primer](research/github-primer.md))
 - **R-COLOR-3** [tested] Status dots, icons and fills have at least 3:1 on the resting grounds. Amber can't reach it and stay amber, so it always sits next to text or an icon. ([Carbon](research/ibm-carbon.md))
 - **R-COLOR-4** [tested] White text sits on `--{hue}-solid`, never on `--status-*-solid`, and has at least 4.5:1. ([Primer](research/github-primer.md))
-- **R-COLOR-5** [tested] With high contrast on, `--border-strong` has at least 3:1 on every ground. ([Apple](research/apple-hig.md), [Carbon](research/ibm-carbon.md))
+- **R-COLOR-5** [tested] With high contrast on, `--border-default` and `--border-strong` have at least 3:1 on every ground. `html.contrast-high` and `prefers-contrast: more` give the same colors, and `forced-colors` hands them to the system. ([R-TONE-5](../DESIGN.md), [Apple](research/apple-hig.md), [Carbon](research/ibm-carbon.md))
 - **R-COLOR-6** Color never carries a state alone. Example: a red dot has "Failed" beside it. ([Vercel](research/vercel-web-interface-guidelines.md), [Apple](research/apple-hig.md))
 - **R-COLOR-7** [tested] Neutral text steps get stronger in order: 8 faint, 9 muted, 10 default. ([Geist](research/vercel-geist.md))
 - **R-COLOR-8** Use a token for its named purpose only. Example: a border token is never a text color. ([Apple](research/apple-hig.md))
-- **R-COLOR-9** [tested] With high contrast on, faint text has at least 4.5:1 on every ground and is never weaker than with it off, in themes with pinned colors too. ([Apple](research/apple-hig.md))
+- **R-COLOR-9** [tested] With high contrast on, faint text has at least 4.5:1 on every ground and is never weaker than with it off, in themes with pinned colors too. Muted text has 7:1 in the default theme. ([R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md))
 
 ## Focus
 
-- **R-FOCUS-1** [tested] The ring is 2px wide at a 2px offset. Fields can use the 3px `--focus-ring` with no offset. ([Geist](research/vercel-geist.md), [UI Arc](research/uiarc.md), [AffectUI](research/affectui.md))
+- **R-FOCUS-1** [tested] The ring is 2px wide at a 2px offset, on fields too, in solid `--focus-ring-color`. ([R-TV-1](../DESIGN.md), [Geist](research/vercel-geist.md))
 - **R-FOCUS-2** [tested] The ring has at least 3:1 on every ground, in light and dark, for any accent hue. ([Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
 - **R-FOCUS-3** Where a parent clips or scrolls, draw the ring 2px inside. Example: `outline-offset: -2px` on sidebar rows. ([UI Arc](research/uiarc.md), [AffectUI](research/affectui.md))
 - **R-FOCUS-4** Show the ring on `:focus-visible`. Never remove an outline without a replacement. ([Vercel](research/vercel-web-interface-guidelines.md), [Primer](research/github-primer.md))
@@ -61,7 +61,7 @@ Terms used below:
 
 ## Hit targets and size
 
-- **R-SIZE-1** [tested] Controls are 28, 32 or 40px high: `--control-sm`, `--control-md`, `--control-lg`. The default is 32. ([Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
+- **R-SIZE-1** [tested] Controls are 28, 32 or 40px high: `--control-sm`, `--control-md`, `--control-lg`. The default is 32. Side padding is 8, 12 or 16: `--control-pad-sm`, `--control-pad`, `--control-pad-lg`. ([R-MEASURE-1](../DESIGN.md), [R-MEASURE-2](../DESIGN.md), [Primer](research/github-primer.md), [Carbon](research/ibm-carbon.md))
 - **R-SIZE-2** The hit area is at least 24 by 24px with a mouse and 44 by 44px on touch. Pad smaller controls out invisibly. ([Vercel](research/vercel-web-interface-guidelines.md), [Primer](research/github-primer.md))
 - **R-SIZE-3** Buttons in one group have the same height. Mark the main one by style, not size. ([Carbon](research/ibm-carbon.md), [Apple](research/apple-hig.md))
 - **R-SIZE-4** Field text is at least 16px on phones, so iOS doesn't zoom. ([Vercel](research/vercel-web-interface-guidelines.md))
@@ -69,27 +69,34 @@ Terms used below:
 
 ## Type
 
-- **R-TYPE-1** [tested] Use the named steps only: 56, 32, 24, 20, 17, 15, 14, 13, 12 and 11px. Body is 14. 56 is for the one heading on a landing page. ([Carbon](research/ibm-carbon.md), [Geist](research/vercel-geist.md))
+- **R-TYPE-1** [tested] Use the named steps only: 56, 32, 24, 20, 17, 15, 14, 13, 12 and 11px. Body is 14 and footnote is 12. 56 is for the one heading on a landing page. ([R-TEXT-1](../DESIGN.md), [R-TEXT-8](../DESIGN.md), [Carbon](research/ibm-carbon.md), [Geist](research/vercel-geist.md))
 - **R-TYPE-2** [tested] Nothing is smaller than 11px. ([Apple](research/apple-hig.md))
-- **R-TYPE-3** [tested] Line height is 1.33 to 1.5 times the size up to 15px, and 1.2 to 1.35 times above that. ([Material](research/material-3.md), [Carbon](research/ibm-carbon.md))
-- **R-TYPE-4** [tested] The Tailwind text utilities and the `--text-*` and `--lh-*` tokens hold the same sizes and line heights.
+- **R-TYPE-3** [tested] Line height is 1.33 to 1.55 times the size up to 15px, and 1.2 to 1.42 times above that. ([R-TEXT-1](../DESIGN.md), [R-TEXT-9](../DESIGN.md), [Material](research/material-3.md), [Carbon](research/ibm-carbon.md))
+- **R-TYPE-4** [tested] The Tailwind text utilities and the `--text-*` and `--lh-*` tokens hold the same sizes and line heights. A style also sets its tracking, `--track-*`, and weight, `--wt-*`. ([R-TEXT-1](../DESIGN.md))
 - **R-TYPE-5** Numbers that change or are compared use `tabular-nums`. ([Vercel](research/vercel-web-interface-guidelines.md))
-- **R-TYPE-6** Long text wraps at about 80 characters. ([Primer](research/github-primer.md))
+- **R-TYPE-6** Long text wraps at 65 characters: `--measure`. ([R-MEASURE-9](../DESIGN.md))
 
 ## Spacing and density
 
-- **R-SPACE-1** [tested] Gaps and padding are multiples of 4px. Inside a control, 2 and 6px are allowed. Tokens: `--space-1` to `--space-16`. ([Geist](research/vercel-geist.md), [Primer](research/github-primer.md))
+- **R-SPACE-1** [tested] Gaps and padding are one of ten steps: 4, 8, 12, 16, 20, 24, 32, 40, 48 and 64px, as `--space-1` to `--space-16`. Inside a segmented control and around rings 2px is allowed, inside menus and small controls 6px. ([R-GAP-1](../DESIGN.md), [R-GAP-2](../DESIGN.md), [Geist](research/vercel-geist.md), [Primer](research/github-primer.md))
 - **R-SPACE-2** Controls sit 8px apart, and at least 12px apart on touch. ([Primer](research/github-primer.md))
-- **R-SPACE-3** A one-line row in a table or list is 32, 36, 40 or 48px high, and one list uses one height. Rows with a second line grow by it. ([Carbon](research/ibm-carbon.md))
-- **R-SPACE-4** Separate groups with space first, then a hairline, then a card. ([Apple](research/apple-hig.md))
+- **R-SPACE-3** A row is 36px high in menus and sidebars, 40 in tables, 48 in lists and 56 with two lines or a control: `--row-menu`, `--row-table`, `--row-list`, `--row-list-lg`. On touch it's 44 or more. ([R-MEASURE-4](../DESIGN.md))
+- **R-SPACE-4** Separate groups with space first, then a hairline, then a card. Settings and details go straight to a grouped card. ([R-GROUPED-1](../DESIGN.md), [Apple](research/apple-hig.md))
+- **R-SPACE-5** One relationship has one gap, so name it instead of choosing a number: `--gap-control` 8 from icon to label, `--gap-hint` 4 from field to hint, `--gap-label` 8 from label to field, `--gap-related` 8 between buttons, `--gap-row` 12 from leading icon to text, `--gap-field` 16, `--gap-card` 16, `--gap-group` 24, `--gap-page-title` 32, `--gap-section` 48 and `--gap-page-end` 64. ([R-GAP-3](../DESIGN.md), [R-GAP-6](../DESIGN.md), [R-GAP-14](../DESIGN.md))
+- **R-SPACE-6** The page is inset by `--page-gutter`: 16px, 24 from 768 and 32 from 1280. The sidebar is `--nav-width` 256, or `--nav-width-collapsed` 52, with `--nav-pad` 8. The top bar is `--bar-height` 48. ([R-MEASURE-5](../DESIGN.md), [R-MEASURE-6](../DESIGN.md), [R-MEASURE-7](../DESIGN.md))
 
 ## Radius
 
-- **R-RADIUS-1** [tested] Radius strictly grows with size: control 8, 10 and 12, card 14, panel 18, widget 22, sheet 28px. ([Geist](research/vercel-geist.md), [Material](research/material-3.md))
-- **R-RADIUS-2** A nested corner is the outer radius minus the padding, never larger than its parent. Example: a panel of 18 with 6px padding has rows of 12. ([Material](research/material-3.md), [Vercel](research/vercel-web-interface-guidelines.md))
-- **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Only a toast, a switch and a progress bar are pills. Only a status dot, a radio and a spinner are circles.
-- **R-RADIUS-4** Every other corner is a squircle. Write `border-radius: calc(var(--radius-card) * var(--corner-scale))` with `corner-shape: var(--corner)`, or use `rounded-card`, which does both. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-RADIUS-5** The same height has the same radius, whatever the component. A 16px mark has 5, a 20 to 24px mark 6, a 28px control 8, a 32 to 36px control 10 and a 40px control 12. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-RADIUS-1** [tested] Radius strictly grows with size: mark 5 and 6, control 8, 10 and 12, card 14, panel 18, widget 22, sheet 28px. ([R-CURVE-1](../DESIGN.md), [R-CURVE-9](../DESIGN.md), [Geist](research/vercel-geist.md), [Material](research/material-3.md))
+- **R-RADIUS-2** Up to 8px from its parent's edge, a corner is the outer radius minus the gap, at least 4 and never larger than its parent. Give the parent the class `concentric` with `--concentric-radius` and `--concentric-gap`, and the child reads `--radius-inner`, or `rounded-inner`. Further in, it keeps the radius of its own size. Example: a panel of 18 with 6px padding has rows of 12. ([R-CURVE-10](../DESIGN.md), [R-CURVE-11](../DESIGN.md), [R-CURVE-14](../DESIGN.md))
+- **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Only a toast, a switch, a progress bar and a count badge are pills. Only a status dot, a radio, a spinner and a person's avatar are circles. ([R-CURVE-15](../DESIGN.md))
+- **R-RADIUS-4** Every other corner is a squircle. Write `border-radius: calc(var(--radius-card) * var(--corner-scale))` with `corner-shape: var(--corner)`, or use `rounded-card`, which does both. Every `--radius-*` token has such a class. Without `corner-shape` the corner is plain and round. ([R-CURVE-12](../DESIGN.md), [R-CURVE-13](../DESIGN.md))
+- **R-RADIUS-5** The same height has the same radius, whatever the component, unless R-RADIUS-2 applies. A 16px mark has 5, a 20 to 24px mark 6, a 28px control 8, a 32 to 36px control 10 and a 40 to 44px control 12. ([R-CURVE-1](../DESIGN.md), [R-CURVE-5](../DESIGN.md))
+
+## Elevation
+
+- **R-ELEVATION-1** Height is one of five levels: `--elev-0` for the page, `--elev-1` for a card at rest, `--elev-2` for a lifted card, `--elev-3` for what floats and `--elev-4` for dialogs and sheets. Dark multiplies each shadow by 2.5 and lights the top edge. ([R-ELEV-1](../DESIGN.md), [R-ELEV-5](../DESIGN.md))
+- **R-ELEVATION-2** A thing rises one level at a time. Example: a hovered card goes from 1 to 2. ([R-ELEV-7](../DESIGN.md))
 
 ## Motion
 

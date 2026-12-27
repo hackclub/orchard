@@ -69,12 +69,12 @@ There is one look, and Orchard, the docs app and every other project that instal
 
 A project overrides four things. Every other token is derived from them.
 
-| Override                                              | Token                                                              | Default              |
-| ----------------------------------------------------- | ------------------------------------------------------------------ | -------------------- |
-| Accent: hue (0-360) and vividness (0-1)               | `--accent-*`, and the neutrals, which are tinted by the accent hue | 20, 0.864            |
-| Tint: how much of the accent the neutrals carry (0-1) | `--neutral-*`; 0 is plain grey                                     | 1                    |
-| Radius scale                                          | `--radius-scale`, a multiplier on every radius                     | 1                    |
-| Font families                                         | `--font-sans`, `--font-mono`                                       | Allo, JetBrains Mono |
+| Override                                              | Token                                                                                                                                       | Default              |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Accent: hue (0-360) and vividness (0-1)               | `--accent-*`, and the neutrals, which are tinted by the accent hue                                                                          | 20, 0.864            |
+| Tint: how much of the accent the neutrals carry (0-1) | `--neutral-*`; 0 is plain grey                                                                                                              | 1                    |
+| Radius scale                                          | `--radius-scale`, a multiplier on every radius. The mark radii stop at 5.5px and 7px, and the floor at 5px, so a checkbox never turns round | 1                    |
+| Font families                                         | `--font-sans`, `--font-mono`                                                                                                                | Allo, JetBrains Mono |
 
 Red, amber, green and blue status hues stay fixed.
 

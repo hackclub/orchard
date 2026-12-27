@@ -373,3 +373,49 @@ test('pasting names into tags keeps the draft whole', async ({ warmPage: page })
   await expect(tags.getByTitle('Alice Park')).toBeVisible();
   await expect(tags.getByTitle('Bo Lind')).toBeVisible();
 });
+
+test('a nested corner follows its parent with no gap, no unit or no radius', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/tokens');
+  const corners = await page.evaluate(() => {
+    const styles = {
+      gap: '--concentric-radius: 18px; --concentric-gap: 6px',
+      zero: '--concentric-radius: 18px; --concentric-gap: 0',
+      unset: '--concentric-radius: 18px',
+      noRadius: '--concentric-gap: 6px',
+      neither: '',
+      square: '--concentric-radius: 0; --concentric-gap: 0'
+    };
+    const scale = Number(
+      getComputedStyle(document.documentElement).getPropertyValue('--corner-scale')
+    );
+    const outer = document.createElement('div');
+    outer.className = 'concentric';
+    outer.style.cssText = styles.gap;
+    document.body.append(outer);
+    const corner = (parent: Element, style: string) => {
+      const surface = document.createElement('div');
+      surface.className = 'concentric';
+      surface.style.cssText = style;
+      const child = document.createElement('div');
+      child.className = 'rounded-inner';
+      surface.append(child);
+      parent.append(surface);
+      return parseFloat(getComputedStyle(child).borderTopLeftRadius) / scale;
+    };
+    const found = Object.fromEntries(
+      Object.entries(styles).map(([name, style]) => [name, corner(document.body, style)])
+    );
+    return { ...found, nested: corner(outer, '--concentric-radius: 12px') };
+  });
+  expect(corners).toEqual({
+    gap: 12,
+    zero: 18,
+    unset: 18,
+    noRadius: 8,
+    neither: 14,
+    square: 0,
+    nested: 12
+  });
+});

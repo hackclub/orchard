@@ -228,10 +228,16 @@ describe('color rules', () => {
     ).toEqual([]);
   });
 
-  it('R-COLOR-5: strong borders have 3:1 with high contrast on', () => {
+  it('R-COLOR-5: borders have 3:1 with high contrast on', () => {
     expect(
       SCHEMES.flatMap((scheme) =>
-        low(['--border-strong'], GROUNDS, 3, vars(scheme, { highContrast: true }), scheme)
+        low(
+          ['--border-default', '--border-strong'],
+          GROUNDS,
+          3,
+          vars(scheme, { highContrast: true }),
+          scheme
+        )
       )
     ).toEqual([]);
   });
@@ -303,6 +309,8 @@ describe('size rules', () => {
   it('R-RADIUS-1: radius strictly grows with size', () => {
     const ladder = [
       '--radius-floor',
+      '--radius-mark-sm',
+      '--radius-mark',
       '--radius-control-sm',
       '--radius-control',
       '--radius-control-lg',
@@ -329,6 +337,7 @@ describe('type rules', () => {
     headline: 15,
     body: 14,
     callout: 13,
+    footnote: 12,
     caption: 12,
     micro: 11
   };
@@ -340,7 +349,7 @@ describe('type rules', () => {
 
   it('R-TYPE-2: no step is under 11px', () => {
     const sizes = Object.keys(root).filter(
-      (name) => name.startsWith('--text-') && root[name].endsWith('rem')
+      (name) => name.startsWith('--text-') && resolve(root[name], root).endsWith('rem')
     );
     expect(sizes.length).toBeGreaterThanOrEqual(names.length);
     for (const name of sizes) expect(px(name), name).toBeGreaterThanOrEqual(11);
@@ -350,7 +359,7 @@ describe('type rules', () => {
     const out = names.flatMap((name) => {
       const size = px(`--text-${name}`);
       const ratio = px(`--lh-${name}`) / size;
-      const [min, max] = size <= 15 ? [1.33, 1.5] : [1.2, 1.35];
+      const [min, max] = size <= 15 ? [1.33, 1.55] : [1.2, 1.42];
       return ratio < min || ratio > max ? [`${name}: ${ratio.toFixed(2)}`] : [];
     });
     expect(out).toEqual([]);

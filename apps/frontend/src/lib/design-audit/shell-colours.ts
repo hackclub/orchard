@@ -25,9 +25,12 @@ export function resolve(value: string, vars: Vars, seen: string[] = []): string 
 	});
 }
 
-function withImports(path: string): string {
+const LIBRARY_TOKENS = '@orchardlabs/ui/tokens.css';
+
+function withImports(path: string, except?: string): string {
 	return read(path).replace(/@import '([^']+)';/g, (_, from: string) => {
-		if (from === '@orchardlabs/ui/tokens.css') {
+		if (from === except) return '';
+		if (from === LIBRARY_TOKENS) {
 			return withImports(join(REPO_ROOT, 'packages/ui/src/tokens/index.css'));
 		}
 		if (from.startsWith('@orchardlabs/ui/components/')) {
@@ -37,9 +40,11 @@ function withImports(path: string): string {
 	});
 }
 
-export const RULES = parseRules(
-	withImports(join(FRONTEND, 'src/app.css')).replaceAll('!important', LATE)
-);
+const APP_CSS = join(FRONTEND, 'src/app.css');
+
+export const RULES = parseRules(withImports(APP_CSS).replaceAll('!important', LATE));
+
+export const appRules = (added = '') => parseRules(withImports(APP_CSS, LIBRARY_TOKENS) + added);
 
 const declared = (selector: string): Vars =>
 	Object.assign(
@@ -114,7 +119,9 @@ export const LOOKS = SCHEMES.flatMap((scheme) => {
 
 export type Look = (typeof LOOKS)[number];
 
-const LIBRARY_RULES = parseRules(withImports(join(REPO_ROOT, 'packages/ui/src/tokens/index.css')));
+export const LIBRARY_RULES = parseRules(
+	withImports(join(REPO_ROOT, 'packages/ui/src/tokens/index.css'))
+);
 
 export const LIBRARY_COLOURS = [
 	...new Set(

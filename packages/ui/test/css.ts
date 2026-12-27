@@ -42,6 +42,21 @@ export function parseRules(css: string): Rule[] {
   return rules;
 }
 
+export function mediaRules(css: string, query: string): Rule[] {
+  const rules: Rule[] = [];
+  const head = `@media (${query}) {`;
+  for (let at = css.indexOf(head); at >= 0; at = css.indexOf(head, at + 1)) {
+    const open = at + head.length;
+    let end = open;
+    for (let depth = 1; depth > 0; end++) {
+      if (css[end] === '{') depth++;
+      if (css[end] === '}') depth--;
+    }
+    rules.push(...parseRules(css.slice(open, end - 1)));
+  }
+  return rules;
+}
+
 function parseDecls(body: string): Record<string, string> {
   const out: Record<string, string> = {};
   let depth = 0;
@@ -79,11 +94,11 @@ export function resolve(
   seen = new Set<string>()
 ): string {
   return value.replace(
-    /var\((--[\w-]+)(?:,\s*([^)]+))?\)/g,
+    /var\((--[\w-]+)(?:,\s*((?:[^()]|\([^()]*\))+))?\)/g,
     (_, name: string, fallback?: string) => {
       if (seen.has(name)) return '';
       const next = vars[name];
-      if (next === undefined) return fallback ?? `var(${name})`;
+      if (next === undefined) return fallback ? resolve(fallback, vars, seen) : `var(${name})`;
       return resolve(next, vars, new Set([...seen, name]));
     }
   );

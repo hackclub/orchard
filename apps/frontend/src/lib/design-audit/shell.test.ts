@@ -10,7 +10,15 @@ import {
 	scanPaths,
 	scanSource
 } from '../../../scripts/design-scan.mjs';
-import { LIBRARY_COLOURS, LOOKS, RULES, resolve, type Look } from './shell-colours';
+import {
+	LIBRARY_COLOURS,
+	LIBRARY_RULES,
+	LOOKS,
+	RULES,
+	appRules,
+	resolve,
+	type Look
+} from './shell-colours';
 import {
 	VAR,
 	record,
@@ -240,21 +248,37 @@ test('library parts inside the shell keep the library colours last accepted', ()
 	if (COMPARES) assert.deepEqual([...new Set(changed)], []);
 });
 
+const APP_HOMES = [
+	...['', '.dark', '.contrast-high', '.dark.contrast-high'].flatMap((mode) => [
+		`:root${mode}`,
+		`html${mode}`
+	]),
+	'html:root.reduce-transparency',
+	'[data-scheme]',
+	"[data-scheme='dark']"
+];
+const TOKEN_HOMES = [
+	'html:root',
+	'html:root.dark',
+	'html:root:root',
+	...['html.contrast-high', 'html:root', 'html:root:root'].map((mode) => `${mode} [data-scheme]`),
+	...['html.contrast-high', 'html:root'].map((mode) => `${mode} [data-scheme='dark']`)
+];
+
+const coloursOutside = (homes: string[], rules: typeof RULES) =>
+	rules
+		.filter(({ selector }) => !homes.includes(selector))
+		.flatMap(({ selector, decls }) =>
+			LIBRARY_COLOURS.filter((name) => name in decls).map((name) => `${selector}: ${name}`)
+		);
+
 test('nothing but the theme sets a library colour', () => {
 	assert.ok(LIBRARY_COLOURS.length > 50);
-	const homes = new Set([
-		...['', '.dark', '.contrast-high', '.dark.contrast-high'].flatMap((mode) => [
-			`:root${mode}`,
-			`html${mode}`
-		]),
-		'html:root.reduce-transparency',
-		'[data-scheme]',
-		"[data-scheme='dark']"
-	]);
-	const elsewhere = RULES.filter(({ selector }) => !homes.has(selector)).flatMap(
-		({ selector, decls }) =>
-			LIBRARY_COLOURS.filter((name) => name in decls).map((name) => `${selector}: ${name}`)
-	);
+	assert.equal(appRules().length + LIBRARY_RULES.length, RULES.length);
+	const elsewhere = [
+		...coloursOutside(APP_HOMES, appRules()),
+		...coloursOutside([...APP_HOMES, ...TOKEN_HOMES], LIBRARY_RULES)
+	];
 	const src = join(REPO_ROOT, 'apps/frontend/src');
 	const inFiles = globSync(['**/*.svelte', 'routes/**/*.css'], { cwd: src }).flatMap((file) => {
 		const source = readFileSync(join(src, file), 'utf8');
@@ -263,4 +287,11 @@ test('nothing but the theme sets a library colour', () => {
 		).map((name) => `${file}: ${name}`);
 	});
 	assert.deepEqual({ elsewhere, inFiles }, { elsewhere: [], inFiles: [] });
+});
+
+test('a library colour set in app.css under a selector only the tokens use is reported', () => {
+	for (const selector of TOKEN_HOMES) {
+		const added = `${selector} { --text-muted: #777777; }`;
+		assert.deepEqual(coloursOutside(APP_HOMES, appRules(added)), [`${selector}: --text-muted`]);
+	}
 });

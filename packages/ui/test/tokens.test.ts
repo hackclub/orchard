@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrastOver } from '../src/tokens/color';
+import { contrastOver, hexToOklch, oklch } from '../src/tokens/color';
 import type { Scheme } from '../src/tokens/spec';
 import {
   DEFAULT_THEME,
@@ -9,7 +9,7 @@ import {
   themeVars,
   type UiThemeOverrides
 } from '../src/tokens/theme';
-import { parseRules, readToken, references, resolve, scopeVars } from './css';
+import { mediaRules, parseRules, readToken, references, resolve, scopeVars } from './css';
 
 const SCHEMES: Scheme[] = ['light', 'dark'];
 const semantic = parseRules(readToken('semantic.css'));
@@ -162,9 +162,9 @@ describe('contrast', () => {
 
 describe('radius', () => {
   const rem = (value: string) => {
-    const match = value.match(/calc\(([\d.]+)rem \* ([\d.]+)\)/);
+    const match = value.match(/^(?:min\()?calc\(([\d.]+)rem \* ([\d.]+)\)(?:, ([\d.]+)rem\))?$/);
     expect(match, value).not.toBeNull();
-    return Number(match![1]) * Number(match![2]);
+    return Math.min(Number(match![1]) * Number(match![2]), Number(match![3] ?? Infinity));
   };
   const radius = (name: string, scale = 1) =>
     rem(resolve(`var(${name})`, { ...allVars('light'), '--radius-scale': String(scale) }));
@@ -174,7 +174,11 @@ describe('radius', () => {
       ['--radius-xs', '--radius-sm', '--radius-md', '--radius-lg', '--radius-xl', '--radius-2xl'],
       [
         '--radius-floor',
+        '--radius-mark-sm',
+        '--radius-mark',
+        '--radius-control-sm',
         '--radius-control',
+        '--radius-control-lg',
         '--radius-card',
         '--radius-panel',
         '--radius-widget',
@@ -191,6 +195,24 @@ describe('radius', () => {
     for (const name of ['--radius-control', '--radius-card', '--radius-sheet']) {
       expect(radius(name, 2)).toBeCloseTo(radius(name, 1) * 2);
       expect(radius(name, 0)).toBe(0);
+    }
+  });
+
+  it('keeps a mark clear of a circle at any radius scale', () => {
+    const cornerScale = 1.25;
+    expect([radius('--radius-mark-sm') * 16, radius('--radius-mark') * 16]).toEqual([5, 6]);
+    for (const scale of [1, 1.25, 1.5, 2]) {
+      for (const [name, size] of [
+        ['--radius-mark-sm', 16],
+        ['--radius-mark', 20]
+      ] as const) {
+        const drawn = radius(name, scale) * 16 * cornerScale;
+        expect(drawn / size, `${name} at ${scale}`).toBeLessThanOrEqual(0.44);
+      }
+      const ladder = ['floor', 'mark-sm', 'mark', 'control-sm'].map((name) =>
+        radius(`--radius-${name}`, scale)
+      );
+      expect(ladder, `order at ${scale}`).toEqual([...new Set(ladder)].sort((a, b) => a - b));
     }
   });
 });
@@ -283,5 +305,326 @@ describe('theme contract', () => {
     expect(css).toContain('--radius-scale: 1.5;');
     expect(css).toContain('--font-sans: Inter, sans-serif;');
     expect(css).toContain(':root.dark {');
+  });
+});
+
+const sheet = readToken('semantic.css');
+const theme = readToken('theme.css');
+
+function pixels(value: string): number {
+  const sum = value
+    .replace(/\bcalc\(/g, '(')
+    .replace(/\b(min|max)\(/g, 'Math.$1(')
+    .replace(/([\d.]+)rem\b/g, (_, n: string) => String(Number(n) * 16))
+    .replace(/([\d.]+)px\b/g, '$1');
+  expect(sum, value).toMatch(/^(?:Math\.(?:min|max)|[\d.\s()+*,/-])+$/);
+  return Number(new Function(`return ${sum}`)());
+}
+
+const size = (name: string, vars = allVars('light')) => pixels(resolve(`var(${name})`, vars));
+
+describe('spacing', () => {
+  const SPACING =
+    /^--(space-\d+|gap-.+|control-(pad.*|sm|md|lg)|card-pad.*|row-.+|page-.+|nav-(width.*|pad)|bar-height|float-(pad|item-(h|px|gap)))$/;
+  const OFF_GRID = { '--gap-control-sm': 6, '--float-pad': 6 };
+  const screens = {
+    phone: {},
+    tablet: scopeVars(mediaRules(sheet, 'width >= 48rem'), 'html:root'),
+    desktop: scopeVars(mediaRules(sheet, 'width >= 80rem'), 'html:root'),
+    touch: scopeVars(mediaRules(sheet, 'pointer: coarse'), 'html:root')
+  };
+
+  it('puts every spacing token on the 4px grid, but for the two R-GAP-2 names', () => {
+    for (const [screen, overrides] of Object.entries(screens)) {
+      const vars = { ...allVars('light'), ...overrides };
+      const names = Object.keys(vars).filter((name) => SPACING.test(name));
+      expect(names.length).toBeGreaterThan(40);
+      const off = names.filter((name) => size(name, vars) % 4 !== 0);
+      expect(Object.fromEntries(off.map((name) => [name, size(name, vars)])), screen).toEqual(
+        OFF_GRID
+      );
+    }
+  });
+
+  it('has the ten steps of R-GAP-1', () => {
+    const steps = Object.keys(allVars('light')).filter((name) => name.startsWith('--space-'));
+    expect(steps.map((name) => size(name))).toEqual([4, 8, 12, 16, 20, 24, 32, 40, 48, 64]);
+  });
+
+  it('gives each relationship and size the number in DESIGN.md', () => {
+    const expected = {
+      '--gap-hint': 4,
+      '--gap-control': 8,
+      '--gap-label': 8,
+      '--gap-related': 8,
+      '--gap-row': 12,
+      '--gap-touch': 12,
+      '--gap-field': 16,
+      '--gap-card': 16,
+      '--gap-group': 24,
+      '--gap-page-title': 32,
+      '--gap-section': 48,
+      '--gap-page-end': 64,
+      '--control-pad-sm': 8,
+      '--control-pad': 12,
+      '--control-pad-lg': 16,
+      '--card-pad-sm': 12,
+      '--card-pad': 16,
+      '--row-menu': 36,
+      '--row-table': 40,
+      '--row-list': 48,
+      '--row-list-lg': 56,
+      '--nav-width': 256,
+      '--nav-width-collapsed': 52,
+      '--nav-pad': 8,
+      '--bar-height': 48,
+      '--page-narrow': 768,
+      '--page-default': 1024,
+      '--page-wide': 1344
+    };
+    expect(Object.fromEntries(Object.keys(expected).map((name) => [name, size(name)]))).toEqual(
+      expected
+    );
+    expect(allVars('light')['--measure']).toBe('65ch');
+  });
+
+  it('widens the gutter and dialog padding with the window, and rows on touch', () => {
+    const at = (name: string, ...sets: Record<string, string>[]) =>
+      size(name, Object.assign({}, allVars('light'), ...sets));
+    const { tablet, desktop, touch } = screens;
+    expect([
+      at('--page-gutter'),
+      at('--page-gutter', tablet),
+      at('--page-gutter', tablet, desktop)
+    ]).toEqual([16, 24, 32]);
+    expect([at('--card-pad-lg'), at('--card-pad-lg', tablet)]).toEqual([16, 24]);
+    for (const name of ['--row-menu', '--row-table', '--row-list', '--row-list-lg']) {
+      expect(at(name, touch), name).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
+
+describe('corners', () => {
+  it('draws every radius token with the continuous corner', () => {
+    const names = Object.keys(allVars('light'))
+      .filter((name) => /^--radius-(?!scale$|pill$)/.test(name))
+      .map((name) => name.slice('--radius-'.length));
+    expect(names.length).toBeGreaterThanOrEqual(16);
+    for (const name of [...names, 'inner']) {
+      const [, body] = theme.split(`@utility rounded-${name} {`);
+      expect(body, name).toBeDefined();
+      const rule = body.slice(0, body.indexOf('\n}'));
+      expect(rule).toContain(`calc(var(--radius-${name}) * var(--corner-scale, 1))`);
+      expect(rule).toContain('corner-shape: var(--corner);');
+    }
+  });
+
+  it('keeps the continuous corner inside a light or dark frame', () => {
+    const [, supported] = sheet.split('@supports (corner-shape: superellipse(1.4)) {');
+    const rules = parseRules(supported.slice(0, supported.indexOf('\n}')));
+    for (const selector of [':root', '[data-scheme]']) {
+      expect(scopeVars(rules, selector)).toEqual({
+        '--corner': 'superellipse(1.4)',
+        '--corner-scale': '1.25'
+      });
+    }
+  });
+
+  it('derives a nested corner as outer minus padding, with a floor', () => {
+    const inner = (outer: string, gap: string) =>
+      size('--radius-inner', {
+        ...allVars('light'),
+        ...scopeVars(semantic, '.concentric'),
+        '--concentric-radius': outer,
+        '--concentric-gap': gap
+      });
+    expect(inner('var(--radius-panel)', 'var(--float-pad)')).toBe(12);
+    expect(inner('var(--radius-control)', '2px')).toBe(8);
+    expect(inner('var(--radius-sheet)', 'var(--space-2)')).toBe(20);
+    expect(inner('var(--radius-control)', 'var(--space-2)')).toBe(4);
+    expect(inner('2px', '0px')).toBe(2);
+  });
+});
+
+describe('type styles', () => {
+  const styles = {
+    display: [32, 40, '-0.022em', 'semibold'],
+    'title-1': [24, 32, '-0.018em', 'semibold'],
+    'title-2': [20, 28, '-0.014em', 'semibold'],
+    'title-3': [17, 24, '-0.01em', 'semibold'],
+    headline: [15, 20, '-0.006em', 'semibold'],
+    body: [14, 20, '0em', 'regular'],
+    callout: [13, 20, '0em', 'regular'],
+    footnote: [12, 16, '0em', 'regular'],
+    caption: [12, 16, '0em', 'regular'],
+    micro: [11, 16, '0.01em', 'medium']
+  };
+
+  it('sets size, line height, tracking and weight for every style', () => {
+    const vars = allVars('light');
+    const found = Object.fromEntries(
+      Object.keys(styles).map((name) => {
+        const weight = Object.keys(vars).find(
+          (key) =>
+            /^--weight-(regular|medium|semibold)$/.test(key) &&
+            vars[key] === resolve(`var(--wt-${name})`, vars)
+        );
+        return [
+          name,
+          [
+            size(`--text-${name}`),
+            size(`--lh-${name}`),
+            resolve(`var(--track-${name})`, vars),
+            weight?.slice('--weight-'.length)
+          ]
+        ];
+      })
+    );
+    expect(found).toEqual(styles);
+  });
+
+  it('carries all four into the Tailwind step', () => {
+    const vars = allVars('light');
+    for (const name of [...Object.keys(styles), 'hero']) {
+      const step = (part: string) =>
+        theme.match(new RegExp(`--text-${name}--${part}: ([^;]+);`))?.[1] ?? '';
+      expect(resolve(step('line-height'), vars), name).toBe(resolve(`var(--lh-${name})`, vars));
+      expect(resolve(step('letter-spacing'), vars), name).toBe(
+        resolve(`var(--track-${name})`, vars)
+      );
+      expect(step('font-weight'), name).toBe(`var(--wt-${name})`);
+    }
+  });
+});
+
+describe('elevation', () => {
+  const alphas = (level: number, scheme: Scheme) =>
+    [...resolve(`var(--elev-${level})`, allVars(scheme)).matchAll(/rgb\(0 0 0 \/ ([\d.]+)\)/g)].map(
+      ([, alpha]) => Number(alpha)
+    );
+
+  it('has the shadows of R-ELEV-1 to R-ELEV-5, 2.5 times stronger in dark', () => {
+    const light = [0, 1, 2, 3, 4].map((level) => alphas(level, 'light'));
+    expect(light).toEqual([[], [0.04], [0.04, 0.08], [0.06, 0.14], [0.06, 0.22]]);
+    const dark = [0, 1, 2, 3, 4].map((level) => alphas(level, 'dark'));
+    expect(dark).toEqual(light.map((level) => level.map((alpha) => +(alpha * 2.5).toFixed(3))));
+  });
+
+  it('lights the top edge in dark only', () => {
+    for (const level of [1, 2, 3, 4]) {
+      const top = 'inset 0 1px 0 rgb(255 255 255 / 0.08)';
+      expect(allVars('dark')[`--elev-${level}`]).toContain(top);
+      expect(allVars('light')[`--elev-${level}`]).not.toContain(top);
+    }
+  });
+
+  it('keeps the older shadow names on their level', () => {
+    for (const scheme of SCHEMES) {
+      const vars = allVars(scheme);
+      for (const [name, level] of [
+        ['raised', 1],
+        ['lifted', 2],
+        ['floating', 3],
+        ['overlay', 4]
+      ]) {
+        expect(vars[`--shadow-${name}`]).toBe(`var(--elev-${level})`);
+      }
+    }
+  });
+});
+
+describe('contrast modes', () => {
+  const GROUNDS = ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken'];
+  const media = mediaRules(sheet, 'prefers-contrast: more');
+  const strong = (scheme: Scheme, from: 'class' | 'media') => {
+    const scope = (selector: string) => scopeVars(from === 'class' ? semantic : media, selector);
+    const [any, dark] =
+      from === 'class'
+        ? ['html.contrast-high', 'html.dark.contrast-high']
+        : ['html:root', 'html:root.dark'];
+    return { ...allVars(scheme), ...scope(any), ...(scheme === 'dark' ? scope(dark) : {}) };
+  };
+  const hex = (name: string, vars: Record<string, string>) => {
+    const value = resolve(`var(${name})`, vars);
+    const mix = value.match(/^color-mix\(in oklab, (#\w{6}) (\d+)%, (#\w{6})\)$/);
+    if (!mix) {
+      expect(value, name).toMatch(/^#[0-9a-f]{6}$/);
+      return value;
+    }
+    const [a, b] = [mix[1], mix[3]].map((color) => {
+      const { l, c, h } = hexToOklch(color);
+      const angle = (h * Math.PI) / 180;
+      return [l, c * Math.cos(angle), c * Math.sin(angle)];
+    });
+    const share = Number(mix[2]) / 100;
+    const [l, u, v] = a.map((channel, i) => channel * share + b[i] * (1 - share));
+    return oklch(l, Math.hypot(u, v), (Math.atan2(v, u) * 180) / Math.PI);
+  };
+  const low = (names: string[], target: number, vars: Record<string, string>) =>
+    names.flatMap((name) =>
+      GROUNDS.flatMap((ground) => {
+        const ratio = contrastOver(hex(name, vars), hex(ground, vars));
+        return ratio < target ? [`${name} on ${ground}: ${ratio.toFixed(2)}`] : [];
+      })
+    );
+  const TEXT = [
+    '--text-default',
+    '--text-muted',
+    '--text-faint',
+    '--text-link',
+    '--status-success',
+    '--status-warning',
+    '--status-error',
+    '--status-info',
+    '--status-neutral',
+    '--status-progress'
+  ];
+
+  it('keeps every text token at 4.5:1 on every ground in light, dark and high contrast', () => {
+    for (const scheme of SCHEMES) {
+      expect(low(TEXT, 4.5, allVars(scheme)), scheme).toEqual([]);
+      for (const from of ['class', 'media'] as const) {
+        expect(low(TEXT, 4.5, strong(scheme, from)), `${scheme}, ${from}`).toEqual([]);
+      }
+    }
+  });
+
+  it('raises muted text to 7:1 and borders to 3:1 in high contrast', () => {
+    for (const scheme of SCHEMES) {
+      expect(low(['--text-default'], 7, allVars(scheme)), scheme).toEqual([]);
+      for (const from of ['class', 'media'] as const) {
+        const vars = strong(scheme, from);
+        expect(low(['--text-default', '--text-muted'], 7, vars), scheme).toEqual([]);
+        expect(
+          low(['--border-default', '--border-strong', '--elev-edge'], 3, vars),
+          scheme
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it('gives the system setting the same colors as the class, in frames too', () => {
+    for (const [own, system] of [
+      ['html.contrast-high', 'html:root'],
+      ['html.dark.contrast-high', 'html:root.dark'],
+      ['html.contrast-high [data-scheme]', 'html:root [data-scheme]'],
+      ["html.contrast-high [data-scheme='dark']", "html:root [data-scheme='dark']"]
+    ]) {
+      const vars = scopeVars(semantic, own);
+      expect(Object.keys(vars).length, own).toBeGreaterThan(0);
+      expect(scopeVars(media, system), system).toEqual(vars);
+    }
+  });
+
+  it('uses only system colors under forced colors', () => {
+    const forced = mediaRules(sheet, 'forced-colors: active');
+    const vars = scopeVars(forced, 'html:root:root');
+    expect(scopeVars(forced, 'html:root:root [data-scheme]')).toEqual(vars);
+    for (const name of [...GROUNDS, ...TEXT, '--border-default', '--focus-ring-color']) {
+      expect(vars[name], name).toBeDefined();
+    }
+    for (const [name, value] of Object.entries(vars)) {
+      expect(value, name).toMatch(/^(Canvas|CanvasText|LinkText|Highlight|HighlightText)$/);
+    }
   });
 });
