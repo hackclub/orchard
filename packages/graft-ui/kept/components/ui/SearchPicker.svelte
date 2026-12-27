@@ -1,7 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Check, Search, Plus } from 'lucide-svelte';
-	import { Popover, SelectTrigger, Input, Spinner } from '@orchardlabs/ui';
+	import Popover from './PopoverPanel.svelte';
+	import SelectTrigger from './SelectTrigger.svelte';
+	import Input from './Input.svelte';
+	import Spinner from './Spinner.svelte';
 	import type { DropdownOption } from './dropdown';
 
 	let {

@@ -1,16 +1,7 @@
 <script lang="ts">
+	import { Ban, ChevronsUpDown, Link2, Mail, Unlink, UserCheck, UserPlus, X } from 'lucide-svelte';
 	import {
-		Ban,
-		ChevronDown,
-		ChevronsUpDown,
-		Link2,
-		Mail,
-		Unlink,
-		UserCheck,
-		UserPlus,
-		X
-	} from 'lucide-svelte';
-	import {
+		AccessMenu,
 		Badge,
 		Button,
 		Card,
@@ -23,10 +14,9 @@
 		type TableColumn,
 		type TableSort,
 		Tooltip,
-		List,
-		ListRow
+		SearchField
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel, SearchField } from '$lib/components/ui';
+	import { Avatar, ItemLabel } from '$lib/components/ui';
 	import { apiFetch, toasts, user } from '$lib/stores';
 
 	type MemberRole = 'owner' | 'admin' | 'security_manager' | 'member' | 'guest';
@@ -236,8 +226,14 @@
 	];
 
 	let search = $state('');
+	let accessOpen = $state<Record<string, boolean>>({});
 	let roleFilter = $state<RoleFilter>('all');
 	let sort = $state<TableSort | null>(null);
+
+	function revokeAccess(projects: NonNullable<Member['projects']>, projectMemberId: string) {
+		const project = projects.find((proj) => proj.projectMemberId === projectMemberId);
+		if (project) onRevokeProjectAccess?.(project.id, projectMemberId);
+	}
 
 	function setRole(member: Member, role: string) {
 		if (role !== memberRole(member)) onUpdateMemberRole(member.id, role as MemberRole);
@@ -379,57 +375,27 @@
 					<Tooltip text="Owners and admins can open every project">
 						<span class="quiet">All projects</span>
 					</Tooltip>
-				{:else if projects.length > 0}
+				{:else if projects.length > 0 || member.id in accessOpen}
 					<span class="pull">
-						<Popover placement="bottom-start">
-							{#snippet trigger(attrs, open)}
-								<Button
-									{...attrs}
-									variant="ghost"
-									size="sm"
-									iconRight={ChevronDown}
-									aria-expanded={open}
-								>
-									{#if memberRole(member) === 'security_manager'}
-										All projects
-									{:else}
-										{projects.length}
-										{projects.length === 1 ? 'project' : 'projects'}
-									{/if}
-								</Button>
-							{/snippet}
-							{#snippet children()}
-								<div class="access">
-									<List
-										inset={false}
-										label="Projects {memberName(member) || member.user.email} was added to"
-									>
-										{#each projects as proj (proj.projectMemberId)}
-											{#snippet revoke()}
-												{#if canInvite}
-													<Button
-														variant="ghost"
-														size="sm"
-														loading={revokingAccessId === proj.projectMemberId}
-														onclick={() => onRevokeProjectAccess?.(proj.id, proj.projectMemberId)}
-													>
-														Revoke
-													</Button>
-												{/if}
-											{/snippet}
-											<ListRow
-												flush
-												pinned
-												title={proj.name}
-												subtitle={formatRole(proj.role)}
-												href={`/${organizationSlug}/projects/${proj.slug}`}
-												actions={canInvite ? revoke : undefined}
-											/>
-										{/each}
-									</List>
-								</div>
-							{/snippet}
-						</Popover>
+						<AccessMenu
+							bind:open={
+								() => accessOpen[member.id] ?? false, (open) => (accessOpen[member.id] = open)
+							}
+							label="Projects {memberName(member) || member.user.email} was added to"
+							summary={memberRole(member) === 'security_manager'
+								? 'All projects'
+								: `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`}
+							empty="No projects"
+							searchPlaceholder="Search projects"
+							items={projects.map((proj) => ({
+								id: proj.projectMemberId,
+								name: proj.name,
+								role: formatRole(proj.role),
+								href: `/${organizationSlug}/projects/${proj.slug}`
+							}))}
+							revoking={revokingAccessId}
+							onrevoke={canInvite ? (item) => revokeAccess(projects, item.id) : undefined}
+						/>
 					</span>
 				{:else if memberRole(member) === 'security_manager'}
 					<Tooltip text="Security managers can see every project">
@@ -592,10 +558,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.25rem;
-	}
-	.access {
-		width: min(20rem, calc(100vw - 3rem));
-		padding: 0 0.5rem;
 	}
 	@media (max-width: 64rem) {
 		.filters {

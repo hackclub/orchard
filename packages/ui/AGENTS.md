@@ -177,6 +177,11 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 | Actions on one item                                                        | **Menu**, opened by a button                                                         |
 | Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                |
 | Choosing one value in a form                                               | **Radio** for 2 to 5 that need comparing, otherwise **Dropdown**                     |
+| Choosing one value from more than about 10                                 | **SearchPicker**, or **Combobox** where typing comes first                           |
+| Choosing several from 8 or more                                            | **MultiSelect**                                                                      |
+| Typing several short values, like addresses or codes                       | **TagInput**                                                                         |
+| Filtering what is already on the page                                      | **SearchField**                                                                      |
+| What someone can open, with a way to take it back                          | **AccessMenu**                                                                       |
 | A setting that applies at once                                             | **ToggleRow**, or **Switch** without a hint                                          |
 | A choice saved with the rest of a form                                     | **Checkbox**                                                                         |
 | Something the person must know, in the page                                | **Alert**                                                                            |
@@ -205,6 +210,19 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Radio`            | **`options`** of `{ value, label, description? }`, `value`, **`label`** (read aloud, not shown), `variant` list or cards                                             |
 | `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title)                                          |
 | `Kbd`              | `keys`                                                                                                                                                               |
+
+**Pickers**
+
+| Component         | Main props                                                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SearchField`     | `value`, `placeholder`, `shortcut` such as `/` or `⌘K`, `size` sm or md, `loading`                                                                                                                                  |
+| `SearchPicker`    | `value`, **`options`** of `{ value, label, description? }`, `label`, `searchPlaceholder`, `loading`, `searching`, `creatable`, `empty`, `footer`. For results from a server, bind `query` and set `filter={false}`. |
+| `MultiSelect`     | `values`, **`options`**, `label`, `clearable`, `summary` for the text on the button; the rest as in `SearchPicker`                                                                                                  |
+| `Combobox`        | `value`, `query`, **`options`**, `label`, `creatable`, `oncreate`, `empty`, `size` md or lg                                                                                                                         |
+| `TagInput`        | `values`, **`label`**, `normalize`, `validate` (returns what is wrong, or null), `error`                                                                                                                            |
+| `AccessMenu`      | **`items`** of `{ id, name, role?, href? }`, **`label`** (read aloud), **`summary`** for the button, `onrevoke`, `revoking` (the id being revoked), `loading`. Search shows from 8 items.                           |
+| `CommandMenu`     | **`groups`** of `{ label, items }`, `query`, `onselect`, `onclose`, `loading`. The panel on its own; `CommandPalette` is the one that opens over the page.                                                          |
+| `LiquidNewButton` | **`items`** of `{ id, label, description?, icon }`, `label`, `onSelect`, `onIntent` to load ahead. Line it up with the right edge of the page: the menu opens to the left.                                          |
 
 **Content**
 

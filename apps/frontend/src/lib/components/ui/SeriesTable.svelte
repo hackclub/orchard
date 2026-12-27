@@ -13,7 +13,7 @@
 </script>
 
 <script lang="ts">
-	import SearchField from './SearchField.svelte';
+	import { SearchField } from '@orchardlabs/ui';
 
 	let {
 		rows,

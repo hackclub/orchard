@@ -8,7 +8,8 @@
 		EmptyState,
 		ListRow,
 		List,
-		SectionTitle
+		SectionTitle,
+		SearchField
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -16,7 +17,6 @@
 	import { Github, Container, LayoutTemplate, ChevronsUpDown } from 'lucide-svelte';
 	import { apiFetch, selectedOrganization, toasts, user } from '$lib/stores';
 	import Page from '$lib/components/ui/Page.svelte';
-	import SearchField from '$lib/components/ui/SearchField.svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
 	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ListPlus } from 'lucide-svelte';
-	import { Button, Dialog, Field, Input, SegmentedControl } from '@orchardlabs/ui';
-	import { ModalIntro, SearchPicker, Stack, type DropdownOption } from '$lib/components/ui';
+	import { Button, Dialog, Field, Input, SegmentedControl, SearchPicker } from '@orchardlabs/ui';
+	import { ModalIntro, Stack, type DropdownOption } from '$lib/components/ui';
 	import type { EdgePresets } from './edge-api';
 	import { accessProblem, countries, normalizeIp, type AccessRule } from './rules-levels';
 

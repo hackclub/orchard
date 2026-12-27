@@ -27,7 +27,8 @@
 		type TableSort,
 		Tabs,
 		Widget,
-		TopList
+		TopList,
+		SearchField
 	} from '@orchardlabs/ui';
 	import {
 		ActionRow,
@@ -36,7 +37,6 @@
 		CheckList,
 		ItemLabel,
 		ModalIntro,
-		SearchField,
 		SettingsList,
 		LoadingBar
 	} from '$lib/components/ui';

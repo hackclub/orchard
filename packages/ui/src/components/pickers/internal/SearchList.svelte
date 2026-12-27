@@ -1,0 +1,209 @@
+<script lang="ts">
+  import '../pickers.css';
+  import type { Snippet } from 'svelte';
+  import { Check, Plus, Search } from 'lucide-svelte';
+  import type { DropdownOption } from '../../../contracts';
+  import Input from '../../forms/Input.svelte';
+  import Spinner from '../../content/Spinner.svelte';
+  import type { PickerEmpty } from '../types';
+  import { matching, nextEnabled } from './match';
+
+  let {
+    options,
+    query = $bindable(''),
+    open = $bindable(false),
+    chosen,
+    multiple = false,
+    label = undefined,
+    placeholder,
+    loading,
+    searching,
+    filter,
+    empty,
+    mono,
+    create = undefined,
+    onpick,
+    oncreate = undefined,
+    leading = undefined,
+    trailing = undefined,
+    footer = undefined
+  }: {
+    options: DropdownOption[];
+    query?: string;
+    open?: boolean;
+    chosen: (value: string) => boolean;
+    multiple?: boolean;
+    label?: string;
+    placeholder: string;
+    loading: boolean;
+    searching: boolean;
+    filter: boolean;
+    empty: PickerEmpty;
+    mono: boolean;
+    create?: string;
+    onpick: (option: DropdownOption) => void;
+    oncreate?: (typed: string) => void;
+    leading?: Snippet<[DropdownOption]>;
+    trailing?: Snippet<[DropdownOption]>;
+    footer?: Snippet<[{ close: () => void }]>;
+  } = $props();
+
+  const CREATE = '\u0000create';
+  const uid = $props.id();
+
+  let moved = $state<number | null>(null);
+  let wasOpen = false;
+
+  const typed = $derived(query.trim());
+  const rows = $derived<DropdownOption[]>([
+    ...(create ? [{ value: CREATE, label: create }] : []),
+    ...(filter ? matching(options, typed) : options)
+  ]);
+  const picked = $derived(options.some((option) => chosen(option.value)));
+
+  const active = $derived.by(() => {
+    if (moved !== null && rows[moved] && !rows[moved].disabled) return moved;
+    const at = typed || multiple ? -1 : rows.findIndex((row) => chosen(row.value));
+    return at >= 0 ? at : nextEnabled(rows, 0, 1);
+  });
+
+  const optionId = (at: number) => `${uid}-opt-${at}`;
+
+  function reveal() {
+    document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' });
+  }
+
+  $effect(() => {
+    if (open && !wasOpen) {
+      moved = null;
+      requestAnimationFrame(reveal);
+    }
+    if (!open && wasOpen) query = '';
+    wasOpen = open;
+  });
+
+  $effect(() => {
+    void typed;
+    moved = null;
+  });
+
+  function pick(at: number) {
+    const row = rows[at];
+    if (!row || row.disabled) return;
+    moved = at;
+    if (row.value === CREATE) oncreate?.(typed);
+    else onpick(row);
+    if (!multiple) open = false;
+  }
+
+  function onkeydown(e: KeyboardEvent) {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!rows.length) return;
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      moved = nextEnabled(rows, active + step, step);
+      requestAnimationFrame(reveal);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!loading) pick(active);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      if (query) query = '';
+      else open = false;
+    }
+  }
+</script>
+
+{#snippet busy()}<Spinner size={14} label="Searching" />{/snippet}
+
+<div class="ui-picker-head">
+  <Input
+    bind:value={query}
+    icon={Search}
+    size="sm"
+    {placeholder}
+    aria-label={placeholder}
+    suffix={searching ? busy : undefined}
+    autocomplete="off"
+    spellcheck="false"
+    role="combobox"
+    data-autofocus
+    aria-controls="{uid}-list"
+    aria-expanded="true"
+    aria-autocomplete="list"
+    aria-activedescendant={!loading && rows[active] ? optionId(active) : undefined}
+    {onkeydown}
+  />
+</div>
+<div
+  class="ui-picker-list"
+  class:ui-picker-list--unpicked={!picked && !multiple}
+  id="{uid}-list"
+  role="listbox"
+  aria-label={label ?? placeholder}
+  aria-multiselectable={multiple || undefined}
+  aria-busy={loading || undefined}
+>
+  {#if loading}
+    <div class="ui-dropdown-empty" role="presentation"><Spinner size={14} label="Loading" /></div>
+  {:else}
+    {#each rows as row, i (row.value)}
+      {@const on = row.value !== CREATE && chosen(row.value)}
+      <button
+        type="button"
+        id={optionId(i)}
+        role="option"
+        tabindex="-1"
+        aria-selected={on}
+        disabled={row.disabled}
+        class="ui-dropdown-option"
+        class:ui-dropdown-option--rich={!!row.description}
+        data-highlighted={i === active || undefined}
+        onpointermove={() => {
+          if (!row.disabled) moved = i;
+        }}
+        onpointerdown={(e) => {
+          if (multiple) e.preventDefault();
+        }}
+        onclick={() => pick(i)}
+      >
+        {#if multiple}
+          <span class="ui-picker-box" data-checked={on || undefined} aria-hidden="true">
+            <Check size={12} strokeWidth={3} />
+          </span>
+        {:else}
+          <span class="ui-dropdown-check" aria-hidden="true">
+            {#if row.value === CREATE}<Plus size={16} />{:else if on}<Check
+                size={16}
+                strokeWidth={2.25}
+              />{/if}
+          </span>
+        {/if}
+        {#if row.value !== CREATE && leading}
+          <span class="ui-dropdown-icon">{@render leading(row)}</span>
+        {:else if row.icon}
+          {@const Glyph = row.icon}
+          <span class="ui-dropdown-icon"><Glyph size={16} /></span>
+        {/if}
+        <span class="ui-dropdown-option-main">
+          <span class="ui-dropdown-text" class:ui-dropdown-mono={mono || row.mono}>{row.label}</span
+          >
+          {#if row.description}<span class="ui-dropdown-option-desc">{row.description}</span>{/if}
+        </span>
+        {#if trailing && row.value !== CREATE}
+          <span class="ui-picker-trail">{@render trailing(row)}</span>
+        {/if}
+      </button>
+    {:else}
+      <div class="ui-dropdown-empty" role="presentation">
+        {#if typeof empty === 'string'}{empty}{#if typed}&nbsp;for “{typed}”{/if}{:else}{@render empty(
+            typed
+          )}{/if}
+      </div>
+    {/each}
+  {/if}
+</div>
+{#if footer}
+  <div class="ui-picker-foot">{@render footer({ close: () => (open = false) })}</div>
+{/if}
