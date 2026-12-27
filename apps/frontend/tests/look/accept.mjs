@@ -10,7 +10,7 @@ const run = (args, env) =>
 	execFileSync('pnpm', ['exec', ...args], {
 		cwd: APP,
 		stdio: 'inherit',
-		env: { ...process.env, ...env }
+		env: { ...process.env, LOOK_DRIFT: 'on', ...env }
 	});
 
 rmSync(RECORDED, { recursive: true, force: true });

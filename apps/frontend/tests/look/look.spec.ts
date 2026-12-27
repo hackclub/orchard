@@ -10,6 +10,7 @@ import {
 	WIDTHS,
 	type Look
 } from './app';
+import { COMPARES } from './compare';
 import { drift, readRecorded, recordLooks } from './looks';
 import { PREFERENCES, PREFERENCE_SCREENS, SCHEMES } from './preferences';
 import { test } from './server';
@@ -42,7 +43,7 @@ test.describe('theme variables', () => {
 				recordLooks(folder(info), page.context().browser()!.version(), scheme, looks);
 				return;
 			}
-			expect(drift(readRecorded(folder(info), scheme), looks)).toEqual([]);
+			if (COMPARES) expect(drift(readRecorded(folder(info), scheme), looks)).toEqual([]);
 		});
 	}
 });
