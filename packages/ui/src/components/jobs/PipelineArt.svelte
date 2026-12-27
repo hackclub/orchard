@@ -1,5 +1,9 @@
+<script lang="ts">
+  const lines = ['42%', '60%'];
+</script>
+
 <div class="art" aria-hidden="true">
-  {#each ['42%', '60%'] as width (width)}
+  {#each lines as width (width)}
     <div class="node">
       <span class="tag"></span>
       <div class="card">

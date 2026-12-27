@@ -45,6 +45,13 @@
   ];
   const short = columns.filter((column) => column.id !== 'image');
 
+  const stepped: TableColumn<Service>[] = [
+    { id: 'name', label: 'Name', width: 'minmax(0, 1fr)' },
+    { id: 'memory', label: 'Memory (MB)', width: '7rem', numeric: true },
+    { id: 'region', label: 'Region', width: '7rem', from: 'sm' },
+    { id: 'updated', label: 'Updated', width: '8rem', from: 'md' }
+  ];
+
   const history = Array.from({ length: 24 }, (_, i) => ({
     build: `#${412 - i}`,
     branch: i % 5 === 3 ? 'feat/rewrite-the-image-resizing-pipeline' : 'main',
@@ -64,11 +71,16 @@
     {
       name: 'columns',
       type: 'TableColumn[]',
-      description: 'id and label, plus width, align, numeric, sortable and sortValue.'
+      description:
+        'id and label, plus width, align, numeric, sortable, sortValue and from: sm, md or lg, how wide the table must be to show the column.'
     },
     { name: 'rows', type: 'T[]', description: 'The items to list.' },
     { name: 'cell', type: 'Snippet<[T, TableColumn, number]>', description: 'Draws one cell.' },
-    { name: 'row', type: 'Snippet<[T, number]>', description: 'Draws all cells of a row.' },
+    {
+      name: 'row',
+      type: 'Snippet<[T, number]>',
+      description: 'Draws all cells of a row. Put data-from on the td of a column that has from.'
+    },
     {
       name: 'actions',
       type: 'Snippet<[T, number]>',
@@ -173,6 +185,11 @@
           dense
           label="Builds"
         />
+      </div>
+    </State>
+    <State label="Fewer columns when narrow">
+      <div class="w-full min-w-0" data-testid="stepped">
+        <Table columns={stepped} rows={services} label="Services that fit" />
       </div>
     </State>
     <State label="Loading for the first time">

@@ -44,7 +44,11 @@
         <span class="value"
           >{#if row.tone !== 'neutral'}<TriangleAlert
               size={14}
-              aria-label={row.tone === 'error' ? 'Almost full' : 'Filling up'}
+              aria-label={(row.ratio ?? 0) > 1
+                ? 'Over the limit'
+                : row.tone === 'error'
+                  ? 'Almost full'
+                  : 'Filling up'}
             />{/if}{row.text}</span
         >
       </li>

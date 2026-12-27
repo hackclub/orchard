@@ -3,6 +3,7 @@
 	import { apiFetch, toasts } from '$lib/stores';
 	import { ChevronLeft, ChevronRight, Pencil, UserCheck, UserX } from 'lucide-svelte';
 	import {
+		ItemLabel,
 		Alert,
 		Badge,
 		Button,
@@ -20,7 +21,7 @@
 		RelativeTime,
 		Swap
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel, Stack } from '$lib/components/ui';
+	import { Avatar, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	interface UserItem {

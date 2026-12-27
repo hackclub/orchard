@@ -91,7 +91,12 @@
 
   const props = [
     { name: 'org', type: '{ name, plan?, avatar? }', description: 'Shown at the top.' },
-    { name: 'user', type: '{ handle, avatar? }', description: 'Shown at the bottom.' },
+    {
+      name: 'user',
+      type: '{ name?, handle?, avatar? }',
+      description:
+        'Shown at the bottom, a handle after an @. Leave it out in an app without accounts.'
+    },
     {
       name: 'sections',
       type: 'SidebarSection[]',

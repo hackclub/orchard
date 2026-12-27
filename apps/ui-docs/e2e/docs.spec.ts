@@ -293,3 +293,83 @@ test('the mobile menu opens a page and comes back to where you are', async ({ wa
   await expect(nav.locator('[aria-current=page]')).toHaveText('Table');
   await expect(nav.locator('[aria-current=page]')).toBeInViewport();
 });
+
+test.describe('app frame', () => {
+  test('opens a page at its top and goes back to where it was', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/shell/app-frame');
+    const example = page.getByRole('figure', { name: 'With a sidebar' });
+    const nav = example.getByRole('navigation', { name: 'Frame example' });
+    const frame = example.getByRole('main');
+    const top = () => frame.evaluate((el) => el.scrollTop);
+    await frame.evaluate((el) => el.firstElementChild!.setAttribute('style', 'min-height: 2000px'));
+    await nav.getByRole('link', { name: 'Projects' }).click();
+    await frame.evaluate((el) => el.scrollTo(0, 300));
+    await expect.poll(top).toBe(300);
+    await nav.getByRole('link', { name: 'Jobs' }).click();
+    await expect.poll(top).toBe(0);
+    await page.goBack();
+    await expect.poll(top).toBe(300);
+    await nav.getByRole('link', { name: 'Jobs' }).click();
+    await expect.poll(top).toBe(0);
+    await nav.getByRole('link', { name: 'Projects' }).click();
+    await expect.poll(top).toBe(0);
+    await nav.getByRole('link', { name: 'Jobs' }).click();
+    await page.goBack();
+    await page.waitForTimeout(200);
+    expect(await top()).toBe(0);
+  });
+});
+
+test.describe('table', () => {
+  test('drops columns to fit, before any script runs', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    const page = await context.newPage();
+    const heads = page.getByTestId('stepped').locator('th:visible');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/components/navigation/table');
+    await expect(heads).toHaveText(['Name', 'Memory (MB)']);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(heads).toHaveText(['Name', 'Memory (MB)', 'Region', 'Updated']);
+    await context.close();
+  });
+
+  test('drops cells a custom row marks', async ({ warmPage: page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoDocs(page, '/components/navigation/table');
+    const cell = page.getByTestId('stepped').locator('tbody td').first();
+    await cell.evaluate((el) => {
+      const own = document.createElement('td');
+      own.dataset.from = 'sm';
+      own.textContent = 'Own cell';
+      el.after(own);
+    });
+    await expect(page.getByText('Own cell')).toBeHidden();
+  });
+});
+
+test('a small dialog opens without a resize loop', async ({ warmPage: page }) => {
+  await page.addInitScript(() => {
+    addEventListener('error', (event) => (document.title += ` ${event.message}`));
+  });
+  await gotoDocs(page, '/components/overlays/dialog');
+  await page.getByRole('button', { name: 'Delete database' }).click();
+  await expect(page.getByRole('alertdialog').or(page.getByRole('dialog'))).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await page.title()).not.toContain('ResizeObserver');
+});
+
+test('pasting names into tags keeps the draft whole', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/pickers/tag-input');
+  const tags = page.getByRole('group', { name: 'Reviewers' });
+  const input = tags.getByRole('textbox');
+  await input.fill('Ali');
+  await input.evaluate((el) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text', 'ce Park, Bo Lind');
+    el.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
+    );
+  });
+  await expect(tags.getByTitle('Alice Park')).toBeVisible();
+  await expect(tags.getByTitle('Bo Lind')).toBeVisible();
+});

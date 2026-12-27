@@ -163,6 +163,7 @@ export interface FieldProps {
   required?: boolean;
   layout?: 'stack' | 'row';
   split?: boolean;
+  group?: boolean;
   class?: string;
   children: Snippet;
 }
@@ -418,6 +419,7 @@ export interface TableColumn<T = unknown> {
   id: string;
   label?: string;
   width?: string;
+  from?: 'sm' | 'md' | 'lg';
   align?: 'start' | 'end';
   numeric?: boolean;
   sortable?: boolean;
@@ -542,7 +544,7 @@ export interface SidebarSection {
 
 export interface SidebarProps {
   org: { name: string; plan?: string; avatar?: string | null };
-  user: { handle: string; avatar?: string | null };
+  user?: { handle?: string; name?: string; avatar?: string | null };
   sections?: SidebarSection[];
   onSearch?: () => void;
   searchShortcut?: string;

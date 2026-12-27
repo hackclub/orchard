@@ -10,7 +10,15 @@
   } from 'lucide-svelte';
   import Card from '../content/Card.svelte';
   import SegmentedControl from '../forms/SegmentedControl.svelte';
-  import { chartTime, seriesColor, seriesDashed, seriesStats, stepOf, valueAt } from './chart';
+  import {
+    chartTime,
+    isDaily,
+    seriesColor,
+    seriesDashed,
+    seriesStats,
+    stepOf,
+    valueAt
+  } from './chart';
   import SeriesTable, { type SeriesRow } from './SeriesTable.svelte';
   import TimeChart from './TimeChart.svelte';
   import TopList from './TopList.svelte';
@@ -86,7 +94,9 @@
         };
       })
   );
-  const valueLabel = $derived(hover === null ? 'Latest' : chartTime(hover, to - from));
+  const valueLabel = $derived(
+    hover === null ? 'Latest' : chartTime(hover, to - from, false, isDaily(series))
+  );
   const avgLabel = $derived(sum ? 'Total' : 'Average');
 </script>
 

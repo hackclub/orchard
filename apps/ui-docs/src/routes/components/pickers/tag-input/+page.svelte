@@ -6,6 +6,7 @@
   let none = $state<string[]>([]);
   let codes = $state(['GB', 'DE']);
   let ranges = $state(['10.0.0.0/8']);
+  let people = $state(['Alma Reyes']);
   let problem = $state<string | null>(null);
   let refused = $state<string | null>('“kitchen” is not a range like 10.0.0.0/8');
   let many = $state(
@@ -22,6 +23,12 @@
     { name: 'values', type: 'string[]', description: 'The values. Bindable.' },
     { name: 'label', type: 'string', description: 'Its name for screen readers. Required.' },
     { name: 'placeholder', type: 'string', description: 'Shown while there are no values.' },
+    {
+      name: 'spaces',
+      type: 'boolean',
+      default: 'false',
+      description: 'Lets a value contain spaces, so only Enter and a comma add it.'
+    },
     {
       name: 'normalize',
       type: '(text) => string',
@@ -64,6 +71,9 @@
         label="Countries"
         normalize={(text) => text.trim().toUpperCase()}
       />
+    </State>
+    <State label="Values with spaces" align="fill">
+      <TagInput bind:values={people} label="Reviewers" spaces />
     </State>
     <State label="Checks each value" align="fill">
       <Field label="Allowed ranges" hint="Paste several at once" error={problem ?? undefined}>

@@ -18,6 +18,7 @@ type FieldOptions = {
   described: () => boolean;
   invalid: () => boolean;
   required: () => boolean;
+  group?: () => boolean;
 };
 
 export class FieldState {
@@ -62,6 +63,7 @@ export class FieldState {
   }
 
   get owner(): Claim | undefined {
+    if (this.#options.group?.()) return undefined;
     const htmlFor = this.#options.htmlFor();
     const target = htmlFor && this.#claims.find((claim) => claim.id() === htmlFor);
     if (target) return target;
@@ -83,6 +85,7 @@ export class FieldState {
 
   wireNative = (root: HTMLElement) => {
     $effect(() => {
+      if (this.#options.group?.()) return;
       const { owner } = this;
       const htmlFor = this.#options.htmlFor();
       if (owner && (!htmlFor || owner.id() === htmlFor)) return;
