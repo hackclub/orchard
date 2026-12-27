@@ -4,7 +4,10 @@
   import CopyButton from '$lib/CopyButton.svelte';
   import { componentGroups } from '$lib/nav';
   import Screens from '$lib/orchard/Screens.svelte';
-  import { previewOf } from '$lib/previews';
+  import { pageOf } from '$lib/pages';
+  import { useSheet } from '$lib/sheet';
+
+  useSheet();
 
   const install = 'pnpm add @orchardlabs/ui --workspace';
   const prompt = $derived(
@@ -58,13 +61,13 @@
 {#each componentGroups as group (group.id)}
   <section class="mt-12" aria-labelledby="{group.id}-heading">
     <h2 id="{group.id}-heading" class="mb-4 text-title-2 text-fg">{group.title}</h2>
-    <ul class="list">
+    <ul class="grid grid-cols-1 gap-4">
       {#each group.items as item (item.href)}
-        {@const Preview = previewOf(item.href)}
-        <li class="part">
+        {@const Variations = pageOf(item.href)}
+        <li class="part" id={item.href.split('/').at(-1)}>
           <a href={item.href} class="text-headline font-medium text-fg">{item.title}</a>
-          <div class="canvas" inert aria-hidden="true">
-            {#if Preview}<Preview />{/if}
+          <div class="canvas">
+            {#if Variations}<Variations />{/if}
           </div>
         </li>
       {/each}
@@ -94,69 +97,34 @@
     white-space: nowrap;
     scrollbar-width: none;
   }
-  .list {
-    overflow: clip;
+  .part {
+    min-width: 0;
+    overflow-x: clip;
+    padding: 1.25rem;
+    scroll-margin-top: 4.5rem;
     border-radius: calc(var(--radius-widget) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
-  .part {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.25rem;
-  }
-  .part + .part {
-    border-top: 1px solid var(--border-default);
-  }
-  .part a {
-    line-height: 2rem;
+  .part > a {
+    display: block;
     text-decoration: none;
   }
-  .part a::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-  }
-  .part:hover {
-    background: color-mix(in oklab, var(--bg-hover) 50%, var(--bg-surface));
-  }
-  .part a:focus-visible {
-    outline: none;
-  }
-  .part a:focus-visible::after {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: -2px;
+  .part > a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .canvas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    align-items: start;
-    justify-items: start;
-    width: 100%;
-    min-height: 2rem;
-    max-width: 26rem;
-    margin-top: 0.5rem;
-  }
-  .canvas > :global(.justify-items-center) {
-    justify-items: start;
-  }
-  .canvas > :global(.justify-center) {
-    justify-content: flex-start;
+    gap: 2rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-default);
   }
   .canvas :global(.tr--head) {
     background: none;
     backdrop-filter: none;
-  }
-  @media (width >= 60rem) {
-    .part {
-      grid-template-columns: 12rem minmax(0, 1fr);
-      column-gap: 2.5rem;
-    }
-    .canvas {
-      margin-top: 0;
-    }
   }
 </style>
