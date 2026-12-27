@@ -5,6 +5,7 @@
   import { show } from '../pseudo';
 
   let range = $state('week');
+  let ringed = $state('week');
   let view = $state('grid');
   let small = $state('day');
   let theme = $state('system');
@@ -19,6 +20,9 @@
     { value: 'week', label: 'Week' },
     { value: 'month', label: 'Month' }
   ];
+  const ringedOption = $derived(
+    `.opt:nth-of-type(${ranges.findIndex((option) => option.value === ringed) + 1})`
+  );
   const views = [
     { value: 'grid', label: 'Grid', icon: LayoutGrid },
     { value: 'list', label: 'List', icon: List }
@@ -92,8 +96,8 @@
       </div>
     </State>
     <State label="Focus">
-      <div class="flex min-w-0" {@attach show('focus', '[aria-checked=true]')}>
-        <SegmentedControl label="Range, focus" options={ranges} value="week" />
+      <div class="flex min-w-0" {@attach show('focus', ringedOption)}>
+        <SegmentedControl label="Range, focus" options={ranges} bind:value={ringed} />
       </div>
     </State>
     <State label="Disabled">
