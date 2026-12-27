@@ -63,6 +63,7 @@
   const DOT = 10;
   const OV = 6;
   const SIDE = 8;
+  const TOP = 16;
   const MIN_HEAD = 196;
   const MAX_HEAD = 320;
   const CARD = 368;
@@ -81,13 +82,14 @@
   let rmax = 22.5;
   let ready = false;
   let headRowW = $state(MIN_HEAD);
-  let sheetH = $state(160);
+  let contentH = $state(160);
   let budShown = $state.raw<ShownBud[]>([]);
   let headFaces = $state<HeadFace[]>([]);
   let polite = $state('');
   let loud = $state('');
   let now = $state(Date.now());
   let windowWidth = $state(1024);
+  let windowHeight = $state(768);
   let ownWidth = $state(1024);
   let root = $state<HTMLElement>();
   let headButton = $state<HTMLButtonElement>();
@@ -99,6 +101,8 @@
 
   const labels = $derived({ ...LABELS, ...words });
   const room = $derived((inline ? ownWidth : windowWidth) - SIDE * 2);
+  const sheetMax = $derived(inline ? Infinity : Math.max(PILL * 3, windowHeight - TOP * 2));
+  const sheetH = $derived(Math.min(contentH, sheetMax));
   const cardW = $derived(Math.min(CARD, room));
   const primary = $derived(
     activities.find((activity) => activity.status !== 'running') ?? activities[0]
@@ -570,7 +574,7 @@
   }
 
   const measureHead = measure((el) => (headRowW = Math.ceil(el.offsetWidth)));
-  const measureSheet = measure((el) => (sheetH = Math.ceil(el.offsetHeight)));
+  const measureSheet = measure((el) => (contentH = Math.ceil(el.offsetHeight)));
 
   $effect(() => {
     const live = primary;
@@ -637,7 +641,7 @@
   });
 </script>
 
-<svelte:window bind:innerWidth={windowWidth} />
+<svelte:window bind:innerWidth={windowWidth} bind:innerHeight={windowHeight} />
 
 {#snippet body()}
   <span class="piece slab"></span>
@@ -702,6 +706,7 @@
   style:height={inline ? `${open ? sheetH : PILL}px` : undefined}
   style:--card-w="{cardW}px"
   style:--head-max="{headMax}px"
+  style:--sheet-max={inline ? undefined : `${sheetMax}px`}
 >
   <span class="said" role="status">{polite}</span>
   <span class="said" role="alert">{loud}</span>
@@ -1102,6 +1107,10 @@
 
   .sheet {
     width: var(--card-w);
+    max-height: var(--sheet-max, none);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     transform: translateX(calc(var(--card-w) / -2));
     border-radius: calc(1.125rem * var(--corner-scale));
     corner-shape: var(--corner);

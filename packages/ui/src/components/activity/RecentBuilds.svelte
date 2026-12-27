@@ -19,11 +19,17 @@
   const rest = $derived(builds.slice(1, limit));
   const live = $derived(featured?.status.kind === 'progress');
 
+  const featuredId = $derived(featured?.id);
+
   let now = $state(Date.now());
   let mountedAt = $state(Date.now());
 
   $effect(() => {
+    void featuredId;
     if (live) mountedAt = Date.now();
+  });
+
+  $effect(() => {
     const id = setInterval(() => (now = Date.now()), live ? 1000 : 30_000);
     return () => clearInterval(id);
   });

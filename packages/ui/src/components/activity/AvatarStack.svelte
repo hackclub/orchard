@@ -27,7 +27,7 @@
   aria-label={label ?? `${people.length} people`}
   title={names || undefined}
 >
-  {#each shown as person, i (person.user?.id ?? person.seed ?? i)}
+  {#each shown as person, i (`${person.user?.id ?? person.seed}:${i}`)}
     <span class="slot" style:--i={i} style:z-index={shown.length - i + 1}>
       {#if avatar}{@render avatar(person, size)}{:else}
         <Avatar

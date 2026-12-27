@@ -7,23 +7,28 @@
     title,
     description,
     action,
-    look,
-    loose = false
+    look
   }: {
     color: ToastColor;
     title: string;
     description?: string;
     action?: string;
     look: 'capsule' | 'tab' | 'light';
-    loose?: boolean;
   } = $props();
 
   const still = { subscribe: () => () => {}, remove: () => {}, pause: () => {}, resume: () => {} };
   const id = $props.id();
   let height = $state(40);
+  let room = $state(350);
 </script>
 
-<div class="shown relative w-full" class:loose style:height="{height}px" inert data-allow-clip>
+<div
+  class="shown relative w-full"
+  bind:clientWidth={room}
+  style:height="{height}px"
+  inert
+  data-allow-clip
+>
   <ToastItem
     toast={{
       id,
@@ -39,16 +44,7 @@
     align="left"
     stackHovered={false}
     settled
+    {room}
     onheight={(next) => (height = next)}
   />
 </div>
-
-<style>
-  .shown {
-    overflow: clip;
-    overflow-clip-margin: 1.5rem;
-  }
-  .shown.loose {
-    overflow: visible;
-  }
-</style>

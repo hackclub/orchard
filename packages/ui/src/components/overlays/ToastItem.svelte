@@ -20,6 +20,7 @@
     offset = 0,
     tucked = false,
     settled = false,
+    room = Infinity,
     onheight = undefined,
     ongone = undefined,
     onrelease = undefined
@@ -34,6 +35,7 @@
     offset?: number;
     tucked?: boolean;
     settled?: boolean;
+    room?: number;
     onheight?: (height: number) => void;
     ongone?: () => void;
     onrelease?: () => void;
@@ -65,7 +67,8 @@
   };
 
   const uid = $props.id();
-  let width = $state(350);
+  let screen = $state(Infinity);
+  const width = $derived(Math.min(350, screen, room));
   let ready = $state(false);
   let root = $state<HTMLElement>();
   let drawn = $state<HTMLElement>();
@@ -88,6 +91,7 @@
 
   const hasMore = $derived(!!(toast.description || toast.action));
   const loading = $derived(toast.color === 'loading');
+  const failed = $derived(toast.color === 'error');
   const life = $derived(
     store.lifetime?.(toast) ?? toast.duration ?? (loading ? 0 : TOAST_DURATION)
   );
@@ -181,12 +185,12 @@
   });
 
   $effect(() => {
-    if (toast.color === 'error' && ready && !settled) untrack(() => shake(SHAKE, drawn));
+    if (failed && ready && !settled) untrack(() => shake(SHAKE, drawn));
   });
 
   $effect(() => {
     void toast.version;
-    if (!hasMore || loading) return;
+    if (!hasMore || loading || tucked) return;
     const expandAt = setTimeout(() => (auto = true), (life || TOAST_DURATION) * EXPAND_AFTER);
     if (closable) return () => clearTimeout(expandAt);
     const collapseAt = setTimeout(() => (auto = false), Math.max(life - 2000, life * 0.5));
@@ -207,6 +211,7 @@
   $effect(() => {
     if (!inner) return;
     void trailing;
+    void width;
     untrack(measurePill);
     const ro = new ResizeObserver(measurePill);
     ro.observe(inner);
@@ -225,8 +230,7 @@
   });
 
   onMount(() => {
-    const room = document.documentElement.clientWidth;
-    width = Math.min(350, room - 24);
+    screen = document.documentElement.clientWidth - 24;
     measurePill();
     const raf = requestAnimationFrame(() => (ready = true));
     return () => {

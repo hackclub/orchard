@@ -61,6 +61,13 @@
     )
   );
 
+  const waiting = $derived(
+    [...places]
+      .filter(([, place]) => place.tucked)
+      .map(([id]) => id)
+      .join(' ')
+  );
+
   const held = $derived(hovered !== null || focused !== null);
 
   $effect.pre(() => {
@@ -73,6 +80,15 @@
     const { pause, resume } = store;
     pause();
     return resume;
+  });
+
+  $effect(() => {
+    store.hold?.(waiting ? waiting.split(' ') : []);
+  });
+
+  $effect(() => {
+    const { hold } = store;
+    return () => hold?.([]);
   });
 
   function onfocusin(e: FocusEvent, pos: ToastPosition) {
@@ -183,7 +199,7 @@
   }
   .viewport[data-position^='top'] {
     top: var(--edge);
-    transform: translateY(var(--island-room, 0px));
+    transform: translateY(min(var(--island-room, 0px), 100dvh - 6rem));
     transition: transform var(--spring-morph-duration) var(--spring-morph);
   }
   .viewport[data-position^='bottom'] {

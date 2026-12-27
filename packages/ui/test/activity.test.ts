@@ -1,15 +1,17 @@
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AlertStack,
   AvatarStack,
+  FeatureHero,
   LiveIsland,
   Notifier,
   RecentBuilds,
   type LiveActivity,
   type StackAlert
 } from '../src/components/activity';
+import { shareRoom } from '../src/components/activity/motion.svelte';
 import { LABELS, ago, clock, elapsed, headline, stateOf } from '../src/components/activity/phase';
 
 function html<P extends Record<string, any>>(component: Component<P>, props: P): string {
@@ -110,5 +112,38 @@ describe('activity components', () => {
     });
     expect(out).toContain('Add gift cards');
     expect(out).not.toMatch(/<ul[^>]*>\s*<\/ul>/);
+  });
+});
+
+describe('room for the islands', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps the largest and lets go when none is left', () => {
+    const set = new Map<string, string>();
+    const style = {
+      setProperty: (name: string, value: string) => set.set(name, value),
+      removeProperty: (name: string) => set.delete(name)
+    };
+    vi.stubGlobal('document', { documentElement: { style } });
+    const [notifier, island] = [Symbol(), Symbol()];
+    shareRoom(notifier, 48);
+    shareRoom(island, 200);
+    expect(set.get('--island-room')).toBe('200px');
+    shareRoom(island, 0);
+    expect(set.get('--island-room')).toBe('48px');
+    shareRoom(notifier, 0);
+    expect(set.size).toBe(0);
+  });
+});
+
+describe('feature hero', () => {
+  it('marks the shown item when the list got shorter', () => {
+    const items = [
+      { id: 'a', title: 'Postgres', href: '#a' },
+      { id: 'b', title: 'Redis', href: '#b' }
+    ];
+    const out = html(FeatureHero, { items, index: 5 });
+    expect(out.match(/aria-current="true"/g)).toHaveLength(1);
+    expect(out).toMatch(/aria-current="true" aria-label="Redis"/);
   });
 });

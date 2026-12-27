@@ -175,22 +175,21 @@
   }
   .tag {
     position: absolute;
-    top: 0.625rem;
-    right: 0.625rem;
+    top: 0.875rem;
+    right: 0.875rem;
     display: flex;
-    align-items: center;
-    padding: 0.25rem 0.625rem;
-    font-size: var(--text-caption);
-    letter-spacing: 0.02em;
   }
   @container (width < 12rem) {
+    .art {
+      aspect-ratio: 1.25;
+    }
     .glyph {
       width: 2.75rem;
       height: 2.75rem;
     }
     .tag {
-      top: -0.375rem;
-      right: -0.375rem;
+      top: 0.5rem;
+      right: 0.5rem;
     }
   }
   .text {

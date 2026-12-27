@@ -20,11 +20,12 @@
   let failed = $state<string | null>(null);
   let turned = false;
 
-  const current = $derived(items[Math.min(index, items.length - 1)]);
+  const at = $derived(Math.max(0, Math.min(index, items.length - 1)));
+  const current = $derived(items[at]);
 
   $effect(() => {
     if (hovered || focused || items.length < 2 || !interval || motionLevel() !== 'full') return;
-    const from = index;
+    const from = at;
     const id = setInterval(() => {
       if (!document.hidden) go(from + 1);
     }, interval);
@@ -61,8 +62,8 @@
       onfocusin={() => (focused = true)}
       onfocusout={() => (focused = false)}
       onkeydown={(e) => {
-        if (e.key === 'ArrowRight') go(index + 1);
-        if (e.key === 'ArrowLeft') go(index - 1);
+        if (e.key === 'ArrowRight') go(at + 1);
+        if (e.key === 'ArrowLeft') go(at - 1);
       }}
     >
       <div class="copy">
@@ -94,8 +95,8 @@
             <button
               type="button"
               class="dot"
-              class:dot--on={i === index}
-              aria-current={i === index ? 'true' : undefined}
+              class:dot--on={i === at}
+              aria-current={i === at ? 'true' : undefined}
               aria-label={item.title}
               title={item.title}
               onclick={() => go(i)}

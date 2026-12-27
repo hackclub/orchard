@@ -17,6 +17,11 @@ export class Play {
     this.#at(last * STEP, () => this.#finish(outcome));
   };
 
+  retry = () => {
+    this.start('success');
+    this.#at(steps().length * STEP + STEP, () => this.start('success'));
+  };
+
   dismiss = (id: string) => {
     this.activities = this.activities.filter((activity) => activity.id !== id);
   };

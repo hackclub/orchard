@@ -233,9 +233,10 @@
         const before = seen.get(id);
         seen.set(id, status);
         if (before === status) continue;
+        clearTimeout(timers.get(id));
+        timers.delete(id);
         if (status === 'success') {
           if (before) celebrate();
-          clearTimeout(timers.get(id));
           timers.set(
             id,
             setTimeout(() => {

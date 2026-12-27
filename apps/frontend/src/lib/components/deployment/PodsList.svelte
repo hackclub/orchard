@@ -80,6 +80,9 @@
 		'App taking too long to start': 'Slow to start'
 	};
 
+	let actsWidth = $state(448);
+	const roomy = $derived(actsWidth >= 360);
+
 	const STATUS_LABEL: Record<string, string> = {
 		ready: 'Running',
 		starting: 'Starting',
@@ -359,19 +362,25 @@
 						</div>
 					{/if}
 				</dl>
-				<div class="acts">
-					<Button variant="secondary" size="sm" icon={FileText} onclick={() => onSelect(r.pod)}
-						>Logs</Button
+				<div class="acts" bind:clientWidth={actsWidth}>
+					<Button
+						variant="secondary"
+						size="sm"
+						icon={roomy ? FileText : undefined}
+						onclick={() => onSelect(r.pod)}>Logs</Button
 					>
 					{#if r.pod.containers?.some((c) => c.lastTermination)}
-						<Button variant="ghost" size="sm" icon={RotateCcw} onclick={() => onCrashLogs(r.pod)}
-							>Before crash</Button
+						<Button
+							variant="ghost"
+							size="sm"
+							icon={roomy ? RotateCcw : undefined}
+							onclick={() => onCrashLogs(r.pod)}>Before crash</Button
 						>
 					{/if}
 					<Button
 						variant="ghost"
 						size="sm"
-						icon={SquareTerminal}
+						icon={roomy ? SquareTerminal : undefined}
 						disabled={r.pod.status?.toLowerCase() !== 'ready' || !container}
 						onclick={() => onShell(r.pod.name, container)}>Shell</Button
 					>
@@ -529,14 +538,6 @@
 		gap: 0.25rem;
 		margin-top: auto;
 		padding-top: 0.75rem;
-	}
-	@media (width < 28rem) {
-		.acts {
-			gap: 0;
-		}
-		.acts > :global(.button > .lucide-icon) {
-			display: none;
-		}
 	}
 	.acts-end {
 		display: flex;

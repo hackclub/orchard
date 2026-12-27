@@ -92,3 +92,69 @@ test('with reduced motion toasts and the notifier do not travel', async ({ page 
   await button(page, 'Play a failure').click();
   expect(await moves()).toEqual([]);
 });
+
+test('a retried deploy stays in the island', async ({ page }) => {
+  await page.clock.install();
+  await gotoDocs(page, at('live-island'));
+  const pills = page.getByRole('button', { name: 'Storefront, show details', exact: true });
+  const before = await pills.count();
+  await button(page, 'Play a retry').click();
+  await page.clock.runFor(7500);
+  await expect(pills).toHaveCount(before + 1);
+  for (let ms = 0; ms < 3000; ms += 200) {
+    await page.clock.runFor(200);
+    expect(await pills.count()).toBe(before + 1);
+  }
+});
+
+test('the open notifier scrolls inside a short window', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 150 });
+  await gotoDocs(page, at('notifier'));
+  await button(page, 'Play a failure').click();
+  const live = page.locator('.notifier:not(.notifier--inline)');
+  await live.locator('.head-face').click();
+  const sheet = live.getByRole('dialog');
+  await expect(sheet).toBeFocused();
+  const size = await sheet.evaluate((el) => ({
+    bottom: el.getBoundingClientRect().bottom,
+    client: el.clientHeight,
+    scroll: el.scrollHeight
+  }));
+  expect(size.bottom).toBeLessThanOrEqual(134);
+  expect(size.scroll).toBeGreaterThan(size.client);
+});
+
+test('an error toast shakes once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const { animate } = Element.prototype;
+    (window as any).shakes = 0;
+    Element.prototype.animate = function (frames, options) {
+      if (Array.isArray(frames) && frames.some((frame) => 'translate' in frame))
+        (window as any).shakes++;
+      return animate.call(this, frames, options);
+    };
+  });
+  const shakes = () => page.evaluate(() => (window as any).shakes);
+  await gotoDocs(page, '/components/overlays/toast');
+  await button(page, 'Show error').click();
+  await expect.poll(shakes).toBe(1);
+  const toast = page.getByRole('region', { name: 'Notifications' }).locator('.toast');
+  await toast.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(toast).toHaveCount(0);
+  expect(await shakes()).toBe(1);
+});
+
+test('toasts past the third wait their turn', async ({ page }) => {
+  await page.clock.install();
+  await gotoDocs(page, '/components/overlays/toast');
+  const toasts = page.getByRole('region', { name: 'Notifications' }).locator('.toast');
+  await button(page, 'Show five').click();
+  await button(page, 'Show five').click();
+  await expect(toasts).toHaveCount(10);
+  await page.mouse.move(0, 0);
+  for (const left of [7, 4, 1, 0]) {
+    await page.clock.runFor(6600);
+    await expect(toasts).toHaveCount(left);
+  }
+});

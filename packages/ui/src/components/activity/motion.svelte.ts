@@ -70,12 +70,20 @@ export function glideX(el: HTMLElement, x: number, jump: boolean) {
   el.animate({ transform: [from, to] }, springTiming('glide')).id = GLIDE;
 }
 
+const rooms = new Map<symbol, number>();
+
+export function shareRoom(owner: symbol, room: number) {
+  if (room > 0) rooms.set(owner, room);
+  else rooms.delete(owner);
+  const { style } = document.documentElement;
+  if (rooms.size) style.setProperty('--island-room', `${Math.max(...rooms.values())}px`);
+  else style.removeProperty('--island-room');
+}
+
 export function islandRoom(height: () => number) {
+  const owner = Symbol('island');
   $effect(() => {
-    const room = height();
-    if (!room) return;
-    const { style } = document.documentElement;
-    style.setProperty('--island-room', `${room}px`);
-    return () => style.removeProperty('--island-room');
+    shareRoom(owner, height());
+    return () => shareRoom(owner, 0);
   });
 }
