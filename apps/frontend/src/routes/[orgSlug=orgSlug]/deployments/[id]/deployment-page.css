@@ -585,45 +585,6 @@ a.dep-meta-lead-link:hover {
 	}
 }
 
-.console-panel {
-	--console-flash: 0;
-	position: relative;
-	border-radius: var(--radius-lg);
-	overflow: visible;
-	border: 1px solid color-mix(in srgb, var(--surface-border) 50%, transparent);
-	background-color: var(--console-bg);
-	color: var(--console-text);
-	display: flex;
-	flex-direction: column;
-	height: 510px;
-	transition: none;
-	outline: calc(var(--console-flash) * 2px) solid
-		color-mix(in srgb, var(--accent) calc(var(--console-flash) * 70%), transparent);
-	outline-offset: 3px;
-}
-
-/* Expanded: fixed fullscreen overlay with animation */
-.console-panel.console-expanded {
-	position: fixed;
-	z-index: 100;
-	border: none;
-}
-.console-panel.console-at-fullscreen {
-	top: 0 !important;
-	left: 0 !important;
-	width: 100vw !important;
-	height: 100vh !important;
-	border-radius: 0;
-}
-.console-panel.console-expanded .console-body {
-	flex: 1;
-	min-height: 0;
-}
-.console-panel.console-expanded .console-output {
-	max-height: none;
-	height: 100%;
-}
-
 .console-toolbar {
 	display: flex;
 	align-items: center;

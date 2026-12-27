@@ -5,14 +5,14 @@
 		Card,
 		Dialog,
 		Field,
+		GitHostMark,
 		Input,
-		Skeleton,
 		List,
 		ListRow,
+		Skeleton,
 		ToneTile
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
-	import GitHostMark from '$lib/components/ui/GitHostMark.svelte';
 	import { createGithubApp, installationSettingsUrl } from '$lib/queries/github';
 	import { isSuperAdmin, toasts } from '$lib/stores';
 

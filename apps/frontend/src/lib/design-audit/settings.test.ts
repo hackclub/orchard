@@ -29,10 +29,6 @@ const KEPT_RAW: Record<string, { tag: RegExp; reason: string }> = {
 	'admin/KubeconfigField.svelte': {
 		tag: /<input\b[^>]*type="file"[^>]*\bhidden\b/g,
 		reason: 'a hidden file picker that the library Button beside it opens'
-	},
-	'theme/ThemeStudio.svelte': {
-		tag: /<button\b[^>]*class="studio-grab"/g,
-		reason: 'the invisible drag surface over the color wheel, which has no library control'
 	}
 };
 

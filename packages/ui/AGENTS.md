@@ -237,6 +237,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Badge`                    | `tone`                                                                                                                                                                                                                                                            |
 | `Alert`                    | `tone` error, warning, info, success; `title`; `actions`; `dismissible`                                                                                                                                                                                           |
 | `EmptyState`               | **`title`**, `description`, and one Button as its child                                                                                                                                                                                                           |
+| `Divider`                  | `label`, a word in the middle such as "or"                                                                                                                                                                                                                        |
 | `Skeleton`, `Spinner`      | `width`, `height`, `rounded`; `size`, `label`                                                                                                                                                                                                                     |
 | `Avatar`                   | `user` with `name`, `email`, `imageUrl`; `size`                                                                                                                                                                                                                   |
 | `Metric`                   | **`label`**, **`value`**, `unit`, `detail`, `tone`                                                                                                                                                                                                                |
@@ -244,20 +245,22 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 **Navigation**
 
-| Component    | Main props                                                                                                                                                                                                                                                                                    |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PageHeader` | **`title`** (the page's h1), `description`, `status`, `back`, `actions`. Actions fold into a menu when it's narrow; `collapse={false}` keeps a single button in view.                                                                                                                         |
-| `Sidebar`    | **`org`** `{ name }`, **`user`** `{ handle }`, `sections` of `{ label?, items: { label, href, icon, active, count }[] }`, `onSearch`, `searchShortcut`, `orgMenu`, `userMenu`, `collapsed`, `variant` (`drawer` for a phone menu: raised, no fold button). Give every item an icon.           |
-| `NavItem`    | **`label`**, `href` or `onclick`, `icon`, `active`, `count`                                                                                                                                                                                                                                   |
-| `Tabs`       | **`tabs`** of `{ id, label, count? }`, `value`, `label`                                                                                                                                                                                                                                       |
-| `Table`      | **`columns`** of `{ id, label, width, align, numeric, sortable }`, **`rows`**, `cell` snippet, `rowKey`, `rowLabel`, `onRowClick` or `rowHref`, `actions`, `loading` with `loadingRows`, `empty`, `label`. It draws its own frame: don't put it in a padded Card or a rounded box that clips. |
+| Component     | Main props                                                                                                                                                                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageHeader`  | **`title`** (the page's h1), `description`, `status`, `back`, `actions`. Actions fold into a menu when it's narrow; `collapse={false}` keeps a single button in view.                                                                                                                         |
+| `Sidebar`     | **`org`** `{ name }`, **`user`** `{ handle }`, `sections` of `{ label?, items: { label, href, icon, active, count }[] }`, `onSearch`, `searchShortcut`, `orgMenu`, `userMenu`, `collapsed`, `variant` (`drawer` for a phone menu: raised, no fold button). Give every item an icon.           |
+| `NavItem`     | **`label`**, `href` or `onclick`, `icon`, `active`, `count`                                                                                                                                                                                                                                   |
+| `Tabs`        | **`tabs`** of `{ id, label, count? }`, `value`, `label`                                                                                                                                                                                                                                       |
+| `Table`       | **`columns`** of `{ id, label, width, align, numeric, sortable }`, **`rows`**, `cell` snippet, `rowKey`, `rowLabel`, `onRowClick` or `rowHref`, `actions`, `loading` with `loadingRows`, `empty`, `label`. It draws its own frame: don't put it in a padded Card or a rounded box that clips. |
+| `Console`     | **`tabs`** of `{ id, label, icon?, closable?, bell? }`, `value`, `tools` and `notice` snippets, `height`, `expanded`, `onclose(id)`. The frame of live output: put `LogViewer` with `framed={false}` or a terminal inside                                                                     |
+| `SessionTabs` | **`items`**, as the `tabs` of `Console`, **`label`**, `value`, `onselect(id)`, `onclose(id)`                                                                                                                                                                                                  |
 
 **Settings**
 
 | Component                    | Main props                                                                                                                                                                   |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SettingsShell`              | **`groups`**, **`activeId`**, **`header`** and **`children`** snippets, `trail`, `footer`, `label`. A whole settings page: header, rail and the open section.                |
-| `SettingsRail`               | **`groups`** of `{ label, items: { id, label, href }[] }`, **`activeId`**, `label`                                                                                           |
+| `SettingsRail`               | **`groups`** of `{ label, items: { id, label, href }[] }`, **`activeId`**, `label`, `onselect(id)` to switch in the page; return false to follow the link                    |
 | `SettingsList`               | Its children are `SettingRow` and `ToggleRow`, split by lines; `label`                                                                                                       |
 | `SettingRow`                 | **`label`**, `hint`, `for` (the id of the control), `wide` for text inputs, `stack`                                                                                          |
 | `FieldGrid`                  | `ratio` even or golden. Two Fields side by side.                                                                                                                             |
@@ -270,6 +273,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `CodeInput`                  | `value`, `length`, `error`, `oncomplete`                                                                                                                                     |
 | `CodeEditor`                 | `value`, **`label`**, `syntax`, `readonly`, `minHeight`, `onsave`                                                                                                            |
 | `ColorField`, `SwatchPicker` | **`value`**, **`label`**, `onchange`; SwatchPicker takes **`options`** of `{ value, label, fill }`                                                                           |
+| `ThemePicker`                | `mode`, `presetId`, `spec`, `scheme`; `onmode`, `onpreset`, `onpreview`, `onspec`. The whole theme form, with the color wheel                                                |
 | `ImageField`                 | `value`, **`upload`** (returns the address), `shape` square, wide; `unavailable`                                                                                             |
 | `AvatarEdit`                 | **`label`**, **`onchange`**, `busy`, `editable`, `removable`, `onremove`, and an Avatar as its child                                                                         |
 | `EnvVarEditor`               | `rows` of `{ key, value, secret }`, `secrets`, `stored`, `issues`, `mode` grid, raw                                                                                          |
@@ -282,7 +286,8 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 | Component                             | Main props                                                                                                          |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `AppFrame`                            | `sidebar` snippet, `collapsed`, `backdrop`. The page scrolls inside it.                                             |
+| `AppFrame`                            | `sidebar` snippet, `collapsed`, `backdrop`, `topbar(scrolled)` for phones. The page scrolls inside it.              |
+| `TopBar`                              | **`org`**, **`onMenu`**, `onSearch`, `scrolled`. The phone bar in an `AppFrame`                                     |
 | `Page`                                | **`title`**, `description`, `width` narrow, default, wide; snippets `actions`, `tools`, `aside`, `footer`, `hero`   |
 | `ResourceHeader`                      | **`title`**; snippets `leading`, `badges`, `actions`, `facts`                                                       |
 | `ProductHeader`                       | **`title`**, `layout` poster or hero, `icon`, `eyebrow`, `description`, `meta`, `actions`                           |
@@ -292,8 +297,11 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                               |
 | `AuthShell`                           | `headline`, `wordmark` and `footer` snippets, `tagline`, `brand`, `landed`. It draws the page; signing in is yours. |
 | `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                         |
+| `SetupStep`                           | **`title`**, `text`, `status`, `address`, `fields`, `busy`; snippets `result`, `actions`, `note`. In a `SetupCard`  |
 | `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                          |
 | `AppIcon`                             | **`name`** (picks the colour), `kind`, `icon`, `size`                                                               |
+| `FrameworkIcon`                       | **`framework`** such as `sveltekit` or `dockerfile`, `size`. Goes beside the name.                                  |
+| `GitHostMark`                         | **`host`** github, gitlab, codeberg, gitea, bitbucket, generic; `size`. Goes beside the name; `gitHostOf` picks it  |
 | `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                     |
 | `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                        |
 | `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page.                                                          |
@@ -328,6 +336,21 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `FeatureHero`               | **`items`** of `{ id, title, eyebrow?, description?, image?, href? }`, `action`, `interval`, `onselect`                                                                                                                                                                                                                                      |
 | `LoadingBar`                | `value` (null while unknown), `label`, `detail`, `delay`                                                                                                                                                                                                                                                                                     |
 | `AvatarStack`               | **`people`** of `{ name, user?, seed? }`, `size`, `max`, `label`                                                                                                                                                                                                                                                                             |
+
+**Jobs**
+
+| Component         | Main props                                                                                                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `JobCard`         | **`job`** of `{ name, projectName?, scheduleCron, enabled, lastRun?, recentRuns? }`, **`href`**, `next`, `editHref`, `runHref`, `starting`, `onrun`, `ontogglepause`, `ondelete`. Offer undo on delete.                        |
+| `JobForm`         | `name`, `description`, `scheduleCron`, `concurrencyPolicy` and `steps`, all bindable; `deployments` of `{ id, name }`, `lead`. Start a step with `emptyStepDraft(type)` and check them with `draftError(steps)` before saving. |
+| `ScheduleField`   | `scheduleCron`, bindable, null for manual only. `validateCron` and `describeCron` do the same outside the field.                                                                                                               |
+| `ScheduleBadge`   | **`scheduleCron`**, `timeZone`, `enabled`. Says the cron in words.                                                                                                                                                             |
+| `RunHistoryStrip` | **`runs`** of `{ id, number, status }`, newest first; `href(run)`, `slots`                                                                                                                                                     |
+| `StepPipeline`    | **`steps`** of `{ stepOrder, name, type, summary?, runStep? }`, `expandable`, `expanded`, `detail` snippet                                                                                                                     |
+| `StepDots`        | **`steps`** of `{ name, status }`. For a row of a table of runs.                                                                                                                                                               |
+| `StepLogs`        | **`text`** (null while it loads), `running`, `truncated`, `loading`, `onrefresh`. Output of one step; use `LogViewer` for app logs.                                                                                            |
+| `LiveDuration`    | **`startedAt`**, `finishedAt`. Counts up until it is finished.                                                                                                                                                                 |
+| `PipelineArt`     | None. The icon of the empty jobs list.                                                                                                                                                                                         |
 
 Focus, Escape, arrow keys and returning focus are built in. Spread the `trigger` props onto the button that opens a Menu or Popover:
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Field, Input } from '@orchardlabs/ui';
+	import { Button, Field, Input, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { onMount } from 'svelte';
 	import { animate } from 'motion';
@@ -73,20 +73,19 @@
 	}
 </script>
 
-<section class="setup-step">
-	<h2>Name your organization</h2>
-	<p>Orchard created one for you. Rename it, or keep this name.</p>
+<SetupStep
+	title="Name your organization"
+	text="Orchard created one for you. Rename it, or keep this name."
+	fields
+>
+	<Field label="Organization name" for="{uid}-name">
+		<Input id="{uid}-name" size="lg" bind:value={name} placeholder={org?.name ?? ''} />
+	</Field>
+	<p class="slug">
+		<span class="scheme">https://</span>{host}/<b bind:this={slugEl}>{slug}</b>
+	</p>
 
-	<div class="setup-body setup-fields">
-		<Field label="Organization name" for="{uid}-name">
-			<Input id="{uid}-name" size="lg" bind:value={name} placeholder={org?.name ?? ''} />
-		</Field>
-		<p class="setup-slug">
-			<span class="scheme">https://</span>{host}/<b bind:this={slugEl}>{slug}</b>
-		</p>
-	</div>
-
-	<div class="setup-acts">
+	{#snippet actions()}
 		<Button
 			variant="primary"
 			size="lg"
@@ -107,11 +106,11 @@
 		>
 			Keep it
 		</Button>
-	</div>
-</section>
+	{/snippet}
+</SetupStep>
 
 <style>
-	.setup-slug {
+	.slug {
 		font-variant-ligatures: none;
 		max-width: none;
 		margin-top: 0.65rem;
@@ -124,11 +123,11 @@
 		white-space: nowrap;
 	}
 
-	.setup-slug .scheme {
+	.slug .scheme {
 		color: var(--setup-ink-faint);
 	}
 
-	.setup-slug b {
+	.slug b {
 		display: inline-block;
 		color: var(--setup-crimson);
 		font-weight: 400;

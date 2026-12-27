@@ -60,59 +60,8 @@
 	text-wrap: balance;
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
-	color: var(--surface-muted);
+	color: var(--text-muted);
 	margin-bottom: 1rem;
-}
-
-.jobs-ghost {
-	display: flex;
-	flex-direction: column;
-	width: 15rem;
-	opacity: 0.75;
-}
-
-.jobs-ghost-tag {
-	display: block;
-	width: 3.2rem;
-	height: 0.85rem;
-	margin-left: 0.8rem;
-	margin-bottom: -1px;
-	border: 1px solid var(--surface-border);
-	border-bottom: none;
-	border-radius: 0.45rem 0.45rem 0 0;
-	background: var(--control-bg);
-}
-
-.jobs-ghost-card {
-	display: flex;
-	align-items: center;
-	gap: 0.6rem;
-	padding: 1rem;
-	border-radius: calc(var(--radius-card) * var(--corner-scale));
-	corner-shape: var(--corner);
-	border-top-left-radius: 0;
-	background: var(--bg-surface);
-	box-shadow: var(--shadow-raised);
-}
-
-.jobs-ghost-ring {
-	width: 18px;
-	height: 18px;
-	border-radius: var(--radius-pill);
-	border: 1.5px solid var(--surface-border);
-	flex-shrink: 0;
-}
-
-.jobs-ghost-line {
-	height: 7px;
-	border-radius: var(--radius-pill);
-	background: var(--control-bg);
-}
-
-.jobs-ghost-connector {
-	height: 1.1rem;
-	margin-left: calc(0.9rem + 9px);
-	border-left: 2px dashed var(--surface-border);
 }
 
 .jobs-form-wrap {

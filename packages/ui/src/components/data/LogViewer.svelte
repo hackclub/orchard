@@ -33,6 +33,7 @@
     height = '24rem',
     toolbar = true,
     framed = true,
+    precise = false,
     wrap = $bindable(true),
     following = $bindable(true),
     filters = $bindable({}),
@@ -297,6 +298,7 @@
                 current={line.id === current}
                 levels={facts.levels}
                 times={facts.times}
+                {precise}
                 numbers={facts.numbers}
                 sources={sourceWidth}
               />
@@ -414,7 +416,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 0.5rem;
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.5rem;
   }
   .log--framed .toolbar {
     padding: 0.25rem;

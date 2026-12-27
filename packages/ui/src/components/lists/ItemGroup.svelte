@@ -12,6 +12,7 @@
     name,
     icon,
     image = undefined,
+    leading = undefined,
     background = undefined,
     details = [],
     status = undefined,
@@ -65,7 +66,11 @@
     >
       <span class="chevron" aria-hidden="true"><ChevronRight size={16} /></span>
       <span class="tile" bind:this={tile}
-        ><ItemTile {icon} {image} size={size === 'sm' ? 'md' : 'lg'} /></span
+        >{#if leading}{@render leading()}{:else}<ItemTile
+            {icon}
+            {image}
+            size={size === 'sm' ? 'md' : 'lg'}
+          />{/if}</span
       >
       <span class="text">
         <span class="name" data-allow-clip title={name}>{name}</span>

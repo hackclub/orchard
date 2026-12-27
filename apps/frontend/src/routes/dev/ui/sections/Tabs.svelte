@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { Settings, SquareTerminal } from 'lucide-svelte';
-	import { Card, Tabs as LibraryTabs } from '@orchardlabs/ui';
+	import { Card, SessionTabs, Tabs as LibraryTabs } from '@orchardlabs/ui';
 	import Tabs from '$lib/components/ui/Tabs.svelte';
-	import SessionTabs from '$lib/components/ui/SessionTabs.svelte';
 
 	let tab = $state<'overview' | 'logs' | 'metrics' | 'settings'>('overview');
 	let session = $state('logs');

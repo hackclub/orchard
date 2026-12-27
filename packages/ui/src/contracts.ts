@@ -245,6 +245,10 @@ export interface StatusDotProps {
   class?: string;
 }
 
+export interface DividerProps {
+  label?: string;
+}
+
 export interface AlertProps {
   tone?: 'error' | 'warning' | 'info' | 'success';
   title?: string;

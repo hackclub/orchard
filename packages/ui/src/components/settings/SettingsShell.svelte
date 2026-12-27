@@ -7,6 +7,7 @@
     groups,
     activeId,
     label,
+    onselect = undefined,
     trail = undefined,
     header,
     footer = undefined,
@@ -19,7 +20,7 @@
   {@render header()}
   <div class="grid">
     <div class="aside" {@attach scrollFade()}>
-      <SettingsRail {groups} {activeId} {label} />
+      <SettingsRail {groups} {activeId} {label} {onselect} />
     </div>
     <div class="stack" {@attach scrollFade()}>
       {@render children()}

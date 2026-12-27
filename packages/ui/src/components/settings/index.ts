@@ -7,6 +7,7 @@ export { default as CodeInput } from './CodeInput.svelte';
 export { default as CodeEditor } from './CodeEditor.svelte';
 export { default as ColorField } from './ColorField.svelte';
 export { default as SwatchPicker } from './SwatchPicker.svelte';
+export { default as ThemePicker } from './ThemePicker.svelte';
 export { default as ImageField } from './ImageField.svelte';
 export { default as AvatarEdit } from './AvatarEdit.svelte';
 export { default as EnvVarEditor } from './EnvVarEditor.svelte';

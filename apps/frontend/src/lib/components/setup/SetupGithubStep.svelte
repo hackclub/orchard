@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Field, Input, Spinner } from '@orchardlabs/ui';
+	import { Button, Field, Input, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -52,19 +52,17 @@
 	}
 </script>
 
-<section class="setup-step">
-	{#if loading}
-		<h2>Connect GitHub</h2>
-		<div class="setup-body setup-spinner"><Spinner size={20} /></div>
-	{:else if status?.configured}
-		<h2>GitHub is connected</h2>
-		<p>
-			Created as <b class="gh-slug">{status.slug ?? 'your App'}</b>. Install it on the accounts
-			whose repositories you want to deploy.
-		</p>
+{#snippet created()}
+	Created as <b class="gh-slug">{status?.slug ?? 'your App'}</b>. Install it on the accounts whose
+	repositories you want to deploy.
+{/snippet}
 
-		<div class="setup-acts">
-			{#if status.installUrl}
+{#if loading}
+	<SetupStep title="Connect GitHub" busy />
+{:else if status?.configured}
+	<SetupStep title="GitHub is connected" text={created}>
+		{#snippet actions()}
+			{#if status?.installUrl}
 				<Button
 					variant="primary"
 					size="lg"
@@ -85,11 +83,14 @@
 			>
 				Continue
 			</Button>
-		</div>
-	{:else if locked}
-		<h2>Connect GitHub</h2>
-		<p>Environment variables set the GitHub App on this instance, so you have nothing to create.</p>
-		<div class="setup-acts">
+		{/snippet}
+	</SetupStep>
+{:else if locked}
+	<SetupStep
+		title="Connect GitHub"
+		text="Environment variables set the GitHub App on this instance, so you have nothing to create."
+	>
+		{#snippet actions()}
 			<Button
 				variant="primary"
 				size="lg"
@@ -99,31 +100,29 @@
 			>
 				Continue
 			</Button>
-		</div>
-	{:else}
-		<h2>Connect GitHub</h2>
-		<p>
-			Create a GitHub App in one click. Without it, private repositories and rebuilds on push don't
-			work. Public repositories still deploy.
-		</p>
+		{/snippet}
+	</SetupStep>
+{:else}
+	<SetupStep
+		title="Connect GitHub"
+		text="Create a GitHub App in one click. Without it, private repositories and rebuilds on push don't work. Public repositories still deploy."
+		fields
+	>
+		<Field
+			label="GitHub organization"
+			for="{uid}-org"
+			hint="Leave it blank to create the App on your personal account."
+		>
+			<Input
+				id="{uid}-org"
+				size="lg"
+				bind:value={organization}
+				autocomplete="off"
+				spellcheck="false"
+			/>
+		</Field>
 
-		<div class="setup-body setup-fields">
-			<Field
-				label="GitHub organization"
-				for="{uid}-org"
-				hint="Leave it blank to create the App on your personal account."
-			>
-				<Input
-					id="{uid}-org"
-					size="lg"
-					bind:value={organization}
-					autocomplete="off"
-					spellcheck="false"
-				/>
-			</Field>
-		</div>
-
-		<div class="setup-acts">
+		{#snippet actions()}
 			<Button
 				variant="primary"
 				size="lg"
@@ -144,9 +143,9 @@
 			>
 				Skip for now
 			</Button>
-		</div>
-	{/if}
-</section>
+		{/snippet}
+	</SetupStep>
+{/if}
 
 <style>
 	.gh-slug {

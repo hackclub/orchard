@@ -34,8 +34,8 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 - `Preview.svelte` beside the page is its first example. Its source is what Code shows and copies, so write it as someone would use it.
 - Any other capitalised file there is a further example, titled by its file name.
 - `src/routes/components/forms/pseudo.ts`: `{@attach show('hover' | 'focus', selector)}` on a wrapper holds a control in its real hover or focus look, for the state grid.
-- Example screens: `src/routes/examples/<name>/+page.svelte`.
-- The nav, search and home grid are built from these paths in `src/lib/nav.ts`; the title is the folder name in sentence case. Nothing shared needs editing.
+- Screens: `src/routes/screens/<name>/<Name>.svelte` is the page, a copy of the Orchard screen made only from `@orchardlabs/ui`, and `+page.svelte` beside it puts it in `ScreenPage`. Add it to `screens` in `src/lib/nav.ts`. Pages inside the app share `screens/Shell.svelte`. Pictures are in `static/screens`.
+- The component nav, search and home grid are built from these paths in `src/lib/nav.ts`; the title is the folder name in sentence case. Nothing shared needs editing.
 
 ## Layout helpers (`$lib`)
 
@@ -43,6 +43,7 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 - `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label`, `align` (`center`, `start`, `fill`) and `ground` (`surface`, `app`).
 - `Panel`: a floating surface drawn in place, for showing a dialog or menu without opening it.
 - `CopyButton`: `text` and `label`.
+- `ScreenPage`: the row above a screen, with its state (filled, loading, empty, error), its code and full screen. It hands the screen `view` and `retry`.
 
 ## Tests
 

@@ -12,10 +12,12 @@
 		Switch,
 		ToggleRow,
 		Disclosure,
+		Divider,
 		SearchPicker,
 		EnvVarEditor,
 		FieldGrid,
 		FormActions,
+		FrameworkIcon,
 		Stepper,
 		rawToEnvVars,
 		type DropdownOption,
@@ -23,7 +25,7 @@
 		Page,
 		Swap
 	} from '@orchardlabs/ui';
-	import { DisclosureGroup, Divider, RowList, Stack } from '$lib/components/ui';
+	import { DisclosureGroup, RowList, Stack } from '$lib/components/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -54,7 +56,6 @@
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import RepoAccountPicker from '$lib/components/deployment/RepoAccountPicker.svelte';
 	import GitSourcePane from '$lib/components/deployment/GitSourcePane.svelte';
-	import FrameworkIcon from '$lib/components/deployment/FrameworkIcon.svelte';
 	import { findProjectByName } from '$lib/components/deployment/project-match';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryClient } from '$lib/query';

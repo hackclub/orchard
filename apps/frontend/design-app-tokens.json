@@ -7,6 +7,7 @@
 	"--change-ink-strong": "Emphasized text color of a finished setup step, set by SetupDoneStep for SettingCommand",
 	"--color-primary-500": "Main step of the accent ramp the theme store paints",
 	"--color-primary-600": "Strong step of the accent ramp the theme store paints",
+	"--console-flash": "Strength of the ring around the console from 1 to 0, animated by OverviewTab when a pod opens its logs",
 	"--echo": "Progress of a state echo from 1 to 0, set by stateEcho",
 	"--env-c": "Color of an environment, set by EnvironmentSwitcher",
 	"--fit-h": "Height left in the window, set by the fit attachment for the logs view",

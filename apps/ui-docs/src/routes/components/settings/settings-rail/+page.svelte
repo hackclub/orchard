@@ -10,6 +10,11 @@
       type: 'string',
       default: "'Settings sections'",
       description: 'Name for screen readers.'
+    },
+    {
+      name: 'onselect',
+      type: '(id: string) => boolean | void',
+      description: 'Switches section without leaving the page. Return false to follow the link.'
     }
   ];
   const keys = [
@@ -33,6 +38,7 @@
       ]
     }
   ];
+  let picked = $state('general');
   const long = [
     {
       label: 'Developer',
@@ -69,6 +75,14 @@
     >
     <State align="fill" label="Long names"
       ><SettingsRail groups={long} activeId="keys" label="Developer settings" /></State
+    >
+    <State align="fill" label="Switches in the page"
+      ><SettingsRail
+        {groups}
+        activeId={picked}
+        label="Settings in this page"
+        onselect={(id) => void (picked = id)}
+      /></State
     >
   </StateGrid>
 

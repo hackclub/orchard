@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Alert, Button, Field, Input, FieldGrid, SecretInput } from '@orchardlabs/ui';
+	import { Alert, Button, Field, Input, FieldGrid, SecretInput, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { apiFetch, toasts, user } from '$lib/stores';
 
@@ -85,70 +85,66 @@
 	}
 </script>
 
-<section class="setup-step">
-	<h2>Set up email</h2>
-	<p>Optional. Without it, there are no email sign-in codes, and invitations are links you copy.</p>
-
-	<div class="setup-body setup-fields">
-		<Field label="SMTP host" for="{uid}-host">
+<SetupStep
+	title="Set up email"
+	text="Optional. Without it, there are no email sign-in codes, and invitations are links you copy."
+	fields
+>
+	<Field label="SMTP host" for="{uid}-host">
+		<Input
+			id="{uid}-host"
+			size="lg"
+			placeholder="smtp.example.com"
+			autocomplete="off"
+			spellcheck="false"
+			bind:value={host}
+		/>
+	</Field>
+	<FieldGrid>
+		<Field label="Port" for="{uid}-port">
 			<Input
-				id="{uid}-host"
+				id="{uid}-port"
 				size="lg"
-				placeholder="smtp.example.com"
+				placeholder="587"
+				inputmode="numeric"
+				autocomplete="off"
+				bind:value={port}
+			/>
+		</Field>
+		<Field label="Username" for="{uid}-username">
+			<Input
+				id="{uid}-username"
+				size="lg"
 				autocomplete="off"
 				spellcheck="false"
-				bind:value={host}
+				bind:value={username}
 			/>
 		</Field>
-		<FieldGrid>
-			<Field label="Port" for="{uid}-port">
-				<Input
-					id="{uid}-port"
-					size="lg"
-					placeholder="587"
-					inputmode="numeric"
-					autocomplete="off"
-					bind:value={port}
-				/>
-			</Field>
-			<Field label="Username" for="{uid}-username">
-				<Input
-					id="{uid}-username"
-					size="lg"
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={username}
-				/>
-			</Field>
-		</FieldGrid>
-		<Field label="Password" for="{uid}-password">
-			<SecretInput
-				id="{uid}-password"
-				size="lg"
-				autocomplete="new-password"
-				bind:value={password}
-			/>
-		</Field>
-		<Field label="From address" for="{uid}-from">
-			<Input
-				id="{uid}-from"
-				size="lg"
-				type="email"
-				placeholder="orchard@example.com"
-				autocomplete="off"
-				spellcheck="false"
-				bind:value={from}
-			/>
-		</Field>
-	</div>
+	</FieldGrid>
+	<Field label="Password" for="{uid}-password">
+		<SecretInput id="{uid}-password" size="lg" autocomplete="new-password" bind:value={password} />
+	</Field>
+	<Field label="From address" for="{uid}-from">
+		<Input
+			id="{uid}-from"
+			size="lg"
+			type="email"
+			placeholder="orchard@example.com"
+			autocomplete="off"
+			spellcheck="false"
+			bind:value={from}
+		/>
+	</Field>
 
-	{#if failure}
-		<div class="setup-result"><Alert tone="error">{failure}</Alert></div>
-	{:else if passed}
-		<div class="setup-result"><Alert tone="success">Test email sent to {to}.</Alert></div>
-	{/if}
+	{#snippet result()}
+		{#if failure}
+			<Alert tone="error">{failure}</Alert>
+		{:else if passed}
+			<Alert tone="success">Test email sent to {to}.</Alert>
+		{/if}
+	{/snippet}
 
-	<div class="setup-acts">
+	{#snippet actions()}
 		{#if passed}
 			<Button
 				variant="primary"
@@ -194,5 +190,5 @@
 		>
 			Skip for now
 		</Button>
-	</div>
-</section>
+	{/snippet}
+</SetupStep>

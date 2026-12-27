@@ -1053,7 +1053,7 @@
 	let buildLogLoading = $state<string | null>(null);
 	let consoleExpanded = $state(false);
 	let consoleAnimating = $state(false);
-	let consoleRef = $state<HTMLDivElement | null>(null);
+	let consoleRef = $state<HTMLElement | null>(null);
 	let consoleInlineRect = $state<{
 		top: number;
 		left: number;

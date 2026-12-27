@@ -210,9 +210,10 @@ export function filterLines(lines: readonly LogLine[], filters: LogFilters): rea
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-export function clock(time: number): string {
+export function clock(time: number, precise = false): string {
   const date = new Date(time);
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  const text = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  return precise ? `${text}.${String(date.getMilliseconds()).padStart(3, '0')}` : text;
 }
 
 export function toLocalInput(time: number | null): string {

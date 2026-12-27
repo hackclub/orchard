@@ -92,6 +92,7 @@ export interface ItemGroupProps {
   name: string;
   icon: IconComponent;
   image?: string | null;
+  leading?: Snippet;
   background?: string | null;
   details?: string[];
   status?: StatusMeta;

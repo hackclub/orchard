@@ -3,6 +3,7 @@
 		Badge,
 		Button,
 		Card,
+		FrameworkIcon,
 		Input,
 		SegmentedControl,
 		FormActions,
@@ -11,7 +12,6 @@
 		Swap
 	} from '@orchardlabs/ui';
 	import { frameworkLabel } from './deployment-helpers';
-	import FrameworkIcon from './FrameworkIcon.svelte';
 	import type { Deployment } from '$lib/types/deployment';
 
 	let {
