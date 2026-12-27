@@ -250,6 +250,7 @@ describe('Field', () => {
     const body = html(Field, {
       label: 'Open on',
       error: 'Pick a day',
+      required: true,
       group: true,
       children: inside(Checkbox, { label: 'Monday' })
     });
@@ -258,6 +259,9 @@ describe('Field', () => {
     expect(byId(body, attr(group, 'aria-labelledby')!)).toBe(true);
     expect(byId(body, attr(group, 'aria-describedby')!)).toBe(true);
     expect(body).toMatch(/<span[^>]*class="label[^>]*>Open on/);
+    const box = tag(body, 'input');
+    for (const name of ['aria-invalid', 'aria-required', 'aria-describedby'])
+      expect(attr(box, name)).toBeUndefined();
   });
 
   it('names a SelectTrigger by its label and value, unless the caller named it', () => {

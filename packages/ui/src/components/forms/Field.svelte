@@ -23,7 +23,8 @@
     htmlFor: () => htmlFor,
     described: () => !!(error || hint),
     invalid: () => !!error,
-    required: () => required
+    required: () => required,
+    group: () => group
   });
   const grouping = $derived(
     group
