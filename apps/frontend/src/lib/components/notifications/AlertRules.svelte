@@ -12,9 +12,10 @@
 		StatusBadge,
 		statusMeta,
 		List,
-		ListRow
+		ListRow,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ModalIntro, ToneTile } from '$lib/components/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import { stateEcho } from '$lib/utils/motion.svelte';
 	import { toasts } from '$lib/stores';
 	import type { NotificationScopeType } from './types';

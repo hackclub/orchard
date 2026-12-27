@@ -25,9 +25,9 @@
 		statusMeta,
 		Widget,
 		List,
-		ListRow
+		ListRow,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ToneTile } from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import EdgeMenuItems from '../edge/EdgeMenuItems.svelte';
 	import EdgeProviderPicker from '../edge/EdgeProviderPicker.svelte';

@@ -75,7 +75,7 @@
 	let customStart = $state<number | null>(null);
 	let customEnd = $state<number | null>(null);
 	let now = $state(Date.now());
-	let expandedCardId = $state<'cpu' | 'mem' | 'rx' | 'tx' | null>(null);
+	let expandedCardId = $state<MetricId | null>(null);
 	let crosshairX = $state<number | null>(null);
 	let hoveringChart = $state(false);
 	let grouped = $state<Record<MetricId, { key: string; points: Series }[]>>({
@@ -208,12 +208,15 @@
 		if (key === lastCardKey) return;
 		lastCardKey = key;
 		untrack(() => {
-			series = Object.fromEntries(CARDS.map((c) => [c.id, []])) as Record<MetricId, Series>;
+			series = Object.fromEntries(CARDS.map((c) => [c.id, []])) as unknown as Record<
+				MetricId,
+				Series
+			>;
 			grouped = Object.fromEntries(CARDS.map((c) => [c.id, []])) as any;
 		});
 	});
 	const EMPTY_SERIES = $derived(
-		Object.fromEntries(CARDS.map((c) => [c.id, []])) as Record<MetricId, Series>
+		Object.fromEntries(CARDS.map((c) => [c.id, []])) as unknown as Record<MetricId, Series>
 	);
 
 	const expandedCard = $derived(

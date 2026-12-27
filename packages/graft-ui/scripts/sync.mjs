@@ -33,7 +33,15 @@ const EXTRA = ['components/ConfirmModal.svelte'];
 const LIBRARY = '@orchardlabs/ui';
 const OWNED = {
   MenuHeader: 'overlays/MenuHeader',
-  MenuSeparator: 'overlays/MenuSeparator'
+  MenuSeparator: 'overlays/MenuSeparator',
+  AsciiVine: 'shell/AsciiVine',
+  Breadcrumbs: 'shell/Breadcrumbs',
+  Page: 'shell/Page',
+  RemoteImg: 'shell/RemoteImg',
+  IconTile: 'shell/IconTile',
+  ToneTile: 'shell/ToneTile',
+  Swap: 'shell/Swap',
+  RelativeTime: 'shell/RelativeTime'
 };
 const reexports = new Map(
   Object.entries(OWNED).map(([name, path]) => [

@@ -20,9 +20,11 @@
 		ListRow,
 		SearchField,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		Swap,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { Stack, Swap, ToneTile } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import GroupRulesEditor from '$lib/components/org-settings/GroupRulesEditor.svelte';
 	import InstanceIdentityPolicy from '$lib/components/org-settings/InstanceIdentityPolicy.svelte';

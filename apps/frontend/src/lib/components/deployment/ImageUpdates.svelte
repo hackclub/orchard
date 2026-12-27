@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Button, Switch, SettingRow } from '@orchardlabs/ui';
-	import { RelativeTime } from '$lib/components/ui';
+	import { Button, Switch, SettingRow, RelativeTime } from '@orchardlabs/ui';
 
 	type Blocker = 'no_image' | 'source' | 'platform' | 'digest' | 'pull_policy';
 

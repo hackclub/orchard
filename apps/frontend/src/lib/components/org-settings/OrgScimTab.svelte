@@ -11,9 +11,10 @@
 		List,
 		ListRow,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ModalIntro, ToneTile } from '$lib/components/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 
 	type ScimToken = {

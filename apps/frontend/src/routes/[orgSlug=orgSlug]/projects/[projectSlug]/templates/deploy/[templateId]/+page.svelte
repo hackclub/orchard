@@ -9,8 +9,12 @@
 		ParamField,
 		matchesPattern,
 		paramProblem,
-		type ParamDef
+		type ParamDef,
+		Breadcrumbs,
+		Page,
+		ProductHeader
 	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -18,10 +22,8 @@
 	import { apiFetch, toasts, fetchProjectContext } from '$lib/stores';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
-	import { Breadcrumbs, Page, Stack } from '$lib/components/ui';
 	import { templateParam } from '$lib/utils/template-params';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
-	import ProductHeader from '$lib/components/patterns/ProductHeader.svelte';
 	import { templateCategory } from '$lib/utils/template-categories';
 
 	interface ResourceSummary {

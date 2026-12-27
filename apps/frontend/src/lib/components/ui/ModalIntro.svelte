@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { DialogIntro } from '@orchardlabs/ui';
-	import ToneTile from './ToneTile.svelte';
+	import { DialogIntro, ToneTile } from '@orchardlabs/ui';
 	import type { StatusKind } from './status';
 	import type { Icon } from './types';
 

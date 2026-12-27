@@ -1,12 +1,19 @@
 <script lang="ts">
 	import { Search } from 'lucide-svelte';
-	import { Card, Button, StatusDot, Tooltip, Kbd, Dialog } from '@orchardlabs/ui';
+	import {
+		Card,
+		Button,
+		StatusDot,
+		Tooltip,
+		Kbd,
+		Dialog,
+		MiddleTruncate,
+		ToneTile,
+		Monogram
+	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
-	import MiddleTruncate from '$lib/components/ui/MiddleTruncate.svelte';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Divider from '$lib/components/ui/Divider.svelte';
-	import ToneTile from '$lib/components/ui/ToneTile.svelte';
-	import Monogram from '$lib/components/ui/Monogram.svelte';
 	import { Check, KeyRound } from 'lucide-svelte';
 
 	let modalOpen = $state(false);

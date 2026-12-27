@@ -178,6 +178,47 @@ describe('palette search', () => {
     expect(searchPalette({ query: 'istan', items: [item('İstanbul', 'project')] }).total).toBe(1);
   });
 
+  it('rests on what was opened last and tops it up with apps', () => {
+    const pool = [
+      item('riverside', 'project'),
+      item('web', 'deployment'),
+      item('orders', 'database'),
+      item('cleanup', 'job'),
+      item('api', 'deployment')
+    ];
+    const shown = searchPalette({ query: '', items: pool, recent: ['deployment-api', 'gone'] });
+    expect(shown.sections.map((section) => section.title)).toEqual(['Recent']);
+    expect(shown.rows.map((row) => row.label[0].text)).toEqual(['api', 'web', 'orders']);
+    expect(searchPalette({ query: '#', items: pool, recent: [] }).sections[0].title).toBe(
+      'Projects'
+    );
+  });
+
+  it('joins apps under one heading with a limit for each', () => {
+    const pool = ['web-1', 'web-2', 'web-3'].flatMap((name) => [
+      item(name, 'deployment'),
+      item(`${name}-db`, 'database'),
+      item(`${name}-site`, 'project')
+    ]);
+    const limit = { apps: 4, projects: 1 };
+    const found = searchPalette({ query: 'web', items: pool, joinApps: true, limit });
+    expect(found.sections.map((s) => [s.title, s.rows.length])).toEqual([
+      ['Apps', 4],
+      ['Projects', 1]
+    ]);
+    expect(searchPalette({ query: '#web', items: pool, joinApps: true, limit }).rows).toHaveLength(
+      3
+    );
+  });
+
+  it('answers sums and unit conversions only when asked to', () => {
+    expect(searchPalette({ query: '2+2' }).rows).toEqual([]);
+    const [sum] = searchPalette({ query: '2+2', answers: true }).rows;
+    expect(sum.source).toMatchObject({ type: 'answer', answer: { copy: '4' } });
+    expect(searchPalette({ query: '1gb in mb', answers: true }).sections[0].title).toBe('Memory');
+    expect(searchPalette({ query: '>2+2', answers: true }).rows).toEqual([]);
+  });
+
   it('keeps rows apart when two kinds share an id', () => {
     const shared = [
       { ...item('web', 'deployment'), id: '1' },

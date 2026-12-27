@@ -16,9 +16,11 @@
 		type TableColumn,
 		ToggleRow,
 		SearchField,
-		FieldGrid
+		FieldGrid,
+		RelativeTime,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel, RelativeTime, Stack, Swap } from '$lib/components/ui';
+	import { Avatar, ItemLabel, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	interface UserItem {

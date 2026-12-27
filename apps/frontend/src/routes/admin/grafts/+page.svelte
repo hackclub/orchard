@@ -16,9 +16,10 @@
 		ListRow,
 		CommandSnippet as Snippet,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		Swap
 	} from '@orchardlabs/ui';
-	import { ActionRow, Chip, Stack, Swap } from '$lib/components/ui';
+	import { ActionRow, Chip, Stack } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores';
 	import { springCollapse, springRotate } from '$lib/utils/motion.svelte';
 

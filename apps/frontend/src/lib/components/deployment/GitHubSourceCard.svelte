@@ -9,9 +9,9 @@
 		FormActions,
 		SearchPicker,
 		SettingsList,
-		SettingRow
+		SettingRow,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Swap } from '$lib/components/ui';
 
 	interface Repository {
 		id: number;

@@ -33,9 +33,11 @@
 		resourceStatus,
 		List,
 		CodeBlock,
-		SectionTitle
+		SectionTitle,
+		Breadcrumbs,
+		Page
 	} from '@orchardlabs/ui';
-	import { Breadcrumbs, Page, Stack } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 
 	interface ChildDeployment {
 		id: string;

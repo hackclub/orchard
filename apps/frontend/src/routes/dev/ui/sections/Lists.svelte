@@ -1,7 +1,16 @@
 <script lang="ts">
 	import { Plus, Ellipsis, Box } from 'lucide-svelte';
-	import { Metric, Button, Card, EmptyState, Menu, MenuItem, ListRow, List } from '@orchardlabs/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import {
+		Metric,
+		Button,
+		Card,
+		EmptyState,
+		Menu,
+		MenuItem,
+		ListRow,
+		List,
+		RelativeTime
+	} from '@orchardlabs/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import StackRow from '$lib/components/patterns/StackRow.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';

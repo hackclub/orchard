@@ -24,10 +24,11 @@
 		Tabs,
 		SecretString,
 		SettingsRail,
-		SettingsList
+		SettingsList,
+		Breadcrumbs
 	} from '@orchardlabs/ui';
+	import { ActionRow } from '$lib/components/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import {
 		Activity,
 		Archive,
@@ -38,7 +39,6 @@
 		Settings as SettingsIcon,
 		ShieldCheck
 	} from 'lucide-svelte';
-	import { ActionRow } from '$lib/components/ui';
 	import DatabaseProvisioning from '$lib/components/DatabaseProvisioning.svelte';
 	import ResourceLimits from '$lib/components/ResourceLimits.svelte';
 	import DatabaseConnect from '$lib/components/database/DatabaseConnect.svelte';

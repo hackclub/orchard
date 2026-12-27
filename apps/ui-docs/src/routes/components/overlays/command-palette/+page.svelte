@@ -18,8 +18,27 @@
   let empty = $state(false);
   let loading = $state(false);
   let slash = $state(false);
+  let failing = $state(false);
+  let partial = $state(false);
+  let retrying = $state(false);
+  let loaded = $state(false);
+
+  function retry() {
+    retrying = true;
+    setTimeout(() => {
+      retrying = false;
+      loaded = true;
+    }, 900);
+  }
+
+  function openFailed(which: 'all' | 'some') {
+    loaded = false;
+    if (which === 'all') failing = true;
+    else partial = true;
+  }
   let plain = $state(false);
   let flush = $state(false);
+  let everything = $state(false);
   let created = $state(0);
   let picked = $state('');
 
@@ -63,7 +82,8 @@
       sublabel: i % 2 ? 'riverside' : 'north-pier',
       kind: 'deployment' as const,
       status: i === 3 ? failed : live,
-      href: '#'
+      href: '#',
+      url: `https://${name}.example.com`
     })),
     { id: 'riverside', label: 'riverside', kind: 'project', href: '#' },
     { id: 'north-pier', label: 'north-pier', kind: 'project', href: '#' },
@@ -125,7 +145,39 @@
       default: 'false',
       description: 'Placeholder rows until there is something to show.'
     },
-    { name: 'limit', type: 'number', default: '8', description: 'Most rows under one heading.' },
+    {
+      name: 'error',
+      type: 'string',
+      description: 'Says that something failed to load. What did load stays usable.'
+    },
+    {
+      name: 'onretry',
+      type: '() => void',
+      description: 'Adds a Try again button beside the error.'
+    },
+    {
+      name: 'limit',
+      type: 'number | { apps, projects, actions }',
+      default: '8',
+      description: 'Most rows under one heading.'
+    },
+    {
+      name: 'recentKey',
+      type: 'string',
+      description: 'Starts with what was opened last, kept in the browser under this name.'
+    },
+    {
+      name: 'joinApps',
+      type: 'boolean',
+      default: 'false',
+      description: 'Lists apps, databases and jobs under one heading.'
+    },
+    {
+      name: 'answers',
+      type: 'boolean',
+      default: 'false',
+      description: 'Works out sums like 12*4 and units like 5gb in mb.'
+    },
     {
       name: 'flush',
       type: 'boolean',
@@ -138,6 +190,9 @@
   const keys = [
     { keys: ['↑', '↓'], action: 'Moves between results' },
     { keys: ['Enter'], action: 'Opens the result' },
+    { keys: ['⌘', 'Enter'], action: 'Opens the site of an app that has one' },
+    { keys: ['>'], action: 'Typed first, shows only actions' },
+    { keys: ['#'], action: 'Typed first, shows only projects' },
     { keys: ['Esc'], action: 'Closes the palette' }
   ];
 </script>
@@ -172,11 +227,20 @@
     <State label="Loading">
       <Button onclick={() => (loading = true)}>Open before it loads</Button>
     </State>
+    <State label="Nothing loaded">
+      <Button onclick={() => openFailed('all')}>Open after it fails</Button>
+    </State>
+    <State label="Some of it loaded">
+      <Button onclick={() => openFailed('some')}>Open after part of it fails</Button>
+    </State>
     <State label="Rows without icons">
       <Button onclick={() => (plain = true)}>Pick a region</Button>
     </State>
     <State label="Rows without icons, flush">
       <Button onclick={() => (flush = true)}>Pick a flush region</Button>
+    </State>
+    <State label="Recent, sums and units">
+      <Button onclick={() => (everything = true)}>Search or work out a sum</Button>
     </State>
   </StateGrid>
   <p class="text-callout text-muted" class:sr-only={!picked} role="status">{picked}</p>
@@ -229,6 +293,25 @@
 <CommandPalette bind:open={empty} shortcut={null} />
 <CommandPalette bind:open={loading} shortcut={null} loading />
 <CommandPalette
+  bind:open={failing}
+  shortcut={null}
+  items={loaded ? items : []}
+  loading={retrying}
+  error={loaded ? undefined : "Couldn't load your apps."}
+  onretry={retry}
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
+/>
+<CommandPalette
+  bind:open={partial}
+  shortcut={null}
+  items={loaded ? items : items.slice(0, 3)}
+  {actions}
+  loading={retrying}
+  error={loaded ? undefined : "Couldn't load everything."}
+  onretry={retry}
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
+/>
+<CommandPalette
   bind:open={slash}
   shortcut="/"
   label="Find a project"
@@ -252,4 +335,16 @@
   placeholder="Frankfurt"
   groups={regions}
   oncommand={(id) => (picked = `Chose ${id}`)}
+/>
+<CommandPalette
+  bind:open={everything}
+  shortcut={null}
+  label="Search or work out a sum"
+  {items}
+  {actions}
+  limit={{ apps: 6, projects: 3, actions: 4 }}
+  recentKey="ui-docs:palette-recent"
+  joinApps
+  answers
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
 />

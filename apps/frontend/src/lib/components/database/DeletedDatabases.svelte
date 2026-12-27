@@ -2,8 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { ArchiveRestore } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Button, statusMeta, List, ListRow, SectionTitle } from '@orchardlabs/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import { Button, statusMeta, List, ListRow, SectionTitle, RelativeTime } from '@orchardlabs/ui';
 	import ResourceTile from '$lib/components/patterns/ResourceTile.svelte';
 	import { errorMessage } from './recovery';
 	import type { DatabaseOperation, DeletedDatabase } from './types';

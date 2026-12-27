@@ -24,10 +24,12 @@
 		StatusBadge,
 		type StatusKind,
 		statusMeta,
-		Widget
+		Widget,
+		Swap,
+		ToneTile,
+		RelativeTime
 	} from '@orchardlabs/ui';
-	import { ActivityGroup, ActivityRow, Avatar, Swap, ToneTile } from '$lib/components/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import { ActivityGroup, ActivityRow, Avatar } from '$lib/components/ui';
 	import type { Deployment } from '$lib/types/deployment';
 	import ReleaseCard from './ReleaseCard.svelte';
 	import {

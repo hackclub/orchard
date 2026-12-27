@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { Trash2, UserPlus, UserRound } from 'lucide-svelte';
-	import ToneTile from '$lib/components/ui/ToneTile.svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		Button,
@@ -15,7 +14,8 @@
 		Skeleton,
 		List,
 		ListRow,
-		SecretString
+		SecretString,
+		ToneTile
 	} from '@orchardlabs/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail } from './types';

@@ -30,7 +30,7 @@ const OWNED = [
 	`${ROUTES}/+error.svelte`,
 	`${ROUTES}/[orgSlug=orgSlug]/+layout.svelte`,
 	`${ROUTES}/[orgSlug=orgSlug]/+page.svelte`,
-	...['patterns', 'org-dashboard', 'anomalies', 'telemetry', 'aura', 'icons'].map(
+	...['patterns', 'org-dashboard', 'anomalies', 'telemetry', 'icons'].map(
 		(dir) => `${COMPONENTS}/${dir}`
 	),
 	...readdirSync(join(REPO_ROOT, COMPONENTS))
@@ -74,19 +74,11 @@ const KEPT_TOKENS: Kept = {
 const KEPT_RAW: Kept = {
 	[`${ROUTES}/+page.svelte`]: { count: 1, reason: BARE_FIELD },
 	'patterns/AlertStack.svelte': { count: 1, reason: OWN_SHAPE },
-	'patterns/CommandPalette.svelte': { count: 1, reason: BARE_FIELD },
 	'patterns/FeatureHero.svelte': { count: 1, reason: `slide dot: ${OWN_SHAPE}` },
 	'patterns/IslandPill.svelte': { count: 1, reason: OWN_SHAPE },
 	'patterns/LiveIsland.svelte': { count: 4, reason: `liquid island: ${OWN_SHAPE}` },
 	'patterns/Notifier.svelte': { count: 5, reason: `liquid island: ${OWN_SHAPE}` },
 	'patterns/ProjectGroup.svelte': { count: 2, reason: OWN_SHAPE },
-	'patterns/ProjectSpotlight.svelte': { count: 1, reason: `slide dot: ${OWN_SHAPE}` },
-	'patterns/Shelf.svelte': { count: 2, reason: OWN_SHAPE },
-	'patterns/Sidebar.svelte': {
-		count: 5,
-		reason: `organization and account rows and the fold button: ${OWN_SHAPE}`
-	},
-	'patterns/SpotlightSearch.svelte': { count: 1, reason: BARE_FIELD },
 	'telemetry/TelemetryPrompt.svelte': { count: 1, reason: `text link: ${OWN_SHAPE}` },
 	'CliModal.svelte': { count: 1, reason: OWN_SHAPE },
 	'DatabaseProvisioning.svelte': { count: 3, reason: `panel header rows: ${OWN_SHAPE}` },
@@ -253,10 +245,6 @@ test('library parts inside the shell keep the library colours last accepted', ()
 	assert.deepEqual([...new Set(changed)], []);
 });
 
-const OWN_SCENE: Record<string, string> = {
-	'lib/components/patterns/AuthShell.svelte': 'the sign in page is always drawn in Orchard red'
-};
-
 test('nothing but the theme sets a library colour', () => {
 	assert.ok(LIBRARY_COLOURS.length > 50);
 	const homes = new Set([
@@ -274,13 +262,11 @@ test('nothing but the theme sets a library colour', () => {
 			LIBRARY_COLOURS.filter((name) => name in decls).map((name) => `${selector}: ${name}`)
 	);
 	const src = join(REPO_ROOT, 'apps/frontend/src');
-	const inFiles = globSync(['**/*.svelte', 'routes/**/*.css'], { cwd: src })
-		.filter((file) => !(file in OWN_SCENE))
-		.flatMap((file) => {
-			const source = readFileSync(join(src, file), 'utf8');
-			return LIBRARY_COLOURS.filter((name) =>
-				new RegExp(`(?:[{;"'\`\\s]|style:)${name}\\s*[:=]`).test(source)
-			).map((name) => `${file}: ${name}`);
-		});
+	const inFiles = globSync(['**/*.svelte', 'routes/**/*.css'], { cwd: src }).flatMap((file) => {
+		const source = readFileSync(join(src, file), 'utf8');
+		return LIBRARY_COLOURS.filter((name) =>
+			new RegExp(`(?:[{;"'\`\\s]|style:)${name}\\s*[:=]`).test(source)
+		).map((name) => `${file}: ${name}`);
+	});
 	assert.deepEqual({ elsewhere, inFiles }, { elsewhere: [], inFiles: [] });
 });

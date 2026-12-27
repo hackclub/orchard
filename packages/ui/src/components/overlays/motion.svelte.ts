@@ -266,7 +266,7 @@ export function layerMotion(opts: {
   };
 }
 
-export function morphHeight(outer: HTMLElement) {
+export function morphHeight(outer: HTMLElement, curve: () => SpringName = () => 'glide') {
   const inner = outer.firstElementChild as HTMLElement | null;
   if (!inner) return;
   let last = inner.offsetHeight;
@@ -283,7 +283,7 @@ export function morphHeight(outer: HTMLElement) {
     outer.dataset.morphing = '';
     const mine = outer.animate(
       [{ height: `${from}px` }, { height: `${next}px` }],
-      springTiming('glide', { distance: Math.abs(next - from) })
+      springTiming(curve(), { distance: Math.abs(next - from) })
     );
     current = mine;
     mine.finished
@@ -301,9 +301,12 @@ export function morphHeight(outer: HTMLElement) {
   };
 }
 
-export function rise(_node: Element): TransitionConfig {
+export function rise(
+  _node: Element,
+  { enabled = true }: { enabled?: boolean } = {}
+): TransitionConfig {
   const level = motionLevel();
-  if (level === 'off') return { duration: 0 };
+  if (!enabled || level === 'off') return { duration: 0 };
   if (level === 'reduced')
     return { duration: REDUCED.spring, easing: cubicInOut, css: (t) => `opacity: ${t}` };
   const glide = springProgress('glide');

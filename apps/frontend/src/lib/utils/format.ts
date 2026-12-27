@@ -1,6 +1,6 @@
 import { AnsiUp } from 'ansi_up';
 import { clockOptions, logDisplay, logDisplaySignature } from '$lib/stores/log-display.svelte';
-import { elapsedSince } from './clock.svelte';
+import { elapsedSince } from '@orchardlabs/ui/components/shell/clock';
 
 const ansi = new AnsiUp();
 ansi.use_classes = true;

@@ -1,20 +1,19 @@
 <script lang="ts">
 	import { Plus, ExternalLink, RotateCw, LayoutGrid, List } from 'lucide-svelte';
-	import Page from '$lib/components/ui/Page.svelte';
 	import {
 		Button,
 		SegmentedControl,
 		MenuItem,
+		Page,
 		SearchField,
-		LiquidNewButton
+		LiquidNewButton,
+		SpotlightSearch,
+		type PaletteItem
 	} from '@orchardlabs/ui';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityLine from '$lib/components/patterns/EntityLine.svelte';
 	import LiveIsland, { type IslandActivity } from '$lib/components/patterns/LiveIsland.svelte';
-	import SpotlightSearch, {
-		type SpotlightItem
-	} from '$lib/components/patterns/SpotlightSearch.svelte';
 	import Notifier from '$lib/components/patterns/Notifier.svelte';
 	import { activity } from '$lib/stores/activity';
 	import { toasts } from '$lib/stores/toast';
@@ -50,7 +49,7 @@
 		entities: Entity[];
 	}[];
 
-	const SEARCH_ITEMS: SpotlightItem[] = ALL.flatMap((p) => [
+	const SEARCH_ITEMS: PaletteItem[] = ALL.flatMap((p) => [
 		{
 			id: p.id,
 			label: p.name,

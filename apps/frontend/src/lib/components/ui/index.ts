@@ -1,14 +1,8 @@
-export { default as RemoteImg } from './RemoteImg.svelte';
-export { default as IconTile } from './IconTile.svelte';
 export { default as LogViewer } from './LogViewer.svelte';
 export { default as ActionRow } from './ActionRow.svelte';
-export { default as ToneTile } from './ToneTile.svelte';
 export { default as ActivityRow } from './ActivityRow.svelte';
 export { default as ActivityGroup } from './ActivityGroup.svelte';
-export { default as AsciiVine } from './AsciiVine.svelte';
 export { default as Divider } from './Divider.svelte';
-export { default as Swap } from './Swap.svelte';
-export { default as Page } from './Page.svelte';
 export { default as Stack } from './Stack.svelte';
 export { default as GitHostMark } from './GitHostMark.svelte';
 export { gitHostOf } from './git-host';
@@ -39,7 +33,6 @@ export type {
 	ChartThreshold,
 	ChartBand
 } from './time-chart';
-export { default as RelativeTime } from './RelativeTime.svelte';
 export { default as WaveText } from './WaveText.svelte';
 export * from './forms';
 export * from './overlays';

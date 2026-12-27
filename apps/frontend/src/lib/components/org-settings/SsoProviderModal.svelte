@@ -13,9 +13,10 @@
 		ToggleRow,
 		SectionTitle,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { Stack, ToneTile } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { ProviderIcon } from '$lib/components/login';
 	import type { ProviderDraft, SsoProvider, SsoProviderPreset } from './sso-types';

@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { SettingsShell } from '@orchardlabs/ui';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
+	import { SettingsShell, Breadcrumbs } from '@orchardlabs/ui';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';

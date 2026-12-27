@@ -30,9 +30,10 @@
 		capacityTone,
 		Combobox,
 		FieldGrid,
-		FormActions
+		FormActions,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel, RowList, Stack, Swap } from '$lib/components/ui';
+	import { Avatar, ItemLabel, RowList, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NodePoolsPanel from '$lib/components/admin/NodePoolsPanel.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';

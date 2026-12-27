@@ -9,11 +9,18 @@
 		Tabs,
 		resourceStatus,
 		List,
-		SearchField
+		SearchField,
+		Breadcrumbs,
+		Page,
+		Swap,
+		ProjectSpotlight,
+		type ProjectSpotlightItem,
+		ProjectBackdrop
 	} from '@orchardlabs/ui';
 	import { settled } from '$lib/utils/view-transition';
 	import { goto, onNavigate } from '$app/navigation';
-	import { decorativeMotion, holdAmbient } from '$lib/utils/motion.svelte';
+	import { decorativeMotion } from '$lib/utils/motion.svelte';
+	import { holdAmbient } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { onDestroy, untrack } from 'svelte';
 	import GraftCards from '$lib/grafts/GraftCards.svelte';
@@ -24,16 +31,11 @@
 	import { Ellipsis, ExternalLink, Flag, Palette, Plus, RotateCw } from 'lucide-svelte';
 	import DeletedDatabases from '$lib/components/database/DeletedDatabases.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
-	import { Breadcrumbs, Page, Swap } from '$lib/components/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import ProjectSpotlight, {
-		type SpotlightItem
-	} from '$lib/components/patterns/ProjectSpotlight.svelte';
-	import ProjectBackdrop from '$lib/components/patterns/ProjectBackdrop.svelte';
 	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
 	import { fetchAnomalies } from '$lib/components/anomalies/anomalies';
 	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
-	import type { FailingApp } from '$lib/components/patterns/sidebar';
+	import type { FailingApp } from '$lib/components/patterns/failing';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { buildsQueryOptions } from '$lib/queries/overview';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
@@ -898,7 +900,7 @@
 		return ing ? ingressUrl(ing) : null;
 	});
 
-	const spotlight = $derived<SpotlightItem[]>(
+	const spotlight = $derived<ProjectSpotlightItem[]>(
 		project
 			? [
 					{

@@ -15,9 +15,10 @@
 		statusMeta,
 		List,
 		ListRow,
-		SecretString
+		SecretString,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ModalIntro, Stack, ToneTile } from '$lib/components/ui';
+	import { ModalIntro, Stack } from '$lib/components/ui';
 	import { emailEnabled, toasts } from '$lib/stores';
 	import {
 		createChannel,

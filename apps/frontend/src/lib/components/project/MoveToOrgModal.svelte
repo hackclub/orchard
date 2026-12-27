@@ -7,11 +7,12 @@
 		Input,
 		Dialog,
 		Spinner,
-		FieldGrid
+		FieldGrid,
+		RemoteImg
 	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import { goto } from '$app/navigation';
 	import { Building2 } from 'lucide-svelte';
-	import { RemoteImg, Stack } from '$lib/components/ui';
 	import { apiFetch, toasts, organizations } from '$lib/stores';
 
 	type PreviewMember = { id: string; username: string };
