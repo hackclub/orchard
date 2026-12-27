@@ -4,6 +4,9 @@ export type CurveName =
   | 'settle'
   | 'glide'
   | 'press'
+  | 'track'
+  | 'lift'
+  | 'sheet'
   | 'bouncy'
   | 'morph'
   | 'cinematic';
@@ -20,6 +23,9 @@ export const CURVES: Record<CurveName, SpringSpec> = {
   settle: { response: 0.17, damping: 1 },
   glide: { response: 0.28, damping: 0.92 },
   press: { response: 0.12, damping: 1 },
+  track: { response: 0.18, damping: 1 },
+  lift: { response: 0.3, damping: 0.86 },
+  sheet: { response: 0.36, damping: 0.9 },
   bouncy: { response: 0.32, damping: 0.6 },
   morph: { response: 0.3, damping: 0.8 },
   cinematic: { response: 0.7, damping: 0.86 }
@@ -38,11 +44,52 @@ export const EASE = {
   inOut: 'cubic-bezier(0.65, 0, 0.35, 1)'
 } as const;
 
-export const FADE = { in: 110, out: 90, long: 260 } as const;
+export const FADE = { in: 110, out: 90, long: 260, color: 140 } as const;
 
 export const REDUCED = { spring: 150, fade: 90 } as const;
 
 export const EXIT_SCALE = 0.65;
+
+export type LiftKind = 'control' | 'row' | 'tile' | 'card';
+
+export type PressKind = LiftKind | 'tint';
+
+export type LiftSpec = { scale: number; rise: number; shadow: string; wash: number; press: number };
+
+export const LIFT: Record<LiftKind, LiftSpec> = {
+  control: { scale: 1, rise: 1, shadow: 'var(--shadow-raised)', wash: 0, press: 0.96 },
+  row: { scale: 1, rise: 1, shadow: 'none', wash: 0.07, press: 0.98 },
+  tile: { scale: 1.02, rise: 2, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.99 },
+  card: { scale: 1.02, rise: 2, shadow: 'var(--shadow-lifted)', wash: 0, press: 0.99 }
+};
+
+export const LIFT_GROWTH = 4;
+
+export const WASH = { hover: 0.07, press: 0.11 } as const;
+
+export const TILT = { degrees: 2, perspective: 1000, shift: 4, minWidth: 160 } as const;
+
+export const SHINE = { size: 0.6, media: 0.16, text: 0.04 } as const;
+
+export const NEIGHBOR = {
+  dim: 0.92,
+  dimMedia: 0.85,
+  scale: 0.99,
+  shift: 4,
+  grace: 80,
+  min: 2,
+  max: 12
+} as const;
+
+export const STAGGER = { step: 30, cap: 5, rise: 4 } as const;
+
+export const GROW = { start: 0.9 } as const;
+
+export const ARRIVE = { start: 0.96, lag: 50 } as const;
+
+export const PACE = { near: 240, far: 720, max: 1.25 } as const;
+
+export const SHARED_MAX = 3;
 
 let runtimeTempo = TEMPO;
 

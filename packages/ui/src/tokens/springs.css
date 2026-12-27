@@ -6,6 +6,7 @@
   --fade-in: calc(110ms * var(--tempo));
   --fade-out: calc(90ms * var(--tempo));
   --fade-long: calc(260ms * var(--tempo));
+  --fade-color: calc(140ms * var(--tempo));
   --spring-snap: linear(
     0,
     0.0921 4.5%,
@@ -325,6 +326,193 @@
     1
   );
   --spring-press-exit-duration: calc(167ms * var(--tempo));
+  --spring-track: linear(
+    0,
+    0.1248 4.9%,
+    0.3355 9.8%,
+    0.5302 14.6%,
+    0.6815 19.5%,
+    0.7899 24.4%,
+    0.8639 29.3%,
+    0.913 34.1%,
+    0.9449 39%,
+    0.9654 43.9%,
+    0.9783 48.8%,
+    0.9865 53.7%,
+    0.9916 58.5%,
+    0.9948 63.4%,
+    0.9968 68.3%,
+    0.998 73.2%,
+    0.9988 78%,
+    0.9992 82.9%,
+    0.9995 87.8%,
+    0.9997 92.7%,
+    0.9998 97.6%,
+    1
+  );
+  --spring-track-duration: calc(342ms * var(--tempo));
+  --spring-track-exit: linear(
+    0,
+    0.0861 3.6%,
+    0.2426 7.1%,
+    0.4053 10.7%,
+    0.5485 14.3%,
+    0.6647 17.9%,
+    0.7549 21.4%,
+    0.8229 25%,
+    0.8731 28.6%,
+    0.9096 32.1%,
+    0.9359 35.7%,
+    0.9548 39.3%,
+    0.9681 42.9%,
+    0.9776 46.4%,
+    0.9843 50%,
+    0.989 53.6%,
+    0.9923 57.1%,
+    0.9946 60.7%,
+    0.9962 64.3%,
+    0.9974 67.9%,
+    0.9982 71.4%,
+    0.9987 75%,
+    0.9991 78.6%,
+    0.9994 82.1%,
+    0.9996 85.7%,
+    0.9997 89.3%,
+    0.9998 92.9%,
+    0.9999 96.4%,
+    1 100%,
+    1
+  );
+  --spring-track-exit-duration: calc(233ms * var(--tempo));
+  --spring-lift: linear(
+    0,
+    0.0535 3.4%,
+    0.1695 6.8%,
+    0.3088 10.2%,
+    0.4479 13.6%,
+    0.574 16.9%,
+    0.6816 20.3%,
+    0.7693 23.7%,
+    0.838 27.1%,
+    0.8902 30.5%,
+    0.9285 33.9%,
+    0.9559 37.3%,
+    0.9748 40.7%,
+    0.9874 44.1%,
+    0.9954 47.5%,
+    1.0001 50.8%,
+    1.0027 54.2%,
+    1.0038 57.6%,
+    1.0041 61%,
+    1.0039 64.4%,
+    1.0034 67.8%,
+    1.0028 71.2%,
+    1.0022 74.6%,
+    1.0017 78%,
+    1.0013 81.4%,
+    1.0009 84.7%,
+    1.0007 88.1%,
+    1.0004 91.5%,
+    1.0003 94.9%,
+    1.0002 98.3%,
+    1
+  );
+  --spring-lift-duration: calc(492ms * var(--tempo));
+  --spring-lift-exit: linear(
+    0,
+    0.1093 4.5%,
+    0.3019 9.1%,
+    0.488 13.6%,
+    0.6393 18.2%,
+    0.7525 22.7%,
+    0.8332 27.3%,
+    0.8891 31.8%,
+    0.927 36.4%,
+    0.9523 40.9%,
+    0.969 45.5%,
+    0.98 50%,
+    0.9871 54.5%,
+    0.9917 59.1%,
+    0.9947 63.6%,
+    0.9966 68.2%,
+    0.9978 72.7%,
+    0.9986 77.3%,
+    0.9991 81.8%,
+    0.9994 86.4%,
+    0.9996 90.9%,
+    0.9998 95.5%,
+    1 100%,
+    1
+  );
+  --spring-lift-exit-duration: calc(367ms * var(--tempo));
+  --spring-sheet: linear(
+    0,
+    0.0381 3%,
+    0.1242 6%,
+    0.2327 9%,
+    0.3473 11.9%,
+    0.4578 14.9%,
+    0.5586 17.9%,
+    0.647 20.9%,
+    0.7223 23.9%,
+    0.785 26.9%,
+    0.836 29.9%,
+    0.8768 32.8%,
+    0.9089 35.8%,
+    0.9338 38.8%,
+    0.9528 41.8%,
+    0.9671 44.8%,
+    0.9777 47.8%,
+    0.9854 50.7%,
+    0.9908 53.7%,
+    0.9947 56.7%,
+    0.9973 59.7%,
+    0.999 62.7%,
+    1 65.7%,
+    1.0007 68.7%,
+    1.001 71.6%,
+    1.0011 74.6%,
+    1.0011 77.6%,
+    1.001 80.6%,
+    1.0009 83.6%,
+    1.0008 86.6%,
+    1.0007 89.6%,
+    1.0006 92.5%,
+    1.0004 95.5%,
+    1.0004 98.5%,
+    1
+  );
+  --spring-sheet-duration: calc(558ms * var(--tempo));
+  --spring-sheet-exit: linear(
+    0,
+    0.0803 3.9%,
+    0.2341 7.8%,
+    0.3967 11.8%,
+    0.5414 15.7%,
+    0.6597 19.6%,
+    0.7518 23.5%,
+    0.8214 27.5%,
+    0.8727 31.4%,
+    0.91 35.3%,
+    0.9368 39.2%,
+    0.9558 43.1%,
+    0.9692 47.1%,
+    0.9787 51%,
+    0.9852 54.9%,
+    0.9898 58.8%,
+    0.993 62.7%,
+    0.9952 66.7%,
+    0.9967 70.6%,
+    0.9977 74.5%,
+    0.9984 78.4%,
+    0.9989 82.4%,
+    0.9993 86.3%,
+    0.9995 90.2%,
+    0.9997 94.1%,
+    0.9998 98%,
+    1
+  );
+  --spring-sheet-exit-duration: calc(425ms * var(--tempo));
   --spring-bouncy: linear(
     0,
     0.1027 3.5%,
@@ -692,12 +880,54 @@
     1
   );
   --spring-interactive-exit-duration: calc(167ms * var(--tempo));
+  --motion-move: 1;
+  --lift-scale-control: 1;
+  --lift-rise-control: 1px;
+  --lift-shadow-control: var(--shadow-raised);
+  --lift-wash-control: 0;
+  --press-scale-control: 0.96;
+  --lift-scale-row: 1;
+  --lift-rise-row: 1px;
+  --lift-shadow-row: none;
+  --lift-wash-row: 0.07;
+  --press-scale-row: 0.98;
+  --lift-scale-tile: 1.02;
+  --lift-rise-tile: 2px;
+  --lift-shadow-tile: var(--shadow-lifted);
+  --lift-wash-tile: 0;
+  --press-scale-tile: 0.99;
+  --lift-scale-card: 1.02;
+  --lift-rise-card: 2px;
+  --lift-shadow-card: var(--shadow-lifted);
+  --lift-wash-card: 0;
+  --press-scale-card: 0.99;
+  --lift-growth: 4px;
+  --wash-hover: 0.07;
+  --wash-press: 0.11;
+  --tilt-angle: 2deg;
+  --tilt-perspective: 1000px;
+  --tilt-shift: 4px;
+  --shine-size: 60%;
+  --shine-media: 0.16;
+  --shine-text: 0.04;
+  --neighbor-dim: 0.92;
+  --neighbor-dim-media: 0.85;
+  --neighbor-scale: 0.99;
+  --neighbor-shift: 4px;
+  --neighbor-grace: 80ms;
+  --stagger-step: calc(30ms * var(--tempo));
+  --stagger-cap: 5;
+  --stagger-rise: 4px;
+  --grow-start: 0.9;
+  --arrive-start: 0.96;
+  --arrive-lag: calc(50ms * var(--tempo));
 }
 
 html.motion-reduce {
   --fade-in: 90ms;
   --fade-out: 90ms;
   --fade-long: 90ms;
+  --fade-color: 90ms;
   --spring-snap: ease;
   --spring-snap-duration: 150ms;
   --spring-snap-exit: ease;
@@ -718,6 +948,18 @@ html.motion-reduce {
   --spring-press-duration: 150ms;
   --spring-press-exit: ease;
   --spring-press-exit-duration: 150ms;
+  --spring-track: ease;
+  --spring-track-duration: 150ms;
+  --spring-track-exit: ease;
+  --spring-track-exit-duration: 150ms;
+  --spring-lift: ease;
+  --spring-lift-duration: 150ms;
+  --spring-lift-exit: ease;
+  --spring-lift-exit-duration: 150ms;
+  --spring-sheet: ease;
+  --spring-sheet-duration: 150ms;
+  --spring-sheet-exit: ease;
+  --spring-sheet-exit-duration: 150ms;
   --spring-bouncy: ease;
   --spring-bouncy-duration: 150ms;
   --spring-bouncy-exit: ease;
@@ -742,6 +984,16 @@ html.motion-reduce {
   --spring-interactive-duration: 150ms;
   --spring-interactive-exit: ease;
   --spring-interactive-exit-duration: 150ms;
+  --neighbor-grace: 80ms;
+  --motion-move: 0;
+  --stagger-step: 0ms;
+  --arrive-lag: 0ms;
+}
+
+html.motion-off {
+  --motion-move: 0;
+  --stagger-step: 0ms;
+  --arrive-lag: 0ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -749,6 +1001,7 @@ html.motion-reduce {
     --fade-in: 90ms;
     --fade-out: 90ms;
     --fade-long: 90ms;
+    --fade-color: 90ms;
     --spring-snap: ease;
     --spring-snap-duration: 150ms;
     --spring-snap-exit: ease;
@@ -769,6 +1022,18 @@ html.motion-reduce {
     --spring-press-duration: 150ms;
     --spring-press-exit: ease;
     --spring-press-exit-duration: 150ms;
+    --spring-track: ease;
+    --spring-track-duration: 150ms;
+    --spring-track-exit: ease;
+    --spring-track-exit-duration: 150ms;
+    --spring-lift: ease;
+    --spring-lift-duration: 150ms;
+    --spring-lift-exit: ease;
+    --spring-lift-exit-duration: 150ms;
+    --spring-sheet: ease;
+    --spring-sheet-duration: 150ms;
+    --spring-sheet-exit: ease;
+    --spring-sheet-exit-duration: 150ms;
     --spring-bouncy: ease;
     --spring-bouncy-duration: 150ms;
     --spring-bouncy-exit: ease;
@@ -793,5 +1058,9 @@ html.motion-reduce {
     --spring-interactive-duration: 150ms;
     --spring-interactive-exit: ease;
     --spring-interactive-exit-duration: 150ms;
+    --neighbor-grace: 80ms;
+    --motion-move: 0;
+    --stagger-step: 0ms;
+    --arrive-lag: 0ms;
   }
 }

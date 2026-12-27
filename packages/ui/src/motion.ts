@@ -1,20 +1,19 @@
 import { cubicInOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 import {
+  EASE,
+  PACE,
   REDUCED,
   SPRINGS,
   exitSpec,
   physics,
   samplePhysics,
+  springCurve,
   tempo,
   type SpringName
 } from './tokens/springs';
 
 export type MotionLevel = 'full' | 'reduced' | 'off';
-
-const PACE_REFERENCE = 420;
-const PACE_MIN = 0.55;
-const PACE_MAX = 1.6;
 
 export function motionLevel(): MotionLevel {
   if (typeof document === 'undefined') return 'off';
@@ -26,8 +25,28 @@ export function motionLevel(): MotionLevel {
 }
 
 export function pace(distance?: number) {
-  if (!distance) return 1;
-  return Math.min(PACE_MAX, Math.max(PACE_MIN, Math.sqrt(distance / PACE_REFERENCE)));
+  if (!distance || distance <= PACE.near) return 1;
+  if (distance >= PACE.far) return PACE.max;
+  return 1 + ((distance - PACE.near) / (PACE.far - PACE.near)) * (PACE.max - 1);
+}
+
+const curves = new Map<string, { easing: string; durationMs: number }>();
+
+export function springTiming(
+  name: SpringName,
+  opts: { exit?: boolean; distance?: number; level?: MotionLevel } = {}
+): { duration: number; easing?: string } {
+  const level = opts.level ?? motionLevel();
+  if (level === 'off') return { duration: 0 };
+  if (level === 'reduced') return { duration: REDUCED.spring, easing: EASE.inOut };
+  const scale = Math.round(tempo() * pace(opts.distance) * 20) / 20;
+  const key = `${name}:${opts.exit ? 1 : 0}:${scale}`;
+  let curve = curves.get(key);
+  if (!curve) {
+    curve = springCurve(opts.exit ? exitSpec(SPRINGS[name]) : SPRINGS[name], 40, scale);
+    curves.set(key, curve);
+  }
+  return { duration: curve.durationMs, easing: curve.easing };
 }
 
 export function springProgress(

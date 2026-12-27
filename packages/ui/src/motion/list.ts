@@ -1,0 +1,244 @@
+import { cubicOut } from 'svelte/easing';
+import type { TransitionConfig } from 'svelte/transition';
+import { motionLevel, springTiming, type MotionLevel } from '../motion';
+import {
+  ARRIVE,
+  EASE,
+  FADE,
+  SPRINGS,
+  STAGGER,
+  exitSpec,
+  springEasing,
+  tempo,
+  type SpringName
+} from '../tokens/springs';
+import type { Point } from './geometry';
+
+export function presencePose(t: number, level: MotionLevel) {
+  const opacity = Math.min(1, Math.max(0, t));
+  if (level !== 'full') return { opacity, scale: 1 };
+  return { opacity, scale: ARRIVE.start + (1 - ARRIVE.start) * t };
+}
+
+export function presenceCss(t: number, level: MotionLevel) {
+  const pose = presencePose(t, level);
+  const opacity = `opacity: ${pose.opacity.toFixed(4)}`;
+  return level === 'full' ? `${opacity}; scale: ${pose.scale.toFixed(4)}` : opacity;
+}
+
+type Pin = { position: string; left: string; top: string; width: string; height: string };
+
+const pins = new WeakMap<HTMLElement, Pin>();
+
+type Flow = { changed(leaving: boolean): void };
+
+const flows = new WeakMap<Element, Flow>();
+
+function pin(node: HTMLElement) {
+  if (pins.has(node)) return;
+  const { position, left, top, width, height } = node.style;
+  const style = getComputedStyle(node);
+  if (style.position === 'absolute' || style.position === 'fixed') return;
+  const before = node.getBoundingClientRect();
+  const x = node.offsetLeft - (parseFloat(style.marginLeft) || 0);
+  const y = node.offsetTop - (parseFloat(style.marginTop) || 0);
+  pins.set(node, { position, left, top, width, height });
+  node.style.width = style.width;
+  node.style.height = style.height;
+  node.style.position = 'absolute';
+  node.style.left = `${x}px`;
+  node.style.top = `${y}px`;
+  const after = node.getBoundingClientRect();
+  node.style.left = `${x + before.left - after.left}px`;
+  node.style.top = `${y + before.top - after.top}px`;
+  node.dataset.leaving = '';
+}
+
+function unpin(node: HTMLElement) {
+  const saved = pins.get(node);
+  if (!saved) return false;
+  pins.delete(node);
+  Object.assign(node.style, saved);
+  delete node.dataset.leaving;
+  return true;
+}
+
+export function arrive(node: HTMLElement): TransitionConfig {
+  if (unpin(node) && node.parentElement) flows.get(node.parentElement)?.changed(false);
+  const level = motionLevel();
+  if (level === 'off') return { duration: 0 };
+  if (level === 'reduced')
+    return { duration: FADE.in, easing: cubicOut, css: (t) => presenceCss(t, level) };
+  const { duration, easing } = springEasing(SPRINGS.pop);
+  return {
+    delay: node.parentElement && flows.has(node.parentElement) ? ARRIVE.lag * tempo() : 0,
+    duration,
+    easing,
+    css: (t) => presenceCss(t, level)
+  };
+}
+
+export function depart(node: HTMLElement): TransitionConfig {
+  const level = motionLevel();
+  if (level === 'off') return { duration: 0 };
+  pin(node);
+  if (node.parentElement) flows.get(node.parentElement)?.changed(true);
+  if (level === 'reduced')
+    return { duration: FADE.out, easing: cubicOut, css: (t) => presenceCss(t, level) };
+  const { duration, easing } = springEasing(exitSpec(SPRINGS.pop));
+  return { duration, easing, css: (t) => presenceCss(t, level) };
+}
+
+export function flipOffset(was: Point, now: Point, current: Point, level: MotionLevel) {
+  if (level !== 'full') return null;
+  const x = was.x - now.x + current.x;
+  const y = was.y - now.y + current.y;
+  return Math.abs(x) < 0.5 && Math.abs(y) < 0.5 ? null : { x, y };
+}
+
+export type ReflowCause = { added: boolean; removed: boolean; leaving: boolean };
+
+export function reflowPlan(cause: ReflowCause): { spring: SpringName; delay: number } {
+  const closing = (cause.removed || cause.leaving) && !cause.added;
+  return {
+    spring: closing ? 'settle' : 'glide',
+    delay: cause.leaving && !cause.added ? ARRIVE.lag : 0
+  };
+}
+
+function shift(node: HTMLElement): Point {
+  const value = getComputedStyle(node).translate;
+  if (!value || value === 'none') return { x: 0, y: 0 };
+  const [x = 0, y = 0] = value.split(' ').map((part) => parseFloat(part) || 0);
+  return { x, y };
+}
+
+export function reflow() {
+  return (el: HTMLElement) => {
+    el.dataset.reflow = '';
+    let last = new Map<HTMLElement, Point>();
+    const running = new WeakMap<HTMLElement, Animation>();
+    const cause: ReflowCause = { added: false, removed: false, leaving: false };
+    let queued = false;
+
+    const items = () =>
+      [...el.children].filter(
+        (child): child is HTMLElement => child instanceof HTMLElement && !pins.has(child)
+      );
+    const measure = () => {
+      last = new Map(items().map((child) => [child, { x: child.offsetLeft, y: child.offsetTop }]));
+    };
+
+    const flip = () => {
+      queued = false;
+      const level = motionLevel();
+      const plan = reflowPlan(cause);
+      cause.added = cause.removed = cause.leaving = false;
+      const next = new Map<HTMLElement, Point>();
+      const moves: { child: HTMLElement; from: Point }[] = [];
+      for (const child of items()) {
+        const now = { x: child.offsetLeft, y: child.offsetTop };
+        next.set(child, now);
+        const was = last.get(child);
+        if (!was || (was.x === now.x && was.y === now.y)) continue;
+        const from = flipOffset(was, now, shift(child), level);
+        if (from) moves.push({ child, from });
+      }
+      last = next;
+      for (const { child, from } of moves) {
+        running.get(child)?.cancel();
+        const animation = child.animate(
+          { translate: [`${from.x}px ${from.y}px`, '0px 0px'] },
+          {
+            ...springTiming(plan.spring, { distance: Math.hypot(from.x, from.y), level }),
+            delay: plan.delay * tempo(),
+            fill: 'backwards'
+          }
+        );
+        running.set(child, animation);
+      }
+    };
+
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      queueMicrotask(flip);
+    };
+
+    const sized = new ResizeObserver(() => {
+      if (!queued) measure();
+    });
+    const watch = () => {
+      sized.disconnect();
+      sized.observe(el);
+      for (const child of el.children) sized.observe(child);
+    };
+    const listed = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.addedNodes.length) cause.added = true;
+        if (record.removedNodes.length) cause.removed = true;
+      }
+      watch();
+      queue();
+    });
+    listed.observe(el, { childList: true });
+    flows.set(el, {
+      changed(leaving) {
+        if (leaving) cause.leaving = true;
+        else cause.added = true;
+        queue();
+      }
+    });
+    measure();
+    watch();
+
+    return () => {
+      listed.disconnect();
+      sized.disconnect();
+      flows.delete(el);
+      delete el.dataset.reflow;
+    };
+  };
+}
+
+export function staggerDelay(index: number) {
+  return Math.min(Math.max(0, Math.floor(index)), STAGGER.cap) * STAGGER.step;
+}
+
+export function staggerFrames(index: number, level: MotionLevel) {
+  if (level === 'off') return null;
+  if (level === 'reduced') return { delay: 0, opacity: [0, 1], translate: null };
+  return {
+    delay: staggerDelay(index),
+    opacity: [0, 1],
+    translate: [`0px ${STAGGER.rise}px`, '0px 0px']
+  };
+}
+
+export function stagger() {
+  return (el: HTMLElement) => {
+    const level = motionLevel();
+    const started: Animation[] = [];
+    [...el.children].forEach((child, index) => {
+      const frames = staggerFrames(index, level);
+      if (!frames) return;
+      const delay = frames.delay * tempo();
+      started.push(
+        child.animate(
+          { opacity: frames.opacity },
+          { duration: FADE.in * tempo(), easing: EASE.out, delay, fill: 'backwards' }
+        )
+      );
+      if (frames.translate)
+        started.push(
+          child.animate(
+            { translate: frames.translate },
+            { ...springTiming('glide', { level }), delay, fill: 'backwards' }
+          )
+        );
+    });
+    return () => {
+      for (const animation of started) animation.cancel();
+    };
+  };
+}

@@ -1,0 +1,132 @@
+import { untrack } from 'svelte';
+import type { SpringName } from '../tokens/springs';
+import {
+  centre,
+  onScreen,
+  unscale,
+  viewport,
+  type Box,
+  type Point,
+  type Viewport
+} from './geometry';
+
+export type GrowKind = 'menu' | 'popover' | 'tooltip' | 'dialog' | 'sheet';
+
+export type GrowEdge = 'top' | 'right' | 'bottom' | 'left';
+
+export type GrowOptions = {
+  open: () => boolean;
+  trigger?: () => Element | null | undefined;
+  kind?: GrowKind;
+  edge?: () => GrowEdge | undefined;
+  onclosed?: () => void;
+};
+
+export const GROW_SPRING: Record<GrowKind, SpringName> = {
+  menu: 'snap',
+  popover: 'snap',
+  tooltip: 'snap',
+  dialog: 'sheet',
+  sheet: 'sheet'
+};
+
+const NEAREST: Record<GrowKind, boolean> = {
+  menu: true,
+  popover: false,
+  tooltip: true,
+  dialog: false,
+  sheet: false
+};
+
+export function growOrigin(
+  panel: Box,
+  trigger: Box | null | undefined,
+  kind: GrowKind,
+  screen?: Viewport
+): Point {
+  const own = { x: panel.width / 2, y: panel.height / 2 };
+  if (!trigger || !(trigger.width > 0) || !(trigger.height > 0)) return own;
+  if (screen && !onScreen(trigger, screen)) return own;
+  const from = centre(trigger);
+  let x = from.x - panel.left;
+  let y = from.y - panel.top;
+  if (NEAREST[kind]) {
+    x = Math.min(panel.width, Math.max(0, x));
+    y = Math.min(panel.height, Math.max(0, y));
+  }
+  return { x, y };
+}
+
+function px(value: string): Point {
+  const [x = 0, y = x] = value.split(' ').map((part) => parseFloat(part) || 0);
+  return { x, y };
+}
+
+export function grow(options: GrowOptions) {
+  return (el: HTMLElement) => {
+    const kind = options.kind ?? 'popover';
+    el.dataset.grow = kind;
+    let shown = false;
+    let run = 0;
+
+    const place = () => {
+      if (el.dataset.growEdge) return;
+      const style = getComputedStyle(el);
+      const scale = style.scale === 'none' ? 1 : parseFloat(style.scale) || 1;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const panel = unscale(rect, scale, px(style.transformOrigin));
+      const from = options.trigger?.();
+      const origin = growOrigin(
+        panel,
+        from?.isConnected ? from.getBoundingClientRect() : null,
+        kind,
+        viewport()
+      );
+      const next = `${origin.x.toFixed(1)}px ${origin.y.toFixed(1)}px`;
+      if (el.style.transformOrigin !== next) el.style.transformOrigin = next;
+    };
+
+    const moved = new MutationObserver(() => {
+      if (shown) place();
+    });
+    moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+
+    const settled = (mine: number) => {
+      const animations = el.getAnimations();
+      Promise.all(animations.map((animation) => animation.finished))
+        .then(() => {
+          if (mine === run && !shown) options.onclosed?.();
+        })
+        .catch(() => {});
+    };
+
+    $effect(() => {
+      const open = options.open();
+      const edge = options.edge?.();
+      untrack(() => {
+        if (edge) el.dataset.growEdge = edge;
+        else delete el.dataset.growEdge;
+        if (open === shown) return;
+        shown = open;
+        run += 1;
+        if (open) {
+          el.dataset.open = '';
+          place();
+          return;
+        }
+        place();
+        delete el.dataset.open;
+        void el.offsetWidth;
+        settled(run);
+      });
+    });
+
+    return () => {
+      moved.disconnect();
+      delete el.dataset.grow;
+      delete el.dataset.growEdge;
+      delete el.dataset.open;
+    };
+  };
+}
