@@ -456,7 +456,7 @@
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    gap: 0.125rem;
+    gap: 0.25rem;
     margin: 0 0 0 calc(var(--stem) - var(--gutter));
     padding: 0 0 0 calc(var(--gutter) - var(--stem));
     background: linear-gradient(var(--border-strong), var(--border-strong)) 0 0.5rem / 1px
