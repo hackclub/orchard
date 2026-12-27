@@ -178,6 +178,7 @@
     flex-direction: column;
     gap: 0.5rem;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .title {
     font-size: var(--text-headline);
@@ -273,6 +274,8 @@
     padding: 0.75rem 1.25rem;
     border-top: 1px solid var(--border-default);
     background: var(--bg-sunken);
+    margin-top: auto;
+    padding-inline: var(--section-pad);
   }
   .panel--interactive:focus-visible,
   .hit:focus-visible {
@@ -341,15 +344,8 @@
       transform: none;
     }
   }
-  :global(:where(html.ui-refined)) .heading {
-    overflow-wrap: anywhere;
-  }
-  :global(:where(html.ui-refined)) .section:has(> .foot) {
+  .section:has(> .foot) {
     display: flex;
     flex-direction: column;
-  }
-  :global(:where(html.ui-refined)) .foot {
-    margin-top: auto;
-    padding-inline: var(--section-pad);
   }
 </style>

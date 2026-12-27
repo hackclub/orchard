@@ -9,9 +9,11 @@
 		Input,
 		Menu,
 		MenuItem,
-		MenuSeparator
+		MenuSeparator,
+		List,
+		ListRow
 	} from '@orchardlabs/ui';
-	import { FieldGrid, List, ListRow, ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
+	import { FieldGrid, ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
 	import GitHostMark, { gitHostOf } from '$lib/components/ui/GitHostMark.svelte';
 	import { toasts } from '$lib/stores';
 	import { env } from '$env/dynamic/public';

@@ -1,7 +1,6 @@
 <script lang="ts">
   import './overlays.css';
   import { getContext } from 'svelte';
-  import { ui } from '../../config.svelte';
   import type { MenuItemProps } from '../../contracts';
   import Glyph from './Glyph.svelte';
   import Keys from './Keys.svelte';
@@ -63,10 +62,8 @@
       <span class="label">{@render children?.()}</span>
     {/if}
     {#if trailing}<span class="trailing">{@render trailing()}</span>{/if}
-    {#if shortcut && ui.refined}
+    {#if shortcut}
       <span class="keys"><Keys keys={shortcutCaps(shortcut)} /></span>
-    {:else if shortcut}
-      <kbd class="shortcut">{shortcut}</kbd>
     {/if}
   {:else}
     {@render children?.()}
@@ -199,22 +196,6 @@
     align-items: center;
     margin-left: auto;
     padding-left: 0.75rem;
-  }
-  .shortcut {
-    flex-shrink: 0;
-    margin-left: auto;
-    padding-left: 1.5rem;
-    color: var(--text-faint);
-    font-family: inherit;
-    font-size: var(--text-callout);
-    font-weight: var(--weight-regular);
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-    --rond: var(--rond-data);
-    text-box: trim-both cap alphabetic;
-  }
-  :global(.ui-menu-item--danger) .shortcut {
-    color: color-mix(in oklab, currentColor 60%, transparent);
   }
   .keys {
     display: inline-flex;

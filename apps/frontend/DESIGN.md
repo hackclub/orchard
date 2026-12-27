@@ -10,8 +10,11 @@ wrappers that set an Orchard default) and `src/lib/components/patterns` (recipes
 (run `pnpm dev`, open `localhost:3000/dev/ui`). If a screen needs something neither has, add it to
 the library, or to the app kit when only Orchard would use it; never hand-roll it in a route.
 
-This file wins over the library's guide where the two differ. Orchard's look is fixed: moving a
-screen onto the library must not change a pixel of it (see Guardrail).
+The library is the source of Orchard's look, so there is one look: change a color, corner, height or
+shadow in `packages/ui` and Orchard, the docs app and other projects that install it all follow. Grafts
+keep the copies in `packages/graft-ui/kept`, so an existing graft keeps its look. This file wins
+over the library's guide only for what Orchard alone has. The look test (see Guardrail) shows what
+a change moved.
 
 ## Constitution
 
@@ -75,6 +78,9 @@ These make a screen read as generic. The rule for each:
   per-item actions on hover. One primary action per page.
 - **Decorative colour.** Red only means broken, amber only in progress, green only healthy.
   Identity colours (app icons) never use red.
+- **A card of its own.** Every box that holds content is `Card`, `Widget` or `List`. Where markup
+  can't be a `Card`, such as a menu item link, use the same tokens: `--radius-card` (or
+  `--radius-widget` for a page's main panels), `--bg-surface`, `--shadow-raised` and 1rem of padding.
 - **One radius everywhere.** Containers 18, cards 14, controls 10, inner tiles 8.
 - **Fake people and fake art.** Use the real org logo, avatars and project icons; fall back
   to a glyph, never a lone letter.
@@ -343,7 +349,7 @@ that headline and nowhere else.
 A surface nested inside another, close to its corner, uses **inner radius = outer radius − the gap between them**, never its own number. Subtract first, then scale: `calc((var(--outer-r) - var(--gap)) * var(--corner-scale))`, with `corner-shape: var(--corner)`. Floor at `--radius-floor` (0.25rem) when the gap is larger than the radius.
 
 - Containers publish their radius and padding as variables (`--widget-r`/`--widget-pad`, `--project-r`/`--tray-pad`, the sidebar's `--nav-radius`, the palette's `--R`/`--inner`) and children derive from them.
-- When the padding is big, grow the outer radius from the inner one instead (`--project-r: calc(var(--card-r) + var(--tray-pad))`), so cards keep their shape.
+- When the padding is big, grow the outer radius from the inner one instead (`--project-r: calc(var(--item-r) + var(--tray-pad))`), so cards keep their shape.
 - App icons, avatars and status dots keep their own shape. The rule is for backgrounds: rows, cards, hover fills, thumbs, keycaps, nested panels.
 
 ## Highlights never touch
@@ -778,11 +784,10 @@ first paint and the store removes that style element once it owns the values.
 App-only tokens are listed with their purpose in `design-app-tokens.json`. Add one there only when
 the library has no token for it.
 
-What the baseline still allows stays because replacing it would change how a screen looks. Never
-raise it. After removing some, run `pnpm check:design --update`.
+What the baseline still allows is left from before the library. Never raise it. After removing some, run `pnpm check:design --update`.
 
-`pnpm --filter frontend test:look` compares the app with a baseline recorded from main and fails when they differ: every custom property on `:root` for each theme, font and accessibility preference, and screenshots of the key screens and an open repository picker at 1440 and 390px in light and dark. `tests/look/grafts.spec.ts` does the same for the screens, dialogs and menus of the Grove, Announcements and Greenhouse grafts, built with `graft build` from a fresh `graft-ui` sync and loaded the way production loads them, so a change to `packages/ui` or `packages/graft-ui` can't restyle a graft unnoticed. New properties are fine. A property that goes missing fails the check unless `tests/look/dropped.ts` lists it, and a listed one that is still there fails too. Before listing one, make sure nothing uses it, including names put together at run time such as `--${hue}-solid`, `--${hue}-3` or `--font-rond-${weight}`. A screenshot missing from the baseline fails and is never saved from the branch. The Chromium version must be the one the baseline was recorded with; with any other the check stops, names both versions and asks for the recorded one or a new recording. It builds the app once with the mock API, so it needs no backend, then runs one worker per core (at most 10), each with its own server and its own mock data. `LOOK_WORKERS` changes how many, `LOOK_PORT` is the first port they use, and `PW_CHROMIUM_PATH` a Chromium that is already installed. `src/lib/theme/drift.test.ts` does the same for the theme generator in `pnpm --filter frontend test`.
+`pnpm --filter frontend test:look` compares the app with the look last accepted, recorded in `tests/look/baseline`, and fails when they differ: every custom property on `:root` for each theme, font and accessibility preference, and screenshots of the key screens and an open repository picker at 1440 and 390px in light and dark. `tests/look/grafts.spec.ts` does the same for the screens, dialogs and menus of the Grove, Announcements and Greenhouse grafts, built with `graft build` from a fresh `graft-ui` sync and loaded the way production loads them, so a change to `packages/ui` or `packages/graft-ui` can't restyle a graft unnoticed. New properties are fine. A property that goes missing fails the check. Before removing one, make sure nothing uses it, including names put together at run time such as `--${hue}-solid`, `--${hue}-3` or `--font-rond-${weight}`. A screenshot missing from the baseline fails. The Chromium version must be the one the baseline was recorded with; with any other the check stops, names both versions and asks for the recorded one or a new recording. It builds the app once with the mock API, so it needs no backend, then runs one worker per core (at most 10), each with its own server and its own mock data. `LOOK_WORKERS` changes how many, `LOOK_PORT` is the first port they use, and `PW_CHROMIUM_PATH` a Chromium that is already installed. `src/lib/theme/drift.test.ts` does the same for the theme generator, and `src/lib/design-audit/shell.test.ts` for the shell's colors, in `pnpm --filter frontend test`.
 
-When main's look changes on purpose, merge main and record it again with `pnpm --filter frontend look:baseline`. It builds the newest main commit the branch contains in a temporary folder, or the commit you name, and refuses commits that are not on `origin/main`, so a branch can't approve its own drift. The old baseline is replaced only after everything is recorded.
+When you change the look on purpose, record it with `pnpm --filter frontend look:accept` and commit the new baseline with the change. It records the working tree and replaces the old baseline only after everything is recorded. Look at the changed images before you commit: they are the review of the change. Never accept a difference you can't explain.
 
 `pnpm --filter frontend check:types` fails only on type errors missing from `type-errors-baseline.json`; refresh the type baseline with `pnpm --filter frontend check:types --update`.

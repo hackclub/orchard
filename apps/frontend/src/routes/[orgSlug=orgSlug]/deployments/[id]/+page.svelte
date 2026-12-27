@@ -3055,10 +3055,10 @@
 			<section class="dep-skeleton-head">
 				<div class="dep-skeleton-row">
 					<Skeleton width="12rem" height="2rem" />
-					<Skeleton width="4.5rem" height="1.5rem" rounded="999px" />
+					<Skeleton width="4.5rem" height="1.5rem" rounded="var(--radius-control-sm)" />
 					<span class="dep-skeleton-fill"></span>
-					<Skeleton width="6rem" height="2.25rem" rounded="999px" />
-					<Skeleton width="6rem" height="2.25rem" rounded="999px" />
+					<Skeleton width="6rem" height="2.25rem" rounded="var(--radius-control)" />
+					<Skeleton width="6rem" height="2.25rem" rounded="var(--radius-control)" />
 				</div>
 				<div class="dep-skeleton-row">
 					<Skeleton width="16rem" height="0.875rem" />
@@ -3067,7 +3067,7 @@
 			</section>
 			<div class="dep-skeleton-tabs">
 				{#each Array(7) as _, i (i)}
-					<Skeleton width="6.5rem" height="2.25rem" rounded="999px" />
+					<Skeleton width="6.5rem" height="2.25rem" rounded="var(--radius-control)" />
 				{/each}
 			</div>
 		</div>

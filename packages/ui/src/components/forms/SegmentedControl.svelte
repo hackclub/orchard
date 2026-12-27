@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { SegmentedControlProps, SegmentedOption } from '../../contracts';
-  import { ui } from '../../config.svelte';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import { stretchIndicator } from '../../indicator.svelte';
@@ -48,7 +47,7 @@
   }
 
   function keydown(e: KeyboardEvent, current: string) {
-    if (!ui.refined || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const at = reachable.findIndex((opt) => opt.value === current);
     const last = reachable.length - 1;
     const to = {
@@ -70,7 +69,7 @@
     bind:this={buttons[opt.value]}
     type="button"
     role="radio"
-    tabindex={!ui.refined || opt.value === stop ? 0 : -1}
+    tabindex={opt.value === stop ? 0 : -1}
     aria-checked={value === opt.value}
     aria-label={iconOnly ? opt.label : opt.hint}
     aria-describedby={opt.tip ? tipId : undefined}
@@ -196,8 +195,7 @@
   .opt:active:not(:disabled):not([aria-disabled='true']) {
     transform: scale(0.96);
   }
-  :global(html.motion-reduce:where(.ui-refined))
-    .opt:active:not(:disabled):not([aria-disabled='true']) {
+  :global(html.motion-reduce) .opt:active:not(:disabled):not([aria-disabled='true']) {
     transform: none;
   }
   .opt:disabled,
@@ -231,7 +229,7 @@
   }
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline-offset: 0;
   }
   .opt {
     padding: 0;
@@ -249,8 +247,5 @@
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;
-  }
-  :global(:where(html.ui-refined)) .opt:focus-visible {
-    outline-offset: 0;
   }
 </style>

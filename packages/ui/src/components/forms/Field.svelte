@@ -114,8 +114,8 @@
   .msg--error {
     color: var(--status-error);
   }
-  :global(:where(html.ui-refined)) .label,
-  :global(:where(html.ui-refined)) .msg {
+  .label,
+  .msg {
     overflow-wrap: anywhere;
   }
 </style>

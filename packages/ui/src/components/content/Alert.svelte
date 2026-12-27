@@ -1,6 +1,5 @@
 <script lang="ts">
   import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-svelte';
-  import { ui } from '../../config.svelte';
   import type { AlertProps } from '../../contracts';
 
   let {
@@ -33,16 +32,12 @@
 
 {#if dismissed !== identity}
   <div class="notice notice--{tone} {className}" role={tone === 'error' ? 'alert' : 'status'}>
-    {#if ui.refined}
-      <div class="main">
-        {@render message()}
-        {#if dismissible && !actions}{@render close()}{/if}
-      </div>
-    {:else}
+    <div class="main">
       {@render message()}
-    {/if}
+      {#if dismissible && !actions}{@render close()}{/if}
+    </div>
     {#if actions}<div class="actions">{@render actions()}</div>{/if}
-    {#if dismissible && (actions || !ui.refined)}{@render close()}{/if}
+    {#if dismissible && actions}{@render close()}{/if}
   </div>
 {/if}
 

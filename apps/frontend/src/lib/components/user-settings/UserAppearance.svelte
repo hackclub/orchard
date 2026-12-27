@@ -20,16 +20,12 @@
 		Menu,
 		MenuItem,
 		Textarea,
-		ToggleRow
-	} from '@orchardlabs/ui';
-	import {
-		Disclosure,
+		ToggleRow,
 		List,
 		ListRow,
-		ModalIntro,
-		SettingRow,
-		SettingsList
-	} from '$lib/components/ui';
+		Disclosure
+	} from '@orchardlabs/ui';
+	import { ModalIntro, SettingRow, SettingsList } from '$lib/components/ui';
 	import SwatchPicker from '$lib/components/ui/SwatchPicker.svelte';
 
 	const activeScheme = themeStore.scheme;

@@ -186,7 +186,7 @@
 
 {#snippet actions()}
 	<div class="dh-actions">
-		{#if setup && canEdit}{@render setup()}{/if}
+		{#if setup && canEdit}<div class="dh-setup">{@render setup()}</div>{/if}
 		{#if !canEdit}
 			{#if canStop && !stopped}
 				<Button variant="secondary" icon={Square} loading={stopping} onclick={onStop}>Stop</Button>
@@ -470,6 +470,9 @@
 		gap: var(--space-2);
 		flex-shrink: 0;
 	}
+	.dh-setup:not(:has(*)) {
+		display: none;
+	}
 	.dh-body {
 		overflow: hidden;
 	}
@@ -482,7 +485,13 @@
 		}
 		.dh-actions {
 			width: 100%;
+			flex-wrap: wrap;
 			justify-content: flex-start;
+		}
+		.dh-setup {
+			order: 1;
+			flex: 1 0 100%;
+			margin-left: -0.75rem;
 		}
 	}
 	.dh-verdict {

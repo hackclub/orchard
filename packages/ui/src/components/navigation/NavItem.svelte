@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../config.svelte';
   import type { NavItemProps } from '../../contracts';
   import { hint, isTruncated } from './hint';
 
@@ -25,7 +24,6 @@
 
   const tip = () => {
     if (tooltip) return tooltip;
-    if (!ui.refined) return null;
     if (collapsed) return count === undefined ? label : `${label}, ${count}`;
     return text && isTruncated(text) ? label : null;
   };
@@ -89,6 +87,7 @@
     background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
   }
   .item:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: -2px;
   }
   .item:active {
@@ -125,7 +124,7 @@
       color var(--dur-fast) ease;
   }
   .tile--danger {
-    color: var(--red-9);
+    color: var(--status-error);
   }
   .item--active .tile {
     color: var(--nav-active-icon);
@@ -183,17 +182,10 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  :global(:where(html.ui-refined)) .item:not(.item--liquid, .item--active):hover {
+  .item:not(.item--liquid, .item--active):hover {
     background: color-mix(in oklab, var(--neutral-10) 4%, transparent);
   }
-  :global(:where(html.ui-refined)) .item:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: -2px;
-  }
-  :global(:where(html.ui-refined)) .item--danger:not(.item--active) {
-    color: var(--status-error);
-  }
-  :global(:where(html.ui-refined)) .tile--danger {
+  .item--danger:not(.item--active) {
     color: var(--status-error);
   }
 </style>

@@ -9,17 +9,11 @@
 		Field,
 		Input,
 		Skeleton,
-		ToggleRow
-	} from '@orchardlabs/ui';
-	import {
-		FieldGrid,
+		ToggleRow,
 		List,
-		ListRow,
-		RowList,
-		SettingsList,
-		Stack,
-		ToneTile
-	} from '$lib/components/ui';
+		ListRow
+	} from '@orchardlabs/ui';
+	import { FieldGrid, RowList, SettingsList, Stack, ToneTile } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 

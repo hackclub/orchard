@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../config.svelte';
   import type { ToastPosition } from '../../contracts';
   import { tabbables } from './focus';
   import ToastItem from './ToastItem.svelte';
@@ -54,7 +53,6 @@
   });
 
   function onfocusin(e: FocusEvent, pos: ToastPosition) {
-    if (!ui.refined) return;
     focused = pos;
     const from = e.relatedTarget as HTMLElement | null;
     if (!from || !region?.contains(from)) origin = from;
@@ -74,7 +72,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (!ui.refined || e.defaultPrevented || e.isComposing) return;
+    if (e.defaultPrevented || e.isComposing) return;
     if (e.key === 'Escape') goBack(e);
     if (e.key !== 'Tab' || !jumped || !region) return;
     const stops = tabbables(region);
@@ -88,7 +86,6 @@
   }
 
   function release() {
-    if (!ui.refined) return;
     const active = document.activeElement as HTMLElement | null;
     const next = active?.matches(':focus-visible') ? newest(' button') : undefined;
     const target = next ?? (origin?.isConnected ? origin : null);
@@ -97,8 +94,7 @@
   }
 
   function onwindowkeydown(e: KeyboardEvent) {
-    if (!ui.refined || !shortcut || e.defaultPrevented || e.repeat || !matchesShortcut(e, shortcut))
-      return;
+    if (!shortcut || e.defaultPrevented || e.repeat || !matchesShortcut(e, shortcut)) return;
     if (typesText(shortcut) && isTextField(e.target)) return;
     const target = newest(' button') ?? newest('');
     if (!target) return;
@@ -116,7 +112,7 @@
   aria-label={label}
   aria-live="polite"
   aria-relevant="additions text"
-  aria-keyshortcuts={(ui.refined && shortcut) || undefined}
+  aria-keyshortcuts={shortcut || undefined}
 >
   {#each POSITIONS as pos (pos)}
     {@const list = groups.get(pos)}

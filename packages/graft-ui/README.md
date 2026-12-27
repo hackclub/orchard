@@ -74,10 +74,10 @@ The sync also runs on `prepare`. To re-export another component, first make sure
 The kit also brings its own styles, in `styles/`. Orchard's page takes its colors and shared classes from `@orchardlabs/ui`, which can change, so the kit holds the values that grafts have today:
 
 - `tokens.css` and `springs.css` have the variables that differ from the library's.
-- `neutrals.css` works out today's grays from the page's colors when the page uses the library's refined look (`html.ui-refined`). Without it, grafts take the page's grays as they are. `scales.css` has the same grays as fixed values, for `tokens.css` in the published package.
+- `neutrals.css` works out today's grays from the page's colors, so a graft follows the theme but keeps the contrast it was designed with. `scales.css` has the same grays as fixed values, for `tokens.css` in the published package.
 - `shared.css` has the rules for `.ui-menu`, `.ui-popover`, `.ui-modal` and `.ui-dropdown`.
 
-Kit 1.1.0 has no styles of its own. Grafts built with it take classes such as `.ui-field`, `.alert-title` and `.section-card-head` from `apps/frontend/src/app.css`, so keep those rules even though Orchard doesn't use them. `test/sync.test.mjs` lists them.
+Kit 1.1.0 has no styles of its own. Grafts built with it take classes such as `.ui-field`, `.alert-title` and `.section-card-head` from `apps/frontend/src/app.css`, so keep those rules even though Orchard doesn't use them. `test/sync.test.mjs` lists them. The `.card` rule only applies inside the `data-graft` element that Orchard mounts a graft in.
 
 The sync marks the outer elements of every component with `data-graft-ui` and limits these styles to them and to Orchard's `.graft-screen`. They never apply to Orchard's own screens. The components add them to the page when a graft loads.
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../config.svelte';
   import type { ProgressProps } from '../../contracts';
 
   let {
@@ -29,7 +28,7 @@
 >
   {#if showHead}
     <div class="head">
-      <span class="label" title={ui.refined ? label : undefined}>{label}</span>
+      <span class="label" title={label}>{label}</span>
       {#if detail}
         <span class="value">{detail}</span>
       {:else if showValue && !indeterminate}

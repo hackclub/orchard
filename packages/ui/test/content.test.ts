@@ -1,7 +1,6 @@
 import { createRawSnippet, type Component } from 'svelte';
 import { render } from 'svelte/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { configureUi } from '../src/config.svelte';
 import { movementAllowed } from '../src/components/content/motion';
 import {
   Alert,
@@ -171,8 +170,6 @@ describe('Avatar', () => {
 });
 
 describe('Progress', () => {
-  afterEach(() => configureUi({}));
-
   it('reports how far along it is', () => {
     const out = html(Progress, { label: 'Memory', value: 512, max: 1024 });
     expect(out).toContain('role="progressbar"');
@@ -198,8 +195,7 @@ describe('Progress', () => {
     expect(html(Progress, { value: NaN, max: 0, showValue: true })).not.toContain('NaN');
   });
 
-  it('keeps a long label readable on hover when refined', () => {
-    configureUi({ refined: true });
+  it('keeps a long label readable on hover', () => {
     expect(html(Progress, { label: 'Uploading storefront' })).toContain(
       'title="Uploading storefront"'
     );

@@ -268,7 +268,7 @@
 	}
 </script>
 
-<div class="prov orchard-palette">
+<div class="prov">
 	<div class="prov-header">
 		<div class="prov-title-row">
 			<div class="prov-icon" data-status={overallStatus}>
@@ -541,26 +541,30 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 1rem 1.125rem;
-		border-radius: var(--radius-md);
-		background-color: var(--control-bg);
-		border: 1px solid var(--border-default);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--text-muted);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 	.prov-error {
 		color: var(--error-text-color);
-		border-color: color-mix(in srgb, var(--error-text-color) 40%, transparent);
+		box-shadow:
+			0 0 0 1px color-mix(in srgb, var(--error-text-color) 40%, transparent),
+			0 1px 2px rgb(0 0 0 / 0.04);
 	}
 
 	.prov-steps {
 		display: flex;
 		flex-direction: column;
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-md);
-		background-color: var(--control-bg);
 		overflow: hidden;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.prov-step {
@@ -637,13 +641,16 @@
 	}
 
 	.prov-panel {
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-md);
-		background-color: var(--control-bg);
 		overflow: hidden;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 	.prov-panel-warning {
-		border-color: color-mix(in srgb, var(--away-indicator) 40%, var(--border-default));
+		box-shadow:
+			0 0 0 1px color-mix(in srgb, var(--away-indicator) 40%, var(--border-default)),
+			0 1px 2px rgb(0 0 0 / 0.04);
 	}
 
 	.prov-panel-header {

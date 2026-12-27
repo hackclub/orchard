@@ -29,8 +29,8 @@
   --accent: var(--accent-7);
   --accent-hover: var(--accent-8);
   --accent-subtle: var(--accent-2);
-  --focus-ring: color-mix(in oklab, var(--accent-7) 24%, transparent);
-  --focus-ring-color: var(--accent-7);
+  --focus-ring: color-mix(in oklab, var(--accent-9) 80%, transparent);
+  --focus-ring-color: var(--accent-9);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
@@ -86,6 +86,10 @@
   --shadow-overlay:
     0 0 0 1px var(--material-glass-edge), 0 12px 24px rgb(0 0 0 / 0.1),
     0 32px 64px rgb(0 0 0 / 0.14);
+
+  --control-sm: 1.75rem;
+  --control-md: 2rem;
+  --control-lg: 2.5rem;
 
   --radius-mark-sm: 0.3125rem;
   --radius-mark: 0.375rem;
@@ -240,7 +244,7 @@
   --text-micro: 0.6875rem;
 
   --lh-hero: 4.25rem;
-  --lh-display: 2.375rem;
+  --lh-display: 2.5rem;
   --lh-title-1: 1.875rem;
   --lh-title-2: 1.625rem;
   --lh-title-3: 1.375rem;
@@ -249,7 +253,7 @@
   --lh-callout: 1.125rem;
   --lh-footnote: 1.125rem;
   --lh-caption: 1rem;
-  --lh-micro: 0.875rem;
+  --lh-micro: 1rem;
 
   --track-title: -0.012em;
   --track-headline: -0.012em;
@@ -296,19 +300,13 @@
 html.contrast-high {
   --border-default: var(--neutral-6);
   --text-muted: color-mix(in oklab, var(--neutral-9) 70%, var(--neutral-10));
-  --text-faint: var(--neutral-9);
-  --surface-border: #9a7c7e !important;
-  --dropdown-border: #9a7c7e !important;
-  --surface-muted: #645254 !important;
-  --border-strong: var(--neutral-7);
+  --text-faint: color-mix(in oklab, var(--neutral-8) 70%, var(--neutral-10));
+  --border-strong: var(--neutral-8);
 }
 
 html.dark.contrast-high {
   --border-default: var(--neutral-6);
-  --border-strong: var(--neutral-7);
-  --surface-border: #80696b !important;
-  --dropdown-border: #80696b !important;
-  --surface-muted: #efdddf !important;
+  --border-strong: var(--neutral-8);
 }
 
 html.contrast-high .btn {
@@ -448,6 +446,17 @@ html.motion-reduce *::after {
 
 html.motion-reduce {
   --skullet-animation: none;
+  --dur-fast: 0.01ms;
+  --dur-base: 0.01ms;
+  --font-wave-stride: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:where(:not(.motion-full)) {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --font-wave-stride: 0ms;
+  }
 }
 
 html.motion-off *,

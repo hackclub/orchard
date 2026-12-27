@@ -13,7 +13,7 @@
 	} from '$lib/stores';
 	import type { User } from '$lib/stores';
 	import { Loader2, Building2, UserPlus, AlertCircle, LogOut } from 'lucide-svelte';
-	import { Alert, Badge, Button, Field, Input } from '@orchardlabs/ui';
+	import { Alert, Badge, Button, Card, Field, Input } from '@orchardlabs/ui';
 	import { rememberReturnTo } from '$lib/utils/url-secrets';
 	import { passkeyErrorMessage, passkeysSupported, registerPasskey } from '$lib/utils/passkey';
 	import { setOwnPassword } from '$lib/utils/set-password';
@@ -264,41 +264,45 @@
 				<p class="mt-4" style="color: var(--surface-muted);">Loading invitation…</p>
 			</div>
 		{:else if error}
-			<div class="card p-8 text-center">
-				<div
-					class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
-					style="background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);"
-				>
-					<AlertCircle class="h-6 w-6" style="color: var(--error-text-color);" />
-				</div>
-				<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
-					Invalid invitation
-				</h1>
-				<p class="mb-6" style="color: var(--surface-muted);">{error}</p>
-				<Button variant="primary" href="/">Back to dashboard</Button>
-			</div>
+			<Card padding="lg"
+				><div class="text-center">
+					<div
+						class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
+						style="background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);"
+					>
+						<AlertCircle class="h-6 w-6" style="color: var(--error-text-color);" />
+					</div>
+					<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
+						Invalid invitation
+					</h1>
+					<p class="mb-6" style="color: var(--surface-muted);">{error}</p>
+					<Button variant="primary" href="/">Back to dashboard</Button>
+				</div></Card
+			>
 		{:else if showLogoutWarning}
-			<div class="card p-8 text-center">
-				<div
-					class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
-					style="background-color: var(--warning-bg);"
-				>
-					<LogOut class="h-6 w-6" style="color: var(--warning-text);" />
-				</div>
-				<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
-					No organization access
-				</h1>
-				<p class="mb-6" style="color: var(--surface-muted);">
-					You need an organization to use Orchard. You declined this invitation, so Orchard will
-					sign you out.
-				</p>
-				<Button variant="primary" class="w-full" onclick={handleLogout}>
-					<LogOut class="h-4 w-4" />
-					Sign out
-				</Button>
-			</div>
+			<Card padding="lg"
+				><div class="text-center">
+					<div
+						class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
+						style="background-color: var(--warning-bg);"
+					>
+						<LogOut class="h-6 w-6" style="color: var(--warning-text);" />
+					</div>
+					<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
+						No organization access
+					</h1>
+					<p class="mb-6" style="color: var(--surface-muted);">
+						You need an organization to use Orchard. You declined this invitation, so Orchard will
+						sign you out.
+					</p>
+					<Button variant="primary" class="w-full" onclick={handleLogout}>
+						<LogOut class="h-4 w-4" />
+						Sign out
+					</Button>
+				</div></Card
+			>
 		{:else if invitation}
-			<div class="card overflow-hidden">
+			<Card padding="none">
 				<div class="border-b p-6 text-center" style="border-color: var(--surface-border);">
 					<div
 						class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"
@@ -323,8 +327,7 @@
 
 				<div class="space-y-4 p-6">
 					<div
-						class="flex items-center justify-between gap-4 rounded-xl p-4"
-						style="background-color: var(--control-bg);"
+						class="flex items-center justify-between gap-4 rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
 					>
 						<div class="min-w-0">
 							<p
@@ -414,10 +417,7 @@
 							This instance doesn't allow new accounts. Ask an admin to change the signup mode.
 						</Alert>
 					{:else if !$isSignedIn}
-						<div
-							class="rounded-xl border-2 border-dashed p-4 text-center"
-							style="border-color: var(--surface-border);"
-						>
+						<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
 							<UserPlus class="mx-auto h-8 w-8 text-primary-600" />
 							<p class="mt-2 text-sm wrap-anywhere" style="color: var(--surface-muted);">
 								{#if invitation.email}
@@ -431,19 +431,11 @@
 							Sign in to accept
 						</Button>
 					{:else if emailMismatch}
-						<!-- Email mismatch -->
-						<div
-							class="rounded-xl border p-4"
-							style="border-color: var(--warning-border); background-color: var(--warning-bg);"
-						>
-							<p class="text-sm wrap-anywhere" style="color: var(--warning-text);">
-								This invitation was sent to <strong>{invitation.email}</strong>, but you're signed
-								in as <strong>{$user?.email}</strong>.
-							</p>
-							<p class="mt-2 text-sm" style="color: var(--warning-text);">
-								Sign in with the correct email to accept this invitation.
-							</p>
-						</div>
+						<Alert tone="warning">
+							This invitation was sent to <strong>{invitation.email}</strong>, but you're signed in
+							as
+							<strong>{$user?.email}</strong>. Sign in with the correct email to accept it.
+						</Alert>
 						<Button variant="secondary" class="w-full" onclick={() => user.signOut()}>
 							Sign out and use a different account
 						</Button>
@@ -471,7 +463,7 @@
 						</div>
 					{/if}
 				</div>
-			</div>
+			</Card>
 		{/if}
 	</div>
 </div>

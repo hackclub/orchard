@@ -14,9 +14,12 @@
 		Input,
 		SegmentedControl,
 		Skeleton,
-		ToggleRow
+		ToggleRow,
+		List,
+		ListRow,
+		SectionTitle
 	} from '@orchardlabs/ui';
-	import { FieldGrid, List, ListRow, RowList, SectionTitle, Stack, Swap } from '$lib/components/ui';
+	import { FieldGrid, RowList, Stack, Swap } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import UserspaceSchedulingToggle from './UserspaceSchedulingToggle.svelte';
 	import { clusterName, type ClusterView } from './clusters';

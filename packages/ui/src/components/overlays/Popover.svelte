@@ -1,7 +1,6 @@
 <script lang="ts">
   import './overlays.css';
   import { Popover } from 'melt/builders';
-  import { ui } from '../../config.svelte';
   import type { PopoverProps } from '../../contracts';
   import { floatMotion } from './motion.svelte';
   import { PlacementLock, originOf } from './placement.svelte';
@@ -34,7 +33,7 @@
 
   function onkeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     if (typeof rest.onkeydown === 'function') rest.onkeydown(e);
-    if (ui.refined && body && body.scrollHeight > body.clientHeight + 1) scrollKeys(e, body);
+    if (body && body.scrollHeight > body.clientHeight + 1) scrollKeys(e, body);
   }
 
   const close = () => {
@@ -66,7 +65,7 @@
   <div
     bind:this={body}
     class="ui-float-body ui-scroll-body"
-    {@attach ui.refined && !rest.role ? scrollStop : undefined}
+    {@attach !rest.role ? scrollStop : undefined}
   >
     {@render children({ close })}
   </div>

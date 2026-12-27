@@ -22,7 +22,12 @@
 		StatusBadge,
 		statusMeta,
 		Table,
-		type TableColumn
+		type TableColumn,
+		List,
+		ListRow,
+		SectionTitle,
+		CapacityList,
+		capacityTone
 	} from '@orchardlabs/ui';
 	import {
 		Avatar,
@@ -30,14 +35,10 @@
 		FieldGrid,
 		FormActions,
 		ItemLabel,
-		List,
-		ListRow,
 		RowList,
-		SectionTitle,
 		Stack,
 		Swap
 	} from '$lib/components/ui';
-	import CapacityList, { capacityTone } from '$lib/components/ui/CapacityList.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NodePoolsPanel from '$lib/components/admin/NodePoolsPanel.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';

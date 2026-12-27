@@ -1,8 +1,14 @@
 <script lang="ts">
-	import { Button, Skeleton, StatusDot, statusMeta } from '@orchardlabs/ui';
-	import { List, ListRow } from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
-	import SeverityMeter from '$lib/components/ui/SeverityMeter.svelte';
+	import {
+		Button,
+		Skeleton,
+		StatusDot,
+		statusMeta,
+		Widget,
+		List,
+		ListRow,
+		SeverityMeter
+	} from '@orchardlabs/ui';
 	import { imageTag } from '../deployment-helpers';
 	import type { PostureFinding, PostureKind } from './security-api';
 

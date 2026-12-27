@@ -15,10 +15,12 @@
 		Field,
 		Input,
 		SegmentedControl,
-		Skeleton
+		Skeleton,
+		List,
+		ListRow,
+		CodeBlock
 	} from '@orchardlabs/ui';
-	import { List, ListRow, ModalIntro, SecretString, Swap, ToneTile } from '$lib/components/ui';
-	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
+	import { ModalIntro, SecretString, Swap, ToneTile } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 
 	interface ApiToken {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { LogOut, Monitor, Smartphone } from 'lucide-svelte';
-	import { Alert, Badge, Button, Card } from '@orchardlabs/ui';
-	import { List, ListRow, ToneTile } from '$lib/components/ui';
+	import { Alert, Badge, Button, Card, List, ListRow } from '@orchardlabs/ui';
+	import { ToneTile } from '$lib/components/ui';
 	import DataPane from '$lib/components/ui/DataPane.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 

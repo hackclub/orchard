@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Alert, Button, Dialog } from '@orchardlabs/ui';
-	import { CodeBlock, EdgeProviderMark, ModalIntro, Stack } from '$lib/components/ui';
+	import { Alert, Button, Dialog, CodeBlock } from '@orchardlabs/ui';
+	import { EdgeProviderMark, ModalIntro, Stack } from '$lib/components/ui';
 	import type { EdgeDomain } from './edge-api';
 
 	let {

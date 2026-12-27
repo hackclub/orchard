@@ -448,7 +448,8 @@
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.25rem 0.25rem 0.25rem 0.875rem;
-		border-radius: 999px;
+		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow:
 			inset 0 0 0 0.5px var(--border-strong),
@@ -473,5 +474,21 @@
 		padding: 3rem 1rem;
 		color: var(--console-faint);
 		font-size: var(--text-callout);
+	}
+	@media (max-width: 640px) {
+		.bar {
+			flex-wrap: wrap;
+		}
+		.tools {
+			flex: 1 0 100%;
+		}
+		.tools {
+			min-width: 0;
+		}
+		.tools > :global(:first-child) {
+			flex: 0 1 auto;
+			min-width: 0;
+			margin-right: auto;
+		}
 	}
 </style>

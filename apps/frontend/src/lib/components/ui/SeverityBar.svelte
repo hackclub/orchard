@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SeverityMeter from './SeverityMeter.svelte';
+	import { SeverityMeter } from '@orchardlabs/ui';
 	import { severityMeta, type Severity } from './severity';
 
 	let {

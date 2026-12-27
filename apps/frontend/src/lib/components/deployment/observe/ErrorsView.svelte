@@ -19,10 +19,12 @@
 		MenuLabel,
 		MenuSeparator,
 		Skeleton,
-		Table
+		Table,
+		List,
+		ListRow,
+		CodeBlock
 	} from '@orchardlabs/ui';
-	import { Avatar, List, ListRow } from '$lib/components/ui';
-	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
+	import { Avatar } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import type { Mood } from '$lib/avatar';

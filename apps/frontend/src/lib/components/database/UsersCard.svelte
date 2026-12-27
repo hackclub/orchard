@@ -12,9 +12,11 @@
 		Field,
 		Input,
 		SegmentedControl,
-		Skeleton
+		Skeleton,
+		List,
+		ListRow
 	} from '@orchardlabs/ui';
-	import { List, ListRow, SecretString } from '$lib/components/ui';
+	import { SecretString } from '$lib/components/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail } from './types';
 

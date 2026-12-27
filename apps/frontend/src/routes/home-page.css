@@ -65,20 +65,11 @@
 	display: flex;
 	align-items: center;
 	gap: 0.875rem;
-	padding: 1rem 1.125rem;
-	border-radius: var(--radius-lg);
-	background: var(--bg-raised);
-	border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
-	box-shadow: var(--elev-1);
-	transition:
-		border-color var(--dur-fast),
-		box-shadow var(--dur-fast);
-}
-.hp-stat:hover {
-	border-color: var(--border-default);
-	box-shadow:
-		0 1px 3px rgb(0 0 0 / 0.04),
-		0 4px 12px rgb(0 0 0 / 0.03);
+	padding: 1rem;
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
+	background: var(--bg-surface);
+	box-shadow: var(--shadow-raised);
 }
 .hp-stat-icon {
 	display: flex;
@@ -227,9 +218,9 @@
 	text-align: center;
 }
 .hp-empty--dashed {
-	border: 2px dashed color-mix(in srgb, var(--border-default) 80%, transparent);
-	border-radius: var(--radius-lg);
-	background: color-mix(in srgb, var(--control-bg) 30%, transparent);
+	border: 1px dashed var(--border-strong);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
 }
 .hp-empty-icon {
 	width: 3rem;
@@ -268,26 +259,19 @@
 	display: flex;
 	flex-direction: column;
 	gap: 0.875rem;
-	padding: 1.25rem;
-	border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
-	border-radius: var(--radius-lg);
-	background: var(--bg-raised);
+	padding: 1rem;
 	text-decoration: none;
 	color: var(--text-default);
 	cursor: pointer;
-	box-shadow: var(--elev-1);
-	transition:
-		border-color var(--dur-fast),
-		box-shadow var(--dur-fast),
-		transform var(--dur-fast);
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
+	corner-shape: var(--corner);
+	background: var(--bg-surface);
+	box-shadow: var(--shadow-raised);
+	transition: box-shadow var(--dur-fast);
 }
 .hp-card:hover {
-	border-color: color-mix(in srgb, var(--color-primary-500) 40%, var(--border-default));
-	box-shadow:
-		0 2px 4px rgb(0 0 0 / 0.04),
-		0 8px 20px rgb(0 0 0 / 0.05);
 	color: var(--text-default);
-	transform: translateY(-1px);
+	box-shadow: var(--shadow-floating);
 }
 .hp-card:hover .hp-card-arrow {
 	opacity: 1;

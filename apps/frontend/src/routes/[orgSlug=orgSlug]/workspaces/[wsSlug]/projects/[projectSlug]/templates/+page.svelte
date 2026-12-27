@@ -181,7 +181,8 @@
 				{#each Array(4) as _, i (i)}
 					<div
 						class="skeleton"
-						style="height: 1.75rem; width: 4rem; border-radius: var(--radius-pill);"
+						style="height: 1.75rem; width: 4rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);"
 					></div>
 				{/each}
 			</div>
@@ -475,11 +476,7 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		text-transform: uppercase;
-		font-feature-settings: var(--font-features-caps);
-		--rond: var(--rond-caps);
-		letter-spacing: 0.05em;
-		color: var(--surface-muted);
+		color: var(--text-default);
 		margin: 0;
 	}
 
@@ -588,24 +585,19 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.875rem;
-		padding: 1.25rem;
-		border: 1px solid var(--surface-border);
-		border-radius: var(--radius-lg);
-		background-color: var(--surface-bg);
+		padding: 1rem;
 		text-decoration: none;
 		color: var(--center-channel-color);
-		transition:
-			border-color var(--dur-fast),
-			box-shadow var(--dur-fast);
 		cursor: pointer;
-		box-shadow:
-			0 1px 3px rgb(0 0 0 / 0.03),
-			0 1px 2px rgb(0 0 0 / 0.02);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
+		transition: box-shadow var(--dur-fast);
 	}
 
 	.tpl-card:hover {
-		border-color: var(--sidebar-text-active-border);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-text-active-border) 25%, transparent);
+		box-shadow: var(--shadow-floating);
 	}
 
 	.tpl-card-top {
@@ -752,7 +744,8 @@
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		border: 1px dashed var(--surface-border);
-		border-radius: var(--radius-lg);
+		border: 1px dashed var(--border-strong);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 </style>

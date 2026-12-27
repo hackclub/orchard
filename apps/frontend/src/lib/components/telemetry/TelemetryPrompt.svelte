@@ -135,13 +135,14 @@
 
 	.tp-never {
 		margin-top: 1rem;
-		padding: 0.75rem 0.875rem;
-		border-radius: var(--radius-md);
-		border: 1px solid var(--border-default);
-		background: var(--bg-sunken);
 		font-size: var(--text-caption);
 		line-height: 1.5;
 		color: var(--text-muted);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.tp-peek {
@@ -162,11 +163,12 @@
 	.tp :global(.tp-payload) {
 		max-height: 10rem;
 		margin-top: 0.625rem;
-		padding: 0.75rem 0.875rem;
-		border-radius: var(--radius-md);
-		border: 1px solid var(--border-default);
-		background: var(--bg-sunken);
 		color: var(--text-default);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.tp-admin {
