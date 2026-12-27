@@ -76,3 +76,96 @@
   --color-info: var(--status-info);
   --color-info-soft: var(--status-info-bg);
 }
+
+@utility rounded-control-sm {
+  &:not(._) {
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-control {
+  &:not(._) {
+    border-radius: calc(var(--radius-control) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-control-lg {
+  &:not(._) {
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-card {
+  &:not(._) {
+    border-radius: calc(var(--radius-card) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-panel {
+  &:not(._) {
+    border-radius: calc(var(--radius-panel) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-widget {
+  &:not(._) {
+    border-radius: calc(var(--radius-widget) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-sheet {
+  &:not(._) {
+    border-radius: calc(var(--radius-sheet) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-floor {
+  &:not(._) {
+    border-radius: calc(var(--radius-floor) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@layer base {
+  html {
+    --rond: var(--rond-body);
+  }
+  body {
+    font-weight: var(--weight-regular);
+    font-feature-settings: var(--font-features-body);
+  }
+  :where(*),
+  html,
+  code,
+  kbd,
+  samp,
+  pre,
+  button,
+  input,
+  select,
+  optgroup,
+  textarea {
+    font-variation-settings: 'ROND' var(--rond);
+  }
+  :where(h1, h2, h3, h4) {
+    --rond: var(--rond-heading);
+  }
+  :where(button, [role='button'], [role='tab'], [role='menuitem'], [role='option'], kbd) {
+    --rond: var(--rond-control);
+  }
+  :where(
+    [aria-selected='true'],
+    [aria-current='page'],
+    [aria-checked='true'],
+    [aria-pressed='true']
+  ) {
+    --rond: var(--rond-selected);
+  }
+}

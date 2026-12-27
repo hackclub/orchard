@@ -121,6 +121,11 @@
       grid-template-columns: repeat(var(--cols-narrow), minmax(0, 1fr));
     }
   }
+  @media (max-width: 30rem) {
+    .choices--cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .native {
     position: absolute;
     width: 1px;
@@ -172,7 +177,7 @@
     width: calc(var(--space-1) * 1.5);
     height: calc(var(--space-1) * 1.5);
     border-radius: 50%;
-    background: var(--text-on-accent);
+    background: var(--on-solid);
     opacity: 0;
     transform: scale(0.2);
     transition:
@@ -188,7 +193,7 @@
     transform: scale(0.9);
   }
   .opt--on .dot {
-    background: var(--accent);
+    background: var(--accent-solid);
     box-shadow:
       inset 0 0 0 0.5px color-mix(in oklab, var(--accent-10) 30%, transparent),
       inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
@@ -307,7 +312,7 @@
     width: calc(var(--space-1) * 7);
     height: calc(var(--space-1) * 7);
     margin-bottom: var(--space-1);
-    border-radius: calc(var(--radius-md) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     overflow: hidden;
     background: var(--fill-quiet);

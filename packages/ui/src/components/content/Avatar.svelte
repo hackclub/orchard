@@ -60,7 +60,6 @@
     onerror={() => (failed = src)}
     {@attach settle(src)}
   />
-{:else if src && !ui.refined}{''}
 {:else if fallback}
   {@render fallback()}
 {:else}
@@ -130,7 +129,9 @@
     vertical-align: middle;
   }
   @layer base {
-    :global(:where(html.ui-refined)) :where(.photo) {
+    :where(.photo) {
+      width: 2rem;
+      height: 2rem;
       aspect-ratio: 1;
     }
     :global(:where(.ui-avatar--initials)) {

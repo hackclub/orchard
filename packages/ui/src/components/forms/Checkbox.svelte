@@ -71,12 +71,15 @@
   .choice {
     display: inline-grid;
     grid-template-columns: var(--space-4) minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
     column-gap: var(--space-2);
     row-gap: calc(var(--space-1) * 1.25);
     min-width: 0;
     cursor: pointer;
     user-select: none;
+  }
+  .choice > .label {
+    margin-block: calc((var(--space-4) - 1cap) / 2);
   }
   .choice--bare {
     display: inline-flex;
@@ -103,7 +106,7 @@
     width: var(--space-4);
     height: var(--space-4);
     margin: 0;
-    border-radius: calc(0.3125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
     box-shadow:
@@ -122,7 +125,7 @@
   }
   .native:checked,
   .native:indeterminate {
-    background: var(--accent);
+    background: var(--accent-solid);
     box-shadow:
       inset 0 0 0 0.5px color-mix(in oklab, var(--accent-10) 30%, transparent),
       inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
@@ -130,7 +133,7 @@
   }
   .choice:hover:not(.choice--disabled) .native:checked,
   .choice:hover:not(.choice--disabled) .native:indeterminate {
-    background: var(--accent-hover);
+    background: var(--accent-solid-hover);
   }
   :global(:where(html.ui-refined))
     .choice

@@ -132,7 +132,7 @@
         {:else}
           {#if icons && item.icon}
             {@const Icon = item.icon}
-            <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+            <Icon size={16} strokeWidth={2} aria-hidden="true" />
           {/if}
           <span>{item.label}</span>
           {#if item.count !== undefined}<span class="count">{item.count}</span>{/if}
@@ -156,23 +156,9 @@
   }
   .tabs--pill {
     display: inline-flex;
-    border-radius: var(--radius-pill);
-    background: var(--material-glass-bg);
-    backdrop-filter: var(--material-glass-filter);
-    box-shadow: var(--shadow-glass);
-  }
-  .tabs--pill::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    padding: 1.25px;
-    border-radius: inherit;
-    background: var(--rim-glass);
-    mask:
-      linear-gradient(black 0 0) content-box exclude,
-      linear-gradient(black 0 0);
-    pointer-events: none;
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-active);
   }
   .tabs--toolbar {
     display: inline-flex;
@@ -194,7 +180,7 @@
   }
   .track--pill {
     gap: 0.125rem;
-    padding: 0.25rem;
+    padding: 0.125rem;
     border-radius: inherit;
   }
   .track--toolbar {
@@ -299,9 +285,10 @@
     outline-offset: -2px;
   }
   .tab--pill {
-    height: 2rem;
-    padding: 0 0.875rem;
-    border-radius: var(--radius-pill);
+    height: 1.75rem;
+    padding: 0 0.75rem;
+    border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   .tab--toolbar {
     height: 1.75rem;
@@ -342,7 +329,8 @@
     pointer-events: none;
   }
   .ink--pill {
-    border-radius: var(--radius-pill);
+    border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   .ink--toolbar {
     border-radius: calc((var(--radius-control) - 0.1875rem) * var(--corner-scale));
@@ -379,7 +367,8 @@
     min-width: 1.25rem;
     height: 1.25rem;
     padding: 0 0.375rem;
-    border-radius: var(--radius-pill);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--fill-medium);
     color: var(--text-muted);
     font-size: var(--text-caption);

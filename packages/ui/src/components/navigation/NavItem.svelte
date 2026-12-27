@@ -49,7 +49,7 @@
     <span class="lead">{@render leading()}</span>
   {:else if icon}
     {@const Icon = icon}
-    <span class="tile tile--{tone}"><Icon size={17} strokeWidth={1.75} aria-hidden="true" /></span>
+    <span class="tile tile--{tone}"><Icon size={16} strokeWidth={2} aria-hidden="true" /></span>
   {/if}
   <span class="label" data-allow-clip bind:this={text}>{label}</span>
   {#if count !== undefined}<span class="count count--{countTone ?? tone}">{count}</span>{/if}
@@ -184,7 +184,7 @@
     clip-path: inset(50%);
   }
   :global(:where(html.ui-refined)) .item:not(.item--liquid, .item--active):hover {
-    background: var(--float-hover);
+    background: color-mix(in oklab, var(--neutral-10) 4%, transparent);
   }
   :global(:where(html.ui-refined)) .item:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

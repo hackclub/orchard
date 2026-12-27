@@ -21,7 +21,8 @@
   .mark--badge {
     height: 1.375rem;
     padding: 0 0.5rem;
-    border-radius: var(--radius-pill);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--bg-active);
     color: var(--text-muted);
     font-size: var(--text-caption);

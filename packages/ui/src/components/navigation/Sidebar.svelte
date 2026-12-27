@@ -160,8 +160,6 @@
           {@attach indicator(() => current, { axis: 'y', stretch: 0.2 })}
         ></span>
       {/if}
-      <span class="marker" aria-hidden="true" {@attach indicator(() => current, { axis: 'y' })}
-      ></span>
       {#each sections as section, s (s)}
         {@const keys = uniqueKeys(section.items.map((item) => item.href))}
         {#if section.label}<p class="heading" id="{id}-{s}"><span>{section.label}</span></p>{/if}
@@ -249,17 +247,16 @@
       onclick={toggle}
       {@attach hint(() => foldLabel, 'right')}
     >
-      <Glyph name="panel" size={16} strokeWidth={1.75} />
+      <Glyph name="panel" size={16} strokeWidth={2} />
     </button>
   </div>
 </nav>
 
 <style>
   .bar {
-    --gutter: 0.75rem;
-    --stem: 0.375rem;
+    --gutter: 0.5rem;
     --row: var(--nav-row-h, 2.25rem);
-    --nav-radius: calc(var(--radius-control) * var(--corner-scale));
+    --nav-radius: calc((var(--radius-panel) - var(--gutter)) * var(--corner-scale));
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -268,9 +265,13 @@
     max-width: 100%;
     height: 100%;
     min-height: 0;
-    padding: 0.75rem var(--gutter);
-    background: var(--bg-sunken);
-    box-shadow: inset -1px 0 var(--border-default);
+    padding: var(--gutter);
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--material-chrome-bg);
+    box-shadow:
+      inset 0 0 0 0.5px var(--material-chrome-edge),
+      0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent);
     color: var(--text-default);
     font-variation-settings: 'ROND' var(--rond);
     overflow: hidden;
@@ -302,7 +303,7 @@
     text-align: start;
   }
   .head {
-    gap: 0.625rem;
+    gap: 0.375rem;
     height: 2.75rem;
     padding: 0 0.5rem 0 0.125rem;
   }
@@ -310,8 +311,7 @@
     gap: 0.625rem;
     height: var(--row);
     padding: 0 0.625rem;
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-raised);
+    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
     color: var(--text-muted);
     font-size: var(--text-body);
   }
@@ -338,7 +338,7 @@
     background: var(--float-hover);
   }
   button.search:hover {
-    background: var(--bg-hover);
+    background: color-mix(in oklab, var(--neutral-10) 9%, transparent);
     color: var(--text-default);
   }
 
@@ -360,8 +360,8 @@
     width: 2rem;
     height: 2rem;
     border-radius: calc(var(--radius-sm) * var(--corner-scale));
-    background: var(--text-default);
-    color: var(--bg-surface);
+    background: var(--accent-solid);
+    color: var(--on-solid);
     font-size: var(--text-headline);
   }
   .avatar img {
@@ -457,19 +457,17 @@
     flex-direction: column;
     flex-shrink: 0;
     gap: 0.25rem;
-    margin: 0 0 0 calc(var(--stem) - var(--gutter));
-    padding: 0 0 0 calc(var(--gutter) - var(--stem));
-    background: linear-gradient(var(--border-strong), var(--border-strong)) 0 0.5rem / 1px
-      calc(100% - 1rem) no-repeat;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
   .heading {
     position: relative;
     flex-shrink: 0;
     box-sizing: border-box;
-    height: 2.5rem;
+    height: 2.75rem;
     margin: 0;
-    padding: 1.125rem 0.5rem 0.375rem;
+    padding: 1.25rem 0.5rem 0.5rem;
     color: var(--text-muted);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
@@ -492,7 +490,6 @@
     opacity: 0;
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  .marker,
   .plate {
     position: absolute;
     top: 0;
@@ -505,16 +502,6 @@
     corner-shape: var(--corner);
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
-  }
-  .marker::before {
-    content: '';
-    position: absolute;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    left: calc(var(--stem) - var(--gutter) - 1px);
-    width: 3px;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
   }
   .tile {
     position: relative;
