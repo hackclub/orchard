@@ -189,6 +189,7 @@ export interface SegmentedControlProps {
   shape?: Shape;
   iconOnly?: boolean;
   truncate?: boolean;
+  focusRing?: 'jump' | 'slide';
   disabled?: boolean;
   class?: string;
   tooltip?: string;

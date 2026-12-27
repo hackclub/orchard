@@ -16,6 +16,7 @@
     shape = 'rounded',
     iconOnly = false,
     truncate = false,
+    focusRing = 'jump',
     disabled = false,
     class: className = '',
     tooltip = undefined
@@ -102,6 +103,7 @@
     class:seg--grow={grow}
     class:seg--icons={iconOnly}
     class:seg--truncate={truncate}
+    class:seg--slide={focusRing === 'slide'}
     class:seg--disabled={disabled}
     role="radiogroup"
     aria-label={label}
@@ -120,6 +122,13 @@
         {@render option(opt)}
       {/if}
     {/each}
+    {#if focusRing === 'slide'}
+      <span
+        class="ring"
+        aria-hidden="true"
+        {@attach stretchIndicator(() => buttons[focused ?? value])}
+      ></span>
+    {/if}
   </div>
 {/snippet}
 
@@ -226,6 +235,7 @@
   }
   .seg--capsule,
   .seg--capsule .thumb,
+  .seg--capsule .ring,
   .seg--capsule .opt {
     border-radius: var(--radius-pill);
     corner-shape: round;
@@ -237,6 +247,26 @@
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+  }
+  .ring {
+    opacity: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: calc((var(--radius-control) - var(--space-1) / 2) * var(--corner-scale));
+    corner-shape: var(--corner);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .seg--slide .opt:focus-visible {
+    outline: none;
+  }
+  .seg--slide:has(.opt:focus-visible) .ring {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  :global(:where(html.ui-refined)) .seg--slide:has(.opt:focus-visible) .ring {
+    outline-offset: 0;
   }
   .seg--truncate {
     max-width: 100%;

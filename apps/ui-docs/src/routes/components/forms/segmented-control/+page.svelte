@@ -70,6 +70,12 @@
       default: 'false',
       description: 'Shortens labels that do not fit.'
     },
+    {
+      name: 'focusRing',
+      type: "'jump' | 'slide'",
+      default: "'jump'",
+      description: 'Slide moves the focus ring the way the selection moves.'
+    },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks every option.' },
     {
       name: 'onchange',
@@ -103,7 +109,12 @@
     </State>
     <State label="Focus">
       <div class="flex min-w-0" {@attach show('focus', ringedOption)}>
-        <SegmentedControl label="Range, focus" options={ranges} bind:value={ringed} />
+        <SegmentedControl
+          label="Range, focus"
+          focusRing="slide"
+          options={ranges}
+          bind:value={ringed}
+        />
       </div>
     </State>
     <State label="Disabled">
