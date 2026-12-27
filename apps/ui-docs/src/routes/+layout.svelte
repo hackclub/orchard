@@ -7,7 +7,6 @@
   import { Button, IconButton, NavItem, Sheet } from '@orchardlabs/ui';
   import { Menu, Moon, Search as SearchIcon, Sparkles, Sun } from 'lucide-svelte';
   import AccentPicker from '$lib/AccentPicker.svelte';
-  import Logo from '$lib/brand/Logo.svelte';
   import Search from '$lib/Search.svelte';
   import { componentGroups, examples, placeOf } from '$lib/nav';
   import { capsOf } from '$lib/shortcut';
@@ -23,12 +22,6 @@
 
   const path = $derived(page.url.pathname);
   const place = $derived(placeOf(path));
-  const front = $derived(path === '/');
-  const links = [
-    { href: '/#components', title: 'Components' },
-    { href: '/tokens', title: 'Tokens' },
-    ...(examples.length ? [{ href: examples[0].href, title: 'Examples' }] : [])
-  ];
   const pages = [
     { href: '/', title: 'Overview' },
     { href: '/tokens', title: 'Tokens' }
@@ -73,7 +66,13 @@
 
 {#snippet home()}
   <a href="/" class="home" aria-label="Orchard UI home" title="Orchard UI home">
-    <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-control-sm" />
+    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="var(--text-default)" />
+      <path
+        fill="var(--bg-app)"
+        d="M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9zM20 17a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"
+      />
+    </svg>
     Orchard UI
   </a>
 {/snippet}
@@ -93,8 +92,8 @@
   </nav>
 {/snippet}
 
-<div class="min-h-dvh bg-app text-fg {front ? '' : 'md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]'}">
-  <aside class="sticky top-0 hidden h-dvh flex-col border-r border-edge {front ? '' : 'md:flex'}">
+<div class="min-h-dvh bg-app text-fg md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
+  <aside class="sticky top-0 hidden h-dvh flex-col border-r border-edge md:flex">
     <div class="flex h-14 shrink-0 items-center px-4">{@render home()}</div>
     <div class="search px-3 pb-3">
       <Button
@@ -111,105 +110,61 @@
   </aside>
 
   <div class="min-w-0">
-    {#if front}
-      <header class="cover touch-hit">
-        <div class="mx-auto flex max-w-[93.25rem] items-center gap-2 px-6 pt-6 md:px-12 md:pt-8">
-          <a href="/" class="cover-home" title="Orchard UI home"><Logo /></a>
-          <nav aria-label="Main" class="ml-8 hidden gap-6 md:flex">
-            {#each links as link (link.href)}
-              <a href={link.href} class="cover-link">{link.title}</a>
-            {/each}
-          </nav>
-          <div class="ml-auto flex gap-2 pointer-coarse:gap-3">
+    <header
+      class="touch-hit sticky top-0 z-30 px-4 md:px-8"
+      data-scrolled={scrollY > 4 || undefined}
+    >
+      <div class="mx-auto flex h-14 max-w-[66rem] items-center gap-2 pointer-coarse:gap-3">
+        <span class="contents md:hidden">
+          <span class="-ml-2 flex"
+            ><IconButton
+              icon={Menu}
+              label="Open navigation"
+              aria-expanded={navOpen}
+              onclick={() => (navOpen = true)}
+            /></span
+          >
+          {@render home()}
+        </span>
+        {#if place.group && place.current}
+          <p class="hidden items-center gap-2 text-callout text-muted md:flex">
+            {place.group.title}
+            <span class="text-faint" aria-hidden="true">/</span>
+            <span class="text-fg">{place.current.title}</span>
+          </p>
+        {/if}
+        <div class="-mr-2 ml-auto flex items-center gap-2 pointer-coarse:gap-3">
+          <span class="contents md:hidden">
             <IconButton
-              variant="media"
-              size="lg"
               icon={SearchIcon}
               label="Search components"
               onclick={() => (searchOpen = true)}
             />
-            <IconButton
-              variant="media"
-              size="lg"
-              icon={theme.dark ? Sun : Moon}
-              label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
-              data-testid="scheme-toggle"
-              onclick={() => theme.toggleScheme()}
-            />
-            <span class="contents md:hidden">
-              <IconButton
-                variant="media"
-                size="lg"
-                icon={Menu}
-                label="Open navigation"
-                aria-expanded={navOpen}
-                onclick={() => (navOpen = true)}
-              />
-            </span>
-          </div>
-        </div>
-      </header>
-    {:else}
-      <header
-        class="touch-hit sticky top-0 z-30 px-4 md:px-8"
-        data-scrolled={scrollY > 4 || undefined}
-      >
-        <div class="mx-auto flex h-14 items-center gap-2 pointer-coarse:gap-3 max-w-[66rem]">
-          <span class="contents md:hidden">
-            <span class="-ml-2 flex"
-              ><IconButton
-                icon={Menu}
-                label="Open navigation"
-                aria-expanded={navOpen}
-                onclick={() => (navOpen = true)}
-              /></span
-            >
-            {@render home()}
           </span>
-          {#if place.group && place.current}
-            <p class="hidden items-center gap-2 text-callout text-muted md:flex">
-              {place.group.title}
-              <span class="text-faint" aria-hidden="true">/</span>
-              <span class="text-fg">{place.current.title}</span>
-            </p>
-          {/if}
-          <div class="-mr-2 ml-auto flex items-center gap-2 pointer-coarse:gap-3">
-            <span class="contents md:hidden">
-              <IconButton
-                icon={SearchIcon}
-                label="Search components"
-                onclick={() => (searchOpen = true)}
-              />
-            </span>
-            <AccentPicker />
-            <span class="hidden md:contents">
-              <IconButton
-                icon={Sparkles}
-                label="Refined look"
-                tooltip={theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
-                aria-pressed={theme.refined}
-                data-testid="refined-toggle"
-                onclick={() => theme.toggleRefined()}
-              />
-            </span>
+          <AccentPicker />
+          <span class="hidden md:contents">
             <IconButton
-              icon={theme.dark ? Sun : Moon}
-              label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
-              data-testid="scheme-toggle"
-              onclick={() => theme.toggleScheme()}
+              icon={Sparkles}
+              label="Refined look"
+              tooltip={theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
+              aria-pressed={theme.refined}
+              data-testid="refined-toggle"
+              onclick={() => theme.toggleRefined()}
             />
-          </div>
+          </span>
+          <IconButton
+            icon={theme.dark ? Sun : Moon}
+            label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
+            data-testid="scheme-toggle"
+            onclick={() => theme.toggleScheme()}
+          />
         </div>
-      </header>
-    {/if}
+      </div>
+    </header>
 
-    {#if front}
-      <main>{@render children()}</main>
-    {:else}
-      <main class="px-4 pt-6 pb-20 md:px-8 md:pt-10 md:pb-28">
-        <div class="mx-auto max-w-[66rem]">{@render children()}</div>
-      </main>
-    {/if}
+    <main class="px-4 pt-6 pb-20 md:px-8 md:pt-10 md:pb-28">
+      <div class="mx-auto max-w-[66rem]">{@render children()}</div>
+    </main>
   </div>
 </div>
 
@@ -225,33 +180,7 @@
 <Search bind:open={searchOpen} />
 
 <style>
-  .cover {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 30;
-    border: 0;
-    background: none;
-    backdrop-filter: none;
-  }
-  .cover-home {
-    border-radius: 0.375rem;
-    text-decoration: none;
-  }
-  .cover-link {
-    border-radius: 0.25rem;
-    color: white;
-    font-size: var(--text-title-3);
-    text-decoration: underline transparent;
-    text-underline-offset: 4px;
-  }
-  .cover-link:hover {
-    text-decoration-color: currentColor;
-  }
-  .cover a:focus-visible {
-    outline: 2px solid white;
-    outline-offset: 3px;
-  }
-  header:not(.cover) {
+  header {
     border-bottom: 1px solid transparent;
     background: color-mix(in oklab, var(--bg-app) 82%, transparent);
     backdrop-filter: blur(14px) saturate(1.4);

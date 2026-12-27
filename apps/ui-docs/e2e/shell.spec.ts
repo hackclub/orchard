@@ -19,11 +19,11 @@ const accent = (page: import('@playwright/test').Page) =>
 test.describe('docs shell', () => {
   test('home loads with a title', async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
-    await expect(page.getByRole('heading', { level: 1, name: /own parts/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Orchard UI' })).toBeVisible();
   });
 
   test('navigation is present', bothWidths, async ({ warmPage: page }) => {
-    await gotoDocs(page, '/components/forms/button');
+    await gotoDocs(page, '/');
     const narrow = isNarrow(page);
     if (narrow) {
       await expect(page.getByRole('navigation', { name: 'Documentation' })).toBeHidden();
@@ -50,7 +50,7 @@ test.describe('docs shell', () => {
   });
 
   test('accent control changes and resets the accent', bothThemes, async ({ warmPage: page }) => {
-    await gotoDocs(page, '/tokens');
+    await gotoDocs(page, '/');
     const initial = await accent(page);
     await page.getByRole('button', { name: 'Accent colour' }).click();
     await page.getByRole('button', { name: 'Accent preset Blue' }).click();
@@ -69,8 +69,6 @@ test.describe('docs shell', () => {
     everyMode,
     async ({ warmPage: page }) => {
       await gotoDocs(page, '/');
-      await expectAllFocusable(page, page.getByRole('banner'));
-      await gotoDocs(page, '/tokens');
       await expectAllFocusable(page, page.getByRole('banner'));
       await page.getByRole('button', { name: 'Accent colour' }).click();
       await expectAllFocusable(page, page.getByRole('dialog', { name: 'Accent colour' }));
