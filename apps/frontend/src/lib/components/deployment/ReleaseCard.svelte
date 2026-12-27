@@ -17,9 +17,10 @@
 		statusMeta,
 		Widget,
 		ToneTile,
-		RelativeTime
+		RelativeTime,
+		ActivityRow
 	} from '@orchardlabs/ui';
-	import { ActivityRow, Avatar } from '$lib/components/ui';
+	import { Avatar } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import type { Deployment } from '$lib/types/deployment';
 	import { verdictBadge, verdictText, worthShowing } from './verdict';

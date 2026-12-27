@@ -381,9 +381,10 @@
 			currentProjectId={stack.projectId}
 			currentEnvironmentId={stack.environmentId ?? null}
 			onmoved={(moved) => {
-				toasts.success(
-					`Moved ${moved?.name ?? stack.name} to ${moved?.projectSlug ?? 'destination project'}`
-				);
+				toasts.add({
+					color: 'success',
+					title: `Moved ${moved?.name ?? stack.name} to ${moved?.projectSlug ?? 'destination project'}`
+				});
 				void fetchStack();
 			}}
 		/>

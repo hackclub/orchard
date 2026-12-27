@@ -4,6 +4,7 @@ export * from './components/content';
 export * from './components/data';
 export * from './components/navigation';
 export * from './components/lists';
+export * from './components/activity';
 export * from './components/pickers';
 export * from './components/settings';
 export * from './components/shell';

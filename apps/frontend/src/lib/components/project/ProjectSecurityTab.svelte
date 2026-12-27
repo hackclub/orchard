@@ -13,9 +13,9 @@
 		SeverityMeter,
 		SectionTitle,
 		SettingsList,
-		RelativeTime
+		RelativeTime,
+		ActionRow
 	} from '@orchardlabs/ui';
-	import { ActionRow } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import { monthYear, severityOf, upgradeMajors } from '$lib/components/database/versions';

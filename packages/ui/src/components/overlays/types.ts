@@ -42,6 +42,7 @@ export interface ToastSource {
   remove: (id: string) => void;
   pause: () => void;
   resume: () => void;
+  hold?: (ids: Iterable<string>) => void;
   lifetime?: (toast: Pick<Toast, 'color' | 'duration'>) => number;
 }
 

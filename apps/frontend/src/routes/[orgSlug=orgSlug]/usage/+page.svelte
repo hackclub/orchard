@@ -32,9 +32,11 @@
 		CheckList,
 		SettingsList,
 		Breadcrumbs,
-		ResourceHeader
+		ResourceHeader,
+		ActionRow,
+		LoadingBar
 	} from '@orchardlabs/ui';
-	import { ActionRow, Avatar, ItemLabel, ModalIntro, LoadingBar } from '$lib/components/ui';
+	import { Avatar, ItemLabel, ModalIntro } from '$lib/components/ui';
 
 	const formatPods = (n: number) => `${n}`;
 

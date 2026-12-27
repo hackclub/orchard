@@ -6,9 +6,9 @@
 		Switch,
 		FormActions,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		ActionRow
 	} from '@orchardlabs/ui';
-	import { ActionRow } from '$lib/components/ui';
 
 	let {
 		canEditOrg,

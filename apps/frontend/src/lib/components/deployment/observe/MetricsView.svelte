@@ -15,12 +15,12 @@
 		TopList,
 		Disclosure,
 		CapacityList,
-		capacityTone
+		capacityTone,
+		AlertStack,
+		LoadingBar
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import LoadingBar from '$lib/components/ui/LoadingBar.svelte';
-	import AlertStack from '$lib/components/patterns/AlertStack.svelte';
 	import MetricPanel from '$lib/components/patterns/MetricPanel.svelte';
 	import {
 		SERIES_COLORS,
@@ -698,13 +698,15 @@
 	});
 
 	const dismissedFindings = new SvelteSet<string>();
-	const findingKey = (f: { symptomId: string; at: number }) => `${f.symptomId}:${f.at}`;
+	const findingKey = (f: { symptomId: string }) => f.symptomId;
 	function findingRelease(f: { causeId: string | null }): string[] {
 		const change = f.causeId ? metrics.changes?.find((c) => c.id === f.causeId) : null;
 		return change?.imageHistoryId ? [change.imageHistoryId] : [];
 	}
 	const shownFindings = $derived(
-		(metrics.findings ?? []).filter((f) => !dismissedFindings.has(findingKey(f)))
+		((metrics.loaded && metrics.findings) || []).filter(
+			(f) => !dismissedFindings.has(findingKey(f))
+		)
 	);
 </script>
 
@@ -760,6 +762,32 @@
 {/snippet}
 
 <div class="board">
+	<AlertStack
+		ondismiss={(id) => dismissedFindings.add(id)}
+		alerts={shownFindings.map((f) => ({
+			id: findingKey(f),
+			tone: 'warning' as const,
+			title: f.sentence,
+			dismissible: true,
+			actions: [
+				...findingRelease(f).map((id) => ({
+					label: 'View deploy',
+					onclick: () => goto(releaseLink($page.url, id), { noScroll: true })
+				})),
+				{
+					label: 'Show',
+					onclick: () => metrics.zoom(f.at - 15 * 60_000, Math.min(Date.now(), f.at + 15 * 60_000))
+				},
+				{
+					label: 'Copy link',
+					onclick: () =>
+						navigator.clipboard.writeText(
+							momentLink($page.url, { at: f.at, panel: SYMPTOM_PANELS[f.kind] })
+						)
+				}
+			]
+		}))}
+	/>
 	{#if !metrics.loaded && metrics.error}
 		<EmptyState title="Metrics aren't available" description={metrics.error}>
 			{#snippet icon()}<TriangleAlert size={18} />{/snippet}
@@ -774,36 +802,6 @@
 			/>
 		</div>
 	{:else}
-		{#if shownFindings.length}
-			<AlertStack
-				ondismiss={(id) => dismissedFindings.add(id)}
-				alerts={shownFindings.map((f) => ({
-					id: findingKey(f),
-					tone: 'warning' as const,
-					title: f.sentence,
-					dismissible: true,
-					actions: [
-						...findingRelease(f).map((id) => ({
-							label: 'View deploy',
-							onclick: () => goto(releaseLink($page.url, id), { noScroll: true })
-						})),
-						{
-							label: 'Show',
-							onclick: () =>
-								metrics.zoom(f.at - 15 * 60_000, Math.min(Date.now(), f.at + 15 * 60_000))
-						},
-						{
-							label: 'Copy link',
-							onclick: () =>
-								navigator.clipboard.writeText(
-									momentLink($page.url, { at: f.at, panel: SYMPTOM_PANELS[f.kind] })
-								)
-						}
-					]
-				}))}
-			/>
-		{/if}
-
 		{#if metrics.error}
 			<p class="stale" role="status">
 				Metrics aren't updating: {metrics.error}

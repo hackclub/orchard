@@ -21,6 +21,7 @@
     guide,
     good,
     bad,
+    truncates = false,
     children
   }: {
     title: string;
@@ -29,6 +30,7 @@
     guide: [string, string];
     good: Snippet;
     bad: Snippet;
+    truncates?: boolean;
     children: Snippet;
   } = $props();
 
@@ -63,101 +65,104 @@
   </div>
 {/snippet}
 
-{#if sheet}
-  {@render children()}
-{:else}
-  <Page {title}>
-    {#snippet actions()}
-      {#if place.previous}
-        <IconButton
-          icon={ArrowLeft}
-          variant="secondary"
-          label="Previous, {place.previous.title}"
-          href={place.previous.href}
-        />
-      {/if}
-      {#if place.next}
-        <IconButton
-          icon={ArrowRight}
-          variant="secondary"
-          label="Next, {place.next.title}"
-          href={place.next.href}
-        />
-      {/if}
-    {/snippet}
-    {#each examples as example (example.title)}
-      <Example {...example} />
-    {/each}
+<div class="contents" data-truncates={truncates || undefined}>
+  {#if sheet}
+    {@render children()}
+  {:else}
+    <Page {title}>
+      {#snippet actions()}
+        {#if place.previous}
+          <IconButton
+            icon={ArrowLeft}
+            variant="secondary"
+            label="Previous, {place.previous.title}"
+            href={place.previous.href}
+          />
+        {/if}
+        {#if place.next}
+          <IconButton
+            icon={ArrowRight}
+            variant="secondary"
+            label="Next, {place.next.title}"
+            href={place.next.href}
+          />
+        {/if}
+      {/snippet}
+      {#each examples as example (example.title)}
+        <Example {...example} />
+      {/each}
 
-    <Block title="States">
-      <Frame>{@render children()}</Frame>
-    </Block>
-
-    <Block title="Props">
-      <dl class="border-t border-edge lg:hidden">
-        {#each props as prop (prop.name)}
-          <div class="border-b border-edge py-3">
-            <dt class="font-mono text-callout font-medium text-fg">{prop.name}</dt>
-            <dd class="mt-1 text-body">{prop.description}</dd>
-            <dd class="mt-1 font-mono text-caption break-words text-muted">
-              {prop.type}{prop.default ? `, default ${prop.default}` : ''}
-            </dd>
-          </div>
-        {/each}
-      </dl>
-      <div class="hidden lg:block" role="region" aria-label="Props table">
-        <table class="w-full min-w-[32rem] border-collapse text-left text-body">
-          <thead class="text-callout text-muted">
-            <tr class="border-b border-edge">
-              <th class="py-2 pr-6 font-medium">Name</th>
-              <th class="py-2 pr-6 font-medium">Type</th>
-              {#if defaults}<th class="py-2 pr-6 font-medium">Default</th>{/if}
-              <th class="py-2 font-medium">Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each props as prop (prop.name)}
-              <tr class="border-b border-edge align-baseline">
-                <td class="py-2 pr-6 font-mono text-callout font-medium">{prop.name}</td>
-                <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.type}</td>
-                {#if defaults}
-                  <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.default ?? ''}</td>
-                {/if}
-                <td class="py-2">{prop.description}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-    </Block>
-
-    {#if keys?.length}
-      <Block title="Keyboard">
-        <table class="w-full border-collapse text-left text-body">
-          <thead class="sr-only">
-            <tr><th>Key</th><th>Action</th></tr>
-          </thead>
-          <tbody class="border-t border-edge">
-            {#each keys as key (key.action)}
-              <tr class="border-b border-edge">
-                <td class="w-36 py-2 pr-4 sm:w-52">
-                  <span class="flex flex-wrap gap-1">
-                    {#each key.keys as cap (cap)}<Kbd keys={cap} />{/each}
-                  </span>
-                </td>
-                <td class="py-2">{key.action}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
+      <Block title="States">
+        <Frame>{@render children()}</Frame>
       </Block>
-    {/if}
 
-    <Block title="Guidelines">
-      <div class="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
-        {@render verdict('Do', guide[0], good)}
-        {@render verdict("Don't", guide[1], bad)}
-      </div>
-    </Block>
-  </Page>
-{/if}
+      <Block title="Props">
+        <dl class="border-t border-edge lg:hidden">
+          {#each props as prop (prop.name)}
+            <div class="border-b border-edge py-3">
+              <dt class="font-mono text-callout font-medium text-fg">{prop.name}</dt>
+              <dd class="mt-1 text-body">{prop.description}</dd>
+              <dd class="mt-1 font-mono text-caption break-words text-muted">
+                {prop.type}{prop.default ? `, default ${prop.default}` : ''}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+        <div class="hidden lg:block" role="region" aria-label="Props table">
+          <table class="w-full min-w-[32rem] border-collapse text-left text-body">
+            <thead class="text-callout text-muted">
+              <tr class="border-b border-edge">
+                <th class="py-2 pr-6 font-medium">Name</th>
+                <th class="py-2 pr-6 font-medium">Type</th>
+                {#if defaults}<th class="py-2 pr-6 font-medium">Default</th>{/if}
+                <th class="py-2 font-medium">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each props as prop (prop.name)}
+                <tr class="border-b border-edge align-baseline">
+                  <td class="py-2 pr-6 font-mono text-callout font-medium">{prop.name}</td>
+                  <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.type}</td>
+                  {#if defaults}
+                    <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.default ?? ''}</td
+                    >
+                  {/if}
+                  <td class="py-2">{prop.description}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      </Block>
+
+      {#if keys?.length}
+        <Block title="Keyboard">
+          <table class="w-full border-collapse text-left text-body">
+            <thead class="sr-only">
+              <tr><th>Key</th><th>Action</th></tr>
+            </thead>
+            <tbody class="border-t border-edge">
+              {#each keys as key (key.action)}
+                <tr class="border-b border-edge">
+                  <td class="w-36 py-2 pr-4 sm:w-52">
+                    <span class="flex flex-wrap gap-1">
+                      {#each key.keys as cap (cap)}<Kbd keys={cap} />{/each}
+                    </span>
+                  </td>
+                  <td class="py-2">{key.action}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </Block>
+      {/if}
+
+      <Block title="Guidelines">
+        <div class="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
+          {@render verdict('Do', guide[0], good)}
+          {@render verdict("Don't", guide[1], bad)}
+        </div>
+      </Block>
+    </Page>
+  {/if}
+</div>

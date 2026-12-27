@@ -73,11 +73,6 @@ const KEPT_TOKENS: Kept = {
 
 const KEPT_RAW: Kept = {
 	[`${ROUTES}/+page.svelte`]: { count: 1, reason: BARE_FIELD },
-	'patterns/AlertStack.svelte': { count: 1, reason: OWN_SHAPE },
-	'patterns/FeatureHero.svelte': { count: 1, reason: `slide dot: ${OWN_SHAPE}` },
-	'patterns/IslandPill.svelte': { count: 1, reason: OWN_SHAPE },
-	'patterns/LiveIsland.svelte': { count: 4, reason: `liquid island: ${OWN_SHAPE}` },
-	'patterns/Notifier.svelte': { count: 5, reason: `liquid island: ${OWN_SHAPE}` },
 	'patterns/ProjectGroup.svelte': { count: 2, reason: OWN_SHAPE },
 	'telemetry/TelemetryPrompt.svelte': { count: 1, reason: `text link: ${OWN_SHAPE}` },
 	'CliModal.svelte': { count: 1, reason: OWN_SHAPE },

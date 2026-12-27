@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import LiveIsland, { type IslandActivity } from '$lib/components/patterns/LiveIsland.svelte';
-	import { Button } from '@orchardlabs/ui';
+	import { Button, LiveIsland, type LiveActivity } from '@orchardlabs/ui';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
+	import { phaseTone, withTones } from '$lib/components/patterns/phases';
 	import DevBar from '../../DevBar.svelte';
 
 	const ICONS = [
@@ -20,27 +21,27 @@
 	];
 
 	const APPS = [
-		{ app: 'api', project: 'orchard', message: 'fix rate limit on build logs', detail: 'main' },
-		{ app: 'web', project: 'grove', message: 'swap the hero for the island', detail: 'design' },
-		{ app: 'worker', project: 'harbor', message: 'bump buildkit to 0.19', detail: 'deps' }
+		{ title: 'api', context: 'orchard', message: 'fix rate limit on build logs', detail: 'main' },
+		{ title: 'web', context: 'grove', message: 'swap the hero for the island', detail: 'design' },
+		{ title: 'worker', context: 'harbor', message: 'bump buildkit to 0.19', detail: 'deps' }
 	];
 
-	let activities = $state<IslandActivity[]>([]);
+	let activities = $state<LiveActivity[]>([]);
 	let log = $state('');
 	let seq = 0;
 
-	function make(slot: number): IslandActivity {
+	function make(slot: number): LiveActivity {
 		const base = APPS[slot % APPS.length];
 		seq += 1;
 		return {
 			id: `b${seq}`,
 			...base,
-			projectIcon: ICONS[slot % ICONS.length],
+			image: ICONS[slot % ICONS.length],
 			phase: LADDER[0].label,
-			phaseId: LADDER[0].id,
+			tone: phaseTone(LADDER[0].id),
 			progress: 0.04,
 			status: 'running',
-			phases: [{ id: LADDER[0].id, label: LADDER[0].label, ms: 1200, live: true }]
+			phases: withTones([{ id: LADDER[0].id, label: LADDER[0].label, ms: 1200, live: true }])
 		};
 	}
 
@@ -57,14 +58,14 @@
 	function advance() {
 		const a = firstRunning();
 		if (!a) return;
-		const i = LADDER.findIndex((s) => s.id === a.phaseId);
+		const i = LADDER.findIndex((s) => s.label === a.phase);
 		const next = LADDER[i + 1];
 		if (!next) return;
 		const phases = (a.phases ?? []).map((p) => ({ ...p, live: false }));
 		phases.push({ id: next.id, label: next.label, ms: 1500, live: true });
-		a.phases = phases;
+		a.phases = withTones(phases);
 		a.phase = next.label;
-		a.phaseId = next.id;
+		a.tone = phaseTone(next.id);
 		a.progress = (i + 2) / LADDER.length;
 	}
 
@@ -101,11 +102,13 @@
 
 <LiveIsland
 	{activities}
-	onDismiss={(id) => {
+	labels={{ success: 'Deployed' }}
+	mark={projectMark}
+	ondismiss={(id) => {
 		activities = activities.filter((a) => a.id !== id);
 		log = `Dismissed ${id}`;
 	}}
-	onOpen={(id) => (log = `Opened ${id}`)}
+	onopen={(id) => (log = `Opened ${id}`)}
 />
 
 <div class="lab">

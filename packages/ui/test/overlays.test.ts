@@ -14,6 +14,7 @@ import {
   TOAST_RESUME_MS,
   createToastStore
 } from '../src/components/overlays/toast';
+import { createTouchOrder, stackToasts } from '../src/components/overlays/stack';
 
 describe('toast store', () => {
   beforeEach(() => {
@@ -63,6 +64,63 @@ describe('toast store', () => {
     expect(get(store)[0].exiting).toBeUndefined();
     vi.advanceTimersByTime(1);
     expect(get(store)[0].exiting).toBe(true);
+  });
+
+  it('gives every toast in a burst its time on screen', () => {
+    const store = createToastStore();
+    const order = createTouchOrder();
+    const shown = new Map<string, number>();
+    const places = () => stackToasts(get(store), order(get(store)), () => undefined);
+    const settle = () =>
+      store.hold([...places()].filter(([, place]) => place.tucked).map(([id]) => id));
+    const ids = Array.from({ length: 10 }, (_, i) =>
+      store.add({ title: `Service ${i} restarted`, color: 'success' })
+    );
+    settle();
+    for (let ms = 0; ms < TOAST_DURATION * 5; ms += 100) {
+      for (const [id, place] of places())
+        if (!place.tucked && !get(store).find((toast) => toast.id === id)?.exiting)
+          shown.set(id, (shown.get(id) ?? 0) + 100);
+      vi.advanceTimersByTime(100);
+      settle();
+    }
+    expect(get(store)).toEqual([]);
+    expect(ids.map((id) => shown.get(id)! >= TOAST_DURATION)).toEqual(ids.map(() => true));
+  });
+
+  it('keeps a held toast held when the pause ends', () => {
+    const store = createToastStore();
+    const id = store.add({ title: 'Saved', color: 'success' });
+    store.hold([id]);
+    store.pause();
+    store.resume();
+    vi.advanceTimersByTime(TOAST_DURATION * 10);
+    expect(get(store)[0].exiting).toBeUndefined();
+    store.hold([]);
+    vi.advanceTimersByTime(TOAST_DURATION);
+    expect(get(store)[0].exiting).toBe(true);
+  });
+
+  it('still says a promise worked after its loading toast was dismissed', async () => {
+    const store = createToastStore();
+    const work = store.promise(new Promise<void>((done) => setTimeout(done, 5000)), {
+      loading: 'Saving',
+      success: 'Saved',
+      error: 'Failed',
+      description: 'Live in a minute',
+      position: 'top-center'
+    });
+    store.remove(get(store)[0].id);
+    vi.advanceTimersByTime(5000);
+    await work;
+    expect(get(store)).toMatchObject([
+      {
+        title: 'Saved',
+        color: 'success',
+        description: 'Live in a minute',
+        position: 'top-center'
+      }
+    ]);
   });
 
   it('turns a loading toast into a success that goes away', async () => {

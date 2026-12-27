@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Crown, FolderInput, Trash2 } from 'lucide-svelte';
-	import { Card, Field, Button, ImageField, AppIcon } from '@orchardlabs/ui';
-	import ActionRow from '$lib/components/ui/ActionRow.svelte';
+	import { Card, Field, Button, ImageField, AppIcon, ActionRow } from '@orchardlabs/ui';
 	import Stack from '$lib/components/ui/Stack.svelte';
 
 	let icon = $state<string | null>(null);
