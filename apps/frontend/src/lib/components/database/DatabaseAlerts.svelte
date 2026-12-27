@@ -199,4 +199,4 @@
 	});
 </script>
 
-{#if alerts.length}<AlertStack {alerts} />{/if}
+<AlertStack {alerts} />

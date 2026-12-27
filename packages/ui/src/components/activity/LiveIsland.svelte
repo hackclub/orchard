@@ -5,9 +5,10 @@
   import { Spring, motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
+  import Announcer from './Announcer.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom, leave, stay } from './motion.svelte';
-  import { LABELS, clock, elapsed, headline, stateOf } from './phase';
+  import { LABELS, announcements, clock, elapsed, headline, stateOf } from './phase';
   import type { LiveActivity, LiveIslandProps } from './types';
 
   let {
@@ -384,15 +385,6 @@
       for (const spring of [presence, grow, split, pillW, cardH]) spring.stop();
     };
   });
-  const said = $derived(
-    primary
-      ? [
-          headline(primary, labels),
-          primary.status === 'running' ? primary.phase : primary.message
-        ].filter(Boolean)
-      : []
-  );
-  const failed = $derived(primary?.status === 'error');
 </script>
 
 {#snippet face(activity: LiveActivity, size: 'sm' | 'md')}
@@ -415,8 +407,7 @@
   style:--pill-min="{pillMin}px"
   style:--pill-max="{pillMax}px"
 >
-  <span class="announce" role="status">{failed ? '' : said.join(', ')}</span>
-  <span class="announce" role="alert">{failed ? said.join('. ') : ''}</span>
+  <Announcer events={announcements(activities, labels)} />
   <div
     class="lift"
     bind:this={stage}
@@ -655,14 +646,6 @@
     top: auto;
     z-index: auto;
     width: 100%;
-  }
-  .announce {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .island[data-gone] {
     visibility: hidden;

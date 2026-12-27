@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
 
 const PAGES = [
@@ -70,6 +70,96 @@ test('alert stack reads out a new problem', async ({ page }) => {
   const before = await said.count();
   await button(page, 'Add alert').click();
   await expect(said).toHaveCount(before + 1);
+});
+
+async function hear(root: Locator) {
+  await root.evaluate((el) => {
+    const heard: string[] = [];
+    (window as any).heard = heard;
+    for (const role of ['status', 'alert']) {
+      const region = el.querySelector(`[role="${role}"]`)!;
+      new MutationObserver((changes) => {
+        for (const { type, target, addedNodes } of changes)
+          for (const node of type === 'characterData' ? [target] : addedNodes) {
+            const text = node.nodeType === Node.COMMENT_NODE ? '' : node.textContent?.trim();
+            if (text) heard.push(`${role}: ${text}`);
+          }
+      }).observe(region, { subtree: true, childList: true, characterData: true });
+    }
+  });
+  return () => root.page().evaluate(() => (window as any).heard.splice(0) as string[]);
+}
+
+test('alert stack reads out problems that come back, and only those', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const live = page.getByRole('figure').filter({ has: button(page, 'Add alert') });
+  const heard = await hear(live);
+  const add = button(page, 'Add alert');
+  const memory =
+    'alert: Storefront keeps running out of memory. Restarted 6 times in the last hour';
+  const domain = 'status: shop.example.com does not point here. Add an A record for 203.0.113.10';
+  const version = 'status: Postgres 17 is available';
+  for (let round = 0; round < 2; round++) {
+    await add.click();
+    expect(await heard()).toEqual([memory]);
+    await button(page, 'Clear all').click();
+    expect(await heard()).toEqual([]);
+  }
+  for (const text of [memory, domain, version]) {
+    await add.click();
+    expect(await heard()).toEqual([text]);
+  }
+  for (const [name, text] of [
+    ['Dismiss Postgres 17 is available', version],
+    ['Dismiss shop.example.com does not point here', domain]
+  ]) {
+    await live.locator('.counts').focus();
+    await live.getByRole('button', { name }).click();
+    expect(await heard()).toEqual([]);
+    await add.click();
+    expect(await heard()).toEqual([text]);
+  }
+});
+
+for (const [name, root] of [
+  ['notifier', '.notifier:not(.notifier--inline)'],
+  ['live-island', '.island:not(.island--inline)']
+]) {
+  for (const [play, storefront, docs] of [
+    [
+      'Play three failures',
+      'alert: Storefront failed. Build ran out of memory at 512 MB',
+      'alert: Docs failed. Build ran out of memory at 512 MB'
+    ],
+    [
+      'Play three deploys',
+      'status: Storefront deployed. Add gift cards to checkout',
+      'status: Docs deployed. Fix the install steps'
+    ]
+  ])
+    test(`${name} reads out every build: ${play}`, async ({ page }) => {
+      await page.clock.install({ time: 0 });
+      await gotoDocs(page, at(name));
+      await page.clock.pauseAt(120_000);
+      const heard = await hear(page.locator(root));
+      await button(page, play).click();
+      await heard();
+      await page.clock.runFor(1300);
+      expect(await heard()).toEqual([storefront, storefront]);
+      await page.clock.runFor(1200);
+      expect(await heard()).toEqual([docs]);
+    });
+}
+
+test('notifier shows a clock only when it knows the time', async ({ page }) => {
+  await gotoDocs(page, at('notifier'));
+  const saved = page.locator('.notifier', { hasText: 'Settings saved' });
+  await expect(saved.locator('.head-title')).toHaveText('Settings saved');
+  await expect(saved.locator('.head-clock')).toHaveCount(0);
+  await page.clock.install();
+  await button(page, 'Play a deploy').click();
+  const live = page.locator('.notifier:not(.notifier--inline)');
+  await expect(live.locator('.head-clock')).toHaveText('0s');
 });
 
 test('island sheet takes focus and Escape gives it back', async ({ page }) => {

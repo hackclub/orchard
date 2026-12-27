@@ -11,9 +11,20 @@
   import { Spinner } from '../content';
   import { motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
+  import Announcer from './Announcer.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom, leave, stay } from './motion.svelte';
-  import { LABELS, ago, clock, elapsed, headline, phaseColor, stateOf } from './phase';
+  import {
+    LABELS,
+    ago,
+    announcements,
+    timed,
+    clock,
+    elapsed,
+    headline,
+    phaseColor,
+    stateOf
+  } from './phase';
   import type { LiveActivity, NotifierProps, RecentNote } from './types';
 
   let {
@@ -85,8 +96,6 @@
   let contentH = $state(160);
   let budShown = $state.raw<ShownBud[]>([]);
   let headFaces = $state<HeadFace[]>([]);
-  let polite = $state('');
-  let loud = $state('');
   let now = $state(Date.now());
   let windowWidth = $state(1024);
   let windowHeight = $state(768);
@@ -98,8 +107,6 @@
   const blobs = new Map<string, Blob>();
   const seenStatus = new Map<string, LiveActivity['status']>();
   let lastHeadId: string | undefined;
-  let politeId: string | undefined;
-  let loudId: string | undefined;
 
   const labels = $derived({ ...LABELS, ...words });
   const room = $derived((inline ? ownWidth : windowWidth) - SIDE * 2);
@@ -153,29 +160,13 @@
   });
 
   $effect(() => {
-    const list = activities.map((activity) => ({
-      id: activity.id,
-      status: activity.status,
-      title: headline(activity, labels),
-      detail: activity.status === 'running' ? activity.phase : activity.message
-    }));
+    const list = activities.map(({ id, status }) => ({ id, status }));
     untrack(() => {
-      const statusOf = (id?: string) => list.find((activity) => activity.id === id)?.status;
-      if (statusOf(loudId) !== 'error') loud = '';
-      if ([undefined, 'error'].includes(statusOf(politeId))) polite = '';
-      for (const { id, status, title, detail } of list) {
+      for (const { id, status } of list) {
         const before = seenStatus.get(id);
-        if (before === status) continue;
         seenStatus.set(id, status);
-        const text = [title, detail].filter(Boolean).join('. ');
-        if (status !== 'error') {
-          polite = text;
-          politeId = id;
-          continue;
-        }
-        loud = text;
-        loudId = id;
-        if (before) queueMicrotask(() => shakeBlob(lastHeadId === id ? 'head' : `bud:${id}`));
+        if (status === 'error' && before && before !== 'error')
+          queueMicrotask(() => shakeBlob(lastHeadId === id ? 'head' : `bud:${id}`));
       }
       for (const id of seenStatus.keys())
         if (!list.some((activity) => activity.id === id)) seenStatus.delete(id);
@@ -716,8 +707,7 @@
   style:--head-max="{headMax}px"
   style:--sheet-max={inline ? undefined : `${sheetMax}px`}
 >
-  <span class="said" role="status">{polite}</span>
-  <span class="said" role="alert">{loud}</span>
+  <Announcer events={announcements(activities, labels)} />
 
   <div class="matter" aria-hidden="true">
     {#each budIds as id (id)}
@@ -777,7 +767,9 @@
                 <span class="head-sub line" title={live.message}>{live.message}</span>
               {/if}
             </span>
-            <span class="head-clock line">{clock(elapsed(live, now))}</span>
+            {#if timed(live)}
+              <span class="head-clock line">{clock(elapsed(live, now))}</span>
+            {/if}
             {@render face(live)}
           </span>
         {/each}
@@ -807,7 +799,9 @@
                     {/if}
                   </span>
                   <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
-                  <span class="live-clock line">{clock(elapsed(live, now))}</span>
+                  {#if timed(live)}
+                    <span class="live-clock line">{clock(elapsed(live, now))}</span>
+                  {/if}
                   {#if onopen || ondismiss}
                     <span class="acts">
                       {#if onopen}
@@ -902,14 +896,6 @@
   }
   .notifier--inline > :is(.matter, .faces) {
     left: 50%;
-  }
-  .said {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .matter {

@@ -1,5 +1,5 @@
 import type { LiveActivity } from '@orchardlabs/ui';
-import { building, steps } from './demo';
+import { building, pushing, steps } from './demo';
 
 const STEP = 1200;
 
@@ -20,6 +20,15 @@ export class Play {
   retry = () => {
     this.start('success');
     this.#at(steps().length * STEP + STEP, () => this.start('success'));
+  };
+
+  several = (outcome: 'success' | 'error') => {
+    this.stop();
+    const startedAt = Date.now();
+    const preview = { ...building, id: 'preview', context: 'Preview' };
+    this.activities = [building, preview, pushing].map((activity) => ({ ...activity, startedAt }));
+    this.#at(STEP, () => this.#finish(outcome, [building.id, preview.id]));
+    this.#at(STEP * 2, () => this.#finish(outcome, [pushing.id]));
   };
 
   dismiss = (id: string) => {
@@ -59,15 +68,19 @@ export class Play {
     ];
   }
 
-  #finish(outcome: 'success' | 'error') {
-    this.activities = this.activities.map((activity) => ({
-      ...activity,
-      status: outcome,
-      progress: outcome === 'success' ? 1 : activity.progress,
-      result: outcome === 'success' ? 'Storefront deployed' : 'Storefront failed',
-      message: outcome === 'error' ? 'Build ran out of memory at 512 MB' : activity.message,
-      finishedAt: Date.now(),
-      phases: activity.phases?.map((phase) => ({ ...phase, ms: STEP, live: false }))
-    }));
+  #finish(outcome: 'success' | 'error', ids = [building.id]) {
+    this.activities = this.activities.map((activity) =>
+      ids.includes(activity.id)
+        ? {
+            ...activity,
+            status: outcome,
+            progress: outcome === 'success' ? 1 : activity.progress,
+            result: `${activity.title} ${outcome === 'success' ? 'deployed' : 'failed'}`,
+            message: outcome === 'error' ? 'Build ran out of memory at 512 MB' : activity.message,
+            finishedAt: Date.now(),
+            phases: activity.phases?.map((phase) => ({ ...phase, ms: STEP, live: false }))
+          }
+        : activity
+    );
   }
 }

@@ -84,7 +84,7 @@
           >
           <Button size="sm" disabled={!shown.length} onclick={() => (shown = [])}>Clear all</Button>
         </div>
-        <div class="min-h-14"><AlertStack alerts={shown} ondismiss={dismiss} /></div>
+        <div class="min-h-64 lg:min-h-40"><AlertStack alerts={shown} ondismiss={dismiss} /></div>
       </div>
     </State>
   </StateGrid>

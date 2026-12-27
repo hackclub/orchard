@@ -47,6 +47,13 @@ export interface ActivityLabels {
   cancel: string;
 }
 
+export interface Announcement {
+  id: string;
+  state: string;
+  text: string;
+  urgent: boolean;
+}
+
 interface LiveActivityBase {
   activities: LiveActivity[];
   open?: boolean;

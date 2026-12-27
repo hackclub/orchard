@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import { CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
   import { Button } from '../forms';
+  import Announcer from './Announcer.svelte';
   import type { AlertStackProps, StackAlert } from './types';
 
   let {
@@ -50,24 +50,14 @@
     if (!many) pinned = false;
   });
 
-  const heard = new Map<string, string>();
-  let polite = $state('');
-  let loud = $state('');
-
-  $effect(() => {
-    const fresh = all.filter((alert) => heard.get(alert.id) !== alert.title);
-    for (const id of heard.keys()) if (!all.some((alert) => alert.id === id)) heard.delete(id);
-    if (!fresh.length) return;
-    for (const { id, title } of fresh) heard.set(id, title);
-    const say = (list: StackAlert[]) =>
-      list.map(({ title, hint }) => (hint ? `${title}. ${hint}` : title)).join('. ');
-    untrack(() => {
-      const errors = fresh.filter(({ tone }) => tone === 'error');
-      const rest = fresh.filter(({ tone }) => tone !== 'error');
-      if (errors.length) loud = say(errors);
-      if (rest.length) polite = say(rest);
-    });
-  });
+  const events = $derived(
+    all.map(({ id, tone, title, hint }) => ({
+      id,
+      state: title,
+      text: [title, hint].filter(Boolean).join('. '),
+      urgent: tone === 'error'
+    }))
+  );
 
   function enter(e: PointerEvent) {
     if (e.pointerType === 'touch') return;
@@ -87,8 +77,7 @@
   }
 </script>
 
-<span class="said" role="status">{polite}</span>
-<span class="said" role="alert">{loud}</span>
+<Announcer {events} />
 
 {#if sorted.length}
   <div class="frame">
@@ -181,14 +170,6 @@
 {/if}
 
 <style>
-  .said {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
   .frame {
     position: relative;
     z-index: calc(var(--z-dropdown) - 1);

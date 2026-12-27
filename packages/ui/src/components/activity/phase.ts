@@ -1,4 +1,4 @@
-import type { ActivityLabels, ActivityPhase, LiveActivity, PhaseTone } from './types';
+import type { ActivityLabels, ActivityPhase, Announcement, LiveActivity, PhaseTone } from './types';
 
 const PHASE_COLOR: Record<PhaseTone, string> = {
   neutral: 'var(--phase-neutral, var(--neutral-5))',
@@ -48,6 +48,8 @@ export function elapsed(activity: LiveActivity, now: number) {
   return (activity.phases ?? []).reduce((sum, phase) => sum + phaseTime(phase, now), 0);
 }
 
+export const timed = ({ startedAt, phases }: LiveActivity) => startedAt != null || !!phases?.length;
+
 export function headline(activity: LiveActivity, labels: ActivityLabels) {
   if (activity.status === 'running') return activity.title;
   return activity.result ?? `${activity.title} ${labels[activity.status].toLowerCase()}`;
@@ -55,3 +57,16 @@ export function headline(activity: LiveActivity, labels: ActivityLabels) {
 
 export const stateOf = (activity: LiveActivity, labels: ActivityLabels) =>
   activity.status === 'running' ? (activity.phase ?? labels.running) : labels[activity.status];
+
+export const announcements = (activities: LiveActivity[], labels: ActivityLabels): Announcement[] =>
+  activities.map((activity) => ({
+    id: activity.id,
+    state: activity.status,
+    text: [
+      headline(activity, labels),
+      activity.status === 'running' ? activity.phase : activity.message
+    ]
+      .filter(Boolean)
+      .join('. '),
+    urgent: activity.status === 'error'
+  }));
