@@ -60,7 +60,6 @@
 
 <ComponentDoc
   title="Card"
-  description="A surface for one thing. The whole card can be a link or a button."
   {props}
   {keys}
   guide={['Give each card one subject.', 'Nest cards inside cards.']}

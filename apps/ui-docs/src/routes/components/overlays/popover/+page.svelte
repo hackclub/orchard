@@ -36,7 +36,6 @@
 
 <ComponentDoc
   title="Popover"
-  description="A small panel beside its button, for a form or a bit of detail."
   {props}
   guide={['Keep it to one short task.', 'Fit a whole settings page inside.']}
   {keys}

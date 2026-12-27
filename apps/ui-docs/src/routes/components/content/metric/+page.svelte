@@ -36,7 +36,6 @@
 
 <ComponentDoc
   title="Metric"
-  description="One number with its name, and how it is doing."
   {props}
   guide={['Say what the change is compared with.', 'Show a number nobody can judge.']}
 >

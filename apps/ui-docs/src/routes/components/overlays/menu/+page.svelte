@@ -130,7 +130,6 @@
 
 <ComponentDoc
   title="Menu"
-  description="A short list of actions or choices that opens from a button."
   {props}
   guide={['Keep the destructive item last, on its own.', 'Put it where a finger slips.']}
   {keys}

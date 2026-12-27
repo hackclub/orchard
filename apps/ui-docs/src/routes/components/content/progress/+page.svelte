@@ -52,7 +52,6 @@
 
 <ComponentDoc
   title="Progress"
-  description="How far along work is, or that it is running when that is unknown."
   {props}
   guide={['Show a value when you know it.', 'Fake one that never reaches the end.']}
 >

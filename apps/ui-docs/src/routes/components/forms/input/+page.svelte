@@ -39,7 +39,6 @@
 
 <ComponentDoc
   title="Input"
-  description="One line of text."
   {props}
   {keys}
   guide={['Show the shape of a value in the placeholder.', 'Use the placeholder as the label.']}

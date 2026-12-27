@@ -19,7 +19,6 @@
 
 <ComponentDoc
   title="Switch"
-  description="Turns one setting on or off right away."
   {props}
   guide={['Name the thing that turns on.', 'Describe both positions in the label.']}
   {keys}

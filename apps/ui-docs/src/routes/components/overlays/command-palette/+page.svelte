@@ -144,7 +144,6 @@
 
 <ComponentDoc
   title="Command palette"
-  description="Search and run anything from the keyboard. Type > for commands or # for projects."
   {props}
   {keys}
   guide={['Name commands with a verb.', 'List bare nouns that hide the action.']}

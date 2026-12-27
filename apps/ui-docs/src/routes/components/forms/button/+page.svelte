@@ -67,7 +67,6 @@
 
 <ComponentDoc
   title="Button"
-  description="Starts an action or opens a page."
   {props}
   guide={['Give each view one primary action.', 'Make every action compete for attention.']}
   {keys}

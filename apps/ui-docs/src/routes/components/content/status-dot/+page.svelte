@@ -35,7 +35,6 @@
 
 <ComponentDoc
   title="Status dot"
-  description="State at a glance, next to a name. Still unless something is running."
   {props}
   guide={['Put the name beside the dot.', 'Leave the colour to explain itself.']}
 >

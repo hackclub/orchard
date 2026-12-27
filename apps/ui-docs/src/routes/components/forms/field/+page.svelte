@@ -57,7 +57,6 @@
 
 <ComponentDoc
   title="Field"
-  description="Label, hint and error for one control."
   {props}
   guide={['Say how to fix the value.', 'Say only that the value is wrong.']}
 >

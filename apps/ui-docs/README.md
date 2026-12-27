@@ -17,9 +17,14 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 - Components: one preview per large, quiet canvas with room around it. Code sits behind a Preview/Code switch and always has a copy button.
 - Navigation: a slim grouped sidebar on the page's own background, search with its key hint at the top, a header that stays put and gains a hairline on scroll.
 - Type: a confident heading, one muted line under it, small body text.
-- Colour: Orchard's own tinted neutrals on every page. The home page uses orchard.my's crimson, blush, waves and mark. Light and dark are one click apart.
+- Colour: Orchard's own tinted neutrals on every page. Light and dark are one click apart.
 - Motion: short hover and enter transitions only, off with reduced motion.
 - Words (itsbatu.com/skills/ux-writing): name the thing, sentence case, nothing that repeats what is on screen.
+
+## For agents
+
+- `/AGENTS.md` and `/docs/rules.md` serve the guide and the rules from `packages/ui` as plain text. `/rules` shows the same rules as a page.
+- Edit the rules in `packages/ui/docs/rules.md`, nowhere else.
 
 ## Adding pages
 
@@ -32,8 +37,8 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 
 ## Layout helpers (`$lib`)
 
-- `ComponentDoc`: `title`, `description`, `props` (`{ name, type, default?, description }[]`), `keys?` (`{ keys, action }[]`), `guide` (what to do, what not to do) with `good` and `bad` snippets, and the states as children. It draws the examples itself.
-- `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label` and `align` (`center`, `start`, `fill`).
+- `ComponentDoc`: `title`, `props` (`{ name, type, default?, description }[]`), `keys?` (`{ keys, action }[]`), `guide` (what to do, what not to do) with `good` and `bad` snippets, and the states as children. It draws the examples itself.
+- `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label`, `align` (`center`, `start`, `fill`) and `ground` (`surface`, `app`).
 - `Panel`: a floating surface drawn in place, for showing a dialog or menu without opening it.
 - `CopyButton`: `text` and `label`.
 

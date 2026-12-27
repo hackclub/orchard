@@ -12,7 +12,6 @@
 
   let {
     title,
-    description,
     props,
     keys,
     guide,
@@ -21,7 +20,6 @@
     children
   }: {
     title: string;
-    description: string;
     props: Prop[];
     keys?: Key[];
     guide: [string, string];
@@ -59,7 +57,6 @@
 {/snippet}
 
 <h1 class="text-display text-fg">{title}</h1>
-<p class="mt-2 text-headline font-normal text-muted">{description}</p>
 
 <div class="mt-8 grid gap-12">
   {#each examples as example (example.title)}

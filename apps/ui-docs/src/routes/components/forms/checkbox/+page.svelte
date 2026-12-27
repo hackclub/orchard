@@ -29,7 +29,6 @@
 
 <ComponentDoc
   title="Checkbox"
-  description="Turns options on in a form, or selects rows in a list."
   {props}
   guide={['Say what turns on when it is checked.', 'Word it so that checking turns something off.']}
   {keys}

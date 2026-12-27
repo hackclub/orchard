@@ -40,7 +40,6 @@
 
 <ComponentDoc
   title="Textarea"
-  description="Text over several lines."
   {props}
   guide={['Start at the height the text needs.', 'Ask for a sentence in a single line.']}
   {keys}

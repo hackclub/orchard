@@ -14,7 +14,6 @@
 
 <ComponentDoc
   title="Spinner"
-  description="Work is running and its length is unknown. Takes the colour of the text around it."
   {props}
   guide={['Say what is running beside it.', 'Leave a spinner alone on the page.']}
 >
