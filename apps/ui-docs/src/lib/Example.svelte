@@ -13,13 +13,11 @@
   let view = $state<'preview' | 'code'>('preview');
 </script>
 
-<section aria-label={title} class="grid min-w-0 gap-3">
-  <div class="flex h-9 items-center gap-3">
-    {#if title !== 'Preview'}<h2 class="text-title-3 text-fg">{title}</h2>{/if}
+<section aria-label={title} class="grid min-w-0 gap-4">
+  {#if title !== 'Preview'}<h2 class="text-title-3 text-fg">{title}</h2>{/if}
+  <div class="frame overflow-clip rounded-panel border border-edge bg-surface">
     <div
-      class="ml-auto flex items-center gap-2 pointer-coarse:gap-3 {title === 'Preview'
-        ? 'w-full'
-        : ''}"
+      class="flex items-end justify-between border-b border-edge pr-3 pl-2.5 [&>[role=tablist]]:-mb-px"
     >
       <Tabs
         tabs={[
@@ -27,34 +25,39 @@
           { id: 'code', label: 'Code' }
         ]}
         bind:value={view}
-        variant="toolbar"
+        variant="underline"
         label="{title} view"
       />
-      <span class={title === 'Preview' ? 'ml-auto' : ''}>
-        <CopyButton text={code} label="Copy code" />
-      </span>
+      <span class="self-center"><CopyButton text={code} label="Copy code" /></span>
     </div>
-  </div>
-  <div class="relative isolate rounded-panel border border-edge bg-surface">
-    <div
-      role="tabpanel"
-      aria-label="{title} demo"
-      class="grid min-h-72 grid-cols-1 place-items-center p-4 sm:min-h-[22rem] sm:p-10 {view ===
-      'preview'
-        ? ''
-        : 'invisible'}"
-    >
-      <Demo />
-    </div>
-    {#if view === 'code'}
+    <div class="relative isolate">
       <div
         role="tabpanel"
-        aria-label="{title} code"
-        tabindex="0"
-        class="absolute inset-0 overflow-auto rounded-[inherit] p-5 sm:p-6"
+        aria-label="{title} demo"
+        class="grid min-h-56 grid-cols-1 place-items-center bg-app p-4 sm:min-h-64 sm:p-10 {view ===
+        'preview'
+          ? ''
+          : 'invisible'}"
       >
-        <Code {code} />
+        <Demo />
       </div>
-    {/if}
+      {#if view === 'code'}
+        <div
+          role="tabpanel"
+          aria-label="{title} code"
+          tabindex="0"
+          class="absolute inset-0 overflow-auto rounded-b-[calc(var(--radius-panel)-1px)] p-5"
+        >
+          <Code {code} />
+        </div>
+      {/if}
+    </div>
   </div>
 </section>
+
+<style>
+  .frame :global([role='tab']:focus-visible),
+  .frame [role='tabpanel']:focus-visible {
+    outline-offset: -2px;
+  }
+</style>

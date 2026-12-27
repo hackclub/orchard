@@ -4,12 +4,10 @@
   let {
     label,
     align = 'center',
-    ground = 'surface',
     children
   }: {
     label: string;
     align?: 'center' | 'start' | 'fill';
-    ground?: 'surface' | 'app';
     children: Snippet;
   } = $props();
 
@@ -20,10 +18,7 @@
 
 <figure class="m-0 grid min-w-0 grid-cols-1 grid-rows-[1fr_auto] gap-3">
   <div
-    class="grid min-h-30 min-w-0 grid-cols-1 rounded-card border border-edge p-5 [:where(&)>*]:max-w-full [:where(&)>*]:min-w-0 {place} {ground ===
-    'app'
-      ? 'bg-app'
-      : 'bg-surface'}"
+    class="grid min-h-30 min-w-0 grid-cols-1 rounded-card border border-edge bg-app p-5 [:where(&)>*]:max-w-full [:where(&)>*]:min-w-0 {place}"
   >
     {@render children()}
   </div>

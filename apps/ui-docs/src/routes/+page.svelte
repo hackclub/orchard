@@ -42,7 +42,7 @@
           {@const Preview = previewOf(item.href)}
           <li class="tile relative grid min-w-0 gap-3">
             <div
-              class="canvas grid h-54 grid-cols-1 grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-card border border-edge bg-surface p-5 [:where(&)>*]:max-w-full [:where(&)>*]:min-w-0"
+              class="canvas grid h-54 grid-cols-1 grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-card border border-edge bg-app p-5 [:where(&)>*]:max-w-full [:where(&)>*]:min-w-0"
               inert
               aria-hidden="true"
             >

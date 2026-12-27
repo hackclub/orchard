@@ -37,37 +37,37 @@
   {keys}
 >
   <StateGrid>
-    <State ground="app" label="Default"
+    <State label="Default"
       ><div class="w-full min-w-0">
         <NavItem label="Projects" href={here} icon={LayoutGrid} />
       </div></State
     >
-    <State ground="app" label="Active"
+    <State label="Active"
       ><div class="w-full min-w-0">
         <NavItem label="Projects" href={here} icon={LayoutGrid} active />
       </div></State
     >
-    <State ground="app" label="Count"
+    <State label="Count"
       ><div class="w-full min-w-0">
         <NavItem label="Jobs" href={here} icon={Clock} count={3} />
       </div></State
     >
-    <State ground="app" label="Count that needs attention"
+    <State label="Count that needs attention"
       ><div class="w-full min-w-0">
         <NavItem label="Alerts" href={here} icon={Bell} count={12} countTone="danger" />
       </div></State
     >
-    <State ground="app" label="Danger"
+    <State label="Danger"
       ><div class="w-full min-w-0">
         <NavItem label="Leave organization" href={here} icon={LogOut} tone="danger" />
       </div></State
     >
-    <State ground="app" label="Button"
+    <State label="Button"
       ><div class="w-full min-w-0">
         <NavItem label="Notifications" icon={Bell} active={on} onclick={() => (on = !on)} />
       </div></State
     >
-    <State ground="app" label="Long name, shown in full on hover"
+    <State label="Long name, shown in full on hover"
       ><div class="w-full min-w-0">
         <NavItem
           label="background-image-processing-pipeline-us-east"
@@ -77,12 +77,12 @@
         />
       </div></State
     >
-    <State ground="app" label="Collapsed"
+    <State label="Collapsed"
       ><div class="w-full min-w-0">
         <NavItem label="Jobs" href={here} icon={Clock} collapsed />
       </div></State
     >
-    <State ground="app" label="Collapsed and active"
+    <State label="Collapsed and active"
       ><div class="w-full min-w-0">
         <NavItem label="Projects" href={here} icon={LayoutGrid} active collapsed />
       </div></State
