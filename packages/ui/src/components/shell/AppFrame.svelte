@@ -17,10 +17,18 @@
   const places = new Map<string, number>();
   let shown: string | undefined;
   let wentBack = false;
+  let followed = false;
 
   function remember(top: number) {
     scrolled = top > 4;
     if (shown !== undefined && shown === path) places.set(shown, top);
+  }
+
+  function leave(event: MouseEvent) {
+    wentBack = false;
+    if (!(event.target as Element).closest('a[href]')) return;
+    followed = true;
+    setTimeout(() => (followed = false));
   }
 
   $effect(() => {
@@ -28,6 +36,7 @@
     untrack(() => {
       if (shown !== undefined && next !== undefined && next !== shown) {
         content?.scrollTo(0, wentBack ? (places.get(next) ?? 0) : 0);
+        places.set(next, content?.scrollTop ?? 0);
       }
       shown = next;
       wentBack = false;
@@ -73,7 +82,7 @@
   });
 </script>
 
-<svelte:window onpopstate={() => (wentBack = true)} />
+<svelte:window onclickcapture={leave} onpopstate={() => (wentBack = !followed)} />
 
 <div class="frame" class:frame--collapsed={collapsed}>
   {#if backdrop}<div class="backdrop">{@render backdrop()}</div>{/if}

@@ -309,6 +309,14 @@ test.describe('app frame', () => {
     await expect.poll(top).toBe(0);
     await page.goBack();
     await expect.poll(top).toBe(300);
+    await nav.getByRole('link', { name: 'Jobs' }).click();
+    await expect.poll(top).toBe(0);
+    await nav.getByRole('link', { name: 'Projects' }).click();
+    await expect.poll(top).toBe(0);
+    await nav.getByRole('link', { name: 'Jobs' }).click();
+    await page.goBack();
+    await page.waitForTimeout(200);
+    expect(await top()).toBe(0);
   });
 });
 
@@ -324,4 +332,44 @@ test.describe('table', () => {
     await expect(heads).toHaveText(['Name', 'Memory (MB)', 'Region', 'Updated']);
     await context.close();
   });
+
+  test('drops cells a custom row marks', async ({ warmPage: page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoDocs(page, '/components/navigation/table');
+    const cell = page.getByTestId('stepped').locator('tbody td').first();
+    await cell.evaluate((el) => {
+      const own = document.createElement('td');
+      own.dataset.from = 'sm';
+      own.textContent = 'Own cell';
+      el.after(own);
+    });
+    await expect(page.getByText('Own cell')).toBeHidden();
+  });
+});
+
+test('a small dialog opens without a resize loop', async ({ warmPage: page }) => {
+  await page.addInitScript(() => {
+    addEventListener('error', (event) => (document.title += ` ${event.message}`));
+  });
+  await gotoDocs(page, '/components/overlays/dialog');
+  await page.getByRole('button', { name: 'Delete database' }).click();
+  await expect(page.getByRole('alertdialog').or(page.getByRole('dialog'))).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await page.title()).not.toContain('ResizeObserver');
+});
+
+test('pasting names into tags keeps the draft whole', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/pickers/tag-input');
+  const tags = page.getByRole('group', { name: 'Reviewers' });
+  const input = tags.getByRole('textbox');
+  await input.fill('Ali');
+  await input.evaluate((el) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text', 'ce Park, Bo Lind');
+    el.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
+    );
+  });
+  await expect(tags.getByTitle('Alice Park')).toBeVisible();
+  await expect(tags.getByTitle('Bo Lind')).toBeVisible();
 });
