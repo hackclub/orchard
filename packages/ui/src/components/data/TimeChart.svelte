@@ -4,6 +4,7 @@
     chartTime,
     curve,
     emptySpans,
+    isDaily,
     nearestPoint,
     peaksOf,
     runsOf,
@@ -64,6 +65,7 @@
   const span = $derived(Math.max(1, to - from));
   const bottom = $derived(Math.max(TOP + 1, height - AXIS));
   const step = $derived(stepOf(series, span, sparse));
+  const daily = $derived(isDaily(series));
   const widest = $derived(sparse ? Infinity : step * 2.5);
   const stacked = $derived(display === 'stacked' || display === 'stackedAreas');
 
@@ -191,7 +193,9 @@
     }));
   });
 
-  const ticks = $derived(timeTicks(from, to, plot).map((tick) => ({ ...tick, x: sx(tick.t) })));
+  const ticks = $derived(
+    timeTicks(from, to, plot, daily).map((tick) => ({ ...tick, x: sx(tick.t) }))
+  );
   const cross = $derived(hover !== null && hover >= from && hover <= to ? sx(hover) : null);
 
   function highAt(index: number, t: number, tolerance: number) {
@@ -254,7 +258,7 @@
     ];
   });
 
-  const now = $derived(hover === null ? '' : chartTime(hover, span, step < 60_000));
+  const now = $derived(hover === null ? '' : chartTime(hover, span, step < 60_000, daily));
   const nowWidth = $derived(now.length * charWidth + 12);
   const spoken = $derived(
     hover === null
@@ -748,6 +752,9 @@
     border-top: 2px solid var(--series);
   }
   .swatch--dashed {
-    border-top-style: dashed;
+    width: 1rem;
+    height: 2px;
+    border: 0;
+    background: repeating-linear-gradient(90deg, var(--series) 0 4px, transparent 4px 6px);
   }
 </style>

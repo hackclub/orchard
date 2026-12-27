@@ -58,8 +58,19 @@ export function seriesStats(points: readonly ChartPoint[]) {
   };
 }
 
-export function chartTime(t: number, span: number, seconds = false): string {
+const DAY = 86_400_000;
+
+export function chartTime(t: number, span: number, seconds = false, daily = false): string {
   const date = new Date(t);
+  if (daily) {
+    const month = span > 100 * DAY;
+    return date.toLocaleDateString(undefined, {
+      weekday: month ? undefined : 'short',
+      month: 'short',
+      day: 'numeric',
+      year: month ? 'numeric' : undefined
+    });
+  }
   const time = date.toLocaleTimeString(undefined, {
     hour: '2-digit',
     minute: '2-digit',
@@ -75,6 +86,11 @@ export function stepOf(series: readonly ChartSeries[], span: number, sparse: boo
   if (sparse || !points) return span / (sparse ? 40 : 60);
   const gaps = points.slice(1).map((point, i) => point.x - points[i].x);
   return gaps.sort((a, b) => a - b)[gaps.length >> 1] || span / 60;
+}
+
+export function isDaily(series: readonly ChartSeries[]): boolean {
+  const points = series.flatMap((item) => item.points);
+  return points.length > 1 && points.every(({ x }) => x === new Date(x).setHours(0, 0, 0, 0));
 }
 
 function niceStep(raw: number) {
@@ -107,11 +123,33 @@ const TIME_STEPS = [
   7_200_000, 10_800_000, 21_600_000, 43_200_000, 86_400_000, 172_800_000, 604_800_000
 ];
 
-export function timeTicks(from: number, to: number, width: number) {
+function monthTicks(from: number, to: number, width: number, target: number) {
+  const span = to - from;
+  const months = span / (30.44 * DAY);
+  const every = [1, 2, 3, 6, 12].find((step) => months / step <= target) ?? 12;
+  const first = new Date(from);
+  const ticks: { t: number; x: number; text: string }[] = [];
+  for (let at = Math.ceil(first.getMonth() / every) * every; ; at += every) {
+    const date = new Date(first.getFullYear(), at, 1);
+    const t = date.getTime();
+    if (t > to) return ticks;
+    const x = ((t - from) / span) * width;
+    if (x < 18 || x > width - 18) continue;
+    const text = date.toLocaleDateString(undefined, {
+      month: 'short',
+      year: date.getMonth() === 0 ? 'numeric' : undefined
+    });
+    ticks.push({ t, x, text });
+  }
+}
+
+export function timeTicks(from: number, to: number, width: number, daily = false) {
   const span = to - from;
   const target = Math.max(2, Math.floor(width / 72));
+  if (span > 100 * DAY || span / (7 * DAY) > target) return monthTicks(from, to, width, target);
   const every =
-    TIME_STEPS.find((step) => span / step <= target) ?? TIME_STEPS[TIME_STEPS.length - 1];
+    TIME_STEPS.find((step) => span / step <= target && (!daily || step >= DAY)) ??
+    TIME_STEPS[TIME_STEPS.length - 1];
   const offset = -new Date(from).getTimezoneOffset() * 60_000;
   const ticks: { t: number; x: number; text: string }[] = [];
   for (let t = Math.ceil((from + offset) / every) * every - offset; t <= to; t += every) {
@@ -121,7 +159,12 @@ export function timeTicks(from: number, to: number, width: number) {
     const midnight = date.getHours() === 0 && date.getMinutes() === 0;
     const text =
       every >= 86_400_000 || (span > 86_400_000 && midnight)
-        ? date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })
+        ? date.toLocaleDateString(
+            undefined,
+            daily || span > 14 * DAY
+              ? { month: 'short', day: 'numeric' }
+              : { weekday: 'short', day: 'numeric' }
+          )
         : date.toLocaleTimeString(undefined, {
             hour: '2-digit',
             minute: '2-digit',
