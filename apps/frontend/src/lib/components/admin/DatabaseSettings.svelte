@@ -2,8 +2,16 @@
 	import { onMount } from 'svelte';
 	import { Play } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Badge, Button, Card, StatusBadge, statusMeta, ToggleRow } from '@orchardlabs/ui';
-	import { SettingRow, SettingsList } from '$lib/components/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		StatusBadge,
+		statusMeta,
+		ToggleRow,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
 
 	type Key = 'ddlCheckpoints' | 'restoreDrills' | 'pluginMigration' | 'poolerByDefault';
 

@@ -7,9 +7,12 @@
 		Skeleton,
 		StatusBadge,
 		statusMeta,
-		ToggleRow
+		ToggleRow,
+		CheckList,
+		SettingsList,
+		type CheckItem
 	} from '@orchardlabs/ui';
-	import { ActionRow, CheckList, SettingsList, Stack, type CheckItem } from '$lib/components/ui';
+	import { ActionRow, Stack } from '$lib/components/ui';
 	import type { EdgeStatus } from '$lib/components/deployment/edge/edge-api';
 	import { formatRelativeTime } from '$lib/utils/format';
 

@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts, isSuperAdmin } from '$lib/stores';
-	import { Card, Dropdown } from '@orchardlabs/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import { Card, Dropdown, SettingsList, SettingRow } from '@orchardlabs/ui';
 
 	let {
 		deploymentId,

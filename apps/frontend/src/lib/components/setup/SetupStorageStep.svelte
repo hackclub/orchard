@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Alert, Button, Dropdown, Field, Input } from '@orchardlabs/ui';
-	import { FieldGrid, SecretInput } from '$lib/components/ui';
+	import { Alert, Button, Dropdown, Field, Input, FieldGrid, SecretInput } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import { STORAGE_PROVIDERS, storageConnection, storageProvider } from '$lib/storage-providers';

@@ -11,9 +11,11 @@
 		Input,
 		Textarea,
 		ToggleRow,
-		SectionTitle
+		SectionTitle,
+		SettingRow,
+		SettingsList
 	} from '@orchardlabs/ui';
-	import { SettingRow, SettingsList, Stack, ToneTile } from '$lib/components/ui';
+	import { Stack, ToneTile } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { ProviderIcon } from '$lib/components/login';
 	import type { ProviderDraft, SsoProvider, SsoProviderPreset } from './sso-types';

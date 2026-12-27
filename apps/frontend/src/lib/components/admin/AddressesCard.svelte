@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button, Card, Dialog } from '@orchardlabs/ui';
-	import { ActionRow, SettingsList } from '$lib/components/ui';
+	import { Button, Card, Dialog, SettingsList } from '@orchardlabs/ui';
+	import { ActionRow } from '$lib/components/ui';
 	import SettingCommand from '$lib/components/setup/SettingCommand.svelte';
 	import { settingChanges, type SettingChange } from '$lib/components/setup/setting-changes';
 	import type { SetupOverview } from '$lib/components/setup/setup-overview';

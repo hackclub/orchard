@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Pencil } from 'lucide-svelte';
 	import { Avatar as AvatarBuilder } from 'melt/builders';
-	import { Button, Dialog, Field, Input, Textarea } from '@orchardlabs/ui';
-	import { AvatarEdit } from '$lib/components/ui';
+	import { Button, Dialog, Field, Input, Textarea, AvatarEdit } from '@orchardlabs/ui';
+	import { uploadsEnabled } from '$lib/stores/instance-features';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 
 	interface Organization {
@@ -68,7 +68,7 @@
 	{#snippet leading()}
 		<AvatarEdit
 			label="Change organization logo"
-			editable={canEditOrg}
+			editable={canEditOrg && $uploadsEnabled}
 			busy={uploadingAvatar || deletingAvatar}
 			removable={!!organization.avatarUrl}
 			onchange={onUploadAvatar}

@@ -1,7 +1,17 @@
 <script lang="ts">
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import { Alert, Button, Card, Input, Select, Skeleton, Textarea } from '@orchardlabs/ui';
-	import { FormActions, SettingRow, SettingsList } from '$lib/components/ui';
+	import {
+		Alert,
+		Button,
+		Card,
+		Input,
+		Select,
+		Skeleton,
+		Textarea,
+		FormActions,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
 		ROLE_OPTIONS,

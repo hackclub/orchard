@@ -1,7 +1,18 @@
 <script lang="ts">
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import { Alert, Badge, Button, Card, Input, Select, Skeleton, ToggleRow } from '@orchardlabs/ui';
-	import { FormActions, SettingRow, SettingsList } from '$lib/components/ui';
+	import {
+		Alert,
+		Badge,
+		Button,
+		Card,
+		Input,
+		Select,
+		Skeleton,
+		ToggleRow,
+		FormActions,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { ROLE_OPTIONS, describeSaveError, newRow, type RuleRow } from './group-rules';
 	import type { AutoCreateRule, IdentityPolicy, MappableRole, SsoProvider } from './sso-types';

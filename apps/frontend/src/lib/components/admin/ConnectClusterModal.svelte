@@ -6,9 +6,9 @@
 		Field,
 		Input,
 		CommandSnippet as Snippet,
-		Disclosure
+		Disclosure,
+		FieldGrid
 	} from '@orchardlabs/ui';
-	import { FieldGrid } from '$lib/components/ui';
 	import KubeconfigField from './KubeconfigField.svelte';
 	import MessageLines from './MessageLines.svelte';
 	import { ClusterRequestError, connectCluster } from './clusters-api';

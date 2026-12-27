@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Card, Field, Input } from '@orchardlabs/ui';
-	import { FieldGrid, FormActions } from '$lib/components/ui';
+	import { Alert, Button, Card, Field, Input, FieldGrid, FormActions } from '@orchardlabs/ui';
 
 	const MIB = 1024 ** 2;
 

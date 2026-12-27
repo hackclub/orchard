@@ -33,17 +33,10 @@
 		ListRow,
 		SectionTitle,
 		SearchField,
-		SearchPicker
+		SearchPicker,
+		FieldGrid
 	} from '@orchardlabs/ui';
-	import {
-		Avatar,
-		FieldGrid,
-		ItemLabel,
-		ModalIntro,
-		RelativeTime,
-		Stack,
-		Swap
-	} from '$lib/components/ui';
+	import { Avatar, ItemLabel, ModalIntro, RelativeTime, Stack, Swap } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import MessageLines from '$lib/components/admin/MessageLines.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';

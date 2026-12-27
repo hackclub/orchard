@@ -10,9 +10,10 @@
 		Input,
 		Skeleton,
 		List,
-		ListRow
+		ListRow,
+		SecretInput
 	} from '@orchardlabs/ui';
-	import { ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
+	import { ModalIntro, ToneTile } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 

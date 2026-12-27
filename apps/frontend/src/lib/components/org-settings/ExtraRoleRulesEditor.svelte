@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import { Alert, Button, Card, Input, Skeleton } from '@orchardlabs/ui';
-	import { FormActions } from '$lib/components/ui';
+	import { Alert, Button, Card, Input, Skeleton, FormActions } from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 
 	const ROLE = 'security_manager';

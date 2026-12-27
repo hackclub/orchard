@@ -14,9 +14,9 @@
 		SegmentedControl,
 		Skeleton,
 		List,
-		ListRow
+		ListRow,
+		SecretString
 	} from '@orchardlabs/ui';
-	import { SecretString } from '$lib/components/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail } from './types';
 

@@ -1,10 +1,17 @@
 <script lang="ts">
 	import { Github } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Alert, Badge, Button, Card, SearchPicker } from '@orchardlabs/ui';
-	import { Swap, FormActions } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import {
+		Alert,
+		Badge,
+		Button,
+		Card,
+		FormActions,
+		SearchPicker,
+		SettingsList,
+		SettingRow
+	} from '@orchardlabs/ui';
+	import { Swap } from '$lib/components/ui';
 
 	interface Repository {
 		id: number;

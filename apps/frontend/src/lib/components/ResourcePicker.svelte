@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import { AmountSlider } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
 
 	const MIB = 1024 ** 2;
@@ -77,7 +78,6 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { browser } from '$app/environment';
 	import { instanceFeatures, selectedOrganization } from '$lib/stores';
-	import AmountSlider from '$lib/components/ui/AmountSlider.svelte';
 
 	interface Props {
 		cpuMilli: number | null;
@@ -153,7 +153,8 @@
 			format={formatMemory}
 			parse={parseMemory}
 			fallback={memDefault}
-			fallbackLabel={defaultLabel}
+			fallbackLabel={defaultLabel ?? 'Organization default'}
+			exhaustedText="Nothing left in your allowance"
 			limit={memLimit}
 			usage={currentMemUsage}
 			recommended={recommendedMemoryBytes}
@@ -167,7 +168,8 @@
 			format={formatCpu}
 			parse={parseCpu}
 			fallback={cpuDefault}
-			fallbackLabel={defaultLabel}
+			fallbackLabel={defaultLabel ?? 'Organization default'}
+			exhaustedText="Nothing left in your allowance"
 			limit={cpuLimit}
 			usage={currentCpuUsage}
 			recommended={recommendedCpuMilli}

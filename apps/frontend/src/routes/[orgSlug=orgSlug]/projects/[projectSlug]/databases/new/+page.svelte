@@ -8,7 +8,9 @@
 		Input,
 		Card,
 		Dropdown,
-		SegmentedControl
+		SegmentedControl,
+		Slider,
+		Stepper
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -30,7 +32,7 @@
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
-	import { Breadcrumbs, Page, Slider, Stepper, Swap } from '$lib/components/ui';
+	import { Breadcrumbs, Page, Swap } from '$lib/components/ui';
 
 	let project = $state<ProjectContext | null>(null);
 	let submitting = $state(false);

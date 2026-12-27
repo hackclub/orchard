@@ -12,10 +12,10 @@
 		Badge,
 		Combobox,
 		SearchPicker,
+		SwatchPicker,
+		AmountSlider,
 		type DropdownOption
 	} from '@orchardlabs/ui';
-	import SwatchPicker from '$lib/components/ui/SwatchPicker.svelte';
-	import AmountSlider from '$lib/components/ui/AmountSlider.svelte';
 	import GitHostMark, { type GitHost } from '$lib/components/ui/GitHostMark.svelte';
 	const HOSTS: GitHost[] = ['github', 'gitlab', 'codeberg', 'gitea', 'bitbucket', 'generic'];
 	import EdgeProviderMark, {
@@ -298,6 +298,8 @@
 >
 	<div class="amounts">
 		<AmountSlider
+			fallbackLabel="Organization default"
+			exhaustedText="Nothing left in your allowance"
 			label="No limit, with a suggestion"
 			bind:value={memOpen}
 			stops={MEMORY}
@@ -308,6 +310,8 @@
 			recommended={384 * MB}
 		/>
 		<AmountSlider
+			fallbackLabel="Organization default"
+			exhaustedText="Nothing left in your allowance"
 			label="2 GB left"
 			bind:value={memTight}
 			stops={MEMORY}
@@ -317,6 +321,8 @@
 			limit={2048 * MB}
 		/>
 		<AmountSlider
+			fallbackLabel="Organization default"
+			exhaustedText="Nothing left in your allowance"
 			label="Default bigger than what is left"
 			bind:value={memNone}
 			stops={MEMORY}
@@ -326,6 +332,8 @@
 			limit={768 * MB}
 		/>
 		<AmountSlider
+			fallbackLabel="Organization default"
+			exhaustedText="Nothing left in your allowance"
 			label="Already over"
 			bind:value={memOver}
 			stops={MEMORY}
@@ -335,6 +343,8 @@
 			limit={1536 * MB}
 		/>
 		<AmountSlider
+			fallbackLabel="Organization default"
+			exhaustedText="Nothing left in your allowance"
 			label="Lots of room, with usage"
 			bind:value={memWide}
 			stops={MEMORY}
@@ -345,6 +355,8 @@
 			usage={1300 * MB}
 		/>
 		<AmountSlider
+			fallbackLabel="Organization default"
+			exhaustedText="Nothing left in your allowance"
 			label="Nothing left"
 			value={null}
 			stops={MEMORY}

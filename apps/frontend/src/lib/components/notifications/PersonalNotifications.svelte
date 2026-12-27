@@ -1,6 +1,12 @@
 <script lang="ts">
-	import { Button, Card, SegmentedControl, Skeleton } from '@orchardlabs/ui';
-	import { SettingRow, SettingsList } from '$lib/components/ui';
+	import {
+		Button,
+		Card,
+		SegmentedControl,
+		Skeleton,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
 	import { toasts } from '$lib/stores';
 	import { fetchScopeSettings, saveScopeSettings } from './api';
 	import {

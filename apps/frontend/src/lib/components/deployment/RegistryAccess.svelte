@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Button, Input } from '@orchardlabs/ui';
-	import { FormActions, SecretInput } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import {
+		Button,
+		Input,
+		FormActions,
+		SecretInput,
+		SettingsList,
+		SettingRow
+	} from '@orchardlabs/ui';
 	import { presence } from '$lib/utils/transitions';
 	import { imageRegistryHost, registryHint, tokenLabel } from '$lib/utils/registry';
 
