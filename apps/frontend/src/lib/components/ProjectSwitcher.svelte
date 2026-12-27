@@ -12,9 +12,9 @@
 		MenuItem,
 		SelectTrigger,
 		MenuLabel,
-		MenuSeparator
+		MenuSeparator,
+		AppIcon
 	} from '@orchardlabs/ui';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 
 	interface Props {
 		currentProjectName: string;

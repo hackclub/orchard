@@ -10,9 +10,10 @@
 		FormActions,
 		SecretInput,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		Swap,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { Swap, ToneTile } from '$lib/components/ui';
 
 	let {
 		canEditOrg,

@@ -16,9 +16,10 @@
 		List,
 		ListRow,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ModalIntro, ToneTile } from '$lib/components/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { emailEnabled, toasts } from '$lib/stores';
 	import {

@@ -12,9 +12,10 @@
 		Metric,
 		Skeleton,
 		Table,
-		type TableColumn
+		type TableColumn,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel, Stack, Swap } from '$lib/components/ui';
+	import { Avatar, ItemLabel, Stack } from '$lib/components/ui';
 
 	interface UsageRow {
 		organization: { id: string; name: string; slug: string; avatarUrl: string | null };

@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { ListRow } from '@orchardlabs/ui';
+	import { ListRow, RelativeTime } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { Layers, LayoutTemplate } from 'lucide-svelte';
 	import ResourceTile from './ResourceTile.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import type { StatusMeta } from '@orchardlabs/ui';
 
 	let {

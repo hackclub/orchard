@@ -28,9 +28,10 @@
 		statusMeta,
 		List,
 		ListRow,
-		SecretString
+		SecretString,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ModalIntro, Stack, ToneTile } from '$lib/components/ui';
+	import { ModalIntro, Stack } from '$lib/components/ui';
 	import {
 		CHANNEL_TYPE_META,
 		NotificationRules,

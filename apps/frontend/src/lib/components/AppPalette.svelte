@@ -15,14 +15,16 @@
 		Timer,
 		UserPlus
 	} from 'lucide-svelte';
-	import CommandPalette, {
-		type PaletteAction,
-		type PaletteItem
-	} from '$lib/components/patterns/CommandPalette.svelte';
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import { defaultProjectSlug, newHref } from '$lib/utils/new-routes';
 	import { jobsQueryOptions } from '$lib/queries/jobs';
-	import { resourceStatus, runStatus } from '@orchardlabs/ui';
+	import {
+		resourceStatus,
+		runStatus,
+		CommandPalette,
+		type PaletteAction,
+		type PaletteItem
+	} from '@orchardlabs/ui';
 	import { knownIcon, favUrl, IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
 	import { ingressUrl } from '$lib/ingress-url';
 	import { selectedOrganization, toasts, user } from '$lib/stores';
@@ -62,6 +64,16 @@
 		enabled: open && !!orgId,
 		staleTime: 30_000
 	}));
+
+	const queries = $derived([overview, jobs]);
+	const failed = $derived(
+		queries.filter((q) => q.isError || (q.isPending && q.fetchStatus === 'paused'))
+	);
+	const loading = $derived(queries.some((q) => q.isLoading || (q.isError && q.isFetching)));
+
+	function retry() {
+		for (const query of failed) void query.refetch();
+	}
 
 	const isUrl = (v?: string | null) => !!v && /^(https?:)?\/\//.test(v);
 
@@ -245,4 +257,18 @@
 		document.querySelector<HTMLElement>('.deck-host');
 </script>
 
-<CommandPalette bind:open {origin} {items} {actions} />
+<CommandPalette
+	bind:open
+	{origin}
+	{items}
+	{actions}
+	{loading}
+	error={failed.length ? "Couldn't load everything in this organization." : undefined}
+	onretry={retry}
+	placeholder="Search apps and actions"
+	limit={{ apps: 6, projects: 3, actions: 4 }}
+	recentKey="orchard-palette-recent"
+	joinApps
+	answers
+	onSelect={(item) => goto(item.href)}
+/>

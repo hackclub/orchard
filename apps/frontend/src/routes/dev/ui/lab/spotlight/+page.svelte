@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ProjectSpotlight from '$lib/components/patterns/ProjectSpotlight.svelte';
+	import { ProjectSpotlight } from '@orchardlabs/ui';
 	import DevBar from '../../DevBar.svelte';
 	import { SPOTLIGHT as items } from '../../home-fixtures';
 </script>

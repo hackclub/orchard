@@ -12,12 +12,12 @@
 		FormActions,
 		ParamField,
 		type ParamDef,
-		FieldGrid
+		FieldGrid,
+		Shelf,
+		ProductHeader
 	} from '@orchardlabs/ui';
 	import FeatureHero from '$lib/components/patterns/FeatureHero.svelte';
 	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
-	import Shelf from '$lib/components/patterns/Shelf.svelte';
-	import ProductHeader from '$lib/components/patterns/ProductHeader.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
 	import { IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';

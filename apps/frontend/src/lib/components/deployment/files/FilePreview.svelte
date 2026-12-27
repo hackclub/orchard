@@ -9,10 +9,10 @@
 		Skeleton,
 		CodeBlock,
 		CodeEditor,
-		FormActions
+		FormActions,
+		RelativeTime
 	} from '@orchardlabs/ui';
 	import ModalIntro from '$lib/components/ui/ModalIntro.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { toasts } from '$lib/stores/toast';
 	import {
 		describeFileError,

@@ -9,9 +9,9 @@
 		FormActions,
 		Stepper,
 		SettingsList,
-		SettingRow
+		SettingRow,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Swap } from '$lib/components/ui';
 	import { presence } from '$lib/utils/transitions';
 	import type { DockerfileHealthCheck } from '$lib/types/deployment';
 

@@ -14,9 +14,9 @@
 		FormActions,
 		type EnvVarEditorRow,
 		type EnvVarIssue,
-		rawToEnvVars
+		rawToEnvVars,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Swap } from '$lib/components/ui';
 	import {
 		PRIMARY_FIELD,
 		fieldLabel,

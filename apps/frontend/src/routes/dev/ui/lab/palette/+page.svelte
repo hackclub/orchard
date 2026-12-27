@@ -1,10 +1,7 @@
 <script lang="ts">
-	import AppFrame from '$lib/components/patterns/AppFrame.svelte';
-	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
+	import { AppFrame, Sidebar, CommandPalette, Page } from '@orchardlabs/ui';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
-	import CommandPalette from '$lib/components/patterns/CommandPalette.svelte';
 	import { PALETTE_ITEMS, paletteActions } from '../../palette-fixtures';
-	import Page from '$lib/components/ui/Page.svelte';
 	import DevBar from '../../DevBar.svelte';
 	import { PROJECTS, MORE_PROJECTS, SIDEBAR } from '../../fixtures';
 

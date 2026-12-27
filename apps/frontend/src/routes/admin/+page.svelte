@@ -1,9 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { apiFetch } from '$lib/stores';
-	import { Alert, Card, Metric, Skeleton, SectionTitle } from '@orchardlabs/ui';
-	import { Stack, Swap } from '$lib/components/ui';
-	import { SetupChecklist } from '$lib/components/setup';
+	import { apiFetch, instanceChecklist } from '$lib/stores';
+	import {
+		Alert,
+		Card,
+		Metric,
+		SetupChecklist,
+		Skeleton,
+		SectionTitle,
+		Swap
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 
 	interface Stats {
 		userCount: number;
@@ -14,6 +21,7 @@
 
 	let stats = $state<Stats | null>(null);
 	let loading = $state(true);
+	let checking = $state(true);
 	let error = $state<string | null>(null);
 
 	const metrics = $derived(
@@ -28,6 +36,11 @@
 	);
 
 	onMount(async () => {
+		await instanceChecklist.load(true);
+		checking = false;
+	});
+
+	onMount(async () => {
 		try {
 			const response = await apiFetch('/apiv1/admin/stats');
 			if (!response.ok) throw new Error("Couldn't load instance stats");
@@ -40,7 +53,12 @@
 	});
 </script>
 
-<SetupChecklist />
+<SetupChecklist
+	items={$instanceChecklist}
+	loading={checking}
+	description="These are optional. Each one turns on a feature."
+	doneTitle="This instance is fully set up"
+/>
 
 <Stack gap="sm">
 	<SectionTitle title="What is running here" />

@@ -25,9 +25,10 @@
 		MenuSeparator,
 		SegmentedControl,
 		SelectTrigger,
-		Tabs
+		Tabs,
+		Swap
 	} from '@orchardlabs/ui';
-	import { ControlGroup, Swap } from '$lib/components/ui';
+	import { ControlGroup } from '$lib/components/ui';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import { runtimeName, uptime } from './observe/runtime';
 	import { demoOverview } from '$lib/utils/observe-demo';

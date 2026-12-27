@@ -7,9 +7,9 @@
 		SegmentedControl,
 		FormActions,
 		SettingsList,
-		SettingRow
+		SettingRow,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Swap } from '$lib/components/ui';
 	import { frameworkLabel } from './deployment-helpers';
 	import FrameworkIcon from './FrameworkIcon.svelte';
 	import type { Deployment } from '$lib/types/deployment';

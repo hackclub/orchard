@@ -1,7 +1,17 @@
 <script lang="ts">
 	import { Building2, ExternalLink, GitBranch, Plus } from 'lucide-svelte';
-	import { Button, Card, Dialog, Field, Input, Skeleton, List, ListRow } from '@orchardlabs/ui';
-	import { ModalIntro, ToneTile } from '$lib/components/ui';
+	import {
+		Button,
+		Card,
+		Dialog,
+		Field,
+		Input,
+		Skeleton,
+		List,
+		ListRow,
+		ToneTile
+	} from '@orchardlabs/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import GitHostMark from '$lib/components/ui/GitHostMark.svelte';
 	import { createGithubApp, installationSettingsUrl } from '$lib/queries/github';
 	import { isSuperAdmin, toasts } from '$lib/stores';

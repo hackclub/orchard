@@ -1,12 +1,11 @@
-import type { SpotlightItem } from '$lib/components/patterns/project-spotlight';
-import type { ShelfItem } from '$lib/components/patterns/shelf';
+import type { ProjectSpotlightItem, ShelfItem } from '@orchardlabs/ui';
 import { PROJECTS, MORE_PROJECTS, BUILD_FEED } from './fixtures';
 
 const [site, terra] = PROJECTS;
 const [flavortown] = MORE_PROJECTS;
 const building = BUILD_FEED[0];
 
-export const SPOTLIGHT: SpotlightItem[] = [
+export const SPOTLIGHT: ProjectSpotlightItem[] = [
 	{
 		id: terra.id,
 		name: terra.name,

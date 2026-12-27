@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { RemoteImg } from '@orchardlabs/ui';
 	import { PanelLeft, Search } from 'lucide-svelte';
 	import { mobileNavOpen, selectedOrganization } from '$lib/stores';
-	import { RemoteImg } from '$lib/components/ui';
 
 	let { scrolled = false }: { scrolled?: boolean } = $props();
 </script>

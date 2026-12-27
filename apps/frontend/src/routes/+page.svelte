@@ -1,7 +1,7 @@
 <script lang="ts">
+	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import './home-page.css';
-	import AuthShell from '$lib/components/patterns/AuthShell.svelte';
-	import { Button } from '@orchardlabs/ui';
+	import { Button, AuthShell } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import type { LoginProvider, DiscoveredOrg } from '$lib/components/login';
 	import { page } from '$app/stores';
@@ -311,6 +311,8 @@
 	}
 </script>
 
+{#snippet reticle()}<GoldenReticle />{/snippet}
+
 <svelte:head>
 	{#if !$isSignedIn}<title>Sign in to Orchard</title>{/if}
 </svelte:head>
@@ -324,7 +326,11 @@
 {/snippet}
 
 {#if !$isSignedIn || landing}
-	<AuthShell {bloom} {landed} guides={dev && $page.url.searchParams.has('guides')}>
+	<AuthShell
+		{bloom}
+		{landed}
+		guides={dev && $page.url.searchParams.has('guides') ? reticle : undefined}
+	>
 		{#snippet wordmark()}
 			<img src="/logo/logofulldm.svg" alt="Orchard" />
 		{/snippet}

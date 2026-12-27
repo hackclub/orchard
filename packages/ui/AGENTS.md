@@ -176,6 +176,10 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 | The same content, shown or filtered another way                            | **SegmentedControl**, for 2 to 5 short options. Good for light, dark and system too. |
 | Actions on one item                                                        | **Menu**, opened by a button                                                         |
 | Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                |
+| The frame around every page                                                | **AppFrame** with a **Sidebar**, and a **Page** inside                               |
+| The top of an app, database or job                                         | **ResourceHeader**                                                                   |
+| A sign in page                                                             | **AuthShell**                                                                        |
+| A picture for an app or a project                                          | **AppIcon**; **Monogram** for a letter, **Avatar** for a person                      |
 | Choosing one value in a form                                               | **Radio** for 2 to 5 that need comparing, otherwise **Dropdown**                     |
 | Choosing one value from more than about 10                                 | **SearchPicker**, or **Combobox** where typing comes first                           |
 | Choosing several from 8 or more                                            | **MultiSelect**                                                                      |
@@ -243,7 +247,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | Component    | Main props                                                                                                                                                                                                                                                                                    |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PageHeader` | **`title`** (the page's h1), `description`, `status`, `back`, `actions`. Actions fold into a menu when it's narrow; `collapse={false}` keeps a single button in view.                                                                                                                         |
-| `Sidebar`    | **`org`** `{ name }`, **`user`** `{ handle }`, `sections` of `{ label?, items: { label, href, icon, active, count }[] }`, `onSearch`, `collapsed`. Give every item an icon.                                                                                                                   |
+| `Sidebar`    | **`org`** `{ name }`, **`user`** `{ handle }`, `sections` of `{ label?, items: { label, href, icon, active, count }[] }`, `onSearch`, `searchShortcut`, `orgMenu`, `userMenu`, `collapsed`, `variant` (`drawer` for a phone menu: raised, no fold button). Give every item an icon.           |
 | `NavItem`    | **`label`**, `href` or `onclick`, `icon`, `active`, `count`                                                                                                                                                                                                                                   |
 | `Tabs`       | **`tabs`** of `{ id, label, count? }`, `value`, `label`                                                                                                                                                                                                                                       |
 | `Table`      | **`columns`** of `{ id, label, width, align, numeric, sortable }`, **`rows`**, `cell` snippet, `rowKey`, `rowLabel`, `onRowClick` or `rowHref`, `actions`, `loading` with `loadingRows`, `empty`, `label`. It draws its own frame: don't put it in a padded Card or a rounded box that clips. |
@@ -274,6 +278,28 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `CheckList`                  | **`items`** of `{ id, label, meta, value?, ratio?, href? }`, `label`                                                                                                         |
 | `StepRail`                   | **`steps`** of `{ id, label, status, durationMs?, detail? }`, `onselect`                                                                                                     |
 
+**Shell**
+
+| Component                             | Main props                                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `AppFrame`                            | `sidebar` snippet, `collapsed`, `backdrop`. The page scrolls inside it.                                             |
+| `Page`                                | **`title`**, `description`, `width` narrow, default, wide; snippets `actions`, `tools`, `aside`, `footer`, `hero`   |
+| `ResourceHeader`                      | **`title`**; snippets `leading`, `badges`, `actions`, `facts`                                                       |
+| `ProductHeader`                       | **`title`**, `layout` poster or hero, `icon`, `eyebrow`, `description`, `meta`, `actions`                           |
+| `Breadcrumbs`                         | **`crumbs`** of `{ label, href?, icon? }`; the last one is this page                                                |
+| `SpotlightSearch`                     | **`items`**, the same ones `CommandPalette` takes; `placeholder`, `shortcut`, `onSelect`                            |
+| `ProjectSpotlight`, `ProjectBackdrop` | **`items`** with name, status and apps, `variant` spotlight or banner; **`name`** and `image` for the art alone     |
+| `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                               |
+| `AuthShell`                           | `headline`, `wordmark` and `footer` snippets, `tagline`, `brand`, `landed`. It draws the page; signing in is yours. |
+| `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                         |
+| `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                          |
+| `AppIcon`                             | **`name`** (picks the colour), `kind`, `icon`, `size`                                                               |
+| `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                     |
+| `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                        |
+| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page.                                                          |
+| `Swap`                                | **`key`**. Changes its content with the height following.                                                           |
+| `RelativeTime`, `MiddleTruncate`      | **`date`**; **`text`** and `tail`                                                                                   |
+
 **Overlays**
 
 | Component                           | Main props                                                                                                                                                        |
@@ -284,7 +310,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Popover`                           | **`trigger`** snippet, `label`; its children get `{ close }`                                                                                                      |
 | `Tooltip`                           | **`text`**. Buttons and most controls take a `tooltip` prop instead.                                                                                              |
 | `toasts`, `ToastViewport`           | `toasts.add({ title, color, description?, action? })`, with `color` success, error, warning, info or loading; `toasts.promise(work, { loading, success, error })` |
-| `CommandPalette`                    | `actions` of `{ id, label, icon, run }`, `items`, `placeholder`                                                                                                   |
+| `CommandPalette`                    | `actions` of `{ id, label, icon, run }`, `items`, `placeholder`, `recentKey`, `answers`, `loading`, `error` with `onretry` when something failed to load          |
 
 Focus, Escape, arrow keys and returning focus are built in. Spread the `trigger` props onto the button that opens a Menu or Popover:
 

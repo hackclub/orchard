@@ -11,9 +11,9 @@
 		Input,
 		Radio,
 		SegmentedControl,
-		FieldGrid
+		FieldGrid,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Swap } from '$lib/components/ui';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { formatWhen } from './BackupFormat';
 	import { checkpointTitle, errorMessage, fromLocalInput, toLocalInput } from './recovery';

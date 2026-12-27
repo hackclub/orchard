@@ -13,12 +13,13 @@
 		type EnvVarEditorRow,
 		type EnvVarIssue,
 		envVarsToRaw,
-		rawToEnvVars
+		rawToEnvVars,
+		Swap
 	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { looksSecretKey } from '$lib/utils/env-secrets';
 	import { presence } from '$lib/utils/transitions';
-	import { Stack, Swap } from '$lib/components/ui';
 	import type { SharedVar, SharedVarWarning } from '$lib/types/environments';
 
 	let {

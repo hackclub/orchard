@@ -20,9 +20,9 @@
 		FormActions,
 		SettingRow,
 		SettingsList,
-		DnsRecord
+		DnsRecord,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ToneTile } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import { ProviderIcon } from '$lib/components/login';

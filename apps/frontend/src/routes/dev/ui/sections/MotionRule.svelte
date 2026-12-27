@@ -10,9 +10,9 @@
 		Input,
 		ListRow,
 		List,
-		Disclosure
+		Disclosure,
+		Swap
 	} from '@orchardlabs/ui';
-	import Swap from '$lib/components/ui/Swap.svelte';
 
 	const NAMES = [
 		'DATABASE_URL',

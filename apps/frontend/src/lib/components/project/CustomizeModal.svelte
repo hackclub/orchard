@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { Button, Field, Input, Dialog, Textarea, ImageField } from '@orchardlabs/ui';
+	import { Button, Field, Input, Dialog, Textarea, ImageField, AppIcon } from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import { uploadsUnavailable } from '$lib/stores/instance-features';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import type { Project } from './types';
 
 	let {

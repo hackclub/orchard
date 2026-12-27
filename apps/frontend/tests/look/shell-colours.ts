@@ -15,15 +15,20 @@ const svelteIn = (folder: string) =>
 		.filter((file) => file.endsWith('.svelte') && !OTHER_AREAS.includes(file))
 		.map((file) => `${folder}/${file}`);
 
+const LIBRARY = '../../../packages/ui/src/components';
+
 export const shellFiles = () => [
 	HOME,
 	'routes/+layout.svelte',
 	'routes/+error.svelte',
 	'routes/[orgSlug=orgSlug]/+layout.svelte',
 	'routes/[orgSlug=orgSlug]/+page.svelte',
-	...['', '/patterns', '/org-dashboard', '/anomalies', '/telemetry', '/aura', '/icons'].flatMap(
-		(folder) => svelteIn(`lib/components${folder}`)
-	)
+	...['', '/patterns', '/org-dashboard', '/anomalies', '/telemetry', '/icons'].flatMap((folder) =>
+		svelteIn(`lib/components${folder}`)
+	),
+	`${LIBRARY}/navigation/Sidebar.svelte`,
+	`${LIBRARY}/overlays/CommandPalette.svelte`,
+	...svelteIn(`${LIBRARY}/shell`)
 ];
 
 export const sourcesOf = (file: string): [string, string] => [

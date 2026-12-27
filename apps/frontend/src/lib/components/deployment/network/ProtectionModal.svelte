@@ -10,9 +10,10 @@
 		Textarea,
 		CommandSnippet as Snippet,
 		FieldGrid,
-		SecretInput
+		SecretInput,
+		Swap
 	} from '@orchardlabs/ui';
-	import { ModalIntro, Swap } from '$lib/components/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores';
 	import { displayHost, protectionOf, type ProtectionMode } from './network';
 

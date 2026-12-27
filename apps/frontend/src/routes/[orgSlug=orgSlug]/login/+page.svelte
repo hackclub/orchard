@@ -4,10 +4,7 @@
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { Lock } from 'lucide-svelte';
-	import { Badge } from '@orchardlabs/ui';
-	import { IconTile } from '$lib/components/ui';
-	import Monogram from '$lib/components/ui/Monogram.svelte';
-	import AuthShell from '$lib/components/patterns/AuthShell.svelte';
+	import { Badge, IconTile, Monogram, AuthShell } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import {
 		user,

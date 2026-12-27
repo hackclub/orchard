@@ -6,4 +6,5 @@ export * from './components/navigation';
 export * from './components/lists';
 export * from './components/pickers';
 export * from './components/settings';
+export * from './components/shell';
 export type * from './contracts';

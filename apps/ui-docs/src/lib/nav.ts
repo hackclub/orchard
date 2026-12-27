@@ -10,7 +10,7 @@ export const screens: NavItem[] = [
   { href: '/screens/app', title: 'App' }
 ];
 
-const GROUP_ORDER = ['forms', 'overlays', 'content', 'navigation'];
+const GROUP_ORDER = ['forms', 'overlays', 'content', 'navigation', 'shell'];
 
 export function sentenceCase(slug: string): string {
   const words = slug

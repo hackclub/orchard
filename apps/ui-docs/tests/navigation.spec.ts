@@ -163,9 +163,11 @@ test.describe('table', () => {
   test('a cut off value can be read with the keyboard', bothWidths, async ({ warmPage: page }) => {
     await open(page, 'table');
     const table = page.getByTestId('sorted');
+    const name = table.getByText(/^background-image/);
+    await expect(name).toHaveAttribute('tabindex', '0');
     await table.getByRole('columnheader', { name: 'Memory (MB)' }).getByRole('button').focus();
     await page.keyboard.press('Tab');
-    await expect(table.getByText(/^background-image/)).toBeFocused();
+    await expect(name).toBeFocused();
     await expect(page.getByRole('tooltip')).toHaveText(
       'background-image-processing-worker-high-priority'
     );
@@ -338,6 +340,16 @@ test.describe('sidebar', () => {
     }
   );
 
+  test('the drawer is raised and has no fold button', async ({ warmPage: page }) => {
+    await open(page, 'sidebar');
+    const nav = page.getByRole('navigation', { name: 'Drawer example' });
+    await expect(nav.getByRole('button', { name: 'Collapse sidebar' })).toHaveCount(0);
+    const panel = page.getByRole('navigation', { name: 'Open example' });
+    await expect(panel.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
+    const fill = (el: Element) => getComputedStyle(el).backgroundColor;
+    expect(await nav.evaluate(fill)).not.toBe(await panel.evaluate(fill));
+  });
+
   test('states are written out, not only coloured', async ({ warmPage: page }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Open example' });
@@ -429,9 +441,9 @@ test.describe('sidebar', () => {
     const org = nav.getByRole('button', { name: /Flavortown Kitchen/ });
     await org.focus();
     await page.keyboard.press('Enter');
-    await expect(nav.getByRole('button', { name: 'Switch organization' })).toBeFocused();
+    await expect(page.getByRole('menuitem', { name: 'Switch organization' })).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(nav.getByRole('button', { name: 'Switch organization' })).toBeHidden();
+    await expect(page.getByRole('menuitem', { name: 'Switch organization' })).toBeHidden();
     await expect(org).toBeFocused();
   });
 });

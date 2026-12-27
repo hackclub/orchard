@@ -15,9 +15,11 @@
 		Skeleton,
 		StatusBadge,
 		Table,
-		type TableColumn
+		type TableColumn,
+		RelativeTime,
+		Swap
 	} from '@orchardlabs/ui';
-	import { ItemLabel, RelativeTime, Stack, Swap } from '$lib/components/ui';
+	import { ItemLabel, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import ConnectClusterModal from '$lib/components/admin/ConnectClusterModal.svelte';
 	import {

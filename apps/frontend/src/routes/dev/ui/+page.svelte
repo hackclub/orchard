@@ -1,7 +1,6 @@
 <script lang="ts">
+	import { AppFrame, Sidebar } from '@orchardlabs/ui';
 	import DevBar from './DevBar.svelte';
-	import AppFrame from '$lib/components/patterns/AppFrame.svelte';
-	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
 	import { SIDEBAR } from './fixtures';
 	import { SECTIONS } from './sections';
 

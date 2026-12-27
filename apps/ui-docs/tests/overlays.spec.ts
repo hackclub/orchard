@@ -71,7 +71,9 @@ for (const opener of [
   'Search',
   'Browse everything',
   'Search a new project',
-  'Open before it loads'
+  'Open before it loads',
+  'Open after it fails',
+  'Open after part of it fails'
 ]) {
   test(`palette "${opener}" traps focus and gives it back`, async ({ warmPage: page }) => {
     await gotoDocs(page, at('command-palette'));
@@ -317,6 +319,30 @@ test('palette says when nothing matches and Escape clears first', async ({ warmP
   await expect(palette.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
+});
+
+test('palette says what failed to load and tries again', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('command-palette'));
+  await button(page, 'Open after it fails').click();
+  const palette = page.getByRole('dialog', { name: 'Command palette' });
+  await expect(palette.getByText("Couldn't load your apps.")).toBeVisible();
+  await page.keyboard.type('web');
+  await expect(palette.getByText('No matches')).toHaveCount(0);
+  await palette.getByRole('button', { name: 'Try again' }).click();
+  await expect(palette.getByRole('combobox')).toBeFocused();
+  await expect(palette.getByText('Loading')).toBeVisible();
+  await expect(palette.getByRole('option', { name: 'web' }).first()).toBeVisible();
+  await expect(palette.getByText("Couldn't load your apps.")).toHaveCount(0);
+});
+
+test('palette keeps what did load beside the error', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('command-palette'));
+  await button(page, 'Open after part of it fails').click();
+  const palette = page.getByRole('dialog', { name: 'Command palette' });
+  await expect(palette.getByText("Couldn't load everything.")).toBeVisible();
+  await expect(palette.getByRole('option', { name: 'New deployment' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Chose web')).toBeVisible();
 });
 
 for (const [opener, indented] of [

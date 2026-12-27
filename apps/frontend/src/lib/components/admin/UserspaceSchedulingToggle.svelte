@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Alert, Button, Card, Skeleton, ToggleRow } from '@orchardlabs/ui';
-	import { Swap } from '$lib/components/ui';
+	import { Alert, Button, Card, Skeleton, ToggleRow, Swap } from '@orchardlabs/ui';
 
 	interface Setting {
 		enabled: boolean;

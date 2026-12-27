@@ -1,11 +1,8 @@
-<script lang="ts" module>
-  const loaded = new Set<string>();
-</script>
-
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { UserRound } from 'lucide-svelte';
   import type { AvatarProps } from '../../contracts';
+  import RemoteImg from '../shell/RemoteImg.svelte';
   import { avatarInitials } from './avatar';
 
   let {
@@ -21,43 +18,22 @@
 
   const src = $derived(user?.imageUrl || null);
   let failed = $state<string | null>(null);
-  let ready = $state<string | null>(null);
 
   const initials = $derived(avatarInitials(user, seed));
   const first = $derived([...initials][0] ?? '');
   const rest = $derived(initials.slice(first.length));
   const cls = $derived(className ? `ui-avatar ${className}` : 'ui-avatar');
   const box = $derived(size ? `width:${size}px;height:${size}px;${style ?? ''}` : style);
-
-  function markReady(url: string) {
-    loaded.add(url);
-    ready = url;
-  }
-
-  function settle(url: string) {
-    return (img: HTMLImageElement) => {
-      if (!img.complete || img.currentSrc === '') return;
-      if (img.naturalWidth > 0) markReady(url);
-      else failed = url;
-    };
-  }
 </script>
 
 {#if src && failed !== src}
-  <img
+  <RemoteImg
     {src}
     {alt}
-    class="ui-remote-img photo {cls}"
-    class:photo--ready={ready === src || loaded.has(src)}
+    class="ui-avatar--photo {cls}"
     style={box}
-    width={size ?? 32}
-    height={size ?? 32}
-    loading={loading ?? 'eager'}
-    fetchpriority={loading === 'lazy' ? 'auto' : 'high'}
-    decoding="async"
-    onload={() => markReady(src)}
+    eager={loading !== 'lazy'}
     onerror={() => (failed = src)}
-    {@attach settle(src)}
   />
 {:else if fallback}
   {@render fallback()}
@@ -76,22 +52,6 @@
 {/if}
 
 <style>
-  .photo {
-    opacity: 0;
-    transition: opacity var(--dur-fast) ease-out;
-  }
-  .photo--ready {
-    opacity: 1;
-  }
-  :global(html.motion-off) .photo,
-  :global(html.motion-reduce) .photo {
-    transition: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full):not(.motion-reduce))) .photo {
-      transition: none;
-    }
-  }
   .letters {
     display: flex;
     align-items: center;
@@ -128,7 +88,7 @@
     vertical-align: middle;
   }
   @layer base {
-    :where(.photo) {
+    :global(:where(.ui-avatar--photo)) {
       width: 2rem;
       height: 2rem;
       aspect-ratio: 1;

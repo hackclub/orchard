@@ -39,9 +39,9 @@
 		ListRow,
 		SectionTitle,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		RelativeTime
 	} from '@orchardlabs/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { backupKind, backupSize, describeCron, formatWhen } from './BackupFormat';
 	import RestoreSheet from './RestoreSheet.svelte';

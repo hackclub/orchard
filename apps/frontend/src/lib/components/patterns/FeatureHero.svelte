@@ -11,8 +11,7 @@
 
 <script lang="ts">
 	import { ArrowRight } from 'lucide-svelte';
-	import { Button } from '@orchardlabs/ui';
-	import IconTile from '$lib/components/ui/IconTile.svelte';
+	import { Button, IconTile } from '@orchardlabs/ui';
 	import { decorativeMotion, fade, springTiming } from '$lib/utils/motion.svelte';
 
 	let {

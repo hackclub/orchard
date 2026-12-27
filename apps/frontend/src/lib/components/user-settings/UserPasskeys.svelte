@@ -11,10 +11,11 @@
 		Skeleton,
 		List,
 		ListRow,
-		SecretInput
+		SecretInput,
+		ToneTile,
+		RelativeTime
 	} from '@orchardlabs/ui';
-	import { ModalIntro, ToneTile } from '$lib/components/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import { ModalIntro } from '$lib/components/ui';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 
 	interface PasskeyRecord {

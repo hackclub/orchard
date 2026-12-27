@@ -33,7 +33,8 @@
 		Tabs as PageTabs,
 		resourceStatus,
 		statusMeta,
-		ImageField
+		ImageField,
+		Breadcrumbs
 	} from '@orchardlabs/ui';
 	import { uploadsUnavailable } from '$lib/stores/instance-features';
 	import {
@@ -65,7 +66,6 @@
 		WifiOff,
 		RotateCw
 	} from 'lucide-svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import { Clock } from '@jis3r/icons';
 	import { scale, fade, slide } from '$lib/utils/transitions';

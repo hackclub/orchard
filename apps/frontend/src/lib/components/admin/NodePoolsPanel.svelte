@@ -18,9 +18,10 @@
 		List,
 		ListRow,
 		SectionTitle,
-		FieldGrid
+		FieldGrid,
+		Swap
 	} from '@orchardlabs/ui';
-	import { RowList, Stack, Swap } from '$lib/components/ui';
+	import { RowList, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import UserspaceSchedulingToggle from './UserspaceSchedulingToggle.svelte';
 	import { clusterName, type ClusterView } from './clusters';
