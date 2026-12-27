@@ -119,6 +119,24 @@ test('alert stack reads out problems that come back, and only those', async ({ p
     await add.click();
     expect(await heard()).toEqual([text]);
   }
+  await button(page, 'Turn warning into error').click();
+  expect(await heard()).toEqual([domain.replace('status', 'alert')]);
+});
+
+test('alert stack comes back closed after it empties under the pointer', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const live = page.getByRole('figure').filter({ has: button(page, 'Add alert') });
+  const add = button(page, 'Add alert');
+  const counts = live.locator('.counts');
+  await add.click();
+  await add.click();
+  await counts.hover();
+  await expect(counts).toHaveAttribute('aria-expanded', 'true');
+  await button(page, 'Clear all').dispatchEvent('click');
+  await expect(counts).toHaveCount(0);
+  await add.click();
+  await add.click();
+  await expect(counts).toHaveAttribute('aria-expanded', 'false');
 });
 
 for (const [name, root] of [
@@ -150,6 +168,25 @@ for (const [name, root] of [
       expect(await heard()).toEqual([docs]);
     });
 }
+
+for (const [name, root] of [
+  ['notifier', '.notifier:not(.notifier--inline)'],
+  ['live-island', '.island:not(.island--inline)']
+])
+  test(`${name} reads out each step of a deploy`, async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    await gotoDocs(page, at(name));
+    await page.clock.pauseAt(120_000);
+    const heard = await hear(page.locator(root));
+    await button(page, 'Play a deploy').click();
+    await page.clock.runFor(6100);
+    expect(await heard()).toEqual([
+      ...['Queued', 'Cloning', 'Building', 'Pushing', 'Rolling out'].map(
+        (step) => `status: Storefront. ${step}`
+      ),
+      'status: Storefront deployed. Add gift cards to checkout'
+    ]);
+  });
 
 test('notifier shows a clock only when it knows the time', async ({ page }) => {
   await gotoDocs(page, at('notifier'));

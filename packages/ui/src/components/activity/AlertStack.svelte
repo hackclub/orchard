@@ -48,12 +48,13 @@
 
   $effect(() => {
     if (!many) pinned = false;
+    if (!all.length) hovering = focused = false;
   });
 
   const events = $derived(
     all.map(({ id, tone, title, hint }) => ({
       id,
-      state: title,
+      state: `${tone}: ${title}`,
       text: [title, hint].filter(Boolean).join('. '),
       urgent: tone === 'error'
     }))

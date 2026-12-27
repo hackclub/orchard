@@ -10,6 +10,11 @@
     if (alert) shown = [...shown, alert];
   };
 
+  const worsen = () =>
+    (shown = shown.map((alert) =>
+      alert.tone === 'warning' ? { ...alert, tone: 'error' } : alert
+    ));
+
   const props = [
     {
       name: 'alerts',
@@ -78,9 +83,14 @@
     </State>
     <State label="Live" align="fill">
       <div class="grid gap-4">
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <Button size="sm" disabled={shown.length === alerts.length} onclick={next}
             >Add alert</Button
+          >
+          <Button
+            size="sm"
+            disabled={!shown.some((alert) => alert.tone === 'warning')}
+            onclick={worsen}>Turn warning into error</Button
           >
           <Button size="sm" disabled={!shown.length} onclick={() => (shown = [])}>Clear all</Button>
         </div>

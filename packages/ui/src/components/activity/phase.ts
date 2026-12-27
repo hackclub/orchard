@@ -59,14 +59,10 @@ export const stateOf = (activity: LiveActivity, labels: ActivityLabels) =>
   activity.status === 'running' ? (activity.phase ?? labels.running) : labels[activity.status];
 
 export const announcements = (activities: LiveActivity[], labels: ActivityLabels): Announcement[] =>
-  activities.map((activity) => ({
-    id: activity.id,
-    state: activity.status,
-    text: [
-      headline(activity, labels),
-      activity.status === 'running' ? activity.phase : activity.message
-    ]
+  activities.map((activity) => {
+    const { id, status, phase, message } = activity;
+    const text = [headline(activity, labels), status === 'running' ? phase : message]
       .filter(Boolean)
-      .join('. '),
-    urgent: activity.status === 'error'
-  }));
+      .join('. ');
+    return { id, state: `${status}: ${text}`, text, urgent: status === 'error' };
+  });
