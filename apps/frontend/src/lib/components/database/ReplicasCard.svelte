@@ -7,11 +7,11 @@
 		podStatus,
 		type StatusMeta,
 		ListRow,
-		List
+		List,
+		Stepper,
+		SettingRow,
+		SettingsList
 	} from '@orchardlabs/ui';
-	import { Stepper } from '$lib/components/ui';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import type { DatabaseDetail } from './types';
 
 	type Pod = NonNullable<DatabaseDetail['pods']>[number];

@@ -1,8 +1,17 @@
 <script lang="ts">
-	import { Button, Card, Input, SegmentedControl, ToggleRow, Disclosure } from '@orchardlabs/ui';
-	import { FormActions, Stepper, Swap } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import {
+		Button,
+		Card,
+		Input,
+		SegmentedControl,
+		ToggleRow,
+		Disclosure,
+		FormActions,
+		Stepper,
+		SettingsList,
+		SettingRow
+	} from '@orchardlabs/ui';
+	import { Swap } from '$lib/components/ui';
 	import { presence } from '$lib/utils/transitions';
 	import type { DockerfileHealthCheck } from '$lib/types/deployment';
 

@@ -10,11 +10,11 @@
 		SegmentedControl,
 		Progress,
 		List,
-		Ring
+		Ring,
+		StepRail,
+		type RailStep
 	} from '@orchardlabs/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import StepRail from '$lib/components/ui/StepRail.svelte';
-	import type { RailStep } from '$lib/components/ui/steprail';
 	import { PROJECTS } from '../fixtures';
 
 	let upload = $state(38);

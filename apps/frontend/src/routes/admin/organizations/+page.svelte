@@ -33,11 +33,11 @@
 		ListRow,
 		SectionTitle,
 		SearchField,
-		SearchPicker
+		SearchPicker,
+		FieldGrid
 	} from '@orchardlabs/ui';
 	import {
 		Avatar,
-		FieldGrid,
 		ItemLabel,
 		ModalIntro,
 		RelativeTime,

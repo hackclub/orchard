@@ -194,9 +194,6 @@
 	"apps/frontend/src/lib/components/patterns/ResourceHeader.svelte": {
 		"unknownTokens": 4
 	},
-	"apps/frontend/src/lib/components/patterns/SettingsShell.svelte": {
-		"unknownTokens": 6
-	},
 	"apps/frontend/src/lib/components/patterns/Shelf.svelte": {
 		"rawControls": 2,
 		"unknownTokens": 11
@@ -225,29 +222,11 @@
 	"apps/frontend/src/lib/components/ui/ActivityRow.svelte": {
 		"unknownTokens": 3
 	},
-	"apps/frontend/src/lib/components/ui/AmountSlider.svelte": {
-		"unknownTokens": 6
-	},
 	"apps/frontend/src/lib/components/ui/AppIcon.svelte": {
 		"unknownTokens": 1
 	},
-	"apps/frontend/src/lib/components/ui/AvatarEdit.svelte": {
-		"unknownTokens": 2
-	},
 	"apps/frontend/src/lib/components/ui/AvatarStack.svelte": {
 		"unknownTokens": 9
-	},
-	"apps/frontend/src/lib/components/ui/CheckList.svelte": {
-		"statusTextFills": 2
-	},
-	"apps/frontend/src/lib/components/ui/CodeEditor.svelte": {
-		"unknownTokens": 5
-	},
-	"apps/frontend/src/lib/components/ui/ColorField.svelte": {
-		"unknownTokens": 1
-	},
-	"apps/frontend/src/lib/components/ui/DnsRecord.svelte": {
-		"unknownTokens": 1
 	},
 	"apps/frontend/src/lib/components/ui/EdgeProviderMark.svelte": {
 		"unknownTokens": 2
@@ -267,20 +246,11 @@
 	"apps/frontend/src/lib/components/ui/RowList.svelte": {
 		"unknownTokens": 1
 	},
-	"apps/frontend/src/lib/components/ui/SecretString.svelte": {
-		"unknownTokens": 4
-	},
 	"apps/frontend/src/lib/components/ui/SeriesTable.svelte": {
 		"unknownTokens": 1
 	},
 	"apps/frontend/src/lib/components/ui/SeverityBar.svelte": {
 		"unknownTokens": 1
-	},
-	"apps/frontend/src/lib/components/ui/Slider.svelte": {
-		"unknownTokens": 8
-	},
-	"apps/frontend/src/lib/components/ui/SwatchPicker.svelte": {
-		"unknownTokens": 2
 	},
 	"apps/frontend/src/lib/components/ui/TimeChart.svelte": {
 		"unknownTokens": 3
@@ -430,14 +400,35 @@
 	"packages/graft-ui/kept/components/ui/Alert.svelte": {
 		"unknownTokens": 3
 	},
+	"packages/graft-ui/kept/components/ui/AmountSlider.svelte": {
+		"unknownTokens": 6
+	},
+	"packages/graft-ui/kept/components/ui/AvatarEdit.svelte": {
+		"unknownTokens": 2
+	},
 	"packages/graft-ui/kept/components/ui/CapacityList.svelte": {
 		"unknownTokens": 2
+	},
+	"packages/graft-ui/kept/components/ui/CheckList.svelte": {
+		"statusTextFills": 2
 	},
 	"packages/graft-ui/kept/components/ui/CodeBlock.svelte": {
 		"unknownTokens": 1
 	},
+	"packages/graft-ui/kept/components/ui/CodeEditor.svelte": {
+		"unknownTokens": 5
+	},
+	"packages/graft-ui/kept/components/ui/ColorField.svelte": {
+		"unknownTokens": 1
+	},
+	"packages/graft-ui/kept/components/ui/DnsRecord.svelte": {
+		"unknownTokens": 1
+	},
 	"packages/graft-ui/kept/components/ui/RadioGroup.svelte": {
 		"unknownTokens": 2
+	},
+	"packages/graft-ui/kept/components/ui/SecretString.svelte": {
+		"unknownTokens": 4
 	},
 	"packages/graft-ui/kept/components/ui/SectionCard.svelte": {
 		"unknownTokens": 12
@@ -445,8 +436,14 @@
 	"packages/graft-ui/kept/components/ui/Skeleton.svelte": {
 		"unknownTokens": 1
 	},
+	"packages/graft-ui/kept/components/ui/Slider.svelte": {
+		"unknownTokens": 8
+	},
 	"packages/graft-ui/kept/components/ui/StatusDot.svelte": {
 		"unknownTokens": 12
+	},
+	"packages/graft-ui/kept/components/ui/SwatchPicker.svelte": {
+		"unknownTokens": 2
 	},
 	"packages/graft-ui/kept/components/ui/Table.svelte": {
 		"unknownTokens": 11

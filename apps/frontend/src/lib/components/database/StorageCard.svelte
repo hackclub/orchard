@@ -1,9 +1,15 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Alert, Button, Card, ConfirmDialog, CapacityList } from '@orchardlabs/ui';
-	import { Stepper } from '$lib/components/ui';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
+	import {
+		Alert,
+		Button,
+		Card,
+		ConfirmDialog,
+		CapacityList,
+		Stepper,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
 	import type { DatabaseDetail } from './types';
 	import { parseStorageBytes, storageExpansionError } from './storage-size';
 

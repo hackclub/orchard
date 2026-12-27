@@ -1,8 +1,19 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
-	import { Button, Card, Dialog, Field, Input, Skeleton, List, ListRow } from '@orchardlabs/ui';
-	import { ModalIntro, SettingRow, SettingsList, ToneTile } from '$lib/components/ui';
+	import {
+		Button,
+		Card,
+		Dialog,
+		Field,
+		Input,
+		Skeleton,
+		List,
+		ListRow,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
+	import { ModalIntro, ToneTile } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 
 	type ScimToken = {

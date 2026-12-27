@@ -23,10 +23,12 @@
 		ToggleRow,
 		List,
 		ListRow,
-		Disclosure
+		Disclosure,
+		SettingRow,
+		SettingsList,
+		SwatchPicker
 	} from '@orchardlabs/ui';
-	import { ModalIntro, SettingRow, SettingsList } from '$lib/components/ui';
-	import SwatchPicker from '$lib/components/ui/SwatchPicker.svelte';
+	import { ModalIntro } from '$lib/components/ui';
 
 	const activeScheme = themeStore.scheme;
 	const savedThemes = themeStore.saved;

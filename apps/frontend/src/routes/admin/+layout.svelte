@@ -7,9 +7,9 @@
 		instanceChecklist,
 		instanceChecklistOutstanding
 	} from '$lib/stores';
-	import { Badge } from '@orchardlabs/ui';
+	import { Badge, SettingsShell } from '@orchardlabs/ui';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
-	import SettingsShell from '$lib/components/patterns/SettingsShell.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 
 	let { children } = $props();
@@ -82,18 +82,18 @@
 </script>
 
 {#if $isSuperAdmin}
-	<SettingsShell
-		crumbs={[
-			{ label: 'Home', href: '/' },
-			{ label: 'Instance admin', href: '/admin' },
-			...(nested && active
-				? [{ label: active.label, href: active.href }, { label: nested }]
-				: [{ label: active?.label ?? 'Overview' }])
-		]}
-		{groups}
-		activeId={active?.id ?? '/admin'}
-		label="Instance admin sections"
-	>
+	<SettingsShell {groups} activeId={active?.id ?? '/admin'} label="Instance admin sections">
+		{#snippet trail()}
+			<Breadcrumbs
+				crumbs={[
+					{ label: 'Home', href: '/' },
+					{ label: 'Instance admin', href: '/admin' },
+					...(nested && active
+						? [{ label: active.label, href: active.href }, { label: nested }]
+						: [{ label: active?.label ?? 'Overview' }])
+				]}
+			/>
+		{/snippet}
 		{#snippet header()}
 			<ResourceHeader title="Instance admin">
 				{#snippet badges()}

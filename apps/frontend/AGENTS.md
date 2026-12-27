@@ -200,7 +200,7 @@ For snippet-based components, pass hover as a snippet parameter, already run thr
 
 ### Settings pages
 
-Org settings (`/[org]/settings`) and account settings (`/user/settings`) share the `SettingsShell` pattern
+Org settings (`/[org]/settings`) and account settings (`/user/settings`) share the library's `SettingsShell`
 (breadcrumbs, a `ResourceHeader` with an `AvatarEdit`, `SettingsRail`, the scrolling section stack). Every
 section is a kit `Card` of `SettingsList` rows or a flush `List`; creates, reveals and edits open a
 `Modal`; destructive actions confirm with `ConfirmModal`. The tab bodies live in `org-settings/` and

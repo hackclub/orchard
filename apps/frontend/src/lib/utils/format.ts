@@ -535,30 +535,6 @@ export function portal(node: HTMLElement) {
 /** Get the short suffix from a pod name: "backend-cb974cb4c-vjvfb" → "vjvfb" */
 export { podLabel } from './log-lines';
 
-/** Parse raw .env text into key-value pairs */
-export function rawToEnvVars(raw: string): { key: string; value: string }[] {
-	const lines = raw.split('\n');
-	const parsed: { key: string; value: string }[] = [];
-	for (const line of lines) {
-		const trimmed = line.trim();
-		if (!trimmed || trimmed.startsWith('#')) continue;
-		const equalIndex = trimmed.indexOf('=');
-		if (equalIndex === -1) continue;
-		const key = trimmed.substring(0, equalIndex).trim();
-		const value = trimmed.substring(equalIndex + 1).trim();
-		if (key) parsed.push({ key, value });
-	}
-	return parsed;
-}
-
-/** Convert env vars array to raw .env text */
-export function envVarsToRaw(vars: { key: string; value: string }[]): string {
-	return vars
-		.filter((e) => e.key.trim())
-		.map((e) => `${e.key}=${e.value}`)
-		.join('\n');
-}
-
 export function envBadgeColor(slug: string): string {
 	const s = (slug || '').toLowerCase();
 	if (s.startsWith('prod')) return 'var(--hue-emerald)';

@@ -28,17 +28,11 @@
 		SectionTitle,
 		CapacityList,
 		capacityTone,
-		Combobox
-	} from '@orchardlabs/ui';
-	import {
-		Avatar,
+		Combobox,
 		FieldGrid,
-		FormActions,
-		ItemLabel,
-		RowList,
-		Stack,
-		Swap
-	} from '$lib/components/ui';
+		FormActions
+	} from '@orchardlabs/ui';
+	import { Avatar, ItemLabel, RowList, Stack, Swap } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NodePoolsPanel from '$lib/components/admin/NodePoolsPanel.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';

@@ -1,8 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import { Badge, Button, Card, Input, ToggleRow } from '@orchardlabs/ui';
-	import { FormActions, SettingRow, SettingsList } from '$lib/components/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Input,
+		ToggleRow,
+		FormActions,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
 
 	interface Toggle {
 		enabled: boolean;

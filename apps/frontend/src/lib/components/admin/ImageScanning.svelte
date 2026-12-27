@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Badge, Card, Radio } from '@orchardlabs/ui';
-	import { SettingRow, SettingsList } from '$lib/components/ui';
+	import { Badge, Card, Radio, SettingRow, SettingsList } from '@orchardlabs/ui';
 
 	type Scanner = 'off' | 'harbor' | 'trivy';
 

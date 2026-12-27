@@ -6,10 +6,10 @@
 		StatusDot,
 		Button,
 		SeverityMeter,
-		CapacityList
+		CapacityList,
+		CheckList
 	} from '@orchardlabs/ui';
 	import SeverityBar from '$lib/components/ui/SeverityBar.svelte';
-	import CheckList from '$lib/components/ui/CheckList.svelte';
 	import { SEVERITIES } from '$lib/components/ui/severity';
 	import { statusMeta, type StatusKind } from '$lib/components/ui/status';
 

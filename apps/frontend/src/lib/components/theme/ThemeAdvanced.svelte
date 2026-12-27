@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Pin, RotateCcw } from 'lucide-svelte';
-	import { Button } from '@orchardlabs/ui';
-	import { ColorField } from '$lib/components/ui';
+	import { Button, ColorField } from '@orchardlabs/ui';
 	import {
 		composeColors,
 		themeColorCategories,

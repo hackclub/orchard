@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { HardDrive, Plus } from 'lucide-svelte';
-	import { Button, Card, EmptyState, Input, Switch } from '@orchardlabs/ui';
-	import { FormActions, RowList, Swap } from '$lib/components/ui';
+	import { Button, Card, EmptyState, Input, Switch, FormActions } from '@orchardlabs/ui';
+	import { RowList, Swap } from '$lib/components/ui';
 
 	import type { VolumeObservation } from '$lib/types/deployment';
 

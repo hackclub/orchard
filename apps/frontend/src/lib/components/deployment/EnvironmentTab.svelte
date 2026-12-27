@@ -9,16 +9,14 @@
 		Menu,
 		MenuItem,
 		MenuLabel,
-		SegmentedControl
-	} from '@orchardlabs/ui';
-	import {
+		SegmentedControl,
 		EnvVarEditor,
 		FormActions,
-		Swap,
 		type EnvVarEditorRow,
-		type EnvVarIssue
-	} from '$lib/components/ui';
-	import { rawToEnvVars } from '$lib/utils/format';
+		type EnvVarIssue,
+		rawToEnvVars
+	} from '@orchardlabs/ui';
+	import { Swap } from '$lib/components/ui';
 	import {
 		PRIMARY_FIELD,
 		fieldLabel,
@@ -309,6 +307,7 @@
 				</EmptyState>
 			{:else}
 				<EnvVarEditor
+					stack={false}
 					bind:rows={envVars}
 					bind:raw
 					{mode}

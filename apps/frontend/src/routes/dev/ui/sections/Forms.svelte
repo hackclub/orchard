@@ -10,10 +10,10 @@
 		ToggleRow,
 		Button,
 		Badge,
-		Textarea
+		Textarea,
+		Slider,
+		Stepper
 	} from '@orchardlabs/ui';
-	import Slider from '$lib/components/ui/Slider.svelte';
-	import Stepper from '$lib/components/ui/Stepper.svelte';
 
 	let envs = $state([
 		{ id: 'production', label: 'Production', on: true },

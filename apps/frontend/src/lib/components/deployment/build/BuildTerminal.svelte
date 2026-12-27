@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { ChevronRight } from 'lucide-svelte';
-	import { Button, StatusDot, type StatusMeta, statusMeta } from '@orchardlabs/ui';
-	import { formatStepDuration, type RailStep } from '$lib/components/ui/steprail';
+	import { Button, StatusDot, type StatusMeta, statusMeta, formatStepDuration, type RailStep } from '@orchardlabs/ui';
 	import { formatDuration, type BuildStep, type ParsedBuildLogs } from '$lib/utils/buildkitParser';
 	import { isNoise, type BuildFailure, type BuildPhaseId } from '$lib/utils/build-failure';
 	import {

@@ -1,9 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { Card, SegmentedControl } from '@orchardlabs/ui';
-	import { Stepper } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import { Card, SegmentedControl, Stepper, SettingsList, SettingRow } from '@orchardlabs/ui';
 
 	type Strategy = 'rollingUpdate' | 'recreate' | 'blueGreen';
 

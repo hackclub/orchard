@@ -14,9 +14,10 @@
 		Table,
 		type TableColumn,
 		SeverityMeter,
-		SectionTitle
+		SectionTitle,
+		SettingsList
 	} from '@orchardlabs/ui';
-	import { ActionRow, SettingsList } from '$lib/components/ui';
+	import { ActionRow } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import UpgradeSheet from './UpgradeSheet.svelte';

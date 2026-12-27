@@ -1,7 +1,12 @@
 <script lang="ts">
-	import { StatusDot, statusMeta, type StatusMeta, Widget } from '@orchardlabs/ui';
-	import { CheckList } from '$lib/components/ui';
-	import type { CheckItem } from '$lib/components/ui';
+	import {
+		StatusDot,
+		statusMeta,
+		type StatusMeta,
+		Widget,
+		CheckList,
+		type CheckItem
+	} from '@orchardlabs/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { onMount } from 'svelte';
 	import { apiFetch } from '$lib/stores';

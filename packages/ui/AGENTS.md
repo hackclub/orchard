@@ -248,6 +248,32 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Tabs`       | **`tabs`** of `{ id, label, count? }`, `value`, `label`                                                                                                                                                                                                                                       |
 | `Table`      | **`columns`** of `{ id, label, width, align, numeric, sortable }`, **`rows`**, `cell` snippet, `rowKey`, `rowLabel`, `onRowClick` or `rowHref`, `actions`, `loading` with `loadingRows`, `empty`, `label`. It draws its own frame: don't put it in a padded Card or a rounded box that clips. |
 
+**Settings**
+
+| Component                    | Main props                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SettingsShell`              | **`groups`**, **`activeId`**, **`header`** and **`children`** snippets, `trail`, `footer`, `label`. A whole settings page: header, rail and the open section. |
+| `SettingsRail`               | **`groups`** of `{ label, items: { id, label, href }[] }`, **`activeId`**, `label`                                                                            |
+| `SettingsList`               | Its children are `SettingRow` and `ToggleRow`, split by lines; `label`                                                                                        |
+| `SettingRow`                 | **`label`**, `hint`, `for` (the id of the control), `wide` for text inputs, `stack`                                                                           |
+| `FieldGrid`                  | `ratio` even or golden. Two Fields side by side.                                                                                                              |
+| `FormActions`                | Its children are the buttons, main one last; `hint`                                                                                                           |
+| `Stepper`                    | `value`, `min`, `max`, `step`, `suffix`, `size` sm, md; `shape` rounded, capsule; `label` outside a Field                                                     |
+| `Slider`                     | `value`, `min`, `max`, `step`, **`label`**, `ticks`, `showValue`                                                                                              |
+| `AmountSlider`               | **`label`**, `value` (null uses `fallback`), **`stops`**, **`format`**, **`parse`**, `limit`, `usage`, `recommended`, `marks`                                 |
+| `SecretInput`                | `value`, `placeholder`, `size`. Typing a secret; masked until shown.                                                                                          |
+| `SecretString`               | **`masked`**, **`resolve`** (fetches the secret when someone shows or copies it), `label`. Never put the secret in `masked`.                                  |
+| `CodeInput`                  | `value`, `length`, `error`, `oncomplete`                                                                                                                      |
+| `CodeEditor`                 | `value`, **`label`**, `syntax`, `readonly`, `minHeight`, `onsave`                                                                                             |
+| `ColorField`, `SwatchPicker` | **`value`**, **`label`**, `onchange`; SwatchPicker takes **`options`** of `{ value, label, fill }`                                                            |
+| `ImageField`                 | `value`, **`upload`** (returns the address), `shape` square, wide; `unavailable`                                                                              |
+| `AvatarEdit`                 | **`label`**, **`onchange`**, `busy`, `editable`, `removable`, `onremove`, and an Avatar as its child                                                          |
+| `EnvVarEditor`               | `rows` of `{ key, value, secret }`, `secrets`, `stored`, `issues`, `mode` grid, raw                                                                           |
+| `DnsRecord`                  | **`records`** of `{ type, name, value }`                                                                                                                      |
+| `ParamField`                 | **`param`** of `{ name, displayName, type }`, `value`, `error` from `paramProblem(param, value)`                                                              |
+| `CheckList`                  | **`items`** of `{ id, label, meta, value?, ratio?, href? }`, `label`                                                                                          |
+| `StepRail`                   | **`steps`** of `{ id, label, status, durationMs?, detail? }`, `onselect`                                                                                      |
+
 **Overlays**
 
 | Component                           | Main props                                                                                                                                                        |

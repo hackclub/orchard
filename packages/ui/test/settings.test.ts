@@ -1,0 +1,111 @@
+import type { Component } from 'svelte';
+import { render } from 'svelte/server';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  EnvVarEditor,
+  ParamField,
+  SecretInput,
+  SecretString,
+  envVarsToRaw,
+  formatStepDuration,
+  looksSecretKey,
+  paramProblem,
+  rawToEnvVars,
+  type ParamDef
+} from '../src/components/settings';
+
+function html<P extends Record<string, any>>(component: Component<P>, props: P): string {
+  return render(component as Component<any>, { props }).body.replace(/<!--[\s\S]*?-->/g, '');
+}
+
+describe('secrets start masked', () => {
+  it('SecretInput is a password field', () => {
+    const body = html(SecretInput, { value: 'demo-secret' });
+    expect(body).toMatch(/<input[^>]*type="password"/);
+    expect(body).toContain('autocomplete="off"');
+  });
+
+  it('SecretString asks for nothing until someone does', () => {
+    const resolve = vi.fn(async () => 'demo-secret');
+    const body = html(SecretString, { masked: '••••', resolve });
+    expect(resolve).not.toHaveBeenCalled();
+    expect(body).toContain('••••');
+    expect(body).toContain('ph-no-capture');
+    expect(body).not.toContain('demo-secret');
+  });
+
+  it('EnvVarEditor masks secret values, and every value without secrets', () => {
+    const rows = [
+      { key: 'PORT', value: '8080', secret: false },
+      { key: 'API_TOKEN', value: 'demo-secret', secret: true }
+    ];
+    const types = (secrets: boolean) =>
+      [...html(EnvVarEditor, { rows, secrets }).matchAll(/<input[^>]*>/g)]
+        .map(([tag]) => tag)
+        .filter((tag) => tag.includes('Value of'))
+        .map((tag) => tag.match(/type="(\w+)"/)![1]);
+    expect(types(true)).toEqual(['text', 'password']);
+    expect(types(false)).toEqual(['password', 'password']);
+  });
+
+  it('EnvVarEditor keeps a saved secret out of the page', () => {
+    const body = html(EnvVarEditor, {
+      rows: [{ key: 'DATABASE_URL', value: '', secret: true }],
+      secrets: true,
+      stored: new Set(['DATABASE_URL'])
+    });
+    expect(body).toContain('Hidden');
+    expect(body).not.toMatch(/aria-label="Value of DATABASE_URL"/);
+  });
+});
+
+describe('env helpers', () => {
+  it('reads .env text and writes it back', () => {
+    const vars = rawToEnvVars('# note\nPORT=8080\n\nURL = a=b\nbroken\n=x');
+    expect(vars).toEqual([
+      { key: 'PORT', value: '8080' },
+      { key: 'URL', value: 'a=b' }
+    ]);
+    expect(envVarsToRaw([...vars, { key: ' ', value: 'x' }])).toBe('PORT=8080\nURL=a=b');
+  });
+
+  it.each([
+    ['API_TOKEN', true],
+    ['DATABASE_URL', true],
+    ['NEXT_PUBLIC_API_KEY', false],
+    ['PORT', false],
+    ['', false]
+  ])('looksSecretKey(%s) is %s', (key, secret) => {
+    expect(looksSecretKey(key)).toBe(secret);
+  });
+});
+
+describe('ParamField', () => {
+  const param: ParamDef = { name: 'size', displayName: 'Size', type: 'number' };
+
+  it.each(['string', 'number', 'boolean', 'select', 'secret'] as const)(
+    'renders a %s with no value yet',
+    (type) => {
+      expect(html(ParamField, { param: { ...param, type, options: [] } })).toContain('Size');
+    }
+  );
+
+  it('finds the problem with a value', () => {
+    const ranged = { ...param, required: true, validation: { min: 2, max: 4 } };
+    expect(paramProblem(ranged, '')).toBe('Size is required');
+    expect(paramProblem(ranged, 'x')).toBe('Enter a number');
+    expect(paramProblem(ranged, 1)).toBe('At least 2');
+    expect(paramProblem(ranged, 5)).toBe('At most 4');
+    expect(paramProblem(ranged, 3)).toBeNull();
+    expect(paramProblem(param, '')).toBeNull();
+  });
+});
+
+it.each([
+  [900, '900ms'],
+  [1200, '1.2s'],
+  [42000, '42s'],
+  [84000, '1m 24s']
+])('formatStepDuration(%i) is %s', (ms, text) => {
+  expect(formatStepDuration(ms)).toBe(text);
+});

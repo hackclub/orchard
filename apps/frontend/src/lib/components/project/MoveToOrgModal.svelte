@@ -1,8 +1,17 @@
 <script lang="ts">
-	import { Alert, Button, Dropdown, Field, Input, Dialog, Spinner } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		Dropdown,
+		Field,
+		Input,
+		Dialog,
+		Spinner,
+		FieldGrid
+	} from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { Building2 } from 'lucide-svelte';
-	import { FieldGrid, RemoteImg, Stack } from '$lib/components/ui';
+	import { RemoteImg, Stack } from '$lib/components/ui';
 	import { apiFetch, toasts, organizations } from '$lib/stores';
 
 	type PreviewMember = { id: string; username: string };

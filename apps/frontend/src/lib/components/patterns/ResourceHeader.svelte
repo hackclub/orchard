@@ -50,6 +50,7 @@
 		gap: 1.25rem;
 		padding: var(--rh-inset);
 		--rh-lead-r: calc(var(--section-r, var(--radius-widget)) - var(--rh-inset));
+		--avatar-radius: var(--rh-lead-r);
 	}
 	.rh-lead {
 		display: flex;

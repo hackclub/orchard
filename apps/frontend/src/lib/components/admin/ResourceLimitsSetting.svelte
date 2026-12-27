@@ -1,8 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import { Alert, Badge, Button, Card, Dialog, Field, Input, ToggleRow } from '@orchardlabs/ui';
-	import { FieldGrid, SettingRow, SettingsList } from '$lib/components/ui';
+	import {
+		Alert,
+		Badge,
+		Button,
+		Card,
+		Dialog,
+		Field,
+		Input,
+		ToggleRow,
+		FieldGrid,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
 	import {
 		formatCpu,
 		formatMemory,

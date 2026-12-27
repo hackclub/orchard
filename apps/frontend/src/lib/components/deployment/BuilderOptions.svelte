@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { instanceFeatures, isSuperAdmin } from '$lib/stores';
-	import { Card, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import { Card, SegmentedControl, ToggleRow, SettingsList, SettingRow } from '@orchardlabs/ui';
 
 	type Builder = '' | 'firecracker' | 'kubernetes';
 

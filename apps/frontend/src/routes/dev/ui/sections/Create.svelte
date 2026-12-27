@@ -1,19 +1,30 @@
 <script lang="ts">
 	import { Container, Github } from 'lucide-svelte';
-	import { Card, Badge, Button, Field, Input, Switch, Dropdown, Disclosure } from '@orchardlabs/ui';
+	import {
+		Card,
+		Badge,
+		Button,
+		Field,
+		Input,
+		Switch,
+		Dropdown,
+		Disclosure,
+		FormActions,
+		ParamField,
+		type ParamDef,
+		FieldGrid
+	} from '@orchardlabs/ui';
 	import FeatureHero from '$lib/components/patterns/FeatureHero.svelte';
 	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
 	import Shelf from '$lib/components/patterns/Shelf.svelte';
 	import ProductHeader from '$lib/components/patterns/ProductHeader.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
-	import FormActions from '$lib/components/ui/FormActions.svelte';
-	import ParamField, { type ParamDef } from '$lib/components/patterns/ParamField.svelte';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
 	import { IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
+	import { templateParam } from '$lib/utils/template-params';
 	import { TEMPLATE_SHELVES } from '../home-fixtures';
 	import RowList from '$lib/components/ui/RowList.svelte';
 	import DisclosureGroup from '$lib/components/ui/DisclosureGroup.svelte';
-	import FieldGrid from '$lib/components/ui/FieldGrid.svelte';
 
 	let demoSeq = 2;
 	let demoVolumes = $state([
@@ -163,7 +174,7 @@
 	description="ParamField picks the control from the parameter type: text, a segmented choice up to four options and a dropdown beyond, a short number with its unit, a toggle, or a secret that reveals on demand."
 >
 	<Stack gap="lg">
-		{#each PARAMS as param (param.name)}
+		{#each PARAMS.map(templateParam) as param (param.name)}
 			<ParamField {param} bind:value={values[param.name]} />
 		{/each}
 		<FormActions

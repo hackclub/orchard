@@ -37,9 +37,10 @@
 		Widget,
 		List,
 		ListRow,
-		SectionTitle
+		SectionTitle,
+		SettingRow,
+		SettingsList
 	} from '@orchardlabs/ui';
-	import { SettingRow, SettingsList } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { backupKind, backupSize, describeCron, formatWhen } from './BackupFormat';

@@ -13,6 +13,11 @@
 		ToggleRow,
 		Disclosure,
 		SearchPicker,
+		EnvVarEditor,
+		FieldGrid,
+		FormActions,
+		Stepper,
+		rawToEnvVars,
 		type DropdownOption
 	} from '@orchardlabs/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
@@ -41,7 +46,6 @@
 		ShieldCheck,
 		ImagePlus
 	} from 'lucide-svelte';
-	import { rawToEnvVars } from '$lib/utils/format';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import RepoAccountPicker from '$lib/components/deployment/RepoAccountPicker.svelte';
@@ -70,13 +74,9 @@
 		Breadcrumbs,
 		DisclosureGroup,
 		Divider,
-		EnvVarEditor,
-		FieldGrid,
-		FormActions,
 		Page,
 		RowList,
 		Stack,
-		Stepper,
 		Swap
 	} from '$lib/components/ui';
 	import {
@@ -1694,6 +1694,7 @@
 						/>
 					{/snippet}
 					<EnvVarEditor
+						stack={false}
 						bind:rows={envVars}
 						bind:mode={envViewMode}
 						bind:raw={envRawText}

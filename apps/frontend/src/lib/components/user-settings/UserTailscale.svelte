@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Globe } from 'lucide-svelte';
-	import { Button, Card, Dialog, Field, Input, List, ListRow } from '@orchardlabs/ui';
-	import { ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
+	import { Button, Card, Dialog, Field, Input, List, ListRow, SecretInput } from '@orchardlabs/ui';
+	import { ModalIntro, ToneTile } from '$lib/components/ui';
 
 	let {
 		tailscaleLoading,

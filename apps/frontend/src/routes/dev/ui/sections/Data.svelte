@@ -7,17 +7,17 @@
 		StatusBadge,
 		List,
 		CodeBlock,
-		CommandSnippet
+		CommandSnippet,
+		CodeEditor,
+		AvatarEdit
 	} from '@orchardlabs/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Monogram from '$lib/components/ui/Monogram.svelte';
 	import Table, { type TableColumn, type TableSort } from '$lib/components/ui/Table.svelte';
-	import CodeEditor from '$lib/components/ui/CodeEditor.svelte';
 	import EnvVarRow from '$lib/components/ui/EnvVarRow.svelte';
 	import LogViewer from '$lib/components/ui/LogViewer.svelte';
 	import Avatar from '$lib/components/ui/Avatar.svelte';
 	import AvatarStack from '$lib/components/ui/AvatarStack.svelte';
-	import AvatarEdit from '$lib/components/ui/AvatarEdit.svelte';
 	import ItemLabel from '$lib/components/ui/ItemLabel.svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
