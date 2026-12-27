@@ -29,6 +29,7 @@
 	} from '$lib/components/org-settings/notification-types';
 
 	interface Member {
+		projects?: { projectMemberId: string; id: string; name: string; slug: string; role: string }[];
 		id: string;
 		role: 'owner' | 'admin' | 'member' | 'guest';
 		status?: 'active' | 'disabled';
@@ -172,7 +173,11 @@
 			});
 			if (res.ok) {
 				toasts.add({ title: 'Access revoked', color: 'success' });
-				await fetchOrganization();
+				members = members.map((member) => ({
+					...member,
+					projects: member.projects?.filter((proj) => proj.projectMemberId !== projectMemberId)
+				}));
+				if (organization) fetchMembers(organization.id);
 			} else {
 				const body = await res.json().catch(() => null);
 				toasts.add({ title: body?.message || "Couldn't revoke access", color: 'error' });
@@ -268,6 +273,28 @@
 		Boolean(backupEndpoint && backupBucket && backupSecretConfigured)
 	);
 
+	let latestMembers = 0;
+
+	async function fetchMembers(organizationId: string) {
+		const request = ++latestMembers;
+		try {
+			const response = await apiFetch(`/apiv1/organizations/${organizationId}/members`);
+			if (!response.ok) return;
+			const next = await response.json();
+			if (request === latestMembers) members = next;
+		} catch (e) {
+			console.error('Failed to fetch members:', e);
+		}
+	}
+
+	function keepAccess(next: Member[]) {
+		const known = new Map(members.map(({ id, projects }) => [id, projects]));
+		return next.map((member) => ({
+			...member,
+			projects: member.projects ?? known.get(member.id)
+		}));
+	}
+
 	async function fetchOrganization() {
 		if (!organization) loading = true;
 		error = null;
@@ -276,7 +303,7 @@
 			if (!response.ok) throw new Error("Couldn't load organization");
 			const data = await response.json();
 			organization = data;
-			members = data.members || [];
+			members = keepAccess(data.members || []);
 			const roleResponse = await apiFetch(`/apiv1/organizations/${data.id}/members/me`);
 			if (roleResponse.ok) {
 				const roleData = await roleResponse.json();
@@ -286,12 +313,7 @@
 				if (canEditOrg || permissions.includes('org.audit.read')) {
 					// The slug payload omits per-member project access; the members
 					// endpoint inlines it for admins so the table can show + revoke.
-					try {
-						const mRes = await apiFetch(`/apiv1/organizations/${data.id}/members`);
-						if (mRes.ok) members = await mRes.json();
-					} catch {
-						/* keep the slug payload's members */
-					}
+					await fetchMembers(data.id);
 					if (canEditOrg) {
 						await fetchInvitations();
 						await fetchBackupSettings();

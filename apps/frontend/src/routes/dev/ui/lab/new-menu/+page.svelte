@@ -1,5 +1,6 @@
 <script lang="ts">
-	import LiquidNewButton from '$lib/components/patterns/LiquidNewButton.svelte';
+	import { LiquidNewButton } from '@orchardlabs/ui';
+	import { NEW_ITEMS } from '../../new-items';
 	import DevBar from '../../DevBar.svelte';
 
 	const APPS = [
@@ -17,7 +18,7 @@
 <div class="lab">
 	<header class="masthead">
 		<h1 class="heading">Your Apps</h1>
-		<LiquidNewButton onSelect={(id) => (picked = id)} />
+		<LiquidNewButton items={NEW_ITEMS} onSelect={(id) => (picked = id)} />
 	</header>
 	<p class="picked">{picked ? `Picked ${picked}` : 'Nothing picked yet'}</p>
 	<div class="apps">

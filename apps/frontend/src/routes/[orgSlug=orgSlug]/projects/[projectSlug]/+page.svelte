@@ -8,7 +8,8 @@
 		Skeleton,
 		Tabs,
 		resourceStatus,
-		List
+		List,
+		SearchField
 	} from '@orchardlabs/ui';
 	import { settled } from '$lib/utils/view-transition';
 	import { goto, onNavigate } from '$app/navigation';
@@ -23,7 +24,7 @@
 	import { Ellipsis, ExternalLink, Flag, Palette, Plus, RotateCw } from 'lucide-svelte';
 	import DeletedDatabases from '$lib/components/database/DeletedDatabases.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
-	import { Breadcrumbs, Page, SearchField, Swap } from '$lib/components/ui';
+	import { Breadcrumbs, Page, Swap } from '$lib/components/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import ProjectSpotlight, {
 		type SpotlightItem

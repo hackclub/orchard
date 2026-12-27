@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { Plus, ExternalLink, RotateCw, LayoutGrid, List } from 'lucide-svelte';
 	import Page from '$lib/components/ui/Page.svelte';
-	import { Button, SegmentedControl, MenuItem } from '@orchardlabs/ui';
-	import SearchField from '$lib/components/ui/SearchField.svelte';
+	import {
+		Button,
+		SegmentedControl,
+		MenuItem,
+		SearchField,
+		LiquidNewButton
+	} from '@orchardlabs/ui';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityLine from '$lib/components/patterns/EntityLine.svelte';
-	import LiquidNewButton from '$lib/components/patterns/LiquidNewButton.svelte';
 	import LiveIsland, { type IslandActivity } from '$lib/components/patterns/LiveIsland.svelte';
 	import SpotlightSearch, {
 		type SpotlightItem
@@ -120,6 +124,8 @@
 	});
 
 	const DENSITY_KEY = 'orchard-dev-density';
+	import { NEW_ITEMS } from '../new-items';
+
 	let density = $state(
 		typeof localStorage !== 'undefined' && localStorage.getItem(DENSITY_KEY) === 'compact'
 			? 'compact'
@@ -367,7 +373,7 @@
 			<SearchField placeholder="Search apps" shortcut="/" />
 		{/if}
 		{#if exp.newButton === 'liquid'}
-			<LiquidNewButton />
+			<LiquidNewButton items={NEW_ITEMS} />
 		{:else}
 			<Button variant="primary" icon={Plus}>New</Button>
 		{/if}

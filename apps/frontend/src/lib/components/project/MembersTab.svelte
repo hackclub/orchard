@@ -9,20 +9,15 @@
 		Radio,
 		List,
 		ListRow,
-		SectionTitle
+		SectionTitle,
+		Combobox,
+		SearchField
 	} from '@orchardlabs/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import type { ProjectMember, OrgMember, PendingInvitation } from './types';
 	import { ROLE_OPTIONS } from './types';
 	import { user } from '$lib/stores';
-	import {
-		Avatar,
-		Combobox,
-		SearchField,
-		Stack,
-		Swap,
-		type DropdownOption
-	} from '$lib/components/ui';
+	import { Avatar, Stack, Swap, type DropdownOption } from '$lib/components/ui';
 
 	type Role = 'admin' | 'member' | 'viewer';
 	type Pick = {

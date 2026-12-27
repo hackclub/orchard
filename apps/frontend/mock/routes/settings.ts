@@ -155,7 +155,7 @@ export function settingsRoutes(r: Router, { store }: MockContext) {
 		return {
 			...orgRow(store, o),
 			subdomain: o.slug,
-			members: store.membersOf(o.id).map((m) => memberRow(store, m))
+			members: store.membersOf(o.id).map((m) => ({ ...memberRow(store, m), projects: undefined }))
 		};
 	});
 	r.get('/organizations/:id', ({ params }) => {

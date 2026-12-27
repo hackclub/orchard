@@ -11,7 +11,9 @@
 		Skeleton,
 		Switch,
 		ToggleRow,
-		Disclosure
+		Disclosure,
+		SearchPicker,
+		type DropdownOption
 	} from '@orchardlabs/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 	import { page } from '$app/stores';
@@ -73,11 +75,9 @@
 		FormActions,
 		Page,
 		RowList,
-		SearchPicker,
 		Stack,
 		Stepper,
-		Swap,
-		type DropdownOption
+		Swap
 	} from '$lib/components/ui';
 	import {
 		frameworkLabel,

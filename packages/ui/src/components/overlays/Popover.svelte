@@ -19,16 +19,22 @@
 
   let body = $state<HTMLElement>();
 
+  const isOpen = $derived(open);
+
   const lock = new PlacementLock(
     () => placement,
     () => open
   );
 
-  const popover = new Popover({
-    open: () => open,
+  const popover: Popover = new Popover({
+    open: () => isOpen,
     onOpenChange: (next) => (open = next),
     sameWidth: false,
-    floatingConfig: () => lock.config()
+    floatingConfig: () => lock.config(),
+    focus: {
+      onOpen: () =>
+        body?.querySelector<HTMLElement>('[data-autofocus]') ?? `#${popover.ids.popover}`
+    }
   });
 
   function onkeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {

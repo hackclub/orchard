@@ -3,8 +3,8 @@
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
 	import { RefreshCw } from 'lucide-svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import { Avatar, SearchField } from '$lib/components/ui';
-	import { Button, Card, Skeleton, List, ListRow } from '@orchardlabs/ui';
+	import { Avatar } from '$lib/components/ui';
+	import { Button, Card, Skeleton, List, ListRow, SearchField } from '@orchardlabs/ui';
 
 	interface Props {
 		scope: 'global' | { organizationId: string } | { deploymentId: string };

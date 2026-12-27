@@ -31,7 +31,9 @@
 		Textarea,
 		List,
 		ListRow,
-		SectionTitle
+		SectionTitle,
+		SearchField,
+		SearchPicker
 	} from '@orchardlabs/ui';
 	import {
 		Avatar,
@@ -39,8 +41,6 @@
 		ItemLabel,
 		ModalIntro,
 		RelativeTime,
-		SearchField,
-		SearchPicker,
 		Stack,
 		Swap
 	} from '$lib/components/ui';

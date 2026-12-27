@@ -36,17 +36,16 @@
 		MenuItem,
 		EmptyState,
 		Skeleton,
-		resourceStatus
+		resourceStatus,
+		SearchField,
+		LiquidNewButton,
+		type NewMenuItem
 	} from '@orchardlabs/ui';
-	import SearchField from '$lib/components/ui/SearchField.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityLine from '$lib/components/patterns/EntityLine.svelte';
 	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
 	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
-	import LiquidNewButton, {
-		type NewMenuItem
-	} from '$lib/components/patterns/LiquidNewButton.svelte';
 	import type { BuildItem } from '$lib/components/patterns/builds';
 	import {
 		NEW_KINDS,

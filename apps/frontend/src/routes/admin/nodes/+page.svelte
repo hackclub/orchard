@@ -27,11 +27,11 @@
 		ListRow,
 		SectionTitle,
 		CapacityList,
-		capacityTone
+		capacityTone,
+		Combobox
 	} from '@orchardlabs/ui';
 	import {
 		Avatar,
-		Combobox,
 		FieldGrid,
 		FormActions,
 		ItemLabel,

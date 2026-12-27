@@ -4,7 +4,7 @@
 	import { Check, ChevronsUpDown, CornerDownLeft, Search, X } from 'lucide-svelte';
 	import type { DropdownOption } from './dropdown';
 	import type { Icon } from './types';
-	import { Spinner } from '@orchardlabs/ui';
+	import Spinner from './Spinner.svelte';
 	import { overlayMotion } from '$lib/utils/motion.svelte';
 
 	const CREATE = '__ui-combobox-create__';
