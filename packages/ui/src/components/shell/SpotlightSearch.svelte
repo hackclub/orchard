@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick, untrack } from 'svelte';
+  import { flushSync, tick, untrack } from 'svelte';
   import { Search } from 'lucide-svelte';
   import type { PaletteItem } from '../../contracts';
   import { tempo } from '../../tokens/springs';
@@ -417,14 +417,12 @@
     return !typesText(shortcut) || !isTextField(e.target);
   }
 
-  const shown = () => phase === 'open';
-
   function onwindowkeydown(e: KeyboardEvent) {
     if (e.defaultPrevented || phase === 'open' || !input || !matches(e)) return;
     e.preventDefault();
-    const from = document.activeElement;
+    open(document.activeElement);
+    flushSync();
     input.focus({ preventScroll: true });
-    if (!shown()) open(from);
   }
 
   function onkeydown(e: KeyboardEvent) {
