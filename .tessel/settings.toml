@@ -1,0 +1,2 @@
+[scripts.run.dev]
+command = "ORCHARD_MOCK=1 pnpm --filter frontend exec vite dev --port ${TESSEL_PORT:-3000} --strictPort"
