@@ -88,9 +88,10 @@
   </StateGrid>
   <StateGrid columns={2}>
     <State label="Live, at the top of the window">
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <Button onclick={() => play.start('success')}>Play a deploy</Button>
         <Button onclick={() => play.start('error')}>Play a failure</Button>
+        <Button onclick={play.retry}>Play a retry</Button>
       </div>
     </State>
   </StateGrid>

@@ -107,6 +107,40 @@ test('a retried deploy stays in the island', async ({ page }) => {
   }
 });
 
+for (const [name, root, text] of [
+  ['live-island', '.island:not(.island--inline)', '.face-app'],
+  ['notifier', '.notifier:not(.notifier--inline)', '.head-title']
+]) {
+  test(`${name} keeps its text when a retry starts at once`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(() => {
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function (frames, options) {
+        const slow = typeof options === 'object' && options.fill === 'forwards';
+        return animate.call(this, frames, slow ? { ...options, duration: 1500 } : options);
+      };
+    });
+    await page.clock.install({ time: 0 });
+    await gotoDocs(page, at(name));
+    await page.clock.pauseAt(120_000);
+    const title = page.locator(root).locator(text);
+    await button(page, 'Play a retry').click();
+    await page.clock.runFor(2000);
+    await expect(title).toHaveText(['Storefront']);
+    for (let ms = 0; ms < 10_000 && (await title.count()) < 2; ms += 200)
+      await page.clock.runFor(200);
+    await expect(title).toHaveCount(2);
+    await page.clock.runFor(1300);
+    await expect(title).toHaveText(['Storefront']);
+    const faded = await title.evaluate((el) => {
+      for (let node: Element | null = el; node; node = node.parentElement)
+        if (Number(getComputedStyle(node).opacity) < 0.5) return true;
+      return false;
+    });
+    expect(faded).toBe(false);
+  });
+}
+
 test('the open notifier scrolls inside a short window', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 150 });
   await gotoDocs(page, at('notifier'));
@@ -124,17 +158,19 @@ test('the open notifier scrolls inside a short window', async ({ page }) => {
   expect(size.scroll).toBeGreaterThan(size.client);
 });
 
+function countShakes() {
+  const { animate } = Element.prototype;
+  (window as any).shakes = 0;
+  Element.prototype.animate = function (frames, options) {
+    if (Array.isArray(frames) && frames.some((frame) => 'translate' in frame))
+      (window as any).shakes++;
+    return animate.call(this, frames, options);
+  };
+}
+
 test('an error toast shakes once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(() => {
-    const { animate } = Element.prototype;
-    (window as any).shakes = 0;
-    Element.prototype.animate = function (frames, options) {
-      if (Array.isArray(frames) && frames.some((frame) => 'translate' in frame))
-        (window as any).shakes++;
-      return animate.call(this, frames, options);
-    };
-  });
+  await page.addInitScript(countShakes);
   const shakes = () => page.evaluate(() => (window as any).shakes);
   await gotoDocs(page, '/components/overlays/toast');
   await button(page, 'Show error').click();
@@ -142,6 +178,27 @@ test('an error toast shakes once', async ({ page }) => {
   const toast = page.getByRole('region', { name: 'Notifications' }).locator('.toast');
   await toast.getByRole('button', { name: 'Dismiss' }).click();
   await expect(toast).toHaveCount(0);
+  expect(await shakes()).toBe(1);
+});
+
+test('an error that waited its turn shakes when it shows', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(countShakes);
+  await page.clock.install();
+  await gotoDocs(page, '/components/overlays/toast');
+  await page.evaluate(() => {
+    for (const name of ['Show error', 'Show five'])
+      [...document.querySelectorAll('button')]
+        .find((el) => el.textContent?.trim() === name)
+        ?.click();
+  });
+  const shakes = () => page.evaluate(() => (window as any).shakes);
+  const error = page.locator('.toast[role="alert"]');
+  await page.clock.runFor(1000);
+  await expect(error).toHaveAttribute('data-tucked');
+  expect(await shakes()).toBe(0);
+  await page.clock.runFor(8000);
+  await expect(error).not.toHaveAttribute('data-tucked');
   expect(await shakes()).toBe(1);
 });
 

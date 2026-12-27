@@ -12,7 +12,7 @@
   import { motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
   import PhaseBar from './PhaseBar.svelte';
-  import { islandRoom } from './motion.svelte';
+  import { islandRoom, leave, stay } from './motion.svelte';
   import { LABELS, ago, clock, elapsed, headline, phaseColor, stateOf } from './phase';
   import type { LiveActivity, NotifierProps, RecentNote } from './types';
 
@@ -610,6 +610,7 @@
         const current = headFaces.at(-1)?.key === key;
         const many = headFaces.length > 1;
         untrack(() => {
+          if (current) stay(el);
           if (current && !entered) {
             entered = true;
             if (many) blurIn(el, SWAP_LEAD * tempo());
@@ -622,7 +623,7 @@
             motionLevel() === 'full'
               ? { opacity: [1, 0], filter: ['blur(0px)', 'blur(4px)'] }
               : { opacity: [1, 0] };
-          el.animate(frames, { ...springTiming('settle'), fill: 'forwards' }).onfinish = drop;
+          leave(el, frames, drop);
         });
       });
     };

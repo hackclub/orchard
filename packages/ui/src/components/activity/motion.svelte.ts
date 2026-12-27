@@ -5,6 +5,7 @@ import { motionLevel, springTiming } from '../overlays/motion.svelte';
 const SWEEP = 600;
 const SWEEP_STRIDE = 40;
 const GLIDE = 'glide';
+const LEAVE = 'leave';
 
 function fade(el: HTMLElement) {
   el.animate({ opacity: [0, 1] }, { ...springTiming('glide'), fill: 'backwards' });
@@ -59,6 +60,22 @@ export function arrivals() {
         waiting = next;
       });
     };
+}
+
+const leaving = (el: HTMLElement) => el.getAnimations().find(({ id }) => id === LEAVE);
+
+export function leave(el: HTMLElement, frames: PropertyIndexedKeyframes, done: () => void) {
+  if (leaving(el)) return;
+  const exit = el.animate(frames, { ...springTiming('settle'), fill: 'forwards' });
+  exit.id = LEAVE;
+  exit.onfinish = done;
+}
+
+export function stay(el: HTMLElement) {
+  const exit = leaving(el);
+  if (!exit) return;
+  exit.onfinish = null;
+  exit.cancel();
 }
 
 export function glideX(el: HTMLElement, x: number, jump: boolean) {

@@ -6,7 +6,7 @@
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
   import PhaseBar from './PhaseBar.svelte';
-  import { islandRoom } from './motion.svelte';
+  import { islandRoom, leave, stay } from './motion.svelte';
   import { LABELS, clock, elapsed, headline, stateOf } from './phase';
   import type { LiveActivity, LiveIslandProps } from './types';
 
@@ -331,17 +331,18 @@
         const current = faces.at(-1)?.key === key;
         const many = faces.length > 1;
         untrack(() => {
+          if (current) stay(el);
           if (current && !entered) {
             entered = true;
             if (many && ready) blurIn(el, SWAP_LEAD * tempo());
             return;
           }
           if (current) return;
-          const anim = el.animate(
+          leave(
+            el,
             { opacity: [1, 0], filter: ['blur(0px)', 'blur(6px)'] },
-            { ...springTiming('settle'), fill: 'forwards' }
+            () => (faces = faces.filter((f) => f.key !== key))
           );
-          anim.onfinish = () => (faces = faces.filter((f) => f.key !== key));
         });
       });
     };

@@ -184,8 +184,14 @@
     untrack(() => onheight?.(target));
   });
 
+  const seen = $derived(ready && !settled && !tucked && !toast.exiting);
+  let shaken = false;
+
   $effect(() => {
-    if (failed && ready && !settled) untrack(() => shake(SHAKE, drawn));
+    if (!failed) shaken = false;
+    if (!failed || !seen || shaken) return;
+    shaken = true;
+    untrack(() => shake(SHAKE, drawn));
   });
 
   $effect(() => {
