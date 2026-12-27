@@ -37,7 +37,9 @@ function withImports(path: string): string {
 	});
 }
 
-const RULES = parseRules(withImports(join(FRONTEND, 'src/app.css')).replaceAll('!important', LATE));
+export const RULES = parseRules(
+	withImports(join(FRONTEND, 'src/app.css')).replaceAll('!important', LATE)
+);
 
 const declared = (selector: string): Vars =>
 	Object.assign(
@@ -111,3 +113,15 @@ export const LOOKS = SCHEMES.flatMap((scheme) => {
 });
 
 export type Look = (typeof LOOKS)[number];
+
+const LIBRARY_RULES = parseRules(withImports(join(REPO_ROOT, 'packages/ui/src/tokens/index.css')));
+
+export const LIBRARY_COLOURS = [
+	...new Set(
+		LIBRARY_RULES.filter(({ selector }) => selector.startsWith(':root')).flatMap(({ decls }) =>
+			Object.keys(decls).filter((name) =>
+				/^--(bg|text|border|status|accent|neutral|fill|on)-/.test(name)
+			)
+		)
+	)
+].filter((name) => LOOKS.every(({ now }) => COLOUR.test(now[name] ?? '')));

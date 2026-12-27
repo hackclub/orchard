@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { globSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import {
 	COUNT_KEYS,
 	REPO_ROOT,
@@ -10,8 +10,14 @@ import {
 	scanPaths,
 	scanSource
 } from '../../../scripts/design-scan.mjs';
-import { LOOKS, resolve, type Look } from './shell-colours';
-import { record, shellFiles, sourcesOf, type Colours } from '../../../tests/look/shell-colours';
+import { LIBRARY_COLOURS, LOOKS, RULES, resolve, type Look } from './shell-colours';
+import {
+	VAR,
+	record,
+	shellFiles,
+	sourcesOf,
+	type Colours
+} from '../../../tests/look/shell-colours';
 
 const ROUTES = 'apps/frontend/src/routes';
 const COMPONENTS = 'apps/frontend/src/lib/components';
@@ -224,3 +230,58 @@ for (const look of LOOKS) {
 		assert.deepEqual(differences(look), []);
 	});
 }
+
+const libraryParts = globSync('packages/ui/src/components/**/*.svelte', { cwd: REPO_ROOT })
+	.map((file) => ({ name: basename(file, '.svelte'), file }))
+	.filter(({ name }) =>
+		shellFiles().some((file) => new RegExp(`<${name}\\b`).test(sourcesOf(file)[0]))
+	)
+	.map(({ name, file }) => {
+		const source = readFileSync(join(REPO_ROOT, file), 'utf8');
+		const drawn = new Set([...source.matchAll(VAR)].map(([, token]) => token));
+		return { name, tokens: LIBRARY_COLOURS.filter((token) => drawn.has(token)) };
+	});
+
+test('library parts inside the shell keep the library colours last accepted', () => {
+	assert.ok(libraryParts.length > 20);
+	const changed = LOOKS.flatMap(({ accepted, now }) =>
+		libraryParts.flatMap(({ name, tokens }) =>
+			tokens
+				.filter((token) => now[token] !== accepted[token])
+				.map((token) => `${name} ${token}: ${accepted[token]} -> ${now[token]}`)
+		)
+	);
+	assert.deepEqual([...new Set(changed)], []);
+});
+
+const OWN_SCENE: Record<string, string> = {
+	'lib/components/patterns/AuthShell.svelte': 'the sign in page is always drawn in Orchard red'
+};
+
+test('nothing but the theme sets a library colour', () => {
+	assert.ok(LIBRARY_COLOURS.length > 50);
+	const homes = new Set([
+		...['', '.dark', '.contrast-high', '.dark.contrast-high'].flatMap((mode) => [
+			`:root${mode}`,
+			`html${mode}`
+		]),
+		'html:root.reduce-transparency',
+		'.setup-step',
+		'[data-scheme]',
+		"[data-scheme='dark']"
+	]);
+	const elsewhere = RULES.filter(({ selector }) => !homes.has(selector)).flatMap(
+		({ selector, decls }) =>
+			LIBRARY_COLOURS.filter((name) => name in decls).map((name) => `${selector}: ${name}`)
+	);
+	const src = join(REPO_ROOT, 'apps/frontend/src');
+	const inFiles = globSync(['**/*.svelte', 'routes/**/*.css'], { cwd: src })
+		.filter((file) => !(file in OWN_SCENE))
+		.flatMap((file) => {
+			const source = readFileSync(join(src, file), 'utf8');
+			return LIBRARY_COLOURS.filter((name) =>
+				new RegExp(`(?:[{;"'\`\\s]|style:)${name}\\s*[:=]`).test(source)
+			).map((name) => `${file}: ${name}`);
+		});
+	assert.deepEqual({ elsewhere, inFiles }, { elsewhere: [], inFiles: [] });
+});
