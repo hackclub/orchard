@@ -1,4 +1,12 @@
-import type { ActivityLabels, ActivityPhase, Announcement, LiveActivity, PhaseTone } from './types';
+import type {
+  ActivityLabels,
+  ActivityPhase,
+  Announced,
+  Announcement,
+  LiveActivity,
+  PhaseTone,
+  StackAlert
+} from './types';
 
 const PHASE_COLOR: Record<PhaseTone, string> = {
   neutral: 'var(--phase-neutral, var(--neutral-5))',
@@ -66,3 +74,19 @@ export const announcements = (activities: LiveActivity[], labels: ActivityLabels
       .join('. ');
     return { id, state: `${status}: ${text}`, text, urgent: status === 'error' };
   });
+
+export const alertEvents = (alerts: StackAlert[]): Announcement[] =>
+  alerts.map(({ id, tone, title, hint }) => ({
+    id,
+    state: tone,
+    text: [title, hint].filter(Boolean).join('. '),
+    urgent: tone === 'error'
+  }));
+
+export function announce(said: Announced[], events: Announcement[], key: () => number) {
+  const same = (a: Announcement, b: Announcement) => a.id === b.id && a.state === b.state;
+  const kept = said.filter((old) => events.some((event) => same(event, old)));
+  const fresh = events.filter((event) => !kept.some((old) => same(event, old)));
+  if (!fresh.length && kept.length === said.length) return said;
+  return [...kept, ...fresh.map((event) => ({ ...event, key: key() }))];
+}

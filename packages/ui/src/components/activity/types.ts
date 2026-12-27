@@ -54,6 +54,10 @@ export interface Announcement {
   urgent: boolean;
 }
 
+export interface Announced extends Announcement {
+  key: number;
+}
+
 interface LiveActivityBase {
   activities: LiveActivity[];
   open?: boolean;

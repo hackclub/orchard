@@ -2,6 +2,7 @@
   import { CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
   import { Button } from '../forms';
   import Announcer from './Announcer.svelte';
+  import { alertEvents } from './phase';
   import type { AlertStackProps, StackAlert } from './types';
 
   let {
@@ -51,15 +52,6 @@
     if (!all.length) hovering = focused = false;
   });
 
-  const events = $derived(
-    all.map(({ id, tone, title, hint }) => ({
-      id,
-      state: `${tone}: ${title}`,
-      text: [title, hint].filter(Boolean).join('. '),
-      urgent: tone === 'error'
-    }))
-  );
-
   function enter(e: PointerEvent) {
     if (e.pointerType === 'touch') return;
     clearTimeout(leaveTimer);
@@ -78,7 +70,7 @@
   }
 </script>
 
-<Announcer {events} />
+<Announcer events={alertEvents(all)} />
 
 {#if sorted.length}
   <div class="frame">

@@ -1,20 +1,17 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { Announcement } from './types';
+  import { announce } from './phase';
+  import type { Announcement, Announced } from './types';
 
   let { events }: { events: Announcement[] } = $props();
 
-  let said = $state.raw<(Announcement & { key: number })[]>([]);
+  let said = $state.raw<Announced[]>([]);
   let count = 0;
 
   $effect(() => {
     const now = events;
     untrack(() => {
-      const same = (a: Announcement, b: Announcement) => a.id === b.id && a.state === b.state;
-      const kept = said.filter((old) => now.some((event) => same(event, old)));
-      const fresh = now.filter((event) => !kept.some((old) => same(event, old)));
-      if (!fresh.length && kept.length === said.length) return;
-      said = [...kept, ...fresh.map((event) => ({ ...event, key: ++count }))];
+      said = announce(said, now, () => ++count);
     });
   });
 </script>

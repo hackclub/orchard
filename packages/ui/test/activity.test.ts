@@ -11,8 +11,18 @@ import {
   type LiveActivity,
   type StackAlert
 } from '../src/components/activity';
+import type { Announced } from '../src/components/activity/types';
 import { shareRoom } from '../src/components/activity/motion.svelte';
-import { LABELS, ago, clock, elapsed, headline, stateOf } from '../src/components/activity/phase';
+import {
+  LABELS,
+  ago,
+  alertEvents,
+  announce,
+  clock,
+  elapsed,
+  headline,
+  stateOf
+} from '../src/components/activity/phase';
 
 function html<P extends Record<string, any>>(component: Component<P>, props: P): string {
   return render(component as Component<any>, { props }).body.replace(/<!--[\s\S]*?-->/g, '');
@@ -112,6 +122,31 @@ describe('activity components', () => {
     });
     expect(out).toContain('Add gift cards');
     expect(out).not.toMatch(/<ul[^>]*>\s*<\/ul>/);
+  });
+});
+
+describe('alerts read out', () => {
+  it('reads an alert when it arrives, worsens or returns, not when its number changes', () => {
+    let said: Announced[] = [];
+    let count = 0;
+    const hear = (...alerts: StackAlert[]) => {
+      const before = count;
+      said = announce(said, alertEvents(alerts), () => ++count);
+      return said
+        .filter(({ key }) => key > before)
+        .map(({ text, urgent }) => `${urgent ? 'alert' : 'status'}: ${text}`);
+    };
+    const disk = (percent: number, tone: StackAlert['tone'] = 'warning'): StackAlert => ({
+      id: 'disk',
+      tone,
+      title: `Disk is ${percent}% full`
+    });
+    expect(hear(disk(81))).toEqual(['status: Disk is 81% full']);
+    expect(hear(disk(82))).toEqual([]);
+    expect(hear(disk(95, 'error'))).toEqual(['alert: Disk is 95% full']);
+    expect(hear(disk(96, 'error'))).toEqual([]);
+    expect(hear()).toEqual([]);
+    expect(hear(disk(96, 'error'))).toEqual(['alert: Disk is 96% full']);
   });
 });
 
