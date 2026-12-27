@@ -248,8 +248,13 @@ test('nothing but the theme sets a library colour', () => {
 			`html${mode}`
 		]),
 		'html:root.reduce-transparency',
-		'[data-scheme]',
-		"[data-scheme='dark']"
+		'html:root',
+		'html:root.dark',
+		'html:root:root',
+		...['', 'html.contrast-high ', 'html:root ', 'html:root:root '].map(
+			(mode) => `${mode}[data-scheme]`
+		),
+		...['', 'html.contrast-high ', 'html:root '].map((mode) => `${mode}[data-scheme='dark']`)
 	]);
 	const elsewhere = RULES.filter(({ selector }) => !homes.has(selector)).flatMap(
 		({ selector, decls }) =>

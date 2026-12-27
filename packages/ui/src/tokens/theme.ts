@@ -37,6 +37,8 @@ export const DEFAULT_THEME: UiTheme = {
 };
 
 const RADII = {
+  'mark-sm': 0.3125,
+  mark: 0.375,
   'control-sm': 0.5,
   control: 0.625,
   'control-lg': 0.75,

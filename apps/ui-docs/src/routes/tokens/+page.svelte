@@ -41,12 +41,42 @@
     'headline',
     'body',
     'callout',
+    'footnote',
     'caption',
     'micro'
   ];
   const space = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];
-  const radii = ['floor', 'control', 'card', 'panel', 'widget', 'sheet'];
-  const elevations = [1, 2, 3, 4];
+  const gaps = [
+    'hint',
+    'control',
+    'label',
+    'related',
+    'row',
+    'field',
+    'card',
+    'group',
+    'page-title',
+    'section',
+    'page-end'
+  ];
+  const radii = [
+    'floor',
+    'mark-sm',
+    'mark',
+    'control-sm',
+    'control',
+    'control-lg',
+    'card',
+    'panel',
+    'widget',
+    'sheet'
+  ];
+  const nested = [
+    { name: 'Menu', outer: 'var(--radius-panel)', gap: 'var(--float-pad)' },
+    { name: 'Sheet', outer: 'var(--radius-sheet)', gap: 'var(--space-2)' },
+    { name: 'Grouped list', outer: 'var(--radius-card)', gap: 'var(--space-1)' }
+  ];
+  const elevations = [0, 1, 2, 3, 4];
   const durations = ['dur-fast', 'dur-base'];
 
   let moved = $state(false);
@@ -137,7 +167,9 @@
         <span
           class="truncate"
           style:font-size="var(--text-{name})"
-          style:line-height="var(--lh-{name})">Allo</span
+          style:line-height="var(--lh-{name})"
+          style:letter-spacing="var(--track-{name})"
+          style:font-weight="var(--wt-{name})">Deploy your first app</span
         >
       </li>
     {/each}
@@ -153,17 +185,46 @@
       </li>
     {/each}
   </ul>
+  <ul class="mt-8 grid gap-3">
+    {#each gaps as name (name)}
+      <li class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-6">
+        <code class="font-mono text-caption text-muted">gap-{name}</code>
+        <span class="flex" style:gap="var(--gap-{name})">
+          <span class="size-6 rounded-mark bg-active"></span>
+          <span class="size-6 rounded-mark bg-active"></span>
+        </span>
+      </li>
+    {/each}
+  </ul>
 {/snippet}
 
 {#snippet radius()}
-  <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+  <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
     {#each radii as name (name)}
       <li class="grid gap-2">
         <span
           class="block h-24 border border-edge-strong bg-surface"
-          style:border-radius="var(--radius-{name})"
+          style:border-radius="calc(var(--radius-{name}) * var(--corner-scale))"
+          style:corner-shape="var(--corner)"
         ></span>
         <code class="font-mono text-caption text-muted">radius-{name}</code>
+      </li>
+    {/each}
+  </ul>
+  <ul class="mt-8 grid gap-x-4 gap-y-6 sm:grid-cols-3">
+    {#each nested as item (item.name)}
+      <li class="grid gap-2">
+        <span
+          class="concentric block h-24 border border-edge bg-surface"
+          style:--concentric-radius={item.outer}
+          style:--concentric-gap={item.gap}
+          style:padding={item.gap}
+          style:border-radius="calc({item.outer} * var(--corner-scale))"
+          style:corner-shape="var(--corner)"
+        >
+          <span class="block h-full rounded-inner bg-active"></span>
+        </span>
+        <span class="text-caption text-muted">{item.name}</span>
       </li>
     {/each}
   </ul>

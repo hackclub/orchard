@@ -1,0 +1,87 @@
+# Token changes
+
+What changed in the static tokens to meet [DESIGN.md](../DESIGN.md), and the rule behind each change. Sizes are in pixels at a 16px root. Every older name still works.
+
+## Spacing
+
+| Token                                                   | Before  | Now                                  | Rule             |
+| ------------------------------------------------------- | ------- | ------------------------------------ | ---------------- |
+| `--space-1` to `--space-16`                             | 4 to 64 | The same ten steps                   | R-GAP-1          |
+| `--gap-hint`                                            | None    | 4                                    | R-GAP-7          |
+| `--gap-control`, `--gap-control-sm`                     | None    | 8, and 6 in a 28px control           | R-GAP-6          |
+| `--gap-label`, `--gap-related`                          | None    | 8                                    | R-GAP-8          |
+| `--gap-row`                                             | None    | 12                                   | R-GAP-9          |
+| `--gap-touch`                                           | None    | 12                                   | R-GAP-15         |
+| `--gap-field`, `--gap-card`                             | None    | 16                                   | R-GAP-10         |
+| `--gap-group`                                           | None    | 24                                   | R-GAP-11         |
+| `--gap-page-title`                                      | None    | 32                                   | R-GAP-12         |
+| `--gap-section`                                         | None    | 48                                   | R-GAP-13         |
+| `--gap-page-end`                                        | None    | 64                                   | R-GAP-14         |
+| `--control-pad-sm`, `--control-pad`, `--control-pad-lg` | None    | 8, 12 and 16                         | R-MEASURE-2      |
+| `--card-pad-sm`, `--card-pad`, `--card-pad-lg`          | None    | 12, 16 and 24, the last 16 below 768 | R-MEASURE-3      |
+| `--row-menu`, `--row-table`                             | None    | 36 and 40, both 44 on touch          | R-MEASURE-4      |
+| `--row-list`, `--row-list-lg`                           | None    | 48 and 56                            | R-MEASURE-4      |
+| `--nav-width`, `--nav-width-collapsed`, `--nav-pad`     | None    | 256, 52 and 8                        | R-MEASURE-5      |
+| `--bar-height`                                          | None    | 48                                   | R-MEASURE-6      |
+| `--page-gutter`                                         | None    | 16, 24 from 768 and 32 from 1280     | R-MEASURE-7      |
+| `--page-narrow`                                         | 704     | 768                                  | R-MEASURE-8      |
+| `--measure`                                             | None    | 65ch                                 | R-MEASURE-9      |
+| `--float-item-h`                                        | 36      | `--row-menu`, so 44 on touch         | R-MEASURE-4      |
+| `--float-item-gap`                                      | 10      | 8                                    | R-GAP-1, R-GAP-6 |
+
+Two of these are off the 4px grid: `--gap-control-sm` and `--float-pad` are 6, as R-GAP-2 allows in small controls and menus. `--control-sm`, `--control-md` and `--control-lg` stay at 28, 32 and 40, R-MEASURE-1.
+
+## Type
+
+| Style      | Before                  | Now                    | Rule                |
+| ---------- | ----------------------- | ---------------------- | ------------------- |
+| `display`  | 32/40, -0.012em         | 32/40, -0.022em        | R-TEXT-1            |
+| `title-1`  | 24/30, -0.01em          | 24/32, -0.018em        | R-TEXT-2            |
+| `title-2`  | 20/26, -0.008em         | 20/28, -0.014em        | R-TEXT-3            |
+| `title-3`  | 17/22, -0.006em         | 17/24, -0.01em         | R-TEXT-4            |
+| `headline` | 15/20, none in Tailwind | 15/20, -0.006em        | R-TEXT-5            |
+| `body`     | 14/20                   | 14/20, 0, regular      | R-TEXT-6            |
+| `callout`  | 13/18                   | 13/20, 0, regular      | R-TEXT-7            |
+| `footnote` | 13/18                   | 12/16, 0, regular      | R-TEXT-8, R-TEXT-11 |
+| `caption`  | 12/16                   | The same as `footnote` | R-TEXT-10           |
+| `micro`    | 11/16                   | 11/16, +0.01em, medium | R-TEXT-9            |
+
+- Every style has `--text-*`, `--lh-*`, `--track-*` and `--wt-*`, and its Tailwind step sets all four. `text-footnote` is new in Tailwind.
+- Weights in the steps follow the scheme, so titles are 20 lighter in dark.
+- `--track-headline` goes from -0.012em to -0.006em and `--track-body` from -0.006em to 0. `--track-title` is `--track-title-2`.
+
+## Corners
+
+| Token                               | Before                | Now                                          | Rule                   |
+| ----------------------------------- | --------------------- | -------------------------------------------- | ---------------------- |
+| `--radius-*`                        | 5 to 28               | The same                                     | R-CURVE-1 to R-CURVE-9 |
+| `--radius-mark`, `--radius-mark-sm` | Ignored `radiusScale` | Follow it                                    | R-CURVE-1, R-CURVE-2   |
+| `rounded-*`                         | Squircle for 8 tokens | Squircle for every radius token but the pill | R-CURVE-12             |
+| `--corner` in a `data-scheme` frame | Round                 | Squircle, as on the page                     | R-CURVE-12             |
+| `--radius-inner`, `rounded-inner`   | None                  | max(4, outer - gap), set by `.concentric`    | R-CURVE-10             |
+
+A parent has the class `concentric` and sets `--concentric-radius` and `--concentric-gap`. A child draws `calc(var(--radius-inner) * var(--corner-scale))`. The subtraction comes first and the scale last, R-CURVE-14. A surface that is both a child and a parent sets its own `--concentric-radius` from a token, not from `--radius-inner`.
+
+## Elevation
+
+| Token                           | Before, light                        | Now, light                        | Rule     |
+| ------------------------------- | ------------------------------------ | --------------------------------- | -------- |
+| `--elev-0`                      | None                                 | No shadow                         | R-ELEV-1 |
+| `--elev-1`, `--shadow-raised`   | Edge, 0 1 2 at 4%                    | The same                          | R-ELEV-2 |
+| `--elev-2`, `--shadow-lifted`   | Edge, 0 1 2 at 4%, 0 4 12 at 4%      | Edge, 0 2 4 at 4%, 0 8 24 at 8%   | R-ELEV-3 |
+| `--elev-3`, `--shadow-floating` | Edge, 0 4 12 at 6%, 0 12 32 at 8%    | Edge, 0 1 2 at 6%, 0 12 32 at 14% | R-ELEV-4 |
+| `--elev-4`, `--shadow-overlay`  | Edge, 0 12 24 at 10%, 0 32 64 at 14% | Edge, 0 2 4 at 6%, 0 24 64 at 22% | R-ELEV-5 |
+
+In dark each alpha is 2.5 times the light one, with a 1px top edge of white at 8%. `--elev-edge` is the hairline of levels 3 and 4.
+
+## Color
+
+| Token                                  | Before                       | Now                                                   | Rule               |
+| -------------------------------------- | ---------------------------- | ----------------------------------------------------- | ------------------ |
+| `--border-default`, high contrast      | `--neutral-6`, 1.6:1 or more | Half `--neutral-7`, half `--neutral-8`, 3.4:1 or more | R-TONE-5           |
+| `--elev-edge`, high contrast           | None                         | `--border-strong`                                     | R-TONE-5           |
+| `prefers-contrast: more`               | No effect                    | The same colors as `html.contrast-high`               | R-TONE-1, R-TONE-2 |
+| `forced-colors: active`                | No effect                    | System colors                                         | R-TONE-4           |
+| High contrast in a `data-scheme` frame | No effect                    | The same as on the page                               | R-TONE-12          |
+
+Light and dark text, grounds and status colors are the same as before and meet R-TONE-1 to R-TONE-3. The focus ring stays 2px wide at a 2px offset, R-TV-1.

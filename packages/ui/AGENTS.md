@@ -151,19 +151,20 @@ Call it again when the scheme changes. `applyTheme(root, null, scheme)` goes bac
 
 Use the utilities. Reach for `var(--…)` only where Tailwind has no name for it, such as `max-w-(--page-default)`.
 
-| Need            | Utilities                                                                                                                                                             |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Text size       | `text-display` 32, `text-title-1` 24, `text-title-2` 20, `text-title-3` 17, `text-headline` 15, `text-body` 14, `text-callout` 13, `text-caption` 12, `text-micro` 11 |
-| Text color      | `text-fg`, `text-muted` for secondary, `text-faint` for the least important, `text-link`                                                                              |
-| Weight and face | `font-normal`, `font-medium`, `font-semibold`; `font-mono` for addresses, code and ids                                                                                |
-| Background      | `bg-app` page, `bg-surface` card, `bg-raised` floating, `bg-sunken` well, `bg-hover`, `bg-active`                                                                     |
-| Line            | `border-edge`, `divide-edge`, `border-edge-strong`                                                                                                                    |
-| Status          | `text-success`, `text-warning`, `text-error`, `text-info` and `bg-success-soft` and so on. Prefer StatusBadge, Badge or Alert.                                        |
-| Radius          | `rounded-control` 10, `rounded-card` 14, `rounded-panel` 18, `rounded-sheet` 28, all squircles. An inner corner is the outer one minus the gap (R-RADIUS-2).          |
-| Space           | Tailwind's scale, in steps of 4px. `gap-2` between controls, `gap-5` between fields, `gap-6` between sections (R-SPACE-1, R-SPACE-2).                                 |
-| Page width      | `max-w-(--page-narrow)` 704px for forms and reading, `max-w-(--page-default)` 1024px, `max-w-(--page-wide)` 1344px                                                    |
-| Control height  | `h-(--control-sm)` 28, `h-(--control-md)` 32, `h-(--control-lg)` 40                                                                                                   |
-| Motion          | `duration-(--dur-fast)` 140ms, `duration-(--dur-base)` 220ms. Both shorten by themselves under reduced motion (R-REDUCED-1).                                          |
+| Need            | Utilities                                                                                                                                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text size       | `text-display` 32, `text-title-1` 24, `text-title-2` 20, `text-title-3` 17, `text-headline` 15, `text-body` 14, `text-callout` 13, `text-footnote` 12, `text-micro` 11                                                                                           |
+| Text color      | `text-fg`, `text-muted` for secondary, `text-faint` for the least important, `text-link`                                                                                                                                                                         |
+| Weight and face | `font-normal`, `font-medium`, `font-semibold`; `font-mono` for addresses, code and ids                                                                                                                                                                           |
+| Background      | `bg-app` page, `bg-surface` card, `bg-raised` floating, `bg-sunken` well, `bg-hover`, `bg-active`                                                                                                                                                                |
+| Line            | `border-edge`, `divide-edge`, `border-edge-strong`                                                                                                                                                                                                               |
+| Status          | `text-success`, `text-warning`, `text-error`, `text-info` and `bg-success-soft` and so on. Prefer StatusBadge, Badge or Alert.                                                                                                                                   |
+| Radius          | `rounded-control` 10, `rounded-card` 14, `rounded-panel` 18, `rounded-sheet` 28, all squircles. Up to 8px from a parent's edge, put `concentric` on the parent with `--concentric-radius` and `--concentric-gap`, and `rounded-inner` on the child (R-RADIUS-2). |
+| Space           | Name the relationship: `gap-(--gap-related)` 8 between controls, `gap-(--gap-field)` 16 between fields, `gap-(--gap-group)` 24 between groups, `gap-(--gap-section)` 48 between sections, `p-(--card-pad)` 16 in a card (R-SPACE-1, R-SPACE-5).                  |
+| Shadow          | `shadow-(--elev-1)` at rest, `shadow-(--elev-2)` lifted, `shadow-(--elev-3)` floating, `shadow-(--elev-4)` for a dialog (R-ELEVATION-1).                                                                                                                         |
+| Page width      | `max-w-(--page-narrow)` 768px for forms and reading, `max-w-(--page-default)` 1024px, `max-w-(--page-wide)` 1344px                                                                                                                                               |
+| Control height  | `h-(--control-sm)` 28, `h-(--control-md)` 32, `h-(--control-lg)` 40                                                                                                                                                                                              |
+| Motion          | `duration-(--dur-fast)` 140ms, `duration-(--dur-base)` 220ms. Both shorten by themselves under reduced motion (R-REDUCED-1).                                                                                                                                     |
 
 Every token has a light and a dark value, so you never write `dark:` for color. Numbers that change or line up use `tabular-nums` (R-TYPE-5).
 
