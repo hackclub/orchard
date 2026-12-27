@@ -265,6 +265,15 @@ test('probe targets: provider must match and locked hosts must be refused direct
   assert.equal(bad.ok, false);
   assert.match(bad.error ?? '', /arrived direct/);
 
+  const challenged = await probeTarget(
+    { host: 'saas.example.com', provider: 'cloudflare', lockMode: 'off', originHost: null },
+    origin,
+    dns,
+    probeStub({ 'saas.example.com': { status: 403, challenged: true } })
+  );
+  assert.equal(challenged.ok, false);
+  assert.match(challenged.error ?? '', /Cloudflare is challenging/);
+
   const leaking: HttpProbe = async (host, address) => ({
     reached: true,
     status: 200,

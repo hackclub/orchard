@@ -156,6 +156,7 @@ export interface ProbeResult {
   ms: number | null;
   error: string | null;
   authorized?: boolean;
+  challenged?: boolean;
 }
 
 export type HttpProbe = (host: string, address: string, path: string) => Promise<ProbeResult>;
@@ -205,6 +206,8 @@ export const httpsProbe: HttpProbe = (host, address, path) =>
         const cloudflare = Boolean(headers['cf-ray']);
         const vercel = Boolean(headers['x-vercel-id']);
         const authorized = (res.socket as TLSSocket).authorized;
+        const challenged =
+          headers['x-vercel-mitigated'] === 'challenge' || headers['cf-mitigated'] === 'challenge';
         let body = '';
         res.setEncoding('utf8');
         res.on('data', (chunk: string) => {
@@ -229,7 +232,8 @@ export const httpsProbe: HttpProbe = (host, address, path) =>
             vercel,
             via,
             ip,
-            authorized
+            authorized,
+            challenged
           });
         });
         res.on('error', (e) => done({ error: e.message }));

@@ -71,7 +71,7 @@ test('cloudflare: allowed IPs are an exemption inside each rule, never a skip', 
   );
   assert.equal(
     built.custom[0].expression,
-    '(http.host in {"a.example.com"} and not ip.src in {198.51.100.0/24})'
+    '(http.host in {"a.example.com"} and not ip.src in {198.51.100.0/24}) and http.request.uri.path ne "/.well-known/orchard-edge"'
   );
   assert.notEqual(built.custom[0].action, 'skip' as never);
 });
@@ -97,7 +97,7 @@ test('cloudflare: attack mode wins over bot challenge, kill switch disables ever
   );
   assert.match(
     bots.custom[0].expression,
-    /cf\.bot_management\.score lt 30 and not cf\.bot_management\.verified_bot/
+    /orchard-edge" and cf\.bot_management\.score lt 30 and not cf\.bot_management\.verified_bot/
   );
   const killed = buildCloudflareRules(
     [
@@ -190,6 +190,14 @@ test('vercel: firewall scopes rules to live hosts and maps managed rulesets', ()
       neg: true
     });
   }
+  assert.equal(fw.rules[0].action.mitigate.action, 'bypass');
+  assert.deepEqual(fw.rules[0].conditionGroup[0].conditions.at(-1), {
+    type: 'path',
+    op: 'eq',
+    value: '/.well-known/orchard-edge'
+  });
+  const quiet = buildVercelFirewall(['www.example.com'], presets({ managedWaf: true }), false);
+  assert.ok(quiet.rules.every((r) => r.action.mitigate.action !== 'bypass'));
   const rate = fw.rules.find((r) => r.action.mitigate.action === 'rate_limit');
   assert.deepEqual(rate?.action.mitigate.rateLimit, {
     algo: 'fixed_window',
@@ -222,7 +230,10 @@ test('hostile hostnames never reach Cloudflare expressions or Vercel rules', () 
     ],
     false
   );
-  assert.equal(built.custom[0].expression, '(http.host in {"ok.example.com"})');
+  assert.equal(
+    built.custom[0].expression,
+    '(http.host in {"ok.example.com"}) and http.request.uri.path ne "/.well-known/orchard-edge"'
+  );
   const fw = buildVercelFirewall(
     ['ok.example.com', 'x"y.com'],
     presets({ attackMode: true }),

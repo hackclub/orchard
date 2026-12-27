@@ -1,4 +1,4 @@
-import { isPlainHost, normalizeHost } from './detect';
+import { EDGE_PROBE_PATH, isPlainHost, normalizeHost } from './detect';
 import type { EdgePresets } from './edge.types';
 import { RATE_LIMITS } from './cloudflare-rules';
 
@@ -16,7 +16,7 @@ export interface VercelRule {
   conditionGroup: { conditions: VercelCondition[] }[];
   action: {
     mitigate: {
-      action: 'deny' | 'challenge' | 'rate_limit';
+      action: 'bypass' | 'deny' | 'challenge' | 'rate_limit';
       rateLimit?: {
         algo: 'fixed_window';
         window: number;
@@ -64,6 +64,13 @@ export function buildVercelFirewall(
   });
 
   if (live.length > 0) {
+    if (presets.attackMode || presets.botChallenge) {
+      rules.push(
+        rule('Orchard: health check', [{ type: 'path', op: 'eq', value: EDGE_PROBE_PATH }], {
+          action: 'bypass'
+        })
+      );
+    }
     if (presets.ipDeny.length > 0) {
       rules.push(
         rule('Orchard: blocked IPs', [{ type: 'ip_address', op: 'inc', value: presets.ipDeny }], {

@@ -13,6 +13,8 @@ import { EdgeService, type MoveTargets } from './edge.service';
 import { EdgeSyncService } from './edge-sync.service';
 import type { EdgeMovePhase, EdgeProvider } from './edge.types';
 import {
+  certified,
+  challengeIssue,
   MOVE_ISSUES,
   nextMoveStep,
   PROVIDER_LABEL,
@@ -32,6 +34,7 @@ const CERT_RETRY_MS = 60_000;
 const CERT_BACKOFF_MS = 20 * 60_000;
 const CERT_CLEANUP_MS = 10 * 60_000;
 const GATE_SETTLE_MS = 30_000;
+const WAITING_FOR_TXT = 'Waiting for the TXT record to show up in DNS.';
 
 const INGRESS = {
   select: {
@@ -187,6 +190,8 @@ export class EdgeMoveService {
       prepared = await this.prepare(row, applied, targets);
     } else if (row.movePhase === 'ready') {
       prepared = { issue: readyIssue(row.provider, facts) };
+    } else if (drained && row.provider !== 'direct' && !row.probeOk) {
+      prepared = { issue: row.probeError };
     }
 
     const step = nextMoveStep({
@@ -199,6 +204,8 @@ export class EdgeMoveService {
       ttl,
       drainUntil: row.moveDrainUntil,
       probeOk: Boolean(row.probeOk) && probeMatches(row.provider, row.probeVia),
+      challenged:
+        row.moveLock === 'off' && row.probeError === challengeIssue(PROVIDER_LABEL[row.provider]),
       now: new Date()
     });
     await this.save(row, row.moveFrom, row.movePhase, step, ttl, prepared);
@@ -285,13 +292,14 @@ export class EdgeMoveService {
     }
     if (!applied) return out;
 
-    const failed = await this.test(row, targets);
+    const { issue: failed, trusted } = await this.test(row, targets);
     if (failed === null) return { ...out, issue: hold.issue, records: [] };
     if (row.provider !== 'vercel') return { ...out, issue: hold.issue ?? failed };
+    if (trusted) return { ...out, issue: hold.issue ?? failed, records: [] };
     const cert = await this.vercelCert(row, targets);
     return {
       ...out,
-      issue: hold.issue ?? cert.issue ?? failed,
+      issue: cert.issue === WAITING_FOR_TXT ? cert.issue : (hold.issue ?? cert.issue ?? failed),
       records: cert.records ?? out.records
     };
   }
@@ -326,7 +334,7 @@ export class EdgeMoveService {
     const stored = storedRecords(row);
     const key = `vercel:${row.id}`;
     if (!this.retry(key)) {
-      const known = [waiting, MOVE_ISSUES.vercelCertFailed] as string[];
+      const known = [waiting, WAITING_FOR_TXT, MOVE_ISSUES.vercelCertFailed] as string[];
       return { issue: known.includes(row.moveIssue ?? '') ? row.moveIssue : null };
     }
     try {
@@ -339,14 +347,14 @@ export class EdgeMoveService {
             name: `_acme-challenge.${normalizeHost(c.domain)}`,
             value: c.value
           }));
-        if (records.length > 0) return { issue: waiting, records };
+        if (records.length > 0) return { issue: WAITING_FOR_TXT, records };
       } else {
         const seen = await Promise.all(stored.map((r) => this.hasTxt(r, targets)));
-        if (seen.includes(false)) return { issue: waiting };
+        if (seen.includes(false)) return { issue: WAITING_FOR_TXT };
       }
       this.backOff(key);
       await this.vercel.finishCertOrder(normalizeHost(row.host));
-      return { issue: waiting };
+      return { issue: waiting, records: [] };
     } catch (e) {
       this.logger.warn(`vercel certificate for ${row.host} failed: ${(e as Error).message}`);
       this.backOff(key);
@@ -405,16 +413,22 @@ export class EdgeMoveService {
     return Date.now() - state.gateAppliedAt.getTime() >= GATE_SETTLE_MS;
   }
 
-  private async test(row: MoveRow, targets: MoveTargets): Promise<string | null> {
-    if (!targets.probe) return MOVE_ISSUES.noAddress;
+  private async test(
+    row: MoveRow,
+    targets: MoveTargets
+  ): Promise<{ issue: string | null; trusted: boolean }> {
+    if (!targets.probe) return { issue: MOVE_ISSUES.noAddress, trusted: false };
     const address = await this.testAddress(row, targets);
-    if (!address) return row.provider === 'direct' ? MOVE_ISSUES.noOrigin : MOVE_ISSUES.noAddress;
+    if (!address) {
+      const issue = row.provider === 'direct' ? MOVE_ISSUES.noOrigin : MOVE_ISSUES.noAddress;
+      return { issue, trusted: false };
+    }
     const probe = await targets.probe(normalizeHost(row.host), address, EDGE_PROBE_PATH);
     const issue = testIssue(row.provider, probe);
     if (issue === null && row.provider === 'vercel' && !(await this.vercelRouted(row.host))) {
-      return 'Waiting for Orchard to accept traffic from Vercel.';
+      return { issue: 'Waiting for Orchard to accept traffic from Vercel.', trusted: true };
     }
-    return issue;
+    return { issue, trusted: certified(probe) };
   }
 
   private async cleanCerts(): Promise<void> {

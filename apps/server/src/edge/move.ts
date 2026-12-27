@@ -12,11 +12,17 @@ export const PROVIDER_LABEL: Record<EdgeProvider, string> = {
   vercel: 'Vercel'
 };
 
+export function challengeIssue(name: string): string {
+  return `${name} is challenging visitors, which blocks apps and scripts. Turn off bot protection in ${name}.`;
+}
+
 export const MOVE_ISSUES = {
   cloudflareCertFailed: "Couldn't get a Cloudflare certificate ahead of time.",
   vercelCertFailed: "Couldn't get a Vercel certificate ahead of time.",
   noAddress: "Couldn't find an address to test.",
   noOrigin: "Couldn't find Orchard's address to test.",
+  cloudflareChallenge: challengeIssue('Cloudflare'),
+  vercelChallenge: challengeIssue('Vercel'),
   proxyOn: 'Turn off the Cloudflare proxy on this record.',
   proxyOff: 'Turn on the Cloudflare proxy on this record.'
 } as const;
@@ -51,9 +57,14 @@ export function sharesZoneCert(host: string, zoneName: string): boolean {
   return name.endsWith(`.${zone}`) && !name.slice(0, -zone.length - 1).includes('.');
 }
 
+export function certified(probe: ProbeResult): boolean {
+  return Boolean(probe.status && probe.authorized);
+}
+
 export function testIssue(to: EdgeProvider, probe: ProbeResult): string | null {
   const name = PROVIDER_LABEL[to];
-  if (!probe.status || !probe.authorized) return `Waiting for ${name}'s certificate.`;
+  if (!certified(probe)) return `Waiting for ${name}'s certificate.`;
+  if (probe.challenged) return challengeIssue(name);
   const reached = to === 'direct' ? probe.via === 'direct' : probeMatches(to, probe.via);
   if (reached) return null;
   return to === 'direct'
@@ -81,6 +92,7 @@ export interface MoveInput {
   ttl: number | null;
   drainUntil: Date | null;
   probeOk: boolean;
+  challenged?: boolean;
   now: Date;
 }
 
@@ -97,7 +109,7 @@ export function nextMoveStep(input: MoveInput): MoveStep {
     if (input.definitive && !arrived) return { kind: 'undrain' };
     if (!input.definitive || !input.applied) return null;
     if (input.drainUntil && input.drainUntil > input.now) return null;
-    return input.to === 'direct' || input.probeOk ? { kind: 'done' } : null;
+    return input.to === 'direct' || input.probeOk || input.challenged ? { kind: 'done' } : null;
   }
   if (input.definitive && arrived) {
     return { kind: 'drain', until: new Date(input.now.getTime() + drainMs(input.ttl)) };

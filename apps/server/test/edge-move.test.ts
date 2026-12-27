@@ -6,7 +6,14 @@ import { EDGE } from '../src/instance-config/instance-config.sections';
 import { serves, type DomainFacts } from '../src/edge/policy';
 import type { ProbeResult } from '../src/edge/detect';
 import type { EdgeProvider } from '../src/edge/edge.types';
-import { drainMs, needsMove, nextMoveStep, sharesZoneCert, testIssue } from '../src/edge/move';
+import {
+  MOVE_ISSUES,
+  drainMs,
+  needsMove,
+  nextMoveStep,
+  sharesZoneCert,
+  testIssue
+} from '../src/edge/move';
 
 const ORIGIN = '46.225.195.181';
 const CF_IP = '104.18.28.137';
@@ -92,6 +99,7 @@ test('a switch never finishes early', () => {
   assert.deepEqual(nextMoveStep(base), { kind: 'done' });
   assert.equal(nextMoveStep({ ...base, drainUntil: new Date(now.getTime() + 1) }), null);
   assert.equal(nextMoveStep({ ...base, probeOk: false }), null);
+  assert.deepEqual(nextMoveStep({ ...base, probeOk: false, challenged: true }), { kind: 'done' });
   assert.equal(nextMoveStep({ ...base, definitive: false }), null);
   assert.equal(nextMoveStep({ ...base, applied: false }), null);
   assert.deepEqual(nextMoveStep({ ...base, facts: proxied }), { kind: 'undrain' });
@@ -145,6 +153,7 @@ interface World {
   orders: number;
   finishes: number;
   originCert: boolean;
+  challenged: boolean;
 }
 
 function noent(): Error {
@@ -267,8 +276,9 @@ function harness(host: string, start: { provider: EdgeProvider; lockMode?: strin
   const probes = {
     onLockFailing: () => undefined,
     runFor: async () => {
-      row.probeOk = true;
-      row.probeVia = row.provider;
+      row.probeOk = !w.challenged;
+      row.probeVia = w.challenged ? null : row.provider;
+      row.probeError = w.challenged ? MOVE_ISSUES.vercelChallenge : null;
     }
   };
   const vercel = {
@@ -307,6 +317,9 @@ function harness(host: string, start: { provider: EdgeProvider; lockMode?: strin
   const httpProbe = async (_: string, address: string) => {
     if (address === ORIGIN) return probe({ authorized: w.originCert });
     if (address === CF_IP) return probe({ cloudflare: true, via: 'cloudflare' });
+    if (w.vercelCert && w.challenged) {
+      return probe({ vercel: true, status: 429, reached: false, via: null, challenged: true });
+    }
     return w.vercelCert
       ? probe({ vercel: true, via: 'vercel' })
       : probe({ status: null, reached: false, via: null, authorized: false, error: 'tls' });
@@ -363,6 +376,7 @@ function world(overrides: Partial<World> = {}): World {
     orders: 0,
     finishes: 0,
     originCert: true,
+    challenged: false,
     ...overrides
   };
 }
@@ -390,10 +404,12 @@ test('cloudflare to vercel: both work until the old DNS has expired', async () =
   ]);
   await h.step();
   assert.equal(w.finishes, 0, 'waits for the TXT record before asking for the certificate');
+  assert.match(h.row.moveIssue, /TXT record/);
 
   w.txt[`_acme-challenge.${DEEP}`] = [['token']];
   await h.step();
   assert.equal(w.finishes, 1);
+  assert.deepEqual(h.row.moveRecords, [], 'stops asking for a record that is already there');
   assert.equal(w.orders, 1);
   await h.step();
   assert.equal(h.row.movePhase, 'preparing', 'the Cloudflare certificate is not active yet');
@@ -415,6 +431,37 @@ test('cloudflare to vercel: both work until the old DNS has expired', async () =
   assert.equal(h.row.lockMode, 'enforce', 'the lock comes back on the new provider');
   assert.equal(w.packs.size, 0);
   assert.ok(h.audits.includes('edge.domain_switched'));
+});
+
+test('a bot challenge at vercel is named instead of hidden behind the certificate', async () => {
+  const w = world({
+    record: { type: 'CNAME', content: 'a.ingress.test', proxied: false, ttl: 600 },
+    challenged: true
+  });
+  const h = harness(DEEP, { provider: 'direct' }, w);
+  await h.choose({ provider: 'vercel' });
+  h.converge();
+  await h.step();
+  w.txt[`_acme-challenge.${DEEP}`] = [['token']];
+  await h.step();
+  await h.step();
+  assert.equal(h.row.movePhase, 'preparing');
+  assert.equal(h.row.moveIssue, MOVE_ISSUES.vercelChallenge);
+  assert.deepEqual([w.orders, w.finishes], [1, 1], 'a working certificate is not ordered again');
+
+  const skipped = await h.choose({ skipChecks: true });
+  assert.equal(skipped.move?.phase, 'ready');
+  w.record = { type: 'CNAME', content: 'cname.vercel-dns.com', proxied: false, ttl: 600 };
+  await h.step();
+  assert.equal(h.row.movePhase, 'draining');
+  h.row.moveDrainUntil = new Date(0);
+  h.row.moveLock = 'observe';
+  await h.step();
+  assert.equal(h.row.movePhase, 'draining', 'a lock never comes back without a passing check');
+  assert.equal(h.row.moveIssue, MOVE_ISSUES.vercelChallenge);
+  h.row.moveLock = 'off';
+  await h.step();
+  assert.equal(h.row.moveFrom, null);
 });
 
 test('leaving vercel keeps it serving until DNS has moved', async () => {

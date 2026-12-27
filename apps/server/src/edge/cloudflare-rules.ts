@@ -1,9 +1,11 @@
-import { isPlainHost, normalizeHost } from './detect';
+import { EDGE_PROBE_PATH, isPlainHost, normalizeHost } from './detect';
 import type { EdgePresets, RateLimitTier } from './edge.types';
 
 export const ORCHARD_RULE_PREFIX = 'orchard_';
 export const CUSTOM_PHASE = 'http_request_firewall_custom';
 export const RATELIMIT_PHASE = 'http_ratelimit';
+
+const NOT_PROBE = `http.request.uri.path ne "${EDGE_PROBE_PATH}"`;
 
 export const RATE_LIMITS: Record<Exclude<RateLimitTier, 'off'>, number> = {
   standard: 600,
@@ -85,7 +87,7 @@ export function buildCloudflareRules(apps: AppRules[], killSwitch: boolean): Bui
       custom.push({
         ref: ruleRef(app.deploymentId, 'attack'),
         description: `${label}: attack mode`,
-        expression: where,
+        expression: `${where} and ${NOT_PROBE}`,
         action: 'managed_challenge',
         enabled
       });
@@ -93,7 +95,7 @@ export function buildCloudflareRules(apps: AppRules[], killSwitch: boolean): Bui
       custom.push({
         ref: ruleRef(app.deploymentId, 'bots'),
         description: `${label}: challenge bots`,
-        expression: `${where} and cf.bot_management.score lt 30 and not cf.bot_management.verified_bot`,
+        expression: `${where} and ${NOT_PROBE} and cf.bot_management.score lt 30 and not cf.bot_management.verified_bot`,
         action: 'managed_challenge',
         enabled
       });
