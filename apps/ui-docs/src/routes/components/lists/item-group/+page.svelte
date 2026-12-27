@@ -17,6 +17,11 @@
     { name: 'icon', type: 'IconComponent', description: 'Shown when there is no image.' },
     { name: 'image', type: 'string | null', description: 'Logo in place of the icon.' },
     {
+      name: 'leading',
+      type: 'Snippet',
+      description: 'Your own mark in place of the icon and image, such as AppIcon.'
+    },
+    {
       name: 'background',
       type: 'string | null',
       description: 'Picture blurred behind the header. The text on it turns white.'

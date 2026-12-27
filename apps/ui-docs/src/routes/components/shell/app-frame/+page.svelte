@@ -22,6 +22,11 @@
     { name: 'children', type: 'Snippet', description: 'The page. It scrolls on its own.' },
     { name: 'backdrop', type: 'Snippet', description: 'Art behind the page.' },
     {
+      name: 'topbar',
+      type: 'Snippet<[scrolled: boolean]>',
+      description: 'The bar above the page under 900px. It hears when the page has scrolled.'
+    },
+    {
       name: 'collapsed',
       type: 'boolean',
       default: 'false',

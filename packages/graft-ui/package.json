@@ -25,6 +25,8 @@
     "./tokens.css": "./src/tokens.css",
     "./components/ui/AsciiVine.svelte": "./src/components/ui/AsciiVine.svelte.ts",
     "./components/ui/Breadcrumbs.svelte": "./src/components/ui/Breadcrumbs.svelte.ts",
+    "./components/ui/Divider.svelte": "./src/components/ui/Divider.svelte.ts",
+    "./components/ui/GitHostMark.svelte": "./src/components/ui/GitHostMark.svelte.ts",
     "./components/ui/IconTile.svelte": "./src/components/ui/IconTile.svelte.ts",
     "./components/ui/MenuHeader.svelte": "./src/components/ui/MenuHeader.svelte.ts",
     "./components/ui/MenuSeparator.svelte": "./src/components/ui/MenuSeparator.svelte.ts",

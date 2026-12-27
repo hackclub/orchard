@@ -3,7 +3,15 @@
   import { springTiming } from '../overlays/motion.svelte';
   import type { AppFrameProps } from './types';
 
-  let { sidebar, backdrop = undefined, collapsed = false, children }: AppFrameProps = $props();
+  let {
+    sidebar,
+    topbar = undefined,
+    backdrop = undefined,
+    collapsed = false,
+    children
+  }: AppFrameProps = $props();
+
+  let scrolled = $state(false);
 
   let side = $state<HTMLElement>();
   let content = $state<HTMLElement>();
@@ -47,7 +55,14 @@
 <div class="frame" class:frame--collapsed={collapsed}>
   {#if backdrop}<div class="backdrop">{@render backdrop()}</div>{/if}
   <aside class="side" bind:this={side}>{@render sidebar()}</aside>
-  <main class="content" bind:this={content}>{@render children()}</main>
+  <main
+    class="content"
+    bind:this={content}
+    onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 4)}
+  >
+    {#if topbar}<div class="top">{@render topbar(scrolled)}</div>{/if}
+    {@render children()}
+  </main>
 </div>
 
 <style>
@@ -83,7 +98,16 @@
     margin: -0.625rem -0.625rem -0.625rem 0;
     overflow-y: auto;
   }
-  @media (max-width: 900px) {
+  .top {
+    display: none;
+  }
+  @media (width < 900px) {
+    .top {
+      display: contents;
+    }
+    .content {
+      margin-left: -0.625rem;
+    }
     .frame {
       grid-template-columns: minmax(0, 1fr);
     }

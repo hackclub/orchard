@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@orchardlabs/ui';
+	import { Button, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import SettingCommand from './SettingCommand.svelte';
@@ -43,16 +43,13 @@
 	}
 </script>
 
-<section class="setup-step">
-	{#if overview.mcp.deployed}
-		<h2>MCP endpoint</h2>
-		<p>AI agents connect here to manage this instance.</p>
-
-		<div class="setup-body">
-			<div class="setup-url">{overview.mcp.url}</div>
-		</div>
-
-		<div class="setup-acts">
+{#if overview.mcp.deployed}
+	<SetupStep
+		title="MCP endpoint"
+		text="AI agents connect here to manage this instance."
+		address={overview.mcp.url ?? undefined}
+	>
+		{#snippet actions()}
 			<Button
 				variant="primary"
 				size="lg"
@@ -75,18 +72,15 @@
 					Turn it off
 				</Button>
 			{/if}
-		</div>
-	{:else}
-		<h2>MCP endpoint is off</h2>
-		<p>AI agents can't connect.</p>
-
+		{/snippet}
+	</SetupStep>
+{:else}
+	<SetupStep title="MCP endpoint is off" text="AI agents can't connect.">
 		{#if enable}
-			<div class="setup-body">
-				<SettingCommand change={enable} />
-			</div>
+			<SettingCommand change={enable} />
 		{/if}
 
-		<div class="setup-acts">
+		{#snippet actions()}
 			<Button
 				variant="primary"
 				size="lg"
@@ -96,6 +90,6 @@
 			>
 				Continue without it
 			</Button>
-		</div>
-	{/if}
-</section>
+		{/snippet}
+	</SetupStep>
+{/if}

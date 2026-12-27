@@ -33,9 +33,6 @@
 		"legacyTokens": 4,
 		"rawControls": 5
 	},
-	"apps/frontend/src/lib/components/MobileTopBar.svelte": {
-		"rawControls": 2
-	},
 	"apps/frontend/src/lib/components/NewResourceModal.svelte": {
 		"hexColors": 8,
 		"rawControls": 5
@@ -114,31 +111,6 @@
 	"apps/frontend/src/lib/components/deployment/security/AttacksCard.svelte": {
 		"unknownTokens": 1
 	},
-	"apps/frontend/src/lib/components/jobs/EnvVarsEditor.svelte": {
-		"rawControls": 4
-	},
-	"apps/frontend/src/lib/components/jobs/JobCard.svelte": {
-		"rawControls": 1
-	},
-	"apps/frontend/src/lib/components/jobs/RunHistoryStrip.svelte": {
-		"rawControls": 1
-	},
-	"apps/frontend/src/lib/components/jobs/RunStepLogs.svelte": {
-		"rawControls": 1
-	},
-	"apps/frontend/src/lib/components/jobs/ScriptEditor.svelte": {
-		"rawControls": 1
-	},
-	"apps/frontend/src/lib/components/jobs/StepEditor.svelte": {
-		"rawControls": 1
-	},
-	"apps/frontend/src/lib/components/jobs/StepList.svelte": {
-		"rawControls": 8
-	},
-	"apps/frontend/src/lib/components/jobs/jobs.css": {
-		"hexColors": 23,
-		"legacyTokens": 93
-	},
 	"apps/frontend/src/lib/components/login/ProviderIcon.svelte": {
 		"unknownTokens": 3
 	},
@@ -158,14 +130,7 @@
 	"apps/frontend/src/lib/components/telemetry/TelemetryPrompt.svelte": {
 		"rawControls": 1
 	},
-	"apps/frontend/src/lib/components/theme/ThemeStudio.svelte": {
-		"rawControls": 1,
-		"unknownTokens": 3
-	},
 	"apps/frontend/src/lib/components/ui/EdgeProviderMark.svelte": {
-		"unknownTokens": 2
-	},
-	"apps/frontend/src/lib/components/ui/GitHostMark.svelte": {
 		"unknownTokens": 2
 	},
 	"apps/frontend/src/lib/components/ui/NumberRoll.svelte": {
@@ -197,9 +162,9 @@
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/deployments/[id]/deployment-page.css": {
 		"hexColors": 7,
-		"legacyTokens": 63,
+		"legacyTokens": 62,
 		"statusTextFills": 2,
-		"unknownTokens": 4
+		"unknownTokens": 2
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/deployments/[id]/progress/+page.svelte": {
 		"rawControls": 1
@@ -209,9 +174,6 @@
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/jobs/[id]/runs/[runId]/+page.svelte": {
 		"legacyTokens": 1
-	},
-	"apps/frontend/src/routes/[orgSlug=orgSlug]/jobs/jobs-page.css": {
-		"legacyTokens": 6
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/pods/[name]/+page.svelte": {
 		"rawControls": 1
@@ -325,6 +287,9 @@
 		"statusTextFills": 3,
 		"unknownTokens": 2
 	},
+	"packages/graft-ui/kept/components/ui/ActivityRow.svelte": {
+		"unknownTokens": 3
+	},
 	"packages/graft-ui/kept/components/ui/Alert.svelte": {
 		"unknownTokens": 3
 	},
@@ -388,8 +353,5 @@
 	},
 	"packages/graft-ui/styles/shared.css": {
 		"unknownTokens": 12
-	},
-	"packages/graft-ui/kept/components/ui/ActivityRow.svelte": {
-		"unknownTokens": 3
 	}
 }

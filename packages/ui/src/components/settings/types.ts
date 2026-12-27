@@ -1,5 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { Shape, Size, StatusMeta } from '../../contracts';
+import type { Scheme, ThemeMode, ThemeSpec } from '../../tokens/spec';
 import type { SyntaxLanguage } from '../data/types';
 
 export interface StepperProps {
@@ -108,6 +109,18 @@ export interface SwatchPickerProps {
   onchange?: (value: string) => void;
 }
 
+export interface ThemePickerProps {
+  mode?: ThemeMode;
+  presetId?: string | null;
+  spec?: ThemeSpec;
+  scheme?: Scheme;
+  onmode?: (mode: ThemeMode) => void;
+  onpreset?: (id: string) => void;
+  onpreview?: (spec: ThemeSpec) => void;
+  onspec?: (spec: ThemeSpec) => void;
+  children?: Snippet;
+}
+
 export interface ImageFieldProps {
   value?: string | null;
   busy?: boolean;
@@ -214,6 +227,7 @@ export interface SettingsRailProps {
   groups: SettingsRailGroup[];
   activeId: string;
   label?: string;
+  onselect?: (id: string) => boolean | void;
 }
 
 export interface SettingsShellProps extends SettingsRailProps {

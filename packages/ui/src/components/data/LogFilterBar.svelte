@@ -63,8 +63,8 @@
     bind:this={field}
     class="query"
     type="text"
-    placeholder="Search"
-    aria-label="Search logs"
+    placeholder="Filter logs"
+    aria-label="Filter logs"
     spellcheck="false"
     autocomplete="off"
     value={filters.query}

@@ -182,9 +182,11 @@ test.describe('search', () => {
         return text!.x - box!.x;
       };
       expect(await inset('Checkbox')).toBeLessThan(12);
-      await page.keyboard.type('theme');
-      await expect(listed.first()).toHaveText(/theme/);
-      expect(await inset('theme')).toBeGreaterThan(24);
+      const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+      const command = dark ? 'light theme' : 'dark theme';
+      await page.keyboard.type(command);
+      await expect(listed.first()).toHaveText(new RegExp(command, 'i'));
+      expect(await inset(command)).toBeGreaterThan(24);
       await page.keyboard.press('Escape');
       await page.keyboard.press('Escape');
       await expect(page.getByRole('button', { name: 'Search components' })).toBeFocused();

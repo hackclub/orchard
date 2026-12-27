@@ -1,22 +1,23 @@
 <script lang="ts">
 	import { Container, Cpu, GitBranch, Github, Globe, Server } from 'lucide-svelte';
 	import {
+		AmountSlider,
+		Badge,
 		Card,
-		MenuLabel,
-		Field,
+		Combobox,
 		Dropdown,
-		Select,
-		SelectTrigger,
+		Field,
+		GitHostMark,
 		Menu,
 		MenuItem,
-		Badge,
-		Combobox,
+		MenuLabel,
 		SearchPicker,
+		Select,
+		SelectTrigger,
 		SwatchPicker,
-		AmountSlider,
-		type DropdownOption
+		type DropdownOption,
+		type GitHost
 	} from '@orchardlabs/ui';
-	import GitHostMark, { type GitHost } from '$lib/components/ui/GitHostMark.svelte';
 	const HOSTS: GitHost[] = ['github', 'gitlab', 'codeberg', 'gitea', 'bitbucket', 'generic'];
 	import EdgeProviderMark, {
 		type EdgeProviderId

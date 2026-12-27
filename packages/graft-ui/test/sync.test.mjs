@@ -181,6 +181,8 @@ test('a file copied from Orchard uses the kept components, not the library', () 
   assert.deepEqual(direct, [
     'components/ui/AsciiVine.svelte.ts',
     'components/ui/Breadcrumbs.svelte.ts',
+    'components/ui/Divider.svelte.ts',
+    'components/ui/GitHostMark.svelte.ts',
     'components/ui/IconTile.svelte.ts',
     'components/ui/MenuHeader.svelte.ts',
     'components/ui/MenuSeparator.svelte.ts',
@@ -189,6 +191,7 @@ test('a file copied from Orchard uses the kept components, not the library', () 
     'components/ui/RemoteImg.svelte.ts',
     'components/ui/Swap.svelte.ts',
     'components/ui/ToneTile.svelte.ts',
+    'components/ui/git-host.ts',
     'components/ui/status.ts'
   ]);
   assert.match(

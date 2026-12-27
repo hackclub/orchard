@@ -6,6 +6,7 @@ const PAGES = [
   ['avatar', 'Avatar'],
   ['badge', 'Badge'],
   ['card', 'Card'],
+  ['divider', 'Divider'],
   ['empty-state', 'Empty state'],
   ['metric', 'Metric'],
   ['progress', 'Progress'],

@@ -79,7 +79,6 @@ const KEPT_RAW: Kept = {
 	'DatabaseProvisioning.svelte': { count: 3, reason: `panel header rows: ${OWN_SHAPE}` },
 	'DeploymentMetrics.svelte': { count: 14, reason: UNRENDERED },
 	'InvitationWelcome.svelte': { count: 5, reason: `steps and back links: ${OWN_SHAPE}` },
-	'MobileTopBar.svelte': { count: 2, reason: OWN_SHAPE },
 	'NewResourceModal.svelte': {
 		count: 5,
 		reason: `picker cards and a bare search field: ${OWN_SHAPE}`
@@ -248,7 +247,6 @@ test('nothing but the theme sets a library colour', () => {
 			`html${mode}`
 		]),
 		'html:root.reduce-transparency',
-		'.setup-step',
 		'[data-scheme]',
 		"[data-scheme='dark']"
 	]);

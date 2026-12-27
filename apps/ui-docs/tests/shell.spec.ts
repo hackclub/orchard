@@ -12,7 +12,7 @@ const open = (page: Page, name: string) => gotoDocs(page, `/components/shell/${n
 const ownFocus = ['shelf', 'spotlight-search'];
 
 test('every shell component has a page', () => {
-  expect(pages.length).toBe(23);
+  expect(pages.length).toBe(27);
 });
 
 for (const name of pages) {

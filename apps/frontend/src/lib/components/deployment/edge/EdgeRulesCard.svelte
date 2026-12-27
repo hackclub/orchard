@@ -3,6 +3,7 @@
 	import {
 		Badge,
 		Button,
+		Divider,
 		Radio,
 		StatusBadge,
 		Tooltip,
@@ -12,7 +13,7 @@
 		ListRow,
 		SectionTitle
 	} from '@orchardlabs/ui';
-	import { Divider, Stack } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 	import EdgeAddRuleModal from './EdgeAddRuleModal.svelte';
 	import type { DeploymentEdge, EdgePresets } from './edge-api';
 	import { rulesState } from './edge-health';

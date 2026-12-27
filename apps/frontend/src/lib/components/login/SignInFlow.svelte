@@ -11,9 +11,9 @@
 		ListRow,
 		List,
 		CodeInput,
+		Divider,
 		ToneTile
 	} from '@orchardlabs/ui';
-	import { Divider } from '$lib/components/ui';
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import { apiBase, apiFetch, authConfig } from '$lib/stores';
 	import type { User } from '$lib/stores';

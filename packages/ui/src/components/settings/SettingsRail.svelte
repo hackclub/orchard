@@ -1,10 +1,20 @@
 <script lang="ts">
   import type { SettingsRailProps } from './types';
 
-  let { groups, activeId, label = 'Settings sections' }: SettingsRailProps = $props();
+  let {
+    groups,
+    activeId,
+    label = 'Settings sections',
+    onselect = undefined
+  }: SettingsRailProps = $props();
 
   let railEl = $state<HTMLElement | undefined>(undefined);
   let lastScrolled: string | null = null;
+
+  function pick(event: MouseEvent, id: string) {
+    if (!onselect || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (onselect(id) !== false) event.preventDefault();
+  }
 
   $effect(() => {
     const id = activeId;
@@ -12,10 +22,12 @@
     if (!el || lastScrolled === id) return;
     lastScrolled = id;
     if (getComputedStyle(el).flexDirection !== 'row') return;
-    el.querySelector(`[data-rail-id="${id}"]`)?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest'
-    });
+    const rail = el.getBoundingClientRect();
+    const link = el.querySelector(`[data-rail-id="${id}"]`)?.getBoundingClientRect();
+    if (!link) return;
+    if (link.left < rail.left) el.scrollLeft += link.left - rail.left;
+    else if (link.right > rail.right)
+      el.scrollLeft += Math.min(link.right - rail.right, link.left - rail.left);
   });
 </script>
 
@@ -30,6 +42,7 @@
           class="link"
           class:link--active={activeId === item.id}
           aria-current={activeId === item.id ? 'page' : undefined}
+          onclick={(event) => pick(event, item.id)}
         >
           {item.label}
         </a>

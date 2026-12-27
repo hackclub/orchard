@@ -1,17 +1,12 @@
 export { default as LogViewer } from './LogViewer.svelte';
-export { default as Divider } from './Divider.svelte';
 export { default as Stack } from './Stack.svelte';
-export { default as GitHostMark } from './GitHostMark.svelte';
-export { gitHostOf } from './git-host';
 export { default as EdgeProviderMark } from './EdgeProviderMark.svelte';
 export { default as DisclosureGroup } from './DisclosureGroup.svelte';
 export { default as RowList } from './RowList.svelte';
 export { default as TimeChart } from './TimeChart.svelte';
 export { default as SeriesTable } from './SeriesTable.svelte';
 export { ChartAxis, provideChartAxis, chartAxis } from './chart-axis.svelte';
-export { default as SessionTabs } from './SessionTabs.svelte';
 export { default as ItemLabel } from './ItemLabel.svelte';
-export type { SessionTab } from './session-tabs';
 export { default as SeverityBar } from './SeverityBar.svelte';
 export {
 	severityMeta,

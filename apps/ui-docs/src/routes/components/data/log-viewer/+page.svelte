@@ -40,6 +40,12 @@
       description: 'Draws the background, edge and corners. Turn it off inside a card.'
     },
     {
+      name: 'precise',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows milliseconds.'
+    },
+    {
       name: 'wrap',
       type: 'boolean',
       default: 'true',

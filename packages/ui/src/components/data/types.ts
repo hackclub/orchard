@@ -1,4 +1,5 @@
 import type { Snippet } from 'svelte';
+import type { IconComponent } from '../../contracts';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
@@ -28,6 +29,7 @@ export interface LogViewerProps {
   height?: string;
   toolbar?: boolean;
   framed?: boolean;
+  precise?: boolean;
   wrap?: boolean;
   following?: boolean;
   filters?: Partial<LogFilters>;
@@ -243,4 +245,38 @@ export interface MetricPanelProps {
   onzoom?: (from: number, to: number) => void;
   note?: Snippet;
   class?: string;
+}
+
+export interface SessionTab {
+  id: string;
+  label: string;
+  title?: string;
+  icon?: IconComponent;
+  closable?: boolean;
+  bell?: boolean;
+}
+
+export interface SessionTabsProps {
+  items: readonly SessionTab[];
+  value?: string;
+  label: string;
+  onselect?: (id: string) => void;
+  onclose?: (id: string) => void;
+}
+
+export interface ConsoleProps {
+  tabs: readonly SessionTab[];
+  value?: string;
+  label?: string;
+  expanded?: boolean;
+  onexpand?: () => void;
+  onselect?: (id: string) => void;
+  onclose?: (id: string) => void;
+  tools?: Snippet;
+  notice?: Snippet;
+  height?: string;
+  element?: HTMLElement | null;
+  style?: string;
+  class?: string;
+  children: Snippet;
 }
