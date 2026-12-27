@@ -66,6 +66,13 @@ test('steps move forward and errors land on the current one', () => {
 	assert.equal(switchSteps(failed, 'vercel', 'dns')[1].detail, 'Vercel said no');
 });
 
+test('the last step says why it is still waiting', () => {
+	const last = (m: Partial<EdgeMove>) =>
+		switchSteps(domain('vercel', move({ phase: 'draining', ...m })), 'vercel', 'wait')[2].detail;
+	assert.equal(last({}), 'Making a last check');
+	assert.equal(last({ issue: 'Vercel is challenging visitors' }), 'Vercel is challenging visitors');
+});
+
 test('only waits on the person when there is DNS to change', () => {
 	assert.equal(switchNeedsYou(move()), false);
 	assert.equal(switchNeedsYou(move({ setupRecords: [TXT] })), true);

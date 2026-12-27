@@ -382,7 +382,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 			canSkip:
 				h.move.phase === 'preparing' &&
 				h.appliedProvider === h.provider &&
-				!!h.move.issue?.startsWith("Couldn't"),
+				/^Couldn't|is challenging/.test(h.move.issue ?? ''),
 			setupRecords: h.move.setupRecords.map((x) => ({ ...x, proxied: null })),
 			records:
 				h.provider === 'vercel'
@@ -522,6 +522,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 				];
 			}
 			m.issue = `Waiting for ${h.provider === 'direct' ? 'Orchard' : h.provider === 'vercel' ? 'Vercel' : 'Cloudflare'}'s certificate.`;
+			if (m.setupRecords.length > 0) m.issue = 'Waiting for the TXT record to show up in DNS.';
 			return SETUP_MS;
 		}
 		if (m.phase === 'preparing') {

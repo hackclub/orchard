@@ -72,7 +72,7 @@ export function switchSteps(d: EdgeDomain, to: EdgeProvider, stage: SwitchStage)
 	const details: (string | undefined)[] = [
 		d.move?.issue ?? undefined,
 		undefined,
-		until ? `Until about ${until}` : 'Making a last check'
+		until ? `Until about ${until}` : (d.move?.issue ?? 'Making a last check')
 	];
 	return [
 		to === 'direct' ? 'Check Orchard' : `Set up ${SERVED_BY[to]}`,
