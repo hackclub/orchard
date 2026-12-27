@@ -25,6 +25,8 @@
     bind:value
     {options}
     id={rest.id as string | undefined}
+    size={rest.size}
+    list="control"
     disabled={rest.disabled}
     ariaLabel={listName}
     ariaLabelledby={rest['aria-labelledby'] as string | undefined}

@@ -74,6 +74,10 @@
     height: calc(var(--space-1) * 7);
     font-size: var(--text-callout);
   }
+  .select--lg {
+    height: calc(var(--space-1) * 9);
+    font-size: var(--text-headline);
+  }
   .select:hover:not(:disabled) {
     background: var(--bg-hover);
   }

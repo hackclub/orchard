@@ -15,7 +15,14 @@
   } = $props();
 </script>
 
-<Dropdown bind:value={() => value ?? '', (next) => (value = next)} {options} ariaLabel={name}>
+<Dropdown
+  bind:value={() => value ?? '', (next) => (value = next)}
+  {options}
+  ariaLabel={name}
+  size={rest.size}
+  shape={rest.shape}
+  list="control"
+>
   {#snippet trigger(props, isOpen, option)}
     <SelectTrigger
       {...rest}

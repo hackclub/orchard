@@ -263,6 +263,7 @@
                 </Field>
                 <Field label="Region" hint="New apps and databases start here" messageAlign="text">
                   <Dropdown
+                    list="control"
                     bind:value={form.general.region}
                     disabled={loading}
                     options={[
@@ -362,6 +363,7 @@
                       <div class="flex items-center gap-2">
                         <div class="w-28">
                           <Dropdown
+                            list="control"
                             size="sm"
                             ariaLabel="Role for {member.name}"
                             options={roles}

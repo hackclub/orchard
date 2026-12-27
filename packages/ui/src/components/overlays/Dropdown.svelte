@@ -20,6 +20,7 @@
     trigger: custom = undefined,
     size = 'md',
     shape = 'rounded',
+    list = 'panel',
     loading = false,
     mono = false,
     ariaLabel = undefined,
@@ -31,6 +32,11 @@
   const uid = $props.id();
   const fieldLabel = useFieldLabel();
   const base = $derived(id ?? uid);
+  const listClass = $derived(
+    list === 'control'
+      ? `ui-popover--menu ui-popover--control ui-popover--${size}${shape === 'capsule' ? ' ui-popover--capsule' : ''}`
+      : 'ui-popover--menu'
+  );
 
   let open = $state(false);
   let active = $state(-1);
@@ -135,7 +141,7 @@
   bind:open
   {placement}
   sameWidth
-  class="ui-popover--menu"
+  class={listClass}
   role="listbox"
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledby ?? (ariaLabel ? undefined : fieldLabel())}

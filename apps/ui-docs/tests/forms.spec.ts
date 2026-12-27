@@ -144,6 +144,32 @@ for (const [slug, title] of [
     await expect(group.locator('.show-focus')).toHaveCount(1);
   });
 
+for (const [label, height] of [
+  ['Small', 28],
+  ['Clearable', 32],
+  ['Large', 36],
+  ['Capsule', 32]
+] as const)
+  test(`${label} list has the size and corners of its button`, async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/forms/select');
+    const button = state(page, label).last().getByRole('button').first();
+    const look = (el: Element) => {
+      const { borderTopLeftRadius, fontSize } = getComputedStyle(el);
+      const corner = getComputedStyle(el).getPropertyValue('corner-shape');
+      const radius = Math.min(parseFloat(borderTopLeftRadius), el.clientHeight / 2);
+      return { radius, corner, fontSize };
+    };
+    const trigger = await button.evaluate(look);
+    await button.click();
+    const list = page.getByRole('listbox');
+    await expect(list).toBeVisible();
+    const { radius, corner } = await list.evaluate(look);
+    expect({ radius, corner }).toEqual({ radius: trigger.radius, corner: trigger.corner });
+    const option = list.getByRole('option').first();
+    await expect(option).toHaveCSS('font-size', trigger.fontSize);
+    await expect(option).toHaveCSS('min-height', `${height}px`);
+  });
+
 test('SelectTrigger clears its value', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/select');
   const trigger = state(page, 'Clearable');

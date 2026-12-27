@@ -117,7 +117,7 @@
     </State>
     <State label="Row, split">
       <Field layout="row" split label="Region" hint="Where the app runs" class="w-full">
-        <Dropdown bind:value={region} options={regions} ariaLabel="Region" />
+        <Dropdown list="control" bind:value={region} options={regions} ariaLabel="Region" />
       </Field>
     </State>
     <State label="Two controls">

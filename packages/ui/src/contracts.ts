@@ -99,7 +99,7 @@ export interface SelectTriggerProps extends ControlBase {
 
 export interface SelectProps extends ControlBase {
   value?: string;
-  size?: 'sm' | 'md';
+  size?: Size;
   label?: string;
   disabled?: boolean;
   options?: DropdownOption[];
@@ -337,6 +337,7 @@ export interface DropdownProps {
   trigger?: Snippet<[Record<string, unknown>, boolean, DropdownOption | null]>;
   size?: Size;
   shape?: Shape;
+  list?: 'panel' | 'control';
   loading?: boolean;
   mono?: boolean;
   ariaLabel?: string;
