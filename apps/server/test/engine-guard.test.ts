@@ -70,6 +70,10 @@ class FakeCluster implements GuardCluster {
     return structuredClone(stored);
   }
 
+  async deploymentLabels() {
+    return null;
+  }
+
   async secretValue(namespace: string, name: string) {
     return this.secrets.get(`${namespace}/${name}`) ?? null;
   }
@@ -253,7 +257,11 @@ test('a policy left in the shape an older server wrote is updated on the first c
     namespace: 'acme',
     name: DATABASE_PLATFORM_POLICY
   };
-  const apiserver = { ips: ['10.43.0.1', '203.0.113.10'], ports: [443, 6443] };
+  const apiserver = {
+    ips: ['10.43.0.1', '203.0.113.10'],
+    ports: [443, 6443],
+    backendPorts: [6443]
+  };
   const current = () =>
     databasePlatformPolicy('acme', {
       storage: null,
@@ -383,7 +391,7 @@ test('desired: the database platform policy only opens up without Cilium, and a 
   };
   const prisma = fakePrisma({});
   prisma.database.count = async () => 1;
-  const endpoints = async () => ({ ips: ['10.43.0.1'], ports: [443] });
+  const endpoints = async () => ({ ips: ['10.43.0.1'], ports: [443], backendPorts: [6443] });
   const cluster = new FakeCluster();
 
   const cilium = await new PrismaGuardDesired(prisma, async () => true, cluster, endpoints).desired(

@@ -269,6 +269,7 @@ test('the guard builds the tenant policy with the live cluster addresses and exp
     project: { findMany: async () => [{ namespace: 'acme', environments: [] }] },
     servicePort: { findMany: async () => [] },
     database: { findMany: async () => [], count: async () => 0 },
+    deployment: { findMany: async () => [] },
     ingress: { count: async () => 0 }
   };
   const desired = new PrismaGuardDesired(

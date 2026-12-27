@@ -142,7 +142,7 @@ test('API server endpoints come from the service and its backends', () => {
       { spec: { clusterIP: '10.43.0.1', ports: [{ port: 443 }] } },
       { subsets: [{ addresses: [{ ip: '192.168.1.5' }], ports: [{ port: 6443 }] }] }
     ),
-    { ips: ['10.43.0.1', '192.168.1.5'], ports: [443, 6443] }
+    { ips: ['10.43.0.1', '192.168.1.5'], ports: [443, 6443], backendPorts: [6443] }
   );
 });
 

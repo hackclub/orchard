@@ -9,6 +9,7 @@ import {
   projectDatabasePolicy,
   publicDatabasePolicy,
   publicDeploymentPolicy,
+  tailscaleApiserverPolicy,
   tenantDenyPolicy,
   tenantIngressNamespaces
 } from '../../kubernetes/security-policies';
@@ -17,7 +18,7 @@ import { canonicalSpec, guardedSpec } from './compare';
 export function policyConfigFingerprint(): string {
   const probeNs = 'probe-ns';
   const probeCidrs = ['198.51.100.1/32'];
-  const probeApiserver = { ips: ['198.51.100.2'], ports: [6443] };
+  const probeApiserver = { ips: ['198.51.100.2'], ports: [6443], backendPorts: [6443] };
   const extraDenyCidrs = [
     ...new Set(
       (process.env.PLATFORM_EXTRA_DENY_CIDRS || '')
@@ -59,6 +60,10 @@ export function policyConfigFingerprint(): string {
     ciliumDeny: canonicalSpec('CiliumNetworkPolicy', guardedSpec(ciliumDenyPolicy(probeNs))),
     cnpgApiserver: canonicalSpec('CiliumNetworkPolicy', cnpgApiserverPolicy(probeNs).spec),
     cnpgOperator: canonicalSpec('CiliumNetworkPolicy', cnpgOperatorPolicy(probeNs).spec),
+    tailscaleApiserver: canonicalSpec(
+      'CiliumNetworkPolicy',
+      tailscaleApiserverPolicy(probeNs, 'probe-app', probeApiserver.backendPorts).spec
+    ),
     publicDatabase: canonicalSpec('NetworkPolicy', publicDatabasePolicy(probeNs, 'probe-db').spec),
     publicDeployment: canonicalSpec(
       'NetworkPolicy',
