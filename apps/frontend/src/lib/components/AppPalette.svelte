@@ -65,6 +65,16 @@
 		staleTime: 30_000
 	}));
 
+	const queries = $derived([overview, jobs]);
+	const failed = $derived(
+		queries.filter((q) => q.isError || (q.isPending && q.fetchStatus === 'paused'))
+	);
+	const loading = $derived(queries.some((q) => q.isLoading || (q.isError && q.isFetching)));
+
+	function retry() {
+		for (const query of failed) void query.refetch();
+	}
+
 	const isUrl = (v?: string | null) => !!v && /^(https?:)?\/\//.test(v);
 
 	const items = $derived.by<PaletteItem[]>(() => {
@@ -252,6 +262,9 @@
 	{origin}
 	{items}
 	{actions}
+	{loading}
+	error={failed.length ? "Couldn't load everything in this organization." : undefined}
+	onretry={retry}
 	placeholder="Search apps and actions"
 	limit={{ apps: 6, projects: 3, actions: 4 }}
 	recentKey="orchard-palette-recent"

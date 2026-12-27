@@ -56,6 +56,8 @@ export interface ToastViewportProps {
 export interface PaletteProps extends CommandPaletteProps {
   shortcut?: string | null;
   loading?: boolean;
+  error?: string;
+  onretry?: () => void;
   limit?: number | PaletteLimits;
   recentKey?: string;
   joinApps?: boolean;

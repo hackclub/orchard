@@ -152,16 +152,6 @@
 		"rawControls": 1,
 		"unknownTokens": 14
 	},
-	"apps/frontend/src/lib/components/patterns/AppFrame.svelte": {
-		"unknownTokens": 2
-	},
-	"apps/frontend/src/lib/components/patterns/AuthShell.svelte": {
-		"unknownTokens": 16
-	},
-	"apps/frontend/src/lib/components/patterns/CommandPalette.svelte": {
-		"rawControls": 1,
-		"unknownTokens": 14
-	},
 	"apps/frontend/src/lib/components/patterns/Dock.svelte": {
 		"unknownTokens": 2
 	},
@@ -184,33 +174,11 @@
 		"rawControls": 2,
 		"unknownTokens": 20
 	},
-	"apps/frontend/src/lib/components/patterns/ProjectSpotlight.svelte": {
-		"rawControls": 1,
-		"unknownTokens": 25
-	},
 	"apps/frontend/src/lib/components/patterns/RecentBuilds.svelte": {
 		"unknownTokens": 3
 	},
-	"apps/frontend/src/lib/components/patterns/ResourceHeader.svelte": {
-		"unknownTokens": 4
-	},
-	"apps/frontend/src/lib/components/patterns/Shelf.svelte": {
-		"rawControls": 2,
-		"unknownTokens": 11
-	},
-	"apps/frontend/src/lib/components/patterns/Sidebar.svelte": {
-		"rawControls": 5,
-		"unknownTokens": 11
-	},
-	"apps/frontend/src/lib/components/patterns/SpotlightSearch.svelte": {
-		"rawControls": 1,
-		"unknownTokens": 106
-	},
 	"apps/frontend/src/lib/components/setup/SettingCommand.svelte": {
 		"unknownTokens": 1
-	},
-	"apps/frontend/src/lib/components/setup/SetupScene.svelte": {
-		"unknownTokens": 2
 	},
 	"apps/frontend/src/lib/components/telemetry/TelemetryPrompt.svelte": {
 		"rawControls": 1
@@ -222,9 +190,6 @@
 	"apps/frontend/src/lib/components/ui/ActivityRow.svelte": {
 		"unknownTokens": 3
 	},
-	"apps/frontend/src/lib/components/ui/AppIcon.svelte": {
-		"unknownTokens": 1
-	},
 	"apps/frontend/src/lib/components/ui/AvatarStack.svelte": {
 		"unknownTokens": 9
 	},
@@ -234,13 +199,7 @@
 	"apps/frontend/src/lib/components/ui/GitHostMark.svelte": {
 		"unknownTokens": 2
 	},
-	"apps/frontend/src/lib/components/ui/Monogram.svelte": {
-		"unknownTokens": 3
-	},
 	"apps/frontend/src/lib/components/ui/NumberRoll.svelte": {
-		"unknownTokens": 2
-	},
-	"apps/frontend/src/lib/components/ui/Page.svelte": {
 		"unknownTokens": 2
 	},
 	"apps/frontend/src/lib/components/ui/RowList.svelte": {

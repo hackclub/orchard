@@ -543,6 +543,7 @@ export interface SidebarProps {
   onSearch?: () => void;
   searchShortcut?: string;
   liquid?: boolean;
+  variant?: 'panel' | 'drawer';
   collapsed?: boolean;
   onToggle?: () => void;
   orgMenu?: Snippet;

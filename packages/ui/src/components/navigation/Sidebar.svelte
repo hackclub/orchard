@@ -22,6 +22,7 @@
     onSearch,
     searchShortcut,
     liquid = false,
+    variant = 'panel',
     collapsed = $bindable(false),
     onToggle,
     orgMenu,
@@ -112,6 +113,7 @@
 <nav
   class={['bar', className]}
   class:bar--collapsed={collapsed}
+  class:bar--drawer={variant === 'drawer'}
   aria-label={label}
   bind:clientWidth={width}
 >
@@ -236,16 +238,18 @@
         {@render userFace()}
       </div>
     {/if}
-    <button
-      type="button"
-      class="fold"
-      aria-label={foldLabel}
-      aria-expanded={!collapsed}
-      onclick={toggle}
-      {@attach hint(() => foldLabel, 'right')}
-    >
-      <Glyph name="panel" size={16} strokeWidth={2} />
-    </button>
+    {#if variant !== 'drawer'}
+      <button
+        type="button"
+        class="fold"
+        aria-label={foldLabel}
+        aria-expanded={!collapsed}
+        onclick={toggle}
+        {@attach hint(() => foldLabel, 'right')}
+      >
+        <Glyph name="panel" size={16} strokeWidth={2} />
+      </button>
+    {/if}
   </div>
 </nav>
 
@@ -273,6 +277,9 @@
     font-variation-settings: 'ROND' var(--rond);
     overflow: hidden;
     transition: width var(--spring-glide-duration) var(--spring-glide);
+  }
+  .bar--drawer {
+    background: var(--bg-raised);
   }
   .bar--collapsed {
     width: var(--sidebar-rail-w, calc(var(--row) + var(--gutter) * 2));

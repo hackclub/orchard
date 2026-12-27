@@ -18,6 +18,24 @@
   let empty = $state(false);
   let loading = $state(false);
   let slash = $state(false);
+  let failing = $state(false);
+  let partial = $state(false);
+  let retrying = $state(false);
+  let loaded = $state(false);
+
+  function retry() {
+    retrying = true;
+    setTimeout(() => {
+      retrying = false;
+      loaded = true;
+    }, 900);
+  }
+
+  function openFailed(which: 'all' | 'some') {
+    loaded = false;
+    if (which === 'all') failing = true;
+    else partial = true;
+  }
   let plain = $state(false);
   let flush = $state(false);
   let everything = $state(false);
@@ -128,6 +146,16 @@
       description: 'Placeholder rows until there is something to show.'
     },
     {
+      name: 'error',
+      type: 'string',
+      description: 'Says that something failed to load. What did load stays usable.'
+    },
+    {
+      name: 'onretry',
+      type: '() => void',
+      description: 'Adds a Try again button beside the error.'
+    },
+    {
       name: 'limit',
       type: 'number | { apps, projects, actions }',
       default: '8',
@@ -199,6 +227,12 @@
     <State label="Loading">
       <Button onclick={() => (loading = true)}>Open before it loads</Button>
     </State>
+    <State label="Nothing loaded">
+      <Button onclick={() => openFailed('all')}>Open after it fails</Button>
+    </State>
+    <State label="Some of it loaded">
+      <Button onclick={() => openFailed('some')}>Open after part of it fails</Button>
+    </State>
     <State label="Rows without icons">
       <Button onclick={() => (plain = true)}>Pick a region</Button>
     </State>
@@ -258,6 +292,25 @@
 />
 <CommandPalette bind:open={empty} shortcut={null} />
 <CommandPalette bind:open={loading} shortcut={null} loading />
+<CommandPalette
+  bind:open={failing}
+  shortcut={null}
+  items={loaded ? items : []}
+  loading={retrying}
+  error={loaded ? undefined : "Couldn't load your apps."}
+  onretry={retry}
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
+/>
+<CommandPalette
+  bind:open={partial}
+  shortcut={null}
+  items={loaded ? items : items.slice(0, 3)}
+  {actions}
+  loading={retrying}
+  error={loaded ? undefined : "Couldn't load everything."}
+  onretry={retry}
+  onSelect={(item) => (picked = `Chose ${item.label}`)}
+/>
 <CommandPalette
   bind:open={slash}
   shortcut="/"

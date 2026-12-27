@@ -11,6 +11,7 @@
   import Glyph from './Glyph.svelte';
   import Keys from './Keys.svelte';
   import Spinner from './Spinner.svelte';
+  import Button from '../forms/Button.svelte';
   import { isTextField, matchesShortcut, parseShortcut, shortcutCaps, typesText } from './keys';
   import { modalKeys, modalLayer } from './modal.svelte';
   import { morphHeight } from './motion.svelte';
@@ -38,6 +39,8 @@
     label = 'Command palette',
     shortcut = 'mod+k',
     loading = false,
+    error = undefined,
+    onretry = undefined,
     limit = 8,
     recentKey = undefined,
     joinApps = false,
@@ -77,7 +80,10 @@
   const active = $derived(selectedIndex(rows, picked));
   const current = $derived<PaletteRow | undefined>(rows[active]);
   const waiting = $derived(loading && rows.length === 0);
-  const count = $derived(waiting ? 'Loading' : countLabel(rows.length, results.total));
+  const failure = $derived(loading ? undefined : error);
+  const count = $derived(
+    waiting ? 'Loading' : failure && !rows.length ? '' : countLabel(rows.length, results.total)
+  );
 
   const scope = $derived(scopeOf(query));
   const hints = $derived.by(() => {
@@ -197,6 +203,11 @@
     query = '';
     picked = null;
     copied = false;
+  }
+
+  function retry() {
+    input?.focus({ preventScroll: true });
+    onretry?.();
   }
 
   function remember(id: string) {
@@ -412,13 +423,13 @@
             {#if waiting}
               <div class="skeletons" role="presentation">
                 {#each SKELETON as width (width)}
-                  <span class="skeleton">
+                  <span class="ghost">
                     <span class="bone bone--icon"></span>
                     <span class="bone" style:width></span>
                   </span>
                 {/each}
               </div>
-            {:else if rows.length === 0}
+            {:else if rows.length === 0 && !failure}
               <p class="none" role="presentation">
                 {#if results.term}
                   <span class="none-title">No matches for “{results.term}”</span>
@@ -441,6 +452,14 @@
               </div>
             {/each}
           </div>
+        </div>
+        <div class="failure-live" role="status">
+          {#if failure}
+            <div class="failure" class:failure--alone={!rows.length}>
+              <span class="failure-text">{failure}</span>
+              {#if onretry}<Button size="sm" onclick={retry}>Try again</Button>{/if}
+            </div>
+          {/if}
         </div>
         <div class="foot">
           <span class="count" role="status">{count}</span>
@@ -778,11 +797,33 @@
     line-height: var(--lh-callout);
   }
 
+  .failure {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+    border-top: 0.5px solid var(--rule);
+    color: var(--text-default);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+  }
+  .failure--alone {
+    border-top: 0;
+    padding-block: 0.375rem 0.875rem;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+  .failure-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .skeletons {
     display: flex;
     flex-direction: column;
   }
-  .skeleton {
+  .ghost {
     display: flex;
     align-items: center;
     gap: 0.625rem;

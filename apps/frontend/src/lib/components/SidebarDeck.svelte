@@ -341,6 +341,7 @@
 	});
 
 	function onwindowkeydown(e: KeyboardEvent) {
+		if (e.defaultPrevented) return;
 		if (e.key === 'Escape' && isMobile && $mobileNavOpen) {
 			if (!asideEl?.querySelector('[aria-haspopup][aria-expanded="true"]')) mobileNavOpen.close();
 			return;
@@ -379,6 +380,7 @@
 		}}
 		user={{ handle: $user?.username ?? 'you' }}
 		{sections}
+		variant={isMobile ? 'drawer' : 'panel'}
 		collapsed={railed && !isMobile}
 		onToggle={toggleCollapsed}
 		searchShortcut="⌘K"
@@ -529,11 +531,5 @@
 	}
 	.deck-host--drawer-open {
 		transform: none;
-	}
-	.deck-host--drawer :global(.bar) {
-		background: var(--bg-raised);
-	}
-	.deck-host--drawer :global(.fold) {
-		display: none;
 	}
 </style>

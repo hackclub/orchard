@@ -48,6 +48,9 @@ const FUNCTIONS: Record<string, { min: number; max: number; run: (...a: number[]
   ln: { min: 1, max: 1, run: (x) => Math.log(x) }
 };
 
+const MAX_LENGTH = 1000;
+const MAX_DEPTH = 200;
+
 class Fail extends Error {}
 
 function tokenize(source: string): Token[] {
@@ -85,6 +88,7 @@ function tokenize(source: string): Token[] {
 function parse(tokens: Token[]) {
   let at = 0;
   let work = 0;
+  let depth = 0;
 
   const peek = (o = 0) => tokens[at + o];
   const isOp = (t: Token | undefined, op: string) => t?.kind === 'op' && t.op === op;
@@ -96,7 +100,7 @@ function parse(tokens: Token[]) {
     at++;
   }
 
-  function expr(): number {
+  function sum(): number {
     let left = term();
     while (isOp(peek(), '+') || isOp(peek(), '-')) {
       const op = (tokens[at++] as { op: string }).op;
@@ -124,7 +128,17 @@ function parse(tokens: Token[]) {
     }
   }
 
-  function unary(): number {
+  function nested(read: () => number): number {
+    if (++depth > MAX_DEPTH) throw new Fail();
+    const value = read();
+    depth--;
+    return value;
+  }
+
+  const expr = () => nested(sum);
+  const unary = () => nested(signed);
+
+  function signed(): number {
     if (isOp(peek(), '-')) {
       at++;
       return -unary();
@@ -194,9 +208,10 @@ function parse(tokens: Token[]) {
 }
 
 export function evaluate(input: string): { value: number; work: number } | null {
-  const source = input.trim().replace(/=+$/, '').trim();
-  if (!source) return null;
   try {
+    if (input.length > MAX_LENGTH) throw new Fail();
+    const source = input.trim().replace(/=+$/, '').trim();
+    if (!source) return null;
     const tokens = tokenize(source);
     if (!tokens.length) return null;
     const result = parse(tokens);

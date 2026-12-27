@@ -107,3 +107,28 @@ test('formats results for reading and for copying', () => {
   assert.equal(calculate('1000 * 1000')?.formatted, '1,000,000');
   assert.equal(calculate('1000 * 1000')?.copy, '1000000');
 });
+
+test('gives up on very long or deeply nested input', () => {
+  for (const input of [
+    '('.repeat(5000),
+    '-'.repeat(5000),
+    '+'.repeat(5000),
+    `${'('.repeat(5000)}1${')'.repeat(5000)}`,
+    `${'-'.repeat(5000)}1`,
+    `${'('.repeat(400)}1${')'.repeat(400)}`,
+    `${'-'.repeat(900)}1`,
+    `${'2^'.repeat(400)}1`,
+    `${'2('.repeat(300)}1${')'.repeat(300)}`,
+    `max(${'1,'.repeat(200_000)}1)`
+  ]) {
+    assert.equal(evaluate(input), null);
+    assert.equal(calculate(input), null);
+  }
+});
+
+test('still works out ordinary nesting and long sums', () => {
+  assert.equal(value(`${'('.repeat(50)}1+1${')'.repeat(50)}`), 2);
+  assert.equal(value(`${'-'.repeat(50)}3`), 3);
+  assert.equal(value(`${'1+'.repeat(400)}1`), 401);
+  assert.equal(value(`${'(1)+'.repeat(200)}1`), 201);
+});

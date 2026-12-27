@@ -338,6 +338,16 @@ test.describe('sidebar', () => {
     }
   );
 
+  test('the drawer is raised and has no fold button', async ({ warmPage: page }) => {
+    await open(page, 'sidebar');
+    const nav = page.getByRole('navigation', { name: 'Drawer example' });
+    await expect(nav.getByRole('button', { name: 'Collapse sidebar' })).toHaveCount(0);
+    const panel = page.getByRole('navigation', { name: 'Open example' });
+    await expect(panel.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
+    const fill = (el: Element) => getComputedStyle(el).backgroundColor;
+    expect(await nav.evaluate(fill)).not.toBe(await panel.evaluate(fill));
+  });
+
   test('states are written out, not only coloured', async ({ warmPage: page }) => {
     await open(page, 'sidebar');
     const nav = page.getByRole('navigation', { name: 'Open example' });

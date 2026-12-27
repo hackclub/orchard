@@ -58,6 +58,7 @@
   let foldedCollapsed = $state(true);
   let liquid = $state('Usage');
   let liquidCollapsed = $state(false);
+  let drawer = $state('Projects');
   let searches = $state(0);
 
   const activity = [
@@ -110,6 +111,12 @@
     },
     { name: 'onSearch', type: '() => void', description: 'Adds a search button.' },
     { name: 'searchShortcut', type: 'string', description: 'Keys shown in the search button.' },
+    {
+      name: 'variant',
+      type: "'panel' | 'drawer'",
+      default: 'panel',
+      description: 'drawer is raised and has no fold button, for a menu that slides over a phone.'
+    },
     {
       name: 'liquid',
       type: 'boolean',
@@ -218,6 +225,24 @@
           label="Sliding example"
         />
         {@render frame('liquid', liquid)}
+      </div>
+    </State>
+    <State label="Drawer, for phones">
+      <div
+        class="flex h-[34rem] w-full min-w-0 overflow-hidden rounded-widget bg-app p-2.5"
+        data-testid="drawer"
+        {@attach catching((label) => (drawer = label))}
+      >
+        <Sidebar
+          {org}
+          {user}
+          variant="drawer"
+          sections={sectionsFor('drawer', drawer)}
+          onSearch={() => searches++}
+          {orgMenu}
+          {userMenu}
+          label="Drawer example"
+        />
       </div>
     </State>
   </StateGrid>
