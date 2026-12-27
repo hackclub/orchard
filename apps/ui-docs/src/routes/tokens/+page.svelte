@@ -169,7 +169,7 @@
           style:font-size="var(--text-{name})"
           style:line-height="var(--lh-{name})"
           style:letter-spacing="var(--track-{name})"
-          style:font-weight="var(--wt-{name})">Deploy your first app</span
+          style:font-weight="var(--wt-{name})">Deploy</span
         >
       </li>
     {/each}
