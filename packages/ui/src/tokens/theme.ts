@@ -1,3 +1,4 @@
+import { materialVars } from './materials';
 import { generateScales } from './scales';
 import {
   DEFAULT_ACCENT,
@@ -96,8 +97,10 @@ export function accentVars(theme: UiTheme, scheme: Scheme): Record<string, strin
 }
 
 export function themeVars(theme: UiTheme, scheme: Scheme): Record<string, string> {
+  const scales = accentVars(theme, scheme);
   return {
-    ...accentVars(theme, scheme),
+    ...scales,
+    ...materialVars(scales, scheme),
     '--radius-scale': String(theme.radiusScale),
     ...radiusVars(),
     '--font-sans': theme.fonts.sans,

@@ -3,7 +3,11 @@
   --material-thin-blur: 12px;
   --material-thin-saturation: 180%;
   --material-thin-filter: blur(var(--material-thin-blur)) saturate(var(--material-thin-saturation));
-  --material-thin-tint: color-mix(in oklab, var(--neutral-raised) 60%, transparent);
+  --material-thin-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-thin-strength, 60%),
+    transparent
+  );
   --material-thin-border: color-mix(in oklab, var(--ink) 10%, transparent);
   --material-thin-text: var(--text-default);
   --material-thin-text-muted: var(--text-default);
@@ -12,7 +16,11 @@
   --material-regular-saturation: 180%;
   --material-regular-filter: blur(var(--material-regular-blur))
     saturate(var(--material-regular-saturation));
-  --material-regular-tint: color-mix(in oklab, var(--neutral-raised) 78%, transparent);
+  --material-regular-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-regular-strength, 78%),
+    transparent
+  );
   --material-regular-border: color-mix(in oklab, var(--ink) 10%, transparent);
   --material-regular-text: var(--text-default);
   --material-regular-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
@@ -21,7 +29,11 @@
   --material-thick-saturation: 180%;
   --material-thick-filter: blur(var(--material-thick-blur))
     saturate(var(--material-thick-saturation));
-  --material-thick-tint: color-mix(in oklab, var(--neutral-raised) 92%, transparent);
+  --material-thick-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-thick-strength, 92%),
+    transparent
+  );
   --material-thick-border: color-mix(in oklab, var(--ink) 10%, transparent);
   --material-thick-text: var(--text-default);
   --material-thick-text-muted: var(--text-muted);
@@ -30,7 +42,11 @@
   --material-chrome-saturation: 180%;
   --material-chrome-filter: blur(var(--material-chrome-blur))
     saturate(var(--material-chrome-saturation));
-  --material-chrome-tint: color-mix(in oklab, var(--neutral-raised) 78%, transparent);
+  --material-chrome-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-chrome-strength, 78%),
+    transparent
+  );
   --material-chrome-border: color-mix(in oklab, var(--ink) 9%, transparent);
   --material-chrome-text: var(--text-default);
   --material-chrome-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
@@ -38,10 +54,26 @@
 
 :root.dark,
 [data-scheme='dark'] {
-  --material-thin-tint: color-mix(in oklab, var(--neutral-raised) 74%, transparent);
-  --material-regular-tint: color-mix(in oklab, var(--neutral-raised) 88%, transparent);
-  --material-thick-tint: color-mix(in oklab, var(--neutral-raised) 96%, transparent);
-  --material-chrome-tint: color-mix(in oklab, var(--neutral-raised) 88%, transparent);
+  --material-thin-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-thin-strength, 74%),
+    transparent
+  );
+  --material-regular-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-regular-strength, 88%),
+    transparent
+  );
+  --material-thick-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-thick-strength, 96%),
+    transparent
+  );
+  --material-chrome-tint: color-mix(
+    in oklab,
+    var(--neutral-raised) var(--material-chrome-strength, 88%),
+    transparent
+  );
 }
 
 html:root.reduce-transparency,
@@ -60,6 +92,18 @@ html:root.contrast-high [data-scheme] {
   --material-chrome-filter: none;
   --material-chrome-tint: var(--bg-raised);
   --material-chrome-border: var(--border-strong);
+}
+
+html:root.contrast-high,
+html:root.contrast-high [data-scheme] {
+  --material-thick-text-muted: var(--material-regular-text-muted);
+}
+
+@media (prefers-contrast: more) {
+  html:root:root,
+  html:root:root [data-scheme] {
+    --material-thick-text-muted: var(--material-regular-text-muted);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
@@ -120,6 +164,7 @@ html:root.contrast-high [data-scheme] {
 }
 
 [data-material='thin'] {
+  --focus-ring: var(--text-default);
   --focus-ring-color: var(--text-default);
 }
 
