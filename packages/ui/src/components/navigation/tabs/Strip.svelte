@@ -147,7 +147,8 @@
   }
   .count--underline {
     padding: 0 0.3125rem;
-    border-radius: var(--radius-pill);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--bg-active);
     color: var(--text-muted);
     font-size: var(--text-caption);
@@ -185,7 +186,8 @@
     max-width: 100%;
     padding: 0.25rem;
     overflow-x: auto;
-    border-radius: var(--radius-pill);
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--material-glass-bg);
     backdrop-filter: var(--material-glass-filter);
     box-shadow: var(--shadow-glass);
@@ -195,7 +197,8 @@
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: var(--radius-pill);
+    border-radius: calc((var(--radius-control-lg) - 0.25rem) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: color-mix(in oklab, var(--bg-raised), white 8%);
     box-shadow:
       0 0 0 0.5px rgb(0 0 0 / 0.06),
@@ -213,7 +216,8 @@
     height: 2rem;
     padding: 0 0.875rem;
     border: none;
-    border-radius: var(--radius-pill);
+    border-radius: calc((var(--radius-control-lg) - 0.25rem) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: none;
     color: var(--text-muted);
     font: inherit;

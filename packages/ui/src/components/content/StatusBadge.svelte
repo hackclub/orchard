@@ -27,7 +27,7 @@
     gap: 0.375rem;
     flex-shrink: 0;
     max-width: 100%;
-    height: 1.375rem;
+    height: 1.25rem;
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
     line-height: 1;
@@ -41,7 +41,8 @@
   .sb--subtle,
   .sb--solid {
     padding: 0 0.5rem;
-    border-radius: var(--radius-pill);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   .sb--plain {
     height: auto;

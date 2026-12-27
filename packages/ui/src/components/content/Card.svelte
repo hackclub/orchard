@@ -213,14 +213,28 @@
     box-sizing: border-box;
     min-height: var(--section-control-h);
     padding-inline: 0.75rem;
-    border-radius: 999px;
+    border-radius: calc(
+      max(
+          var(--radius-floor),
+          var(--section-r, var(--radius-card)) - var(--section-control-inset)
+        ) *
+        var(--corner-scale)
+    );
+    corner-shape: var(--corner);
   }
   .actions > :global(.button) {
-    border-radius: 999px;
-    corner-shape: round;
+    border-radius: calc(
+      max(
+          var(--radius-floor),
+          var(--section-r, var(--radius-card)) - var(--section-control-inset)
+        ) *
+        var(--corner-scale)
+    );
+    corner-shape: var(--corner);
   }
   .actions > :global(.seg) {
     --radius-control: calc(var(--section-r, var(--radius-card)) - var(--section-control-inset));
+    --radius-control-sm: var(--radius-control);
   }
   .body {
     padding: var(--section-title-gap) var(--section-pad) var(--section-pad);
@@ -329,9 +343,6 @@
   }
   :global(:where(html.ui-refined)) .heading {
     overflow-wrap: anywhere;
-  }
-  :global(:where(html.ui-refined)) .actions > :global(:is(.sb, .pill, .ui-badge)) {
-    corner-shape: round;
   }
   :global(:where(html.ui-refined)) .section:has(> .foot) {
     display: flex;

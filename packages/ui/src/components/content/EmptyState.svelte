@@ -32,7 +32,7 @@
     width: 2.5rem;
     height: 2.5rem;
     margin-bottom: 0.5rem;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-active);
     color: var(--text-muted);

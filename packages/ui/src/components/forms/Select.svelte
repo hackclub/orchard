@@ -71,6 +71,7 @@
     transition: background-color var(--dur-fast) ease;
   }
   .select--sm {
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     height: calc(var(--space-1) * 7);
     font-size: var(--text-callout);
   }
@@ -107,5 +108,10 @@
   }
   :global(:where(html.ui-refined)) .select:disabled + .chev {
     opacity: 0.5;
+  }
+  @media (pointer: coarse) {
+    .select {
+      font-size: 1rem;
+    }
   }
 </style>

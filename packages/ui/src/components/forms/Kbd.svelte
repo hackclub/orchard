@@ -21,7 +21,7 @@
     min-width: var(--space-5);
     height: var(--space-5);
     padding: 0 var(--space-1);
-    border-radius: calc(0.3125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
     box-shadow:

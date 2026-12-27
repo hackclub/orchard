@@ -119,9 +119,9 @@
       background-color var(--dur-fast) ease;
   }
   .area--lg {
-    min-height: calc(var(--space-1) * 9);
+    min-height: var(--space-10);
     padding: calc(var(--space-1) * 1.75) var(--space-3);
-    border-radius: calc(0.625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     font-size: var(--text-headline);
   }
   .area--grow {
@@ -181,5 +181,10 @@
   }
   :global(:where(html.ui-refined)) .count:not(.count--near) {
     color: var(--text-muted);
+  }
+  @media (pointer: coarse) {
+    .area {
+      font-size: 1rem;
+    }
   }
 </style>

@@ -316,6 +316,8 @@
     pointer-events: none;
   }
   .frame--inset .tr--head {
+    background: var(--bg-surface);
+    backdrop-filter: none;
     min-height: calc(var(--pad-x) * 2 + 1cap);
     font-size: var(--text-caption);
   }
@@ -342,7 +344,10 @@
     position: absolute;
     inset: 0.125rem var(--hover-inset);
     z-index: -1;
-    border-radius: calc(var(--section-r, var(--radius-card)) - var(--hover-inset));
+    border-radius: calc(
+      (var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale)
+    );
+    corner-shape: var(--corner);
     background: var(--bg-hover);
     opacity: 0;
     transition: opacity var(--dur-fast) ease;

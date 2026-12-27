@@ -23,7 +23,7 @@
   }: PageHeaderProps = $props();
 
   const id = $props.id();
-  const folds = $derived(collapse ?? ui.refined);
+  const folds = $derived(collapse ?? true);
   let more = $state<HTMLElement>();
   let open = $state(false);
 
@@ -165,21 +165,20 @@
     display: none;
     flex-shrink: 0;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2rem;
+    height: 2rem;
     padding: 0;
     border: none;
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-raised);
+    background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
     color: var(--text-default);
     cursor: pointer;
     transition: background-color var(--dur-fast) ease;
   }
   .more:hover,
   .more[aria-expanded='true'] {
-    background: var(--bg-hover);
+    background: color-mix(in oklab, var(--neutral-10) 11%, transparent);
   }
   @container page-header (max-width: 30rem) {
     .more:has(+ .actions > :global(*)) {

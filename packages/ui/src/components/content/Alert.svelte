@@ -105,13 +105,14 @@
   .icon {
     display: flex;
     flex-shrink: 0;
+    align-self: flex-start;
     margin-top: calc(0.5cap - 8px);
     color: var(--tone-fg);
     font-size: var(--text-body);
   }
   .content {
     display: flex;
-    flex: 1;
+    flex: 1 1 12rem;
     flex-direction: column;
     gap: 0.5rem;
     min-width: 0;
@@ -146,7 +147,8 @@
     padding: 0;
     border: 0;
     background: none;
-    border-radius: var(--radius-floor);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
     color: var(--text-muted);
     cursor: pointer;
     transition: background-color var(--dur-fast) ease;
@@ -162,13 +164,13 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }
-  :global(:where(html.ui-refined)) .notice {
+  .notice {
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 0.75rem 0.625rem;
   }
-  :global(:where(html.ui-refined)) .actions {
+  .actions {
     flex-shrink: 1;
     flex-wrap: wrap;
     align-self: auto;

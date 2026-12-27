@@ -61,7 +61,7 @@
     margin: 0;
     padding: calc(var(--space-1) * 1.25) var(--space-2);
     border: none;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--neutral-10);
     color: var(--neutral-app);

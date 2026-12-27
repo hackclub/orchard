@@ -20,7 +20,7 @@
     loading = false,
     disabled = false,
     size = 'md',
-    shape = 'rounded',
+    shape: _shape = 'rounded',
     block = false,
     mono = false,
     label = undefined,
@@ -51,7 +51,6 @@
       bind:this={trigger}
       type="button"
       class="trigger trigger--{size} {className}"
-      class:trigger--capsule={shape === 'capsule'}
       class:trigger--open={open}
       class:trigger--clearable={clearable}
       class:trigger--error={ui.refined && field.invalid}
@@ -131,13 +130,13 @@
   .trigger--sm {
     height: calc(var(--space-1) * 7);
     padding: 0 calc(var(--space-1) * 1.75) 0 var(--space-2);
-    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     font-size: var(--text-callout);
   }
   .trigger--lg {
-    height: calc(var(--space-1) * 9);
+    height: var(--space-10);
     padding: 0 calc(var(--space-1) * 2.25) 0 calc(var(--space-1) * 2.75);
-    border-radius: calc(0.625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
   }
@@ -222,13 +221,6 @@
   .clear:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
-  }
-  .trigger--capsule {
-    border-radius: var(--radius-pill);
-    corner-shape: round;
-  }
-  .trigger--capsule.trigger--sm {
-    padding-inline: var(--space-3) var(--space-2);
   }
   :global(:where(html.ui-refined)) .wrap {
     max-width: 100%;

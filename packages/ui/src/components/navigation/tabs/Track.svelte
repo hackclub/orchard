@@ -188,7 +188,8 @@
     font-weight: 600;
     line-height: 1;
     padding: 0.25rem 0.5rem;
-    border-radius: var(--radius-pill);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
     background-color: color-mix(in srgb, var(--text-default) 8%, transparent);
     color: var(--text-muted);
   }

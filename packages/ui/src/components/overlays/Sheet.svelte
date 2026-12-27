@@ -228,7 +228,8 @@
     height: 2rem;
     margin-left: auto;
     border: none;
-    border-radius: calc(var(--radius-panel) - 0.5rem);
+    border-radius: calc((var(--radius-panel) - 0.5rem) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
