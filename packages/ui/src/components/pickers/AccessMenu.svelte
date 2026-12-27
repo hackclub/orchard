@@ -35,6 +35,7 @@
   let held = $state(false);
   let seen: string[] = [];
 
+  const isOpen = $derived(open);
   const typed = $derived(query.trim());
   const searchable = $derived(held || (search ?? items.length >= SEARCH_FROM));
   const shown = $derived(
@@ -44,7 +45,7 @@
   );
 
   $effect.pre(() => {
-    if (!open) return;
+    if (!isOpen) return;
     untrack(() => {
       query = '';
       held = false;
@@ -52,7 +53,7 @@
   });
 
   $effect(() => {
-    if (open && searchable && !loading) held = true;
+    if (isOpen && searchable && !loading) held = true;
   });
 
   function rowOf(id: string | undefined) {
@@ -99,14 +100,14 @@
 </script>
 
 <Menu bind:open {placement} {label} inside={removed} class="ui-access">
-  {#snippet trigger(props, isOpen)}
+  {#snippet trigger(props, expanded)}
     <Button
       {...props}
       variant="ghost"
       {size}
       {disabled}
       iconRight={ChevronDown}
-      aria-expanded={isOpen}
+      aria-expanded={expanded}
     >
       {summary}
     </Button>
