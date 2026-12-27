@@ -36,6 +36,14 @@ describe('daily charts', () => {
     expect(ticks.filter(({ text }) => text.includes(':'))).toEqual([]);
   });
 
+  it.each([260, 330, 1000])('dates a month at %ipx', (width) => {
+    for (const month of [0, 1, 10, 11]) {
+      const ticks = timeTicks(day(month, 1), day(month, 28), width, true);
+      expect(ticks.length).toBeGreaterThan(0);
+      expect(ticks.every(({ text }) => /\d/.test(text))).toBe(true);
+    }
+  });
+
   it.each([300, 1000])('keeps a year of ticks apart at %ipx', (width) => {
     const ticks = timeTicks(day(0, 1), new Date(2027, 0, 1).getTime(), width, true);
     expect(ticks.length).toBeGreaterThan(1);

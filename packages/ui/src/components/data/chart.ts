@@ -120,7 +120,7 @@ export function valueScale(
 
 const TIME_STEPS = [
   15_000, 30_000, 60_000, 120_000, 300_000, 600_000, 900_000, 1_200_000, 1_800_000, 3_600_000,
-  7_200_000, 10_800_000, 21_600_000, 43_200_000, 86_400_000, 172_800_000, 604_800_000
+  7_200_000, 10_800_000, 21_600_000, 43_200_000, 86_400_000, 172_800_000, 604_800_000, 1_209_600_000
 ];
 
 function monthTicks(from: number, to: number, width: number, target: number) {
@@ -146,7 +146,7 @@ function monthTicks(from: number, to: number, width: number, target: number) {
 export function timeTicks(from: number, to: number, width: number, daily = false) {
   const span = to - from;
   const target = Math.max(2, Math.floor(width / 72));
-  if (span > 100 * DAY || span / (7 * DAY) > target) return monthTicks(from, to, width, target);
+  if (span > 100 * DAY || span / (14 * DAY) > target) return monthTicks(from, to, width, target);
   const every =
     TIME_STEPS.find((step) => span / step <= target && (!daily || step >= DAY)) ??
     TIME_STEPS[TIME_STEPS.length - 1];
