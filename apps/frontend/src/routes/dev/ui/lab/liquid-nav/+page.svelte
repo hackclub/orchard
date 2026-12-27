@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
-	import type { SidebarSection } from '$lib/components/patterns/sidebar';
+	import { Sidebar } from '@orchardlabs/ui';
+	import type { SidebarSection } from '@orchardlabs/ui';
 	import DevBar from '../../DevBar.svelte';
 	import { SIDEBAR } from '../../fixtures';
 

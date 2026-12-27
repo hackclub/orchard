@@ -5,8 +5,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { ArrowUpRight, Check, CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import { Spinner } from '@orchardlabs/ui';
+	import { Spinner, AppIcon } from '@orchardlabs/ui';
 	import { activity, type ActivityPhase } from '$lib/stores/activity';
 	import { toasts, type Toast, type ToastColor } from '$lib/stores/toast';
 	import { SPRINGS, sampleSpring, tempo, type SpringSpec } from '$lib/design/springs';

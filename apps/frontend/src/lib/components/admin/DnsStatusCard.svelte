@@ -10,9 +10,11 @@
 		type StatusKind,
 		statusMeta,
 		List,
-		ListRow
+		ListRow,
+		RelativeTime,
+		Swap
 	} from '@orchardlabs/ui';
-	import { RelativeTime, Stack, Swap } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 
 	export interface DnsRow {
 		role: string;

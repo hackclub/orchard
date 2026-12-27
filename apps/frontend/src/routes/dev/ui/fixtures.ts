@@ -1,6 +1,6 @@
 import { Sprout, Timer, Gauge, Leaf, TreeDeciduous } from 'lucide-svelte';
 import { resourceStatus, buildStatusMeta } from '$lib/components/ui/status';
-import type { SidebarSection } from '$lib/components/patterns/sidebar';
+import type { SidebarSection } from '@orchardlabs/ui';
 import type { BuildItem } from '$lib/components/patterns/builds';
 
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();

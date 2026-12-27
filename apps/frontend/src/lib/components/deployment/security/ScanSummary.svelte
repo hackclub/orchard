@@ -7,10 +7,10 @@
 		StatusDot,
 		scanStatus,
 		statusMeta,
-		Widget
+		Widget,
+		RelativeTime
 	} from '@orchardlabs/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import SeverityBar from '$lib/components/ui/SeverityBar.svelte';
 	import type { DeploymentSecurity } from './security-api';
 

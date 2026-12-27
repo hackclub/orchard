@@ -8,8 +8,7 @@
 	import { env } from '$env/dynamic/public';
 	import AuditLogList from '$lib/components/AuditLogList.svelte';
 	import RegistryCredentials from '$lib/components/project/RegistryCredentials.svelte';
-	import { Alert, Card, Skeleton, SettingsShell } from '@orchardlabs/ui';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
+	import { Alert, Card, Skeleton, SettingsShell, Breadcrumbs } from '@orchardlabs/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import LeaveOrganizationButton from '$lib/components/org-settings/LeaveOrganizationButton.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';

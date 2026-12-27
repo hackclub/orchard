@@ -19,10 +19,12 @@
 		List,
 		ListRow,
 		CodeBlock,
-		SecretString
+		SecretString,
+		Swap,
+		ToneTile,
+		RelativeTime
 	} from '@orchardlabs/ui';
-	import { ModalIntro, Swap, ToneTile } from '$lib/components/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import { ModalIntro } from '$lib/components/ui';
 
 	interface ApiToken {
 		id: string;

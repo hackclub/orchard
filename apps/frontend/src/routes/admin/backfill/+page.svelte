@@ -15,9 +15,10 @@
 		StatusBadge,
 		statusMeta,
 		Table,
-		type TableColumn
+		type TableColumn,
+		Swap
 	} from '@orchardlabs/ui';
-	import { ItemLabel, Stack, Swap } from '$lib/components/ui';
+	import { ItemLabel, Stack } from '$lib/components/ui';
 
 	interface Recommendation {
 		cpuMilli: number;

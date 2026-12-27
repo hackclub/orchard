@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { Lazy } from '$lib/utils/lazy.svelte';
 	import { registerShortcut } from '$lib/utils/shortcuts';
 	import { page } from '$app/stores';
@@ -28,18 +28,19 @@
 	} from 'lucide-svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { overviewQueryOptions } from '$lib/queries/overview';
-	import { Avatar, IconTile } from '$lib/components/ui';
+	import { Avatar } from '$lib/components/ui';
 	import {
 		resourceStatus,
 		Badge,
 		MenuHeader,
 		MenuItem,
 		SegmentedControl,
-		MenuSeparator
+		MenuSeparator,
+		IconTile,
+		Monogram,
+		Sidebar,
+		type SidebarSection
 	} from '@orchardlabs/ui';
-	import Monogram from '$lib/components/ui/Monogram.svelte';
-	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
-	import type { SidebarSection } from '$lib/components/patterns/sidebar';
 	import { motionEnabled, transition } from '$lib/utils/motion.svelte';
 	import { animate } from 'motion';
 	import {
@@ -328,8 +329,31 @@
 		if ($isSuperAdmin) instanceChecklist.load();
 	});
 
+	$effect(() => {
+		if (!isMobile || !$mobileNavOpen) return;
+		const opener = document.activeElement;
+		tick().then(() => asideEl?.querySelector<HTMLElement>('button')?.focus());
+		return () => {
+			const at = document.activeElement;
+			const left = !at || at === document.body || !!asideEl?.contains(at);
+			if (left && opener instanceof HTMLElement) opener.focus();
+		};
+	});
+
+	function onwindowkeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape' && isMobile && $mobileNavOpen) {
+			if (!asideEl?.querySelector('[aria-haspopup][aria-expanded="true"]')) mobileNavOpen.close();
+			return;
+		}
+		if (!(e.metaKey || e.ctrlKey) || e.code !== 'Backslash') return;
+		e.preventDefault();
+		toggleCollapsed();
+	}
+
 	const sourceHref = sourceUrl(env.PUBLIC_SOURCE_URL);
 </script>
+
+<svelte:window onkeydown={onwindowkeydown} />
 
 {#if isMobile && $mobileNavOpen}
 	<div
@@ -357,6 +381,7 @@
 		{sections}
 		collapsed={railed && !isMobile}
 		onToggle={toggleCollapsed}
+		searchShortcut="⌘K"
 		onSearch={() => window.dispatchEvent(new CustomEvent('open-quick-search'))}
 		userBadge={invitationCount + ($isSuperAdmin ? $instanceChecklistOutstanding.length : 0)}
 	>
@@ -476,6 +501,8 @@
 		color: var(--text-default);
 	}
 	.deck-host {
+		--sidebar-w: 100%;
+		--sidebar-rail-w: 100%;
 		position: relative;
 		z-index: var(--z-nav);
 		width: 17.25rem;
@@ -503,7 +530,7 @@
 	.deck-host--drawer-open {
 		transform: none;
 	}
-	.deck-host--drawer :global(.panel) {
+	.deck-host--drawer :global(.bar) {
 		background: var(--bg-raised);
 	}
 	.deck-host--drawer :global(.fold) {

@@ -30,17 +30,11 @@
 		TopList,
 		SearchField,
 		CheckList,
-		SettingsList
-	} from '@orchardlabs/ui';
-	import {
-		ActionRow,
-		Avatar,
+		SettingsList,
 		Breadcrumbs,
-		ItemLabel,
-		ModalIntro,
-		LoadingBar
-	} from '$lib/components/ui';
-	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
+		ResourceHeader
+	} from '@orchardlabs/ui';
+	import { ActionRow, Avatar, ItemLabel, ModalIntro, LoadingBar } from '$lib/components/ui';
 
 	const formatPods = (n: number) => `${n}`;
 

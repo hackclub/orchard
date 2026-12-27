@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Dropdown, Combobox } from '@orchardlabs/ui';
+	import { Dropdown, Combobox, Breadcrumbs } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -21,7 +21,6 @@
 		Boxes
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 
 	interface Project {
 		id: string;

@@ -1,5 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { CommandPaletteProps, IconComponent, StatusKind, ToastProps } from '../../contracts';
+import type { PaletteLimits } from './palette';
 
 export interface MenuHeaderProps {
   title: string;
@@ -55,6 +56,9 @@ export interface ToastViewportProps {
 export interface PaletteProps extends CommandPaletteProps {
   shortcut?: string | null;
   loading?: boolean;
-  limit?: number;
+  limit?: number | PaletteLimits;
+  recentKey?: string;
+  joinApps?: boolean;
+  answers?: boolean;
   flush?: boolean;
 }

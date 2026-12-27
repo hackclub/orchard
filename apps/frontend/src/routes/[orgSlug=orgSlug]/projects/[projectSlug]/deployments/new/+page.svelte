@@ -18,8 +18,12 @@
 		FormActions,
 		Stepper,
 		rawToEnvVars,
-		type DropdownOption
+		type DropdownOption,
+		Breadcrumbs,
+		Page,
+		Swap
 	} from '@orchardlabs/ui';
+	import { DisclosureGroup, Divider, RowList, Stack } from '$lib/components/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -70,15 +74,6 @@
 	import { isDatabaseImage } from '$lib/presets';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
 	import SourcePath from '$lib/components/patterns/SourcePath.svelte';
-	import {
-		Breadcrumbs,
-		DisclosureGroup,
-		Divider,
-		Page,
-		RowList,
-		Stack,
-		Swap
-	} from '$lib/components/ui';
 	import {
 		frameworkLabel,
 		appDirLabel,

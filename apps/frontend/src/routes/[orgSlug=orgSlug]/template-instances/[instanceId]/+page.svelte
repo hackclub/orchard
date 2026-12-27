@@ -13,8 +13,13 @@
 		ListRow,
 		AvatarEdit,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		ResourceHeader,
+		Breadcrumbs,
+		IconTile,
+		RelativeTime
 	} from '@orchardlabs/ui';
+	import { ActionRow } from '$lib/components/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onDestroy, onMount } from 'svelte';
@@ -30,10 +35,8 @@
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
-	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import ResourceTile from '$lib/components/patterns/ResourceTile.svelte';
-	import { ActionRow, Breadcrumbs, IconTile, RelativeTime } from '$lib/components/ui';
 	import { IMG_ICONS, favUrl, knownIcon } from '$lib/components/org-dashboard/helpers.svelte';
 
 	interface ParameterDef {

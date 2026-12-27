@@ -14,9 +14,10 @@
 		TopList,
 		FormActions,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Stack, Swap } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 	import { formatMemory } from '$lib/utils/format';
 
 	interface Settings {

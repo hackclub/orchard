@@ -25,8 +25,15 @@
 		PenLine,
 		Trash2
 	} from 'lucide-svelte';
-	import { Badge, Menu, MenuItem, MenuSeparator, Table, type TableColumn } from '@orchardlabs/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import {
+		Badge,
+		Menu,
+		MenuItem,
+		MenuSeparator,
+		Table,
+		type TableColumn,
+		RelativeTime
+	} from '@orchardlabs/ui';
 	import {
 		formatFileSize,
 		isDanglingLink,

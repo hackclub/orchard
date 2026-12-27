@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta, AppIcon, RelativeTime } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { Plus, ArrowRight, ChevronRight } from 'lucide-svelte';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import { bakeBlur, bakedBlur } from '$lib/components/aura/aura';
+	import { bakeBlur, bakedBlur } from '@orchardlabs/ui';
 	import { folder } from '$lib/utils/motion.svelte';
 
 	let {

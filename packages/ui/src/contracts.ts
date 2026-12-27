@@ -526,6 +526,8 @@ export interface SidebarItem {
   active?: boolean;
   status?: StatusMeta;
   count?: number;
+  kind?: 'deployment' | 'database' | 'job' | 'project';
+  image?: string | null;
 }
 
 export interface SidebarSection {
@@ -539,6 +541,7 @@ export interface SidebarProps {
   user: { handle: string; avatar?: string | null };
   sections?: SidebarSection[];
   onSearch?: () => void;
+  searchShortcut?: string;
   liquid?: boolean;
   collapsed?: boolean;
   onToggle?: () => void;

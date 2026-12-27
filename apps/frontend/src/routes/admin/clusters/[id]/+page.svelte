@@ -32,9 +32,11 @@
 		FormActions,
 		SettingRow,
 		SettingsList,
-		TagInput
+		TagInput,
+		RelativeTime,
+		Swap
 	} from '@orchardlabs/ui';
-	import { RelativeTime, Stack, Swap } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';

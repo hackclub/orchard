@@ -1,7 +1,7 @@
 <script lang="ts">
-	import AuthShell from '$lib/components/patterns/AuthShell.svelte';
+	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import { SignInFlow } from '$lib/components/login';
-	import { SegmentedControl, Button } from '@orchardlabs/ui';
+	import { SegmentedControl, Button, AuthShell } from '@orchardlabs/ui';
 	import { VARIANTS, type VariantKey } from './fixtures';
 
 	let key = $state<VariantKey>('instance');
@@ -24,6 +24,8 @@
 		replay();
 	}
 </script>
+
+{#snippet reticle()}<GoldenReticle />{/snippet}
 
 {#snippet wordmark()}
 	{#if key === 'org'}
@@ -49,7 +51,7 @@
 	<AuthShell
 		{bloom}
 		{landed}
-		{guides}
+		guides={guides ? reticle : undefined}
 		brand={v.brand}
 		headline={hero ? pitch : undefined}
 		wordmark={hero ? wordmark : undefined}

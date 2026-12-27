@@ -1,0 +1,112 @@
+<script lang="ts">
+  import {
+    AppFrame,
+    NavItem,
+    Page,
+    ProjectBackdrop,
+    Sidebar,
+    type SidebarSection,
+    Button
+  } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+  import { Clock, LayoutGrid, Settings } from 'lucide-svelte';
+  import { cover } from '../../lists/art';
+  import Stage from '../Stage.svelte';
+
+  const props = [
+    {
+      name: 'sidebar',
+      type: 'Snippet',
+      description: 'The sidebar. It leaves the page under 900px, where a top bar takes over.'
+    },
+    { name: 'children', type: 'Snippet', description: 'The page. It scrolls on its own.' },
+    { name: 'backdrop', type: 'Snippet', description: 'Art behind the page.' },
+    {
+      name: 'collapsed',
+      type: 'boolean',
+      default: 'false',
+      description: 'Narrows the sidebar column to icons.'
+    }
+  ];
+
+  let collapsed = $state(false);
+  const org = { name: 'North Pier', plan: 'Team' };
+  const user = { handle: 'marlowe' };
+  const sections: SidebarSection[] = [
+    {
+      items: [
+        { label: 'Projects', href: '#projects', icon: LayoutGrid, active: true },
+        { label: 'Jobs', href: '#jobs', icon: Clock },
+        { label: 'Settings', href: '#settings', icon: Settings }
+      ]
+    }
+  ];
+</script>
+
+{#snippet nav(label: string)}
+  <Sidebar {org} {user} {sections} bind:collapsed {label} />
+{/snippet}
+{#snippet body()}
+  <Page title="Projects" description="Everything North Pier runs.">
+    {#snippet actions()}<Button variant="primary">New project</Button>{/snippet}
+    <div class="grid grid-cols-2 gap-4">
+      {#each ['web', 'api', 'mail-worker', 'orders-primary', 'docs', 'nightly-report'] as name (name)}
+        <div class="h-32 rounded-card border border-edge bg-surface p-4 text-body">{name}</div>
+      {/each}
+    </div>
+  </Page>
+{/snippet}
+
+<ComponentDoc
+  title="App frame"
+  {props}
+  guide={['Collapse the sidebar inside with the frame.', 'Let the whole window scroll.']}
+>
+  <StateGrid columns={1}>
+    <State label="With a sidebar" align="fill">
+      <Stage
+        ><AppFrame {collapsed}
+          >{#snippet sidebar()}{@render nav('Frame example')}{/snippet}{@render body()}</AppFrame
+        ></Stage
+      >
+    </State>
+    <State label="Collapsed" align="fill">
+      <Stage
+        ><AppFrame collapsed
+          >{#snippet sidebar()}<Sidebar
+              {org}
+              {user}
+              {sections}
+              collapsed
+              label="Collapsed frame example"
+            />{/snippet}{@render body()}</AppFrame
+        ></Stage
+      >
+    </State>
+    <State label="With a backdrop" align="fill">
+      <Stage
+        ><AppFrame
+          >{#snippet sidebar()}<Sidebar
+              {org}
+              {user}
+              {sections}
+              label="Backdrop frame example"
+            />{/snippet}{#snippet backdrop()}<ProjectBackdrop
+              name="North Pier"
+              image={cover}
+            />{/snippet}{@render body()}</AppFrame
+        ></Stage
+      >
+    </State>
+  </StateGrid>
+
+  {#snippet good()}<div class="w-full max-w-52 rounded-card border border-edge bg-app p-2">
+      <NavItem label="Projects" icon={LayoutGrid} active />
+    </div>{/snippet}
+  {#snippet bad()}<div class="w-full max-w-52 rounded-card border border-edge bg-app p-2">
+      <NavItem label="Projects" icon={LayoutGrid} active /><NavItem
+        label="Projects in another window"
+        icon={LayoutGrid}
+      />
+    </div>{/snippet}
+</ComponentDoc>

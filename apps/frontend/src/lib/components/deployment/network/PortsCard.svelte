@@ -9,9 +9,9 @@
 		Switch,
 		Widget,
 		List,
-		ListRow
+		ListRow,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ToneTile } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import PublicAddressLine from './PublicAddressLine.svelte';
 	import { bareAddress, type PortEntry } from './network';

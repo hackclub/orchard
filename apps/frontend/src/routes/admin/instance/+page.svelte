@@ -15,9 +15,10 @@
 		FieldGrid,
 		FormActions,
 		SecretInput,
-		SettingsList
+		SettingsList,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Stack, Swap } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 	import { presence } from '$lib/utils/transitions';
 	import McpToggle from '$lib/components/admin/McpToggle.svelte';
 	import ResourceLimitsSetting from '$lib/components/admin/ResourceLimitsSetting.svelte';

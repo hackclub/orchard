@@ -1,9 +1,17 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { CircleCheck, Info, OctagonX, TriangleAlert } from 'lucide-svelte';
-	import { Button, EmptyState, Skeleton, type StatusKind, List, ListRow } from '@orchardlabs/ui';
-	import { LogViewer, ToneTile } from '$lib/components/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import {
+		Button,
+		EmptyState,
+		Skeleton,
+		type StatusKind,
+		List,
+		ListRow,
+		ToneTile,
+		RelativeTime
+	} from '@orchardlabs/ui';
+	import { LogViewer } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { explainExitCode, humanizeWarning, podLabel } from '$lib/utils/format';
 	import { ansiLogLines } from '$lib/utils/log-sources.svelte';

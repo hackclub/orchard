@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Box, Database, Globe, Layers, LayoutTemplate, Timer } from 'lucide-svelte';
-	import RemoteImg from '$lib/components/ui/RemoteImg.svelte';
-	import { StatusDot, type StatusMeta } from '@orchardlabs/ui';
+	import { StatusDot, type StatusMeta, RemoteImg } from '@orchardlabs/ui';
 
 	let {
 		kind,

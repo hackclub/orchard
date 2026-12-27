@@ -15,14 +15,16 @@
 		Timer,
 		UserPlus
 	} from 'lucide-svelte';
-	import CommandPalette, {
-		type PaletteAction,
-		type PaletteItem
-	} from '$lib/components/patterns/CommandPalette.svelte';
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import { defaultProjectSlug, newHref } from '$lib/utils/new-routes';
 	import { jobsQueryOptions } from '$lib/queries/jobs';
-	import { resourceStatus, runStatus } from '@orchardlabs/ui';
+	import {
+		resourceStatus,
+		runStatus,
+		CommandPalette,
+		type PaletteAction,
+		type PaletteItem
+	} from '@orchardlabs/ui';
 	import { knownIcon, favUrl, IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
 	import { ingressUrl } from '$lib/ingress-url';
 	import { selectedOrganization, toasts, user } from '$lib/stores';
@@ -245,4 +247,15 @@
 		document.querySelector<HTMLElement>('.deck-host');
 </script>
 
-<CommandPalette bind:open {origin} {items} {actions} />
+<CommandPalette
+	bind:open
+	{origin}
+	{items}
+	{actions}
+	placeholder="Search apps and actions"
+	limit={{ apps: 6, projects: 3, actions: 4 }}
+	recentKey="orchard-palette-recent"
+	joinApps
+	answers
+	onSelect={(item) => goto(item.href)}
+/>

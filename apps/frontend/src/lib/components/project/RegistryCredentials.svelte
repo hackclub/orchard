@@ -11,10 +11,11 @@
 		List,
 		ListRow,
 		FieldGrid,
-		SecretInput
+		SecretInput,
+		ToneTile
 	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Stack, ToneTile } from '$lib/components/ui';
 	import { REGISTRY_PRESETS, registryHint, tokenLabel } from '$lib/utils/registry';
 
 	let {

@@ -17,9 +17,9 @@
 </script>
 
 <script lang="ts">
+	import { AppIcon } from '@orchardlabs/ui';
 	import { onMount, untrack } from 'svelte';
 	import { Check, CircleAlert } from 'lucide-svelte';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import {
 		SpringValue,
 		springTiming,

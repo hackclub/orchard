@@ -9,7 +9,6 @@
 		Globe,
 		Lock
 	} from 'lucide-svelte';
-	import Page from '$lib/components/ui/Page.svelte';
 	import {
 		Metric,
 		Button,
@@ -28,10 +27,17 @@
 		ListRow,
 		List,
 		Sparkline,
-		SectionTitle
+		SectionTitle,
+		Page,
+		RelativeTime,
+		CommandPalette,
+		AppFrame,
+		Sidebar,
+		ProjectSpotlight,
+		Shelf,
+		ProjectBackdrop
 	} from '@orchardlabs/ui';
 	import Tabs from '$lib/components/ui/Tabs.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
@@ -39,16 +45,10 @@
 	import HomeScreen from './HomeScreen.svelte';
 	import ExperimentsPanel from './ExperimentsPanel.svelte';
 	import { exp } from './experiments.svelte';
-	import CommandPalette from '$lib/components/patterns/CommandPalette.svelte';
 	import { PALETTE_ITEMS, paletteActions } from '../palette-fixtures';
 	import { toasts, toastLook } from '$lib/stores/toast';
-	import AppFrame from '$lib/components/patterns/AppFrame.svelte';
-	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import ProjectSpotlight from '$lib/components/patterns/ProjectSpotlight.svelte';
-	import Shelf from '$lib/components/patterns/Shelf.svelte';
 	import { SPOTLIGHT, TEMPLATE_SHELVES } from '../home-fixtures';
-	import ProjectBackdrop from '$lib/components/patterns/ProjectBackdrop.svelte';
 	import { PROJECTS, BUILDS, SIDEBAR, BUILD_FEED } from '../fixtures';
 	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
 	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';

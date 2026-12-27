@@ -9,9 +9,9 @@
 		CodeBlock,
 		CommandSnippet,
 		SettingRow,
-		SettingsList
+		SettingsList,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Swap } from '$lib/components/ui';
 
 	const MCP_URL = env.PUBLIC_MCP_URL || '';
 

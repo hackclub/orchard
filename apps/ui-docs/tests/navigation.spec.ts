@@ -429,9 +429,9 @@ test.describe('sidebar', () => {
     const org = nav.getByRole('button', { name: /Flavortown Kitchen/ });
     await org.focus();
     await page.keyboard.press('Enter');
-    await expect(nav.getByRole('button', { name: 'Switch organization' })).toBeFocused();
+    await expect(page.getByRole('menuitem', { name: 'Switch organization' })).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(nav.getByRole('button', { name: 'Switch organization' })).toBeHidden();
+    await expect(page.getByRole('menuitem', { name: 'Switch organization' })).toBeHidden();
     await expect(org).toBeFocused();
   });
 });

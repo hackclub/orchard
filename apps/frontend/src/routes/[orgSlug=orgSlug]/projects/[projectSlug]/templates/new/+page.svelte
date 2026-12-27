@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Dropdown, Field, Input } from '@orchardlabs/ui';
+	import { Button, Dropdown, Field, Input, Breadcrumbs } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { apiFetch, toasts, buildBasePath } from '$lib/stores';
@@ -12,7 +12,6 @@
 		ChevronDown,
 		ChevronUp
 	} from 'lucide-svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 
 	type ParamType = 'string' | 'number' | 'boolean' | 'select';
 	type ResourceType = 'deployment' | 'database' | 'ingress';

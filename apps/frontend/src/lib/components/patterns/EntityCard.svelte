@@ -1,8 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Box, Database, Timer } from 'lucide-svelte';
-	import { ItemCard, Sparkline, type HoverAction, type StatusMeta } from '@orchardlabs/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import {
+		ItemCard,
+		Sparkline,
+		type HoverAction,
+		type StatusMeta,
+		RelativeTime
+	} from '@orchardlabs/ui';
 	import { crashShiver } from '$lib/components/ui/cardMotion.svelte';
 	import { trafficReading, type Traffic } from '$lib/components/ui/traffic';
 

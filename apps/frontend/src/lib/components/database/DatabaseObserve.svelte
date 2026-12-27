@@ -2,8 +2,7 @@
 	import { untrack } from 'svelte';
 	import { Activity, TriangleAlert } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
-	import { Alert, Button, EmptyState, Skeleton, Tabs, Disclosure } from '@orchardlabs/ui';
-	import { Swap } from '$lib/components/ui';
+	import { Alert, Button, EmptyState, Skeleton, Tabs, Disclosure, Swap } from '@orchardlabs/ui';
 	import MetricPanel from '$lib/components/patterns/MetricPanel.svelte';
 	import { provideChartAxis } from '$lib/components/ui/chart-axis.svelte';
 	import type {

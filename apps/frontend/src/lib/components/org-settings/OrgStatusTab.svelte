@@ -13,9 +13,10 @@
 		List,
 		ListRow,
 		FieldGrid,
-		SettingsList
+		SettingsList,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { RowList, Stack, ToneTile } from '$lib/components/ui';
+	import { RowList, Stack } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 

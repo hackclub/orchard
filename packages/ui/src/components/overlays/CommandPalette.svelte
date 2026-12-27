@@ -1,6 +1,13 @@
+<script lang="ts" module>
+  const warmed = new Set<string>();
+</script>
+
 <script lang="ts">
   import './overlays.css';
   import { untrack } from 'svelte';
+  import { ArrowLeftRight, Calculator, Check } from 'lucide-svelte';
+  import StatusDot from '../content/StatusDot.svelte';
+  import AppIcon from '../shell/AppIcon.svelte';
   import Glyph from './Glyph.svelte';
   import Keys from './Keys.svelte';
   import Spinner from './Spinner.svelte';
@@ -8,7 +15,9 @@
   import { modalKeys, modalLayer } from './modal.svelte';
   import { morphHeight } from './motion.svelte';
   import {
+    RECENT_KEPT,
     countLabel,
+    scopeOf,
     searchPalette,
     selectedIndex,
     type PaletteRow,
@@ -30,10 +39,15 @@
     shortcut = 'mod+k',
     loading = false,
     limit = 8,
+    recentKey = undefined,
+    joinApps = false,
+    answers = false,
     flush = false
   }: PaletteProps = $props();
 
   const uid = $props.id();
+  const COPIED_MS = 1600;
+  const SCOPES = { all: '', commands: 'Actions', projects: 'Projects' };
   const SKELETON = ['58%', '42%', '66%', '50%'];
 
   let dialogEl = $state<HTMLDialogElement | null>(null);
@@ -43,14 +57,48 @@
   let picked = $state<string | null>(null);
   let pill = $state({ y: 0, h: 0, glide: false });
   let edges = $state({ top: false, bottom: false });
+  let copied = $state(false);
+  let recent = $state<string[]>([]);
+  let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const results = $derived(searchPalette({ query, items, actions, groups, limit }));
+  const results = $derived(
+    searchPalette({
+      query,
+      items,
+      actions,
+      groups,
+      limit,
+      joinApps,
+      answers,
+      recent: recentKey ? recent : undefined
+    })
+  );
   const rows = $derived(results.rows);
   const active = $derived(selectedIndex(rows, picked));
   const current = $derived<PaletteRow | undefined>(rows[active]);
   const waiting = $derived(loading && rows.length === 0);
   const count = $derived(waiting ? 'Loading' : countLabel(rows.length, results.total));
 
+  const scope = $derived(scopeOf(query));
+  const hints = $derived.by(() => {
+    const { type } = current?.source ?? {};
+    const list: { keys: string[]; label: string; done?: boolean; wide?: boolean }[] = [
+      { keys: ['↑', '↓'], label: 'Move', wide: true }
+    ];
+    if (type === 'answer')
+      list.push(
+        copied
+          ? { keys: [], label: 'Copied', done: true }
+          : { keys: shortcutCaps('mod+c'), label: 'Copy' }
+      );
+    else list.push({ keys: ['↵'], label: type === 'action' ? 'Run' : 'Open' });
+    if (linkOf(current)) list.push({ keys: shortcutCaps('mod+enter'), label: 'Visit' });
+    list.push({ keys: ['Esc'], label: query ? 'Clear' : 'Close', wide: true });
+    return list;
+  });
+
+  const linkOf = (row: PaletteRow | undefined) =>
+    row?.source.type === 'item' ? row.source.item.url : undefined;
   const pictured = (row: PaletteRow) => !!(row.image || row.icon || row.kind);
   const optionId = (row: PaletteRow) => `${uid}-${row.key}`;
 
@@ -59,9 +107,43 @@
   });
 
   $effect(() => {
+    if (!recentKey) return;
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(recentKey) ?? '[]');
+      recent = Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : [];
+    } catch {
+      recent = [];
+    }
+  });
+
+  $effect(() => {
+    const urls = items
+      .flatMap((item) => [item.icon, item.projectIcon])
+      .filter((url): url is string => !!url && !warmed.has(url));
+    if (urls.length === 0) return;
+    const warm = () => {
+      for (const url of urls) {
+        warmed.add(url);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+      }
+    };
+    if ('requestIdleCallback' in window) {
+      const handle = requestIdleCallback(warm, { timeout: 1500 });
+      return () => cancelIdleCallback(handle);
+    }
+    const handle = setTimeout(warm, 300);
+    return () => clearTimeout(handle);
+  });
+
+  $effect(() => () => clearTimeout(copyTimer));
+
+  $effect(() => {
     void query;
     untrack(() => {
       picked = null;
+      copied = false;
       pill.glide = false;
       scroller?.scrollTo({ top: 0 });
     });
@@ -114,12 +196,63 @@
     rendered = false;
     query = '';
     picked = null;
+    copied = false;
   }
 
-  function choose(row: PaletteRow | undefined) {
+  function remember(id: string) {
+    if (!recentKey) return;
+    recent = [id, ...recent.filter((other) => other !== id)].slice(0, RECENT_KEPT);
+    try {
+      localStorage.setItem(recentKey, JSON.stringify(recent));
+    } catch {
+      return;
+    }
+  }
+
+  function copyBySelection(text: string) {
+    if (!dialogEl) return false;
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.readOnly = true;
+    area.style.cssText = 'position:absolute;opacity:0;pointer-events:none';
+    dialogEl.append(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    area.remove();
+    input?.focus({ preventScroll: true });
+    return ok;
+  }
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      if (!copyBySelection(text)) return;
+    }
+    copied = true;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => (copied = false), COPIED_MS);
+  }
+
+  function choose(row: PaletteRow | undefined, visit = false) {
     if (!row || !open) return;
     const { source } = row;
+    if (source.type === 'answer') {
+      void copy(source.answer.copy);
+      return;
+    }
+    if (source.type === 'item') remember(source.item.id);
     close();
+    const link = visit ? linkOf(row) : undefined;
+    if (link) {
+      window.open(link, '_blank', 'noopener');
+      return;
+    }
     if (source.type === 'action') source.action.run();
     else if (source.type === 'command') oncommand?.(source.command.id);
     else if (onSelect) onSelect(source.item);
@@ -157,16 +290,36 @@
     }
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (!e.repeat) choose(current);
+      if (!e.repeat) choose(current, e.metaKey || e.ctrlKey);
+      return;
+    }
+    if (
+      current?.source.type === 'answer' &&
+      matchesShortcut(e, 'mod+c') &&
+      input?.selectionStart === input?.selectionEnd
+    ) {
+      e.preventDefault();
+      void copy(current.source.answer.copy);
       return;
     }
     const direct = rows.find(
       (row) => row.shortcut && hasModifier(row.shortcut) && matchesShortcut(e, row.shortcut)
     );
-    if (!direct) return;
+    const hidden = direct
+      ? undefined
+      : actions.find(
+          ({ shortcut }) => shortcut && hasModifier(shortcut) && matchesShortcut(e, shortcut)
+        );
+    if (!direct && !hidden) return;
     e.preventDefault();
     e.stopPropagation();
-    if (!e.repeat) choose(direct);
+    if (e.repeat) return;
+    if (direct) {
+      choose(direct);
+      return;
+    }
+    close();
+    hidden?.run();
   }
 
   function onwindowkeydown(e: KeyboardEvent) {
@@ -227,6 +380,7 @@
         {placeholder}
         {onkeydown}
       />
+      {#if scope !== 'all'}<span class="scope">{SCOPES[scope]}</span>{/if}
       {#if loading}<span class="busy"><Spinner size={14} /></span>{/if}
     </div>
 
@@ -279,7 +433,10 @@
               <div class="set" role="group" aria-labelledby="{uid}-title-{section.key}">
                 <div class="heading" id="{uid}-title-{section.key}">{section.title}</div>
                 {#each section.rows as row (row.key)}
-                  {@render option(row, !flush || section.rows.some(pictured))}
+                  {@render option(
+                    row,
+                    !flush || section.key === 'answer' || section.rows.some(pictured)
+                  )}
                 {/each}
               </div>
             {/each}
@@ -288,9 +445,14 @@
         <div class="foot">
           <span class="count" role="status">{count}</span>
           <span class="hints">
-            <span class="hint"><Keys keys={['↑', '↓']} /> Move</span>
-            <span class="hint"><Keys keys={['↵']} /> Open</span>
-            <span class="hint hint--wide"><Keys keys={['Esc']} /> Close</span>
+            {#each hints as hint (hint.label)}
+              <span class="hint" class:hint--wide={hint.wide}>
+                {#if hint.done}<Check size={12} strokeWidth={2.5} />{:else}<Keys
+                    keys={hint.keys}
+                  />{/if}
+                {hint.label}
+              </span>
+            {/each}
           </span>
         </div>
       </div>
@@ -316,15 +478,23 @@
       picked = row.key;
     }}
     onmousedown={(e) => e.preventDefault()}
-    onclick={() => choose(row)}
+    onclick={(e) => choose(row, e.metaKey || e.ctrlKey)}
     onkeydown={(e) => {
       if (e.key === 'Enter' && !e.repeat) choose(row);
     }}
   >
     {#if led}
       <span class="lead" aria-hidden="true">
-        {#if row.image}
-          <img class="image" src={row.image} alt="" />
+        {#if row.source.type === 'answer'}
+          {@const Icon = row.source.answer.type === 'sum' ? Calculator : ArrowLeftRight}
+          <Icon size={16} />
+        {:else if row.image || row.kind === 'project'}
+          <AppIcon
+            name={row.label.map((part) => part.text).join('')}
+            kind={row.kind}
+            icon={row.image}
+            size="sm"
+          />
         {:else if row.icon}
           {@const Icon = row.icon}
           <Icon size={16} />
@@ -334,12 +504,25 @@
       </span>
     {/if}
     <span class="name">{@render marks(row.label)}</span>
+    {#if row.owner}
+      <span class="owner" aria-hidden="true">
+        <AppIcon name={row.owner.name} kind="project" icon={row.owner.image} size="xs" />
+      </span>
+    {/if}
     {#if row.detail}<span class="detail">{@render marks(row.detail)}</span>{/if}
-    {#if row.status}
-      {@const Icon = row.status.icon}
-      <span class="trail state" data-tone={row.status.kind}>
-        <Icon size={14} />
-        <span class="state-text">{row.status.label}</span>
+    {#if row.source.type === 'answer'}
+      <span class="trail">
+        {#if copied}<Check size={14} strokeWidth={2.25} />{/if}
+        <span class="answer">{row.source.answer.answer}</span>
+      </span>
+    {:else if row.status}
+      <span class="trail state">
+        {#if row.status.kind !== 'success'}{row.status.label}{/if}
+        <StatusDot
+          meta={row.status}
+          size={8}
+          label={row.status.kind === 'success' ? row.status.label : undefined}
+        />
       </span>
     {:else if row.shortcut}
       <span class="trail"><Keys keys={shortcutCaps(row.shortcut)} /></span>
@@ -420,6 +603,17 @@
     .field {
       font-size: 1rem;
     }
+  }
+  .scope {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 1.375rem;
+    padding: 0 0.5rem;
+    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--float-hover);
+    font-size: var(--text-caption);
   }
   .busy {
     display: inline-flex;
@@ -523,19 +717,24 @@
     height: 1.5rem;
     color: var(--text-muted);
   }
-  .image {
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
-    corner-shape: var(--corner);
-    object-fit: cover;
+  .owner {
+    display: flex;
+    flex-shrink: 0;
+    margin-right: -0.25rem;
+  }
+  .answer {
+    font-size: var(--text-title-3);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--track-title);
+    white-space: nowrap;
+    --rond: var(--rond-data);
   }
   .name,
-  .detail,
-  .state-text {
+  .detail {
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-box: trim-both cap alphabetic;
   }
   .name {
     flex: 0 1 auto;
@@ -563,23 +762,6 @@
     color: var(--text-muted);
     font-size: var(--text-caption);
   }
-  .state[data-tone='success'] {
-    color: var(--status-success);
-  }
-  .state[data-tone='warning'] {
-    color: var(--status-warning);
-  }
-  .state[data-tone='error'] {
-    color: var(--status-error);
-  }
-  .state[data-tone='info'],
-  .state[data-tone='progress'] {
-    color: var(--status-info);
-  }
-  .state-text {
-    color: var(--text-muted);
-  }
-
   .none {
     display: flex;
     flex-direction: column;

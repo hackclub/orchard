@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { NavItem, Sidebar, type SidebarSection, type StatusMeta } from '@orchardlabs/ui';
+  import {
+    MenuItem,
+    NavItem,
+    Sidebar,
+    type SidebarSection,
+    type StatusMeta
+  } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import {
     CircleAlert,
@@ -8,6 +14,8 @@
     Clock,
     Gauge,
     LayoutGrid,
+    LogOut,
+    Plus,
     Settings,
     Users
   } from 'lucide-svelte';
@@ -24,10 +32,10 @@
     { label: 'Settings', icon: Settings }
   ];
   const projects = [
-    { label: 'flavortown', status: live },
-    { label: 'mercury', status: down },
+    { label: 'flavortown', status: live, kind: 'project' as const },
+    { label: 'mercury', status: down, image: '/favicon.svg' },
     { label: 'background-image-processing-pipeline', status: live },
-    { label: 'terra', status: paused }
+    { label: 'terra', status: paused, kind: 'database' as const }
   ];
 
   const slug = (label: string) => `#${label.toLowerCase().replaceAll(' ', '-')}`;
@@ -86,7 +94,8 @@
     {
       name: 'sections',
       type: 'SidebarSection[]',
-      description: 'Groups of links. Set tiles to draw initials instead of icons.'
+      description:
+        'Groups of links. Set tiles to draw each one as an app icon, from its kind, image and name.'
     },
     {
       name: 'collapsed',
@@ -100,6 +109,7 @@
       description: 'Runs in place of flipping collapsed when the fold button is pressed.'
     },
     { name: 'onSearch', type: '() => void', description: 'Adds a search button.' },
+    { name: 'searchShortcut', type: 'string', description: 'Keys shown in the search button.' },
     {
       name: 'liquid',
       type: 'boolean',
@@ -139,9 +149,13 @@
 {/snippet}
 
 {#snippet orgMenu()}
-  {#each ['Switch organization', 'Organization settings'] as name (name)}
-    <NavItem label={name} />
-  {/each}
+  <MenuItem icon={Plus}>Switch organization</MenuItem>
+  <MenuItem icon={Settings}>Organization settings</MenuItem>
+{/snippet}
+
+{#snippet userMenu()}
+  <MenuItem icon={Settings}>Account settings</MenuItem>
+  <MenuItem icon={LogOut}>Sign out</MenuItem>
 {/snippet}
 
 <ComponentDoc
@@ -151,7 +165,7 @@
   {keys}
 >
   <StateGrid columns={1}>
-    <State label="Open, with sections, search and an organization menu. Searched {searches} times">
+    <State label="Open, with sections, search and menus. Searched {searches} times">
       <div
         class="flex h-[38rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
         data-testid="open"
@@ -163,7 +177,9 @@
           sections={sectionsFor('open', main)}
           bind:collapsed={mainCollapsed}
           onSearch={() => searches++}
+          searchShortcut="mod+k"
           {orgMenu}
+          {userMenu}
           label="Open example"
         />
         {@render frame('open', main)}

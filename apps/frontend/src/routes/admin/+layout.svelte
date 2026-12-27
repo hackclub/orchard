@@ -7,9 +7,7 @@
 		instanceChecklist,
 		instanceChecklistOutstanding
 	} from '$lib/stores';
-	import { Badge, SettingsShell } from '@orchardlabs/ui';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
-	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
+	import { Badge, Breadcrumbs, SettingsShell, ResourceHeader } from '@orchardlabs/ui';
 	import { graftHost } from '$lib/grafts/host.svelte';
 
 	let { children } = $props();

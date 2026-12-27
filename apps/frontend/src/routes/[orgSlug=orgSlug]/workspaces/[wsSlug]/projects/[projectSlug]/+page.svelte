@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Breadcrumbs } from '@orchardlabs/ui';
 	import { safeHttpUrl } from '$lib/utils/html';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -21,7 +22,6 @@
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NewResourceModal from '$lib/components/NewResourceModal.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 
 	interface Deployment {
 		id: string;

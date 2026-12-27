@@ -29,7 +29,6 @@
 	} from 'lucide-svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-	import Page from '$lib/components/ui/Page.svelte';
 	import {
 		Button,
 		SegmentedControl,
@@ -37,6 +36,7 @@
 		EmptyState,
 		Skeleton,
 		resourceStatus,
+		Page,
 		SearchField,
 		LiquidNewButton,
 		type NewMenuItem
@@ -55,7 +55,7 @@
 		type NewKind
 	} from '$lib/utils/new-routes';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
-	import type { FailingApp } from '$lib/components/patterns/sidebar';
+	import type { FailingApp } from '$lib/components/patterns/failing';
 	import { IMG_ICONS, knownIcon, favUrl } from '$lib/components/org-dashboard/helpers.svelte';
 	import type {
 		DeploymentSummary,

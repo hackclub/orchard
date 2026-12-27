@@ -8,16 +8,16 @@
 		StatusBadge,
 		List,
 		Sparkline,
-		SectionTitle
+		SectionTitle,
+		Monogram,
+		Sidebar,
+		ProductHeader,
+		ProjectBackdrop
 	} from '@orchardlabs/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import Monogram from '$lib/components/ui/Monogram.svelte';
-	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import ProjectHero from '$lib/components/patterns/ProjectHero.svelte';
-	import ProjectBackdrop from '$lib/components/patterns/ProjectBackdrop.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
 	import { PROJECTS, SIDEBAR, BUILD_FEED } from '../fixtures';
 	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
@@ -149,13 +149,13 @@
 	<div class="hero-demo">
 		<ProjectBackdrop name={terra.name} image={terra.background} />
 		<div class="hero-inner">
-			<ProjectHero name={terra.name} image={terra.image} meta="12 apps · 4 members">
+			<ProductHeader layout="hero" title={terra.name} icon={terra.image} meta="12 apps · 4 members">
 				{#snippet eyebrow()}Hack Club{/snippet}
 				{#snippet actions()}
 					<Button icon={Plus}>New</Button>
 					<Button variant="primary" iconRight={ExternalLink}>Visit</Button>
 				{/snippet}
-			</ProjectHero>
+			</ProductHeader>
 		</div>
 	</div>
 </div>

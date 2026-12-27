@@ -4,10 +4,9 @@
 	import 'blobatar/gaze.css';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
 	import { effectiveAnimation } from '$lib/stores';
-	import { uploadsEnabled } from '$lib/stores/instance-features';
-	import { Button, Dialog, Field, Input, AvatarEdit } from '@orchardlabs/ui';
+	import { Button, Dialog, Field, Input, AvatarEdit, ResourceHeader } from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
-	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
+	import { uploadsEnabled } from '$lib/stores/instance-features';
 
 	interface UserData {
 		id?: string;

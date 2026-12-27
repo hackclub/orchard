@@ -9,10 +9,12 @@
 		Widget,
 		CodeBlock,
 		CommandSnippet as Snippet,
-		SectionTitle
+		SectionTitle,
+		Swap,
+		ToneTile,
+		RelativeTime
 	} from '@orchardlabs/ui';
-	import { ActivityGroup, ActivityRow, Swap, ToneTile } from '$lib/components/ui';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
+	import { ActivityGroup, ActivityRow } from '$lib/components/ui';
 	import type { WebhookToken } from '$lib/types/deployment';
 	import { presence } from '$lib/utils/transitions';
 
