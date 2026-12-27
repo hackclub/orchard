@@ -115,7 +115,9 @@
       </Field>
     </State>
     <State label="Long text">
-      <Radio label="Restart policy, long text" options={long} value="a" />
+      <div class="min-w-0" data-allow-clip>
+        <Radio label="Restart policy, long text" options={long} value="a" />
+      </div>
     </State>
   </StateGrid>
 

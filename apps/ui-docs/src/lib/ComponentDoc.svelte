@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
-  import { Button, Kbd } from '@orchardlabs/ui';
+  import { Button, IconButton, Kbd } from '@orchardlabs/ui';
   import { ArrowLeft, ArrowRight, CircleCheck, CircleX } from 'lucide-svelte';
   import Example from './Example.svelte';
   import type { Example as ExampleData } from './examples';
+  import Frame from './Frame.svelte';
   import { placeOf } from './nav';
   import { inSheet } from './sheet';
 
@@ -42,7 +43,7 @@
 {#snippet verdict(kind: 'Do' | "Don't", text: string, demo: Snippet)}
   <div class="grid min-w-0 grid-cols-1 grid-rows-[1fr_auto] gap-3">
     <div
-      class="grid min-h-44 grid-cols-1 place-items-center rounded-card border border-edge bg-app p-5 sm:p-6"
+      class="grid min-h-44 grid-cols-1 place-items-center rounded-card border border-edge p-5 sm:p-6"
       inert
     >
       {@render demo()}
@@ -63,20 +64,38 @@
 {#if sheet}
   {@render children()}
 {:else}
-  <h1 class="text-display text-fg">{title}</h1>
+  <div class="flex items-center gap-2">
+    <h1 class="mr-auto text-display text-fg">{title}</h1>
+    {#if place.previous}
+      <IconButton
+        icon={ArrowLeft}
+        variant="secondary"
+        label="Previous, {place.previous.title}"
+        href={place.previous.href}
+      />
+    {/if}
+    {#if place.next}
+      <IconButton
+        icon={ArrowRight}
+        variant="secondary"
+        label="Next, {place.next.title}"
+        href={place.next.href}
+      />
+    {/if}
+  </div>
 
   <div class="mt-8 grid gap-12">
     {#each examples as example (example.title)}
       <Example {...example} />
     {/each}
 
-    <section aria-labelledby="states-heading" class="grid min-w-0 gap-6">
-      <h2 id="states-heading" class="-mb-2 text-title-3 text-fg">States</h2>
-      {@render children()}
+    <section aria-labelledby="states-heading" class="grid min-w-0 gap-4">
+      <h2 id="states-heading" class="text-title-2 text-fg">States</h2>
+      <Frame>{@render children()}</Frame>
     </section>
 
     <section aria-labelledby="props-heading" class="grid min-w-0 gap-3">
-      <h2 id="props-heading" class="text-title-3 text-fg">Props</h2>
+      <h2 id="props-heading" class="text-title-2 text-fg">Props</h2>
       <dl class="border-t border-edge lg:hidden">
         {#each props as prop (prop.name)}
           <div class="border-b border-edge py-3">
@@ -116,7 +135,7 @@
 
     {#if keys?.length}
       <section aria-labelledby="keys-heading" class="grid min-w-0 gap-3">
-        <h2 id="keys-heading" class="text-title-3 text-fg">Keyboard</h2>
+        <h2 id="keys-heading" class="text-title-2 text-fg">Keyboard</h2>
         <table class="w-full border-collapse text-left text-body">
           <thead class="sr-only">
             <tr><th>Key</th><th>Action</th></tr>
@@ -138,7 +157,7 @@
     {/if}
 
     <section aria-labelledby="guide-heading" class="grid min-w-0 gap-5">
-      <h2 id="guide-heading" class="text-title-3 text-fg">Guidelines</h2>
+      <h2 id="guide-heading" class="text-title-2 text-fg">Guidelines</h2>
       <div class="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
         {@render verdict('Do', guide[0], good)}
         {@render verdict("Don't", guide[1], bad)}

@@ -88,7 +88,7 @@ test.describe('docs shell', () => {
     expect(await page.evaluate(() => !!document.activeElement?.closest('main'))).toBe(false);
     await page.setViewportSize({ width: 1024, height: 800 });
     await expect(page.locator('dialog[open]')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Copy code' }).first().click();
+    await page.getByRole('button', { name: /^View code/ }).first().click();
   });
 
   test('prop descriptions are on screen', everyMode, async ({ warmPage: page }) => {

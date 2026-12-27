@@ -1,22 +1,16 @@
 <script lang="ts">
-  import { getContext, type Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
   import { ToastViewport } from '@orchardlabs/ui';
   import Shell from './Shell.svelte';
 
   let { page, children }: { page: string; children: Snippet } = $props();
-
-  const embedded = getContext<boolean | undefined>('embedded');
 </script>
 
 <svelte:head>
-  {#if !embedded}<title>{page} · Orchard UI</title>{/if}
+  <title>{page} · Orchard UI</title>
 </svelte:head>
 
-{#if embedded}
-  <Shell {page}>{@render children()}</Shell>
-{:else}
-  <div class="screen"><Shell {page}>{@render children()}</Shell></div>
-{/if}
+<div class="screen"><Shell {page}>{@render children()}</Shell></div>
 
 <ToastViewport />
 

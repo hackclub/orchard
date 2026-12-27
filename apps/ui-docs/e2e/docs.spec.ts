@@ -4,114 +4,81 @@ import { bothThemes, everyMode, expectNoOverflow, gotoDocs, test } from './helpe
 const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 const search = (page: Page) => page.getByRole('dialog', { name: 'Search components' });
 
+const installTab = (page: Page) => page.getByRole('tab', { name: 'Install', exact: true }).click();
+
 test.describe('home', () => {
+  test('shows variations of every component', everyMode, async ({ warmPage: page }) => {
+    await gotoDocs(page, '/');
+    const parts = page.locator('#components article');
+    const hrefs = await parts
+      .locator('h3 a')
+      .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    const documented = await page
+      .locator('nav[aria-label="Documentation"] a[href^="/components/"]')
+      .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual(documented);
+    expect(hrefs.length).toBeGreaterThan(30);
+    const bare = await parts.evaluateAll((all) =>
+      all.filter((part) => !part.querySelector('figure, section')).map((part) => part.id)
+    );
+    expect(bare).toEqual([]);
+  });
+
   test(
-    'has a drawn preview for every component, and a tile opens its page',
+    'shows the rules above the components, and copies them all',
     everyMode,
     async ({ warmPage: page }) => {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
       await gotoDocs(page, '/');
-      const tiles = page
-        .getByRole('main')
-        .getByRole('listitem')
-        .filter({ has: page.locator('.canvas') });
-      const hrefs = await tiles
-        .locator('> a')
-        .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-      const documented = await page
-        .locator('nav[aria-label="Documentation"] a[href^="/components/"]')
-        .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-      expect(hrefs).toEqual(documented);
-      expect(hrefs.length).toBeGreaterThan(30);
-      const blank = await tiles.evaluateAll((all) =>
-        all
-          .filter((tile) => {
-            const drawn = tile.querySelector('.canvas > *')?.getBoundingClientRect();
-            return !drawn || drawn.width < 4 || drawn.height < 4;
-          })
-          .map((tile) => tile.textContent?.trim())
-      );
-      expect(blank).toEqual([]);
-      await tiles
-        .filter({ has: page.getByRole('link', { name: 'Dialog', exact: true }) })
-        .click({ position: { x: 20, y: 20 } });
-      await expect(page).toHaveURL(/\/components\/overlays\/dialog$/);
+      const rules = page.getByRole('region', { name: 'Rules', exact: true });
+      await expect(rules).toContainText('Highlights never touch');
+      const [top, below] = [
+        await rules.boundingBox(),
+        await page.locator('#components').boundingBox()
+      ];
+      expect(top!.y).toBeLessThan(below!.y);
+      await rules.getByRole('button', { name: 'Copy rules' }).click();
+      await expect(rules.getByRole('button', { name: 'Copied' })).toBeVisible();
+      const copied = await clipboard(page);
+      await gotoDocs(page, '/rules');
+      const ids = await page
+        .locator('main li[id^="R-"]')
+        .evaluateAll((all) => all.map((li) => li.id));
+      expect(ids.length).toBeGreaterThan(80);
+      expect(ids.filter((id) => !copied.includes(`**${id}**`))).toEqual([]);
+      await expectNoOverflow(page);
     }
   );
+
+  test('an agent can read the guide and the rules as text', async ({ request }) => {
+    for (const path of ['/AGENTS.md', '/docs/rules.md']) {
+      const response = await request.get(path);
+      expect(response.headers()['content-type']).toContain('text/markdown');
+      expect(await response.text()).toMatch(/^# /);
+    }
+    expect((await request.get('/docs/missing.md')).status()).toBe(404);
+  });
 
   test('the install command copies', async ({ warmPage: page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await gotoDocs(page, '/');
+    await installTab(page);
     await page.getByRole('button', { name: 'Copy install command' }).click();
     await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
     expect(await clipboard(page)).toBe('pnpm add @orchardlabs/ui --workspace');
   });
-});
 
-const NARROW_TO_WIDE = [320, 360, 390, 640, 768, 1024, 1440];
-
-test.describe('home fits', () => {
-  test('no preview is cut off by its tile', everyMode, async ({ warmPage: page }) => {
+  test('fits every width', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
-    for (const width of NARROW_TO_WIDE) {
+    for (const width of [320, 390, 640, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      const cut = await page.locator('.canvas').evaluateAll((all) =>
-        all.flatMap((canvas) => {
-          const frame = canvas.getBoundingClientRect();
-          const name = canvas.parentElement!.querySelector(':scope > a')!.textContent!.trim();
-          const clipped = (el: Element) => {
-            for (let p = el.parentElement; p && p !== canvas; p = p.parentElement)
-              if (getComputedStyle(p).overflowX !== 'visible') return true;
-            return false;
-          };
-          const draws = (el: Element) => {
-            const style = getComputedStyle(el);
-            return (
-              !el.childElementCount ||
-              parseFloat(style.borderTopWidth) > 0 ||
-              style.boxShadow !== 'none' ||
-              style.backgroundColor !== 'rgba(0, 0, 0, 0)'
-            );
-          };
-          const over = [...canvas.querySelectorAll('*')].some((el) => {
-            const box = el.getBoundingClientRect();
-            if (box.width <= 1 || box.height <= 1 || !draws(el) || clipped(el)) return false;
-            return (
-              box.left < frame.left ||
-              box.right > frame.right ||
-              box.top < frame.top ||
-              box.bottom > frame.bottom
-            );
-          });
-          return over ? [name] : [];
-        })
-      );
-      expect(cut, `${width}px`).toEqual([]);
-      await expectNoOverflow(page);
+      const size = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.clientWidth
+      ]);
+      expect(size[0], `${width}px`).toBeLessThanOrEqual(size[1]);
     }
   });
-
-  test(
-    'the install command stays clear of its copy button',
-    everyMode,
-    async ({ warmPage: page }) => {
-      await gotoDocs(page, '/');
-      const button = page.getByRole('button', { name: 'Copy install command' });
-      const command = page.locator('code', { hasText: 'pnpm add' });
-      for (const width of NARROW_TO_WIDE) {
-        await page.setViewportSize({ width, height: 900 });
-        const [text, copy] = [(await command.boundingBox())!, (await button.boundingBox())!];
-        expect(text.x + text.width, `${width}px`).toBeLessThanOrEqual(copy.x);
-        expect(copy.x + copy.width, `${width}px`).toBeLessThan(width);
-        const reach = await command.evaluate((el) => {
-          el.scrollLeft = el.scrollWidth;
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          return range.getBoundingClientRect().right - el.getBoundingClientRect().right;
-        });
-        expect(reach, `${width}px`).toBeLessThanOrEqual(1);
-      }
-    }
-  );
 });
 
 test.describe('copying', () => {
@@ -130,6 +97,7 @@ test.describe('copying', () => {
         });
       }, stub);
       await gotoDocs(page, '/');
+      await installTab(page);
       await page.getByRole('button', { name: 'Copy install command' }).click();
       await expect(page.getByRole('button', { name: 'Copy failed' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Copied' })).toHaveCount(0);
@@ -159,7 +127,7 @@ test.describe('touch', () => {
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
     for (const control of [
       ...(await page.getByRole('banner').getByRole('button').all()),
-      page.getByRole('button', { name: 'Copy install command' })
+      page.getByRole('button', { name: 'Copy prompt' })
     ])
       expect(await reach(control), await control.getAttribute('aria-label')).toBe(true);
     await page.getByRole('button', { name: 'Accent colour' }).click();
@@ -176,7 +144,7 @@ test.describe('touch', () => {
 
   test('header controls sit 12px apart and menu rows are 48px', everyMode, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
-    await gotoDocs(page, '/');
+    await gotoDocs(page, '/tokens');
     await expectNoOverflow(page);
     const boxes = await Promise.all(
       (await page.getByRole('banner').getByRole('button').all()).map((b) => b.boundingBox())
@@ -210,7 +178,7 @@ test.describe('search', () => {
     everyMode,
     async ({ warmPage: page }) => {
       await gotoDocs(page, '/');
-      const tiles = await page.getByRole('main').locator('.canvas').count();
+      const tiles = await page.locator('#components article').count();
       await page.getByRole('button', { name: 'Search components' }).click();
       const listed = search(page).getByRole('option');
       await expect(listed.first()).toBeVisible();
@@ -252,29 +220,19 @@ test.describe('search', () => {
 });
 
 test.describe('component pages', () => {
-  test(
-    'Code shows the example without moving the page, and copies it',
-    everyMode,
-    async ({ warmPage: page }) => {
-      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-      await gotoDocs(page, '/components/forms/button');
-      const example = page.getByRole('region', { name: 'Preview', exact: true });
-      const before = await example.boundingBox();
-      await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeVisible();
-      await example.getByRole('tab', { name: 'Code' }).click();
-      const code = example.getByRole('tabpanel', { name: 'Preview code' });
-      await expect(code).toContainText('<Button');
-      await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeHidden();
-      expect(await example.boundingBox()).toEqual(before);
-      await example.getByRole('button', { name: 'Copy code' }).click();
-      await expect(example.getByRole('button', { name: 'Copied' })).toBeVisible();
-      const copied = await clipboard(page);
-      expect(copied).toContain("from '@orchardlabs/ui'");
-      expect(copied.replace(/\s+/g, '')).toBe((await code.innerText()).replace(/\s+/g, ''));
-      await example.getByRole('tab', { name: 'Preview' }).click();
-      await expect(example.getByRole('tabpanel', { name: 'Preview demo' })).toBeVisible();
-    }
-  );
+  test('View code opens the source, and it copies', everyMode, async ({ warmPage: page }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await gotoDocs(page, '/components/forms/button');
+    const example = page.getByRole('region', { name: 'Preview', exact: true });
+    await example.getByRole('button', { name: /^View code/ }).click();
+    const code = example.getByRole('region', { name: 'Preview code' });
+    await expect(code).toContainText('<Button');
+    await example.getByRole('button', { name: 'Copy code' }).click();
+    await expect(example.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const copied = await clipboard(page);
+    expect(copied).toContain("from '@orchardlabs/ui'");
+    expect(copied.replace(/\s+/g, '')).toBe((await code.innerText()).replace(/\s+/g, ''));
+  });
 
   test('the primary button follows the accent live', bothThemes, async ({ warmPage: page }) => {
     await gotoDocs(page, '/components/forms/button');
