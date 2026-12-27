@@ -124,7 +124,7 @@
     {/each}
     {#if focusRing === 'slide'}
       <span
-        class="ring"
+        class="focus-ring-slide"
         aria-hidden="true"
         {@attach stretchIndicator(() => buttons[focused ?? value])}
       ></span>
@@ -235,7 +235,7 @@
   }
   .seg--capsule,
   .seg--capsule .thumb,
-  .seg--capsule .ring,
+  .seg--capsule .focus-ring-slide,
   .seg--capsule .opt {
     border-radius: var(--radius-pill);
     corner-shape: round;
@@ -248,8 +248,7 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
-  .ring {
-    opacity: 0;
+  .focus-ring-slide {
     position: absolute;
     top: 0;
     left: 0;
@@ -261,7 +260,7 @@
   .seg--slide .opt:focus-visible {
     outline: var(--focus-ring-width) solid transparent;
   }
-  .seg--slide:has(.opt:focus-visible) .ring {
+  .seg--slide:has(.opt:focus-visible) .focus-ring-slide {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }

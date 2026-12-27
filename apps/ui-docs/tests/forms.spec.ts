@@ -116,8 +116,9 @@ test('SelectTrigger shown open is announced open', async ({ warmPage: page }) =>
 test('SegmentedControl ring lands on the focused option', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/segmented-control');
   const group = state(page, 'Default').getByRole('radiogroup');
-  const ring = group.locator('.ring');
+  const ring = group.locator('.focus-ring-slide');
   await expect(ring).toHaveCSS('outline-style', 'none');
+  await expect(ring).toHaveCSS('box-shadow', 'none');
   await group.getByRole('radio', { name: 'Week' }).focus();
   await page.keyboard.press('ArrowRight');
   const focused = group.locator(':focus');
