@@ -8,9 +8,11 @@
 		Input,
 		Radio,
 		Textarea,
-		CommandSnippet as Snippet
+		CommandSnippet as Snippet,
+		FieldGrid,
+		SecretInput
 	} from '@orchardlabs/ui';
-	import { FieldGrid, ModalIntro, SecretInput, Swap } from '$lib/components/ui';
+	import { ModalIntro, Swap } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores';
 	import { displayHost, protectionOf, type ProtectionMode } from './network';
 

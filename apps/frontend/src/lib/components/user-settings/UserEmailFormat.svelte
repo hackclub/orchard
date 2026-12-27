@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { apiFetch, toasts, user } from '$lib/stores';
-	import { Card, ToggleRow } from '@orchardlabs/ui';
-	import { SettingsList } from '$lib/components/ui';
+	import { Card, ToggleRow, SettingsList } from '@orchardlabs/ui';
 
 	let saving = $state(false);
 	let plainText = $state(false);

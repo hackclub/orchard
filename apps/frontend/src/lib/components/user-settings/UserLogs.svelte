@@ -1,6 +1,12 @@
 <script lang="ts">
-	import { Button, Card, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
-	import { SettingRow, SettingsList } from '$lib/components/ui';
+	import {
+		Button,
+		Card,
+		SegmentedControl,
+		ToggleRow,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
 	import { ansiToHtml } from '$lib/utils/format';
 	import {
 		logDisplay,

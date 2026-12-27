@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { apiFetch, toasts, user } from '$lib/stores';
-	import { Alert, Card, ToggleRow } from '@orchardlabs/ui';
-	import { SettingsList } from '$lib/components/ui';
+	import { Alert, Card, ToggleRow, SettingsList } from '@orchardlabs/ui';
 
 	let { passkeyCount }: { passkeyCount: number } = $props();
 

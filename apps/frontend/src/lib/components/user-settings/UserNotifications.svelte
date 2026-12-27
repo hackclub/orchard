@@ -14,9 +14,11 @@
 		Skeleton,
 		Switch,
 		List,
-		ListRow
+		ListRow,
+		SettingRow,
+		SettingsList
 	} from '@orchardlabs/ui';
-	import { ModalIntro, SettingRow, SettingsList, ToneTile } from '$lib/components/ui';
+	import { ModalIntro, ToneTile } from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { emailEnabled, toasts } from '$lib/stores';
 	import {

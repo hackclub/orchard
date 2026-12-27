@@ -13,7 +13,11 @@ export const screens: NavItem[] = [
 const GROUP_ORDER = ['forms', 'overlays', 'content', 'navigation'];
 
 export function sentenceCase(slug: string): string {
-  const words = slug.split('-').filter(Boolean).join(' ');
+  const words = slug
+    .replace(/\bdns\b/, 'DNS')
+    .split('-')
+    .filter(Boolean)
+    .join(' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

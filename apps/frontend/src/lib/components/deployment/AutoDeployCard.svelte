@@ -12,13 +12,14 @@
 		ToggleRow,
 		statusMeta,
 		statusMeta as dotMeta,
-		Disclosure
+		Disclosure,
+		FormActions,
+		SettingsList,
+		SettingRow
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { fetchWebhookSecret } from '$lib/components/user-settings/git-connections';
-	import { FormActions, ActionRow } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import { ActionRow } from '$lib/components/ui';
 	import type { AutoDeployStatus, GitHubDeploymentRecord } from '$lib/types/deployment';
 
 	let {

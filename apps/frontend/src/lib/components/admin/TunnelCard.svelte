@@ -8,9 +8,12 @@
 		StatusBadge,
 		statusMeta,
 		List,
-		ListRow
+		ListRow,
+		FieldGrid,
+		FormActions,
+		SecretInput
 	} from '@orchardlabs/ui';
-	import { FieldGrid, FormActions, SecretInput, Stack } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 
 	export interface TunnelRoute {
 		role: string;

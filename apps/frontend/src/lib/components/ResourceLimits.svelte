@@ -1,7 +1,6 @@
 <script lang="ts">
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
-	import { FormActions } from '$lib/components/ui';
-	import { Button, Card } from '@orchardlabs/ui';
+	import { Button, Card, FormActions } from '@orchardlabs/ui';
 	import { presence } from '$lib/utils/transitions';
 	import { instanceFeatures, isSuperAdmin } from '$lib/stores';
 	import { formatCpu as fmtCpuPreset, formatMemory as fmtMemoryPreset } from '$lib/presets';

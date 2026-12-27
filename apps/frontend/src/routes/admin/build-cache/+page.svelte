@@ -11,9 +11,12 @@
 		Skeleton,
 		Switch,
 		ToggleRow,
-		TopList
+		TopList,
+		FormActions,
+		SettingRow,
+		SettingsList
 	} from '@orchardlabs/ui';
-	import { FormActions, SettingRow, SettingsList, Stack, Swap } from '$lib/components/ui';
+	import { Stack, Swap } from '$lib/components/ui';
 	import { formatMemory } from '$lib/utils/format';
 
 	interface Settings {

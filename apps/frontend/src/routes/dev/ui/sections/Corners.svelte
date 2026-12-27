@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Card, SegmentedControl, Switch } from '@orchardlabs/ui';
-	import Slider from '$lib/components/ui/Slider.svelte';
+	import { Card, SegmentedControl, Switch, Slider } from '@orchardlabs/ui';
 	import Verdict from './Verdict.svelte';
 
 	const FLOOR = 4;

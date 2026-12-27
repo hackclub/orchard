@@ -1,9 +1,16 @@
 <script lang="ts">
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { AlertTriangle, Download, FileQuestion, PenLine, RefreshCw, X } from 'lucide-svelte';
-	import { Alert, Button, Dialog, EmptyState, Skeleton, CodeBlock } from '@orchardlabs/ui';
-	import CodeEditor from '$lib/components/ui/CodeEditor.svelte';
-	import FormActions from '$lib/components/ui/FormActions.svelte';
+	import {
+		Alert,
+		Button,
+		Dialog,
+		EmptyState,
+		Skeleton,
+		CodeBlock,
+		CodeEditor,
+		FormActions
+	} from '@orchardlabs/ui';
 	import ModalIntro from '$lib/components/ui/ModalIntro.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { toasts } from '$lib/stores/toast';

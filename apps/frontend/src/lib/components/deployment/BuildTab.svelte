@@ -1,8 +1,15 @@
 <script lang="ts">
-	import { Badge, Button, Card, Input, SegmentedControl } from '@orchardlabs/ui';
-	import { FormActions, Swap } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import {
+		Badge,
+		Button,
+		Card,
+		Input,
+		SegmentedControl,
+		FormActions,
+		SettingsList,
+		SettingRow
+	} from '@orchardlabs/ui';
+	import { Swap } from '$lib/components/ui';
 	import { frameworkLabel } from './deployment-helpers';
 	import FrameworkIcon from './FrameworkIcon.svelte';
 	import type { Deployment } from '$lib/types/deployment';

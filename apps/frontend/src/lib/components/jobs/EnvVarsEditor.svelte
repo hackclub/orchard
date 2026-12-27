@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { rawToEnvVars } from '@orchardlabs/ui';
 	import { Plus, Trash2 } from 'lucide-svelte';
-	import { rawToEnvVars } from '$lib/utils/format';
 
 	let {
 		envVars = $bindable([] as Array<{ key: string; value: string | null; secret?: boolean }>)

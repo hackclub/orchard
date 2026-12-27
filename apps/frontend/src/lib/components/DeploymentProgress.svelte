@@ -1,9 +1,14 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { StepRail } from '$lib/components/ui';
-	import { Alert, StatusDot, statusMeta, type DotStep } from '@orchardlabs/ui';
+	import {
+		Alert,
+		StatusDot,
+		statusMeta,
+		type DotStep,
+		StepRail,
+		type RailStep
+	} from '@orchardlabs/ui';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
-	import type { RailStep } from '$lib/components/ui/steprail';
 	import { ansiBuildLines } from '$lib/utils/log-sources.svelte';
 	import { createBuildkitParser } from '$lib/utils/buildkitParser';
 	import { diagnoseBuild, type BuildPhaseId } from '$lib/utils/build-failure';

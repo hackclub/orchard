@@ -8,8 +8,7 @@
 		Trash2,
 		X
 	} from 'lucide-svelte';
-	import { Button, StatusDot, type StatusMeta, statusMeta, Widget } from '@orchardlabs/ui';
-	import { Stepper } from '$lib/components/ui';
+	import { Button, StatusDot, type StatusMeta, statusMeta, Widget, Stepper } from '@orchardlabs/ui';
 	import { toasts } from '$lib/stores';
 	import { formatCpu, formatMemory, humanizeWarning } from '$lib/utils/format';
 	import type { Pod } from '$lib/types/deployment';

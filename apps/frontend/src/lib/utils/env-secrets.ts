@@ -1,15 +1,8 @@
+import { looksSecretKey } from '@orchardlabs/ui/components/settings/env';
+
+export { looksSecretKey };
+
 export const SEALED_PLACEHOLDER = '<sealed>';
-
-const SECRET_KEY_RE =
-	/(SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE_KEY|API_KEY|_KEY$|DATABASE_URL|DSN|CREDENTIALS?)/i;
-const PUBLIC_BUNDLE_PREFIX_RE =
-	/^(NEXT_PUBLIC_|VITE_|PUBLIC_|REACT_APP_|EXPO_PUBLIC_|NUXT_PUBLIC_|GATSBY_)/i;
-
-export function looksSecretKey(key: string): boolean {
-	const trimmed = key.trim();
-	if (!trimmed || PUBLIC_BUNDLE_PREFIX_RE.test(trimmed)) return false;
-	return SECRET_KEY_RE.test(trimmed);
-}
 
 export interface EditableEnvVar {
 	key: string;

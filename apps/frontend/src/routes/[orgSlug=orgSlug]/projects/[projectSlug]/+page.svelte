@@ -615,43 +615,64 @@
 		if (!project) return null;
 		const fd = new FormData();
 		fd.append('file', file);
-		const res = await apiFetch(`/apiv1/projects/${project.id}/icon`, { method: 'POST', body: fd });
-		if (!res.ok) {
-			const d = await res.json().catch(() => ({}));
+		try {
+			const res = await apiFetch(`/apiv1/projects/${project.id}/icon`, {
+				method: 'POST',
+				body: fd
+			});
+			if (!res.ok) {
+				const d = await res.json().catch(() => ({}));
+				toasts.add({
+					title: 'Upload failed',
+					description: d.message || 'Upload failed',
+					color: 'error'
+				});
+				return null;
+			}
+			const updated = await res.json();
+			project = { ...project, icon: updated.icon };
+			toasts.add({ title: 'Icon uploaded', color: 'success' });
+			return updated.icon;
+		} catch (error) {
 			toasts.add({
 				title: 'Upload failed',
-				description: d.message || 'Upload failed',
+				description: error instanceof Error ? error.message : 'Upload failed',
 				color: 'error'
 			});
 			return null;
 		}
-		const updated = await res.json();
-		project = { ...project, icon: updated.icon };
-		toasts.add({ title: 'Icon uploaded', color: 'success' });
-		return updated.icon;
 	}
 
 	async function handleBgUpload(file: File): Promise<string | null> {
 		if (!project) return null;
 		const fd = new FormData();
 		fd.append('file', file);
-		const res = await apiFetch(`/apiv1/projects/${project.id}/background-image`, {
-			method: 'POST',
-			body: fd
-		});
-		if (!res.ok) {
-			const d = await res.json().catch(() => ({}));
+		try {
+			const res = await apiFetch(`/apiv1/projects/${project.id}/background-image`, {
+				method: 'POST',
+				body: fd
+			});
+			if (!res.ok) {
+				const d = await res.json().catch(() => ({}));
+				toasts.add({
+					title: 'Upload failed',
+					description: d.message || 'Upload failed',
+					color: 'error'
+				});
+				return null;
+			}
+			const updated = await res.json();
+			project = { ...project, backgroundImage: updated.backgroundImage };
+			toasts.add({ title: 'Background uploaded', color: 'success' });
+			return updated.backgroundImage;
+		} catch (error) {
 			toasts.add({
 				title: 'Upload failed',
-				description: d.message || 'Upload failed',
+				description: error instanceof Error ? error.message : 'Upload failed',
 				color: 'error'
 			});
 			return null;
 		}
-		const updated = await res.json();
-		project = { ...project, backgroundImage: updated.backgroundImage };
-		toasts.add({ title: 'Background uploaded', color: 'success' });
-		return updated.backgroundImage;
 	}
 
 	let sseStatusValue = $state<'connecting' | 'connected' | 'disconnected'>('connecting');

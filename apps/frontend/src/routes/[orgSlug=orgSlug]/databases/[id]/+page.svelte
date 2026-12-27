@@ -21,7 +21,10 @@
 		EmptyState,
 		Skeleton,
 		Switch,
-		Tabs
+		Tabs,
+		SecretString,
+		SettingsRail,
+		SettingsList
 	} from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
@@ -35,8 +38,7 @@
 		Settings as SettingsIcon,
 		ShieldCheck
 	} from 'lucide-svelte';
-	import { ActionRow, SecretString, SettingsRail } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
+	import { ActionRow } from '$lib/components/ui';
 	import DatabaseProvisioning from '$lib/components/DatabaseProvisioning.svelte';
 	import ResourceLimits from '$lib/components/ResourceLimits.svelte';
 	import DatabaseConnect from '$lib/components/database/DatabaseConnect.svelte';

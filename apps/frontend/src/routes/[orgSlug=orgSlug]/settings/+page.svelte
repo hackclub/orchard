@@ -8,8 +8,8 @@
 	import { env } from '$env/dynamic/public';
 	import AuditLogList from '$lib/components/AuditLogList.svelte';
 	import RegistryCredentials from '$lib/components/project/RegistryCredentials.svelte';
-	import { Alert, Card, Skeleton } from '@orchardlabs/ui';
-	import SettingsShell from '$lib/components/patterns/SettingsShell.svelte';
+	import { Alert, Card, Skeleton, SettingsShell } from '@orchardlabs/ui';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import LeaveOrganizationButton from '$lib/components/org-settings/LeaveOrganizationButton.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
@@ -1063,12 +1063,12 @@
 		<Skeleton height="20rem" rounded="var(--radius-widget)" />
 	</div>
 {:else if organization}
-	<SettingsShell
-		crumbs={[{ label: 'Home', href: `/${organizationSlug}` }, { label: 'Settings' }]}
-		groups={SETTINGS_RAIL}
-		activeId={activeTab}
-		label="Organization settings sections"
-	>
+	<SettingsShell groups={SETTINGS_RAIL} activeId={activeTab} label="Organization settings sections">
+		{#snippet trail()}
+			<Breadcrumbs
+				crumbs={[{ label: 'Home', href: `/${organizationSlug}` }, { label: 'Settings' }]}
+			/>
+		{/snippet}
 		{#snippet header()}
 			<OrgHero
 				{organization}

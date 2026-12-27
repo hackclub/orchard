@@ -9,27 +9,18 @@ export { default as AsciiVine } from './AsciiVine.svelte';
 export { default as Divider } from './Divider.svelte';
 export { default as Swap } from './Swap.svelte';
 export { default as Page } from './Page.svelte';
-export { default as EnvVarEditor } from './EnvVarEditor.svelte';
-export type { EnvVarEditorRow, EnvVarIssue } from './env-var-editor';
 export { default as Stack } from './Stack.svelte';
-export { default as SecretString } from './SecretString.svelte';
 export { default as GitHostMark } from './GitHostMark.svelte';
 export { gitHostOf } from './git-host';
 export { default as EdgeProviderMark } from './EdgeProviderMark.svelte';
 export { default as DisclosureGroup } from './DisclosureGroup.svelte';
 export { default as RowList } from './RowList.svelte';
-export { default as SettingsList } from './SettingsList.svelte';
-export { default as SettingRow } from './SettingRow.svelte';
-export { default as DnsRecord } from './DnsRecord.svelte';
 export { default as TimeChart } from './TimeChart.svelte';
 export { default as SeriesTable } from './SeriesTable.svelte';
 export { ChartAxis, provideChartAxis, chartAxis } from './chart-axis.svelte';
-export { default as CheckList } from './CheckList.svelte';
 export { default as SessionTabs } from './SessionTabs.svelte';
-export { default as AvatarEdit } from './AvatarEdit.svelte';
 export { default as ItemLabel } from './ItemLabel.svelte';
 export type { SessionTab } from './session-tabs';
-export type { CheckItem } from './checklist';
 export { default as SeverityBar } from './SeverityBar.svelte';
 export {
 	severityMeta,
@@ -49,7 +40,6 @@ export type {
 	ChartBand
 } from './time-chart';
 export { default as RelativeTime } from './RelativeTime.svelte';
-export { default as CodeEditor } from './CodeEditor.svelte';
 export { default as WaveText } from './WaveText.svelte';
 export * from './forms';
 export * from './overlays';

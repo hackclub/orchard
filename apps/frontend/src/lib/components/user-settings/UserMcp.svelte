@@ -7,9 +7,11 @@
 		SegmentedControl,
 		ToggleRow,
 		CodeBlock,
-		CommandSnippet
+		CommandSnippet,
+		SettingRow,
+		SettingsList
 	} from '@orchardlabs/ui';
-	import { SettingRow, SettingsList, Swap } from '$lib/components/ui';
+	import { Swap } from '$lib/components/ui';
 
 	const MCP_URL = env.PUBLIC_MCP_URL || '';
 

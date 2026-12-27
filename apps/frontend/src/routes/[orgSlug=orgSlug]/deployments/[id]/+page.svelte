@@ -32,9 +32,10 @@
 		Skeleton,
 		Tabs as PageTabs,
 		resourceStatus,
-		statusMeta
+		statusMeta,
+		ImageField
 	} from '@orchardlabs/ui';
-	import { ImageField } from '$lib/components/ui';
+	import { uploadsUnavailable } from '$lib/stores/instance-features';
 	import {
 		apiFetch,
 		toasts,
@@ -3118,6 +3119,7 @@
 						bind:value={appPictureValue}
 						bind:busy={uploadingAppPicture}
 						upload={uploadAppPicture}
+						unavailable={$uploadsUnavailable}
 						accept="image/jpeg,image/png,image/gif,image/webp"
 						removable={false}
 					/>

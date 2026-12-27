@@ -1,10 +1,9 @@
 <script lang="ts">
 	import LogViewer from '$lib/components/ui/LogViewer.svelte';
-	import { SegmentedControl } from '@orchardlabs/ui';
+	import { SegmentedControl, type RailStep } from '@orchardlabs/ui';
 	import { buildSummary, type ParsedBuildLogs } from '$lib/utils/buildkitParser';
 	import type { BuildFailure } from '$lib/utils/build-failure';
 	import type { LogLine } from '$lib/utils/log-lines';
-	import type { RailStep } from '$lib/components/ui/steprail';
 	import BuildTerminal from './BuildTerminal.svelte';
 
 	let {

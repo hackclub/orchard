@@ -4,8 +4,9 @@
 	import 'blobatar/gaze.css';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
 	import { effectiveAnimation } from '$lib/stores';
-	import { Button, Dialog, Field, Input } from '@orchardlabs/ui';
-	import { Avatar, AvatarEdit } from '$lib/components/ui';
+	import { uploadsEnabled } from '$lib/stores/instance-features';
+	import { Button, Dialog, Field, Input, AvatarEdit } from '@orchardlabs/ui';
+	import { Avatar } from '$lib/components/ui';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 
 	interface UserData {
@@ -122,6 +123,7 @@
 	{#snippet leading()}
 		<AvatarEdit
 			label="Change profile photo"
+			editable={$uploadsEnabled}
 			busy={uploadingAvatar || deletingAvatar}
 			removable={!!user?.imageUrl}
 			onchange={onUploadAvatar}

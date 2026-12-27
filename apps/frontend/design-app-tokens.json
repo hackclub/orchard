@@ -20,7 +20,7 @@
 	"--progress-h": "Height of the build progress view, set by BuildProgressModal",
 	"--rail-dot-col": "Width of the step rail's dot column, set by DeploymentProgress",
 	"--rail-gap": "Gap beside the step rail's dots, set by DeploymentProgress",
-	"--rh-lead-r": "Corner of the icon in a resource header, set by ResourceHeader for AvatarEdit",
+	"--rh-lead-r": "Corner of the icon in a resource header, set by ResourceHeader and passed to AvatarEdit",
 	"--ring-stroke": "Stroke width of a progress ring, set by DeploymentProgress for StatusDot",
 	"--rond": "Roundness of the Allo typeface, set by app.css for each text role",
 	"--section-control-shift": "Offset that lines a header control up with its card, set by the library Card",

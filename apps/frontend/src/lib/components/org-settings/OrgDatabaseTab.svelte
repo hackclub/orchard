@@ -1,6 +1,14 @@
 <script lang="ts">
-	import { Button, Card, Input, Switch } from '@orchardlabs/ui';
-	import { ActionRow, FormActions, SettingRow, SettingsList } from '$lib/components/ui';
+	import {
+		Button,
+		Card,
+		Input,
+		Switch,
+		FormActions,
+		SettingRow,
+		SettingsList
+	} from '@orchardlabs/ui';
+	import { ActionRow } from '$lib/components/ui';
 
 	let {
 		canEditOrg,

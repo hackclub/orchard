@@ -10,7 +10,10 @@
 		StatusBadge,
 		resourceStatus,
 		List,
-		ListRow
+		ListRow,
+		AvatarEdit,
+		SettingRow,
+		SettingsList
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -30,15 +33,7 @@
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import ResourceTile from '$lib/components/patterns/ResourceTile.svelte';
-	import {
-		ActionRow,
-		AvatarEdit,
-		Breadcrumbs,
-		IconTile,
-		RelativeTime,
-		SettingRow,
-		SettingsList
-	} from '$lib/components/ui';
+	import { ActionRow, Breadcrumbs, IconTile, RelativeTime } from '$lib/components/ui';
 	import { IMG_ICONS, favUrl, knownIcon } from '$lib/components/org-dashboard/helpers.svelte';
 
 	interface ParameterDef {

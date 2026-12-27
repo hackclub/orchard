@@ -11,11 +11,12 @@
 		resourceStatus,
 		type TableColumn,
 		SeverityMeter,
-		SectionTitle
+		SectionTitle,
+		SettingsList
 	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import { ActionRow, SettingsList } from '$lib/components/ui';
+	import { ActionRow } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { monthYear, severityOf, upgradeMajors } from '$lib/components/database/versions';
 	import type {

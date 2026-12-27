@@ -28,16 +28,16 @@
 		Tabs,
 		Widget,
 		TopList,
-		SearchField
+		SearchField,
+		CheckList,
+		SettingsList
 	} from '@orchardlabs/ui';
 	import {
 		ActionRow,
 		Avatar,
 		Breadcrumbs,
-		CheckList,
 		ItemLabel,
 		ModalIntro,
-		SettingsList,
 		LoadingBar
 	} from '$lib/components/ui';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';

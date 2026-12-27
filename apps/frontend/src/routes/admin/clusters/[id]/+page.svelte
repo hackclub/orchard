@@ -29,16 +29,12 @@
 		StatusBadge,
 		CommandSnippet as Snippet,
 		Disclosure,
-		TagInput
-	} from '@orchardlabs/ui';
-	import {
 		FormActions,
-		RelativeTime,
 		SettingRow,
 		SettingsList,
-		Stack,
-		Swap
-	} from '$lib/components/ui';
+		TagInput
+	} from '@orchardlabs/ui';
+	import { RelativeTime, Stack, Swap } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
