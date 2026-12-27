@@ -32,7 +32,7 @@ Cite a rule by its ID, for example `R-PICK-1`. Every rule links its source. In t
 ## Status and messages
 
 - **R-PICK-17** Use `StatusBadge` for what the system changes by itself and `Badge` for what stays until someone edits it. Example: "Running" is a status, "Owner" is a badge. ([Cloudscape](https://cloudscape.design/components/badge/))
-- **R-PICK-18** In rows, use `StatusBadge` with `variant="plain"`, so a failure isn't lost among tinted pills. Use `StatusDot` with a `label` only where the word can't fit, like a collapsed `Sidebar`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md), [Cloudscape](https://cloudscape.design/components/status-indicator/))
+- **R-PICK-18** In rows, give a `StatusBadge` `variant="plain"`, so a failure isn't lost among tinted pills. Use `StatusDot` with a `label` only where the word can't fit, like a collapsed `Sidebar`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md), [Cloudscape](https://cloudscape.design/components/status-indicator/))
 - **R-PICK-19** Use `Alert` for what is still true and a toast for what is over. Example: "Backups are failing" is an alert, "Backup restored" is a toast. ([Geist](https://vercel.com/geist/note), [Geist](https://vercel.com/geist/toast))
 - **R-PICK-20** Skip the success toast when the result is already in view. Example: a flipped `ToggleRow` or a new row in the list needs none; "Changes saved" does. ([Primer](https://primer.style/product/ui-patterns/notification-messaging/))
 - **R-PICK-21** If someone has to fix it, a toast isn't enough: add an `Alert` or a failed status that stays, with the next step. Example: the toast says "Build failed" and the row keeps "Failed" and a link to the log. ([Geist](https://vercel.com/geist/toast))
@@ -68,9 +68,9 @@ Cite a rule by its ID, for example `R-PICK-1`. Every rule links its source. In t
 
 ## Page anatomy
 
-- **R-COMPOSE-1** Stack a page in this order: `PageHeader`, `Tabs`, alerts with errors first, filter bar, content. Leave out what you don't need, but never reorder. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md), [Cloudscape](https://cloudscape.design/components/alert/))
-- **R-COMPOSE-2** `PageHeader` holds at most 3 actions, left to right: a `Menu` for the rest, one secondary button, then the primary one at the right edge. ([Cloudscape](https://cloudscape.design/components/header/), [Cloudscape](https://cloudscape.design/patterns/general/actions/global-actions/))
-- **R-COMPOSE-3** On a detail page the title is the thing's own name, `back` names the list it came from, its state goes in `status` and its other facts in `meta`. Example: "menu-planner" with "Apps" as `back`, not "App details". ([Cloudscape](https://cloudscape.design/patterns/resource-management/details/))
+- **R-COMPOSE-1** Every route is one `Page` in the `AppFrame`. Stack it in this order: its title and `actions`, `Tabs`, alerts with errors first, filter bar, content. Leave out what you don't need, but never reorder. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md), [Cloudscape](https://cloudscape.design/components/alert/))
+- **R-COMPOSE-2** `Page` holds at most 3 actions, left to right: a `Menu` for the rest, one secondary button or the `Dropdown` that sets the period for the whole page, then the primary one at the right edge. ([Cloudscape](https://cloudscape.design/components/header/), [Cloudscape](https://cloudscape.design/patterns/general/actions/global-actions/))
+- **R-COMPOSE-3** On a detail page the title is the thing's own name, `Breadcrumbs` in `eyebrow` lead back to the list it came from, and its state and other facts go in `meta`. Example: "menu-planner" under "Apps", not "App details". ([Cloudscape](https://cloudscape.design/patterns/resource-management/details/))
 - **R-COMPOSE-4** Pick the page width by content: `--page-narrow` for forms and settings, `--page-default` for lists and details, `--page-wide` only when there's a side column. ([Orchard guide](../AGENTS.md), [Cloudscape](https://cloudscape.design/patterns/resource-management/create/single-page-create/))
 - **R-COMPOSE-5** Space grows with each level: 8px between controls, 12px from a title to its content, 20px between fields, 24px between sections. If two levels look the same, raise the outer one. ([Orchard guide](../AGENTS.md), [Cloudscape](https://cloudscape.design/foundation/visual-foundation/spacing/))
 - **R-COMPOSE-6** A screen carries at most 3 loud things: its title, its primary button and whatever is wrong. When a fourth appears, make it `ghost`, `plain` or muted. ([Apple](https://developer.apple.com/design/human-interface-guidelines/buttons), [Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
@@ -103,7 +103,7 @@ Cite a rule by its ID, for example `R-PICK-1`. Every rule links its source. In t
 
 ## Lists and filters
 
-- **R-COMPOSE-21** Order columns: name, status, other facts, then numbers with `numeric`, then `actions`. Order by what people look for, not by how it's stored. ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout))
+- **R-COMPOSE-21** Order columns: name, status, other facts, then numbers with `numeric`, then `actions`. Order by what people look for, so a day's schedule starts with the time. ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout))
 - **R-COMPOSE-22** A click on a row opens it, so don't add a "View" button. Everything else goes in that row's `actions`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md), [Carbon](https://carbondesignsystem.com/components/data-table/usage/))
 - **R-COMPOSE-23** Add a filter bar from 10 items, in one row: search `Input`, one `SegmentedControl`, at most 2 `Dropdown`s, and a "Filters" `Popover` for the rest. Filters apply as they change, and a `ghost` "Clear" shows at the end only while something is filtered. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md), [Carbon](https://carbondesignsystem.com/patterns/filtering/))
 
@@ -115,10 +115,10 @@ Cite a rule by its ID, for example `R-PICK-1`. Every rule links its source. In t
 ## Empty, loading and broken
 
 - **R-COMPOSE-26** Only the part that failed shows an error: an `Alert` with "Try again" in its place. Never use an `EmptyState` for a failed load, because people would think their things are gone. ([Primer](https://primer.style/product/ui-patterns/degraded-experiences/), [Cloudscape](https://cloudscape.design/patterns/general/empty-states/))
-- **R-COMPOSE-27** With nothing created yet, the primary button moves from the `PageHeader` into the `EmptyState`. With filters on, the only button there is a `secondary` one that clears them. ([Cloudscape](https://cloudscape.design/patterns/general/empty-states/), [Geist](https://vercel.com/geist/empty-state))
+- **R-COMPOSE-27** With nothing created yet, the primary button moves from the `Page` into the `EmptyState`. With filters on, the only button there is a `secondary` one that clears them. ([Cloudscape](https://cloudscape.design/patterns/general/empty-states/), [Geist](https://vercel.com/geist/empty-state))
 
 ## Phones
 
-- **R-COMPOSE-28** Below 768px, `Sidebar` becomes a `Sheet` from the left, and a `Popover` with a field in it becomes a `Sheet` with `side="bottom"`. ([Orchard guide](../AGENTS.md), [Apple](https://developer.apple.com/design/human-interface-guidelines/popovers))
-- **R-COMPOSE-29** Below 768px a side column goes under the main one, and a `Table` keeps 2 or 3 columns. What's hidden stays one tap away in the row's `Sheet` or page. ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout))
+- **R-COMPOSE-28** Below 900px, `Sidebar` becomes a `Sheet` from the left. Below 768px a `Popover` with a field in it becomes a `Sheet` with `side="bottom"`, and the `Dropdown`s of a filter bar move into one behind a "Filters" button. ([Orchard guide](../AGENTS.md), [Apple](https://developer.apple.com/design/human-interface-guidelines/popovers))
+- **R-COMPOSE-29** Below 768px a side column goes under the main one, and a `Table` keeps 2 or 3 columns: give the others `from`. What's hidden stays one tap away in the row's `Sheet` or page. ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout))
 - **R-COMPOSE-30** If a `SegmentedControl` doesn't fit on one line, use a `Dropdown` there. Never wrap or scroll it. ([Primer](https://primer.style/product/components/segmented-control/guidelines/))

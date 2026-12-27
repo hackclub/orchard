@@ -8,6 +8,8 @@
     type SidebarSection,
     Button
   } from '@orchardlabs/ui';
+  import { browser } from '$app/environment';
+  import { page } from '$app/state';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { Clock, LayoutGrid, Settings } from 'lucide-svelte';
   import { cover } from '../../lists/art';
@@ -27,6 +29,12 @@
       description: 'The bar above the page under 900px. It hears when the page has scrolled.'
     },
     {
+      name: 'path',
+      type: 'string',
+      description:
+        'The address of the open page. A new one starts at its top, and going back returns to where it was.'
+    },
+    {
       name: 'collapsed',
       type: 'boolean',
       default: 'false',
@@ -35,6 +43,7 @@
   ];
 
   let collapsed = $state(false);
+  const path = $derived(browser ? page.url.hash : '');
   const org = { name: 'North Pier', plan: 'Team' };
   const user = { handle: 'marlowe' };
   const sections: SidebarSection[] = [
@@ -70,7 +79,7 @@
   <StateGrid columns={1}>
     <State label="With a sidebar" align="fill">
       <Stage
-        ><AppFrame {collapsed}
+        ><AppFrame {collapsed} {path}
           >{#snippet sidebar()}{@render nav('Frame example')}{/snippet}{@render body()}</AppFrame
         ></Stage
       >

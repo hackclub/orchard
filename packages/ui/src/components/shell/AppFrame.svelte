@@ -8,10 +8,40 @@
     topbar = undefined,
     backdrop = undefined,
     collapsed = false,
+    path = undefined,
     children
   }: AppFrameProps = $props();
 
   let scrolled = $state(false);
+
+  const places = new Map<string, number>();
+  let shown: string | undefined;
+  let wentBack = false;
+  let followed = false;
+
+  function remember(top: number) {
+    scrolled = top > 4;
+    if (shown !== undefined && shown === path) places.set(shown, top);
+  }
+
+  function leave(event: MouseEvent) {
+    wentBack = false;
+    if (!(event.target as Element).closest('a[href]')) return;
+    followed = true;
+    setTimeout(() => (followed = false));
+  }
+
+  $effect(() => {
+    const next = path;
+    untrack(() => {
+      if (shown !== undefined && next !== undefined && next !== shown) {
+        content?.scrollTo(0, wentBack ? (places.get(next) ?? 0) : 0);
+        places.set(next, content?.scrollTop ?? 0);
+      }
+      shown = next;
+      wentBack = false;
+    });
+  });
 
   let side = $state<HTMLElement>();
   let content = $state<HTMLElement>();
@@ -52,13 +82,15 @@
   });
 </script>
 
+<svelte:window onclickcapture={leave} onpopstate={() => (wentBack = !followed)} />
+
 <div class="frame" class:frame--collapsed={collapsed}>
   {#if backdrop}<div class="backdrop">{@render backdrop()}</div>{/if}
   <aside class="side" bind:this={side}>{@render sidebar()}</aside>
   <main
     class="content"
     bind:this={content}
-    onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 4)}
+    onscroll={(event) => remember(event.currentTarget.scrollTop)}
   >
     {#if topbar}<div class="top">{@render topbar(scrolled)}</div>{/if}
     {@render children()}

@@ -36,11 +36,18 @@
   const SKELETON = ['62%', '44%', '78%', '52%', '70%'];
 
   const least = $derived(columnMin ?? '7rem');
-  const template = $derived(
+  const STEPS = ['sm', 'md', 'lg'] as const;
+  const stepped = $derived(columns.some((c) => c.from));
+  const tracks = (shown: TableColumn<T>[]) =>
     [
-      ...columns.map((c) => c.width ?? (c.numeric ? 'max-content' : `minmax(${least}, 1fr)`)),
+      ...shown.map((c) => c.width ?? (c.numeric ? 'max-content' : `minmax(${least}, 1fr)`)),
       ...(actions ? ['max-content'] : [])
-    ].join(' ')
+    ].join(' ');
+  const template = $derived(tracks(columns));
+  const templates = $derived(
+    [undefined, ...STEPS].map((step, at) =>
+      tracks(columns.filter((c) => !c.from || (step && STEPS.indexOf(c.from) < at)))
+    )
   );
   const hasLabels = $derived(columns.some((c) => c.label));
   const interactive = $derived(!!rowHref || !!onRowClick);
@@ -121,6 +128,7 @@
   class:frame--dense={dense}
   class:frame--compact={compact}
   class:frame--scroll={!!maxHeight}
+  class:frame--stepped={stepped}
   style:max-height={maxHeight}
   role={label ? 'group' : undefined}
   aria-label={label}
@@ -128,7 +136,11 @@
 >
   <table
     class="tbl"
-    style:grid-template-columns={template}
+    style:grid-template-columns={stepped ? undefined : template}
+    style:--cols={stepped ? templates[0] : undefined}
+    style:--cols-sm={stepped ? templates[1] : undefined}
+    style:--cols-md={stepped ? templates[2] : undefined}
+    style:--cols-lg={stepped ? templates[3] : undefined}
     aria-label={label}
     aria-busy={loading ? true : undefined}
   >
@@ -139,6 +151,7 @@
             <th
               class="th"
               class:cell--end={col.align === 'end' || col.numeric}
+              data-from={col.from}
               scope="col"
               aria-sort={ariaSort(sort, col)}
             >
@@ -186,7 +199,11 @@
         {#each { length: loadingRows } as _, i (i)}
           <tr class="tr">
             {#each columns as col, c (col.id)}
-              <td class="td" class:cell--end={col.align === 'end' || col.numeric}>
+              <td
+                class="td"
+                class:cell--end={col.align === 'end' || col.numeric}
+                data-from={col.from}
+              >
                 {#if i === 0 && c === 0}<span class="sr">Loading</span>{/if}
                 <span
                   class="bone"
@@ -210,7 +227,12 @@
               {@render row(item, i)}
             {:else}
               {#each columns as col, c (col.id)}
-                <td class="td" class:cell--end={col.align === 'end'} class:cell--num={col.numeric}>
+                <td
+                  class="td"
+                  class:cell--end={col.align === 'end'}
+                  class:cell--num={col.numeric}
+                  data-from={col.from}
+                >
                   {#if c === 0 && rowHref && isActive(item)}
                     <a
                       class="hit"
@@ -281,6 +303,31 @@
     border-collapse: collapse;
     font-size: var(--text-body);
     line-height: var(--lh-body);
+  }
+  .frame--stepped {
+    width: 100%;
+    container-type: inline-size;
+  }
+  .frame--stepped .tbl {
+    grid-template-columns: var(--cols);
+  }
+  .frame--stepped .tr:not(.tr--empty) {
+    padding-right: calc(var(--pad-x) - var(--cell-x, 0.75rem));
+  }
+  @container (width >= 30rem) {
+    .frame--stepped .tbl {
+      grid-template-columns: var(--cols-sm);
+    }
+  }
+  @container (width >= 40rem) {
+    .frame--stepped .tbl {
+      grid-template-columns: var(--cols-md);
+    }
+  }
+  @container (width >= 52rem) {
+    .frame--stepped .tbl {
+      grid-template-columns: var(--cols-lg);
+    }
   }
   .thead,
   .tbody {
@@ -390,6 +437,24 @@
   .th:last-child,
   .td:last-child {
     padding-right: var(--pad-x);
+  }
+  .frame--stepped :is(.th, .td):last-child {
+    padding-right: var(--cell-x, 0.75rem);
+  }
+  @container (width < 30rem) {
+    .frame--stepped :global([data-from]) {
+      display: none;
+    }
+  }
+  @container (width < 40rem) {
+    .frame--stepped :global([data-from]:not([data-from='sm'])) {
+      display: none;
+    }
+  }
+  @container (width < 52rem) {
+    .frame--stepped :global([data-from='lg']) {
+      display: none;
+    }
   }
   .td :global(:is(a, button, input, [role='button']):not(.hit)) {
     position: relative;

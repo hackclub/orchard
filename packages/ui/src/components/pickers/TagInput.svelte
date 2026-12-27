@@ -9,11 +9,13 @@
     label,
     placeholder = '',
     disabled = false,
+    spaces = false,
     normalize = (v: string) => v.trim(),
     validate = () => null,
     onchange = undefined
   }: TagInputProps = $props();
 
+  const separator = $derived(spaces ? /[\n\t,]+/ : /[\s,]+/);
   let draft = $state('');
   let input = $state<HTMLInputElement | null>(null);
 
@@ -23,10 +25,7 @@
   }
 
   function commit(text: string): boolean {
-    const parts = text
-      .split(/[\s,]+/)
-      .map(normalize)
-      .filter(Boolean);
+    const parts = text.split(separator).map(normalize).filter(Boolean);
     if (parts.length === 0) {
       draft = '';
       error = null;
@@ -53,7 +52,7 @@
 
   function onkeydown(e: KeyboardEvent) {
     if (e.isComposing) return;
-    if (e.key === 'Enter' || e.key === ',' || (e.key === ' ' && draft.trim())) {
+    if (e.key === 'Enter' || e.key === ',' || (e.key === ' ' && !spaces && draft.trim())) {
       e.preventDefault();
       commit(draft);
     } else if (e.key === 'Backspace' && draft === '' && values.length > 0) {
@@ -68,9 +67,13 @@
 
   function onpaste(e: ClipboardEvent) {
     const text = e.clipboardData?.getData('text') ?? '';
-    if (!/[\s,]/.test(text.trim())) return;
+    if (!separator.test(text.trim())) return;
     e.preventDefault();
-    commit(`${draft} ${text}`);
+    const [start, end] = [
+      input?.selectionStart ?? draft.length,
+      input?.selectionEnd ?? draft.length
+    ];
+    commit(draft.slice(0, start) + text + draft.slice(end));
   }
 
   function focusEntry(node: HTMLElement) {

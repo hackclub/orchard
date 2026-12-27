@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Box, Database, Folder, Plus, Timer, Trash2 } from 'lucide-svelte';
 	import {
+		ItemLabel,
 		Card,
 		Badge,
 		Button,
@@ -19,7 +20,6 @@
 	import EnvVarRow from '$lib/components/ui/EnvVarRow.svelte';
 	import LogViewer from '$lib/components/ui/LogViewer.svelte';
 	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import ItemLabel from '$lib/components/ui/ItemLabel.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
 	import type { LogLine } from '$lib/utils/log-sources.svelte';
 

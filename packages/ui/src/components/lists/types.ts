@@ -41,6 +41,15 @@ export interface ListRowProps {
   presence?: boolean;
 }
 
+export interface ItemLabelProps {
+  title: string;
+  detail?: string | Snippet | null;
+  leading?: Snippet;
+  mono?: boolean;
+  wrap?: boolean;
+  done?: boolean;
+}
+
 export interface ItemTileProps {
   icon: IconComponent;
   image?: string | null;

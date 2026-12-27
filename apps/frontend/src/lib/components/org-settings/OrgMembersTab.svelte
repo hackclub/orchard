@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Ban, ChevronsUpDown, Link2, Mail, Unlink, UserCheck, UserPlus, X } from 'lucide-svelte';
 	import {
+		ItemLabel,
 		AccessMenu,
 		Badge,
 		Button,
@@ -16,7 +17,7 @@
 		Tooltip,
 		SearchField
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel } from '$lib/components/ui';
+	import { Avatar } from '$lib/components/ui';
 	import { apiFetch, toasts, user } from '$lib/stores';
 
 	type MemberRole = 'owner' | 'admin' | 'security_manager' | 'member' | 'guest';
