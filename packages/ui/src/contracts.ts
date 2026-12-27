@@ -99,10 +99,13 @@ export interface SelectTriggerProps extends ControlBase {
 
 export interface SelectProps extends ControlBase {
   value?: string;
-  size?: 'sm' | 'md';
+  size?: Size;
+  shape?: Shape;
   label?: string;
   disabled?: boolean;
-  children: Snippet;
+  options?: DropdownOption[];
+  placeholder?: string;
+  children?: Snippet;
 }
 
 export interface CheckboxProps {
@@ -111,6 +114,7 @@ export interface CheckboxProps {
   disabled?: boolean;
   label?: string;
   hint?: string;
+  align?: 'center' | 'start';
   id?: string;
   name?: string;
   value?: string;
@@ -163,6 +167,7 @@ export interface FieldProps {
   required?: boolean;
   layout?: 'stack' | 'row';
   split?: boolean;
+  messageAlign?: 'edge' | 'text';
   class?: string;
   children: Snippet;
 }
@@ -186,6 +191,8 @@ export interface SegmentedControlProps {
   size?: 'sm' | 'md';
   shape?: Shape;
   iconOnly?: boolean;
+  truncate?: boolean;
+  focusRing?: 'jump' | 'slide';
   disabled?: boolean;
   class?: string;
   tooltip?: string;
@@ -331,6 +338,7 @@ export interface DropdownProps {
   trigger?: Snippet<[Record<string, unknown>, boolean, DropdownOption | null]>;
   size?: Size;
   shape?: Shape;
+  list?: 'panel' | 'control';
   loading?: boolean;
   mono?: boolean;
   ariaLabel?: string;

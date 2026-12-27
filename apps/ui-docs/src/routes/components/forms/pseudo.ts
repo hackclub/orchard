@@ -48,10 +48,18 @@ function refresh() {
 export function show(state: State, selector: string) {
   return (root: HTMLElement) => {
     refresh();
+    const shown: [Element, string][] = [];
+    const mark = (el: Element, name: string) => {
+      el.classList.add(name);
+      shown.push([el, name]);
+    };
     for (const target of root.querySelectorAll(selector)) {
-      target.classList.add(`show-${state}`);
+      mark(target, `show-${state}`);
       for (let el = target.parentElement; el && root.contains(el); el = el.parentElement)
-        el.classList.add(state === 'hover' ? 'show-hover' : 'show-focus-within');
+        mark(el, state === 'hover' ? 'show-hover' : 'show-focus-within');
     }
+    return () => {
+      for (const [el, name] of shown) el.classList.remove(name);
+    };
   };
 }

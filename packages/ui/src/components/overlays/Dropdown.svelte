@@ -2,6 +2,7 @@
   import './overlays.css';
   import { ui } from '../../config.svelte';
   import type { DropdownOption, DropdownProps } from '../../contracts';
+  import { useFieldLabel } from '../forms/internal/field.svelte';
   import SelectTrigger from '../forms/SelectTrigger.svelte';
   import Glyph from './Glyph.svelte';
   import Popover from './Popover.svelte';
@@ -19,6 +20,7 @@
     trigger: custom = undefined,
     size = 'md',
     shape = 'rounded',
+    list = 'panel',
     loading = false,
     mono = false,
     ariaLabel = undefined,
@@ -28,7 +30,13 @@
   }: DropdownProps = $props();
 
   const uid = $props.id();
+  const fieldLabel = useFieldLabel();
   const base = $derived(id ?? uid);
+  const listClass = $derived(
+    list === 'control'
+      ? `ui-popover--menu ui-popover--control ui-popover--${size}${shape === 'capsule' ? ' ui-popover--capsule' : ''}`
+      : 'ui-popover--menu'
+  );
 
   let open = $state(false);
   let active = $state(-1);
@@ -133,10 +141,10 @@
   bind:open
   {placement}
   sameWidth
-  class="ui-popover--menu"
+  class={listClass}
   role="listbox"
   aria-label={ariaLabel}
-  aria-labelledby={ariaLabelledby}
+  aria-labelledby={ariaLabelledby ?? (ariaLabel ? undefined : fieldLabel())}
   aria-describedby={ui.refined && options.length === 0 ? `${base}-note` : undefined}
   aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
   onkeydown={onListKeydown}
