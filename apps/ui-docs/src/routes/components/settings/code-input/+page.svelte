@@ -31,6 +31,8 @@
   ];
 
   let code = $state('');
+  let pairing = $state('');
+  let checks = $state(0);
 </script>
 
 <ComponentDoc
@@ -41,6 +43,11 @@
 >
   <StateGrid columns={2}>
     <State align="fill" label="Empty"><CodeInput bind:value={code} /></State>
+    <State align="fill" label="Checks when complete"
+      ><Field label="Code" hint={`${checks} ${checks === 1 ? 'check' : 'checks'} so far`}
+        ><CodeInput bind:value={pairing} oncomplete={() => checks++} /></Field
+      ></State
+    >
     <State align="fill" label="Partly filled"><CodeInput value="482" /></State>
     <State align="fill" label="Error"
       ><Field label="Code" error="That code expired. Ask for a new one."

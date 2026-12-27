@@ -9,6 +9,7 @@ import {
   envVarsToRaw,
   formatStepDuration,
   looksSecretKey,
+  matchesPattern,
   paramProblem,
   rawToEnvVars,
   type ParamDef
@@ -98,6 +99,20 @@ describe('ParamField', () => {
     expect(paramProblem(ranged, 5)).toBe('At most 4');
     expect(paramProblem(ranged, 3)).toBeNull();
     expect(paramProblem(param, '')).toBeNull();
+  });
+
+  it('checks a pattern', () => {
+    const named = { ...param, type: 'string' as const, validation: { pattern: '^[a-z]+$' } };
+    expect(matchesPattern('^[a-z]+$', 'abc')).toBe(true);
+    expect(matchesPattern('^[a-z]+$', 'ABC')).toBe(false);
+    expect(paramProblem(named, 'abc')).toBeNull();
+    expect(paramProblem(named, 'ABC')).toBe("This value isn't valid");
+  });
+
+  it.each(['', 'abc'])('reports a pattern the browser cannot read, given "%s"', (value) => {
+    const broken = { ...param, type: 'string' as const, validation: { pattern: '(?i)abc' } };
+    expect(matchesPattern('(?i)abc', value)).toBeNull();
+    expect(paramProblem(broken, value)).toBe("The template's rule for this value is broken");
   });
 });
 

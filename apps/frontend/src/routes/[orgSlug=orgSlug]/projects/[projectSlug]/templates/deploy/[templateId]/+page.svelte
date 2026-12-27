@@ -7,6 +7,7 @@
 		Skeleton,
 		FormActions,
 		ParamField,
+		matchesPattern,
 		paramProblem,
 		type ParamDef
 	} from '@orchardlabs/ui';
@@ -86,10 +87,9 @@
 		if (typeof raw !== 'string' || !raw.trim()) return;
 		const pattern = param.validation?.pattern;
 		if (!pattern) return;
-		const regex = new RegExp(pattern);
-		if (regex.test(raw)) return;
+		if (matchesPattern(pattern, raw) !== false) return;
 		const slug = slugify(raw);
-		if (slug && regex.test(slug)) paramValues[param.name] = slug;
+		if (slug && matchesPattern(pattern, slug)) paramValues[param.name] = slug;
 	}
 
 	const appNameValue = $derived.by(() => {

@@ -62,6 +62,69 @@ test('Stepper steps with the arrows and stays in range', async ({ warmPage: page
   await expect(state(page, 'Default').getByRole('button', { name: 'Increase' })).toBeDisabled();
 });
 
+test('Stepper reports a typed number once and leaves the rest alone', async ({
+  warmPage: page
+}) => {
+  await open(page, 'stepper');
+  const stepper = state(page, 'Reports each change');
+  const input = stepper.getByRole('spinbutton');
+  const changes = (n: number) =>
+    expect(stepper.getByText(n === 1 ? '1 change' : `${n} changes`, { exact: true })).toBeVisible();
+
+  await input.focus();
+  await page.keyboard.press('Tab');
+  await changes(0);
+
+  await input.fill('7');
+  await changes(0);
+  await input.blur();
+  await changes(1);
+
+  await input.fill('8');
+  await input.press('Enter');
+  await changes(2);
+  await input.blur();
+  await changes(2);
+
+  await input.fill('50');
+  await input.blur();
+  await expect(input).toHaveValue('10');
+  await changes(3);
+
+  await input.fill('');
+  await input.blur();
+  await expect(input).toHaveValue('1');
+  await changes(4);
+
+  await input.fill('5');
+  await input.press('ArrowUp');
+  await expect(input).toHaveValue('6');
+  await changes(5);
+  await stepper.getByRole('button', { name: 'Increase' }).click();
+  await expect(input).toHaveValue('7');
+  await changes(6);
+
+  await stepper.getByRole('button', { name: 'Reset to 3' }).click();
+  await expect(input).toHaveValue('3');
+  await input.focus();
+  await input.blur();
+  await changes(6);
+});
+
+test('Stepper reports every step while a button is held after typing', async ({
+  warmPage: page
+}) => {
+  await open(page, 'stepper');
+  const stepper = state(page, 'Reports each change');
+  const input = stepper.getByRole('spinbutton');
+  await input.fill('5');
+  await stepper.getByRole('button', { name: 'Increase' }).hover();
+  await page.mouse.down();
+  await expect(input).toHaveValue('10');
+  await page.mouse.up();
+  await expect(stepper.getByText('6 changes', { exact: true })).toBeVisible();
+});
+
 test('Stepper draws its error edge', async ({ warmPage: page }) => {
   await open(page, 'stepper');
   const shadow = (label: string) =>
@@ -102,6 +165,27 @@ test('Amount slider keeps its fallback when someone tabs through', async ({ warm
   await expect(field).toHaveValue('Team default · 512 MB');
 });
 
+for (const width of [390, 1440]) {
+  test(`Amount slider keeps long end labels apart at ${width}`, async ({ warmPage: page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, 'amount-slider');
+    const marks = state(page, 'Long end labels').locator('.mark');
+    await expect(marks.last()).toHaveText('50.75 CPU');
+    await expect
+      .poll(() =>
+        marks.evaluateAll((labels) => {
+          const boxes = labels
+            .filter((label) => getComputedStyle(label).visibility === 'visible')
+            .map((label) => label.getBoundingClientRect());
+          return Math.min(...boxes.slice(1).map((box, i) => box.left - boxes[i].right));
+        })
+      )
+      .toBeGreaterThanOrEqual(7.9);
+    await expect(marks.first()).toBeVisible();
+    await expect(marks.last()).toBeVisible();
+  });
+}
+
 test('Secret input is masked until someone shows it', async ({ warmPage: page }) => {
   await open(page, 'secret-input');
   const secret = state(page, 'Filled, masked');
@@ -137,6 +221,32 @@ test('Code input keeps digits only', async ({ warmPage: page }) => {
   await expect(code).toHaveValue('482');
   await page.keyboard.press('Backspace');
   await expect(code).toHaveValue('48');
+});
+
+for (const code of ['123 456', '123-456']) {
+  test(`Code input takes ${code} from the clipboard`, async ({ warmPage: page }) => {
+    await open(page, 'code-input');
+    const field = state(page, 'Checks when complete');
+    const input = field.locator('input');
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.evaluate((text) => navigator.clipboard.writeText(text), code);
+    await input.focus();
+    await page.keyboard.press('ControlOrMeta+v');
+    await expect(input).toHaveValue('123456');
+    await expect(field).toContainText('1 check so far');
+  });
+}
+
+test('Code input ignores a digit typed into a full code', async ({ warmPage: page }) => {
+  await open(page, 'code-input');
+  const field = state(page, 'Checks when complete');
+  const input = field.locator('input');
+  await input.pressSequentially('1234567');
+  await expect(input).toHaveValue('123456');
+  await input.press('Home');
+  await input.pressSequentially('9 ');
+  await expect(input).toHaveValue('123456');
+  await expect(field).toContainText('1 check so far');
 });
 
 test('Code editor indents with Tab and lets go after Escape', async ({ warmPage: page }) => {

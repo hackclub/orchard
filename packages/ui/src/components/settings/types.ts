@@ -33,6 +33,7 @@ export interface AmountSliderProps {
   value?: number | null;
   stops: number[];
   marks?: number[];
+  fitMarks?: boolean;
   format: (n: number) => string;
   parse: (text: string) => number | null;
   fallback?: number | null;

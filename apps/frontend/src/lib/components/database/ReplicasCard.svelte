@@ -84,6 +84,11 @@
 		replicasDirty = Number.isFinite(next) && next >= 1 && next !== current;
 	}
 
+	function preview(event: Event) {
+		const next = Number((event.target as HTMLInputElement).value);
+		mark(Math.min(max, Math.max(1, Math.round(next))));
+	}
+
 	const topology = $derived(replicas > 1 ? `1 primary, ${standbys(replicas - 1)}` : '1 primary');
 
 	const hint = $derived.by(() => {
@@ -110,13 +115,10 @@
 					size="sm"
 					disabled={!replicasDirty || saving}
 					loading={saving}
-					onclick={commit}>Scale to {replicas}</Button
+					onclick={commit}>Scale to {replicas || 1}</Button
 				>
 			</span>
-			<span
-				class="count"
-				oninput={(e: Event) => mark(Number((e.target as HTMLInputElement).value))}
-			>
+			<span class="count" oninput={preview}>
 				<Stepper
 					id="database-instances"
 					label="Instances"

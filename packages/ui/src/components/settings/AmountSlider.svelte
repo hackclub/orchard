@@ -8,6 +8,7 @@
     value = $bindable(null),
     stops,
     marks = undefined,
+    fitMarks = false,
     format,
     parse,
     fallback = null,
@@ -77,6 +78,34 @@
     return picked;
   });
   const shownMarks = $derived(marks ?? autoMarks);
+  const MARK_GAP = 8;
+  let markRow = $state<HTMLElement>();
+  let crowded = $state<number[]>([]);
+
+  $effect(() => {
+    if (!fitMarks || !markRow) {
+      crowded = [];
+      return;
+    }
+    const amounts = shownMarks;
+    const labels = [...markRow.children];
+    const measure = () => {
+      const boxes = labels.map((label) => label.getBoundingClientRect());
+      const last = boxes.length - 1;
+      let edge = -Infinity;
+      crowded = amounts.filter((_, i) => {
+        const box = boxes[i];
+        const fits =
+          i === last ||
+          (box.left >= edge + MARK_GAP && (i === 0 || box.right + MARK_GAP <= boxes[last].left));
+        if (fits) edge = box.right;
+        return !fits;
+      });
+    };
+    const watcher = new ResizeObserver(measure);
+    for (const el of [markRow, ...labels]) watcher.observe(el);
+    return () => watcher.disconnect();
+  });
 
   function pos(n: number) {
     if (hi === lo) return 1;
@@ -219,10 +248,11 @@
     />
   </div>
 
-  <div class="marks" aria-hidden="true">
+  <div class="marks" aria-hidden="true" bind:this={markRow}>
     {#each shownMarks as mark (mark)}
       <span
         class="mark"
+        class:mark--crowded={crowded.includes(mark)}
         class:mark--beyond={ceiling != null && mark > ceiling}
         style:--p={pos(mark)}>{format(mark)}</span
       >
@@ -426,6 +456,9 @@
   }
   .mark:last-child {
     transform: translateX(calc(-100% + 0.5625rem));
+  }
+  .mark--crowded {
+    visibility: hidden;
   }
   .mark--beyond {
     color: var(--text-faint);

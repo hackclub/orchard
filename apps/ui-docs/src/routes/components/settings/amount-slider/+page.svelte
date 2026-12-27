@@ -16,6 +16,12 @@
       type: 'number[]',
       description: 'Labels under the track. Picked from the stops when left out.'
     },
+    {
+      name: 'fitMarks',
+      type: 'boolean',
+      default: 'false',
+      description: 'Hides middle labels that would touch another one.'
+    },
     { name: 'format', type: '(n: number) => string', description: 'Turns an amount into text.' },
     {
       name: 'parse',
@@ -90,6 +96,12 @@
   };
   const marks = [128 * MB, 1024 * MB, 4096 * MB];
   const memory = { stops, marks, format, parse };
+  const cpuStops = [100, 250, 500, 1000, 2000, 4000, 8000, 12000];
+  const cpu = {
+    stops: cpuStops,
+    format: (n: number) => `${n / 1000} CPU`,
+    parse: (text: string) => (parseFloat(text) ? parseFloat(text) * 1000 : null)
+  };
   let picked = $state<number | null>(1024 * MB);
 </script>
 
@@ -150,6 +162,9 @@
         fallback={512 * MB}
         fallbackLabel="Organization default"
       /></State
+    >
+    <State align="fill" label="Long end labels"
+      ><AmountSlider label="CPU" {...cpu} value={2000} limit={50750} fitMarks /></State
     >
   </StateGrid>
 

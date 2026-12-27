@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Field, Stepper } from '@orchardlabs/ui';
+  import { Button, Field, Stepper } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -24,16 +24,19 @@
     {
       name: 'onchange',
       type: '(value: number) => void',
-      description: 'Called after the value settles in range.'
+      description: 'Called once per step, and once after typing on Enter or blur.'
     }
   ];
   const keys = [
     { keys: ['↑'], action: 'Adds one step.' },
     { keys: ['↓'], action: 'Takes one step away.' },
+    { keys: ['Enter'], action: 'Applies a typed number.' },
     { keys: ['Tab'], action: 'Moves to the number, then the buttons.' }
   ];
 
   let replicas = $state(3);
+  let saved = $state(3);
+  let changes = $state(0);
 </script>
 
 <ComponentDoc
@@ -65,6 +68,15 @@
       ><Field label="Replicas" error="Your plan allows 4 replicas."
         ><Stepper value={6} max={10} /></Field
       ></State
+    >
+    <State align="start" label="Reports each change"
+      ><div class="flex flex-col gap-2">
+        <Stepper label="Instances" bind:value={saved} max={10} onchange={() => changes++} />
+        <span class="text-footnote text-muted"
+          >{changes} {changes === 1 ? 'change' : 'changes'}</span
+        >
+        <Button size="sm" onclick={() => (saved = 3)}>Reset to 3</Button>
+      </div></State
     >
     <State align="start" label="Long value"
       ><Stepper

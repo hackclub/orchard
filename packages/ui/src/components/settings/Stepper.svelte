@@ -19,6 +19,7 @@
   let hold: ReturnType<typeof setTimeout> | undefined;
   let repeat: ReturnType<typeof setInterval> | undefined;
   let repeated = false;
+  let typed: { from: number; to: number } | undefined;
 
   $effect(() => stopHold);
 
@@ -28,15 +29,27 @@
     return Number(Math.min(max, Math.max(min, snapped)).toFixed(6));
   }
 
-  function set(next: number) {
-    const v = clamp(next);
-    if (v === value) return;
-    value = v;
-    onchange?.(v);
+  const pending = () => (typed && Object.is(typed.to, value) ? typed : undefined);
+
+  function type(next: number) {
+    typed = { from: pending()?.from ?? value, to: next };
+    value = next;
+  }
+
+  function settle() {
+    const edit = pending();
+    typed = undefined;
+    if (!edit) return;
+    value = clamp(edit.to);
+    if (value !== edit.from) onchange?.(value);
   }
 
   function nudge(dir: 1 | -1) {
-    set(value + dir * step);
+    const from = pending()?.from ?? value;
+    const shown = value;
+    typed = undefined;
+    value = clamp(shown + dir * step);
+    if (value !== from || value !== shown) onchange?.(value);
     if (value <= min || value >= max) stopHold();
   }
 
@@ -72,6 +85,8 @@
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
       nudge(-1);
+    } else if (event.key === 'Enter') {
+      settle();
     }
   }
 </script>
@@ -106,9 +121,9 @@
       {step}
       {disabled}
       aria-label={label}
-      bind:value
+      bind:value={() => value, type}
       onkeydown={onKey}
-      onblur={() => set(value)}
+      onblur={settle}
       style:width="{Math.max(String(max).length, String(value ?? '').length, 1) + 0.5}ch"
     />
     {#if suffix}<span class="suffix">{suffix}</span>{/if}

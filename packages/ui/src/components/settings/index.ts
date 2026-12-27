@@ -21,6 +21,6 @@ export { default as CheckList } from './CheckList.svelte';
 export { default as StepRail } from './StepRail.svelte';
 export { default as ParamField } from './ParamField.svelte';
 export { envVarsToRaw, looksSecretKey, rawToEnvVars } from './env';
-export { paramProblem } from './param';
+export { matchesPattern, paramProblem } from './param';
 export { formatStepDuration } from './steps';
 export type * from './types';

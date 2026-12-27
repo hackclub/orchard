@@ -38,7 +38,14 @@
 
   function sanitize(e: Event) {
     const el = e.currentTarget as HTMLInputElement;
-    const next = el.value.replace(/\D/g, '').slice(0, length);
+    const digits = el.value.replace(/\D/g, '');
+    const next = digits.slice(0, length);
+    const full = value.length === length;
+    const pasted = (e as InputEvent).inputType === 'insertFromPaste';
+    if (full && (pasted ? digits.length > length && next === value : el.value.length > length)) {
+      el.value = value;
+      return;
+    }
     if (next !== el.value) el.value = next;
     value = next;
     if (next.length === length) oncomplete?.(next);
@@ -66,7 +73,6 @@
     inputmode="numeric"
     autocomplete="one-time-code"
     pattern="[0-9]*"
-    maxlength={length}
     aria-label={label}
     aria-invalid={error || undefined}
     spellcheck="false"
