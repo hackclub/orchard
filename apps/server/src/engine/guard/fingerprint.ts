@@ -12,7 +12,7 @@ import {
   tenantDenyPolicy,
   tenantIngressNamespaces
 } from '../../kubernetes/security-policies';
-import { canonicalSpec } from './compare';
+import { canonicalSpec, guardedSpec } from './compare';
 
 export function policyConfigFingerprint(): string {
   const probeNs = 'probe-ns';
@@ -56,7 +56,7 @@ export function policyConfigFingerprint(): string {
       projectDatabasePolicy(probeNs, [probeNs, 'probe-ns-preview']).spec
     ),
     ciliumIngress: canonicalSpec('CiliumNetworkPolicy', ciliumIngressPolicy(probeNs).spec),
-    ciliumDeny: canonicalSpec('CiliumNetworkPolicy', ciliumDenyPolicy(probeNs).spec),
+    ciliumDeny: canonicalSpec('CiliumNetworkPolicy', guardedSpec(ciliumDenyPolicy(probeNs))),
     cnpgApiserver: canonicalSpec('CiliumNetworkPolicy', cnpgApiserverPolicy(probeNs).spec),
     cnpgOperator: canonicalSpec('CiliumNetworkPolicy', cnpgOperatorPolicy(probeNs).spec),
     publicDatabase: canonicalSpec('NetworkPolicy', publicDatabasePolicy(probeNs, 'probe-db').spec),

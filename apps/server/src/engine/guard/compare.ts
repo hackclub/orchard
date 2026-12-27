@@ -13,6 +13,7 @@ export interface GuardManifest {
     [key: string]: unknown;
   };
   spec?: any;
+  specs?: any[];
 }
 
 interface CanonicalRules {
@@ -56,6 +57,10 @@ function canonical(value: unknown, rules: CanonicalRules, parentKey: string | nu
     return out;
   }
   return value;
+}
+
+export function guardedSpec(manifest: { spec?: any; specs?: any[] }): any {
+  return manifest.specs?.length ? { ...manifest.spec, specs: manifest.specs } : manifest.spec;
 }
 
 export function canonicalSpec(kind: GuardKind, spec: unknown): unknown {

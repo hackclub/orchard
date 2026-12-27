@@ -3,6 +3,7 @@ import * as crypto from 'crypto';
 import { truncateK8sName } from '../projects/projects.utils';
 import { localObjectStore, objectStorage } from '../instance-config/object-storage';
 import { HOME_CLUSTER, resolveClusterSetting } from './cluster-settings';
+import { TAILSCALE_OWNER_LABEL } from './tailscale-names';
 
 /**
  * Namespaces a tenant pod may be reached from, and reach.
@@ -222,6 +223,7 @@ export interface CiliumPolicy {
   kind: 'CiliumNetworkPolicy' | 'CiliumEnvoyConfig';
   metadata: { name: string; namespace: string; labels: Record<string, string> };
   spec: Record<string, any>;
+  specs?: Record<string, any>[];
 }
 
 export function tenantDenyPolicy(
@@ -486,6 +488,17 @@ export function ciliumDenyPolicy(
 ): CiliumPolicy {
   const entities = opts.entities ?? tenantDenyEntities();
   const blocked = opts.blockedPorts ?? tenantBlockedEgressPorts();
+  const portDeny = blocked.length
+    ? [
+        {
+          toPorts: [
+            {
+              ports: blocked.map((port) => ({ port: String(port), protocol: 'TCP' }))
+            }
+          ]
+        }
+      ]
+    : [];
   return {
     apiVersion: 'cilium.io/v2',
     kind: 'CiliumNetworkPolicy',
@@ -496,23 +509,23 @@ export function ciliumDenyPolicy(
     },
     spec: {
       endpointSelector: {
-        matchExpressions: [{ key: 'cnpg.io/cluster', operator: 'DoesNotExist' }]
+        matchExpressions: [
+          { key: 'cnpg.io/cluster', operator: 'DoesNotExist' },
+          { key: TAILSCALE_OWNER_LABEL, operator: 'NotIn', values: ['true'] }
+        ]
       },
-      egressDeny: [
-        ...(entities.length ? [{ toEntities: entities }] : []),
-        ...(blocked.length
-          ? [
-              {
-                toPorts: [
-                  {
-                    ports: blocked.map((port) => ({ port: String(port), protocol: 'TCP' }))
-                  }
-                ]
-              }
-            ]
-          : [])
-      ]
-    }
+      egressDeny: [...(entities.length ? [{ toEntities: entities }] : []), ...portDeny]
+    },
+    ...(portDeny.length
+      ? {
+          specs: [
+            {
+              endpointSelector: { matchLabels: { [TAILSCALE_OWNER_LABEL]: 'true' } },
+              egressDeny: portDeny
+            }
+          ]
+        }
+      : {})
   };
 }
 
