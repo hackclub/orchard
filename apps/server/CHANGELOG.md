@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.107.0](https://github.com/hackclub/orchard/compare/server/v2.106.1...server/v2.107.0) (2026-12-27)
+
+
+### Features
+
+* **server:** switch edge providers without downtime ([e50467d](https://github.com/hackclub/orchard/commit/e50467dd5b409443ebda19a8ed6bd0ba385eb2bb))
+
+
+### Bug Fixes
+
+* **server:** reserve hosts served outside orchard ([641076c](https://github.com/hackclub/orchard/commit/641076cabb8882dfce2f509ce8c48dc2dcd8cc98))
+
 ## [2.106.1](https://github.com/hackclub/orchard/compare/server/v2.106.0...server/v2.106.1) (2026-12-26)
 
 
