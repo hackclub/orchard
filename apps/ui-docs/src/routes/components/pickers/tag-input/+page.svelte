@@ -6,6 +6,7 @@
   let none = $state<string[]>([]);
   let codes = $state(['GB', 'DE']);
   let ranges = $state(['10.0.0.0/8']);
+  let people = $state(['Alma Reyes']);
   let problem = $state<string | null>(null);
   let refused = $state<string | null>('“kitchen” is not a range like 10.0.0.0/8');
   let many = $state(
@@ -70,6 +71,9 @@
         label="Countries"
         normalize={(text) => text.trim().toUpperCase()}
       />
+    </State>
+    <State label="Values with spaces" align="fill">
+      <TagInput bind:values={people} label="Reviewers" spaces />
     </State>
     <State label="Checks each value" align="fill">
       <Field label="Allowed ranges" hint="Paste several at once" error={problem ?? undefined}>

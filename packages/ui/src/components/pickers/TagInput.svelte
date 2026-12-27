@@ -69,7 +69,11 @@
     const text = e.clipboardData?.getData('text') ?? '';
     if (!separator.test(text.trim())) return;
     e.preventDefault();
-    commit(`${draft} ${text}`);
+    const [start, end] = [
+      input?.selectionStart ?? draft.length,
+      input?.selectionEnd ?? draft.length
+    ];
+    commit(draft.slice(0, start) + text + draft.slice(end));
   }
 
   function focusEntry(node: HTMLElement) {
