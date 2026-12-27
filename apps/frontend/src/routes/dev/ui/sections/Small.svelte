@@ -1,13 +1,8 @@
 <script lang="ts">
 	import { Search } from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import { Card } from '@orchardlabs/ui';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
-	import Kbd from '$lib/components/ui/Kbd.svelte';
+	import { Card, Button, StatusDot, Tooltip, Kbd, Dialog } from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import MiddleTruncate from '$lib/components/ui/MiddleTruncate.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Divider from '$lib/components/ui/Divider.svelte';
 	import ToneTile from '$lib/components/ui/ToneTile.svelte';
@@ -34,7 +29,7 @@
 	</div>
 </Card>
 
-<Modal bind:open={modalOpen} title="Delete worker?" size="sm">
+<Dialog bind:open={modalOpen} title="Delete worker?" size="sm">
 	<p class="text-body text-muted">
 		This stops every replica and removes its domains. Logs are kept for 7 days.
 	</p>
@@ -42,7 +37,7 @@
 		<Button onclick={() => (modalOpen = false)}>Cancel</Button>
 		<Button variant="danger" onclick={() => (modalOpen = false)}>Delete worker</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <Card
 	title="Dividers and tiles"

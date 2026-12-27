@@ -45,6 +45,7 @@ reexports.set(
   join(lib, 'components/ui/status.ts'),
   `export * from '${LIBRARY}/components/content/status';\n`
 );
+const RENAMED = { Dialog: 'Modal', Popover: 'PopoverPanel' };
 const LIBRARY_EXPORTS = JSON.parse(readFileSync(join(ui, 'package.json'), 'utf8')).exports;
 const STATEMENT =
   /(?:import|export)\s+[^'"]*?from\s*(['"])([^'"]+)\1|import\s*\(\s*(['"])([^'"]+)\3\s*\)|import\s+(['"])([^'"]+)\5/g;
@@ -101,6 +102,28 @@ function destination(file) {
   return inLibrary(file)
     ? join(out, 'library', relative(uiSrc, file))
     : join(out, relative(lib, file));
+}
+
+function keepToday(source) {
+  return source.replace(
+    /^([ \t]*)import \{([^}]*)\} from '@orchardlabs\/ui';\n/gm,
+    (_statement, indent, list) => {
+      const rest = [];
+      const lines = [];
+      for (const name of list
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean)) {
+        const [imported, local = imported] = name.split(' as ');
+        const path = `components/ui/${RENAMED[imported] ?? imported}.svelte`;
+        const own = isFile(join(kept, path)) || reexports.has(join(lib, path));
+        if (own) lines.push(`import ${local} from '$lib/${path}';`);
+        else rest.push(name);
+      }
+      if (rest.length) lines.push(`import { ${rest.join(', ')} } from '${LIBRARY}';`);
+      return lines.map((line) => `${indent}${line}\n`).join('');
+    }
+  );
 }
 
 function pathBetween(file, target) {
@@ -190,7 +213,8 @@ while (queue.length) {
     copyFileSync(sourceOf(file), dest);
     continue;
   }
-  const rewritten = (reexport ?? readFileSync(sourceOf(file), 'utf8')).replace(
+  const source = reexport ?? readFileSync(sourceOf(file), 'utf8');
+  const rewritten = (inLibrary(file) || reexport ? source : keepToday(source)).replace(
     STATEMENT,
     (statement, _q1, spec1, _q2, spec2, _q3, spec3) => {
       const spec = spec1 ?? spec2 ?? spec3;

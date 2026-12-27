@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import LiveIsland, { type IslandActivity } from '$lib/components/patterns/LiveIsland.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Button } from '@orchardlabs/ui';
 	import DevBar from '../../DevBar.svelte';
 
 	const ICONS = [

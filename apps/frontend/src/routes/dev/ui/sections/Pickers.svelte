@@ -1,16 +1,19 @@
 <script lang="ts">
 	import { Container, Cpu, GitBranch, Github, Globe, Server } from 'lucide-svelte';
-	import { Card, MenuLabel } from '@orchardlabs/ui';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
-	import Select from '$lib/components/ui/Select.svelte';
+	import {
+		Card,
+		MenuLabel,
+		Field,
+		Dropdown,
+		Select,
+		SelectTrigger,
+		Menu,
+		MenuItem,
+		Badge
+	} from '@orchardlabs/ui';
 	import Combobox from '$lib/components/ui/Combobox.svelte';
 	import SwatchPicker from '$lib/components/ui/SwatchPicker.svelte';
 	import SearchPicker from '$lib/components/ui/SearchPicker.svelte';
-	import SelectTrigger from '$lib/components/ui/SelectTrigger.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
 	import type { DropdownOption } from '$lib/components/ui/dropdown';
 	import AmountSlider from '$lib/components/ui/AmountSlider.svelte';
 	import GitHostMark, { type GitHost } from '$lib/components/ui/GitHostMark.svelte';

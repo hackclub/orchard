@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { Card } from '@orchardlabs/ui';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Card, SegmentedControl, Button } from '@orchardlabs/ui';
 	import WaveText from '$lib/components/ui/WaveText.svelte';
 
 	let rond = $state('50');

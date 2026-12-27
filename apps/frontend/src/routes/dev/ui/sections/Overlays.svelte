@@ -15,14 +15,17 @@
 		Trash2,
 		X
 	} from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import { Card, Sheet } from '@orchardlabs/ui';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
-	import PopoverPanel from '$lib/components/ui/PopoverPanel.svelte';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
+	import {
+		Card,
+		Sheet,
+		Button,
+		Field,
+		Input,
+		Switch,
+		Dialog,
+		Popover,
+		Tooltip
+	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import CommandMenu, { type CommandGroup } from '$lib/components/ui/CommandMenu.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -139,7 +142,7 @@
 
 	<Card title="Popover and tooltip" description="Glass panels anchored to their trigger.">
 		<div class="flex flex-wrap items-center gap-2">
-			<PopoverPanel bind:open={popoverOpen} placement="bottom-start" class="share">
+			<Popover bind:open={popoverOpen} placement="bottom-start" class="share">
 				{#snippet trigger(props)}
 					<Button {...props} icon={Share2}>Share preview</Button>
 				{/snippet}
@@ -162,7 +165,7 @@
 						</div>
 					</div>
 				{/snippet}
-			</PopoverPanel>
+			</Popover>
 			<Tooltip text="Search" shortcut="⌘K"><Button icon={Search} label="Search" /></Tooltip>
 			<Tooltip text="Copy URL" placement="bottom"><Button icon={Copy} label="Copy URL" /></Tooltip>
 			<Tooltip text="Redeploy with the same image" placement="right"
@@ -181,7 +184,7 @@
 	</div>
 </Card>
 
-<Modal bind:open={renameOpen} title="Rename app">
+<Dialog bind:open={renameOpen} title="Rename app">
 	<Field label="Name" hint="Lowercase letters, numbers and dashes. URLs keep working.">
 		<Input bind:value={appName} />
 	</Field>
@@ -195,9 +198,9 @@
 			}}>Rename</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
-<Modal bind:open={redeployOpen} title="Redeploy web?" size="sm">
+<Dialog bind:open={redeployOpen} title="Redeploy web?" size="sm">
 	<p class="text-body text-muted">
 		Builds main at 4f2a9c1 again and swaps traffic over once it is healthy.
 	</p>
@@ -211,9 +214,9 @@
 			}}>Redeploy</Button
 		>
 	{/snippet}
-</Modal>
+</Dialog>
 
-<Modal bind:open={buildOpen} title="Build settings" size="lg">
+<Dialog bind:open={buildOpen} title="Build settings" size="lg">
 	<div class="flex flex-col gap-4">
 		{#each ['Install command', 'Build command', 'Start command', 'Root directory', 'Dockerfile path', 'Build cache key', 'Health check path', 'Port'] as label (label)}
 			<Field {label}>
@@ -225,7 +228,7 @@
 		<Button onclick={() => (buildOpen = false)}>Cancel</Button>
 		<Button variant="primary" onclick={() => (buildOpen = false)}>Save</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
 <ConfirmModal
 	bind:open={stopOpen}

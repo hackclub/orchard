@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { Box, Database, Folder, Plus, Timer, Trash2 } from 'lucide-svelte';
-	import { Card } from '@orchardlabs/ui';
+	import { Card, Badge, Button, StatusBadge } from '@orchardlabs/ui';
 	import List from '$lib/components/ui/List.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Monogram from '$lib/components/ui/Monogram.svelte';
 	import Table, { type TableColumn, type TableSort } from '$lib/components/ui/Table.svelte';

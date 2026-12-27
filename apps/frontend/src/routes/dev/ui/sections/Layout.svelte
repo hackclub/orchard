@@ -1,9 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, Check, Folder, House, Plus, Settings, Users } from 'lucide-svelte';
-	import { Card } from '@orchardlabs/ui';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
+	import { Card, Button, Switch, StatusBadge } from '@orchardlabs/ui';
 	import MiddleTruncate from '$lib/components/ui/MiddleTruncate.svelte';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Verdict from './Verdict.svelte';

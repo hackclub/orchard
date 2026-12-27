@@ -76,14 +76,54 @@ export function countStatusTextFills(content) {
 	return (content.match(STATUS_TEXT_FILLS) ?? []).length;
 }
 
-export function countLegacyClasses(content) {
-	let count = 0;
-	for (const attr of content.matchAll(/class="([^"]*)"/g)) {
-		for (const token of attr[1].split(/[\s{}]+/)) {
-			if (LEGACY_CLASSES.has(token)) count++;
-		}
+const COMPARED = /[!=]==?\s*(?:'[^']*'|"[^"]*")|(?:'[^']*'|"[^"]*")\s*[!=]==?/g;
+const STRING = /'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`/g;
+
+function closingBrace(content, start) {
+	let depth = 0;
+	for (let i = start; i < content.length; i++) {
+		if (content[i] === '{') depth++;
+		else if (content[i] === '}' && --depth === 0) return i;
 	}
-	return count;
+	return content.length;
+}
+
+function expressionClasses(source) {
+	const expression = source.replace(COMPARED, '');
+	return [
+		...[...expression.matchAll(STRING)].map((match) => match[1] ?? match[2] ?? match[3]),
+		...[...expression.replace(STRING, '').matchAll(/[{,]\s*(\w+)\s*:/g)].map((match) => match[1])
+	];
+}
+
+function attributeClasses(content, start) {
+	const quote = content[start];
+	if (quote === '{')
+		return expressionClasses(content.slice(start + 1, closingBrace(content, start)));
+	const found = [];
+	let text = '';
+	for (let i = start + 1; i < content.length && content[i] !== quote; i++) {
+		if (content[i] !== '{') {
+			text += content[i];
+			continue;
+		}
+		const end = closingBrace(content, i);
+		found.push(...expressionClasses(content.slice(i + 1, end)));
+		text += ' ';
+		i = end;
+	}
+	return [text, ...found];
+}
+
+export function countLegacyClasses(content) {
+	const found = [
+		...[...content.matchAll(/\bclass=(?=["'{])/g)].flatMap((match) =>
+			attributeClasses(content, match.index + match[0].length)
+		),
+		...[...content.matchAll(/\sclass:([\w-]+)/g)].map((match) => match[1])
+	];
+	return found.flatMap((text) => text.split(/[\s${}]+/)).filter((name) => LEGACY_CLASSES.has(name))
+		.length;
 }
 
 export function countRawControls(content) {

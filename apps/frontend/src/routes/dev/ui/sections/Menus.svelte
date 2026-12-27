@@ -17,11 +17,7 @@
 		Square,
 		Trash2
 	} from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import { Card, MenuLabel } from '@orchardlabs/ui';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
-	import MenuSeparator from '$lib/components/ui/MenuSeparator.svelte';
+	import { Card, MenuLabel, Button, Menu, MenuItem, MenuSeparator } from '@orchardlabs/ui';
 
 	const SORTS = [
 		{ value: 'deployed', label: 'Last deployed' },

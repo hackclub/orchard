@@ -1,15 +1,17 @@
 <script lang="ts">
 	import { RotateCcw, Shuffle } from 'lucide-svelte';
-	import { Card as Panel, Metric } from '@orchardlabs/ui';
-	import Card from '$lib/components/ui/Card.svelte';
+	import {
+		Metric,
+		Card,
+		Button,
+		Badge,
+		Spinner,
+		Skeleton,
+		SegmentedControl,
+		Progress
+	} from '@orchardlabs/ui';
 	import List from '$lib/components/ui/List.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import Spinner from '$lib/components/ui/Spinner.svelte';
-	import Skeleton from '$lib/components/ui/Skeleton.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import Progress from '$lib/components/ui/Progress.svelte';
 	import Ring from '$lib/components/ui/Ring.svelte';
 	import StepRail from '$lib/components/ui/StepRail.svelte';
 	import type { RailStep } from '$lib/components/ui/steprail';
@@ -101,7 +103,7 @@
 
 <div class="flex flex-col gap-6">
 	<div class="grid grid-cols-2 gap-6">
-		<Panel title="Progress bars" description="Determinate springs to the value; unknown sweeps.">
+		<Card title="Progress bars" description="Determinate springs to the value; unknown sweeps.">
 			{#snippet actions()}
 				<Button size="sm" icon={Shuffle} onclick={shuffle}>Shuffle</Button>
 			{/snippet}
@@ -122,9 +124,9 @@
 					<Progress label="Error" labelHidden value={97} tone="error" size="lg" />
 				</div>
 			</div>
-		</Panel>
+		</Card>
 
-		<Panel title="Rings" description="Gauges for usage, with the value in the middle.">
+		<Card title="Rings" description="Gauges for usage, with the value in the middle.">
 			{#snippet actions()}
 				<Button size="sm" icon={Shuffle} onclick={shuffle}>Shuffle</Button>
 			{/snippet}
@@ -148,26 +150,26 @@
 					<Ring value={64} size={48} tone="neutral" />
 				</div>
 			</div>
-		</Panel>
+		</Card>
 	</div>
 
 	<div class="grid grid-cols-2 gap-6">
-		<Panel title="Build #482" description="feat: sponsor tiers on the landing page">
+		<Card title="Build #482" description="feat: sponsor tiers on the landing page">
 			{#snippet actions()}
 				<span class="text-callout text-muted tabular-nums rond-data">{total.toFixed(1)}s</span>
 				<Button size="sm" variant="ghost" icon={RotateCcw} label="Run again" onclick={restart} />
 			{/snippet}
 			<StepRail steps={live} />
-		</Panel>
-		<Panel title="Build #481" description="fix: navbar overflow on mobile">
+		</Card>
+		<Card title="Build #481" description="fix: navbar overflow on mobile">
 			{#snippet actions()}
 				<Badge tone="error">Failed</Badge>
 			{/snippet}
 			<StepRail steps={FAILED} />
-		</Panel>
+		</Card>
 	</div>
 
-	<Panel title="Skeletons" description="Same shape as what is loading. One calm shimmer.">
+	<Card title="Skeletons" description="Same shape as what is loading. One calm shimmer.">
 		{#snippet actions()}
 			<SegmentedControl
 				size="sm"
@@ -223,9 +225,9 @@
 				{/if}
 			</div>
 		</div>
-	</Panel>
+	</Card>
 
-	<Panel title="Spinners" description="Inline loading. Inherits the text colour.">
+	<Card title="Spinners" description="Inline loading. Inherits the text colour.">
 		<div class="flex items-center gap-8">
 			{#each [12, 14, 16, 20, 24, 32] as s (s)}
 				<span class="flex flex-col items-center gap-2 text-muted">
@@ -239,5 +241,5 @@
 			<span class="text-accent"><Spinner size={16} label="Loading" /></span>
 			<Button loading>Saving</Button>
 		</div>
-	</Panel>
+	</Card>
 </div>

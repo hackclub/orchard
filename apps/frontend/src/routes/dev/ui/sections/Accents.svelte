@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Card } from '@orchardlabs/ui';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Card, Button } from '@orchardlabs/ui';
 	import AsciiVine from '$lib/components/ui/AsciiVine.svelte';
 	import CodeInput from '$lib/components/ui/CodeInput.svelte';
 	import Verdict from './Verdict.svelte';

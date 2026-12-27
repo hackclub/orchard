@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { Box, Cpu, Globe, Layers, Rocket, Server, Sparkles, Users } from 'lucide-svelte';
-	import { Card, Checkbox, Radio } from '@orchardlabs/ui';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
-	import ToggleRow from '$lib/components/ui/ToggleRow.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import Textarea from '$lib/components/ui/Textarea.svelte';
+	import {
+		Card,
+		Checkbox,
+		Radio,
+		Field,
+		Input,
+		Dropdown,
+		ToggleRow,
+		Button,
+		Badge,
+		Textarea
+	} from '@orchardlabs/ui';
 	import Slider from '$lib/components/ui/Slider.svelte';
 	import Stepper from '$lib/components/ui/Stepper.svelte';
 

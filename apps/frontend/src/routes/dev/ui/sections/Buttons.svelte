@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Plus, Rocket, Settings, Trash2, ExternalLink, Ellipsis } from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import { Card } from '@orchardlabs/ui';
+	import { Card, Button } from '@orchardlabs/ui';
 
 	let loading = $state(false);
 </script>

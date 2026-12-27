@@ -36,8 +36,7 @@ const CLEAN = `<script>
 
 <style>
 	:global(.save) {
-		--save-gap: 0.5rem;
-		margin-top: var(--save-gap);
+		margin-top: var(--card-r);
 		color: var(--text-muted);
 		border-radius: var(--section-r);
 	}
@@ -60,7 +59,42 @@ for (const [kind, source, key] of [
 	],
 	['a raw form element', '<input type="text" />', 'rawControls'],
 	['a token the library does not have', '<p style="color: var(--made-up)">Hi</p>', 'unknownTokens'],
-	['an unknown token in a utility', '<p class="w-(--made-up)">Hi</p>', 'unknownTokens']
+	['an unknown token in a utility', '<p class="w-(--made-up)">Hi</p>', 'unknownTokens'],
+	[
+		'an unknown token in a utility with a type',
+		'<p class="text-(color:--made-up)">Hi</p>',
+		'unknownTokens'
+	],
+	[
+		'an unknown token the same file sets',
+		'<p style="--made-up: red; color: var(--made-up)">Hi</p>',
+		'unknownTokens'
+	],
+	[
+		'an unknown token the same file quotes',
+		`<p title="'--made-up'" style="color: var(--made-up)">Hi</p>`,
+		'unknownTokens'
+	],
+	[
+		'an unknown token between two slash-star strings',
+		`<p accept="image/*" style="color: var(--made-up)" title="*/">Hi</p>`,
+		'unknownTokens'
+	],
+	[
+		'an unknown token between two slash-star strings in a script',
+		`<script>const a = ['image/*', 'var(--made-up)', '*/'];</script>`,
+		'unknownTokens'
+	],
+	['a legacy class directive', '<p class:card={open}>Hi</p>', 'legacyClasses'],
+	['a legacy class in single quotes', `<p class='btn'>Hi</p>`, 'legacyClasses'],
+	['a legacy class in a list', `<p class={['btn', extra]}>Hi</p>`, 'legacyClasses'],
+	['a legacy class in an object', '<p class={{ card: open }}>Hi</p>', 'legacyClasses'],
+	['a legacy class in a condition', `<p class={open ? 'btn' : ''}>Hi</p>`, 'legacyClasses'],
+	[
+		'a legacy class in a condition inside quotes',
+		`<p class="mt-2 {open ? 'btn' : ''}">Hi</p>`,
+		'legacyClasses'
+	]
 ]) {
 	test(`${kind} fails`, () => {
 		const { status, output } = sample({ 'Clean.svelte': CLEAN, 'Dirty.svelte': source }).check();
@@ -72,6 +106,25 @@ for (const [kind, source, key] of [
 		assert.doesNotMatch(output, /Clean\.svelte/);
 	});
 }
+
+test('a comment or a compared value is not a finding', () => {
+	const { status, output } = sample({
+		'a.css': '/* var(--made-up) */ .a { color: var(--text-muted); }',
+		'A.svelte': `<!-- var(--made-up) --><p class={kind === 'badge' ? 'mt-2' : ''}>Hi</p>`
+	}).check();
+	assert.equal(status, 0, output);
+});
+
+test('updating one folder keeps the debt recorded for the others', () => {
+	const project = sample({ 'Old.svelte': '<p style="color: #d53044">Hi</p>' });
+	const other = { 'apps/frontend/src/Other.svelte': { hexColors: 2 } };
+	writeFileSync(project.baseline, JSON.stringify({ ...other, 'x/Kept.svelte': { hexColors: 1 } }));
+	assert.equal(project.check('--update').status, 0);
+	const saved = JSON.parse(readFileSync(project.baseline, 'utf8'));
+	assert.equal(Object.keys(saved).length, 3);
+	assert.deepEqual(saved['apps/frontend/src/Other.svelte'], { hexColors: 2 });
+	assert.doesNotMatch(project.check().output, /tightened/);
+});
 
 test('stylesheets are checked too', () => {
 	const { status, output } = sample({ 'a.css': '.a { color: var(--made-up, #fff); }' }).check();

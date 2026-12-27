@@ -1,12 +1,9 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { Play } from 'lucide-svelte';
-	import { Card } from '@orchardlabs/ui';
+	import { Card, Button, SegmentedControl, StatusBadge } from '@orchardlabs/ui';
 	import Table, { type TableColumn } from '$lib/components/ui/Table.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import Slider from '$lib/components/ui/Slider.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
 	import { statusMeta, type StatusMeta } from '$lib/components/ui/status';
 	import {
 		CURVES,

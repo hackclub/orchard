@@ -1,10 +1,8 @@
 export { default as RemoteImg } from './RemoteImg.svelte';
 export { default as IconTile } from './IconTile.svelte';
-export { default as SectionHeader } from './SectionHeader.svelte';
 export { default as LogViewer } from './LogViewer.svelte';
 export { default as ActionRow } from './ActionRow.svelte';
 export { default as ToneTile } from './ToneTile.svelte';
-export { default as Eyebrow } from './Eyebrow.svelte';
 export { default as ActivityRow } from './ActivityRow.svelte';
 export { default as ActivityGroup } from './ActivityGroup.svelte';
 export { default as AsciiVine } from './AsciiVine.svelte';

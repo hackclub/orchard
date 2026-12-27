@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { Container, Github } from 'lucide-svelte';
-	import { Card } from '@orchardlabs/ui';
+	import { Card, Badge, Button, Field, Input, Switch, Dropdown } from '@orchardlabs/ui';
 	import FeatureHero from '$lib/components/patterns/FeatureHero.svelte';
 	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
 	import Shelf from '$lib/components/patterns/Shelf.svelte';
 	import ProductHeader from '$lib/components/patterns/ProductHeader.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import Disclosure from '$lib/components/ui/Disclosure.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
 	import FormActions from '$lib/components/ui/FormActions.svelte';
@@ -17,10 +15,6 @@
 	import RowList from '$lib/components/ui/RowList.svelte';
 	import DisclosureGroup from '$lib/components/ui/DisclosureGroup.svelte';
 	import FieldGrid from '$lib/components/ui/FieldGrid.svelte';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
 
 	let demoSeq = 2;
 	let demoVolumes = $state([

@@ -8,11 +8,7 @@
 		Server,
 		Sparkles
 	} from 'lucide-svelte';
-	import { Card } from '@orchardlabs/ui';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
+	import { Card, Button, Badge, StatusDot, StatusBadge } from '@orchardlabs/ui';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Verdict from './Verdict.svelte';
 	import PingDot from './PingDot.svelte';

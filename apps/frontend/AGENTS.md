@@ -23,8 +23,8 @@ specific to Orchard. Guardrail: `pnpm check:design` (run in apps/frontend) fails
 - Never write a hex color. Use the tokens in `packages/ui/src/tokens` (`--bg-*`, `--text-*`,
   `--border-*`, `--accent*`, `--status-*`, `--hue-*`) or the Tailwind utilities
   `text-fg/text-muted/text-faint/bg-surface/bg-raised/border-edge`.
-- Never read a custom property the library doesn't have. One set in the same file is fine; one set
-  in another file goes in `design-app-tokens.json` with its purpose.
+- Never read a custom property the library doesn't have, even one the same file sets. If only Orchard
+  needs it, list it in `design-app-tokens.json` with its purpose.
 - Never use legacy tokens in components. `LEGACY_TOKENS` in `scripts/design-scan.mjs` is the list:
   `--center-channel*`, `--sidebar-*`, `--surface-{bg,border,muted}`, `--control-{bg,hover-bg,text}`,
   `--dropdown-{bg,border,hover-bg}`, `--mention-*`, `--online/away/dnd-indicator`, `--org-trigger*`,

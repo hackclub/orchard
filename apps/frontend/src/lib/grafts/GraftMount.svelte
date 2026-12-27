@@ -1,6 +1,6 @@
 <script lang="ts" generics="P">
 	import { untrack } from 'svelte';
-	import { Alert, Button } from '$lib/components/ui';
+	import { Alert, Button } from '@orchardlabs/ui';
 	import type { HostApi, Mount, MountHandle } from './types';
 
 	let {

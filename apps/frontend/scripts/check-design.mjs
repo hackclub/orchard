@@ -1,5 +1,5 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
 	COUNT_KEYS,
@@ -31,14 +31,23 @@ const { values, positionals } = parseArgs({
 });
 const baselinePath = resolve(values.baseline);
 
-const withoutComments = (source) =>
-	source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+const CODE = /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|\/\/.*|\/\*[\s\S]*?\*\//g;
+const withoutCodeComments = (source) =>
+	source.replace(CODE, (match) => (match.startsWith('/*') ? '' : match));
+const withoutComments = (source, file) =>
+	file.endsWith('.css')
+		? withoutCodeComments(source)
+		: source
+				.replace(/<!--[\s\S]*?-->/g, '')
+				.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, withoutCodeComments);
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
 const libraryTokens = new Set(
 	globSync('packages/ui/src/tokens/*.css', { cwd: REPO_ROOT }).flatMap((file) =>
 		[
-			...withoutComments(readFileSync(join(REPO_ROOT, file), 'utf8')).matchAll(/(--[\w-]+)\s*:/g)
+			...withoutComments(readFileSync(join(REPO_ROOT, file), 'utf8'), file).matchAll(
+				/(--[\w-]+)\s*:/g
+			)
 		].map(([, name]) => name)
 	)
 );
@@ -46,26 +55,22 @@ const appTokens = readJson(join(FRONTEND_ROOT, 'design-app-tokens.json'));
 
 const isLegacy = (name) => countLegacyTokens(`var(${name})`) > 0;
 
-function unknownTokens(source) {
-	const content = withoutComments(source);
-	const local = new Set(
-		[...content.matchAll(/(--[\w-]+)(?=\s*[:=]|['"`])/g)].map(([, name]) => name)
-	);
-	return [...content.matchAll(/\(\s*(--[\w-]+)(?![\w-]|\$?\{)/g)]
+function unknownTokens(source, file) {
+	return [...withoutComments(source, file).matchAll(/\(\s*(?:[a-z-]+:)?(--[\w-]+)(?![\w-]|\$?\{)/g)]
 		.map(([, name]) => name)
-		.filter(
-			(name) =>
-				!libraryTokens.has(name) && !(name in appTokens) && !local.has(name) && !isLegacy(name)
-		);
+		.filter((name) => !libraryTokens.has(name) && !(name in appTokens) && !isLegacy(name));
 }
 
 const paths = positionals.length ? positionals : DEFAULT_PATHS;
+const scopes = paths.map((path) => relative(REPO_ROOT, resolve(REPO_ROOT, path)));
+const scanned = (file) =>
+	scopes.some((scope) => !scope || file === scope || file.startsWith(`${scope}/`));
 const perFile = {};
 for (const [file, counts] of Object.entries(
 	scanPaths(paths, { extensions: ['.svelte', '.css'] })
 ).sort(([a], [b]) => (a < b ? -1 : 1))) {
 	if (file.startsWith(GENERATED)) continue;
-	const unknown = unknownTokens(readFileSync(join(REPO_ROOT, file), 'utf8'));
+	const unknown = unknownTokens(readFileSync(join(REPO_ROOT, file), 'utf8'), file);
 	const found = { ...counts, unknownTokens: unknown.length };
 	const debt = Object.fromEntries(KEYS.filter((key) => found[key]).map((key) => [key, found[key]]));
 	if (Object.keys(debt).length) perFile[file] = { debt, unknown: [...new Set(unknown)] };
@@ -75,13 +80,22 @@ const total = (debts, key) => debts.reduce((sum, debt) => sum + (debt?.[key] ?? 
 const debts = Object.values(perFile).map(({ debt }) => debt);
 
 if (values.update) {
-	const next = Object.fromEntries(Object.entries(perFile).map(([file, { debt }]) => [file, debt]));
+	const untouched = positionals.length
+		? Object.entries(readJson(baselinePath)).filter(([file]) => !scanned(file))
+		: [];
+	const next = Object.fromEntries(
+		[...untouched, ...Object.entries(perFile).map(([file, { debt }]) => [file, debt])].sort(
+			([a], [b]) => (a < b ? -1 : 1)
+		)
+	);
 	writeFileSync(baselinePath, `${JSON.stringify(next, null, '\t')}\n`);
 	for (const key of KEYS) console.log(`${key}: ${total(debts, key)}`);
 	process.exit(0);
 }
 
-const baseline = readJson(baselinePath);
+const baseline = Object.fromEntries(
+	Object.entries(readJson(baselinePath)).filter(([file]) => scanned(file))
+);
 let failed = false;
 let improved = false;
 

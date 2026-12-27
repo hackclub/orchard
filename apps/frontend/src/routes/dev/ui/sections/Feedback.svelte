@@ -1,10 +1,5 @@
 <script lang="ts">
-	import Button from '$lib/components/ui/Button.svelte';
-	import { Card } from '@orchardlabs/ui';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
-	import Alert from '$lib/components/ui/Alert.svelte';
-	import Spinner from '$lib/components/ui/Spinner.svelte';
-	import Skeleton from '$lib/components/ui/Skeleton.svelte';
+	import { Card, Button, Dropdown, Alert, Spinner, Skeleton } from '@orchardlabs/ui';
 	import { toasts } from '$lib/stores';
 	import Verdict from './Verdict.svelte';
 	import { Check } from 'lucide-svelte';

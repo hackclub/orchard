@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { CircleCheck } from 'lucide-svelte';
-	import { Card } from '@orchardlabs/ui';
-	import Button from '$lib/components/ui/Button.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
+	import { Card, Button, StatusDot, Switch } from '@orchardlabs/ui';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Verdict from './Verdict.svelte';
 

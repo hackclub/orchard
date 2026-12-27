@@ -1,6 +1,3 @@
-export { default as Badge } from './Badge.svelte';
-export { default as StatusDot } from './StatusDot.svelte';
-export { default as StatusBadge } from './StatusBadge.svelte';
 export {
 	resourceStatus,
 	buildStatusMeta,
@@ -22,14 +19,7 @@ export type {
 	PreviewDeployStatus,
 	ClusterStatus
 } from './status';
-export { default as EmptyState } from './EmptyState.svelte';
-export { default as Alert } from './Alert.svelte';
-export { default as Skeleton } from './Skeleton.svelte';
 export { default as Table } from './Table.svelte';
 export { default as Avatar } from './Avatar.svelte';
 export { default as Chip } from './Chip.svelte';
-export { default as Card } from './Card.svelte';
-export { default as Spinner } from './Spinner.svelte';
 export { default as LoadingBar } from './LoadingBar.svelte';
-export { default as Kbd } from './Kbd.svelte';
-export { default as Progress } from './Progress.svelte';

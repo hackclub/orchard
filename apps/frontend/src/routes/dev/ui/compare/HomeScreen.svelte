@@ -1,11 +1,8 @@
 <script lang="ts">
 	import { Plus, Ellipsis, ExternalLink, RotateCw, LayoutGrid, List } from 'lucide-svelte';
 	import Page from '$lib/components/ui/Page.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Button, SegmentedControl, Menu, MenuItem } from '@orchardlabs/ui';
 	import SearchField from '$lib/components/ui/SearchField.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityLine from '$lib/components/patterns/EntityLine.svelte';

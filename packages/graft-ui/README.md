@@ -59,7 +59,7 @@ In the Orchard repository, `src/` is generated and is not checked in. Existing g
 
 - `MenuHeader`, `MenuSeparator` and the status helpers are the same in `@orchardlabs/ui` (`packages/ui`), so they re-export it.
 - `kept/` has the components that Orchard has since changed, as grafts use them.
-- Everything else is copied from `apps/frontend/src/lib`.
+- Everything else is copied from `apps/frontend/src/lib`. Where such a file imports a component from `@orchardlabs/ui` that `kept/` has too, the copy uses the one in `kept/`.
 
 To refresh `src/`, run:
 
@@ -76,6 +76,8 @@ The kit also brings its own styles, in `styles/`. Orchard's page takes its color
 - `tokens.css` and `springs.css` have the variables that differ from the library's.
 - `neutrals.css` works out today's grays from the page's colors when the page uses the library's refined look (`html.ui-refined`). Without it, grafts take the page's grays as they are. `scales.css` has the same grays as fixed values, for `tokens.css` in the published package.
 - `shared.css` has the rules for `.ui-menu`, `.ui-popover`, `.ui-modal` and `.ui-dropdown`.
+
+Kit 1.1.0 has no styles of its own. Grafts built with it take classes such as `.ui-field`, `.alert-title` and `.section-card-head` from `apps/frontend/src/app.css`, so keep those rules even though Orchard doesn't use them. `test/sync.test.mjs` lists them.
 
 The sync marks the outer elements of every component with `data-graft-ui` and limits these styles to them and to Orchard's `.graft-screen`. They never apply to Orchard's own screens. The components add them to the page when a graft loads.
 

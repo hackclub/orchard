@@ -3,8 +3,7 @@
 	import { themeStore } from '$lib/stores/theme';
 	import { animationLevel } from '$lib/stores/preferences';
 	import { PALETTE_PRESETS } from '$lib/theme/spec';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
+	import { SegmentedControl, Dropdown } from '@orchardlabs/ui';
 	import { FONTS } from './fonts';
 
 	let scheme = $state('light');

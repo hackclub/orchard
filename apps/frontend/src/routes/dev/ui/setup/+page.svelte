@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { Button } from '$lib/components/ui';
+	import { Button } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
 	import SetupCard from '$lib/components/setup/SetupCard.svelte';
 	import SetupPasskeyStep from '$lib/components/setup/SetupPasskeyStep.svelte';

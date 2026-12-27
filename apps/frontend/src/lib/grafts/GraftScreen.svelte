@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { EmptyState } from '$lib/components/ui';
+	import { EmptyState } from '@orchardlabs/ui';
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import { findScreen } from '$lib/grafts/registry';

@@ -1,12 +1,14 @@
 <script lang="ts">
-	import { Card } from '@orchardlabs/ui';
-	import Input from '$lib/components/ui/Input.svelte';
+	import {
+		Card,
+		Input,
+		Field,
+		Dropdown,
+		Switch,
+		ToggleRow,
+		SegmentedControl
+	} from '@orchardlabs/ui';
 	import SearchField from '$lib/components/ui/SearchField.svelte';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import ToggleRow from '$lib/components/ui/ToggleRow.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
 	import TagInput from '$lib/components/ui/TagInput.svelte';
 
 	let seg = $state('day');

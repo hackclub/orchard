@@ -1,10 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Check, Search, Plus } from 'lucide-svelte';
-	import PopoverPanel from './PopoverPanel.svelte';
-	import SelectTrigger from './SelectTrigger.svelte';
-	import Input from './Input.svelte';
-	import Spinner from './Spinner.svelte';
+	import { Popover, SelectTrigger, Input, Spinner } from '@orchardlabs/ui';
 	import type { DropdownOption } from './dropdown';
 
 	let {
@@ -156,7 +153,7 @@
 	}
 </script>
 
-<PopoverPanel
+<Popover
 	bind:open
 	{placement}
 	sameWidth={!width}
@@ -251,7 +248,7 @@
 			<div class="foot">{@render footer({ close })}</div>
 		{/if}
 	{/snippet}
-</PopoverPanel>
+</Popover>
 
 <style>
 	:global(.ui-search-picker) {

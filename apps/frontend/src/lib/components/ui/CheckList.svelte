@@ -1,5 +1,5 @@
 <script lang="ts">
-	import StatusDot from './StatusDot.svelte';
+	import { StatusDot } from '@orchardlabs/ui';
 	import type { CheckItem } from './checklist';
 
 	let { items, label }: { items: CheckItem[]; label: string } = $props();

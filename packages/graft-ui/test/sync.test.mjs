@@ -14,6 +14,62 @@ const today = join(import.meta.dirname, 'today');
 const IMPORT =
   /^\s*(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm;
 const PAGE_CLASSES = ['motion-echo', 'motion-entering', 'motion-pinned'];
+const OLD_KIT_CLASSES = [
+  'alert-body',
+  'alert-content',
+  'alert-error',
+  'alert-icon',
+  'alert-info',
+  'alert-success',
+  'alert-title',
+  'alert-warning',
+  'badge-error',
+  'badge-info',
+  'badge-neutral',
+  'badge-success',
+  'badge-warning',
+  'btn-danger',
+  'btn-ghost',
+  'btn-primary',
+  'btn-secondary',
+  'btn-sm',
+  'card',
+  'input-error',
+  'section-card-actions',
+  'section-card-desc',
+  'section-card-head',
+  'section-card-heading',
+  'section-card-title',
+  'ui-dropdown-chevron',
+  'ui-dropdown-list',
+  'ui-dropdown-option',
+  'ui-dropdown-trigger',
+  'ui-dropdown-trigger--open',
+  'ui-dropdown-value',
+  'ui-dropdown-value--placeholder',
+  'ui-empty',
+  'ui-empty-action',
+  'ui-empty-desc',
+  'ui-empty-icon',
+  'ui-empty-title',
+  'ui-field',
+  'ui-field-error',
+  'ui-field-hint',
+  'ui-field-label',
+  'ui-menu',
+  'ui-menu-item',
+  'ui-modal',
+  'ui-modal-body',
+  'ui-modal-close',
+  'ui-modal-footer',
+  'ui-modal-header',
+  'ui-modal-title',
+  'ui-popover',
+  'ui-select',
+  'ui-select-chevron',
+  'ui-select-wrap',
+  'ui-skeleton'
+];
 const KIT_CLASSES = [
   'ui-dropdown-check',
   'ui-dropdown-empty',
@@ -117,6 +173,22 @@ test('the workspace package re-exports the library instead of copying it', () =>
   );
 });
 
+test('a file copied from Orchard uses the kept components, not the library', () => {
+  const direct = linkedFiles
+    .filter((file) => readFileSync(file, 'utf8').includes('@orchardlabs/ui'))
+    .map((file) => relative(linked, file))
+    .sort();
+  assert.deepEqual(direct, [
+    'components/ui/MenuHeader.svelte.ts',
+    'components/ui/MenuSeparator.svelte.ts',
+    'components/ui/status.ts'
+  ]);
+  assert.match(
+    readFileSync(join(linked, 'components/ui/LogViewer.svelte'), 'utf8'),
+    /import Popover from '\.\/PopoverPanel\.svelte'/
+  );
+});
+
 test('a kept component wins over the one Orchard uses', () => {
   const kept = join(pkg, 'kept');
   const names = readdirSync(kept, { recursive: true, withFileTypes: true })
@@ -154,13 +226,17 @@ test('a re-exported component is the one grafts have today', () => {
   assert.equal(compiled(join(library, 'content/status.ts')), compiled(join(today, 'status.ts')));
 });
 
-test('Orchard still styles the page classes the kit relies on', () => {
-  const css = ['apps/frontend/src/app.css', 'packages/ui/src/components/overlays/overlays.css']
-    .map((file) => readFileSync(join(root, file), 'utf8'))
-    .join('\n');
-  const missing = PAGE_CLASSES.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css));
-  assert.deepEqual(missing, []);
-});
+for (const [kit, classes] of [
+  ['the kit', PAGE_CLASSES],
+  ['a graft built with kit 1.1.0', OLD_KIT_CLASSES]
+])
+  test(`Orchard still styles the page classes ${kit} relies on`, () => {
+    const css = ['apps/frontend/src/app.css', 'packages/ui/src/components/overlays/overlays.css']
+      .map((file) => readFileSync(join(root, file), 'utf8'))
+      .join('\n');
+    const missing = classes.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css));
+    assert.deepEqual(missing, []);
+  });
 
 const kitCss = () => {
   const [, css] = /css = (".*");/.exec(readFileSync(join(out, 'styles/css.ts'), 'utf8'));
