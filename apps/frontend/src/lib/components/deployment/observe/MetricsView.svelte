@@ -698,7 +698,7 @@
 	});
 
 	const dismissedFindings = new SvelteSet<string>();
-	const findingKey = (f: { symptomId: string; at: number }) => `${f.symptomId}:${f.at}`;
+	const findingKey = (f: { symptomId: string }) => f.symptomId;
 	function findingRelease(f: { causeId: string | null }): string[] {
 		const change = f.causeId ? metrics.changes?.find((c) => c.id === f.causeId) : null;
 		return change?.imageHistoryId ? [change.imageHistoryId] : [];
