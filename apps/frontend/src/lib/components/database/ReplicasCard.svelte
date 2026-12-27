@@ -84,9 +84,8 @@
 		replicasDirty = Number.isFinite(next) && next >= 1 && next !== current;
 	}
 
-	function preview(event: Event) {
-		const next = Number((event.target as HTMLInputElement).value);
-		mark(Math.min(max, Math.max(1, Math.round(next))));
+	function preview() {
+		mark(Math.min(max, Math.max(1, Math.round(replicas))));
 	}
 
 	const topology = $derived(replicas > 1 ? `1 primary, ${standbys(replicas - 1)}` : '1 primary');
@@ -115,7 +114,7 @@
 					size="sm"
 					disabled={!replicasDirty || saving}
 					loading={saving}
-					onclick={commit}>Scale to {replicas || 1}</Button
+					onclick={commit}>Scale to {replicas}</Button
 				>
 			</span>
 			<span class="count" oninput={preview}>

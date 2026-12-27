@@ -20,6 +20,9 @@
   let repeat: ReturnType<typeof setInterval> | undefined;
   let repeated = false;
   let typed: { from: number; to: number } | undefined;
+  let draft = $state<number | null | undefined>();
+
+  const shown = $derived(draft === undefined ? value : draft);
 
   $effect(() => stopHold);
 
@@ -29,27 +32,32 @@
     return Number(Math.min(max, Math.max(min, snapped)).toFixed(6));
   }
 
-  const pending = () => (typed && Object.is(typed.to, value) ? typed : undefined);
+  const reported = () => (typed && Object.is(typed.to, value) ? typed.from : value);
 
-  function type(next: number) {
-    typed = { from: pending()?.from ?? value, to: next };
-    value = next;
+  function type(next: number | null) {
+    const from = reported();
+    draft = next;
+    value = next ?? from;
+    typed = { from, to: value };
+  }
+
+  function apply(next: number, before: number) {
+    const from = reported();
+    typed = undefined;
+    draft = undefined;
+    value = clamp(next);
+    if (value !== from || value !== before) onchange?.(value);
   }
 
   function settle() {
-    const edit = pending();
-    typed = undefined;
-    if (!edit) return;
-    value = clamp(edit.to);
-    if (value !== edit.from) onchange?.(value);
+    if (draft === undefined) return;
+    const next = draft ?? reported();
+    apply(next, clamp(next));
   }
 
   function nudge(dir: 1 | -1) {
-    const from = pending()?.from ?? value;
-    const shown = value;
-    typed = undefined;
-    value = clamp(shown + dir * step);
-    if (value !== from || value !== shown) onchange?.(value);
+    const before = draft ?? value;
+    apply(before + dir * step, before);
     if (value <= min || value >= max) stopHold();
   }
 
@@ -121,10 +129,10 @@
       {step}
       {disabled}
       aria-label={label}
-      bind:value={() => value, type}
+      bind:value={() => shown, type}
       onkeydown={onKey}
       onblur={settle}
-      style:width="{Math.max(String(max).length, String(value ?? '').length, 1) + 0.5}ch"
+      style:width="{Math.max(String(max).length, String(shown ?? '').length, 1) + 0.5}ch"
     />
     {#if suffix}<span class="suffix">{suffix}</span>{/if}
   </span>

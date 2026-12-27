@@ -93,22 +93,22 @@ test('Stepper reports a typed number once and leaves the rest alone', async ({
 
   await input.fill('');
   await input.blur();
-  await expect(input).toHaveValue('1');
-  await changes(4);
+  await expect(input).toHaveValue('10');
+  await changes(3);
 
   await input.fill('5');
   await input.press('ArrowUp');
   await expect(input).toHaveValue('6');
-  await changes(5);
+  await changes(4);
   await stepper.getByRole('button', { name: 'Increase' }).click();
   await expect(input).toHaveValue('7');
-  await changes(6);
+  await changes(5);
 
   await stepper.getByRole('button', { name: 'Reset to 3' }).click();
   await expect(input).toHaveValue('3');
   await input.focus();
   await input.blur();
-  await changes(6);
+  await changes(5);
 });
 
 test('Stepper reports every step while a button is held after typing', async ({

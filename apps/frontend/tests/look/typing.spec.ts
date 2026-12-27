@@ -48,11 +48,16 @@ test('typing an instance count lets someone scale to it', async ({ page }) => {
 	expect((await sent).postDataJSON()).toEqual({ replicas: 4 });
 });
 
-test('typing a replica count scales the app once', async ({ page }) => {
+function scalesSent(page: Page) {
 	const scales: unknown[] = [];
 	page.on('request', (request) => {
 		if (request.url().endsWith('/scale')) scales.push(request.postDataJSON());
 	});
+	return scales;
+}
+
+test('typing a replica count scales the app once', async ({ page }) => {
+	const scales = scalesSent(page);
 	await visit(page, await deploymentPath('web'));
 	const count = page.getByRole('spinbutton', { name: 'Replicas', exact: true });
 	await count.fill('7');
@@ -61,6 +66,42 @@ test('typing a replica count scales the app once', async ({ page }) => {
 	await expect.poll(() => scales).toEqual([{ replicas: 7 }]);
 	await page.waitForTimeout(1000);
 	expect(scales).toHaveLength(1);
+});
+
+test('emptying the replica count keeps the app as it is', async ({ page }) => {
+	const scales = scalesSent(page);
+	await visit(page, await deploymentPath('web'));
+	const count = page.getByRole('spinbutton', { name: 'Replicas', exact: true });
+	const before = await count.inputValue();
+	await count.fill('');
+	await count.blur();
+	await expect(count).toHaveValue(before);
+	await page.waitForTimeout(1000);
+	expect(scales).toEqual([]);
+});
+
+test('a refresh while someone types a replica count keeps the number', async ({ page }) => {
+	const scales = scalesSent(page);
+	const path = await deploymentPath('web');
+	const api = `**/apiv1/deployments/${path.split('/').at(-1)}`;
+	const loaded = page.waitForResponse(api);
+	await visit(page, path);
+	const body = await (await loaded).json();
+	const count = page.getByRole('spinbutton', { name: 'Replicas', exact: true });
+	const typed = Promise.withResolvers<void>();
+	await page.route(api, async (route) => {
+		await typed.promise;
+		await route.fulfill({ json: { ...body, replicas: 3, displayName: 'Refreshed' } });
+	});
+	const refresh = page.waitForRequest(api);
+	await page.getByRole('button').filter({ hasText: 'Restart' }).click();
+	await refresh;
+	await count.fill('7');
+	typed.resolve();
+	await expect(page.getByText('Refreshed').first()).toBeVisible();
+	await expect(count).toHaveValue('7');
+	await count.blur();
+	await expect.poll(() => scales).toEqual([{ replicas: 7 }]);
 });
 
 for (const [field, path] of [
