@@ -23,6 +23,12 @@
     { name: 'label', type: 'string', description: 'Its name for screen readers. Required.' },
     { name: 'placeholder', type: 'string', description: 'Shown while there are no values.' },
     {
+      name: 'spaces',
+      type: 'boolean',
+      default: 'false',
+      description: 'Lets a value contain spaces, so only Enter and a comma add it.'
+    },
+    {
       name: 'normalize',
       type: '(text) => string',
       description: 'Tidies each value before it is added. Trims it by default.'

@@ -85,6 +85,7 @@ export interface TagInputProps {
   label: string;
   placeholder?: string;
   disabled?: boolean;
+  spaces?: boolean;
   normalize?: (value: string) => string;
   validate?: (value: string) => string | null;
   onchange?: (values: string[]) => void;

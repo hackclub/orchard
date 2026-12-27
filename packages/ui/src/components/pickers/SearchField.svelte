@@ -175,6 +175,11 @@
     font-size: var(--text-micro);
     font-weight: var(--weight-medium);
   }
+  @media (hover: none) {
+    .kbd {
+      display: none;
+    }
+  }
   @media (pointer: coarse) {
     .field,
     .search--sm .field {
