@@ -294,6 +294,24 @@ test('the mobile menu opens a page and comes back to where you are', async ({ wa
   await expect(nav.locator('[aria-current=page]')).toBeInViewport();
 });
 
+test.describe('app frame', () => {
+  test('opens a page at its top and goes back to where it was', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/shell/app-frame');
+    const example = page.getByRole('figure', { name: 'With a sidebar' });
+    const nav = example.getByRole('navigation', { name: 'Frame example' });
+    const frame = example.getByRole('main');
+    const top = () => frame.evaluate((el) => el.scrollTop);
+    await frame.evaluate((el) => el.firstElementChild!.setAttribute('style', 'min-height: 2000px'));
+    await nav.getByRole('link', { name: 'Projects' }).click();
+    await frame.evaluate((el) => el.scrollTo(0, 300));
+    await expect.poll(top).toBe(300);
+    await nav.getByRole('link', { name: 'Jobs' }).click();
+    await expect.poll(top).toBe(0);
+    await page.goBack();
+    await expect.poll(top).toBe(300);
+  });
+});
+
 test.describe('table', () => {
   test('drops columns to fit, before any script runs', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, javaScriptEnabled: false });

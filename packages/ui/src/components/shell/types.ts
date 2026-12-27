@@ -8,6 +8,7 @@ export interface AppFrameProps {
   topbar?: Snippet<[boolean]>;
   backdrop?: Snippet;
   collapsed?: boolean;
+  path?: string;
   children: Snippet;
 }
 
