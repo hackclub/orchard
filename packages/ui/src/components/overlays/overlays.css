@@ -326,8 +326,8 @@
 .ui-popover--control {
   --float-pad: 0.25rem;
   --float-radius: var(--radius-control);
-  --float-r: calc(var(--float-radius) * var(--corner-scale));
-  --float-item-r: calc((var(--float-radius) - var(--float-pad)) * var(--corner-scale));
+  --float-r: calc((var(--float-radius) + var(--float-pad)) * var(--corner-scale));
+  --float-item-r: calc(var(--float-radius) * var(--corner-scale));
   --float-item-h: var(--space-8);
   --float-item-gap: 0.5rem;
 }
@@ -341,14 +341,15 @@
 }
 
 .ui-popover--control.ui-popover--lg {
+  --float-pad: 0.375rem;
   --float-item-h: calc(var(--space-1) * 9);
   --float-item-px: 0.625rem;
   width: max(14rem, var(--melt-invoker-width, 0px));
 }
 
 .ui-popover--control.ui-popover--capsule {
-  --float-r: calc(var(--float-item-h) / 2);
-  --float-item-r: calc(var(--float-item-h) / 2 - var(--float-pad));
+  --float-r: calc(var(--float-item-h) / 2 + var(--float-pad));
+  --float-item-r: calc(var(--float-item-h) / 2);
 }
 
 .ui-popover--capsule,

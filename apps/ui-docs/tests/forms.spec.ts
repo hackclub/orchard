@@ -163,9 +163,11 @@ for (const [label, height] of [
     await button.click();
     const list = page.getByRole('listbox');
     await expect(list).toBeVisible();
-    const { radius, corner } = await list.evaluate(look);
-    expect({ radius, corner }).toEqual({ radius: trigger.radius, corner: trigger.corner });
     const option = list.getByRole('option').first();
+    expect(await option.evaluate(look)).toEqual(trigger);
+    const outer = await list.evaluate(look);
+    expect(outer.corner).toBe(trigger.corner);
+    expect(outer.radius).toBeGreaterThan(trigger.radius);
     await expect(option).toHaveCSS('font-size', trigger.fontSize);
     await expect(option).toHaveCSS('min-height', `${height}px`);
   });
