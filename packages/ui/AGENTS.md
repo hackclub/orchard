@@ -1,6 +1,6 @@
 # Building with @orchardlabs/ui
 
-Everything you need to build a screen that looks and reads like Orchard: setup, tokens, which component to pick, layouts to copy, and how to write the words. Rule IDs such as `R-WRITE-2` point to [docs/rules.md](docs/rules.md). Prop types are in [src/contracts.ts](src/contracts.ts). Both ship with the package, under `node_modules/@orchardlabs/ui/`.
+Everything you need to build a screen that looks and reads like Orchard: setup, tokens, which component to pick, layouts to copy, and how to write the words. Read [docs/rules.md](docs/rules.md) too, before you draw anything: it holds every design rule, and rule IDs such as `R-WRITE-2` point to it. Prop types are in [src/contracts.ts](src/contracts.ts). Both ship with the package, under `node_modules/@orchardlabs/ui/`.
 
 1. [Setup](#setup)
 2. [The look](#the-look)

@@ -4,13 +4,39 @@ The tokens meet these rules with the [refined look](../README.md#refined-look) o
 
 Cite a rule by its ID, for example `R-FOCUS-1`. **[tested]** means `test/rules.test.ts` checks it on the refined tokens. The other rules are checked in review.
 
-Sources link to the notes in `research/`, where every rule has its original URL.
+Sources link to the notes in `research/`, where every rule has its original URL. The rules marked Orchard come from its own design guide.
 
 Terms used below:
 
 - **Grounds**: `--bg-app`, `--bg-surface`, `--bg-raised`, `--bg-sunken`, `--bg-hover` and `--bg-active`.
 - **Resting grounds**: `--bg-app`, `--bg-surface` and `--bg-raised`.
 - **Visible time**: how long a spring takes to stay within 5% of its target. The settle time in `springs.css` is longer, because the tail is too small to see.
+
+## Layout
+
+- **R-LAYOUT-1** Highlights never touch. Where one row can be selected while another is hovered, keep at least 4px between rows. Example: sidebar rows with `gap-1`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-2** A block shares one text column: every line in it starts at the same x. Status dots and their labels line up down a list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-3** Padding is the same on all sides of a card, and at least 1.5 times the gap between the things inside it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-4** A card title sits 12px above its content. A list right under a title starts with a rule. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-5** No bordered card inside a bordered card. Nest only raised cards in a sunken tray. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-6** Size to content. A one-line note gets a one-line card. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-7** A fact sits on the thing it describes, never as a loose caption under a toolbar. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-8** In a one-column form every label sits above a full-width control. Label and control share a row only in a settings list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+
+## Emphasis
+
+- **R-EMPHASIS-1** A screen gets one or two semibold things: its title, and anything that is wrong. Names, section titles and healthy states are medium or regular. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-EMPHASIS-2** One primary button per view. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-EMPHASIS-3** Color means something. Red is broken, amber is in progress, green is healthy. The accent marks the primary action and the current place. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-EMPHASIS-4** Glass is for menus, popovers, toasts and the command palette only. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-EMPHASIS-5** Show status in words, and put actions for a repeated item on hover and on keyboard focus. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-EMPHASIS-6** One thing always looks the same. An app, a database or a job uses one row design everywhere. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+
+## Behavior
+
+- **R-BEHAVIOR-1** Every action shows its result. If the change is somewhere else, go there. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-BEHAVIOR-2** Everything wrong on a page is in one stack of alerts, and what is not critical can be dismissed. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-BEHAVIOR-3** In a chart zero is drawn, and a missing value is a gap. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
 ## Color and contrast
 
@@ -119,6 +145,7 @@ Terms used below:
 - **R-WRITE-5** One thing has one name everywhere. Delete is permanent; remove only takes something out of a list. ([itsbatu](research/itsbatu-ux-writing.md))
 - **R-WRITE-6** A placeholder is an example value, never the label. ([Vercel](research/vercel-web-interface-guidelines.md), [itsbatu](research/itsbatu-ux-writing.md))
 - **R-WRITE-7** Leave room for labels to grow by 35%, so translations don't get cut. ([itsbatu](research/itsbatu-ux-writing.md))
+- **R-WRITE-8** No text that says what people already know. Keep a subtitle, hint or caption only if someone would do something different after reading it. Example: "Sidebar" needs no "Moves between the main places in an app" under it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
 ## Component docs
 
