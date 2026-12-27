@@ -1,8 +1,18 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { Fingerprint, Pencil, Plus, Trash2 } from 'lucide-svelte';
-	import { Alert, Button, Card, Dialog, Field, Input, Skeleton } from '@orchardlabs/ui';
-	import { List, ListRow, ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
+	import {
+		Alert,
+		Button,
+		Card,
+		Dialog,
+		Field,
+		Input,
+		Skeleton,
+		List,
+		ListRow
+	} from '@orchardlabs/ui';
+	import { ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 

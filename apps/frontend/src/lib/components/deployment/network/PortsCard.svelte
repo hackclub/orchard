@@ -1,8 +1,17 @@
 <script lang="ts">
 	import { Ellipsis, EthernetPort, MonitorSmartphone, PenLine, Plus, Trash2 } from 'lucide-svelte';
-	import { Badge, Button, Menu, MenuItem, MenuSeparator, Switch } from '@orchardlabs/ui';
-	import { List, ListRow, ToneTile } from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
+	import {
+		Badge,
+		Button,
+		Menu,
+		MenuItem,
+		MenuSeparator,
+		Switch,
+		Widget,
+		List,
+		ListRow
+	} from '@orchardlabs/ui';
+	import { ToneTile } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import PublicAddressLine from './PublicAddressLine.svelte';
 	import { bareAddress, type PortEntry } from './network';

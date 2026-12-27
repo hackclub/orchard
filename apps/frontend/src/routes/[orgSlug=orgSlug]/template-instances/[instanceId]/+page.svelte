@@ -8,7 +8,9 @@
 		Card,
 		Skeleton,
 		StatusBadge,
-		resourceStatus
+		resourceStatus,
+		List,
+		ListRow
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -33,8 +35,6 @@
 		AvatarEdit,
 		Breadcrumbs,
 		IconTile,
-		List,
-		ListRow,
 		RelativeTime,
 		SettingRow,
 		SettingsList

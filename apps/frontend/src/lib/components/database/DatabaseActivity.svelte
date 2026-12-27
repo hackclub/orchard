@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { apiFetch } from '$lib/stores';
-	import { Button } from '@orchardlabs/ui';
-	import Sparkline from '$lib/components/ui/Sparkline.svelte';
-	import Widget from '$lib/components/ui/Widget.svelte';
+	import { Button, Widget, Sparkline } from '@orchardlabs/ui';
 
 	let {
 		databaseId,

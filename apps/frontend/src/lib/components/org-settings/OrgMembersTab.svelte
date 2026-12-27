@@ -22,9 +22,11 @@
 		Table,
 		type TableColumn,
 		type TableSort,
-		Tooltip
+		Tooltip,
+		List,
+		ListRow
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel, List, ListRow, SearchField } from '$lib/components/ui';
+	import { Avatar, ItemLabel, SearchField } from '$lib/components/ui';
 	import { apiFetch, toasts, user } from '$lib/stores';
 
 	type MemberRole = 'owner' | 'admin' | 'security_manager' | 'member' | 'guest';

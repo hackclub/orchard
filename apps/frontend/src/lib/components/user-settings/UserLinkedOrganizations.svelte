@@ -3,8 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { Building2, ExternalLink, Unlink } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Badge, Button, Card, Field, Input } from '@orchardlabs/ui';
-	import { List, ListRow, ToneTile } from '$lib/components/ui';
+	import { Badge, Button, Card, Field, Input, List, ListRow } from '@orchardlabs/ui';
+	import { ToneTile } from '$lib/components/ui';
 	import RemoteImg from '$lib/components/ui/RemoteImg.svelte';
 
 	interface LinkedOrganization {

@@ -165,10 +165,6 @@
 	"apps/frontend/src/lib/components/patterns/Dock.svelte": {
 		"unknownTokens": 2
 	},
-	"apps/frontend/src/lib/components/patterns/EntityCard.svelte": {
-		"rawControls": 1,
-		"unknownTokens": 9
-	},
 	"apps/frontend/src/lib/components/patterns/FeatureHero.svelte": {
 		"rawControls": 1,
 		"unknownTokens": 12
@@ -245,14 +241,8 @@
 	"apps/frontend/src/lib/components/ui/AvatarStack.svelte": {
 		"unknownTokens": 9
 	},
-	"apps/frontend/src/lib/components/ui/CapacityList.svelte": {
-		"unknownTokens": 2
-	},
 	"apps/frontend/src/lib/components/ui/CheckList.svelte": {
 		"statusTextFills": 2
-	},
-	"apps/frontend/src/lib/components/ui/CodeBlock.svelte": {
-		"unknownTokens": 1
 	},
 	"apps/frontend/src/lib/components/ui/CodeEditor.svelte": {
 		"unknownTokens": 5
@@ -278,9 +268,6 @@
 	"apps/frontend/src/lib/components/ui/Page.svelte": {
 		"unknownTokens": 2
 	},
-	"apps/frontend/src/lib/components/ui/Ring.svelte": {
-		"unknownTokens": 4
-	},
 	"apps/frontend/src/lib/components/ui/RowList.svelte": {
 		"unknownTokens": 1
 	},
@@ -296,22 +283,13 @@
 	"apps/frontend/src/lib/components/ui/Slider.svelte": {
 		"unknownTokens": 8
 	},
-	"apps/frontend/src/lib/components/ui/Sparkline.svelte": {
-		"unknownTokens": 6
-	},
 	"apps/frontend/src/lib/components/ui/SwatchPicker.svelte": {
 		"unknownTokens": 2
 	},
 	"apps/frontend/src/lib/components/ui/TimeChart.svelte": {
 		"unknownTokens": 3
 	},
-	"apps/frontend/src/lib/components/ui/TopList.svelte": {
-		"unknownTokens": 2
-	},
 	"apps/frontend/src/lib/components/ui/WaveText.svelte": {
-		"unknownTokens": 6
-	},
-	"apps/frontend/src/lib/components/ui/Widget.svelte": {
 		"unknownTokens": 6
 	},
 	"apps/frontend/src/lib/components/user-settings/UserAppearance.svelte": {
@@ -352,7 +330,7 @@
 		"rawControls": 1
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/templates/+page.svelte": {
-		"legacyTokens": 27,
+		"legacyTokens": 26,
 		"rawControls": 4
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/templates/new/+page.svelte": {
@@ -383,7 +361,7 @@
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/[wsSlug]/projects/[projectSlug]/templates/+page.svelte": {
 		"hexColors": 7,
-		"legacyTokens": 34,
+		"legacyTokens": 33,
 		"legacyClasses": 12,
 		"rawControls": 5
 	},
@@ -457,6 +435,12 @@
 	"packages/graft-ui/kept/components/ui/Alert.svelte": {
 		"unknownTokens": 3
 	},
+	"packages/graft-ui/kept/components/ui/CapacityList.svelte": {
+		"unknownTokens": 2
+	},
+	"packages/graft-ui/kept/components/ui/CodeBlock.svelte": {
+		"unknownTokens": 1
+	},
 	"packages/graft-ui/kept/components/ui/RadioGroup.svelte": {
 		"unknownTokens": 2
 	},
@@ -471,6 +455,9 @@
 	},
 	"packages/graft-ui/kept/components/ui/Table.svelte": {
 		"unknownTokens": 11
+	},
+	"packages/graft-ui/kept/components/ui/TopList.svelte": {
+		"unknownTokens": 2
 	},
 	"packages/graft-ui/styles/neutrals.css": {
 		"hexColors": 1,

@@ -1,16 +1,15 @@
 <script lang="ts">
+	import { Globe, GitBranch, GitCommitHorizontal, Plus, ExternalLink } from 'lucide-svelte';
 	import {
-		Ellipsis,
-		Globe,
-		GitBranch,
-		GitCommitHorizontal,
-		Plus,
-		ExternalLink
-	} from 'lucide-svelte';
-	import List from '$lib/components/ui/List.svelte';
-	import { Metric, Button, Menu, MenuItem, Card, StatusBadge } from '@orchardlabs/ui';
-	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
-	import Sparkline from '$lib/components/ui/Sparkline.svelte';
+		Metric,
+		Button,
+		MenuItem,
+		Card,
+		StatusBadge,
+		List,
+		Sparkline,
+		SectionTitle
+	} from '@orchardlabs/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import Monogram from '$lib/components/ui/Monogram.svelte';
 	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
@@ -118,18 +117,9 @@
 				updatedAt={e.updatedAt}
 				href="#"
 			>
-				{#snippet actions()}
-					<Menu>
-						{#snippet trigger(props)}<Button
-								{...props}
-								size="sm"
-								variant="ghost"
-								icon={Ellipsis}
-								label="Actions"
-							/>{/snippet}
-						<MenuItem>Redeploy</MenuItem>
-						<MenuItem danger>Delete</MenuItem>
-					</Menu>
+				{#snippet menu()}
+					<MenuItem>Redeploy</MenuItem>
+					<MenuItem danger>Delete</MenuItem>
 				{/snippet}
 			</EntityCard>
 		{/each}

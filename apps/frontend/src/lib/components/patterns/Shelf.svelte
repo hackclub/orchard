@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import { SectionTitle } from '@orchardlabs/ui';
 	import type { ShelfTone, ShelfItem } from './shelf';
 	export type { ShelfTone, ShelfItem };
 </script>
@@ -7,7 +8,6 @@
 	import { ChevronLeft, ChevronRight } from 'lucide-svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
 	import { bakeBlur } from '$lib/components/aura/aura';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
 

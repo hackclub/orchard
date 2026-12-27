@@ -10,7 +10,8 @@
 		SegmentedControl,
 		Skeleton,
 		Switch,
-		ToggleRow
+		ToggleRow,
+		Disclosure
 	} from '@orchardlabs/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 	import { page } from '$app/stores';
@@ -65,7 +66,6 @@
 	import SourcePath from '$lib/components/patterns/SourcePath.svelte';
 	import {
 		Breadcrumbs,
-		Disclosure,
 		DisclosureGroup,
 		Divider,
 		EnvVarEditor,

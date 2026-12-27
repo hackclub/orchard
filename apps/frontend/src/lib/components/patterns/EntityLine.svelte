@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { Box, Database, Timer } from 'lucide-svelte';
-	import { StatusDot, type StatusMeta } from '@orchardlabs/ui';
+	import { StatusDot, type StatusMeta, Sparkline } from '@orchardlabs/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import Sparkline from '$lib/components/ui/Sparkline.svelte';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
 	import { trafficReading, type Traffic } from '$lib/components/ui/traffic';
 
@@ -47,7 +46,7 @@
 					height={12}
 					tone="neutral"
 					interactive
-					onScrub={(i) => (scrub = i)}
+					onscrub={(i) => (scrub = i)}
 				/></span
 			>
 			<span class="num num--traffic" style:min-width="{reading?.width}ch">

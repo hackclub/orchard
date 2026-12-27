@@ -1,12 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ChartArea, ChartBarDecreasing, ChartColumn, ChartLine, Info } from 'lucide-svelte';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
-	import { SegmentedControl, Tooltip } from '@orchardlabs/ui';
+	import { SegmentedControl, Tooltip, Widget, TopList } from '@orchardlabs/ui';
 	import TimeChart from '$lib/components/ui/TimeChart.svelte';
 	import SeriesTable, { type SeriesRow } from '$lib/components/ui/SeriesTable.svelte';
-	import TopList from '$lib/components/ui/TopList.svelte';
 	import {
 		chartTime,
 		seriesColor,

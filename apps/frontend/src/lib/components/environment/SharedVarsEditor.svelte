@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { KeyRound, Plus } from 'lucide-svelte';
-	import { Alert, Button, EmptyState, SegmentedControl, Skeleton } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		EmptyState,
+		SegmentedControl,
+		Skeleton,
+		SectionTitle
+	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { envVarsToRaw, rawToEnvVars } from '$lib/utils/format';
 	import { looksSecretKey } from '$lib/utils/env-secrets';
@@ -9,7 +16,6 @@
 	import {
 		EnvVarEditor,
 		FormActions,
-		SectionTitle,
 		Stack,
 		Swap,
 		type EnvVarEditorRow,

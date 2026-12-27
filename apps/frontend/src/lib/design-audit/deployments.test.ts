@@ -112,7 +112,7 @@ const RENAMED = [
 	'TabBar',
 	'UnderlineTabs'
 ];
-const FROM_APP = new Set(['Avatar']);
+const FROM_APP = new Set(['LogViewer', 'Avatar']);
 const SAME_VALUE =
 	/var\(--(?:center-channel-color|center-channel-bg|control-text)\b|:\s*#fff(?:fff)?\b/gi;
 

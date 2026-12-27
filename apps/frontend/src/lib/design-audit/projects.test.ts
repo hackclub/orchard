@@ -39,7 +39,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/+page.svelte`]: {
 		legacyTokens: {
-			count: 27,
+			count: 26,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -123,7 +123,7 @@ const KEPT: Record<string, Kept> = {
 			why: 'the violet, blue, green and amber category colours are fixed in both schemes, and the white .tpl-cat-active and .tpl-btn-primary labels are antialiased differently as --on-solid'
 		},
 		legacyTokens: {
-			count: 34,
+			count: 33,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {

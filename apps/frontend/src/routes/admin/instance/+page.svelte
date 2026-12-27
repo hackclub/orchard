@@ -10,10 +10,10 @@
 		Field,
 		Input,
 		Skeleton,
-		ToggleRow
+		ToggleRow,
+		Disclosure
 	} from '@orchardlabs/ui';
 	import {
-		Disclosure,
 		FieldGrid,
 		FormActions,
 		SecretInput,

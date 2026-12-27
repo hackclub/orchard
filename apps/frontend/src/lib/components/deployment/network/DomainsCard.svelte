@@ -22,16 +22,18 @@
 		StatusDot,
 		Tooltip,
 		edgeHealthStatus,
-		statusMeta
+		statusMeta,
+		Widget,
+		List,
+		ListRow
 	} from '@orchardlabs/ui';
-	import { List, ListRow, ToneTile } from '$lib/components/ui';
+	import { ToneTile } from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import EdgeMenuItems from '../edge/EdgeMenuItems.svelte';
 	import EdgeProviderPicker from '../edge/EdgeProviderPicker.svelte';
 	import type { EdgeDomain } from '../edge/edge-api';
 	import { domainHealth } from '../edge/edge-health';
 	import type { EdgeNetwork } from '../edge/edge-network.svelte';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import { ingressUrl } from '$lib/ingress-url';
 	import { toasts } from '$lib/stores';
 	import { PROTECTION_LABELS, certificateMeta, protectionOf, redirectLabel } from './network';

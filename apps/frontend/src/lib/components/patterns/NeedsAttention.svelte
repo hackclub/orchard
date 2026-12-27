@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Widget from '$lib/components/ui/Widget.svelte';
+	import { Widget } from '@orchardlabs/ui';
 	import ResourceTile from './ResourceTile.svelte';
 	import { blurRiseList } from '$lib/components/ui/widgetMotion.svelte';
 	import type { FailingApp } from './sidebar';

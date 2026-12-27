@@ -7,9 +7,10 @@
 		MenuItem,
 		MenuLabel,
 		StatusDot,
-		resourceStatus
+		resourceStatus,
+		List,
+		SectionTitle
 	} from '@orchardlabs/ui';
-	import { List, SectionTitle } from '$lib/components/ui';
 	import StackRow, { type StackService } from '$lib/components/patterns/StackRow.svelte';
 	import type { DatabaseSummary, Deployment, TemplateInstanceSummary } from './types';
 

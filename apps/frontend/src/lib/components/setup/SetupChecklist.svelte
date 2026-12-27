@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Card, Skeleton, StatusDot, statusMeta } from '@orchardlabs/ui';
-	import { List, ListRow } from '$lib/components/ui';
+	import { Card, Skeleton, StatusDot, statusMeta, List, ListRow } from '@orchardlabs/ui';
 	import { instanceChecklist, instanceChecklistOutstanding } from '$lib/stores';
 
 	let loading = $state(true);

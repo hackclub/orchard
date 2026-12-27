@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { Widget } from '@orchardlabs/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
 	import { blurRiseList, glideX, sweepIn } from '$lib/components/ui/widgetMotion.svelte';
 	import type { BuildItem, BuildPhaseItem } from './builds';

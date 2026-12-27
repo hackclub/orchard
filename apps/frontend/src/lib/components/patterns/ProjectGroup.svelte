@@ -151,9 +151,9 @@
 		--h-fill-hover: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 		--h-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 		--h-pill: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-		--card-r: 0.75rem;
+		--item-r: 0.75rem;
 		--tray-pad: 0.875rem;
-		--project-r: calc(var(--card-r) + var(--tray-pad));
+		--project-r: calc(var(--item-r) + var(--tray-pad));
 		position: relative;
 		min-width: 0;
 		border-radius: calc(var(--project-r) * var(--corner-scale));
@@ -430,7 +430,8 @@
 		gap: 0.25rem;
 		height: 1.75rem;
 		border: none;
-		border-radius: var(--radius-pill);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--h-fill);
 		color: var(--h-fg);
 		font: inherit;

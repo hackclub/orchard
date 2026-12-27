@@ -10,9 +10,10 @@
 		Field,
 		Input,
 		Textarea,
-		ToggleRow
+		ToggleRow,
+		SectionTitle
 	} from '@orchardlabs/ui';
-	import { SectionTitle, SettingRow, SettingsList, Stack, ToneTile } from '$lib/components/ui';
+	import { SettingRow, SettingsList, Stack, ToneTile } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { ProviderIcon } from '$lib/components/login';
 	import type { ProviderDraft, SsoProvider, SsoProviderPreset } from './sso-types';

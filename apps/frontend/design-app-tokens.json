@@ -1,8 +1,8 @@
 {
+	"--item-r": "Corner of an ItemCard, set by ProjectGroup for the cards inside it",
 	"--app-sidebar-w": "Width of the app sidebar, set by SidebarDeck so dialogs center in the content area",
 	"--build-head-h": "Height of the build header, set by DeploymentProgress for BuildLog",
 	"--build-log-h": "Height of the build log, set by DeploymentProgress and the deployment page",
-	"--card-r": "Corner of a project group card, set by ProjectGroup for the EntityCard inside it",
 	"--change-ink": "Text color of a finished setup step, set by SetupDoneStep for SettingCommand",
 	"--change-ink-strong": "Emphasized text color of a finished setup step, set by SetupDoneStep for SettingCommand",
 	"--color-primary-500": "Main step of the accent ramp the theme store paints",

@@ -348,7 +348,7 @@ that headline and nowhere else.
 A surface nested inside another, close to its corner, uses **inner radius = outer radius − the gap between them**, never its own number. Subtract first, then scale: `calc((var(--outer-r) - var(--gap)) * var(--corner-scale))`, with `corner-shape: var(--corner)`. Floor at `--radius-floor` (0.25rem) when the gap is larger than the radius.
 
 - Containers publish their radius and padding as variables (`--widget-r`/`--widget-pad`, `--project-r`/`--tray-pad`, the sidebar's `--nav-radius`, the palette's `--R`/`--inner`) and children derive from them.
-- When the padding is big, grow the outer radius from the inner one instead (`--project-r: calc(var(--card-r) + var(--tray-pad))`), so cards keep their shape.
+- When the padding is big, grow the outer radius from the inner one instead (`--project-r: calc(var(--item-r) + var(--tray-pad))`), so cards keep their shape.
 - App icons, avatars and status dots keep their own shape. The rule is for backgrounds: rows, cards, hover fills, thumbs, keycaps, nested panels.
 
 ## Highlights never touch

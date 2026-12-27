@@ -23,11 +23,11 @@
 		Skeleton,
 		StatusBadge,
 		type StatusKind,
-		statusMeta
+		statusMeta,
+		Widget
 	} from '@orchardlabs/ui';
 	import { ActivityGroup, ActivityRow, Avatar, Swap, ToneTile } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import type { Deployment } from '$lib/types/deployment';
 	import ReleaseCard from './ReleaseCard.svelte';
 	import {

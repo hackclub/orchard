@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { Container, Github } from 'lucide-svelte';
-	import { Card, Badge, Button, Field, Input, Switch, Dropdown } from '@orchardlabs/ui';
+	import { Card, Badge, Button, Field, Input, Switch, Dropdown, Disclosure } from '@orchardlabs/ui';
 	import FeatureHero from '$lib/components/patterns/FeatureHero.svelte';
 	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
 	import Shelf from '$lib/components/patterns/Shelf.svelte';
 	import ProductHeader from '$lib/components/patterns/ProductHeader.svelte';
-	import Disclosure from '$lib/components/ui/Disclosure.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
 	import FormActions from '$lib/components/ui/FormActions.svelte';
 	import ParamField, { type ParamDef } from '$lib/components/patterns/ParamField.svelte';

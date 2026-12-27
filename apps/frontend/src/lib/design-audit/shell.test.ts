@@ -69,7 +69,6 @@ const KEPT_RAW: Kept = {
 	[`${ROUTES}/+page.svelte`]: { count: 1, reason: BARE_FIELD },
 	'patterns/AlertStack.svelte': { count: 1, reason: OWN_SHAPE },
 	'patterns/CommandPalette.svelte': { count: 1, reason: BARE_FIELD },
-	'patterns/EntityCard.svelte': { count: 1, reason: OWN_SHAPE },
 	'patterns/FeatureHero.svelte': { count: 1, reason: `slide dot: ${OWN_SHAPE}` },
 	'patterns/IslandPill.svelte': { count: 1, reason: OWN_SHAPE },
 	'patterns/LiquidNewButton.svelte': { count: 2, reason: `liquid menu: ${OWN_SHAPE}` },
@@ -106,7 +105,12 @@ const KEPT: Record<string, Kept> = {
 };
 
 const KEPT_WRAPPERS: Kept = {
-	Avatar: { count: 4, reason: 'library Avatar has no blob face for people without a picture' }
+	Avatar: { count: 4, reason: 'library Avatar has no blob face for people without a picture' },
+	TimeChart: {
+		count: 1,
+		reason:
+			'MetricPanel explains its chart in a tooltip and jumps to a finding, which the library panel does not'
+	}
 };
 
 const KEPT_HOME_CSS = {

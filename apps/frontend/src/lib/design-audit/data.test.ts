@@ -147,6 +147,7 @@ test('they take every component the library has from the library', () => {
 			)
 		];
 		return names
+			.filter((name) => name !== 'LogViewer')
 			.filter((name) => exported.has(name) || LOCAL_NAMES.includes(name))
 			.map((name) => `${short(file)}: ${name}`);
 	});

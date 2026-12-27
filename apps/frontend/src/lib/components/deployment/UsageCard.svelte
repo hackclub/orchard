@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { Button } from '@orchardlabs/ui';
+	import { Button, Widget, Sparkline } from '@orchardlabs/ui';
 	import { LoadingBar } from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
-	import Sparkline from '$lib/components/ui/Sparkline.svelte';
 	import { formatCpu, formatMemory } from '$lib/utils/format';
 
 	const MIB = 1024 * 1024;
@@ -106,7 +104,7 @@
 							tone={row.tone}
 							label="{row.label} over the last 30 minutes"
 							interactive
-							onScrub={(i) => (scrub = i === null ? null : { id: row.id, index: i })}
+							onscrub={(i) => (scrub = i === null ? null : { id: row.id, index: i })}
 						/>
 					{/if}
 				</span>

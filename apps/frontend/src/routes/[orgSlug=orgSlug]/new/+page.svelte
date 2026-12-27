@@ -1,5 +1,15 @@
 <script lang="ts">
-	import { Button, Menu, MenuItem, MenuLabel, Skeleton, EmptyState } from '@orchardlabs/ui';
+	import {
+		Button,
+		Menu,
+		MenuItem,
+		MenuLabel,
+		Skeleton,
+		EmptyState,
+		ListRow,
+		List,
+		SectionTitle
+	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -9,9 +19,6 @@
 	import SearchField from '$lib/components/ui/SearchField.svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
-	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
-	import List from '$lib/components/ui/List.svelte';
-	import ListRow from '$lib/components/ui/ListRow.svelte';
 	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
 	import Shelf, { type ShelfItem } from '$lib/components/patterns/Shelf.svelte';
 	import { IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
