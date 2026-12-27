@@ -13,11 +13,11 @@ It stays off until you turn it on, and it needs HAProxy as the ingress controlle
 
 Trust comes from how the connection arrives, never from a header the client could send.
 
-| Arrives on                                                   | Treated as | Client address from      |
-| ------------------------------------------------------------ | ---------- | ------------------------ |
-| The edge port, with Orchard's origin pull client certificate | Cloudflare | `CF-Connecting-IP`       |
-| Port 443, with the app's Vercel token                        | Vercel     | `X-Vercel-Forwarded-For` |
-| Anything else                                                | Direct     | The TCP peer             |
+| Arrives on                                                   | Treated as | Client address from |
+| ------------------------------------------------------------ | ---------- | ------------------- |
+| The edge port, with Orchard's origin pull client certificate | Cloudflare | `CF-Connecting-IP`  |
+| Port 443, with the app's Vercel token                        | Vercel     | `X-Forwarded-For`   |
+| Anything else                                                | Direct     | The TCP peer        |
 
 The ingress controller removes every other client address header, then sets `X-Real-IP` and `X-Forwarded-For` from the trusted address and adds `X-Orchard-Via` with the path the request took. `/.well-known/orchard-edge` on any domain answers with that path and address, which is what Orchard's checks use.
 
@@ -46,7 +46,7 @@ The generated domain is only where Vercel connects, so it must point straight at
 Each app can turn on attack mode, a bot challenge, the managed WAF, a rate limit, blocked countries and IP allow and block lists. Orchard writes them to whichever edge the app's domains use:
 
 - **Cloudflare:** one rule per app and kind in the zone's custom firewall and rate limit phases, scoped to the app's hosts and tagged with an `orchard_` ref. Orchard never edits or reorders other rules. Allowed IPs are an exception inside each Orchard rule, so they never skip the zone's own rules. The zone's managed WAF applies to every host and can't be turned off per app.
-- **Vercel:** the firewall of the app's Vercel project: custom rules scoped to the app's domains, OWASP and bot protection managed rulesets.
+- **Vercel:** the firewall of the app's Vercel project: custom rules scoped to the app's domains, OWASP and bot protection managed rulesets. Vercel combines these with your team's firewall settings and the stricter one wins, so bot protection turned on for the whole team also challenges apps that have it off in Orchard.
 
 The kill switch turns every Orchard rule off, and a paused domain drops out of its app's rules.
 
