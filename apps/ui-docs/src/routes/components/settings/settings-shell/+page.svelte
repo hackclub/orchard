@@ -14,6 +14,11 @@
     { name: 'groups', type: 'SettingsRailGroup[]', description: 'Sections for the rail.' },
     { name: 'activeId', type: 'string', description: 'Id of the open section.' },
     { name: 'label', type: 'string', description: 'Name of the rail for screen readers.' },
+    {
+      name: 'onselect',
+      type: '(id: string) => boolean | void',
+      description: 'Switches section without leaving the page. Return false to follow the link.'
+    },
     { name: 'header', type: 'Snippet', description: 'Who or what the settings belong to.' },
     { name: 'children', type: 'Snippet', description: 'The open section.' },
     { name: 'trail', type: 'Snippet', description: 'Breadcrumbs above the header.' },
