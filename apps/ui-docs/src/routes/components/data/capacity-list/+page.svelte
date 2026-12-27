@@ -1,0 +1,70 @@
+<script lang="ts">
+  import { CapacityList } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+  import { bytes } from '../samples';
+
+  const props = [
+    {
+      name: 'items',
+      type: 'CapacityItem[]',
+      description:
+        'Each has an id, label, value and max, and can have a detail and its own format. A null value or max is not measured.'
+    },
+    { name: 'format', type: '(value: number) => string', description: 'Writes a value.' },
+    { name: 'label', type: 'string', description: 'Accessible name of the list.' },
+    { name: 'warning', type: 'number', default: '0.8', description: 'Share that turns amber.' },
+    { name: 'error', type: 'number', default: '0.9', description: 'Share that turns red.' },
+    {
+      name: 'missing',
+      type: 'string',
+      default: "'Not measured'",
+      description: 'Shown when there is no value.'
+    }
+  ];
+
+  const volumes = [
+    { id: 'uploads', label: 'uploads', detail: '/data/uploads', value: 8_300, max: 51_200 },
+    { id: 'db', label: 'postgres', detail: '/var/lib/postgresql', value: 17_100, max: 20_480 },
+    { id: 'cache', label: 'cache', value: 990, max: 1_024 },
+    { id: 'logs', label: 'logs', value: 0, max: 2_048 },
+    { id: 'backup', label: 'backups', value: null, max: 20_480 }
+  ];
+  const long = [
+    {
+      id: 'long',
+      label: 'storefront-production-eu-west-1-customer-uploads-with-a-very-long-name',
+      value: 4_100,
+      max: 10_240
+    }
+  ];
+</script>
+
+<ComponentDoc
+  title="Capacity list"
+  {props}
+  guide={['List what is closest to full first.', 'Use it for amounts without a limit.']}
+>
+  <StateGrid columns={1}>
+    <State align="fill" label="Volumes">
+      <CapacityList items={volumes} format={bytes} label="Volumes" />
+    </State>
+    <State align="fill" label="Long name">
+      <CapacityList items={long} format={bytes} label="Volumes" />
+    </State>
+  </StateGrid>
+
+  {#snippet good()}
+    <CapacityList
+      items={[volumes[2], volumes[1], volumes[0]]}
+      format={bytes}
+      label="Volumes by share used"
+    />
+  {/snippet}
+  {#snippet bad()}
+    <CapacityList
+      items={volumes.slice(0, 3).map((item) => ({ ...item, max: null }))}
+      format={bytes}
+      label="Volumes without a limit"
+    />
+  {/snippet}
+</ComponentDoc>

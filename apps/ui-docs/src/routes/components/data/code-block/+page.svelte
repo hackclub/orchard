@@ -1,0 +1,80 @@
+<script lang="ts">
+  import { CodeBlock } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+
+  const props = [
+    { name: 'code', type: 'string', description: 'The text to show and copy.' },
+    { name: 'title', type: 'string', description: 'A file name, over the code.' },
+    { name: 'language', type: 'string', description: 'Shown beside the title, or in its place.' },
+    {
+      name: 'syntax',
+      type: 'SyntaxLanguage',
+      description:
+        'Colours the code: typescript, javascript, json, yaml, toml, shell, python, ruby, go, rust, css, html, markdown, sql, dotenv, dockerfile or prisma.'
+    },
+    { name: 'lineNumbers', type: 'boolean', default: 'false', description: 'Numbers the lines.' },
+    { name: 'highlight', type: 'number[]', default: '[]', description: 'Lines to mark, from 1.' },
+    { name: 'wrap', type: 'boolean', default: 'false', description: 'Wraps long lines.' },
+    { name: 'maxHeight', type: 'string', description: 'Scrolls past this height.' },
+    {
+      name: 'fill',
+      type: 'boolean',
+      default: 'false',
+      description: 'Takes the space left in a column.'
+    }
+  ];
+
+  const compose = `services:
+  web:
+    image: ghcr.io/riverside/storefront:1.8.2
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: \${DATABASE_URL}
+      CACHE: true # needs redis
+    deploy:
+      replicas: 3`;
+
+  const handler = `export async function placeOrder(cart: Cart) {
+  const total = cart.items.reduce((sum, item) => sum + item.price, 0);
+  if (total === 0) throw new Error('The cart is empty');
+  return db.order.create({ data: { total, status: 'open' } });
+}`;
+
+  const sql = `SELECT c.email, count(*) AS orders, sum(o.total) AS spent FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.placed_at > now() - interval '30 days' GROUP BY c.email ORDER BY spent DESC LIMIT 20;`;
+  const env = 'PORT=3000\nLOG_LEVEL="info"';
+  const trace = `TypeError: Cannot read properties of undefined (reading 'total')
+    at placeOrder (/app/src/orders.ts:3:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async POST (/app/src/routes/api/orders/+server.ts:14:17)`;
+</script>
+
+<ComponentDoc
+  title="Code block"
+  {props}
+  guide={['Name the file, so people know where it goes.', 'Use a block for one command.']}
+>
+  <StateGrid columns={2}>
+    <State align="fill" label="Title and language">
+      <CodeBlock code={compose} title="compose.yaml" language="YAML" syntax="yaml" />
+    </State>
+    <State align="fill" label="Line numbers, marked line">
+      <CodeBlock code={handler} title="orders.ts" syntax="typescript" lineNumbers highlight={[3]} />
+    </State>
+    <State align="fill" label="Wrapped"><CodeBlock code={sql} syntax="sql" wrap /></State>
+    <State align="fill" label="Scrolls sideways"><CodeBlock code={sql} syntax="sql" /></State>
+    <State align="fill" label="Max height">
+      <CodeBlock code={trace} title="Stack trace" maxHeight="4rem" />
+    </State>
+    <State align="fill" label="No title"><CodeBlock code={env} syntax="dotenv" /></State>
+  </StateGrid>
+
+  {#snippet good()}
+    <CodeBlock code={env} title=".env" syntax="dotenv" />
+  {/snippet}
+  {#snippet bad()}
+    <div class="grid w-full grid-cols-1 gap-3">
+      <CodeBlock code="pnpm install" title="Command" />
+    </div>
+  {/snippet}
+</ComponentDoc>

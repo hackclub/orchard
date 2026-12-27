@@ -32,7 +32,7 @@
     {@const Icon = tag.icon}
     <span class="tag" title={tag.tooltip ?? tag.label}>
       {#if Icon}<Icon size={12} aria-hidden="true" />{/if}
-      <span class="clip">{tag.label}</span>
+      <span class="clip" data-allow-clip>{tag.label}</span>
     </span>
   {/each}
   {#if needsAttention(status)}
@@ -41,9 +41,9 @@
 {/snippet}
 {#snippet subtitle()}
   <span class="facts">
-    {#if address}<span class="clip address" title={address}>{address}</span>{/if}
+    {#if address}<span class="clip address" data-allow-clip title={address}>{address}</span>{/if}
     {#if detail}
-      <span class="clip detail" title={detail}
+      <span class="clip detail" data-allow-clip title={detail}
         >{#if address}<span aria-hidden="true">·&nbsp;</span>{/if}{detail}</span
       >
     {/if}

@@ -1,0 +1,223 @@
+<script lang="ts">
+  import type { ChartDisplay } from '@orchardlabs/ui/components/data/types.ts';
+  import { Button, TimeChart } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+  import { bytes, HOUR_AGO, NOW, wave } from '../samples';
+
+  const props = [
+    {
+      name: 'series',
+      type: 'ChartSeries[]',
+      description:
+        'Each has an id, points of { x, y } with x in milliseconds, and can have a label, tone, color or dashed. A null y is a gap.'
+    },
+    { name: 'from, to', type: 'number', description: 'The range shown, in milliseconds.' },
+    { name: 'label', type: 'string', description: 'What is measured.' },
+    { name: 'format', type: '(value: number) => string', description: 'Writes a value.' },
+    {
+      name: 'display',
+      type: "'lines' | 'areas' | 'bars' | 'stacked' | 'stackedAreas'",
+      default: "'lines'",
+      description: 'Stack only parts of one whole.'
+    },
+    {
+      name: 'height',
+      type: 'number',
+      default: '200',
+      description: 'In pixels, without the legend.'
+    },
+    {
+      name: 'legend',
+      type: 'boolean',
+      description: 'Names under the chart. On with more than one series.'
+    },
+    {
+      name: 'thresholds',
+      type: 'ChartThreshold[]',
+      default: '[]',
+      description: 'Named limits, with the space above them tinted.'
+    },
+    {
+      name: 'events',
+      type: 'ChartEvent[]',
+      default: '[]',
+      description: 'Moments, such as a deploy.'
+    },
+    { name: 'bands', type: 'ChartBand[]', default: '[]', description: 'Spans, such as an outage.' },
+    {
+      name: 'findings',
+      type: 'ChartFinding[]',
+      default: '[]',
+      description: 'Circles a point on a series.'
+    },
+    {
+      name: 'peaks',
+      type: 'number',
+      default: '0',
+      description: 'How many high points of the first series to label.'
+    },
+    { name: 'integer', type: 'boolean', default: 'false', description: 'Whole steps on the axis.' },
+    {
+      name: 'sparse',
+      type: 'boolean',
+      default: 'false',
+      description: 'Joins points at any distance, for things that happen now and then.'
+    },
+    {
+      name: 'hover',
+      type: 'number | null',
+      default: 'null',
+      description: 'The time picked. Bind it in several charts to move them together.'
+    },
+    {
+      name: 'emphasis',
+      type: 'string | null',
+      default: 'null',
+      description: 'The series brought forward. Can be bound.'
+    },
+    {
+      name: 'onzoom',
+      type: '(from: number, to: number) => void',
+      description: 'Lets people drag over a range.'
+    }
+  ];
+
+  const keys = [
+    { keys: ['←', '→'], action: 'Picks the previous or next time' },
+    { keys: ['Home', 'End'], action: 'Picks the first or last time' },
+    { keys: ['Escape'], action: 'Stops picking' }
+  ];
+
+  const MINUTE = 60_000;
+  const range = { from: HOUR_AGO, to: NOW };
+  const count = (value: number) => String(Math.round(value));
+  const percent = (value: number) => `${Math.round(value)}%`;
+
+  const memory = [
+    { id: 'web', label: 'web', points: wave(61, 420, 60, 1) },
+    { id: 'worker', label: 'worker', points: wave(61, 210, 40, 4) },
+    { id: 'cron', label: 'cron', points: wave(61, 90, 30, 7) }
+  ];
+  const requests = [
+    { id: 'ok', label: '2xx', points: wave(31, 120, 40, 2) },
+    { id: 'redirect', label: '3xx', points: wave(31, 40, 16, 5) }
+  ];
+  const errors = [
+    {
+      id: 'errors',
+      label: 'Errors',
+      tone: 'error' as const,
+      points: wave(31, 0, 0).map((p, i) => ({ ...p, y: [0, 0, 0, 3, 0, 7, 12, 4][i % 8] }))
+    }
+  ];
+  const broken = [
+    {
+      id: 'latency',
+      label: 'Latency',
+      points: wave(61, 80, 20, 3).map((p, i) => (i > 24 && i < 36 ? { ...p, y: null } : p))
+    }
+  ];
+  const cpu = [{ id: 'cpu', label: 'CPU', points: wave(61, 62, 20, 2) }];
+  const many = Array.from({ length: 6 }, (_, i) => ({
+    id: `pod-${i}`,
+    label: `storefront-7f9c-${i}`,
+    points: wave(61, 60 + i * 45, 12, i + 1)
+  }));
+
+  let zoom = $state.raw(range);
+</script>
+
+<ComponentDoc
+  title="Time chart"
+  {props}
+  {keys}
+  guide={['Leave a gap where nothing was measured.', 'Draw a missing value as zero.']}
+>
+  <StateGrid columns={2}>
+    <State align="fill" label="Lines">
+      <TimeChart series={memory} {...range} label="Memory" format={bytes} />
+    </State>
+    {#each [['areas', 'Areas'], ['stackedAreas', 'Stacked areas'], ['stacked', 'Stacked bars'], ['bars', 'Bars']] as const as [display, name] (display)}
+      <State align="fill" label={name}>
+        <TimeChart
+          series={requests}
+          {...range}
+          display={display as ChartDisplay}
+          label="Requests"
+          format={count}
+        />
+      </State>
+    {/each}
+    <State align="fill" label="Zeros">
+      <TimeChart series={errors} {...range} display="bars" label="Errors" format={count} integer />
+    </State>
+    <State align="fill" label="Missing values">
+      <TimeChart series={broken} {...range} label="Latency" format={(v) => `${count(v)} ms`} />
+    </State>
+    <State align="fill" label="Limits">
+      <TimeChart
+        series={cpu}
+        {...range}
+        label="CPU"
+        format={percent}
+        thresholds={[
+          { value: 75, tone: 'warning', label: 'Busy, 75%' },
+          { value: 90, tone: 'error', label: 'Throttled, 90%' }
+        ]}
+      />
+    </State>
+    <State align="fill" label="Events, outage and finding">
+      <TimeChart
+        series={cpu}
+        {...range}
+        label="CPU"
+        format={percent}
+        peaks={1}
+        events={[
+          { t: NOW - 41 * MINUTE, label: 'Deployed 1.8.2', actor: 'marlowe', tone: 'deploy' }
+        ]}
+        bands={[{ from: NOW - 24 * MINUTE, to: NOW - 17 * MINUTE, label: 'Not responding' }]}
+        findings={[{ t: NOW - 8 * MINUTE, seriesId: 'cpu', label: 'Higher than usual' }]}
+      />
+    </State>
+    <State align="fill" label="Drag to zoom">
+      <TimeChart
+        series={memory.slice(0, 1)}
+        {...zoom}
+        label="Memory"
+        format={bytes}
+        onzoom={(from, to) => (zoom = { from, to })}
+      />
+      <div>
+        <Button size="sm" disabled={zoom === range} onclick={() => (zoom = range)}
+          >Show the hour</Button
+        >
+      </div>
+    </State>
+    <State align="fill" label="Six series">
+      <TimeChart series={many} {...range} label="Memory by pod" format={bytes} />
+    </State>
+    <State align="fill" label="No points">
+      <TimeChart series={[]} {...range} label="Memory" format={bytes} />
+    </State>
+  </StateGrid>
+
+  {#snippet good()}
+    <TimeChart
+      series={broken}
+      {...range}
+      label="Latency"
+      format={(v) => `${count(v)} ms`}
+      height={140}
+    />
+  {/snippet}
+  {#snippet bad()}
+    <TimeChart
+      series={[{ ...broken[0], points: broken[0].points.map((p) => ({ ...p, y: p.y ?? 0 })) }]}
+      {...range}
+      label="Latency"
+      format={(v) => `${count(v)} ms`}
+      height={140}
+    />
+  {/snippet}
+</ComponentDoc>

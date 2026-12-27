@@ -45,7 +45,7 @@
           {#each group.items as item (item.href)}
             {@const Tile = tileOf(item.href)}
             <li class="tile">
-              <div class="art" inert aria-hidden="true">
+              <div class="art" inert aria-hidden="true" data-allow-clip>
                 {#if Tile}<Tile />{/if}
               </div>
               <a href={item.href} class="text-body font-medium text-fg">{item.title}</a>

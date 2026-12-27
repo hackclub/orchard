@@ -50,7 +50,7 @@
 >
   <header class="head" class:head--open={expanded} data-hover-host>
     {#if background}
-      <div class="backdrop" aria-hidden="true">
+      <div class="backdrop" aria-hidden="true" data-allow-clip>
         <img src={background} alt="" loading="lazy" decoding="async" />
       </div>
     {/if}
@@ -68,7 +68,7 @@
         ><ItemTile {icon} {image} size={size === 'sm' ? 'md' : 'lg'} /></span
       >
       <span class="text">
-        <span class="name" title={name}>{name}</span>
+        <span class="name" data-allow-clip title={name}>{name}</span>
         {#if details.length}
           <span class="details" id="{uid}-details">{details.join(' · ')}</span>
         {/if}

@@ -30,9 +30,9 @@
 >
   <StatusDot meta={status} size={8} label={loud ? undefined : status.label} />
   <span class="icon"><Icon size={14} aria-hidden="true" /></span>
-  <span class="name" title={name}>{name}</span>
+  <span class="name" data-allow-clip title={name}>{name}</span>
   {#if loud}<span class="state status--{status.kind}">{status.label}</span>{/if}
-  <span class="detail" title={detail}>{detail ?? ''}</span>
+  <span class="detail" data-allow-clip title={detail}>{detail ?? ''}</span>
   {#if chart || value}
     <span class="reading">
       {#if chart}<span class="chart">{@render chart()}</span>{/if}
