@@ -203,7 +203,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`, `align`. Use `align="start"` when the label wraps. Put it in a `wrap-anywhere` parent when people write the label.                                                                |
 | `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-4`. `Switch` is the bare control.                                                                           |
 | `Radio`            | **`options`** of `{ value, label, description? }`, `value`, **`label`** (read aloud, not shown), `variant` list or cards                                                                                                       |
-| `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title)                                                                                                    |
+| `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title), `truncate`                                                                                        |
 | `Kbd`              | `keys`                                                                                                                                                                                                                         |
 
 **Content**

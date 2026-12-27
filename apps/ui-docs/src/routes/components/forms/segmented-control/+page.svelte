@@ -64,6 +64,12 @@
       default: 'false',
       description: 'Shows icons, with labels as tooltips.'
     },
+    {
+      name: 'truncate',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shortens labels that do not fit.'
+    },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks every option.' },
     {
       name: 'onchange',
@@ -139,7 +145,7 @@
     </State>
     <State label="Long text">
       <div class="w-full min-w-0" data-allow-clip>
-        <SegmentedControl label="Deployments" options={long} value="a" grow />
+        <SegmentedControl label="Deployments" options={long} value="a" grow truncate />
       </div>
     </State>
   </StateGrid>

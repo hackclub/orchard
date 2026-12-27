@@ -1,7 +1,10 @@
 import { ui } from '../../../config.svelte';
 
 export function fullText(el: HTMLElement) {
-  if (!ui.refined) return;
+  if (ui.refined) return titleWhenClipped(el);
+}
+
+export function titleWhenClipped(el: HTMLElement) {
   const update = () => {
     const clipped = el.scrollWidth > el.clientWidth && !el.parentElement?.closest('[title]');
     if (clipped) el.title = el.textContent?.trim() ?? '';

@@ -188,6 +188,7 @@ export interface SegmentedControlProps {
   size?: 'sm' | 'md';
   shape?: Shape;
   iconOnly?: boolean;
+  truncate?: boolean;
   disabled?: boolean;
   class?: string;
   tooltip?: string;

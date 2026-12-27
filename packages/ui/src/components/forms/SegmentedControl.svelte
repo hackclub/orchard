@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { SegmentedControlProps, SegmentedOption } from '../../contracts';
   import { ui } from '../../config.svelte';
-  import { fullText } from './internal/clipped';
+  import { fullText, titleWhenClipped } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import { stretchIndicator } from '../../indicator.svelte';
   import Tip from './internal/Tip.svelte';
@@ -15,6 +15,7 @@
     size = 'md',
     shape = 'rounded',
     iconOnly = false,
+    truncate = false,
     disabled = false,
     class: className = '',
     tooltip = undefined
@@ -87,7 +88,9 @@
       {@const Glyph = opt.icon}
       <Glyph size={size === 'sm' ? 14 : 16} strokeWidth={1.75} aria-hidden="true" />
     {/if}
-    {#if !iconOnly}<span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span
+    {#if !iconOnly}<span
+        class="text"
+        {@attach opt.tip ? undefined : truncate ? titleWhenClipped : fullText}>{opt.label}</span
       >{/if}
   </button>
 {/snippet}
@@ -98,6 +101,7 @@
     class:seg--capsule={shape === 'capsule'}
     class:seg--grow={grow}
     class:seg--icons={iconOnly}
+    class:seg--truncate={truncate}
     class:seg--disabled={disabled}
     role="radiogroup"
     aria-label={label}
@@ -233,6 +237,21 @@
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+  }
+  .seg--truncate {
+    max-width: 100%;
+  }
+  .seg--truncate > .opt,
+  .seg--truncate > :global(.anchor) {
+    min-width: 0;
+  }
+  .seg--truncate .text {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+  .seg--truncate .opt > :global(svg) {
+    flex-shrink: 0;
   }
   :global(:where(html.ui-refined)) .seg {
     max-width: 100%;
