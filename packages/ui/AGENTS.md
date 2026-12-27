@@ -3,14 +3,15 @@
 Everything you need to build a screen that looks and reads like Orchard: setup, tokens, which component to pick, layouts to copy, and how to write the words. Read [docs/rules.md](docs/rules.md) too, before you draw anything: it holds every design rule, and rule IDs such as `R-WRITE-2` point to it. Which component to use when, and how to put them together, is in [docs/patterns.md](docs/patterns.md): read it before you lay out a screen. The curves and what each one moves are in [docs/motion.md](docs/motion.md). Prop types are in [src/contracts.ts](src/contracts.ts). Both ship with the package, under `node_modules/@orchardlabs/ui/`.
 
 1. [Setup](#setup)
-2. [The look](#the-look)
-3. [Tokens](#tokens)
-4. [Pick a component](#pick-a-component)
-5. [Components](#components)
-6. [Layouts](#layouts)
-7. [Writing](#writing)
-8. [Do and don't](#do-and-dont)
-9. [Before you finish](#before-you-finish)
+2. [Skills to read](#skills-to-read)
+3. [The look](#the-look)
+4. [Tokens](#tokens)
+5. [Pick a component](#pick-a-component)
+6. [Components](#components)
+7. [Layouts](#layouts)
+8. [Writing](#writing)
+9. [Do and don't](#do-and-dont)
+10. [Before you finish](#before-you-finish)
 
 ## Setup
 
@@ -131,6 +132,12 @@ applyTheme(
 ```
 
 Call it again when the scheme changes. `applyTheme(root, null, scheme)` goes back to the default.
+
+## Skills to read
+
+- Before designing: [apple-design](skills/apple-design/SKILL.md) and [ui-research](skills/ui-research/SKILL.md).
+- Before animating: [emil-design-eng](skills/emil-design-eng/SKILL.md), [choreograph](skills/choreograph/SKILL.md), [animation-vocabulary](skills/animation-vocabulary/SKILL.md) and [gestures](skills/gestures/SKILL.md).
+- After building: [improve-animations](skills/improve-animations/SKILL.md), [break-ui](skills/break-ui/SKILL.md) and [fix-layout-shift](skills/fix-layout-shift/SKILL.md).
 
 ## The look
 

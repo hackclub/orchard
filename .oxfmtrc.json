@@ -25,6 +25,7 @@
     "**/test/fixtures/**",
     "**/*.astro",
     "**/*.mjml",
+    "packages/ui/skills/**",
     "infra/**",
     ".github/**",
     "apps/cli/**",

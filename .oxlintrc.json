@@ -17,6 +17,7 @@
     "apps/cli/**",
     "apps/r2-proxy/**",
     "apps/server/prisma/migrations/**",
+    "packages/ui/skills/**",
     "apps/docs/openapi.generated.json",
     "apps/docs/src/content/docs/reference/**",
     "**/*.d.ts"
