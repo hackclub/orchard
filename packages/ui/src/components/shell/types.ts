@@ -5,6 +5,7 @@ export type AppKind = 'deployment' | 'database' | 'job' | 'project';
 
 export interface AppFrameProps {
   sidebar: Snippet;
+  topbar?: Snippet<[boolean]>;
   backdrop?: Snippet;
   collapsed?: boolean;
   children: Snippet;
@@ -54,6 +55,11 @@ export interface BreadcrumbsProps {
   crumbs: Crumb[];
   label?: string;
   mono?: boolean;
+}
+
+export interface FrameworkIconProps {
+  framework: string | null | undefined;
+  size?: number;
 }
 
 export interface IconTileProps {
@@ -157,6 +163,19 @@ export interface SetupCardProps {
   children: Snippet;
 }
 
+export interface SetupStepProps {
+  title: string;
+  status?: string;
+  text?: string | Snippet;
+  address?: string;
+  fields?: boolean;
+  busy?: boolean;
+  children?: Snippet;
+  result?: Snippet;
+  actions?: Snippet;
+  note?: Snippet;
+}
+
 export interface SetupChecklistItem {
   id: string;
   title: string;
@@ -220,6 +239,13 @@ export interface SwapProps {
   children: Snippet;
 }
 
+export type GitHost = 'github' | 'gitlab' | 'codeberg' | 'gitea' | 'bitbucket' | 'generic';
+
+export interface GitHostMarkProps {
+  host: GitHost;
+  size?: number;
+}
+
 export interface ToneTileProps {
   tone?: StatusKind | 'accent';
   size?: number;
@@ -227,4 +253,11 @@ export interface ToneTileProps {
   class?: string;
   label?: string;
   children: Snippet;
+}
+
+export interface TopBarProps {
+  org: { name: string; avatar?: string | null };
+  scrolled?: boolean;
+  onMenu: () => void;
+  onSearch?: () => void;
 }

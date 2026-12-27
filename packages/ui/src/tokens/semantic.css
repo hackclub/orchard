@@ -207,6 +207,10 @@
   --hue-red: #ef4444;
   --hue-amber: #f59e0b;
 
+  --job-live: #a855f7;
+  --job-done: #22c55e;
+  --job-done-ink: #16a34a;
+
   --skeleton-base: color-mix(in srgb, var(--ink) 9%, transparent);
   --skeleton-sheen: color-mix(in srgb, var(--ink) 4%, transparent);
   --skullet-base: var(--skeleton-base);

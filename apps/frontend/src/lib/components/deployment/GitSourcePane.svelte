@@ -3,17 +3,18 @@
 	import { BookMarked, GitBranch, Lock, Plus } from 'lucide-svelte';
 	import {
 		Alert,
-		type DropdownOption,
 		Field,
+		GitHostMark,
 		Input,
 		Menu,
 		MenuItem,
 		MenuSeparator,
+		SearchPicker,
 		SelectTrigger,
 		Spinner,
-		SearchPicker
+		gitHostOf,
+		type DropdownOption
 	} from '@orchardlabs/ui';
-	import { GitHostMark, gitHostOf } from '$lib/components/ui';
 	import {
 		detectGitRepo,
 		fetchGitBranches,

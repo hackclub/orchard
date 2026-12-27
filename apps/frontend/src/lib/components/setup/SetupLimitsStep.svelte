@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Radio } from '@orchardlabs/ui';
+	import { Button, Radio, SetupStep } from '@orchardlabs/ui';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 
 	let { onDone }: { onDone: () => Promise<void> | void } = $props();
@@ -49,24 +49,19 @@
 	}
 </script>
 
-<section class="setup-step">
-	<h2>Resource limits</h2>
-	<p>You can change this later in Instance admin.</p>
+<SetupStep title="Resource limits" text="You can change this later in Instance admin." fields>
+	<Radio
+		label="Resource limits"
+		variant="cards"
+		columns={1}
+		options={OPTIONS}
+		bind:value={picked}
+		disabled={saving}
+	/>
 
-	<div class="setup-body setup-fields">
-		<Radio
-			label="Resource limits"
-			variant="cards"
-			columns={1}
-			options={OPTIONS}
-			bind:value={picked}
-			disabled={saving}
-		/>
-	</div>
-
-	<div class="setup-acts">
+	{#snippet actions()}
 		<Button variant="primary" size="lg" shape="capsule" loading={saving} onclick={save}>
 			Continue
 		</Button>
-	</div>
-</section>
+	{/snippet}
+</SetupStep>

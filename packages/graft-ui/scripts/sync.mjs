@@ -32,6 +32,8 @@ if (!existsSync(lib)) {
 const EXTRA = ['components/ConfirmModal.svelte'];
 const LIBRARY = '@orchardlabs/ui';
 const OWNED = {
+  Divider: 'content/Divider',
+  GitHostMark: 'shell/GitHostMark',
   MenuHeader: 'overlays/MenuHeader',
   MenuSeparator: 'overlays/MenuSeparator',
   AsciiVine: 'shell/AsciiVine',
@@ -52,6 +54,10 @@ const reexports = new Map(
 reexports.set(
   join(lib, 'components/ui/status.ts'),
   `export * from '${LIBRARY}/components/content/status';\n`
+);
+reexports.set(
+  join(lib, 'components/ui/git-host.ts'),
+  `export * from '${LIBRARY}/components/shell/git-host';\n`
 );
 const RENAMED = { Dialog: 'Modal', Popover: 'PopoverPanel' };
 const LIBRARY_EXPORTS = JSON.parse(readFileSync(join(ui, 'package.json'), 'utf8')).exports;

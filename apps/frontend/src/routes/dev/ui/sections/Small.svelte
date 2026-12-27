@@ -3,6 +3,7 @@
 	import {
 		Card,
 		Button,
+		Divider,
 		StatusDot,
 		Tooltip,
 		Kbd,
@@ -13,7 +14,6 @@
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { statusMeta } from '$lib/components/ui/status';
-	import Divider from '$lib/components/ui/Divider.svelte';
 	import { Check, KeyRound } from 'lucide-svelte';
 
 	let modalOpen = $state(false);

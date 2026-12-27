@@ -12,12 +12,11 @@
 	} from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { jobsQueryOptions } from '$lib/queries/jobs';
-	import { Button, ConfirmDialog, Dropdown, Skeleton } from '@orchardlabs/ui';
-	import { JobCard } from '$lib/components/jobs';
+	import { Button, ConfirmDialog, Dropdown, JobCard, PipelineArt, Skeleton } from '@orchardlabs/ui';
+	import { formatRelativeTime } from '$lib/utils/format';
 	import { motionStagger } from '$lib/utils/motion.svelte';
 	import type { Job } from '$lib/types/jobs';
 	import type { PageData } from './$types';
-	import '$lib/components/jobs/jobs.css';
 	import './jobs-page.css';
 
 	let { data } = $props<{ data: PageData }>();
@@ -162,23 +161,7 @@
 		</div>
 	{:else if visibleJobs.length === 0}
 		<div class="jobs-empty">
-			<div class="jobs-ghost" aria-hidden="true">
-				<div class="jobs-ghost-node">
-					<span class="jobs-ghost-tag"></span>
-					<div class="jobs-ghost-card">
-						<span class="jobs-ghost-ring"></span>
-						<span class="jobs-ghost-line" style="width: 42%"></span>
-					</div>
-				</div>
-				<div class="jobs-ghost-connector"></div>
-				<div class="jobs-ghost-node">
-					<span class="jobs-ghost-tag"></span>
-					<div class="jobs-ghost-card">
-						<span class="jobs-ghost-ring"></span>
-						<span class="jobs-ghost-line" style="width: 60%"></span>
-					</div>
-				</div>
-			</div>
+			<PipelineArt />
 			<h3 class="jobs-empty-title">No jobs yet</h3>
 			<p class="jobs-empty-desc">Scripts, commands and containers on a schedule or on demand.</p>
 			<Button variant="primary" href="/{orgSlug}/jobs/new">New job</Button>
@@ -189,12 +172,15 @@
 				<div {@attach motionStagger({ index: i })}>
 					<JobCard
 						{job}
-						{orgSlug}
-						runningNow={runningNowId === job.id}
-						onRunNow={runNow}
-						onTogglePause={togglePause}
-						onDelete={(j) => {
-							deleteTarget = j;
+						href="/{orgSlug}/jobs/{job.id}"
+						editHref="/{orgSlug}/jobs/{job.id}?tab=settings"
+						runHref={(run) => `/${orgSlug}/jobs/${job.id}/runs/${run.id}`}
+						next={job.nextRunAt ? formatRelativeTime(new Date(job.nextRunAt)) : undefined}
+						starting={runningNowId === job.id}
+						onrun={() => runNow(job)}
+						ontogglepause={() => togglePause(job)}
+						ondelete={() => {
+							deleteTarget = job;
 							deleteModalOpen = true;
 						}}
 					/>

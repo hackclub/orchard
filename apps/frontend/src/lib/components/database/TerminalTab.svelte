@@ -1,19 +1,11 @@
 <script lang="ts">
-	import {
-		Database,
-		History,
-		Maximize2,
-		Minimize2,
-		Pause,
-		Play,
-		RefreshCw,
-		SquareTerminal
-	} from 'lucide-svelte';
+	import { Database, History, Pause, Play, RefreshCw, SquareTerminal } from 'lucide-svelte';
 	import { untrack } from 'svelte';
 	import PodTerminal from '$lib/components/PodTerminal.svelte';
 	import TerminalSettings from '$lib/components/TerminalSettings.svelte';
 	import {
 		Button,
+		Console,
 		EmptyState,
 		Menu,
 		MenuItem,
@@ -21,7 +13,7 @@
 		StatusDot,
 		statusMeta
 	} from '@orchardlabs/ui';
-	import { LogViewer, SessionTabs } from '$lib/components/ui';
+	import { LogViewer } from '$lib/components/ui';
 	import { ansiLogLines } from '$lib/utils/log-sources.svelte';
 	import ConsoleKilled from './ConsoleKilled.svelte';
 	import type { DatabaseDetail, DatabasePod, TerminalTab as TerminalTabType } from './types';
@@ -192,274 +184,189 @@
 
 <svelte:document bind:visibilityState={visibility} />
 
-<div class="console" class:console--full={consoleExpanded}>
-	{#if !dedicated}
+{#if !dedicated}
+	<div class="shared">
 		<EmptyState
 			title="Terminal needs a dedicated database"
 			description="Shared databases don't have their own terminal."
 		/>
-	{:else}
-		<div class="bar">
-			<SessionTabs
-				label="Console"
-				items={[
-					{ id: 'logs', label: 'Logs' },
-					{ id: 'killed', label: 'Killed' },
-					...terminalTabs.map((t) => ({
-						id: t.id,
-						label: t.title || t.label,
-						icon: SquareTerminal,
-						closable: true,
-						bell: t.bell
-					}))
-				]}
-				bind:value={activeConsoleTab}
-				onselect={(id) => {
-					const t = terminalTabs.find((x) => x.id === id);
-					if (t) t.bell = false;
-				}}
-				onclose={onCloseTerminalTab}
-			/>
-
-			<div class="tools">
-				{#if activeConsoleTab === 'logs'}
-					<Menu placement="bottom-end">
-						{#snippet trigger(attrs, isOpen)}
-							<SelectTrigger
-								shape="capsule"
-								{...attrs}
-								open={isOpen}
-								size="sm"
-								mono
-								prefix={logsPrevious ? 'Previous' : undefined}
-								value={sourceLabel}
-								placeholder="Pick an instance"
-							/>
-						{/snippet}
-						{#each ordered as pod (pod.name)}
-							{@const here = selectedName === pod.name}
-							{@const role = roleOf(pod.name)}
-							{@const died = restarted(pod)}
+	</div>
+{:else}
+	<Console
+		tabs={[
+			{ id: 'logs', label: 'Logs' },
+			{ id: 'killed', label: 'Killed' },
+			...terminalTabs.map((t) => ({
+				id: t.id,
+				label: t.title || t.label,
+				icon: SquareTerminal,
+				closable: true,
+				bell: t.bell
+			}))
+		]}
+		bind:value={activeConsoleTab}
+		bind:expanded={consoleExpanded}
+		onselect={(id) => {
+			const t = terminalTabs.find((x) => x.id === id);
+			if (t) t.bell = false;
+		}}
+		onclose={onCloseTerminalTab}
+		notice={activeConsoleTab === 'logs' && selectedName && !logsPrevious && (podGone || paused)
+			? logsNotice
+			: undefined}
+	>
+		{#snippet tools()}
+			{#if activeConsoleTab === 'logs'}
+				<Menu placement="bottom-end">
+					{#snippet trigger(attrs, isOpen)}
+						<SelectTrigger
+							shape="capsule"
+							{...attrs}
+							open={isOpen}
+							size="sm"
+							mono
+							prefix={logsPrevious ? 'Previous' : undefined}
+							value={sourceLabel}
+							placeholder="Pick an instance"
+						/>
+					{/snippet}
+					{#each ordered as pod (pod.name)}
+						{@const here = selectedName === pod.name}
+						{@const role = roleOf(pod.name)}
+						{@const died = restarted(pod)}
+						<MenuItem
+							icon={Database}
+							checked={here && !logsPrevious}
+							description={role ?? undefined}
+							onclick={() => pick(pod.name, false)}
+						>
+							{podShortName(pod.name)}
+						</MenuItem>
+						{#if died !== false || (here && logsPrevious)}
 							<MenuItem
-								icon={Database}
-								checked={here && !logsPrevious}
-								description={role ?? undefined}
-								onclick={() => pick(pod.name, false)}
+								icon={History}
+								checked={here && logsPrevious}
+								description="Output from before the last restart"
+								onclick={() => pick(pod.name, true)}
 							>
 								{podShortName(pod.name)}
 							</MenuItem>
-							{#if died !== false || (here && logsPrevious)}
-								<MenuItem
-									icon={History}
-									checked={here && logsPrevious}
-									description="Output from before the last restart"
-									onclick={() => pick(pod.name, true)}
-								>
-									{podShortName(pod.name)}
-								</MenuItem>
-							{/if}
-						{/each}
-					</Menu>
-					{#if !logsPrevious}
-						<Button
-							shape="capsule"
-							variant="ghost"
-							size="sm"
-							icon={paused ? Play : Pause}
-							label={paused ? 'Resume logs' : 'Pause logs'}
-							onclick={togglePause}
-						/>
-					{/if}
-				{:else if activeConsoleTab === 'killed' && killedList.length > 0}
+						{/if}
+					{/each}
+				</Menu>
+				{#if !logsPrevious}
 					<Button
 						shape="capsule"
 						variant="ghost"
 						size="sm"
-						icon={RefreshCw}
-						label="Check again"
-						loading={killedLoading}
-						onclick={() => onFetchKilled?.()}
+						icon={paused ? Play : Pause}
+						label={paused ? 'Resume logs' : 'Pause logs'}
+						onclick={togglePause}
 					/>
 				{/if}
-
-				<Button
-					shape="capsule"
-					variant="secondary"
-					size="sm"
-					icon={SquareTerminal}
-					loading={sqlShellOpening}
-					disabled={!primaryPod}
-					title={primaryPod
-						? 'Open a psql session as the app role'
-						: 'Waiting for the Postgres pod'}
-					onclick={() => onOpenSqlShell()}>SQL shell</Button
-				>
-
-				<TerminalSettings />
-
+			{:else if activeConsoleTab === 'killed' && killedList.length > 0}
 				<Button
 					shape="capsule"
 					variant="ghost"
 					size="sm"
-					icon={consoleExpanded ? Minimize2 : Maximize2}
-					label={consoleExpanded ? 'Collapse console' : 'Expand console'}
-					onclick={() => (consoleExpanded = !consoleExpanded)}
-				/>
-			</div>
-		</div>
-
-		<div class="stage">
-			{#if activeConsoleTab === 'logs'}
-				<div class="logs">
-					<LogViewer
-						toolbar
-						filename={selectedName ? `${podShortName(selectedName)}-postgres` : 'postgres'}
-						{lines}
-						loading={logsLoading && !logs}
-						{loadingMore}
-						{atStart}
-						bind:scrolledUp
-						onLoadEarlier={loadEarlier}
-					>
-						{#snippet empty()}
-							<div class="quiet">
-								<SquareTerminal size={16} aria-hidden="true" />
-								<span
-									>{selectedName
-										? 'No output yet'
-										: 'Waiting for the Postgres pod to be scheduled'}</span
-								>
-							</div>
-						{/snippet}
-					</LogViewer>
-					{#if selectedName && !logsPrevious && (podGone || paused)}
-						<div class="notice" role="status">
-							{#if podGone}
-								<StatusDot meta={statusMeta('neutral', 'Gone')} size={8} />
-								<span class="notice-text" title={selectedName}
-									>{podShortName(selectedName)} is gone</span
-								>
-								{#if primaryName && primaryName !== selectedName}
-									<Button
-										shape="capsule"
-										variant="secondary"
-										size="sm"
-										onclick={() => primaryName && pick(primaryName, false)}
-										>Show {podShortName(primaryName)}</Button
-									>
-								{/if}
-							{:else}
-								<StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
-								<span>Paused</span>
-								<Button shape="capsule" variant="secondary" size="sm" onclick={togglePause}
-									>Resume</Button
-								>
-							{/if}
-						</div>
-					{/if}
-				</div>
-			{:else if activeConsoleTab === 'killed'}
-				<ConsoleKilled
-					list={killedList}
+					icon={RefreshCw}
+					label="Check again"
 					loading={killedLoading}
-					logs={killedLogs}
-					logsLoading={killedLogsLoading}
-					expanded={expandedKilled}
-					onToggle={onToggleKilled}
-					onRefresh={onFetchKilled}
-					{podShortName}
+					onclick={() => onFetchKilled?.()}
 				/>
 			{/if}
-			{#each terminalTabs as ttab (ttab.id)}
-				<PodTerminal
-					podName={ttab.podName}
-					namespace={database.namespace ?? 'default'}
-					container={ttab.container}
-					visible={visible && activeConsoleTab === ttab.id}
-					sessionHandle={ttab.sessionHandle}
-					onTitle={(title) => onTerminalTitle?.(ttab.id, title)}
-					onBell={() => onTerminalBell?.(ttab.id)}
-					onSession={(handle) => onTerminalSession?.(ttab.id, handle)}
-				/>
-			{/each}
-		</div>
+
+			<Button
+				shape="capsule"
+				variant="secondary"
+				size="sm"
+				icon={SquareTerminal}
+				loading={sqlShellOpening}
+				disabled={!primaryPod}
+				title={primaryPod ? 'Open a psql session as the app role' : 'Waiting for the Postgres pod'}
+				onclick={() => onOpenSqlShell()}>SQL shell</Button
+			>
+
+			<TerminalSettings />
+		{/snippet}
+
+		{#if activeConsoleTab === 'logs'}
+			<LogViewer
+				toolbar
+				filename={selectedName ? `${podShortName(selectedName)}-postgres` : 'postgres'}
+				{lines}
+				loading={logsLoading && !logs}
+				{loadingMore}
+				{atStart}
+				bind:scrolledUp
+				onLoadEarlier={loadEarlier}
+			>
+				{#snippet empty()}
+					<div class="quiet">
+						<SquareTerminal size={16} aria-hidden="true" />
+						<span
+							>{selectedName
+								? 'No output yet'
+								: 'Waiting for the Postgres pod to be scheduled'}</span
+						>
+					</div>
+				{/snippet}
+			</LogViewer>
+		{:else if activeConsoleTab === 'killed'}
+			<ConsoleKilled
+				list={killedList}
+				loading={killedLoading}
+				logs={killedLogs}
+				logsLoading={killedLogsLoading}
+				expanded={expandedKilled}
+				onToggle={onToggleKilled}
+				onRefresh={onFetchKilled}
+				{podShortName}
+			/>
+		{/if}
+		{#each terminalTabs as ttab (ttab.id)}
+			<PodTerminal
+				podName={ttab.podName}
+				namespace={database.namespace ?? 'default'}
+				container={ttab.container}
+				visible={visible && activeConsoleTab === ttab.id}
+				sessionHandle={ttab.sessionHandle}
+				onTitle={(title) => onTerminalTitle?.(ttab.id, title)}
+				onBell={() => onTerminalBell?.(ttab.id)}
+				onSession={(handle) => onTerminalSession?.(ttab.id, handle)}
+			/>
+		{/each}
+	</Console>
+{/if}
+
+{#snippet logsNotice()}
+	{#if podGone}
+		<StatusDot meta={statusMeta('neutral', 'Gone')} size={8} />
+		<span class="notice-text" title={selectedName}>{podShortName(selectedName)} is gone</span>
+		{#if primaryName && primaryName !== selectedName}
+			<Button
+				shape="capsule"
+				variant="secondary"
+				size="sm"
+				onclick={() => primaryName && pick(primaryName, false)}
+				>Show {podShortName(primaryName)}</Button
+			>
+		{/if}
+	{:else}
+		<StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
+		<span>Paused</span>
+		<Button shape="capsule" variant="secondary" size="sm" onclick={togglePause}>Resume</Button>
 	{/if}
-</div>
+{/snippet}
 
 <style>
-	.console {
-		position: relative;
-		display: flex;
-		flex-direction: column;
+	.shared {
 		height: 100%;
-		min-width: 0;
-		min-height: 0;
 		border: 1px solid var(--console-edge);
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--console-bg);
 		color: var(--console-text);
-		overflow: clip;
-	}
-	.console--full {
-		position: fixed;
-		inset: 0;
-		z-index: var(--z-modal);
-		height: auto;
-		border: none;
-		border-radius: 0;
-	}
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		min-height: 2.75rem;
-		padding: 0.5rem;
-		border-bottom: 1px solid var(--console-edge);
-	}
-	.tools {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-		flex-shrink: 0;
-	}
-	.stage {
-		position: relative;
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-height: 0;
-		padding: 0.75rem;
-		overflow: hidden;
-	}
-	.logs {
-		position: relative;
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-height: 0;
-	}
-	.notice {
-		position: absolute;
-		bottom: 0.75rem;
-		left: 50%;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.25rem 0.25rem 0.25rem 0.875rem;
-		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-		corner-shape: var(--corner);
-		background: var(--bg-surface);
-		box-shadow:
-			inset 0 0 0 0.5px var(--border-strong),
-			var(--shadow-raised);
-		color: var(--text-default);
-		font-size: var(--text-footnote);
-		font-weight: var(--weight-medium);
-		white-space: nowrap;
-		translate: -50% 0;
-		max-width: calc(100% - 1.5rem);
 	}
 	.notice-text {
 		min-width: 0;
@@ -474,21 +381,5 @@
 		padding: 3rem 1rem;
 		color: var(--console-faint);
 		font-size: var(--text-callout);
-	}
-	@media (max-width: 640px) {
-		.bar {
-			flex-wrap: wrap;
-		}
-		.tools {
-			flex: 1 0 100%;
-		}
-		.tools {
-			min-width: 0;
-		}
-		.tools > :global(:first-child) {
-			flex: 0 1 auto;
-			min-width: 0;
-			margin-right: auto;
-		}
 	}
 </style>

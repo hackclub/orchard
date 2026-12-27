@@ -11,8 +11,16 @@
 	} from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { jobRunQueryOptions } from '$lib/queries/jobs';
-	import { Alert, Button, Card, EmptyState, Skeleton } from '@orchardlabs/ui';
-	import { JobStatusBadge, StepPipeline, RunStepLogs, LiveDuration } from '$lib/components/jobs';
+	import {
+		Alert,
+		Button,
+		Card,
+		EmptyState,
+		LiveDuration,
+		Skeleton,
+		StepPipeline
+	} from '@orchardlabs/ui';
+	import { JobStatusBadge, RunStepLogs } from '$lib/components/jobs';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import type { JobRun } from '$lib/types/jobs';
 	import type { PageData } from './$types';

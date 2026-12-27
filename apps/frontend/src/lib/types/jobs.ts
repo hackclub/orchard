@@ -1,13 +1,8 @@
-export type JobStepType = 'app' | 'image' | 'script';
-export type ScriptRuntime = 'bash' | 'python' | 'node';
-export type RunStatus =
-	| 'pending'
-	| 'running'
-	| 'succeeded'
-	| 'failed'
-	| 'canceled'
-	| 'skipped'
-	| 'timed_out';
+import type { JobRunStatus, JobScriptRuntime, JobStepDraft, JobStepType } from '@orchardlabs/ui';
+
+export type { JobStepDraft, JobStepType };
+export type ScriptRuntime = JobScriptRuntime;
+export type RunStatus = JobRunStatus;
 export type RunTrigger = 'cron' | 'manual' | 'api';
 
 export interface JobStep {
@@ -20,21 +15,6 @@ export interface JobStep {
 	command: string | null;
 	script: string | null;
 	scriptRuntime: ScriptRuntime | null;
-	envVars: { key: string; value: string | null; secret?: boolean }[];
-	cpuRequestMilli: number | null;
-	memoryRequestBytes: string | null;
-	timeoutSeconds: number;
-	retries: number;
-}
-
-export interface JobStepDraft {
-	name: string;
-	type: JobStepType;
-	deploymentId: string;
-	image: string;
-	command: string;
-	script: string;
-	scriptRuntime: ScriptRuntime;
 	envVars: { key: string; value: string | null; secret?: boolean }[];
 	cpuRequestMilli: number | null;
 	memoryRequestBytes: string | null;

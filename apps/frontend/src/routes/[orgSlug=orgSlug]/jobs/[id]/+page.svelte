@@ -24,18 +24,23 @@
 	} from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { jobQueryOptions, jobRunsQueryOptions } from '$lib/queries/jobs';
-	import { Alert, Button, Card, ConfirmDialog, EmptyState, Skeleton, Tabs } from '@orchardlabs/ui';
-	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import {
+		Alert,
+		Button,
+		Card,
+		ConfirmDialog,
+		EmptyState,
 		JobForm,
-		JobStatusBadge,
-		ScheduleBadge,
-		StepPipeline,
 		LiveDuration,
-		draftError,
-		draftToPayload,
-		stepToDraft
-	} from '$lib/components/jobs';
+		ScheduleBadge,
+		Skeleton,
+		StepDots,
+		StepPipeline,
+		Tabs,
+		draftError
+	} from '@orchardlabs/ui';
+	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
+	import { JobStatusBadge, draftToPayload, stepToDraft } from '$lib/components/jobs';
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import type { Job, JobRun, JobStepDraft } from '$lib/types/jobs';
@@ -298,14 +303,6 @@
 		}
 		return step.command ?? step.image ?? '';
 	}
-
-	function stepDotTone(status: string): string {
-		if (status === 'succeeded') return 'succeeded';
-		if (status === 'failed' || status === 'timed_out') return 'failed';
-		if (status === 'running') return 'running';
-		if (status === 'skipped' || status === 'canceled') return 'skipped';
-		return 'pending';
-	}
 </script>
 
 <svelte:head>
@@ -438,14 +435,7 @@
 									</td>
 									<td><LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} /></td>
 									<td>
-										<span class="job-step-dots">
-											{#each run.steps ?? [] as s (s.stepOrder)}
-												<span
-													class="job-step-dot job-step-dot--{stepDotTone(s.status)}"
-													title="{s.name} · {s.status}"
-												></span>
-											{/each}
-										</span>
+										<StepDots steps={run.steps ?? []} />
 									</td>
 									<td>
 										{#if ['pending', 'running'].includes(run.status)}

@@ -10,6 +10,7 @@
     current,
     levels,
     times,
+    precise,
     numbers,
     sources
   }: {
@@ -20,6 +21,7 @@
     current: boolean;
     levels: boolean;
     times: boolean;
+    precise: boolean;
     numbers: number;
     sources: number;
   } = $props();
@@ -37,15 +39,16 @@
   {#if numbers}
     <span class="number" data-gutter style:width="{numbers}ch">{line.number ?? ''}</span>
   {/if}
+  {#if levels}<span class="level" data-gutter>{level ? LEVEL_WORD[level] : ''}</span>{/if}
   {#if times}
     <span
       class="time"
+      class:time--precise={precise}
       data-gutter
       title={line.time == null ? undefined : new Date(line.time).toISOString()}
-      >{line.time == null ? '' : clock(line.time)}</span
+      >{line.time == null ? '' : clock(line.time, precise)}</span
     >
   {/if}
-  {#if levels}<span class="level" data-gutter>{level ? LEVEL_WORD[level] : ''}</span>{/if}
   {#if sources}
     <span class="source" style:width="{sources}ch" title={line.source}>{line.source ?? ''}</span>
   {/if}
@@ -66,6 +69,9 @@
     gap: 0.75rem;
     min-height: var(--log-row);
     padding: 0 1.5rem 0 0.75rem;
+  }
+  :global(.log:not(.log--framed)) .line {
+    padding-left: 0;
   }
   .line:hover {
     background: var(--console-quiet);
@@ -104,6 +110,9 @@
   }
   .time {
     width: 8ch;
+  }
+  .time--precise {
+    width: 12ch;
   }
   .level {
     width: 3ch;

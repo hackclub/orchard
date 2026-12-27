@@ -1,3 +1,5 @@
+export { default as Console } from './Console.svelte';
+export { default as SessionTabs } from './SessionTabs.svelte';
 export { default as LogViewer } from './LogViewer.svelte';
 export { default as CodeBlock } from './CodeBlock.svelte';
 export { default as CommandSnippet } from './Snippet.svelte';

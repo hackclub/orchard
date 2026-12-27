@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@orchardlabs/ui';
+	import { Button, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { telemetry } from '$lib/stores';
 	import { presence } from '$lib/utils/transitions';
@@ -73,63 +73,57 @@
 	{/if}
 {/snippet}
 
-<section class="setup-step">
-	<h2>You're set</h2>
+<SetupStep title="You're set" address={url}>
+	{#if open.length > 0}
+		<h3>Skipped or not set</h3>
+		<ul>
+			{#each open as item (item.id)}
+				<li>
+					<div class="row">
+						<span class="name">{item.title}</span>
+						<span class="state">{item.state === 'skipped' ? 'Skipped' : item.value}</span>
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-expanded={changeFor(item) ? !!opened[item.id] : undefined}
+							onclick={() => change(item)}
+						>
+							Change
+						</Button>
+					</div>
+					{#if item.detail}
+						<p class="detail">{item.detail}</p>
+					{/if}
+					{@render command(item)}
+				</li>
+			{/each}
+		</ul>
+	{/if}
 
-	<div class="setup-body">
-		<div class="setup-url">{url}</div>
+	{#if ready.length > 0}
+		<h3>Configured</h3>
+		<ul>
+			{#each ready as item (item.id)}
+				<li>
+					<div class="row">
+						<span class="name">{item.title}</span>
+						<span class="state">{item.value}</span>
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-expanded={changeFor(item) ? !!opened[item.id] : undefined}
+							onclick={() => change(item)}
+						>
+							Change
+						</Button>
+					</div>
+					{@render command(item)}
+				</li>
+			{/each}
+		</ul>
+	{/if}
 
-		{#if open.length > 0}
-			<h3>Skipped or not set</h3>
-			<ul>
-				{#each open as item (item.id)}
-					<li>
-						<div class="row">
-							<span class="name">{item.title}</span>
-							<span class="state">{item.state === 'skipped' ? 'Skipped' : item.value}</span>
-							<Button
-								variant="ghost"
-								size="sm"
-								aria-expanded={changeFor(item) ? !!opened[item.id] : undefined}
-								onclick={() => change(item)}
-							>
-								Change
-							</Button>
-						</div>
-						{#if item.detail}
-							<p class="detail">{item.detail}</p>
-						{/if}
-						{@render command(item)}
-					</li>
-				{/each}
-			</ul>
-		{/if}
-
-		{#if ready.length > 0}
-			<h3>Configured</h3>
-			<ul>
-				{#each ready as item (item.id)}
-					<li>
-						<div class="row">
-							<span class="name">{item.title}</span>
-							<span class="state">{item.value}</span>
-							<Button
-								variant="ghost"
-								size="sm"
-								aria-expanded={changeFor(item) ? !!opened[item.id] : undefined}
-								onclick={() => change(item)}
-							>
-								Change
-							</Button>
-						</div>
-						{@render command(item)}
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</div>
-
-	<div class="setup-acts">
+	{#snippet actions()}
 		<Button
 			variant="primary"
 			size="lg"
@@ -139,8 +133,8 @@
 		>
 			Go to Orchard
 		</Button>
-	</div>
-</section>
+	{/snippet}
+</SetupStep>
 
 <style>
 	h3 {
@@ -196,7 +190,7 @@
 		padding-top: 0.45rem;
 	}
 
-	.setup-step p.detail {
+	.detail {
 		max-width: none;
 		margin: 0.15rem 0 0;
 		font-size: 0.75rem;

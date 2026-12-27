@@ -107,6 +107,7 @@
       padding: var(--space-4);
     }
     .rh-actions {
+      flex-wrap: wrap;
       width: 100%;
       justify-content: flex-start;
     }

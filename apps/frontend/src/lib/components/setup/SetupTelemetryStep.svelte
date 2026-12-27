@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@orchardlabs/ui';
+	import { Button, SetupStep } from '@orchardlabs/ui';
 	import { telemetry, toasts } from '$lib/stores';
 	import {
 		TELEMETRY_PITCH,
@@ -31,34 +31,29 @@
 	}
 </script>
 
-<section class="setup-step">
-	<h2>Help improve Orchard</h2>
-	<p>{TELEMETRY_PITCH}</p>
+<SetupStep title="Help improve Orchard" text={TELEMETRY_PITCH}>
+	<ul class="tele-list">
+		{#each TELEMETRY_SENT as item (item)}
+			<li>{item}</li>
+		{/each}
+	</ul>
+	<p class="tele-never">
+		{TELEMETRY_NEVER}
+		<a class="tele-never-link" href={TELEMETRY_DOCS_URL} target="_blank" rel="noreferrer"
+			>See what is sent</a
+		>
+	</p>
 
-	<div class="setup-body">
-		<ul class="tele-list">
-			{#each TELEMETRY_SENT as item (item)}
-				<li>{item}</li>
-			{/each}
-		</ul>
-		<p class="tele-never">
-			{TELEMETRY_NEVER}
-			<a class="tele-never-link" href={TELEMETRY_DOCS_URL} target="_blank" rel="noreferrer"
-				>See what is sent</a
-			>
-		</p>
-
-		<div class="tele-peek">
-			<Button variant="ghost" size="sm" onclick={() => (showPayload = !showPayload)}>
-				{showPayload ? 'Hide the report' : 'See the exact report'}
-			</Button>
-		</div>
-		{#if showPayload}
-			<TelemetryPayload class="tele-payload" />
-		{/if}
+	<div class="tele-peek">
+		<Button variant="ghost" size="sm" onclick={() => (showPayload = !showPayload)}>
+			{showPayload ? 'Hide the report' : 'See the exact report'}
+		</Button>
 	</div>
+	{#if showPayload}
+		<TelemetryPayload class="tele-payload" />
+	{/if}
 
-	<div class="setup-acts">
+	{#snippet actions()}
 		<Button
 			variant="primary"
 			size="lg"
@@ -79,8 +74,8 @@
 		>
 			Don't share
 		</Button>
-	</div>
-</section>
+	{/snippet}
+</SetupStep>
 
 <style>
 	.tele-list {
@@ -100,7 +95,7 @@
 		color: var(--setup-crimson);
 	}
 
-	.setup-step p.tele-never {
+	.tele-never {
 		max-width: none;
 		margin-top: 0.9rem;
 		text-align: left;
@@ -112,7 +107,7 @@
 		margin-top: 0.5rem;
 	}
 
-	.setup-body :global(.tele-payload) {
+	:global(.tele-payload) {
 		margin-top: 0.7rem;
 		padding: 0.7rem 0.8rem;
 		border-radius: 0.75rem;
