@@ -22,6 +22,12 @@
 
   const path = $derived(page.url.pathname);
   const place = $derived(placeOf(path));
+  const front = $derived(path === '/');
+  const links = [
+    { href: '/#components', title: 'Components' },
+    { href: '/tokens', title: 'Tokens' },
+    ...(examples.length ? [{ href: examples[0].href, title: 'Examples' }] : [])
+  ];
   const pages = [
     { href: '/', title: 'Overview' },
     { href: '/tokens', title: 'Tokens' }
@@ -92,9 +98,9 @@
   </nav>
 {/snippet}
 
-<div class="min-h-dvh bg-app text-fg md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
-  <aside class="sticky top-0 hidden h-dvh flex-col border-r border-edge md:flex">
-    <div class="flex h-14 shrink-0 items-center px-[1.375rem]">{@render home()}</div>
+<div class="min-h-dvh bg-app text-fg {front ? '' : 'md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]'}">
+  <aside class="sticky top-0 hidden h-dvh flex-col border-r border-edge {front ? '' : 'md:flex'}">
+    <div class="flex h-14 shrink-0 items-center px-4">{@render home()}</div>
     <div class="search px-3 pb-3">
       <Button
         icon={SearchIcon}
@@ -114,7 +120,11 @@
       class="touch-hit sticky top-0 z-30 px-4 md:px-8"
       data-scrolled={scrollY > 4 || undefined}
     >
-      <div class="mx-auto flex h-14 max-w-[66rem] items-center gap-2 pointer-coarse:gap-3">
+      <div
+        class="mx-auto flex h-14 items-center gap-2 pointer-coarse:gap-3 {front
+          ? 'max-w-[80rem]'
+          : 'max-w-[66rem]'}"
+      >
         <span class="contents md:hidden">
           <span class="-ml-2 flex"
             ><IconButton
@@ -126,6 +136,16 @@
           >
           {@render home()}
         </span>
+        {#if front}
+          <span class="hidden md:contents">
+            {@render home()}
+            <nav aria-label="Main" class="ml-6 flex gap-1">
+              {#each links as link (link.href)}
+                <Button variant="ghost" href={link.href}>{link.title}</Button>
+              {/each}
+            </nav>
+          </span>
+        {/if}
         {#if place.group && place.current}
           <p class="hidden items-center gap-2 text-callout text-muted md:flex">
             {place.group.title}
@@ -134,7 +154,7 @@
           </p>
         {/if}
         <div class="-mr-2 ml-auto flex items-center gap-2 pointer-coarse:gap-3">
-          <span class="contents md:hidden">
+          <span class="contents {front ? '' : 'md:hidden'}">
             <IconButton
               icon={SearchIcon}
               label="Search components"
@@ -162,9 +182,13 @@
       </div>
     </header>
 
-    <main class="px-4 pt-6 pb-20 md:px-8 md:pt-10 md:pb-28">
-      <div class="mx-auto max-w-[66rem]">{@render children()}</div>
-    </main>
+    {#if front}
+      <main>{@render children()}</main>
+    {:else}
+      <main class="px-4 pt-6 pb-20 md:px-8 md:pt-10 md:pb-28">
+        <div class="mx-auto max-w-[66rem]">{@render children()}</div>
+      </main>
+    {/if}
   </div>
 </div>
 
