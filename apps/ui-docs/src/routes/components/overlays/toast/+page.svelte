@@ -82,7 +82,7 @@
   guide={['Say what happened to which thing.', 'Announce that something worked.']}
   {keys}
 >
-  <SegmentedControl label="Look" options={LOOKS} bind:value={look} />
+  <SegmentedControl focusRing="slide" label="Look" options={LOOKS} bind:value={look} />
   <StateGrid>
     <State label="Success"><Shown {look} color="success" title="Storefront is live" /></State>
     <State label="Error"><Shown {look} color="error" title="Build failed" /></State>

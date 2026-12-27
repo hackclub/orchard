@@ -12,6 +12,7 @@
     layout = 'stack',
     split = false,
     group = false,
+    messageAlign = 'edge',
     class: className = '',
     children
   }: FieldProps = $props();
@@ -45,7 +46,13 @@
 
 {#snippet message()}
   {#if error || hint}
-    <div class="slot" id={field.messageId} in:reveal out:reveal>
+    <div
+      class="slot"
+      class:slot--text={messageAlign === 'text' && layout === 'stack'}
+      id={field.messageId}
+      in:reveal
+      out:reveal
+    >
       {#if error}
         <p class="msg msg--error" role="alert">{error}</p>
       {:else if hint}
@@ -121,6 +128,9 @@
   }
   .slot {
     min-width: 0;
+  }
+  .slot--text {
+    padding-inline-start: calc(var(--space-1) * 2.75);
   }
   .msg {
     font-size: var(--text-caption);

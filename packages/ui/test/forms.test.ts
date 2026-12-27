@@ -17,6 +17,7 @@ import {
   Textarea,
   ToggleRow
 } from '../src/components/forms';
+import { withHandlers } from '../src/components/forms/internal/handlers';
 import Icon from '../src/components/forms/internal/Glyph.svelte';
 
 const text = (value: string) => createRawSnippet(() => ({ render: () => `<span>${value}</span>` }));
@@ -116,6 +117,45 @@ describe('Input, Textarea and Select', () => {
     );
     expect(attr(select, 'aria-label')).toBe('Region');
     expect(select).toContain('select--sm');
+
+    const listed = html(Select, {
+      label: 'Region',
+      value: 'fra',
+      options: [{ value: 'fra', label: 'Frankfurt' }]
+    });
+    expect(listed).not.toContain('<select');
+    expect(attr(tag(listed, 'button'), 'aria-label')).toBe('Region: Frankfurt');
+    expect(attr(tag(listed, 'button'), 'aria-haspopup')).toBe('listbox');
+
+    const sent = html(Select, {
+      label: 'Region',
+      value: 'fra',
+      name: 'region',
+      required: true,
+      'aria-describedby': 'note',
+      'data-kind': 'region',
+      options: [{ value: 'fra', label: 'Frankfurt' }]
+    });
+    expect(attr(tag(sent, 'button'), 'aria-describedby')).toBe('note');
+    expect(attr(tag(sent, 'button'), 'data-kind')).toBe('region');
+    expect(attr(tag(sent, 'select'), 'name')).toBe('region');
+    expect(tag(sent, 'select')).toMatch(/\srequired/);
+    expect(sent).toMatch(/<option value="fra" selected/);
+  });
+
+  it("runs the caller's handler before the added one, unless it is prevented", () => {
+    const calls: string[] = [];
+    const { onclick, id } = withHandlers(
+      { id: 'own', onclick: () => calls.push('own') },
+      { id: 'added', onclick: () => calls.push('added') }
+    ) as { onclick: (event: Event) => void; id: string };
+    onclick(new Event('click', { cancelable: true }));
+    expect(calls).toEqual(['own', 'added']);
+    const prevented = new Event('click', { cancelable: true });
+    prevented.preventDefault();
+    onclick(prevented);
+    expect(calls).toEqual(['own', 'added', 'own']);
+    expect(id).toBe('added');
   });
 
   it('SelectTrigger shows its value or placeholder', () => {

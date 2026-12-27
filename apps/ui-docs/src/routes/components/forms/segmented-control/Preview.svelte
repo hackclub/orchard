@@ -5,6 +5,7 @@
 </script>
 
 <SegmentedControl
+  focusRing="slide"
   label="Chart period"
   bind:value={period}
   options={[

@@ -14,6 +14,8 @@
     size = 'md',
     shape: _shape = 'rounded',
     iconOnly = false,
+    truncate = false,
+    focusRing = 'jump',
     disabled = false,
     class: className = '',
     tooltip = undefined
@@ -96,6 +98,8 @@
     class="seg seg--{size} {className}"
     class:seg--grow={grow}
     class:seg--icons={iconOnly}
+    class:seg--truncate={truncate}
+    class:seg--slide={focusRing === 'slide'}
     class:seg--disabled={disabled}
     role="radiogroup"
     aria-label={label}
@@ -114,6 +118,13 @@
         {@render option(opt)}
       {/if}
     {/each}
+    {#if focusRing === 'slide'}
+      <span
+        class="focus-ring-slide"
+        aria-hidden="true"
+        {@attach stretchIndicator(() => buttons[focused ?? value])}
+      ></span>
+    {/if}
   </div>
 {/snippet}
 
@@ -230,6 +241,37 @@
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
+  }
+  .focus-ring-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: calc((var(--radius-control) - var(--space-1) / 2) * var(--corner-scale));
+    corner-shape: var(--corner);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .seg--slide .opt:focus-visible {
+    outline: var(--focus-ring-width) solid transparent;
+  }
+  .seg--slide:has(.opt:focus-visible) .focus-ring-slide {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 0;
+  }
+  .seg--truncate {
+    max-width: 100%;
+  }
+  .seg--truncate > .opt,
+  .seg--truncate > :global(.anchor) {
+    min-width: 0;
+  }
+  .seg--truncate .text {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+  .seg--truncate .opt > :global(svg) {
+    flex-shrink: 0;
   }
   .opt {
     padding: 0;

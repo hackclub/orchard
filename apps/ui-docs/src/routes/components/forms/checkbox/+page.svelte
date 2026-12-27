@@ -15,6 +15,12 @@
     },
     { name: 'label', type: 'string', description: 'Text beside the box.' },
     { name: 'hint', type: 'string', description: 'Line under the label.' },
+    {
+      name: 'align',
+      type: "'center' | 'start'",
+      default: "'center'",
+      description: 'Where the box sits when the label wraps. Use start for long labels.'
+    },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks changes.' },
     { name: 'onchange', type: '(checked: boolean) => void', description: 'Runs after a change.' },
     { name: 'id', type: 'string', description: 'Id of the input.' },
@@ -64,6 +70,7 @@
     <State label="No label"><Checkbox aria-label="Select storefront" /></State>
     <State label="Long label">
       <Checkbox
+        align="start"
         label="Deploy every pull request opened against main, including the ones from forks"
         hint="Each one gets its own address and is removed a week after the pull request closes"
       />
