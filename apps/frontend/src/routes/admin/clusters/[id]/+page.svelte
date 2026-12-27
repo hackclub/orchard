@@ -26,10 +26,11 @@
 		MenuItem,
 		MenuSeparator,
 		Skeleton,
-		StatusBadge
+		StatusBadge,
+		CommandSnippet as Snippet,
+		Disclosure
 	} from '@orchardlabs/ui';
 	import {
-		Disclosure,
 		FormActions,
 		RelativeTime,
 		SettingRow,
@@ -39,7 +40,6 @@
 		TagInput
 	} from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import Snippet from '$lib/components/ui/Snippet.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
 	import KubeconfigField from '$lib/components/admin/KubeconfigField.svelte';

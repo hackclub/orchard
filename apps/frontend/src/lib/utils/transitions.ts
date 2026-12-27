@@ -12,11 +12,11 @@ import type {
 	TransitionConfig
 } from 'svelte/transition';
 import { cubicInOut } from 'svelte/easing';
+import { REDUCED } from '$lib/design/springs';
 import { effectiveAnimationLevel } from '$lib/stores/preferences';
 import { springProgress } from '$lib/utils/motion.svelte';
 
-/** Matches REDUCED_DURATION in `$lib/utils/motion.svelte`, in milliseconds. */
-const REDUCED_DURATION = 260;
+const REDUCED_DURATION = REDUCED.spring;
 
 type AnyParams = { duration?: number; delay?: number };
 

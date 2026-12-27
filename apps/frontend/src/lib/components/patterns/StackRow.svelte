@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import { ListRow } from '@orchardlabs/ui';
 	import type { StatusMeta } from '@orchardlabs/ui';
 
 	export type StackService = { id: string; name: string; status: StatusMeta };
@@ -7,7 +8,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import ResourceTile from './ResourceTile.svelte';
-	import ListRow from '$lib/components/ui/ListRow.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 
 	let {

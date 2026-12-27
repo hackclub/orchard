@@ -127,8 +127,7 @@
 				</div>
 			</div>
 			{#if runActive}
-				<Button variant="danger" loading={canceling} onclick={cancelRun}>
-					<Square size={13} />
+				<Button icon={Square} variant="danger" loading={canceling} onclick={cancelRun}>
 					Cancel run
 				</Button>
 			{/if}
@@ -140,7 +139,7 @@
 			</div>
 		{/if}
 
-		<Card class="job-panel">
+		<Card>
 			<StepPipeline
 				expandable
 				bind:expanded

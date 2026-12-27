@@ -19,7 +19,6 @@
 		Database,
 		Timer,
 		FolderPlus,
-		Ellipsis,
 		ExternalLink,
 		RotateCw,
 		LayoutGrid,
@@ -34,7 +33,6 @@
 	import {
 		Button,
 		SegmentedControl,
-		Menu,
 		MenuItem,
 		EmptyState,
 		Skeleton,
@@ -712,24 +710,19 @@
 			traffic={cpuTraffic(d.id)}
 			updatedAt={d.updatedAt}
 			href="/{orgSlug}/deployments/{d.id}"
-			quick={[
+			actions={[
 				...(d.ingresses[0]
 					? [{ label: 'Visit', icon: ExternalLink, href: ingressUrl(d.ingresses[0]) }]
 					: []),
 				{ label: 'Restart', icon: RotateCw, onclick: () => redeploy(d) }
 			]}
 		>
-			{#snippet actions()}
-				<Menu>
-					{#snippet trigger(props)}
-						<Button {...props} size="sm" variant="ghost" icon={Ellipsis} label="Actions" />
-					{/snippet}
-					<MenuItem href="/{orgSlug}/deployments/{d.id}?tab=deploys">View deploys</MenuItem>
-					{#if d.ingresses.length}<MenuItem onclick={() => copyUrl(d)}>Copy URL</MenuItem>{/if}
-					<MenuItem onclick={() => togglePin(d)}>
-						{pinnedIds.has(d.id) ? 'Unpin from sidebar' : 'Pin to sidebar'}
-					</MenuItem>
-				</Menu>
+			{#snippet menu()}
+				<MenuItem href="/{orgSlug}/deployments/{d.id}?tab=deploys">View deploys</MenuItem>
+				{#if d.ingresses.length}<MenuItem onclick={() => copyUrl(d)}>Copy URL</MenuItem>{/if}
+				<MenuItem onclick={() => togglePin(d)}>
+					{pinnedIds.has(d.id) ? 'Unpin from sidebar' : 'Pin to sidebar'}
+				</MenuItem>
 			{/snippet}
 		</EntityCard>
 	{/if}

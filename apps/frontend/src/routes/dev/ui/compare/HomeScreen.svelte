@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Plus, Ellipsis, ExternalLink, RotateCw, LayoutGrid, List } from 'lucide-svelte';
+	import { Plus, ExternalLink, RotateCw, LayoutGrid, List } from 'lucide-svelte';
 	import Page from '$lib/components/ui/Page.svelte';
-	import { Button, SegmentedControl, Menu, MenuItem } from '@orchardlabs/ui';
+	import { Button, SegmentedControl, MenuItem } from '@orchardlabs/ui';
 	import SearchField from '$lib/components/ui/SearchField.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
@@ -320,26 +320,17 @@
 			traffic={e.kind === 'deployment' ? traffic(e.name) : undefined}
 			updatedAt={e.updatedAt}
 			href="#"
-			quick={e.kind === 'deployment'
+			actions={e.kind === 'deployment'
 				? [
 						{ label: 'Visit', icon: ExternalLink, href: '#' },
 						{ label: 'Redeploy', icon: RotateCw }
 					]
 				: []}
 		>
-			{#snippet actions()}
-				<Menu>
-					{#snippet trigger(props)}<Button
-							{...props}
-							size="sm"
-							variant="ghost"
-							icon={Ellipsis}
-							label="Actions"
-						/>{/snippet}
-					<MenuItem>View logs</MenuItem>
-					<MenuItem>Copy URL</MenuItem>
-					<MenuItem danger>Delete</MenuItem>
-				</Menu>
+			{#snippet menu()}
+				<MenuItem>View logs</MenuItem>
+				<MenuItem>Copy URL</MenuItem>
+				<MenuItem danger>Delete</MenuItem>
 			{/snippet}
 		</EntityCard>
 	{/if}

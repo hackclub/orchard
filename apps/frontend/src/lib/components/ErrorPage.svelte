@@ -25,7 +25,7 @@
 	const displayMessage = $derived(message || defaultMessages[status] || 'Something went wrong.');
 </script>
 
-<div class="nf-page orchard-palette">
+<div class="nf-page">
 	<div class="nf-bg">
 		<div class="nf-orb nf-orb-1"></div>
 		<div class="nf-orb nf-orb-2"></div>
@@ -155,17 +155,14 @@
 		text-align: center;
 		max-width: 26rem;
 		width: 100%;
-		padding: 2rem 2.5rem 2.5rem;
+		padding: 1.5rem;
 		margin: 1.5rem;
-		border-radius: var(--radius-2xl);
-		border: 1px solid var(--border-default);
-		background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
 		backdrop-filter: blur(24px);
 		-webkit-backdrop-filter: blur(24px);
-		box-shadow:
-			0 1px 3px rgb(0 0 0 / 0.04),
-			0 25px 50px -12px rgb(0 0 0 / 0.12),
-			0 0 0 1px rgb(255 255 255 / 0.05) inset;
+		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
+		box-shadow: var(--shadow-overlay);
 	}
 
 	.nf-cat {

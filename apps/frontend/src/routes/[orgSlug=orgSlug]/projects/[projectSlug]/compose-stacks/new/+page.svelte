@@ -477,14 +477,12 @@
 	}
 
 	.cs-main-card {
-		border: 1px solid var(--surface-border);
-		border-radius: var(--radius-lg);
-		background-color: var(--surface-bg);
 		display: flex;
 		flex-direction: column;
-		box-shadow:
-			0 1px 3px rgb(0 0 0 / 0.04),
-			0 1px 2px rgb(0 0 0 / 0.02);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.cs-source-row {
@@ -511,6 +509,7 @@
 
 	.cs-owner-row {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
 		padding: 1.25rem 1.5rem;
@@ -526,7 +525,8 @@
 	}
 
 	.cs-name-input {
-		flex: 1;
+		flex: 1 1 9rem;
+		min-width: 0;
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
@@ -575,11 +575,12 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 0.75rem;
-		padding: 0.75rem 0.875rem;
-		border-radius: var(--radius-md);
-		border: 1px solid var(--surface-border);
-		background-color: color-mix(in srgb, var(--surface-border) 12%, transparent);
 		cursor: pointer;
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.cs-toggle input {

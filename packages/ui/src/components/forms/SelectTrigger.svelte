@@ -4,7 +4,6 @@
 
 <script lang="ts">
   import type { SelectTriggerProps } from '../../contracts';
-  import { ui } from '../../config.svelte';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import Glyph from './internal/Glyph.svelte';
@@ -37,11 +36,11 @@
     () => named
   );
   let trigger = $state<HTMLButtonElement | null>(null);
-  const clearable = $derived(!!onclear && !!value && !(ui.refined && disabled));
+  const clearable = $derived(!!onclear && !!value && !disabled);
 
   function clear() {
     onclear?.();
-    if (ui.refined) trigger?.focus();
+    trigger?.focus();
   }
 </script>
 
@@ -53,7 +52,7 @@
       class="trigger trigger--{size} {className}"
       class:trigger--open={open}
       class:trigger--clearable={clearable}
-      class:trigger--error={ui.refined && field.invalid}
+      class:trigger--error={field.invalid}
       {disabled}
       aria-label={label}
       aria-busy={loading || undefined}
@@ -97,6 +96,7 @@
     position: relative;
     display: inline-flex;
     min-width: 0;
+    max-width: 100%;
   }
   .wrap--block {
     display: flex;
@@ -209,7 +209,7 @@
     cursor: pointer;
     transform: translateY(-50%);
   }
-  :global(:where(html.ui-refined)) .clear::after {
+  .clear::after {
     content: '';
     position: absolute;
     inset: calc(var(--space-1) * -0.5);
@@ -221,8 +221,5 @@
   .clear:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
-  }
-  :global(:where(html.ui-refined)) .wrap {
-    max-width: 100%;
   }
 </style>

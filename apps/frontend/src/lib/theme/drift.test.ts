@@ -102,11 +102,11 @@ if (RECORD_TO) {
 	const recorded = JSON.parse(readFileSync(RECORDED, 'utf8')) as Recorded;
 	const current = record();
 
-	test('the orchard theme generates exactly what main generates', () => {
+	test('the orchard theme generates exactly what was last accepted', () => {
 		assert.deepEqual(current.orchard, recorded.orchard);
 	});
 
-	test('every other theme generates exactly what main generates', () => {
+	test('every other theme generates exactly what was last accepted', () => {
 		const changed = Object.keys(recorded.themes).filter(
 			(name) => current.themes[name] !== recorded.themes[name]
 		);

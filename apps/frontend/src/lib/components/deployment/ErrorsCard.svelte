@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { Button } from '@orchardlabs/ui';
+	import { Button, Widget, Sparkline } from '@orchardlabs/ui';
 	import { LoadingBar } from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
-	import Sparkline from '$lib/components/ui/Sparkline.svelte';
 	import { apiFetch } from '$lib/stores';
 
 	let {
@@ -78,7 +76,7 @@
 						{tone}
 						label="Error rate over the last 30 minutes"
 						interactive
-						onScrub={(i) => (scrub = i)}
+						onscrub={(i) => (scrub = i)}
 					/>
 				{/if}
 			</div>

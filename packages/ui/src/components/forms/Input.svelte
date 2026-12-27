@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../config.svelte';
   import type { InputProps } from '../../contracts';
   import { ids, useField } from './internal/field.svelte';
   import Tip from './internal/Tip.svelte';
@@ -35,7 +34,7 @@
     class:control--lead={!!icon}
     class:control--suffix={!!suffix}
     class:control--mono={mono}
-    class:control--error={error || (ui.refined && field.invalid)}
+    class:control--error={error || field.invalid}
     aria-label={label}
     aria-invalid={invalid || undefined}
     aria-required={field.required}

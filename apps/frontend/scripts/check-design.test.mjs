@@ -36,7 +36,7 @@ const CLEAN = `<script>
 
 <style>
 	:global(.save) {
-		margin-top: var(--card-r);
+		margin-top: var(--item-r);
 		color: var(--text-muted);
 		border-radius: var(--section-r);
 	}

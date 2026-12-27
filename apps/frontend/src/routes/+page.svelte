@@ -347,7 +347,7 @@
 		/>
 	</AuthShell>
 {:else}
-	<div class="hp orchard-palette">
+	<div class="hp">
 		<div class="hp-grid-bg"></div>
 		<div class="hp-topbar">
 			<div>

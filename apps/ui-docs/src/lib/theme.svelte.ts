@@ -1,4 +1,3 @@
-import { configureUi } from '@orchardlabs/ui/config';
 import {
   applyTheme,
   DEFAULT_THEME,
@@ -12,13 +11,7 @@ const ACCENT_KEY = 'ui-docs:accent';
 
 const TINT = 0;
 
-const chrome = (refined: boolean, root: string) =>
-  themeCss(resolveTheme({ tint: TINT, refined })).replaceAll(':root', root);
-
-export const chromeCss = [
-  chrome(false, 'html:root'),
-  chrome(true, 'html:root:where(.ui-refined)')
-].join('\n');
+export const chromeCss = themeCss(resolveTheme({ tint: TINT })).replaceAll(':root', 'html:root');
 
 export const PRESETS = [
   { name: 'Orchard', hue: DEFAULT_THEME.accent.hue },
@@ -48,10 +41,9 @@ function write(key: string, value: string | null) {
 class DocsTheme {
   dark = $state(false);
   hue = $state<number | null>(null);
-  refined = $state(true);
 
   get overrides(): UiThemeOverrides {
-    const base = { tint: TINT, refined: this.refined };
+    const base = { tint: TINT };
     return this.hue === null ? base : { ...base, accent: { hue: this.hue } };
   }
 
@@ -66,7 +58,6 @@ class DocsTheme {
     const root = document.documentElement;
     root.classList.toggle('dark', this.dark);
     root.style.colorScheme = this.dark ? 'dark' : 'light';
-    configureUi({ refined: this.refined });
     applyTheme(root, this.hue === null ? null : this.overrides, this.dark ? 'dark' : 'light');
   }
 

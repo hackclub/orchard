@@ -25,7 +25,9 @@
 		Table,
 		type TableColumn,
 		type TableSort,
-		Tabs
+		Tabs,
+		Widget,
+		TopList
 	} from '@orchardlabs/ui';
 	import {
 		ActionRow,
@@ -36,10 +38,8 @@
 		ModalIntro,
 		SearchField,
 		SettingsList,
-		LoadingBar,
-		TopList
+		LoadingBar
 	} from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 
 	const formatPods = (n: number) => `${n}`;

@@ -2,16 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import {
-  EASE,
-  FADE,
-  REDUCED,
-  REFINED,
-  SPRINGS,
-  TEMPO,
-  exitSpec,
-  springCurve
-} from '../src/tokens/springs';
+import { EASE, FADE, REDUCED, SPRINGS, TEMPO, exitSpec, springCurve } from '../src/tokens/springs';
 import {
   DEFAULT_THEME,
   accentVars,
@@ -22,8 +13,6 @@ import {
 
 const TOKENS = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'tokens');
 const timed = (ms: number) => `calc(${ms}ms * var(--tempo))`;
-
-const REFINED_ON = ':where(.ui-refined)';
 
 const spring = (name: string, enter: string, enterMs: string, exit: string, exitMs: string) => [
   `--spring-${name}: ${enter};`,
@@ -57,44 +46,26 @@ function springs(): string {
       ...spring(name, enter.easing, timed(enter.durationMs), exit.easing, timed(exit.durationMs))
     );
   }
+  const calm = [
+    ...Object.keys(FADE).map((name) => `--fade-${name}: ${REDUCED.fade}ms;`),
+    ...reducedSprings(REDUCED.spring)
+  ];
   return [
     ...rule(':root', lines),
     '',
-    ...rule('html.motion-reduce', reducedSprings(REDUCED.spring)),
-    ''
-  ].join('\n');
-}
-
-function refinedSprings(): string {
-  const { fade, exitScale, reduced } = REFINED;
-  const lines = fades(fade);
-  for (const [name, spec] of Object.entries(SPRINGS)) {
-    const exit = springCurve(exitSpec(spec, exitScale), 40, 1);
-    lines.push(
-      `--spring-${name}-exit: ${exit.easing};`,
-      `--spring-${name}-exit-duration: ${timed(exit.durationMs)};`
-    );
-  }
-  const calm = [
-    ...Object.keys(fade).map((name) => `--fade-${name}: ${reduced.fade}ms;`),
-    ...reducedSprings(reduced.spring)
-  ];
-  return [
-    ...rule(`:root${REFINED_ON}`, lines),
-    '',
-    ...rule(`html.motion-reduce${REFINED_ON}`, calm),
+    ...rule('html.motion-reduce', calm),
     '',
     '@media (prefers-reduced-motion: reduce) {',
-    ...rule(`:root${REFINED_ON}`, calm, '\t'),
+    ...rule(':root:where(:not(.motion-full))', calm, '\t'),
     '}',
     ''
   ].join('\n');
 }
 
-function scales(theme: UiTheme, on = ''): string {
+function scales(theme: UiTheme): string {
   const block = (selector: string, scheme: 'light' | 'dark') =>
     rule(
-      `${selector}${on}`,
+      selector,
       Object.entries(accentVars(theme, scheme)).map(([name, value]) => `${name}: ${value};`)
     );
   return [...block(':root', 'light'), '', ...block(':root.dark', 'dark'), ''].join('\n');
@@ -108,8 +79,7 @@ const { values } = parseArgs({
     tint: { type: 'string' },
     'radius-scale': { type: 'string' },
     'font-sans': { type: 'string' },
-    'font-mono': { type: 'string' },
-    refined: { type: 'boolean' }
+    'font-mono': { type: 'string' }
   }
 });
 
@@ -119,16 +89,10 @@ if (values.out) {
     accent: { hue: num(values['accent-hue']), vividness: num(values['accent-vividness']) },
     tint: num(values.tint),
     radiusScale: num(values['radius-scale']),
-    fonts: { sans: values['font-sans'], mono: values['font-mono'] },
-    refined: values.refined
+    fonts: { sans: values['font-sans'], mono: values['font-mono'] }
   });
   writeFileSync(resolve(values.out), themeCss(theme));
 } else {
   writeFileSync(join(TOKENS, 'springs.css'), springs());
   writeFileSync(join(TOKENS, 'scales.css'), scales(DEFAULT_THEME));
-  writeFileSync(join(TOKENS, 'refined', 'springs.css'), refinedSprings());
-  writeFileSync(
-    join(TOKENS, 'refined', 'scales.css'),
-    scales(resolveTheme({ refined: true }), REFINED_ON)
-  );
 }

@@ -771,6 +771,20 @@
 		.name {
 			font-size: var(--text-display);
 		}
+		.copy--banner {
+			gap: 0.75rem;
+			padding-right: 9.5rem;
+		}
+		.side .open {
+			padding-inline: 0.5rem;
+		}
+		.open-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
 		.apps {
 			display: none;
 		}

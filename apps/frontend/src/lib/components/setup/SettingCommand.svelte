@@ -1,6 +1,5 @@
 <script lang="ts">
-	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
-	import Snippet from '$lib/components/ui/Snippet.svelte';
+	import { CodeBlock, CommandSnippet as Snippet } from '@orchardlabs/ui';
 	import type { SettingChange } from './setting-changes';
 
 	let { change }: { change: SettingChange } = $props();

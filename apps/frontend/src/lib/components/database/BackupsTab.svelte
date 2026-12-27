@@ -33,10 +33,13 @@
 		Skeleton,
 		StatusDot,
 		statusMeta,
-		type StatusMeta
+		type StatusMeta,
+		Widget,
+		List,
+		ListRow,
+		SectionTitle
 	} from '@orchardlabs/ui';
-	import { List, ListRow, SectionTitle, SettingRow, SettingsList } from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
+	import { SettingRow, SettingsList } from '$lib/components/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { backupKind, backupSize, describeCron, formatWhen } from './BackupFormat';
@@ -1276,5 +1279,19 @@
 		flex: 1;
 		flex-direction: column;
 		gap: 0.375rem;
+	}
+	@media (max-width: 640px) {
+		.summary {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.schedule {
+			flex-direction: column;
+			align-items: flex-end;
+		}
+		.picker,
+		.cron {
+			width: 10rem;
+		}
 	}
 </style>

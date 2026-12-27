@@ -10,9 +10,10 @@
 		Field,
 		Input,
 		SegmentedControl,
-		ToggleRow
+		ToggleRow,
+		Disclosure
 	} from '@orchardlabs/ui';
-	import { Disclosure, FieldGrid, ModalIntro, Swap } from '$lib/components/ui';
+	import { FieldGrid, ModalIntro, Swap } from '$lib/components/ui';
 	import DnsSetup from './DnsSetup.svelte';
 	import { REDIRECT_STATUS_OPTIONS, type DnsCheck } from './network';
 

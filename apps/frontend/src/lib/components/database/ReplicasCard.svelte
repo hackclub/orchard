@@ -5,11 +5,11 @@
 		ConfirmDialog,
 		StatusDot,
 		podStatus,
-		type StatusMeta
+		type StatusMeta,
+		ListRow,
+		List
 	} from '@orchardlabs/ui';
 	import { Stepper } from '$lib/components/ui';
-	import List from '$lib/components/ui/List.svelte';
-	import ListRow from '$lib/components/ui/ListRow.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import type { DatabaseDetail } from './types';

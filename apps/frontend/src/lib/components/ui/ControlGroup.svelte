@@ -18,7 +18,8 @@
 		flex-shrink: 0;
 		height: 2rem;
 		padding: 0.125rem;
-		border-radius: 999px;
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-active);
 	}
 	.part {
@@ -35,7 +36,7 @@
 		background: var(--border-strong);
 	}
 	.ui-control-group :global(:is(.button, .trigger)) {
-		border-radius: 999px;
-		corner-shape: round;
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 </style>

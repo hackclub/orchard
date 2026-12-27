@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button, Card, Input, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
-	import { Disclosure, FormActions, Stepper, Swap } from '$lib/components/ui';
+	import { Button, Card, Input, SegmentedControl, ToggleRow, Disclosure } from '@orchardlabs/ui';
+	import { FormActions, Stepper, Swap } from '$lib/components/ui';
 	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import { presence } from '$lib/utils/transitions';

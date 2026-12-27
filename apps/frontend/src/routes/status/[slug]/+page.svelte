@@ -227,9 +227,10 @@
 		align-items: center;
 		gap: var(--space-3);
 		padding: var(--space-4) var(--space-5);
-		border-radius: var(--radius-xl);
 		background: color-mix(in srgb, var(--sp-tone) 10%, var(--bg-raised));
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sp-tone) 25%, transparent);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 	.sp-overall--success {
 		--sp-tone: var(--status-success);
@@ -263,9 +264,10 @@
 		justify-content: space-between;
 		gap: var(--space-3);
 		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-lg);
 		background: var(--status-error-bg);
 		box-shadow: inset 0 0 0 1px var(--status-error-border);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 	.sp-incident--past {
 		background: var(--bg-raised);
@@ -289,10 +291,11 @@
 	.sp-components {
 		display: flex;
 		flex-direction: column;
-		border-radius: var(--radius-xl);
-		background: var(--bg-raised);
-		box-shadow: var(--elev-1);
 		overflow: hidden;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 	.sp-comp {
 		display: flex;

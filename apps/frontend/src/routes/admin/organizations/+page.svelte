@@ -28,19 +28,19 @@
 		Skeleton,
 		Table,
 		type TableColumn,
-		Textarea
+		Textarea,
+		List,
+		ListRow,
+		SectionTitle
 	} from '@orchardlabs/ui';
 	import {
 		Avatar,
 		FieldGrid,
 		ItemLabel,
-		List,
-		ListRow,
 		ModalIntro,
 		RelativeTime,
 		SearchField,
 		SearchPicker,
-		SectionTitle,
 		Stack,
 		Swap
 	} from '$lib/components/ui';

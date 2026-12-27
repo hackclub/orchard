@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Dropdown, Field, Input } from '@orchardlabs/ui';
+	import { Card, Dropdown, Field, Input } from '@orchardlabs/ui';
 	import type { JobStepDraft } from '$lib/types/jobs';
 	import CronScheduleField from './CronScheduleField.svelte';
 	import StepList from './StepList.svelte';
@@ -24,7 +24,7 @@
 	} = $props();
 </script>
 
-<div class="job-form-card">
+<Card padding="none">
 	{#if lead}
 		<section class="job-form-section">
 			{@render lead()}
@@ -72,4 +72,4 @@
 		</div>
 		<StepList bind:steps {deployments} />
 	</section>
-</div>
+</Card>

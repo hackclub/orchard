@@ -124,7 +124,7 @@
 
 <Dialog open={isOpen} {closable} size="lg" onclose={handleClose}>
 	{#if showLogoutWarning}
-		<div class="orchard-palette p-2 text-center">
+		<div class="p-2 text-center">
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
 				style="background-color: var(--status-warning-bg);"
@@ -145,7 +145,7 @@
 		</div>
 	{:else}
 		<div
-			class="orchard-palette mb-4 flex items-center gap-3 border-b pb-4"
+			class="mb-4 flex items-center gap-3 border-b pb-4"
 			style="border-color: var(--border-default);"
 		>
 			<div
@@ -161,12 +161,9 @@
 			</div>
 		</div>
 
-		<div class="orchard-palette max-h-96 space-y-3 overflow-y-auto">
+		<div class="-m-0.5 max-h-96 space-y-3 overflow-y-auto p-0.5">
 			{#each invitations as invitation (invitation.id)}
-				<div
-					class="rounded-xl border p-4"
-					style="border-color: var(--border-default); background-color: var(--bg-sunken);"
-				>
+				<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
 					<div class="flex items-start gap-3">
 						<div
 							class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"
@@ -187,9 +184,7 @@
 									{invitation.organization.name}
 								</h3>
 								<span class="shrink-0 capitalize">
-									<Badge class="library-palette" tone={getRoleTone(invitation.role)}
-										>{invitation.role}</Badge
-									>
+									<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
 								</span>
 							</div>
 							<p class="mt-1 text-sm" style="color: var(--text-muted);">

@@ -527,18 +527,15 @@
 		margin-left: auto;
 		padding-bottom: 0.5rem;
 	}
-	.controls :global(.trigger) {
-		border-radius: 999px;
-		corner-shape: round;
-	}
 	.range {
 		width: 8.5rem;
 	}
 	@container observe (max-width: 52rem) {
 		.controls {
 			order: -1;
+			margin-left: 0;
 			width: 100%;
-			justify-content: flex-end;
+			flex-wrap: wrap;
 		}
 	}
 	.window {

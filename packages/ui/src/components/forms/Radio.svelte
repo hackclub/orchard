@@ -165,7 +165,7 @@
     border-radius: 50%;
     background: var(--bg-raised);
     box-shadow:
-      inset 0 0 0 1px var(--border-strong),
+      inset 0 0 0 1px var(--neutral-8),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
     transition:
       background-color var(--dur-fast) ease,
@@ -186,7 +186,7 @@
   }
   .opt:hover:not(.opt--off, .opt--on) .dot {
     box-shadow:
-      inset 0 0 0 1px var(--neutral-6),
+      inset 0 0 0 1px var(--neutral-9),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
   }
   .opt:active:not(.opt--off) .dot {
@@ -216,16 +216,17 @@
   .title {
     display: block;
     min-width: 0;
-    overflow-x: clip;
+    overflow-x: visible;
     padding-block: 0.3em;
     margin-block: -0.3em;
     font-size: var(--text-body);
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);
     color: var(--text-default);
-    white-space: nowrap;
+    white-space: normal;
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
+    overflow-wrap: anywhere;
   }
   .choices--list .title {
     font-weight: var(--weight-regular);
@@ -347,7 +348,8 @@
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    height: var(--space-4);
+    height: auto;
+    min-height: var(--space-4);
   }
   .card-head .title {
     flex: 1;
@@ -375,30 +377,11 @@
     gap: calc(var(--space-1) * 1.5);
     margin-top: var(--space-1);
   }
-  :global(:where(html.ui-refined)) .dot {
-    box-shadow:
-      inset 0 0 0 1px var(--neutral-8),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
-  }
-  :global(:where(html.ui-refined)) .opt:hover:not(.opt--off, .opt--on) .dot {
-    box-shadow:
-      inset 0 0 0 1px var(--neutral-9),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
-  }
-  :global(:where(html.ui-refined)) .choices--error .opt:not(.opt--on) .dot {
+  .choices--error .opt:not(.opt--on) .dot {
     box-shadow: inset 0 0 0 1px var(--red-solid);
   }
-  :global(:where(html.ui-refined)) .title {
-    overflow-x: visible;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-  :global(:where(html.ui-refined)) .card-head {
-    height: auto;
-    min-height: var(--space-4);
-  }
-  :global(html.motion-reduce:where(.ui-refined)) .opt:active:not(.opt--off),
-  :global(html.motion-reduce:where(.ui-refined)) .opt:active:not(.opt--off) .dot {
+  :global(html.motion-reduce) .opt:active:not(.opt--off),
+  :global(html.motion-reduce) .opt:active:not(.opt--off) .dot {
     transform: none;
   }
 </style>

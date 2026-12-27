@@ -22,9 +22,11 @@
 		Table,
 		type TableColumn,
 		type TableSort,
-		Tooltip
+		Tooltip,
+		List,
+		ListRow
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel, List, ListRow, SearchField } from '$lib/components/ui';
+	import { Avatar, ItemLabel, SearchField } from '$lib/components/ui';
 	import { apiFetch, toasts, user } from '$lib/stores';
 
 	type MemberRole = 'owner' | 'admin' | 'security_manager' | 'member' | 'guest';
@@ -201,7 +203,7 @@
 	];
 
 	const COLUMNS = {
-		member: 'minmax(0, 1fr)',
+		member: 'minmax(12rem, 1fr)',
 		access: '9.5rem',
 		role: '10rem',
 		actions: '11rem'

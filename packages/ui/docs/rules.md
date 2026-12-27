@@ -1,8 +1,8 @@
 # Design rules
 
-The tokens meet these rules with the [refined look](../README.md#refined-look) on. The defaults keep Orchard's values, and some of those miss a rule: [token-changes.md](token-changes.md) lists them.
+The tokens and components meet these rules, in Orchard as in the docs app.
 
-Cite a rule by its ID, for example `R-FOCUS-1`. **[tested]** means `test/rules.test.ts` checks it on the refined tokens. The other rules are checked in review.
+Cite a rule by its ID, for example `R-FOCUS-1`. **[tested]** means `test/rules.test.ts` checks it on the tokens. The other rules are checked in review.
 
 Sources link to the notes in `research/`, where every rule has its original URL. The rules marked Orchard come from its own design guide.
 

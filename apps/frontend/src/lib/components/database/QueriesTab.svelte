@@ -28,10 +28,10 @@
 		Skeleton,
 		Table,
 		type TableColumn,
-		type TableSort
+		type TableSort,
+		CodeBlock,
+		SectionTitle
 	} from '@orchardlabs/ui';
-	import { SectionTitle } from '$lib/components/ui';
-	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
 	import ObserveQueryControls from './ObserveQueryControls.svelte';
 	import type { DatabaseDetail } from './types';
 

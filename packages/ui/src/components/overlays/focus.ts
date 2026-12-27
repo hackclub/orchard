@@ -1,5 +1,3 @@
-import { ui } from '../../config.svelte';
-
 const TABBABLE =
   'a[href], button, input, select, textarea, summary, audio[controls], video[controls], [contenteditable=""], [contenteditable="true"], [tabindex]';
 
@@ -71,6 +69,6 @@ export function restoreFocus(opener: HTMLElement | null) {
 export function landFocus(root: HTMLElement) {
   const landed = document.activeElement;
   if (landed && root.contains(landed) && landed.matches('input, textarea, select')) return;
-  const first = ui.refined ? root.querySelector<HTMLElement>('[data-focus-first]') : null;
+  const first = root.querySelector<HTMLElement>('[data-focus-first]');
   (first ?? root).focus({ preventScroll: true });
 }

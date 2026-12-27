@@ -24,11 +24,13 @@
 		Badge,
 		Alert,
 		Menu,
-		MenuItem
+		MenuItem,
+		ListRow,
+		List,
+		Sparkline,
+		SectionTitle
 	} from '@orchardlabs/ui';
 	import Tabs from '$lib/components/ui/Tabs.svelte';
-	import List from '$lib/components/ui/List.svelte';
-	import ListRow from '$lib/components/ui/ListRow.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
@@ -42,8 +44,6 @@
 	import { toasts, toastLook } from '$lib/stores/toast';
 	import AppFrame from '$lib/components/patterns/AppFrame.svelte';
 	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
-	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
-	import Sparkline from '$lib/components/ui/Sparkline.svelte';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import ProjectSpotlight from '$lib/components/patterns/ProjectSpotlight.svelte';
 	import Shelf from '$lib/components/patterns/Shelf.svelte';

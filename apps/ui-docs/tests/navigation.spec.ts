@@ -12,8 +12,6 @@ import {
 const pages = ['tabs', 'table', 'page-header', 'sidebar', 'nav-item'];
 const open = (page: Page, name: string) => gotoDocs(page, `/components/navigation/${name}`);
 
-test.use({ refined: true });
-
 for (const name of pages) {
   test(
     `${name}: fits and every control shows a focus ring`,

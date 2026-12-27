@@ -7,7 +7,8 @@
 		MenuItem,
 		Skeleton,
 		Tabs,
-		resourceStatus
+		resourceStatus,
+		List
 	} from '@orchardlabs/ui';
 	import { settled } from '$lib/utils/view-transition';
 	import { goto, onNavigate } from '$app/navigation';
@@ -22,7 +23,7 @@
 	import { Ellipsis, ExternalLink, Flag, Palette, Plus, RotateCw } from 'lucide-svelte';
 	import DeletedDatabases from '$lib/components/database/DeletedDatabases.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
-	import { Breadcrumbs, List, Page, SearchField, Swap } from '$lib/components/ui';
+	import { Breadcrumbs, Page, SearchField, Swap } from '$lib/components/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import ProjectSpotlight, {
 		type SpotlightItem
@@ -1316,5 +1317,24 @@
 		flex-direction: column;
 		gap: var(--space-4);
 		min-width: 0;
+	}
+	@media (max-width: 640px) {
+		.hero {
+			padding: 1rem;
+		}
+		.bar {
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--space-3);
+		}
+		.bar-tools {
+			flex-shrink: 1;
+			min-width: 0;
+			margin-left: 0;
+		}
+		.bar-tools > :global(:first-child) {
+			flex: 1 1 0;
+			min-width: 0;
+		}
 	}
 </style>

@@ -2,9 +2,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { apiFetch } from '$lib/stores';
 	import { ScrollText } from 'lucide-svelte';
-	import { Button, EmptyState } from '@orchardlabs/ui';
-	import { List, ListRow } from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
+	import { Button, EmptyState, Widget, List, ListRow } from '@orchardlabs/ui';
 	import MetricPanel from '$lib/components/patterns/MetricPanel.svelte';
 	import type { ChartSeries } from '$lib/components/ui/time-chart';
 

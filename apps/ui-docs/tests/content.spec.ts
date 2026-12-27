@@ -17,8 +17,6 @@ const PAGES = [
 
 const route = (name: string) => `/components/content/${name}`;
 
-test.use({ refined: true });
-
 test.describe('content components', () => {
   for (const [name, title] of PAGES) {
     test(

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { ui } from '../../config.svelte';
   import { FADE, tempo } from '../../tokens/springs';
   import type { ToastColor } from '../../contracts';
   import Glyph, { type GlyphName } from './Glyph.svelte';
@@ -77,9 +76,9 @@
   const hasMore = $derived(!!(toast.description || toast.action));
   const loading = $derived(toast.color === 'loading');
   const life = $derived(
-    store.lifetime?.(toast) ?? toast.duration ?? (ui.refined && loading ? 0 : TOAST_DURATION)
+    store.lifetime?.(toast) ?? toast.duration ?? (loading ? 0 : TOAST_DURATION)
   );
-  const closable = $derived(ui.refined && life === 0 && !loading);
+  const closable = $derived(life === 0 && !loading);
   const open = $derived(
     hasMore &&
       !loading &&
@@ -104,10 +103,7 @@
       width,
       Math.min(
         OPEN_MAX,
-        Math.max(
-          pillW + (ui.refined ? OPEN_SHIFT : 0),
-          Math.ceil(descNatural) + TEXT_X + TEXT_END + 2
-        )
+        Math.max(pillW + OPEN_SHIFT, Math.ceil(descNatural) + TEXT_X + TEXT_END + 2)
       )
     )
   );
@@ -182,7 +178,7 @@
   function measurePill() {
     if (!inner) return;
     const natural = inner.scrollWidth + INSET + TAIL + trailing;
-    pill.to(ui.refined ? Math.min(width, natural) : natural, 'morph', !ready);
+    pill.to(Math.min(width, natural), 'morph', !ready);
   }
 
   $effect(() => {
@@ -206,7 +202,7 @@
   });
 
   onMount(() => {
-    const room = ui.refined ? document.documentElement.clientWidth : window.innerWidth;
+    const room = document.documentElement.clientWidth;
     width = Math.min(350, room - 24);
     measurePill();
     const raf = requestAnimationFrame(() => (ready = true));
@@ -267,7 +263,7 @@
   style:--trailing="{trailing}px"
   onpointerenter={() => (hovered = true)}
   onpointerleave={() => (hovered = false)}
-  onfocusin={() => (focused = ui.refined)}
+  onfocusin={() => (focused = true)}
   onfocusout={() => (focused = false)}
   {onpointerdown}
   {onpointermove}
@@ -486,7 +482,7 @@
     filter: drop-shadow(0 0 0.5px color-mix(in oklab, var(--neutral-10) 30%, transparent))
       drop-shadow(0 8px 20px rgb(0 0 0 / 0.16));
   }
-  :global(:where(html.ui-refined)) .toast:focus-visible .canvas {
+  .toast:focus-visible .canvas {
     filter: drop-shadow(0 0 1px var(--accent-solid)) drop-shadow(0 0 1px var(--accent-solid));
   }
   .canvas[data-edge='bottom'] {
@@ -630,7 +626,7 @@
     color: var(--toast-ink);
   }
   .close:focus-visible,
-  :global(:where(html.ui-refined)) .action:focus-visible {
+  .action:focus-visible {
     outline: 2px solid var(--toast-ink);
     outline-offset: 1px;
   }
@@ -703,7 +699,7 @@
     cursor: pointer;
     transition: background-color var(--dur-fast) ease;
   }
-  :global(:where(html.ui-refined)) .content--single .action:first-child {
+  .content--single .action:first-child {
     margin-top: 0.25rem;
   }
   .action:hover {

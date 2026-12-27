@@ -381,13 +381,14 @@
 		flex-direction: column;
 		gap: 1.75rem;
 		padding: 1.5rem;
-		border-radius: var(--radius-xl);
 		border: 1px solid transparent;
 		transition:
 			background var(--dur-base) ease,
 			backdrop-filter var(--dur-base) ease,
 			border-color var(--dur-base) ease,
 			box-shadow var(--dur-base) ease;
+		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 
 	.np-form--glass {
@@ -441,8 +442,6 @@
 	.np-banner {
 		width: 100%;
 		height: 7rem;
-		border-radius: var(--radius-md);
-		border: 1px dashed var(--surface-border);
 		background: color-mix(in srgb, var(--center-channel-color) 4%, transparent);
 		background-size: cover;
 		background-position: center;
@@ -458,6 +457,9 @@
 		transition:
 			border-color var(--dur-fast),
 			color var(--dur-fast);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		border: 1px dashed var(--border-strong);
 	}
 
 	.np-banner:hover {
@@ -557,24 +559,24 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0.5rem;
-		padding: 0.875rem;
-		border-radius: var(--radius-md);
 		text-align: left;
-		border: 1px solid var(--surface-border);
-		background: var(--bg-app);
 		cursor: pointer;
-		transition:
-			border-color var(--dur-fast),
-			box-shadow var(--dur-fast);
+		border: 0;
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
+		transition: box-shadow var(--dur-base) ease;
 	}
 
 	.np-card:hover {
-		border-color: var(--sidebar-text-active-border);
+		box-shadow: var(--shadow-floating);
 	}
 
-	.np-card--on {
-		border-color: var(--sidebar-text-active-border);
-		box-shadow: 0 0 0 1px var(--sidebar-text-active-border);
+	.np-card--on,
+	.np-card--on:hover {
+		box-shadow: 0 0 0 2px var(--accent);
 	}
 
 	.np-cicon {

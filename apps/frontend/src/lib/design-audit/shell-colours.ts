@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseRules } from '../../../../../packages/ui/test/css';
-import { PALETTES, VAR, type Vars } from '../../../tests/look/shell-colours';
+import { VAR, type Vars } from '../../../tests/look/shell-colours';
 import { PREFERENCES, SCHEMES, type Scheme } from '../../../tests/look/preferences';
 import { REPO_ROOT } from '../../../scripts/design-scan.mjs';
 import { composePalette, type SimpleThemeColors } from '../theme/generate';
@@ -13,6 +13,7 @@ type Recorded = { default: Vars; others: Record<string, Record<string, string | 
 
 const FRONTEND = join(REPO_ROOT, 'apps/frontend');
 const LATE = '!late';
+const COLOUR = /^(#|color-mix\((?!.*oklch))/;
 const read = (path: string) => readFileSync(path, 'utf8');
 
 export function resolve(value: string, vars: Vars, seen: string[] = []): string {
@@ -46,20 +47,6 @@ const declared = (selector: string): Vars =>
 		...RULES.filter((rule) => rule.selector === selector).map((rule) => rule.decls)
 	);
 
-const palettes = Object.fromEntries(PALETTES.map((name) => [name, declared(`.${name}`)]));
-
-export const MAPPED = [...new Set(PALETTES.flatMap((name) => Object.keys(palettes[name])))];
-const LIBRARY = Object.keys(palettes['library-palette']);
-const TRACKED = [
-	...new Set([
-		...MAPPED,
-		...LIBRARY.map((name) => name.replace('--', '--library-')),
-		...PALETTES.flatMap((name) =>
-			Object.values(palettes[name]).flatMap((value) => value.match(/--[\w-]+/g) ?? [])
-		)
-	])
-];
-
 const themeNames = [
 	...read(join(FRONTEND, 'src/lib/stores/theme.ts')).matchAll(/\['(--[\w-]+)', '(\w+)'\]/g)
 ].map(([, name, key]) => [name, key]);
@@ -88,7 +75,8 @@ function rootVars(storage: Record<string, string>, system: Scheme): Vars {
 		declared(':root'),
 		high ? declared('html.contrast-high') : {},
 		dark ? declared(':root.dark') : {},
-		dark && high ? declared('html.dark.contrast-high') : {}
+		dark && high ? declared('html.dark.contrast-high') : {},
+		storage['reduce-transparency'] === 'true' ? declared('html:root.reduce-transparency') : {}
 	];
 	const vars: Vars = Object.assign({}, ...sheets);
 	for (const [name, key] of themeNames) {
@@ -100,7 +88,14 @@ function rootVars(storage: Record<string, string>, system: Scheme): Vars {
 			if (value.endsWith(LATE)) vars[name] = value.slice(0, -LATE.length).trim();
 		}
 	}
-	return Object.fromEntries(TRACKED.map((name) => [name, resolve(vars[name] ?? '', vars)]));
+	return Object.fromEntries(
+		Object.entries(vars)
+			.map(([name, value]) => [
+				name,
+				resolve(value, vars).replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')
+			])
+			.filter(([, value]) => COLOUR.test(value))
+	);
 }
 
 export const LOOKS = SCHEMES.flatMap((scheme) => {
@@ -108,17 +103,25 @@ export const LOOKS = SCHEMES.flatMap((scheme) => {
 		read(join(FRONTEND, `tests/look/baseline/looks-${scheme}.generated.json`))
 	) as Recorded;
 	return Object.entries(PREFERENCES).map(([name, storage]) => {
-		const main = { ...recorded.default, ...recorded.others[name] } as Vars;
-		for (const kept of LIBRARY) main[kept.replace('--', '--library-')] ??= main[kept];
-		return { name: `${scheme}, ${name}`, main, now: { ...main, ...rootVars(storage, scheme) } };
+		const accepted = { ...recorded.default, ...recorded.others[name] } as Vars;
+		return {
+			name: `${scheme}, ${name}`,
+			accepted,
+			now: { ...accepted, ...rootVars(storage, scheme) }
+		};
 	});
 });
 
 export type Look = (typeof LOOKS)[number];
 
-export function inside(names: string[], root: Vars): Vars {
-	return names.reduce((vars, name) => {
-		const set = Object.entries(palettes[name]).map(([key, value]) => [key, resolve(value, vars)]);
-		return { ...vars, ...Object.fromEntries(set) };
-	}, root);
-}
+const LIBRARY_RULES = parseRules(withImports(join(REPO_ROOT, 'packages/ui/src/tokens/index.css')));
+
+export const LIBRARY_COLOURS = [
+	...new Set(
+		LIBRARY_RULES.filter(({ selector }) => selector.startsWith(':root')).flatMap(({ decls }) =>
+			Object.keys(decls).filter((name) =>
+				/^--(bg|text|border|status|accent|neutral|fill|on)-/.test(name)
+			)
+		)
+	)
+].filter((name) => LOOKS.every(({ now }) => COLOUR.test(now[name] ?? '')));

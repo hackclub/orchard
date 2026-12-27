@@ -18,7 +18,6 @@
 	import RenameModal from '$lib/components/RenameModal.svelte';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import {
 		Alert,
@@ -31,9 +30,12 @@
 		Skeleton,
 		StatusBadge,
 		ToggleRow,
-		resourceStatus
+		resourceStatus,
+		List,
+		CodeBlock,
+		SectionTitle
 	} from '@orchardlabs/ui';
-	import { Breadcrumbs, List, Page, SectionTitle, Stack } from '$lib/components/ui';
+	import { Breadcrumbs, Page, Stack } from '$lib/components/ui';
 
 	interface ChildDeployment {
 		id: string;
