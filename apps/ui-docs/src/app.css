@@ -10,16 +10,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --page: var(--bg-surface);
+  --code-ground: var(--bg-sunken);
   color-scheme: light;
   scroll-padding-block: 5rem 2rem;
 }
 
 :root.dark {
+  --page: var(--bg-app);
   color-scheme: dark;
 }
 
 body {
-  background-color: var(--bg-app);
+  background-color: var(--page);
   color: var(--text-default);
   font-family: var(--font-sans);
   line-height: 1.5;

@@ -1,130 +1,118 @@
 <script lang="ts">
-  import { page } from '$app/state';
-  import { Card } from '@orchardlabs/ui';
+  import source from '../../../../packages/ui/docs/rules.md?raw';
+  import { Button, Tabs } from '@orchardlabs/ui';
   import CopyButton from '$lib/CopyButton.svelte';
+  import CopyText from '$lib/CopyText.svelte';
+  import Frame from '$lib/Frame.svelte';
+  import RuleList from '$lib/RuleList.svelte';
   import { componentGroups } from '$lib/nav';
-  import Screens from '$lib/orchard/Screens.svelte';
-  import { pageOf } from '$lib/pages';
+  import { codeOf, pageOf } from '$lib/pages';
+  import { ruleGroups } from '$lib/rules';
   import { useSheet } from '$lib/sheet';
 
   useSheet();
 
-  const install = 'pnpm add @orchardlabs/ui --workspace';
-  const prompt = $derived(
-    `Build this with @orchardlabs/ui. First read ${page.url.origin}/AGENTS.md and ${page.url.origin}/docs/rules.md, and follow every rule.`
-  );
-  const files = [
-    { label: 'Guide', href: '/AGENTS.md' },
-    { label: 'Rules', href: '/docs/rules.md' }
-  ];
+  const starts = {
+    prompt: {
+      text: 'Build this with @orchardlabs/ui. First read AGENTS.md and docs/rules.md in node_modules/@orchardlabs/ui, and follow every rule.',
+      copy: 'Copy prompt'
+    },
+    install: { text: 'pnpm add @orchardlabs/ui --workspace', copy: 'Copy install command' }
+  };
+  let start = $state<keyof typeof starts>('prompt');
+
+  const FIRST = ['Layout', 'Emphasis', 'Behavior', 'Writing'];
+  const first = FIRST.flatMap((title) => ruleGroups.filter((group) => group.title === title));
+  const total = ruleGroups.reduce((sum, { rules }) => sum + rules.length, 0);
 </script>
 
 <svelte:head><title>Orchard UI</title></svelte:head>
 
 <h1 class="text-display text-fg">Orchard UI</h1>
 
-<div class="mt-6">
-  <Card padding="none">
-    <dl>
-      <div class="fact">
-        <dt>Install</dt>
-        <dd class="min-w-0"><code class="command block font-mono">{install}</code></dd>
-        <CopyButton text={install} label="Copy install command" size="md" />
-      </div>
-      <div class="fact">
-        <dt>Prompt</dt>
-        <dd class="py-3 text-pretty wrap-anywhere">{prompt}</dd>
-        <CopyButton text={prompt} label="Copy prompt" size="md" />
-      </div>
-      {#each files as file (file.href)}
-        <div class="fact">
-          <dt>{file.label}</dt>
-          <dd class="command font-mono">
-            <a href={file.href} data-sveltekit-reload class="text-link">{file.href}</a>
-          </dd>
-          <CopyButton
-            text={page.url.origin + file.href}
-            label="Copy {file.label.toLowerCase()} address"
-            size="md"
-          />
-        </div>
-      {/each}
-    </dl>
-  </Card>
+<div class="start">
+  <Tabs
+    label="Start with"
+    variant="underline"
+    bind:value={start}
+    tabs={[
+      { id: 'prompt', label: 'Prompt' },
+      { id: 'install', label: 'Install' }
+    ]}
+  />
+  <div class="command">
+    <code>{starts[start].text}</code>
+    <CopyButton text={starts[start].text} label={starts[start].copy} size="md" />
+  </div>
 </div>
 
-<section class="mt-12" aria-labelledby="screens-heading">
-  <h2 id="screens-heading" class="mb-4 text-title-2 text-fg">Orchard screens</h2>
-  <Screens />
+<section class="mt-14" id="rules" aria-labelledby="rules-heading">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <h2 id="rules-heading" class="text-title-1 text-fg">Rules</h2>
+    <div class="flex gap-2">
+      <CopyText text={source} label="Copy rules" />
+      <Button href="/rules">All {total} rules</Button>
+    </div>
+  </div>
+  <RuleList groups={first} />
 </section>
 
-{#each componentGroups as group (group.id)}
-  <section class="mt-12" aria-labelledby="{group.id}-heading">
-    <h2 id="{group.id}-heading" class="mb-4 text-title-2 text-fg">{group.title}</h2>
-    <ul class="grid grid-cols-1 gap-4">
+<div id="components">
+  {#each componentGroups as group (group.id)}
+    <section class="mt-16" aria-labelledby="{group.id}-heading">
+      <h2 id="{group.id}-heading" class="text-title-1 text-fg">{group.title}</h2>
       {#each group.items as item (item.href)}
         {@const Variations = pageOf(item.href)}
-        <li class="part" id={item.href.split('/').at(-1)}>
-          <a href={item.href} class="text-headline font-medium text-fg">{item.title}</a>
-          <div class="canvas">
+        <article class="part" id={item.href.split('/').at(-1)}>
+          <h3 class="text-title-2"><a href={item.href}>{item.title}</a></h3>
+          <Frame code={codeOf(item.href)} label={item.title}>
             {#if Variations}<Variations />{/if}
-          </div>
-        </li>
+          </Frame>
+        </article>
       {/each}
-    </ul>
-  </section>
-{/each}
+    </section>
+  {/each}
+</div>
 
 <style>
-  .fact {
+  .start {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
-    align-items: center;
     gap: 0.75rem;
-    min-height: 3rem;
-    padding: 0 0.5rem 0 1.25rem;
-    font-size: var(--text-body);
-  }
-  .fact + .fact {
-    border-top: 1px solid var(--border-default);
-  }
-  dt {
-    color: var(--text-muted);
+    margin-top: 1.5rem;
   }
   .command {
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4.5rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border-radius: var(--radius-card);
+    background: var(--code-ground);
+  }
+  .command code {
+    font-family: var(--font-mono);
     font-size: var(--text-callout);
-    white-space: nowrap;
-    scrollbar-width: none;
+    line-height: 1.375rem;
+    overflow-wrap: anywhere;
+  }
+  #rules,
+  #components,
+  .part {
+    scroll-margin-top: 5rem;
   }
   .part {
-    min-width: 0;
-    overflow-x: clip;
-    padding: 1.25rem;
-    scroll-margin-top: 4.5rem;
-    border-radius: calc(var(--radius-widget) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-raised);
-  }
-  .part > a {
-    display: block;
-    text-decoration: none;
-  }
-  .part > a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .canvas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border-default);
+    gap: 1rem;
+    margin-top: 2.5rem;
   }
-  .canvas :global(.tr--head) {
-    background: none;
-    backdrop-filter: none;
+  .part a {
+    color: var(--text-default);
+    text-decoration: underline transparent;
+    text-underline-offset: 4px;
+  }
+  .part a:hover {
+    text-decoration-color: currentColor;
   }
 </style>

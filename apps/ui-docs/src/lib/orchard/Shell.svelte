@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { Button, NavItem, Sheet, Sidebar } from '@orchardlabs/ui';
+  import { resolveTheme, themeVars } from '@orchardlabs/ui/tokens';
+  import { theme } from '$lib/theme.svelte';
   import { Box, Layers, Menu, Sprout } from 'lucide-svelte';
 
   let {
@@ -15,6 +17,21 @@
 
   let menuOpen = $state(false);
 
+  const scheme = $derived(theme.dark ? 'dark' : 'light');
+  const colors = $derived(
+    Object.entries(
+      themeVars(
+        resolveTheme({
+          refined: theme.refined,
+          ...(theme.hue === null ? {} : { accent: { hue: theme.hue } })
+        }),
+        scheme
+      )
+    )
+      .map(([name, value]) => `${name}:${value}`)
+      .join(';')
+  );
+
   const items = $derived(
     [
       { label: 'Your apps', href: '/screens/your-apps', icon: Sprout },
@@ -24,7 +41,7 @@
   );
 </script>
 
-<div class="@container h-full min-w-0">
+<div class="@container h-full min-w-0" data-scheme={scheme} style={colors}>
   <div class="shell">
     <div class="side">
       <Sidebar
@@ -68,6 +85,7 @@
     display: flex;
     min-height: 100%;
     background: var(--bg-app);
+    color: var(--text-default);
   }
   .side {
     display: none;
