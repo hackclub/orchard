@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.107.1](https://github.com/hackclub/orchard/compare/server/v2.107.0...server/v2.107.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **server:** name bot challenges during edge switches ([aefec16](https://github.com/hackclub/orchard/commit/aefec16fb1654a1b26c5b6124a754d75ed2a99de))
+
 ## [2.107.0](https://github.com/hackclub/orchard/compare/server/v2.106.1...server/v2.107.0) (2026-12-27)
 
 

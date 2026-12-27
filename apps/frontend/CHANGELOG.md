@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.99.1](https://github.com/hackclub/orchard/compare/frontend/v1.99.0...frontend/v1.99.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **frontend:** say why an edge switch is waiting ([b893fa9](https://github.com/hackclub/orchard/commit/b893fa901466f8e5accc0cdb5194a103129237b2))
+
 ## [1.99.0](https://github.com/hackclub/orchard/compare/frontend/v1.98.1...frontend/v1.99.0) (2026-12-27)
 
 
