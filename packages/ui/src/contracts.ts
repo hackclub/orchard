@@ -164,6 +164,7 @@ export interface FieldProps {
   required?: boolean;
   layout?: 'stack' | 'row';
   split?: boolean;
+  messageAlign?: 'edge' | 'text';
   class?: string;
   children: Snippet;
 }
