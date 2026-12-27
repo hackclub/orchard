@@ -4,9 +4,8 @@
 </script>
 
 <script lang="ts">
+	import { AppIcon, ToneTile } from '@orchardlabs/ui';
 	import { Globe, HardDrive } from 'lucide-svelte';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import ToneTile from '$lib/components/ui/ToneTile.svelte';
 
 	let { items }: { items: ResourceListItem[] } = $props();
 

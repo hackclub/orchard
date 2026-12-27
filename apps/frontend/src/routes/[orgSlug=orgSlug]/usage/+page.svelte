@@ -10,6 +10,7 @@
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import {
+		ItemLabel,
 		Alert,
 		Button,
 		Card,
@@ -25,22 +26,18 @@
 		Table,
 		type TableColumn,
 		type TableSort,
-		Tabs
-	} from '@orchardlabs/ui';
-	import {
-		ActionRow,
-		Avatar,
-		Breadcrumbs,
-		CheckList,
-		ItemLabel,
-		ModalIntro,
+		Tabs,
+		Widget,
+		TopList,
 		SearchField,
+		CheckList,
 		SettingsList,
-		LoadingBar,
-		TopList
-	} from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
-	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
+		Breadcrumbs,
+		ResourceHeader,
+		ActionRow,
+		LoadingBar
+	} from '@orchardlabs/ui';
+	import { Avatar, ModalIntro } from '$lib/components/ui';
 
 	const formatPods = (n: number) => `${n}`;
 

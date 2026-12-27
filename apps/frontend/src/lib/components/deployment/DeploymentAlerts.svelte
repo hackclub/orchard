@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { AlertStack, type StackAlert } from '@orchardlabs/ui';
 	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import type { WarningSeverity } from '$lib/utils/format';
 	import type { AlertState } from '$lib/components/notifications/alerts';
 	import { anomalyAge, type Anomaly } from '$lib/components/anomalies/anomalies';
-	import AlertStack, { type StackAlert } from '$lib/components/patterns/AlertStack.svelte';
 	import type { PodProblem, Problem } from '$health';
 	import { parseBuildkitLogs } from '$lib/utils/buildkitParser';
 	import { diagnoseBuild } from '$lib/utils/build-failure';

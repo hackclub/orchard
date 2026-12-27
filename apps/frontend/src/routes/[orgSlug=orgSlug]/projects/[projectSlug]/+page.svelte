@@ -7,11 +7,24 @@
 		MenuItem,
 		Skeleton,
 		Tabs,
-		resourceStatus
+		resourceStatus,
+		List,
+		SearchField,
+		Breadcrumbs,
+		Page,
+		Swap,
+		ProjectSpotlight,
+		type ProjectSpotlightItem,
+		ProjectBackdrop,
+		NeedsAttention,
+		RecentBuilds
 	} from '@orchardlabs/ui';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
+	import { recentBuilds } from '$lib/components/patterns/builds';
 	import { settled } from '$lib/utils/view-transition';
 	import { goto, onNavigate } from '$app/navigation';
-	import { decorativeMotion, holdAmbient } from '$lib/utils/motion.svelte';
+	import { decorativeMotion } from '$lib/utils/motion.svelte';
+	import { holdAmbient } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { onDestroy, untrack } from 'svelte';
 	import GraftCards from '$lib/grafts/GraftCards.svelte';
@@ -22,16 +35,9 @@
 	import { Ellipsis, ExternalLink, Flag, Palette, Plus, RotateCw } from 'lucide-svelte';
 	import DeletedDatabases from '$lib/components/database/DeletedDatabases.svelte';
 	import InviteLinkModal from '$lib/components/InviteLinkModal.svelte';
-	import { Breadcrumbs, List, Page, SearchField, Swap } from '$lib/components/ui';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import ProjectSpotlight, {
-		type SpotlightItem
-	} from '$lib/components/patterns/ProjectSpotlight.svelte';
-	import ProjectBackdrop from '$lib/components/patterns/ProjectBackdrop.svelte';
-	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
 	import { fetchAnomalies } from '$lib/components/anomalies/anomalies';
-	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
-	import type { FailingApp } from '$lib/components/patterns/sidebar';
+	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import { buildsQueryOptions } from '$lib/queries/overview';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
@@ -613,43 +619,64 @@
 		if (!project) return null;
 		const fd = new FormData();
 		fd.append('file', file);
-		const res = await apiFetch(`/apiv1/projects/${project.id}/icon`, { method: 'POST', body: fd });
-		if (!res.ok) {
-			const d = await res.json().catch(() => ({}));
+		try {
+			const res = await apiFetch(`/apiv1/projects/${project.id}/icon`, {
+				method: 'POST',
+				body: fd
+			});
+			if (!res.ok) {
+				const d = await res.json().catch(() => ({}));
+				toasts.add({
+					title: 'Upload failed',
+					description: d.message || 'Upload failed',
+					color: 'error'
+				});
+				return null;
+			}
+			const updated = await res.json();
+			project = { ...project, icon: updated.icon };
+			toasts.add({ title: 'Icon uploaded', color: 'success' });
+			return updated.icon;
+		} catch (error) {
 			toasts.add({
 				title: 'Upload failed',
-				description: d.message || 'Upload failed',
+				description: error instanceof Error ? error.message : 'Upload failed',
 				color: 'error'
 			});
 			return null;
 		}
-		const updated = await res.json();
-		project = { ...project, icon: updated.icon };
-		toasts.add({ title: 'Icon uploaded', color: 'success' });
-		return updated.icon;
 	}
 
 	async function handleBgUpload(file: File): Promise<string | null> {
 		if (!project) return null;
 		const fd = new FormData();
 		fd.append('file', file);
-		const res = await apiFetch(`/apiv1/projects/${project.id}/background-image`, {
-			method: 'POST',
-			body: fd
-		});
-		if (!res.ok) {
-			const d = await res.json().catch(() => ({}));
+		try {
+			const res = await apiFetch(`/apiv1/projects/${project.id}/background-image`, {
+				method: 'POST',
+				body: fd
+			});
+			if (!res.ok) {
+				const d = await res.json().catch(() => ({}));
+				toasts.add({
+					title: 'Upload failed',
+					description: d.message || 'Upload failed',
+					color: 'error'
+				});
+				return null;
+			}
+			const updated = await res.json();
+			project = { ...project, backgroundImage: updated.backgroundImage };
+			toasts.add({ title: 'Background uploaded', color: 'success' });
+			return updated.backgroundImage;
+		} catch (error) {
 			toasts.add({
 				title: 'Upload failed',
-				description: d.message || 'Upload failed',
+				description: error instanceof Error ? error.message : 'Upload failed',
 				color: 'error'
 			});
 			return null;
 		}
-		const updated = await res.json();
-		project = { ...project, backgroundImage: updated.backgroundImage };
-		toasts.add({ title: 'Background uploaded', color: 'success' });
-		return updated.backgroundImage;
 	}
 
 	let sseStatusValue = $state<'connecting' | 'connected' | 'disconnected'>('connecting');
@@ -875,7 +902,7 @@
 		return ing ? ingressUrl(ing) : null;
 	});
 
-	const spotlight = $derived<SpotlightItem[]>(
+	const spotlight = $derived<ProjectSpotlightItem[]>(
 		project
 			? [
 					{
@@ -941,8 +968,12 @@
 
 {#snippet side()}
 	<div class="side">
-		{#if attention.length}<NeedsAttention items={attention} />{/if}
-		{#if builds.length}<RecentBuilds {builds} />{/if}
+		{#if attention.length}<NeedsAttention items={attentionItems(attention)} />{/if}
+		{#if builds.length}<RecentBuilds
+				builds={recentBuilds(builds)}
+				meta="Today"
+				mark={projectMark}
+			/>{/if}
 	</div>
 {/snippet}
 
@@ -1316,5 +1347,24 @@
 		flex-direction: column;
 		gap: var(--space-4);
 		min-width: 0;
+	}
+	@media (max-width: 640px) {
+		.hero {
+			padding: 1rem;
+		}
+		.bar {
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--space-3);
+		}
+		.bar-tools {
+			flex-shrink: 1;
+			min-width: 0;
+			margin-left: 0;
+		}
+		.bar-tools > :global(:first-child) {
+			flex: 1 1 0;
+			min-width: 0;
+		}
 	}
 </style>

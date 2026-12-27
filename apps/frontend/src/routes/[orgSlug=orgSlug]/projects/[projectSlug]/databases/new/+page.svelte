@@ -8,7 +8,13 @@
 		Input,
 		Card,
 		Dropdown,
-		SegmentedControl
+		SegmentedControl,
+		Slider,
+		Stepper,
+		AppIcon,
+		Breadcrumbs,
+		Page,
+		Swap
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -22,7 +28,6 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Copy, Database, Link } from 'lucide-svelte';
 	import { overviewQueryOptions } from '$lib/queries/overview';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import { fromLocalInput, toLocalInput } from '$lib/components/database/recovery';
 	import { formatWhen } from '$lib/components/database/BackupFormat';
 	import { loadVersions, versionNote, versionOptions } from '$lib/components/database/versions';
@@ -30,7 +35,6 @@
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
-	import { Breadcrumbs, Page, Slider, Stepper, Swap } from '$lib/components/ui';
 
 	let project = $state<ProjectContext | null>(null);
 	let submitting = $state(false);

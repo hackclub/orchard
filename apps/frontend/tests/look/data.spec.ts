@@ -113,7 +113,7 @@ const SCREENS: Record<string, Screen> = {
 		path: '/ysws/jobs',
 		ready: 'nightly-sync',
 		open: async (page) => {
-			await press(page, 'Job actions');
+			await press(page, 'Actions for nightly-sync');
 			await pick(page, 'Delete');
 			await dialog(page);
 		}

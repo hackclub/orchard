@@ -15,7 +15,6 @@ export type UiTheme = {
   tint: number;
   radiusScale: number;
   fonts: { sans: string; mono: string };
-  refined: boolean;
 };
 
 export type UiThemeOverrides = {
@@ -23,7 +22,6 @@ export type UiThemeOverrides = {
   tint?: number;
   radiusScale?: number;
   fonts?: Partial<UiTheme['fonts']>;
-  refined?: boolean;
 };
 
 const base = presetById(DEFAULT_PRESET_ID)!.spec;
@@ -35,8 +33,7 @@ export const DEFAULT_THEME: UiTheme = {
   fonts: {
     sans: "'Allo', ui-sans-serif, system-ui, sans-serif",
     mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace"
-  },
-  refined: false
+  }
 };
 
 const RADII = {
@@ -72,8 +69,7 @@ export function resolveTheme(overrides: UiThemeOverrides = {}): UiTheme {
     accent: { ...DEFAULT_THEME.accent, ...defined(overrides.accent) },
     tint: overrides.tint ?? DEFAULT_THEME.tint,
     radiusScale: overrides.radiusScale ?? DEFAULT_THEME.radiusScale,
-    fonts: { ...DEFAULT_THEME.fonts, ...defined(overrides.fonts) },
-    refined: overrides.refined ?? DEFAULT_THEME.refined
+    fonts: { ...DEFAULT_THEME.fonts, ...defined(overrides.fonts) }
   };
 }
 
@@ -87,7 +83,7 @@ export function themeSpec(theme: UiTheme): ThemeSpec {
 }
 
 export function accentVars(theme: UiTheme, scheme: Scheme): Record<string, string> {
-  return generateScales(themeSpec(theme), scheme, undefined, theme.refined);
+  return generateScales(themeSpec(theme), scheme);
 }
 
 export function themeVars(theme: UiTheme, scheme: Scheme): Record<string, string> {

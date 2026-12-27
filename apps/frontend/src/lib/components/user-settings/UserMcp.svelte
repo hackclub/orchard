@@ -1,10 +1,17 @@
 <script lang="ts">
 	import { env } from '$env/dynamic/public';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { Card, Kbd, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
-	import { SettingRow, SettingsList, Swap } from '$lib/components/ui';
-	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
-	import CommandSnippet from '$lib/components/ui/Snippet.svelte';
+	import {
+		Card,
+		Kbd,
+		SegmentedControl,
+		ToggleRow,
+		CodeBlock,
+		CommandSnippet,
+		SettingRow,
+		SettingsList,
+		Swap
+	} from '@orchardlabs/ui';
 
 	const MCP_URL = env.PUBLIC_MCP_URL || '';
 

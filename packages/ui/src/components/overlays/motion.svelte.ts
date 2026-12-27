@@ -239,7 +239,6 @@ export function layerMotion(opts: {
   from: () => Pose;
   enter: SpringName;
   leave: SpringName;
-  hold?: () => boolean;
 }) {
   return (el: HTMLElement) => {
     const from = untrack(opts.from);
@@ -260,7 +259,6 @@ export function layerMotion(opts: {
       afterwards(el, back, () => settle(el, back));
     });
     $effect(() => {
-      if (opts.hold && !opts.hold()) return;
       settings.holdBackground(true);
       return () => settings.holdBackground(false);
     });
@@ -268,7 +266,7 @@ export function layerMotion(opts: {
   };
 }
 
-export function morphHeight(outer: HTMLElement) {
+export function morphHeight(outer: HTMLElement, curve: () => SpringName = () => 'glide') {
   const inner = outer.firstElementChild as HTMLElement | null;
   if (!inner) return;
   let last = inner.offsetHeight;
@@ -285,7 +283,7 @@ export function morphHeight(outer: HTMLElement) {
     outer.dataset.morphing = '';
     const mine = outer.animate(
       [{ height: `${from}px` }, { height: `${next}px` }],
-      springTiming('glide', { distance: Math.abs(next - from) })
+      springTiming(curve(), { distance: Math.abs(next - from) })
     );
     current = mine;
     mine.finished
@@ -303,9 +301,12 @@ export function morphHeight(outer: HTMLElement) {
   };
 }
 
-export function rise(_node: Element): TransitionConfig {
+export function rise(
+  _node: Element,
+  { enabled = true }: { enabled?: boolean } = {}
+): TransitionConfig {
   const level = motionLevel();
-  if (level === 'off') return { duration: 0 };
+  if (!enabled || level === 'off') return { duration: 0 };
   if (level === 'reduced')
     return { duration: REDUCED.spring, easing: cubicInOut, css: (t) => `opacity: ${t}` };
   const glide = springProgress('glide');
@@ -317,6 +318,18 @@ export function rise(_node: Element): TransitionConfig {
       return `opacity: ${opacity}; transform: translateY(${(1 - p) * DRIFT}px)`;
     }
   };
+}
+
+const SHAKE_STEPS = 24;
+
+export function shake(distance: number, ...targets: (HTMLElement | undefined)[]) {
+  if (motionLevel() !== 'full') return;
+  const frames = Array.from({ length: SHAKE_STEPS + 1 }, (_, i) => {
+    const t = i / SHAKE_STEPS;
+    const x = distance * Math.exp(-4.2 * t) * Math.sin(6 * Math.PI * t);
+    return { translate: `${x.toFixed(2)}px 0` };
+  });
+  for (const el of targets) el?.animate(frames, { ...springTiming('glide'), easing: 'linear' });
 }
 
 export class Spring {

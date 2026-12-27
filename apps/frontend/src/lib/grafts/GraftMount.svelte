@@ -71,7 +71,7 @@
 		<Button size="sm" onclick={retry}>Retry</Button>
 	</Alert>
 {/if}
-<div bind:this={el} class={className} hidden={!!error}></div>
+<div bind:this={el} data-graft={graftId} class={className} hidden={!!error}></div>
 
 <style>
 	.graft-error-text {

@@ -1,5 +1,5 @@
 import { BookOpen, Box, Copy, Database, Moon, Plus, Timer, UserPlus } from 'lucide-svelte';
-import type { PaletteAction, PaletteItem } from '$lib/components/patterns/command-palette';
+import type { PaletteAction, PaletteItem } from '@orchardlabs/ui';
 import { themeStore } from '$lib/stores/theme';
 import { PROJECTS, MORE_PROJECTS } from './fixtures';
 

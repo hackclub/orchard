@@ -1,16 +1,19 @@
 <script lang="ts">
 	import { Archive, KeyRound, Pencil } from 'lucide-svelte';
-	import { Button, Card, Input, Skeleton } from '@orchardlabs/ui';
 	import {
-		FormActions,
+		Button,
+		Card,
+		Input,
+		Skeleton,
 		List,
 		ListRow,
+		FormActions,
 		SecretInput,
 		SettingRow,
 		SettingsList,
 		Swap,
 		ToneTile
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
 
 	let {
 		canEditOrg,

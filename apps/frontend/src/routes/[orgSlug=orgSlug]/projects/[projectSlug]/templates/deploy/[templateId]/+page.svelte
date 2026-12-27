@@ -1,5 +1,20 @@
 <script lang="ts">
-	import { Alert, Badge, Button, Card, Skeleton } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Badge,
+		Button,
+		Card,
+		Skeleton,
+		FormActions,
+		ParamField,
+		matchesPattern,
+		paramProblem,
+		type ParamDef,
+		Breadcrumbs,
+		Page,
+		ProductHeader
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -7,13 +22,8 @@
 	import { apiFetch, toasts, fetchProjectContext } from '$lib/stores';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
-	import { Breadcrumbs, FormActions, Page, Stack } from '$lib/components/ui';
-	import ParamField, {
-		paramProblem,
-		type ParamDef
-	} from '$lib/components/patterns/ParamField.svelte';
+	import { templateParam } from '$lib/utils/template-params';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
-	import ProductHeader from '$lib/components/patterns/ProductHeader.svelte';
 	import { templateCategory } from '$lib/utils/template-categories';
 
 	interface ResourceSummary {
@@ -79,10 +89,9 @@
 		if (typeof raw !== 'string' || !raw.trim()) return;
 		const pattern = param.validation?.pattern;
 		if (!pattern) return;
-		const regex = new RegExp(pattern);
-		if (regex.test(raw)) return;
+		if (matchesPattern(pattern, raw) !== false) return;
 		const slug = slugify(raw);
-		if (slug && regex.test(slug)) paramValues[param.name] = slug;
+		if (slug && matchesPattern(pattern, slug)) paramValues[param.name] = slug;
 	}
 
 	const appNameValue = $derived.by(() => {
@@ -106,9 +115,12 @@
 	const settings = $derived(
 		(template?.parameters ?? [])
 			.filter((p) => p.type !== 'secret')
+			.map(templateParam)
 			.toSorted((a, b) => ORDER[a.type] - ORDER[b.type])
 	);
-	const secrets = $derived((template?.parameters ?? []).filter((p) => p.type === 'secret'));
+	const secrets = $derived(
+		(template?.parameters ?? []).filter((p) => p.type === 'secret').map(templateParam)
+	);
 
 	const problems = $derived(
 		Object.fromEntries(

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Field, Input } from '@orchardlabs/ui';
+	import { Button, Card, Field, Input } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -239,39 +239,31 @@
 
 		{#if loading}
 			<div class="mx-auto max-w-2xl space-y-6">
-				<div
-					class="rounded-3xl border p-6 shadow-sm"
-					style="background-color: var(--surface-bg); border-color: var(--surface-border);"
-				>
+				<Card padding="lg">
 					<div class="skeleton" style="width: 3rem; height: 0.75rem; margin-bottom: 0.5rem;"></div>
 					<div class="skeleton" style="width: 10rem; height: 1.5rem; margin-bottom: 0.5rem;"></div>
 					<div class="skeleton" style="width: 14rem; height: 0.875rem;"></div>
-				</div>
-				<div class="card">
-					<div class="card-body">
-						<div style="display: flex; flex-direction: column; gap: 1.5rem;">
-							{#each [1, 2, 3] as n (n)}
-								<div>
-									<div
-										class="skeleton"
-										style="width: 6rem; height: 0.875rem; margin-bottom: 0.5rem;"
-									></div>
-									<div
-										class="skeleton"
-										style="width: 100%; height: 2.5rem; border-radius: var(--radius-md);"
-									></div>
-								</div>
-							{/each}
-						</div>
+				</Card>
+				<Card padding="lg">
+					<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+						{#each [1, 2, 3] as n (n)}
+							<div>
+								<div
+									class="skeleton"
+									style="width: 6rem; height: 0.875rem; margin-bottom: 0.5rem;"
+								></div>
+								<div
+									class="skeleton"
+									style="width: 100%; height: 2.5rem; border-radius: var(--radius-md);"
+								></div>
+							</div>
+						{/each}
 					</div>
-				</div>
+				</Card>
 			</div>
 		{:else if workspace}
 			<div class="mx-auto max-w-2xl space-y-6">
-				<div
-					class="rounded-3xl border p-6 shadow-sm"
-					style="background-color: var(--surface-bg); border-color: var(--surface-border); color: var(--center-channel-color);"
-				>
+				<Card padding="lg">
 					<p class="text-xs uppercase type-caps tracking-wide" style="color: var(--surface-muted);">
 						Create
 					</p>
@@ -281,108 +273,103 @@
 					<p class="mt-2 text-sm" style="color: var(--surface-muted);">
 						Create a new project in {workspace.name}
 					</p>
-				</div>
+				</Card>
 
 				{#if formError}
 					<div class="alert alert-error">{formError}</div>
 				{/if}
 
-				<div class="card">
-					<div class="card-body">
-						<div class="relative">
-							<div class={['space-y-6', showingProgress ? 'opacity-0' : '']}>
-								<Field label="Project name" for="name">
-									<Input id="name" bind:value={name} placeholder="My Project" />
-								</Field>
+				<Card padding="lg">
+					<div class="relative">
+						<div class={['space-y-6', showingProgress ? 'opacity-0' : '']}>
+							<Field label="Project name" for="name">
+								<Input id="name" bind:value={name} placeholder="My Project" />
+							</Field>
 
-								<Field label="Project slug" for="slug" hint="Used in URLs and the namespace name">
-									<Input
-										id="slug"
-										bind:value={slug}
-										oninput={handleSlugInput}
-										placeholder="my-project"
-										class="type-ident"
-									/>
-								</Field>
+							<Field label="Project slug" for="slug" hint="Used in URLs and the namespace name">
+								<Input
+									id="slug"
+									bind:value={slug}
+									oninput={handleSlugInput}
+									placeholder="my-project"
+									class="type-ident"
+								/>
+							</Field>
 
-								<Field label="Repository URL (optional)" for="repositoryUrl">
-									<Input
-										id="repositoryUrl"
-										bind:value={repositoryUrl}
-										placeholder="https://github.com/org/repo"
-										class="type-ident"
-									/>
-								</Field>
+							<Field label="Repository URL (optional)" for="repositoryUrl">
+								<Input
+									id="repositoryUrl"
+									bind:value={repositoryUrl}
+									placeholder="https://github.com/org/repo"
+									class="type-ident"
+								/>
+							</Field>
 
-								<Field label="Description (optional)" for="description">
-									<textarea
-										id="description"
-										bind:value={description}
-										placeholder="A brief description of this project"
-										rows="3"
-										class="input"></textarea>
-								</Field>
+							<Field label="Description (optional)" for="description">
+								<textarea
+									id="description"
+									bind:value={description}
+									placeholder="A brief description of this project"
+									rows="3"
+									class="input"></textarea>
+							</Field>
 
-								{#if slug && workspace.organization}
-									<div
-										class="rounded-2xl border p-4"
-										style="background-color: var(--control-bg); border-color: var(--surface-border); color: var(--center-channel-color);"
+							{#if slug && workspace.organization}
+								<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
+									<p class="text-sm font-medium" style="color: var(--center-channel-color);">
+										Namespace preview
+									</p>
+									<code
+										class="mt-1 block text-sm font-sans type-ident"
+										style="color: var(--link-color);"
 									>
-										<p class="text-sm font-medium" style="color: var(--center-channel-color);">
-											Namespace preview
-										</p>
-										<code
-											class="mt-1 block text-sm font-sans type-ident"
-											style="color: var(--link-color);"
-										>
-											{workspace.organization.slug}-{workspace.slug}-{slug}
-										</code>
-									</div>
-								{/if}
-
-								<div
-									class="flex items-center justify-end gap-3 pt-4 border-t"
-									style="border-color: var(--surface-border);"
-								>
-									<Button variant="secondary" href="/{orgSlug}/workspaces/{workspaceSlug}">
-										Cancel
-									</Button>
-									<Button variant="primary" onclick={submit} loading={submitting}>
-										Create project
-									</Button>
-								</div>
-							</div>
-
-							{#if showingProgress}
-								<div
-									class="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
-									style="background-color: var(--bg-app);"
-								>
-									<div class="flex flex-col items-center gap-2" style={clrStyle}>
-										<span
-											class="origin-bottom font-semibold"
-											style={`color: var(--link-color); scale: ${scaleConvert(value, [0, 100], [1, 2])};`}
-										>
-											<NumberFlow {value} suffix="%" />
-										</span>
-										<div
-											{...progress.root}
-											class="relative w-[300px] overflow-hidden rounded-full"
-											style="background-color: var(--surface-border);"
-											style:height={`${scaleConvert(value, [0, 100], [8, 24])}px`}
-										>
-											<div
-												{...progress.progress}
-												class="h-full rounded-full"
-												style={`width: ${progressValue}%; transition: width var(--dur-fast) linear; background-color: var(--link-color);`}
-											></div>
-										</div>
-									</div>
+										{workspace.organization.slug}-{workspace.slug}-{slug}
+									</code>
 								</div>
 							{/if}
+
+							<div
+								class="flex items-center justify-end gap-3 pt-4 border-t"
+								style="border-color: var(--surface-border);"
+							>
+								<Button variant="secondary" href="/{orgSlug}/workspaces/{workspaceSlug}">
+									Cancel
+								</Button>
+								<Button variant="primary" onclick={submit} loading={submitting}>
+									Create project
+								</Button>
+							</div>
 						</div>
+
+						{#if showingProgress}
+							<div
+								class="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
+								style="background-color: var(--bg-app);"
+							>
+								<div class="flex flex-col items-center gap-2" style={clrStyle}>
+									<span
+										class="origin-bottom font-semibold"
+										style={`color: var(--link-color); scale: ${scaleConvert(value, [0, 100], [1, 2])};`}
+									>
+										<NumberFlow {value} suffix="%" />
+									</span>
+									<div
+										{...progress.root}
+										class="relative w-[300px] overflow-hidden rounded-full"
+										style="background-color: var(--surface-border);"
+										style:height={`${scaleConvert(value, [0, 100], [8, 24])}px`}
+									>
+										<div
+											{...progress.progress}
+											class="h-full rounded-full"
+											style={`width: ${progressValue}%; transition: width var(--dur-fast) linear; background-color: var(--link-color);`}
+										></div>
+									</div>
+								</div>
+							</div>
+						{/if}
 					</div>
-				</div>
+				</Card>
 			</div>
 		{/if}
 	</div>

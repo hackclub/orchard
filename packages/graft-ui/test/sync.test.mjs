@@ -179,8 +179,19 @@ test('a file copied from Orchard uses the kept components, not the library', () 
     .map((file) => relative(linked, file))
     .sort();
   assert.deepEqual(direct, [
+    'components/ui/AsciiVine.svelte.ts',
+    'components/ui/Breadcrumbs.svelte.ts',
+    'components/ui/Divider.svelte.ts',
+    'components/ui/GitHostMark.svelte.ts',
+    'components/ui/IconTile.svelte.ts',
     'components/ui/MenuHeader.svelte.ts',
     'components/ui/MenuSeparator.svelte.ts',
+    'components/ui/Page.svelte.ts',
+    'components/ui/RelativeTime.svelte.ts',
+    'components/ui/RemoteImg.svelte.ts',
+    'components/ui/Swap.svelte.ts',
+    'components/ui/ToneTile.svelte.ts',
+    'components/ui/git-host.ts',
     'components/ui/status.ts'
   ]);
   assert.match(
@@ -302,14 +313,12 @@ test('tokens.css ends with the values grafts have today', () => {
   assert.equal(last(':root', '--fade-in'), 'calc(90ms * var(--tempo))');
 });
 
-test('the page keeps its own grays unless it uses the refined look', () => {
+test('every gray the kit works out comes from the page', () => {
   const css = readFileSync(join(pkg, 'styles/neutrals.css'), 'utf8');
   const scopes = [...css.matchAll(/(:root\S*) \{/g)].map(([, scope]) => scope);
-  assert.ok(scopes.length > 0);
-  assert.deepEqual(
-    scopes.filter((scope) => !scope.startsWith(':root.ui-refined')),
-    []
-  );
+  assert.deepEqual(scopes, [':root:not(.dark)', ':root.dark', ':root.dark.contrast-high']);
+  for (const [, name] of css.matchAll(/from var\((--[\w-]+)\)/g))
+    assert.match(name, /^--(graft-ui|neutral)-/);
 });
 
 test('every re-exported component keeps its import path', () => {

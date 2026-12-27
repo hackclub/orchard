@@ -25,9 +25,13 @@
 		StatusBadge,
 		StatusDot,
 		type StatusKind,
-		statusMeta
+		statusMeta,
+		List,
+		ListRow,
+		SecretString,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { List, ListRow, ModalIntro, SecretString, Stack, ToneTile } from '$lib/components/ui';
+	import { ModalIntro, Stack } from '$lib/components/ui';
 	import {
 		CHANNEL_TYPE_META,
 		NotificationRules,

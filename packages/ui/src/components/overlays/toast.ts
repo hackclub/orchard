@@ -22,6 +22,7 @@ export function createToastStore(options: ToastStoreOptions = {}) {
   >;
   const store = writable<Toast[]>([]);
   const timers = new Map<string, Timer>();
+  let held = new Set<string>();
   let paused = false;
   let seq = 0;
 
@@ -31,11 +32,28 @@ export function createToastStore(options: ToastStoreOptions = {}) {
     timers.delete(id);
   }
 
+  function run(id: string, timer: Timer, ms: number) {
+    if (paused || held.has(id) || timer.handle) return;
+    timer.started = Date.now();
+    timer.handle = setTimeout(() => remove(id), ms);
+  }
+
+  function halt(timer: Timer) {
+    if (!timer.handle) return;
+    clearTimeout(timer.handle);
+    timer.handle = undefined;
+    timer.remaining = Math.max(0, timer.remaining - (Date.now() - timer.started));
+  }
+
+  function carryOn() {
+    for (const [id, timer] of timers) run(id, timer, Math.max(timer.remaining, TOAST_RESUME_MS));
+  }
+
   function arm(id: string, ms: number) {
     disarm(id);
     const timer: Timer = { remaining: ms, started: Date.now() };
-    if (!paused) timer.handle = setTimeout(() => remove(id), ms);
     timers.set(id, timer);
+    run(id, timer, ms);
   }
 
   function lifetime(toast: Pick<Toast, 'color' | 'duration'>) {
@@ -82,22 +100,19 @@ export function createToastStore(options: ToastStoreOptions = {}) {
   function pause() {
     if (paused) return;
     paused = true;
-    const now = Date.now();
-    for (const timer of timers.values()) {
-      if (!timer.handle) continue;
-      clearTimeout(timer.handle);
-      timer.handle = undefined;
-      timer.remaining = Math.max(0, timer.remaining - (now - timer.started));
-    }
+    for (const timer of timers.values()) halt(timer);
   }
 
   function resume() {
     if (!paused) return;
     paused = false;
-    for (const [id, timer] of timers) {
-      timer.started = Date.now();
-      timer.handle = setTimeout(() => remove(id), Math.max(timer.remaining, TOAST_RESUME_MS));
-    }
+    carryOn();
+  }
+
+  function hold(ids: Iterable<string>) {
+    held = new Set(ids);
+    for (const [id, timer] of timers) if (held.has(id)) halt(timer);
+    carryOn();
   }
 
   async function promise<T>(
@@ -110,17 +125,20 @@ export function createToastStore(options: ToastStoreOptions = {}) {
       position?: ToastPosition;
     }
   ): Promise<T> {
-    const { position } = copy;
+    const { description, position } = copy;
     const id = add({ title: copy.loading, color: 'loading', position });
+    const settle = (patch: Pick<ToastInput, 'color' | 'title' | 'description'>) => {
+      if (get(store).some((t) => t.id === id && !t.exiting)) update(id, patch);
+      else add({ ...patch, position });
+    };
     try {
       const value = await work;
       const title = typeof copy.success === 'function' ? copy.success(value) : copy.success;
-      update(id, { color: 'success', title, description: copy.description });
+      settle({ color: 'success', title, description });
       return value;
     } catch (error) {
       const title = typeof copy.error === 'function' ? copy.error(error) : copy.error;
-      if (get(store).some((t) => t.id === id && !t.exiting)) update(id, { color: 'error', title });
-      else add({ color: 'error', title, position });
+      settle({ color: 'error', title });
       throw error;
     }
   }
@@ -133,6 +151,7 @@ export function createToastStore(options: ToastStoreOptions = {}) {
     clear,
     pause,
     resume,
+    hold,
     promise,
     lifetime
   };

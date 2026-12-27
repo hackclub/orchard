@@ -75,7 +75,7 @@
 	let customStart = $state<number | null>(null);
 	let customEnd = $state<number | null>(null);
 	let now = $state(Date.now());
-	let expandedCardId = $state<'cpu' | 'mem' | 'rx' | 'tx' | null>(null);
+	let expandedCardId = $state<MetricId | null>(null);
 	let crosshairX = $state<number | null>(null);
 	let hoveringChart = $state(false);
 	let grouped = $state<Record<MetricId, { key: string; points: Series }[]>>({
@@ -208,12 +208,15 @@
 		if (key === lastCardKey) return;
 		lastCardKey = key;
 		untrack(() => {
-			series = Object.fromEntries(CARDS.map((c) => [c.id, []])) as Record<MetricId, Series>;
+			series = Object.fromEntries(CARDS.map((c) => [c.id, []])) as unknown as Record<
+				MetricId,
+				Series
+			>;
 			grouped = Object.fromEntries(CARDS.map((c) => [c.id, []])) as any;
 		});
 	});
 	const EMPTY_SERIES = $derived(
-		Object.fromEntries(CARDS.map((c) => [c.id, []])) as Record<MetricId, Series>
+		Object.fromEntries(CARDS.map((c) => [c.id, []])) as unknown as Record<MetricId, Series>
 	);
 
 	const expandedCard = $derived(
@@ -1277,8 +1280,8 @@
 				</div>
 			{/if}
 
-			<div class="mtx-brush orchard-palette">
-				<div class="mtx-brush-head library-palette">
+			<div class="mtx-brush">
+				<div class="mtx-brush-head">
 					<span class="mtx-brush-label">
 						{#if brushActive}
 							Showing {fmtFull(viewFrom)} to {fmtFull(viewTo)}
@@ -1291,7 +1294,7 @@
 					{/if}
 				</div>
 				<div
-					class="mtx-brush-track library-palette"
+					class="mtx-brush-track"
 					bind:this={brushEl}
 					role="slider"
 					tabindex="0"
@@ -1514,17 +1517,13 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		padding: 12px 16px 12px;
-		border-radius: var(--radius-md);
-		background: var(--surface, white);
-		border: 1px solid rgba(120, 120, 128, 0.12);
 		min-width: 0;
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
-	:global(:root.dark) .metrics-card {
-		background: rgba(255, 255, 255, 0.03);
-		border-color: rgba(255, 255, 255, 0.06);
-	}
-
 	.metrics-card-head {
 		display: flex;
 		align-items: center;
@@ -1675,19 +1674,15 @@
 		width: min(1000px, 100%);
 		max-height: calc(100vh - 48px);
 		overflow: auto;
-		background: var(--surface, white);
-		border-radius: var(--radius-lg);
-		border: 1px solid rgba(120, 120, 128, 0.18);
-		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-		padding: 18px 20px 20px;
+		padding: 1rem;
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 		animation: metrics-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-	:global(:root.dark) .metrics-modal {
-		background: #161618;
-		border-color: rgba(255, 255, 255, 0.08);
+		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-raised);
+		box-shadow: var(--shadow-overlay);
 	}
 	@keyframes metrics-pop {
 		from {
@@ -1849,15 +1844,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		padding: 12px 12px 8px;
-		border-radius: var(--radius-sm);
-		background: var(--surface, white);
-		border: 1px solid rgba(120, 120, 128, 0.14);
 		min-width: 0;
-	}
-	:global(:root.dark) .mtx-cell {
-		background: rgba(255, 255, 255, 0.03);
-		border-color: rgba(255, 255, 255, 0.07);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 	.mtx-cell-head {
 		display: flex;

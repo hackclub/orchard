@@ -1,9 +1,21 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
-	import { Button, Dropdown, Field, Input, Dialog, Card } from '@orchardlabs/ui';
+	import {
+		Button,
+		Dropdown,
+		Field,
+		Input,
+		Dialog,
+		Card,
+		List,
+		ListRow,
+		FieldGrid,
+		SecretInput,
+		ToneTile
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { FieldGrid, List, ListRow, SecretInput, Stack, ToneTile } from '$lib/components/ui';
 	import { REGISTRY_PRESETS, registryHint, tokenLabel } from '$lib/utils/registry';
 
 	let {

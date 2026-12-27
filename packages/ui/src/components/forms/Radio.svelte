@@ -121,6 +121,11 @@
       grid-template-columns: repeat(var(--cols-narrow), minmax(0, 1fr));
     }
   }
+  @media (max-width: 30rem) {
+    .choices--cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .native {
     position: absolute;
     width: 1px;
@@ -160,7 +165,7 @@
     border-radius: 50%;
     background: var(--bg-raised);
     box-shadow:
-      inset 0 0 0 1px var(--border-strong),
+      inset 0 0 0 1px var(--neutral-8),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
     transition:
       background-color var(--dur-fast) ease,
@@ -172,7 +177,7 @@
     width: calc(var(--space-1) * 1.5);
     height: calc(var(--space-1) * 1.5);
     border-radius: 50%;
-    background: var(--text-on-accent);
+    background: var(--on-solid);
     opacity: 0;
     transform: scale(0.2);
     transition:
@@ -181,14 +186,14 @@
   }
   .opt:hover:not(.opt--off, .opt--on) .dot {
     box-shadow:
-      inset 0 0 0 1px var(--neutral-6),
+      inset 0 0 0 1px var(--neutral-9),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
   }
   .opt:active:not(.opt--off) .dot {
     transform: scale(0.9);
   }
   .opt--on .dot {
-    background: var(--accent);
+    background: var(--accent-solid);
     box-shadow:
       inset 0 0 0 0.5px color-mix(in oklab, var(--accent-10) 30%, transparent),
       inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
@@ -211,16 +216,17 @@
   .title {
     display: block;
     min-width: 0;
-    overflow-x: clip;
+    overflow-x: visible;
     padding-block: 0.3em;
     margin-block: -0.3em;
     font-size: var(--text-body);
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);
     color: var(--text-default);
-    white-space: nowrap;
+    white-space: normal;
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
+    overflow-wrap: anywhere;
   }
   .choices--list .title {
     font-weight: var(--weight-regular);
@@ -307,7 +313,7 @@
     width: calc(var(--space-1) * 7);
     height: calc(var(--space-1) * 7);
     margin-bottom: var(--space-1);
-    border-radius: calc(var(--radius-md) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     overflow: hidden;
     background: var(--fill-quiet);
@@ -342,7 +348,8 @@
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    height: var(--space-4);
+    height: auto;
+    min-height: var(--space-4);
   }
   .card-head .title {
     flex: 1;
@@ -370,30 +377,11 @@
     gap: calc(var(--space-1) * 1.5);
     margin-top: var(--space-1);
   }
-  :global(:where(html.ui-refined)) .dot {
-    box-shadow:
-      inset 0 0 0 1px var(--neutral-8),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
-  }
-  :global(:where(html.ui-refined)) .opt:hover:not(.opt--off, .opt--on) .dot {
-    box-shadow:
-      inset 0 0 0 1px var(--neutral-9),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
-  }
-  :global(:where(html.ui-refined)) .choices--error .opt:not(.opt--on) .dot {
+  .choices--error .opt:not(.opt--on) .dot {
     box-shadow: inset 0 0 0 1px var(--red-solid);
   }
-  :global(:where(html.ui-refined)) .title {
-    overflow-x: visible;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-  :global(:where(html.ui-refined)) .card-head {
-    height: auto;
-    min-height: var(--space-4);
-  }
-  :global(html.motion-reduce:where(.ui-refined)) .opt:active:not(.opt--off),
-  :global(html.motion-reduce:where(.ui-refined)) .opt:active:not(.opt--off) .dot {
+  :global(html.motion-reduce) .opt:active:not(.opt--off),
+  :global(html.motion-reduce) .opt:active:not(.opt--off) .dot {
     transform: none;
   }
 </style>

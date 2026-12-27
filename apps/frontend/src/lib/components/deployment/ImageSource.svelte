@@ -1,8 +1,13 @@
 <script lang="ts">
-	import { Button, Card, Input, SegmentedControl } from '@orchardlabs/ui';
-	import { FormActions } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import {
+		Button,
+		Card,
+		Input,
+		SegmentedControl,
+		FormActions,
+		SettingsList,
+		SettingRow
+	} from '@orchardlabs/ui';
 	import { isMutableTag } from './deployment-helpers';
 	import ImageUpdates from './ImageUpdates.svelte';
 	import RegistryAccess from './RegistryAccess.svelte';

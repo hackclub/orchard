@@ -10,11 +10,18 @@
 	import BuildTimer from '$lib/components/BuildTimer.svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
 	import { formatBuildDurationBetween } from '$lib/utils/format';
-	import { Button, StatusBadge, Tooltip, statusMeta } from '@orchardlabs/ui';
-	import { ActivityRow, Avatar, ToneTile } from '$lib/components/ui';
+	import {
+		Button,
+		StatusBadge,
+		Tooltip,
+		statusMeta,
+		Widget,
+		ToneTile,
+		RelativeTime,
+		ActivityRow
+	} from '@orchardlabs/ui';
+	import { Avatar } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import Widget from '$lib/components/ui/Widget.svelte';
 	import type { Deployment } from '$lib/types/deployment';
 	import { verdictBadge, verdictText, worthShowing } from './verdict';
 	import {

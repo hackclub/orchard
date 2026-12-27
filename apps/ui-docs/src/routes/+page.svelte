@@ -1,84 +1,198 @@
 <script lang="ts">
-  import { Button } from '@orchardlabs/ui';
+  import source from '../../../../packages/ui/docs/rules.md?raw';
+  import {
+    Button,
+    IconButton,
+    StatusBadge,
+    StatusDot,
+    Switch,
+    Tabs,
+    resourceStatus
+  } from '@orchardlabs/ui';
+  import { Box, Play } from 'lucide-svelte';
+  import Block from '$lib/Block.svelte';
   import CopyButton from '$lib/CopyButton.svelte';
-  import { componentGroups } from '$lib/nav';
-  import { previewOf } from '$lib/previews';
+  import CopyText from '$lib/CopyText.svelte';
+  import Page from '$lib/Page.svelte';
+  import RuleList from '$lib/RuleList.svelte';
+  import { ruleGroups } from '$lib/rules';
 
-  const install = 'pnpm add @orchardlabs/ui --workspace';
+  const starts = {
+    prompt: {
+      text: 'Build this with @orchardlabs/ui. First read AGENTS.md, docs/rules.md and docs/patterns.md in node_modules/@orchardlabs/ui, and follow every rule.',
+      copy: 'Copy prompt'
+    },
+    install: { text: 'pnpm add @orchardlabs/ui --workspace', copy: 'Copy install command' }
+  };
+  let start = $state<keyof typeof starts>('prompt');
+
+  const FIRST = ['Layout', 'Emphasis', 'Behavior', 'Motion', 'Writing'];
+  const first = FIRST.flatMap((title) => ruleGroups.filter((group) => group.title === title));
+  const total = ruleGroups.reduce((sum, { rules }) => sum + rules.length, 0);
+  const hues = ['neutral', 'accent', 'red', 'amber', 'green', 'blue'];
 </script>
 
-<svelte:head><title>Orchard UI</title></svelte:head>
+<svelte:head><title>Orchard Design System</title></svelte:head>
 
-<div class="grid grid-cols-1 justify-items-center pt-8 pb-16 text-center md:pt-16 md:pb-24">
-  <h1 class="text-hero text-fg">Orchard UI</h1>
-  <p class="mt-3 text-title-3 font-normal text-muted">
-    Svelte 5 components and tokens for Orchard.
-  </p>
-  <div class="mt-8 flex max-w-full flex-wrap items-center justify-center gap-3">
-    <div
-      class="flex h-10 max-w-full items-center gap-2 rounded-control-lg border border-edge bg-surface pr-1.5 pl-4"
-    >
-      <code
-        class="install min-w-0 overflow-x-auto rounded-floor font-mono text-callout whitespace-nowrap text-fg"
-        >{install}</code
-      >
-      <span class="flex shrink-0">
-        <CopyButton text={install} label="Copy install command" />
-      </span>
-    </div>
-    <Button size="lg" href="/tokens">View tokens</Button>
+{#snippet components()}
+  <div class="flex flex-wrap items-center gap-3">
+    <Button variant="primary">Deploy</Button>
+    <IconButton icon={Play} label="Play" variant="secondary" />
+    <Switch checked aria-label="Example" />
+    <StatusBadge meta={resourceStatus('running')} />
   </div>
-</div>
+{/snippet}
+{#snippet colors()}
+  <div class="flex gap-3">
+    {#each hues as hue (hue)}<span class="hue" style:background="var(--{hue}-7)"></span>{/each}
+  </div>
+{/snippet}
+{#snippet motion()}
+  <div class="track"><span class="puck"></span></div>
+{/snippet}
+{#snippet screens()}
+  <div class="row">
+    <Box size={16} aria-hidden="true" />
+    <span class="flex-1 text-body font-medium text-fg">terra-client</span>
+    <StatusDot meta={resourceStatus('running')} size={8} />
+    <span class="text-callout">Running</span>
+  </div>
+{/snippet}
 
-<div class="grid gap-14">
-  {#each componentGroups as group (group.id)}
-    <section aria-labelledby="{group.id}-heading">
-      <h2 id="{group.id}-heading" class="flex items-baseline gap-2 text-title-2 text-fg">
-        {group.title}
-        <span class="text-body font-normal text-muted tabular-nums">{group.items.length}</span>
-      </h2>
-      <ul class="mt-5 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-        {#each group.items as item (item.href)}
-          {@const Preview = previewOf(item.href)}
-          <li class="tile relative grid min-w-0 gap-3">
-            <div
-              class="canvas grid h-54 grid-cols-1 grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-card border border-edge bg-app p-5 [:where(&)>*]:max-w-full [:where(&)>*]:min-w-0"
-              inert
-              aria-hidden="true"
-            >
-              {#if Preview}<Preview />{/if}
-            </div>
-            <a
-              href={item.href}
-              class="justify-self-start text-body font-medium text-fg no-underline after:absolute after:inset-0 after:rounded-card"
-            >
-              {item.title}
-            </a>
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/each}
-</div>
+<Page title="Orchard Design System">
+  <Block label="Get started">
+    <Tabs
+      label="Start with"
+      variant="underline"
+      bind:value={start}
+      tabs={[
+        { id: 'prompt', label: 'Prompt' },
+        { id: 'install', label: 'Install' }
+      ]}
+    />
+    <div class="command">
+      <code>{starts[start].text}</code>
+      <CopyButton text={starts[start].text} label={starts[start].copy} size="md" />
+    </div>
+  </Block>
+
+  <div class="tiles">
+    {#each [{ title: 'Components', href: '/components', art: components }, { title: 'Colors and tokens', href: '/tokens', art: colors }, { title: 'Motion', href: '/motion', art: motion }, { title: 'Screens', href: '/screens/your-apps', art: screens }] as tile (tile.href)}
+      <div class="tile">
+        <div class="art" inert aria-hidden="true">{@render tile.art()}</div>
+        <a href={tile.href} class="text-headline text-fg">{tile.title}</a>
+      </div>
+    {/each}
+  </div>
+
+  <Block title="Rules" id="rules">
+    {#snippet actions()}
+      <CopyText text={source} label="Copy rules" />
+      <Button href="/rules">All {total} rules</Button>
+    {/snippet}
+    <RuleList groups={first} />
+  </Block>
+</Page>
 
 <style>
-  .install {
-    scrollbar-width: none;
+  .command {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4.5rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border: 1px solid var(--border-default);
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-surface);
   }
-  .canvas {
-    transition:
-      border-color var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-fast) var(--ease-out);
+  .command code {
+    font-family: var(--font-mono);
+    font-size: var(--text-callout);
+    line-height: 1.375rem;
+    overflow-wrap: anywhere;
   }
-  .tile:hover .canvas {
-    border-color: var(--border-strong);
-    box-shadow: var(--elev-2);
+  .tiles {
+    display: grid;
+    gap: 1px;
+    border-top: 1px solid var(--border-default);
+    background: var(--border-default);
   }
-  a:focus-visible {
+  .tile {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 1rem;
+    min-width: 0;
+    min-height: 13rem;
+    padding: 1.5rem var(--page-x);
+    background: var(--page);
+  }
+  .tile a {
+    text-decoration: none;
+  }
+  .tile a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .tile:hover {
+    background: var(--bg-surface);
+  }
+  .tile a:focus-visible {
     outline: none;
   }
-  a:focus-visible::after {
+  .tile a:focus-visible::after {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline-offset: -2px;
+  }
+  .art {
+    display: grid;
+    align-items: center;
+  }
+  .hue {
+    width: 2rem;
+    height: 4.5rem;
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+  }
+  .track {
+    container-type: inline-size;
+    max-width: 18rem;
+    padding: 0.375rem;
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-active);
+  }
+  .puck {
+    display: block;
+    width: 2rem;
+    height: 2rem;
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--accent);
+    transition: transform var(--spring-glide-duration) var(--spring-glide);
+  }
+  .tile:hover .puck {
+    transform: translateX(calc(100cqi - 2rem));
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 20rem;
+    padding: 0.875rem 1rem;
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-raised);
+    color: var(--text-muted);
+  }
+  @media (width >= 60rem) {
+    .tiles {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 </style>

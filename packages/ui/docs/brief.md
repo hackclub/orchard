@@ -38,17 +38,14 @@ Orchard is where people deploy and run their apps. The interface is calm, quick 
 
 The docs app is where designers and agents see every component and example screen, built only from the package's tokens.
 
-- Left: the nav, grouped by forms, overlays, content, navigation, then examples. Built from the route files, so a new page appears by existing.
+- Left: the nav, grouped by forms, overlays, content, navigation, with the Orchard screens above them. Components are built from the route files, so a new page appears by existing.
 - Top: the light/dark toggle and the accent control, which retints everything on the page live.
 - Each component page: a title, one line of what it is for, live states in a grid (default, hover, focus, disabled, loading, error as they apply), then copyable usage.
-- Each example page: one full screen at real size, with a note on which components it uses.
+- Each screen page: one full Orchard screen, with a switch for its loading, empty and error states and its code to copy.
 
-## Example screens
+## Screens
 
-The example screens mirror the frontend's main screens, so a change to a component is seen in context before it ships.
+The screens copy Orchard's own pages, with the same layout and made-up data, so a change to a component is seen in context before it ships and an agent can start from a finished page.
 
-- **Dashboard** (`/ysws`): title "Your apps" with a New app button. Below, a search and filter row, then the app list: name, status, last deploy, one row each. Empty: one line and a New app button.
-- **Project**: title with the project name and its status. A tab row (Overview, Deployments, Logs, Settings), then the tab's content. Overview shows the live deployment, domain and recent activity.
-- **Deployment**: title with the deployment id and status. A summary row (commit, time, who), then a log view that fills the remaining height, with a tooltip-labeled copy and download.
-- **Settings**: a left list of sections on desktop, a single list on phone. Each section is a short form with its own save. Destructive actions sit last, in their own section.
-- **Login**: a centered card on the app background. The product name, one sentence, then the sign-in buttons. Nothing else.
+- **Inside the app**: your apps, project, app, logs, database, jobs, one job, usage, members, organization settings and user settings, all in one shell with the sidebar.
+- **On their own**: new app, sign in and setup.

@@ -109,6 +109,7 @@
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
+    overflow-wrap: anywhere;
   }
   .type-code {
     padding: 0.0625rem 0.3125rem;
@@ -119,8 +120,5 @@
     font-family: inherit;
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
-  }
-  :global(:where(html.ui-refined)) .type-label {
-    overflow-wrap: anywhere;
   }
 </style>

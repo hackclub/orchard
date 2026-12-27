@@ -1,9 +1,17 @@
 <script lang="ts">
-	import { Boxes, Maximize2, Minimize2, Pause, Play, SquareTerminal } from 'lucide-svelte';
+	import { Boxes, Pause, Play, SquareTerminal } from 'lucide-svelte';
 	import { untrack } from 'svelte';
 	import { page } from '$app/stores';
-	import { Button, Menu, MenuItem, SelectTrigger, StatusDot, statusMeta } from '@orchardlabs/ui';
-	import { LogViewer, SessionTabs } from '$lib/components/ui';
+	import {
+		Button,
+		Console,
+		Menu,
+		MenuItem,
+		SelectTrigger,
+		StatusDot,
+		statusMeta
+	} from '@orchardlabs/ui';
+	import { LogViewer } from '$lib/components/ui';
 	import UsageCard from './UsageCard.svelte';
 	import ErrorsCard from './ErrorsCard.svelte';
 	import PodsList from './PodsList.svelte';
@@ -65,7 +73,7 @@
 		consoleExpanded: boolean;
 		consoleAnimating: boolean;
 		consoleVisible?: boolean;
-		consoleRef: HTMLDivElement | null;
+		consoleRef: HTMLElement | null;
 		consoleInlineRect: { top: number; left: number; width: number; height: number } | null;
 		scaling: boolean;
 		deletingPod: string | null;
@@ -255,201 +263,153 @@
 
 <div class="overview-board">
 	<div class="main">
-		<div
-			bind:this={consoleRef}
+		<Console
+			tabs={[
+				{ id: 'logs', label: 'Logs' },
+				...terminalTabs.map((t) => ({
+					id: t.id,
+					label: t.title || t.label,
+					icon: SquareTerminal,
+					closable: true,
+					bell: t.bell
+				}))
+			]}
+			bind:value={activeConsoleTab}
+			bind:element={consoleRef}
+			expanded={consoleExpanded}
+			onexpand={onToggleConsoleExpand}
+			onselect={(id) => {
+				const t = terminalTabs.find((x) => x.id === id);
+				if (t) t.bell = false;
+			}}
+			onclose={onCloseTerminalTab}
+			height="auto"
 			class="console-panel"
-			class:console-expanded={consoleExpanded}
-			class:console-animating={consoleAnimating}
-			class:console-at-fullscreen={consoleExpanded}
 			style={consoleInlineRect && !consoleExpanded
 				? `top:${consoleInlineRect.top}px;left:${consoleInlineRect.left}px;width:${consoleInlineRect.width}px;height:${consoleInlineRect.height}px;`
 				: ''}
+			notice={activeConsoleTab === 'logs' &&
+			selectedPod &&
+			!showPreviousLogs &&
+			(podGone || logsPaused || logStream === 'down')
+				? logsNotice
+				: undefined}
 		>
-			<div class="bar">
-				<SessionTabs
-					label="Console"
-					items={[
-						{ id: 'logs', label: 'Logs' },
-						...terminalTabs.map((t) => ({
-							id: t.id,
-							label: t.title || t.label,
-							icon: SquareTerminal,
-							closable: true,
-							bell: t.bell
-						}))
-					]}
-					bind:value={activeConsoleTab}
-					onselect={(id) => {
-						const t = terminalTabs.find((x) => x.id === id);
-						if (t) t.bell = false;
-					}}
-					onclose={onCloseTerminalTab}
-				/>
-
-				<div class="tools">
-					{#if activeConsoleTab === 'logs'}
-						<Menu placement="bottom-end">
-							{#snippet trigger(attrs, isOpen)}
-								<SelectTrigger
-									shape="capsule"
-									{...attrs}
-									open={isOpen}
-									size="sm"
-									mono
-									value={sourceLabel}
-									placeholder="Pick a pod"
-								/>
-							{/snippet}
-							{#each deployment.pods ?? [] as pod (pod.name)}
-								{#each pod.containers ?? [] as cont (cont.name)}
-									{@const here = selectedPod === pod.name && selectedContainer === cont.name}
-									{@const crashed = !!cont.lastTermination?.reason || (cont.restartCount ?? 0) > 0}
+			{#snippet tools()}
+				{#if activeConsoleTab === 'logs'}
+					<Menu placement="bottom-end">
+						{#snippet trigger(attrs, isOpen)}
+							<SelectTrigger
+								shape="capsule"
+								{...attrs}
+								open={isOpen}
+								size="sm"
+								mono
+								value={sourceLabel}
+								placeholder="Pick a pod"
+							/>
+						{/snippet}
+						{#each deployment.pods ?? [] as pod (pod.name)}
+							{#each pod.containers ?? [] as cont (cont.name)}
+								{@const here = selectedPod === pod.name && selectedContainer === cont.name}
+								{@const crashed = !!cont.lastTermination?.reason || (cont.restartCount ?? 0) > 0}
+								<MenuItem
+									icon={Boxes}
+									checked={here && !showPreviousLogs}
+									onclick={() => openCurrentLogs(pod, cont.name)}
+								>
+									{podLabel(pod.name)} / {cont.name}
+								</MenuItem>
+								{#if crashed}
 									<MenuItem
-										icon={Boxes}
-										checked={here && !showPreviousLogs}
-										onclick={() => openCurrentLogs(pod, cont.name)}
+										icon={SquareTerminal}
+										checked={here && showPreviousLogs}
+										description="Output from before the last crash"
+										onclick={() => openCrashLogs(pod, cont.name)}
 									>
 										{podLabel(pod.name)} / {cont.name}
 									</MenuItem>
-									{#if crashed}
-										<MenuItem
-											icon={SquareTerminal}
-											checked={here && showPreviousLogs}
-											description="Output from before the last crash"
-											onclick={() => openCrashLogs(pod, cont.name)}
-										>
-											{podLabel(pod.name)} / {cont.name}
-										</MenuItem>
-									{/if}
-								{/each}
+								{/if}
 							{/each}
-						</Menu>
-						{#if !showPreviousLogs}
-							<Button
-								shape="capsule"
-								variant="ghost"
-								size="sm"
-								icon={logsPaused ? Play : Pause}
-								label={logsPaused ? 'Resume logs' : 'Pause logs'}
-								onclick={() => (logsPaused = !logsPaused)}
-							/>
-						{/if}
-					{/if}
-
-					<Menu placement="bottom-end">
-						{#snippet trigger(attrs)}
-							<Button
-								shape="capsule"
-								{...attrs}
-								variant="secondary"
-								size="sm"
-								icon={SquareTerminal}
-								disabled={shellCombos.length === 0}
-								onclick={(e: MouseEvent) => {
-									if (shellCombos.length === 1) {
-										onOpenShell(shellCombos[0].podName, shellCombos[0].container);
-										return;
-									}
-									(attrs as { onclick?: (e: Event) => void }).onclick?.(e);
-								}}>Shell</Button
-							>
-						{/snippet}
-						{#each shellCombos as combo (`${combo.podName}/${combo.container}`)}
-							<MenuItem
-								icon={SquareTerminal}
-								onclick={() => onOpenShell(combo.podName, combo.container)}
-							>
-								{podLabel(combo.podName)} / {combo.container}
-							</MenuItem>
 						{/each}
 					</Menu>
-
-					<TerminalSettings />
-
-					<Button
-						shape="capsule"
-						variant="ghost"
-						size="sm"
-						icon={consoleExpanded ? Minimize2 : Maximize2}
-						label={consoleExpanded ? 'Collapse console' : 'Expand console'}
-						onclick={onToggleConsoleExpand}
-					/>
-				</div>
-			</div>
-
-			<div class="console-body">
-				{#if activeConsoleTab === 'logs'}
-					<div class="logs">
-						<LogViewer
-							toolbar
-							filename={selectedPod || 'logs'}
-							lines={logSource.lines}
-							loading={logSource.loading}
-							loadingMore={logSource.loadingMore}
-							error={logSource.error}
-							atStart={logSource.atStart}
-							bind:scrolledUp={logsScrolledUp}
-							onLoadEarlier={() => logSource.loadEarlier()}
-						>
-							{#snippet empty()}
-								<div class="console-empty">
-									<SquareTerminal size={16} aria-hidden="true" />
-									<span>{selectedPod ? 'No output yet' : 'Pick a pod to read its logs'}</span>
-								</div>
-							{/snippet}
-						</LogViewer>
-						{#if selectedPod && !showPreviousLogs && (podGone || logsPaused || logStream === 'down')}
-							<div class="logs-notice" role="status">
-								{#if podGone}
-									<StatusDot meta={statusMeta('neutral', 'Gone')} size={8} />
-									<span>{podLabel(selectedPod)} is gone</span>
-									{#if replacementPod}
-										<Button
-											shape="capsule"
-											variant="secondary"
-											size="sm"
-											onclick={() => replacementPod && onSelectLogsPod(replacementPod)}
-											>Show {podLabel(replacementPod)}</Button
-										>
-									{/if}
-								{:else if logsPaused}
-									<StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
-									<span>Paused</span>
-									<Button
-										shape="capsule"
-										variant="secondary"
-										size="sm"
-										onclick={() => (logsPaused = false)}>Resume</Button
-									>
-								{:else}
-									<StatusDot meta={statusMeta('warning', 'Reconnecting', true)} size={8} />
-									<span>Logs aren't updating</span>
-									<Button
-										shape="capsule"
-										variant="secondary"
-										size="sm"
-										onclick={() => logStreamAttempt++}>Retry</Button
-									>
-								{/if}
-							</div>
-						{/if}
-					</div>
+					{#if !showPreviousLogs}
+						<Button
+							shape="capsule"
+							variant="ghost"
+							size="sm"
+							icon={logsPaused ? Play : Pause}
+							label={logsPaused ? 'Resume logs' : 'Pause logs'}
+							onclick={() => (logsPaused = !logsPaused)}
+						/>
+					{/if}
 				{/if}
-				{#each terminalTabs as ttab (ttab.id)}
-					<PodTerminal
-						podName={ttab.podName}
-						namespace={deployment.namespace || 'default'}
-						container={ttab.container}
-						visible={consoleVisible && activeConsoleTab === ttab.id}
-						resizeFrozen={consoleAnimating}
-						sessionHandle={ttab.sessionHandle}
-						onTitle={(title) => onTerminalTitle?.(ttab.id, title)}
-						onBell={() => onTerminalBell?.(ttab.id)}
-						onSession={(handle) => onTerminalSession?.(ttab.id, handle)}
-					/>
-				{/each}
-			</div>
-		</div>
+
+				<Menu placement="bottom-end">
+					{#snippet trigger(attrs)}
+						<Button
+							shape="capsule"
+							{...attrs}
+							variant="secondary"
+							size="sm"
+							icon={SquareTerminal}
+							disabled={shellCombos.length === 0}
+							onclick={(e: MouseEvent) => {
+								if (shellCombos.length === 1) {
+									onOpenShell(shellCombos[0].podName, shellCombos[0].container);
+									return;
+								}
+								(attrs as { onclick?: (e: Event) => void }).onclick?.(e);
+							}}>Shell</Button
+						>
+					{/snippet}
+					{#each shellCombos as combo (`${combo.podName}/${combo.container}`)}
+						<MenuItem
+							icon={SquareTerminal}
+							onclick={() => onOpenShell(combo.podName, combo.container)}
+						>
+							{podLabel(combo.podName)} / {combo.container}
+						</MenuItem>
+					{/each}
+				</Menu>
+
+				<TerminalSettings />
+			{/snippet}
+
+			{#if activeConsoleTab === 'logs'}
+				<LogViewer
+					toolbar
+					filename={selectedPod || 'logs'}
+					lines={logSource.lines}
+					loading={logSource.loading}
+					loadingMore={logSource.loadingMore}
+					error={logSource.error}
+					atStart={logSource.atStart}
+					bind:scrolledUp={logsScrolledUp}
+					onLoadEarlier={() => logSource.loadEarlier()}
+				>
+					{#snippet empty()}
+						<div class="console-empty">
+							<SquareTerminal size={16} aria-hidden="true" />
+							<span>{selectedPod ? 'No output yet' : 'Pick a pod to read its logs'}</span>
+						</div>
+					{/snippet}
+				</LogViewer>
+			{/if}
+			{#each terminalTabs as ttab (ttab.id)}
+				<PodTerminal
+					podName={ttab.podName}
+					namespace={deployment.namespace || 'default'}
+					container={ttab.container}
+					visible={consoleVisible && activeConsoleTab === ttab.id}
+					resizeFrozen={consoleAnimating}
+					sessionHandle={ttab.sessionHandle}
+					onTitle={(title) => onTerminalTitle?.(ttab.id, title)}
+					onBell={() => onTerminalBell?.(ttab.id)}
+					onSession={(handle) => onTerminalSession?.(ttab.id, handle)}
+				/>
+			{/each}
+		</Console>
 	</div>
 
 	<div class="side">
@@ -488,6 +448,34 @@
 	</div>
 </div>
 
+{#snippet logsNotice()}
+	{#if podGone}
+		<StatusDot meta={statusMeta('neutral', 'Gone')} size={8} />
+		<span>{podLabel(selectedPod)} is gone</span>
+		{#if replacementPod}
+			<Button
+				shape="capsule"
+				variant="secondary"
+				size="sm"
+				onclick={() => replacementPod && onSelectLogsPod(replacementPod)}
+				>Show {podLabel(replacementPod)}</Button
+			>
+		{/if}
+	{:else if logsPaused}
+		<StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
+		<span>Paused</span>
+		<Button shape="capsule" variant="secondary" size="sm" onclick={() => (logsPaused = false)}
+			>Resume</Button
+		>
+	{:else}
+		<StatusDot meta={statusMeta('warning', 'Reconnecting', true)} size={8} />
+		<span>Logs aren't updating</span>
+		<Button shape="capsule" variant="secondary" size="sm" onclick={() => logStreamAttempt++}
+			>Retry</Button
+		>
+	{/if}
+{/snippet}
+
 <style>
 	.overview-board {
 		display: grid;
@@ -503,16 +491,16 @@
 		min-width: 0;
 		min-height: 0;
 	}
-	.main > .console-panel {
+	.main > :global(.console-panel) {
+		--console-flash: 0;
 		flex: 1 1 0;
-		height: auto;
 		min-height: 14rem;
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
-		corner-shape: var(--corner);
-		overflow: clip;
+		outline: calc(var(--console-flash) * 2px) solid
+			color-mix(in srgb, var(--accent) calc(var(--console-flash) * 70%), transparent);
+		outline-offset: 3px;
 	}
-	.main > .console-panel.console-at-fullscreen {
-		border-radius: 0;
+	.main > :global(.console-panel:not(.console--full)) {
+		border-color: color-mix(in srgb, var(--border-default) 50%, transparent);
 	}
 	.side {
 		display: flex;
@@ -543,47 +531,6 @@
 		container: errors / size;
 	}
 
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		min-height: 2.75rem;
-		padding: 0.5rem;
-		border-bottom: 1px solid var(--console-edge);
-	}
-	.tools {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-		flex-shrink: 0;
-	}
-	.logs {
-		position: relative;
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-height: 0;
-	}
-	.logs-notice {
-		position: absolute;
-		bottom: 0.75rem;
-		left: 50%;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.25rem 0.25rem 0.25rem 0.875rem;
-		border-radius: 999px;
-		background: var(--bg-surface);
-		box-shadow:
-			inset 0 0 0 0.5px var(--border-strong),
-			var(--shadow-raised);
-		color: var(--text-default);
-		font-size: var(--text-footnote);
-		font-weight: var(--weight-medium);
-		white-space: nowrap;
-		translate: -50% 0;
-	}
 	.console-empty {
 		display: flex;
 		flex-direction: column;
@@ -598,9 +545,9 @@
 			grid-template-columns: minmax(0, 1fr);
 			height: auto;
 		}
-		.main > .console-panel {
+		.main > :global(.console-panel:not(.console--full)) {
 			flex: none;
-			height: 32rem;
+			height: 32rem !important;
 		}
 	}
 </style>

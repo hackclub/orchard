@@ -229,7 +229,7 @@
 >
 	{#if cardVisible}
 		<div
-			class="build-widget build-card pointer-events-auto w-full overflow-hidden rounded-xl shadow-lg"
+			class="build-widget pointer-events-auto w-full overflow-hidden rounded-widget bg-raised"
 			class:build-widget--dragging={dragging}
 			style="transform-origin: bottom right;"
 			{@attach motionPopover({
@@ -290,7 +290,10 @@
 			<div {@attach springCollapse(() => collapsed)}>
 				<div class="build-widget-body">
 					<div class="px-4 pb-3">
-						<div class="build-card-track h-1.5 w-full overflow-hidden rounded-full">
+						<div
+							class="h-1.5 w-full overflow-hidden rounded-full"
+							style="background-color: var(--border-default);"
+						>
 							<div
 								class="h-full transition-[width] duration-500 ease-out rounded-full {cardStatus ===
 								'failed'
@@ -334,6 +337,9 @@
 <style>
 	.build-modal-progress {
 		--progress-h: min(calc(min(85vh, 48rem) - 10.5rem), 30rem);
+	}
+	.build-widget {
+		box-shadow: var(--shadow-floating);
 	}
 	.build-widget-header {
 		cursor: grab;

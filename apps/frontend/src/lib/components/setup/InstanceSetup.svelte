@@ -1,12 +1,11 @@
 <script lang="ts">
+	import { SetupScene, SetupCard } from '@orchardlabs/ui';
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { animate } from 'motion';
 	import { user, apiFetch, toasts, telemetry } from '$lib/stores';
 	import { transition, motionEnabled } from '$lib/utils/motion.svelte';
-	import SetupScene from './SetupScene.svelte';
-	import SetupCard from './SetupCard.svelte';
 	import SetupPasskeyStep from './SetupPasskeyStep.svelte';
 	import SetupOrgStep from './SetupOrgStep.svelte';
 	import SetupGithubStep from './SetupGithubStep.svelte';

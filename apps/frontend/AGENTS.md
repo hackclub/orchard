@@ -18,8 +18,11 @@ specific to Orchard. Guardrail: `pnpm check:design` (run in apps/frontend) fails
 
 - Import components from `@orchardlabs/ui`. `src/lib/components/ui` holds what only Orchard needs and
   the wrappers that keep an Orchard default; don't add a wrapper that only passes props through.
-- Never change how Orchard looks to satisfy the check. `pnpm --filter frontend test:look` compares
-  the app with main, pixel for pixel.
+- Orchard's look comes from the library. Change it there, not in a screen. `pnpm --filter frontend
+  test:look` compares the app with the look last accepted; after an intended change, look at what moved,
+  run `pnpm --filter frontend look:accept` and commit the new baseline.
+- A box that holds content is `Card`, `Widget` or `List`, or uses their tokens: `--radius-card`,
+  `--bg-surface`, `--shadow-raised`.
 - Never write a hex color. Use the tokens in `packages/ui/src/tokens` (`--bg-*`, `--text-*`,
   `--border-*`, `--accent*`, `--status-*`, `--hue-*`) or the Tailwind utilities
   `text-fg/text-muted/text-faint/bg-surface/bg-raised/border-edge`.
@@ -29,7 +32,7 @@ specific to Orchard. Guardrail: `pnpm check:design` (run in apps/frontend) fails
   `--center-channel*`, `--sidebar-*`, `--surface-{bg,border,muted}`, `--control-{bg,hover-bg,text}`,
   `--dropdown-{bg,border,hover-bg}`, `--mention-*`, `--online/away/dnd-indicator`, `--org-trigger*`,
   `--button-{bg,color}`, `--card-bg`, `--error-text-color`, `--link-color`, `--new-message-separator`,
-  and `--{warning,success,info}-{bg,border,text}`. The theme store still writes them.
+  and `--{warning,success,info}-{bg,border,text}`. `app.css` points most of them at library tokens for older screens.
 - Never use raw `.btn/.card/.badge/.alert/.input/.dropdown/.skeleton` classes, or a raw `<button>`,
   `<input>`, `<select>` or `<textarea>`, in new markup. Use the components (`Button`, `Card`, `Badge`,
   `Alert`, `Input`, `Menu`, `Popover`, `Skeleton`, `EmptyState`, `Dialog`).
@@ -102,10 +105,10 @@ Every animation resolves through `transition(name)`, which rewrites itself per t
 | Level | Behaviour |
 |---|---|
 | `full` | the named spring, transforms allowed |
-| `reduced` | a **260ms** cross-fade, transforms stripped and stagger set to zero. Deliberately *not* faster than `full` |
+| `reduced` | a **150ms** cross-fade, transforms stripped and stagger set to zero |
 | `off` | nothing animates. `MotionGlobalConfig.skipAnimations` stops Motion itself, CSS transitions are clamped, and the mesh gradient stops drifting |
 
-**`reduced` is a cross-fade, not a fast-forward.** Compressing the same choreography into a fraction of the time makes things worse for the people who asked for less motion: a 500px panel closing in 120ms is a snap, exactly the abrupt change Reduce Motion exists to avoid. The tier keeps an unhurried duration and removes the *motion* instead: `adapt` strips transforms, the stagger goes to zero (a wave travelling across a group is choreography even when nothing translates), and opacity carries the change.
+**`reduced` is a cross-fade, not a fast-forward.** Compressing the same choreography into a fraction of the time makes things worse for the people who asked for less motion: a 500px panel closing in 120ms is a snap, exactly the abrupt change Reduce Motion exists to avoid. The tier removes the *motion* instead: `adapt` strips transforms, the stagger goes to zero (a wave travelling across a group is choreography even when nothing translates), and opacity carries the change.
 
 `system` follows `prefers-reduced-motion`. CSS `@keyframes` are killed below `full` by default; a progress indicator that must keep spinning opts back in with `data-motion="progress"`.
 
@@ -197,7 +200,7 @@ For snippet-based components, pass hover as a snippet parameter, already run thr
 
 ### Settings pages
 
-Org settings (`/[org]/settings`) and account settings (`/user/settings`) share the `SettingsShell` pattern
+Org settings (`/[org]/settings`) and account settings (`/user/settings`) share the library's `SettingsShell`
 (breadcrumbs, a `ResourceHeader` with an `AvatarEdit`, `SettingsRail`, the scrolling section stack). Every
 section is a kit `Card` of `SettingsList` rows or a flush `List`; creates, reveals and edits open a
 `Modal`; destructive actions confirm with `ConfirmModal`. The tab bodies live in `org-settings/` and

@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { telemetry, toasts } from '$lib/stores';
-	import { Badge, Card, ToggleRow } from '@orchardlabs/ui';
-	import { Disclosure, SettingRow, SettingsList } from '$lib/components/ui';
+	import { Badge, Card, ToggleRow, Disclosure, SettingRow, SettingsList } from '@orchardlabs/ui';
 	import { TELEMETRY_SENT, TELEMETRY_NEVER, TELEMETRY_DOCS_URL } from '$lib/telemetry';
 	import TelemetryPayload from '$lib/components/telemetry/TelemetryPayload.svelte';
 

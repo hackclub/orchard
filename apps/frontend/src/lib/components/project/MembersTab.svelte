@@ -1,21 +1,24 @@
 <script lang="ts">
 	import { Crown, Eye, Pencil, ShieldCheck, Trash2, UserPlus, X } from 'lucide-svelte';
-	import { Badge, Button, Dropdown, EmptyState, Dialog, Radio } from '@orchardlabs/ui';
+	import {
+		Badge,
+		Button,
+		Dropdown,
+		EmptyState,
+		Dialog,
+		Radio,
+		List,
+		ListRow,
+		SectionTitle,
+		Combobox,
+		SearchField,
+		Swap
+	} from '@orchardlabs/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import type { ProjectMember, OrgMember, PendingInvitation } from './types';
 	import { ROLE_OPTIONS } from './types';
 	import { user } from '$lib/stores';
-	import {
-		Avatar,
-		Combobox,
-		SearchField,
-		Stack,
-		Swap,
-		List,
-		ListRow,
-		SectionTitle,
-		type DropdownOption
-	} from '$lib/components/ui';
+	import { Avatar, Stack, type DropdownOption } from '$lib/components/ui';
 
 	type Role = 'admin' | 'member' | 'viewer';
 	type Pick = {

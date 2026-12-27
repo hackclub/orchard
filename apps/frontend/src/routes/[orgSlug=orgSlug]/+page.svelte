@@ -19,7 +19,6 @@
 		Database,
 		Timer,
 		FolderPlus,
-		Ellipsis,
 		ExternalLink,
 		RotateCw,
 		LayoutGrid,
@@ -30,26 +29,25 @@
 	} from 'lucide-svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-	import Page from '$lib/components/ui/Page.svelte';
 	import {
 		Button,
 		SegmentedControl,
-		Menu,
 		MenuItem,
 		EmptyState,
 		Skeleton,
-		resourceStatus
+		resourceStatus,
+		Page,
+		SearchField,
+		LiquidNewButton,
+		type NewMenuItem,
+		NeedsAttention,
+		RecentBuilds
 	} from '@orchardlabs/ui';
-	import SearchField from '$lib/components/ui/SearchField.svelte';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityLine from '$lib/components/patterns/EntityLine.svelte';
-	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
-	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
-	import LiquidNewButton, {
-		type NewMenuItem
-	} from '$lib/components/patterns/LiquidNewButton.svelte';
-	import type { BuildItem } from '$lib/components/patterns/builds';
+	import { recentBuilds as toRecentBuilds, type BuildItem } from '$lib/components/patterns/builds';
 	import {
 		NEW_KINDS,
 		defaultProjectSlug,
@@ -58,7 +56,7 @@
 		type NewKind
 	} from '$lib/utils/new-routes';
 	import { toBuildItems } from '$lib/components/org-dashboard/build-items';
-	import type { FailingApp } from '$lib/components/patterns/sidebar';
+	import { attentionItems, type FailingApp } from '$lib/components/patterns/failing';
 	import { IMG_ICONS, knownIcon, favUrl } from '$lib/components/org-dashboard/helpers.svelte';
 	import type {
 		DeploymentSummary,
@@ -682,8 +680,12 @@
 
 {#snippet side()}
 	<div class="side">
-		<NeedsAttention items={failing} />
-		{#if builds.length}<RecentBuilds {builds} />{/if}
+		<NeedsAttention items={attentionItems(failing)} />
+		{#if builds.length}<RecentBuilds
+				builds={toRecentBuilds(builds)}
+				meta="Today"
+				mark={projectMark}
+			/>{/if}
 	</div>
 {/snippet}
 
@@ -712,24 +714,19 @@
 			traffic={cpuTraffic(d.id)}
 			updatedAt={d.updatedAt}
 			href="/{orgSlug}/deployments/{d.id}"
-			quick={[
+			actions={[
 				...(d.ingresses[0]
 					? [{ label: 'Visit', icon: ExternalLink, href: ingressUrl(d.ingresses[0]) }]
 					: []),
 				{ label: 'Restart', icon: RotateCw, onclick: () => redeploy(d) }
 			]}
 		>
-			{#snippet actions()}
-				<Menu>
-					{#snippet trigger(props)}
-						<Button {...props} size="sm" variant="ghost" icon={Ellipsis} label="Actions" />
-					{/snippet}
-					<MenuItem href="/{orgSlug}/deployments/{d.id}?tab=deploys">View deploys</MenuItem>
-					{#if d.ingresses.length}<MenuItem onclick={() => copyUrl(d)}>Copy URL</MenuItem>{/if}
-					<MenuItem onclick={() => togglePin(d)}>
-						{pinnedIds.has(d.id) ? 'Unpin from sidebar' : 'Pin to sidebar'}
-					</MenuItem>
-				</Menu>
+			{#snippet menu()}
+				<MenuItem href="/{orgSlug}/deployments/{d.id}?tab=deploys">View deploys</MenuItem>
+				{#if d.ingresses.length}<MenuItem onclick={() => copyUrl(d)}>Copy URL</MenuItem>{/if}
+				<MenuItem onclick={() => togglePin(d)}>
+					{pinnedIds.has(d.id) ? 'Unpin from sidebar' : 'Pin to sidebar'}
+				</MenuItem>
 			{/snippet}
 		</EntityCard>
 	{/if}

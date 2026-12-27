@@ -10,7 +10,6 @@
   let small = $state('day');
   let theme = $state('system');
   let grown = $state('week');
-  let capsule = $state('day');
   let partial = $state('day');
   let counted = $state('day');
   let changes = $state(0);
@@ -51,12 +50,6 @@
     { name: 'value', type: 'string', description: 'Required. Bindable.' },
     { name: 'label', type: 'string', description: 'Required. Accessible name of the group.' },
     { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Height.' },
-    {
-      name: 'shape',
-      type: "'rounded' | 'capsule'",
-      default: "'rounded'",
-      description: 'Corner shape.'
-    },
     { name: 'grow', type: 'boolean', default: 'false', description: 'Fills the width evenly.' },
     {
       name: 'iconOnly',
@@ -93,7 +86,6 @@
 
 <ComponentDoc
   title="Segmented control"
-  description="Switches between two to five short views."
   {props}
   guide={['Keep labels to one short word.', 'Fit whole sentences into the segments.']}
   {keys}
@@ -153,15 +145,6 @@
         size="sm"
         options={ranges}
         bind:value={small}
-      />
-    </State>
-    <State label="Capsule">
-      <SegmentedControl
-        focusRing="slide"
-        label="Range, capsule"
-        shape="capsule"
-        options={ranges}
-        bind:value={capsule}
       />
     </State>
     <State label="Fills the width">

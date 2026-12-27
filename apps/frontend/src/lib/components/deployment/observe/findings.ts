@@ -90,3 +90,38 @@ export function anomalies(
 	}
 	return out;
 }
+
+export type SeenFinding = { id: string; kind: string; at: number };
+
+const SAME_PROBLEM_MS = 30 * 60_000;
+
+export function recognise<T extends { symptomId: string; kind: string; at: number }>(
+	seen: SeenFinding[],
+	found: T[]
+): T[] {
+	const timed = found.filter((f) => f.symptomId === `${f.kind}:${f.at}`);
+	const pairs = timed
+		.flatMap((f) =>
+			seen.filter((s) => s.kind === f.kind).map((s) => ({ f, s, gap: Math.abs(s.at - f.at) }))
+		)
+		.filter(({ gap }) => gap <= SAME_PROBLEM_MS)
+		.sort((a, b) => a.gap - b.gap);
+	const known = new Map<T, SeenFinding>();
+	const taken = new Set<SeenFinding>();
+	for (const { f, s } of pairs) {
+		if (known.has(f) || taken.has(s)) continue;
+		known.set(f, s);
+		taken.add(s);
+	}
+	for (const f of timed) {
+		const match = known.get(f);
+		if (match) {
+			match.at = f.at;
+			continue;
+		}
+		const fresh = { id: `${f.symptomId}:${seen.length}`, kind: f.kind, at: f.at };
+		seen.push(fresh);
+		known.set(f, fresh);
+	}
+	return found.map((f) => ({ ...f, symptomId: known.get(f)?.id ?? f.symptomId }));
+}

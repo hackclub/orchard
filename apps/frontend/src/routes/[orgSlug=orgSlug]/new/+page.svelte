@@ -1,19 +1,28 @@
 <script lang="ts">
-	import { Button, Menu, MenuItem, MenuLabel, Skeleton, EmptyState } from '@orchardlabs/ui';
+	import {
+		Button,
+		Menu,
+		MenuItem,
+		MenuLabel,
+		Skeleton,
+		EmptyState,
+		ListRow,
+		List,
+		SectionTitle,
+		Page,
+		AppIcon,
+		Shelf,
+		SearchField,
+		type ShelfItem,
+		Dock,
+		type DockItem
+	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { Github, Container, LayoutTemplate, ChevronsUpDown } from 'lucide-svelte';
 	import { apiFetch, selectedOrganization, toasts, user } from '$lib/stores';
-	import Page from '$lib/components/ui/Page.svelte';
-	import SearchField from '$lib/components/ui/SearchField.svelte';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
-	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
-	import List from '$lib/components/ui/List.svelte';
-	import ListRow from '$lib/components/ui/ListRow.svelte';
-	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
-	import Shelf, { type ShelfItem } from '$lib/components/patterns/Shelf.svelte';
 	import { IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
 	import { templateCategory } from '$lib/utils/template-categories';
 	import { prefetchGitHubRepos } from '$lib/queries/github';
@@ -308,7 +317,7 @@
 		<SearchField placeholder="Search templates" shortcut="/" bind:value={query} />
 		<Stack gap="md">
 			<SectionTitle title="Get started" size="md" />
-			<Dock label="Get started" items={dock} columns={4} {busy} wrapHints onSelect={openSource} />
+			<Dock label="Get started" items={dock} columns={4} {busy} wrapHints onselect={openSource} />
 		</Stack>
 		{#if query.trim()}
 			{#if loading}

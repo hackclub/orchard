@@ -1,8 +1,19 @@
 <script lang="ts">
 	import { Plus, X } from 'lucide-svelte';
-	import { Badge, Button, Radio, StatusBadge, Tooltip, edgeRulesStatus } from '@orchardlabs/ui';
-	import { Divider, List, ListRow, SectionTitle, Stack } from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
+	import {
+		Badge,
+		Button,
+		Divider,
+		Radio,
+		StatusBadge,
+		Tooltip,
+		edgeRulesStatus,
+		Widget,
+		List,
+		ListRow,
+		SectionTitle
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import EdgeAddRuleModal from './EdgeAddRuleModal.svelte';
 	import type { DeploymentEdge, EdgePresets } from './edge-api';
 	import { rulesState } from './edge-health';

@@ -2,9 +2,7 @@
 	import { X, Zap, Globe, Gauge, Bell, HeartPulse, Terminal } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
 	import { dismissedSteps, dismissStep, dismissAllSteps } from '$lib/stores/checklist';
-	import { Button, Popover } from '@orchardlabs/ui';
-	import { List, ListRow, ToneTile } from '$lib/components/ui';
-	import Ring from '$lib/components/ui/Ring.svelte';
+	import { Button, Popover, List, ListRow, Ring, ToneTile } from '@orchardlabs/ui';
 	import CliModal from '$lib/components/CliModal.svelte';
 
 	let {

@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import { Card, Dropdown, ToggleRow } from '@orchardlabs/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
+	import { Card, Dropdown, ToggleRow, SettingsList, SettingRow } from '@orchardlabs/ui';
 
 	let {
 		deploymentId,

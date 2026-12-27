@@ -1,6 +1,14 @@
 <script lang="ts">
-	import { Alert, Button, Dropdown, Field, Input } from '@orchardlabs/ui';
-	import { FieldGrid, SecretInput } from '$lib/components/ui';
+	import {
+		Alert,
+		Button,
+		Dropdown,
+		Field,
+		Input,
+		FieldGrid,
+		SecretInput,
+		SetupStep
+	} from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import { STORAGE_PROVIDERS, storageConnection, storageProvider } from '$lib/storage-providers';
@@ -92,87 +100,79 @@
 	}
 </script>
 
-<section class="setup-step">
-	<h2>Add S3 storage</h2>
-	<p>
-		Optional. Without it, you lose your backups if you lose this server, and you can't deploy from a
-		local directory.
-	</p>
-
-	<div class="setup-body setup-fields">
-		<Field label="Provider" for="{uid}-provider">
-			<Dropdown id="{uid}-provider" size="lg" options={providerOptions} bind:value={providerId} />
-		</Field>
-		{#if provider.placeLabel}
-			<Field label={provider.placeLabel} for="{uid}-place">
-				<Input
-					id="{uid}-place"
-					size="lg"
-					placeholder={provider.placeDefault}
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={place}
-				/>
-			</Field>
-		{:else}
-			<Field label="Endpoint" for="{uid}-endpoint">
-				<Input
-					id="{uid}-endpoint"
-					size="lg"
-					placeholder="https://s3.example.com"
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={endpoint}
-				/>
-			</Field>
-			<Field label="Region" for="{uid}-region">
-				<Input
-					id="{uid}-region"
-					size="lg"
-					placeholder="us-east-1"
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={region}
-				/>
-			</Field>
-		{/if}
-		<Field label="Bucket" for="{uid}-bucket">
+<SetupStep
+	title="Add S3 storage"
+	text="Optional. Without it, you lose your backups if you lose this server, and you can't deploy from a local directory."
+	fields
+>
+	<Field label="Provider" for="{uid}-provider">
+		<Dropdown id="{uid}-provider" size="lg" options={providerOptions} bind:value={providerId} />
+	</Field>
+	{#if provider.placeLabel}
+		<Field label={provider.placeLabel} for="{uid}-place">
 			<Input
-				id="{uid}-bucket"
+				id="{uid}-place"
+				size="lg"
+				placeholder={provider.placeDefault}
+				autocomplete="off"
+				spellcheck="false"
+				bind:value={place}
+			/>
+		</Field>
+	{:else}
+		<Field label="Endpoint" for="{uid}-endpoint">
+			<Input
+				id="{uid}-endpoint"
+				size="lg"
+				placeholder="https://s3.example.com"
+				autocomplete="off"
+				spellcheck="false"
+				bind:value={endpoint}
+			/>
+		</Field>
+		<Field label="Region" for="{uid}-region">
+			<Input
+				id="{uid}-region"
+				size="lg"
+				placeholder="us-east-1"
+				autocomplete="off"
+				spellcheck="false"
+				bind:value={region}
+			/>
+		</Field>
+	{/if}
+	<Field label="Bucket" for="{uid}-bucket">
+		<Input id="{uid}-bucket" size="lg" autocomplete="off" spellcheck="false" bind:value={bucket} />
+	</Field>
+	<FieldGrid>
+		<Field label="Access key" for="{uid}-access">
+			<Input
+				id="{uid}-access"
 				size="lg"
 				autocomplete="off"
 				spellcheck="false"
-				bind:value={bucket}
+				bind:value={accessKeyId}
 			/>
 		</Field>
-		<FieldGrid>
-			<Field label="Access key" for="{uid}-access">
-				<Input
-					id="{uid}-access"
-					size="lg"
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={accessKeyId}
-				/>
-			</Field>
-			<Field label="Secret key" for="{uid}-secret">
-				<SecretInput
-					id="{uid}-secret"
-					size="lg"
-					autocomplete="new-password"
-					bind:value={secretAccessKey}
-				/>
-			</Field>
-		</FieldGrid>
-	</div>
+		<Field label="Secret key" for="{uid}-secret">
+			<SecretInput
+				id="{uid}-secret"
+				size="lg"
+				autocomplete="new-password"
+				bind:value={secretAccessKey}
+			/>
+		</Field>
+	</FieldGrid>
 
-	{#if failure}
-		<div class="setup-result"><Alert tone="error">{failure}</Alert></div>
-	{:else if passed}
-		<div class="setup-result"><Alert tone="success">Connection works.</Alert></div>
-	{/if}
+	{#snippet result()}
+		{#if failure}
+			<Alert tone="error">{failure}</Alert>
+		{:else if passed}
+			<Alert tone="success">Connection works.</Alert>
+		{/if}
+	{/snippet}
 
-	<div class="setup-acts">
+	{#snippet actions()}
 		{#if passed}
 			<Button
 				variant="primary"
@@ -206,5 +206,5 @@
 		>
 			Skip for now
 		</Button>
-	</div>
-</section>
+	{/snippet}
+</SetupStep>

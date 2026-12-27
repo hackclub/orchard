@@ -14,6 +14,7 @@ import {
   TOAST_RESUME_MS,
   createToastStore
 } from '../src/components/overlays/toast';
+import { createTouchOrder, stackToasts } from '../src/components/overlays/stack';
 
 describe('toast store', () => {
   beforeEach(() => {
@@ -63,6 +64,63 @@ describe('toast store', () => {
     expect(get(store)[0].exiting).toBeUndefined();
     vi.advanceTimersByTime(1);
     expect(get(store)[0].exiting).toBe(true);
+  });
+
+  it('gives every toast in a burst its time on screen', () => {
+    const store = createToastStore();
+    const order = createTouchOrder();
+    const shown = new Map<string, number>();
+    const places = () => stackToasts(get(store), order(get(store)), () => undefined);
+    const settle = () =>
+      store.hold([...places()].filter(([, place]) => place.tucked).map(([id]) => id));
+    const ids = Array.from({ length: 10 }, (_, i) =>
+      store.add({ title: `Service ${i} restarted`, color: 'success' })
+    );
+    settle();
+    for (let ms = 0; ms < TOAST_DURATION * 5; ms += 100) {
+      for (const [id, place] of places())
+        if (!place.tucked && !get(store).find((toast) => toast.id === id)?.exiting)
+          shown.set(id, (shown.get(id) ?? 0) + 100);
+      vi.advanceTimersByTime(100);
+      settle();
+    }
+    expect(get(store)).toEqual([]);
+    expect(ids.map((id) => shown.get(id)! >= TOAST_DURATION)).toEqual(ids.map(() => true));
+  });
+
+  it('keeps a held toast held when the pause ends', () => {
+    const store = createToastStore();
+    const id = store.add({ title: 'Saved', color: 'success' });
+    store.hold([id]);
+    store.pause();
+    store.resume();
+    vi.advanceTimersByTime(TOAST_DURATION * 10);
+    expect(get(store)[0].exiting).toBeUndefined();
+    store.hold([]);
+    vi.advanceTimersByTime(TOAST_DURATION);
+    expect(get(store)[0].exiting).toBe(true);
+  });
+
+  it('still says a promise worked after its loading toast was dismissed', async () => {
+    const store = createToastStore();
+    const work = store.promise(new Promise<void>((done) => setTimeout(done, 5000)), {
+      loading: 'Saving',
+      success: 'Saved',
+      error: 'Failed',
+      description: 'Live in a minute',
+      position: 'top-center'
+    });
+    store.remove(get(store)[0].id);
+    vi.advanceTimersByTime(5000);
+    await work;
+    expect(get(store)).toMatchObject([
+      {
+        title: 'Saved',
+        color: 'success',
+        description: 'Live in a minute',
+        position: 'top-center'
+      }
+    ]);
   });
 
   it('turns a loading toast into a success that goes away', async () => {
@@ -176,6 +234,47 @@ describe('palette search', () => {
       { text: 'bul', hit: true }
     ]);
     expect(searchPalette({ query: 'istan', items: [item('İstanbul', 'project')] }).total).toBe(1);
+  });
+
+  it('rests on what was opened last and tops it up with apps', () => {
+    const pool = [
+      item('riverside', 'project'),
+      item('web', 'deployment'),
+      item('orders', 'database'),
+      item('cleanup', 'job'),
+      item('api', 'deployment')
+    ];
+    const shown = searchPalette({ query: '', items: pool, recent: ['deployment-api', 'gone'] });
+    expect(shown.sections.map((section) => section.title)).toEqual(['Recent']);
+    expect(shown.rows.map((row) => row.label[0].text)).toEqual(['api', 'web', 'orders']);
+    expect(searchPalette({ query: '#', items: pool, recent: [] }).sections[0].title).toBe(
+      'Projects'
+    );
+  });
+
+  it('joins apps under one heading with a limit for each', () => {
+    const pool = ['web-1', 'web-2', 'web-3'].flatMap((name) => [
+      item(name, 'deployment'),
+      item(`${name}-db`, 'database'),
+      item(`${name}-site`, 'project')
+    ]);
+    const limit = { apps: 4, projects: 1 };
+    const found = searchPalette({ query: 'web', items: pool, joinApps: true, limit });
+    expect(found.sections.map((s) => [s.title, s.rows.length])).toEqual([
+      ['Apps', 4],
+      ['Projects', 1]
+    ]);
+    expect(searchPalette({ query: '#web', items: pool, joinApps: true, limit }).rows).toHaveLength(
+      3
+    );
+  });
+
+  it('answers sums and unit conversions only when asked to', () => {
+    expect(searchPalette({ query: '2+2' }).rows).toEqual([]);
+    const [sum] = searchPalette({ query: '2+2', answers: true }).rows;
+    expect(sum.source).toMatchObject({ type: 'answer', answer: { copy: '4' } });
+    expect(searchPalette({ query: '1gb in mb', answers: true }).sections[0].title).toBe('Memory');
+    expect(searchPalette({ query: '>2+2', answers: true }).rows).toEqual([]);
   });
 
   it('keeps rows apart when two kinds share an id', () => {

@@ -1,10 +1,18 @@
 <script lang="ts">
 	import { Plus, Search, X } from 'lucide-svelte';
-	import { Card, Tabs, Button, SegmentedControl, Dropdown, Field, Input } from '@orchardlabs/ui';
-	import List from '$lib/components/ui/List.svelte';
-	import ListRow from '$lib/components/ui/ListRow.svelte';
-	import Swap from '$lib/components/ui/Swap.svelte';
-	import Disclosure from '$lib/components/ui/Disclosure.svelte';
+	import {
+		Card,
+		Tabs,
+		Button,
+		SegmentedControl,
+		Dropdown,
+		Field,
+		Input,
+		ListRow,
+		List,
+		Disclosure,
+		Swap
+	} from '@orchardlabs/ui';
 
 	const NAMES = [
 		'DATABASE_URL',

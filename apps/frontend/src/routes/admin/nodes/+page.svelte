@@ -6,6 +6,7 @@
 	import { apiFetch, toasts } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
+		ItemLabel,
 		Alert,
 		Badge,
 		Button,
@@ -22,22 +23,18 @@
 		StatusBadge,
 		statusMeta,
 		Table,
-		type TableColumn
-	} from '@orchardlabs/ui';
-	import {
-		Avatar,
+		type TableColumn,
+		List,
+		ListRow,
+		SectionTitle,
+		CapacityList,
+		capacityTone,
 		Combobox,
 		FieldGrid,
 		FormActions,
-		ItemLabel,
-		List,
-		ListRow,
-		RowList,
-		SectionTitle,
-		Stack,
 		Swap
-	} from '$lib/components/ui';
-	import CapacityList, { capacityTone } from '$lib/components/ui/CapacityList.svelte';
+	} from '@orchardlabs/ui';
+	import { Avatar, RowList, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import NodePoolsPanel from '$lib/components/admin/NodePoolsPanel.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';

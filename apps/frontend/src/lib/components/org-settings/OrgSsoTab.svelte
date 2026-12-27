@@ -13,19 +13,17 @@
 		StatusBadge,
 		statusMeta,
 		type StatusMeta,
-		ToggleRow
-	} from '@orchardlabs/ui';
-	import {
-		ColorField,
-		FormActions,
+		ToggleRow,
 		List,
 		ListRow,
+		ColorField,
+		FormActions,
 		SettingRow,
 		SettingsList,
+		DnsRecord,
 		ToneTile
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
-	import DnsRecord from '$lib/components/ui/DnsRecord.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import { ProviderIcon } from '$lib/components/login';
 	import { apiFetch, toasts } from '$lib/stores';

@@ -2,8 +2,7 @@
 	import '$lib/components/ui/overlay-motion';
 	import type { Snippet } from 'svelte';
 	import { AlertTriangle, Trash2 } from 'lucide-svelte';
-	import { ConfirmDialog } from '@orchardlabs/ui';
-	import { ToneTile } from '$lib/components/ui';
+	import { ConfirmDialog, ToneTile } from '@orchardlabs/ui';
 
 	interface Props {
 		open: boolean;

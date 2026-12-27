@@ -44,7 +44,6 @@
 
 <ComponentDoc
   title="Alert"
-  description="A message about this page, with the action that fixes it."
   {props}
   {keys}
   guide={['Say what happened, then offer the fix.', 'Leave people without a next step.']}

@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Badge, Card, ToggleRow } from '@orchardlabs/ui';
-	import { SettingRow, SettingsList } from '$lib/components/ui';
+	import { Badge, Card, ToggleRow, SettingRow, SettingsList } from '@orchardlabs/ui';
 
 	interface State {
 		enabled: boolean;

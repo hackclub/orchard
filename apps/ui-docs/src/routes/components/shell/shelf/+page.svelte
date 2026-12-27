@@ -1,0 +1,79 @@
+<script lang="ts">
+  import { Shelf } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+  import { recents, templates } from '../samples';
+
+  const props = [
+    { name: 'title', type: 'string', description: 'The heading.' },
+    {
+      name: 'items',
+      type: 'ShelfItem[]',
+      description: 'Title, picture, link and status for each card.'
+    },
+    { name: 'columns', type: 'number', description: 'How many fit across. The rest scroll.' },
+    { name: 'seeAllHref', type: 'string', description: 'Adds See all.' },
+    {
+      name: 'compact',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shorter cards for things people opened before.'
+    },
+    { name: 'plain', type: 'boolean', default: 'false', description: 'Drops the art.' },
+    {
+      name: 'autoScroll',
+      type: 'boolean',
+      default: 'false',
+      description: 'Moves along by itself until someone touches it.'
+    },
+    {
+      name: 'onSelect',
+      type: '(item) => void',
+      description: 'Runs in place of following the link.'
+    }
+  ];
+
+  const keys = [{ keys: ['Tab'], action: 'Moves through the cards' }];
+</script>
+
+<ComponentDoc
+  title="Shelf"
+  {props}
+  {keys}
+  guide={['Name the shelf after what is on it.', 'Put one item on a shelf.']}
+>
+  <StateGrid columns={1}>
+    <State label="Templates" align="fill">
+      <Shelf title="Templates" items={templates} columns={3} seeAllHref="#all" />
+    </State>
+    <State label="Compact, with status" align="fill">
+      <Shelf title="Jump back in" items={recents} columns={3} compact />
+    </State>
+    <State label="Plain" align="fill">
+      <Shelf title="Databases" items={templates} columns={4} plain />
+    </State>
+    <State label="Long text" align="fill">
+      <Shelf
+        title="Reports"
+        columns={2}
+        items={[
+          {
+            id: 'a',
+            title: 'customer-invoices-export-with-timezones-production-eu-west-1',
+            subtitle: 'The Very Long Named Community Robotics Collective',
+            description:
+              'Sends every invoice from the last month to the finance team, in the time zone each customer picked.',
+            href: '#a'
+          },
+          templates[0]
+        ]}
+      />
+    </State>
+  </StateGrid>
+
+  {#snippet good()}<div class="w-full">
+      <Shelf title="Analytics" items={templates.slice(0, 2)} columns={2} />
+    </div>{/snippet}
+  {#snippet bad()}<div class="w-full">
+      <Shelf title="More" items={templates.slice(0, 1)} columns={2} />
+    </div>{/snippet}
+</ComponentDoc>

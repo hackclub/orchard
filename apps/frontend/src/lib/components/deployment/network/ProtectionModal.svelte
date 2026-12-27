@@ -1,8 +1,19 @@
 <script lang="ts">
 	import { Shield } from 'lucide-svelte';
-	import { Alert, Button, Dialog, Field, Input, Radio, Textarea } from '@orchardlabs/ui';
-	import { FieldGrid, ModalIntro, SecretInput, Swap } from '$lib/components/ui';
-	import Snippet from '$lib/components/ui/Snippet.svelte';
+	import {
+		Alert,
+		Button,
+		Dialog,
+		Field,
+		Input,
+		Radio,
+		Textarea,
+		CommandSnippet as Snippet,
+		FieldGrid,
+		SecretInput,
+		Swap
+	} from '@orchardlabs/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores';
 	import { displayHost, protectionOf, type ProtectionMode } from './network';
 

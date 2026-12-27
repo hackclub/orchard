@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta, AppIcon, RelativeTime } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { Plus, ArrowRight, ChevronRight } from 'lucide-svelte';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import { bakeBlur, bakedBlur } from '$lib/components/aura/aura';
+	import { bakeBlur, bakedBlur } from '@orchardlabs/ui';
 	import { folder } from '$lib/utils/motion.svelte';
 
 	let {
@@ -151,9 +149,9 @@
 		--h-fill-hover: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 		--h-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 		--h-pill: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-		--card-r: 0.75rem;
+		--item-r: 0.75rem;
 		--tray-pad: 0.875rem;
-		--project-r: calc(var(--card-r) + var(--tray-pad));
+		--project-r: calc(var(--item-r) + var(--tray-pad));
 		position: relative;
 		min-width: 0;
 		border-radius: calc(var(--project-r) * var(--corner-scale));
@@ -430,7 +428,8 @@
 		gap: 0.25rem;
 		height: 1.75rem;
 		border: none;
-		border-radius: var(--radius-pill);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--h-fill);
 		color: var(--h-fg);
 		font: inherit;
@@ -490,6 +489,26 @@
 	@media (max-width: 720px) {
 		.cards {
 			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 640px) {
+		.project:not(.project--compact) {
+			--head-h: 6.75rem;
+		}
+		.project:not(.project--compact) .head {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-rows: minmax(0, 1fr) auto;
+			row-gap: 0;
+			padding-bottom: 1rem;
+		}
+		.project:not(.project--compact) .actions {
+			grid-area: 1 / 2;
+		}
+		.project:not(.project--compact) .summary {
+			grid-area: 2 / 1;
+			width: auto;
+			padding-left: 2.5rem;
 		}
 	}
 </style>

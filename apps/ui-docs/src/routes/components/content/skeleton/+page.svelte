@@ -11,7 +11,6 @@
 
 <ComponentDoc
   title="Skeleton"
-  description="Stands in for content that is loading, at the size the content will have."
   {props}
   guide={['Match the size of what is loading.', 'Fill the space with bars of one length.']}
 >

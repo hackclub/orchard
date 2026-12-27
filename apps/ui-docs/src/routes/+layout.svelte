@@ -4,32 +4,41 @@
   import { MediaQuery } from 'svelte/reactivity';
   import { page } from '$app/state';
   import { afterNavigate } from '$app/navigation';
-  import { Button, IconButton, NavItem, Sheet } from '@orchardlabs/ui';
-  import { Menu, Moon, Search as SearchIcon, Sparkles, Sun } from 'lucide-svelte';
+  import { Button, IconButton, Sheet } from '@orchardlabs/ui';
+  import { Menu, Moon, Search as SearchIcon, Sun } from 'lucide-svelte';
   import AccentPicker from '$lib/AccentPicker.svelte';
   import Search from '$lib/Search.svelte';
-  import { componentGroups, examples, placeOf } from '$lib/nav';
+  import { componentGroups, screens } from '$lib/nav';
   import { capsOf } from '$lib/shortcut';
   import { chromeCss, theme } from '$lib/theme.svelte';
 
   let { children } = $props();
 
-  const narrow = new MediaQuery('width < 48rem');
+  const compact = new MediaQuery('width < 48rem');
+  const cramped = new MediaQuery('width < 80rem');
   let navOpen = $state(false);
   let searchOpen = $state(false);
   let scrollY = $state(0);
   let searchKeys = $state('⌘K');
 
   const path = $derived(page.url.pathname);
-  const place = $derived(placeOf(path));
-  const pages = [
-    { href: '/', title: 'Overview' },
-    { href: '/tokens', title: 'Tokens' }
-  ];
+  const screen = $derived(path.startsWith('/screens/'));
+  const narrow = $derived(screen ? cramped.current : compact.current);
   const sections = [
-    { id: 'pages', title: '', items: pages },
-    ...componentGroups,
-    ...(examples.length ? [{ id: 'examples', title: 'Examples', items: examples }] : [])
+    {
+      id: 'foundations',
+      title: 'Foundations',
+      items: [
+        { href: '/', title: 'Introduction' },
+        { href: '/rules', title: 'Rules' },
+        { href: '/patterns', title: 'Patterns' },
+        { href: '/motion', title: 'Motion' },
+        { href: '/tokens', title: 'Tokens' }
+      ]
+    },
+    { id: 'screens', title: 'Screens', items: screens },
+    { id: 'all', title: 'Components', items: [{ href: '/components', title: 'All components' }] },
+    ...componentGroups
   ];
 
   onMount(() => {
@@ -43,7 +52,7 @@
   });
 
   $effect(() => {
-    if (!narrow.current) navOpen = false;
+    if (!narrow) navOpen = false;
   });
 
   const reveal = (nav: HTMLElement) => {
@@ -65,26 +74,29 @@
 <svelte:window bind:scrollY />
 
 {#snippet home()}
-  <a href="/" class="home" aria-label="Orchard UI home" title="Orchard UI home">
-    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="var(--text-default)" />
-      <path
-        fill="var(--bg-app)"
-        d="M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9zM20 17a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"
-      />
-    </svg>
-    Orchard UI
+  <a
+    href="/"
+    class="home"
+    aria-label="Orchard Design System home"
+    title="Orchard Design System home"
+  >
+    <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-control-sm" />
+    Orchard
   </a>
 {/snippet}
 
 {#snippet nav()}
-  <nav aria-label="Documentation" class="sections grid gap-5" {@attach reveal}>
+  <nav aria-label="Documentation" class="grid gap-7" {@attach reveal}>
     {#each sections as section (section.id)}
       <div>
         {#if section.title}<h2 class="group-title">{section.title}</h2>{/if}
-        <ul class="grid">
+        <ul class="grid gap-1">
           {#each section.items as item (item.href)}
-            <li><NavItem label={item.title} href={item.href} active={path === item.href} /></li>
+            <li>
+              <a href={item.href} class="row" aria-current={path === item.href ? 'page' : undefined}
+                >{item.title}</a
+              >
+            </li>
           {/each}
         </ul>
       </div>
@@ -92,114 +104,132 @@
   </nav>
 {/snippet}
 
-<div class="min-h-dvh bg-app text-fg md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
-  <aside class="sticky top-0 hidden h-dvh flex-col border-r border-edge md:flex">
-    <div class="flex h-14 shrink-0 items-center px-[1.375rem]">{@render home()}</div>
-    <div class="search px-3 pb-3">
-      <Button
-        icon={SearchIcon}
-        shortcut={searchKeys}
-        aria-label="Search components"
-        style="width: 100%; padding-inline: 0.625rem"
-        onclick={() => (searchOpen = true)}>Search</Button
-      >
+<div class="outer text-fg" class:outer--screen={screen}>
+  <header class="touch-hit" data-scrolled={scrollY > 4 || undefined}>
+    <div class="brand">
+      <span class="-ml-2 flex {screen ? 'xl:hidden' : 'md:hidden'}">
+        <IconButton
+          icon={Menu}
+          label="Open navigation"
+          aria-expanded={navOpen}
+          onclick={() => (navOpen = true)}
+        />
+      </span>
+      {@render home()}
     </div>
-    <div class="rail min-h-0 flex-1 overflow-y-auto px-3 pt-1 pb-10" data-nav-scroll>
-      {@render nav()}
-    </div>
-  </aside>
-
-  <div class="min-w-0">
-    <header
-      class="touch-hit sticky top-0 z-30 px-4 md:px-8"
-      data-scrolled={scrollY > 4 || undefined}
-    >
-      <div class="mx-auto flex h-14 max-w-[66rem] items-center gap-2 pointer-coarse:gap-3">
+    <div class="tools">
+      <span class="search hidden w-56 md:block">
+        <Button
+          shortcut={searchKeys}
+          aria-label="Search components"
+          style="width: 100%"
+          onclick={() => (searchOpen = true)}>Search</Button
+        >
+      </span>
+      <div class="ml-auto flex items-center gap-2 pointer-coarse:gap-3">
         <span class="contents md:hidden">
-          <span class="-ml-2 flex"
-            ><IconButton
-              icon={Menu}
-              label="Open navigation"
-              aria-expanded={navOpen}
-              onclick={() => (navOpen = true)}
-            /></span
-          >
-          {@render home()}
-        </span>
-        {#if place.group && place.current}
-          <p class="hidden items-center gap-2 text-callout text-muted md:flex">
-            {place.group.title}
-            <span class="text-faint" aria-hidden="true">/</span>
-            <span class="text-fg">{place.current.title}</span>
-          </p>
-        {/if}
-        <div class="-mr-2 ml-auto flex items-center gap-2 pointer-coarse:gap-3">
-          <span class="contents md:hidden">
-            <IconButton
-              icon={SearchIcon}
-              label="Search components"
-              onclick={() => (searchOpen = true)}
-            />
-          </span>
-          <AccentPicker />
-          <span class="hidden md:contents">
-            <IconButton
-              icon={Sparkles}
-              label="Refined look"
-              tooltip={theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
-              aria-pressed={theme.refined}
-              data-testid="refined-toggle"
-              onclick={() => theme.toggleRefined()}
-            />
-          </span>
           <IconButton
-            icon={theme.dark ? Sun : Moon}
-            label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
-            data-testid="scheme-toggle"
-            onclick={() => theme.toggleScheme()}
+            icon={SearchIcon}
+            label="Search components"
+            onclick={() => (searchOpen = true)}
           />
-        </div>
+        </span>
+        <AccentPicker />
+        <IconButton
+          icon={theme.dark ? Sun : Moon}
+          label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
+          data-testid="scheme-toggle"
+          onclick={() => theme.toggleScheme()}
+        />
       </div>
-    </header>
+    </div>
+  </header>
 
-    <main class="px-4 pt-6 pb-20 md:px-8 md:pt-10 md:pb-28">
-      <div class="mx-auto max-w-[66rem]">{@render children()}</div>
-    </main>
+  <div
+    class={screen
+      ? 'xl:grid xl:grid-cols-[15rem_minmax(0,1fr)]'
+      : 'md:grid md:grid-cols-[15rem_minmax(0,1fr)]'}
+  >
+    <aside class="hidden {screen ? 'xl:block' : 'md:block'}">
+      <div class="rail h-full overflow-y-auto px-3 pt-6 pb-12" data-nav-scroll>
+        {@render nav()}
+      </div>
+    </aside>
+    {#if screen}
+      <div class="min-w-0">{@render children()}</div>
+    {:else}
+      <main class="min-w-0 pb-24">{@render children()}</main>
+    {/if}
   </div>
 </div>
 
-<Sheet bind:open={navOpen} title="Orchard UI" side="left" size="sm">
+<Sheet bind:open={navOpen} title="Orchard Design System" side="left" size="sm">
   <div class="touch grid gap-5">
     {@render nav()}
-    <Button icon={Sparkles} size="lg" onclick={() => theme.toggleRefined()}>
-      {theme.refined ? "Switch to Orchard's look" : 'Switch to the refined look'}
-    </Button>
   </div>
 </Sheet>
 
 <Search bind:open={searchOpen} />
 
 <style>
+  .outer {
+    max-width: 80rem;
+    margin-inline: auto;
+  }
+  .outer--screen {
+    max-width: none;
+  }
   header {
-    border-bottom: 1px solid transparent;
-    background: color-mix(in oklab, var(--bg-app) 82%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
-    transition: border-color var(--dur-base) var(--ease-out);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    height: 3.5rem;
+    border-bottom: 1px solid var(--border-default);
+    background: var(--page);
   }
-  header[data-scrolled] {
-    border-color: var(--border-default);
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
   }
-  header :global([data-testid='refined-toggle'][aria-pressed='true']) {
-    background: var(--bg-active);
+  .tools {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    padding-right: 1rem;
+  }
+  aside {
+    position: sticky;
+    top: 3.5rem;
+    height: calc(100dvh - 3.5rem);
+    border-right: 1px solid var(--border-default);
+  }
+  @media (width >= 48rem) {
+    .brand {
+      width: 15rem;
+      padding: 0 1.25rem;
+      border-right: 1px solid var(--border-default);
+    }
+    .tools {
+      padding: 0 1rem;
+    }
+  }
+  @media (width >= 80rem) {
+    .outer:not(.outer--screen) {
+      border-inline: 1px solid var(--border-default);
+    }
   }
   .home {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    border-radius: var(--radius-control);
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
     color: var(--text-default);
     font-size: var(--text-headline);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
     letter-spacing: -0.015em;
     text-decoration: none;
     white-space: nowrap;
@@ -208,23 +238,42 @@
     flex: 1;
     text-align: left;
     color: var(--text-muted);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
-  aside {
-    --nav-row-h: 2rem;
+  .row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: var(--nav-row-h, 2rem);
+    padding: 0 0.625rem;
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    color: var(--text-muted);
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
+    text-decoration: none;
+  }
+  .row:hover,
+  .row[aria-current] {
+    background: var(--bg-active);
+    color: var(--text-default);
+  }
+  .row:focus-visible {
+    outline-offset: -2px;
   }
   .touch {
     --nav-row-h: 3rem;
   }
-  .sections :global(a) {
-    padding-inline: 0.625rem;
+  .touch .row {
+    width: 100%;
+    font-size: var(--text-body);
   }
   .group-title {
-    margin: 0 0 0.25rem;
+    margin: 0 0 0.5rem;
     padding: 0 0.625rem;
-    color: var(--text-muted);
+    color: var(--text-default);
     font-size: var(--text-callout);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     line-height: var(--lh-callout);
   }
   .rail {

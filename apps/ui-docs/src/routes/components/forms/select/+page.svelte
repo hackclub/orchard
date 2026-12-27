@@ -51,12 +51,6 @@
       default: "'md'",
       description: 'Height of the button and its options.'
     },
-    {
-      name: 'shape',
-      type: "'rounded' | 'capsule'",
-      default: "'rounded'",
-      description: 'Corners of the button and its list.'
-    },
     { name: 'label', type: 'string', description: 'Accessible name when there is no Field.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks changes.' },
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
@@ -71,7 +65,6 @@
 
 <ComponentDoc
   title="Select"
-  description="Picks one option from a list. SelectTrigger is its button on its own."
   {props}
   guide={['Use it for a list everyone knows.', 'Hide two options behind a list.']}
   {keys}
@@ -103,9 +96,6 @@
     </State>
     <State label="Large">
       <Select size="lg" label="Region" value="hel" options={regions} />
-    </State>
-    <State label="Capsule">
-      <Select shape="capsule" label="Region" value="hel" options={regions} />
     </State>
     <State label="In a form">
       <form class="flex w-full items-center gap-2">
@@ -154,9 +144,6 @@
     </State>
     <State label="Small"><Picker name="Region" options={regions} value="hel" size="sm" /></State>
     <State label="Large"><Picker name="Region" options={regions} value="hel" size="lg" /></State>
-    <State label="Capsule"
-      ><Picker name="Region" options={regions} value="hel" shape="capsule" /></State
-    >
     <State label="In a field">
       <Field label="Branch" class="w-full">
         <Picker

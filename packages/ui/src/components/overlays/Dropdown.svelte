@@ -1,6 +1,5 @@
 <script lang="ts">
   import './overlays.css';
-  import { ui } from '../../config.svelte';
   import type { DropdownOption, DropdownProps } from '../../contracts';
   import { useFieldLabel } from '../forms/internal/field.svelte';
   import SelectTrigger from '../forms/SelectTrigger.svelte';
@@ -34,7 +33,7 @@
   const base = $derived(id ?? uid);
   const listClass = $derived(
     list === 'control'
-      ? `ui-popover--menu ui-popover--control ui-popover--${size}${shape === 'capsule' ? ' ui-popover--capsule' : ''}`
+      ? `ui-popover--menu ui-popover--control ui-popover--${size}`
       : 'ui-popover--menu'
   );
 
@@ -87,11 +86,11 @@
   }
 
   function onListKeydown(e: KeyboardEvent) {
-    if (ui.refined && e.key === 'Tab') {
+    if (e.key === 'Tab') {
       e.preventDefault();
       return;
     }
-    if (ui.refined && (e.metaKey || e.ctrlKey || e.altKey)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     let next = -1;
     if (e.key === 'ArrowDown') next = firstEnabled(active + 1, 1);
     else if (e.key === 'ArrowUp')
@@ -145,7 +144,7 @@
   role="listbox"
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledby ?? (ariaLabel ? undefined : fieldLabel())}
-  aria-describedby={ui.refined && options.length === 0 ? `${base}-note` : undefined}
+  aria-describedby={options.length === 0 ? `${base}-note` : undefined}
   aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
   onkeydown={onListKeydown}
 >
@@ -188,7 +187,7 @@
   {/snippet}
   {#snippet children()}
     <div class="ui-dropdown-list" role="presentation">
-      {#if ui.refined && options.length === 0}
+      {#if options.length === 0}
         <p class="ui-dropdown-note" id="{base}-note" role="presentation">
           {#if loading}<Spinner size={14} /> Loading{:else}No options{/if}
         </p>
@@ -218,9 +217,7 @@
           <span class="ui-dropdown-option-main">
             <span class="ui-dropdown-text">{@render text(option)}</span>
             {#if option.description}
-              <span class="ui-dropdown-option-desc" class:ui-dropdown-option-desc--wrap={ui.refined}
-                >{option.description}</span
-              >
+              <span class="ui-dropdown-option-desc">{option.description}</span>
             {/if}
           </span>
         </button>

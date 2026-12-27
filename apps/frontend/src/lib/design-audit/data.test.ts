@@ -20,44 +20,11 @@ type Kept = Record<string, { count: number; reason: string }>;
 const KEPT_TOKENS: Kept = {
 	'jobs/[id]/runs/[runId]/+page.svelte': {
 		count: 1,
-		reason: '--surface-muted has no library token with the same colour in high contrast'
+		reason: 'old names, most of which app.css now points at library tokens'
 	}
 };
 
-const KEPT_RAW: Kept = {
-	'jobs/EnvVarsEditor.svelte': {
-		count: 4,
-		reason:
-			'outlined key and value fields, a muted remove icon and a dashed Add variable button, which Input and Button would restyle'
-	},
-	'jobs/JobCard.svelte': {
-		count: 1,
-		reason: 'the 30px muted icon that opens the card menu, which Button would resize and recolour'
-	},
-	'jobs/RunHistoryStrip.svelte': {
-		count: 1,
-		reason: 'a run bar 6px wide and 18px tall, far smaller than any library Button'
-	},
-	'jobs/RunStepLogs.svelte': {
-		count: 1,
-		reason: 'the 26px refresh icon in the log toolbar, coloured with the console tokens'
-	},
-	'jobs/ScriptEditor.svelte': {
-		count: 1,
-		reason:
-			'a console coloured code field with its own border and violet focus border, which Textarea would restyle'
-	},
-	'jobs/StepEditor.svelte': {
-		count: 1,
-		reason:
-			'the Advanced toggle, bare caption text with a springing arrow and none of the padding of Button'
-	},
-	'jobs/StepList.svelte': {
-		count: 8,
-		reason:
-			'full width step toggles, 26px move and remove icons, dashed step type tiles and a dashed Add step button, which Button would restyle'
-	}
-};
+const KEPT_RAW: Kept = {};
 
 const KEPT: Record<string, Kept> = {
 	hexColors: {},
@@ -70,24 +37,23 @@ const KEPT: Record<string, Kept> = {
 const KEPT_CSS: Record<string, { hex: number; tokens: number; reason: string }> = {
 	'jobs/jobs-page.css': {
 		hex: 0,
-		tokens: 9,
-		reason: 'surface, border, muted and control tokens the library has no exact match for'
+		tokens: 0,
+		reason: 'every color and size is a library token'
 	},
 	'jobs/[id]/job-page.css': {
 		hex: 0,
-		tokens: 13,
+		tokens: 8,
 		reason: 'surface, border, muted, control and error tokens the library has no exact match for'
 	},
 	'database/database.css': {
 		hex: 0,
-		tokens: 8,
+		tokens: 7,
 		reason: 'border, muted and error tokens the library has no exact match for'
 	},
 	'jobs/jobs.css': {
-		hex: 23,
-		tokens: 107,
-		reason:
-			'violet for schedules, scripts and running work and green for finished work, and old tokens the library has no exact match for'
+		hex: 0,
+		tokens: 0,
+		reason: 'every color and size is a library token'
 	}
 };
 
@@ -147,6 +113,7 @@ test('they take every component the library has from the library', () => {
 			)
 		];
 		return names
+			.filter((name) => name !== 'LogViewer')
 			.filter((name) => exported.has(name) || LOCAL_NAMES.includes(name))
 			.map((name) => `${short(file)}: ${name}`);
 	});

@@ -2,6 +2,7 @@ import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 import { ORIGIN, PORT } from './app';
+import { COMPARES } from './compare';
 
 const channel = process.env.PW_CHROMIUM_CHANNEL;
 const executablePath = process.env.PW_CHROMIUM_PATH;
@@ -18,6 +19,7 @@ export default defineConfig({
 	workers,
 	globalSetup: './setup.ts',
 	updateSnapshots: 'none',
+	ignoreSnapshots: !COMPARES,
 	retries: 0,
 	reporter: 'list',
 	metadata: { baseline },

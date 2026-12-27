@@ -21,10 +21,14 @@
 		EmptyState,
 		Skeleton,
 		Switch,
-		Tabs
+		Tabs,
+		SecretString,
+		SettingsRail,
+		SettingsList,
+		Breadcrumbs,
+		ActionRow
 	} from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import {
 		Activity,
 		Archive,
@@ -35,8 +39,6 @@
 		Settings as SettingsIcon,
 		ShieldCheck
 	} from 'lucide-svelte';
-	import { ActionRow, SecretString, SettingsRail } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import DatabaseProvisioning from '$lib/components/DatabaseProvisioning.svelte';
 	import ResourceLimits from '$lib/components/ResourceLimits.svelte';
 	import DatabaseConnect from '$lib/components/database/DatabaseConnect.svelte';
@@ -2024,11 +2026,13 @@
 			currentProjectId={database.projectId ?? database.project.id}
 			currentEnvironmentId={database.environmentId ?? null}
 			onmoved={(op) => {
-				toasts.success(
-					op?.status === 'succeeded'
-						? `Moved ${database.name} to another project`
-						: `Started moving ${database.name} to another project`
-				);
+				toasts.add({
+					color: 'success',
+					title:
+						op?.status === 'succeeded'
+							? `Moved ${database.name} to another project`
+							: `Started moving ${database.name} to another project`
+				});
 				void fetchDatabase(true);
 			}}
 		/>

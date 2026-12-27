@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../config.svelte';
   import type { SheetProps } from '../../contracts';
   import './overlays.css';
   import Glyph from './Glyph.svelte';
@@ -35,7 +34,7 @@
     const field = el.querySelector<HTMLElement>(
       '[data-sheet-body] :is(input, textarea, select, [contenteditable]):not(:disabled)'
     );
-    (field ?? (ui.refined ? el : null))?.focus({ preventScroll: true });
+    (field ?? el)?.focus({ preventScroll: true });
   }
 
   function away(el: HTMLElement): Pose {
@@ -68,7 +67,7 @@
       if (e.target === dialogEl) dismiss();
     }}
     onkeydown={(e) => {
-      if (ui.refined) modalKeys(e, dialogEl, dismiss);
+      modalKeys(e, dialogEl, dismiss);
     }}
     oncancel={(e) => {
       if (e.target !== dialogEl) return;
@@ -86,8 +85,7 @@
       land: focusField,
       from: away,
       enter: 'snap',
-      leave: 'settle',
-      hold: () => ui.refined
+      leave: 'settle'
     })}
   >
     <div class="panel">
@@ -102,7 +100,7 @@
             type="button"
             class="close"
             aria-label="Close"
-            title={ui.refined ? 'Close' : undefined}
+            title="Close"
             onclick={requestClose}
           >
             <Glyph name="close" />
@@ -110,11 +108,7 @@
         </div>
         {#if description}<p class="desc" id="{uid}-desc">{description}</p>{/if}
       </header>
-      <div
-        class="body ui-scroll-body"
-        data-sheet-body
-        {@attach ui.refined ? scrollStop : undefined}
-      >
+      <div class="body ui-scroll-body" data-sheet-body {@attach scrollStop}>
         {@render children()}
       </div>
       {#if footer}
@@ -228,7 +222,8 @@
     height: 2rem;
     margin-left: auto;
     border: none;
-    border-radius: calc(var(--radius-panel) - 0.5rem);
+    border-radius: calc((var(--radius-panel) - 0.5rem) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
@@ -263,8 +258,5 @@
     gap: 0.5rem;
     padding: 0.75rem 1.25rem;
     box-shadow: inset 0 1px 0 var(--border-default);
-  }
-  :global(:where(html.ui-refined)) .close {
-    border-radius: calc((var(--radius-panel) - 0.5rem) * var(--corner-scale));
   }
 </style>

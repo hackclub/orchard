@@ -7,9 +7,9 @@
 		DialogIntro,
 		Field,
 		Input,
-		type IconComponent as Icon
+		type IconComponent as Icon,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { ToneTile } from '$lib/components/ui';
 
 	let {
 		open = $bindable(false),

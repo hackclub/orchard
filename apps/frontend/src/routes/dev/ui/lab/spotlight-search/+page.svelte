@@ -1,16 +1,13 @@
 <script lang="ts">
 	import { Plus } from 'lucide-svelte';
-	import { Button } from '@orchardlabs/ui';
+	import { Button, SpotlightSearch, type PaletteItem } from '@orchardlabs/ui';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
-	import SpotlightSearch, {
-		type SpotlightItem
-	} from '$lib/components/patterns/SpotlightSearch.svelte';
 	import DevBar from '../../DevBar.svelte';
 	import { PROJECTS, MORE_PROJECTS } from '../../fixtures';
 
 	const ALL = [...PROJECTS, ...MORE_PROJECTS];
 
-	const items: SpotlightItem[] = ALL.flatMap((p) => [
+	const items: PaletteItem[] = ALL.flatMap((p) => [
 		{
 			id: p.id,
 			label: p.name,
@@ -29,7 +26,7 @@
 		}))
 	]);
 
-	let picked = $state<SpotlightItem | null>(null);
+	let picked = $state<PaletteItem | null>(null);
 </script>
 
 <div class="lab">

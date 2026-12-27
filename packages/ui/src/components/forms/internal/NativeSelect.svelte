@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../../config.svelte';
   import type { SelectProps } from '../../../contracts';
   import { ids, useField } from './field.svelte';
   import Glyph from './Glyph.svelte';
@@ -8,7 +7,7 @@
   let {
     value = $bindable(''),
     size = 'md',
-    shape = 'rounded',
+    shape: _shape = 'rounded',
     label = undefined,
     tooltip = undefined,
     class: className = '',
@@ -26,8 +25,7 @@
   <span class="wrap {className}">
     <select
       class="select select--{size}"
-      class:select--capsule={shape === 'capsule'}
-      class:select--error={ui.refined && (field.invalid || rest['aria-invalid'] === true)}
+      class:select--error={field.invalid || rest['aria-invalid'] === true}
       aria-label={label}
       aria-invalid={field.invalid || undefined}
       aria-required={field.required}
@@ -71,18 +69,17 @@
     appearance: none;
     cursor: pointer;
     transition: background-color var(--dur-fast) ease;
+    text-overflow: ellipsis;
   }
   .select--sm {
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     height: calc(var(--space-1) * 7);
     font-size: var(--text-callout);
   }
   .select--lg {
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     height: calc(var(--space-1) * 9);
     font-size: var(--text-headline);
-  }
-  .select--capsule {
-    border-radius: var(--radius-pill);
-    corner-shape: round;
   }
   .select:hover:not(:disabled) {
     background: var(--bg-hover);
@@ -105,17 +102,16 @@
     top: 50%;
     right: var(--space-2);
     display: flex;
-    color: var(--text-faint);
+    color: var(--text-muted);
     transform: translateY(-50%);
     pointer-events: none;
   }
-  :global(:where(html.ui-refined)) .select {
-    text-overflow: ellipsis;
-  }
-  :global(:where(html.ui-refined)) .chev {
-    color: var(--text-muted);
-  }
-  :global(:where(html.ui-refined)) .select:disabled + .chev {
+  .select:disabled + .chev {
     opacity: 0.5;
+  }
+  @media (pointer: coarse) {
+    .select {
+      font-size: 1rem;
+    }
   }
 </style>

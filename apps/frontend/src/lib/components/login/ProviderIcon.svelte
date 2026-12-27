@@ -7,8 +7,8 @@
 </script>
 
 <script lang="ts">
+	import { IconTile } from '@orchardlabs/ui';
 	import { Building2, KeyRound, ShieldCheck } from 'lucide-svelte';
-	import IconTile from '$lib/components/ui/IconTile.svelte';
 
 	let {
 		preset = 'generic',

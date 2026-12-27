@@ -84,7 +84,6 @@
 
 <ComponentDoc
   title="Dialog"
-  description="Holds one task over the page until it is finished or closed."
   {props}
   guide={['Name the action on the button.', 'Make people reread the title to answer.']}
   {keys}

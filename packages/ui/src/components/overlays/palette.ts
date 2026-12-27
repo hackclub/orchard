@@ -6,6 +6,8 @@ import type {
   PaletteItem,
   StatusMeta
 } from '../../contracts';
+import { calculate } from './calc';
+import { convert } from './units';
 
 export type Range = [from: number, to: number];
 
@@ -14,17 +16,35 @@ export interface Segment {
   hit: boolean;
 }
 
+export interface PaletteAnswer {
+  type: 'sum' | 'unit';
+  ask: string;
+  note?: string;
+  answer: string;
+  copy: string;
+}
+
+export type PaletteScope = 'all' | 'commands' | 'projects';
+
+export interface PaletteLimits {
+  apps?: number;
+  projects?: number;
+  actions?: number;
+}
+
 export interface PaletteRow {
   key: string;
   source:
     | { type: 'item'; item: PaletteItem }
     | { type: 'action'; action: PaletteAction }
-    | { type: 'command'; command: CommandItem };
+    | { type: 'command'; command: CommandItem }
+    | { type: 'answer'; answer: PaletteAnswer };
   label: Segment[];
   detail: Segment[] | null;
   icon?: IconComponent;
   image?: string;
   kind?: PaletteItem['kind'];
+  owner?: { name: string; image?: string | null };
   status?: StatusMeta;
   shortcut?: string;
   score: number;
@@ -41,6 +61,7 @@ export interface PaletteResults {
   rows: PaletteRow[];
   total: number;
   term: string;
+  scope: PaletteScope;
 }
 
 export interface PaletteSearch {
@@ -48,8 +69,14 @@ export interface PaletteSearch {
   items?: readonly PaletteItem[];
   actions?: readonly PaletteAction[];
   groups?: readonly CommandGroup[];
-  limit?: number;
+  limit?: number | PaletteLimits;
+  recent?: readonly string[];
+  joinApps?: boolean;
+  answers?: boolean;
 }
+
+export const RECENT_SHOWN = 3;
+export const RECENT_KEPT = 8;
 
 const KIND_TITLES: Record<PaletteItem['kind'], string> = {
   project: 'Projects',
@@ -141,6 +168,10 @@ const fromItem = (item: PaletteItem): Candidate => ({
   searchNote: true,
   image: item.icon ?? undefined,
   kind: item.kind,
+  owner:
+    item.projectIcon !== undefined && item.project
+      ? { name: item.project, image: item.projectIcon }
+      : undefined,
   status: item.status
 });
 
@@ -163,39 +194,125 @@ const fromCommand = (command: CommandItem, group: number): Candidate => ({
   shortcut: command.shortcut?.join(' ')
 });
 
+interface Pool {
+  key: string;
+  title: string;
+  from: Candidate[];
+  limit: number;
+}
+
+export function scopeOf(query: string): PaletteScope {
+  const typed = query.trimStart();
+  return typed.startsWith('>') ? 'commands' : typed.startsWith('#') ? 'projects' : 'all';
+}
+
+export function answerFor(text: string): PaletteSection | null {
+  const row = (title: string, answer: PaletteAnswer): PaletteSection => ({
+    key: 'answer',
+    title,
+    rows: [
+      {
+        key: 'answer',
+        source: { type: 'answer', answer },
+        label: plain(answer.ask),
+        detail: answer.note ? plain(answer.note) : null,
+        score: -1
+      }
+    ]
+  });
+  const sum = calculate(text);
+  if (sum)
+    return row('Calculator', {
+      type: 'sum',
+      ask: sum.expression,
+      answer: sum.formatted,
+      copy: sum.copy
+    });
+  const unit = convert(text);
+  if (!unit) return null;
+  return row(unit.dimension, {
+    type: 'unit',
+    ask: unit.from.text,
+    note: `${unit.from.name} to ${unit.to.name.toLowerCase()}`,
+    answer: unit.to.text,
+    copy: unit.copy
+  });
+}
+
+export function recentItems(items: readonly PaletteItem[], recent: readonly string[]) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const picked = recent.map((id) => byId.get(id)).filter((item): item is PaletteItem => !!item);
+  for (const item of items) {
+    if (picked.length >= RECENT_SHOWN) break;
+    if (item.kind !== 'project' && !picked.includes(item)) picked.push(item);
+  }
+  return picked.slice(0, RECENT_SHOWN);
+}
+
 export function searchPalette({
   query,
   items = [],
   actions = [],
   groups = [],
-  limit = 8
+  limit = 8,
+  recent,
+  joinApps = false,
+  answers = false
 }: PaletteSearch): PaletteResults {
   const typed = query.trim();
-  const scope = typed.startsWith('>') ? 'commands' : typed.startsWith('#') ? 'projects' : 'all';
+  const scope = scopeOf(typed);
   const term = fold((scope === 'all' ? typed : typed.slice(1)).trim());
+  const most = (pool: keyof PaletteLimits) => {
+    if (typeof limit === 'number') return limit;
+    return term && scope === 'all' ? (limit[pool] ?? Infinity) : Infinity;
+  };
+  const resting = !!recent && !term && scope === 'all';
 
-  const pools: { key: string; title: string; from: Candidate[] }[] = [];
+  const pools: Pool[] = [];
   if (scope !== 'projects') {
     groups.forEach((group, i) => {
       pools.push({
         key: `group-${i}`,
         title: group.label,
-        from: group.items.map((item) => fromCommand(item, i))
+        from: group.items.map((item) => fromCommand(item, i)),
+        limit: typeof limit === 'number' ? limit : Infinity
       });
     });
   }
-  if (scope !== 'commands') {
+  if (resting) {
+    pools.push({
+      key: 'recent',
+      title: 'Recent',
+      from: recentItems(items, recent).map(fromItem),
+      limit: RECENT_SHOWN
+    });
+  } else if (scope !== 'commands') {
+    const of = (kinds: PaletteItem['kind'][]) =>
+      items.filter((item) => kinds.includes(item.kind)).map(fromItem);
+    if (joinApps && scope === 'all')
+      pools.push({
+        key: 'apps',
+        title: 'Apps',
+        from: of(['deployment', 'database', 'job']),
+        limit: most('apps')
+      });
     for (const kind of KIND_ORDER) {
-      if (scope === 'projects' && kind !== 'project') continue;
+      if (kind !== 'project' && (joinApps || scope === 'projects')) continue;
       pools.push({
         key: kind,
         title: KIND_TITLES[kind],
-        from: items.filter((item) => item.kind === kind).map(fromItem)
+        from: of([kind]),
+        limit: most(kind === 'project' ? 'projects' : 'apps')
       });
     }
   }
   if (scope !== 'projects')
-    pools.push({ key: 'actions', title: 'Actions', from: actions.map(fromAction) });
+    pools.push({
+      key: 'actions',
+      title: 'Actions',
+      from: actions.map(fromAction),
+      limit: most('actions')
+    });
 
   let total = 0;
   const sections: PaletteSection[] = [];
@@ -206,10 +323,15 @@ export function searchPalette({
     if (term) matched.sort((a, b) => a.score - b.score);
     total += matched.length;
     if (matched.length === 0) continue;
-    sections.push({ key: pool.key, title: pool.title, rows: matched.slice(0, limit) });
+    sections.push({ key: pool.key, title: pool.title, rows: matched.slice(0, pool.limit) });
   }
   if (term) sections.sort((a, b) => a.rows[0].score - b.rows[0].score);
-  return { sections, rows: sections.flatMap((section) => section.rows), total, term };
+  const answer = answers && term && scope === 'all' ? answerFor(typed) : null;
+  if (answer) {
+    sections.unshift(answer);
+    total += 1;
+  }
+  return { sections, rows: sections.flatMap((section) => section.rows), total, term, scope };
 }
 
 export function selectedIndex(rows: readonly PaletteRow[], key: string | null) {

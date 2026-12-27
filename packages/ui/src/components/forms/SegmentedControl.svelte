@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { SegmentedControlProps, SegmentedOption } from '../../contracts';
-  import { ui } from '../../config.svelte';
-  import { fullText, titleWhenClipped } from './internal/clipped';
+  import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import { stretchIndicator } from '../../indicator.svelte';
   import Tip from './internal/Tip.svelte';
@@ -13,7 +12,7 @@
     onchange = undefined,
     grow = false,
     size = 'md',
-    shape = 'rounded',
+    shape: _shape = 'rounded',
     iconOnly = false,
     truncate = false,
     focusRing = 'jump',
@@ -50,7 +49,7 @@
   }
 
   function keydown(e: KeyboardEvent, current: string) {
-    if (!ui.refined || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const at = reachable.findIndex((opt) => opt.value === current);
     const last = reachable.length - 1;
     const to = {
@@ -72,7 +71,7 @@
     bind:this={buttons[opt.value]}
     type="button"
     role="radio"
-    tabindex={!ui.refined || opt.value === stop ? 0 : -1}
+    tabindex={opt.value === stop ? 0 : -1}
     aria-checked={value === opt.value}
     aria-label={iconOnly ? opt.label : opt.hint}
     aria-describedby={opt.tip ? tipId : undefined}
@@ -87,11 +86,9 @@
   >
     {#if opt.icon}
       {@const Glyph = opt.icon}
-      <Glyph size={size === 'sm' ? 14 : 16} strokeWidth={1.75} aria-hidden="true" />
+      <Glyph size={size === 'sm' ? 14 : 16} strokeWidth={2} aria-hidden="true" />
     {/if}
-    {#if !iconOnly}<span
-        class="text"
-        {@attach opt.tip ? undefined : truncate ? titleWhenClipped : fullText}>{opt.label}</span
+    {#if !iconOnly}<span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span
       >{/if}
   </button>
 {/snippet}
@@ -99,7 +96,6 @@
 {#snippet group(tipId?: string)}
   <div
     class="seg seg--{size} {className}"
-    class:seg--capsule={shape === 'capsule'}
     class:seg--grow={grow}
     class:seg--icons={iconOnly}
     class:seg--truncate={truncate}
@@ -140,13 +136,15 @@
 
 <style>
   .seg {
+    --seg-r: var(--radius-control);
     position: relative;
+    max-width: 100%;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
     width: fit-content;
     padding: calc(var(--space-1) / 2);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    border-radius: calc(var(--seg-r) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-active);
   }
@@ -168,9 +166,9 @@
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: calc((var(--radius-control) - var(--space-1) / 2) * var(--corner-scale));
+    border-radius: calc((var(--seg-r) - var(--space-1) / 2) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-raised);
+    background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
     box-shadow:
       0 0 0 0.5px rgb(0 0 0 / 0.06),
       0 1px 2px rgb(0 0 0 / 0.1),
@@ -190,7 +188,7 @@
     min-width: var(--space-8);
     padding: 0 var(--opt-pad);
     border: none;
-    border-radius: calc((var(--radius-control) - var(--space-1) / 2) * var(--corner-scale));
+    border-radius: calc((var(--seg-r) - var(--space-1) / 2) * var(--corner-scale));
     corner-shape: var(--corner);
     background: none;
     color: var(--text-muted);
@@ -208,8 +206,7 @@
   .opt:active:not(:disabled):not([aria-disabled='true']) {
     transform: scale(0.96);
   }
-  :global(html.motion-reduce:where(.ui-refined))
-    .opt:active:not(:disabled):not([aria-disabled='true']) {
+  :global(html.motion-reduce) .opt:active:not(:disabled):not([aria-disabled='true']) {
     transform: none;
   }
   .opt:disabled,
@@ -220,12 +217,16 @@
   .opt[aria-disabled='true'] {
     opacity: 0.4;
   }
+  .seg--sm {
+    --seg-r: var(--radius-control-sm);
+  }
   .seg--sm .opt {
     --opt-pad: var(--space-2);
     height: var(--space-6);
     font-size: var(--text-caption);
   }
   .seg--icons .opt {
+    flex-shrink: 0;
     width: var(--space-8);
     min-width: 0;
     padding: 0;
@@ -233,20 +234,13 @@
   .seg--icons.seg--sm .opt {
     width: calc(var(--space-1) * 7);
   }
-  .seg--capsule,
-  .seg--capsule .thumb,
-  .seg--capsule .focus-ring-slide,
-  .seg--capsule .opt {
-    border-radius: var(--radius-pill);
-    corner-shape: round;
-  }
   .opt:hover:not([aria-disabled='true']),
   .opt--active {
     color: var(--text-default);
   }
   .opt:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline-offset: 0;
   }
   .focus-ring-slide {
     position: absolute;
@@ -279,27 +273,21 @@
   .seg--truncate .opt > :global(svg) {
     flex-shrink: 0;
   }
-  :global(:where(html.ui-refined)) .seg {
-    max-width: 100%;
-  }
-  :global(:where(html.ui-refined)) .opt {
+  .opt {
     padding: 0;
   }
-  :global(:where(html.ui-refined)) .seg:not(.seg--icons) .opt::before,
-  :global(:where(html.ui-refined)) .seg:not(.seg--icons) .opt::after {
+  .seg:not(.seg--icons) .opt::before,
+  .seg:not(.seg--icons) .opt::after {
     content: '';
     flex-shrink: 9999;
     width: calc(var(--opt-pad) - var(--opt-gap));
   }
-  :global(:where(html.ui-refined)) .opt > :global(svg) {
+  .opt > :global(svg) {
     flex-shrink: 0;
   }
-  :global(:where(html.ui-refined)) .text {
+  .text {
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;
-  }
-  :global(:where(html.ui-refined)) .opt:focus-visible {
-    outline-offset: 0;
   }
 </style>

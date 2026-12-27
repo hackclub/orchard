@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { Card, Button } from '@orchardlabs/ui';
-	import AsciiVine from '$lib/components/ui/AsciiVine.svelte';
-	import CodeInput from '$lib/components/ui/CodeInput.svelte';
+	import { Card, Button, CodeInput, AsciiVine } from '@orchardlabs/ui';
 	import Verdict from './Verdict.svelte';
 
 	let bloom = $state(false);

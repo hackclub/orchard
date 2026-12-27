@@ -4,6 +4,7 @@
 	import { formatCpu, formatMemory, RESOURCE_PRESETS } from '$lib/presets';
 	import { RefreshCw } from 'lucide-svelte';
 	import {
+		ItemLabel,
 		Alert,
 		Button,
 		Card,
@@ -15,9 +16,10 @@
 		StatusBadge,
 		statusMeta,
 		Table,
-		type TableColumn
+		type TableColumn,
+		Swap
 	} from '@orchardlabs/ui';
-	import { ItemLabel, Stack, Swap } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 
 	interface Recommendation {
 		cpuMilli: number;

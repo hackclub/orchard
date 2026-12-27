@@ -24,18 +24,23 @@
 	} from '$lib/stores';
 	import { queryClient } from '$lib/query';
 	import { jobQueryOptions, jobRunsQueryOptions } from '$lib/queries/jobs';
-	import { Alert, Button, Card, ConfirmDialog, EmptyState, Skeleton, Tabs } from '@orchardlabs/ui';
-	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import {
+		Alert,
+		Button,
+		Card,
+		ConfirmDialog,
+		EmptyState,
 		JobForm,
-		JobStatusBadge,
-		ScheduleBadge,
-		StepPipeline,
 		LiveDuration,
-		draftError,
-		draftToPayload,
-		stepToDraft
-	} from '$lib/components/jobs';
+		ScheduleBadge,
+		Skeleton,
+		StepDots,
+		StepPipeline,
+		Tabs,
+		draftError
+	} from '@orchardlabs/ui';
+	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
+	import { JobStatusBadge, draftToPayload, stepToDraft } from '$lib/components/jobs';
 	import { overviewQueryOptions } from '$lib/queries/overview';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import type { Job, JobRun, JobStepDraft } from '$lib/types/jobs';
@@ -298,14 +303,6 @@
 		}
 		return step.command ?? step.image ?? '';
 	}
-
-	function stepDotTone(status: string): string {
-		if (status === 'succeeded') return 'succeeded';
-		if (status === 'failed' || status === 'timed_out') return 'failed';
-		if (status === 'running') return 'running';
-		if (status === 'skipped' || status === 'canceled') return 'skipped';
-		return 'pending';
-	}
 </script>
 
 <svelte:head>
@@ -341,18 +338,16 @@
 			</div>
 			<div class="job-page-header-actions">
 				{#if job.scheduleCron}
-					<Button variant="secondary" onclick={togglePause}>
-						{#if job.enabled}<Pause size={14} />Pause{:else}<Play size={14} />Resume{/if}
+					<Button variant="secondary" icon={job.enabled ? Pause : Play} onclick={togglePause}>
+						{job.enabled ? 'Pause' : 'Resume'}
 					</Button>
 				{/if}
 				{#if activeRun}
-					<Button variant="danger" loading={canceling} onclick={cancelActiveRun}>
-						<Square size={13} />
+					<Button icon={Square} variant="danger" loading={canceling} onclick={cancelActiveRun}>
 						Cancel run
 					</Button>
 				{:else}
-					<Button variant="primary" loading={runningNow} onclick={runNow}>
-						<Play size={14} />
+					<Button icon={Play} variant="primary" loading={runningNow} onclick={runNow}>
 						Run now
 					</Button>
 				{/if}
@@ -365,8 +360,7 @@
 
 		{#if activeTab === 'overview'}
 			<div class="job-overview">
-				<Card class="job-panel">
-					<p class="job-form-section-title mb-3">Pipeline</p>
+				<Card title="Pipeline">
 					<StepPipeline
 						steps={(job.steps ?? []).map((s) => ({
 							stepOrder: s.stepOrder,
@@ -378,8 +372,7 @@
 				</Card>
 
 				<div class="job-overview-cards">
-					<Card class="job-panel">
-						<p class="job-form-section-title mb-2">Latest run</p>
+					<Card title="Latest run">
 						{#if job.lastRun}
 							<div class="job-overview-lastrun">
 								<JobStatusBadge status={job.lastRun.status} />
@@ -398,8 +391,7 @@
 						{/if}
 					</Card>
 					{#if job.scheduleCron && job.enabled && job.nextRunAt}
-						<Card class="job-panel">
-							<p class="job-form-section-title mb-2">Next run</p>
+						<Card title="Next run">
 							<p class="job-overview-next">
 								<CalendarClock size={14} />
 								{relTime(job.nextRunAt)}
@@ -409,7 +401,7 @@
 				</div>
 			</div>
 		{:else if activeTab === 'runs'}
-			<Card class="job-panel">
+			<Card>
 				{#if runs.length === 0}
 					<EmptyState title="No runs yet">
 						<Button variant="primary" loading={runningNow} onclick={runNow}>Run now</Button>
@@ -443,14 +435,7 @@
 									</td>
 									<td><LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} /></td>
 									<td>
-										<span class="job-step-dots">
-											{#each run.steps ?? [] as s (s.stepOrder)}
-												<span
-													class="job-step-dot job-step-dot--{stepDotTone(s.status)}"
-													title="{s.name} · {s.status}"
-												></span>
-											{/each}
-										</span>
+										<StepDots steps={run.steps ?? []} />
 									</td>
 									<td>
 										{#if ['pending', 'running'].includes(run.status)}
@@ -496,29 +481,27 @@
 					<Button variant="primary" loading={saving} onclick={saveSettings}>Save changes</Button>
 				</div>
 
-				<div class="job-danger-zone">
-					<div class="job-danger-zone-text">
-						<h3 class="job-danger-zone-name">Move this job</h3>
-						<p class="job-form-section-sub">
-							Move this job to another project in this organization.
-						</p>
-					</div>
-					<Button variant="secondary" onclick={() => (showMoveModal = true)}>
-						<FolderInput size={14} />
-						Move job
-					</Button>
-				</div>
+				<Card
+					title="Move this job"
+					description="Move this job to another project in this organization."
+				>
+					{#snippet actions()}
+						<Button icon={FolderInput} variant="secondary" onclick={() => (showMoveModal = true)}>
+							Move job
+						</Button>
+					{/snippet}
+				</Card>
 
-				<div class="job-danger-zone">
-					<div class="job-danger-zone-text">
-						<h3 class="job-danger-zone-name">Delete this job</h3>
-						<p class="job-form-section-sub">Removes the schedule and every run in its history.</p>
-					</div>
-					<Button variant="danger" onclick={() => (deleteModalOpen = true)}>
-						<Trash2 size={14} />
-						Delete job
-					</Button>
-				</div>
+				<Card
+					title="Delete this job"
+					description="Removes the schedule and every run in its history."
+				>
+					{#snippet actions()}
+						<Button icon={Trash2} variant="danger" onclick={() => (deleteModalOpen = true)}>
+							Delete job
+						</Button>
+					{/snippet}
+				</Card>
 			</div>
 		{/if}
 	{/if}
@@ -541,9 +524,10 @@
 		organizationId={$selectedOrganization?.id ?? job.organizationId}
 		currentProjectId={job.projectId}
 		onmoved={(moved) => {
-			toasts.success(
-				`Moved ${moved?.name ?? job.name} to ${moved?.projectSlug ?? 'destination project'}`
-			);
+			toasts.add({
+				color: 'success',
+				title: `Moved ${moved?.name ?? job.name} to ${moved?.projectSlug ?? 'destination project'}`
+			});
 			void queryClient.invalidateQueries({ queryKey: ['job', job.id] });
 		}}
 	/>

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../config.svelte';
   import type { InputProps } from '../../contracts';
   import { ids, useField } from './internal/field.svelte';
   import Tip from './internal/Tip.svelte';
@@ -10,7 +9,7 @@
     error = false,
     icon = undefined,
     size = 'md',
-    shape = 'rounded',
+    shape: _shape = 'rounded',
     suffix = undefined,
     mono = false,
     width = 'full',
@@ -31,12 +30,11 @@
 {#snippet input(tipId: string | undefined, extra: string)}
   <input
     class="control control--{size} {extra}"
-    class:control--capsule={shape === 'capsule'}
     class:control--short={width === 'short' && !icon && !suffix}
     class:control--lead={!!icon}
     class:control--suffix={!!suffix}
     class:control--mono={mono}
-    class:control--error={error || (ui.refined && field.invalid)}
+    class:control--error={error || field.invalid}
     aria-label={label}
     aria-invalid={invalid || undefined}
     aria-required={field.required}
@@ -108,13 +106,13 @@
   }
   .control--sm {
     height: calc(var(--space-1) * 7);
-    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     font-size: var(--text-callout);
   }
   .control--lg {
-    height: calc(var(--space-1) * 9);
+    height: var(--space-10);
     padding: 0 var(--space-3);
-    border-radius: calc(0.625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     font-size: var(--text-headline);
   }
   .wrap--short,
@@ -168,5 +166,10 @@
   .control:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    .control {
+      font-size: 1rem;
+    }
   }
 </style>

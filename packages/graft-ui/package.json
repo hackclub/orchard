@@ -23,8 +23,18 @@
       "default": "./src/index.ts"
     },
     "./tokens.css": "./src/tokens.css",
+    "./components/ui/AsciiVine.svelte": "./src/components/ui/AsciiVine.svelte.ts",
+    "./components/ui/Breadcrumbs.svelte": "./src/components/ui/Breadcrumbs.svelte.ts",
+    "./components/ui/Divider.svelte": "./src/components/ui/Divider.svelte.ts",
+    "./components/ui/GitHostMark.svelte": "./src/components/ui/GitHostMark.svelte.ts",
+    "./components/ui/IconTile.svelte": "./src/components/ui/IconTile.svelte.ts",
     "./components/ui/MenuHeader.svelte": "./src/components/ui/MenuHeader.svelte.ts",
     "./components/ui/MenuSeparator.svelte": "./src/components/ui/MenuSeparator.svelte.ts",
+    "./components/ui/Page.svelte": "./src/components/ui/Page.svelte.ts",
+    "./components/ui/RelativeTime.svelte": "./src/components/ui/RelativeTime.svelte.ts",
+    "./components/ui/RemoteImg.svelte": "./src/components/ui/RemoteImg.svelte.ts",
+    "./components/ui/Swap.svelte": "./src/components/ui/Swap.svelte.ts",
+    "./components/ui/ToneTile.svelte": "./src/components/ui/ToneTile.svelte.ts",
     "./components/*": "./src/components/*",
     "./utils/*": "./src/utils/*.ts",
     "./stores/*": "./src/stores/*.ts"

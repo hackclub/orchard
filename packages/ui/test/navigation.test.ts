@@ -80,6 +80,21 @@ describe('Table', () => {
     expect(html.indexOf('worker 10')).toBeLessThan(html.indexOf('>api<'));
   });
 
+  it('lays out only the columns that fit each width, without a script', () => {
+    const wide = [
+      { id: 'name', label: 'Name', width: '10rem' },
+      { id: 'memory', label: 'Memory', width: '5rem', from: 'sm' },
+      { id: 'image', label: 'Image', width: '7rem', from: 'lg' }
+    ];
+    const table = tags(draw({ columns: wide }), 'table')[0];
+    expect(table).toMatch(/--cols: ?10rem;/);
+    expect(table).toMatch(/--cols-sm: ?10rem 5rem;/);
+    expect(table).toMatch(/--cols-md: ?10rem 5rem;/);
+    expect(table).toMatch(/--cols-lg: ?10rem 5rem 7rem;/);
+    expect(draw({ columns: wide }).match(/data-from="lg"/g)).toHaveLength(rows.length + 1);
+    expect(draw({})).not.toContain('--cols');
+  });
+
   it('shows the empty line, and not while loading', () => {
     expect(draw({ rows: [], emptyText: 'No services yet' })).toContain('No services yet');
     const loading = draw({ rows: [], loading: true, loadingRows: 3, emptyText: 'No services yet' });
@@ -134,6 +149,14 @@ describe('sidebar items', () => {
     };
     expect(tags(render(Sidebar, { props }).body, 'a')).toHaveLength(2);
     expect(uniqueKeys(['/', '/usage', '/', '/'])).toEqual(['/', '/usage', '/ 1', '/ 2']);
+  });
+
+  it('shows a name, a handle or nobody at the bottom', () => {
+    const org = { name: 'Flavortown' };
+    const body = (user?: object) => render(Sidebar, { props: { org, user } }).body;
+    expect(body({ name: 'Front desk' })).toContain('>Front desk<');
+    expect(body({ handle: 'marlowe' })).toContain('>@marlowe<');
+    expect(tags(body(), 'div').filter((tag) => /class="me /.test(tag))).toHaveLength(0);
   });
 
   it('takes the whole first character for an initial', () => {

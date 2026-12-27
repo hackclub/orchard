@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Field, Input } from '@orchardlabs/ui';
+	import { Button, Field, Input, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { dashboardHost, parentDomain, type SetupOverview } from './setup-overview';
@@ -57,63 +57,62 @@
 	}
 </script>
 
-<section class="setup-step">
-	<h2>Confirm your network</h2>
-	<p>This instance wasn't installed with the script, so check these before you deploy.</p>
+<SetupStep
+	title="Confirm your network"
+	text="This instance wasn't installed with the script, so check these before you deploy."
+	fields
+>
+	<Field
+		label="Public IP"
+		for="{uid}-ip"
+		hint="Public ports and databases use it. Leave blank to keep them unavailable."
+	>
+		<Input
+			id="{uid}-ip"
+			size="lg"
+			bind:value={publicIp}
+			disabled={overview.locked.publicIp}
+			placeholder="203.0.113.10"
+			autocomplete="off"
+			spellcheck="false"
+		/>
+	</Field>
+	<Field label="Apps domain" for="{uid}-apps">
+		{#snippet hint()}
+			Needs a wildcard DNS record, *.{appDomain || 'apps.example.com'}. If blank, apps get no URL.
+			<a
+				href="https://docs.orchard.hackclub.com/operate/wildcard-certificates/"
+				target="_blank"
+				rel="noreferrer">Set up wildcard certificates</a
+			>
+		{/snippet}
+		<Input
+			id="{uid}-apps"
+			size="lg"
+			bind:value={appDomain}
+			disabled={overview.locked.appDomain}
+			placeholder="apps.example.com"
+			autocomplete="off"
+			spellcheck="false"
+		/>
+	</Field>
+	<Field
+		label="Custom domains target"
+		for="{uid}-cname"
+		hint="People point a CNAME here. If blank, Orchard can't check their domains."
+	>
+		<Input
+			id="{uid}-cname"
+			size="lg"
+			bind:value={cname}
+			disabled={overview.locked.cname}
+			placeholder="orchard.example.com"
+			autocomplete="off"
+			spellcheck="false"
+		/>
+	</Field>
 
-	<div class="setup-body setup-fields">
-		<Field
-			label="Public IP"
-			for="{uid}-ip"
-			hint="Public ports and databases use it. Leave blank to keep them unavailable."
-		>
-			<Input
-				id="{uid}-ip"
-				size="lg"
-				bind:value={publicIp}
-				disabled={overview.locked.publicIp}
-				placeholder="203.0.113.10"
-				autocomplete="off"
-				spellcheck="false"
-			/>
-		</Field>
-		<Field label="Apps domain" for="{uid}-apps">
-			{#snippet hint()}
-				Needs a wildcard DNS record, *.{appDomain || 'apps.example.com'}. If blank, apps get no URL.
-				<a
-					href="https://docs.orchard.hackclub.com/operate/wildcard-certificates/"
-					target="_blank"
-					rel="noreferrer">Set up wildcard certificates</a
-				>
-			{/snippet}
-			<Input
-				id="{uid}-apps"
-				size="lg"
-				bind:value={appDomain}
-				disabled={overview.locked.appDomain}
-				placeholder="apps.example.com"
-				autocomplete="off"
-				spellcheck="false"
-			/>
-		</Field>
-		<Field
-			label="Custom domains target"
-			for="{uid}-cname"
-			hint="People point a CNAME here. If blank, Orchard can't check their domains."
-		>
-			<Input
-				id="{uid}-cname"
-				size="lg"
-				bind:value={cname}
-				disabled={overview.locked.cname}
-				placeholder="orchard.example.com"
-				autocomplete="off"
-				spellcheck="false"
-			/>
-		</Field>
-	</div>
-
-	<div class="setup-acts">
+	{#snippet actions()}
 		<Button
 			variant="primary"
 			size="lg"
@@ -134,5 +133,5 @@
 		>
 			Skip for now
 		</Button>
-	</div>
-</section>
+	{/snippet}
+</SetupStep>

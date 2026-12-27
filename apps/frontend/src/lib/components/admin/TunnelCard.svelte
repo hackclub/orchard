@@ -1,6 +1,19 @@
 <script lang="ts">
-	import { Alert, Button, Card, Field, Input, StatusBadge, statusMeta } from '@orchardlabs/ui';
-	import { FieldGrid, FormActions, List, ListRow, SecretInput, Stack } from '$lib/components/ui';
+	import {
+		Alert,
+		Button,
+		Card,
+		Field,
+		Input,
+		StatusBadge,
+		statusMeta,
+		List,
+		ListRow,
+		FieldGrid,
+		FormActions,
+		SecretInput
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 
 	export interface TunnelRoute {
 		role: string;

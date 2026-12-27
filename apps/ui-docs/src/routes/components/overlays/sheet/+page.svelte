@@ -48,7 +48,6 @@
 
 <ComponentDoc
   title="Sheet"
-  description="Slides in from an edge for details or a longer form."
   {props}
   guide={['Keep the actions in the footer.', 'Leave them to scroll away with the form.']}
   {keys}

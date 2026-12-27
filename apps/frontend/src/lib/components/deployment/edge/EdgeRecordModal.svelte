@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button, Dialog } from '@orchardlabs/ui';
-	import { DnsRecord, EdgeProviderMark, ModalIntro, Stack } from '$lib/components/ui';
+	import { Button, Dialog, DnsRecord } from '@orchardlabs/ui';
+	import { EdgeProviderMark, ModalIntro, Stack } from '$lib/components/ui';
 	import type { EdgeDomain } from './edge-api';
 
 	let {

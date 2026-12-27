@@ -6,6 +6,7 @@ const PAGES = [
   ['avatar', 'Avatar'],
   ['badge', 'Badge'],
   ['card', 'Card'],
+  ['divider', 'Divider'],
   ['empty-state', 'Empty state'],
   ['metric', 'Metric'],
   ['progress', 'Progress'],
@@ -16,8 +17,6 @@ const PAGES = [
 ] as const;
 
 const route = (name: string) => `/components/content/${name}`;
-
-test.use({ refined: true });
 
 test.describe('content components', () => {
   for (const [name, title] of PAGES) {

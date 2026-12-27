@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { RefreshCw } from 'lucide-svelte';
+	import { StepLogs } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
 	import { ansiToHtmlLines } from '$lib/utils/format';
 
@@ -18,8 +18,6 @@
 	let loading = $state(false);
 	let loaded = $state(false);
 	let truncated = $state(false);
-	let outputEl = $state<HTMLPreElement | null>(null);
-	let scrolledUp = false;
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 	const logLines = $derived.by(() => {
@@ -42,22 +40,10 @@
 				logs = data.logs ?? '';
 				truncated = Boolean(data.truncated);
 				loaded = true;
-				if (!scrolledUp) scrollToBottom();
 			}
 		} finally {
 			loading = false;
 		}
-	}
-
-	function scrollToBottom() {
-		requestAnimationFrame(() => {
-			if (outputEl) outputEl.scrollTop = outputEl.scrollHeight;
-		});
-	}
-
-	function onScroll() {
-		if (!outputEl) return;
-		scrolledUp = outputEl.scrollHeight - outputEl.scrollTop - outputEl.clientHeight > 60;
 	}
 
 	let wasRunning = false;
@@ -80,33 +66,14 @@
 	});
 </script>
 
-<div class="job-logs-shell">
-	<div class="job-logs">
-		<div class="job-logs-toolbar">
-			<span class="job-logs-label">
-				{#if running}<span class="job-logs-live-dot"></span>{/if}
-				stdout
-			</span>
-			{#if truncated}
-				<span class="job-logs-truncated">older output truncated</span>
-			{/if}
-			<button
-				type="button"
-				class="job-logs-refresh"
-				aria-label="Refresh logs"
-				onclick={() => {
-					fetchLogs().catch(() => {});
-				}}
-				disabled={loading}
-			>
-				<RefreshCw size={13} class={loading ? 'animate-spin' : ''} />
-			</button>
-		</div>
-		<pre
-			bind:this={outputEl}
-			class="job-logs-output"
-			onscroll={onScroll}>{#if logLines.length === 0}<span class="job-logs-empty"
-					>{loaded ? 'No output' : 'Loading…'}</span
-				>{:else}{#each logLines as { key, html } (key)}<div>{@html html}</div>{/each}{/if}</pre>
-	</div>
-</div>
+<StepLogs
+	text={loaded ? logs : null}
+	{running}
+	{truncated}
+	{loading}
+	onrefresh={() => {
+		fetchLogs().catch(() => {});
+	}}
+>
+	{#each logLines as { key, html } (key)}<div>{@html html}</div>{/each}
+</StepLogs>

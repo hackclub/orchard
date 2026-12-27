@@ -1,5 +1,4 @@
 <script lang="ts" generics="T">
-  import { ui } from '../../config.svelte';
   import type { TableColumn, TableProps } from '../../contracts';
   import Glyph from './Glyph.svelte';
   import { hideHint, isTruncated, showHint } from './hint';
@@ -36,12 +35,19 @@
 
   const SKELETON = ['62%', '44%', '78%', '52%', '70%'];
 
-  const least = $derived(columnMin ?? (ui.refined ? '7rem' : '0'));
-  const template = $derived(
+  const least = $derived(columnMin ?? '7rem');
+  const STEPS = ['sm', 'md', 'lg'] as const;
+  const stepped = $derived(columns.some((c) => c.from));
+  const tracks = (shown: TableColumn<T>[]) =>
     [
-      ...columns.map((c) => c.width ?? (c.numeric ? 'max-content' : `minmax(${least}, 1fr)`)),
+      ...shown.map((c) => c.width ?? (c.numeric ? 'max-content' : `minmax(${least}, 1fr)`)),
       ...(actions ? ['max-content'] : [])
-    ].join(' ')
+    ].join(' ');
+  const template = $derived(tracks(columns));
+  const templates = $derived(
+    [undefined, ...STEPS].map((step, at) =>
+      tracks(columns.filter((c) => !c.from || (step && STEPS.indexOf(c.from) < at)))
+    )
   );
   const hasLabels = $derived(columns.some((c) => c.label));
   const interactive = $derived(!!rowHref || !!onRowClick);
@@ -58,7 +64,7 @@
   }
 
   function onpointermove(event: PointerEvent) {
-    if (!ui.refined || event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch') return;
     const body = event.currentTarget as HTMLElement;
     const clipped = document
       .elementsFromPoint(event.clientX, event.clientY)
@@ -82,7 +88,6 @@
   }
 
   function onfocusin(event: FocusEvent) {
-    if (!ui.refined) return;
     const on = event.target as HTMLElement;
     const row = on.matches('.hit:focus-visible');
     const text = row ? on.parentElement?.querySelector<HTMLElement>('.text') : on;
@@ -123,14 +128,19 @@
   class:frame--dense={dense}
   class:frame--compact={compact}
   class:frame--scroll={!!maxHeight}
+  class:frame--stepped={stepped}
   style:max-height={maxHeight}
   role={label ? 'group' : undefined}
   aria-label={label}
-  {@attach ui.refined && box}
+  {@attach box}
 >
   <table
     class="tbl"
-    style:grid-template-columns={template}
+    style:grid-template-columns={stepped ? undefined : template}
+    style:--cols={stepped ? templates[0] : undefined}
+    style:--cols-sm={stepped ? templates[1] : undefined}
+    style:--cols-md={stepped ? templates[2] : undefined}
+    style:--cols-lg={stepped ? templates[3] : undefined}
     aria-label={label}
     aria-busy={loading ? true : undefined}
   >
@@ -141,6 +151,7 @@
             <th
               class="th"
               class:cell--end={col.align === 'end' || col.numeric}
+              data-from={col.from}
               scope="col"
               aria-sort={ariaSort(sort, col)}
             >
@@ -159,7 +170,7 @@
                     aria-hidden="true"
                   >
                     <Glyph
-                      name={on || !ui.refined ? 'chevron-up' : 'chevrons-up-down'}
+                      name={on ? 'chevron-up' : 'chevrons-up-down'}
                       size={12}
                       strokeWidth={2.5}
                     />
@@ -188,7 +199,11 @@
         {#each { length: loadingRows } as _, i (i)}
           <tr class="tr">
             {#each columns as col, c (col.id)}
-              <td class="td" class:cell--end={col.align === 'end' || col.numeric}>
+              <td
+                class="td"
+                class:cell--end={col.align === 'end' || col.numeric}
+                data-from={col.from}
+              >
                 {#if i === 0 && c === 0}<span class="sr">Loading</span>{/if}
                 <span
                   class="bone"
@@ -212,7 +227,12 @@
               {@render row(item, i)}
             {:else}
               {#each columns as col, c (col.id)}
-                <td class="td" class:cell--end={col.align === 'end'} class:cell--num={col.numeric}>
+                <td
+                  class="td"
+                  class:cell--end={col.align === 'end'}
+                  class:cell--num={col.numeric}
+                  data-from={col.from}
+                >
                   {#if c === 0 && rowHref && isActive(item)}
                     <a
                       class="hit"
@@ -284,6 +304,31 @@
     font-size: var(--text-body);
     line-height: var(--lh-body);
   }
+  .frame--stepped {
+    width: 100%;
+    container-type: inline-size;
+  }
+  .frame--stepped .tbl {
+    grid-template-columns: var(--cols);
+  }
+  .frame--stepped .tr:not(.tr--empty) {
+    padding-right: calc(var(--pad-x) - var(--cell-x, 0.75rem));
+  }
+  @container (width >= 30rem) {
+    .frame--stepped .tbl {
+      grid-template-columns: var(--cols-sm);
+    }
+  }
+  @container (width >= 40rem) {
+    .frame--stepped .tbl {
+      grid-template-columns: var(--cols-md);
+    }
+  }
+  @container (width >= 52rem) {
+    .frame--stepped .tbl {
+      grid-template-columns: var(--cols-lg);
+    }
+  }
   .thead,
   .tbody {
     display: contents;
@@ -316,6 +361,8 @@
     pointer-events: none;
   }
   .frame--inset .tr--head {
+    background: var(--bg-surface);
+    backdrop-filter: none;
     min-height: calc(var(--pad-x) * 2 + 1cap);
     font-size: var(--text-caption);
   }
@@ -342,7 +389,10 @@
     position: absolute;
     inset: 0.125rem var(--hover-inset);
     z-index: -1;
-    border-radius: calc(var(--section-r, var(--radius-card)) - var(--hover-inset));
+    border-radius: calc(
+      (var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale)
+    );
+    corner-shape: var(--corner);
     background: var(--bg-hover);
     opacity: 0;
     transition: opacity var(--dur-fast) ease;
@@ -387,6 +437,24 @@
   .th:last-child,
   .td:last-child {
     padding-right: var(--pad-x);
+  }
+  .frame--stepped :is(.th, .td):last-child {
+    padding-right: var(--cell-x, 0.75rem);
+  }
+  @container (width < 30rem) {
+    .frame--stepped :global([data-from]) {
+      display: none;
+    }
+  }
+  @container (width < 40rem) {
+    .frame--stepped :global([data-from]:not([data-from='sm'])) {
+      display: none;
+    }
+  }
+  @container (width < 52rem) {
+    .frame--stepped :global([data-from='lg']) {
+      display: none;
+    }
   }
   .td :global(:is(a, button, input, [role='button']):not(.hit)) {
     position: relative;
@@ -450,9 +518,9 @@
   .chev {
     display: flex;
     color: var(--text-faint);
-    opacity: 0;
+    opacity: 1;
     transition:
-      opacity var(--dur-fast) ease,
+      color var(--dur-fast) ease,
       transform var(--spring-glide-duration) var(--spring-glide);
   }
   .sorter:hover .chev {
@@ -486,7 +554,9 @@
     cursor: pointer;
   }
   .hit:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
+    outline-offset: -4px;
   }
   .bone {
     display: block;
@@ -501,6 +571,9 @@
   .td--empty {
     grid-column: 1 / -1;
     justify-content: center;
+    left: 0;
+    position: sticky;
+    width: var(--frame-w, 100%);
   }
   .empty-text {
     font-size: var(--text-callout);
@@ -527,39 +600,23 @@
       animation: none;
     }
   }
-  :global(:where(html.ui-refined)) .frame:focus-visible {
+  .frame:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
-  :global(:where(html.ui-refined)) .td {
+  .td {
     transition: opacity var(--dur-fast) ease;
   }
-  :global(:where(html.ui-refined)) .sorter:focus-visible {
+  .sorter:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }
-  :global(:where(html.ui-refined)) .chev {
-    opacity: 1;
-    transition:
-      color var(--dur-fast) ease,
-      transform var(--spring-glide-duration) var(--spring-glide);
-  }
-  :global(:where(html.ui-refined)) :is(.sorter:hover, .sorter--on) .chev {
+  :is(.sorter:hover, .sorter--on) .chev {
     color: var(--text-default);
   }
-  :global(:where(html.ui-refined)) .text:focus-visible {
+  .text:focus-visible {
     border-radius: var(--radius-floor);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 1px;
-  }
-  :global(:where(html.ui-refined)) .hit:focus-visible {
-    border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: -4px;
-  }
-  :global(:where(html.ui-refined)) .td--empty {
-    position: sticky;
-    left: 0;
-    width: var(--frame-w, 100%);
   }
 </style>

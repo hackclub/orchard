@@ -11,19 +11,16 @@
 		Skeleton,
 		StatusBadge,
 		statusMeta,
-		Table
-	} from '@orchardlabs/ui';
-	import {
-		ActionRow,
-		Chip,
+		Table,
 		List,
 		ListRow,
+		CommandSnippet as Snippet,
 		SettingRow,
 		SettingsList,
-		Stack,
-		Swap
-	} from '$lib/components/ui';
-	import Snippet from '$lib/components/ui/Snippet.svelte';
+		Swap,
+		ActionRow
+	} from '@orchardlabs/ui';
+	import { Chip, Stack } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores';
 	import { springCollapse, springRotate } from '$lib/utils/motion.svelte';
 

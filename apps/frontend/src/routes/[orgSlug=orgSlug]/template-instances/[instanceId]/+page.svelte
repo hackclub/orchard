@@ -8,7 +8,17 @@
 		Card,
 		Skeleton,
 		StatusBadge,
-		resourceStatus
+		resourceStatus,
+		List,
+		ListRow,
+		AvatarEdit,
+		SettingRow,
+		SettingsList,
+		ResourceHeader,
+		Breadcrumbs,
+		IconTile,
+		RelativeTime,
+		ActionRow
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -25,20 +35,8 @@
 	} from 'lucide-svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
-	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import ResourceTile from '$lib/components/patterns/ResourceTile.svelte';
-	import {
-		ActionRow,
-		AvatarEdit,
-		Breadcrumbs,
-		IconTile,
-		List,
-		ListRow,
-		RelativeTime,
-		SettingRow,
-		SettingsList
-	} from '$lib/components/ui';
 	import { IMG_ICONS, favUrl, knownIcon } from '$lib/components/org-dashboard/helpers.svelte';
 
 	interface ParameterDef {

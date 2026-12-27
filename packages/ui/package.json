@@ -8,6 +8,10 @@
   "files": [
     "src",
     "docs/rules.md",
+    "docs/motion.md",
+    "docs/patterns.md",
+    "skills",
+    "DESIGN.md",
     "AGENTS.md",
     "SKILL.md",
     "README.md"
@@ -20,13 +24,13 @@
       "default": "./src/index.ts"
     },
     "./tokens.css": "./src/tokens/index.css",
-    "./refined.css": "./src/tokens/refined/index.css",
     "./theme.css": "./src/tokens/theme.css",
     "./tokens": "./src/tokens/theme.ts",
     "./tokens/*": "./src/tokens/*.ts",
-    "./config": "./src/config.svelte.ts",
     "./contracts": "./src/contracts.ts",
+    "./components/shell/clock": "./src/components/shell/clock.svelte.ts",
     "./components/content/status": "./src/components/content/status.ts",
+    "./components/settings/env": "./src/components/settings/env.ts",
     "./components/*": "./src/components/*",
     "./fonts/*": "./src/tokens/fonts/*"
   },

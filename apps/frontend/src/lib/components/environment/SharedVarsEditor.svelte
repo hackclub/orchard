@@ -1,20 +1,25 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { KeyRound, Plus } from 'lucide-svelte';
-	import { Alert, Button, EmptyState, SegmentedControl, Skeleton } from '@orchardlabs/ui';
-	import { apiFetch, toasts } from '$lib/stores';
-	import { envVarsToRaw, rawToEnvVars } from '$lib/utils/format';
-	import { looksSecretKey } from '$lib/utils/env-secrets';
-	import { presence } from '$lib/utils/transitions';
 	import {
+		Alert,
+		Button,
+		EmptyState,
+		SegmentedControl,
+		Skeleton,
+		SectionTitle,
 		EnvVarEditor,
 		FormActions,
-		SectionTitle,
-		Stack,
-		Swap,
 		type EnvVarEditorRow,
-		type EnvVarIssue
-	} from '$lib/components/ui';
+		type EnvVarIssue,
+		envVarsToRaw,
+		rawToEnvVars,
+		Swap
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
+	import { apiFetch, toasts } from '$lib/stores';
+	import { looksSecretKey } from '$lib/utils/env-secrets';
+	import { presence } from '$lib/utils/transitions';
 	import type { SharedVar, SharedVarWarning } from '$lib/types/environments';
 
 	let {
@@ -263,6 +268,7 @@
 			</EmptyState>
 		{:else}
 			<EnvVarEditor
+				stack={false}
 				bind:rows
 				bind:raw
 				{mode}

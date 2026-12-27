@@ -5,6 +5,7 @@
 	import { springRotate } from '$lib/utils/motion.svelte';
 	import { ChevronRight, RefreshCw } from 'lucide-svelte';
 	import {
+		ItemLabel,
 		Alert,
 		Button,
 		Card,
@@ -12,9 +13,10 @@
 		Metric,
 		Skeleton,
 		Table,
-		type TableColumn
+		type TableColumn,
+		Swap
 	} from '@orchardlabs/ui';
-	import { Avatar, ItemLabel, Stack, Swap } from '$lib/components/ui';
+	import { Avatar, Stack } from '$lib/components/ui';
 
 	interface UsageRow {
 		organization: { id: string; name: string; slug: string; avatarUrl: string | null };

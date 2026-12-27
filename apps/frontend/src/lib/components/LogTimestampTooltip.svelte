@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { motion, motionEnabled } from '$lib/utils/motion.svelte';
-	import { clock } from '$lib/utils/clock.svelte';
+	import { clock } from '@orchardlabs/ui';
 	import { clockOptions, logDisplay } from '$lib/stores/log-display.svelte';
 
 	type Row = { zone: string; date: string; time: string };

@@ -19,7 +19,9 @@ const accent = (page: import('@playwright/test').Page) =>
 test.describe('docs shell', () => {
   test('home loads with a title', async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Orchard UI' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Orchard Design System' })
+    ).toBeVisible();
   });
 
   test('navigation is present', bothWidths, async ({ warmPage: page }) => {
@@ -31,7 +33,7 @@ test.describe('docs shell', () => {
     }
     const nav = page.getByRole('navigation', { name: 'Documentation' });
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Overview' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Introduction' })).toBeVisible();
     await nav.getByRole('link', { name: 'Tokens' }).click();
     await expect(page).toHaveURL(/\/tokens$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Tokens' })).toBeVisible();
@@ -88,7 +90,10 @@ test.describe('docs shell', () => {
     expect(await page.evaluate(() => !!document.activeElement?.closest('main'))).toBe(false);
     await page.setViewportSize({ width: 1024, height: 800 });
     await expect(page.locator('dialog[open]')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Copy code' }).first().click();
+    await page
+      .getByRole('button', { name: /^Show code/ })
+      .first()
+      .click();
   });
 
   test('prop descriptions are on screen', everyMode, async ({ warmPage: page }) => {
@@ -100,28 +105,15 @@ test.describe('docs shell', () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
 
-  test('the refined look is off until it is turned on, and stays on after a reload', async ({
-    page
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await gotoDocs(page, '/components/content/avatar');
-    const html = page.locator('html');
-    const toggle = page.getByTestId('refined-toggle');
-    const lineHeight = () =>
-      html.evaluate((el) => getComputedStyle(el).getPropertyValue('--lh-display').trim());
-    await expect(html).not.toHaveClass(/ui-refined/);
-    const orchard = await lineHeight();
-    await toggle.click();
-    await expect(html).toHaveClass(/ui-refined/);
-    expect(await lineHeight()).not.toBe(orchard);
-    await gotoDocs(page, '/components/content/avatar');
-    await expect(html).toHaveClass(/ui-refined/);
-    await toggle.click();
-    await expect(html).not.toHaveClass(/ui-refined/);
-    expect(await lineHeight()).toBe(orchard);
-  });
-
-  for (const path of ['/', '/tokens']) {
+  for (const path of [
+    '/',
+    '/components',
+    '/components?view=all',
+    '/rules',
+    '/patterns',
+    '/motion',
+    '/tokens'
+  ]) {
     test(`no overflow on ${path}`, everyMode, async ({ warmPage: page }) => {
       await gotoDocs(page, path);
       await expectNoOverflow(page);

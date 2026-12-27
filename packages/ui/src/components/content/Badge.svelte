@@ -23,7 +23,7 @@
     min-width: 0;
     height: 1.25rem;
     padding: 0 0.375rem;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
@@ -36,7 +36,7 @@
   .ui-badge--sm {
     height: 1rem;
     padding: 0 0.25rem;
-    border-radius: calc(0.25rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
   }
   .ui-badge-text {
     min-width: 0;
@@ -52,23 +52,23 @@
     color: var(--text-muted);
   }
   .ui-badge--accent {
-    background: var(--accent-3);
+    background: var(--accent-2);
     color: var(--accent-9);
   }
   .ui-badge--success {
-    background: var(--green-3);
+    background: var(--green-2);
     color: var(--green-9);
   }
   .ui-badge--warning {
-    background: var(--amber-3);
+    background: var(--amber-2);
     color: var(--amber-9);
   }
   .ui-badge--error {
-    background: var(--red-3);
+    background: var(--red-2);
     color: var(--red-9);
   }
   .ui-badge--info {
-    background: var(--blue-3);
+    background: var(--blue-2);
     color: var(--blue-9);
   }
 </style>

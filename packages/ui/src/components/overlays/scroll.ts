@@ -26,12 +26,19 @@ export function scrollStop(node: Element) {
     if (scrolls(el) && tabbables(el).length === 0) el.tabIndex = 0;
     else if (document.activeElement !== el) el.removeAttribute('tabindex');
   };
-  const resize = new ResizeObserver(update);
-  resize.observe(el);
-  const mutation = new MutationObserver(update);
+  const overflow = new IntersectionObserver(update, { root: el, threshold: 1 });
+  const watch = () => {
+    overflow.disconnect();
+    for (const child of el.children) overflow.observe(child);
+  };
+  watch();
+  const mutation = new MutationObserver((records) => {
+    if (records.some(({ target }) => target === el)) watch();
+    update();
+  });
   mutation.observe(el, { childList: true, subtree: true });
   return () => {
-    resize.disconnect();
+    overflow.disconnect();
     mutation.disconnect();
   };
 }

@@ -61,6 +61,12 @@
       description: 'In a row, gives the control about 60% of the width.'
     },
     {
+      name: 'group',
+      type: 'boolean',
+      default: 'false',
+      description: 'Names a set of controls, like checkboxes, that each have a label.'
+    },
+    {
       name: 'messageAlign',
       type: "'edge' | 'text'",
       default: "'edge'",
@@ -71,7 +77,6 @@
 
 <ComponentDoc
   title="Field"
-  description="Label, hint and error for one control."
   {props}
   guide={['Say how to fix the value.', 'Say only that the value is wrong.']}
 >
@@ -118,6 +123,12 @@
     <State label="Row, split">
       <Field layout="row" split label="Region" hint="Where the app runs" class="w-full">
         <Dropdown list="control" bind:value={region} options={regions} ariaLabel="Region" />
+      </Field>
+    </State>
+    <State label="Group">
+      <Field group label="Deploy" hint="Pick at least one" class="w-full">
+        <Checkbox label="Every push to main" checked />
+        <Checkbox label="Pull requests" />
       </Field>
     </State>
     <State label="Two controls">

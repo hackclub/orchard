@@ -36,14 +36,10 @@ const KEPT: Record<CountKey, Kept> = {
 	legacyTokens: {
 		'auth/protect/+page.svelte': { count: 9, reasons: [MUTED, FILLS] },
 		'cli/done/+page.svelte': { count: 3, reasons: [MUTED, FILLS] },
-		'invite/[token]/+page.svelte': { count: 17, reasons: [MUTED, FILLS] },
+		'invite/[token]/+page.svelte': { count: 11, reasons: [MUTED, FILLS] },
 		'oauth/callback/+page.svelte': { count: 5, reasons: [MUTED, FILLS] }
 	},
 	legacyClasses: {
-		'invite/[token]/+page.svelte': {
-			count: 3,
-			reasons: ['.card draws a border and its own shadow, and the library Card has no border']
-		},
 		'oauth/callback/+page.svelte': {
 			count: 4,
 			reasons: ['.btn is 37.5px tall and lifts on hover, and no library Button size does either']

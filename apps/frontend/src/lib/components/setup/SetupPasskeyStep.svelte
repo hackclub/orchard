@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Button, Field } from '@orchardlabs/ui';
-	import { SecretInput } from '$lib/components/ui';
+	import { Button, Field, SecretInput, SetupStep } from '@orchardlabs/ui';
 	import { toasts, user } from '$lib/stores';
 	import { setOwnPassword } from '$lib/utils/set-password';
 	import { StepUpError } from '$lib/utils/step-up';
@@ -98,22 +97,18 @@
 	</Button>
 {/snippet}
 
-<section class="setup-step">
-	{#if mode === 'passkey'}
-		<h2>Create your passkey</h2>
-		{#if error}
-			<p>{error}</p>
-		{:else}
-			<p>It stays on this device, and you have no password to remember.</p>
-		{/if}
+{#snippet lockedOut()}
+	If you get locked out, run <code>sudo orchardctl login</code> on the server to get a one-time link.
+{/snippet}
 
-		{#if needsCurrent}
-			<div class="setup-body setup-fields">
-				{@render currentField()}
-			</div>
-		{/if}
-
-		<div class="setup-acts">
+{#if mode === 'passkey'}
+	<SetupStep
+		title="Create your passkey"
+		text={error ?? 'It stays on this device, and you have no password to remember.'}
+		children={needsCurrent ? currentField : undefined}
+		fields
+	>
+		{#snippet actions()}
 			{#if stale}
 				{@render signInAgain()}
 			{:else}
@@ -130,43 +125,34 @@
 			>
 				Set a password instead
 			</Button>
-		</div>
-	{:else}
-		<h2>Set a password</h2>
-		{#if error}
-			<p>{error}</p>
-		{:else if !passkeyAvailable}
-			<p>
-				{warning ?? "This browser can't create a passkey."}
-				Use a password for now. You can add a passkey later if this instance gets TLS.
-			</p>
-		{:else}
-			<p>Lets you sign in without this device. Use at least 12 characters.</p>
+		{/snippet}
+	</SetupStep>
+{:else}
+	<SetupStep
+		title="Set a password"
+		text={error ??
+			(passkeyAvailable
+				? 'Lets you sign in without this device. Use at least 12 characters.'
+				: `${warning ?? "This browser can't create a passkey."} Use a password for now. You can add a passkey later if this instance gets TLS.`)}
+		fields
+		note={passkeyAvailable ? undefined : lockedOut}
+	>
+		{#if needsCurrent}
+			{@render currentField()}
 		{/if}
+		<Field label="New password" for="{uid}-password">
+			<SecretInput
+				id="{uid}-password"
+				size="lg"
+				bind:value={password}
+				autocomplete="new-password"
+			/>
+		</Field>
+		<Field label="Confirm password" for="{uid}-confirm">
+			<SecretInput id="{uid}-confirm" size="lg" bind:value={confirm} autocomplete="new-password" />
+		</Field>
 
-		<div class="setup-body setup-fields">
-			{#if needsCurrent}
-				{@render currentField()}
-			{/if}
-			<Field label="New password" for="{uid}-password">
-				<SecretInput
-					id="{uid}-password"
-					size="lg"
-					bind:value={password}
-					autocomplete="new-password"
-				/>
-			</Field>
-			<Field label="Confirm password" for="{uid}-confirm">
-				<SecretInput
-					id="{uid}-confirm"
-					size="lg"
-					bind:value={confirm}
-					autocomplete="new-password"
-				/>
-			</Field>
-		</div>
-
-		<div class="setup-acts">
+		{#snippet actions()}
 			{#if stale}
 				{@render signInAgain()}
 			{:else}
@@ -191,13 +177,6 @@
 					Use a passkey instead
 				</Button>
 			{/if}
-		</div>
-
-		{#if !passkeyAvailable}
-			<p class="setup-note">
-				If you get locked out, run <code>sudo orchardctl login</code> on the server to get a one-time
-				link.
-			</p>
-		{/if}
-	{/if}
-</section>
+		{/snippet}
+	</SetupStep>
+{/if}

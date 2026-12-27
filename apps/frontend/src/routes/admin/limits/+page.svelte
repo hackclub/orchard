@@ -1,8 +1,21 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Alert, Badge, Button, Card, Input, Skeleton, Switch, ToggleRow } from '@orchardlabs/ui';
-	import { FormActions, SettingRow, SettingsList, Stack, Swap } from '$lib/components/ui';
+	import {
+		Alert,
+		Badge,
+		Button,
+		Card,
+		Input,
+		Skeleton,
+		Switch,
+		ToggleRow,
+		FormActions,
+		SettingRow,
+		SettingsList,
+		Swap
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 
 	type LimitValue = number | 'off';
 

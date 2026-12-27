@@ -533,10 +533,11 @@
 		width: 100%;
 		margin-top: 1.5rem;
 		padding: 1rem;
-		border-radius: var(--radius-sm);
-		background: var(--bg-surface);
-		border: 1px solid var(--border-default);
 		text-align: left;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.consent-details + .consent-details {

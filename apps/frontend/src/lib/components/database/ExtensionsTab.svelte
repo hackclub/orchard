@@ -6,11 +6,11 @@
 		EmptyState,
 		Skeleton,
 		Spinner,
-		Switch
+		Switch,
+		SearchField,
+		SettingsList,
+		SettingRow
 	} from '@orchardlabs/ui';
-	import { SearchField } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import type { DatabaseDetail, ExtInfo } from './types';
 
 	type Extension = ExtInfo & {

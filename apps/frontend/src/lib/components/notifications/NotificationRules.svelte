@@ -12,9 +12,13 @@
 		SegmentedControl,
 		Skeleton,
 		StatusBadge,
-		statusMeta
+		statusMeta,
+		List,
+		ListRow,
+		SecretString,
+		ToneTile
 	} from '@orchardlabs/ui';
-	import { List, ListRow, ModalIntro, SecretString, Stack, ToneTile } from '$lib/components/ui';
+	import { ModalIntro, Stack } from '$lib/components/ui';
 	import { emailEnabled, toasts } from '$lib/stores';
 	import {
 		createChannel,

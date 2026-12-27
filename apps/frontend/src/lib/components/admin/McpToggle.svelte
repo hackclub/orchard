@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
-	import { Badge, Card, ToggleRow } from '@orchardlabs/ui';
-	import { SettingRow, SettingsList } from '$lib/components/ui';
+	import { Badge, Card, ToggleRow, SettingRow, SettingsList } from '@orchardlabs/ui';
 	import SettingCommand from '$lib/components/setup/SettingCommand.svelte';
 	import type { SettingChange } from '$lib/components/setup/setting-changes';
 

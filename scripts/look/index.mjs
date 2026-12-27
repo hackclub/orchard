@@ -13,7 +13,7 @@ if (!Number.isInteger(BASE) || !SHOTS) {
 const FRONTEND = `http://localhost:${BASE}`;
 const DOCS = `http://localhost:${BASE + 1}`;
 const VIEWPORTS = [
-  { width: 375, height: 812 },
+  { width: 390, height: 844 },
   { width: 1280, height: 800 },
   { width: 1440, height: 900 }
 ];

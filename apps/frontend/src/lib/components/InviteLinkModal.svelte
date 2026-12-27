@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Button, Dialog } from '@orchardlabs/ui';
-	import Snippet from '$lib/components/ui/Snippet.svelte';
+	import { Button, Dialog, CommandSnippet as Snippet } from '@orchardlabs/ui';
 
 	let {
 		links = $bindable([]),

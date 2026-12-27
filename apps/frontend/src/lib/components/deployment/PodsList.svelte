@@ -8,16 +8,21 @@
 		Trash2,
 		X
 	} from 'lucide-svelte';
-	import { Button, StatusDot, type StatusMeta, statusMeta } from '@orchardlabs/ui';
-	import { Stepper } from '$lib/components/ui';
-	import Widget from '$lib/components/ui/Widget.svelte';
+	import {
+		Button,
+		StatusDot,
+		type StatusMeta,
+		statusMeta,
+		Widget,
+		Stepper,
+		IslandPill,
+		IslandSheet
+	} from '@orchardlabs/ui';
 	import { toasts } from '$lib/stores';
 	import { formatCpu, formatMemory, humanizeWarning } from '$lib/utils/format';
 	import type { Pod } from '$lib/types/deployment';
 	import PodSimulator from './PodSimulator.svelte';
-	import IslandPill from '$lib/components/patterns/IslandPill.svelte';
 	import type { ClassifiedPod } from '$health';
-	import IslandSheet from '$lib/components/patterns/IslandSheet.svelte';
 
 	type PodWarning = { podName?: string; message: string };
 
@@ -294,7 +299,7 @@
 			{#each rows as r (r.pod.name)}
 				<li>
 					<IslandPill
-						bind:el={pills[r.pod.name]}
+						bind:element={pills[r.pod.name]}
 						tone={toneOf(r.state.meta.kind)}
 						label="{r.name}, {r.state.label}"
 						expanded={openName === r.pod.name}
@@ -316,6 +321,7 @@
 			<IslandSheet
 				bind:this={sheet}
 				origin={pills[r.pod.name] ?? null}
+				label={r.name}
 				{tone}
 				onclose={() => (openName = null)}
 			>

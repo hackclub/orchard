@@ -1,8 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Button, Card, Dropdown, Skeleton, StatusDot, Switch, statusMeta } from '@orchardlabs/ui';
-	import { ActionRow, FormActions, SettingRow, SettingsList, Stepper } from '$lib/components/ui';
+	import {
+		Button,
+		Card,
+		Dropdown,
+		Skeleton,
+		StatusDot,
+		Switch,
+		statusMeta,
+		FormActions,
+		SettingRow,
+		SettingsList,
+		Stepper,
+		ActionRow
+	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { errorMessage } from './recovery';

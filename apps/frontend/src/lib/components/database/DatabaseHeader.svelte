@@ -15,9 +15,9 @@
 		MenuItem,
 		MenuSeparator,
 		StatusBadge,
-		resourceStatus
+		resourceStatus,
+		ResourceHeader
 	} from '@orchardlabs/ui';
-	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
 	import type { DatabaseDetail } from './types';
 
 	let {

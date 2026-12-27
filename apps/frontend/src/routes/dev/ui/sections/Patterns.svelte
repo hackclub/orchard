@@ -1,28 +1,30 @@
 <script lang="ts">
+	import { Globe, GitBranch, GitCommitHorizontal, Plus, ExternalLink } from 'lucide-svelte';
 	import {
-		Ellipsis,
-		Globe,
-		GitBranch,
-		GitCommitHorizontal,
-		Plus,
-		ExternalLink
-	} from 'lucide-svelte';
-	import List from '$lib/components/ui/List.svelte';
-	import { Metric, Button, Menu, MenuItem, Card, StatusBadge } from '@orchardlabs/ui';
-	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
-	import Sparkline from '$lib/components/ui/Sparkline.svelte';
+		Metric,
+		Button,
+		MenuItem,
+		Card,
+		StatusBadge,
+		List,
+		Sparkline,
+		SectionTitle,
+		Monogram,
+		Sidebar,
+		ProductHeader,
+		ProjectBackdrop,
+		NeedsAttention,
+		RecentBuilds
+	} from '@orchardlabs/ui';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
+	import { attentionItems } from '$lib/components/patterns/failing';
+	import { recentBuilds } from '$lib/components/patterns/builds';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import Monogram from '$lib/components/ui/Monogram.svelte';
-	import Sidebar from '$lib/components/patterns/Sidebar.svelte';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import ProjectHero from '$lib/components/patterns/ProjectHero.svelte';
-	import ProjectBackdrop from '$lib/components/patterns/ProjectBackdrop.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
 	import { PROJECTS, SIDEBAR, BUILD_FEED } from '../fixtures';
-	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
-	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
 
 	const terra = PROJECTS[1];
 	const site = PROJECTS[0];
@@ -118,18 +120,9 @@
 				updatedAt={e.updatedAt}
 				href="#"
 			>
-				{#snippet actions()}
-					<Menu>
-						{#snippet trigger(props)}<Button
-								{...props}
-								size="sm"
-								variant="ghost"
-								icon={Ellipsis}
-								label="Actions"
-							/>{/snippet}
-						<MenuItem>Redeploy</MenuItem>
-						<MenuItem danger>Delete</MenuItem>
-					</Menu>
+				{#snippet menu()}
+					<MenuItem>Redeploy</MenuItem>
+					<MenuItem danger>Delete</MenuItem>
 				{/snippet}
 			</EntityCard>
 		{/each}
@@ -139,9 +132,9 @@
 <div class="flex flex-col gap-3">
 	<SectionTitle title="Widgets: needs attention, recent builds" />
 	<div class="grid grid-cols-3 items-start gap-4">
-		<NeedsAttention items={SIDEBAR.failing} />
-		<RecentBuilds builds={BUILD_FEED} />
-		<RecentBuilds builds={BUILD_FEED.slice(1)} />
+		<NeedsAttention items={attentionItems(SIDEBAR.failing)} />
+		<RecentBuilds builds={recentBuilds(BUILD_FEED)} meta="Today" mark={projectMark} />
+		<RecentBuilds builds={recentBuilds(BUILD_FEED.slice(1))} meta="Today" mark={projectMark} />
 	</div>
 </div>
 
@@ -159,13 +152,13 @@
 	<div class="hero-demo">
 		<ProjectBackdrop name={terra.name} image={terra.background} />
 		<div class="hero-inner">
-			<ProjectHero name={terra.name} image={terra.image} meta="12 apps · 4 members">
+			<ProductHeader layout="hero" title={terra.name} icon={terra.image} meta="12 apps · 4 members">
 				{#snippet eyebrow()}Hack Club{/snippet}
 				{#snippet actions()}
 					<Button icon={Plus}>New</Button>
 					<Button variant="primary" iconRight={ExternalLink}>Visit</Button>
 				{/snippet}
-			</ProjectHero>
+			</ProductHeader>
 		</div>
 	</div>
 </div>

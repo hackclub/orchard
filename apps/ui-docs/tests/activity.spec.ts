@@ -1,0 +1,363 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+
+const PAGES = [
+  'notifier',
+  'live-island',
+  'island-pill',
+  'island-sheet',
+  'alert-stack',
+  'needs-attention',
+  'recent-builds',
+  'dock',
+  'feature-hero',
+  'activity-row',
+  'activity-group',
+  'action-row',
+  'loading-bar',
+  'avatar-stack'
+];
+
+const at = (name: string) => `/components/activity/${name}`;
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+for (const name of PAGES) {
+  test(`${name} page fits`, everyMode, async ({ warmPage: page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await gotoDocs(page, at(name));
+    await expectNoOverflow(page);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const name of ['notifier', 'live-island']) {
+  test(`${name} reads out a deploy that fails`, async ({ page }) => {
+    await page.clock.install();
+    await gotoDocs(page, at(name));
+    const said = page.getByRole('alert').filter({ hasText: 'Storefront failed' });
+    const before = await said.count();
+    await button(page, 'Play a failure').click();
+    await page.clock.runFor(8000);
+    await expect(said).toHaveCount(before + 1);
+  });
+}
+
+for (const [name, root] of [
+  ['notifier', '.notifier:not(.notifier--inline)'],
+  ['live-island', '.island:not(.island--inline)']
+]) {
+  test(`${name} reads out the same failure again`, async ({ page }) => {
+    await page.clock.install();
+    await gotoDocs(page, at(name));
+    const said = page.locator(root).getByRole('alert');
+    await button(page, 'Play a failure').click();
+    await page.clock.runFor(8000);
+    await expect(said).toContainText('Storefront failed');
+    await button(page, 'Play a failure').click();
+    await page.clock.runFor(1500);
+    await expect(said).toBeEmpty();
+    await page.clock.runFor(8000);
+    await expect(said).toContainText('Storefront failed');
+  });
+}
+
+test('alert stack reads out a new problem', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const said = page
+    .getByRole('alert')
+    .filter({ hasText: 'Storefront keeps running out of memory' });
+  const before = await said.count();
+  await button(page, 'Add alert').click();
+  await expect(said).toHaveCount(before + 1);
+});
+
+async function hear(root: Locator) {
+  await root.evaluate((el) => {
+    const heard: string[] = [];
+    (window as any).heard = heard;
+    for (const role of ['status', 'alert']) {
+      const region = el.querySelector(`[role="${role}"]`)!;
+      new MutationObserver((changes) => {
+        for (const { type, target, addedNodes } of changes)
+          for (const node of type === 'characterData' ? [target] : addedNodes) {
+            const text = node.nodeType === Node.COMMENT_NODE ? '' : node.textContent?.trim();
+            if (text) heard.push(`${role}: ${text}`);
+          }
+      }).observe(region, { subtree: true, childList: true, characterData: true });
+    }
+  });
+  return () => root.page().evaluate(() => (window as any).heard.splice(0) as string[]);
+}
+
+test('alert stack reads out problems that come back, and only those', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const live = page.getByRole('figure').filter({ has: button(page, 'Add alert') });
+  const heard = await hear(live);
+  const add = button(page, 'Add alert');
+  const memory =
+    'alert: Storefront keeps running out of memory. Restarted 6 times in the last hour';
+  const domain = 'status: shop.example.com does not point here. Add an A record for 203.0.113.10';
+  const version = 'status: Postgres 17 is available';
+  for (let round = 0; round < 2; round++) {
+    await add.click();
+    expect(await heard()).toEqual([memory]);
+    await button(page, 'Clear all').click();
+    expect(await heard()).toEqual([]);
+  }
+  for (const text of [memory, domain, version]) {
+    await add.click();
+    expect(await heard()).toEqual([text]);
+  }
+  for (const [name, text] of [
+    ['Dismiss Postgres 17 is available', version],
+    ['Dismiss shop.example.com does not point here', domain]
+  ]) {
+    await live.locator('.counts').focus();
+    await live.getByRole('button', { name }).click();
+    expect(await heard()).toEqual([]);
+    await add.click();
+    expect(await heard()).toEqual([text]);
+  }
+  await button(page, 'Turn warning into error').click();
+  expect(await heard()).toEqual([domain.replace('status', 'alert')]);
+});
+
+test('alert stack comes back closed after it empties under the pointer', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const live = page.getByRole('figure').filter({ has: button(page, 'Add alert') });
+  const add = button(page, 'Add alert');
+  const counts = live.locator('.counts');
+  await add.click();
+  await add.click();
+  await counts.hover();
+  await expect(counts).toHaveAttribute('aria-expanded', 'true');
+  await button(page, 'Clear all').dispatchEvent('click');
+  await expect(counts).toHaveCount(0);
+  await add.click();
+  await add.click();
+  await expect(counts).toHaveAttribute('aria-expanded', 'false');
+});
+
+for (const [name, root] of [
+  ['notifier', '.notifier:not(.notifier--inline)'],
+  ['live-island', '.island:not(.island--inline)']
+]) {
+  for (const [play, storefront, docs] of [
+    [
+      'Play three failures',
+      'alert: Storefront failed. Build ran out of memory at 512 MB',
+      'alert: Docs failed. Build ran out of memory at 512 MB'
+    ],
+    [
+      'Play three deploys',
+      'status: Storefront deployed. Add gift cards to checkout',
+      'status: Docs deployed. Fix the install steps'
+    ]
+  ])
+    test(`${name} reads out every build: ${play}`, async ({ page }) => {
+      await page.clock.install({ time: 0 });
+      await gotoDocs(page, at(name));
+      await page.clock.pauseAt(120_000);
+      const heard = await hear(page.locator(root));
+      await button(page, play).click();
+      await heard();
+      await page.clock.runFor(1300);
+      expect(await heard()).toEqual([storefront, storefront]);
+      await page.clock.runFor(1200);
+      expect(await heard()).toEqual([docs]);
+    });
+}
+
+for (const [name, root] of [
+  ['notifier', '.notifier:not(.notifier--inline)'],
+  ['live-island', '.island:not(.island--inline)']
+])
+  test(`${name} reads out each step of a deploy`, async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    await gotoDocs(page, at(name));
+    await page.clock.pauseAt(120_000);
+    const heard = await hear(page.locator(root));
+    await button(page, 'Play a deploy').click();
+    await page.clock.runFor(6100);
+    expect(await heard()).toEqual([
+      ...['Queued', 'Cloning', 'Building', 'Pushing', 'Rolling out'].map(
+        (step) => `status: Storefront. ${step}`
+      ),
+      'status: Storefront deployed. Add gift cards to checkout'
+    ]);
+  });
+
+test('notifier shows a clock only when it knows the time', async ({ page }) => {
+  await gotoDocs(page, at('notifier'));
+  const saved = page.locator('.notifier', { hasText: 'Settings saved' });
+  await expect(saved.locator('.head-title')).toHaveText('Settings saved');
+  await expect(saved.locator('.head-clock')).toHaveCount(0);
+  await page.clock.install();
+  await button(page, 'Play a deploy').click();
+  const live = page.locator('.notifier:not(.notifier--inline)');
+  await expect(live.locator('.head-clock')).toHaveText('0s');
+});
+
+test('island sheet takes focus and Escape gives it back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, at('island-sheet'));
+  const sheets = page.getByRole('dialog');
+  const pill = button(page, 'web-1, ready');
+  const before = await sheets.count();
+  await pill.focus();
+  await page.keyboard.press('Enter');
+  await expect(sheets).toHaveCount(before + 1);
+  await expect(page.locator('[role="dialog"]:focus-within')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(sheets).toHaveCount(before);
+  await expect(pill).toBeFocused();
+});
+
+test('with reduced motion toasts and the notifier do not travel', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const moves = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((animation) => Number(animation.effect?.getTiming().duration) > 1)
+        .map((animation) =>
+          (animation.effect as KeyframeEffect)
+            .getKeyframes()
+            .map(({ transform }) => String(transform ?? 'none'))
+        )
+        .filter(
+          (frames) => new Set(frames).size > 1 && !frames.some((frame) => /rotate/.test(frame))
+        )
+    );
+  await gotoDocs(page, '/components/overlays/toast');
+  await button(page, 'Show error').click();
+  await expect(page.locator('.toast').first()).toBeVisible();
+  expect(await moves()).toEqual([]);
+  await gotoDocs(page, at('notifier'));
+  await button(page, 'Play a failure').click();
+  expect(await moves()).toEqual([]);
+});
+
+test('a retried deploy stays in the island', async ({ page }) => {
+  await page.clock.install();
+  await gotoDocs(page, at('live-island'));
+  const pills = page.getByRole('button', { name: 'Storefront, show details', exact: true });
+  const before = await pills.count();
+  await button(page, 'Play a retry').click();
+  await page.clock.runFor(7500);
+  await expect(pills).toHaveCount(before + 1);
+  for (let ms = 0; ms < 3000; ms += 200) {
+    await page.clock.runFor(200);
+    expect(await pills.count()).toBe(before + 1);
+  }
+});
+
+for (const [name, root, text] of [
+  ['live-island', '.island:not(.island--inline)', '.face-app'],
+  ['notifier', '.notifier:not(.notifier--inline)', '.head-title']
+]) {
+  test(`${name} keeps its text when a retry starts at once`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(() => {
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function (frames, options) {
+        const slow = typeof options === 'object' && options.fill === 'forwards';
+        return animate.call(this, frames, slow ? { ...options, duration: 1500 } : options);
+      };
+    });
+    await page.clock.install({ time: 0 });
+    await gotoDocs(page, at(name));
+    await page.clock.pauseAt(120_000);
+    const title = page.locator(root).locator(text);
+    await button(page, 'Play a retry').click();
+    await page.clock.runFor(2000);
+    await expect(title).toHaveText(['Storefront']);
+    for (let ms = 0; ms < 10_000 && (await title.count()) < 2; ms += 200)
+      await page.clock.runFor(200);
+    await expect(title).toHaveCount(2);
+    await page.clock.runFor(1300);
+    await expect(title).toHaveText(['Storefront']);
+    const faded = await title.evaluate((el) => {
+      for (let node: Element | null = el; node; node = node.parentElement)
+        if (Number(getComputedStyle(node).opacity) < 0.5) return true;
+      return false;
+    });
+    expect(faded).toBe(false);
+  });
+}
+
+test('the open notifier scrolls inside a short window', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 150 });
+  await gotoDocs(page, at('notifier'));
+  await button(page, 'Play a failure').click();
+  const live = page.locator('.notifier:not(.notifier--inline)');
+  await live.locator('.head-face').click();
+  const sheet = live.getByRole('dialog');
+  await expect(sheet).toBeFocused();
+  const size = await sheet.evaluate((el) => ({
+    bottom: el.getBoundingClientRect().bottom,
+    client: el.clientHeight,
+    scroll: el.scrollHeight
+  }));
+  expect(size.bottom).toBeLessThanOrEqual(134);
+  expect(size.scroll).toBeGreaterThan(size.client);
+});
+
+function countShakes() {
+  const { animate } = Element.prototype;
+  (window as any).shakes = 0;
+  Element.prototype.animate = function (frames, options) {
+    if (Array.isArray(frames) && frames.some((frame) => 'translate' in frame))
+      (window as any).shakes++;
+    return animate.call(this, frames, options);
+  };
+}
+
+test('an error toast shakes once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(countShakes);
+  const shakes = () => page.evaluate(() => (window as any).shakes);
+  await gotoDocs(page, '/components/overlays/toast');
+  await button(page, 'Show error').click();
+  await expect.poll(shakes).toBe(1);
+  const toast = page.getByRole('region', { name: 'Notifications' }).locator('.toast');
+  await toast.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(toast).toHaveCount(0);
+  expect(await shakes()).toBe(1);
+});
+
+test('an error that waited its turn shakes when it shows', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(countShakes);
+  await page.clock.install();
+  await gotoDocs(page, '/components/overlays/toast');
+  await page.evaluate(() => {
+    for (const name of ['Show error', 'Show five'])
+      [...document.querySelectorAll('button')]
+        .find((el) => el.textContent?.trim() === name)
+        ?.click();
+  });
+  const shakes = () => page.evaluate(() => (window as any).shakes);
+  const error = page.locator('.toast[role="alert"]');
+  await page.clock.runFor(1000);
+  await expect(error).toHaveAttribute('data-tucked');
+  expect(await shakes()).toBe(0);
+  await page.clock.runFor(8000);
+  await expect(error).not.toHaveAttribute('data-tucked');
+  expect(await shakes()).toBe(1);
+});
+
+test('toasts past the third wait their turn', async ({ page }) => {
+  await page.clock.install();
+  await gotoDocs(page, '/components/overlays/toast');
+  const toasts = page.getByRole('region', { name: 'Notifications' }).locator('.toast');
+  await button(page, 'Show five').click();
+  await button(page, 'Show five').click();
+  await expect(toasts).toHaveCount(10);
+  await page.mouse.move(0, 0);
+  for (const left of [7, 4, 1, 0]) {
+    await page.clock.runFor(6600);
+    await expect(toasts).toHaveCount(left);
+  }
+});

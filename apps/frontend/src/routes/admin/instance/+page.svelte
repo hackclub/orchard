@@ -10,17 +10,15 @@
 		Field,
 		Input,
 		Skeleton,
-		ToggleRow
-	} from '@orchardlabs/ui';
-	import {
+		ToggleRow,
 		Disclosure,
 		FieldGrid,
 		FormActions,
 		SecretInput,
 		SettingsList,
-		Stack,
 		Swap
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
 	import { presence } from '$lib/utils/transitions';
 	import McpToggle from '$lib/components/admin/McpToggle.svelte';
 	import ResourceLimitsSetting from '$lib/components/admin/ResourceLimitsSetting.svelte';

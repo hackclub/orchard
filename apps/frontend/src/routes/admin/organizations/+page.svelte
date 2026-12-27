@@ -13,6 +13,7 @@
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import { formatCpuMilli, formatMemoryBytes } from '$lib/quantity';
 	import {
+		ItemLabel,
 		Alert,
 		Button,
 		Card,
@@ -28,22 +29,17 @@
 		Skeleton,
 		Table,
 		type TableColumn,
-		Textarea
-	} from '@orchardlabs/ui';
-	import {
-		Avatar,
-		FieldGrid,
-		ItemLabel,
+		Textarea,
 		List,
 		ListRow,
-		ModalIntro,
-		RelativeTime,
+		SectionTitle,
 		SearchField,
 		SearchPicker,
-		SectionTitle,
-		Stack,
+		FieldGrid,
+		RelativeTime,
 		Swap
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { Avatar, ModalIntro, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import MessageLines from '$lib/components/admin/MessageLines.svelte';
 	import { loadClusterList } from '$lib/components/admin/clusters-api';

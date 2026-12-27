@@ -4,7 +4,6 @@
 
 <script lang="ts">
   import type { SelectTriggerProps } from '../../contracts';
-  import { ui } from '../../config.svelte';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import Glyph from './internal/Glyph.svelte';
@@ -20,7 +19,7 @@
     loading = false,
     disabled = false,
     size = 'md',
-    shape = 'rounded',
+    shape: _shape = 'rounded',
     block = false,
     mono = false,
     label = undefined,
@@ -37,11 +36,11 @@
     () => named
   );
   let trigger = $state<HTMLButtonElement | null>(null);
-  const clearable = $derived(!!onclear && !!value && !(ui.refined && disabled));
+  const clearable = $derived(!!onclear && !!value && !disabled);
 
   function clear() {
     onclear?.();
-    if (ui.refined) trigger?.focus();
+    trigger?.focus();
   }
 </script>
 
@@ -51,10 +50,9 @@
       bind:this={trigger}
       type="button"
       class="trigger trigger--{size} {className}"
-      class:trigger--capsule={shape === 'capsule'}
       class:trigger--open={open}
       class:trigger--clearable={clearable}
-      class:trigger--error={ui.refined && field.invalid}
+      class:trigger--error={field.invalid}
       {disabled}
       aria-label={label}
       aria-busy={loading || undefined}
@@ -98,6 +96,7 @@
     position: relative;
     display: inline-flex;
     min-width: 0;
+    max-width: 100%;
   }
   .wrap--block {
     display: flex;
@@ -131,13 +130,13 @@
   .trigger--sm {
     height: calc(var(--space-1) * 7);
     padding: 0 calc(var(--space-1) * 1.75) 0 var(--space-2);
-    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     font-size: var(--text-callout);
   }
   .trigger--lg {
-    height: calc(var(--space-1) * 9);
+    height: var(--space-10);
     padding: 0 calc(var(--space-1) * 2.25) 0 calc(var(--space-1) * 2.75);
-    border-radius: calc(0.625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
   }
@@ -210,7 +209,7 @@
     cursor: pointer;
     transform: translateY(-50%);
   }
-  :global(:where(html.ui-refined)) .clear::after {
+  .clear::after {
     content: '';
     position: absolute;
     inset: calc(var(--space-1) * -0.5);
@@ -222,15 +221,5 @@
   .clear:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
-  }
-  .trigger--capsule {
-    border-radius: var(--radius-pill);
-    corner-shape: round;
-  }
-  .trigger--capsule.trigger--sm {
-    padding-inline: var(--space-3) var(--space-2);
-  }
-  :global(:where(html.ui-refined)) .wrap {
-    max-width: 100%;
   }
 </style>

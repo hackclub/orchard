@@ -2,9 +2,7 @@
 	import { Building2 } from 'lucide-svelte';
 	import type { PendingInvitation } from '$lib/stores';
 	import { pendingInvitations } from '$lib/stores';
-	import { Button, Card } from '@orchardlabs/ui';
-	import { List, ListRow, ToneTile } from '$lib/components/ui';
-	import RemoteImg from '$lib/components/ui/RemoteImg.svelte';
+	import { Button, Card, List, ListRow, ToneTile, RemoteImg } from '@orchardlabs/ui';
 
 	let {
 		invitations,

@@ -1,6 +1,6 @@
 import { createRawSnippet, type Component, type Snippet } from 'svelte';
 import { render } from 'svelte/server';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { IconButtonProps } from '../src/contracts';
 import {
   Button,
@@ -17,7 +17,6 @@ import {
   Textarea,
   ToggleRow
 } from '../src/components/forms';
-import { configureUi } from '../src/config.svelte';
 import { withHandlers } from '../src/components/forms/internal/handlers';
 import Icon from '../src/components/forms/internal/Glyph.svelte';
 
@@ -230,16 +229,13 @@ describe('Radio ids', () => {
 });
 
 describe('SegmentedControl', () => {
-  afterEach(() => configureUi({}));
-
   const options = [
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Week' },
     { value: 'month', label: 'Month', disabled: true, tip: 'Needs a month of data' }
   ];
 
-  it('has one tab stop, on the current option, when refined', () => {
-    configureUi({ refined: true });
+  it('has one tab stop, on the current option', () => {
     const body = html(SegmentedControl, { options, value: 'week', label: 'Range' });
     const buttons = [...body.matchAll(/<button\b[^>]*>/g)].map((match) => match[0]);
     expect(buttons.map((button) => attr(button, 'tabindex'))).toEqual(['-1', '0', '-1']);
@@ -288,6 +284,24 @@ describe('Field', () => {
     expect(attr(control, 'aria-invalid')).toBe('true');
     expect(attr(control, 'aria-required')).toBe('true');
     expect(byId(body, attr(control, 'aria-describedby')!.split(' ')[0])).toBe(true);
+  });
+
+  it('names a set of checkboxes without taking the label of one', () => {
+    const body = html(Field, {
+      label: 'Open on',
+      error: 'Pick a day',
+      required: true,
+      group: true,
+      children: inside(Checkbox, { label: 'Monday' })
+    });
+    const group = tag(body, 'div');
+    expect(attr(group, 'role')).toBe('group');
+    expect(byId(body, attr(group, 'aria-labelledby')!)).toBe(true);
+    expect(byId(body, attr(group, 'aria-describedby')!)).toBe(true);
+    expect(body).toMatch(/<span[^>]*class="label[^>]*>Open on/);
+    const box = tag(body, 'input');
+    for (const name of ['aria-invalid', 'aria-required', 'aria-describedby'])
+      expect(attr(box, name)).toBeUndefined();
   });
 
   it('names a SelectTrigger by its label and value, unless the caller named it', () => {

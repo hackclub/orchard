@@ -13,6 +13,8 @@
   .kbds {
     display: inline-flex;
     gap: calc(var(--space-1) / 2);
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .kbd {
     display: inline-flex;
@@ -21,7 +23,7 @@
     min-width: var(--space-5);
     height: var(--space-5);
     padding: 0 var(--space-1);
-    border-radius: calc(0.3125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
     box-shadow:
@@ -32,9 +34,5 @@
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
     line-height: 1;
-  }
-  :global(:where(html.ui-refined)) .kbds {
-    flex-shrink: 0;
-    white-space: nowrap;
   }
 </style>

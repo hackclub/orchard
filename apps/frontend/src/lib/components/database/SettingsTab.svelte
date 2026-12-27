@@ -1,7 +1,14 @@
 <script lang="ts">
-	import { Alert, Button, Card, EmptyState, Skeleton } from '@orchardlabs/ui';
-	import { FormActions, SectionTitle } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
+	import {
+		Alert,
+		Button,
+		Card,
+		EmptyState,
+		Skeleton,
+		SectionTitle,
+		FormActions,
+		SettingsList
+	} from '@orchardlabs/ui';
 	import { presence } from '$lib/utils/transitions';
 	import ParamRow from './ParamRow.svelte';
 	import type { DatabaseDetail, ParamMeta } from './types';

@@ -23,8 +23,8 @@ type Kept = Partial<Record<(typeof COUNT_KEYS)[number], { count: number; why: st
 const KEPT: Record<string, Kept> = {
 	[`${ROUTES}/projects/[projectSlug]/compose-stacks/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 28,
-			why: '--surface-border rules and --surface-muted hints differ from --border-default and --text-muted in high contrast; the page title gradient and .cs-name-input focus ring use the raw accent and --link-color; --center-channel-color text, the --surface-bg card and --error-text-color warnings change with pinned colours or theme'
+			count: 24,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
 			count: 2,
@@ -39,8 +39,8 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/+page.svelte`]: {
 		legacyTokens: {
-			count: 31,
-			why: 'the active category, card hover border and card icon use the raw accent from --sidebar-text-active-border, which --color-primary-500 clamps; --button-color labels, --error-text-color delete states, --surface-bg cards, --surface-border, --surface-muted and --center-channel-color text change in high contrast or with pinned colours'
+			count: 26,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
 			count: 4,
@@ -49,8 +49,8 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 44,
-			why: 'the .nt-input borders and labels use --surface-border and --surface-muted, which differ from --border-default and --text-muted in high contrast; focus borders, .nt-link, the header icon and the active mode use the raw accent; --button-color, --error-text-color, --surface-bg and --center-channel-color change with pinned colours or theme'
+			count: 39,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
 			count: 37,
@@ -63,8 +63,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'GitHub purple, Docker blue and database amber icons are fixed in both schemes, and the five #fff glass highlights, gradients and dark border are decoration that --on-solid would turn into text ink'
 		},
 		legacyTokens: {
-			count: 19,
-			why: 'the hovered and selected .np-card and .np-banner borders are the raw accent, which --color-primary-500 clamps; --center-channel-color text and glass tints, --surface-border and --surface-muted change with a pinned card colour or in high contrast'
+			count: 14,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
 			count: 6,
@@ -73,8 +73,8 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/+page.svelte`]: {
 		legacyTokens: {
-			count: 14,
-			why: 'the .ws-card-icon tint and glyph are the raw accent; card outlines, descriptions, titles and errors use --surface-border, --surface-muted, --center-channel-color and --error-text-color, which change in high contrast or with pinned colours'
+			count: 11,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
 			count: 1,
@@ -87,8 +87,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'the white .ws-btn-primary label is antialiased differently when written as --on-solid'
 		},
 		legacyTokens: {
-			count: 54,
-			why: 'the .ws-btn-primary fill, search focus, project icons and highlighted cards are the raw accent; member rows, project cards and dialogs use --surface-border, --surface-muted, --surface-bg, --center-channel-color and --error-text-color, which change in high contrast or with pinned colours'
+			count: 45,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
 			count: 10,
@@ -105,8 +105,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'six --pj-color status greens, ambers and reds for light and dark match no --status token, and the white .pj-btn-primary label is antialiased differently as --on-solid'
 		},
 		legacyTokens: {
-			count: 52,
-			why: 'the .pj-btn-primary fill, search focus, member initials and highlighted cards are the raw accent; card outlines, metadata, headings and errors use --surface-border, --surface-muted, --surface-bg, --center-channel-color and --error-text-color, and --control-hover-bg has no equal'
+			count: 47,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
 			count: 12,
@@ -123,8 +123,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'the violet, blue, green and amber category colours are fixed in both schemes, and the white .tpl-cat-active and .tpl-btn-primary labels are antialiased differently as --on-solid'
 		},
 		legacyTokens: {
-			count: 39,
-			why: 'the active category, .tpl-btn-primary fill and card hover are the raw accent; the search field, cards and delete states use --surface-border, --surface-muted, --surface-bg, --center-channel-color and --error-text-color, which change in high contrast or with pinned colours'
+			count: 33,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
 			count: 12,
@@ -137,12 +137,12 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/projects/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 20,
-			why: 'the --link-color loading ring and progress bar and the --control-bg fill have no equal token; labels, hints and panels use --center-channel-color, --surface-muted, --surface-border and --surface-bg, which change in high contrast or with pinned colours'
+			count: 12,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
-			count: 14,
-			why: 'the .skeleton loading form, the .card and .card-body panels and the .input description have a different shimmer, shadow, padding and focus ring from Skeleton, Card and Textarea'
+			count: 10,
+			why: 'the .skeleton loading form and the .input description have a different shimmer and focus ring from Skeleton and Textarea'
 		},
 		rawControls: {
 			count: 2,
@@ -155,8 +155,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'the white .nw-btn-primary label is antialiased differently when written as --on-solid'
 		},
 		legacyTokens: {
-			count: 29,
-			why: 'the .nw-btn-primary fill, .nw-input focus, header icon and slug preview are the raw accent; labels, hints, borders and errors use --center-channel-color, --surface-muted, --surface-border, --surface-bg and --error-text-color, and --control-hover-bg has no equal'
+			count: 27,
+			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
 			count: 5,

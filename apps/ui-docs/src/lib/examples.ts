@@ -3,8 +3,6 @@ import { sentenceCase } from './nav';
 
 export type Example = { title: string; component: Component; code: string };
 
-const NOT_EXAMPLES = ['Tile'];
-
 const modules = import.meta.glob<{ default: Component }>(
   '/src/routes/components/*/*/[A-Z]*.svelte'
 );
@@ -23,9 +21,7 @@ function titleOf(name: string): string {
 
 export async function examplesOf(route: string): Promise<Example[]> {
   const paths = Object.keys(modules)
-    .filter(
-      (path) => path.startsWith(`/src/routes${route}/`) && !NOT_EXAMPLES.includes(nameOf(path))
-    )
+    .filter((path) => path.startsWith(`/src/routes${route}/`))
     .sort(
       (a, b) =>
         Number(nameOf(b) === 'Preview') - Number(nameOf(a) === 'Preview') || a.localeCompare(b)

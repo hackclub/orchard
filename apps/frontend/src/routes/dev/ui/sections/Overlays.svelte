@@ -24,10 +24,11 @@
 		Switch,
 		Dialog,
 		Popover,
-		Tooltip
+		Tooltip,
+		CommandMenu,
+		type CommandGroup
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
-	import CommandMenu, { type CommandGroup } from '$lib/components/ui/CommandMenu.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 
 	let renameOpen = $state(false);
@@ -180,7 +181,13 @@
 	description="Presentational. Type to filter, arrow keys move, Enter picks."
 >
 	<div class="stage stage--command">
-		<CommandMenu groups={COMMANDS} bind:query={commandQuery} onselect={(id) => (last = id)} />
+		<CommandMenu
+			groups={COMMANDS}
+			bind:query={commandQuery}
+			placeholder="Search apps, domains and commands"
+			toggle={['⌘', 'K']}
+			onselect={(id) => (last = id)}
+		/>
 	</div>
 </Card>
 

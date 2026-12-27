@@ -82,7 +82,6 @@
 
 <ComponentDoc
   title="Radio"
-  description="Picks one of a few options that are all worth seeing."
   {props}
   guide={['Start with the safest option chosen.', 'Use a radio for a single on or off choice.']}
   {keys}
@@ -117,7 +116,9 @@
       </Field>
     </State>
     <State label="Long text">
-      <Radio label="Restart policy, long text" options={long} value="a" />
+      <div class="min-w-0" data-allow-clip>
+        <Radio label="Restart policy, long text" options={long} value="a" />
+      </div>
     </State>
   </StateGrid>
 

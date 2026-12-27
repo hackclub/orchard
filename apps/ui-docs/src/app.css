@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import '@orchardlabs/ui/tokens.css';
 @import '@orchardlabs/ui/theme.css';
-@import '@orchardlabs/ui/refined.css';
 
 @theme {
   --text-display--letter-spacing: -0.02em;
@@ -10,16 +9,20 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --page: var(--bg-app);
+  --page-x: 1rem;
+  --code-ground: var(--bg-sunken);
   color-scheme: light;
   scroll-padding-block: 5rem 2rem;
 }
 
 :root.dark {
+  --page: var(--bg-app);
   color-scheme: dark;
 }
 
 body {
-  background-color: var(--bg-app);
+  background-color: var(--page);
   color: var(--text-default);
   font-family: var(--font-sans);
   line-height: 1.5;
@@ -43,11 +46,17 @@ code,
   font-variant-ligatures: none;
 }
 
+@media (width >= 48rem) {
+  :root {
+    --page-x: 3rem;
+  }
+}
+
 @media (pointer: coarse) {
-  .touch-hit button {
+  .touch-hit button:not(.button) {
     position: relative;
   }
-  .touch-hit button::after {
+  .touch-hit button:not(.button)::after {
     position: absolute;
     top: 50%;
     left: 50%;

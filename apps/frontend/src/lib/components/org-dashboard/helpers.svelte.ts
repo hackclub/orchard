@@ -1,5 +1,4 @@
-import { identicon } from '$lib/utils/identicon';
-import { elapsedSince } from '$lib/utils/clock.svelte';
+import { elapsedSince, identicon } from '@orchardlabs/ui';
 
 const TECH = '/icons/tech';
 

@@ -31,43 +31,42 @@
 
 <ComponentDoc
   title="Nav item"
-  description="One row of a sidebar."
   {props}
   guide={['Name the place in a word or two.', 'Write an instruction in the row.']}
   {keys}
 >
   <StateGrid>
-    <State label="Default"
+    <State ground="app" label="Default"
       ><div class="w-full min-w-0">
         <NavItem label="Projects" href={here} icon={LayoutGrid} />
       </div></State
     >
-    <State label="Active"
+    <State ground="app" label="Active"
       ><div class="w-full min-w-0">
         <NavItem label="Projects" href={here} icon={LayoutGrid} active />
       </div></State
     >
-    <State label="Count"
+    <State ground="app" label="Count"
       ><div class="w-full min-w-0">
         <NavItem label="Jobs" href={here} icon={Clock} count={3} />
       </div></State
     >
-    <State label="Count that needs attention"
+    <State ground="app" label="Count that needs attention"
       ><div class="w-full min-w-0">
         <NavItem label="Alerts" href={here} icon={Bell} count={12} countTone="danger" />
       </div></State
     >
-    <State label="Danger"
+    <State ground="app" label="Danger"
       ><div class="w-full min-w-0">
         <NavItem label="Leave organization" href={here} icon={LogOut} tone="danger" />
       </div></State
     >
-    <State label="Button"
+    <State ground="app" label="Button"
       ><div class="w-full min-w-0">
         <NavItem label="Notifications" icon={Bell} active={on} onclick={() => (on = !on)} />
       </div></State
     >
-    <State label="Long name, shown in full on hover"
+    <State ground="app" label="Long name, shown in full on hover"
       ><div class="w-full min-w-0">
         <NavItem
           label="background-image-processing-pipeline-us-east"
@@ -77,12 +76,12 @@
         />
       </div></State
     >
-    <State label="Collapsed"
+    <State ground="app" label="Collapsed"
       ><div class="w-full min-w-0">
         <NavItem label="Jobs" href={here} icon={Clock} collapsed />
       </div></State
     >
-    <State label="Collapsed and active"
+    <State ground="app" label="Collapsed and active"
       ><div class="w-full min-w-0">
         <NavItem label="Projects" href={here} icon={LayoutGrid} active collapsed />
       </div></State

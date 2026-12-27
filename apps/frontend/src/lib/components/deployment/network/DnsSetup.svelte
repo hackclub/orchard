@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Button, StatusBadge, statusMeta } from '@orchardlabs/ui';
-	import DnsRecord from '$lib/components/ui/DnsRecord.svelte';
+	import { Button, StatusBadge, statusMeta, DnsRecord } from '@orchardlabs/ui';
 	import { apexOf, type DnsCheck } from './network';
 
 	let {

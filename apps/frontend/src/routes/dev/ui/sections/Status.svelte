@@ -1,9 +1,15 @@
 <script lang="ts">
-	import { Card, Badge, StatusBadge, StatusDot, Button } from '@orchardlabs/ui';
-	import SeverityMeter from '$lib/components/ui/SeverityMeter.svelte';
+	import {
+		Card,
+		Badge,
+		StatusBadge,
+		StatusDot,
+		Button,
+		SeverityMeter,
+		CapacityList,
+		CheckList
+	} from '@orchardlabs/ui';
 	import SeverityBar from '$lib/components/ui/SeverityBar.svelte';
-	import CapacityList from '$lib/components/ui/CapacityList.svelte';
-	import CheckList from '$lib/components/ui/CheckList.svelte';
 	import { SEVERITIES } from '$lib/components/ui/severity';
 	import { statusMeta, type StatusKind } from '$lib/components/ui/status';
 

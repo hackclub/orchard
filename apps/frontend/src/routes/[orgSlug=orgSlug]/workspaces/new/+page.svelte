@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { selectedOrganization, apiFetch, toasts } from '$lib/stores';
+	import { Card } from '@orchardlabs/ui';
 	import { Loader2, Building2, FolderKanban } from 'lucide-svelte';
 
 	const orgSlug = $derived($page.params.orgSlug);
@@ -97,7 +98,7 @@
 		</div>
 	</div>
 
-	<div class="nw-card">
+	<Card padding="lg">
 		{#if error}
 			<div class="nw-error">{error}</div>
 		{/if}
@@ -167,7 +168,7 @@
 				Create workspace
 			</button>
 		</div>
-	</div>
+	</Card>
 </div>
 
 <style>
@@ -214,16 +215,6 @@
 		color: var(--surface-muted);
 		margin: 0.25rem 0 0;
 		line-height: 1.4;
-	}
-
-	.nw-card {
-		border: 1px solid var(--surface-border);
-		border-radius: var(--radius-lg);
-		background-color: var(--surface-bg);
-		padding: 1.75rem;
-		box-shadow:
-			0 1px 3px rgb(0 0 0 / 0.03),
-			0 1px 2px rgb(0 0 0 / 0.02);
 	}
 
 	.nw-error {

@@ -8,9 +8,13 @@
 		Skeleton,
 		StatusBadge,
 		type StatusKind,
-		statusMeta
+		statusMeta,
+		List,
+		ListRow,
+		RelativeTime,
+		Swap
 	} from '@orchardlabs/ui';
-	import { List, ListRow, RelativeTime, Stack, Swap } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 
 	export interface DnsRow {
 		role: string;

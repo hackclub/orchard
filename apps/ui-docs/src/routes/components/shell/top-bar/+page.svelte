@@ -1,0 +1,64 @@
+<script lang="ts">
+  import { NavItem, TopBar } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+  import { LayoutGrid } from 'lucide-svelte';
+
+  const props = [
+    { name: 'org', type: '{ name, avatar? }', description: 'The organization people are in.' },
+    { name: 'onMenu', type: '() => void', description: 'Opens the sidebar in a sheet.' },
+    {
+      name: 'onSearch',
+      type: '() => void',
+      description: 'Opens search. Without it there is no search button.'
+    },
+    {
+      name: 'scrolled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows the name and a blurred bar once the page has scrolled.'
+    }
+  ];
+
+  const keys = [
+    { keys: ['Tab'], action: 'Moves between the buttons' },
+    { keys: ['Enter'], action: 'Opens navigation or search' }
+  ];
+
+  const org = { name: 'North Pier' };
+  const nothing = () => {};
+</script>
+
+<ComponentDoc
+  title="Top bar"
+  {props}
+  {keys}
+  guide={['Put it in the topbar of an app frame.', 'Show it next to an open sidebar.']}
+>
+  <StateGrid columns={2}>
+    <State label="At the top" align="fill">
+      <TopBar {org} onMenu={nothing} onSearch={nothing} />
+    </State>
+    <State label="Scrolled" align="fill">
+      <TopBar {org} scrolled onMenu={nothing} onSearch={nothing} />
+    </State>
+    <State label="Without search" align="fill">
+      <TopBar {org} scrolled onMenu={nothing} />
+    </State>
+    <State label="Long name" align="fill">
+      <TopBar
+        org={{ name: 'The Very Long Named Community Robotics Collective' }}
+        scrolled
+        onMenu={nothing}
+        onSearch={nothing}
+      />
+    </State>
+  </StateGrid>
+
+  {#snippet good()}<div class="w-full">
+      <TopBar {org} scrolled onMenu={nothing} onSearch={nothing} />
+    </div>{/snippet}
+  {#snippet bad()}<div class="flex w-full gap-2">
+      <div class="w-32 shrink-0"><NavItem label="Projects" icon={LayoutGrid} active /></div>
+      <div class="min-w-0 flex-1"><TopBar {org} scrolled onMenu={nothing} /></div>
+    </div>{/snippet}
+</ComponentDoc>

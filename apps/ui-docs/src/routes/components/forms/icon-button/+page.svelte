@@ -42,12 +42,6 @@
       default: "'md'",
       description: 'Same heights as Button.'
     },
-    {
-      name: 'shape',
-      type: "'rounded' | 'capsule'",
-      default: "'rounded'",
-      description: 'Corner shape.'
-    },
     { name: 'href', type: 'string', description: 'Renders a link.' },
     {
       name: 'type',
@@ -71,7 +65,6 @@
 
 <ComponentDoc
   title="Icon button"
-  description="An action shown as an icon, named by its tooltip."
   {props}
   guide={['Use icons people already know.', 'Use an icon that needs guessing.']}
   {keys}
@@ -81,7 +74,7 @@
       <State label={names[variant]}><IconButton {variant} icon={RotateCw} label="Restart" /></State>
     {/each}
     <State label="Media, on an image">
-      <div class="rounded-control bg-[linear-gradient(135deg,var(--blue-7),var(--accent-7))] p-2">
+      <div class="rounded-panel bg-[linear-gradient(135deg,var(--blue-7),var(--accent-7))] p-2">
         <IconButton variant="media" icon={RotateCw} label="Restart" />
       </div>
     </State>
@@ -99,9 +92,6 @@
     <State label="Loading"><IconButton icon={RotateCw} label="Restarting" loading /></State>
     <State label="Small"><IconButton size="sm" icon={Copy} label="Copy" /></State>
     <State label="Large"><IconButton size="lg" icon={Copy} label="Copy" /></State>
-    <State label="Capsule">
-      <IconButton variant="secondary" shape="capsule" icon={Pencil} label="Rename" />
-    </State>
     <State label="Link"><IconButton href="/" icon={ExternalLink} label="Overview" /></State>
     <State label="Shortcut"><IconButton icon={Search} label="Search" shortcut="/" /></State>
     <State label="Row">

@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { TextareaProps } from '../../contracts';
-  import { ui } from '../../config.svelte';
   import { ids, useField } from './internal/field.svelte';
   import Tip from './internal/Tip.svelte';
 
@@ -49,7 +48,7 @@
   });
 
   $effect(() => {
-    if (!ui.refined || !el || !autoGrow) return;
+    if (!el || !autoGrow) return;
     const sizes = new ResizeObserver(fit);
     sizes.observe(el);
     return () => sizes.disconnect();
@@ -64,7 +63,7 @@
       {rows}
       {maxlength}
       class="area area--{size}"
-      class:area--error={error || (ui.refined && field.invalid)}
+      class:area--error={error || field.invalid}
       class:area--mono={mono}
       class:area--grow={autoGrow}
       aria-label={label}
@@ -119,9 +118,9 @@
       background-color var(--dur-fast) ease;
   }
   .area--lg {
-    min-height: calc(var(--space-1) * 9);
+    min-height: var(--space-10);
     padding: calc(var(--space-1) * 1.75) var(--space-3);
-    border-radius: calc(0.625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     font-size: var(--text-headline);
   }
   .area--grow {
@@ -179,7 +178,12 @@
   .count--near {
     color: var(--status-warning);
   }
-  :global(:where(html.ui-refined)) .count:not(.count--near) {
+  .count:not(.count--near) {
     color: var(--text-muted);
+  }
+  @media (pointer: coarse) {
+    .area {
+      font-size: 1rem;
+    }
   }
 </style>

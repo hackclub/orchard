@@ -12,11 +12,13 @@
 		EmptyState,
 		Skeleton,
 		Table,
-		type TableColumn
+		type TableColumn,
+		SeverityMeter,
+		SectionTitle,
+		SettingsList,
+		RelativeTime,
+		ActionRow
 	} from '@orchardlabs/ui';
-	import { ActionRow, SectionTitle, SettingsList } from '$lib/components/ui';
-	import SeverityMeter from '$lib/components/ui/SeverityMeter.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import UpgradeSheet from './UpgradeSheet.svelte';
 	import { monthYear, severityOf, upgradeMajors } from './versions';

@@ -228,7 +228,7 @@
 	}
 </script>
 
-<div class="setup-page orchard-palette">
+<div class="setup-page">
 	<div class="setup-grid"></div>
 
 	<header class="setup-header">
@@ -328,19 +328,19 @@
 
 							<div class="setup-form-row">
 								<div class="setup-form-field">
-									<Field class="library-palette" label="First name" for="first-name">
+									<Field label="First name" for="first-name">
 										<Input id="first-name" bind:value={firstName} placeholder="First name" />
 									</Field>
 								</div>
 								<div class="setup-form-field">
-									<Field class="library-palette" label="Last name" for="last-name">
+									<Field label="Last name" for="last-name">
 										<Input id="last-name" bind:value={lastName} placeholder="Last name" />
 									</Field>
 								</div>
 							</div>
 
 							<div class="setup-form-field" style="margin-top: 1rem;">
-								<Field class="library-palette" label="Username" for="username">
+								<Field label="Username" for="username">
 									<Input id="username" bind:value={username} placeholder="username" />
 								</Field>
 							</div>
@@ -555,13 +555,11 @@
 	.setup-card {
 		width: 100%;
 		max-width: 32rem;
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-xl);
-		background-color: var(--bg-surface);
 		color: var(--text-default);
-		box-shadow:
-			0 1px 3px rgb(0 0 0 / 0.04),
-			0 1px 2px rgb(0 0 0 / 0.02);
+		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.setup-card-head {
@@ -704,10 +702,11 @@
 		display: flex;
 		align-items: center;
 		gap: 1.25rem;
-		padding: 1.25rem 1.5rem;
-		border-radius: var(--radius-lg);
-		background-color: var(--control-bg);
+		padding: 1rem;
 		margin-bottom: 2rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
 	}
 
 	/* Passed into `<Avatar>`: no scope hash reaches it. */
@@ -783,9 +782,10 @@
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-		padding: 1.25rem 1.5rem;
-		border-radius: var(--radius-lg);
-		background-color: var(--control-bg);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
 	}
 
 	.setup-github-check {
@@ -800,10 +800,10 @@
 	}
 
 	.setup-github-info {
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-lg);
-		padding: 1.5rem 1.75rem;
-		background-color: var(--control-bg);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
 	}
 
 	.setup-github-info-title {

@@ -9,7 +9,6 @@
 
 <ComponentDoc
   title="Kbd"
-  description="Shows a keyboard shortcut."
   {props}
   guide={['Give each key a cap of its own.', 'Write the whole shortcut in one cap.']}
 >

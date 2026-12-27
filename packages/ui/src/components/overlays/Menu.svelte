@@ -2,7 +2,6 @@
   import './overlays.css';
   import { Popover } from 'melt/builders';
   import { setContext } from 'svelte';
-  import { ui } from '../../config.svelte';
   import type { MenuProps } from '../../contracts';
   import { tabbables } from './focus';
   import { floatMotion } from './motion.svelte';
@@ -28,13 +27,15 @@
   let panel = $state<HTMLElement | null>(null);
   let byKeyboard = $state(false);
 
+  const isOpen = $derived(open);
+
   const lock = new PlacementLock(
     () => placement,
     () => open
   );
 
   const popover = new Popover({
-    open: () => open,
+    open: () => isOpen,
     onOpenChange: (next) => (open = next),
     sameWidth: false,
     closeOnOutsideClick: (target: Element | Window | Document) => !inside?.(target),
@@ -49,12 +50,12 @@
     'aria-haspopup': 'menu',
     'aria-expanded': open,
     onclick: (e: MouseEvent) => {
-      byKeyboard = ui.refined && e.detail === 0;
+      byKeyboard = e.detail === 0;
       if (byKeyboard) nav = 'keys';
       popover.trigger.onclick(e);
     },
     onkeydown: (e: KeyboardEvent) => {
-      if (!ui.refined || open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+      if (open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
       e.preventDefault();
       byKeyboard = true;
       nav = 'keys';
@@ -91,14 +92,14 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (ui.refined && e.defaultPrevented) return;
+    if (e.defaultPrevented) return;
     const root = e.currentTarget as HTMLElement;
-    if (ui.refined && e.key === 'Tab') {
+    if (e.key === 'Tab') {
       cycle(e, root);
       return;
     }
     if ((e.target as HTMLElement).closest('input, textarea, select')) return;
-    if (ui.refined && (e.metaKey || e.ctrlKey || e.altKey)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const list = items(root);
     if (list.length === 0) return;
     const at = list.indexOf(document.activeElement as HTMLElement);
@@ -129,7 +130,7 @@
   function onpointerleave(e: PointerEvent) {
     const root = e.currentTarget as HTMLElement;
     const active = document.activeElement;
-    if (ui.refined && active?.matches('input, textarea, select')) return;
+    if (active?.matches('input, textarea, select')) return;
     if (root.contains(active) && active !== root) root.focus({ preventScroll: true });
   }
 

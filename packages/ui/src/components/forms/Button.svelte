@@ -9,7 +9,7 @@
   let {
     variant = 'secondary',
     size = 'md',
-    shape = 'rounded',
+    shape: _shape = 'rounded',
     href = undefined,
     type = 'button',
     loading = false,
@@ -55,7 +55,6 @@
     <a
       {href}
       class="button button--{variant} button--{size} {className}"
-      class:button--capsule={shape === 'capsule'}
       class:button--icon={iconOnly}
       aria-label={label}
       {...rest}
@@ -65,7 +64,6 @@
     <button
       {type}
       class="button button--{variant} button--{size} {className}"
-      class:button--capsule={shape === 'capsule'}
       class:button--icon={iconOnly}
       class:button--loading={loading}
       disabled={disabled || loading}
@@ -85,6 +83,7 @@
 
 <style>
   .button {
+    --rond: var(--rond-control);
     --button-size: var(--space-8);
     position: relative;
     display: inline-flex;
@@ -123,7 +122,7 @@
     transform: scale(0.96);
     --rond: var(--rond-press);
   }
-  :global(html.motion-reduce:where(.ui-refined)) .button:active:not(:disabled) {
+  :global(html.motion-reduce) .button:active:not(:disabled) {
     transform: none;
   }
   .button:disabled {
@@ -136,14 +135,14 @@
   .button--sm {
     --button-size: calc(var(--space-1) * 7);
     padding: 0 calc(var(--space-1) * 2.5);
-    border-radius: calc(0.5625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     font-size: var(--text-callout);
     gap: calc(var(--space-1) * 1.25);
   }
   .button--lg {
     --button-size: var(--space-10);
     padding: 0 calc(var(--space-1) * 4.5);
-    border-radius: calc(0.75rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     font-size: var(--text-headline);
     gap: var(--space-2);
   }
@@ -176,7 +175,9 @@
   .button--primary {
     background-color: var(--accent-solid);
     color: var(--on-solid);
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--on-solid) 12%, transparent),
+      0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .button--primary:hover:not(:disabled) {
     background-color: var(--accent-solid-hover);
@@ -218,8 +219,15 @@
   .button--media:hover:not(:disabled) {
     background: var(--on-media-fill-hover);
   }
-  .button--capsule {
-    border-radius: var(--radius-pill);
-    corner-shape: round;
+  @media (pointer: coarse) {
+    .button::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: 2.75rem;
+      translate: -50% -50%;
+    }
   }
 </style>

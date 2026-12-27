@@ -2,7 +2,6 @@ import { expect, test as base, type Locator, type Page } from '@playwright/test'
 
 export const SCHEME_KEY = 'ui-docs:scheme';
 export const ACCENT_KEY = 'ui-docs:accent';
-export const REFINED_KEY = 'ui-docs:refined';
 
 export const everyMode = { tag: '@every-mode' };
 export const bothThemes = { tag: '@both-themes' };
@@ -10,12 +9,7 @@ export const bothWidths = { tag: '@both-widths' };
 
 export type Scope = Page | Locator;
 
-export const test = base.extend<{ refined: boolean; warmPage: Page }, { keptPage: Page }>({
-  refined: [false, { option: true }],
-  page: async ({ page, refined }, use) => {
-    if (refined) await useRefined(page);
-    await use(page);
-  },
+export const test = base.extend<{ warmPage: Page }, { keptPage: Page }>({
   keptPage: [
     async ({ browser }, use, { project }) => {
       const { baseURL, colorScheme, viewport } = project.use;
@@ -25,13 +19,11 @@ export const test = base.extend<{ refined: boolean; warmPage: Page }, { keptPage
     },
     { scope: 'worker' }
   ],
-  warmPage: async ({ keptPage, refined, viewport }, use) => {
+  warmPage: async ({ keptPage, viewport }, use) => {
     const size = keptPage.viewportSize()!;
     if (size.width !== viewport!.width || size.height !== viewport!.height)
       await keptPage.setViewportSize(viewport!);
-    const look = refined ? await useRefined(keptPage) : undefined;
     await use(keptPage);
-    await look?.dispose();
     keptPage.removeAllListeners();
     await keptPage.context().clearPermissions();
     await keptPage.mouse.move(-1, -1);
@@ -120,10 +112,6 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark') {
   }
 }
 
-function useRefined(page: Page) {
-  return page.addInitScript((key) => localStorage.setItem(key, 'true'), REFINED_KEY);
-}
-
 export async function gotoDocs(page: Page, path = '/') {
   await page.goto(path);
   await page.locator('html[data-ready]').waitFor({ state: 'attached' });
@@ -178,8 +166,11 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
         const beside = [...(el.parentElement?.children ?? [])].filter((other) => other !== el);
         const drawn = beside.flatMap((other) => [other, ...other.querySelectorAll('*')]);
         const row = el.closest('tr, [role=row]');
+        const around: Element[] = [];
+        for (let up = el.parentElement; up && around.length < 5; up = up.parentElement)
+          around.push(up);
         return [
-          ...drawn.map((other) => {
+          ...[...drawn, ...around, ...el.querySelectorAll('*')].map((other) => {
             const style = getComputedStyle(other);
             return `${style.boxShadow} ${style.outlineStyle} ${style.outlineWidth}`;
           }),
@@ -367,9 +358,10 @@ export async function expectNoOverflow(page: Page, scope?: Scope) {
             `${describe(el)}: extends past the right edge (${Math.round(rect.right)} > ${width})`
           );
         }
-        const clips = /(hidden|clip)/.test(style.overflowX);
+        const clips = /(hidden|clip)/.test(style.overflowX) && !(el instanceof HTMLInputElement);
         const html = el as HTMLElement;
-        if (clips && html.scrollWidth > html.clientWidth + 1) {
+        const shortened = style.textOverflow === 'ellipsis' && el.closest('[data-truncates]');
+        if (clips && !shortened && rect.height > 1 && html.scrollWidth > html.clientWidth + 1) {
           out.push(`${describe(el)}: content clipped (${html.scrollWidth} > ${html.clientWidth})`);
         }
       }

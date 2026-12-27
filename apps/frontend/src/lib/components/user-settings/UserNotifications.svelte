@@ -12,16 +12,14 @@
 		MenuItem,
 		SegmentedControl,
 		Skeleton,
-		Switch
-	} from '@orchardlabs/ui';
-	import {
+		Switch,
 		List,
 		ListRow,
-		ModalIntro,
 		SettingRow,
 		SettingsList,
 		ToneTile
-	} from '$lib/components/ui';
+	} from '@orchardlabs/ui';
+	import { ModalIntro } from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import { emailEnabled, toasts } from '$lib/stores';
 	import {

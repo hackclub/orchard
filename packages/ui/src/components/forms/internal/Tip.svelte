@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Tooltip } from 'melt/builders';
   import type { Snippet } from 'svelte';
-  import { ui } from '../../../config.svelte';
   import type { Placement } from '../../../contracts';
   import Kbd from '../Kbd.svelte';
 
@@ -27,8 +26,7 @@
   });
 
   function focusin(e: FocusEvent) {
-    if (ui.refined && e.target instanceof Element && e.target.matches(':focus-visible'))
-      tip.trigger.onfocus();
+    if (e.target instanceof Element && e.target.matches(':focus-visible')) tip.trigger.onfocus();
   }
 </script>
 
@@ -61,7 +59,7 @@
     margin: 0;
     padding: calc(var(--space-1) * 1.25) var(--space-2);
     border: none;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--neutral-10);
     color: var(--neutral-app);

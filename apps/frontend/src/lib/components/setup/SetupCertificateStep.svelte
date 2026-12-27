@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Spinner } from '@orchardlabs/ui';
+	import { Button, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { apiFetch } from '$lib/stores';
@@ -55,7 +55,12 @@
 	};
 
 	const title = $derived(waiting ? 'Issuing your certificate' : COPY[cert.state].title);
-	const note = $derived(waiting ? null : COPY[cert.state].note);
+	const note = $derived(waiting ? undefined : COPY[cert.state].note);
+	const status = $derived(
+		cert.message && cert.state !== 'ready'
+			? cert.message
+			: cert.host || (waiting ? 'Waiting on cert-manager' : undefined)
+	);
 	const canRetry = $derived(!waiting && (cert.state === 'failed' || timedOut));
 
 	async function poll() {
@@ -94,26 +99,8 @@
 	});
 </script>
 
-<section class="setup-step">
-	<h2>{title}</h2>
-	{#if cert.message && cert.state !== 'ready'}
-		<p class="status">{cert.message}</p>
-	{:else if cert.host}
-		<p class="status">{cert.host}</p>
-	{:else if waiting}
-		<p class="status">Waiting on cert-manager</p>
-	{/if}
-	{#if note}
-		<p class="setup-note">{note}</p>
-	{/if}
-
-	{#if waiting}
-		<div class="setup-body">
-			<div class="setup-spinner"><Spinner size={20} /></div>
-		</div>
-	{/if}
-
-	<div class="setup-acts">
+<SetupStep {title} {status} text={note} busy={waiting}>
+	{#snippet actions()}
 		{#if waiting}
 			<Button
 				variant="ghost"
@@ -138,5 +125,5 @@
 				<Button variant="ghost" size="lg" shape="capsule" onclick={watch}>Check again</Button>
 			{/if}
 		{/if}
-	</div>
-</section>
+	{/snippet}
+</SetupStep>

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Button, Field, Input, Dialog, Textarea } from '@orchardlabs/ui';
-	import { ImageField, Stack } from '$lib/components/ui';
-	import AppIcon from '$lib/components/ui/AppIcon.svelte';
+	import { Button, Field, Input, Dialog, Textarea, ImageField, AppIcon } from '@orchardlabs/ui';
+	import { Stack } from '$lib/components/ui';
+	import { uploadsUnavailable } from '$lib/stores/instance-features';
 	import type { Project } from './types';
 
 	let {
@@ -104,6 +104,7 @@
 					bind:value={iconValue}
 					bind:busy={uploadingIcon}
 					upload={onIconUpload}
+					unavailable={$uploadsUnavailable}
 					accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
 				>
 					{#snippet fallback()}
@@ -119,6 +120,7 @@
 					bind:value={bgValue}
 					bind:busy={uploadingBg}
 					upload={onBgUpload}
+					unavailable={$uploadsUnavailable}
 					accept="image/png,image/jpeg,image/webp"
 				/>
 			</Field>

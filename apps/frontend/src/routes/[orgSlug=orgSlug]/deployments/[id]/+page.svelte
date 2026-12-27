@@ -32,9 +32,11 @@
 		Skeleton,
 		Tabs as PageTabs,
 		resourceStatus,
-		statusMeta
+		statusMeta,
+		ImageField,
+		Breadcrumbs
 	} from '@orchardlabs/ui';
-	import { ImageField } from '$lib/components/ui';
+	import { uploadsUnavailable } from '$lib/stores/instance-features';
 	import {
 		apiFetch,
 		toasts,
@@ -64,7 +66,6 @@
 		WifiOff,
 		RotateCw
 	} from 'lucide-svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import { Clock } from '@jis3r/icons';
 	import { scale, fade, slide } from '$lib/utils/transitions';
@@ -1052,7 +1053,7 @@
 	let buildLogLoading = $state<string | null>(null);
 	let consoleExpanded = $state(false);
 	let consoleAnimating = $state(false);
-	let consoleRef = $state<HTMLDivElement | null>(null);
+	let consoleRef = $state<HTMLElement | null>(null);
 	let consoleInlineRect = $state<{
 		top: number;
 		left: number;
@@ -3055,10 +3056,10 @@
 			<section class="dep-skeleton-head">
 				<div class="dep-skeleton-row">
 					<Skeleton width="12rem" height="2rem" />
-					<Skeleton width="4.5rem" height="1.5rem" rounded="999px" />
+					<Skeleton width="4.5rem" height="1.5rem" rounded="var(--radius-control-sm)" />
 					<span class="dep-skeleton-fill"></span>
-					<Skeleton width="6rem" height="2.25rem" rounded="999px" />
-					<Skeleton width="6rem" height="2.25rem" rounded="999px" />
+					<Skeleton width="6rem" height="2.25rem" rounded="var(--radius-control)" />
+					<Skeleton width="6rem" height="2.25rem" rounded="var(--radius-control)" />
 				</div>
 				<div class="dep-skeleton-row">
 					<Skeleton width="16rem" height="0.875rem" />
@@ -3067,7 +3068,7 @@
 			</section>
 			<div class="dep-skeleton-tabs">
 				{#each Array(7) as _, i (i)}
-					<Skeleton width="6.5rem" height="2.25rem" rounded="999px" />
+					<Skeleton width="6.5rem" height="2.25rem" rounded="var(--radius-control)" />
 				{/each}
 			</div>
 		</div>
@@ -3118,6 +3119,7 @@
 						bind:value={appPictureValue}
 						bind:busy={uploadingAppPicture}
 						upload={uploadAppPicture}
+						unavailable={$uploadsUnavailable}
 						accept="image/jpeg,image/png,image/gif,image/webp"
 						removable={false}
 					/>
@@ -3552,9 +3554,10 @@
 			currentProjectId={deployment.projectId ?? deployment.project.id}
 			currentEnvironmentId={deployment.environmentId ?? null}
 			onmoved={(moved) => {
-				toasts.success(
-					`Moved ${moved?.name ?? deployment.name} to ${moved?.projectSlug ?? 'destination project'}`
-				);
+				toasts.add({
+					color: 'success',
+					title: `Moved ${moved?.name ?? deployment.name} to ${moved?.projectSlug ?? 'destination project'}`
+				});
 				fetchDeployment();
 			}}
 		/>
@@ -3564,7 +3567,7 @@
 			organizationId={$selectedOrganization?.id ?? deployment.project.organization.id}
 			currentDeploymentId={deployment.id}
 			onmoved={(moved) => {
-				toasts.success(`Moved ${moved?.host ?? 'domain'} to another app`);
+				toasts.add({ color: 'success', title: `Moved ${moved?.host ?? 'domain'} to another app` });
 				fetchDeployment();
 			}}
 		/>

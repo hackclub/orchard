@@ -1,7 +1,14 @@
 <script lang="ts">
-	import { Alert, Button, Dialog, Field, Input } from '@orchardlabs/ui';
-	import { Disclosure, FieldGrid } from '$lib/components/ui';
-	import Snippet from '$lib/components/ui/Snippet.svelte';
+	import {
+		Alert,
+		Button,
+		Dialog,
+		Field,
+		Input,
+		CommandSnippet as Snippet,
+		Disclosure,
+		FieldGrid
+	} from '@orchardlabs/ui';
 	import KubeconfigField from './KubeconfigField.svelte';
 	import MessageLines from './MessageLines.svelte';
 	import { ClusterRequestError, connectCluster } from './clusters-api';

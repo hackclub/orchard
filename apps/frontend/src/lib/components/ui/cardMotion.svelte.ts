@@ -1,11 +1,6 @@
 import { untrack } from 'svelte';
 import { tempo } from '$lib/design/springs';
-import { EASE, decorativeMotion } from '$lib/utils/motion.svelte';
-
-export const SPARK_SLACK = 3;
-
-const SWEEP_MS = 600;
-const SWEEP_FILL_DELAY_MS = 120;
+import { decorativeMotion } from '$lib/utils/motion.svelte';
 
 const SHIVER_AMPLITUDE = 5;
 const SHIVER_DECAY_MS = 190;
@@ -24,24 +19,6 @@ const SHIVER_FRAMES: Keyframe[] = Array.from({ length: SHIVER_STEPS + 1 }, (_, i
 		Math.sin((2 * Math.PI * SHIVER_HZ * t) / 1000);
 	return { translate: `${x.toFixed(2)}px 0` };
 });
-
-export function sparkSweep(pane: HTMLElement) {
-	if (!untrack(decorativeMotion)) return;
-	const scale = tempo();
-	const sweep: KeyframeAnimationOptions = { duration: SWEEP_MS * scale, easing: EASE.out };
-	pane.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], sweep);
-	pane
-		.querySelector('[data-art]')
-		?.animate(
-			[{ transform: `translateX(calc(100% + ${SPARK_SLACK * 2}px))` }, { transform: 'none' }],
-			sweep
-		);
-	pane.querySelector('[data-fill]')?.animate([{ opacity: 0 }, { opacity: 1 }], {
-		...sweep,
-		delay: SWEEP_FILL_DELAY_MS * scale,
-		fill: 'backwards'
-	});
-}
 
 export function crashShiver(kind: () => string) {
 	return (el: Element) => {

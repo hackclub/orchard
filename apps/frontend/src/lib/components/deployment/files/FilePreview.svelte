@@ -1,12 +1,18 @@
 <script lang="ts">
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { AlertTriangle, Download, FileQuestion, PenLine, RefreshCw, X } from 'lucide-svelte';
-	import { Alert, Button, Dialog, EmptyState, Skeleton } from '@orchardlabs/ui';
-	import CodeBlock from '$lib/components/ui/CodeBlock.svelte';
-	import CodeEditor from '$lib/components/ui/CodeEditor.svelte';
-	import FormActions from '$lib/components/ui/FormActions.svelte';
+	import {
+		Alert,
+		Button,
+		Dialog,
+		EmptyState,
+		Skeleton,
+		CodeBlock,
+		CodeEditor,
+		FormActions,
+		RelativeTime
+	} from '@orchardlabs/ui';
 	import ModalIntro from '$lib/components/ui/ModalIntro.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { toasts } from '$lib/stores/toast';
 	import {
 		describeFileError,
@@ -267,7 +273,7 @@
 			{/if}
 			<CodeBlock
 				code={file.content ?? ''}
-				syntax={(file.content?.length ?? 0) <= 200_000 ? language : null}
+				syntax={(file.content?.length ?? 0) <= 200_000 ? (language ?? undefined) : undefined}
 				lineNumbers
 				fill
 			/>

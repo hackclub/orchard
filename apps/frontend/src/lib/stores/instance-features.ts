@@ -93,6 +93,12 @@ export const uploadsEnabled = loadedOnUse(
 	derived(features, ($features) => $features.storage.uploads)
 );
 
+export const uploadsUnavailable = loadedOnUse(
+	derived(features, ($features) =>
+		$features.storage.uploads ? null : 'Uploads need storage. An instance admin can add it.'
+	)
+);
+
 export const emailEnabled = loadedOnUse(derived(features, ($features) => $features.email));
 
 export const backupsOnThisServer = loadedOnUse(

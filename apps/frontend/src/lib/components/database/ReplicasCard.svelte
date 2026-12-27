@@ -5,13 +5,13 @@
 		ConfirmDialog,
 		StatusDot,
 		podStatus,
-		type StatusMeta
+		type StatusMeta,
+		ListRow,
+		List,
+		Stepper,
+		SettingRow,
+		SettingsList
 	} from '@orchardlabs/ui';
-	import { Stepper } from '$lib/components/ui';
-	import List from '$lib/components/ui/List.svelte';
-	import ListRow from '$lib/components/ui/ListRow.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
 	import type { DatabaseDetail } from './types';
 
 	type Pod = NonNullable<DatabaseDetail['pods']>[number];
@@ -84,6 +84,10 @@
 		replicasDirty = Number.isFinite(next) && next >= 1 && next !== current;
 	}
 
+	function preview() {
+		mark(Math.min(max, Math.max(1, Math.round(replicas))));
+	}
+
 	const topology = $derived(replicas > 1 ? `1 primary, ${standbys(replicas - 1)}` : '1 primary');
 
 	const hint = $derived.by(() => {
@@ -113,10 +117,7 @@
 					onclick={commit}>Scale to {replicas}</Button
 				>
 			</span>
-			<span
-				class="count"
-				oninput={(e: Event) => mark(Number((e.target as HTMLInputElement).value))}
-			>
+			<span class="count" oninput={preview}>
 				<Stepper
 					id="database-instances"
 					label="Instances"

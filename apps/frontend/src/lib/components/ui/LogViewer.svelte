@@ -1061,7 +1061,8 @@
 		max-width: 34rem;
 		height: 2rem;
 		padding: 0 0.25rem 0 0.75rem;
-		border-radius: 999px;
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--console-quiet, var(--fill-quiet));
 		color: var(--console-faint, var(--text-faint));
 		transition: box-shadow var(--fade-in) var(--curve-out);
@@ -1095,7 +1096,8 @@
 		height: 1.375rem;
 		padding: 0 0.375rem 0 0.5rem;
 		border: none;
-		border-radius: 999px;
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: color-mix(in oklab, var(--accent) 14%, transparent);
 		color: var(--console-text, var(--text-default));
 		font-size: var(--text-caption);
@@ -1125,7 +1127,8 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border: none;
-		border-radius: 999px;
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: transparent;
 		color: var(--console-dim, var(--text-muted));
 		cursor: pointer;
@@ -1150,10 +1153,6 @@
 		gap: 0.125rem;
 		margin-left: auto;
 	}
-	.lv-actions :global(.button) {
-		border-radius: 999px;
-		corner-shape: round;
-	}
 	.lv-actions :global(.button[aria-pressed='true']) {
 		background: var(--console-quiet, var(--bg-hover));
 		color: var(--console-text, var(--text-default));
@@ -1162,7 +1161,8 @@
 		container-type: inline-size;
 	}
 	@container (max-width: 36rem) {
-		.lv-count-unit {
+		.lv-count-unit,
+		.lv-caption {
 			display: none;
 		}
 	}
@@ -1290,7 +1290,8 @@
 		align-items: center;
 		gap: 0.125rem;
 		padding: 0.25rem 0.25rem 0.25rem 0.75rem;
-		border-radius: 999px;
+		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow:
 			inset 0 0 0 0.5px var(--border-strong),
@@ -1300,10 +1301,6 @@
 		font-size: var(--text-footnote);
 		white-space: nowrap;
 		translate: -50% 0;
-	}
-	.lv-selbar :global(.button) {
-		border-radius: 999px;
-		corner-shape: round;
 	}
 	.lv-selbar-count {
 		padding-right: 0.25rem;

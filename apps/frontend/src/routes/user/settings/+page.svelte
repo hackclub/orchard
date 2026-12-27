@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SettingsShell, Breadcrumbs } from '@orchardlabs/ui';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -14,7 +15,6 @@
 		type PendingInvitation
 	} from '$lib/stores';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import SettingsShell from '$lib/components/patterns/SettingsShell.svelte';
 	import GraftMount from '$lib/grafts/GraftMount.svelte';
 	import { graftHost } from '$lib/grafts/host.svelte';
 	import {
@@ -791,12 +791,10 @@
 	});
 </script>
 
-<SettingsShell
-	crumbs={[{ label: 'Home', href: '/' }, { label: 'Account' }]}
-	groups={RAIL_GROUPS}
-	activeId={activeTab}
-	label="Account settings sections"
->
+<SettingsShell groups={RAIL_GROUPS} activeId={activeTab} label="Account settings sections">
+	{#snippet trail()}
+		<Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Account' }]} />
+	{/snippet}
 	{#snippet header()}
 		<UserIdentityHero
 			user={$user}

@@ -11,13 +11,15 @@
 		Textarea,
 		ToggleRow,
 		statusMeta,
-		statusMeta as dotMeta
+		statusMeta as dotMeta,
+		Disclosure,
+		FormActions,
+		SettingsList,
+		SettingRow,
+		ActionRow
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { fetchWebhookSecret } from '$lib/components/user-settings/git-connections';
-	import { Disclosure, FormActions, ActionRow } from '$lib/components/ui';
-	import SettingsList from '$lib/components/ui/SettingsList.svelte';
-	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import type { AutoDeployStatus, GitHubDeploymentRecord } from '$lib/types/deployment';
 
 	let {

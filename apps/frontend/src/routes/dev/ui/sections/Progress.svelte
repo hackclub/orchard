@@ -8,13 +8,13 @@
 		Spinner,
 		Skeleton,
 		SegmentedControl,
-		Progress
+		Progress,
+		List,
+		Ring,
+		StepRail,
+		type RailStep
 	} from '@orchardlabs/ui';
-	import List from '$lib/components/ui/List.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
-	import Ring from '$lib/components/ui/Ring.svelte';
-	import StepRail from '$lib/components/ui/StepRail.svelte';
-	import type { RailStep } from '$lib/components/ui/steprail';
 	import { PROJECTS } from '../fixtures';
 
 	let upload = $state(38);

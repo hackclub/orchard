@@ -13,29 +13,37 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 
 Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, libraries.dev, evilcharts.com, affectui.com, kobra.systems and uistacks.dev. Patterns only.
 
-- Home: the name in large, tight type, one short line, the install command with a copy button, then live previews that open each page.
-- Components: one preview per large, quiet canvas with room around it. Code sits behind a Preview/Code switch and always has a copy button.
-- Navigation: a slim grouped sidebar on the page's own background, search with its key hint at the top, a header that stays put and gains a hairline on scroll.
+- Shape: laid out like Geist and Cloudscape. Foundations first, then components and screens, with ruled sections and a Show code row under each example.
+- Introduction: the prompt and the install command, a tile for each part, then the rules. `/components` has every variation of every component on one page.
+- Components: one frame per example, with a Show code row under it that opens the source.
+- Navigation: one sidebar for everything, with search in the header.
 - Type: a confident heading, one muted line under it, small body text.
-- Colour: near-white and near-black chrome with no tint, so the components carry the colour. Light and dark are one click apart.
+- Colour: plain neutral pages, so the components carry the colour. Only the Orchard screens keep Orchard's tint. Light and dark are one click apart.
 - Motion: short hover and enter transitions only, off with reduced motion.
 - Words (itsbatu.com/skills/ux-writing): name the thing, sentence case, nothing that repeats what is on screen.
 
+## For agents
+
+- `/AGENTS.md` and `/docs/rules.md` serve the guide and the rules from `packages/ui` as plain text. `/rules` shows the same rules as a page.
+- Edit the rules in `packages/ui/docs/rules.md`, nowhere else.
+
 ## Adding pages
 
-- Component pages: `src/routes/components/<group>/<name>/+page.svelte`, group one of `forms`, `overlays`, `content`, `navigation`.
-- `Preview.svelte` beside the page is its first example and its tile on the home page. Its source is what Code shows and copies, so write it as someone would use it.
-- Any other capitalised file there is a further example, titled by its file name. `Tile.svelte` is not an example; it replaces the preview on the home page when the real one is too large or needs a click.
+- Component pages: `src/routes/components/<group>/<name>/+page.svelte`, group one of `forms`, `overlays`, `content`, `navigation`, `data`, `lists`, `pickers`.
+- The home page shows the `State`s of every component page, so a new state appears there by itself.
+- `Preview.svelte` beside the page is its first example. Its source is what Code shows and copies, so write it as someone would use it.
+- Any other capitalised file there is a further example, titled by its file name.
 - `src/routes/components/forms/pseudo.ts`: `{@attach show('hover' | 'focus', selector)}` on a wrapper holds a control in its real hover or focus look, for the state grid.
-- Example screens: `src/routes/examples/<name>/+page.svelte`.
-- The nav, search and home grid are built from these paths in `src/lib/nav.ts`; the title is the folder name in sentence case. Nothing shared needs editing.
+- Screens: `src/routes/screens/<name>/<Name>.svelte` is the page, a copy of the Orchard screen made only from `@orchardlabs/ui`, and `+page.svelte` beside it puts it in `ScreenPage`. Add it to `screens` in `src/lib/nav.ts`. Pages inside the app share `screens/Shell.svelte`. Pictures are in `static/screens`.
+- The component nav, search and home grid are built from these paths in `src/lib/nav.ts`; the title is the folder name in sentence case. Nothing shared needs editing.
 
 ## Layout helpers (`$lib`)
 
-- `ComponentDoc`: `title`, `description`, `props` (`{ name, type, default?, description }[]`), `keys?` (`{ keys, action }[]`), `guide` (what to do, what not to do) with `good` and `bad` snippets, and the states as children. It draws the examples itself.
-- `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label` and `align` (`center`, `start`, `fill`).
+- `ComponentDoc`: `title`, `props` (`{ name, type, default?, description }[]`), `keys?` (`{ keys, action }[]`), `guide` (what to do, what not to do) with `good` and `bad` snippets, and the states as children. It draws the examples itself.
+- `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label`, `align` (`center`, `start`, `fill`) and `ground` (`surface`, `app`).
 - `Panel`: a floating surface drawn in place, for showing a dialog or menu without opening it.
 - `CopyButton`: `text` and `label`.
+- `ScreenPage`: the row above a screen, with its state (filled, loading, empty, error), its code and full screen. It hands the screen `view` and `retry`.
 
 ## Tests
 
@@ -46,8 +54,6 @@ The shell, home, search and page layout specs are in `e2e/`, each component grou
 - `bothThemes`: light and dark, for behaviour that changes with the theme.
 
 Take `warmPage` rather than `page`: it is kept between tests, with storage, permissions and size put back, and is much faster. It starts each test at that test's `viewport`. Take `page` for a test that installs a clock, routes requests, adds init scripts or emulates media, since those would outlive it, and for one whose `test.use` sets other context options such as `hasTouch`, `isMobile` or `colorScheme`, since `warmPage` cannot apply them.
-
-The specs in `tests/` check the refined look with `test.use({ refined: true })`. Without it a test sees Orchard's look.
 
 Helpers:
 

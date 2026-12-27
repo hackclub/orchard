@@ -167,6 +167,7 @@ export interface FieldProps {
   required?: boolean;
   layout?: 'stack' | 'row';
   split?: boolean;
+  group?: boolean;
   messageAlign?: 'edge' | 'text';
   class?: string;
   children: Snippet;
@@ -250,6 +251,10 @@ export interface StatusDotProps {
   label?: string;
   tooltip?: string;
   class?: string;
+}
+
+export interface DividerProps {
+  label?: string;
 }
 
 export interface AlertProps {
@@ -422,6 +427,7 @@ export interface TableColumn<T = unknown> {
   id: string;
   label?: string;
   width?: string;
+  from?: 'sm' | 'md' | 'lg';
   align?: 'start' | 'end';
   numeric?: boolean;
   sortable?: boolean;
@@ -534,6 +540,8 @@ export interface SidebarItem {
   active?: boolean;
   status?: StatusMeta;
   count?: number;
+  kind?: 'deployment' | 'database' | 'job' | 'project';
+  image?: string | null;
 }
 
 export interface SidebarSection {
@@ -544,10 +552,12 @@ export interface SidebarSection {
 
 export interface SidebarProps {
   org: { name: string; plan?: string; avatar?: string | null };
-  user: { handle: string; avatar?: string | null };
+  user?: { handle?: string; name?: string; avatar?: string | null };
   sections?: SidebarSection[];
   onSearch?: () => void;
+  searchShortcut?: string;
   liquid?: boolean;
+  variant?: 'panel' | 'drawer';
   collapsed?: boolean;
   onToggle?: () => void;
   orgMenu?: Snippet;

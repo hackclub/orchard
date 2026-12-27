@@ -1,0 +1,53 @@
+<script lang="ts">
+  import { runStatus } from '../content/status';
+  import type { JobRunStatus, StepDotsProps } from './types';
+
+  let { steps }: StepDotsProps = $props();
+
+  const word = (status: JobRunStatus) => runStatus(status).label.toLowerCase();
+
+  function toneOf(status: JobRunStatus) {
+    if (status === 'succeeded' || status === 'running') return status;
+    if (status === 'failed' || status === 'timed_out') return 'failed';
+    if (status === 'skipped' || status === 'canceled') return 'skipped';
+    return 'pending';
+  }
+</script>
+
+<span
+  class="dots"
+  role="img"
+  aria-label={steps.map((step) => `${step.name} ${word(step.status)}`).join(', ')}
+>
+  {#each steps as step, i (i)}
+    <span class="dot dot--{toneOf(step.status)}" title="{step.name} · {word(step.status)}"></span>
+  {/each}
+</span>
+
+<style>
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+  }
+  .dot--succeeded {
+    background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
+  }
+  .dot--failed {
+    background: color-mix(in srgb, var(--status-error) 80%, var(--bg-surface));
+  }
+  .dot--running {
+    background: var(--job-live);
+  }
+  .dot--pending {
+    border: 1.5px solid var(--border-default);
+  }
+  .dot--skipped {
+    background: var(--border-default);
+  }
+</style>

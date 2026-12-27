@@ -6,13 +6,19 @@
 		Dialog,
 		Dropdown,
 		Field,
+		FieldGrid,
+		GitHostMark,
 		Input,
+		List,
+		ListRow,
 		Menu,
 		MenuItem,
-		MenuSeparator
+		MenuSeparator,
+		SecretInput,
+		ToneTile,
+		gitHostOf
 	} from '@orchardlabs/ui';
-	import { FieldGrid, List, ListRow, ModalIntro, SecretInput, ToneTile } from '$lib/components/ui';
-	import GitHostMark, { gitHostOf } from '$lib/components/ui/GitHostMark.svelte';
+	import { ModalIntro } from '$lib/components/ui';
 	import { toasts } from '$lib/stores';
 	import { env } from '$env/dynamic/public';
 	import {

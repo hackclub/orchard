@@ -48,7 +48,6 @@
       description: 'Clearer letters and digits for names and IDs.'
     },
     { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height.' },
-    { name: 'shape', type: "'rounded' | 'capsule'", default: "'rounded'", description: 'Corners.' },
     {
       name: 'list',
       type: "'panel' | 'control'",
@@ -74,7 +73,6 @@
 
 <ComponentDoc
   title="Dropdown"
-  description="Pick one value from a list. Type a letter to jump to a match."
   {props}
   guide={['Name the choice in the placeholder.', 'Leave people guessing what to pick.']}
   {keys}
@@ -123,15 +121,6 @@
         bind:value={branch}
         options={branches}
         ariaLabel="Large branch"
-      />
-    </State>
-    <State label="Capsule">
-      <Dropdown
-        list="control"
-        shape="capsule"
-        bind:value={branch}
-        options={branches}
-        ariaLabel="Capsule branch"
       />
     </State>
     <State label="Loading">

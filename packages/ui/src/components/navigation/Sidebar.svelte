@@ -1,8 +1,12 @@
 <script lang="ts">
   import { on } from 'svelte/events';
   import type { SidebarItem, SidebarProps, StatusMeta } from '../../contracts';
+  import { shortcutCaps } from '../overlays/keys';
+  import Keys from '../overlays/Keys.svelte';
+  import Menu from '../overlays/Menu.svelte';
+  import AppIcon from '../shell/AppIcon.svelte';
+  import RemoteImg from '../shell/RemoteImg.svelte';
   import { edges } from './edges.svelte';
-  import { flyout } from './float';
   import Glyph from './Glyph.svelte';
   import { hint, isTruncated } from './hint';
   import { indicator } from './indicator.svelte';
@@ -16,7 +20,9 @@
     user,
     sections = [],
     onSearch,
+    searchShortcut,
     liquid = false,
+    variant = 'panel',
     collapsed = $bindable(false),
     onToggle,
     orgMenu,
@@ -30,12 +36,11 @@
 
   const id = $props.id();
   let list: HTMLElement;
-  let orgButton = $state<HTMLElement>();
-  let userButton = $state<HTMLElement>();
-  let orgOpen = $state(false);
-  let userOpen = $state(false);
+  let width = $state(0);
   let current = $state<HTMLElement>();
 
+  const menuWidth = $derived(collapsed || !width ? undefined : width - 16);
+  const person = $derived(user?.name || (user?.handle ? `@${user.handle}` : ''));
   const foldLabel = $derived(collapsed ? 'Expand sidebar' : 'Collapse sidebar');
 
   function toggle() {
@@ -79,12 +84,12 @@
 </script>
 
 {#snippet word(status?: StatusMeta)}
-  {#if status && !collapsed}<span class="word" aria-hidden="true">{status.label}</span>{/if}
+  {#if status}<span class="word" class:word--collapsed={collapsed}>{status.label}</span>{/if}
 {/snippet}
 
 {#snippet orgFace()}
   <span class="avatar avatar--org">
-    {#if org.avatar}<img src={org.avatar} alt="" />{:else}{initial(org.name)}{/if}
+    {#if org.avatar}<RemoteImg src={org.avatar} eager />{:else}{initial(org.name)}{/if}
   </span>
   <span class="words">
     <span class="name" data-allow-clip>{org.name}</span>
@@ -96,37 +101,35 @@
 {#snippet userFace()}
   <span class="person">
     <span class="avatar">
-      {#if userAvatar}{@render userAvatar()}{:else if user.avatar}<img
+      {#if userAvatar}{@render userAvatar()}{:else if user?.avatar}<RemoteImg
           src={user.avatar}
-          alt=""
-        />{:else}{initial(user.handle)}{/if}
+          eager
+        />{:else}{initial(user?.name || user?.handle || '')}{/if}
     </span>
     {#if userBadge > 0}<span class="pip">{userBadge > 99 ? '99+' : userBadge}</span>{/if}
   </span>
-  <span class="words"><span class="handle" data-allow-clip>@{user.handle}</span></span>
+  <span class="words"><span class="handle" data-allow-clip>{person}</span></span>
 {/snippet}
 
-<nav class={['bar', className]} class:bar--collapsed={collapsed} aria-label={label}>
+<nav
+  class={['bar', className]}
+  class:bar--collapsed={collapsed}
+  class:bar--drawer={variant === 'drawer'}
+  aria-label={label}
+  bind:clientWidth={width}
+>
   {#if orgMenu}
-    <button
-      bind:this={orgButton}
-      type="button"
-      class="head"
-      aria-expanded={orgOpen}
-      popovertarget="{id}-org"
-      {@attach hint(hintFor(org.name, orgOpen), 'right')}>{@render orgFace()}</button
-    >
-    <div
-      id="{id}-org"
-      class="menu"
-      popover="auto"
-      role="group"
-      aria-label={org.name}
-      ontoggle={(event) => (orgOpen = event.newState === 'open')}
-      {@attach flyout(() => orgButton, { side: 'bottom', align: 'start' })}
-    >
+    <Menu placement="bottom-start" size="lg" width={menuWidth} label={org.name}>
+      {#snippet trigger(attrs, open)}
+        <button
+          type="button"
+          class="head"
+          {...attrs}
+          {@attach hint(hintFor(org.name, open), 'right')}>{@render orgFace()}</button
+        >
+      {/snippet}
       {@render orgMenu()}
-    </div>
+    </Menu>
   {:else}
     <div class="head" {@attach hint(hintFor(org.name, false), 'right')}>{@render orgFace()}</div>
   {/if}
@@ -140,6 +143,9 @@
     >
       <Glyph name="search" size={16} />
       <span class="words">Search</span>
+      {#if searchShortcut}
+        <span class="caps" aria-hidden="true"><Keys keys={shortcutCaps(searchShortcut)} /></span>
+      {/if}
     </button>
   {/if}
 
@@ -160,8 +166,6 @@
           {@attach indicator(() => current, { axis: 'y', stretch: 0.2 })}
         ></span>
       {/if}
-      <span class="marker" aria-hidden="true" {@attach indicator(() => current, { axis: 'y' })}
-      ></span>
       {#each sections as section, s (s)}
         {@const keys = uniqueKeys(section.items.map((item) => item.href))}
         {#if section.label}<p class="heading" id="{id}-{s}"><span>{section.label}</span></p>{/if}
@@ -181,9 +185,9 @@
                 >
                   {#snippet leading()}
                     <span class="tile">
-                      {initial(item.label)}
-                      {#if item.status}<span class="state"
-                          ><StatusMark meta={item.status} dot /></span
+                      <AppIcon name={item.label} kind={item.kind} icon={item.image} size="sm" />
+                      {#if item.status}<span class="state" aria-hidden="true"
+                          ><StatusMark meta={{ ...item.status, label: '' }} dot /></span
                         >{/if}
                     </span>
                   {/snippet}
@@ -215,51 +219,46 @@
     {/if}
   </div>
 
-  <div class="foot">
-    {#if userMenu}
-      <button
-        bind:this={userButton}
-        type="button"
-        class="me"
-        aria-expanded={userOpen}
-        popovertarget="{id}-user"
-        {@attach hint(hintFor(`@${user.handle}`, userOpen), 'right')}>{@render userFace()}</button
-      >
-      <div
-        id="{id}-user"
-        class="menu"
-        popover="auto"
-        role="group"
-        aria-label="@{user.handle}"
-        ontoggle={(event) => (userOpen = event.newState === 'open')}
-        {@attach flyout(() => userButton, { side: 'top', align: 'start' })}
-      >
-        {@render userMenu()}
-      </div>
-    {:else}
-      <div class="me" {@attach hint(hintFor(`@${user.handle}`, false), 'right')}>
-        {@render userFace()}
-      </div>
-    {/if}
-    <button
-      type="button"
-      class="fold"
-      aria-label={foldLabel}
-      aria-expanded={!collapsed}
-      onclick={toggle}
-      {@attach hint(() => foldLabel, 'right')}
-    >
-      <Glyph name="panel" size={16} strokeWidth={1.75} />
-    </button>
-  </div>
+  {#if userMenu || person || variant !== 'drawer'}<div class="foot">
+      {#if userMenu}
+        <div class="mine">
+          <Menu placement="top-start" size="lg" width={menuWidth} label={person || 'Account'}>
+            {#snippet trigger(attrs, open)}
+              <button
+                type="button"
+                class="me"
+                {...attrs}
+                {@attach hint(hintFor(person, open), 'right')}>{@render userFace()}</button
+              >
+            {/snippet}
+            {@render userMenu()}
+          </Menu>
+        </div>
+      {:else if person}
+        <div class="me" {@attach hint(hintFor(person, false), 'right')}>
+          {@render userFace()}
+        </div>
+      {/if}
+      {#if variant !== 'drawer'}
+        <button
+          type="button"
+          class="fold"
+          aria-label={foldLabel}
+          aria-expanded={!collapsed}
+          onclick={toggle}
+          {@attach hint(() => foldLabel, 'right')}
+        >
+          <Glyph name="panel" size={16} strokeWidth={2} />
+        </button>
+      {/if}
+    </div>{/if}
 </nav>
 
 <style>
   .bar {
-    --gutter: 0.75rem;
-    --stem: 0.375rem;
+    --gutter: 0.5rem;
     --row: var(--nav-row-h, 2.25rem);
-    --nav-radius: calc(var(--radius-control) * var(--corner-scale));
+    --nav-radius: calc((var(--radius-panel) - var(--gutter)) * var(--corner-scale));
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -268,16 +267,23 @@
     max-width: 100%;
     height: 100%;
     min-height: 0;
-    padding: 0.75rem var(--gutter);
-    background: var(--bg-sunken);
-    box-shadow: inset -1px 0 var(--border-default);
+    padding: var(--gutter);
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--material-chrome-bg);
+    box-shadow:
+      inset 0 0 0 0.5px var(--material-chrome-edge),
+      0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent);
     color: var(--text-default);
     font-variation-settings: 'ROND' var(--rond);
     overflow: hidden;
     transition: width var(--spring-glide-duration) var(--spring-glide);
   }
+  .bar--drawer {
+    background: var(--bg-raised);
+  }
   .bar--collapsed {
-    width: calc(var(--row) + var(--gutter) * 2);
+    width: var(--sidebar-rail-w, calc(var(--row) + var(--gutter) * 2));
   }
   .bar :global(:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -302,7 +308,7 @@
     text-align: start;
   }
   .head {
-    gap: 0.625rem;
+    gap: 0.375rem;
     height: 2.75rem;
     padding: 0 0.5rem 0 0.125rem;
   }
@@ -310,8 +316,7 @@
     gap: 0.625rem;
     height: var(--row);
     padding: 0 0.625rem;
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-raised);
+    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
     color: var(--text-muted);
     font-size: var(--text-body);
   }
@@ -338,7 +343,7 @@
     background: var(--float-hover);
   }
   button.search:hover {
-    background: var(--bg-hover);
+    background: color-mix(in oklab, var(--neutral-10) 9%, transparent);
     color: var(--text-default);
   }
 
@@ -360,11 +365,11 @@
     width: 2rem;
     height: 2rem;
     border-radius: calc(var(--radius-sm) * var(--corner-scale));
-    background: var(--text-default);
-    color: var(--bg-surface);
+    background: var(--accent-solid);
+    color: var(--on-solid);
     font-size: var(--text-headline);
   }
-  .avatar img {
+  .avatar > :global(*) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -391,6 +396,10 @@
     font-size: var(--text-micro);
     font-variant-numeric: tabular-nums;
     line-height: 1;
+  }
+  .caps {
+    display: flex;
+    flex-shrink: 0;
   }
   .words {
     display: flex;
@@ -456,20 +465,18 @@
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    gap: 0.125rem;
-    margin: 0 0 0 calc(var(--stem) - var(--gutter));
-    padding: 0 0 0 calc(var(--gutter) - var(--stem));
-    background: linear-gradient(var(--border-strong), var(--border-strong)) 0 0.5rem / 1px
-      calc(100% - 1rem) no-repeat;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
   .heading {
     position: relative;
     flex-shrink: 0;
     box-sizing: border-box;
-    height: 2.5rem;
+    height: 2.75rem;
     margin: 0;
-    padding: 1.125rem 0.5rem 0.375rem;
+    padding: 1.25rem 0.5rem 0.5rem;
     color: var(--text-muted);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
@@ -492,7 +499,6 @@
     opacity: 0;
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  .marker,
   .plate {
     position: absolute;
     top: 0;
@@ -506,28 +512,9 @@
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
   }
-  .marker::before {
-    content: '';
-    position: absolute;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    left: calc(var(--stem) - var(--gutter) - 1px);
-    width: 3px;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
-  }
   .tile {
     position: relative;
-    display: grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--fill-medium);
-    color: var(--text-muted);
-    font-size: var(--text-caption);
-    font-weight: var(--weight-semibold);
+    display: flex;
   }
   .state {
     position: absolute;
@@ -543,6 +530,13 @@
     color: var(--text-muted);
     font-size: var(--text-caption);
   }
+  .word--collapsed {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .trail {
     display: flex;
     padding-inline: 0.25rem;
@@ -554,8 +548,14 @@
     align-items: center;
     gap: 0.25rem;
   }
+  .mine {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
   .fold {
     display: grid;
+    margin-left: auto;
     flex-shrink: 0;
     place-items: center;
     width: var(--row);
@@ -578,7 +578,7 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .bar--collapsed .chev {
+  .bar--collapsed :is(.chev, .caps) {
     display: none;
   }
   .bar--collapsed .heading::after {
@@ -594,38 +594,13 @@
     flex-direction: column-reverse;
     align-items: flex-start;
   }
-  .bar--collapsed .me {
+  .bar--collapsed .fold {
+    margin-left: 0;
+  }
+  .bar--collapsed :is(.me, .mine) {
     flex: none;
   }
   .bar--collapsed .head {
     padding-right: 0;
-  }
-
-  .menu {
-    position: fixed;
-    inset: auto;
-    flex-direction: column;
-    gap: 0.125rem;
-    min-width: 13rem;
-    max-width: calc(100vw - 1rem);
-    margin: 0;
-    padding: var(--float-pad);
-    border: none;
-    border-radius: var(--float-r);
-    corner-shape: var(--corner);
-    background: var(--bg-overlay);
-    box-shadow: var(--shadow-floating);
-    color: var(--text-default);
-    opacity: 0;
-    transition: opacity var(--fade-in) var(--curve-out);
-  }
-  .menu:popover-open {
-    display: flex;
-    opacity: 1;
-  }
-  @starting-style {
-    .menu:popover-open {
-      opacity: 0;
-    }
   }
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Dropdown } from '@orchardlabs/ui';
+	import { Dropdown, Combobox, Breadcrumbs } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -20,9 +20,7 @@
 		Users,
 		Boxes
 	} from 'lucide-svelte';
-	import { Combobox } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 
 	interface Project {
 		id: string;
@@ -935,25 +933,20 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.875rem;
-		padding: 1.125rem;
-		border: 1px solid var(--surface-border);
-		border-radius: var(--radius-lg);
-		background-color: var(--surface-bg);
+		padding: 1rem;
 		text-decoration: none;
 		color: var(--center-channel-color);
-		transition:
-			border-color var(--dur-fast),
-			box-shadow var(--dur-fast);
-		box-shadow:
-			0 1px 3px rgb(0 0 0 / 0.03),
-			0 1px 2px rgb(0 0 0 / 0.02);
 		cursor: pointer;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
+		transition: box-shadow var(--dur-fast);
 	}
 
 	.ws-project-card:hover,
 	.ws-project-card.is-highlighted {
-		border-color: var(--sidebar-text-active-border);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-text-active-border) 25%, transparent);
+		box-shadow: var(--shadow-floating);
 	}
 
 	.ws-project-card-top {
@@ -1023,17 +1016,19 @@
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		border: 1px dashed var(--surface-border);
-		border-radius: var(--radius-lg);
 		margin-bottom: 1.5rem;
+		border: 1px dashed var(--border-strong);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 
 	.ws-team {
 		margin-top: 0.5rem;
-		padding: 0.875rem 1rem;
-		border: 1px solid color-mix(in srgb, var(--surface-border) 60%, transparent);
-		border-radius: var(--radius-lg);
-		background-color: color-mix(in srgb, var(--surface-bg) 50%, transparent);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.ws-team-header {
@@ -1225,11 +1220,11 @@
 	.ws-dialog {
 		width: 100%;
 		max-width: 28rem;
-		border-radius: var(--radius-lg);
-		border: 1px solid var(--surface-border);
-		background-color: var(--surface-bg);
 		color: var(--center-channel-color);
-		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-raised);
+		box-shadow: var(--shadow-overlay);
 	}
 
 	.ws-dialog-header {

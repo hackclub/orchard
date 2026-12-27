@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-	import AlertStack, { type StackAlert } from '$lib/components/patterns/AlertStack.svelte';
+	import { AlertStack, type StackAlert } from '@orchardlabs/ui';
 	import type { DatabaseDetail } from './types';
 
 	let {
@@ -199,4 +199,4 @@
 	});
 </script>
 
-{#if alerts.length}<AlertStack {alerts} />{/if}
+<AlertStack {alerts} />

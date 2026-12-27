@@ -93,6 +93,7 @@ const SCREENS: Record<string, Screen> = {
 		widths: [390],
 		open: async (page) => {
 			await page.getByRole('button', { name: 'Open navigation' }).click();
+			await page.mouse.move(389, 600);
 			await expect(account(page)).toBeVisible();
 		}
 	},

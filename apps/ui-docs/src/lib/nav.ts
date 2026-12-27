@@ -2,12 +2,32 @@ export type NavItem = { href: string; title: string };
 export type NavGroup = { id: string; title: string; items: NavItem[] };
 
 const componentPages = import.meta.glob('/src/routes/components/*/*/+page.svelte');
-const examplePages = import.meta.glob('/src/routes/examples/*/+page.svelte');
 
-const GROUP_ORDER = ['forms', 'overlays', 'content', 'navigation'];
+export const screens: NavItem[] = [
+  { href: '/screens/your-apps', title: 'Your apps' },
+  { href: '/screens/project', title: 'Project' },
+  { href: '/screens/app', title: 'App' },
+  { href: '/screens/logs', title: 'Logs' },
+  { href: '/screens/database', title: 'Database' },
+  { href: '/screens/jobs', title: 'Jobs' },
+  { href: '/screens/job', title: 'Job' },
+  { href: '/screens/usage', title: 'Usage' },
+  { href: '/screens/members', title: 'Members' },
+  { href: '/screens/org-settings', title: 'Organization settings' },
+  { href: '/screens/user-settings', title: 'User settings' },
+  { href: '/screens/new-app', title: 'New app' },
+  { href: '/screens/sign-in', title: 'Sign in' },
+  { href: '/screens/setup', title: 'Setup' }
+];
+
+const GROUP_ORDER = ['forms', 'overlays', 'content', 'navigation', 'shell'];
 
 export function sentenceCase(slug: string): string {
-  const words = slug.split('-').filter(Boolean).join(' ');
+  const words = slug
+    .replace(/\bdns\b/, 'DNS')
+    .split('-')
+    .filter(Boolean)
+    .join(' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
@@ -34,10 +54,6 @@ export const componentGroups: NavGroup[] = [...components.entries()]
     title: sentenceCase(id),
     items: items.sort((a, b) => a.title.localeCompare(b.title))
   }));
-
-export const examples: NavItem[] = Object.keys(examplePages)
-  .map((key) => ({ href: routeOf(key), title: sentenceCase(routeOf(key).split('/')[2]) }))
-  .sort((a, b) => a.title.localeCompare(b.title));
 
 export const componentCount = componentGroups.reduce((n, g) => n + g.items.length, 0);
 

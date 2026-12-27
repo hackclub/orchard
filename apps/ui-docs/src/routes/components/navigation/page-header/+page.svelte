@@ -56,7 +56,6 @@
 
 <ComponentDoc
   title="Page header"
-  description="Names the page and holds what you can do there."
   {props}
   guide={['Title the page with the thing it shows.', 'Greet people or name the feature.']}
   {keys}

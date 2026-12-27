@@ -9,13 +9,15 @@
 		StatusDot,
 		Table,
 		resourceStatus,
-		type TableColumn
+		type TableColumn,
+		SeverityMeter,
+		SectionTitle,
+		SettingsList,
+		RelativeTime,
+		ActionRow
 	} from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import { ActionRow, SectionTitle, SettingsList } from '$lib/components/ui';
-	import SeverityMeter from '$lib/components/ui/SeverityMeter.svelte';
-	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import { monthYear, severityOf, upgradeMajors } from '$lib/components/database/versions';
 	import type {
 		ProjectDatabaseSecurity,

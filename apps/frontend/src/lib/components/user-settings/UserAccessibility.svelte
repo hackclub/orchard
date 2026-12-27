@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Card, SegmentedControl, ToggleRow } from '@orchardlabs/ui';
-	import { SettingRow, SettingsList } from '$lib/components/ui';
+	import { Card, SegmentedControl, ToggleRow, SettingRow, SettingsList } from '@orchardlabs/ui';
 	import {
 		animationLevel,
 		contrastLevel,
