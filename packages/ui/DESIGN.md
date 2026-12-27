@@ -1,0 +1,928 @@
+# Design
+
+The rules `@orchardlabs/ui`, its docs site and Orchard are built from. The look is Apple TV and iOS on a desktop web app: springs, surfaces that answer each other, continuous corners, one strict spacing grid, and materials where the interface floats.
+
+Cite a rule by its id, for example `R-LIFT-1`. Where this file and [rules.md](docs/rules.md) disagree, this file wins, and [What this replaces](#what-this-replaces) names each case. Behavior in Orchard doesn't change, only how it looks and moves.
+
+Parts 1 and 2 are the rules. Part 3 says where each one came from. Numbers marked "ours" are our own decision, because the source gives no number or one meant for another device.
+
+# Part 1. The four priorities
+
+Work in this order: animation, interaction, curvature, spacing. A screen that misses one of these isn't ready for a material or a glow.
+
+## 1. Animation
+
+### Springs
+
+Response is in seconds. Damping 1 has no overshoot. "Seen" is the time until the move is within 5% of its end, measured by simulating the spring.
+
+| Id          | Spring      | Response | Damping | Seen   | Overshoot | Use for                                                      |
+| ----------- | ----------- | -------- | ------- | ------ | --------- | ------------------------------------------------------------ |
+| R-SPRING-1  | `press`     | 0.12     | 1       | 91 ms  | 0%        | Press down and release                                       |
+| R-SPRING-2  | `settle`    | 0.17     | 1       | 128 ms | 0%        | Collapsing, removing, closing a gap                          |
+| R-SPRING-3  | `track`     | 0.18     | 1       | 136 ms | 0%        | Parallax and highlights that follow the pointer. New         |
+| R-SPRING-4  | `snap`      | 0.22     | 0.88    | 136 ms | 0.3%      | Menus, popovers, selects, tooltips, the command palette      |
+| R-SPRING-5  | `pop`       | 0.24     | 0.78    | 125 ms | 2%        | Small things that appear: rows, badges, check marks          |
+| R-SPRING-6  | `glide`     | 0.28     | 0.92    | 185 ms | 0.1%      | Position and size: indicators, reorder, height, shared parts |
+| R-SPRING-7  | `lift`      | 0.3      | 0.86    | 179 ms | 0.5%      | Hover and focus lift, and the neighbors' answer. New         |
+| R-SPRING-8  | `morph`     | 0.3      | 0.8     | 162 ms | 1.5%      | One shape becoming another: toasts, a button into a field    |
+| R-SPRING-9  | `sheet`     | 0.36     | 0.9     | 230 ms | 0.1%      | Dialogs and sheets. New                                      |
+| R-SPRING-10 | `bouncy`    | 0.32     | 0.6     | 266 ms | 9.5%      | A one-off celebration, never state. At most one on a screen  |
+| R-SPRING-11 | `cinematic` | 0.7      | 0.86    | 417 ms | 0.5%      | A full-screen move seen once, such as sign in to first app   |
+
+| Id          | Rule                                                | Number or example                                                                                        |
+| ----------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| R-SPRING-12 | An exit is its entrance made faster, with no bounce | Response x 0.65, damping 1. `snap` leaves on 0.143, `sheet` on 0.234                                     |
+| R-SPRING-13 | A long move gets a slower spring, but only a little | Response x 1 up to 240 px, x 1.25 from 720 px, linear between. `glide` ends at 0.35                      |
+| R-SPRING-14 | Opacity and color use fades, not springs            | In 110 ms, out 90 ms, long 260 ms for a scrim. Color on hover 140 ms                                     |
+| R-SPRING-15 | Nothing a person sees takes more than 500 ms        | The longest is `cinematic` at 417 ms. Spinners and live progress are the exception, since they show work |
+| R-SPRING-16 | Name the spring, never write its values             | `var(--spring-lift)` with `var(--spring-lift-duration)`, not `cubic-bezier(...)` or `200ms`              |
+
+### What moves
+
+| Id        | Change                                  | Motion                                                                                                                 |
+| --------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| R-MOVE-1  | An element appears (overlays: R-GROW-1) | Opacity 0 to 1 on the 110 ms fade, scale 0.96 to 1 on `pop`. Never from scale 0                                        |
+| R-MOVE-2  | An element leaves                       | Opacity to 0 in 90 ms, scale to 0.96 on the exit of the spring it came in on. It stops taking space and clicks at once |
+| R-MOVE-3  | A row is added                          | The gap opens on `glide`, the row arrives on `pop` 50 ms later. Rows below move, they don't jump                       |
+| R-MOVE-4  | A row is removed                        | The row leaves as in R-MOVE-2, the gap closes on `settle` 50 ms later                                                  |
+| R-MOVE-5  | Rows change order                       | Each row moves from its old place on `glide`                                                                           |
+| R-MOVE-6  | A container changes size                | Height or width on `glide`, clipped, on that one container. Everything else moves with `transform`                     |
+| R-MOVE-7  | Content is swapped, such as a tab       | Old content fades in 90 ms, new content fades in 110 ms and rises 8 px on `glide`, the container follows R-MOVE-6      |
+| R-MOVE-8  | Selection moves                         | One indicator travels on `glide`. Two items never fade in and out separately                                           |
+| R-MOVE-9  | A label or icon changes in place        | Cross-fade of 110 ms at the same width. "Save" to a check mark doesn't resize the button                               |
+| R-MOVE-10 | The server changes something            | Rows follow R-MOVE-3 to R-MOVE-5. With more than 6 changes in one update, the list cross-fades once instead            |
+| R-MOVE-11 | A number changes on its own             | The new value cross-fades in 110 ms. It doesn't count up                                                               |
+| R-MOVE-12 | Content replaces a skeleton             | Cross-fade of 110 ms with 0 px of movement, because both have the same size                                            |
+| R-MOVE-13 | A page opens inside the app             | Page body fades in 110 ms, shared parts travel ([shared elements](#shared-elements)), sidebar and top bar stay still   |
+| R-MOVE-14 | A disclosure opens                      | Height on `glide`, chevron turns 90 degrees on `snap`, the closed body is `inert`                                      |
+
+### Interruption
+
+| Id            | Rule                                                            | Number or example                                                                                                  |
+| ------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| R-INTERRUPT-1 | Everything a person can start, they can reverse mid-way         | Hover, press, focus, open, close, select, expand, reorder, drag. Test at 30% and at 70%, and toggle 5 times in 1 s |
+| R-INTERRUPT-2 | Two-state changes use CSS transitions with a `linear()` spring  | They start again from the current value. Entry values come from `@starting-style`                                  |
+| R-INTERRUPT-3 | Moves that must keep their speed use a JavaScript spring        | Drag release, parallax and shared elements start with the current velocity                                         |
+| R-INTERRUPT-4 | No `@keyframes` on interactive state                            | Keyframes are for the 3 loops only: spinner, live progress, skeleton                                               |
+| R-INTERRUPT-5 | State and focus change on the input, never when a move ends     | A menu takes arrow keys on its first frame. A closing overlay has `pointer-events: none` on its first frame        |
+| R-INTERRUPT-6 | A surface opened from the keyboard still moves, and never waits | Ctrl+K opens on `snap`, seen in 136 ms, and the first letter typed at 0 ms lands in the field                      |
+| R-INTERRUPT-7 | A drag follows the pointer exactly                              | 1:1 after 10 px of travel. Past an edge, resistance 0.55                                                           |
+| R-INTERRUPT-8 | A drag dismisses by distance or speed                           | From 40% of the travel or 500 px/s. A pause over 50 ms counts as speed 0                                           |
+| R-INTERRUPT-9 | List the properties that move                                   | `transition: transform, opacity`, never `transition: all`                                                          |
+
+### Stagger
+
+| Id          | Rule                                             | Number or example                                                                                     |
+| ----------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| R-STAGGER-1 | Step and cap                                     | 30 ms between items, at most 5 steps, so 150 ms in total. Item 7 and later arrive with item 6         |
+| R-STAGGER-2 | Each item rises a little                         | 4 px with a 110 ms fade                                                                               |
+| R-STAGGER-3 | Only groups that arrive as a scene are staggered | Sign in, an empty first run, a group of cards the person just opened. One staggered group on a screen |
+| R-STAGGER-4 | Never staggered                                  | Menu rows, command palette results, table rows, tab content, and every exit                           |
+
+### What stays instant
+
+This list is closed. Anything else that changes without a move is a bug.
+
+| Id          | Instant                                                       | Why                                                                                    |
+| ----------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| R-INSTANT-1 | The focus ring                                                | It answers "where am I" on every Tab. A 100 ms fade trails held keys. The lift moves   |
+| R-INSTANT-2 | Text as typed, the caret, and results filtered by each letter | Motion would run up to 10 times a second under the person's eyes                       |
+| R-INSTANT-3 | The highlight inside an open menu, list box or palette        | It follows arrow keys and pointer, and a spring always lags one row behind             |
+| R-INSTANT-4 | A value under repeated input, such as a stepper held down     | The number must be right on every frame. Its thumb or bar can glide                    |
+| R-INSTANT-5 | Log and terminal lines                                        | They can arrive at 100 a second. "Jump to latest" is the part that moves               |
+| R-INSTANT-6 | The first paint of a page load                                | There is no earlier state to move from. A delay only makes the page slower             |
+| R-INSTANT-7 | Theme, accent and contrast changes                            | Hundreds of colors fading at once look like a fault, and pass through unreadable pairs |
+
+### Reduced motion
+
+| Id       | Rule                                                     | Number or example                                                                  |
+| -------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| R-CALM-1 | Only a cross-fade is left                                | In 150 ms, out 90 ms. Scale 1, translate 0, tilt 0, no moving highlight, stagger 0 |
+| R-CALM-2 | Size and position changes jump, and the content fades in | A disclosure opens at full height and its body fades in 150 ms                     |
+| R-CALM-3 | Hover, focus and press still answer                      | By tint, shadow and ring. A press is an 11% wash, not a scale of 0.96              |
+| R-CALM-4 | Neighbors dim but don't shrink                           | Same opacity as R-NEIGHBOR-1, scale 1                                              |
+| R-CALM-5 | Work in progress keeps moving                            | Spinners and progress bars. The skeleton holds still                               |
+| R-CALM-6 | Direct drags still follow the pointer                    | 1:1, then a 150 ms fade to the end state instead of a throw                        |
+| R-CALM-7 | Both switches mean the same                              | `prefers-reduced-motion: reduce` and `html.motion-reduce`                          |
+
+## 2. How elements interact
+
+### Lift
+
+Hover and keyboard focus lift the same way. Focus adds the ring.
+
+| Id       | Kind                                             | Scale                    | Rise | Shadow              | Press |
+| -------- | ------------------------------------------------ | ------------------------ | ---- | ------------------- | ----- |
+| R-LIFT-1 | Card or tile that is one target                  | 1.02, capped by R-LIFT-7 | 2 px | level 1 to level 2  | 0.99  |
+| R-LIFT-2 | Tile with media, at least 160 px wide            | As a card, plus tilt     | 2 px | level 1 to level 2  | 0.99  |
+| R-LIFT-3 | Control: button, segment, switch, checkbox       | 1                        | 1 px | 0 to level 1        | 0.96  |
+| R-LIFT-4 | Row in a list, sidebar or settings group         | 1                        | 1 px | none, 7% wash       | 0.98  |
+| R-LIFT-5 | Row in a menu, table or palette; popover trigger | 1                        | 0    | none, 7% wash       | Tint  |
+| R-LIFT-6 | Text field, select field, slider track           | 1                        | 0    | none, stronger edge | None  |
+
+| Id        | Rule                                                    | Number or example                                                                                      |
+| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| R-LIFT-7  | A lift never grows more than 4 px on a side             | scale = min(1.02, 1 + 8 / longest side). 240 px wide: 1.02. 400 px: 1.02. 800 px: 1.01                 |
+| R-LIFT-8  | The target stays still and its inner layer moves        | A 2 px rise on the target itself would flicker under a pointer at the bottom edge                      |
+| R-LIFT-9  | Hover effects need a real pointer                       | `@media (hover: hover) and (pointer: fine)`. On touch there is press only                              |
+| R-LIFT-10 | A card that holds fields or several targets stays still | A settings card with 3 toggles never lifts, its rows do. An app card that opens the app lifts          |
+| R-LIFT-11 | The shadow fades, it isn't recalculated                 | The level 2 shadow sits on its own layer and goes from opacity 0 to 1 on `lift`                        |
+| R-LIFT-12 | Leave room for the lift                                 | 16 px between cards takes 4 px of growth from each and leaves 8. A clipping parent has 8 px of padding |
+| R-LIFT-13 | Disabled things don't lift, press or dim                | They keep their place at scale 1, with a reason in text beside them or in a tooltip                    |
+
+### Press
+
+| Id        | Rule                                                  | Number or example                                                                     |
+| --------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| R-PRESS-1 | Press replaces the lift                               | A lifted card goes from 1.02 and 2 px to 0.99 and 0 px on `press`, and back on `lift` |
+| R-PRESS-2 | Press shows on pointer down, the action runs on click | Seen in 91 ms. Sliding off before release cancels both                                |
+| R-PRESS-3 | What opens an overlay answers with tint only          | 11% wash. The overlay is placed from its box, so the box must not change              |
+| R-PRESS-4 | A trigger stays pressed while its overlay is open     | 7% wash until the overlay has closed                                                  |
+
+### Neighbors
+
+| Id           | Rule                                                 | Number or example                                                                                                             |
+| ------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| R-NEIGHBOR-1 | Other cards in the group step back                   | Scale 0.99, opacity 0.92 with text, 0.85 for media only, on `lift`. At 0.85 faint text drops to 4.1:1, at 0.92 it holds 4.6:1 |
+| R-NEIGHBOR-2 | They wait, so a passing pointer changes nothing      | 80 ms before the group dims                                                                                                   |
+| R-NEIGHBOR-3 | Moving between siblings keeps the group dimmed       | 80 ms grace after leaving one. The lift passes over, the group doesn't flash                                                  |
+| R-NEIGHBOR-4 | It is for small groups of cards and tiles            | 2 to 12 siblings. A list, a table and a larger grid dim nothing                                                               |
+| R-NEIGHBOR-5 | In a sidebar, tab bar or toolbar one highlight moves | The hover wash glides from item to item on `glide`. Labels don't move                                                         |
+| R-NEIGHBOR-6 | In a stack of avatars the neighbors part             | The hovered one rises 4 px, the next ones move 4 px away, then 2 px, then 0                                                   |
+| R-NEIGHBOR-7 | A group of tooltips acts as one                      | First opens after 500 ms, the next within 300 ms opens at 0 ms and glides across                                              |
+| R-NEIGHBOR-8 | Hovering one series quiets the others                | Other lines and bars go to 30% opacity in 140 ms. The legend does the same                                                    |
+
+### Overlays
+
+| Id       | Overlay                      | Starts at      | Origin                               | In      | Material |
+| -------- | ---------------------------- | -------------- | ------------------------------------ | ------- | -------- |
+| R-GROW-1 | Menu, select, combobox       | 0.9, opacity 0 | The trigger's nearest edge or corner | `snap`  | Regular  |
+| R-GROW-2 | Popover                      | 0.9, opacity 0 | The center of the trigger            | `snap`  | Regular  |
+| R-GROW-3 | Tooltip                      | 0.9, opacity 0 | The trigger's nearest edge           | `snap`  | Regular  |
+| R-GROW-4 | Dialog and sheet from 768 px | 0.9, opacity 0 | The center of what opened it         | `sheet` | Thick    |
+| R-GROW-5 | Sheet below 768 px           | 100% down      | The bottom edge, since it is dragged | `sheet` | Thick    |
+| R-GROW-6 | Command palette              | 0.9, opacity 0 | Its own center, or its button        | `snap`  | Regular  |
+| R-GROW-7 | Toast                        | 0.9, 16 px off | The screen edge it sits on           | `morph` | Regular  |
+
+| Id        | Rule                                 | Number or example                                                                                              |
+| --------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| R-GROW-8  | It goes back where it came from      | Same origin, to scale 0.9, on the exit of its spring. If the trigger is gone or off screen, use its own center |
+| R-GROW-9  | It sits close to its trigger         | 8 px away, at least 8 px from the window edge. It flips side before it shrinks                                 |
+| R-GROW-10 | The page behind a dialog steps back  | Scrim of black at 40% in light, 60% in dark, over 260 ms. The page doesn't scale                               |
+| R-GROW-11 | One popover and one dialog at a time | A second step swaps the content and the panel resizes on `glide`. Only a confirmation can sit over a sheet     |
+| R-GROW-12 | From 768 px a sheet floats           | 8 px from the window edges with radius 28, 480 px wide. Dialogs are 400 px, or 560 px with a form              |
+
+### Shared elements
+
+| Id         | From                                    | To                         | What travels                             |
+| ---------- | --------------------------------------- | -------------------------- | ---------------------------------------- |
+| R-SHARED-1 | App card or row                         | App page                   | Icon, name and status mark               |
+| R-SHARED-2 | Job, build or deployment row            | Its page or sheet          | Status mark and title                    |
+| R-SHARED-3 | Any page                                | A page in the same sidebar | The sidebar highlight                    |
+| R-SHARED-4 | A tab or segment                        | Its neighbor               | The indicator                            |
+| R-SHARED-5 | Thumbnail or chart card                 | Full view                  | The picture or plot, with its corners    |
+| R-SHARED-6 | Docs gallery card                       | Component page             | The live preview, into the stage         |
+| R-SHARED-7 | Button that turns into a field or toast | The field or toast         | The surface, on `morph`; the label fades |
+
+| Id          | Rule                                                    | Number or example                                                                                           |
+| ----------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| R-SHARED-8  | At most 3 shared parts travel together                  | Icon, name, status. The rest fades as in R-MOVE-13                                                          |
+| R-SHARED-9  | They travel on `glide`, paced by distance, and return   | At most 231 ms. Back runs the same path                                                                     |
+| R-SHARED-10 | Measure and move with `transform`, not View Transitions | A view transition can't be retargeted. A click at 50% of the way must turn the part around from where it is |
+| R-SHARED-11 | If one end is off screen or missing, only fade          | Opening an app from a link has no card, so the page fades in 110 ms                                         |
+
+## 3. Curvature
+
+### Radii
+
+| Id        | Thing                                  | Size        | Radius | Token                 |
+| --------- | -------------------------------------- | ----------- | ------ | --------------------- |
+| R-CURVE-1 | Mark, key cap, checkbox                | 16 px       | 5      | `--radius-mark-sm`    |
+| R-CURVE-2 | Mark, badge                            | 20 to 24 px | 6      | `--radius-mark`       |
+| R-CURVE-3 | Small control                          | 28 px       | 8      | `--radius-control-sm` |
+| R-CURVE-4 | Control, nav row                       | 32 to 36 px | 10     | `--radius-control`    |
+| R-CURVE-5 | Large control, any control on touch    | 40 to 44 px | 12     | `--radius-control-lg` |
+| R-CURVE-6 | Card, grouped list, chart card         | Any         | 14     | `--radius-card`       |
+| R-CURVE-7 | Menu, popover, palette, docs stage     | Any         | 18     | `--radius-panel`      |
+| R-CURVE-8 | Widget: a card with media to its edges | Any         | 22     | `--radius-widget`     |
+| R-CURVE-9 | Dialog, sheet                          | Any         | 28     | `--radius-sheet`      |
+
+### Concentric corners
+
+| Id         | Rule                                                           | Number or example                                                                                                   |
+| ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| R-CURVE-10 | Up to 8 px from its parent's edge, a corner follows the parent | inner = max(4, outer - gap). This wins over the size table                                                          |
+| R-CURVE-11 | More than 8 px away, it keeps the radius of its own size       | A 32 px field in a 16 px padded card keeps 10. It is never rounder than its parent                                  |
+| R-CURVE-12 | Corners are continuous                                         | `corner-shape: superellipse(1.4)` with the radius x 1.25, through `--corner` and `--corner-scale`                   |
+| R-CURVE-13 | Without `corner-shape` the corner is plain and round           | `--corner: round`, `--corner-scale: 1`. A card is 14 px in both. No SVG masks, since they cut off shadows and rings |
+| R-CURVE-14 | Subtract first, scale last                                     | Menu row: calc((18px - 6px) * 1.25) = 15 px, not 18 x 1.25 - 6 = 16.5                                               |
+| R-CURVE-15 | Pills and circles are a short list                             | Pill: toast, switch, progress bar, count badge. Circle: status dot, radio, spinner, avatar of a person              |
+| R-CURVE-16 | The ring, the wash and the shadow follow the corner            | A ring 2 px out from a radius of 10 has 12                                                                          |
+
+Worked examples for R-CURVE-10 and R-CURVE-11:
+
+| Parent                | Gap   | Child                | Radius        |
+| --------------------- | ----- | -------------------- | ------------- |
+| Menu, 18              | 6 px  | Row, 36 px           | 18 - 6 = 12   |
+| Segmented control, 10 | 2 px  | Thumb, 28 px         | 10 - 2 = 8    |
+| Grouped list, 14      | 4 px  | Row highlight, 40 px | 14 - 4 = 10   |
+| Card, 14              | 6 px  | Picture              | 14 - 6 = 8    |
+| Sheet, 28             | 8 px  | Inset header or card | 28 - 8 = 20   |
+| Field, 10             | 8 px  | Key cap, 16 px       | max(4, 2) = 4 |
+| Sheet, 28             | 24 px | Card                 | Own size: 14  |
+| Card, 14              | 16 px | Button, 32 px        | Own size: 10  |
+
+## 4. Spacing
+
+### The grid
+
+| Id      | Rule                                        | Number or example                                                                                  |
+| ------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| R-GAP-1 | Every gap is one of ten steps               | 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, as `--space-1` to `--space-16`                               |
+| R-GAP-2 | Three things are off the grid               | 1 px lines, 2 px inside a segmented control and around rings, 6 px inside menus and small controls |
+| R-GAP-3 | One relationship has one gap, on every page | The table below. If two gaps seem to fit, the things have two relationships                        |
+| R-GAP-4 | A gap grows with every step outward         | 8 inside a group, 16 between fields, 24 between groups, 48 between sections                        |
+| R-GAP-5 | The parent sets the gap                     | `gap` on the container, no margin on children. Negative margin only for R-OPTICAL-2                |
+
+| Id       | Relationship                                                   | Gap                        |
+| -------- | -------------------------------------------------------------- | -------------------------- |
+| R-GAP-6  | Icon to label inside a control                                 | 8, or 6 in a 28 px control |
+| R-GAP-7  | Title to its own subtitle, field to its hint or error          | 4                          |
+| R-GAP-8  | Related items: buttons in a row, badges, label to field        | 8                          |
+| R-GAP-9  | Leading icon or avatar to text in a row, card title to content | 12                         |
+| R-GAP-10 | Field to field, card to card in a grid                         | 16                         |
+| R-GAP-11 | Group to group, form to its buttons                            | 24                         |
+| R-GAP-12 | Page title to first content                                    | 32                         |
+| R-GAP-13 | Section to section                                             | 48                         |
+| R-GAP-14 | Last content to the end of the page                            | 64                         |
+| R-GAP-15 | Between separate targets on touch                              | At least 12                |
+
+### Sizes
+
+| Id           | Thing                        | Size                                                                                                     |
+| ------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| R-MEASURE-1  | Control height               | 28, 32 or 40. Default 32. On touch the target is 44 whatever the look                                    |
+| R-MEASURE-2  | Control side padding         | 8 at 28, 12 at 32, 16 at 40                                                                              |
+| R-MEASURE-3  | Card padding                 | 12 for a tile under 240 px wide, 16 by default, 24 for dialogs, sheets and cards over 640 px             |
+| R-MEASURE-4  | Row height                   | 36 in menus and sidebars, 40 in tables, 48 in lists, 56 with two lines or a control. 44 or more on touch |
+| R-MEASURE-5  | Sidebar                      | 256 wide, 8 padding, so rows are 240. Collapsed 52, which is a 36 row plus 8 on each side                |
+| R-MEASURE-6  | Top bar                      | 48 high, 32 px controls, 8 between them                                                                  |
+| R-MEASURE-7  | Page gutter                  | 16 from 390, 24 from 768, 32 from 1280                                                                   |
+| R-MEASURE-8  | Content width                | 768 for settings, forms and docs (`--page-narrow`), 1024 default, 1344 for tables and logs               |
+| R-MEASURE-9  | Line length                  | At most 65ch for running text                                                                            |
+| R-MEASURE-10 | Card grid                    | Columns of at least 240 with 16 between, filling the row                                                 |
+| R-MEASURE-11 | Icon                         | 16 in controls of 28 and 32, 20 in 40, 16 in rows, 24 in empty states. Stroke 1.75                       |
+| R-MEASURE-12 | Smallest target with a mouse | 24 by 24, padded out invisibly, and targets never overlap                                                |
+
+### Optical alignment
+
+| Id          | Rule                                                       | Number or example                                                                                                         |
+| ----------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| R-OPTICAL-1 | An icon lines up with the capitals, not the line box       | Center a 16 px icon on the cap height of a 14 px label. Correct by up to 1 px, measured on a screenshot at 200%           |
+| R-OPTICAL-2 | An icon-only button hangs so its glyph meets the text edge | Margin of (button - icon) / 2: -8 for 16 in 32, -6 for 16 in 28, -10 for 20 in 40. Only without a resting fill            |
+| R-OPTICAL-3 | A borderless text button hangs by its padding              | -12 at 32 px, so "Back" starts where the title starts                                                                     |
+| R-OPTICAL-4 | Title, text and list text share one left edge              | In a 16 px padded group the header, every row's text and the footer start at 16. With leading icons the text starts at 56 |
+| R-OPTICAL-5 | Numbers that change or are compared are tabular            | `tabular-nums` and right-aligned: 9.80, 12.40, 108.00                                                                     |
+| R-OPTICAL-6 | The side with an icon gets less padding                    | A 32 px button with a leading icon: 8 left, 12 right                                                                      |
+| R-OPTICAL-7 | Lopsided glyphs move toward their weight                   | A play triangle of 16 px sits 1 px to the right in a circle                                                               |
+| R-OPTICAL-8 | With two lines, the icon belongs to the first              | A 16 px icon beside 14/20 text starts 2 px down, not at the middle of the block                                           |
+
+# Part 2. The rest
+
+## Type
+
+One face, Allo. Weights are 450, 550 and 650 in light, 20 less in dark. A style sets size, line height, tracking and weight together.
+
+| Id       | Style       | Size/line | Tracking | Weight   | Token             | Use for                            |
+| -------- | ----------- | --------- | -------- | -------- | ----------------- | ---------------------------------- |
+| R-TEXT-1 | Large title | 32/40     | -0.022em | Semibold | `--text-display`  | A top-level page, once             |
+| R-TEXT-2 | Title 1     | 24/32     | -0.018em | Semibold | `--text-title-1`  | A detail page                      |
+| R-TEXT-3 | Title 2     | 20/28     | -0.014em | Semibold | `--text-title-2`  | A dialog, sheet or docs section    |
+| R-TEXT-4 | Title 3     | 17/24     | -0.01em  | Semibold | `--text-title-3`  | A page section                     |
+| R-TEXT-5 | Headline    | 15/20     | -0.006em | Semibold | `--text-headline` | A card title                       |
+| R-TEXT-6 | Body        | 14/20     | 0        | Regular  | `--text-body`     | Text, controls, rows               |
+| R-TEXT-7 | Callout     | 13/20     | 0        | Regular  | `--text-callout`  | Tables, second lines, code         |
+| R-TEXT-8 | Footnote    | 12/16     | 0        | Regular  | `--text-footnote` | Hints, group headers, chart labels |
+| R-TEXT-9 | Caption     | 11/16     | +0.01em  | Medium   | `--text-micro`    | Badges, key caps, axis ticks       |
+
+| Id        | Rule                                                  | Number or example                                                                                      |
+| --------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| R-TEXT-10 | Every existing token name keeps working               | `--text-caption` stays 12/16, the same as footnote. `--text-hero` stays 56/68, for a landing page only |
+| R-TEXT-11 | One style gets smaller                                | `--text-footnote` goes from 13/18 to 12/16. What must stay at 13 uses `--text-callout`                 |
+| R-TEXT-12 | Weight makes order before size does                   | An item's name is 14 medium over 13 regular muted. At most 3 styles in one card                        |
+| R-TEXT-13 | Fields use 16 px on touch                             | iOS zooms the page into anything smaller                                                               |
+| R-TEXT-14 | Text can grow to 200%                                 | Sizes and heights in rem. At 200% nothing is cut off and nothing overlaps                              |
+| R-TEXT-15 | Titles wrap evenly, long names cut in the right place | `text-wrap: balance`. A path or id keeps both ends: `build-7f3…c91`                                    |
+
+## Elevation
+
+Alphas are black, for light. In dark, multiply them by 2.5 and add a 1 px top edge of white at 8%.
+
+| Id       | Level       | Shadow                                         | Ground         | Used by                              |
+| -------- | ----------- | ---------------------------------------------- | -------------- | ------------------------------------ |
+| R-ELEV-1 | 0, page     | None                                           | `--bg-app`     | Page, sunken trays                   |
+| R-ELEV-2 | 1, resting  | 1 px edge, 0 1px 2px at 4%                     | `--bg-surface` | Cards, grouped lists, lifted control |
+| R-ELEV-3 | 2, lifted   | 1 px edge, 0 2px 4px at 4%, 0 8px 24px at 8%   | `--bg-surface` | Hovered or focused card, dragged row |
+| R-ELEV-4 | 3, floating | 1 px edge, 0 1px 2px at 6%, 0 12px 32px at 14% | Regular        | Menus, popovers, palette, toasts     |
+| R-ELEV-5 | 4, modal    | 1 px edge, 0 2px 4px at 6%, 0 24px 64px at 22% | Thick          | Dialogs, sheets                      |
+
+| Id       | Rule                            | Number or example                                                  |
+| -------- | ------------------------------- | ------------------------------------------------------------------ |
+| R-ELEV-6 | In dark, higher is also lighter | Page `#180c0d`, card `#1c1111`, raised `#241919`                   |
+| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card |
+
+## Materials
+
+The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 over any backdrop, computed over a grid of the whole sRGB cube, for the text each material allows. The light tint is `#fffbfb` and the dark one `#241919`.
+
+| Id           | Material | Blur  | Saturation | Tint light | Tint dark | Edge                                | Goes on                                    |
+| ------------ | -------- | ----- | ---------- | ---------- | --------- | ----------------------------------- | ------------------------------------------ |
+| R-MATERIAL-1 | Thin     | 12 px | 180%       | 60%        | 74%       | 1 px, ink at 10%                    | Labels and controls over pictures          |
+| R-MATERIAL-2 | Regular  | 20 px | 180%       | 78%        | 88%       | 1 px, ink at 10%                    | Menus, popovers, tooltips, palette, toasts |
+| R-MATERIAL-3 | Thick    | 32 px | 180%       | 92%        | 96%       | 1 px, ink at 10%                    | Dialogs, sheets                            |
+| R-MATERIAL-4 | Chrome   | 24 px | 180%       | 78%        | 88%       | 1 px on the content side, ink at 9% | Sidebar, top bar                           |
+
+| Id            | Rule                                                                | Number or example                                                                                                                                            |
+| ------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R-MATERIAL-5  | On regular and chrome, softer text is mixed half way to the default | Muted, faint, link and status text = 50% own color, 50% `--text-default`, mixed in oklab. At full strength muted needs 88% in dark and faint 95%             |
+| R-MATERIAL-6  | On thin, only `--text-default`                                      | Its ring is `--text-default` too, because the accent needs a tint of 70%                                                                                     |
+| R-MATERIAL-7  | On thick, all text keeps its color at rest                          | Worst case is green in light, which needs 91%. On a hovered or pressed row use R-MATERIAL-5                                                                  |
+| R-MATERIAL-8  | Washes on a material are `--ink`                                    | 7% hover, 11% press. The tints above hold 4.5:1 under both                                                                                                   |
+| R-MATERIAL-9  | One layer of blur deep                                              | What sits inside a material is a wash or a solid fill. A menu opened from a sheet is solid `--bg-raised`                                                     |
+| R-MATERIAL-10 | At most 4 blurred surfaces on a screen                              | Sidebar, top bar, one overlay, one toast stack. Cards, tables and pages are never blurred                                                                    |
+| R-MATERIAL-11 | The blur itself doesn't animate                                     | The surface fades and scales with its blur at full strength                                                                                                  |
+| R-MATERIAL-12 | Content scrolls under the chrome                                    | Over the last 16 px it fades out. The edge line appears after 1 px of scroll                                                                                 |
+| R-MATERIAL-13 | Solid when asked, or when blur isn't supported                      | High contrast or reduced transparency: `--bg-raised` at 100%, no blur, 1 px `--border-strong`. Without `backdrop-filter`: the same fill with the normal edge |
+| R-MATERIAL-14 | An automated check proves it, in every theme                        | Every text tone on every material over a grid of backdrops. If a custom theme fails, its tint goes up in steps of 2 points until it passes                   |
+
+## Focus
+
+| Id     | Rule                                              | Number or example                                                                                                      |
+| ------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| R-TV-1 | The ring                                          | 2 px, 2 px outside, solid `--focus-ring-color`, on `:focus-visible`. 2 px inside where a parent clips                  |
+| R-TV-2 | Ring and lift together                            | Tab to a card: ring at 0 ms, then scale 1.02 and 2 px on `lift`. The ring moves with the card                          |
+| R-TV-3 | The specular highlight                            | A soft white circle, 60% of the tile's width, at the pointer. At most 16% over media, 4% over text                     |
+| R-TV-4 | Parallax is for tiles with media only             | Tilt of at most 2 degrees each way at a perspective of 1000 px. The picture moves at most 4 px against its frame. Ours |
+| R-TV-5 | Parallax follows on `track` and returns on `lift` | With keyboard focus there is no tilt, and the highlight rests at the top center                                        |
+| R-TV-6 | At most 3 layers, and text is on none that tilt   | Background, picture, highlight. The caption sits below, flat                                                           |
+| R-TV-7 | Focus moves only when the person moves it         | Or when what had it is gone: after a delete it goes to the next row, else the one before                               |
+| R-TV-8 | A focused element is never hidden                 | `scroll-margin` of 64 px at the top: 48 for the bar and 16 of air                                                      |
+| R-TV-9 | Focused, selected and hovered can be told apart   | Focused has the ring, selected has the accent icon and an 8% fill, hovered has a 7% wash                               |
+
+## Color
+
+| Id       | Text or mark                                     | Light and dark                     | High contrast              |
+| -------- | ------------------------------------------------ | ---------------------------------- | -------------------------- |
+| R-TONE-1 | `--text-default`                                 | 7:1 on grounds, 4.5:1 on materials | 7:1                        |
+| R-TONE-2 | `--text-muted`                                   | 4.5:1                              | 7:1                        |
+| R-TONE-3 | `--text-faint`, link and status text             | 4.5:1                              | 4.5:1                      |
+| R-TONE-4 | Status dots, meaningful icons, chart marks, ring | 3:1                                | 3:1                        |
+| R-TONE-5 | Control edges                                    | Not needed beside a label          | 3:1 with `--border-strong` |
+| R-TONE-6 | White text on a solid fill                       | 4.5:1 on `--{hue}-solid`           | 4.5:1                      |
+
+| Id        | Rule                                                       | Number or example                                                                                                            |
+| --------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| R-TONE-7  | The targets hold on every ground and material              | `--bg-app`, `--bg-surface`, `--bg-raised`, `--bg-sunken`, and the 4 materials with the text each allows: 8 grounds x 2 modes |
+| R-TONE-8  | Color has one meaning                                      | Red broken, amber in progress, green healthy, blue information, accent the main action and current place                     |
+| R-TONE-9  | Color is never alone                                       | A red dot has "Failed" beside it                                                                                             |
+| R-TONE-10 | Color goes on fills and icons before text                  | A failed row has 1 red icon and default text, not a red row                                                                  |
+| R-TONE-11 | Dark is chosen, not flipped                                | Error text is `#b1282b` in light and `#eaaca6` in dark                                                                       |
+| R-TONE-12 | Test high contrast, reduced transparency and dark together | 2 x 2 x 2 = 8 combinations                                                                                                   |
+
+## Grouped lists and inset cards
+
+| Id           | Rule                                               | Number or example                                                                                   |
+| ------------ | -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| R-GROUPED-1  | Settings and details are grouped lists             | One level 1 card, radius 14, rows of 48, or 56 with a control or second line. The numbers are ours  |
+| R-GROUPED-2  | The page shows around it                           | Inset by the page gutter: 16, 24 or 32                                                              |
+| R-GROUPED-3  | Lines between rows start at the text               | 1 px, from the text's left edge to the right edge. None after the last row                          |
+| R-GROUPED-4  | Row contents                                       | 28 px icon tile with radius 8, 12 gap, label, then value in muted, then a switch or a 16 px chevron |
+| R-GROUPED-5  | The hover wash is inset, so two never touch        | 4 px from each edge of the row, radius 10. Lines beside it fade out in 90 ms                        |
+| R-GROUPED-6  | Header above, footer below                         | Footnote style, muted, 8 px from the card, in line with the row text                                |
+| R-GROUPED-7  | A chevron goes somewhere, a check mark is a choice | Domain row: chevron. Region choice: check mark on 1 row, no chevrons                                |
+| R-GROUPED-8  | 1 to 8 rows in a group                             | More than 8 becomes its own page or a table                                                         |
+| R-GROUPED-9  | Danger is its own last group                       | One row, "Delete app", in error text                                                                |
+| R-GROUPED-10 | Below 768 px the group keeps its inset and stacks  | 16 px gutter. A field goes under its label, a switch stays on the right                             |
+
+## Charts
+
+| Id         | Rule                                     | Number or example                                                                                                        |
+| ---------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| R-CHART-1  | Series colors, light, in this order      | `#1f6fd0`, `#c95a10`, `#0f8a78`, `#8a5ad8`, `#b07d00`, `#c93d78`                                                         |
+| R-CHART-2  | Series colors, dark, in this order       | `#3e8dec`, `#e0702a`, `#12a890`, `#9d7bea`, `#c98f1a`, `#e05590`                                                         |
+| R-CHART-3  | A series keeps its color                 | Hiding CPU doesn't repaint memory. A 7th series goes into "Other"                                                        |
+| R-CHART-4  | Marks are thin                           | Lines 2 px, bars up to 24 px with a 4 px round top and a square base, dots 8 px, 2 px between fills, area at 10%         |
+| R-CHART-5  | The grid is quiet                        | At most 5 solid lines of 1 px. A limit is dashed 6/4 at 1.5 px and has a label                                           |
+| R-CHART-6  | One axis, and bars start at 0            | CPU and memory are 2 charts. Ticks are 0, 25, 50 or 0, 20, 40                                                            |
+| R-CHART-7  | Text uses text colors                    | Labels in muted footnote, ticks in faint caption, a color mark beside them                                               |
+| R-CHART-8  | Name the series                          | A legend from 2 series, direct labels up to 4                                                                            |
+| R-CHART-9  | The whole plot answers the pointer       | A cross-hair on the nearest point and one tooltip with every series. Arrow keys do the same                              |
+| R-CHART-10 | A change of range moves                  | Lines and bars go to their new shape on `glide`. New live points slide in at most once a second, faster ones are instant |
+| R-CHART-11 | The first draw is quick                  | The plot fades in 110 ms. No line that draws itself for 1 s                                                              |
+| R-CHART-12 | Missing data is a gap, and zero is drawn | No line across 5 missing minutes                                                                                         |
+| R-CHART-13 | The main fact is in words                | "Memory 412 MB, limit 512 MB" above the plot, and a table of the values one click away                                   |
+| R-CHART-14 | The plot shares the card's left edge     | Axis labels start at the card padding, 16                                                                                |
+| R-CHART-15 | Heights                                  | 24 for a sparkline, 160 in a card, 280 on its own page                                                                   |
+
+Both color sets pass the palette check for lightness, chroma, color blindness and 3:1 on `#fffafa` and `#241919`.
+
+## Loading, empty and real content
+
+| Id        | Rule                                      | Number or example                                                                                    |
+| --------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| R-STATE-1 | Nothing moves that the person didn't move | Layout shift of 0 after first paint. Pictures have width and height, table columns have fixed widths |
+| R-STATE-2 | A skeleton uses the real line height      | A 14/20 line gets a 20 px box with a 10 px bar in it, and every line the real row has                |
+| R-STATE-3 | Old results stay while new ones load      | Sorting a table keeps its rows. A quiet progress mark appears after 300 ms                           |
+| R-STATE-4 | Test with the worst content               | "Jo", a 64 character email, 0 items, 1 item, 1,284 members, a missing name, an 80 character app name |
+| R-STATE-5 | Test with things going wrong              | Slow by 3 s, failed, offline, no permission, submitted twice                                         |
+| R-STATE-6 | Long lists draw only what's in view       | From 200 rows, and log views always                                                                  |
+
+## Docs layout
+
+| Id        | Rule                                    | Number or example                                                                                                                       |
+| --------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| R-PAGE-1  | Three columns                           | Sidebar 256, content 768, contents list 208, 48 between them. The contents list shows from 1440, the sidebar becomes a sheet below 1024 |
+| R-PAGE-2  | The component comes first               | Title, one line, then the live stage, all within the first 720 px                                                                       |
+| R-PAGE-3  | The stage                               | At least 320 high, 32 padding, radius 18, on `--bg-app`. 240 high and 16 padding on phones                                              |
+| R-PAGE-4  | The stage can be changed                | One control for each prop, up to 6, plus light and dark, width and replay in its bar                                                    |
+| R-PAGE-5  | Sections in one order                   | Stage, use, variants, states, keys, good fit and poor fit, props, related: 8 in all, and empty ones are left out                        |
+| R-PAGE-6  | Good fit and poor fit are short lists   | 2 to 4 lines each. A poor fit names what to use instead                                                                                 |
+| R-PAGE-7  | Snippets are ready to paste             | Real import, real values, at most 20 lines, and the props now set on the stage                                                          |
+| R-PAGE-8  | Overlays are open in their example      | A tooltip page shows one open tooltip at rest                                                                                           |
+| R-PAGE-9  | The docs follow every rule in this file | Its chrome is R-MATERIAL-4, its gallery cards lift as in R-LIFT-1                                                                       |
+| R-PAGE-10 | Loops stop off screen                   | At most 1 moving preview in view in the gallery, and it plays on hover or focus                                                         |
+
+## Writing
+
+| Id        | Rule                                             | Number or example                                                               |
+| --------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| R-COPY-1  | Sentence case                                    | "Add domain"                                                                    |
+| R-COPY-2  | A button is a verb and its object                | 1 to 4 words, up to 24 characters: "Create app"                                 |
+| R-COPY-3  | A title names the thing or the action            | Up to 8 words and 48 characters, never a question: "Delete blog-api"            |
+| R-COPY-4  | An error says what happened and what to do       | Up to 2 sentences and 140 characters: "Port 80 is in use. Choose another port." |
+| R-COPY-5  | A toast is one short sentence                    | Up to 10 words and 64 characters: "Domain added"                                |
+| R-COPY-6  | An empty state has a title and one action        | Title of up to 6 words: "No apps yet", then "Create app"                        |
+| R-COPY-7  | A tooltip adds a name or a key                   | Up to 80 characters: "Search, Ctrl+K". Nothing that's needed to go on           |
+| R-COPY-8  | Sentences are short                              | Under 20 words                                                                  |
+| R-COPY-9  | Numbers are digits, with a space before the unit | "8 apps", "10 MB"                                                               |
+| R-COPY-10 | Plurals are real                                 | "1 app", "2 apps", through `Intl.PluralRules`, never "app(s)"                   |
+| R-COPY-11 | Times are relative, then dates                   | "5 min ago" up to 7 days, then "20 Dec 2026", with the full time in a tooltip   |
+| R-COPY-12 | Leave out text that changes nothing              | No line under "Domains" that says it lists domains: 0 subtitles by default      |
+
+## What this replaces
+
+Rules in [rules.md](docs/rules.md) that aren't listed here still hold.
+
+| Older rule                                  | Now                                                                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| R-MOTION-8, transform and opacity           | Still the default. One container at a time can also animate its size, R-MOVE-6                                     |
+| R-MOTION-11, server changes at once         | They move too, with a limit of 6, R-MOVE-10. Logs stay instant, R-INSTANT-5                                        |
+| R-MOTION-14, menus open on `snap`           | Holds, and adds the start at 0.9, R-GROW-1                                                                         |
+| R-MOTION-17, press scales                   | Holds, and adds the way back into the lift, R-PRESS-1. Table rows only tint, R-LIFT-5                              |
+| R-MOTION-18, first render is still          | Holds for the first paint, R-INSTANT-6. Pages opened inside the app fade, R-MOVE-13                                |
+| R-MOTION-12, R-MOTION-15                    | R-INSTANT-1 to R-INSTANT-4                                                                                         |
+| Dialogs fade without scale, in motion.md    | They grow from what opened them, R-GROW-4                                                                          |
+| R-EMPHASIS-1, two semibold things           | Title and headline styles are semibold, R-TEXT-1 to R-TEXT-5. Names in rows are medium, and one large title a page |
+| R-EMPHASIS-4, where glass goes              | R-MATERIAL-1 to R-MATERIAL-4 and R-MATERIAL-10                                                                     |
+| No shadow on a resting card                 | Level 1 has a hairline and a 4% shadow, R-ELEV-2                                                                   |
+| R-FOCUS-1, 3 px field ring                  | One ring everywhere, R-TV-1                                                                                        |
+| R-SPACE-1, multiples of 4                   | Ten steps only, R-GAP-1 and R-GAP-2                                                                                |
+| R-SPACE-3, row heights                      | 36, 40, 48 or 56 by kind, R-MEASURE-4                                                                              |
+| R-LAYOUT-1, 4 px between rows               | Holds in sidebars. In grouped lists the wash is inset instead, R-GROUPED-5                                         |
+| R-LAYOUT-9, 28 px above a group title       | 24, R-GAP-11                                                                                                       |
+| R-COMPOSE-5, 20 and 24 px gaps              | 16 between fields and 48 between sections, R-GAP-10 and R-GAP-13                                                   |
+| R-RADIUS-2, nested corners                  | Only up to a gap of 8 px, with a floor of 4, R-CURVE-10 and R-CURVE-11                                             |
+| R-RADIUS-3, pills and circles               | Adds the count badge and a person's avatar, R-CURVE-15                                                             |
+| R-TYPE-1, sizes                             | The same sizes. Footnote is 12, R-TEXT-8                                                                           |
+| R-TYPE-3, line height ratios                | 1.33 to 1.55 up to 15 px, 1.2 to 1.42 above, from R-TEXT-1 to R-TEXT-9                                             |
+| R-TYPE-6, 80 characters                     | 65ch, R-MEASURE-9                                                                                                  |
+| `--page-narrow` at 704 px                   | 768, R-MEASURE-8                                                                                                   |
+| `--material-glass-*`, `--material-chrome-*` | The names stay and take the values of regular and chrome, R-MATERIAL-2 and R-MATERIAL-4                            |
+| "Orchard looks as it does on main"          | Orchard takes this look. Its behavior stays                                                                        |
+
+# Part 3. Sources
+
+What each source gave us, as patterns only. None of their code, text or art is in the library. Longer notes are in [docs/research](docs/research). Everything was read by 2026-12-27.
+
+## Apple Human Interface Guidelines
+
+Materials, focus and grouped lists have their own note: [apple-materials-focus.md](docs/research/apple-materials-focus.md).
+
+### Layout
+
+Read: [Layout](https://developer.apple.com/design/human-interface-guidelines/layout).
+
+| Rule taken                    | Number or example                                                             | Became                |
+| ----------------------------- | ----------------------------------------------------------------------------- | --------------------- |
+| Group with space before lines | 24 between groups, a hairline only between rows                               | R-GAP-11, R-GROUPED-3 |
+| Content runs under the bars   | The page scrolls below a 48 px bar                                            | R-MATERIAL-12         |
+| Leave room around controls    | Apple suggests about 12 pt with an edge and 24 pt without. On touch we use 12 | R-GAP-15              |
+
+### Typography
+
+Read: [Typography](https://developer.apple.com/design/human-interface-guidelines/typography).
+
+| Rule taken                               | Number or example                                                                                            | Became               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------- |
+| Named styles from large title to caption | 11 styles on iOS, 34/41 to 11/13. We keep 9, sized near macOS, 32/40 to 11/16                                | R-TEXT-1 to R-TEXT-9 |
+| Tracking depends on size                 | SF is tighter as it grows to 17 pt, then changes face. Allo has one face, so it keeps tightening to -0.022em | R-TEXT-1             |
+| Smallest sizes                           | 11 pt on iOS, 10 on macOS. Ours is 11                                                                        | R-TEXT-9             |
+| Text enlarges to 200%                    | A 14 px row label at 28 px is not cut off                                                                    | R-TEXT-14            |
+
+### Color and dark mode
+
+Read: [Color](https://developer.apple.com/design/human-interface-guidelines/color), [Dark Mode](https://developer.apple.com/design/human-interface-guidelines/dark-mode).
+
+| Rule taken                                           | Number or example                              | Became    |
+| ---------------------------------------------------- | ---------------------------------------------- | --------- |
+| Colors are named by purpose and chosen for each mode | Error is `#b1282b` in light, `#eaaca6` in dark | R-TONE-11 |
+| Dark has base and raised grounds                     | `#1c1111`, then `#241919`                      | R-ELEV-6  |
+| Color goes behind symbols, sparingly                 | 1 red icon in a failed row                     | R-TONE-10 |
+
+### Accessibility
+
+Read: [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility).
+
+| Rule taken                 | Number or example                                                   | Became                    |
+| -------------------------- | ------------------------------------------------------------------- | ------------------------- |
+| Contrast                   | 4.5:1 up to 17 pt, 3:1 from 18 pt or bold. We use 4.5 at every size | R-TONE-1 to R-TONE-3      |
+| Targets                    | 44 pt on iOS, 28 on macOS                                           | R-MEASURE-1, R-MEASURE-12 |
+| Not by color alone         | A red dot with "Failed"                                             | R-TONE-9                  |
+| Test the settings together | High contrast with reduced transparency, in both modes              | R-TONE-12                 |
+
+### Materials
+
+Read: [Materials](https://developer.apple.com/design/human-interface-guidelines/materials).
+
+| Rule taken                                        | Number or example                              | Became                       |
+| ------------------------------------------------- | ---------------------------------------------- | ---------------------------- |
+| Glass is for the layer of controls and navigation | 4 blurred surfaces at most, never cards        | R-MATERIAL-10                |
+| Thicker for more text, thinner for more context   | 92% for a dialog, 60% for a label on a picture | R-MATERIAL-1 to R-MATERIAL-4 |
+| Text on a material is more vivid                  | 50% own color, 50% default                     | R-MATERIAL-5                 |
+| No glass on glass                                 | A menu from a sheet is solid                   | R-MATERIAL-9                 |
+| A soft scroll edge instead of a solid bar         | 16 px fade                                     | R-MATERIAL-12                |
+
+### Motion
+
+Read: [Motion](https://developer.apple.com/design/human-interface-guidelines/motion).
+
+| Rule taken                                     | Number or example             | Became        |
+| ---------------------------------------------- | ----------------------------- | ------------- |
+| Brief, and it never makes people wait          | Input works at 0 ms           | R-INTERRUPT-5 |
+| Things leave the way they came                 | Same origin, back to 0.9      | R-GROW-8      |
+| Reduced motion means fades, no depth or bounce | 150 ms cross-fade             | R-CALM-1      |
+| Blur doesn't animate with motion reduced       | We never animate it: 0 frames | R-MATERIAL-11 |
+
+### Focus, selection and tvOS
+
+Read: [Focus and selection](https://developer.apple.com/design/human-interface-guidelines/focus-and-selection), [Designing for tvOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos), [Images](https://developer.apple.com/design/human-interface-guidelines/images).
+
+A TV poster grows by 9 to 14% because it is seen from across a room. At a desk 2% reads as the same gesture, so we took the behavior and not the size.
+
+| Rule taken                                 | Number or example                                    | Became           |
+| ------------------------------------------ | ---------------------------------------------------- | ---------------- |
+| The focused item lifts, is lit and moves   | Scale 1.02, 2 px, highlight up to 16%                | R-LIFT-1, R-TV-3 |
+| The others step back                       | Opacity 0.92, scale 0.99                             | R-NEIGHBOR-1     |
+| Pictures are layers that shift a little    | 2 to 5 layers on tvOS. We use 3, with 4 px of travel | R-TV-4, R-TV-6   |
+| Leave room so a lifted item covers nothing | 40 pt between tiles on TV, 16 px at a desk           | R-LIFT-12        |
+| A ring for fields, a highlight for lists   | 2 px ring, 7% wash                                   | R-LIFT-6, R-TV-9 |
+| Never move focus without the person        | Only after a delete                                  | R-TV-7           |
+
+### Pointing devices
+
+Read: [Pointing devices](https://developer.apple.com/design/human-interface-guidelines/pointing-devices).
+
+| Rule taken                                        | Number or example                      | Became                 |
+| ------------------------------------------------- | -------------------------------------- | ---------------------- |
+| Lift means scale, shadow and a highlight together | `lift` moves all three                 | R-LIFT-1, R-TV-3       |
+| Hit areas touch, so the highlight doesn't flicker | The highlight glides from item to item | R-NEIGHBOR-5, R-LIFT-8 |
+
+### Lists, boxes and collections
+
+Read: [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables), [Boxes](https://developer.apple.com/design/human-interface-guidelines/boxes), [Collections](https://developer.apple.com/design/human-interface-guidelines/collections).
+
+| Rule taken                                | Number or example                    | Became                   |
+| ----------------------------------------- | ------------------------------------ | ------------------------ |
+| Grouped style with header and footer      | Header 8 px above, footer 8 px below | R-GROUPED-1, R-GROUPED-6 |
+| A chevron navigates, a check mark selects | 1 check mark in a group of choices   | R-GROUPED-7              |
+| No box inside a box                       | 0 cards inside a card                | R-ELEV-7                 |
+| Insert, delete and reorder are animated   | `glide`, then `pop` after 50 ms      | R-MOVE-3 to R-MOVE-5     |
+| Shorten long names in the middle          | `build-7f3…c91`                      | R-TEXT-15                |
+
+### Buttons, menus and popovers
+
+Read: [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Menus](https://developer.apple.com/design/human-interface-guidelines/menus), [Popovers](https://developer.apple.com/design/human-interface-guidelines/popovers), [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles).
+
+| Rule taken                                             | Number or example                | Became              |
+| ------------------------------------------------------ | -------------------------------- | ------------------- |
+| Every button has a pressed state                       | 0.96, seen in 91 ms              | R-LIFT-3, R-PRESS-2 |
+| One popover at a time, and its size change is animated | `glide` between steps            | R-GROW-11           |
+| On a small screen a popover becomes a sheet            | Below 768 px                     | R-GROW-5            |
+| Buttons in a group share a height                      | Style marks the main one, all 32 | R-SIZE-3            |
+
+### Sheets, sidebars and toolbars
+
+Read: [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets), [Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars), [Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars).
+
+| Rule taken                                        | Number or example                        | Became                    |
+| ------------------------------------------------- | ---------------------------------------- | ------------------------- |
+| One sheet at a time                               | A confirmation is the only thing over it | R-GROW-11                 |
+| The sidebar floats over content and can be hidden | 256 open, 52 collapsed                   | R-MEASURE-5, R-MATERIAL-4 |
+| The toolbar holds few things                      | 32 px controls in 48                     | R-MEASURE-6               |
+
+### Charts
+
+Read: [Charts](https://developer.apple.com/design/human-interface-guidelines/charts), [Charting data](https://developer.apple.com/design/human-interface-guidelines/charting-data).
+
+| Rule taken                                | Number or example             | Became     |
+| ----------------------------------------- | ----------------------------- | ---------- |
+| Bars start at 0, on familiar steps        | 0, 25, 50                     | R-CHART-6  |
+| The whole plot is the target              | Nearest point, one tooltip    | R-CHART-9  |
+| Say the main point in words               | "Memory 412 MB, limit 512 MB" | R-CHART-13 |
+| Line the chart up with the text around it | 16 px                         | R-CHART-14 |
+
+### Writing
+
+Read: [Writing](https://developer.apple.com/design/human-interface-guidelines/writing).
+
+| Rule taken                      | Number or example      | Became    |
+| ------------------------------- | ---------------------- | --------- |
+| Say what to do next in an error | "Choose another port." | R-COPY-4  |
+| Leave out words that don't help | 0 subtitles by default | R-COPY-12 |
+| Empty screens help people start | "Create app"           | R-COPY-6  |
+
+## Vercel
+
+### Web interface guidelines
+
+Read: [Guidelines](https://vercel.com/design/guidelines), [our note](docs/research/vercel-web-interface-guidelines.md).
+
+Left out: Title Case, `&` for "and", and APCA, since the AA targets are in WCAG ratios.
+
+| Rule taken                                          | Number or example                | Became                  |
+| --------------------------------------------------- | -------------------------------- | ----------------------- |
+| Motion can be interrupted and starts at the trigger | Tested at 30% and 70%            | R-INTERRUPT-1, R-GROW-1 |
+| Never `transition: all`                             | `transform, opacity`             | R-INTERRUPT-9           |
+| Nested corners are concentric                       | 18 - 6 = 12                      | R-CURVE-10              |
+| Two shadows and a see-through edge                  | Level 2 has 2 shadows and 1 edge | R-ELEV-3                |
+| Align by eye                                        | Up to 1 px                       | R-OPTICAL-1             |
+| Targets of 24, or 44 on phones, and 16 px fields    | Padded out invisibly             | R-MEASURE-12, R-TEXT-13 |
+| The first tooltip waits, the next doesn't           | 500 ms, then 0                   | R-NEIGHBOR-7            |
+| Hover and focus have more contrast than rest        | 7% wash, 11% on press            | R-MATERIAL-8            |
+| Sticky bars never cover focus                       | 64 px scroll margin              | R-TV-8                  |
+| A space before the unit                             | "10 MB"                          | R-COPY-9                |
+
+### Geist
+
+Read: [Geist](https://vercel.com/geist), [our note](docs/research/vercel-geist.md).
+
+| Rule taken                              | Number or example | Became                 |
+| --------------------------------------- | ----------------- | ---------------------- |
+| A type style sets everything at once    | 14/20, 0, 450     | R-TEXT-6               |
+| Radius grows with the surface           | 10, 14, 18, 28    | R-CURVE-1 to R-CURVE-9 |
+| The title names the action and the item | "Delete blog-api" | R-COPY-3               |
+
+## The eleven sites
+
+### uiarc.dev
+
+Read: [UI Arc](https://uiarc.dev), [our note](docs/research/uiarc.md).
+
+| Rule taken                                  | Number or example                                 | Became             |
+| ------------------------------------------- | ------------------------------------------------- | ------------------ |
+| Stagger is short and capped                 | Theirs is 35 ms under 400. Ours is 30 under 150   | R-STAGGER-1        |
+| Nested corners have a floor                 | Theirs is 6, ours 4, since our key caps are 16 px | R-CURVE-10         |
+| Gaps grow outward                           | 16, 24, then 32 to 48                             | R-GAP-4            |
+| Icon sizes and stroke                       | 16, 20, 24 at 1.75                                | R-MEASURE-11       |
+| What an overlay hangs on answers with color | 11% wash                                          | R-PRESS-3          |
+| Docs in three columns, in one order         | 256, 768, 208                                     | R-PAGE-1, R-PAGE-5 |
+
+### transitions.dev
+
+Read: [Transitions.dev](https://transitions.dev), [our note](docs/research/transitions-dev.md).
+
+| Rule taken                          | Number or example                                 | Became         |
+| ----------------------------------- | ------------------------------------------------- | -------------- |
+| Closing is much faster than opening | Theirs is 250 and 150 ms. Ours is response x 0.65 | R-SPRING-12    |
+| Avatars part around the hovered one | Up 4 px, falling off by about half each           | R-NEIGHBOR-6   |
+| Tilt has a perspective and a light  | 1000 px                                           | R-TV-3, R-TV-4 |
+| Swapped content moves a little      | 8 px. We left out their 3 px blur                 | R-MOVE-7       |
+| Demos replay                        | Replay in the stage bar                           | R-PAGE-4       |
+
+### beui.dev
+
+Read: [beUI](https://beui.dev), [our note](docs/research/beui.md).
+
+| Rule taken                             | Number or example                    | Became       |
+| -------------------------------------- | ------------------------------------ | ------------ |
+| A shape changes first, the label after | Width on `morph`, label fades 110 ms | R-SHARED-7   |
+| New content rises 8 px                 | 8 px on `glide`                      | R-MOVE-7     |
+| Tooltips in a group share one surface  | Glides within 300 ms                 | R-NEIGHBOR-7 |
+
+### boardui.com
+
+Read: [Board UI](https://www.boardui.com), [our note](docs/research/boardui.md).
+
+| Rule taken                                   | Number or example                    | Became               |
+| -------------------------------------------- | ------------------------------------ | -------------------- |
+| One text style, one token                    | Size, line, tracking, weight         | R-TEXT-1 to R-TEXT-9 |
+| Icon size follows control size               | 16 in 32, 20 in 40                   | R-MEASURE-11         |
+| Smallest text gets a little tracking         | Theirs is 0.2 px at 11, ours +0.01em | R-TEXT-9             |
+| Token pages show light and dark side by side | 2 columns of values                  | R-DOCS-4             |
+
+### bencho.dev
+
+Read: [Bencho](https://bencho.dev), [our note](docs/research/bencho.md).
+
+| Rule taken                         | Number or example                          | Became      |
+| ---------------------------------- | ------------------------------------------ | ----------- |
+| A state change keeps the width     | A chip swaps plus for tick in the same box | R-MOVE-9    |
+| The stage's controls are the props | Up to 6                                    | R-PAGE-4    |
+| Slow in, fast out                  | Exits have no stagger                      | R-STAGGER-4 |
+
+### libraries.dev
+
+Read: [Libraries.dev](https://libraries.dev), [our note](docs/research/libraries-dev.md).
+
+| Rule taken                         | Number or example          | Became    |
+| ---------------------------------- | -------------------------- | --------- |
+| One moving thing at a time         | 1 preview in view          | R-PAGE-10 |
+| Loops stop off screen              | 0 running out of view      | R-PAGE-10 |
+| The snippet shows what was changed | Props now set on the stage | R-PAGE-7  |
+
+### evilcharts.com
+
+Read: [Evil Charts](https://evilcharts.com), [our note](docs/research/evilcharts.md).
+
+Left out: the 1 s line that draws itself (R-CHART-11), glow and patterns.
+
+| Rule taken                           | Number or example            | Became       |
+| ------------------------------------ | ---------------------------- | ------------ |
+| One series stands out, the rest fade | 30% in 140 ms, theirs is 200 | R-NEIGHBOR-8 |
+| A tooltip is open in the docs        | 1 at rest                    | R-PAGE-8     |
+| Series have a fixed name and color   | CPU stays blue               | R-CHART-3    |
+
+### affectui.com
+
+Read: [AffectUI](https://www.affectui.com), [our note](docs/research/affectui.md).
+
+| Rule taken                    | Number or example      | Became                   |
+| ----------------------------- | ---------------------- | ------------------------ |
+| List items rise a little      | 4 px, 30 ms apart      | R-STAGGER-1, R-STAGGER-2 |
+| Tooltip delay and grace       | 500 ms and 300 ms      | R-NEIGHBOR-7             |
+| At most one eye-catching move | 1 `bouncy` on a screen | R-SPRING-10              |
+
+### kobra.systems
+
+Read: [Kobra](https://kobra.systems), [our note](docs/research/kobra-systems.md).
+
+| Rule taken                             | Number or example             | Became             |
+| -------------------------------------- | ----------------------------- | ------------------ |
+| The edge is a hairline at about 10%    | 1 px, ink at 10%              | R-MATERIAL-2       |
+| A large surface presses less           | 0.99                          | R-LIFT-1           |
+| Small text, few sizes                  | 14 and 13 do most of the work | R-TEXT-6, R-TEXT-7 |
+| A busy button keeps its word and focus | "Save" with a spinner         | R-LOAD-5           |
+
+### itsbatu.com/skills/ux-writing
+
+Read: [UX writing](https://itsbatu.com/skills/ux-writing), [our note](docs/research/itsbatu-ux-writing.md).
+
+| Rule taken                   | Number or example                                               | Became               |
+| ---------------------------- | --------------------------------------------------------------- | -------------------- |
+| Limits for each kind of text | Button 24, title 48, toast 64, tooltip 80, error 140 characters | R-COPY-2 to R-COPY-7 |
+| Short sentences              | Under 20 words                                                  | R-COPY-8             |
+| Room for translation         | 35% longer                                                      | R-WRITE-7            |
+| Undo stays long enough       | 5 s or more                                                     | R-TOAST-2            |
+
+### uistacks.dev
+
+Read: [UI Stacks](https://uistacks.dev), [our note](docs/research/uistacks.md).
+
+| Rule taken                               | Number or example                          | Became    |
+| ---------------------------------------- | ------------------------------------------ | --------- |
+| Good fit and poor fit                    | 2 to 4 lines each                          | R-PAGE-6  |
+| Keys in a table                          | Key, then what it does: 2 columns          | R-DOCS-2  |
+| A stage bar with width, theme and replay | 4 switches                                 | R-PAGE-4  |
+| Undo waits while hovered or focused      | 5 s, and the timer stops under the pointer | R-TOAST-2 |
+
+## Emil Kowalski's skills
+
+Read at commit `3ee2f06` of [emilkowalski/skills](https://github.com/emilkowalski/skills), MIT. The longer note is [emil-skills.md](docs/research/emil-skills.md).
+
+### apple-design
+
+Read: [apple-design](https://github.com/emilkowalski/skills/blob/main/skills/apple-design/SKILL.md).
+
+| Rule taken                                | Number or example                                                                      | Became                    |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------- |
+| Springs are named by response and damping | Damping 1 unless there was momentum. We allow 0.86 to 0.92, which is at most 0.5% over | R-SPRING-1 to R-SPRING-11 |
+| A throw keeps its speed                   | The spring starts at the release speed                                                 | R-INTERRUPT-3             |
+| Drag starts late and resists at the end   | 10 px, 0.55                                                                            | R-INTERRUPT-7             |
+| Answer on pointer down                    | 91 ms                                                                                  | R-PRESS-2                 |
+
+### emil-design-eng
+
+Read: [emil-design-eng](https://github.com/emilkowalski/skills/blob/main/skills/emil-design-eng/SKILL.md).
+
+Two differences. The skill leaves modals centerd, and ours grow from their trigger (R-GROW-4). The skill doesn't animate keyboard actions, and ours move without making anyone wait (R-INTERRUPT-6).
+
+| Rule taken                          | Number or example                                                    | Became                 |
+| ----------------------------------- | -------------------------------------------------------------------- | ---------------------- |
+| Press is a small scale              | Theirs is 0.97 in a range of 0.95 to 0.98. Ours is 0.96 for controls | R-LIFT-3               |
+| Never from scale 0                  | Overlays from 0.9, elements from 0.96                                | R-MOVE-1, R-GROW-1     |
+| Transitions, with `@starting-style` | Starts again from the current value                                  | R-INTERRUPT-2          |
+| Hover only with a mouse             | `(hover: hover) and (pointer: fine)`                                 | R-LIFT-9               |
+| Under 300 ms for the interface      | Menus are seen in 136, sheets in 230                                 | R-SPRING-4, R-SPRING-9 |
+
+### choreograph
+
+Read: [choreograph](https://github.com/emilkowalski/skills/blob/main/skills/choreograph/SKILL.md).
+
+| Rule taken                             | Number or example                  | Became             |
+| -------------------------------------- | ---------------------------------- | ------------------ |
+| One lead, and the rest support it      | At most 3 shared parts travel      | R-SHARED-8         |
+| Parts overlap in time                  | The row starts 50 ms after its gap | R-MOVE-3           |
+| Stagger has a total                    | 30 ms x 5 = 150                    | R-STAGGER-1        |
+| What leaves gives up its space at once | The gap closes 50 ms later         | R-MOVE-2, R-MOVE-4 |
+
+### improve-animations
+
+Read: [improve-animations](https://github.com/emilkowalski/skills/blob/main/skills/improve-animations/SKILL.md).
+
+| Rule taken                      | Number or example        | Became        |
+| ------------------------------- | ------------------------ | ------------- |
+| Interrupt it to test it         | 30%, 70%, 5 times in 1 s | R-INTERRUPT-1 |
+| A closing thing takes no clicks | From frame 1             | R-INTERRUPT-5 |
+| Size changes are the exception  | 1 container at a time    | R-MOVE-6      |
+| Keyframes don't belong on state | 3 loops only             | R-INTERRUPT-4 |
+
+### animation-vocabulary
+
+Read: [animation-vocabulary](https://github.com/emilkowalski/skills/blob/main/skills/animation-vocabulary/SKILL.md).
+
+| Rule taken                   | Number or example                                                                                 | Became      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- | ----------- |
+| One word for each effect     | Lift, press, stagger, shared element, cross-fade, morph, parallax are used here in one sense each | R-SPRING-16 |
+| Origin is part of the effect | The trigger's nearest edge                                                                        | R-GROW-1    |
+
+### gestures
+
+Read: [gestures](https://github.com/emilkowalski/skills/blob/main/skills/gestures/SKILL.md).
+
+| Rule taken                            | Number or example                        | Became        |
+| ------------------------------------- | ---------------------------------------- | ------------- |
+| Dismiss by distance or speed          | 40% or 500 px/s                          | R-INTERRUPT-8 |
+| A pause before letting go is no throw | 50 ms                                    | R-INTERRUPT-8 |
+| Resistance past the edge              | Theirs is about 0.2, we use Apple's 0.55 | R-INTERRUPT-7 |
+
+### fix-layout-shift
+
+Read: [fix-layout-shift](https://github.com/emilkowalski/skills/blob/main/skills/fix-layout-shift/SKILL.md).
+
+| Rule taken                        | Number or example                           | Became    |
+| --------------------------------- | ------------------------------------------- | --------- |
+| Reserve the space                 | Width and height on pictures, fixed columns | R-STATE-1 |
+| A skeleton is as tall as the line | 20 px box for 14/20 text                    | R-STATE-2 |
+| Keep old rows while loading       | 0 empty flashes when sorting                | R-STATE-3 |
+
+### break-ui
+
+Read: [break-ui](https://github.com/emilkowalski/skills/blob/main/skills/break-ui/SKILL.md).
+
+| Rule taken            | Number or example                         | Became    |
+| --------------------- | ----------------------------------------- | --------- |
+| Use the worst names   | "Jo", a 64 character email, 1,284 members | R-STATE-4 |
+| Use the worst moments | 3 s delay, failure, double submit         | R-STATE-5 |
+
+### ui-research
+
+Read: [ui-research](https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md).
+
+| Rule taken                      | Number or example                                                  | Became                |
+| ------------------------------- | ------------------------------------------------------------------ | --------------------- |
+| Measure, and say how it's known | Tints and springs here are computed, and guesses are marked "ours" | R-MATERIAL-14, R-TV-4 |
+| End with one answer             | 1 gap for each relationship                                        | R-GAP-3               |
+
+### ui-cheatsheet.md
+
+Read: [ui-cheatsheet.md](https://github.com/emilkowalski/skills/blob/main/ui-cheatsheet.md).
+
+| Rule taken           | Number or example                      | Became      |
+| -------------------- | -------------------------------------- | ----------- |
+| Dates after a week   | "20 Dec 2026"                          | R-COPY-11   |
+| Tabular numbers      | 9.80 over 12.40                        | R-OPTICAL-5 |
+| Tight large headings | Theirs is -0.02em, ours -0.022em at 32 | R-TEXT-1    |
+| Line length          | 65ch                                   | R-MEASURE-9 |
+| Real plurals         | "1 member"                             | R-COPY-10   |
+
+### performance-cheatsheet.md
+
+Read: [performance-cheatsheet.md](https://github.com/emilkowalski/skills/blob/main/performance-cheatsheet.md).
+
+| Rule taken                          | Number or example                          | Became        |
+| ----------------------------------- | ------------------------------------------ | ------------- |
+| Move only `transform` and `opacity` | One container may change size              | R-MOVE-6      |
+| Keep animated blur small            | Theirs is under 20 px. Ours never animates | R-MATERIAL-11 |
+| Name the properties that move       | `transform, opacity`                       | R-INTERRUPT-9 |
+| Draw only the rows in view          | From 200 rows                              | R-STATE-6     |
