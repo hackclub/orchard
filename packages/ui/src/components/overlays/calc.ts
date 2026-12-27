@@ -135,8 +135,13 @@ function parse(tokens: Token[]) {
     return value;
   }
 
-  const expr = () => nested(sum);
-  const unary = () => nested(signed);
+  function expr(): number {
+    return nested(sum);
+  }
+
+  function unary(): number {
+    return nested(signed);
+  }
 
   function signed(): number {
     if (isOp(peek(), '-')) {
