@@ -297,6 +297,10 @@ When `BASE_DOMAIN` is the same domain as `APP_DOMAIN`, a platform wildcard domai
 
 With the chart, set `RESERVED_HOSTS` and `RESERVED_HOST_SUFFIXES` in `server.env`.
 
+Hostnames on an Ingress that Orchard didn't create, such as your own tools in the same cluster, are
+reserved automatically. Wildcard Ingresses, Gateway API routes and Traefik IngressRoutes aren't, so
+add those hostnames to `RESERVED_HOSTS`.
+
 ### Generated hostname style
 
 Every certificate that a public CA issues is published in Certificate Transparency logs, and anyone can read those logs. If hosts are named after the app and project, the logs list every app on your instance, including apps that are protected. Orchard therefore generates opaque hostnames by default, such as `3f9a1c07d2-a1b2c3.apps.example.com`. The label is derived from a server secret and the deployment ID, stays the same for that app, and cannot be turned back into an organization, project or namespace. The same applies to the hostname of a public database in `perDatabase` TLS mode.

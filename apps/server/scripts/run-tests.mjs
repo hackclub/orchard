@@ -15,7 +15,8 @@ const postgres = new Set([
   'test/engine-informer.test.ts',
   'test/extra-roles.test.ts',
   'test/github-repo-link.test.ts',
-  'test/rate-limit-postgres.test.ts'
+  'test/rate-limit-postgres.test.ts',
+  'test/unmanaged-ingresses.test.ts'
 ]);
 
 const separate = new Set(['test/isolation/replay.test.ts']);

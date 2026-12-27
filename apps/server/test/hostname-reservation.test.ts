@@ -116,6 +116,7 @@ function fakePrisma(state: State) {
       update: async ({ data }: any) => ({ id: 'p1', ...data })
     },
     ingress: { findFirst: async () => null },
+    k8sObject: { findMany: async () => [] },
     $transaction: async (fn: any) => fn(db)
   };
   return db;
