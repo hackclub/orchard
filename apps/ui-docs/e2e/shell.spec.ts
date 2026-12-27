@@ -105,7 +105,15 @@ test.describe('docs shell', () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
 
-  for (const path of ['/', '/components', '/components?view=all', '/rules', '/patterns', '/motion', '/tokens']) {
+  for (const path of [
+    '/',
+    '/components',
+    '/components?view=all',
+    '/rules',
+    '/patterns',
+    '/motion',
+    '/tokens'
+  ]) {
     test(`no overflow on ${path}`, everyMode, async ({ warmPage: page }) => {
       await gotoDocs(page, path);
       await expectNoOverflow(page);

@@ -1,7 +1,15 @@
 import { expect } from '@playwright/test';
 import { everyMode, gotoDocs, isNarrow, test } from './helpers';
 
-const PAGES = ['/', '/rules', '/patterns', '/motion', '/tokens', '/components', '/components/forms/button'];
+const PAGES = [
+  '/',
+  '/rules',
+  '/patterns',
+  '/motion',
+  '/tokens',
+  '/components',
+  '/components/forms/button'
+];
 
 test('every page starts on the same left edge', everyMode, async ({ warmPage: page }) => {
   const edges: Record<string, number[]> = {};
