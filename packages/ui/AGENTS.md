@@ -1,6 +1,6 @@
 # Building with @orchardlabs/ui
 
-Everything you need to build a screen that looks and reads like Orchard: setup, tokens, which component to pick, layouts to copy, and how to write the words. Read [docs/rules.md](docs/rules.md) too, before you draw anything: it holds every design rule, and rule IDs such as `R-WRITE-2` point to it. Prop types are in [src/contracts.ts](src/contracts.ts). Both ship with the package, under `node_modules/@orchardlabs/ui/`.
+Everything you need to build a screen that looks and reads like Orchard: setup, tokens, which component to pick, layouts to copy, and how to write the words. Read [docs/rules.md](docs/rules.md) too, before you draw anything: it holds every design rule, and rule IDs such as `R-WRITE-2` point to it. Which component to use when, and how to put them together, is in [docs/patterns.md](docs/patterns.md): read it before you lay out a screen. The curves and what each one moves are in [docs/motion.md](docs/motion.md). Prop types are in [src/contracts.ts](src/contracts.ts). Both ship with the package, under `node_modules/@orchardlabs/ui/`.
 
 1. [Setup](#setup)
 2. [The look](#the-look)
@@ -152,7 +152,7 @@ Use the utilities. Reach for `var(--…)` only where Tailwind has no name for it
 | Background      | `bg-app` page, `bg-surface` card, `bg-raised` floating, `bg-sunken` well, `bg-hover`, `bg-active`                                                                     |
 | Line            | `border-edge`, `divide-edge`, `border-edge-strong`                                                                                                                    |
 | Status          | `text-success`, `text-warning`, `text-error`, `text-info` and `bg-success-soft` and so on. Prefer StatusBadge, Badge or Alert.                                        |
-| Radius          | `rounded-control` 10, `rounded-card` 14, `rounded-panel` 18, `rounded-sheet` 28. Corners grow with size (R-RADIUS-1).                                                 |
+| Radius          | `rounded-control` 10, `rounded-card` 14, `rounded-panel` 18, `rounded-sheet` 28, all squircles. An inner corner is the outer one minus the gap (R-RADIUS-2).          |
 | Space           | Tailwind's scale, in steps of 4px. `gap-2` between controls, `gap-5` between fields, `gap-6` between sections (R-SPACE-1, R-SPACE-2).                                 |
 | Page width      | `max-w-(--page-narrow)` 704px for forms and reading, `max-w-(--page-default)` 1024px, `max-w-(--page-wide)` 1344px                                                    |
 | Control height  | `h-(--control-sm)` 28, `h-(--control-md)` 32, `h-(--control-lg)` 40                                                                                                   |

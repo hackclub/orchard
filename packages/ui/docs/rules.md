@@ -22,6 +22,7 @@ Terms used below:
 - **R-LAYOUT-6** Size to content. A one-line note gets a one-line card. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-7** A fact sits on the thing it describes, never as a loose caption under a toolbar. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-8** In a one-column form every label sits above a full-width control. Label and control share a row only in a settings list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-9** A group title in a menu or sidebar sits 8px above its first row, twice the 4px between rows, and about 28px below the group before it. Example: "Foundations" over "Introduction". ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
 ## Emphasis
 
@@ -86,7 +87,9 @@ Terms used below:
 
 - **R-RADIUS-1** [tested] Radius strictly grows with size: control 8, 10 and 12, card 14, panel 18, widget 22, sheet 28px. ([Geist](research/vercel-geist.md), [Material](research/material-3.md))
 - **R-RADIUS-2** A nested corner is the outer radius minus the padding, never larger than its parent. Example: a panel of 18 with 6px padding has rows of 12. ([Material](research/material-3.md), [Vercel](research/vercel-web-interface-guidelines.md))
-- **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Pills are for toasts, tags and switches.
+- **R-RADIUS-3** [tested] A control's radius is less than half its height, so it never turns into a pill. Only a toast, a switch and a progress bar are pills. Only a status dot, a radio and a spinner are circles.
+- **R-RADIUS-4** Every other corner is a squircle. Write `border-radius: calc(var(--radius-card) * var(--corner-scale))` with `corner-shape: var(--corner)`, or use `rounded-card`, which does both. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-RADIUS-5** The same height has the same radius, whatever the component. A 16px mark has 5, a 20 to 24px mark 6, a 28px control 8, a 32 to 36px control 10 and a 40px control 12. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
 ## Motion
 
@@ -99,6 +102,15 @@ Terms used below:
 - **R-MOTION-7** Longer moves take longer, but not in proportion. Example: pass the distance to `pace` in the frontend's motion helpers. ([Material](research/material-3.md), [Carbon](research/ibm-carbon.md))
 - **R-MOTION-8** Animate `transform` and `opacity`. Never use `transition: all`. ([Vercel](research/vercel-web-interface-guidelines.md))
 - **R-MOTION-9** New input interrupts motion, and nothing waits for an animation to end. ([Apple](research/apple-hig.md), [Vercel](research/vercel-web-interface-guidelines.md))
+- **R-MOTION-10** Name a curve from [motion.md](motion.md). Never write a raw duration, `cubic-bezier`, stiffness or damping for something people interact with. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-11** Move what the person caused: something opens, leaves, reorders, resizes or is pressed. What the server caused changes at once. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-12** Typing, live search results, focus rings and values that change under repeated input never animate. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-13** Every entrance has an exit. A row that is removed fades, then its space closes. Nothing vanishes and nothing jumps. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-14** A menu, dropdown or popover opens from the side it is attached to, on `snap`, and closes back toward it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-15** The highlight inside an open menu is instant. The selection in tabs and segmented controls glides. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-16** When content swaps, the old leaves at once, the new rises in on `glide`, and the container changes height with it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-17** A press scales a control to 0.96, a row to 0.98 and a card to 0.99. A popover trigger and a menu row only change tint. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-MOTION-18** The first render is still. Only an arrival screen, like sign in, staggers its parts in. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
 ## Reduced motion
 

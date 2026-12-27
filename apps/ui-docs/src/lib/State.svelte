@@ -4,10 +4,12 @@
   let {
     label,
     align = 'center',
+    ground = 'surface',
     children
   }: {
     label: string;
     align?: 'center' | 'start' | 'fill';
+    ground?: 'surface' | 'app';
     children: Snippet;
   } = $props();
 </script>
