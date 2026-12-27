@@ -132,6 +132,7 @@ export class EdgeProbeService {
     const rows = await this.prisma.edgeHostname.findMany({
       where: {
         provider: { not: 'direct' },
+        OR: [{ movePhase: null }, { movePhase: 'draining' }],
         ...(ingressIds ? { ingressId: { in: ingressIds } } : {})
       },
       select: {

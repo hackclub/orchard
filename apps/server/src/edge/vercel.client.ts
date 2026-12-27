@@ -40,6 +40,10 @@ export interface VercelDomainConfig {
   recommendedIPv4?: { rank: number; value: string[] }[];
 }
 
+export interface VercelCertOrder {
+  challengesToResolve?: { status: string; domain: string; value: string }[];
+}
+
 export interface VercelDeployment {
   id: string;
   url: string;
@@ -251,6 +255,17 @@ export class EdgeVercelClient {
       `/v6/domains/${encodeURIComponent(name)}/config`
     );
     return r.data;
+  }
+
+  async startCertOrder(host: string): Promise<VercelCertOrder> {
+    return this.must<VercelCertOrder>('PATCH', '/v3/certs', {
+      op: 'startOrder',
+      domains: [host]
+    });
+  }
+
+  async finishCertOrder(host: string): Promise<void> {
+    await this.must('PATCH', '/v3/certs', { op: 'finalizeOrder', domains: [host] });
   }
 
   async putFirewall(projectId: string, config: VercelFirewall): Promise<void> {

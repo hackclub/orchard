@@ -652,3 +652,51 @@ test('a domain joins the edge list only after its origin pull certificate settle
     'oldcert.example.com'
   ]);
 });
+
+test('facts: an unproxied Cloudflare record beats stale proxied DNS', async () => {
+  const probed: string[] = [];
+  const probe: HttpProbe = async (host, address) => {
+    probed.push(address);
+    return {
+      reached: true,
+      status: 200,
+      cloudflare: address !== ORIGIN,
+      vercel: false,
+      via: 'direct',
+      ip: null,
+      ms: 5,
+      error: null
+    };
+  };
+  const at = async (type: string, content: string) =>
+    detectFacts(
+      'proxied.hackclub.test',
+      await ctx({
+        kind: 'zone',
+        probe,
+        zoneRecord: async () => ({ type, content, proxied: false })
+      })
+    );
+
+  for (const [type, content] of [
+    ['CNAME', 'a.ingress.example.net'],
+    ['A', ORIGIN]
+  ]) {
+    probed.length = 0;
+    const direct = await at(type, content);
+    assert.deepEqual(
+      [direct.path, direct.origin, direct.seenCloudflare, direct.definitive],
+      ['direct', 'orchard', false, true]
+    );
+    assert.deepEqual(probed, [ORIGIN]);
+  }
+
+  const vercel = await at('CNAME', 'cname.vercel-dns.com');
+  assert.deepEqual([vercel.path, vercel.origin], ['vercel', 'vercel']);
+
+  const viaProxied = await at('CNAME', 'fallback.example.net');
+  assert.deepEqual([viaProxied.path, viaProxied.seenCloudflare], ['cloudflare', true]);
+
+  const flaky = await at('CNAME', 'flaky.example.com');
+  assert.deepEqual([flaky.path, flaky.definitive], ['unknown', false]);
+});

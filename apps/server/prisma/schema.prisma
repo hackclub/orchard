@@ -1591,6 +1591,12 @@ enum EdgeOrigin {
   unknown
 }
 
+enum EdgeMovePhase {
+  preparing
+  ready
+  draining
+}
+
 enum EdgeLockMode {
   off
   observe
@@ -1635,6 +1641,16 @@ model EdgeHostname {
   probeVia         String?       @map("probe_via") @db.VarChar(32)
   probeMs          Int?          @map("probe_ms")
   probeError       String?       @map("probe_error") @db.Text
+
+  moveFrom       EdgeProvider?  @map("move_from")
+  movePhase      EdgeMovePhase? @map("move_phase")
+  moveLock       EdgeLockMode   @default(off) @map("move_lock")
+  moveStartedAt  DateTime?      @map("move_started_at") @db.Timestamp(6)
+  moveTtl        Int?           @map("move_ttl")
+  moveDrainUntil DateTime?      @map("move_drain_until") @db.Timestamp(6)
+  moveIssue      String?        @map("move_issue") @db.Text
+  moveRecords    Json?          @map("move_records")
+  moveCertId     String?        @map("move_cert_id") @db.VarChar(64)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)

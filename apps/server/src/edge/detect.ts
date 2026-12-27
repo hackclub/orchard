@@ -1,5 +1,6 @@
 import { promises as dnsPromises } from 'dns';
 import { request as httpsRequest } from 'https';
+import type { TLSSocket } from 'tls';
 import { isIP } from 'net';
 import ipaddr from 'ipaddr.js';
 import { isCloudflareAddress, isCollapsedAddress } from '../auth/client-ip';
@@ -10,6 +11,7 @@ export interface DnsLookup {
   resolve4(host: string): Promise<string[]>;
   resolve6(host: string): Promise<string[]>;
   resolveCname?(host: string): Promise<string[]>;
+  resolveTxt?(host: string): Promise<string[][]>;
 }
 
 export interface Answers {
@@ -30,7 +32,8 @@ export function systemDns(timeoutMs = DNS_TIMEOUT_MS): DnsLookup {
   return {
     resolve4: (host) => resolver.resolve4(host),
     resolve6: (host) => resolver.resolve6(host),
-    resolveCname: (host) => resolver.resolveCname(host)
+    resolveCname: (host) => resolver.resolveCname(host),
+    resolveTxt: (host) => resolver.resolveTxt(host)
   };
 }
 
@@ -152,6 +155,7 @@ export interface ProbeResult {
   ip: string | null;
   ms: number | null;
   error: string | null;
+  authorized?: boolean;
 }
 
 export type HttpProbe = (host: string, address: string, path: string) => Promise<ProbeResult>;
@@ -193,12 +197,14 @@ export const httpsProbe: HttpProbe = (host, address, path) =>
         servername: isIP(host) ? undefined : host,
         headers: { host, 'user-agent': 'orchard-edge-probe', accept: 'application/json' },
         rejectUnauthorized: false,
+        agent: false,
         timeout: PROBE_TIMEOUT_MS
       },
       (res) => {
         const headers = res.headers;
         const cloudflare = Boolean(headers['cf-ray']);
         const vercel = Boolean(headers['x-vercel-id']);
+        const authorized = (res.socket as TLSSocket).authorized;
         let body = '';
         res.setEncoding('utf8');
         res.on('data', (chunk: string) => {
@@ -222,7 +228,8 @@ export const httpsProbe: HttpProbe = (host, address, path) =>
             cloudflare,
             vercel,
             via,
-            ip
+            ip,
+            authorized
           });
         });
         res.on('error', (e) => done({ error: e.message }));
@@ -237,6 +244,7 @@ export interface ZoneRecord {
   type: string;
   content: string;
   proxied: boolean;
+  ttl?: number;
 }
 
 export type ZoneRecordLookup = (host: string) => Promise<ZoneRecord | null | undefined>;
@@ -248,6 +256,7 @@ export interface FactsContext {
   probe: HttpProbe | null;
   zoneRecord: ZoneRecordLookup | null;
   kind: EdgeKind;
+  trustRecord?: boolean;
 }
 
 export interface DetectedFacts extends DomainFacts {
@@ -276,14 +285,42 @@ async function recordOrigin(record: ZoneRecord, ctx: FactsContext): Promise<Edge
   return answers.addresses.length > 0 ? 'other' : 'unknown';
 }
 
+async function followRecord(
+  record: ZoneRecord,
+  dns: DnsLookup
+): Promise<[Answers, { chain: string[]; failed: boolean }]> {
+  const content = normalizeHost(record.content);
+  if (isIP(content)) return [await lookupHost(content, dns), { chain: [], failed: false }];
+  const [answers, rest] = await Promise.all([lookupHost(content, dns), cnameChain(content, dns)]);
+  return [answers, { chain: [content, ...rest.chain], failed: rest.failed }];
+}
+
 export async function detectFacts(host: string, ctx: FactsContext): Promise<DetectedFacts> {
   const name = normalizeHost(host);
-  const [answers, chainResult] = await Promise.all([
+  let [answers, chainResult] = await Promise.all([
     lookupHost(name, ctx.dns),
     cnameChain(name, ctx.dns)
   ]);
+  let path = classifyPath(answers, ctx.origin, chainResult.chain);
+
+  let record: ZoneRecord | null = null;
+  let recordFailed = false;
+  if ((path === 'cloudflare' || ctx.trustRecord) && ctx.zoneRecord) {
+    try {
+      record = (await ctx.zoneRecord(name)) ?? null;
+    } catch {
+      recordFailed = true;
+    }
+  }
+  if (record && !record.proxied) {
+    [answers, chainResult] = await followRecord(record, ctx.dns);
+    path = classifyPath(answers, ctx.origin, chainResult.chain);
+  } else if (record && path !== 'cloudflare') {
+    answers = { addresses: [], failed: false, error: null };
+    chainResult = { chain: [], failed: false };
+    path = 'cloudflare';
+  }
   const chain = chainResult.chain;
-  const path = classifyPath(answers, ctx.origin, chain);
 
   let probe: ProbeResult | null = null;
   const target = answers.addresses.find(isProbeableAddress);
@@ -295,15 +332,7 @@ export async function detectFacts(host: string, ctx: FactsContext): Promise<Dete
   const seenVercel = path === 'vercel' || chain.some(isVercelName) || Boolean(probe?.vercel);
 
   let origin: EdgeOrigin = 'unknown';
-  let lookupFailed = answers.failed && answers.addresses.length === 0;
-  let record: ZoneRecord | null = null;
-  if (path === 'cloudflare' && ctx.zoneRecord) {
-    try {
-      record = (await ctx.zoneRecord(name)) ?? null;
-    } catch {
-      lookupFailed = true;
-    }
-  }
+  let lookupFailed = recordFailed || (answers.failed && answers.addresses.length === 0);
   if (path === 'direct') origin = 'orchard';
   else if (seenVercel) origin = 'vercel';
   else if (record) {
