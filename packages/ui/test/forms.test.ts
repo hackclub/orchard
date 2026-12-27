@@ -246,6 +246,20 @@ describe('Field', () => {
     expect(byId(body, attr(control, 'aria-describedby')!.split(' ')[0])).toBe(true);
   });
 
+  it('names a set of checkboxes without taking the label of one', () => {
+    const body = html(Field, {
+      label: 'Open on',
+      error: 'Pick a day',
+      group: true,
+      children: inside(Checkbox, { label: 'Monday' })
+    });
+    const group = tag(body, 'div');
+    expect(attr(group, 'role')).toBe('group');
+    expect(byId(body, attr(group, 'aria-labelledby')!)).toBe(true);
+    expect(byId(body, attr(group, 'aria-describedby')!)).toBe(true);
+    expect(body).toMatch(/<span[^>]*class="label[^>]*>Open on/);
+  });
+
   it('names a SelectTrigger by its label and value, unless the caller named it', () => {
     const body = html(Field, {
       label: 'Branch',

@@ -11,6 +11,7 @@
     required = false,
     layout = 'stack',
     split = false,
+    group = false,
     class: className = '',
     children
   }: FieldProps = $props();
@@ -24,11 +25,20 @@
     invalid: () => !!error,
     required: () => required
   });
+  const grouping = $derived(
+    group
+      ? { role: 'group', 'aria-labelledby': field.labelId, 'aria-describedby': field.describedby }
+      : {}
+  );
 </script>
 
 {#snippet name()}
-  {#if label}<label class="label" id={field.labelId} for={field.labelFor}
-      >{label}{#if required}<span class="req" aria-hidden="true">*</span>{/if}</label
+  {#if label}<svelte:element
+      this={group ? 'span' : 'label'}
+      class="label"
+      id={field.labelId}
+      for={group ? undefined : field.labelFor}
+      >{label}{#if required}<span class="req" aria-hidden="true">*</span>{/if}</svelte:element
     >{/if}
 {/snippet}
 
@@ -47,7 +57,12 @@
 {/snippet}
 
 {#if layout === 'row'}
-  <div class="field field--row {className}" class:field--split={split} {@attach field.wireNative}>
+  <div
+    class="field field--row {className}"
+    class:field--split={split}
+    {...grouping}
+    {@attach field.wireNative}
+  >
     <div class="row-text">
       {@render name()}
       {@render message()}
@@ -55,7 +70,7 @@
     <div class="row-control">{@render children()}</div>
   </div>
 {:else}
-  <div class="field {className}" {@attach field.wireNative}>
+  <div class="field {className}" {...grouping} {@attach field.wireNative}>
     {@render name()}
     {@render children()}
     {@render message()}

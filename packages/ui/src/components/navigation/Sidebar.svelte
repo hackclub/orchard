@@ -40,6 +40,7 @@
   let current = $state<HTMLElement>();
 
   const menuWidth = $derived(collapsed || !width ? undefined : width - 16);
+  const person = $derived(user?.name || (user?.handle ? `@${user.handle}` : ''));
   const foldLabel = $derived(collapsed ? 'Expand sidebar' : 'Collapse sidebar');
 
   function toggle() {
@@ -100,14 +101,14 @@
 {#snippet userFace()}
   <span class="person">
     <span class="avatar">
-      {#if userAvatar}{@render userAvatar()}{:else if user.avatar}<RemoteImg
+      {#if userAvatar}{@render userAvatar()}{:else if user?.avatar}<RemoteImg
           src={user.avatar}
           eager
-        />{:else}{initial(user.handle)}{/if}
+        />{:else}{initial(user?.name || user?.handle || '')}{/if}
     </span>
     {#if userBadge > 0}<span class="pip">{userBadge > 99 ? '99+' : userBadge}</span>{/if}
   </span>
-  <span class="words"><span class="handle" data-allow-clip>@{user.handle}</span></span>
+  <span class="words"><span class="handle" data-allow-clip>{person}</span></span>
 {/snippet}
 
 <nav
@@ -218,39 +219,39 @@
     {/if}
   </div>
 
-  <div class="foot">
-    {#if userMenu}
-      <div class="mine">
-        <Menu placement="top-start" size="lg" width={menuWidth} label="@{user.handle}">
-          {#snippet trigger(attrs, open)}
-            <button
-              type="button"
-              class="me"
-              {...attrs}
-              {@attach hint(hintFor(`@${user.handle}`, open), 'right')}>{@render userFace()}</button
-            >
-          {/snippet}
-          {@render userMenu()}
-        </Menu>
-      </div>
-    {:else}
-      <div class="me" {@attach hint(hintFor(`@${user.handle}`, false), 'right')}>
-        {@render userFace()}
-      </div>
-    {/if}
-    {#if variant !== 'drawer'}
-      <button
-        type="button"
-        class="fold"
-        aria-label={foldLabel}
-        aria-expanded={!collapsed}
-        onclick={toggle}
-        {@attach hint(() => foldLabel, 'right')}
-      >
-        <Glyph name="panel" size={16} strokeWidth={2} />
-      </button>
-    {/if}
-  </div>
+  {#if userMenu || person || variant !== 'drawer'}<div class="foot">
+      {#if userMenu}
+        <div class="mine">
+          <Menu placement="top-start" size="lg" width={menuWidth} label={person || 'Account'}>
+            {#snippet trigger(attrs, open)}
+              <button
+                type="button"
+                class="me"
+                {...attrs}
+                {@attach hint(hintFor(person, open), 'right')}>{@render userFace()}</button
+              >
+            {/snippet}
+            {@render userMenu()}
+          </Menu>
+        </div>
+      {:else if person}
+        <div class="me" {@attach hint(hintFor(person, false), 'right')}>
+          {@render userFace()}
+        </div>
+      {/if}
+      {#if variant !== 'drawer'}
+        <button
+          type="button"
+          class="fold"
+          aria-label={foldLabel}
+          aria-expanded={!collapsed}
+          onclick={toggle}
+          {@attach hint(() => foldLabel, 'right')}
+        >
+          <Glyph name="panel" size={16} strokeWidth={2} />
+        </button>
+      {/if}
+    </div>{/if}
 </nav>
 
 <style>
@@ -554,6 +555,7 @@
   }
   .fold {
     display: grid;
+    margin-left: auto;
     flex-shrink: 0;
     place-items: center;
     width: var(--row);
@@ -591,6 +593,9 @@
   .bar--collapsed .foot {
     flex-direction: column-reverse;
     align-items: flex-start;
+  }
+  .bar--collapsed .fold {
+    margin-left: 0;
   }
   .bar--collapsed :is(.me, .mine) {
     flex: none;

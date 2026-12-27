@@ -151,6 +151,14 @@ describe('sidebar items', () => {
     expect(uniqueKeys(['/', '/usage', '/', '/'])).toEqual(['/', '/usage', '/ 1', '/ 2']);
   });
 
+  it('shows a name, a handle or nobody at the bottom', () => {
+    const org = { name: 'Flavortown' };
+    const body = (user?: object) => render(Sidebar, { props: { org, user } }).body;
+    expect(body({ name: 'Front desk' })).toContain('>Front desk<');
+    expect(body({ handle: 'marlowe' })).toContain('>@marlowe<');
+    expect(tags(body(), 'div').filter((tag) => /class="me /.test(tag))).toHaveLength(0);
+  });
+
   it('takes the whole first character for an initial', () => {
     expect(['mercury', '🚀 launch', '👩‍🚀 crew', ' élan', ''].map(initial)).toEqual([
       'M',
