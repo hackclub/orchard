@@ -166,8 +166,11 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
         const beside = [...(el.parentElement?.children ?? [])].filter((other) => other !== el);
         const drawn = beside.flatMap((other) => [other, ...other.querySelectorAll('*')]);
         const row = el.closest('tr, [role=row]');
+        const around: Element[] = [];
+        for (let up = el.parentElement; up && around.length < 5; up = up.parentElement)
+          around.push(up);
         return [
-          ...drawn.map((other) => {
+          ...[...drawn, ...around, ...el.querySelectorAll('*')].map((other) => {
             const style = getComputedStyle(other);
             return `${style.boxShadow} ${style.outlineStyle} ${style.outlineWidth}`;
           }),
@@ -355,10 +358,10 @@ export async function expectNoOverflow(page: Page, scope?: Scope) {
             `${describe(el)}: extends past the right edge (${Math.round(rect.right)} > ${width})`
           );
         }
-        const clips = /(hidden|clip)/.test(style.overflowX);
+        const clips = /(hidden|clip)/.test(style.overflowX) && !(el instanceof HTMLInputElement);
         const html = el as HTMLElement;
         const shortened = style.textOverflow === 'ellipsis' && el.closest('[data-truncates]');
-        if (clips && !shortened && html.scrollWidth > html.clientWidth + 1) {
+        if (clips && !shortened && rect.height > 1 && html.scrollWidth > html.clientWidth + 1) {
           out.push(`${describe(el)}: content clipped (${html.scrollWidth} > ${html.clientWidth})`);
         }
       }

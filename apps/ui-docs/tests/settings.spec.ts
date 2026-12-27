@@ -11,6 +11,7 @@ const pages = [
   ['code-editor', 'Code editor'],
   ['color-field', 'Color field'],
   ['swatch-picker', 'Swatch picker'],
+  ['theme-picker', 'Theme picker'],
   ['image-field', 'Image field'],
   ['avatar-edit', 'Avatar edit'],
   ['env-var-editor', 'Env var editor'],
@@ -365,4 +366,25 @@ test('Param field names its error and starts secrets masked', async ({ warmPage:
     'Use lowercase letters, numbers and hyphens.'
   );
   await expect(state(page, 'Secret').locator('input')).toHaveAttribute('type', 'password');
+});
+
+test('Theme picker moves its colors and names a custom palette', async ({ warmPage: page }) => {
+  await open(page, 'theme-picker');
+  const theme = state(page, 'Default');
+  await theme.getByRole('radio', { name: 'Forest' }).click();
+  await expect(theme.locator('.hint', { hasText: /^Forest$/ })).toBeVisible();
+  await pressFocused(page, theme.getByRole('button', { name: /^Color wheel/ }), 'ArrowRight');
+  await expect(theme.locator('.hint', { hasText: /^Custom$/ })).toBeVisible();
+  await theme.getByRole('radio', { name: 'Dark' }).click();
+  await expect(theme.getByText('Always dark')).toBeVisible();
+});
+
+test('Settings rail switches in the page and keeps its links', async ({ warmPage: page }) => {
+  await open(page, 'settings-rail');
+  const rail = page.getByRole('navigation', { name: 'Settings in this page' });
+  const link = rail.getByRole('link', { name: 'Audit log' });
+  await expect(link).toHaveAttribute('href', '#audit');
+  await link.click();
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  expect(new URL(page.url()).hash).toBe('');
 });

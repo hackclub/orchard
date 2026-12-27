@@ -96,44 +96,47 @@
         <Frame>{@render children()}</Frame>
       </Block>
 
-      <Block title="Props">
-        <dl class="border-t border-edge lg:hidden">
-          {#each props as prop (prop.name)}
-            <div class="border-b border-edge py-3">
-              <dt class="font-mono text-callout font-medium text-fg">{prop.name}</dt>
-              <dd class="mt-1 text-body">{prop.description}</dd>
-              <dd class="mt-1 font-mono text-caption break-words text-muted">
-                {prop.type}{prop.default ? `, default ${prop.default}` : ''}
-              </dd>
-            </div>
-          {/each}
-        </dl>
-        <div class="hidden lg:block" role="region" aria-label="Props table">
-          <table class="w-full min-w-[32rem] border-collapse text-left text-body">
-            <thead class="text-callout text-muted">
-              <tr class="border-b border-edge">
-                <th class="py-2 pr-6 font-medium">Name</th>
-                <th class="py-2 pr-6 font-medium">Type</th>
-                {#if defaults}<th class="py-2 pr-6 font-medium">Default</th>{/if}
-                <th class="py-2 font-medium">Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each props as prop (prop.name)}
-                <tr class="border-b border-edge align-baseline">
-                  <td class="py-2 pr-6 font-mono text-callout font-medium">{prop.name}</td>
-                  <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.type}</td>
-                  {#if defaults}
-                    <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.default ?? ''}</td
-                    >
-                  {/if}
-                  <td class="py-2">{prop.description}</td>
+      {#if props.length}
+        <Block title="Props">
+          <dl class="border-t border-edge lg:hidden">
+            {#each props as prop (prop.name)}
+              <div class="border-b border-edge py-3">
+                <dt class="font-mono text-callout font-medium text-fg">{prop.name}</dt>
+                <dd class="mt-1 text-body">{prop.description}</dd>
+                <dd class="mt-1 font-mono text-caption break-words text-muted">
+                  {prop.type}{prop.default ? `, default ${prop.default}` : ''}
+                </dd>
+              </div>
+            {/each}
+          </dl>
+          <div class="hidden lg:block" role="region" aria-label="Props table">
+            <table class="w-full min-w-[32rem] border-collapse text-left text-body">
+              <thead class="text-callout text-muted">
+                <tr class="border-b border-edge">
+                  <th class="py-2 pr-6 font-medium">Name</th>
+                  <th class="py-2 pr-6 font-medium">Type</th>
+                  {#if defaults}<th class="py-2 pr-6 font-medium">Default</th>{/if}
+                  <th class="py-2 font-medium">Description</th>
                 </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-      </Block>
+              </thead>
+              <tbody>
+                {#each props as prop (prop.name)}
+                  <tr class="border-b border-edge align-baseline">
+                    <td class="py-2 pr-6 font-mono text-callout font-medium">{prop.name}</td>
+                    <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.type}</td>
+                    {#if defaults}
+                      <td class="py-2 pr-6 font-mono text-callout text-muted"
+                        >{prop.default ?? ''}</td
+                      >
+                    {/if}
+                    <td class="py-2">{prop.description}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </Block>
+      {/if}
 
       {#if keys?.length}
         <Block title="Keyboard">

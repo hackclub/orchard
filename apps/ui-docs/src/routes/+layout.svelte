@@ -8,20 +8,22 @@
   import { Menu, Moon, Search as SearchIcon, Sun } from 'lucide-svelte';
   import AccentPicker from '$lib/AccentPicker.svelte';
   import Search from '$lib/Search.svelte';
-  import { componentGroups, examples, screens } from '$lib/nav';
+  import { componentGroups, screens } from '$lib/nav';
   import { capsOf } from '$lib/shortcut';
   import { chromeCss, theme } from '$lib/theme.svelte';
 
   let { children } = $props();
 
-  const narrow = new MediaQuery('width < 48rem');
+  const compact = new MediaQuery('width < 48rem');
+  const cramped = new MediaQuery('width < 80rem');
   let navOpen = $state(false);
   let searchOpen = $state(false);
   let scrollY = $state(0);
   let searchKeys = $state('⌘K');
 
   const path = $derived(page.url.pathname);
-  const own = $derived(/^\/(screens|examples)/.test(path));
+  const screen = $derived(path.startsWith('/screens/'));
+  const narrow = $derived(screen ? cramped.current : compact.current);
   const sections = [
     {
       id: 'foundations',
@@ -36,8 +38,7 @@
     },
     { id: 'screens', title: 'Screens', items: screens },
     { id: 'all', title: 'Components', items: [{ href: '/components', title: 'All components' }] },
-    ...componentGroups,
-    ...(examples.length ? [{ id: 'examples', title: 'Examples', items: examples }] : [])
+    ...componentGroups
   ];
 
   onMount(() => {
@@ -51,7 +52,7 @@
   });
 
   $effect(() => {
-    if (!narrow.current) navOpen = false;
+    if (!narrow) navOpen = false;
   });
 
   const reveal = (nav: HTMLElement) => {
@@ -103,10 +104,10 @@
   </nav>
 {/snippet}
 
-<div class="outer text-fg">
+<div class="outer text-fg" class:outer--screen={screen}>
   <header class="touch-hit" data-scrolled={scrollY > 4 || undefined}>
     <div class="brand">
-      <span class="-ml-2 flex md:hidden">
+      <span class="-ml-2 flex {screen ? 'xl:hidden' : 'md:hidden'}">
         <IconButton
           icon={Menu}
           label="Open navigation"
@@ -144,15 +145,21 @@
     </div>
   </header>
 
-  <div class="md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
-    <aside class="hidden md:block">
+  <div
+    class={screen
+      ? 'xl:grid xl:grid-cols-[15rem_minmax(0,1fr)]'
+      : 'md:grid md:grid-cols-[15rem_minmax(0,1fr)]'}
+  >
+    <aside class="hidden {screen ? 'xl:block' : 'md:block'}">
       <div class="rail h-full overflow-y-auto px-3 pt-6 pb-12" data-nav-scroll>
         {@render nav()}
       </div>
     </aside>
-    <main class="min-w-0 pb-24">
-      <div class={own ? 'px-4 pt-8 md:px-8' : ''}>{@render children()}</div>
-    </main>
+    {#if screen}
+      <div class="min-w-0">{@render children()}</div>
+    {:else}
+      <main class="min-w-0 pb-24">{@render children()}</main>
+    {/if}
   </div>
 </div>
 
@@ -168,6 +175,9 @@
   .outer {
     max-width: 80rem;
     margin-inline: auto;
+  }
+  .outer--screen {
+    max-width: none;
   }
   header {
     position: sticky;
@@ -207,7 +217,7 @@
     }
   }
   @media (width >= 80rem) {
-    .outer {
+    .outer:not(.outer--screen) {
       border-inline: 1px solid var(--border-default);
     }
   }

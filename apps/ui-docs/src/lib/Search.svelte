@@ -2,7 +2,7 @@
   import { goto } from '$app/navigation';
   import { CommandPalette } from '@orchardlabs/ui';
   import { Moon, Palette, Sun } from 'lucide-svelte';
-  import { componentGroups, examples, screens } from './nav';
+  import { componentGroups, screens } from './nav';
   import { PRESETS, theme } from './theme.svelte';
 
   let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -11,7 +11,6 @@
   const groups = [
     ...componentGroups.map((group) => ({ label: group.title, items: group.items.map(row) })),
     { label: 'Screens', items: screens.map(row) },
-    ...(examples.length ? [{ label: 'Examples', items: examples.map(row) }] : []),
     {
       label: 'Pages',
       items: [
