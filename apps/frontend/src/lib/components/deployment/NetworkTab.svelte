@@ -83,7 +83,7 @@
 	}: {
 		deployment: any;
 		tailscaleFeatureEnabled?: boolean;
-		tailscaleLinked: boolean;
+		tailscaleLinked: boolean | null;
 		tailscaleExposing: boolean;
 		tailscaleUnexposing: boolean;
 		tailscaleDns: string | null;

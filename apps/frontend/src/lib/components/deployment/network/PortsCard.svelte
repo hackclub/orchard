@@ -32,7 +32,7 @@
 		entries: PortEntry[];
 		tailnet: {
 			enabled: boolean;
-			linked: boolean;
+			linked: boolean | null;
 			exposed: boolean;
 			busy: boolean;
 			host: string | null;
@@ -155,7 +155,7 @@
 								<span class="address">{tailnet.host}</span>
 								<CopyButton value={tailnet.host} label="Copy Tailscale address" />
 							</span>
-						{:else if !tailnet.linked}
+						{:else if tailnet.linked === false}
 							<a class="link" href="/user/settings">Link your account</a>
 						{:else if tailnet.exposed}
 							<span>Not connected to your tailnet yet</span>
