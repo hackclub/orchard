@@ -363,7 +363,6 @@ Lay a component out on an explicit grid before styling it, and check it with a r
 
 - One padding value all round inside a card (12px for toasts and compact cards).
 - A card title sits 12px above its content (`--widget-title-gap`, `--section-title-gap`), always less than the card's padding. A header control (segmented control, stepper, capsule button) sits concentric in the corner and keeps that same 12px below its own bottom edge: content starts under the control, never tucked up beside it. Giving the overhang back below put alerts, pod rows and paragraphs a few pixels under a capsule and read as a collision every time.
-- A list or disclosure group directly under a card title starts with a rule, so the title and the first row never read as one block.
 - A shared text column: every line of text in a block starts at the same x (toast: icon at 12, text at 44).
 - Read top to bottom: title first, detail under it, even when the surface grows upward from a bottom anchor.
 - Size to content: a one-line note gets a one-line card, not a fixed minimum.

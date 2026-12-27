@@ -17,7 +17,7 @@ Terms used below:
 - **R-LAYOUT-1** Highlights never touch. Where one row can be selected while another is hovered, keep at least 4px between rows. Example: sidebar rows with `gap-1`. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-2** A block shares one text column: every line in it starts at the same x. Status dots and their labels line up down a list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-3** Padding is the same on all sides of a card, and at least 1.5 times the gap between the things inside it. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
-- **R-LAYOUT-4** A card title sits 12px above its content. A `List` right under a title starts with a rule; a `SettingsList` doesn't. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-LAYOUT-4** A card title sits 12px above its content. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-5** No bordered card inside a bordered card. Nest only raised cards in a sunken tray. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-6** Size to content. A one-line note gets a one-line card. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-7** A fact sits on the thing it describes, never as a loose caption under a toolbar. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
