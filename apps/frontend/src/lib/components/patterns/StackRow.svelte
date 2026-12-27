@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { StatusMeta } from '$lib/components/ui/status';
+	import type { StatusMeta } from '@orchardlabs/ui';
 
 	export type StackService = { id: string; name: string; status: StatusMeta };
 </script>

@@ -46,7 +46,7 @@
 </script>
 
 {#if loaded && shown.length > 0}
-	<section class="anom anom--{worst}" aria-label="Alerts">
+	<section class="anom anom--{worst} orchard-palette" aria-label="Alerts">
 		<ul class="anom-list">
 			{#each shown as a (a.id)}
 				{@const Icon = icons[a.kind] ?? (a.resource.kind === 'database' ? Database : TriangleAlert)}
@@ -61,8 +61,8 @@
 								{a.title.replace(/^[a-z]/, (c) => c.toUpperCase())}
 							{/if}
 						</p>
-						<p class="anom-detail">
-							{a.detail}{#if anomalyAge(a.since)}<span class="anom-age">
+						<p class="anom-detail library-palette">
+							{a.detail}{#if anomalyAge(a.since)}<span class="anom-age orchard-palette">
 									· {anomalyAge(a.since)}</span
 								>{/if}
 						</p>
@@ -78,16 +78,16 @@
 
 <style>
 	.anom {
-		--anom-tone: var(--status-warning);
+		--anom-tone: var(--library-status-warning);
 		border-radius: var(--radius-xl);
-		border: 1px solid color-mix(in srgb, var(--anom-tone) 28%, var(--surface-border));
-		background: color-mix(in srgb, var(--anom-tone) 6%, var(--surface-bg));
+		border: 1px solid color-mix(in srgb, var(--anom-tone) 28%, var(--border-default));
+		background: color-mix(in srgb, var(--anom-tone) 6%, var(--bg-raised));
 		margin-bottom: var(--space-5);
 		overflow: hidden;
 	}
 	.anom--error,
 	.anom--critical {
-		--anom-tone: var(--status-error);
+		--anom-tone: var(--library-status-error);
 	}
 	.anom-list {
 		list-style: none;
@@ -95,7 +95,7 @@
 		padding: 0;
 	}
 	.anom-row {
-		--row-tone: var(--status-warning);
+		--row-tone: var(--library-status-warning);
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
@@ -103,10 +103,10 @@
 	}
 	.anom-row--error,
 	.anom-row--critical {
-		--row-tone: var(--status-error);
+		--row-tone: var(--library-status-error);
 	}
 	.anom-row + .anom-row {
-		border-top: 1px solid color-mix(in srgb, var(--anom-tone) 14%, var(--surface-border));
+		border-top: 1px solid color-mix(in srgb, var(--anom-tone) 14%, var(--border-default));
 	}
 	.anom-icon {
 		display: grid;
@@ -149,7 +149,7 @@
 		white-space: nowrap;
 	}
 	.anom-age {
-		color: var(--surface-muted);
+		color: var(--text-muted);
 	}
 	.anom-action {
 		flex-shrink: 0;
@@ -158,7 +158,7 @@
 		font-weight: 600;
 		padding: 0.375rem 0.625rem;
 		border-radius: var(--radius-md);
-		border: 1px solid color-mix(in srgb, var(--row-tone) 30%, var(--surface-border));
+		border: 1px solid color-mix(in srgb, var(--row-tone) 30%, var(--border-default));
 		color: var(--row-tone);
 		text-decoration: none;
 		background: transparent;

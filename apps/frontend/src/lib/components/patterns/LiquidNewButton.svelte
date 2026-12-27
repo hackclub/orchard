@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { Box, Database, Timer, LayoutTemplate } from 'lucide-svelte';
-	import type { Icon } from '$lib/components/ui/types';
+	import type { IconComponent as Icon } from '@orchardlabs/ui';
 
 	export type NewMenuItem = { id: string; label: string; description?: string; icon: Icon };
 

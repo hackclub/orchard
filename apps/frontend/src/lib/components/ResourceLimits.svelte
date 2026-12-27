@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
-	import { Button, FormActions, SectionCard } from '$lib/components/ui';
+	import { FormActions } from '$lib/components/ui';
+	import { Button, Card } from '@orchardlabs/ui';
 	import { presence } from '$lib/utils/transitions';
 	import { instanceFeatures, isSuperAdmin } from '$lib/stores';
 	import { formatCpu as fmtCpuPreset, formatMemory as fmtMemoryPreset } from '$lib/presets';
@@ -42,7 +43,7 @@
 	});
 </script>
 
-<SectionCard title="CPU and memory">
+<Card title="CPU and memory">
 	{#snippet actions()}
 		<span class="current">{currentLabel}</span>
 	{/snippet}
@@ -78,7 +79,7 @@
 			</FormActions>
 		</div>
 	{/if}
-</SectionCard>
+</Card>
 
 <style>
 	.current {

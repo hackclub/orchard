@@ -21,8 +21,7 @@
 		Play,
 		CalendarRange
 	} from 'lucide-svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import { statusMeta } from '$lib/components/ui/status';
+	import { StatusDot, statusMeta } from '@orchardlabs/ui';
 
 	type Props = {
 		kind: 'deployment' | 'database';
@@ -1278,8 +1277,8 @@
 				</div>
 			{/if}
 
-			<div class="mtx-brush">
-				<div class="mtx-brush-head">
+			<div class="mtx-brush orchard-palette">
+				<div class="mtx-brush-head library-palette">
 					<span class="mtx-brush-label">
 						{#if brushActive}
 							Showing {fmtFull(viewFrom)} to {fmtFull(viewTo)}
@@ -1292,7 +1291,7 @@
 					{/if}
 				</div>
 				<div
-					class="mtx-brush-track"
+					class="mtx-brush-track library-palette"
 					bind:this={brushEl}
 					role="slider"
 					tabindex="0"
@@ -1989,7 +1988,7 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		padding-top: var(--space-3);
-		border-top: 1px solid var(--border-subtle, var(--surface-border));
+		border-top: 1px solid var(--border-subtle, var(--border-default));
 	}
 	.mtx-brush-head {
 		display: flex;

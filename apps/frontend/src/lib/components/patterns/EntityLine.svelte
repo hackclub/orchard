@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { Box, Database, Timer } from 'lucide-svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
+	import { StatusDot, type StatusMeta } from '@orchardlabs/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Sparkline from '$lib/components/ui/Sparkline.svelte';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
 	import { trafficReading, type Traffic } from '$lib/components/ui/traffic';
-	import type { StatusMeta } from '$lib/components/ui/status';
 
 	let {
 		kind,

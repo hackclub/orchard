@@ -119,7 +119,7 @@ async function openEarlyAccess(page) {
 
 async function shoot(
   browser,
-  { url, name, earlyAccess, responses, ready, storage = {}, viewport, scheme }
+  { url, name, earlyAccess, responses, ready, storage = {}, click, press, viewport, scheme }
 ) {
   const context = await browser.newContext({
     viewport,
@@ -138,6 +138,9 @@ async function shoot(
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
   if (ready) await page.getByText(ready).waitFor();
   await page.waitForTimeout(800);
+  if (click) await page.getByRole('button', { name: click, exact: true }).click();
+  if (press) await page.keyboard.press(press);
+  if (click || press) await page.waitForTimeout(800);
   await page.screenshot({
     path: join(SHOTS, `${name}-${viewport.width}x${viewport.height}-${scheme}.png`),
     fullPage: true
@@ -147,7 +150,9 @@ async function shoot(
 
 async function shootAll(browser, pages) {
   const queue = pages.flatMap((page) =>
-    VIEWPORTS.flatMap((viewport) => SCHEMES.map((scheme) => ({ ...page, viewport, scheme })))
+    VIEWPORTS.filter(({ width }) => !page.widths || page.widths.includes(width)).flatMap(
+      (viewport) => SCHEMES.map((scheme) => ({ ...page, viewport, scheme }))
+    )
   );
   const total = queue.length;
   const worker = async () => {

@@ -4,7 +4,7 @@
 	import ResourceTile from './ResourceTile.svelte';
 	import ListRow from '$lib/components/ui/ListRow.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import type { StatusMeta } from '$lib/components/ui/status';
+	import type { StatusMeta } from '@orchardlabs/ui';
 
 	let {
 		kind,
