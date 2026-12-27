@@ -3,6 +3,15 @@ export type NavGroup = { id: string; title: string; items: NavItem[] };
 
 const componentPages = import.meta.glob('/src/routes/components/*/*/+page.svelte');
 
+export const foundations: NavItem[] = [
+  { href: '/', title: 'Introduction' },
+  { href: '/rules', title: 'Rules' },
+  { href: '/patterns', title: 'Patterns' },
+  { href: '/motion', title: 'Motion' },
+  { href: '/tokens', title: 'Tokens' },
+  { href: '/materials', title: 'Materials' }
+];
+
 export const screens: NavItem[] = [
   { href: '/screens/your-apps', title: 'Your apps' },
   { href: '/screens/project', title: 'Project' },

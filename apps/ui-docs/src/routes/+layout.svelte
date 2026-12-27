@@ -8,7 +8,7 @@
   import { Menu, Moon, Search as SearchIcon, Sun } from 'lucide-svelte';
   import AccentPicker from '$lib/AccentPicker.svelte';
   import Search from '$lib/Search.svelte';
-  import { componentGroups, screens } from '$lib/nav';
+  import { componentGroups, foundations, screens } from '$lib/nav';
   import { capsOf } from '$lib/shortcut';
   import { chromeCss, theme } from '$lib/theme.svelte';
 
@@ -25,17 +25,7 @@
   const screen = $derived(path.startsWith('/screens/'));
   const narrow = $derived(screen ? cramped.current : compact.current);
   const sections = [
-    {
-      id: 'foundations',
-      title: 'Foundations',
-      items: [
-        { href: '/', title: 'Introduction' },
-        { href: '/rules', title: 'Rules' },
-        { href: '/patterns', title: 'Patterns' },
-        { href: '/motion', title: 'Motion' },
-        { href: '/tokens', title: 'Tokens' }
-      ]
-    },
+    { id: 'foundations', title: 'Foundations', items: foundations },
     { id: 'screens', title: 'Screens', items: screens },
     { id: 'all', title: 'Components', items: [{ href: '/components', title: 'All components' }] },
     ...componentGroups
