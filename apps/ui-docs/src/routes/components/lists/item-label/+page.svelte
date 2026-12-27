@@ -49,7 +49,7 @@
     <State label="Done"><ItemLabel title="Rotate the database password" done /></State>
     <State label="Mono"><ItemLabel title="postgres:17-alpine" mono /></State>
     <State label="Cut">
-      <div class="w-48 min-w-0">
+      <div data-allow-clip class="w-48 min-w-0">
         <ItemLabel title={rows[1].name} detail="Deployed by the nightly export job" />
       </div>
     </State>
