@@ -98,6 +98,8 @@
   const blobs = new Map<string, Blob>();
   const seenStatus = new Map<string, LiveActivity['status']>();
   let lastHeadId: string | undefined;
+  let politeId: string | undefined;
+  let loudId: string | undefined;
 
   const labels = $derived({ ...LABELS, ...words });
   const room = $derived((inline ? ownWidth : windowWidth) - SIDE * 2);
@@ -158,6 +160,9 @@
       detail: activity.status === 'running' ? activity.phase : activity.message
     }));
     untrack(() => {
+      const statusOf = (id?: string) => list.find((activity) => activity.id === id)?.status;
+      if (statusOf(loudId) !== 'error') loud = '';
+      if ([undefined, 'error'].includes(statusOf(politeId))) polite = '';
       for (const { id, status, title, detail } of list) {
         const before = seenStatus.get(id);
         if (before === status) continue;
@@ -165,9 +170,11 @@
         const text = [title, detail].filter(Boolean).join('. ');
         if (status !== 'error') {
           polite = text;
+          politeId = id;
           continue;
         }
         loud = text;
+        loudId = id;
         if (before) queueMicrotask(() => shakeBlob(lastHeadId === id ? 'head' : `bud:${id}`));
       }
       for (const id of seenStatus.keys())

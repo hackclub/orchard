@@ -43,6 +43,25 @@ for (const name of ['notifier', 'live-island']) {
   });
 }
 
+for (const [name, root] of [
+  ['notifier', '.notifier:not(.notifier--inline)'],
+  ['live-island', '.island:not(.island--inline)']
+]) {
+  test(`${name} reads out the same failure again`, async ({ page }) => {
+    await page.clock.install();
+    await gotoDocs(page, at(name));
+    const said = page.locator(root).getByRole('alert');
+    await button(page, 'Play a failure').click();
+    await page.clock.runFor(8000);
+    await expect(said).toContainText('Storefront failed');
+    await button(page, 'Play a failure').click();
+    await page.clock.runFor(1500);
+    await expect(said).toBeEmpty();
+    await page.clock.runFor(8000);
+    await expect(said).toContainText('Storefront failed');
+  });
+}
+
 test('alert stack reads out a new problem', async ({ page }) => {
   await gotoDocs(page, at('alert-stack'));
   const said = page
