@@ -9,13 +9,13 @@
 		"unknownTokens": 5
 	},
 	"apps/frontend/src/lib/components/DatabaseProvisioning.svelte": {
-		"legacyTokens": 25,
+		"legacyTokens": 22,
 		"rawControls": 3
 	},
 	"apps/frontend/src/lib/components/DeploymentMetrics.svelte": {
-		"hexColors": 4,
+		"hexColors": 3,
 		"rawControls": 14,
-		"unknownTokens": 11
+		"unknownTokens": 9
 	},
 	"apps/frontend/src/lib/components/DeploymentProgress.svelte": {
 		"unknownTokens": 10
@@ -41,7 +41,7 @@
 		"rawControls": 5
 	},
 	"apps/frontend/src/lib/components/OnboardingModal.svelte": {
-		"legacyTokens": 6
+		"legacyTokens": 4
 	},
 	"apps/frontend/src/lib/components/PodTerminal.svelte": {
 		"rawControls": 1,
@@ -61,7 +61,7 @@
 		"unknownTokens": 9
 	},
 	"apps/frontend/src/lib/components/database/database.css": {
-		"legacyTokens": 8
+		"legacyTokens": 7
 	},
 	"apps/frontend/src/lib/components/deployment/BuildProgressModal.svelte": {
 		"legacyTokens": 4,
@@ -303,9 +303,9 @@
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/deployments/[id]/deployment-page.css": {
 		"hexColors": 7,
-		"legacyTokens": 105,
-		"statusTextFills": 4,
-		"unknownTokens": 6
+		"legacyTokens": 63,
+		"statusTextFills": 2,
+		"unknownTokens": 4
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/deployments/[id]/progress/+page.svelte": {
 		"rawControls": 1
@@ -317,13 +317,13 @@
 		"legacyTokens": 1
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/jobs/jobs-page.css": {
-		"legacyTokens": 8
+		"legacyTokens": 6
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/pods/[name]/+page.svelte": {
 		"rawControls": 1
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/compose-stacks/new/+page.svelte": {
-		"legacyTokens": 26,
+		"legacyTokens": 24,
 		"rawControls": 2
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/deployments/new/+page.svelte": {
@@ -334,16 +334,16 @@
 		"rawControls": 4
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/templates/new/+page.svelte": {
-		"legacyTokens": 42,
+		"legacyTokens": 39,
 		"rawControls": 37
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/new/+page.svelte": {
 		"hexColors": 8,
-		"legacyTokens": 19,
+		"legacyTokens": 14,
 		"rawControls": 6
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/+page.svelte": {
-		"legacyTokens": 14,
+		"legacyTokens": 11,
 		"rawControls": 1
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/[wsSlug]/+page.svelte": {
@@ -366,8 +366,8 @@
 		"rawControls": 5
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/[wsSlug]/projects/new/+page.svelte": {
-		"legacyTokens": 20,
-		"legacyClasses": 14,
+		"legacyTokens": 12,
+		"legacyClasses": 10,
 		"rawControls": 2,
 		"unknownTokens": 4
 	},
@@ -418,8 +418,7 @@
 		"legacyTokens": 6
 	},
 	"apps/frontend/src/routes/invite/[token]/+page.svelte": {
-		"legacyTokens": 17,
-		"legacyClasses": 3
+		"legacyTokens": 11
 	},
 	"apps/frontend/src/routes/mcp/authorize/+page.svelte": {
 		"rawControls": 1

@@ -88,16 +88,16 @@ const KEPT: Record<string, Kept> = {
 			reason: 'old names, most of which app.css now points at library tokens'
 		},
 		'deployments/[id]/deployment-page.css': {
-			count: 105,
+			count: 63,
 			reason: 'old names, most of which app.css now points at library tokens'
 		}
 	},
 	legacyClasses: {},
 	statusTextFills: {
 		'deployments/[id]/deployment-page.css': {
-			count: 4,
+			count: 2,
 			reason:
-				'solid fills of the usage meters, the terminal bell dot and a hovered delete button, which carry no status text'
+				'solid fills of the terminal bell dot and a hovered delete button, which carry no status text'
 		}
 	},
 	rawControls: KEPT_RAW

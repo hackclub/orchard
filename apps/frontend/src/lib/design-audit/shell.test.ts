@@ -48,7 +48,7 @@ const UNRENDERED = 'nothing renders this file, and library Button and Input woul
 
 const KEPT_HEX: Kept = {
 	'DeploymentMetrics.svelte': {
-		count: 4,
+		count: 3,
 		reason: 'chart lines and the marker text have no library colour with the same value'
 	},
 	'DonutChart.svelte': {
@@ -65,10 +65,10 @@ const KEPT_HEX: Kept = {
 };
 
 const KEPT_TOKENS: Kept = {
-	'DatabaseProvisioning.svelte': { count: 25, reason: NO_FIELD_TOKENS },
+	'DatabaseProvisioning.svelte': { count: 22, reason: NO_FIELD_TOKENS },
 	'ErrorPage.svelte': { count: 1, reason: NO_FIELD_TOKENS },
 	'InvitationWelcome.svelte': { count: 4, reason: NO_FIELD_TOKENS },
-	'OnboardingModal.svelte': { count: 6, reason: NO_FIELD_TOKENS }
+	'OnboardingModal.svelte': { count: 4, reason: NO_FIELD_TOKENS }
 };
 
 const KEPT_RAW: Kept = {

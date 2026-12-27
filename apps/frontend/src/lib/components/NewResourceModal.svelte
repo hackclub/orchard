@@ -447,24 +447,29 @@
 		gap: 0.5rem;
 	}
 
+	@media (max-width: 480px) {
+		.nr-quick-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
 	.nr-quick-card {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.875rem 1rem;
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-md);
-		background-color: var(--bg-raised);
 		cursor: pointer;
-		transition:
-			border-color var(--dur-fast),
-			box-shadow var(--dur-fast);
 		text-align: left;
+		padding: 1rem;
+		border: 0;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
+		box-shadow: var(--shadow-raised);
+		transition: box-shadow var(--dur-base) ease;
 	}
 
 	.nr-quick-card:hover {
-		border-color: var(--color-primary-500);
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary-500) 25%, transparent);
+		box-shadow: var(--shadow-floating);
 	}
 
 	.nr-quick-icon {

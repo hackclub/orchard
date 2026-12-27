@@ -1115,6 +1115,7 @@ resources:
 	}
 
 	.nt-input {
+		min-width: 0;
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--surface-border);
@@ -1161,23 +1162,24 @@ resources:
 
 	.nt-grid-2 {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.75rem;
 	}
 	.nt-grid-3 {
 		display: grid;
-		grid-template-columns: 1fr 1fr 1fr;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0.75rem;
 	}
 
 	.nt-param-card {
-		border: 1px solid var(--surface-border);
-		border-radius: var(--radius-md);
 		padding: 1rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		background-color: var(--bg-app);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
+		box-shadow: var(--shadow-raised);
 	}
 	.nt-param-header {
 		display: flex;
@@ -1193,10 +1195,11 @@ resources:
 	}
 
 	.nt-res-card {
-		border: 1px solid var(--surface-border);
-		border-radius: var(--radius-md);
 		overflow: hidden;
-		background-color: var(--bg-app);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
+		box-shadow: var(--shadow-raised);
 	}
 	.nt-res-header {
 		display: flex;
@@ -1303,13 +1306,14 @@ resources:
 	}
 
 	.nt-empty-inline {
-		padding: 1.5rem;
 		text-align: center;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
-		border: 1px dashed var(--surface-border);
-		border-radius: var(--radius-md);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		border: 1px dashed var(--border-strong);
 	}
 
 	.nt-options {
@@ -1322,5 +1326,35 @@ resources:
 		margin-top: 1.5rem;
 		padding-top: 1.25rem;
 		border-top: 1px solid var(--surface-border);
+	}
+
+	@media (max-width: 640px) {
+		.nt-page {
+			padding-inline: 1rem;
+		}
+		.nt-grid-2,
+		.nt-grid-3 {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.nt-res-type {
+			width: 6.5rem;
+		}
+		.nt-param-header > .nt-input,
+		.nt-res-header > .nt-input {
+			flex: 1 1 0;
+		}
+		.nt-env-row,
+		.nt-port-row,
+		.nt-route-row,
+		.nt-option-row {
+			flex-wrap: wrap;
+		}
+		.nt-env-row > .nt-input,
+		.nt-port-row > .nt-input,
+		.nt-route-row > .nt-input,
+		.nt-option-row > .nt-input {
+			flex: 1 1 5rem;
+			max-width: none;
+		}
 	}
 </style>

@@ -62,7 +62,7 @@ Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and Comma
 
 [docs/rules.md](docs/rules.md) has the design rules the tokens and components follow, each with an ID to cite, and `docs/research/` has the sources.
 
-There is one look, and Orchard, the docs app and every other project get it. Change it here: `pnpm --filter frontend test:look` then shows what moved in Orchard, and `pnpm --filter frontend look:accept` records the new look.
+There is one look, and Orchard, the docs app and every other project that installs the package get it. Grafts keep the copies in `packages/graft-ui/kept`, so an existing graft keeps its look. Change it here: `pnpm --filter frontend test:look` then shows what moved in Orchard, and `pnpm --filter frontend look:accept` records the new look.
 
 ## Theme contract
 

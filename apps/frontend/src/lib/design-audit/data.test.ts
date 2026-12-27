@@ -70,7 +70,7 @@ const KEPT: Record<string, Kept> = {
 const KEPT_CSS: Record<string, { hex: number; tokens: number; reason: string }> = {
 	'jobs/jobs-page.css': {
 		hex: 0,
-		tokens: 8,
+		tokens: 6,
 		reason: 'old names, most of which app.css now points at library tokens'
 	},
 	'jobs/[id]/job-page.css': {
@@ -80,7 +80,7 @@ const KEPT_CSS: Record<string, { hex: number; tokens: number; reason: string }> 
 	},
 	'database/database.css': {
 		hex: 0,
-		tokens: 8,
+		tokens: 7,
 		reason: 'border, muted and error tokens the library has no exact match for'
 	},
 	'jobs/jobs.css': {

@@ -301,12 +301,11 @@
 		align-items: center;
 		gap: 0.5rem;
 		margin-bottom: 1.5rem;
-		padding: 0.75rem;
-		border-radius: var(--radius-md);
-		background: var(--bg-app);
-		box-shadow:
-			0 0 0 1px color-mix(in srgb, var(--surface-border) 60%, transparent),
-			0 1px 3px rgba(0, 0, 0, 0.04);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 	.create-input-wrap {
 		flex: 1;
@@ -324,20 +323,17 @@
 		flex-direction: column;
 		gap: 0.75rem;
 		padding: 1rem;
-		border-radius: var(--radius-md);
-		background: var(--bg-app);
-		box-shadow:
-			0 0 0 1px color-mix(in srgb, var(--surface-border) 50%, transparent),
-			0 1px 3px rgba(0, 0, 0, 0.04);
 		text-decoration: none;
 		color: var(--center-channel-color);
 		transition: box-shadow var(--dur-fast);
 		cursor: pointer;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 	.ws-card:hover {
-		box-shadow:
-			0 0 0 1px color-mix(in srgb, var(--surface-border) 75%, transparent),
-			0 4px 12px rgba(0, 0, 0, 0.07);
+		box-shadow: var(--shadow-floating);
 	}
 	.ws-card--skel {
 		pointer-events: none;

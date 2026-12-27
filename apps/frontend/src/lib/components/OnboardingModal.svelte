@@ -249,10 +249,7 @@
 							<Loader2 class="h-8 w-8 animate-spin text-primary-600" />
 						</div>
 					{:else if githubLinked}
-						<div
-							class="rounded-xl border p-4"
-							style="border-color: var(--border-default); background-color: var(--control-bg);"
-						>
+						<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
 							<div class="flex items-center gap-3">
 								<div
 									class="flex h-10 w-10 items-center justify-center rounded-full"
@@ -279,10 +276,7 @@
 						</div>
 					{:else}
 						<div class="space-y-4">
-							<div
-								class="rounded-xl border-2 border-dashed p-6 text-center"
-								style="border-color: var(--border-default);"
-							>
+							<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
 								<Github class="mx-auto h-10 w-10" style="color: var(--text-muted);" />
 								<p class="mt-3 text-sm" style="color: var(--text-muted);">
 									Sign in with GitHub to deploy from your repositories. You can deploy any
@@ -290,14 +284,11 @@
 								</p>
 							</div>
 
-							<div
-								class="rounded-xl border p-4"
-								style="border-color: var(--border-default); background-color: var(--bg-raised);"
-							>
+							<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
 								<p class="text-sm font-medium" style="color: var(--text-default);">
 									With GitHub you can:
 								</p>
-								<ul class="mt-2 list-inside list-disc text-sm" style="color: var(--text-muted);">
+								<ul class="mt-2 list-disc pl-4 text-sm" style="color: var(--text-muted);">
 									<li>Deploy directly from your repositories</li>
 									<li>Auto-build images from commits</li>
 									<li>View deployment history with commit info</li>
@@ -340,10 +331,7 @@
 							</p>
 						{/if}
 
-						<div
-							class="mt-8 rounded-xl border p-4 text-left"
-							style="border-color: var(--border-default); background-color: var(--control-bg);"
-						>
+						<div class="mt-8 rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)] text-left">
 							<p class="text-sm font-medium" style="color: var(--text-default);">To get started:</p>
 							<ul class="mt-2 space-y-2 text-sm" style="color: var(--text-muted);">
 								<li class="flex items-start gap-2">

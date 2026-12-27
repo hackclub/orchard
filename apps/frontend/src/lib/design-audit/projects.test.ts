@@ -23,7 +23,7 @@ type Kept = Partial<Record<(typeof COUNT_KEYS)[number], { count: number; why: st
 const KEPT: Record<string, Kept> = {
 	[`${ROUTES}/projects/[projectSlug]/compose-stacks/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 26,
+			count: 24,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -49,7 +49,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 42,
+			count: 39,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -63,7 +63,7 @@ const KEPT: Record<string, Kept> = {
 			why: 'GitHub purple, Docker blue and database amber icons are fixed in both schemes, and the five #fff glass highlights, gradients and dark border are decoration that --on-solid would turn into text ink'
 		},
 		legacyTokens: {
-			count: 19,
+			count: 14,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -73,7 +73,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/+page.svelte`]: {
 		legacyTokens: {
-			count: 14,
+			count: 11,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -137,12 +137,12 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/projects/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 20,
+			count: 12,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {
-			count: 14,
-			why: 'the .skeleton loading form, the .card and .card-body panels and the .input description have a different shimmer, shadow, padding and focus ring from Skeleton, Card and Textarea'
+			count: 10,
+			why: 'the .skeleton loading form and the .input description have a different shimmer and focus ring from Skeleton and Textarea'
 		},
 		rawControls: {
 			count: 2,

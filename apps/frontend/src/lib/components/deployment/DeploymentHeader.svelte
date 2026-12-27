@@ -470,6 +470,9 @@
 		gap: var(--space-2);
 		flex-shrink: 0;
 	}
+	.dh-setup:not(:has(*)) {
+		display: none;
+	}
 	.dh-body {
 		overflow: hidden;
 	}

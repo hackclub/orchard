@@ -682,8 +682,7 @@ select.input:focus {
 	@apply border-red-500 focus:border-red-500 focus:ring-red-500;
 }
 
-/* Card styles: two-part shadows for realistic depth */
-.card {
+:where([data-graft]) .card {
 	@apply rounded-xl border;
 	background-color: var(--card-bg);
 	border-color: var(--surface-border);
@@ -693,7 +692,7 @@ select.input:focus {
 		0 1px 2px rgb(0 0 0 / 0.02);
 }
 
-.card-body {
+:where([data-graft]) .card-body {
 	@apply px-6 py-5;
 	color: var(--center-channel-color);
 }

@@ -575,11 +575,12 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 0.75rem;
-		padding: 0.75rem 0.875rem;
-		border-radius: var(--radius-md);
-		border: 1px solid var(--surface-border);
-		background-color: color-mix(in srgb, var(--surface-border) 12%, transparent);
 		cursor: pointer;
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.cs-toggle input {

@@ -1514,17 +1514,13 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		padding: 12px 16px 12px;
-		border-radius: var(--radius-md);
-		background: var(--surface, white);
-		border: 1px solid rgba(120, 120, 128, 0.12);
 		min-width: 0;
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
-	:global(:root.dark) .metrics-card {
-		background: rgba(255, 255, 255, 0.03);
-		border-color: rgba(255, 255, 255, 0.06);
-	}
-
 	.metrics-card-head {
 		display: flex;
 		align-items: center;
@@ -1684,10 +1680,6 @@
 		corner-shape: var(--corner);
 		background: var(--bg-raised);
 		box-shadow: var(--shadow-overlay);
-	}
-	:global(:root.dark) .metrics-modal {
-		background: #161618;
-		border-color: rgba(255, 255, 255, 0.08);
 	}
 	@keyframes metrics-pop {
 		from {
@@ -1849,15 +1841,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		padding: 12px 12px 8px;
-		border-radius: var(--radius-sm);
-		background: var(--surface, white);
-		border: 1px solid rgba(120, 120, 128, 0.14);
 		min-width: 0;
-	}
-	:global(:root.dark) .mtx-cell {
-		background: rgba(255, 255, 255, 0.03);
-		border-color: rgba(255, 255, 255, 0.07);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-raised);
 	}
 	.mtx-cell-head {
 		display: flex;

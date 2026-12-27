@@ -11,9 +11,10 @@ wrappers that set an Orchard default) and `src/lib/components/patterns` (recipes
 the library, or to the app kit when only Orchard would use it; never hand-roll it in a route.
 
 The library is the source of Orchard's look, so there is one look: change a color, corner, height or
-shadow in `packages/ui` and Orchard, the docs app and other projects all follow. This file wins over
-the library's guide only for what Orchard alone has. The look test (see Guardrail) shows what a
-change moved.
+shadow in `packages/ui` and Orchard, the docs app and other projects that install it all follow. Grafts
+keep the copies in `packages/graft-ui/kept`, so an existing graft keeps its look. This file wins
+over the library's guide only for what Orchard alone has. The look test (see Guardrail) shows what
+a change moved.
 
 ## Constitution
 

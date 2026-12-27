@@ -161,12 +161,9 @@
 			</div>
 		</div>
 
-		<div class="max-h-96 space-y-3 overflow-y-auto">
+		<div class="-m-0.5 max-h-96 space-y-3 overflow-y-auto p-0.5">
 			{#each invitations as invitation (invitation.id)}
-				<div
-					class="rounded-xl border p-4"
-					style="border-color: var(--border-default); background-color: var(--bg-sunken);"
-				>
+				<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
 					<div class="flex items-start gap-3">
 						<div
 							class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"

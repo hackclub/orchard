@@ -436,13 +436,14 @@
 	}
 
 	.move-summary {
-		background: var(--bg-sunken);
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-md);
-		padding: var(--space-3);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
+		padding: 1rem;
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background: var(--bg-sunken);
+		box-shadow: var(--shadow-raised);
 	}
 
 	.move-summary-head {
