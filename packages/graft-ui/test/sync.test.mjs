@@ -189,8 +189,7 @@ test('a file copied from Orchard uses the kept components, not the library', () 
     'components/ui/RemoteImg.svelte.ts',
     'components/ui/Swap.svelte.ts',
     'components/ui/ToneTile.svelte.ts',
-    'components/ui/status.ts',
-    'utils/format.ts'
+    'components/ui/status.ts'
   ]);
   assert.match(
     readFileSync(join(linked, 'components/ui/LogViewer.svelte'), 'utf8'),
