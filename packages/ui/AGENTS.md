@@ -709,7 +709,7 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
 </Table>
 
 <Sheet bind:open title="Edit task">
-  <form id="edit-task" class="flex flex-col gap-5" novalidate onsubmit={save}>
+  <form id="edit-task" class="flex flex-col gap-(--gap-field)" novalidate onsubmit={save}>
     <Field label="Task" error={titleError}>
       <Input bind:value={draft.title} bind:element={titleInput} />
     </Field>
@@ -761,7 +761,7 @@ One column, one card per group. Fields save with their card's button at the bott
 <Page title="Settings" width="narrow">
   <form novalidate onsubmit={save}>
     <Card title="Workspace">
-      <div class="flex flex-col gap-5">
+      <div class="flex flex-col gap-(--gap-field)">
         <Field label="Name" error={nameError}>
           <Input bind:value={draft.name} bind:element={nameInput} />
         </Field>
@@ -976,7 +976,7 @@ One column, label above, help below, buttons at the bottom right. Check on submi
 <Button variant="primary" onclick={start}>Create app</Button>
 
 <Dialog bind:open title="Create app">
-  <form id="create-app" class="flex flex-col gap-5" novalidate onsubmit={create}>
+  <form id="create-app" class="flex flex-col gap-(--gap-field)" novalidate onsubmit={create}>
     <Field label="Name" hint="Its address starts with this" error={nameError}>
       <Input
         bind:value={name}

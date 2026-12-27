@@ -4,6 +4,23 @@
   initial-value: 0px;
 }
 
+@property --concentric-radius {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --concentric-outer {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --concentric-gap {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root {
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -72,9 +89,10 @@
 }
 
 .concentric {
+  --concentric-outer: var(--concentric-radius, var(--radius-card));
   --radius-inner: min(
-    var(--concentric-radius),
-    max(var(--radius-floor), var(--concentric-radius) - var(--concentric-gap))
+    var(--concentric-outer),
+    max(var(--radius-floor), var(--concentric-outer) - var(--concentric-gap))
   );
 }
 

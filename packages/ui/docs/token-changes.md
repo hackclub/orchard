@@ -52,15 +52,17 @@ Two of these are off the 4px grid: `--gap-control-sm` and `--float-pad` are 6, a
 
 ## Corners
 
-| Token                               | Before                | Now                                          | Rule                   |
-| ----------------------------------- | --------------------- | -------------------------------------------- | ---------------------- |
-| `--radius-*`                        | 5 to 28               | The same                                     | R-CURVE-1 to R-CURVE-9 |
-| `--radius-mark`, `--radius-mark-sm` | Ignored `radiusScale` | Follow it                                    | R-CURVE-1, R-CURVE-2   |
-| `rounded-*`                         | Squircle for 8 tokens | Squircle for every radius token but the pill | R-CURVE-12             |
-| `--corner` in a `data-scheme` frame | Round                 | Squircle, as on the page                     | R-CURVE-12             |
-| `--radius-inner`, `rounded-inner`   | None                  | max(4, outer - gap), set by `.concentric`    | R-CURVE-10             |
+| Token                               | Before                | Now                                          | Rule                             |
+| ----------------------------------- | --------------------- | -------------------------------------------- | -------------------------------- |
+| `--radius-*`                        | 5 to 28               | The same                                     | R-CURVE-1 to R-CURVE-9           |
+| `--radius-mark`, `--radius-mark-sm` | Ignored `radiusScale` | Follow it, up to 7 and 5.5                   | R-CURVE-1, R-CURVE-2, R-CURVE-15 |
+| `rounded-*`                         | Squircle for 8 tokens | Squircle for every radius token but the pill | R-CURVE-12                       |
+| `--corner` in a `data-scheme` frame | Round                 | Squircle, as on the page                     | R-CURVE-12                       |
+| `--radius-inner`, `rounded-inner`   | None                  | max(4, outer - gap), set by `.concentric`    | R-CURVE-10                       |
 
-A parent has the class `concentric` and sets `--concentric-radius` and `--concentric-gap`. A child draws `calc(var(--radius-inner) * var(--corner-scale))`. The subtraction comes first and the scale last, R-CURVE-14. A surface that is both a child and a parent sets its own `--concentric-radius` from a token, not from `--radius-inner`.
+With the 1.25 corner scale, those caps keep a 16px mark at 6.9 of a possible 8 and a 20px mark at 8.8 of a possible 10 at any `radiusScale`, so a checkbox never reads as a radio. `--radius-floor` stops at 5, so it stays the smallest radius.
+
+A parent has the class `concentric` and sets `--concentric-radius` and `--concentric-gap`. A child draws `calc(var(--radius-inner) * var(--corner-scale))`. The subtraction comes first and the scale last, R-CURVE-14. A surface that is both a child and a parent sets its own `--concentric-radius` from a token, not from `--radius-inner`. Neither property inherits. A gap of 0 or none gives the outer radius, and no radius means `--radius-card`.
 
 ## Elevation
 
@@ -76,12 +78,17 @@ In dark each alpha is 2.5 times the light one, with a 1px top edge of white at 8
 
 ## Color
 
-| Token                                  | Before                       | Now                                                   | Rule               |
-| -------------------------------------- | ---------------------------- | ----------------------------------------------------- | ------------------ |
-| `--border-default`, high contrast      | `--neutral-6`, 1.6:1 or more | Half `--neutral-7`, half `--neutral-8`, 3.4:1 or more | R-TONE-5           |
-| `--elev-edge`, high contrast           | None                         | `--border-strong`                                     | R-TONE-5           |
-| `prefers-contrast: more`               | No effect                    | The same colors as `html.contrast-high`               | R-TONE-1, R-TONE-2 |
-| `forced-colors: active`                | No effect                    | System colors                                         | R-TONE-4           |
-| High contrast in a `data-scheme` frame | No effect                    | The same as on the page                               | R-TONE-12          |
+| Token                                  | Before                       | Now                                                   | Rule                  |
+| -------------------------------------- | ---------------------------- | ----------------------------------------------------- | --------------------- |
+| `--border-default`, high contrast      | `--neutral-6`, 1.6:1 or more | Half `--neutral-7`, half `--neutral-8`, 3.4:1 or more | R-TONE-5              |
+| `--elev-edge`, high contrast           | None                         | `--border-strong`                                     | R-TONE-5              |
+| `prefers-contrast: more`               | No effect                    | The same colors as `html.contrast-high`               | R-TONE-1, R-TONE-2    |
+| `forced-colors: active`                | No effect                    | System colors                                         | R-COLOR-5 in rules.md |
+| High contrast in a `data-scheme` frame | No effect                    | The same as on the page                               | R-TONE-12             |
 
-Light and dark text, grounds and status colors are the same as before and meet R-TONE-1 to R-TONE-3. The focus ring stays 2px wide at a 2px offset, R-TV-1.
+Light and dark text, grounds and status colors are the same as before and meet R-TONE-1 to R-TONE-3. The focus ring tokens stay 2px wide at a 2px offset, R-TV-1.
+
+Left for the component tasks:
+
+- `forced-colors` removes `box-shadow`. Menu, popover, sheet and the unchecked checkbox draw their edge as a shadow, so they still need a real border or outline there.
+- `Input` and `SelectTrigger` still draw their older glow, not the 2px ring of R-FOCUS-1.

@@ -94,11 +94,11 @@ export function resolve(
   seen = new Set<string>()
 ): string {
   return value.replace(
-    /var\((--[\w-]+)(?:,\s*([^)]+))?\)/g,
+    /var\((--[\w-]+)(?:,\s*((?:[^()]|\([^()]*\))+))?\)/g,
     (_, name: string, fallback?: string) => {
       if (seen.has(name)) return '';
       const next = vars[name];
-      if (next === undefined) return fallback ?? `var(${name})`;
+      if (next === undefined) return fallback ? resolve(fallback, vars, seen) : `var(${name})`;
       return resolve(next, vars, new Set([...seen, name]));
     }
   );

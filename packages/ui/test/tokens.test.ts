@@ -162,9 +162,9 @@ describe('contrast', () => {
 
 describe('radius', () => {
   const rem = (value: string) => {
-    const match = value.match(/calc\(([\d.]+)rem \* ([\d.]+)\)/);
+    const match = value.match(/^(?:min\()?calc\(([\d.]+)rem \* ([\d.]+)\)(?:, ([\d.]+)rem\))?$/);
     expect(match, value).not.toBeNull();
-    return Number(match![1]) * Number(match![2]);
+    return Math.min(Number(match![1]) * Number(match![2]), Number(match![3] ?? Infinity));
   };
   const radius = (name: string, scale = 1) =>
     rem(resolve(`var(${name})`, { ...allVars('light'), '--radius-scale': String(scale) }));
@@ -195,6 +195,24 @@ describe('radius', () => {
     for (const name of ['--radius-control', '--radius-card', '--radius-sheet']) {
       expect(radius(name, 2)).toBeCloseTo(radius(name, 1) * 2);
       expect(radius(name, 0)).toBe(0);
+    }
+  });
+
+  it('keeps a mark clear of a circle at any radius scale', () => {
+    const cornerScale = 1.25;
+    expect([radius('--radius-mark-sm') * 16, radius('--radius-mark') * 16]).toEqual([5, 6]);
+    for (const scale of [1, 1.25, 1.5, 2]) {
+      for (const [name, size] of [
+        ['--radius-mark-sm', 16],
+        ['--radius-mark', 20]
+      ] as const) {
+        const drawn = radius(name, scale) * 16 * cornerScale;
+        expect(drawn / size, `${name} at ${scale}`).toBeLessThanOrEqual(0.44);
+      }
+      const ladder = ['floor', 'mark-sm', 'mark', 'control-sm'].map((name) =>
+        radius(`--radius-${name}`, scale)
+      );
+      expect(ladder, `order at ${scale}`).toEqual([...new Set(ladder)].sort((a, b) => a - b));
     }
   });
 });

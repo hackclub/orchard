@@ -55,12 +55,19 @@ const RADII = {
   '2xl': 1.375
 };
 
+const RADIUS_CAPS: Record<string, number> = {
+  floor: 0.3125,
+  'mark-sm': 0.34375,
+  mark: 0.4375
+};
+
 const radiusVars = (): Record<string, string> =>
   Object.fromEntries(
-    Object.entries(RADII).map(([name, rem]) => [
-      `--radius-${name}`,
-      `calc(${rem}rem * var(--radius-scale))`
-    ])
+    Object.entries(RADII).map(([name, rem]) => {
+      const scaled = `calc(${rem}rem * var(--radius-scale))`;
+      const cap = RADIUS_CAPS[name];
+      return [`--radius-${name}`, cap ? `min(${scaled}, ${cap}rem)` : scaled];
+    })
   );
 
 const defined = <T extends object>(value: T | undefined): Partial<T> =>
