@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+  import { getContext } from 'svelte';
   import {
     Button,
     NavItem,
@@ -27,6 +28,7 @@
     children: SheetProps['children'];
   } = $props();
 
+  const embedded = getContext<boolean | undefined>('embedded');
   let menuOpen = $state(false);
 
   const views = [
@@ -44,23 +46,29 @@
   );
 </script>
 
-<svelte:head><title>{page} example · Orchard UI</title></svelte:head>
+<svelte:head>
+  {#if !embedded}<title>{page} example · Orchard UI</title>{/if}
+</svelte:head>
 
 <div class="flex flex-col gap-4">
-  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-    <p class="min-w-0 text-callout text-balance text-muted">
-      Example data. Built from {uses}.
-    </p>
-    <SegmentedControl
-      label="Screen state"
-      options={views}
-      value={view}
-      onchange={(value) => (view = value as View)}
-    />
-  </div>
+  {#if !embedded}
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <p class="min-w-0 text-callout text-balance text-muted">
+        Example data. Built from {uses}.
+      </p>
+      <SegmentedControl
+        label="Screen state"
+        options={views}
+        value={view}
+        onchange={(value) => (view = value as View)}
+      />
+    </div>
+  {/if}
 
   <div class="@container min-w-0">
-    <div class="flex min-h-180 rounded-panel border border-edge bg-app">
+    <div
+      class="flex bg-app {embedded ? 'min-h-166' : 'min-h-180 rounded-panel border border-edge'}"
+    >
       <div class="hidden shrink-0 overflow-hidden rounded-l-panel @3xl:block">
         <Sidebar
           label="Example"

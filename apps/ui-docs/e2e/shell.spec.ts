@@ -19,7 +19,7 @@ const accent = (page: import('@playwright/test').Page) =>
 test.describe('docs shell', () => {
   test('home loads with a title', async ({ warmPage: page }) => {
     await gotoDocs(page, '/');
-    await expect(page.getByRole('heading', { level: 1, name: /Point Claude at it/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /own parts/ })).toBeVisible();
   });
 
   test('navigation is present', bothWidths, async ({ warmPage: page }) => {
@@ -50,7 +50,7 @@ test.describe('docs shell', () => {
   });
 
   test('accent control changes and resets the accent', bothThemes, async ({ warmPage: page }) => {
-    await gotoDocs(page, '/');
+    await gotoDocs(page, '/tokens');
     const initial = await accent(page);
     await page.getByRole('button', { name: 'Accent colour' }).click();
     await page.getByRole('button', { name: 'Accent preset Blue' }).click();

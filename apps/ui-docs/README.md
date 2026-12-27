@@ -17,7 +17,7 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 - Components: one preview per large, quiet canvas with room around it. Code sits behind a Preview/Code switch and always has a copy button.
 - Navigation: a slim grouped sidebar on the page's own background, search with its key hint at the top, a header that stays put and gains a hairline on scroll.
 - Type: a confident heading, one muted line under it, small body text.
-- Colour: near-white and near-black chrome with no tint, so the components carry the colour. Light and dark are one click apart.
+- Colour: Orchard's own tinted neutrals on every page. The home page uses orchard.my's crimson, blush, waves and mark. Light and dark are one click apart.
 - Motion: short hover and enter transitions only, off with reduced motion.
 - Words (itsbatu.com/skills/ux-writing): name the thing, sentence case, nothing that repeats what is on screen.
 
