@@ -162,41 +162,41 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 
 ## Pick a component
 
-| Situation                                                                  | Use                                                                                  |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| A short task that needs an answer before going on, like creating one thing | **Dialog**                                                                           |
-| Details of a row, or a longer form, while the page stays in view           | **Sheet**                                                                            |
-| A small filter or extra detail beside the control that opened it           | **Popover**                                                                          |
-| Something that can't be undone                                             | **ConfirmDialog**, with `confirmText` if it takes a lot with it (R-DIALOG-1)         |
-| Something that can be undone                                               | Do it at once, then a toast with Undo                                                |
-| The state of a running thing: app, build, database                         | **StatusBadge**, with a dot and a word                                               |
-| The same state where there's no room for the word                          | **StatusDot** with `label` or `tooltip`                                              |
-| A fixed fact, like a plan, a role or "Beta"                                | **Badge**                                                                            |
-| Different content under one title                                          | **Tabs**                                                                             |
-| The same content, shown or filtered another way                            | **SegmentedControl**, for 2 to 5 short options. Good for light, dark and system too. |
-| Actions on one item                                                        | **Menu**, opened by a button                                                         |
-| Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                |
-| The frame around every page                                                | **AppFrame** with a **Sidebar**, and a **Page** inside                               |
-| Numbers over time                                                          | **TimeChart** in a **Card**; **Sparkline** inside a **Metric**                       |
-| Shares of a whole, biggest first                                           | **TopList**; **CapacityList** when each has a limit, like a budget                   |
-| The top of a page inside a narrower column, with `back` and `status`       | **PageHeader**                                                                       |
-| The top of an app, database or job                                         | **ResourceHeader**                                                                   |
-| A sign in page                                                             | **AuthShell**                                                                        |
-| A picture for an app or a project                                          | **AppIcon**; **Monogram** for a letter, **Avatar** for a person                      |
-| Choosing one value in a form                                               | **Radio** for 2 to 5 that need comparing, otherwise **Dropdown**                     |
-| Choosing one value from more than about 10                                 | **SearchPicker**, or **Combobox** where typing comes first                           |
-| Choosing several from 8 or more                                            | **MultiSelect**                                                                      |
-| Typing several short values, like addresses or codes                       | **TagInput**                                                                         |
-| Filtering what is already on the page                                      | **SearchField**                                                                      |
-| What someone can open, with a way to take it back                          | **AccessMenu**                                                                       |
-| A setting that applies at once                                             | **ToggleRow**, or **Switch** without a hint                                          |
-| A choice saved with the rest of a form                                     | **Checkbox**                                                                         |
-| Something the person must know, in the page                                | **Alert**                                                                            |
-| Something that just happened                                               | `toasts.add`                                                                         |
-| Comparing things across the same columns                                   | **Table**                                                                            |
-| Rows that open and also have a checkbox or a menu                          | **Table** with `onRowClick`; see [Rows you tick and open](#rows-you-tick-and-open)   |
-| Rows with a name, a line of detail and up to 2 controls                    | **ListRow** in a **List**; with `flush` and `inset={false}` inside a **Card**        |
-| Waiting for content / for one action / for something that takes over 3s    | **Skeleton** / `loading` on the **Button** / **Progress** (R-LOAD-2, R-LOAD-4)       |
+| Situation                                                                  | Use                                                                                   |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| A short task that needs an answer before going on, like creating one thing | **Dialog**                                                                            |
+| Details of a row, or a longer form, while the page stays in view           | **Sheet**                                                                             |
+| A small filter or extra detail beside the control that opened it           | **Popover**                                                                           |
+| Something that can't be undone                                             | **ConfirmDialog**, with `confirmText` if it takes a lot with it (R-DIALOG-1)          |
+| Something that can be undone                                               | Do it at once, then a toast with Undo                                                 |
+| The state of a running thing: app, build, database                         | **StatusBadge**, with a dot and a word                                                |
+| The same state where there's no room for the word                          | **StatusDot** with `label` or `tooltip`                                               |
+| A fixed fact, like a plan, a role or "Beta"                                | **Badge**                                                                             |
+| Different content under one title                                          | **Tabs**                                                                              |
+| The same content, shown or filtered another way                            | **SegmentedControl**, for 2 to 5 short options. Good for light, dark and system too.  |
+| Actions on one item                                                        | **Menu**, opened by a button                                                          |
+| Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                 |
+| The frame around every page                                                | **AppFrame** with a **Sidebar**, and a **Page** inside                                |
+| Numbers over time                                                          | **TimeChart** in a **Card**; **Sparkline** inside a **Metric**                        |
+| Shares of a whole, biggest first                                           | **TopList**; **CapacityList** when each has a limit, like a budget                    |
+| The top of a page inside a narrower column, with `back` and `status`       | **PageHeader**                                                                        |
+| The top of an app, database or job                                         | **ResourceHeader**                                                                    |
+| A sign in page                                                             | **AuthShell**                                                                         |
+| A picture for an app or a project                                          | **AppIcon**; **Monogram** for a letter, **Avatar** for a person                       |
+| Choosing one value in a form                                               | **Radio** for 2 to 5 that need comparing, otherwise **Dropdown**                      |
+| Choosing one value from more than about 10                                 | **SearchPicker**, or **Combobox** where typing comes first                            |
+| Choosing several from 8 or more                                            | **MultiSelect**                                                                       |
+| Typing several short values, like addresses or codes                       | **TagInput**                                                                          |
+| Filtering what is already on the page                                      | **SearchField**                                                                       |
+| What someone can open, with a way to take it back                          | **AccessMenu**                                                                        |
+| A setting that applies at once                                             | **ToggleRow**, or **Switch** without a hint                                           |
+| A choice saved with the rest of a form                                     | **Checkbox**                                                                          |
+| Something the person must know, in the page                                | **Alert**                                                                             |
+| Something that just happened                                               | `toasts.add`                                                                          |
+| Comparing things across the same columns                                   | **Table**                                                                             |
+| Rows that open and also have a checkbox or a menu                          | **Table** with `onRowClick`; see [Rows you tick and open](#rows-you-tick-and-open)    |
+| Rows with a name, a line of detail and up to 2 controls                    | **ListRow** in a **List**, a card of its own; `inset={false}` in `<Card title flush>` |
+| Waiting for content / for one action / for something that takes over 3s    | **Skeleton** / `loading` on the **Button** / **Progress** (R-LOAD-2, R-LOAD-4)        |
 
 ## Components
 
@@ -910,12 +910,12 @@ Numbers in one card, a chart, then the list people came for. A control that chan
     />
   </Card>
 
-  <Card title="Latest deploys">
+  <Card title="Latest deploys" flush>
     {#snippet actions()}<Button size="sm" variant="ghost" href="/deploys">All deploys</Button
       >{/snippet}
     <List inset={false} label="Latest deploys">
       {#each deploys as deploy (deploy.app)}
-        <ListRow title={deploy.app} subtitle={deploy.when} flush>
+        <ListRow title={deploy.app} subtitle={deploy.when}>
           {#snippet trailing()}
             <StatusBadge variant="plain" meta={resourceStatus(deploy.status)} />
           {/snippet}

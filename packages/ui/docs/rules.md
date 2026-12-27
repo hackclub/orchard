@@ -80,7 +80,7 @@ Terms used below:
 
 - **R-SPACE-1** [tested] Gaps and padding are multiples of 4px. Inside a control, 2 and 6px are allowed. Tokens: `--space-1` to `--space-16`. ([Geist](research/vercel-geist.md), [Primer](research/github-primer.md))
 - **R-SPACE-2** Controls sit 8px apart, and at least 12px apart on touch. ([Primer](research/github-primer.md))
-- **R-SPACE-3** Table and list rows are 32, 36, 40 or 48px high, and one list uses one height. ([Carbon](research/ibm-carbon.md))
+- **R-SPACE-3** A one-line row in a table or list is 32, 36, 40 or 48px high, and one list uses one height. Rows with a second line grow by it. ([Carbon](research/ibm-carbon.md))
 - **R-SPACE-4** Separate groups with space first, then a hairline, then a card. ([Apple](research/apple-hig.md))
 
 ## Radius
