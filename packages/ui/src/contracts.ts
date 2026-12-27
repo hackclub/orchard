@@ -100,6 +100,7 @@ export interface SelectTriggerProps extends ControlBase {
 export interface SelectProps extends ControlBase {
   value?: string;
   size?: Size;
+  shape?: Shape;
   label?: string;
   disabled?: boolean;
   options?: DropdownOption[];

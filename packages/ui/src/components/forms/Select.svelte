@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { flushSync, untrack } from 'svelte';
   import type { SelectProps } from '../../contracts';
   import Dropdown from '../overlays/Dropdown.svelte';
+  import { withHandlers } from './internal/handlers';
   import NativeSelect from './internal/NativeSelect.svelte';
   import SelectTrigger from './SelectTrigger.svelte';
 
@@ -13,41 +15,42 @@
     form,
     required,
     onchange,
-    onkeydown,
     ...attributes
   } = $derived(rest);
   const listName = $derived(label ?? rest['aria-label']);
+  const initial = untrack(() => value);
   let root = $state<HTMLElement>();
+
+  function choose(next: string) {
+    if (next === value) return;
+    value = next;
+    flushSync();
+    (onchange as ((value: string) => void) | undefined)?.(next);
+  }
 </script>
 
 {#if options}
   <Dropdown
-    bind:value
+    bind:value={() => value, choose}
     {options}
     id={rest.id as string | undefined}
     size={rest.size}
+    shape={rest.shape}
     list="control"
     disabled={rest.disabled}
     ariaLabel={listName}
     ariaLabelledby={rest['aria-labelledby'] as string | undefined}
-    onchange={onchange as ((value: string) => void) | undefined}
   >
     {#snippet trigger(props, open, option)}
       <span class="picker" bind:this={root}>
         <SelectTrigger
-          {...attributes}
-          {...props}
+          {...withHandlers(attributes, props)}
           block
           {open}
           {placeholder}
           value={option?.label}
           mono={option?.mono}
           aria-label={listName ? `${listName}: ${option?.label ?? placeholder}` : undefined}
-          onkeydown={(event: KeyboardEvent) => {
-            if (typeof onkeydown === 'function') onkeydown(event);
-            if (!event.defaultPrevented && typeof props.onkeydown === 'function')
-              props.onkeydown(event);
-          }}
         />
         {#if name || required}
           <select
@@ -58,12 +61,12 @@
             form={form as string | undefined}
             required={!!required}
             disabled={rest.disabled}
-            {value}
+            bind:value
             onfocus={() => root?.querySelector('button')?.focus()}
           >
-            <option value=""></option>
+            <option value="" selected={initial === ''}></option>
             {#each options as item (item.value)}
-              <option value={item.value}>{item.label}</option>
+              <option value={item.value} selected={item.value === initial}>{item.label}</option>
             {/each}
           </select>
         {/if}

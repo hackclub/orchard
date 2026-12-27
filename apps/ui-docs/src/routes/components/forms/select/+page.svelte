@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { Field, Select, SelectTrigger } from '@orchardlabs/ui';
+  import { Button, Field, Select, SelectTrigger } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import Picker from '../Picker.svelte';
   import { show } from '../pseudo';
 
   let region = $state('hel');
+  let changes = $state(0);
   let cleared = $state<string | null>('hel');
   let branch = $state<string | null>('release');
 
@@ -49,6 +50,12 @@
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
       description: 'Height of the button and its options.'
+    },
+    {
+      name: 'shape',
+      type: "'rounded' | 'capsule'",
+      default: "'rounded'",
+      description: 'Corners of the button and its list.'
     },
     { name: 'label', type: 'string', description: 'Accessible name when there is no Field.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks changes.' },
@@ -96,6 +103,23 @@
     </State>
     <State label="Large">
       <Select size="lg" label="Region" value="hel" options={regions} />
+    </State>
+    <State label="Capsule">
+      <Select shape="capsule" label="Region" value="hel" options={regions} />
+    </State>
+    <State label="In a form">
+      <form class="flex w-full items-center gap-2">
+        <div class="min-w-0 flex-1">
+          <Select name="region" label="Region" value="fra" options={regions} />
+        </div>
+        <Button type="reset">Reset</Button>
+      </form>
+    </State>
+    <State label="With onchange">
+      <div class="grid w-full gap-1">
+        <Select label="Region" value="hel" options={regions} onchange={() => (changes += 1)} />
+        <p class="text-callout text-muted">Changes: {changes}</p>
+      </div>
     </State>
     <State label="Long text">
       <Field

@@ -108,6 +108,40 @@ test('Select names its list after the Field label', async ({ warmPage: page }) =
   await expect(page.getByRole('listbox', { name: 'Region', exact: true })).toBeFocused();
 });
 
+test('Select goes back to its first value when its form resets', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const figure = state(page, 'In a form');
+  const button = figure.getByRole('button', { name: /^Region/ });
+  const sent = () =>
+    figure.locator('form').evaluate((form: HTMLFormElement) => new FormData(form).get('region'));
+  expect(await sent()).toBe('fra');
+  for (const round of [1, 2]) {
+    await button.click();
+    await page.getByRole('option', { name: 'Ashburn' }).click();
+    await expect(button, `round ${round}`).toHaveAccessibleName('Region: Ashburn');
+    expect(await sent()).toBe('ash');
+    await figure.getByRole('button', { name: 'Reset' }).click();
+    await expect(button).toHaveAccessibleName('Region: Frankfurt');
+    expect(await sent()).toBe('fra');
+  }
+});
+
+test('Select calls onchange only when the value changes', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const figure = state(page, 'With onchange');
+  const pick = async (name: string) => {
+    await figure.getByRole('button').click();
+    await page.getByRole('option', { name }).click();
+    await expect(page.getByRole('listbox')).toBeHidden();
+  };
+  await pick('Helsinki');
+  await expect(figure.getByText('Changes: 0')).toBeVisible();
+  await pick('Ashburn');
+  await expect(figure.getByText('Changes: 1')).toBeVisible();
+  await pick('Ashburn');
+  await expect(figure.getByText('Changes: 1')).toBeVisible();
+});
+
 test('SelectTrigger shown open is announced open', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/select');
   await expect(state(page, 'Open').getByRole('button')).toHaveAttribute('aria-expanded', 'true');
@@ -145,15 +179,18 @@ for (const [slug, title] of [
     await expect(group.locator('.show-focus')).toHaveCount(1);
   });
 
-for (const [label, height] of [
-  ['Small', 28],
-  ['Clearable', 32],
-  ['Large', 36],
-  ['Capsule', 32]
+for (const [label, height, at] of [
+  ['Small', 28, 'last'],
+  ['Clearable', 32, 'last'],
+  ['Large', 36, 'last'],
+  ['Capsule', 32, 'last'],
+  ['Capsule', 32, 'first']
 ] as const)
-  test(`${label} list has the size and corners of its button`, async ({ warmPage: page }) => {
+  test(`${label} ${at === 'first' ? 'Select' : 'SelectTrigger'} list has the size and corners of its button`, async ({
+    warmPage: page
+  }) => {
     await gotoDocs(page, '/components/forms/select');
-    const button = state(page, label).last().getByRole('button').first();
+    const button = state(page, label)[at]().getByRole('button').first();
     const look = (el: Element) => {
       const { borderTopLeftRadius, fontSize } = getComputedStyle(el);
       const corner = getComputedStyle(el).getPropertyValue('corner-shape');

@@ -8,6 +8,7 @@
   let {
     value = $bindable(''),
     size = 'md',
+    shape = 'rounded',
     label = undefined,
     tooltip = undefined,
     class: className = '',
@@ -25,6 +26,7 @@
   <span class="wrap {className}">
     <select
       class="select select--{size}"
+      class:select--capsule={shape === 'capsule'}
       class:select--error={ui.refined && (field.invalid || rest['aria-invalid'] === true)}
       aria-label={label}
       aria-invalid={field.invalid || undefined}
@@ -77,6 +79,10 @@
   .select--lg {
     height: calc(var(--space-1) * 9);
     font-size: var(--text-headline);
+  }
+  .select--capsule {
+    border-radius: var(--radius-pill);
+    corner-shape: round;
   }
   .select:hover:not(:disabled) {
     background: var(--bg-hover);

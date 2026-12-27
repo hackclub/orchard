@@ -18,6 +18,7 @@ import {
   ToggleRow
 } from '../src/components/forms';
 import { configureUi } from '../src/config.svelte';
+import { withHandlers } from '../src/components/forms/internal/handlers';
 import Icon from '../src/components/forms/internal/Glyph.svelte';
 
 const text = (value: string) => createRawSnippet(() => ({ render: () => `<span>${value}</span>` }));
@@ -141,6 +142,21 @@ describe('Input, Textarea and Select', () => {
     expect(attr(tag(sent, 'select'), 'name')).toBe('region');
     expect(tag(sent, 'select')).toMatch(/\srequired/);
     expect(sent).toMatch(/<option value="fra" selected/);
+  });
+
+  it("runs the caller's handler before the added one, unless it is prevented", () => {
+    const calls: string[] = [];
+    const { onclick, id } = withHandlers(
+      { id: 'own', onclick: () => calls.push('own') },
+      { id: 'added', onclick: () => calls.push('added') }
+    ) as { onclick: (event: Event) => void; id: string };
+    onclick(new Event('click', { cancelable: true }));
+    expect(calls).toEqual(['own', 'added']);
+    const prevented = new Event('click', { cancelable: true });
+    prevented.preventDefault();
+    onclick(prevented);
+    expect(calls).toEqual(['own', 'added', 'own']);
+    expect(id).toBe('added');
   });
 
   it('SelectTrigger shows its value or placeholder', () => {
