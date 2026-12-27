@@ -40,7 +40,7 @@
 {#snippet verdict(kind: 'Do' | "Don't", text: string, demo: Snippet)}
   <div class="grid min-w-0 grid-cols-1 grid-rows-[1fr_auto] gap-3">
     <div
-      class="grid min-h-44 grid-cols-1 place-items-center rounded-card border border-edge bg-surface p-5 sm:p-6"
+      class="grid min-h-44 grid-cols-1 place-items-center rounded-card border border-edge bg-app p-5 sm:p-6"
       inert
     >
       {@render demo()}

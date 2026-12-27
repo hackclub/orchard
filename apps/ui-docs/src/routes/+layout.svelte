@@ -78,7 +78,7 @@
 {/snippet}
 
 {#snippet nav()}
-  <nav aria-label="Documentation" class="grid gap-5" {@attach reveal}>
+  <nav aria-label="Documentation" class="sections grid gap-5" {@attach reveal}>
     {#each sections as section (section.id)}
       <div>
         {#if section.title}<h2 class="group-title">{section.title}</h2>{/if}
@@ -94,13 +94,13 @@
 
 <div class="min-h-dvh bg-app text-fg md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
   <aside class="sticky top-0 hidden h-dvh flex-col border-r border-edge md:flex">
-    <div class="flex h-14 shrink-0 items-center px-4">{@render home()}</div>
+    <div class="flex h-14 shrink-0 items-center px-[1.375rem]">{@render home()}</div>
     <div class="search px-3 pb-3">
       <Button
         icon={SearchIcon}
         shortcut={searchKeys}
         aria-label="Search components"
-        style="width: 100%"
+        style="width: 100%; padding-inline: 0.625rem"
         onclick={() => (searchOpen = true)}>Search</Button
       >
     </div>
@@ -216,9 +216,12 @@
   .touch {
     --nav-row-h: 3rem;
   }
+  .sections :global(a) {
+    padding-inline: 0.625rem;
+  }
   .group-title {
     margin: 0 0 0.25rem;
-    padding: 0 0.375rem;
+    padding: 0 0.625rem;
     color: var(--text-muted);
     font-size: var(--text-callout);
     font-weight: 500;
