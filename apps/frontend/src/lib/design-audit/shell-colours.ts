@@ -13,6 +13,7 @@ type Recorded = { default: Vars; others: Record<string, Record<string, string | 
 
 const FRONTEND = join(REPO_ROOT, 'apps/frontend');
 const LATE = '!late';
+const COLOUR = /^(#|color-mix\((?!.*oklch))/;
 const read = (path: string) => readFileSync(path, 'utf8');
 
 export function resolve(value: string, vars: Vars, seen: string[] = []): string {
@@ -85,7 +86,12 @@ function rootVars(storage: Record<string, string>, system: Scheme): Vars {
 		}
 	}
 	return Object.fromEntries(
-		Object.entries(vars).map(([name, value]) => [name, resolve(value, vars)])
+		Object.entries(vars)
+			.map(([name, value]) => [
+				name,
+				resolve(value, vars).replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')
+			])
+			.filter(([, value]) => COLOUR.test(value))
 	);
 }
 
@@ -95,7 +101,11 @@ export const LOOKS = SCHEMES.flatMap((scheme) => {
 	) as Recorded;
 	return Object.entries(PREFERENCES).map(([name, storage]) => {
 		const accepted = { ...recorded.default, ...recorded.others[name] } as Vars;
-		return { name: `${scheme}, ${name}`, accepted, now: rootVars(storage, scheme) };
+		return {
+			name: `${scheme}, ${name}`,
+			accepted,
+			now: { ...accepted, ...rootVars(storage, scheme) }
+		};
 	});
 });
 
