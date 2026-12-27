@@ -6,9 +6,8 @@ import {
 	domainApplying,
 	domainHealth,
 	lockChoices,
-	probeMatches,
-	providerStep,
-	recordAfterSwitch
+	blockedReason,
+	probeMatches
 } from './edge-health.ts';
 
 const ALLOWED = { allowed: true, blockedReason: null, riskReason: null };
@@ -38,6 +37,7 @@ function domain(over: Partial<EdgeDomain> = {}): EdgeDomain {
 		rulesPaused: false,
 		vercel: null,
 		probe: null,
+		move: null,
 		records: {
 			toCloudflare: {
 				type: 'CNAME',
@@ -126,32 +126,16 @@ test('vercel waits on setup, then on DNS, then on traffic', () => {
 	assert.equal(domainHealth({ ...dns, applyError: 'Vercel said no' }).state, 'failed');
 });
 
-test('provider steps never route around a block', () => {
-	const blocked = domain({
+test('a blocked provider keeps its reason', () => {
+	const d = domain({
 		options: {
 			direct: ALLOWED,
 			cloudflare: { allowed: false, blockedReason: 'points at Vercel', riskReason: null },
 			vercel: ALLOWED
 		}
 	});
-	assert.deepEqual(providerStep(blocked, 'cloudflare'), {
-		kind: 'blocked',
-		reason: 'points at Vercel'
-	});
-	assert.deepEqual(providerStep(blocked, 'direct'), { kind: 'same' });
-	assert.deepEqual(providerStep(blocked, 'vercel'), { kind: 'vercel' });
-	const risky = domain({
-		options: {
-			direct: ALLOWED,
-			cloudflare: { allowed: true, blockedReason: null, riskReason: 'served elsewhere' },
-			vercel: ALLOWED
-		}
-	});
-	assert.deepEqual(providerStep(risky, 'cloudflare'), {
-		kind: 'cloudflare',
-		risk: 'served elsewhere'
-	});
-	assert.deepEqual(providerStep(domain({ provider: 'vercel' }), 'direct'), { kind: 'direct' });
+	assert.equal(blockedReason(d, 'cloudflare'), 'points at Vercel');
+	assert.equal(blockedReason(d, 'vercel'), null);
 });
 
 test('lock choices carry the server reasons when unavailable', () => {
@@ -168,20 +152,6 @@ test('lock choices carry the server reasons when unavailable', () => {
 	assert.equal(only.label, 'Only Cloudflare');
 	assert.equal(only.disabled, true);
 	assert.equal(only.description, 'not confirmed');
-});
-
-test('record hints follow the switch direction', () => {
-	assert.equal(recordAfterSwitch(domain(), 'cloudflare')?.mode, 'cloudflare');
-	assert.equal(recordAfterSwitch(domain({ path: 'cloudflare' }), 'cloudflare'), null);
-	const behind = domain({ provider: 'cloudflare', path: 'cloudflare' });
-	assert.equal(recordAfterSwitch(behind, 'direct')?.mode, 'direct');
-	assert.equal(
-		recordAfterSwitch(
-			{ ...behind, riskAccepted: { at: '2026-12-16T00:00:00.000Z', origin: 'other' } },
-			'direct'
-		),
-		null
-	);
 });
 
 const OFF = {

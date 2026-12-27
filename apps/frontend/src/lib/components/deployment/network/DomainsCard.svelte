@@ -24,13 +24,15 @@
 		StatusDot,
 		ToneTile,
 		Tooltip,
-		edgeHealthStatus
+		edgeHealthStatus,
+		edgeSwitchStatus
 	} from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import EdgeMenuItems from '../edge/EdgeMenuItems.svelte';
 	import EdgeProviderPicker from '../edge/EdgeProviderPicker.svelte';
 	import type { EdgeDomain } from '../edge/edge-api';
 	import { domainHealth } from '../edge/edge-health';
+	import { switchNeedsYou, switchingTo } from '../edge/edge-switch';
 	import type { EdgeNetwork } from '../edge/edge-network.svelte';
 	import Widget from '$lib/components/ui/Widget.svelte';
 	import { statusMeta } from '$lib/components/ui/status';
@@ -146,7 +148,12 @@
 								<span class="to"><Server size={11} aria-hidden="true" />Port {port}</span>
 							{/if}
 							{#if shared}<span class="sep">·</span><span>{shared}</span>{/if}
-							{#if d && health && health.state !== 'direct' && health.state !== 'ok'}
+							{#if d?.move}
+								<span class="sep">·</span>
+								<StatusDot meta={edgeSwitchStatus(d.move.phase, switchNeedsYou(d.move))} /><span
+									>{switchingTo(d.provider)}</span
+								>
+							{:else if d && health && health.state !== 'direct' && health.state !== 'ok'}
 								{@const meta = edgeHealthStatus(health.state)}
 								<span class="sep">·</span>
 								<Tooltip text={edgeTip(d, health.detail) || meta.label} placement="bottom">
@@ -157,7 +164,11 @@
 					{/snippet}
 					{#snippet actions()}
 						<span class="acts">
-							{#if d && edge}
+							{#if d?.move && edge}
+								<Button variant="secondary" size="sm" onclick={() => edge?.showSwitch(d)}
+									>{switchNeedsYou(d.move) ? 'Finish switch' : 'View switch'}</Button
+								>
+							{:else if d && edge}
 								<EdgeProviderPicker
 									domain={d}
 									provider={edge.providerOf(d)}

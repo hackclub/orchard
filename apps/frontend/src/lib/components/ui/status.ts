@@ -288,6 +288,14 @@ export function edgeHealthStatus(state: EdgeHealthState): StatusMeta {
 	}
 }
 
+export function edgeSwitchStatus(
+	phase: 'preparing' | 'ready' | 'draining',
+	needsYou: boolean
+): StatusMeta {
+	if (needsYou) return meta('warning', phase === 'ready' ? 'Change your DNS' : 'Add DNS records');
+	return meta('progress', 'Switching', true);
+}
+
 export type EdgeRulesState = 'error' | 'applying' | 'off' | 'live';
 
 export function edgeRulesStatus(state: EdgeRulesState): StatusMeta {

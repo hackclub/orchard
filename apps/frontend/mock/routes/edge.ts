@@ -9,6 +9,7 @@ type EdgeOrigin = 'orchard' | 'vercel' | 'other' | 'unknown';
 type EdgeProvider = 'direct' | 'cloudflare' | 'vercel';
 type LockMode = 'off' | 'observe' | 'enforce';
 type RateLimitTier = 'off' | 'standard' | 'strict';
+type MovePhase = 'preparing' | 'ready' | 'draining';
 type GateAdapter = 'haproxy' | 'traefik' | 'none';
 
 interface Presets {
@@ -35,6 +36,15 @@ interface VercelRecord {
 	value: string;
 }
 
+interface MoveState {
+	from: EdgeProvider;
+	phase: MovePhase;
+	issue: string | null;
+	setupRecords: VercelRecord[];
+	drainUntil: string | null;
+	lock: LockMode;
+}
+
 interface HostState {
 	path: EdgePath;
 	origin: EdgeOrigin;
@@ -51,6 +61,7 @@ interface HostState {
 	vercelRecords: VercelRecord[];
 	vercelDomainOk: boolean | null;
 	probe: Probe | null;
+	move: MoveState | null;
 }
 
 interface ProviderOption {
@@ -70,6 +81,7 @@ const REASONS = {
 	vercelGenerated: 'Needs your own domain.',
 	vercelNoOrigin: 'Needs an Orchard domain that skips Cloudflare.',
 	notOrchard: 'Point it at Orchard first.',
+	moving: 'Finish or cancel the current switch first.',
 	lockNeedsProvider: 'Pick Cloudflare or Vercel first.',
 	lockNeedsApplied: 'Still setting up.',
 	lockNeedsProbe: 'Waiting for traffic through the provider.'
@@ -81,13 +93,15 @@ const ZONE = 'hackclub.com';
 const CHECK_COOLDOWN_MS = 3_000;
 const APPLY_MS = 2_500;
 const PROBE_MS = 1_500;
-const VERCEL_DNS_MS = 20_000;
+const DNS_MS = 25_000;
+const SETUP_MS = 15_000;
+const DRAIN_MS = 20_000;
 const VERCEL_A = ['216.198.79.1', '64.29.17.1'];
 
 const LOCK_MODES: LockMode[] = ['off', 'observe', 'enforce'];
 const RATE_TIERS: RateLimitTier[] = ['off', 'standard', 'strict'];
 const PROVIDERS: EdgeProvider[] = ['direct', 'cloudflare', 'vercel'];
-const DOMAIN_KEYS = ['provider', 'lock', 'rulesPaused', 'acceptRisk'];
+const DOMAIN_KEYS = ['provider', 'lock', 'rulesPaused', 'acceptRisk', 'skipChecks'];
 
 function minutesAgo(m: number) {
 	return new Date(Date.now() - m * 60_000).toISOString();
@@ -228,6 +242,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 	const hosts = new Map<string, HostState>();
 	const lastCheck = new Map<string, number>();
 	const timers = new Map<string, ReturnType<typeof setTimeout>[]>();
+	let manualMoves = false;
 
 	const cloudflareReady = () => status.configured && status.enabled;
 	const vercelReady = () => status.enabled && vercelConnected;
@@ -264,6 +279,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 				vercelRecords: [],
 				vercelDomainOk: null,
 				probe: null,
+				move: null,
 				...SEEDED[host]
 			};
 			hosts.set(ingressId, h);
@@ -288,10 +304,12 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 		const kind = kindOf(host);
 		const atVercel = h.seenVercel || h.origin === 'vercel' || h.path === 'vercel';
 		const behindCf = h.seenCloudflare || h.path === 'cloudflare';
+		const proxied = h.path === 'cloudflare' && h.origin === 'orchard';
 		let cloudflare: ProviderOption;
 		if (!status.gate.mtls) cloudflare = blocked(REASONS.gateNoMtls);
 		else if (!cloudflareReady()) cloudflare = blocked(REASONS.cloudflareNotReady);
 		else if (kind === 'unsupported') cloudflare = blocked(REASONS.kindUnsupported);
+		else if (h.provider === 'vercel') cloudflare = ALLOWED;
 		else if (atVercel) cloudflare = blocked(REASONS.cloudflareOverVercel);
 		else if (h.provider === 'cloudflare') cloudflare = ALLOWED;
 		else if (h.origin === 'orchard') cloudflare = ALLOWED;
@@ -301,9 +319,10 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 		if (!status.gate.header) vercel = blocked(REASONS.gateNoHeader);
 		else if (!vercelReady()) vercel = blocked(REASONS.vercelNotReady);
 		else if (isAuto(host)) vercel = blocked(REASONS.vercelGenerated);
-		else if (behindCf) vercel = blocked(REASONS.vercelOverCloudflare);
+		else if (behindCf && !proxied) vercel = blocked(REASONS.vercelOverCloudflare);
 		else if (h.provider === 'vercel') vercel = ALLOWED;
-		else if (h.path !== 'direct' && h.path !== 'unresolved') vercel = blocked(REASONS.notOrchard);
+		else if (h.path !== 'direct' && h.path !== 'unresolved' && !proxied)
+			vercel = blocked(REASONS.notOrchard);
 		else if (!origin || origin === host) vercel = blocked(REASONS.vercelNoOrigin);
 		else vercel = ALLOWED;
 		return { direct: ALLOWED, cloudflare, vercel };
@@ -312,6 +331,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 	function lockAvailability(h: HostState, target: LockMode) {
 		const no = (reason: string) => ({ available: false, reason });
 		if (target === 'off') return { available: true, reason: null };
+		if (h.move) return no(REASONS.moving);
 		if (h.provider === 'direct') return no(REASONS.lockNeedsProvider);
 		if (h.provider === 'cloudflare' && !status.gate.mtls) return no(REASONS.gateNoMtls);
 		if (h.provider === 'vercel' && !status.gate.header) return no(REASONS.gateNoHeader);
@@ -341,6 +361,40 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 			toDirect: direct
 				? { type: 'CNAME' as const, name: host, value: direct, proxied: null, where }
 				: null
+		};
+	}
+
+	function moveView(h: HostState, host: string) {
+		if (!h.move) return null;
+		const hints = records(host);
+		const hint =
+			h.provider === 'cloudflare'
+				? hints.toCloudflare
+				: h.provider === 'direct'
+					? hints.toDirect
+					: null;
+		const zone = kindOf(host) === 'zone';
+		const where = host.endsWith(`.${ZONE}`) ? ('hackclub-dns' as const) : ('your-dns' as const);
+		return {
+			from: h.move.from,
+			phase: h.move.phase,
+			issue: h.move.issue,
+			canSkip:
+				h.move.phase === 'preparing' &&
+				h.appliedProvider === h.provider &&
+				!!h.move.issue?.startsWith("Couldn't"),
+			setupRecords: h.move.setupRecords.map((x) => ({ ...x, proxied: null })),
+			records:
+				h.provider === 'vercel'
+					? vercelRecordsFor(host)
+							.filter((x) => x.type !== 'TXT')
+							.map((x) => ({ ...x, proxied: zone ? false : null }))
+					: hint
+						? [{ type: hint.type, name: hint.name, value: hint.value, proxied: hint.proxied }]
+						: [],
+			where: hint?.where ?? where,
+			drainUntil: h.move.drainUntil,
+			unlocked: h.move.lock !== 'off'
 		};
 	}
 
@@ -382,7 +436,8 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 						}
 					: null,
 			probe: h.probe,
-			records: records(i.host)
+			records: records(i.host),
+			move: moveView(h, i.host)
 		};
 	}
 
@@ -427,54 +482,105 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 		store.emit('deployment.changed', d.projectId, d.id, { edge: 'refresh' });
 	}
 
-	function vercelLive(h: HostState) {
-		h.vercelDomainOk = true;
-		h.path = 'vercel';
-		h.origin = 'vercel';
-		h.seenVercel = true;
+	function pointAt(h: HostState, to: EdgeProvider) {
+		h.path = to;
+		h.origin = to === 'vercel' ? 'vercel' : 'orchard';
+		h.seenVercel = to === 'vercel';
+		h.seenCloudflare = to === 'cloudflare';
+		h.cnameChain = to === 'vercel' ? ['cname.vercel-dns.com'] : [];
 	}
 
-	function schedule(d: MockDeployment, ingressId: string, h: HostState) {
-		for (const t of timers.get(ingressId) ?? []) clearTimeout(t);
-		const host = ingress(d).find((i) => i.id === ingressId)?.host ?? '';
-		const list: ReturnType<typeof setTimeout>[] = [];
-		const later = (ms: number, fn: () => void) =>
-			list.push(
-				setTimeout(() => {
-					fn();
-					changed(d);
-				}, ms)
-			);
-		later(APPLY_MS, () => {
-			if (h.provider === 'direct') return;
-			h.appliedProvider = h.provider;
-			h.applyError = null;
-			status.sync.at = new Date().toISOString();
-			if (h.provider === 'cloudflare') {
-				h.path = 'cloudflare';
-				h.seenCloudflare = true;
-			}
-			if (h.provider === 'vercel') {
-				h.vercelRecords = vercelRecordsFor(host);
-				h.vercelDomainOk = false;
-			}
-		});
-		if (h.provider === 'cloudflare') {
-			later(APPLY_MS + PROBE_MS, () => {
-				if (h.provider !== 'cloudflare') return;
-				h.probe = probeOk('cloudflare', 30 + Math.floor(Math.random() * 60));
-				h.probe.at = new Date().toISOString();
-			});
-		}
+	function markLive(h: HostState) {
+		if (h.provider === 'vercel') h.vercelDomainOk = true;
+		if (h.provider === 'direct') return;
+		h.probe = probeOk(h.provider, 30 + Math.floor(Math.random() * 60));
+		h.probe.at = new Date().toISOString();
+	}
+
+	function applyProvider(h: HostState, host: string) {
+		h.appliedProvider = h.provider;
+		h.applyError = null;
+		status.sync.at = new Date().toISOString();
 		if (h.provider === 'vercel') {
-			later(APPLY_MS + VERCEL_DNS_MS, () => {
-				if (h.provider !== 'vercel') return;
-				vercelLive(h);
-				h.probe = probeOk('vercel', 30 + Math.floor(Math.random() * 60));
-				h.probe.at = new Date().toISOString();
-			});
+			h.vercelRecords = vercelRecordsFor(host).filter((x) => x.type !== 'TXT');
+			h.vercelDomainOk = h.path === 'vercel';
 		}
-		timers.set(ingressId, list);
+	}
+
+	function stepMove(h: HostState, host: string): number | null {
+		const m = h.move;
+		if (!m) return null;
+		if (m.phase === 'preparing' && h.appliedProvider !== h.provider) {
+			applyProvider(h, host);
+			if (h.provider !== 'direct' && kindOf(host) !== 'zone') {
+				m.setupRecords = [
+					{
+						type: 'TXT',
+						name: `_acme-challenge.${host}`,
+						value: 'Zk3v9QmT1x7uYb2LrN8sWc5dHf0aJe6gPiOq4tVnXyE'
+					}
+				];
+			}
+			m.issue = `Waiting for ${h.provider === 'direct' ? 'Orchard' : h.provider === 'vercel' ? 'Vercel' : 'Cloudflare'}'s certificate.`;
+			return SETUP_MS;
+		}
+		if (m.phase === 'preparing') {
+			m.phase = 'ready';
+			m.issue = null;
+			m.setupRecords = [];
+			return DNS_MS;
+		}
+		if (m.phase === 'ready') {
+			pointAt(h, h.provider);
+			markLive(h);
+			m.phase = 'draining';
+			m.issue = null;
+			m.drainUntil = new Date(Date.now() + 10 * 60_000).toISOString();
+			return DRAIN_MS;
+		}
+		h.lock = h.provider === 'direct' ? 'off' : m.lock;
+		h.move = null;
+		return null;
+	}
+
+	function clearTimers(ingressId: string) {
+		for (const t of timers.get(ingressId) ?? []) clearTimeout(t);
+		timers.delete(ingressId);
+	}
+
+	function runMove(d: MockDeployment, ingressId: string, h: HostState, host: string, ms: number) {
+		clearTimers(ingressId);
+		if (manualMoves) return;
+		timers.set(ingressId, [
+			setTimeout(() => {
+				const next = stepMove(h, host);
+				changed(d);
+				if (next !== null) runMove(d, ingressId, h, host, next);
+			}, ms)
+		]);
+	}
+
+	function dnsAt(h: HostState, to: EdgeProvider) {
+		if (to === 'cloudflare') return h.path === 'cloudflare' && h.origin === 'orchard';
+		return h.path === to;
+	}
+
+	function needsMove(h: HostState, to: EdgeProvider) {
+		if (dnsAt(h, to)) return false;
+		return to !== 'direct' || h.path === 'unknown' || h.seenCloudflare || h.seenVercel;
+	}
+
+	function schedule(d: MockDeployment, ingressId: string, h: HostState, host: string) {
+		clearTimers(ingressId);
+		const later = (ms: number, fn: () => void) =>
+			setTimeout(() => {
+				fn();
+				changed(d);
+			}, ms);
+		timers.set(ingressId, [
+			later(APPLY_MS, () => applyProvider(h, host)),
+			later(APPLY_MS + PROBE_MS, () => markLive(h))
+		]);
 	}
 
 	const bad = (message: string) => reply(400, { statusCode: 400, message, error: 'Bad Request' });
@@ -574,14 +680,25 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 			return bad('rulesPaused must be true or false');
 		if (body.acceptRisk !== undefined && typeof body.acceptRisk !== 'boolean')
 			return bad('acceptRisk must be true or false');
+		if (body.skipChecks !== undefined && typeof body.skipChecks !== 'boolean')
+			return bad('skipChecks must be true or false');
 
 		const h = hostState(i.id, i.host);
 		const previous = h.provider;
 		const provider: EdgeProvider = body.provider ?? previous;
 		const changedProvider = provider !== previous;
+		const reversing = changedProvider && h.move !== null;
 		let riskOrigin: EdgeOrigin | null = null;
 
-		if (changedProvider && provider !== 'direct') {
+		if (reversing && provider !== h.move?.from)
+			return conflict('edge_provider_blocked', REASONS.moving);
+		if (body.skipChecks === true) {
+			const waiting = h.move?.phase === 'preparing' && h.appliedProvider === h.provider;
+			if (changedProvider || !waiting)
+				return conflict('edge_move_not_waiting', 'There is no check to skip.');
+			runMove(d, i.id, h, i.host, stepMove(h, i.host) ?? DNS_MS);
+		}
+		if (changedProvider && !reversing && provider !== 'direct') {
 			const option = options(h, i.host, vercelOrigin(d))[provider];
 			if (!option.allowed) return conflict('edge_provider_blocked', option.blockedReason ?? '');
 			if (option.riskReason && body.acceptRisk !== true)
@@ -602,24 +719,38 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 		}
 
 		if (changedProvider) {
-			for (const t of timers.get(i.id) ?? []) clearTimeout(t);
+			clearTimers(i.id);
+			const instantCancel =
+				reversing &&
+				!dnsAt(h, previous) &&
+				(h.move?.phase === 'preparing' || (h.move?.phase === 'ready' && kindOf(i.host) === 'zone'));
+			const lock = h.move?.lock ?? h.lock;
 			h.provider = provider;
-			h.lock = 'off';
-			h.appliedProvider = provider === 'direct' ? 'direct' : null;
+			h.lock = instantCancel && provider !== 'direct' ? lock : 'off';
+			h.appliedProvider = reversing || provider === 'direct' ? provider : null;
 			h.applyError = null;
 			h.probe = null;
-			h.vercelRecords = [];
-			h.vercelDomainOk = null;
 			h.riskAccepted =
 				provider === 'direct' || !riskOrigin
 					? null
 					: { at: new Date().toISOString(), origin: riskOrigin };
-			if (provider === 'direct' && previous === 'cloudflare' && h.origin === 'orchard') {
-				const zone = kindOf(i.host) === 'zone';
-				h.path = zone ? 'cloudflare' : 'direct';
-				h.seenCloudflare = zone;
+			if (instantCancel) {
+				h.move = null;
+				markLive(h);
+			} else if (reversing || needsMove(h, provider)) {
+				h.move = {
+					from: previous,
+					phase: 'preparing',
+					issue: null,
+					setupRecords: [],
+					drainUntil: null,
+					lock
+				};
+				if (provider === 'direct') h.move.issue = "Waiting for Orchard's certificate.";
+				runMove(d, i.id, h, i.host, APPLY_MS);
+			} else if (provider !== 'direct') {
+				schedule(d, i.id, h, i.host);
 			}
-			if (provider !== 'direct') schedule(d, i.id, h);
 		}
 		if (body.lock !== undefined) h.lock = body.lock;
 		if (body.rulesPaused !== undefined) h.rulesPaused = body.rulesPaused;
@@ -628,6 +759,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 
 	r.get('/__mock/edge', () => ({ ...status, vercelConnected, rulesError: forcedRulesError.value }));
 	r.post('/__mock/edge', ({ body }) => {
+		if (typeof body?.manualMoves === 'boolean') manualMoves = body.manualMoves;
 		if (typeof body?.configured === 'boolean') status.configured = body.configured;
 		if (typeof body?.enabled === 'boolean') status.enabled = body.enabled;
 		if (body?.rulesError !== undefined) {
@@ -663,11 +795,17 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 				if (body.origin) h.origin = body.origin;
 				if (typeof body.applyError === 'string' || body.applyError === null)
 					h.applyError = body.applyError;
-				if (body.vercelDomainOk === true && h.provider === 'vercel') vercelLive(h);
+				if (typeof body.issue === 'string' && h.move) h.move.issue = body.issue;
+				if (body.vercelDomainOk === true && h.provider === 'vercel') {
+					pointAt(h, 'vercel');
+					markLive(h);
+				}
 				if (body.vercelDomainOk === false && h.provider === 'vercel') h.vercelDomainOk = false;
 				const d = store.state.deployments.find((x) =>
 					ingress(x).some((i) => i.id === body.ingressId)
 				);
+				const host = d && ingress(d).find((i) => i.id === body.ingressId)?.host;
+				if (body.advance === true && host) stepMove(h, host);
 				if (d) changed(d);
 			}
 		}

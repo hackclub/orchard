@@ -15,7 +15,7 @@
 	);
 </script>
 
-{#if domain.provider !== 'direct'}
+{#if domain.provider !== 'direct' && !domain.move}
 	<MenuLabel>Lock</MenuLabel>
 	{#each locks as choice (choice.value)}
 		<MenuItem
@@ -34,9 +34,7 @@
 		</MenuItem>
 	{/if}
 	{#if record}
-		<MenuItem icon={FileText} onclick={() => edge.showRecord(domain, 'cloudflare')}
-			>Cloudflare record</MenuItem
-		>
+		<MenuItem icon={FileText} onclick={() => edge.showRecord(domain)}>Cloudflare record</MenuItem>
 	{/if}
 	{#if domain.rulesPaused}
 		<MenuItem icon={Play} onclick={() => edge.setPaused(domain, false)}>Resume rules</MenuItem>
