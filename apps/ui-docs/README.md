@@ -33,7 +33,7 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 ## Layout helpers (`$lib`)
 
 - `ComponentDoc`: `title`, `description`, `props` (`{ name, type, default?, description }[]`), `keys?` (`{ keys, action }[]`), `guide` (what to do, what not to do) with `good` and `bad` snippets, and the states as children. It draws the examples itself.
-- `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label`, `align` (`center`, `start`, `fill`) and `ground` (`surface`, `app`).
+- `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label` and `align` (`center`, `start`, `fill`).
 - `Panel`: a floating surface drawn in place, for showing a dialog or menu without opening it.
 - `CopyButton`: `text` and `label`.
 
