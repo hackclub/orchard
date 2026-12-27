@@ -228,8 +228,7 @@ const MOVED: Record<string, [string, string]> = {
 };
 
 const ADDED: Record<string, string> = {
-	[`${WELCOME} .setup-card { border-radius`]: 'main rounds the same card with rounded-xl',
-	[`${WELCOME} .setup-tab { --focus-ring-color`]: 'main gives every button here this focus ring'
+	[`${WELCOME} .setup-card { border-radius`]: 'main rounds the same card with rounded-xl'
 };
 
 type Side = { value: string; palettes: string[] };
