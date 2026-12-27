@@ -7,7 +7,7 @@ export type CountKey =
 
 export type Counts = Record<CountKey, number>;
 export type PerFile = Record<string, Counts>;
-export type ScanOptions = { root?: string };
+export type ScanOptions = { root?: string; extensions?: string[] };
 
 export const FRONTEND_ROOT: string;
 export const REPO_ROOT: string;

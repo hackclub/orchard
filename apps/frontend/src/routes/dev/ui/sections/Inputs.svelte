@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import Input from '$lib/components/ui/Input.svelte';
 	import SearchField from '$lib/components/ui/SearchField.svelte';
 	import Field from '$lib/components/ui/Field.svelte';
@@ -18,7 +18,7 @@
 	let rangeError = $state<string | null>(null);
 </script>
 
-<SectionCard title="Inputs">
+<Card title="Inputs">
 	<div class="grid grid-cols-3 gap-4">
 		<Field label="App name" hint="Lowercase letters, numbers and dashes." for="g-name">
 			<Input id="g-name" bind:value={name} />
@@ -76,4 +76,4 @@
 			bind:checked={autoDeploy}
 		/>
 	</div>
-</SectionCard>
+</Card>

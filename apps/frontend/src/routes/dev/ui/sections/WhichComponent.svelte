@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import Table, { type TableColumn } from '$lib/components/ui/Table.svelte';
 
 	const TITLES: Record<string, string> = {
@@ -27,7 +27,7 @@
 		{ need: 'App layout', use: ['AppFrame', 'Sidebar'], section: 'patterns' },
 		{ need: 'Page', use: ['Page'], note: 'title, actions, aside, hero', section: 'patterns' },
 		{ need: 'Small heading above a group', use: ['SectionTitle'], section: 'patterns' },
-		{ need: 'Group of content', use: ['SectionCard'], section: 'foundations' },
+		{ need: 'Group of content', use: ['Card'], section: 'foundations' },
 		{
 			need: 'Plain container',
 			use: ['Card'],
@@ -69,7 +69,7 @@
 			section: 'settings'
 		},
 		{ need: 'Upload an image', use: ['ImageField'], note: 'preview well', section: 'settings' },
-		{ need: 'One of few', use: ['SegmentedControl', 'RadioGroup'], section: 'inputs' },
+		{ need: 'One of few', use: ['SegmentedControl', 'Radio'], section: 'inputs' },
 		{ need: 'Sections of a page', use: ['Tabs', 'Breadcrumbs'], section: 'tabs' },
 		{ need: 'Sidebar link', use: ['NavItem'], section: 'patterns' },
 		{ need: 'Identity', use: ['Monogram', 'Avatar', 'AvatarStack', 'Aura'], section: 'data' },
@@ -119,7 +119,7 @@
 	];
 </script>
 
-<SectionCard
+<Card
 	title="Pick by need"
 	description="Every need maps to exactly one answer. If it is not in this table, add it to the kit first."
 	flush
@@ -150,7 +150,7 @@
 			{/if}
 		{/snippet}
 	</Table>
-</SectionCard>
+</Card>
 
 <style>
 	.names {

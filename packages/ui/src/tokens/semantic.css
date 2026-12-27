@@ -307,19 +307,7 @@ html.dark.contrast-high {
   --surface-muted: #efdddf !important;
 }
 
-html.contrast-high .dash-card,
-html.contrast-high .proj-card,
-html.contrast-high .cl-row,
-html.contrast-high .cl-head,
-html.contrast-high .ui-table-row,
-html.contrast-high .btn,
-html.contrast-high .console-btn,
-html.contrast-high .tree-node-content,
-html.contrast-high .sidebar-collapsed-icon,
-html.contrast-high .sidebar-search-trigger,
-html.contrast-high .stat-card,
-html.contrast-high .ua-seg-btn--active,
-html.contrast-high .density-btn--active {
+html.contrast-high .btn {
   outline: 1px solid var(--border-default);
   outline-offset: -1px;
 }

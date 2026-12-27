@@ -1,15 +1,12 @@
 <script lang="ts">
 	import { Plus, Rocket, Settings, Trash2, ExternalLink, Ellipsis } from 'lucide-svelte';
 	import Button from '$lib/components/ui/Button.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 
 	let loading = $state(false);
 </script>
 
-<SectionCard
-	title="Buttons"
-	description="One primary per view. Danger never takes the primary role."
->
+<Card title="Buttons" description="One primary per view. Danger never takes the primary role.">
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-center gap-2">
 			<Button variant="primary" icon={Rocket}>Deploy</Button>
@@ -48,4 +45,4 @@
 			>
 		</div>
 	</div>
-</SectionCard>
+</Card>

@@ -49,6 +49,7 @@ const RAW_CONTROL = /<(?:button|input|select|textarea)(?=[\s/>])/g;
 const LIBRARY_DIRS = [
 	join('src', 'lib', 'components', 'ui') + '/',
 	join('packages', 'ui') + '/',
+	join('packages', 'graft-ui', 'kept') + '/',
 	join('apps', 'ui-docs') + '/'
 ];
 
@@ -100,24 +101,24 @@ export function scanSource(content, file = '') {
 	};
 }
 
-function walk(path, out) {
+function walk(path, out, extensions) {
 	const stat = statSync(path);
 	if (stat.isDirectory()) {
 		for (const entry of readdirSync(path)) {
 			if (entry === 'node_modules' || entry === '.svelte-kit') continue;
-			walk(join(path, entry), out);
+			walk(join(path, entry), out, extensions);
 		}
-	} else if (path.endsWith('.svelte')) {
+	} else if (extensions.some((extension) => path.endsWith(extension))) {
 		out.push(path);
 	}
 	return out;
 }
 
-export function scanPaths(paths, { root = REPO_ROOT } = {}) {
+export function scanPaths(paths, { root = REPO_ROOT, extensions = ['.svelte'] } = {}) {
 	const result = {};
 	for (const input of Array.isArray(paths) ? paths : [paths]) {
 		const abs = resolve(root, input);
-		for (const file of walk(abs, [])) {
+		for (const file of walk(abs, [], extensions)) {
 			result[relative(root, file)] = scanSource(readFileSync(file, 'utf8'), relative(root, file));
 		}
 	}

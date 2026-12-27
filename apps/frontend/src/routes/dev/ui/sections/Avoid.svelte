@@ -8,7 +8,7 @@
 		Server,
 		Sparkles
 	} from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
 	import StatusDot from '$lib/components/ui/StatusDot.svelte';
@@ -33,7 +33,7 @@
 </script>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Gradient text"
 		description="Headings are plain ink. Weight and tone carry the hierarchy."
 	>
@@ -51,9 +51,9 @@
 				</span>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Cards inside cards"
 		description="Nest only when elevation means something: a sunken tray holding raised cards."
 	>
@@ -71,9 +71,9 @@
 				</div>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="One radius everywhere"
 		description="Containers 18, cards 14, controls 10, inner tiles derived. Nested corners stay concentric."
 	>
@@ -93,9 +93,9 @@
 				</div>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Decorative colour"
 		description="Red only means broken, amber in progress, green healthy. Kinds get glyphs, not colours."
 	>
@@ -119,9 +119,9 @@
 				</div>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Pulsing ping"
 		description="Live work gets the activity ring. Radar pings and breathing halos shout about something routine."
 	>
@@ -139,9 +139,9 @@
 				</span>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard title="Generic copy" description="Say what is true right now, in the user's terms.">
+	<Card title="Generic copy" description="Say what is true right now, in the user's terms.">
 		<div class="grid grid-cols-2 gap-4">
 			<Verdict kind="do" note="Specific and true.">
 				<span class="flex flex-col gap-1">
@@ -160,10 +160,10 @@
 				</span>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
-<SectionCard
+<Card
 	title="The same chrome on every item"
 	description="Status in words at the top, rows quiet, per-row actions on hover. One primary action per page."
 >
@@ -200,7 +200,7 @@
 			</div>
 		</Verdict>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.gradient-text {

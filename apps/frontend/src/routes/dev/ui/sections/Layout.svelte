@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, Check, Folder, House, Plus, Settings, Users } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Switch from '$lib/components/ui/Switch.svelte';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
@@ -53,7 +53,7 @@
 	</div>
 {/snippet}
 
-<SectionCard
+<Card
 	title="Space"
 	description="The 4px grid, these steps only. A container's padding is at least 1.5x the gap inside it, and groups sit about 2x apart."
 >
@@ -84,9 +84,9 @@
 			</Verdict>
 		</div>
 	</div>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Alignment grid"
 	description="Lay it out on a grid before styling, then check it with a reticule. One padding all round, one shared text column, title first, sized to content."
 >
@@ -128,10 +128,10 @@
 			</Verdict>
 		</div>
 	</div>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Highlights never touch"
 		description="Where one row can be selected while another is hovered, keep 0.25rem between rows."
 	>
@@ -160,9 +160,9 @@
 				</Verdict>
 			{/each}
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Focus rings sit inside"
 		description="Inside anything that scrolls or clips, the ring is inset by 2px so the container never cuts it."
 	>
@@ -183,11 +183,11 @@
 				</Verdict>
 			{/each}
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Hover-revealed actions"
 		description="Per-row actions show on :hover and :has(:focus-visible), never :focus-within. Click one in each and move away."
 	>
@@ -219,9 +219,9 @@
 				</Verdict>
 			{/each}
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Truncation"
 		description="Names and URLs cut at the end. Only hashes, IDs and paths cut in the middle, where the end tells two apart."
 	>
@@ -240,7 +240,7 @@
 				</div>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
 <style>

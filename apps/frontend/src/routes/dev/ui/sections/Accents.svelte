@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import Button from '$lib/components/ui/Button.svelte';
 	import AsciiVine from '$lib/components/ui/AsciiVine.svelte';
 	import CodeInput from '$lib/components/ui/CodeInput.svelte';
@@ -45,7 +45,7 @@
 	}
 </script>
 
-<SectionCard
+<Card
 	title="The vine"
 	description="Orchard's one ornament: an ASCII vine that grows, sways and blooms. Monospace glyphs on a canvas, 14 frames a second on purpose."
 >
@@ -93,9 +93,9 @@
 			</Verdict>
 		</div>
 	</div>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="One-time code"
 	description="CodeInput is one real input under six cells, so paste, autofill and screen readers see a normal field. It submits itself at the last digit and shakes when the code is wrong."
 >
@@ -103,7 +103,7 @@
 		<CodeInput bind:value={code} error={wrong} oncomplete={check} />
 		<p class="detail">Type any code. 000000 is the wrong one.</p>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.plot {

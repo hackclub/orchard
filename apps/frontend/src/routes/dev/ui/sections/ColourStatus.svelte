@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import Button from '$lib/components/ui/Button.svelte';
 	import StatusDot from '$lib/components/ui/StatusDot.svelte';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
@@ -42,7 +42,7 @@
 </script>
 
 <div class="grid grid-cols-[2fr_3fr] gap-6">
-	<SectionCard
+	<Card
 		title="Colour means something"
 		description="Neutral surfaces, one accent, and status colours only for status."
 	>
@@ -55,9 +55,9 @@
 				</li>
 			{/each}
 		</ul>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Every status, every form"
 		description="Always through ui/status.ts. Quiet when healthy, the activity ring only while something is in flight."
 	>
@@ -76,11 +76,11 @@
 				<span class="flex"><StatusBadge variant="solid" meta={statusMeta(k.kind, k.label)} /></span>
 			{/each}
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Never colour alone"
 		description="A dot is a hint. The word is the status, so it reads without colour vision and in a screenshot."
 	>
@@ -106,9 +106,9 @@
 				</div>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Live status"
 		description="In progress shows a tiny activity ring: solid core, thin ring, a short arc orbiting it. Healthy dots are still. The ring keeps turning at reduced motion because it is a progress indicator."
 	>
@@ -138,10 +138,10 @@
 				</div>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
-<SectionCard
+<Card
 	title="Red only means broken"
 	description="Destructive actions and failures are the only red on a screen. Identity colours never use it."
 >
@@ -161,7 +161,7 @@
 			</div>
 		</Verdict>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.meanings {

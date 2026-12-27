@@ -12,7 +12,7 @@
 	import Page from '$lib/components/ui/Page.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card as Panel, Metric } from '@orchardlabs/ui';
 	import Input from '$lib/components/ui/Input.svelte';
 	import Field from '$lib/components/ui/Field.svelte';
 	import Dropdown from '$lib/components/ui/Dropdown.svelte';
@@ -21,7 +21,6 @@
 	import Tabs from '$lib/components/ui/Tabs.svelte';
 	import List from '$lib/components/ui/List.svelte';
 	import ListRow from '$lib/components/ui/ListRow.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
 	import StatusDot from '$lib/components/ui/StatusDot.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
@@ -219,7 +218,7 @@
 			</div>
 
 			<div class="grid grid-cols-2 gap-6">
-				<SectionCard title="Latest build" flush>
+				<Panel title="Latest build" flush>
 					{#snippet actions()}<Button size="sm" variant="ghost">All builds</Button>{/snippet}
 					<List inset={false}>
 						{#each BUILDS.slice(0, 3) as b (b.id)}
@@ -230,8 +229,8 @@
 							</ListRow>
 						{/each}
 					</List>
-				</SectionCard>
-				<SectionCard title="Domains" flush>
+				</Panel>
+				<Panel title="Domains" flush>
 					{#snippet actions()}<Button size="sm" variant="ghost" icon={Plus}>Add</Button>{/snippet}
 					<List inset={false}>
 						<ListRow title="worker-arcade-leaderboard.orchard.my">
@@ -247,12 +246,12 @@
 							{#snippet subtitle()}CNAME to edge.orchard.my{/snippet}
 						</ListRow>
 					</List>
-				</SectionCard>
+				</Panel>
 			</div>
 		</Page>
 	{:else}
 		<Page title="Settings" description="hackclub-site / web" width="narrow">
-			<SectionCard title="General">
+			<Panel title="General">
 				<div class="flex flex-col gap-4">
 					<Field label="Name" hint="Used in the URL and the CLI." for="s-name">
 						<Input id="s-name" bind:value={appName} />
@@ -269,9 +268,9 @@
 					</Field>
 				</div>
 				{#snippet footer()}<Button variant="primary" size="sm">Save</Button>{/snippet}
-			</SectionCard>
+			</Panel>
 
-			<SectionCard title="Git">
+			<Panel title="Git">
 				<div class="flex flex-col gap-4">
 					<ToggleRow
 						label="Deploy on push"
@@ -290,14 +289,14 @@
 						disabled={!previews}
 					/>
 				</div>
-			</SectionCard>
+			</Panel>
 
-			<SectionCard
+			<Panel
 				title="Danger zone"
 				description="Deleting web stops every replica and frees its domains."
 			>
 				{#snippet footer()}<Button variant="danger" size="sm">Delete web</Button>{/snippet}
-			</SectionCard>
+			</Panel>
 		</Page>
 	{/if}
 </AppFrame>

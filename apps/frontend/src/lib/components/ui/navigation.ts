@@ -1,5 +1,3 @@
-export { default as TabBar } from './TabBar.svelte';
-export { default as UnderlineTabs } from './UnderlineTabs.svelte';
 export { default as PageHeader } from './PageHeader.svelte';
 export { default as Stepper } from './Stepper.svelte';
 export { default as StepRail } from './StepRail.svelte';
@@ -7,6 +5,4 @@ export type { RailStep } from './steprail';
 export { default as SettingsRail } from './SettingsRail.svelte';
 export { default as Breadcrumbs } from './Breadcrumbs.svelte';
 export { default as Tabs } from './Tabs.svelte';
-export { default as PageTabs } from './PageTabs.svelte';
-export { default as NavItem } from './NavItem.svelte';
 export { default as Table } from './Table.svelte';

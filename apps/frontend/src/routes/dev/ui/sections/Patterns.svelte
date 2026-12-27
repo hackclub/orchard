@@ -12,7 +12,7 @@
 	import MenuItem from '$lib/components/ui/MenuItem.svelte';
 	import List from '$lib/components/ui/List.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
+	import { Metric } from '@orchardlabs/ui';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
 	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
 	import Sparkline from '$lib/components/ui/Sparkline.svelte';

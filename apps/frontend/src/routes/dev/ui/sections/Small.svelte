@@ -2,7 +2,7 @@
 	import { Search } from 'lucide-svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 	import Kbd from '$lib/components/ui/Kbd.svelte';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
@@ -17,7 +17,7 @@
 	let modalOpen = $state(false);
 </script>
 
-<SectionCard title="Small things">
+<Card title="Small things">
 	<div class="flex flex-wrap items-center gap-6">
 		<Tooltip text="Open command menu" shortcut="⌘K"><Button icon={Search} label="Search" /></Tooltip
 		>
@@ -32,7 +32,7 @@
 		<StatusDot meta={statusMeta('progress', 'Building', true)} />
 		<Button size="sm" onclick={() => (modalOpen = true)}>Open modal</Button>
 	</div>
-</SectionCard>
+</Card>
 
 <Modal bind:open={modalOpen} title="Delete worker?" size="sm">
 	<p class="text-body text-muted">
@@ -44,7 +44,7 @@
 	{/snippet}
 </Modal>
 
-<SectionCard
+<Card
 	title="Dividers and tiles"
 	description="Divider separates two ways to do the same thing; give it a label like or. ToneTile is a tinted or solid icon square for a status or the accent. Monogram stands in for a missing logo."
 >
@@ -62,4 +62,4 @@
 			<Monogram name="Northwind" size="lg" />
 		</div>
 	</div>
-</SectionCard>
+</Card>

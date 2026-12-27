@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Button from '$lib/components/ui/Button.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 	import Dropdown from '$lib/components/ui/Dropdown.svelte';
 	import Alert from '$lib/components/ui/Alert.svelte';
 	import Spinner from '$lib/components/ui/Spinner.svelte';
@@ -35,7 +35,7 @@
 	}
 </script>
 
-<SectionCard title="Feedback">
+<Card title="Feedback">
 	<div class="flex flex-col gap-3">
 		<Dropdown
 			size="sm"
@@ -93,9 +93,9 @@
 			<Skeleton width="8rem" height="0.75rem" />
 		</div>
 	</div>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Toast ink"
 	description="A toast title is never coloured. Status lives in the glyph, a solid fill with a white glyph."
 >
@@ -113,7 +113,7 @@
 			</span>
 		</Verdict>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.pill {

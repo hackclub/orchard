@@ -1455,17 +1455,6 @@ a.dep-meta-lead-link:hover {
 	box-shadow: 0 0 0 1px var(--sidebar-text-active-border);
 }
 
-.svc-public-pill {
-	background-color: color-mix(in srgb, var(--denim-button-bg) 12%, transparent);
-	color: var(--denim-button-bg);
-	border: 1px solid color-mix(in srgb, var(--denim-button-bg) 35%, transparent);
-	transition: background-color var(--dur-fast);
-}
-
-.svc-public-pill:hover {
-	background-color: color-mix(in srgb, var(--denim-button-bg) 20%, transparent);
-}
-
 /* Domain add form */
 .dom-form {
 	display: flex;

@@ -16,12 +16,11 @@
 		X
 	} from 'lucide-svelte';
 	import Button from '$lib/components/ui/Button.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card, Sheet } from '@orchardlabs/ui';
 	import Field from '$lib/components/ui/Field.svelte';
 	import Input from '$lib/components/ui/Input.svelte';
 	import Switch from '$lib/components/ui/Switch.svelte';
 	import Modal from '$lib/components/ui/Modal.svelte';
-	import Sheet from '$lib/components/ui/Sheet.svelte';
 	import PopoverPanel from '$lib/components/ui/PopoverPanel.svelte';
 	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
@@ -90,7 +89,7 @@
 	];
 </script>
 
-<SectionCard
+<Card
 	title="Dialogs"
 	description="Modal for focused decisions. Cancel always leads the primary action."
 >
@@ -125,10 +124,10 @@
 			</div>
 		</div>
 	</div>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Sheet"
 		description="Side panel for create and edit flows. Body scrolls, footer stays."
 	>
@@ -136,9 +135,9 @@
 			<Button variant="primary" icon={Plus} onclick={() => (domainOpen = true)}>Add domain</Button>
 			<Button onclick={() => (envOpen = true)}>Edit variables</Button>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard title="Popover and tooltip" description="Glass panels anchored to their trigger.">
+	<Card title="Popover and tooltip" description="Glass panels anchored to their trigger.">
 		<div class="flex flex-wrap items-center gap-2">
 			<PopoverPanel bind:open={popoverOpen} placement="bottom-start" class="share">
 				{#snippet trigger(props)}
@@ -170,17 +169,17 @@
 				><Button variant="ghost" icon={RotateCw} label="Redeploy" /></Tooltip
 			>
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
-<SectionCard
+<Card
 	title="Command menu"
 	description="Presentational. Type to filter, arrow keys move, Enter picks."
 >
 	<div class="stage stage--command">
 		<CommandMenu groups={COMMANDS} bind:query={commandQuery} onselect={(id) => (last = id)} />
 	</div>
-</SectionCard>
+</Card>
 
 <Modal bind:open={renameOpen} title="Rename app">
 	<Field label="Name" hint="Lowercase letters, numbers and dashes. URLs keep working.">

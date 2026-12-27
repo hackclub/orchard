@@ -1,14 +1,12 @@
 <script lang="ts">
 	import { Box, Cpu, Globe, Layers, Rocket, Server, Sparkles, Users } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card, Checkbox, Radio } from '@orchardlabs/ui';
 	import Field from '$lib/components/ui/Field.svelte';
 	import Input from '$lib/components/ui/Input.svelte';
 	import Dropdown from '$lib/components/ui/Dropdown.svelte';
 	import ToggleRow from '$lib/components/ui/ToggleRow.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
-	import Checkbox from '$lib/components/ui/Checkbox.svelte';
-	import RadioGroup from '$lib/components/ui/RadioGroup.svelte';
 	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import Slider from '$lib/components/ui/Slider.svelte';
 	import Stepper from '$lib/components/ui/Stepper.svelte';
@@ -58,7 +56,7 @@
 
 <div class="flex flex-col gap-6">
 	<div class="grid grid-cols-2 gap-6">
-		<SectionCard title="Checkboxes" description="For picking any number of things in a list.">
+		<Card title="Checkboxes" description="For picking any number of things in a list.">
 			<div class="flex flex-col gap-6">
 				<div class="flex flex-col gap-3">
 					<Checkbox
@@ -87,10 +85,10 @@
 					<Checkbox label="Keep build cache" checked disabled />
 				</div>
 			</div>
-		</SectionCard>
+		</Card>
 
-		<SectionCard title="Radio list" description="One of many, when each choice needs a sentence.">
-			<RadioGroup
+		<Card title="Radio list" description="One of many, when each choice needs a sentence.">
+			<Radio
 				label="Build strategy"
 				bind:value={strategy}
 				options={[
@@ -117,12 +115,12 @@
 					}
 				]}
 			/>
-		</SectionCard>
+		</Card>
 	</div>
 
-	<SectionCard title="Radio cards" description="For choices people compare: plans, regions, sizes.">
+	<Card title="Radio cards" description="For choices people compare: plans, regions, sizes.">
 		<div class="flex flex-col gap-6">
-			<RadioGroup
+			<Radio
 				label="Plan"
 				variant="cards"
 				bind:value={plan}
@@ -150,7 +148,7 @@
 					}
 				]}
 			/>
-			<RadioGroup
+			<Radio
 				label="Region"
 				variant="cards"
 				columns={4}
@@ -169,10 +167,10 @@
 				]}
 			/>
 		</div>
-	</SectionCard>
+	</Card>
 
 	<div class="grid grid-cols-2 gap-6">
-		<SectionCard title="Text areas" description="Matches Input. Can grow with its content.">
+		<Card title="Text areas" description="Matches Input. Can grow with its content.">
 			<div class="flex flex-col gap-4">
 				<Field label="Release notes" for="ta-notes">
 					<Textarea id="ta-notes" bind:value={notes} placeholder="What changed in this deploy?" />
@@ -195,12 +193,9 @@
 					<Textarea id="ta-off" value="NODE_ENV=production" rows={2} mono disabled />
 				</Field>
 			</div>
-		</SectionCard>
+		</Card>
 
-		<SectionCard
-			title="Sliders and steppers"
-			description="Drag, click the track, or use arrow keys."
-		>
+		<Card title="Sliders and steppers" description="Drag, click the track, or use arrow keys.">
 			<div class="flex flex-col gap-6">
 				<Field label="Replicas">
 					<div class="flex items-center gap-4">
@@ -246,10 +241,10 @@
 					</Field>
 				</div>
 			</div>
-		</SectionCard>
+		</Card>
 	</div>
 
-	<SectionCard
+	<Card
 		title="Deployment settings"
 		description="A real form, composed only from kit pieces."
 		class="max-w-3xl"
@@ -285,7 +280,7 @@
 			</div>
 
 			<Field label="Instance size">
-				<RadioGroup
+				<Radio
 					label="Instance size"
 					variant="cards"
 					columns={4}
@@ -359,5 +354,5 @@
 			<Button>Discard</Button>
 			<Button variant="primary" loading={saving} onclick={save}>Save changes</Button>
 		{/snippet}
-	</SectionCard>
+	</Card>
 </div>

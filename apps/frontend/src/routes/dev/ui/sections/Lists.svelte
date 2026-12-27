@@ -4,7 +4,7 @@
 	import Card from '$lib/components/ui/Card.svelte';
 	import List from '$lib/components/ui/List.svelte';
 	import ListRow from '$lib/components/ui/ListRow.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
+	import { Metric } from '@orchardlabs/ui';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Menu from '$lib/components/ui/Menu.svelte';

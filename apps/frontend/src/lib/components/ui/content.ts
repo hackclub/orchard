@@ -23,7 +23,6 @@ export type {
 	ClusterStatus
 } from './status';
 export { default as EmptyState } from './EmptyState.svelte';
-export { default as SectionCard } from './SectionCard.svelte';
 export { default as Alert } from './Alert.svelte';
 export { default as Skeleton } from './Skeleton.svelte';
 export { default as Table } from './Table.svelte';
@@ -33,5 +32,4 @@ export { default as Card } from './Card.svelte';
 export { default as Spinner } from './Spinner.svelte';
 export { default as LoadingBar } from './LoadingBar.svelte';
 export { default as Kbd } from './Kbd.svelte';
-export { default as Metric } from './Metric.svelte';
 export { default as Progress } from './Progress.svelte';

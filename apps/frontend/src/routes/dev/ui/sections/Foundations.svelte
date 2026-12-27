@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 
 	const SCALES = ['neutral', 'accent', 'red', 'amber', 'green', 'blue'];
 	const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -25,7 +25,7 @@
 	const SPACE = [0.5, 1, 2, 3, 4, 6, 8, 12, 16];
 </script>
 
-<SectionCard
+<Card
 	title="Colour"
 	description="Generated from the theme. Steps mean the same thing in every scale."
 >
@@ -43,10 +43,10 @@
 			</div>
 		{/each}
 	</div>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-3 gap-6">
-	<SectionCard title="Radius" description="Inner radius is outer minus inset.">
+	<Card title="Radius" description="Inner radius is outer minus inset.">
 		<div class="flex items-end gap-4">
 			{#each RADII as r (r.name)}
 				<div class="flex flex-col items-center gap-2">
@@ -55,8 +55,8 @@
 				</div>
 			{/each}
 		</div>
-	</SectionCard>
-	<SectionCard title="Elevation" description="Ring plus soft layered shadow.">
+	</Card>
+	<Card title="Elevation" description="Ring plus soft layered shadow.">
 		<div class="flex items-center gap-4">
 			{#each SHADOWS as s (s)}
 				<div class="flex flex-col items-center gap-2">
@@ -65,8 +65,8 @@
 				</div>
 			{/each}
 		</div>
-	</SectionCard>
-	<SectionCard title="Space" description="4px grid. These steps only.">
+	</Card>
+	<Card title="Space" description="4px grid. These steps only.">
 		<div class="flex items-end gap-2">
 			{#each SPACE as n (n)}
 				<div class="flex flex-col items-center gap-2">
@@ -75,7 +75,7 @@
 				</div>
 			{/each}
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
 <style>

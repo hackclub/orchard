@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Plus, Search, X } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card, Tabs } from '@orchardlabs/ui';
 	import Button from '$lib/components/ui/Button.svelte';
 	import List from '$lib/components/ui/List.svelte';
 	import ListRow from '$lib/components/ui/ListRow.svelte';
@@ -10,7 +10,6 @@
 	import Dropdown from '$lib/components/ui/Dropdown.svelte';
 	import Field from '$lib/components/ui/Field.svelte';
 	import Input from '$lib/components/ui/Input.svelte';
-	import UnderlineTabs from '$lib/components/ui/UnderlineTabs.svelte';
 
 	const NAMES = [
 		'DATABASE_URL',
@@ -50,7 +49,7 @@
 	);
 </script>
 
-<SectionCard
+<Card
 	title="What moves, what doesn't"
 	description="Motion when you caused a spatial change. Instant when reality did, while you type, and for anything you repeat."
 >
@@ -112,7 +111,8 @@
 					{/if}
 				</Swap>
 			</div>
-			<UnderlineTabs
+			<Tabs
+				variant="accent"
 				bind:value={tab}
 				tabs={[
 					{ id: 'overview', label: 'Overview' },
@@ -173,7 +173,7 @@
 			</p>
 		</div>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.rule-grid {

@@ -22,6 +22,5 @@ export { default as SearchPicker } from './SearchPicker.svelte';
 export { default as AmountSlider } from './AmountSlider.svelte';
 export { default as FieldGrid } from './FieldGrid.svelte';
 export { default as SearchField } from './SearchField.svelte';
-export { default as RadioGroup } from './RadioGroup.svelte';
 export { default as CopyButton } from './CopyButton.svelte';
 export { default as SwatchPicker } from './SwatchPicker.svelte';

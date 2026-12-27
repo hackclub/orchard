@@ -1,6 +1,309 @@
 {
-	"hexColors": 57,
-	"legacyTokens": 743,
-	"legacyClasses": 90,
-	"statusTextFills": 8
+	"apps/frontend/src/app.css": {
+		"hexColors": 106,
+		"legacyTokens": 43
+	},
+	"apps/frontend/src/lib/components/CliModal.svelte": {
+		"rawControls": 1,
+		"unknownTokens": 5
+	},
+	"apps/frontend/src/lib/components/DatabaseProvisioning.svelte": {
+		"legacyTokens": 25,
+		"rawControls": 3
+	},
+	"apps/frontend/src/lib/components/DeploymentMetrics.svelte": {
+		"hexColors": 4,
+		"rawControls": 14,
+		"unknownTokens": 12
+	},
+	"apps/frontend/src/lib/components/DonutChart.svelte": {
+		"hexColors": 10
+	},
+	"apps/frontend/src/lib/components/ErrorPage.svelte": {
+		"hexColors": 1,
+		"legacyTokens": 1
+	},
+	"apps/frontend/src/lib/components/InvitationWelcome.svelte": {
+		"hexColors": 2,
+		"legacyTokens": 7,
+		"rawControls": 5
+	},
+	"apps/frontend/src/lib/components/MobileTopBar.svelte": {
+		"rawControls": 2
+	},
+	"apps/frontend/src/lib/components/NewResourceModal.svelte": {
+		"hexColors": 8,
+		"rawControls": 5
+	},
+	"apps/frontend/src/lib/components/OnboardingModal.svelte": {
+		"legacyTokens": 6
+	},
+	"apps/frontend/src/lib/components/PodTerminal.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/TerminalSettings.svelte": {
+		"rawControls": 3,
+		"unknownTokens": 6
+	},
+	"apps/frontend/src/lib/components/admin/KubeconfigField.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/database/database.css": {
+		"legacyTokens": 8
+	},
+	"apps/frontend/src/lib/components/deployment/BuildProgressModal.svelte": {
+		"legacyTokens": 4,
+		"rawControls": 2
+	},
+	"apps/frontend/src/lib/components/deployment/DeploymentHeader.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/deployment/EnvironmentTab.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/deployment/FilesTab.svelte": {
+		"rawControls": 2
+	},
+	"apps/frontend/src/lib/components/deployment/HistoryTab.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/deployment/build/BuildTerminal.svelte": {
+		"rawControls": 3
+	},
+	"apps/frontend/src/lib/components/deployment/files/FileListing.svelte": {
+		"rawControls": 2
+	},
+	"apps/frontend/src/lib/components/deployment/files/FilePreview.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/deployment/files/PathBar.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/deployment/files/UploadTray.svelte": {
+		"rawControls": 2
+	},
+	"apps/frontend/src/lib/components/deployment/network/DomainsCard.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/deployment/observe/RequestsView.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/jobs/EnvVarsEditor.svelte": {
+		"rawControls": 4
+	},
+	"apps/frontend/src/lib/components/jobs/JobCard.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/jobs/RunHistoryStrip.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/jobs/RunStepLogs.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/jobs/ScriptEditor.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/jobs/StepEditor.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/jobs/StepList.svelte": {
+		"rawControls": 8
+	},
+	"apps/frontend/src/lib/components/jobs/jobs.css": {
+		"hexColors": 23,
+		"legacyTokens": 107
+	},
+	"apps/frontend/src/lib/components/login/SignInFlow.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/org-settings/SsoProviderModal.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/patterns/AlertStack.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/patterns/CommandPalette.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/patterns/EntityCard.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/patterns/FeatureHero.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/patterns/IslandPill.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/patterns/LiquidNewButton.svelte": {
+		"rawControls": 2
+	},
+	"apps/frontend/src/lib/components/patterns/LiveIsland.svelte": {
+		"rawControls": 4
+	},
+	"apps/frontend/src/lib/components/patterns/Notifier.svelte": {
+		"rawControls": 5
+	},
+	"apps/frontend/src/lib/components/patterns/ProjectGroup.svelte": {
+		"rawControls": 2
+	},
+	"apps/frontend/src/lib/components/patterns/ProjectSpotlight.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/patterns/Shelf.svelte": {
+		"rawControls": 2
+	},
+	"apps/frontend/src/lib/components/patterns/Sidebar.svelte": {
+		"rawControls": 5,
+		"unknownTokens": 2
+	},
+	"apps/frontend/src/lib/components/patterns/SpotlightSearch.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/setup/SettingCommand.svelte": {
+		"unknownTokens": 1
+	},
+	"apps/frontend/src/lib/components/telemetry/TelemetryPrompt.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/theme/ThemeStudio.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/components/ui/CheckList.svelte": {
+		"statusTextFills": 2
+	},
+	"apps/frontend/src/lib/components/user-settings/UserAppearance.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/lib/theme/library-tokens.css": {
+		"legacyTokens": 12
+	},
+	"apps/frontend/src/routes/+page.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/deployments/[id]/+page.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/deployments/[id]/deployment-page.css": {
+		"hexColors": 7,
+		"legacyTokens": 107,
+		"statusTextFills": 4
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/deployments/[id]/progress/+page.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/jobs/[id]/job-page.css": {
+		"legacyTokens": 13
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/jobs/[id]/runs/[runId]/+page.svelte": {
+		"legacyTokens": 1
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/jobs/jobs-page.css": {
+		"legacyTokens": 9
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/pods/[name]/+page.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/compose-stacks/new/+page.svelte": {
+		"legacyTokens": 28,
+		"rawControls": 2
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/deployments/new/+page.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/templates/+page.svelte": {
+		"legacyTokens": 31,
+		"rawControls": 4
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/templates/new/+page.svelte": {
+		"legacyTokens": 44,
+		"rawControls": 37
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/new/+page.svelte": {
+		"hexColors": 8,
+		"legacyTokens": 19,
+		"rawControls": 6
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/+page.svelte": {
+		"legacyTokens": 14,
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/[wsSlug]/+page.svelte": {
+		"hexColors": 1,
+		"legacyTokens": 54,
+		"legacyClasses": 10,
+		"rawControls": 8
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/[wsSlug]/projects/[projectSlug]/+page.svelte": {
+		"hexColors": 7,
+		"legacyTokens": 52,
+		"legacyClasses": 12,
+		"rawControls": 5
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/[wsSlug]/projects/[projectSlug]/templates/+page.svelte": {
+		"hexColors": 7,
+		"legacyTokens": 39,
+		"legacyClasses": 12,
+		"rawControls": 5
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/[wsSlug]/projects/new/+page.svelte": {
+		"legacyTokens": 20,
+		"legacyClasses": 14,
+		"rawControls": 2
+	},
+	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/new/+page.svelte": {
+		"hexColors": 1,
+		"legacyTokens": 29,
+		"rawControls": 5
+	},
+	"apps/frontend/src/routes/auth/protect/+page.svelte": {
+		"legacyTokens": 9
+	},
+	"apps/frontend/src/routes/cli/done/+page.svelte": {
+		"legacyTokens": 3
+	},
+	"apps/frontend/src/routes/dev/terminal-harness/+page.svelte": {
+		"rawControls": 3
+	},
+	"apps/frontend/src/routes/dev/ui/compare/ExperimentsPanel.svelte": {
+		"rawControls": 3
+	},
+	"apps/frontend/src/routes/dev/ui/lab/roll/+page.svelte": {
+		"rawControls": 2
+	},
+	"apps/frontend/src/routes/dev/ui/sections/Accents.svelte": {
+		"legacyClasses": 1
+	},
+	"apps/frontend/src/routes/dev/ui/sections/Layout.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/dev/ui/sections/Overlays.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/dev/ui/sections/Progress.svelte": {
+		"hexColors": 2
+	},
+	"apps/frontend/src/routes/home-page.css": {
+		"hexColors": 6,
+		"legacyTokens": 7
+	},
+	"apps/frontend/src/routes/invite/[token]/+page.svelte": {
+		"legacyTokens": 17,
+		"legacyClasses": 3
+	},
+	"apps/frontend/src/routes/mcp/authorize/+page.svelte": {
+		"rawControls": 1
+	},
+	"apps/frontend/src/routes/oauth/callback/+page.svelte": {
+		"legacyTokens": 5,
+		"legacyClasses": 4
+	},
+	"apps/frontend/src/routes/status/[slug]/+page.svelte": {
+		"statusTextFills": 3
+	},
+	"packages/graft-ui/styles/neutrals.css": {
+		"hexColors": 1
+	},
+	"packages/graft-ui/styles/scales.css": {
+		"hexColors": 4
+	}
 }
