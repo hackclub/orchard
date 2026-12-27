@@ -111,6 +111,7 @@ export interface CheckboxProps {
   disabled?: boolean;
   label?: string;
   hint?: string;
+  align?: 'center' | 'start';
   id?: string;
   name?: string;
   value?: string;

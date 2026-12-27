@@ -200,7 +200,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Input`            | `value`, `type` (`date` works), `suffix`, `mono`, `icon`, `element` to focus it. Outside a Field, give it `label`.                                                   |
 | `Textarea`         | `value`, `rows`, `autoGrow`, `maxlength`, `counter`                                                                                                                  |
 | `Dropdown`         | `value`, **`options`** of `{ value, label, description? }`, `placeholder`. Outside a Field, give it `ariaLabel`. `Select` is the native one, with `<option>` inside. |
-| `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`. Put it in a `wrap-anywhere` parent when people write the label.                                                         |
+| `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`, `align`. Use `align="start"` when the label wraps. Put it in a `wrap-anywhere` parent when people write the label.      |
 | `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-4`. `Switch` is the bare control.                 |
 | `Radio`            | **`options`** of `{ value, label, description? }`, `value`, **`label`** (read aloud, not shown), `variant` list or cards                                             |
 | `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title)                                          |
