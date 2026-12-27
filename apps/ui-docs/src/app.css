@@ -4,12 +4,14 @@
 @import '@orchardlabs/ui/refined.css';
 
 @theme {
+  --text-hero--line-height: 4.75rem;
   --text-display--letter-spacing: -0.02em;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --text-hero: 4rem;
   color-scheme: light;
   scroll-padding-block: 5rem 2rem;
 }
