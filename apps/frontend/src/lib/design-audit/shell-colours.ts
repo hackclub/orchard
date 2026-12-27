@@ -73,7 +73,8 @@ function rootVars(storage: Record<string, string>, system: Scheme): Vars {
 		declared(':root'),
 		high ? declared('html.contrast-high') : {},
 		dark ? declared(':root.dark') : {},
-		dark && high ? declared('html.dark.contrast-high') : {}
+		dark && high ? declared('html.dark.contrast-high') : {},
+		storage['reduce-transparency'] === 'true' ? declared('html:root.reduce-transparency') : {}
 	];
 	const vars: Vars = Object.assign({}, ...sheets);
 	for (const [name, key] of themeNames) {
