@@ -1,6 +1,7 @@
 export { default as HoverActions } from './HoverActions.svelte';
 export { default as List } from './List.svelte';
 export { default as ListRow } from './ListRow.svelte';
+export { default as ItemLabel } from './ItemLabel.svelte';
 export { default as ItemTile } from './ItemTile.svelte';
 export { default as ItemRow } from './ItemRow.svelte';
 export { default as ItemCard } from './ItemCard.svelte';

@@ -6,7 +6,6 @@ export { default as RowList } from './RowList.svelte';
 export { default as TimeChart } from './TimeChart.svelte';
 export { default as SeriesTable } from './SeriesTable.svelte';
 export { ChartAxis, provideChartAxis, chartAxis } from './chart-axis.svelte';
-export { default as ItemLabel } from './ItemLabel.svelte';
 export { default as SeverityBar } from './SeverityBar.svelte';
 export {
 	severityMeta,

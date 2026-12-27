@@ -76,7 +76,11 @@
     },
     { name: 'rows', type: 'T[]', description: 'The items to list.' },
     { name: 'cell', type: 'Snippet<[T, TableColumn, number]>', description: 'Draws one cell.' },
-    { name: 'row', type: 'Snippet<[T, number]>', description: 'Draws all cells of a row.' },
+    {
+      name: 'row',
+      type: 'Snippet<[T, number]>',
+      description: 'Draws all cells of a row. Put data-from on the td of a column that has from.'
+    },
     {
       name: 'actions',
       type: 'Snippet<[T, number]>',

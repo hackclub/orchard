@@ -305,6 +305,7 @@
     line-height: var(--lh-body);
   }
   .frame--stepped {
+    width: 100%;
     container-type: inline-size;
   }
   .frame--stepped .tbl {
@@ -426,7 +427,7 @@
     gap: 0.5rem;
     min-width: 0;
     height: 100%;
-    padding: var(--cell-y, 0.375rem) var(--cell-x, 0.75rem);
+    padding: 0 var(--cell-x, 0.75rem);
     text-align: start;
   }
   .th:first-child,
@@ -441,17 +442,17 @@
     padding-right: var(--cell-x, 0.75rem);
   }
   @container (width < 30rem) {
-    .frame--stepped [data-from] {
+    .frame--stepped :global([data-from]) {
       display: none;
     }
   }
   @container (width < 40rem) {
-    .frame--stepped [data-from]:not([data-from='sm']) {
+    .frame--stepped :global([data-from]:not([data-from='sm'])) {
       display: none;
     }
   }
   @container (width < 52rem) {
-    .frame--stepped [data-from='lg'] {
+    .frame--stepped :global([data-from='lg']) {
       display: none;
     }
   }

@@ -181,7 +181,7 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 | Shares of a whole, biggest first                                           | **TopList**; **CapacityList** when each has a limit, like a budget                    |
 | The top of a page inside a narrower column, with `back` and `status`       | **PageHeader**                                                                        |
 | The top of an app, database or job                                         | **ResourceHeader**                                                                    |
-| A sign in page                                                             | **AuthShell**                                                                         |
+| A sign in or welcome page                                                  | **AuthShell**                                                                         |
 | A picture for an app or a project                                          | **AppIcon**; **Monogram** for a letter, **Avatar** for a person                       |
 | Choosing one value in a form                                               | **Radio** for 2 to 5 that need comparing, otherwise **Dropdown**                      |
 | Choosing one value from more than about 10                                 | **SearchPicker**, or **Combobox** where typing comes first                            |
@@ -263,6 +263,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 | Component                         | Main props                                                                                                                        |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `ItemLabel`                       | **`title`**, `detail`, `leading`, `wrap`, `done`. A name in a table cell, with a line under it or room to wrap.                   |
 | `List`, `ListRow`                 | `inset`, `label`; **`title`**, `subtitle`, `href` or `onclick`, `trailing`, `flush`, `selected`, snippets `leading` and `actions` |
 | `ItemRow`, `ItemCard`, `ItemLine` | **`name`**, **`icon`**, **`status`**, `href`, `detail`, `meta`, `actions`, `menu`. A running thing as a row, a card or one line.  |
 | `ItemGroup`, `ItemTile`           | **`name`**, **`icon`**, `details`, `expanded`, `layout`, with the items as children; **`icon`**, `image`, `status`                |
@@ -323,7 +324,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `SpotlightSearch`                     | **`items`**, the same ones `CommandPalette` takes; `placeholder`, `shortcut`, `onSelect`                                                                             |
 | `ProjectSpotlight`, `ProjectBackdrop` | **`items`** with name, status and apps, `variant` spotlight or banner; **`name`** and `image` for the art alone                                                      |
 | `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                                                                                |
-| `AuthShell`                           | `headline`, `wordmark` and `footer` snippets, `tagline`, `brand`, `landed`. It draws the page; signing in is yours.                                                  |
+| `AuthShell`                           | `title` (the h1 on the card), `headline`, `wordmark` and `footer` snippets, `brand`, `landed`. The form inside is yours.                                             |
 | `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                                                                          |
 | `SetupStep`                           | **`title`**, `text`, `status`, `address`, `fields`, `busy`; snippets `result`, `actions`, `note`. In a `SetupCard`                                                   |
 | `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                                                                           |
@@ -461,6 +462,7 @@ A table whose rows open a Sheet. `from` drops a column while the table is narrow
   import {
     Button,
     EmptyState,
+    ItemLabel,
     Page,
     SearchField,
     SegmentedControl,
@@ -558,7 +560,7 @@ A table whose rows open a Sheet. `from` drops a column while the table is narrow
     >
       {#snippet cell(app, column)}
         {#if column.id === 'name'}
-          <span class="font-medium wrap-anywhere">{app.name}</span>
+          <ItemLabel title={app.name} wrap />
         {:else if column.id === 'status'}
           <StatusBadge variant="plain" meta={resourceStatus(app.status)} />
         {:else}
@@ -599,6 +601,7 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
     Field,
     IconButton,
     Input,
+    ItemLabel,
     Menu,
     MenuItem,
     Sheet,
@@ -671,16 +674,12 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
     {#if column.id === 'done'}
       <Checkbox bind:checked={task.done} aria-label="{task.title} is done" />
     {:else}
-      <div class="flex min-w-0 flex-col">
-        <span class={['wrap-anywhere', task.done ? 'text-muted line-through' : 'font-medium']}>
-          {task.title}
-        </span>
-        {#if task.due}
-          <span class="text-callout text-muted"
-            >Due {day.format(new Date(`${task.due}T00:00`))}</span
-          >
-        {/if}
-      </div>
+      <ItemLabel
+        title={task.title}
+        detail={task.due && `Due ${day.format(new Date(`${task.due}T00:00`))}`}
+        done={task.done}
+        wrap
+      />
     {/if}
   {/snippet}
   {#snippet actions(task)}
