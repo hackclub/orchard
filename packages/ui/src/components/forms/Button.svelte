@@ -122,7 +122,7 @@
     transform: scale(0.96);
     --rond: var(--rond-press);
   }
-  :global(html.motion-reduce:where(.ui-refined)) .button:active:not(:disabled) {
+  :global(html.motion-reduce) .button:active:not(:disabled) {
     transform: none;
   }
   .button:disabled {

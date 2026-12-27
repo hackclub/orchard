@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../config.svelte';
   import type { DialogIntroProps } from './types';
 
   let {
@@ -19,9 +18,7 @@
   {#if media}
     <div class="media">{@render media()}</div>
   {:else if Icon}
-    <span class="icon" data-tone={tone} aria-hidden="true"
-      ><Icon size={ui.refined ? 24 : 20} /></span
-    >
+    <span class="icon" data-tone={tone} aria-hidden="true"><Icon size={24} /></span>
   {/if}
   <div class="copy">
     <h2 class="title" {id}>{title}</h2>
@@ -78,12 +75,12 @@
     background: var(--fill-quiet);
     color: var(--text-muted);
   }
-  :global(:where(html.ui-refined)) .icon.icon[data-tone] {
+  .icon.icon[data-tone] {
     width: auto;
     height: auto;
     background: none;
   }
-  :global(:where(html.ui-refined)) .icon.icon[data-tone='error'] {
+  .icon.icon[data-tone='error'] {
     color: var(--red-9);
   }
   .copy {

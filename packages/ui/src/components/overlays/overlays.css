@@ -15,7 +15,7 @@
     inset 0 0.5px 0 rgb(255 255 255 / 0.14),
     var(--shadow-floating);
   min-width: 12rem;
-  max-height: min(60vh, max(12rem, var(--melt-popover-available-height, 60vh)));
+  max-height: min(60vh, max(12rem, calc(var(--melt-popover-available-height, 60vh) - 0.5rem)));
   overflow: hidden;
 }
 
@@ -42,7 +42,7 @@
   border-radius: var(--float-r);
 }
 
-:where(html.ui-refined) .ui-scroll-body:focus-visible {
+.ui-scroll-body:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: calc(var(--focus-ring-width) * -1);
 }
@@ -53,7 +53,7 @@
 
 .ui-popover--menu {
   padding: var(--float-pad);
-  max-height: min(20rem, max(12rem, var(--melt-popover-available-height, 20rem)));
+  max-height: min(20rem, max(12rem, calc(var(--melt-popover-available-height, 20.5rem) - 0.5rem)));
 }
 
 .ui-menu:not([data-open]),
@@ -418,21 +418,15 @@
 
 .ui-dropdown-option-desc {
   display: block;
-  overflow-x: clip;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  white-space: normal;
   font-size: var(--text-caption);
   line-height: var(--lh-caption);
   color: var(--text-muted);
   text-box: trim-both cap alphabetic;
   padding-block: 0.3em;
   margin-block: -0.3em;
-}
-
-.ui-dropdown-option-desc--wrap {
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
-  white-space: normal;
 }
 
 .ui-dropdown-check {
@@ -481,13 +475,4 @@
   font-weight: var(--weight-medium);
   line-height: 1;
   white-space: nowrap;
-}
-
-:where(html.ui-refined) .ui-menu,
-:where(html.ui-refined) .ui-popover {
-  max-height: min(60vh, max(12rem, calc(var(--melt-popover-available-height, 60vh) - 0.5rem)));
-}
-
-:where(html.ui-refined) .ui-popover--menu {
-  max-height: min(20rem, max(12rem, calc(var(--melt-popover-available-height, 20.5rem) - 0.5rem)));
 }

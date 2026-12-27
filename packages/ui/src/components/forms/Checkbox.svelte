@@ -77,6 +77,8 @@
     min-width: 0;
     cursor: pointer;
     user-select: none;
+    isolation: isolate;
+    position: relative;
   }
   .choice > .label {
     margin-block: calc((var(--space-4) - 1cap) / 2);
@@ -94,11 +96,12 @@
     width: var(--space-4);
     height: var(--space-4);
     transition: transform var(--spring-press-duration) var(--spring-press);
+    align-self: start;
   }
   .choice:active:not(.choice--disabled) .control {
     transform: scale(0.9);
   }
-  :global(html.motion-reduce:where(.ui-refined)) .choice:active:not(.choice--disabled) .control {
+  :global(html.motion-reduce) .choice:active:not(.choice--disabled) .control {
     transform: none;
   }
   .native {
@@ -117,6 +120,7 @@
     transition:
       background-color var(--dur-fast) ease,
       box-shadow var(--dur-fast) ease;
+    --border-strong: var(--neutral-8);
   }
   .choice:hover:not(.choice--disabled) .native:not(:checked, :indeterminate) {
     box-shadow:
@@ -135,19 +139,16 @@
   .choice:hover:not(.choice--disabled) .native:indeterminate {
     background: var(--accent-solid-hover);
   }
-  :global(:where(html.ui-refined))
-    .choice
-    .native[aria-invalid='true']:not(:checked, :indeterminate),
-  :global(:where(html.ui-refined))
-    .choice:hover:not(.choice--disabled)
-    .native[aria-invalid='true']:not(:checked, :indeterminate) {
+  .choice .native[aria-invalid='true']:not(:checked, :indeterminate),
+  .choice:hover:not(.choice--disabled) .native[aria-invalid='true']:not(:checked, :indeterminate) {
     box-shadow: inset 0 0 0 1px var(--red-solid);
   }
   .native:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     box-shadow:
       inset 0 0 0 1px var(--accent),
       0 0 0 3px var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
   }
   .native:checked:focus-visible,
   .native:indeterminate:focus-visible {
@@ -194,6 +195,7 @@
     font-weight: var(--weight-regular);
     color: var(--text-default);
     text-box: trim-both cap alphabetic;
+    margin-block: calc((var(--space-4) - 1cap) / 2);
   }
   .hint {
     grid-column: 2;
@@ -207,34 +209,16 @@
   .choice--disabled .hint {
     color: var(--text-faint);
   }
-  :global(:where(html.ui-refined)) .choice {
-    position: relative;
-    isolation: isolate;
-  }
-  :global(:where(html.ui-refined)) .choice::before {
+  .choice::before {
     content: '';
     position: absolute;
     z-index: -1;
     inset: calc(var(--space-1) * -1);
   }
-  :global(:where(html.ui-refined)) .control {
-    align-self: start;
-  }
-  :global(:where(html.ui-refined)) .label {
-    margin-block: calc((var(--space-4) - 1cap) / 2);
-  }
-  :global(:where(html.ui-refined)) .native {
-    --border-strong: var(--neutral-8);
-  }
-  :global(:where(html.ui-refined))
-    .choice:hover:not(.choice--disabled)
+  .choice:hover:not(.choice--disabled)
     .native:not(:checked, :indeterminate, [aria-invalid='true']) {
     box-shadow:
       inset 0 0 0 1px var(--neutral-9),
       0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
-  }
-  :global(:where(html.ui-refined)) .native:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
   }
 </style>

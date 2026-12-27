@@ -1,7 +1,6 @@
 <script lang="ts">
   import './overlays.css';
   import { setContext } from 'svelte';
-  import { ui } from '../../config.svelte';
   import type { DialogProps } from '../../contracts';
   import Glyph from './Glyph.svelte';
   import { landFocus } from './focus';
@@ -62,7 +61,7 @@
       if (e.target === dialogEl) dismiss();
     }}
     onkeydown={(e) => {
-      if (ui.refined) modalKeys(e, dialogEl, dismiss);
+      modalKeys(e, dialogEl, dismiss);
     }}
     oncancel={(e) => {
       if (e.target !== dialogEl) return;
@@ -80,8 +79,7 @@
       land: landFocus,
       from: () => ({ opacity: 0 }),
       enter: 'settle',
-      leave: 'settle',
-      hold: () => ui.refined
+      leave: 'settle'
     })}
   >
     {#if header || title || closable}
@@ -96,7 +94,7 @@
             type="button"
             class="ui-modal-close"
             aria-label="Close"
-            title={ui.refined ? 'Close' : undefined}
+            title="Close"
             onclick={requestClose}
           >
             <Glyph name="close" />
@@ -104,7 +102,7 @@
         {/if}
       </div>
     {/if}
-    <div class="ui-modal-body ui-scroll-body" {@attach ui.refined ? scrollStop : undefined}>
+    <div class="ui-modal-body ui-scroll-body" {@attach scrollStop}>
       <div class="ui-modal-morph" {@attach morphHeight}>
         <div class="ui-modal-content" in:rise>
           {#if description}

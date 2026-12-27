@@ -40,6 +40,8 @@ export const EASE = {
 
 export const FADE = { in: 90, out: 110, long: 260 } as const;
 
+export const REDUCED = { spring: 260, fade: 90 } as const;
+
 export const EXIT_SCALE = 0.8;
 
 let runtimeTempo = TEMPO;

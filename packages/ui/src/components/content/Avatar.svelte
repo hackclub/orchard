@@ -6,7 +6,6 @@
   import type { Snippet } from 'svelte';
   import { UserRound } from 'lucide-svelte';
   import type { AvatarProps } from '../../contracts';
-  import { ui } from '../../config.svelte';
   import { avatarInitials } from './avatar';
 
   let {
@@ -51,8 +50,8 @@
     class="ui-remote-img photo {cls}"
     class:photo--ready={ready === src || loaded.has(src)}
     style={box}
-    width={ui.refined ? (size ?? 32) : undefined}
-    height={ui.refined ? (size ?? 32) : undefined}
+    width={size ?? 32}
+    height={size ?? 32}
     loading={loading ?? 'eager'}
     fetchpriority={loading === 'lazy' ? 'auto' : 'high'}
     decoding="async"

@@ -20,13 +20,7 @@
   const scheme = $derived(theme.dark ? 'dark' : 'light');
   const colors = $derived(
     Object.entries(
-      themeVars(
-        resolveTheme({
-          refined: theme.refined,
-          ...(theme.hue === null ? {} : { accent: { hue: theme.hue } })
-        }),
-        scheme
-      )
+      themeVars(resolveTheme(theme.hue === null ? {} : { accent: { hue: theme.hue } }), scheme)
     )
       .map(([name, value]) => `${name}:${value}`)
       .join(';')

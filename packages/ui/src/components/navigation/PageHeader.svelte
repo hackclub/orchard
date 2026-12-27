@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { ui } from '../../config.svelte';
   import type { PageHeaderProps } from '../../contracts';
   import { flyout } from './float';
   import Glyph from './Glyph.svelte';
@@ -27,7 +26,7 @@
   let more = $state<HTMLElement>();
   let open = $state(false);
 
-  const full = (el: HTMLElement) => (ui.refined && isTruncated(el) ? el.textContent?.trim() : null);
+  const full = (el: HTMLElement) => (isTruncated(el) ? el.textContent?.trim() : null);
 </script>
 
 {#snippet backFace(label: string)}<Glyph name="arrow-left" size={14} />{label}{/snippet}
@@ -86,7 +85,9 @@
   .ph {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
+    width: 100%;
+    min-width: 0;
   }
   .ph--collapse {
     container: page-header / inline-size;
@@ -107,6 +108,7 @@
     text-decoration: none;
     cursor: pointer;
     transition: color var(--dur-fast) ease;
+    border-radius: var(--radius-floor);
   }
   .back:hover {
     color: var(--text-default);
@@ -116,6 +118,7 @@
     align-items: center;
     gap: 0.75rem;
     min-width: 0;
+    min-height: 2.25rem;
   }
   .icon {
     display: inline-flex;
@@ -128,8 +131,8 @@
     overflow: hidden;
     color: var(--text-default);
     font-size: var(--text-title-3);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-title);
     line-height: var(--lh-title-3);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -228,23 +231,8 @@
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
   }
-  :global(:where(html.ui-refined)) .ph {
-    gap: 0.375rem;
-    width: 100%;
-    min-width: 0;
-  }
-  :global(:where(html.ui-refined)) .back {
-    border-radius: var(--radius-floor);
-  }
-  :global(:where(html.ui-refined)) .row {
-    min-height: 2.25rem;
-  }
-  :global(:where(html.ui-refined)) .title:not(.title--mono) {
+  .title:not(.title--mono) {
     font-size: var(--text-title-2);
     line-height: var(--lh-title-2);
-  }
-  :global(:where(html.ui-refined)) .title {
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--track-title);
   }
 </style>

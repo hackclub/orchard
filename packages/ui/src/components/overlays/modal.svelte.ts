@@ -1,5 +1,4 @@
 import { untrack } from 'svelte';
-import { ui } from '../../config.svelte';
 import type { SpringName } from '../../tokens/springs';
 import { hasOpenFloat, openerOf, restoreFocus, trapTab } from './focus';
 import { layerMotion, type Pose } from './motion.svelte';
@@ -21,7 +20,6 @@ export function modalLayer(opts: {
   from: (el: HTMLDialogElement) => Pose;
   enter: SpringName;
   leave: SpringName;
-  hold?: () => boolean;
   opener?: () => Element | null | undefined;
 }) {
   return (node: Element) => {
@@ -35,17 +33,16 @@ export function modalLayer(opts: {
         closing: opts.closing,
         enter: opts.enter,
         leave: opts.leave,
-        hold: opts.hold,
         from: () => opts.from(el),
         onClosed: () => {
           el.close();
-          if (ui.refined) restoreFocus(opener);
+          restoreFocus(opener);
           opts.onClosed();
         }
       })(el);
       return () => {
         stop();
-        if (ui.refined) queueMicrotask(() => restoreFocus(opener));
+        queueMicrotask(() => restoreFocus(opener));
       };
     });
   };

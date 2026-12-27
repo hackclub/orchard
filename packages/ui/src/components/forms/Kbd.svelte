@@ -13,6 +13,8 @@
   .kbds {
     display: inline-flex;
     gap: calc(var(--space-1) / 2);
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .kbd {
     display: inline-flex;
@@ -32,9 +34,5 @@
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
     line-height: 1;
-  }
-  :global(:where(html.ui-refined)) .kbds {
-    flex-shrink: 0;
-    white-space: nowrap;
   }
 </style>

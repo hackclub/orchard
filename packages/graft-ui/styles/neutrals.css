@@ -1,5 +1,5 @@
 @supports (color: rgb(from red round(r, 1) g b)) {
-  :root.ui-refined:not(.dark) {
+  :root:not(.dark) {
     --graft-ui-neutral-7: oklab(
       from var(--neutral-5) calc(l / 2 + 0.24) calc(a * 0.91) calc(b * 0.91)
     );
@@ -10,7 +10,7 @@
     --neutral-8: rgb(from var(--graft-ui-neutral-8) round(r, 1) round(g, 1) round(b, 1));
   }
 
-  :root.ui-refined.dark {
+  :root.dark {
     --graft-ui-neutral-8: oklab(
       from var(--neutral-6) calc(l / 2 + 0.345) calc(a * 0.923) calc(b * 0.923)
     );
@@ -23,7 +23,7 @@
     --surface-muted: var(--neutral-9);
   }
 
-  :root.ui-refined.dark.contrast-high {
+  :root.dark.contrast-high {
     --surface-muted: #efdddf;
   }
 }

@@ -9,7 +9,7 @@ import {
   themeVars,
   type UiThemeOverrides
 } from '../src/tokens/theme';
-import { parseRules, readRefined, readToken, references, resolve, scopeVars } from './css';
+import { parseRules, readToken, references, resolve, scopeVars } from './css';
 
 const SCHEMES: Scheme[] = ['light', 'dark'];
 const semantic = parseRules(readToken('semantic.css'));
@@ -35,10 +35,6 @@ describe('color tokens', () => {
   it('ships scales.css in step with the generator', () => {
     expect(scopeVars(shipped, ':root')).toEqual(accentVars(DEFAULT_THEME, 'light'));
     expect(scopeVars(shipped, ':root.dark')).toEqual(accentVars(DEFAULT_THEME, 'dark'));
-    const refined = resolveTheme({ refined: true });
-    const layer = parseRules(readRefined('scales.css'));
-    expect(scopeVars(layer, ':root')).toEqual(accentVars(refined, 'light'));
-    expect(scopeVars(layer, ':root.dark')).toEqual(accentVars(refined, 'dark'));
   });
 
   it('defines every scale token in light and dark', () => {
@@ -106,26 +102,13 @@ describe('contrast', () => {
   const grounds = ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sheet'];
   const AA = 4.5;
 
-  it('keeps body and muted text AA on every ground', () => {
+  it('keeps body, muted and faint text AA on every ground', () => {
     for (const scheme of SCHEMES) {
-      for (const fg of ['--text-default', '--text-muted']) {
+      for (const fg of ['--text-default', '--text-muted', '--text-faint']) {
         for (const bg of grounds) {
           const ratio = contrastOver(color(fg, scheme), color(bg, scheme));
           expect(ratio, `${fg} on ${bg} (${scheme})`).toBeGreaterThanOrEqual(AA);
         }
-      }
-    }
-  });
-
-  it('keeps refined faint text AA on every ground', () => {
-    const refined = { refined: true };
-    for (const scheme of SCHEMES) {
-      for (const bg of grounds) {
-        const ratio = contrastOver(
-          color('--text-faint', scheme, refined),
-          color(bg, scheme, refined)
-        );
-        expect(ratio, `--text-faint on ${bg} (${scheme})`).toBeGreaterThanOrEqual(AA);
       }
     }
   });
@@ -276,10 +259,9 @@ describe('theme contract', () => {
       }
       expect(color('--accent', scheme, plain)).toBe(color('--accent', scheme));
       for (const fg of ['--text-default', '--text-muted', '--text-faint']) {
-        const look = fg === '--text-faint' ? { ...plain, refined: true } : plain;
         for (const bg of ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken']) {
           expect(
-            contrastOver(color(fg, scheme, look), color(bg, scheme, look)),
+            contrastOver(color(fg, scheme, plain), color(bg, scheme, plain)),
             `${fg} on ${bg} (${scheme})`
           ).toBeGreaterThanOrEqual(4.5);
         }

@@ -46,6 +46,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
+    width: 100%;
   }
   .row--disabled {
     opacity: 0.6;
@@ -68,10 +69,7 @@
     line-height: var(--lh-callout);
     color: var(--text-muted);
   }
-  :global(:where(html.ui-refined)) .row {
-    width: 100%;
-  }
-  :global(:where(html.ui-refined)) .row--disabled .info {
+  .row--disabled .info {
     cursor: not-allowed;
   }
 </style>

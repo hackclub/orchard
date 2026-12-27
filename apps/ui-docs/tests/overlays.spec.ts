@@ -22,8 +22,6 @@ const PAGES = [
 const at = (name: string) => `/components/overlays/${name}`;
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
-test.use({ refined: true });
-
 for (const name of PAGES) {
   test(`${name} page fits and every control takes focus`, everyMode, async ({ warmPage: page }) => {
     const errors: string[] = [];

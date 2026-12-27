@@ -23,8 +23,6 @@ const pages = [
   ['kbd', 'Kbd']
 ] as const;
 
-test.use({ refined: true });
-
 const state = (page: Page, label: string) =>
   page
     .getByRole('figure')

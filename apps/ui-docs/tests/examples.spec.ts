@@ -13,8 +13,6 @@ import {
 const ROOT = resolve(import.meta.dirname, '../src/routes/examples');
 const SCREENS = ['dashboard', 'databases', 'settings'];
 
-test.use({ refined: true });
-
 const show = (page: Page, state: string) =>
   page
     .getByRole('radiogroup', { name: 'Screen state' })
