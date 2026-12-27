@@ -30,7 +30,7 @@ allowBuilds:
   esbuild: true
 ```
 
-Install it, with `lucide-svelte` for icons. Inside the Orchard repository the version is `workspace:*`; elsewhere give the path to the packed file, as in `pnpm add ./orchardlabs-ui-0.0.0.tgz`.
+Install it, with `lucide-svelte` for icons. Inside the Orchard repository the version is `workspace:*`; elsewhere run `pnpm --filter @orchardlabs/ui pack` there and give the path to the packed file, as in `pnpm add ./orchardlabs-ui-0.0.0.tgz`.
 
 ```sh
 pnpm add @orchardlabs/ui lucide-svelte@^0.510.0
@@ -137,7 +137,7 @@ Call it again when the scheme changes. `applyTheme(root, null, scheme)` goes bac
 - Calm and dense. Body text is 14px, controls are 32px, and most of the screen is neutral.
 - One accent. It marks the primary button and nothing else that competes with it.
 - Space separates first, then a hairline, then a card (R-SPACE-4). A card holds one thing people act on; it isn't a frame for every paragraph.
-- The title is at the top left and the main action at the top right, in line with the content below.
+- The title is at the top left and the main action at the top right, in line with the content below. A phone puts the action under the title.
 - No decoration: no gradients, no icon in a tinted circle, no emoji, no line of small text above a title, no shadow on a resting card.
 
 ## Tokens
@@ -177,6 +177,9 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 | Actions on one item                                                        | **Menu**, opened by a button                                                         |
 | Everything in the app, by keyboard                                         | **CommandPalette**, opened by `mod+k`                                                |
 | The frame around every page                                                | **AppFrame** with a **Sidebar**, and a **Page** inside                               |
+| Numbers over time                                                          | **TimeChart** in a **Card**; **Sparkline** inside a **Metric**                       |
+| Shares of a whole, biggest first                                           | **TopList**; **CapacityList** when each has a limit, like a budget                   |
+| The top of a page inside a narrower column, with `back` and `status`       | **PageHeader**                                                                       |
 | The top of an app, database or job                                         | **ResourceHeader**                                                                   |
 | A sign in page                                                             | **AuthShell**                                                                        |
 | A picture for an app or a project                                          | **AppIcon**; **Monogram** for a letter, **Avatar** for a person                      |
@@ -192,7 +195,7 @@ Every token has a light and a dark value, so you never write `dark:` for color. 
 | Something that just happened                                               | `toasts.add`                                                                         |
 | Comparing things across the same columns                                   | **Table**                                                                            |
 | Rows that open and also have a checkbox or a menu                          | **Table** with `onRowClick`; see [Rows you tick and open](#rows-you-tick-and-open)   |
-| Rows with their own fields or buttons that don't open                      | `<ul class="divide-y divide-edge">` in a **Card**                                    |
+| Rows with a name, a line of detail and up to 2 controls                    | **ListRow** in a **List**; with `flush` and `inset={false}` inside a **Card**        |
 | Waiting for content / for one action / for something that takes over 3s    | **Skeleton** / `loading` on the **Button** / **Progress** (R-LOAD-2, R-LOAD-4)       |
 
 ## Components
@@ -201,19 +204,19 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 **Forms**
 
-| Component          | Main props                                                                                                                                                           |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`           | `variant` primary, secondary (default), tinted, ghost, danger; `size` sm, md, lg; `href`; `type="submit"`; `loading`; `icon`                                         |
-| `IconButton`       | **`icon`**, **`label`**. The label is also the tooltip, so when it holds a long name add a short `tooltip`: `label="Actions for {name}" tooltip="Actions"`.          |
-| `Field`            | `label`, `hint`, `error`, `required`. Wires the id and ARIA of the control inside, so the control needs no label of its own.                                         |
-| `Input`            | `value`, `type` (`date` works), `suffix`, `mono`, `icon`, `element` to focus it. Outside a Field, give it `label`.                                                   |
-| `Textarea`         | `value`, `rows`, `autoGrow`, `maxlength`, `counter`                                                                                                                  |
-| `Dropdown`         | `value`, **`options`** of `{ value, label, description? }`, `placeholder`. Outside a Field, give it `ariaLabel`. `Select` is the native one, with `<option>` inside. |
-| `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`. Put it in a `wrap-anywhere` parent when people write the label.                                                         |
-| `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-4`. `Switch` is the bare control.                 |
-| `Radio`            | **`options`** of `{ value, label, description? }`, `value`, **`label`** (read aloud, not shown), `variant` list or cards                                             |
-| `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title)                                          |
-| `Kbd`              | `keys`                                                                                                                                                               |
+| Component          | Main props                                                                                                                                                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`           | `variant` primary, secondary (default), tinted, ghost, danger; `size` sm, md, lg; `href`; `type="submit"`; `loading`; `icon`                                                                                                      |
+| `IconButton`       | **`icon`**, **`label`**. The label is also the tooltip, so when it holds a long name add a short `tooltip`: `label="Actions for {name}" tooltip="Actions"`.                                                                       |
+| `Field`            | `label`, `hint`, `error`, `required`. Wires the id and ARIA of the control inside, so the control needs no label of its own. `group` names a set of checkboxes.                                                                   |
+| `Input`            | `value`, `type` (`date` works), `suffix`, `mono`, `icon`, `element` to focus it. Outside a Field, give it `label`.                                                                                                                |
+| `Textarea`         | `value`, `rows`, `autoGrow`, `maxlength`, `counter`                                                                                                                                                                               |
+| `Dropdown`         | `value`, **`options`** of `{ value, label, description? }`, `placeholder`. Outside a Field, give it `ariaLabel`. `Select` is the native one, with `<option>` inside; `SelectTrigger` is the button alone, for a menu of your own. |
+| `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`. Put it in a `wrap-anywhere` parent when people write the label.                                                                                                                      |
+| `ToggleRow`        | `checked`, **`label`**, `hint`, `onchange` (gets no value; `checked` has already changed). Stack several with `gap-4`. `Switch` is the bare control.                                                                              |
+| `Radio`            | **`options`** of `{ value, label, description? }`, `value`, **`label`** (read aloud, not shown), `variant` list or cards                                                                                                          |
+| `SegmentedControl` | **`options`** of `{ value, label }`, **`value`**, **`label`** (read aloud, not shown, so give it a heading or a Card title)                                                                                                       |
+| `Kbd`              | `keys`                                                                                                                                                                                                                            |
 
 **Pickers**
 
@@ -223,37 +226,62 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `SearchPicker`    | `value`, **`options`** of `{ value, label, description? }`, `label`, `searchPlaceholder`, `loading`, `searching`, `creatable`, `empty`, `footer`. For results from a server, bind `query` and set `filter={false}`. |
 | `MultiSelect`     | `values`, **`options`**, `label`, `clearable`, `summary` for the text on the button, `labels` to name values whose options haven't loaded; a bottom `Sheet` below 768px; the rest as in `SearchPicker`              |
 | `Combobox`        | `value`, `query`, **`options`**, `label`, `creatable`, `oncreate`, `empty`, `size` md or lg                                                                                                                         |
-| `TagInput`        | `values`, **`label`**, `normalize`, `validate` (returns what is wrong, or null), `error`                                                                                                                            |
+| `TagInput`        | `values`, **`label`**, `spaces` when a value can hold them, `normalize`, `validate` (returns what is wrong, or null), `error`                                                                                       |
 | `AccessMenu`      | **`items`** of `{ id, name, role?, href? }`, **`label`** (read aloud), **`summary`** for the button, `onrevoke`, `revoking` (the id being revoked), `loading`. Search shows from 8 items.                           |
 | `CommandMenu`     | **`groups`** of `{ label, items }`, `query`, `onselect`, `onclose`, `loading`. The panel on its own; `CommandPalette` is the one that opens over the page.                                                          |
 | `LiquidNewButton` | **`items`** of `{ id, label, description?, icon }`, `label`, `onSelect`, `onIntent` to load ahead. Line it up with the right edge of the page: the menu opens to the left.                                          |
 
 **Content**
 
-| Component                  | Main props                                                                                                                                                                                                                                                        |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Card`                     | `title`, `description`, `actions`, `footer` (lines its buttons up on the right; a Card with one needs something in its body, so put the text there and not in `description`), `padding` none, sm, md, lg, `tone="danger"`, `href` or `onclick` for the whole card |
-| `StatusBadge`, `StatusDot` | **`meta`** from `resourceStatus('running')` or `statusMeta('success', 'Paid')`, whose first argument is success, warning, error, info, neutral or progress                                                                                                        |
-| `Badge`                    | `tone`                                                                                                                                                                                                                                                            |
-| `Alert`                    | `tone` error, warning, info, success; `title`; `actions`; `dismissible`                                                                                                                                                                                           |
-| `EmptyState`               | **`title`**, `description`, and one Button as its child                                                                                                                                                                                                           |
-| `Divider`                  | `label`, a word in the middle such as "or"                                                                                                                                                                                                                        |
-| `Skeleton`, `Spinner`      | `width`, `height`, `rounded`; `size`, `label`                                                                                                                                                                                                                     |
-| `Avatar`                   | `user` with `name`, `email`, `imageUrl`; `size`                                                                                                                                                                                                                   |
-| `Metric`                   | **`label`**, **`value`**, `unit`, `detail`, `tone`                                                                                                                                                                                                                |
-| `Progress`                 | `value` (null while unknown), `max`, `label`, `detail`, `tone`. Use `tone="neutral"` for storage and other plain amounts.                                                                                                                                         |
+| Component                  | Main props                                                                                                                                                                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Card`                     | `title`, `description`, `actions` (Buttons with `size="sm"`), `footer` (lines its buttons up on the right; a Card with one needs something in its body, so put the text there and not in `description`), `padding` none, sm, md, lg, `tone="danger"`, `href` or `onclick` for the whole card |
+| `StatusBadge`, `StatusDot` | **`meta`** from `resourceStatus('running')` or `statusMeta('success', 'Paid')`, whose first argument is success, warning, error, info, neutral or progress                                                                                                                                   |
+| `Badge`                    | `tone`                                                                                                                                                                                                                                                                                       |
+| `Alert`                    | `tone` error, warning, info, success; `title`; `actions`; `dismissible`                                                                                                                                                                                                                      |
+| `EmptyState`               | **`title`**, `description`, and one Button as its child                                                                                                                                                                                                                                      |
+| `Divider`                  | `label`, a word in the middle such as "or"                                                                                                                                                                                                                                                   |
+| `Skeleton`, `Spinner`      | `width`, `height`, `rounded`; `size`, `label`                                                                                                                                                                                                                                                |
+| `Avatar`                   | `user` with `name`, `email`, `imageUrl`; `size`                                                                                                                                                                                                                                              |
+| `Metric`                   | **`label`**, **`value`**, `unit`, `detail`, `tone`                                                                                                                                                                                                                                           |
+| `Progress`                 | `value` (null while unknown), `max`, `label`, `detail`, `tone`. Use `tone="neutral"` for storage and other plain amounts.                                                                                                                                                                    |
+
+**Charts and code**
+
+| Component                     | Main props                                                                                                                                                                                                                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TimeChart`                   | **`series`** of `{ id, label, points: { x, y }[], tone?, dashed? }`, **`from`**, **`to`**, **`label`**, **`format`**, `display` lines, areas, bars, stacked, stackedAreas; `height`, `thresholds`. `x` is a time in milliseconds; one point per day at local midnight shows dates without times. A `y` of null is a gap. |
+| `MetricPanel`                 | `TimeChart` in a Card with a switch for the kind of chart and a table of totals: **`title`**, **`series`**, **`from`**, **`to`**, **`format`**, `mode`, `modes`, `headline`, `sum`                                                                                                                                       |
+| `Sparkline`                   | **`values`**, `tone`, `height`, `label`. Goes in the `chart` snippet of a `Metric`.                                                                                                                                                                                                                                      |
+| `TopList`                     | **`items`** of `{ id, label, value }`, **`format`**, **`label`**. Bars, biggest first.                                                                                                                                                                                                                                   |
+| `CapacityList`                | **`items`** of `{ id, label, detail?, value, max }`, **`format`**, **`label`**, `warning` and `error` as shares of the limit                                                                                                                                                                                             |
+| `Ring`                        | **`value`**, `max`, `size`, `tone`, `label`, `detail`. One share of a whole.                                                                                                                                                                                                                                             |
+| `SeverityMeter`               | **`severity`** critical, high, medium, low; `quiet` for one that is dealt with                                                                                                                                                                                                                                           |
+| `CodeBlock`, `CommandSnippet` | **`code`**, `title`, `language`; **`command`**                                                                                                                                                                                                                                                                           |
+
+**Lists**
+
+| Component                         | Main props                                                                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `List`, `ListRow`                 | `inset`, `label`; **`title`**, `subtitle`, `href` or `onclick`, `trailing`, `flush`, `selected`, snippets `leading` and `actions` |
+| `ItemRow`, `ItemCard`, `ItemLine` | **`name`**, **`icon`**, **`status`**, `href`, `detail`, `meta`, `actions`, `menu`. A running thing as a row, a card or one line.  |
+| `ItemGroup`, `ItemTile`           | **`name`**, **`icon`**, `details`, `expanded`, `layout`, with the items as children; **`icon`**, `image`, `status`                |
+| `SectionTitle`                    | **`title`**, `count`, `actions`. A heading over things that have no Card around them.                                             |
+| `Widget`                          | `title`, `meta`. A Card with a larger corner, for a wall of small charts.                                                         |
+| `Disclosure`                      | **`title`**, `note`, `open`                                                                                                       |
+| `HoverActions`                    | `actions` of `{ label, icon, onclick }`, `menu`. Shows on hover and focus.                                                        |
 
 **Navigation**
 
-| Component     | Main props                                                                                                                                                                                                                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PageHeader`  | **`title`** (the page's h1), `description`, `status`, `back`, `actions`. Actions fold into a menu when it's narrow; `collapse={false}` keeps a single button in view.                                                                                                                         |
-| `Sidebar`     | **`org`** `{ name }`, **`user`** `{ handle }`, `sections` of `{ label?, items: { label, href, icon, active, count }[] }`, `onSearch`, `searchShortcut`, `orgMenu`, `userMenu`, `collapsed`, `variant` (`drawer` for a phone menu: raised, no fold button). Give every item an icon.           |
-| `NavItem`     | **`label`**, `href` or `onclick`, `icon`, `active`, `count`                                                                                                                                                                                                                                   |
-| `Tabs`        | **`tabs`** of `{ id, label, count? }`, `value`, `label`                                                                                                                                                                                                                                       |
-| `Table`       | **`columns`** of `{ id, label, width, align, numeric, sortable }`, **`rows`**, `cell` snippet, `rowKey`, `rowLabel`, `onRowClick` or `rowHref`, `actions`, `loading` with `loadingRows`, `empty`, `label`. It draws its own frame: don't put it in a padded Card or a rounded box that clips. |
-| `Console`     | **`tabs`** of `{ id, label, icon?, closable?, bell? }`, `value`, `tools` and `notice` snippets, `height`, `expanded`, `onclose(id)`. The frame of live output: put `LogViewer` with `framed={false}` or a terminal inside                                                                     |
-| `SessionTabs` | **`items`**, as the `tabs` of `Console`, **`label`**, `value`, `onselect(id)`, `onclose(id)`                                                                                                                                                                                                  |
+| Component     | Main props                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageHeader`  | **`title`** (an h1, so never inside a `Page` with one), `description`, `status`, `back`, `actions`. Actions fold into a menu when it's narrow; `collapse={false}` keeps a single button in view.                                                                                                                                                                                                                                       |
+| `Sidebar`     | **`org`** `{ name }`, `user` `{ name }` or `{ handle }` (shown after an @; leave it out in an app without accounts), `sections` of `{ label?, items: { label, href, icon, active, count }[] }`, `onSearch`, `searchShortcut`, `orgMenu`, `userMenu`, `collapsed`, `variant` (`drawer` for a phone menu: raised, no fold button). Give every item an icon.                                                                              |
+| `NavItem`     | **`label`**, `href` or `onclick`, `icon`, `active`, `count`                                                                                                                                                                                                                                                                                                                                                                            |
+| `Tabs`        | **`tabs`** of `{ id, label, count? }`, `value`, `label`                                                                                                                                                                                                                                                                                                                                                                                |
+| `Table`       | **`columns`** of `{ id, label, width, align, numeric, sortable, from }`, where `from` (sm 480px, md 640px, lg 832px) is how wide the table must be to show it, **`rows`**, `cell` snippet, `rowKey`, `rowLabel`, `onRowClick` or `rowHref`, `actions`, `loading` with `loadingRows`, `empty`, `label`. It draws its own frame: don't put it in a Card. Under a Card title, use `<Card title flush>` with `inset={false}` on the Table. |
+| `Console`     | **`tabs`** of `{ id, label, icon?, closable?, bell? }`, `value`, `tools` and `notice` snippets, `height`, `expanded`, `onclose(id)`. The frame of live output: put `LogViewer` with `framed={false}` or a terminal inside                                                                                                                                                                                                              |
+| `SessionTabs` | **`items`**, as the `tabs` of `Console`, **`label`**, `value`, `onselect(id)`, `onclose(id)`                                                                                                                                                                                                                                                                                                                                           |
 
 **Settings**
 
@@ -284,38 +312,40 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 **Shell**
 
-| Component                             | Main props                                                                                                          |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `AppFrame`                            | `sidebar` snippet, `collapsed`, `backdrop`, `topbar(scrolled)` for phones. The page scrolls inside it.              |
-| `TopBar`                              | **`org`**, **`onMenu`**, `onSearch`, `scrolled`. The phone bar in an `AppFrame`                                     |
-| `Page`                                | **`title`**, `description`, `width` narrow, default, wide; snippets `actions`, `tools`, `aside`, `footer`, `hero`   |
-| `ResourceHeader`                      | **`title`**; snippets `leading`, `badges`, `actions`, `facts`                                                       |
-| `ProductHeader`                       | **`title`**, `layout` poster or hero, `icon`, `eyebrow`, `description`, `meta`, `actions`                           |
-| `Breadcrumbs`                         | **`crumbs`** of `{ label, href?, icon? }`; the last one is this page                                                |
-| `SpotlightSearch`                     | **`items`**, the same ones `CommandPalette` takes; `placeholder`, `shortcut`, `onSelect`                            |
-| `ProjectSpotlight`, `ProjectBackdrop` | **`items`** with name, status and apps, `variant` spotlight or banner; **`name`** and `image` for the art alone     |
-| `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                               |
-| `AuthShell`                           | `headline`, `wordmark` and `footer` snippets, `tagline`, `brand`, `landed`. It draws the page; signing in is yours. |
-| `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                         |
-| `SetupStep`                           | **`title`**, `text`, `status`, `address`, `fields`, `busy`; snippets `result`, `actions`, `note`. In a `SetupCard`  |
-| `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                          |
-| `AppIcon`                             | **`name`** (picks the colour), `kind`, `icon`, `size`                                                               |
-| `FrameworkIcon`                       | **`framework`** such as `sveltekit` or `dockerfile`, `size`. Goes beside the name.                                  |
-| `GitHostMark`                         | **`host`** github, gitlab, codeberg, gitea, bitbucket, generic; `size`. Goes beside the name; `gitHostOf` picks it  |
-| `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                     |
-| `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                        |
-| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page.                                                          |
-| `Swap`                                | **`key`**. Changes its content with the height following.                                                           |
-| `RelativeTime`, `MiddleTruncate`      | **`date`**; **`text`** and `tail`                                                                                   |
+| Component                             | Main props                                                                                                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppFrame`                            | `sidebar` snippet, `path` of the open page, `collapsed`, `backdrop`, `topbar(scrolled)` for phones. The page scrolls inside it.                                      |
+| `TopBar`                              | **`org`**, **`onMenu`**, `onSearch`, `scrolled`. The phone bar in an `AppFrame`                                                                                      |
+| `Page`                                | **`title`** (the h1), `description`, `width` narrow, default, wide; snippets `eyebrow` for `Breadcrumbs`, `meta` for a state and facts, `actions`, `aside`, `footer` |
+| `ResourceHeader`                      | **`title`**; snippets `leading`, `badges`, `actions`, `facts`                                                                                                        |
+| `ProductHeader`                       | **`title`**, `layout` poster or hero, `icon`, `eyebrow`, `description`, `meta`, `actions`                                                                            |
+| `Breadcrumbs`                         | **`crumbs`** of `{ label, href?, icon? }`; the last one is this page                                                                                                 |
+| `SpotlightSearch`                     | **`items`**, the same ones `CommandPalette` takes; `placeholder`, `shortcut`, `onSelect`                                                                             |
+| `ProjectSpotlight`, `ProjectBackdrop` | **`items`** with name, status and apps, `variant` spotlight or banner; **`name`** and `image` for the art alone                                                      |
+| `Shelf`                               | **`title`**, **`items`**, `columns`, `seeAllHref`, `compact`, `plain`                                                                                                |
+| `AuthShell`                           | `headline`, `wordmark` and `footer` snippets, `tagline`, `brand`, `landed`. It draws the page; signing in is yours.                                                  |
+| `SetupScene`, `SetupCard`             | `word`, `instant`; **`total`** and **`index`** for the dots                                                                                                          |
+| `SetupStep`                           | **`title`**, `text`, `status`, `address`, `fields`, `busy`; snippets `result`, `actions`, `note`. In a `SetupCard`                                                   |
+| `SetupChecklist`                      | **`items`** of `{ id, title, done, href?, detail?, severity? }`, `loading`                                                                                           |
+| `AppIcon`                             | **`name`** (picks the colour), `kind`, `icon`, `size`                                                                                                                |
+| `FrameworkIcon`                       | **`framework`** such as `sveltekit` or `dockerfile`, `size`. Goes beside the name.                                                                                   |
+| `GitHostMark`                         | **`host`** github, gitlab, codeberg, gitea, bitbucket, generic; `size`. Goes beside the name; `gitHostOf` picks it                                                   |
+| `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                                                                      |
+| `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                                                                         |
+| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page.                                                                                                           |
+| `Swap`                                | **`key`**. Changes its content with the height following.                                                                                                            |
+| `RelativeTime`, `MiddleTruncate`      | **`date`**; **`text`** and `tail`                                                                                                                                    |
 
 **Overlays**
 
 | Component                           | Main props                                                                                                                                                                                                              |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Dialog`, `Sheet`                   | `open`, `title`, `description`, `size`, `footer`; `side` on Sheet                                                                                                                                                       |
+| `Dialog`, `Sheet`                   | `open`, `title`, `description`, `size`, `footer`; `side` on Sheet. Put `data-focus-first` on the field a Dialog starts in                                                                                               |
 | `ConfirmDialog`                     | `open`, **`title`**, `description`, `confirmLabel`, `onconfirm`; `confirmText` is a name to type first, so leave it out when the thing has none                                                                         |
 | `Menu`, `MenuItem`, `MenuSeparator` | **`trigger`** snippet, `label`; on items `onclick`, `icon`, `danger`, `shortcut`                                                                                                                                        |
 | `Popover`                           | **`trigger`** snippet, `label`; its children get `{ close }`                                                                                                                                                            |
+| `DialogIntro`                       | **`title`**, `description`, `icon`, `tone`. A picture and a title at the top of a Dialog that has no `title`.                                                                                                           |
+| `MenuHeader`, `MenuLabel`           | **`title`**, `subtitle`, `media` at the top of a Menu; a name over a group of items                                                                                                                                     |
 | `Tooltip`                           | **`text`**. Buttons and most controls take a `tooltip` prop instead.                                                                                                                                                    |
 | `toasts`, `ToastViewport`           | `toasts.add({ title, color, description?, action? })`, with `color` success, error, warning, info or loading; `toasts.promise(work, { loading, success, error })`. Three show at once, and errors stay until dismissed. |
 | `CommandPalette`                    | `actions` of `{ id, label, icon, run }`, `items`, `placeholder`, `recentKey`, `answers`, `loading`, `error` with `onretry` when something failed to load                                                                |
@@ -373,23 +403,25 @@ Focus, Escape, arrow keys and returning focus are built in. Spread the `trigger`
 
 ## Layouts
 
-Copy one, then change the content. All of them work from 320px up. The shell's `main` puts 24px between sections; outside it, wrap a page in `flex flex-col gap-6`.
+Copy one, then change the content. All of them work from 320px up. `Page` puts 24px between sections.
 
 ### App shell
 
-`src/routes/+layout.svelte`. A sidebar from 768px; below that, a bar with a menu. Keep the `<svelte:head>` your layout already has.
+`src/routes/+layout.svelte`. A sidebar from 900px; below that, a bar with a menu. Keep the `<svelte:head>` your layout already has. Every route then renders one `Page`, which brings the title, the width and the padding. `path` puts a new page at its top and the Back button where it was.
 
 ```svelte
 <script lang="ts">
   import '../app.css';
   import { page } from '$app/state';
-  import { Button, NavItem, Sheet, Sidebar, ToastViewport } from '@orchardlabs/ui';
+  import { AppFrame, NavItem, Sheet, Sidebar, ToastViewport, TopBar } from '@orchardlabs/ui';
   import Boxes from 'lucide-svelte/icons/boxes';
   import Settings from 'lucide-svelte/icons/settings';
 
   let { children } = $props();
+  let collapsed = $state(false);
   let menuOpen = $state(false);
 
+  const org = { name: 'Riverside Kitchen' };
   const links = [
     { label: 'Apps', href: '/', icon: Boxes },
     { label: 'Settings', href: '/settings', icon: Settings }
@@ -399,26 +431,17 @@ Copy one, then change the content. All of them work from 320px up. The shell's `
   );
 </script>
 
-<div class="flex min-h-dvh">
-  <div class="sticky top-0 hidden h-dvh shrink-0 md:block">
-    <Sidebar
-      org={{ name: 'Riverside Kitchen' }}
-      user={{ handle: 'marlowe' }}
-      sections={[{ items }]}
-    />
-  </div>
-  <div class="flex min-w-0 flex-1 flex-col">
-    <header class="flex items-center justify-between border-b border-edge px-4 py-2 md:hidden">
-      <span class="text-callout font-medium">Riverside Kitchen</span>
-      <Button variant="ghost" aria-haspopup="dialog" onclick={() => (menuOpen = true)}>Menu</Button>
-    </header>
-    <main class="mx-auto flex w-full max-w-(--page-default) flex-col gap-6 p-4 md:p-8">
-      {@render children()}
-    </main>
-  </div>
-</div>
+<AppFrame {collapsed} path={page.url.pathname}>
+  {#snippet sidebar()}
+    <Sidebar {org} user={{ name: 'Marlowe' }} sections={[{ items }]} bind:collapsed />
+  {/snippet}
+  {#snippet topbar(scrolled)}
+    <TopBar {org} {scrolled} onMenu={() => (menuOpen = true)} />
+  {/snippet}
+  {@render children()}
+</AppFrame>
 
-<Sheet bind:open={menuOpen} title="Riverside Kitchen" side="left" size="sm">
+<Sheet bind:open={menuOpen} title={org.name} side="left" size="sm">
   <nav aria-label="Main" class="flex flex-col gap-1">
     {#each items as item (item.href)}
       <NavItem {...item} onclick={() => (menuOpen = false)} />
@@ -431,15 +454,15 @@ Copy one, then change the content. All of them work from 320px up. The shell's `
 
 ### List and detail
 
-A table whose rows open a Sheet. A phone keeps the columns that matter and finds the rest in the Sheet. Once a thing has tabs of its own, give it a page and use `rowHref` instead.
+A table whose rows open a Sheet. `from` drops a column while the table is narrow, so a phone keeps the ones that matter and finds the rest in the Sheet. Once a thing has tabs of its own, give it a page and use `rowHref` instead.
 
 ```svelte
 <script lang="ts">
   import {
     Button,
     EmptyState,
-    Input,
-    PageHeader,
+    Page,
+    SearchField,
     SegmentedControl,
     Sheet,
     StatusBadge,
@@ -458,7 +481,6 @@ A table whose rows open a Sheet. A phone keeps the columns that matter and finds
 
   let query = $state('');
   let filter = $state('all');
-  let width = $state(0);
   let opened = $state<App>();
   let open = $state(false);
 
@@ -492,68 +514,72 @@ A table whose rows open a Sheet. A phone keeps the columns that matter and finds
       action: 'Show all apps'
     };
   });
-  const columns = $derived([
-    { id: 'name', label: 'App', width: 'minmax(0, 2fr)', sortable: true },
+  const columns = [
+    { id: 'name', label: 'App', width: 'minmax(0, 1fr)', sortable: true },
     { id: 'status', label: 'Status', width: '8rem' },
-    ...(width >= 560
-      ? [{ id: 'requests', label: 'Requests', width: '8rem', numeric: true, sortable: true }]
-      : [])
-  ]);
+    {
+      id: 'requests',
+      label: 'Requests',
+      width: '8rem',
+      numeric: true,
+      sortable: true,
+      from: 'sm' as const
+    }
+  ];
 </script>
 
-<PageHeader title="Your apps" collapse={false}>
+<Page title="Your apps">
   {#snippet actions()}<Button variant="primary">Create app</Button>{/snippet}
-</PageHeader>
-
-<div class="flex min-w-0 flex-col gap-3" bind:clientWidth={width}>
-  <div class="flex flex-wrap items-center gap-2">
-    <div class="min-w-48 flex-1">
-      <Input type="search" label="Search apps" placeholder="menu-planner" bind:value={query} />
+  <div class="flex min-w-0 flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="min-w-48 flex-1">
+        <SearchField label="Search apps" placeholder="menu-planner" bind:value={query} />
+      </div>
+      <SegmentedControl
+        label="Filter by status"
+        options={[
+          { value: 'all', label: 'All' },
+          { value: 'running', label: 'Running' },
+          { value: 'failing', label: 'Failing' }
+        ]}
+        bind:value={filter}
+      />
     </div>
-    <SegmentedControl
-      label="Filter by status"
-      options={[
-        { value: 'all', label: 'All' },
-        { value: 'running', label: 'Running' },
-        { value: 'failing', label: 'Failing' }
-      ]}
-      bind:value={filter}
-    />
+    <Table
+      label="Apps"
+      {columns}
+      rows={shown}
+      rowKey={(app) => app.name}
+      rowLabel={(app) => app.name}
+      onRowClick={(app) => {
+        opened = app;
+        open = true;
+      }}
+    >
+      {#snippet cell(app, column)}
+        {#if column.id === 'name'}
+          <span class="font-medium wrap-anywhere">{app.name}</span>
+        {:else if column.id === 'status'}
+          <StatusBadge variant="plain" meta={resourceStatus(app.status)} />
+        {:else}
+          {app.requests.toLocaleString('en')}
+        {/if}
+      {/snippet}
+      {#snippet empty()}
+        <EmptyState title={nothing.title} description={nothing.hint}>
+          <Button
+            onclick={() => {
+              query = '';
+              filter = 'all';
+            }}
+          >
+            {nothing.action}
+          </Button>
+        </EmptyState>
+      {/snippet}
+    </Table>
   </div>
-  <Table
-    label="Apps"
-    {columns}
-    rows={shown}
-    rowKey={(app) => app.name}
-    rowLabel={(app) => app.name}
-    onRowClick={(app) => {
-      opened = app;
-      open = true;
-    }}
-  >
-    {#snippet cell(app, column)}
-      {#if column.id === 'name'}
-        <span class="font-medium wrap-anywhere">{app.name}</span>
-      {:else if column.id === 'status'}
-        <StatusBadge variant="plain" meta={resourceStatus(app.status)} />
-      {:else}
-        {app.requests.toLocaleString('en')}
-      {/if}
-    {/snippet}
-    {#snippet empty()}
-      <EmptyState title={nothing.title} description={nothing.hint}>
-        <Button
-          onclick={() => {
-            query = '';
-            filter = 'all';
-          }}
-        >
-          {nothing.action}
-        </Button>
-      </EmptyState>
-    {/snippet}
-  </Table>
-</div>
+</Page>
 
 <Sheet bind:open title={opened?.name} description="Requests since midnight">
   <p class="text-title-1 tabular-nums">{opened?.requests.toLocaleString('en')}</p>
@@ -645,7 +671,7 @@ A click anywhere opens the row; the checkbox and the menu keep their own clicks.
     {#if column.id === 'done'}
       <Checkbox bind:checked={task.done} aria-label="{task.title} is done" />
     {:else}
-      <div class="flex min-w-0 flex-col py-1.5">
+      <div class="flex min-w-0 flex-col">
         <span class={['wrap-anywhere', task.done ? 'text-muted line-through' : 'font-medium']}>
           {task.title}
         </span>
@@ -702,7 +728,7 @@ One column, one card per group. Fields save with their card's button at the bott
     Dropdown,
     Field,
     Input,
-    PageHeader,
+    Page,
     ToggleRow,
     toasts
   } from '@orchardlabs/ui';
@@ -725,9 +751,7 @@ One column, one card per group. Fields save with their card's button at the bott
   }
 </script>
 
-<div class="flex max-w-(--page-narrow) flex-col gap-6">
-  <PageHeader title="Settings" />
-
+<Page title="Settings" width="narrow">
   <form novalidate onsubmit={save}>
     <Card title="Workspace">
       <div class="flex flex-col gap-5">
@@ -763,7 +787,7 @@ One column, one card per group. Fields save with their card's button at the bott
       <Button variant="danger" onclick={() => (deleting = true)}>Delete workspace</Button>
     {/snippet}
   </Card>
-</div>
+</Page>
 
 <ConfirmDialog
   bind:open={deleting}
@@ -824,51 +848,82 @@ Works with the `<head>` script from [Setup](#setup), which follows the system on
 
 ### Dashboard
 
-Numbers in one card, then the list people came for. Two metrics to a row on a phone.
+Numbers in one card, a chart, then the list people came for. A control that changes the whole page, such as its period, sits beside the title in `actions`. Two metrics to a row on a phone.
 
 ```svelte
 <script lang="ts">
-  import { Card, Metric, PageHeader, Progress, StatusBadge, resourceStatus } from '@orchardlabs/ui';
+  import {
+    Button,
+    Card,
+    Dropdown,
+    List,
+    ListRow,
+    Metric,
+    Page,
+    StatusBadge,
+    TimeChart,
+    resourceStatus
+  } from '@orchardlabs/ui';
 
+  let period = $state('march');
+
+  const days = [310, 420, 390, 0, 510, 480, 620].map((y, i) => ({
+    x: new Date(2026, 2, i + 1).getTime(),
+    y
+  }));
   const deploys = [
     { app: 'menu-planner', status: 'running', when: '3 min ago' },
     { app: 'volunteer-rota', status: 'failed', when: '1 hour ago' }
   ];
 </script>
 
-<PageHeader title="Overview" />
+<Page title="Overview">
+  {#snippet actions()}
+    <div class="w-40">
+      <Dropdown
+        ariaLabel="Month"
+        options={[
+          { value: 'march', label: 'March 2026' },
+          { value: 'february', label: 'February 2026' }
+        ]}
+        bind:value={period}
+      />
+    </div>
+  {/snippet}
 
-<Card padding="lg">
-  <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
-    <Metric label="Running" value={5} detail="of 6 apps" />
-    <Metric label="Failing" value={1} tone="error" detail="volunteer-rota" />
-    <Metric label="Requests" value="1,276,747" detail="Since midnight" />
-    <Metric label="Storage" value={318} unit="GB" detail="of 500 GB" />
-  </div>
-</Card>
+  <Card padding="lg">
+    <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+      <Metric label="Running" value={5} detail="of 6 apps" />
+      <Metric label="Failing" value={1} tone="error" detail="volunteer-rota" />
+      <Metric label="Requests" value="1,276,747" detail="Since midnight" />
+      <Metric label="Storage" value={318} unit="GB" detail="of 500 GB" />
+    </div>
+  </Card>
 
-<Card title="Latest deploys">
-  <ul class="divide-y divide-edge">
-    {#each deploys as deploy (deploy.app)}
-      <li class="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-        <span class="min-w-0 flex-1 text-body font-medium wrap-anywhere">{deploy.app}</span>
-        <StatusBadge variant="plain" meta={resourceStatus(deploy.status)} />
-        <span class="text-callout text-muted tabular-nums">{deploy.when}</span>
-      </li>
-    {/each}
-  </ul>
-</Card>
+  <Card title="Requests">
+    <TimeChart
+      label="Requests by day"
+      series={[{ id: 'requests', label: 'Requests', tone: 'neutral', points: days }]}
+      from={days[0].x}
+      to={days[days.length - 1].x}
+      format={(value) => value.toLocaleString('en')}
+    />
+  </Card>
 
-<Card title="Storage">
-  <Progress
-    label="Backups"
-    value={318}
-    max={500}
-    tone="neutral"
-    detail="318 of 500 GB"
-    showValue={false}
-  />
-</Card>
+  <Card title="Latest deploys">
+    {#snippet actions()}<Button size="sm" variant="ghost" href="/deploys">All deploys</Button
+      >{/snippet}
+    <List inset={false} label="Latest deploys">
+      {#each deploys as deploy (deploy.app)}
+        <ListRow title={deploy.app} subtitle={deploy.when} flush>
+          {#snippet trailing()}
+            <StatusBadge variant="plain" meta={resourceStatus(deploy.status)} />
+          {/snippet}
+        </ListRow>
+      {/each}
+    </List>
+  </Card>
+</Page>
 ```
 
 ### Form
@@ -940,7 +995,7 @@ Every screen that loads something has all four states, in the same place, with t
 
 ```svelte
 <script lang="ts">
-  import { Alert, Button, Card, EmptyState, PageHeader, Skeleton } from '@orchardlabs/ui';
+  import { Alert, Button, Card, EmptyState, Page, Skeleton } from '@orchardlabs/ui';
 
   let {
     view = 'filled',
@@ -955,37 +1010,37 @@ Every screen that loads something has all four states, in the same place, with t
   } = $props();
 </script>
 
-<PageHeader title="Databases" />
-
-{#if view === 'error'}
-  <Alert tone="error" title="Databases did not load">
-    <p>The server took longer than 10 seconds to answer. Nothing was changed.</p>
-    <p class="mt-1 font-mono text-caption text-muted select-all">
-      GET /databases, request 7f3a91c2
-    </p>
-    {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
-  </Alert>
-{:else if view === 'loading'}
-  <Card>
-    <div class="flex flex-col gap-4">
-      {#each ['40%', '28%', '34%'] as width (width)}<Skeleton {width} height="1.25rem" />{/each}
-    </div>
-  </Card>
-{:else if names.length === 0}
-  <Card>
-    <EmptyState title="No databases yet" description="Create one to connect it to your apps.">
-      <Button variant="primary" onclick={create}>Create database</Button>
-    </EmptyState>
-  </Card>
-{:else}
-  <Card>
-    <ul class="divide-y divide-edge">
-      {#each names as name (name)}
-        <li class="py-3 text-body font-medium wrap-anywhere first:pt-0 last:pb-0">{name}</li>
-      {/each}
-    </ul>
-  </Card>
-{/if}
+<Page title="Databases">
+  {#if view === 'error'}
+    <Alert tone="error" title="Databases did not load">
+      <p>The server took longer than 10 seconds to answer. Nothing was changed.</p>
+      <p class="mt-1 font-mono text-caption text-muted select-all">
+        GET /databases, request 7f3a91c2
+      </p>
+      {#snippet actions()}<Button size="sm" onclick={retry}>Try again</Button>{/snippet}
+    </Alert>
+  {:else if view === 'loading'}
+    <Card>
+      <div class="flex flex-col gap-4">
+        {#each ['40%', '28%', '34%'] as width (width)}<Skeleton {width} height="1.25rem" />{/each}
+      </div>
+    </Card>
+  {:else if names.length === 0}
+    <Card>
+      <EmptyState title="No databases yet" description="Create one to connect it to your apps.">
+        <Button variant="primary" onclick={create}>Create database</Button>
+      </EmptyState>
+    </Card>
+  {:else}
+    <Card>
+      <ul class="divide-y divide-edge">
+        {#each names as name (name)}
+          <li class="py-3 text-body font-medium wrap-anywhere first:pt-0 last:pb-0">{name}</li>
+        {/each}
+      </ul>
+    </Card>
+  {/if}
+</Page>
 ```
 
 `Table` does this for you: pass `loading` and `loadingRows` with no rows, and an `empty` snippet. Data that lives in `localStorage` isn't there on the server: start in the loading state and read it in `onMount`. Hide what can't work after an error, such as the search and the create button.

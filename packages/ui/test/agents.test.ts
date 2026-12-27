@@ -85,6 +85,14 @@ describe('AGENTS.md', () => {
     expect(named.filter((name) => !(name in ui))).toEqual([]);
   });
 
+  it('names every component', () => {
+    const parts = Object.entries(ui)
+      .filter(([name, part]) => /^[A-Z][a-z]/.test(name) && typeof part === 'function')
+      .map(([name]) => name);
+    expect(parts.length).toBeGreaterThan(100);
+    expect(parts.filter((name) => !guide.includes(`\`${name}\``))).toEqual([]);
+  });
+
   it('names theme utilities that exist', () => {
     const css = read('src/tokens/theme.css') + read('src/tokens/semantic.css');
     const section = guide.slice(guide.indexOf('## Tokens'), guide.indexOf('## Pick a component'));
