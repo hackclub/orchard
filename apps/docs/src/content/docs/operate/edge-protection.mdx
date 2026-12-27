@@ -21,7 +21,7 @@ Trust comes from how the connection arrives, never from a header the client coul
 
 The ingress controller removes every other client address header, then sets `X-Real-IP` and `X-Forwarded-For` from the trusted address and adds `X-Orchard-Via` with the path the request took. `/.well-known/orchard-edge` on any domain answers with that path and address, which is what Orchard's checks use.
 
-Cloudflare and Vercel never sit in front of the same domain. Orchard refuses Cloudflare for a domain that points at Vercel, refuses Vercel for a domain behind Cloudflare, and moves a domain back to direct if either starts happening later.
+Cloudflare and Vercel never sit in front of the same domain. Orchard refuses Cloudflare for a domain that points at a Vercel project it doesn't manage, refuses Vercel for a domain that Cloudflare sends somewhere other than Orchard, and moves a domain back to direct if the two end up stacked later. To go from one to the other, refer to [Switch providers](#switch-providers).
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ Cloudflare and Vercel never sit in front of the same domain. Orchard refuses Clo
 - An API token with Zone / SSL and Certificates / Edit, Zone / Origin Rules / Edit, Zone / DNS / Read and Account / Account Filter Lists / Edit.
 - cert-manager in the cluster.
 
-Orchard never edits DNS records. It only touches the `orchard_edge` hostname list, one origin rule tagged `orchard_edge_origin_port`, its own origin pull certificate and the custom hostnames it created.
+Orchard never edits DNS records. It only touches the `orchard_edge` hostname list, one origin rule tagged `orchard_edge_origin_port`, its own origin pull certificate and the custom hostnames and temporary certificates it created.
 
 ## Vercel
 
@@ -49,6 +49,15 @@ Each app can turn on attack mode, a bot challenge, the managed WAF, a rate limit
 - **Vercel:** the firewall of the app's Vercel project: custom rules scoped to the app's domains, OWASP and bot protection managed rulesets.
 
 The kill switch turns every Orchard rule off, and a paused domain drops out of its app's rules.
+
+## Switch providers
+
+A switch keeps both providers working until the old DNS record has expired. [Switch without downtime](/deploy/domains/#switch-without-downtime) has the steps people follow. During a switch:
+
+- Orchard keeps the old provider's hostname, project and rules, and accepts traffic from both providers. The domain's lock is off, then goes back to what it was.
+- Orchard tests the new provider with the domain's real name before DNS changes.
+- For a domain in the zone that is more than one level deep, such as `api.shop.example.com`, Orchard orders a Cloudflare certificate for the switch and deletes it afterwards. Without it, Cloudflare stops answering for the domain as soon as its record stops being proxied, while some visitors still use the old address. This needs Advanced Certificate Manager on the zone.
+- The old provider stays for the old record's TTL plus 5 minutes. A proxied record counts as 5 minutes, and a TTL that Orchard can't read counts as an hour.
 
 ## Set it up
 

@@ -114,8 +114,20 @@ orchard domain update <domain-id> --host new.example.com
 When your instance has edge protection on, each domain in the **Network** tab has a picker: **Direct**, **Cloudflare** or **Vercel**. A domain uses one of them, never Cloudflare and Vercel together, and Orchard refuses a choice that would stack them.
 
 - **Cloudflare:** the domain has to point at Orchard already, proxied or not. Orchard checks its DNS, so a domain that points somewhere else can't be put behind this app.
-- **Vercel:** pick it on your own domain while it points at Orchard. Orchard sets up the Vercel project and the rewrite to this app, and shows the DNS records to switch to.
+- **Vercel:** pick it on your own domain while it points at Orchard, directly or through Cloudflare. Orchard sets up the Vercel project and the rewrite to this app, and shows the DNS records to switch to.
 - **Lock:** in the domain's menu, **Watch** logs requests that skip the provider and **Only Cloudflare** or **Only Vercel** refuses them. Orchard offers the lock once it has seen traffic arrive through the provider.
+
+### Switch without downtime
+
+Pick another provider and select **Start switch**. The old provider keeps working the whole time, and you can close the dialog and come back to it from the domain's row.
+
+1. **Set up:** Orchard sets up the new provider and tests your domain through it before any visitor uses it. If it shows a TXT record, add it and leave your current record alone. It lets the new provider issue its certificate early.
+2. **Change DNS:** when the test passes, Orchard shows the record to change. Orchard never changes DNS itself.
+3. **Wait for old DNS:** Orchard sees the change, then keeps the old provider running until the old record has expired everywhere. This takes about 10 minutes for a proxied record, and longer for a record with a long TTL.
+
+The domain's lock is off during the switch and comes back at the end, unless you switch to Direct. **Cancel switch** or **Switch back** returns to the old provider. If you already changed DNS, change it back when Orchard shows the old record.
+
+If the test can't pass, for example because a certificate can't be issued early, **Skip this check** lets you go on. Visitors can then see errors until the new provider is ready.
 
 The **Firewall** card under your domains sets a protection level (Off, Standard, Strict, Under attack) and access rules (allowed IPs, blocked IPs and countries) for every domain on Cloudflare or Vercel. Rules apply within about a minute.
 
