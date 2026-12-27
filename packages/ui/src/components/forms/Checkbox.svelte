@@ -9,7 +9,6 @@
     disabled = false,
     label = undefined,
     hint = undefined,
-    align = 'center',
     id = undefined,
     name = undefined,
     value = undefined,
@@ -34,7 +33,6 @@
     class="choice {className}"
     class:choice--disabled={disabled}
     class:choice--bare={!label}
-    class:choice--start={align === 'start'}
     for={inputId}
   >
     <span class="control">
@@ -201,19 +199,6 @@
     line-height: var(--lh-callout);
     color: var(--text-muted);
     text-box: trim-both cap alphabetic;
-  }
-  .choice--start {
-    row-gap: var(--space-2);
-  }
-  .choice--start .label,
-  .choice--start .hint {
-    text-wrap: pretty;
-  }
-  .choice--start .control {
-    align-self: start;
-  }
-  .choice--start .label {
-    margin-block: calc((var(--space-4) - 1cap) / 2);
   }
   .choice--disabled .label,
   .choice--disabled .hint {

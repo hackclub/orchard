@@ -1,94 +1,111 @@
 <script lang="ts">
-  import { flushSync, untrack } from 'svelte';
+  import { ui } from '../../config.svelte';
   import type { SelectProps } from '../../contracts';
-  import Dropdown from '../overlays/Dropdown.svelte';
-  import { withHandlers } from './internal/handlers';
-  import NativeSelect from './internal/NativeSelect.svelte';
-  import SelectTrigger from './SelectTrigger.svelte';
+  import { ids, useField } from './internal/field.svelte';
+  import Glyph from './internal/Glyph.svelte';
+  import Tip from './internal/Tip.svelte';
 
-  let { value = $bindable(''), options = undefined, ...rest }: SelectProps = $props();
+  let {
+    value = $bindable(''),
+    size = 'md',
+    label = undefined,
+    tooltip = undefined,
+    class: className = '',
+    children,
+    ...rest
+  }: SelectProps = $props();
 
-  const {
-    placeholder = 'Select…',
-    label,
-    name,
-    form,
-    required,
-    onchange,
-    ...attributes
-  } = $derived(rest);
-  const listName = $derived(label ?? rest['aria-label']);
-  const initial = untrack(() => value);
-  let root = $state<HTMLElement>();
-
-  function choose(next: string) {
-    if (next === value) return;
-    value = next;
-    flushSync();
-    (onchange as ((value: string) => void) | undefined)?.(next);
-  }
+  const field = useField(
+    () => rest.id as string | undefined,
+    () => !!(label || rest['aria-label'] || rest['aria-labelledby'])
+  );
 </script>
 
-{#if options}
-  <Dropdown
-    bind:value={() => value, choose}
-    {options}
-    id={rest.id as string | undefined}
-    size={rest.size}
-    shape={rest.shape}
-    list="control"
-    disabled={rest.disabled}
-    ariaLabel={listName}
-    ariaLabelledby={rest['aria-labelledby'] as string | undefined}
-  >
-    {#snippet trigger(props, open, option)}
-      <span class="picker" bind:this={root}>
-        <SelectTrigger
-          {...withHandlers(attributes, props)}
-          block
-          {open}
-          {placeholder}
-          value={option?.label}
-          mono={option?.mono}
-          aria-label={listName ? `${listName}: ${option?.label ?? placeholder}` : undefined}
-        />
-        {#if name || required}
-          <select
-            class="form-value"
-            tabindex="-1"
-            aria-hidden="true"
-            name={name as string | undefined}
-            form={form as string | undefined}
-            required={!!required}
-            disabled={rest.disabled}
-            bind:value
-            onfocus={() => root?.querySelector('button')?.focus()}
-          >
-            <option value="" selected={initial === ''}></option>
-            {#each options as item (item.value)}
-              <option value={item.value} selected={item.value === initial}>{item.label}</option>
-            {/each}
-          </select>
-        {/if}
-      </span>
-    {/snippet}
-  </Dropdown>
+{#snippet control(tipId?: string)}
+  <span class="wrap {className}">
+    <select
+      class="select select--{size}"
+      class:select--error={ui.refined && (field.invalid || rest['aria-invalid'] === true)}
+      aria-label={label}
+      aria-invalid={field.invalid || undefined}
+      aria-required={field.required}
+      bind:value
+      {...rest}
+      id={field.id}
+      aria-describedby={ids(rest['aria-describedby'], field.describedby, tipId)}
+    >
+      {@render children()}
+    </select>
+    <span class="chev"><Glyph name="chevrons" /></span>
+  </span>
+{/snippet}
+
+{#if tooltip}
+  <Tip text={tooltip} block>{#snippet children(tipId)}{@render control(tipId)}{/snippet}</Tip>
 {:else}
-  <NativeSelect bind:value {...rest} />
+  {@render control()}
 {/if}
 
 <style>
-  .picker {
+  .wrap {
     position: relative;
     display: block;
     min-width: 0;
   }
-  .form-value {
-    position: absolute;
-    inset: 0;
+  .select {
+    display: block;
     width: 100%;
-    height: 100%;
-    opacity: 0;
+    height: var(--space-8);
+    padding: 0 var(--space-8) 0 calc(var(--space-1) * 2.5);
+    border: none;
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-raised);
+    color: var(--text-default);
+    font: inherit;
+    font-variation-settings: 'ROND' var(--rond);
+    font-size: var(--text-body);
+    appearance: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease;
+  }
+  .select--sm {
+    height: calc(var(--space-1) * 7);
+    font-size: var(--text-callout);
+  }
+  .select:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
+  .select--error {
+    box-shadow: inset 0 0 0 1px var(--red-6);
+  }
+  .select:focus-visible {
+    outline: var(--focus-ring-width) solid transparent;
+    box-shadow:
+      inset 0 0 0 1px var(--accent),
+      0 0 0 3px var(--focus-ring);
+  }
+  .select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .chev {
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    display: flex;
+    color: var(--text-faint);
+    transform: translateY(-50%);
     pointer-events: none;
+  }
+  :global(:where(html.ui-refined)) .select {
+    text-overflow: ellipsis;
+  }
+  :global(:where(html.ui-refined)) .chev {
+    color: var(--text-muted);
+  }
+  :global(:where(html.ui-refined)) .select:disabled + .chev {
+    opacity: 0.5;
   }
 </style>

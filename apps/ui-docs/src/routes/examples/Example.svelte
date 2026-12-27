@@ -52,7 +52,6 @@
       Example data. Built from {uses}.
     </p>
     <SegmentedControl
-      focusRing="slide"
       label="Screen state"
       options={views}
       value={view}

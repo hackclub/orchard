@@ -5,7 +5,6 @@
   import { show } from '../pseudo';
 
   let policy = $state('failure');
-  let ringed = $state('failure');
   let kind = $state('web');
 
   const policies = [
@@ -97,8 +96,8 @@
       </div>
     </State>
     <State label="Focus">
-      <div class="flex min-w-0" {@attach show('focus', `.native[value="${ringed}"]`)}>
-        <Radio label="Restart policy, focus" options={policies} bind:value={ringed} />
+      <div class="flex min-w-0" {@attach show('focus', '.native:checked')}>
+        <Radio label="Restart policy, focus" options={policies} value="failure" />
       </div>
     </State>
     <State label="Disabled">

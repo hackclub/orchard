@@ -7,7 +7,6 @@
 
 <div class="w-full max-w-xs">
   <Dropdown
-    list="control"
     bind:value={kind}
     ariaLabel="Service"
     options={[

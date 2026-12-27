@@ -1,7 +1,14 @@
 <script lang="ts">
-  import { Checkbox, Dropdown, Field, Input, SegmentedControl, Switch } from '@orchardlabs/ui';
+  import {
+    Checkbox,
+    Field,
+    Input,
+    SegmentedControl,
+    Select,
+    SelectTrigger,
+    Switch
+  } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import Picker from '../Picker.svelte';
 
   let name = $state('Storefront');
   const error = $derived(
@@ -12,21 +19,6 @@
   const portInvalid = $derived(!/^\d+$/.test(port));
 
   let unit = $state('limit');
-
-  let region = $state('hel');
-  const regions = [
-    { value: 'hel', label: 'Helsinki' },
-    { value: 'fra', label: 'Frankfurt' }
-  ];
-
-  const providers = [
-    { value: 'github', label: 'GitHub' },
-    { value: 'gitlab', label: 'GitLab' }
-  ];
-  const repositories = ['storefront', 'invoices', 'menu-planner'].map((name) => ({
-    value: name,
-    label: name
-  }));
 
   const props = [
     { name: 'children', type: 'Snippet', description: 'Required. The control.' },
@@ -59,12 +51,6 @@
       type: 'boolean',
       default: 'false',
       description: 'In a row, gives the control about 60% of the width.'
-    },
-    {
-      name: 'messageAlign',
-      type: "'edge' | 'text'",
-      default: "'edge'",
-      description: 'Text lines the hint or error up with the text in an input. Stack only.'
     }
   ];
 </script>
@@ -80,12 +66,12 @@
       <Field label="App name" class="w-full"><Input value="storefront" /></Field>
     </State>
     <State label="Hint">
-      <Field label="App name" hint="Part of the address" messageAlign="text" class="w-full">
+      <Field label="App name" hint="Part of the address" class="w-full">
         <Input value="storefront" />
       </Field>
     </State>
     <State label="Error">
-      <Field label="App name" hint="Part of the address" {error} messageAlign="text" class="w-full">
+      <Field label="App name" hint="Part of the address" {error} class="w-full">
         <Input bind:value={name} />
       </Field>
     </State>
@@ -93,12 +79,7 @@
       <Field label="App name" required class="w-full"><Input placeholder="my-app" /></Field>
     </State>
     <State label="Disabled">
-      <Field
-        label="App name"
-        hint="Set when the app was created"
-        messageAlign="text"
-        class="w-full"
-      >
+      <Field label="App name" hint="Set when the app was created" class="w-full">
         <Input value="storefront" disabled />
       </Field>
     </State>
@@ -117,45 +98,23 @@
     </State>
     <State label="Row, split">
       <Field layout="row" split label="Region" hint="Where the app runs" class="w-full">
-        <Dropdown list="control" bind:value={region} options={regions} ariaLabel="Region" />
+        <Select value="hel">
+          <option value="hel">Helsinki</option>
+          <option value="fra">Frankfurt</option>
+        </Select>
       </Field>
     </State>
     <State label="Two controls">
-      <Field
-        label="Repository"
-        error="Pick a repository"
-        messageAlign="text"
-        required
-        class="w-full"
-      >
+      <Field label="Repository" error="Pick a repository" required class="w-full">
         <div class="flex min-w-0 gap-2">
-          <div class="shrink-0">
-            <Picker
-              name="Git provider"
-              options={providers}
-              value="github"
-              aria-label="Git provider"
-            />
-          </div>
-          <Picker
-            name="Repository"
-            options={repositories}
-            placeholder="Choose a repository"
-            block
-          />
+          <div class="shrink-0"><SelectTrigger value="GitHub" aria-label="Git provider" /></div>
+          <SelectTrigger placeholder="Choose a repository" block />
         </div>
       </Field>
     </State>
     <State label="Two controls, one named by for">
-      <Field
-        label="CPU"
-        hint="Cores for each app"
-        for="field-cpu"
-        messageAlign="text"
-        class="w-full"
-      >
+      <Field label="CPU" hint="Cores for each app" for="field-cpu" class="w-full">
         <SegmentedControl
-          focusRing="slide"
           label="CPU allowance"
           bind:value={unit}
           options={[
@@ -167,17 +126,12 @@
       </Field>
     </State>
     <State label="Your own input">
-      <Field
-        label="Port"
-        error={portInvalid ? 'Use a number' : null}
-        messageAlign="text"
-        class="w-full"
-      >
+      <Field label="Port" error={portInvalid ? 'Use a number' : null} class="w-full">
         <input
           bind:value={port}
           aria-invalid={portInvalid || undefined}
           inputmode="numeric"
-          class="w-full rounded-control border border-edge-strong bg-transparent px-2.5 py-2 text-fg aria-invalid:border-error"
+          class="w-full rounded-control border border-edge-strong bg-transparent px-3 py-2 text-fg aria-invalid:border-error"
         />
       </Field>
     </State>
@@ -185,7 +139,6 @@
       <Field
         label="Address customers open when they pay an invoice from the monthly email"
         error="billing.internal.storefront.example.com already points to another app in this workspace. Remove it there first, or pick a different address."
-        messageAlign="text"
         class="w-full"
       >
         <Input value="billing.example.com" />
@@ -194,17 +147,12 @@
   </StateGrid>
 
   {#snippet good()}
-    <Field
-      label="Port"
-      error="Use a number from 1 to 65535"
-      messageAlign="text"
-      class="w-full max-w-60"
-    >
+    <Field label="Port" error="Use a number from 1 to 65535" class="w-full max-w-60">
       <Input value="80 80" />
     </Field>
   {/snippet}
   {#snippet bad()}
-    <Field label="Port" error="Invalid value" messageAlign="text" class="w-full max-w-60">
+    <Field label="Port" error="Invalid value" class="w-full max-w-60">
       <Input value="80 80" />
     </Field>
   {/snippet}

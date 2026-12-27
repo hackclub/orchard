@@ -6,7 +6,7 @@
 </script>
 
 <div class="grid w-full max-w-52 gap-2">
-  <Dropdown list="control" value="main" {options} ariaLabel="Branch" />
+  <Dropdown value="main" {options} ariaLabel="Branch" />
   <Panel pad={false}>
     <div>
       {#each options as { label } (label)}

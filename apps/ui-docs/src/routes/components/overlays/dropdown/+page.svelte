@@ -47,14 +47,6 @@
       default: 'false',
       description: 'Clearer letters and digits for names and IDs.'
     },
-    { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height.' },
-    { name: 'shape', type: "'rounded' | 'capsule'", default: "'rounded'", description: 'Corners.' },
-    {
-      name: 'list',
-      type: "'panel' | 'control'",
-      default: "'panel'",
-      description: 'Use control to give the list the size and corners of the button.'
-    },
     { name: 'loading', type: 'boolean', default: 'false', description: 'Shows a spinner.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Turns it off.' },
     {
@@ -81,71 +73,29 @@
 >
   <StateGrid>
     <State label="Icons and descriptions">
-      <Dropdown list="control" bind:value={plan} options={plans} ariaLabel="Type" />
+      <Dropdown bind:value={plan} options={plans} ariaLabel="Type" />
     </State>
     <State label="Nothing chosen, one option off">
-      <Dropdown
-        list="control"
-        bind:value={size}
-        options={sizes}
-        ariaLabel="Size"
-        placeholder="Pick a size"
-      />
+      <Dropdown bind:value={size} options={sizes} ariaLabel="Size" placeholder="Pick a size" />
     </State>
     <State label="Branch and ID names">
-      <Dropdown list="control" bind:value={branch} options={branches} ariaLabel="Branch" mono />
+      <Dropdown bind:value={branch} options={branches} ariaLabel="Branch" mono />
     </State>
     <State label="Long list scrolls">
-      <Dropdown list="control" bind:value={zone} options={zones} ariaLabel="Backup time" />
-    </State>
-    <State label="Small">
-      <Dropdown
-        list="control"
-        size="sm"
-        bind:value={branch}
-        options={branches}
-        ariaLabel="Small branch"
-      />
-    </State>
-    <State label="Medium">
-      <Dropdown
-        list="control"
-        size="md"
-        bind:value={branch}
-        options={branches}
-        ariaLabel="Medium branch"
-      />
-    </State>
-    <State label="Large">
-      <Dropdown
-        list="control"
-        size="lg"
-        bind:value={branch}
-        options={branches}
-        ariaLabel="Large branch"
-      />
-    </State>
-    <State label="Capsule">
-      <Dropdown
-        list="control"
-        shape="capsule"
-        bind:value={branch}
-        options={branches}
-        ariaLabel="Capsule branch"
-      />
+      <Dropdown bind:value={zone} options={zones} ariaLabel="Backup time" />
     </State>
     <State label="Loading">
-      <Dropdown list="control" options={[]} ariaLabel="Repository" placeholder="Loading" loading />
+      <Dropdown options={[]} ariaLabel="Repository" placeholder="Loading" loading />
     </State>
     <State label="Disabled">
-      <Dropdown list="control" value="m" options={sizes} ariaLabel="Locked size" disabled />
+      <Dropdown value="m" options={sizes} ariaLabel="Locked size" disabled />
     </State>
   </StateGrid>
 
   {#snippet good()}
-    <Dropdown list="control" options={sizes} ariaLabel="Size" placeholder="Pick a size" />
+    <Dropdown options={sizes} ariaLabel="Size" placeholder="Pick a size" />
   {/snippet}
   {#snippet bad()}
-    <Dropdown list="control" options={sizes} ariaLabel="Size" placeholder="Select" />
+    <Dropdown options={sizes} ariaLabel="Size" placeholder="Select" />
   {/snippet}
 </ComponentDoc>

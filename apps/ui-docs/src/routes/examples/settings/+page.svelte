@@ -226,7 +226,7 @@
           <form novalidate onsubmit={(event) => save(event, 'general')}>
             <Card title="General" actions={busy}>
               <div class="flex flex-col gap-5">
-                <Field label="Name" error={loading ? null : nameError} messageAlign="text">
+                <Field label="Name" error={loading ? null : nameError}>
                   <Input
                     bind:value={form.general.name}
                     bind:element={nameInput}
@@ -238,7 +238,6 @@
                   label="Address"
                   hint="Every app's address ends with it"
                   error={loading ? null : addressError}
-                  messageAlign="text"
                 >
                   <Input
                     bind:value={form.general.address}
@@ -248,11 +247,7 @@
                     mono
                   />
                 </Field>
-                <Field
-                  label="About"
-                  hint="People see this when they accept an invitation"
-                  messageAlign="text"
-                >
+                <Field label="About" hint="People see this when they accept an invitation">
                   <Textarea
                     bind:value={form.general.about}
                     disabled={loading}
@@ -261,9 +256,8 @@
                     counter
                   />
                 </Field>
-                <Field label="Region" hint="New apps and databases start here" messageAlign="text">
+                <Field label="Region" hint="New apps and databases start here">
                   <Dropdown
-                    list="control"
                     bind:value={form.general.region}
                     disabled={loading}
                     options={[
@@ -301,7 +295,7 @@
           </Card>
           <form novalidate onsubmit={(event) => save(event, 'notifications')}>
             <Card title="Recipient">
-              <Field label="Email" error={loading ? null : emailError} messageAlign="text">
+              <Field label="Email" error={loading ? null : emailError}>
                 <Input
                   type="email"
                   bind:value={form.notifications.email}
@@ -316,7 +310,7 @@
         {:else if section === 'members'}
           <Card title="Invite someone">
             <form class="flex flex-col gap-3" novalidate onsubmit={sendInvite}>
-              <Field label="Email" error={inviteError} messageAlign="text">
+              <Field label="Email" error={inviteError}>
                 <Input
                   type="email"
                   bind:value={invite}
@@ -363,7 +357,6 @@
                       <div class="flex items-center gap-2">
                         <div class="w-28">
                           <Dropdown
-                            list="control"
                             size="sm"
                             ariaLabel="Role for {member.name}"
                             options={roles}

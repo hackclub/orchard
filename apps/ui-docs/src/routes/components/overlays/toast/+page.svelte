@@ -81,7 +81,7 @@
   guide={['Say what happened to which thing.', 'Announce that something worked.']}
   {keys}
 >
-  <SegmentedControl focusRing="slide" label="Look" options={LOOKS} bind:value={look} />
+  <SegmentedControl label="Look" options={LOOKS} bind:value={look} />
   <StateGrid>
     <State label="Leaves after 6 seconds">
       <Button
