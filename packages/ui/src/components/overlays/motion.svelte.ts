@@ -320,6 +320,18 @@ export function rise(
   };
 }
 
+const SHAKE_STEPS = 24;
+
+export function shake(distance: number, ...targets: (HTMLElement | undefined)[]) {
+  if (motionLevel() !== 'full') return;
+  const frames = Array.from({ length: SHAKE_STEPS + 1 }, (_, i) => {
+    const t = i / SHAKE_STEPS;
+    const x = distance * Math.exp(-4.2 * t) * Math.sin(6 * Math.PI * t);
+    return { translate: `${x.toFixed(2)}px 0` };
+  });
+  for (const el of targets) el?.animate(frames, { ...springTiming('glide'), easing: 'linear' });
+}
+
 export class Spring {
   current = $state(0);
   #target: number;

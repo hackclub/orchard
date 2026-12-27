@@ -17,9 +17,9 @@
 		ResourceHeader,
 		Breadcrumbs,
 		IconTile,
-		RelativeTime
+		RelativeTime,
+		ActionRow
 	} from '@orchardlabs/ui';
-	import { ActionRow } from '$lib/components/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onDestroy, onMount } from 'svelte';

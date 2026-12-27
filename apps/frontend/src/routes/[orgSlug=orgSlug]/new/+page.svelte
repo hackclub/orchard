@@ -13,7 +13,9 @@
 		AppIcon,
 		Shelf,
 		SearchField,
-		type ShelfItem
+		type ShelfItem,
+		Dock,
+		type DockItem
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -21,7 +23,6 @@
 	import { Github, Container, LayoutTemplate, ChevronsUpDown } from 'lucide-svelte';
 	import { apiFetch, selectedOrganization, toasts, user } from '$lib/stores';
 	import Stack from '$lib/components/ui/Stack.svelte';
-	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
 	import { IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
 	import { templateCategory } from '$lib/utils/template-categories';
 	import { prefetchGitHubRepos } from '$lib/queries/github';
@@ -316,7 +317,7 @@
 		<SearchField placeholder="Search templates" shortcut="/" bind:value={query} />
 		<Stack gap="md">
 			<SectionTitle title="Get started" size="md" />
-			<Dock label="Get started" items={dock} columns={4} {busy} wrapHints onSelect={openSource} />
+			<Dock label="Get started" items={dock} columns={4} {busy} wrapHints onselect={openSource} />
 		</Stack>
 		{#if query.trim()}
 			{#if loading}

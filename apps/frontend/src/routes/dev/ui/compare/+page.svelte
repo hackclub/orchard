@@ -35,8 +35,13 @@
 		Sidebar,
 		ProjectSpotlight,
 		Shelf,
-		ProjectBackdrop
+		ProjectBackdrop,
+		NeedsAttention,
+		RecentBuilds
 	} from '@orchardlabs/ui';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
+	import { attentionItems } from '$lib/components/patterns/failing';
+	import { recentBuilds } from '$lib/components/patterns/builds';
 	import Tabs from '$lib/components/ui/Tabs.svelte';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
@@ -50,8 +55,6 @@
 	import MetaList from '$lib/components/ui/MetaList.svelte';
 	import { SPOTLIGHT, TEMPLATE_SHELVES } from '../home-fixtures';
 	import { PROJECTS, BUILDS, SIDEBAR, BUILD_FEED } from '../fixtures';
-	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
-	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
 
 	let screen = $state('home');
 	let tab = $state<'overview' | 'logs' | 'metrics' | 'env' | 'settings'>('overview');
@@ -128,8 +131,8 @@
 			{/snippet}
 			{#snippet aside()}
 				<div class="flex flex-col gap-4">
-					<NeedsAttention items={SIDEBAR.failing} />
-					<RecentBuilds builds={BUILD_FEED} />
+					<NeedsAttention items={attentionItems(SIDEBAR.failing)} />
+					<RecentBuilds builds={recentBuilds(BUILD_FEED)} meta="Today" mark={projectMark} />
 				</div>
 			{/snippet}
 			<List label="Resources">

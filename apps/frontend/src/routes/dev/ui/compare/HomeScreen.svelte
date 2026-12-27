@@ -8,17 +8,22 @@
 		SearchField,
 		LiquidNewButton,
 		SpotlightSearch,
-		type PaletteItem
+		type PaletteItem,
+		LiveIsland,
+		type LiveActivity,
+		NeedsAttention,
+		RecentBuilds
 	} from '@orchardlabs/ui';
+	import { phaseTone, withTones } from '$lib/components/patterns/phases';
+	import DevNotifier from '../DevNotifier.svelte';
+	import { projectMark } from '$lib/components/patterns/ProjectMark.svelte';
+	import { attentionItems } from '$lib/components/patterns/failing';
+	import { recentBuilds } from '$lib/components/patterns/builds';
 	import ProjectGroup from '$lib/components/patterns/ProjectGroup.svelte';
 	import EntityCard from '$lib/components/patterns/EntityCard.svelte';
 	import EntityLine from '$lib/components/patterns/EntityLine.svelte';
-	import LiveIsland, { type IslandActivity } from '$lib/components/patterns/LiveIsland.svelte';
-	import Notifier from '$lib/components/patterns/Notifier.svelte';
 	import { activity } from '$lib/stores/activity';
 	import { toasts } from '$lib/stores/toast';
-	import NeedsAttention from '$lib/components/patterns/NeedsAttention.svelte';
-	import RecentBuilds from '$lib/components/patterns/RecentBuilds.svelte';
 	import { PROJECTS, SIDEBAR, BUILD_FEED, MORE_PROJECTS } from '../fixtures';
 	import { tick } from 'svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
@@ -196,7 +201,7 @@
 		}
 	];
 
-	let activities = $state<IslandActivity[]>([]);
+	let activities = $state<LiveActivity[]>([]);
 	let seq = 0;
 
 	let unified: { id: string; step: number; at: number }[] = [];
@@ -220,16 +225,20 @@
 	function startBuild(slot: number) {
 		if (exp.island === 'unified') return startUnified(slot);
 		const base = BUILDS[slot % BUILDS.length];
-		if (activities.some((a) => a.app === base.app && a.status === 'running')) return;
+		if (activities.some((a) => a.title === base.app && a.status === 'running')) return;
 		seq += 1;
 		activities.push({
 			id: `sim${seq}`,
-			...base,
+			title: base.app,
+			context: base.project,
+			image: base.projectIcon,
+			message: base.message,
+			detail: base.detail,
 			phase: LADDER[0].label,
-			phaseId: LADDER[0].id,
+			tone: phaseTone(LADDER[0].id),
 			progress: 0.04,
 			status: 'running',
-			phases: [{ id: LADDER[0].id, label: LADDER[0].label, ms: 1200, live: true }]
+			phases: withTones([{ id: LADDER[0].id, label: LADDER[0].label, ms: 1200, live: true }])
 		});
 	}
 
@@ -258,13 +267,16 @@
 				const live = a.phases?.find((p) => p.live);
 				if (!live) continue;
 				live.ms += 1000;
-				const i = LADDER.findIndex((x) => x.id === a.phaseId);
+				const i = LADDER.findIndex((x) => x.label === a.phase);
 				const next = LADDER[i + 1];
 				if (next && live.ms > 2600 + i * 900) {
 					live.live = false;
-					a.phases = [...(a.phases ?? []), { id: next.id, label: next.label, ms: 400, live: true }];
+					a.phases = withTones([
+						...(a.phases ?? []),
+						{ id: next.id, label: next.label, ms: 400, live: true }
+					]);
 					a.phase = next.label;
-					a.phaseId = next.id;
+					a.tone = phaseTone(next.id);
 					a.progress = (i + 2) / LADDER.length;
 				}
 			}
@@ -297,8 +309,11 @@
 
 {#snippet sideColumn()}
 	<div class="side">
-		<NeedsAttention items={failing} {arriving} />
-		<RecentBuilds builds={BUILD_FEED} />
+		<NeedsAttention
+			items={attentionItems(failing).map((item) => ({ ...item, id: item.title }))}
+			{arriving}
+		/>
+		<RecentBuilds builds={recentBuilds(BUILD_FEED)} meta="Today" mark={projectMark} />
 	</div>
 {/snippet}
 
@@ -342,12 +357,14 @@
 {/snippet}
 
 {#if exp.island === 'unified'}
-	<Notifier takeOverToasts offsetLeft={278} shiftLeft={160} />
+	<DevNotifier offsetLeft={-42} />
 {:else if exp.island === 'on'}
 	<LiveIsland
 		{activities}
+		labels={{ success: 'Deployed' }}
+		mark={projectMark}
 		offsetLeft={278}
-		onDismiss={(id) => (activities = activities.filter((a) => a.id !== id))}
+		ondismiss={(id) => (activities = activities.filter((a) => a.id !== id))}
 	/>
 {/if}
 

@@ -15,12 +15,12 @@
 		TopList,
 		Disclosure,
 		CapacityList,
-		capacityTone
+		capacityTone,
+		AlertStack,
+		LoadingBar
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
-	import LoadingBar from '$lib/components/ui/LoadingBar.svelte';
-	import AlertStack from '$lib/components/patterns/AlertStack.svelte';
 	import MetricPanel from '$lib/components/patterns/MetricPanel.svelte';
 	import {
 		SERIES_COLORS,

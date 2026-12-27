@@ -3554,9 +3554,10 @@
 			currentProjectId={deployment.projectId ?? deployment.project.id}
 			currentEnvironmentId={deployment.environmentId ?? null}
 			onmoved={(moved) => {
-				toasts.success(
-					`Moved ${moved?.name ?? deployment.name} to ${moved?.projectSlug ?? 'destination project'}`
-				);
+				toasts.add({
+					color: 'success',
+					title: `Moved ${moved?.name ?? deployment.name} to ${moved?.projectSlug ?? 'destination project'}`
+				});
 				fetchDeployment();
 			}}
 		/>
@@ -3566,7 +3567,7 @@
 			organizationId={$selectedOrganization?.id ?? deployment.project.organization.id}
 			currentDeploymentId={deployment.id}
 			onmoved={(moved) => {
-				toasts.success(`Moved ${moved?.host ?? 'domain'} to another app`);
+				toasts.add({ color: 'success', title: `Moved ${moved?.host ?? 'domain'} to another app` });
 				fetchDeployment();
 			}}
 		/>

@@ -546,6 +546,13 @@ never coloured, and status lives only in the glyph, a solid status fill with a w
 clicked go `bottom-right` (default); things that happened on their own (a build
 finishing, connection lost) go `top-center`.
 
+There is one toast system: `toasts` and `ToastViewport` from `@orchardlabs/ui`. Three toasts show in
+a corner and the rest wait behind the last one; hovering or focusing the stack spreads them all. They
+move by transform only, and an error shakes once as it lands. Errors stay until dismissed, everything
+else leaves after six seconds, and F8 moves focus to the newest. Errors are read out at once, the rest
+when the screen reader is free. With reduced motion they fade in place. `Notifier` holds what is still
+running and the recent list. It never draws toasts, and top toasts move below it.
+
 A toast's text column has the same inset on both sides of its content: 44px from the left (past
 the glyph) and 20px from the right, never the 12px edge padding, or a full-width title or button
 reads as jammed against the edge. Any width a component measures in script (the toast's open
@@ -653,7 +660,7 @@ morph carries the continuity.
 | Press on buttons, segments, steppers, checkboxes, cards    | `press` scale: 0.96 controls, 0.98 rows, 0.99 cards                                         | component CSS on `--spring-press`                |
 | Press on popover triggers, disclosure summary, menu rows   | tint only. The popover measures its trigger, and menu rows close on release                 | `SelectTrigger`, `Disclosure`, menu CSS          |
 | Switch, checkbox, radio                                    | thumb `glide`s, mark `pop`s                                                                 | `Switch`, `Checkbox`, `Radio`                    |
-| Toast                                                      | `morph`                                                                                     | `Notifier`                                       |
+| Toast                                                      | `morph`                                                                                     | `ToastViewport`                                  |
 | Status, build steps, pods, rows arriving from the cluster  | instant, with a `stateEcho` trail                                                           | `stateEcho`                                      |
 | Typing: filtering a list, search results, live validation  | instant. Rows never stagger per keystroke and the panel resizes without a spring            | `SearchPicker`, `Combobox`, `CommandMenu`        |
 | Focus ring                                                 | instant                                                                                     |                                                  |

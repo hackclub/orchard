@@ -12,9 +12,9 @@
 		FormActions,
 		SettingRow,
 		SettingsList,
-		Stepper
+		Stepper,
+		ActionRow
 	} from '@orchardlabs/ui';
-	import { ActionRow } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { errorMessage } from './recovery';

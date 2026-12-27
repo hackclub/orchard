@@ -1,0 +1,319 @@
+<script lang="ts">
+  import NumberRoll from '../content/NumberRoll.svelte';
+  import { Widget } from '../lists';
+  import ActivityMark from './ActivityMark.svelte';
+  import PhaseBar from './PhaseBar.svelte';
+  import { arrivals, glideX, sweepIn } from './motion.svelte';
+  import { ago, clock, phaseColor, phaseTime } from './phase';
+  import type { ActivityPhase, RecentBuild, RecentBuildsProps } from './types';
+
+  let {
+    builds,
+    title = 'Recent builds',
+    meta = undefined,
+    limit = 4,
+    mark = undefined
+  }: RecentBuildsProps = $props();
+
+  const featured = $derived(builds[0]);
+  const rest = $derived(builds.slice(1, limit));
+  const live = $derived(featured?.status.kind === 'progress');
+
+  let now = $state(Date.now());
+  let mountedAt = $state(Date.now());
+
+  $effect(() => {
+    if (live) mountedAt = Date.now();
+    const id = setInterval(() => (now = Date.now()), live ? 1000 : 30_000);
+    return () => clearInterval(id);
+  });
+
+  const phases = $derived(
+    (featured?.phases ?? []).map((phase): ActivityPhase =>
+      phase.live && live && !phase.since ? { ...phase, since: mountedAt } : phase
+    )
+  );
+  const total = $derived(phases.reduce((sum, phase) => sum + phaseTime(phase, now), 0));
+  const current = $derived(phases.find((phase) => phase.live) ?? phases.at(-1));
+
+  const rise = arrivals();
+  let segments = $state<Record<string, HTMLElement>>({});
+  let caret = $state<HTMLElement>();
+  let hovered = $state<string | null>(null);
+  let caretShown = false;
+  const focused = $derived(phases.find((phase) => phase.id === hovered));
+
+  const full = (at: RecentBuild['at']) =>
+    new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+  function pick(e: PointerEvent) {
+    let best: string | null = null;
+    let gap = Infinity;
+    for (const { id } of phases) {
+      const box = segments[id]?.getBoundingClientRect();
+      if (!box) continue;
+      const distance = Math.max(0, box.left - e.clientX, e.clientX - box.right);
+      if (distance >= gap) continue;
+      gap = distance;
+      best = id;
+    }
+    hovered = best;
+  }
+
+  function hoverTrack(el: HTMLElement) {
+    const leave = () => (hovered = null);
+    el.addEventListener('pointermove', pick);
+    el.addEventListener('pointerleave', leave);
+    return () => {
+      el.removeEventListener('pointermove', pick);
+      el.removeEventListener('pointerleave', leave);
+    };
+  }
+
+  $effect(() => {
+    const segment = focused && segments[focused.id];
+    if (!caret) return;
+    if (!segment) {
+      caret.style.opacity = '0';
+      caretShown = false;
+      return;
+    }
+    void total;
+    glideX(caret, segment.offsetLeft + segment.offsetWidth / 2, !caretShown);
+    caret.style.opacity = '1';
+    caretShown = true;
+  });
+</script>
+
+{#snippet face(build: RecentBuild, size: 'sm' | 'md')}
+  {#if mark}{@render mark(build, size)}{:else}
+    <ActivityMark title={build.title} image={build.image} icon={build.icon} {size} />
+  {/if}
+{/snippet}
+
+<Widget {title} {meta}>
+  {#if featured}
+    <a class="live live--{featured.status.kind}" href={featured.href}>
+      <span class="live-top">
+        {@render face(featured, 'md')}
+        <span class="live-text">
+          <span class="live-app" title={featured.title}>{featured.title}</span>
+          <span class="live-state">
+            {#if live && current}
+              <span class="phase-dot" style:--phase={phaseColor(current.tone)}></span>
+              <span>{current.label}</span>
+            {:else}
+              <span>{featured.status.label}</span>
+            {/if}
+            {#if featured.context}<span class="faint project" title={featured.context}
+                >· {featured.context}</span
+              >{/if}
+          </span>
+        </span>
+        {#if total}
+          <span class="elapsed"><NumberRoll value={clock(total)} /></span>
+        {:else if featured.duration}
+          <span class="elapsed">{featured.duration}</span>
+        {/if}
+      </span>
+      {#if phases.length > 1 && total > 0}
+        <span class="phase-track" {@attach hoverTrack}>
+          <PhaseBar {phases} {now} running={live} chosen={hovered} enter={sweepIn} bind:segments />
+          <span class="caret" aria-hidden="true" bind:this={caret}></span>
+        </span>
+      {/if}
+      <span class="live-foot">
+        <span class="live-msg" title={focused ? undefined : featured.message}
+          >{#if focused}{focused.label} · {clock(
+              phaseTime(focused, now)
+            )}{:else if featured.branch}{featured.message}
+            · {featured.branch}{:else}{featured.message}{/if}</span
+        >
+        {#if live && featured.eta}<span class="live-eta">{featured.eta}</span>{/if}
+      </span>
+    </a>
+  {/if}
+  {#if rest.length}
+    <div class="list">
+      {#each rest as b (b.id)}
+        <a class="row" href={b.href} {@attach rise()}>
+          <span class="row-icon">{@render face(b, 'sm')}</span>
+          <span class="row-app" title={b.title}>{b.title}</span>
+          <span
+            class="row-msg"
+            class:row-msg--error={b.status.kind === 'error'}
+            title={b.status.kind === 'error' ? undefined : b.message}
+            >{b.status.kind === 'error' ? b.status.label : b.message}</span
+          >
+          <span class="row-when"
+            ><time datetime={new Date(b.at).toISOString()} title={full(b.at)}
+              >{ago(+new Date(b.at), now)}</time
+            ></span
+          >
+        </a>
+      {/each}
+    </div>
+  {/if}
+</Widget>
+
+<style>
+  .live {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .live:focus-visible,
+  .row:focus-visible {
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .live-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .live-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .live-app,
+  .live-msg {
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+  }
+  .live-app {
+    font-size: var(--text-headline);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.01em;
+  }
+  .live-state {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    overflow-x: clip;
+    white-space: nowrap;
+    color: var(--text-muted);
+    font-size: var(--text-callout);
+  }
+  .live-state > :global(*) {
+    text-box: trim-both cap alphabetic;
+  }
+  .live--error .live-state {
+    color: var(--status-error);
+  }
+  .faint {
+    color: var(--text-faint);
+  }
+  .project {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+  .elapsed {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: var(--text-callout);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
+    text-box: trim-both cap alphabetic;
+  }
+  .phase-track {
+    position: relative;
+    display: block;
+    padding-block: 0.5rem;
+    margin-block: -0.5rem;
+  }
+  .caret {
+    position: absolute;
+    top: calc(0.5rem + 0.375rem + 3px);
+    left: -3px;
+    width: 6px;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--text-muted);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fade-in) var(--curve-out);
+  }
+  .phase-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--phase);
+  }
+  .live-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: -0.25rem;
+  }
+  .live-msg {
+    min-width: 0;
+    color: var(--text-muted);
+    font-size: var(--text-caption);
+  }
+  .live-eta {
+    flex-shrink: 0;
+    color: var(--text-faint);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: -0.25rem;
+    padding-top: 0.625rem;
+    box-shadow: inset 0 0.5px 0 var(--border-strong);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 2.25rem fit-content(45%) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+    color: inherit;
+    font-size: var(--text-callout);
+    text-decoration: none;
+  }
+  .row-icon {
+    display: flex;
+    justify-content: center;
+  }
+  .row-app {
+    min-width: 0;
+    margin-left: 0.25rem;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row-msg {
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-muted);
+  }
+  .row-msg--error {
+    color: var(--status-error);
+  }
+  .row-when {
+    color: var(--text-faint);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
+  }
+</style>

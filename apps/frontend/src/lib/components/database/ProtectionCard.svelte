@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { apiFetch, toasts } from '$lib/stores';
-	import { Card, Switch, SettingsList } from '@orchardlabs/ui';
-	import { ActionRow } from '$lib/components/ui';
+	import { Card, Switch, SettingsList, ActionRow } from '@orchardlabs/ui';
 	import { errorMessage } from './recovery';
 	import type { DatabaseDetail, DatabaseProtection } from './types';
 

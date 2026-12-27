@@ -10,9 +10,10 @@
 		ToggleRow,
 		CheckList,
 		SettingsList,
-		type CheckItem
+		type CheckItem,
+		ActionRow
 	} from '@orchardlabs/ui';
-	import { ActionRow, Stack } from '$lib/components/ui';
+	import { Stack } from '$lib/components/ui';
 	import type { EdgeStatus } from '$lib/components/deployment/edge/edge-api';
 	import { formatRelativeTime } from '$lib/utils/format';
 

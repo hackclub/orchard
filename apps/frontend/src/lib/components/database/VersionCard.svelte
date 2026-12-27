@@ -16,9 +16,9 @@
 		SeverityMeter,
 		SectionTitle,
 		SettingsList,
-		RelativeTime
+		RelativeTime,
+		ActionRow
 	} from '@orchardlabs/ui';
-	import { ActionRow } from '$lib/components/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import UpgradeSheet from './UpgradeSheet.svelte';
 	import { monthYear, severityOf, upgradeMajors } from './versions';

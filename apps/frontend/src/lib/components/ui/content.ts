@@ -22,4 +22,3 @@ export type {
 export { default as Table } from './Table.svelte';
 export { default as Avatar } from './Avatar.svelte';
 export { default as Chip } from './Chip.svelte';
-export { default as LoadingBar } from './LoadingBar.svelte';

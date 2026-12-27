@@ -4,7 +4,8 @@
   import type { ToastColor } from '../../contracts';
   import Glyph, { type GlyphName } from './Glyph.svelte';
   import Spinner from './Spinner.svelte';
-  import { Spring } from './motion.svelte';
+  import { Spring, shake } from './motion.svelte';
+  import { TOAST_HEIGHT } from './stack';
   import { TOAST_DURATION } from './toast';
   import type { Toast, ToastLook, ToastSource } from './types';
 
@@ -16,6 +17,11 @@
     align,
     stackHovered,
     urgent = false,
+    offset = 0,
+    tucked = false,
+    settled = false,
+    onheight = undefined,
+    ongone = undefined,
     onrelease = undefined
   }: {
     toast: Toast;
@@ -25,10 +31,15 @@
     align: 'left' | 'center' | 'right';
     stackHovered: boolean;
     urgent?: boolean;
+    offset?: number;
+    tucked?: boolean;
+    settled?: boolean;
+    onheight?: (height: number) => void;
+    ongone?: () => void;
     onrelease?: () => void;
   } = $props();
 
-  const H = 40;
+  const H = TOAST_HEIGHT;
   const ROUND = 16;
   const BLUR = ROUND * 0.5;
   const INSET = 8;
@@ -44,6 +55,7 @@
   const CLOSE = 28;
   const OPEN_SHIFT = 10;
   const EXPAND_AFTER = 0.025;
+  const SHAKE = 5;
 
   const ICONS: Record<Exclude<ToastColor, 'loading'>, GlyphName> = {
     success: 'check',
@@ -56,6 +68,7 @@
   let width = $state(350);
   let ready = $state(false);
   let root = $state<HTMLElement>();
+  let drawn = $state<HTMLElement>();
   let hovered = $state(false);
   let focused = $state(false);
   let auto = $state(false);
@@ -83,6 +96,7 @@
     hasMore &&
       !loading &&
       !toast.exiting &&
+      !tucked &&
       (hovered || focused || (auto && (closable || !stackHovered)))
   );
 
@@ -162,6 +176,15 @@
   });
 
   $effect(() => {
+    const target = open ? openH : H;
+    untrack(() => onheight?.(target));
+  });
+
+  $effect(() => {
+    if (toast.color === 'error' && ready && !settled) untrack(() => shake(SHAKE, drawn));
+  });
+
+  $effect(() => {
     void toast.version;
     if (!hasMore || loading) return;
     const expandAt = setTimeout(() => (auto = true), (life || TOAST_DURATION) * EXPAND_AFTER);
@@ -210,6 +233,7 @@
       cancelAnimationFrame(raf);
       progress.stop();
       pill.stop();
+      ongone?.();
     };
   });
 
@@ -251,6 +275,10 @@
   class="toast"
   data-ready={ready || undefined}
   data-exiting={toast.exiting || undefined}
+  data-tucked={tucked || undefined}
+  data-held={stackHovered || undefined}
+  data-align={align}
+  inert={tucked}
   data-edge={expand}
   data-look={look}
   role={urgent ? 'alert' : 'group'}
@@ -260,6 +288,7 @@
   style:--text-x="{TEXT_X}px"
   style:--text-end="{TEXT_END}px"
   style:--h="{height}px"
+  style:--offset="{offset}px"
   style:--trailing="{trailing}px"
   onpointerenter={() => (hovered = true)}
   onpointerleave={() => (hovered = false)}
@@ -271,7 +300,12 @@
   onpointercancel={onpointerup}
   {onkeydown}
 >
-  <div class="drag" class:drag--live={dragging} style:transform="translateY({drag}px)">
+  <div
+    bind:this={drawn}
+    class="drag"
+    class:drag--live={dragging}
+    style:transform="translateY({drag}px)"
+  >
     <div class="canvas" data-edge={expand}>
       <svg {width} height={svgH} viewBox="0 0 {width} {svgH}" aria-hidden="true">
         {#snippet shapes()}
@@ -421,48 +455,66 @@
 
 <style>
   .toast {
-    --gap: 0.75rem;
-    position: relative;
+    --place: calc(var(--offset) * var(--away));
+    position: absolute;
     width: var(--w);
     height: var(--h);
-    flex-shrink: 0;
     pointer-events: auto;
     touch-action: none;
     outline: none;
     opacity: 0;
-    transform: translateY(calc(6px * var(--enter-dir))) scale(0.95);
+    transform: translateY(calc(var(--place) - 6px * var(--away))) scale(0.95);
   }
   .toast[data-edge='top'] {
-    --enter-dir: 1;
-    margin-top: calc(-1 * (var(--h) + var(--gap)));
+    --away: -1;
+    bottom: 0;
   }
   .toast[data-edge='bottom'] {
-    --enter-dir: -1;
-    margin-bottom: calc(-1 * (var(--h) + var(--gap)));
+    --away: 1;
+    top: 0;
+  }
+  .toast[data-align='left'] {
+    left: 0;
+  }
+  .toast[data-align='center'] {
+    left: calc(var(--w) / -2);
+  }
+  .toast[data-align='right'] {
+    right: 0;
   }
   .toast[data-ready] {
     opacity: 1;
-    transform: none;
-    margin: 0;
+    transform: translateY(var(--place));
     transition:
       transform var(--spring-morph-duration) var(--spring-morph),
-      opacity var(--fade-long) var(--curve-out),
-      margin var(--spring-morph-duration) var(--spring-morph);
+      opacity var(--fade-long) var(--curve-out);
   }
+  .toast[data-ready][data-tucked],
   .toast[data-ready][data-exiting] {
     opacity: 0;
-    transform: translateY(calc(6px * var(--enter-dir))) scale(0.95);
+    transform: translateY(calc(var(--place) - 6px * var(--away))) scale(0.95);
     pointer-events: none;
     transition:
       transform var(--spring-settle-duration) var(--spring-settle),
-      opacity var(--fade-out) var(--curve-in),
-      margin var(--spring-settle-duration) var(--spring-settle);
+      opacity var(--fade-out) var(--curve-in);
   }
-  .toast[data-ready][data-exiting][data-edge='top'] {
-    margin-top: calc(-1 * (var(--h) + var(--gap)));
+  :global(html.motion-reduce) .toast.toast {
+    transform: translateY(var(--place));
+    transition-property: opacity;
   }
-  .toast[data-ready][data-exiting][data-edge='bottom'] {
-    margin-bottom: calc(-1 * (var(--h) + var(--gap)));
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .toast.toast {
+      transform: translateY(var(--place));
+      transition-property: opacity;
+    }
+  }
+  .toast[data-held]:not([data-tucked], [data-exiting])::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -0.75rem;
+  }
+  .toast[data-held][data-edge='top']:not([data-tucked], [data-exiting])::before {
+    inset: -0.75rem 0 0;
   }
 
   .drag {

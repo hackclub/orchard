@@ -48,7 +48,7 @@
     {
       name: 'urgent',
       type: 'ToastColor[]',
-      default: '[]',
+      default: "['error']",
       description: 'Colours read out at once. The rest wait their turn.'
     },
     {
@@ -70,6 +70,7 @@
   ];
 
   const keys = [
+    { keys: ['F8'], action: 'Moves to the newest toast' },
     { keys: ['Esc'], action: 'Dismisses the focused toast' },
     { keys: ['Tab'], action: 'Moves through its buttons' }
   ];
@@ -88,6 +89,19 @@
     <State label="Warning"><Shown {look} color="warning" title="Storage is almost full" /></State>
     <State label="Info"><Shown {look} color="info" title="Backup starts at 02:00" /></State>
     <State label="Loading"><Shown {look} color="loading" title="Deploying storefront" /></State>
+    <State label="Two lines">
+      <Shown {look} color="success" title="Domain added" description="shop.example.com" />
+    </State>
+    <State label="With an action">
+      <Shown {look} color="info" title="Member removed" action="Undo" />
+    </State>
+    <State label="Several, newest at the bottom">
+      <div class="grid w-full grid-cols-1 gap-3">
+        <Shown {look} color="success" title="Web restarted" />
+        <Shown {look} color="success" title="Worker restarted" />
+        <Shown {look} color="error" title="Database did not restart" />
+      </div>
+    </State>
   </StateGrid>
   <StateGrid>
     <State label="Leaves after 6 seconds">
@@ -132,12 +146,12 @@
     <State label="Loading, then done">
       <Button onclick={save}>Save changes</Button>
     </State>
-    <State label="Several stack up">
+    <State label="Three at once, the rest wait">
       <Button
         onclick={() => {
-          for (const name of ['Web', 'Worker', 'Database'])
+          for (const name of ['Web', 'Worker', 'Database', 'Cache', 'Search'])
             toasts.add({ color: 'success', title: `${name} restarted` });
-        }}>Show three</Button
+        }}>Show five</Button
       >
     </State>
     <State label="Dismisses every toast">

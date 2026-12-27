@@ -15,11 +15,11 @@
 		Disclosure,
 		FormActions,
 		SettingsList,
-		SettingRow
+		SettingRow,
+		ActionRow
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { fetchWebhookSecret } from '$lib/components/user-settings/git-connections';
-	import { ActionRow } from '$lib/components/ui';
 	import type { AutoDeployStatus, GitHubDeploymentRecord } from '$lib/types/deployment';
 
 	let {

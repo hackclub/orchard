@@ -14,10 +14,11 @@
 		type ParamDef,
 		FieldGrid,
 		Shelf,
-		ProductHeader
+		ProductHeader,
+		Dock,
+		type DockItem,
+		FeatureHero
 	} from '@orchardlabs/ui';
-	import FeatureHero from '$lib/components/patterns/FeatureHero.svelte';
-	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
 	import { IMG_ICONS } from '$lib/components/org-dashboard/helpers.svelte';
@@ -38,7 +39,7 @@
 		title: t.title,
 		eyebrow: t.subtitle,
 		description: t.description,
-		icon: t.icon,
+		image: t.icon,
 		href: '#'
 	}));
 
@@ -116,7 +117,7 @@
 	title="Feature hero"
 	description="One rotating banner for the thing worth starting with. The backdrop is the item's own icon, blurred; it pauses on hover and focus, and arrow keys move it."
 >
-	<FeatureHero items={featured} />
+	<FeatureHero items={featured} action="Deploy" />
 </Card>
 
 <Card
@@ -127,7 +128,7 @@
 		label="Start from scratch"
 		items={dock}
 		{busy}
-		onSelect={(item) => {
+		onselect={(item) => {
 			busy = item.id;
 			setTimeout(() => (busy = null), 1500);
 		}}

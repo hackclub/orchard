@@ -35,7 +35,7 @@ Each curve is a spring: its response in seconds, and its damping, where 1 has no
 | Press on buttons, segments, steppers, checkboxes, cards    | `press` scale: 0.96 controls, 0.98 rows, 0.99 cards                                         |
 | Press on popover triggers, disclosure summary, menu rows   | tint only. The popover measures its trigger, and menu rows close on release                 |
 | Switch, checkbox, radio                                    | the thumb moves on `glide`, the mark appears on `pop`                                       |
-| Toast                                                      | `morph`                                                                                     |
+| Toast, `Notifier`, `LiveIsland`                            | `morph`                                                                                     |
 | Status, build steps, pods, rows arriving from the cluster  | instant, then a short fading trail                                                          |
 | Typing: filtering a list, search results, live validation  | instant. Rows never stagger per keystroke and the panel resizes without a spring            |
 | Focus ring                                                 | instant                                                                                     |

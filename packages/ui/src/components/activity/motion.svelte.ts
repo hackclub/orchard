@@ -1,0 +1,81 @@
+import { untrack } from 'svelte';
+import { EASE, tempo } from '../../tokens/springs';
+import { motionLevel, springTiming } from '../overlays/motion.svelte';
+
+const SWEEP = 600;
+const SWEEP_STRIDE = 40;
+const GLIDE = 'glide';
+
+function fade(el: HTMLElement) {
+  el.animate({ opacity: [0, 1] }, { ...springTiming('glide'), fill: 'backwards' });
+}
+
+export function sweepIn(bar: HTMLElement) {
+  untrack(() => {
+    const level = motionLevel();
+    if (level === 'off') return;
+    [...bar.children].forEach((segment, i) => {
+      if (level === 'reduced') return fade(segment as HTMLElement);
+      segment.animate(
+        { transform: ['scaleX(0)', 'scaleX(1)'] },
+        {
+          duration: SWEEP * tempo(),
+          easing: EASE.out,
+          delay: i * SWEEP_STRIDE * tempo(),
+          fill: 'backwards'
+        }
+      );
+    });
+  });
+}
+
+function riseIn(el: HTMLElement) {
+  const level = motionLevel();
+  if (level === 'off') return;
+  if (level === 'reduced') return fade(el);
+  el.animate(
+    {
+      opacity: [0, 1],
+      filter: ['blur(3px)', 'blur(0)'],
+      transform: ['translateY(45%) scale(.86)', 'none']
+    },
+    springTiming('pop')
+  );
+}
+
+export function arrivals() {
+  let armed = false;
+  $effect(() => {
+    const id = requestAnimationFrame(() => (armed = true));
+    return () => cancelAnimationFrame(id);
+  });
+  return (held: () => boolean = () => false) =>
+    (el: HTMLElement) => {
+      let waiting = untrack(held);
+      if (armed && !waiting) riseIn(el);
+      $effect(() => {
+        const next = held();
+        if (waiting && !next) untrack(() => riseIn(el));
+        waiting = next;
+      });
+    };
+}
+
+export function glideX(el: HTMLElement, x: number, jump: boolean) {
+  const to = `translateX(${x}px)`;
+  const from = getComputedStyle(el).transform;
+  for (const running of el.getAnimations()) if (running.id === GLIDE) running.cancel();
+  el.style.transform = to;
+  if (jump || from === 'none' || motionLevel() !== 'full') return;
+  el.animate({ transform: [from, to] }, springTiming('glide')).id = GLIDE;
+}
+
+export function islandRoom(height: () => number) {
+  $effect(() => {
+    const room = height();
+    if (!room) return;
+    const { style } = document.documentElement;
+    style.setProperty('--island-room', `${room}px`);
+    return () => style.removeProperty('--island-room');
+  });
+}
