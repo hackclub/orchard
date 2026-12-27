@@ -1,8 +1,7 @@
 <script lang="ts">
 	import AuthShell from '$lib/components/patterns/AuthShell.svelte';
 	import { SignInFlow } from '$lib/components/login';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { SegmentedControl, Button } from '@orchardlabs/ui';
 	import { VARIANTS, type VariantKey } from './fixtures';
 
 	let key = $state<VariantKey>('instance');

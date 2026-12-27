@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { Image as ImageIcon } from 'lucide-svelte';
 	import { uploadsEnabled } from '$lib/stores/instance-features';
-	import Button from './Button.svelte';
+	import { Button } from '@orchardlabs/ui';
 	import RemoteImg from './RemoteImg.svelte';
 
 	let {

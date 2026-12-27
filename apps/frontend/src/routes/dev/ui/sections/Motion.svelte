@@ -1,12 +1,9 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { Play } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card, Button, SegmentedControl, StatusBadge } from '@orchardlabs/ui';
 	import Table, { type TableColumn } from '$lib/components/ui/Table.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import Slider from '$lib/components/ui/Slider.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
 	import { statusMeta, type StatusMeta } from '$lib/components/ui/status';
 	import {
 		CURVES,
@@ -213,7 +210,7 @@ animate(el, kf, { stiffness: 400, damping: 30 });`;
 el.animate(kf, springTiming('snap'));`;
 </script>
 
-<SectionCard
+<Card
 	title="One curve table"
 	description="Each curve is a response and a damping ratio. Tempo scales every one of them at once, here and across the app."
 >
@@ -288,10 +285,10 @@ el.animate(kf, springTiming('snap'));`;
 			{/if}
 		{/snippet}
 	</Table>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Distance sets the pace"
 		description="Pass the distance and the curve stretches by the square root of it, so short and long moves read as the same speed."
 	>
@@ -328,10 +325,10 @@ el.animate(kf, springTiming('snap'));`;
 				</div>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 
 	<div class="flex flex-col gap-6">
-		<SectionCard
+		<Card
 			title="Fades"
 			description="Opacity runs on its own short clock. In is quick, out is a touch slower, swaps take the long one."
 		>
@@ -353,9 +350,9 @@ el.animate(kf, springTiming('snap'));`;
 					<span class="readout">long {Math.round(FADE.long * tempoValue)} ms</span>
 				</div>
 			</div>
-		</SectionCard>
+		</Card>
 
-		<SectionCard
+		<Card
 			title="Exits settle"
 			description="Closing uses the exit variant of the same curve: 0.8x the response, damping clamped to 1. It never bounces on the way out."
 		>
@@ -387,11 +384,11 @@ el.animate(kf, springTiming('snap'));`;
 					</div>
 				</div>
 			</div>
-		</SectionCard>
+		</Card>
 	</div>
 </div>
 
-<SectionCard
+<Card
 	title="Reality arrives instantly"
 	description="Cluster state already happened. Show it at once and animate only the trail it leaves. Named springs are for changes the user caused."
 >
@@ -425,12 +422,12 @@ el.animate(kf, springTiming('snap'));`;
 			</div>
 		</Verdict>
 	</div>
-</SectionCard>
+</Card>
 
 <MotionRule />
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Reduced motion"
 		description="Every animation resolves through the user's level. Flip it in the bar at the bottom and play a curve."
 	>
@@ -445,9 +442,9 @@ el.animate(kf, springTiming('snap'));`;
 				</li>
 			{/each}
 		</ul>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Name a curve"
 		description="Never write cubic-bezier, milliseconds, stiffness or damping for interaction motion in a component."
 	>
@@ -459,7 +456,7 @@ el.animate(kf, springTiming('snap'));`;
 				<pre class="code">{RAW}</pre>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
 <style>

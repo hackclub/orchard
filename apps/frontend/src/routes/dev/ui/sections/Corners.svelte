@@ -1,8 +1,6 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
+	import { Card, SegmentedControl, Switch } from '@orchardlabs/ui';
 	import Slider from '$lib/components/ui/Slider.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
 	import Verdict from './Verdict.svelte';
 
 	const FLOOR = 4;
@@ -28,7 +26,7 @@
 	</svg>
 {/snippet}
 
-<SectionCard
+<Card
 	title="Concentric corners"
 	description="A surface nested near a corner takes the outer radius minus the gap, never its own number. Subtract first, then scale."
 >
@@ -88,10 +86,10 @@
 			--corner-scale apply after the subtraction.
 		</p>
 	</div>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Continuous, not circular"
 		description="Every rounded rectangle uses the superellipse at 1.25x its nominal radius. There is no visible point where the straight edge turns."
 	>
@@ -116,10 +114,10 @@
 				? 'This browser draws corner-shape, so --corner is superellipse(1.4) and --corner-scale is 1.25.'
 				: 'This browser has no corner-shape, so corners fall back to round at scale 1.'}
 		</p>
-	</SectionCard>
+	</Card>
 
 	<div class="flex flex-col gap-6">
-		<SectionCard
+		<Card
 			title="The floor"
 			description="When the gap beats the radius, the inner corner stops at --radius-floor (4px) instead of going sharp."
 		>
@@ -135,9 +133,9 @@
 					</div>
 				</Verdict>
 			</div>
-		</SectionCard>
+		</Card>
 
-		<SectionCard
+		<Card
 			title="Circles in capsules"
 			description="A circle inside a capsule sits at an inset of (height - circle) / 2 on every side it touches."
 		>
@@ -147,7 +145,7 @@
 					<span class="text-callout text-fg">40 high, 24 circle, 8 inset</span>
 				</span>
 			</div>
-		</SectionCard>
+		</Card>
 	</div>
 </div>
 

@@ -27,7 +27,7 @@ the `PUBLIC_` prefix via `$env/dynamic/public`.
 
 ## Design system
 
-Read `DESIGN.md` before writing UI: semantic tokens only (no hex colors in
-`.svelte` files), `ui/` components over legacy classes, spring physics via
+Read `packages/ui/AGENTS.md` and `DESIGN.md` before writing UI: components and
+tokens from `@orchardlabs/ui`, no hex colors, spring physics via
 `$lib/utils/motion.svelte` for any movement. `pnpm check:design` fails diffs
 that regress the basics.

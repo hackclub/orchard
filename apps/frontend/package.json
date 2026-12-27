@@ -17,7 +17,7 @@
 		"format": "oxfmt .",
 		"lint": "oxlint .",
 		"check:design": "node scripts/check-design.mjs",
-		"test": "tsx --test 'src/**/*.test.ts' '../../packages/health/test/*.test.ts'",
+		"test": "tsx --test 'src/**/*.test.ts' 'scripts/*.test.mjs' '../../packages/health/test/*.test.ts'",
 		"test:e2e": "playwright test",
 		"test:look": "playwright test -c tests/look/playwright.config.ts",
 		"look:baseline": "node tests/look/baseline.mjs"

@@ -1,12 +1,14 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
+	import {
+		Card,
+		Input,
+		Field,
+		Dropdown,
+		Switch,
+		ToggleRow,
+		SegmentedControl
+	} from '@orchardlabs/ui';
 	import SearchField from '$lib/components/ui/SearchField.svelte';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import ToggleRow from '$lib/components/ui/ToggleRow.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
 	import TagInput from '$lib/components/ui/TagInput.svelte';
 
 	let seg = $state('day');
@@ -18,7 +20,7 @@
 	let rangeError = $state<string | null>(null);
 </script>
 
-<SectionCard title="Inputs">
+<Card title="Inputs">
 	<div class="grid grid-cols-3 gap-4">
 		<Field label="App name" hint="Lowercase letters, numbers and dashes." for="g-name">
 			<Input id="g-name" bind:value={name} />
@@ -76,4 +78,4 @@
 			bind:checked={autoDeploy}
 		/>
 	</div>
-</SectionCard>
+</Card>

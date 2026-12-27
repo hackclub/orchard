@@ -1,7 +1,5 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Card, SegmentedControl, Button } from '@orchardlabs/ui';
 	import WaveText from '$lib/components/ui/WaveText.svelte';
 
 	let rond = $state('50');
@@ -47,7 +45,7 @@
 	];
 </script>
 
-<SectionCard
+<Card
 	title="Typeface"
 	description="Allo by Josh Puckett, SIL Open Font License. One variable font: weight 100 to 900, roundness 0 to 100, optical size that follows the font size."
 >
@@ -122,7 +120,7 @@
 			identifier in the UI uses Allo with <code>type-ident</code> instead.
 		</p>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.typeface {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Check, Copy, Eye, EyeOff } from 'lucide-svelte';
-	import Spinner from './Spinner.svelte';
+	import { Spinner } from '@orchardlabs/ui';
 
 	let {
 		masked,

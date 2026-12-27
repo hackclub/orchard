@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Notifier from '$lib/components/patterns/Notifier.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Button } from '@orchardlabs/ui';
 	import { activity } from '$lib/stores/activity';
 	import { toasts } from '$lib/stores/toast';
 	import DevBar from '../../DevBar.svelte';

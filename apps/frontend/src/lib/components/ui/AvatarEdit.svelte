@@ -2,9 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { Camera, Trash2, Upload } from 'lucide-svelte';
 	import { uploadsEnabled } from '$lib/stores/instance-features';
-	import Menu from './Menu.svelte';
-	import MenuItem from './MenuItem.svelte';
-	import Spinner from './Spinner.svelte';
+	import { Menu, MenuItem, Spinner } from '@orchardlabs/ui';
 
 	let {
 		label,

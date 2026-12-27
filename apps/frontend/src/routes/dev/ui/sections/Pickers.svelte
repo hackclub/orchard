@@ -1,17 +1,19 @@
 <script lang="ts">
 	import { Container, Cpu, GitBranch, Github, Globe, Server } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
-	import Select from '$lib/components/ui/Select.svelte';
+	import {
+		Card,
+		MenuLabel,
+		Field,
+		Dropdown,
+		Select,
+		SelectTrigger,
+		Menu,
+		MenuItem,
+		Badge
+	} from '@orchardlabs/ui';
 	import Combobox from '$lib/components/ui/Combobox.svelte';
 	import SwatchPicker from '$lib/components/ui/SwatchPicker.svelte';
 	import SearchPicker from '$lib/components/ui/SearchPicker.svelte';
-	import SelectTrigger from '$lib/components/ui/SelectTrigger.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
-	import MenuLabel from '$lib/components/ui/MenuLabel.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
 	import type { DropdownOption } from '$lib/components/ui/dropdown';
 	import AmountSlider from '$lib/components/ui/AmountSlider.svelte';
 	import GitHostMark, { type GitHost } from '$lib/components/ui/GitHostMark.svelte';
@@ -143,10 +145,7 @@
 	{#if option.value === 'main'}<Badge tone="neutral">Default</Badge>{/if}
 {/snippet}
 
-<SectionCard
-	title="Dropdown"
-	description="Rich value picker. Arrow keys move, Enter picks, letters jump."
->
+<Card title="Dropdown" description="Rich value picker. Arrow keys move, Enter picks, letters jump.">
 	<div class="grid grid-cols-3 gap-4">
 		<Field label="Region">
 			<Dropdown bind:value={region} options={REGIONS} />
@@ -176,10 +175,10 @@
 			/>
 		</Field>
 	</div>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard title="SwatchPicker">
+	<Card title="SwatchPicker">
 		<SwatchPicker
 			label="Accent"
 			options={[
@@ -189,8 +188,8 @@
 				{ value: 'blue', label: 'Blue', fill: 'var(--status-info)' }
 			]}
 		/>
-	</SectionCard>
-	<SectionCard title="Combobox" description="Searchable. Type to filter, Escape clears.">
+	</Card>
+	<Card title="Combobox" description="Searchable. Type to filter, Escape clears.">
 		<div class="flex flex-col gap-4">
 			<Field label="Repository">
 				<Combobox
@@ -239,9 +238,9 @@
 				<Combobox value="main" options={BRANCHES} label="Disabled" disabled />
 			</Field>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Select"
 		description="Native OS menu. Only for very long plain lists where nobody needs to search."
 	>
@@ -252,10 +251,10 @@
 				</Select>
 			</Field>
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
-<SectionCard
+<Card
 	title="Pickers that look alike"
 	description="Choosing a project, an environment, an account or a repo is one kind of control: a SelectTrigger that opens the shared floating list. Long lists add a search field at the top of the same panel with SearchPicker; lists searched on the server pass searching while a query is in flight."
 >
@@ -291,9 +290,9 @@
 			{#snippet optionLeading()}<Github size={15} />{/snippet}
 		</SearchPicker>
 	</div>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Amount slider"
 	description="The scale fits what you can still use: it ends at your limit, or keeps doubling past 32 GB when you have more."
 >
@@ -355,12 +354,9 @@
 			limit={0}
 		/>
 	</div>
-</SectionCard>
+</Card>
 
-<SectionCard
-	title="Git hosts"
-	description="GitHostMark. Brand colours come from the --mark-* tokens."
->
+<Card title="Git hosts" description="GitHostMark. Brand colours come from the --mark-* tokens.">
 	<div class="hosts">
 		{#each HOSTS as host (host)}
 			<div class="host">
@@ -370,9 +366,9 @@
 			</div>
 		{/each}
 	</div>
-</SectionCard>
+</Card>
 
-<SectionCard title="Edge providers" description="EdgeProviderMark, from the same --mark-* tokens.">
+<Card title="Edge providers" description="EdgeProviderMark, from the same --mark-* tokens.">
 	<div class="hosts">
 		{#each EDGE_PROVIDERS as provider (provider)}
 			<div class="host">
@@ -382,7 +378,7 @@
 			</div>
 		{/each}
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.hosts {

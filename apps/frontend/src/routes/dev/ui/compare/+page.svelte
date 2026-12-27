@@ -10,26 +10,27 @@
 		Lock
 	} from 'lucide-svelte';
 	import Page from '$lib/components/ui/Page.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Card from '$lib/components/ui/Card.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
-	import ToggleRow from '$lib/components/ui/ToggleRow.svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
+	import {
+		Metric,
+		Button,
+		Card,
+		Input,
+		Field,
+		Dropdown,
+		ToggleRow,
+		SegmentedControl,
+		StatusBadge,
+		StatusDot,
+		Badge,
+		Alert,
+		Menu,
+		MenuItem
+	} from '@orchardlabs/ui';
 	import Tabs from '$lib/components/ui/Tabs.svelte';
 	import List from '$lib/components/ui/List.svelte';
 	import ListRow from '$lib/components/ui/ListRow.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import Alert from '$lib/components/ui/Alert.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';
 	import DevBar from '../DevBar.svelte';
@@ -219,7 +220,7 @@
 			</div>
 
 			<div class="grid grid-cols-2 gap-6">
-				<SectionCard title="Latest build" flush>
+				<Card title="Latest build" flush>
 					{#snippet actions()}<Button size="sm" variant="ghost">All builds</Button>{/snippet}
 					<List inset={false}>
 						{#each BUILDS.slice(0, 3) as b (b.id)}
@@ -230,8 +231,8 @@
 							</ListRow>
 						{/each}
 					</List>
-				</SectionCard>
-				<SectionCard title="Domains" flush>
+				</Card>
+				<Card title="Domains" flush>
 					{#snippet actions()}<Button size="sm" variant="ghost" icon={Plus}>Add</Button>{/snippet}
 					<List inset={false}>
 						<ListRow title="worker-arcade-leaderboard.orchard.my">
@@ -247,12 +248,12 @@
 							{#snippet subtitle()}CNAME to edge.orchard.my{/snippet}
 						</ListRow>
 					</List>
-				</SectionCard>
+				</Card>
 			</div>
 		</Page>
 	{:else}
 		<Page title="Settings" description="hackclub-site / web" width="narrow">
-			<SectionCard title="General">
+			<Card title="General">
 				<div class="flex flex-col gap-4">
 					<Field label="Name" hint="Used in the URL and the CLI." for="s-name">
 						<Input id="s-name" bind:value={appName} />
@@ -269,9 +270,9 @@
 					</Field>
 				</div>
 				{#snippet footer()}<Button variant="primary" size="sm">Save</Button>{/snippet}
-			</SectionCard>
+			</Card>
 
-			<SectionCard title="Git">
+			<Card title="Git">
 				<div class="flex flex-col gap-4">
 					<ToggleRow
 						label="Deploy on push"
@@ -290,14 +291,14 @@
 						disabled={!previews}
 					/>
 				</div>
-			</SectionCard>
+			</Card>
 
-			<SectionCard
+			<Card
 				title="Danger zone"
 				description="Deleting web stops every replica and frees its domains."
 			>
 				{#snippet footer()}<Button variant="danger" size="sm">Delete web</Button>{/snippet}
-			</SectionCard>
+			</Card>
 		</Page>
 	{/if}
 </AppFrame>

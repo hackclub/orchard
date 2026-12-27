@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Tooltip from './Tooltip.svelte';
+	import { Tooltip } from '@orchardlabs/ui';
 
 	interface Swatch {
 		value: string;

@@ -1,13 +1,8 @@
 <script lang="ts">
 	import { Search } from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
-	import Kbd from '$lib/components/ui/Kbd.svelte';
+	import { Card, Button, StatusDot, Tooltip, Kbd, Dialog } from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import MiddleTruncate from '$lib/components/ui/MiddleTruncate.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Divider from '$lib/components/ui/Divider.svelte';
 	import ToneTile from '$lib/components/ui/ToneTile.svelte';
@@ -17,7 +12,7 @@
 	let modalOpen = $state(false);
 </script>
 
-<SectionCard title="Small things">
+<Card title="Small things">
 	<div class="flex flex-wrap items-center gap-6">
 		<Tooltip text="Open command menu" shortcut="⌘K"><Button icon={Search} label="Search" /></Tooltip
 		>
@@ -32,9 +27,9 @@
 		<StatusDot meta={statusMeta('progress', 'Building', true)} />
 		<Button size="sm" onclick={() => (modalOpen = true)}>Open modal</Button>
 	</div>
-</SectionCard>
+</Card>
 
-<Modal bind:open={modalOpen} title="Delete worker?" size="sm">
+<Dialog bind:open={modalOpen} title="Delete worker?" size="sm">
 	<p class="text-body text-muted">
 		This stops every replica and removes its domains. Logs are kept for 7 days.
 	</p>
@@ -42,9 +37,9 @@
 		<Button onclick={() => (modalOpen = false)}>Cancel</Button>
 		<Button variant="danger" onclick={() => (modalOpen = false)}>Delete worker</Button>
 	{/snippet}
-</Modal>
+</Dialog>
 
-<SectionCard
+<Card
 	title="Dividers and tiles"
 	description="Divider separates two ways to do the same thing; give it a label like or. ToneTile is a tinted or solid icon square for a status or the accent. Monogram stands in for a missing logo."
 >
@@ -62,4 +57,4 @@
 			<Monogram name="Northwind" size="lg" />
 		</div>
 	</div>
-</SectionCard>
+</Card>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 
 	const CONSTITUTION = [
 		{
@@ -69,7 +69,7 @@
 </script>
 
 <div class="grid grid-cols-[3fr_2fr] gap-6">
-	<SectionCard title="Constitution" description="Eight rules. Every screen follows all of them.">
+	<Card title="Constitution" description="Eight rules. Every screen follows all of them.">
 		<ol class="rules">
 			{#each CONSTITUTION as item, i (item.rule)}
 				<li class="rule">
@@ -81,9 +81,9 @@
 				</li>
 			{/each}
 		</ol>
-	</SectionCard>
+	</Card>
 
-	<SectionCard title="Why it looks expensive" description="Do all of these, every time.">
+	<Card title="Why it looks expensive" description="Do all of these, every time.">
 		<dl class="traits">
 			{#each EXPENSIVE as item (item.term)}
 				<div class="trait">
@@ -92,7 +92,7 @@
 				</div>
 			{/each}
 		</dl>
-	</SectionCard>
+	</Card>
 </div>
 
 <style>

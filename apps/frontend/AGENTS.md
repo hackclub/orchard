@@ -11,21 +11,28 @@
 
 ## Design System (hard rules)
 
-Full reference: `apps/frontend/DESIGN.md`. Guardrail: `pnpm check:design` (run in apps/frontend) fails
-when counts of hex colors, legacy tokens, legacy classes or status-token fills in `.svelte` files
-exceed `design-baseline.json`.
+Orchard is built from `@orchardlabs/ui`. Read `packages/ui/AGENTS.md` for the components, tokens and
+layouts, `packages/ui/docs/rules.md` for the rules, and `apps/frontend/DESIGN.md` for what is
+specific to Orchard. Guardrail: `pnpm check:design` (run in apps/frontend) fails when a `.svelte` or
+`.css` file has more debt than `design-baseline.json` allows it, and new files are allowed none.
 
-- Never write a hex color in a `.svelte` file. Use semantic tokens from `src/lib/design/tokens.css`
-  (`--bg-*`, `--text-*`, `--border-*`, `--accent*`, `--status-*`, `--hue-*`) or the
-  Tailwind utilities `text-fg/text-muted/text-faint/bg-surface/bg-raised/border-edge`.
-- Never use legacy tokens in components. `LEGACY_TOKENS` in `scripts/check-design.mjs` is the list:
+- Import components from `@orchardlabs/ui`. `src/lib/components/ui` holds what only Orchard needs and
+  the wrappers that keep an Orchard default; don't add a wrapper that only passes props through.
+- Never change how Orchard looks to satisfy the check. `pnpm --filter frontend test:look` compares
+  the app with main, pixel for pixel.
+- Never write a hex color. Use the tokens in `packages/ui/src/tokens` (`--bg-*`, `--text-*`,
+  `--border-*`, `--accent*`, `--status-*`, `--hue-*`) or the Tailwind utilities
+  `text-fg/text-muted/text-faint/bg-surface/bg-raised/border-edge`.
+- Never read a custom property the library doesn't have, even one the same file sets. If only Orchard
+  needs it, list it in `design-app-tokens.json` with its purpose.
+- Never use legacy tokens in components. `LEGACY_TOKENS` in `scripts/design-scan.mjs` is the list:
   `--center-channel*`, `--sidebar-*`, `--surface-{bg,border,muted}`, `--control-{bg,hover-bg,text}`,
   `--dropdown-{bg,border,hover-bg}`, `--mention-*`, `--online/away/dnd-indicator`, `--org-trigger*`,
   `--button-{bg,color}`, `--card-bg`, `--error-text-color`, `--link-color`, `--new-message-separator`,
-  and `--{warning,success,info}-{bg,border,text}`. They are the private engine layer under `tokens.css`.
-- Never use raw `.btn/.card/.badge/.alert/.input/.dropdown/.skeleton` classes in new
-  markup. Use `ui/` components (`Button`, `SectionCard`, `Badge`, `Alert`, `Input`,
-  `Menu`/`Dropdown`/`PopoverPanel`, `Skeleton`, `EmptyState`, `Modal`).
+  and `--{warning,success,info}-{bg,border,text}`. The theme store still writes them.
+- Never use raw `.btn/.card/.badge/.alert/.input/.dropdown/.skeleton` classes, or a raw `<button>`,
+  `<input>`, `<select>` or `<textarea>`, in new markup. Use the components (`Button`, `Card`, `Badge`,
+  `Alert`, `Input`, `Menu`, `Popover`, `Skeleton`, `EmptyState`, `Dialog`).
 - All status rendering goes through `ui/status.ts` (`resourceStatus`/`podStatus`/
   `buildStatusMeta`/`runStatus`/`statusMeta`) rendered as `StatusBadge`/`StatusDot`.
   Never hand-roll a status switch; status is never color alone.
@@ -192,7 +199,7 @@ For snippet-based components, pass hover as a snippet parameter, already run thr
 
 Org settings (`/[org]/settings`) and account settings (`/user/settings`) share the `SettingsShell` pattern
 (breadcrumbs, a `ResourceHeader` with an `AvatarEdit`, `SettingsRail`, the scrolling section stack). Every
-section is a kit `SectionCard` of `SettingsList` rows or a flush `List`; creates, reveals and edits open a
+section is a kit `Card` of `SettingsList` rows or a flush `List`; creates, reveals and edits open a
 `Modal`; destructive actions confirm with `ConfirmModal`. The tab bodies live in `org-settings/` and
 `user-settings/`; there are no settings-only primitives anymore.
 
@@ -240,7 +247,7 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
 
 ## Deployment Page Architecture
 
-- Tabs (`PageTabs`, `?tab=`): Overview, Variables, Activity (`deploys`), Observe, Files, Network, Security, Settings
+- Tabs (`Tabs variant="pill"`, `?tab=`): Overview, Variables, Activity (`deploys`), Observe, Files, Network, Security, Settings
   (Files is `FilesTab` + `deployment/files/`: a file explorer for the running pod. The folder and the open file live in
   the URL (`path`, `file`), so browser back and forward walk folders. The listing is the kit `Table`, virtualized, with
   a row `Menu`; a text file opens in `FilePreview` (side panel when the card is wide, `Sheet` when narrow) with
@@ -301,7 +308,7 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
   registry answers Harbor's `/api/v2.0/systeminfo`, else `off`; `off` is a calm neutral state, not a warning. Harbor covers only images in Orchard's registry, Trivy covers external ones
   too. The mock defaults to `trivy`. Mock states:
   `POST /apiv1/__mock/deployments/:id/security {scenario}`.
-- Settings (`AppSettings` + `SettingsRail`): every section is a `SectionCard` of `SettingsList` rows, built from
+- Settings (`AppSettings` + `SettingsRail`): every section is a `Card` of `SettingsList` rows, built from
   `BuilderOptions`, `UpdatesCard`, `AutoDeployCard`, `HealthChecks` and `ImageSource`.
 - Logs: see Logs in `DESIGN.md`. Builds open on `StepRail` + `BuildLog`/`BuildTerminal` (phase sections, Docker-style
   step lines, Raw logs switch); a failure opens its step with the cause and fix from `diagnoseBuild`. The deployment page feeds `error_spike` and `rollback`
@@ -317,7 +324,7 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
 
 - Same shape as the app page: `DatabaseHeader` on the kit `ResourceHeader` (status, a facts line, Restart, the
   primary **Connect** button and `···` with Stop, Rename, Delete), one `AlertStack` line (`DatabaseAlerts`), then
-  `PageTabs` synced to `?tab=` (Overview, Backups, Observe, Settings) with `&s=` for the Settings rail. Old ids
+  `Tabs variant="pill"` synced to `?tab=` (Overview, Backups, Observe, Settings) with `&s=` for the Settings rail. Old ids
   redirect: `connection`/`terminal` to Overview, `metrics`/`queries` to Observe, `resources`/`extensions` to Settings.
 - Connect is a sheet (Supabase style), not a card: Private or Public first (public opens by default once it is on,
   and offers Turn on right there while it is off), format (URI, psql, .env, JDBC), which instances (primary,
@@ -344,11 +351,11 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
 
 ## Usage Page Architecture
 
-- `/[org]/usage` uses the same shell as a resource page: `Breadcrumbs`, a `ResourceHeader` with facts, `PageTabs`
+- `/[org]/usage` uses the same shell as a resource page: `Breadcrumbs`, a `ResourceHeader` with facts, `Tabs variant="pill"`
   synced to `?tab=` (Organization `overview`, Yours `me`, Members, Right-sizing `provisioning`, plus graft tabs),
   and a capsule `SegmentedControl` for `?range=` on the tabs that read `/metrics/provisioning`.
 - Numbers are `Metric` tiles in `Widget`s with a `Progress` meter against the cap; rankings are `TopList`s; the
-  right-sizing summary is a `CheckList`; members and workloads are kit `Table`s inside `SectionCard`s. Allowance
+  right-sizing summary is a `CheckList`; members and workloads are kit `Table`s inside `Card`s. Allowance
   edits open a `Modal` with a Default / Custom / Unlimited `SegmentedControl` per resource.
 
 ## Running without a backend
@@ -398,6 +405,7 @@ provisioning).
 ## File organization
 
 - Routes: `src/routes/`
+- Library components and tokens: `packages/ui`
 - Shared components: `src/lib/components/`
 - Feature components: `src/lib/components/<feature>/` with `index.ts` barrel export
 - Utilities: `src/lib/utils/`

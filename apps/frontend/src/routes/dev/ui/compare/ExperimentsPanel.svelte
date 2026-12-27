@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { FlaskConical, X } from 'lucide-svelte';
-	import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { SegmentedControl, Button } from '@orchardlabs/ui';
 	import { TEMPO, setTempo } from '$lib/design/springs';
 	import {
 		ACTIONS,

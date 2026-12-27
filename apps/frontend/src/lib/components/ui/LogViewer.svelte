@@ -20,14 +20,16 @@
 		type LogLevel,
 		type LogLine
 	} from '$lib/utils/log-lines';
-	import Button from './Button.svelte';
-	import Input from './Input.svelte';
-	import Menu from './Menu.svelte';
-	import MenuItem from './MenuItem.svelte';
-	import PopoverPanel from './PopoverPanel.svelte';
-	import SegmentedControl from './SegmentedControl.svelte';
-	import Spinner from './Spinner.svelte';
-	import Tooltip from './Tooltip.svelte';
+	import {
+		Button,
+		Input,
+		Menu,
+		MenuItem,
+		Popover,
+		SegmentedControl,
+		Spinner,
+		Tooltip
+	} from '@orchardlabs/ui';
 	import { scale } from '$lib/utils/transitions';
 
 	let {
@@ -546,7 +548,7 @@
 							>{lines.length === 1 ? ' line' : ' lines'}</span
 						>{/if}
 				</span>
-				<PopoverPanel placement="bottom-end">
+				<Popover placement="bottom-end">
 					{#snippet trigger(attrs)}
 						<button
 							{...attrs}
@@ -650,7 +652,7 @@
 							{/if}
 						</div>
 					{/snippet}
-				</PopoverPanel>
+				</Popover>
 			</div>
 			{#if caption}<span class="lv-caption">{caption}</span>{/if}
 			<div class="lv-actions">

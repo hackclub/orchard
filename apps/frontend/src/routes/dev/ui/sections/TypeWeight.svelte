@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { CircleCheck } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
+	import { Card, Button, StatusDot, Switch } from '@orchardlabs/ui';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Verdict from './Verdict.svelte';
 
@@ -61,7 +58,7 @@
 	const DASH = String.fromCharCode(0x2014);
 </script>
 
-<SectionCard
+<Card
 	title="Scale"
 	description="Nine roles, read from the tokens. Hierarchy comes from weight and tone before size."
 >
@@ -74,10 +71,10 @@
 			</div>
 		{/each}
 	</div>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard title="Three weights" description="Nothing in between, nothing heavier.">
+	<Card title="Three weights" description="Nothing in between, nothing heavier.">
 		<div class="grid grid-cols-3 gap-4">
 			{#each WEIGHTS as w (w.value)}
 				<div class="weight">
@@ -91,9 +88,9 @@
 				</div>
 			{/each}
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Tabular numbers"
 		description="Anything that changes keeps its width, so the eye can stay on it."
 	>
@@ -109,10 +106,10 @@
 				>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
-<SectionCard
+<Card
 	title="Bold budget"
 	description="A screen gets one or two semibold things: the page title and whatever is genuinely wrong. If a row looks flat, fix it with tone or spacing first."
 >
@@ -155,10 +152,10 @@
 			</div>
 		</Verdict>
 	</div>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard
+	<Card
 		title="Trim to the ink"
 		description="Text next to an icon or inside a pill trims its box to cap height and baseline, so padding is measured from the letters."
 	>
@@ -182,9 +179,9 @@
 				</span>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 
-	<SectionCard
+	<Card
 		title="Copy"
 		description="Sentence case, short, true right now. No em dashes: use a full stop or a comma."
 	>
@@ -202,7 +199,7 @@
 				</div>
 			</Verdict>
 		</div>
-	</SectionCard>
+	</Card>
 </div>
 
 <style>

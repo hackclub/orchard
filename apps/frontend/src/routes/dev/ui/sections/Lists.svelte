@@ -1,14 +1,9 @@
 <script lang="ts">
 	import { Plus, Ellipsis, Box } from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Card from '$lib/components/ui/Card.svelte';
 	import List from '$lib/components/ui/List.svelte';
 	import ListRow from '$lib/components/ui/ListRow.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
-	import EmptyState from '$lib/components/ui/EmptyState.svelte';
+	import { Metric, Button, Card, EmptyState, Menu, MenuItem } from '@orchardlabs/ui';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
 	import EntityRow from '$lib/components/patterns/EntityRow.svelte';
 	import StackRow from '$lib/components/patterns/StackRow.svelte';
 	import { resourceStatus } from '$lib/components/ui/status';

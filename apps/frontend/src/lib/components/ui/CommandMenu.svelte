@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import { Search } from 'lucide-svelte';
-	import Kbd from './Kbd.svelte';
+	import { Kbd } from '@orchardlabs/ui';
 
 	let {
 		groups,

@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { Box, Database, Folder, Plus, Timer, Trash2 } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card, Badge, Button, StatusBadge } from '@orchardlabs/ui';
 	import List from '$lib/components/ui/List.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
 	import RelativeTime from '$lib/components/ui/RelativeTime.svelte';
 	import Monogram from '$lib/components/ui/Monogram.svelte';
 	import Table, { type TableColumn, type TableSort } from '$lib/components/ui/Table.svelte';
@@ -361,7 +358,7 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 		</div>
 	</div>
 
-	<SectionCard
+	<Card
 		title="Environment variables"
 		description="Secrets stay masked until you ask. Copy works either way."
 		flush
@@ -382,7 +379,7 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 				</EnvVarRow>
 			{/each}
 		</div>
-	</SectionCard>
+	</Card>
 
 	<div class="flex flex-col gap-3">
 		<h2 class="text-headline text-fg">Logs</h2>
@@ -402,7 +399,7 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 	</div>
 
 	<div class="grid grid-cols-2 gap-6">
-		<SectionCard title="Avatars">
+		<Card title="Avatars">
 			<div class="flex flex-col gap-6">
 				<div class="flex items-end gap-4">
 					{#each [16, 20, 24, 32, 40, 56] as s (s)}<Avatar seed="seb" size={s} />{/each}
@@ -433,8 +430,8 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 					<ItemLabel title="game-server" detail="terra · deployment" />
 				</div>
 			</div>
-		</SectionCard>
-		<SectionCard title="Breadcrumbs">
+		</Card>
+		<Card title="Breadcrumbs">
 			<div class="flex flex-col gap-4">
 				<Breadcrumbs
 					crumbs={[
@@ -456,6 +453,6 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 					<Breadcrumbs crumbs={[{ label: 'Deployments', href: '#data' }, { label: 'api' }]} />
 				</div>
 			</div>
-		</SectionCard>
+		</Card>
 	</div>
 </div>

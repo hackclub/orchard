@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import { presence } from '$lib/utils/transitions';
-	import Button from './Button.svelte';
+	import { Button } from '@orchardlabs/ui';
 
 	let {
 		items,

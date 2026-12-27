@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { Crown, FolderInput, Trash2 } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card, Field, Button } from '@orchardlabs/ui';
 	import ActionRow from '$lib/components/ui/ActionRow.svelte';
 	import ImageField from '$lib/components/ui/ImageField.svelte';
 	import AppIcon from '$lib/components/ui/AppIcon.svelte';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
 
 	let icon = $state<string | null>(null);
@@ -24,7 +22,7 @@
 </script>
 
 <div class="grid grid-cols-2 gap-6">
-	<SectionCard title="Danger zone">
+	<Card title="Danger zone">
 		<Stack>
 			<ActionRow
 				label="Transfer ownership"
@@ -54,9 +52,9 @@
 				<Button variant="danger" size="sm" icon={Trash2}>Delete</Button>
 			</ActionRow>
 		</Stack>
-	</SectionCard>
+	</Card>
 
-	<SectionCard title="Image uploads">
+	<Card title="Image uploads">
 		<Stack gap="lg">
 			<Field label="Icon" hint="PNG, JPG or SVG, up to 2 MB" for="demo-icon">
 				<ImageField id="demo-icon" bind:value={icon} upload={readAsUrl} accept="image/*">
@@ -73,5 +71,5 @@
 				/>
 			</Field>
 		</Stack>
-	</SectionCard>
+	</Card>
 </div>

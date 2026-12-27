@@ -17,12 +17,7 @@
 		Square,
 		Trash2
 	} from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
-	import MenuLabel from '$lib/components/ui/MenuLabel.svelte';
-	import MenuSeparator from '$lib/components/ui/MenuSeparator.svelte';
+	import { Card, MenuLabel, Button, Menu, MenuItem, MenuSeparator } from '@orchardlabs/ui';
 
 	const SORTS = [
 		{ value: 'deployed', label: 'Last deployed' },
@@ -38,7 +33,7 @@
 	const sortLabel = $derived(SORTS.find((s) => s.value === sort)?.label ?? '');
 </script>
 
-<SectionCard
+<Card
 	title="Live menus"
 	description="Actions on a thing. Glass panel, 32px rows, arrow keys and type to jump."
 >
@@ -101,7 +96,7 @@
 			>Last action: <span class="text-fg">{last}</span></span
 		>
 	</div>
-</SectionCard>
+</Card>
 
 <div class="grid grid-cols-3 gap-6">
 	<div class="stage">

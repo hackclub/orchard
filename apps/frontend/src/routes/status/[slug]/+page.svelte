@@ -209,8 +209,8 @@
 		color: var(--text-faint);
 	}
 	.sp-title {
-		font-size: var(--text-title);
-		line-height: var(--lh-title);
+		font-size: inherit;
+		line-height: inherit;
 		font-weight: 700;
 		letter-spacing: var(--track-title);
 		color: var(--text-default);

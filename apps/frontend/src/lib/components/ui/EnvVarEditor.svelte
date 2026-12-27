@@ -9,11 +9,8 @@
 	import { envVarsToRaw, rawToEnvVars } from '$lib/utils/format';
 	import { looksSecretKey } from '$lib/utils/env-secrets';
 	import { presence } from '$lib/utils/transitions';
-	import Button from './Button.svelte';
+	import { Button, Popover, Textarea, Tooltip } from '@orchardlabs/ui';
 	import CopyButton from './CopyButton.svelte';
-	import PopoverPanel from './PopoverPanel.svelte';
-	import Textarea from './Textarea.svelte';
-	import Tooltip from './Tooltip.svelte';
 
 	let {
 		rows = $bindable([] as EnvVarEditorRow[]),
@@ -318,7 +315,7 @@
 									onclick={() => setSecret(row, !row.secret)}
 								/>
 							{:else}
-								<PopoverPanel placement="bottom-end">
+								<Popover placement="bottom-end">
 									{#snippet trigger(attrs)}
 										<Button
 											{...attrs}
@@ -349,7 +346,7 @@
 											</div>
 										</div>
 									{/snippet}
-								</PopoverPanel>
+								</Popover>
 							{/if}
 						</span>
 					{/if}

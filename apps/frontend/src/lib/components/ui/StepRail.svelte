@@ -1,5 +1,5 @@
 <script lang="ts">
-	import StatusDot from './StatusDot.svelte';
+	import { StatusDot } from '@orchardlabs/ui';
 	import { statusMeta, type StatusMeta } from './status';
 	import { formatStepDuration, railStatus, type RailStep, type RailStepStatus } from './steprail';
 

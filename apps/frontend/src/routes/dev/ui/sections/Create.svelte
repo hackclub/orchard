@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { Container, Github } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card, Badge, Button, Field, Input, Switch, Dropdown } from '@orchardlabs/ui';
 	import FeatureHero from '$lib/components/patterns/FeatureHero.svelte';
 	import Dock, { type DockItem } from '$lib/components/patterns/Dock.svelte';
 	import Shelf from '$lib/components/patterns/Shelf.svelte';
 	import ProductHeader from '$lib/components/patterns/ProductHeader.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import Disclosure from '$lib/components/ui/Disclosure.svelte';
 	import Stack from '$lib/components/ui/Stack.svelte';
 	import FormActions from '$lib/components/ui/FormActions.svelte';
@@ -17,10 +15,6 @@
 	import RowList from '$lib/components/ui/RowList.svelte';
 	import DisclosureGroup from '$lib/components/ui/DisclosureGroup.svelte';
 	import FieldGrid from '$lib/components/ui/FieldGrid.svelte';
-	import Field from '$lib/components/ui/Field.svelte';
-	import Input from '$lib/components/ui/Input.svelte';
-	import Switch from '$lib/components/ui/Switch.svelte';
-	import Dropdown from '$lib/components/ui/Dropdown.svelte';
 
 	let demoSeq = 2;
 	let demoVolumes = $state([
@@ -108,14 +102,14 @@
 	});
 </script>
 
-<SectionCard
+<Card
 	title="Feature hero"
 	description="One rotating banner for the thing worth starting with. The backdrop is the item's own icon, blurred; it pauses on hover and focus, and arrow keys move it."
 >
 	<FeatureHero items={featured} />
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Dock"
 	description="The few ways to start from nothing, as big tiles in one tray. Tones are solid fills from the scales; paper tiles carry a real logo. busy shows a spinner on the chosen tile and quiets the rest."
 >
@@ -128,20 +122,20 @@
 			setTimeout(() => (busy = null), 1500);
 		}}
 	/>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Shelf"
 	description="A horizontal row of 16:9 tiles with a tinted backdrop baked from each icon. onSelect lets a tile run work before navigating; cmd-click still opens the link."
 >
 	<Shelf title={TEMPLATE_SHELVES[1].title} items={TEMPLATE_SHELVES[1].items} />
-</SectionCard>
+</Card>
 
-<SectionCard title="Auto-scrolling shelf">
+<Card title="Auto-scrolling shelf">
 	<Shelf title="All templates" items={TEMPLATE_SHELVES[0].items} autoScroll compact />
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Product header"
 	description="The top of a template or product page: a big icon tile, what it is, and the one decision to make before going on."
 >
@@ -154,18 +148,18 @@
 		{#snippet meta()}<Badge>v1.0.0</Badge><Badge>cms</Badge>{/snippet}
 		{#snippet actions()}<Button variant="primary">Deploy</Button>{/snippet}
 	</ProductHeader>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Disclosure"
 	description="Optional settings that most people skip. Closed by default; the note says what happens if you leave it."
 >
 	<Disclosure title="Set limits" note="Org defaults if you skip this">
 		<p class="text-callout text-muted">CPU and memory pickers go here.</p>
 	</Disclosure>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Template parameters"
 	description="ParamField picks the control from the parameter type: text, a segmented choice up to four options and a dropdown beyond, a short number with its unit, a toggle, or a secret that reveals on demand."
 >
@@ -177,9 +171,9 @@
 			><Button variant="ghost">Cancel</Button><Button variant="primary">Deploy</Button></FormActions
 		>
 	</Stack>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Resource list"
 	description="What a template or stack creates, in the app's own icon language."
 >
@@ -190,9 +184,9 @@
 			{ name: 'ghost-web', type: 'ingress' }
 		]}
 	/>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Rows, folds and field grids"
 	description="RowList for rows people add and remove, DisclosureGroup for folded settings, FieldGrid for two fields side by side."
 >
@@ -239,4 +233,4 @@
 			>
 		</DisclosureGroup>
 	</Stack>
-</SectionCard>
+</Card>

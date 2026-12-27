@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { Settings, SquareTerminal } from 'lucide-svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card, Tabs as LibraryTabs } from '@orchardlabs/ui';
 	import Tabs from '$lib/components/ui/Tabs.svelte';
-	import PageTabs from '$lib/components/ui/PageTabs.svelte';
 	import SessionTabs from '$lib/components/ui/SessionTabs.svelte';
 
 	let tab = $state<'overview' | 'logs' | 'metrics' | 'settings'>('overview');
@@ -14,7 +13,7 @@
 	let section = $state<'overview' | 'variables' | 'compose' | 'members' | 'settings'>('overview');
 </script>
 
-<SectionCard title="Tabs">
+<Card title="Tabs">
 	<Tabs
 		bind:value={tab}
 		tabs={[
@@ -24,13 +23,15 @@
 			{ id: 'settings', label: 'Settings', count: 2 }
 		]}
 	/>
-</SectionCard>
+</Card>
 
-<SectionCard
+<Card
 	title="Page tabs"
 	description="Sections of a page: a glass capsule whose raised segment slides to the pick."
 >
-	<PageTabs
+	<LibraryTabs
+		variant="pill"
+		class="capsule"
 		label="Project sections"
 		bind:value={section}
 		tabs={[
@@ -47,4 +48,4 @@
 		bind:value={session}
 		onclose={(id) => (shells = shells.filter((s) => s.id !== id))}
 	/>
-</SectionCard>
+</Card>

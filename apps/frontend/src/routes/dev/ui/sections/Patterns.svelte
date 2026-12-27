@@ -7,13 +7,8 @@
 		Plus,
 		ExternalLink
 	} from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Menu from '$lib/components/ui/Menu.svelte';
-	import MenuItem from '$lib/components/ui/MenuItem.svelte';
 	import List from '$lib/components/ui/List.svelte';
-	import Card from '$lib/components/ui/Card.svelte';
-	import Metric from '$lib/components/ui/Metric.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
+	import { Metric, Button, Menu, MenuItem, Card, StatusBadge } from '@orchardlabs/ui';
 	import SectionTitle from '$lib/components/ui/SectionTitle.svelte';
 	import Sparkline from '$lib/components/ui/Sparkline.svelte';
 	import MetaList from '$lib/components/ui/MetaList.svelte';

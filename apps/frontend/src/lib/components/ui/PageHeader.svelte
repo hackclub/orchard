@@ -1,7 +1,7 @@
 <script lang="ts">
 	import PageHeader from '@orchardlabs/ui/components/navigation/PageHeader.svelte';
 	import type { PageHeaderProps } from '@orchardlabs/ui/contracts';
-	import StatusBadge from './StatusBadge.svelte';
+	import { StatusBadge } from '@orchardlabs/ui';
 	import type { StatusMeta } from './status';
 
 	let props: Omit<PageHeaderProps, 'status'> & { status?: StatusMeta } = $props();

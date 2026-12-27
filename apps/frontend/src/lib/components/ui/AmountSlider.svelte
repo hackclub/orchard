@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { RotateCcw } from 'lucide-svelte';
-	import Button from './Button.svelte';
+	import { Button } from '@orchardlabs/ui';
 
 	let {
 		label,

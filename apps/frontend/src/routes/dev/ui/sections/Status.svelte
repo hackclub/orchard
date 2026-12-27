@@ -1,9 +1,5 @@
 <script lang="ts">
-	import Badge from '$lib/components/ui/Badge.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
-	import StatusDot from '$lib/components/ui/StatusDot.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { Card, Badge, StatusBadge, StatusDot, Button } from '@orchardlabs/ui';
 	import SeverityMeter from '$lib/components/ui/SeverityMeter.svelte';
 	import SeverityBar from '$lib/components/ui/SeverityBar.svelte';
 	import CapacityList from '$lib/components/ui/CapacityList.svelte';
@@ -34,10 +30,7 @@
 	};
 </script>
 
-<SectionCard
-	title="Status"
-	description="Quiet when healthy. Live dot only while something is in flight."
->
+<Card title="Status" description="Quiet when healthy. Live dot only while something is in flight.">
 	<div class="flex flex-col gap-3">
 		<div class="dots" data-testid="dot-language">
 			{#each KINDS as k (k)}
@@ -164,7 +157,7 @@
 			/>
 		</div>
 	</div>
-</SectionCard>
+</Card>
 
 <style>
 	.dots {

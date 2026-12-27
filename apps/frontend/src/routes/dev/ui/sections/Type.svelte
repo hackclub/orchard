@@ -1,8 +1,8 @@
 <script lang="ts">
-	import SectionCard from '$lib/components/ui/SectionCard.svelte';
+	import { Card } from '@orchardlabs/ui';
 </script>
 
-<SectionCard title="Type">
+<Card title="Type">
 	<div class="flex flex-col gap-2">
 		<p class="text-display text-fg">Display 32</p>
 		<p class="text-title-1 text-fg">Title 1 · 24</p>
@@ -16,4 +16,4 @@
 		<p class="text-caption text-faint">Caption · 12, faint</p>
 		<p class="font-mono text-callout text-fg">mono · ERROR 137 OOMKilled at 03:14:07</p>
 	</div>
-</SectionCard>
+</Card>

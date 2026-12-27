@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Eye, EyeOff } from 'lucide-svelte';
-	import Input from './Input.svelte';
-	import Button from './Button.svelte';
+	import { Input, Button } from '@orchardlabs/ui';
 
 	let {
 		value = $bindable(''),
