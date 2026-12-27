@@ -101,6 +101,49 @@ test('Select changes with the keyboard', async ({ warmPage: page }) => {
   await expect(select).toHaveAccessibleName('Region: Frankfurt');
 });
 
+test('Select names its list after the Field label', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const field = state(page, 'Invalid, in a Field with an error');
+  await field.getByRole('button', { name: 'Region Frankfurt' }).click();
+  await expect(page.getByRole('listbox', { name: 'Region', exact: true })).toBeFocused();
+});
+
+test('SelectTrigger shown open is announced open', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  await expect(state(page, 'Open').getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('SegmentedControl ring lands on the focused option', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/segmented-control');
+  const group = state(page, 'Default').getByRole('radiogroup');
+  const ring = group.locator('.ring');
+  await expect(ring).toHaveCSS('outline-style', 'none');
+  await group.getByRole('radio', { name: 'Week' }).focus();
+  await page.keyboard.press('ArrowRight');
+  const focused = group.locator(':focus');
+  await expect(focused).toHaveText('Month');
+  await expect(ring).toHaveCSS('outline-style', 'solid');
+  const gap = async () => {
+    const [a, b] = [await ring.boundingBox(), await focused.boundingBox()];
+    return Math.abs(a!.x - b!.x) + Math.abs(a!.width - b!.width);
+  };
+  await expect.poll(gap).toBeLessThan(1);
+});
+
+for (const [slug, title] of [
+  ['radio', 'Radio'],
+  ['segmented-control', 'Segmented control']
+])
+  test(`${title} Focus example rings the option picked`, async ({ warmPage: page }) => {
+    await gotoDocs(page, `/components/forms/${slug}`);
+    const group = state(page, 'Focus').getByRole('radiogroup');
+    const last = group.getByRole('radio').last();
+    await last.evaluate((option: HTMLElement) => option.click());
+    await expect(last).toBeChecked();
+    await expect(last).toHaveClass(/show-focus/);
+    await expect(group.locator('.show-focus')).toHaveCount(1);
+  });
+
 test('SelectTrigger clears its value', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/select');
   const trigger = state(page, 'Clearable');
@@ -117,6 +160,8 @@ test('SelectTrigger in a Field is named by the label and its value', async ({ wa
   const trigger = field.getByRole('button').first();
   await expect(trigger).toHaveAccessibleName('Branch release');
   await field.getByText('Branch', { exact: true }).click();
+  await expect(page.getByRole('listbox', { name: 'Branch' })).toBeFocused();
+  await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   await field.getByRole('button', { name: 'Clear' }).click();
   await expect(trigger).toBeFocused();
@@ -267,6 +312,8 @@ test('Field with two controls labels the one without its own name', async ({ war
   await expect(provider).toHaveAccessibleDescription('');
   await expect(provider).not.toHaveAttribute('aria-invalid', 'true');
   await field.locator('label').click();
+  await expect(page.getByRole('listbox', { name: 'Repository' })).toBeFocused();
+  await page.keyboard.press('Escape');
   await expect(repo).toBeFocused();
 });
 

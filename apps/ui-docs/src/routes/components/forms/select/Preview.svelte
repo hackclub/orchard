@@ -9,6 +9,11 @@
   ];
 </script>
 
-<Field label="Location" hint="Closest to your customers" class="w-full max-w-xs">
+<Field
+  label="Location"
+  hint="Closest to your customers"
+  messageAlign="text"
+  class="w-full max-w-xs"
+>
   <Select bind:value={city} options={cities} />
 </Field>

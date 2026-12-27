@@ -82,7 +82,7 @@
       <Select label="Region" value="hel" disabled options={regions} />
     </State>
     <State label="Invalid, in a Field with an error">
-      <Field label="Region" error="Frankfurt is full" class="w-full">
+      <Field label="Region" error="Frankfurt is full" messageAlign="text" class="w-full">
         <Select value="fra" options={regions} />
       </Field>
     </State>
@@ -94,7 +94,9 @@
         label="Where the nightly export for customers in several timezones runs"
         class="w-full"
       >
-        <Select value="long" options={machines} />
+        <div data-allow-clip>
+          <Select value="long" options={machines} />
+        </div>
       </Field>
     </State>
   </StateGrid>

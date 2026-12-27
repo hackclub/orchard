@@ -205,6 +205,10 @@
   .choice--start {
     row-gap: var(--space-2);
   }
+  .choice--start .label,
+  .choice--start .hint {
+    text-wrap: pretty;
+  }
   .choice--start .control {
     align-self: start;
   }

@@ -155,6 +155,7 @@
         class="w-full"
       >
         <SegmentedControl
+          focusRing="slide"
           label="CPU allowance"
           bind:value={unit}
           options={[

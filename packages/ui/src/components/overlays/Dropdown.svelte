@@ -2,6 +2,7 @@
   import './overlays.css';
   import { ui } from '../../config.svelte';
   import type { DropdownOption, DropdownProps } from '../../contracts';
+  import { useFieldLabel } from '../forms/internal/field.svelte';
   import SelectTrigger from '../forms/SelectTrigger.svelte';
   import Glyph from './Glyph.svelte';
   import Popover from './Popover.svelte';
@@ -28,6 +29,7 @@
   }: DropdownProps = $props();
 
   const uid = $props.id();
+  const fieldLabel = useFieldLabel();
   const base = $derived(id ?? uid);
 
   let open = $state(false);
@@ -136,7 +138,7 @@
   class="ui-popover--menu"
   role="listbox"
   aria-label={ariaLabel}
-  aria-labelledby={ariaLabelledby}
+  aria-labelledby={ariaLabelledby ?? (ariaLabel ? undefined : fieldLabel())}
   aria-describedby={ui.refined && options.length === 0 ? `${base}-note` : undefined}
   aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
   onkeydown={onListKeydown}

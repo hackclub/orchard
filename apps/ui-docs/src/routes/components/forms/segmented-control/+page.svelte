@@ -100,40 +100,64 @@
 >
   <StateGrid>
     <State label="Default">
-      <SegmentedControl label="Range" options={ranges} bind:value={range} />
+      <SegmentedControl focusRing="slide" label="Range" options={ranges} bind:value={range} />
     </State>
     <State label="Hover">
       <div class="flex min-w-0" {@attach show('hover', '.opt:first-of-type')}>
-        <SegmentedControl label="Range, hover" options={ranges} value="week" />
+        <SegmentedControl focusRing="slide" label="Range, hover" options={ranges} value="week" />
       </div>
     </State>
     <State label="Focus">
       <div class="flex min-w-0" {@attach show('focus', ringedOption)}>
         <SegmentedControl
-          label="Range, focus"
           focusRing="slide"
+          label="Range, focus"
           options={ranges}
           bind:value={ringed}
         />
       </div>
     </State>
     <State label="Disabled">
-      <SegmentedControl label="Range, disabled" options={ranges} value="week" disabled />
+      <SegmentedControl
+        focusRing="slide"
+        label="Range, disabled"
+        options={ranges}
+        value="week"
+        disabled
+      />
     </State>
     <State label="Options disabled">
-      <SegmentedControl label="Range, partly disabled" options={partly} bind:value={partial} />
+      <SegmentedControl
+        focusRing="slide"
+        label="Range, partly disabled"
+        options={partly}
+        bind:value={partial}
+      />
     </State>
     <State label="Icons and text">
-      <SegmentedControl label="View" options={views} bind:value={view} />
+      <SegmentedControl focusRing="slide" label="View" options={views} bind:value={view} />
     </State>
     <State label="Icons only">
-      <SegmentedControl label="Theme" options={themes} bind:value={theme} iconOnly />
+      <SegmentedControl
+        focusRing="slide"
+        label="Theme"
+        options={themes}
+        bind:value={theme}
+        iconOnly
+      />
     </State>
     <State label="Small">
-      <SegmentedControl label="Range, small" size="sm" options={ranges} bind:value={small} />
+      <SegmentedControl
+        focusRing="slide"
+        label="Range, small"
+        size="sm"
+        options={ranges}
+        bind:value={small}
+      />
     </State>
     <State label="Capsule">
       <SegmentedControl
+        focusRing="slide"
         label="Range, capsule"
         shape="capsule"
         options={ranges}
@@ -141,11 +165,18 @@
       />
     </State>
     <State label="Fills the width">
-      <SegmentedControl label="Range, full width" options={ranges} bind:value={grown} grow />
+      <SegmentedControl
+        focusRing="slide"
+        label="Range, full width"
+        options={ranges}
+        bind:value={grown}
+        grow
+      />
     </State>
     <State label="With onchange">
       <div class="grid min-w-0 gap-2">
         <SegmentedControl
+          focusRing="slide"
           label="Range, counted"
           options={ranges}
           bind:value={counted}
@@ -156,16 +187,24 @@
     </State>
     <State label="Long text">
       <div class="w-full min-w-0" data-allow-clip>
-        <SegmentedControl label="Deployments" options={long} value="a" grow truncate />
+        <SegmentedControl
+          focusRing="slide"
+          label="Deployments"
+          options={long}
+          value="a"
+          grow
+          truncate
+        />
       </div>
     </State>
   </StateGrid>
 
   {#snippet good()}
-    <SegmentedControl label="Layout" value="grid" options={views} />
+    <SegmentedControl focusRing="slide" label="Layout" value="grid" options={views} />
   {/snippet}
   {#snippet bad()}
     <SegmentedControl
+      focusRing="slide"
       label="Layout"
       value="a"
       options={[

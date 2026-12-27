@@ -17,6 +17,12 @@
 
 <Dropdown bind:value={() => value ?? '', (next) => (value = next)} {options} ariaLabel={name}>
   {#snippet trigger(props, isOpen, option)}
-    <SelectTrigger {...rest} {...props} open={open || isOpen} value={option?.label} />
+    <SelectTrigger
+      {...rest}
+      {...props}
+      open={open || isOpen}
+      aria-expanded={open || isOpen}
+      value={option?.label}
+    />
   {/snippet}
 </Dropdown>

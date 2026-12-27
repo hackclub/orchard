@@ -73,7 +73,7 @@
       <Checkbox
         align="start"
         label="Deploy every pull request opened against main, including the ones from forks"
-        hint="Each one gets its own address"
+        hint="Each one gets its own address and is removed a week after the pull request closes"
       />
     </State>
   </StateGrid>

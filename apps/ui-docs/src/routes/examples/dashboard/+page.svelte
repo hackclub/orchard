@@ -292,7 +292,12 @@
             bind:value={query}
           />
         </div>
-        <SegmentedControl label="Filter by status" options={filters} bind:value={filter} />
+        <SegmentedControl
+          focusRing="slide"
+          label="Filter by status"
+          options={filters}
+          bind:value={filter}
+        />
       </div>
       <Table
         label="Apps"
@@ -353,7 +358,13 @@
 
 <Dialog bind:open={creating} title="Create app" description="The first build starts right away.">
   <form id="new-app" class="flex flex-col gap-4" novalidate onsubmit={create}>
-    <Field label="Name" hint="Becomes part of the address" error={nameError} required>
+    <Field
+      label="Name"
+      hint="Becomes part of the address"
+      error={nameError}
+      messageAlign="text"
+      required
+    >
       <Input
         bind:value={name}
         bind:element={nameInput}
@@ -361,7 +372,7 @@
         autocomplete="off"
       />
     </Field>
-    <Field label="Branch" hint="Every push to it deploys">
+    <Field label="Branch" hint="Every push to it deploys" messageAlign="text">
       <Select bind:value={branch} options={branches} />
     </Field>
   </form>

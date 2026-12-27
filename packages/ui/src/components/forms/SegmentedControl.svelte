@@ -259,13 +259,10 @@
     will-change: transform;
   }
   .seg--slide .opt:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
   }
   .seg--slide:has(.opt:focus-visible) .ring {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
-  :global(:where(html.ui-refined)) .seg--slide:has(.opt:focus-visible) .ring {
     outline-offset: 0;
   }
   .seg--truncate {

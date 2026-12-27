@@ -150,6 +150,11 @@ export function provideField(options: FieldOptions) {
   return setContext(KEY, new FieldState(options));
 }
 
+export function useFieldLabel() {
+  const field = getContext<FieldState | undefined>(KEY);
+  return () => field?.labelId;
+}
+
 export function useField(
   id: () => string | undefined,
   named: () => boolean,

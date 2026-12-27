@@ -38,10 +38,6 @@ body {
   outline: none;
 }
 
-.seg {
-  --focus-ring-offset: 0px;
-}
-
 code,
 .font-mono {
   font-variant-ligatures: none;

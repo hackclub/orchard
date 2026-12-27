@@ -226,7 +226,7 @@
           <form novalidate onsubmit={(event) => save(event, 'general')}>
             <Card title="General" actions={busy}>
               <div class="flex flex-col gap-5">
-                <Field label="Name" error={loading ? null : nameError}>
+                <Field label="Name" error={loading ? null : nameError} messageAlign="text">
                   <Input
                     bind:value={form.general.name}
                     bind:element={nameInput}
@@ -238,6 +238,7 @@
                   label="Address"
                   hint="Every app's address ends with it"
                   error={loading ? null : addressError}
+                  messageAlign="text"
                 >
                   <Input
                     bind:value={form.general.address}
@@ -247,7 +248,11 @@
                     mono
                   />
                 </Field>
-                <Field label="About" hint="People see this when they accept an invitation">
+                <Field
+                  label="About"
+                  hint="People see this when they accept an invitation"
+                  messageAlign="text"
+                >
                   <Textarea
                     bind:value={form.general.about}
                     disabled={loading}
@@ -256,7 +261,7 @@
                     counter
                   />
                 </Field>
-                <Field label="Region" hint="New apps and databases start here">
+                <Field label="Region" hint="New apps and databases start here" messageAlign="text">
                   <Dropdown
                     bind:value={form.general.region}
                     disabled={loading}
@@ -295,7 +300,7 @@
           </Card>
           <form novalidate onsubmit={(event) => save(event, 'notifications')}>
             <Card title="Recipient">
-              <Field label="Email" error={loading ? null : emailError}>
+              <Field label="Email" error={loading ? null : emailError} messageAlign="text">
                 <Input
                   type="email"
                   bind:value={form.notifications.email}
@@ -310,7 +315,7 @@
         {:else if section === 'members'}
           <Card title="Invite someone">
             <form class="flex flex-col gap-3" novalidate onsubmit={sendInvite}>
-              <Field label="Email" error={inviteError}>
+              <Field label="Email" error={inviteError} messageAlign="text">
                 <Input
                   type="email"
                   bind:value={invite}
