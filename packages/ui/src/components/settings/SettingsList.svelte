@@ -37,7 +37,8 @@
     margin: calc(var(--row-inset) * -1);
   }
   .settings:not(:first-child),
-  :global(header + *) > .settings:first-child {
+  :global(header + *) > .settings:first-child,
+  :global(header + * > :first-child) > .settings:first-child {
     margin-top: calc(var(--space-1) * -1);
   }
   .settings:not(:last-child) {

@@ -11,7 +11,7 @@
       >{#if typeof hint === 'string'}{hint}{:else}{@render hint()}{/if}</span
     >
   {/if}
-  {@render children()}
+  <div class="buttons">{@render children()}</div>
 </div>
 
 <style>
@@ -23,8 +23,16 @@
     gap: var(--gap-control);
     padding-top: var(--gap-field);
   }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--gap-control);
+    margin-left: auto;
+  }
   .hint {
-    flex: 1 1 12rem;
+    flex: 1 1 7rem;
     min-width: 0;
     color: var(--text-muted);
     font-size: var(--text-footnote);

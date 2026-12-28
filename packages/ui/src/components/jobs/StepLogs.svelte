@@ -98,6 +98,9 @@
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
   }
+  .note:last-child {
+    padding-right: var(--space-2);
+  }
   .output:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(-1 * var(--focus-ring-width));
