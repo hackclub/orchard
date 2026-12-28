@@ -5,10 +5,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
-  import { Button, SegmentedControl } from '@orchardlabs/ui';
+  import { Button, CodeBlock, SegmentedControl } from '@orchardlabs/ui';
   import { resolveTheme, themeVars } from '@orchardlabs/ui/tokens';
   import { CodeXml, Maximize2, Minimize2 } from 'lucide-svelte';
-  import Code from './Code.svelte';
   import CopyButton from './CopyButton.svelte';
   import { screens } from './nav';
   import { theme } from './theme.svelte';
@@ -104,9 +103,14 @@
           {/if}
           <span class="ml-auto"><CopyButton text={code} label="Copy code" /></span>
         </div>
-        <div class="code-body" tabindex="0" role="region" aria-label="{title} source">
-          <Code {code} />
-        </div>
+        <CodeBlock
+          {code}
+          syntax="svelte"
+          label="{title} source"
+          copyable={false}
+          lineNumbers
+          fill
+        />
       {/await}
     </section>
   {:else}
@@ -163,21 +167,14 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    gap: var(--space-1);
     min-height: 0;
+    padding: var(--space-1);
   }
   .code-bar {
     display: flex;
     align-items: center;
-    padding: var(--space-3) var(--space-4) 0;
-  }
-  .code-body {
-    flex: 1;
-    min-height: 0;
-    padding: var(--space-3) var(--space-4) var(--space-4);
-    overflow: auto;
-  }
-  .code-body:focus-visible {
-    outline-offset: -2px;
+    padding: var(--space-1);
   }
   @media (width >= 64rem) {
     .page:not(.page--full) > :is(.stage, .code) {

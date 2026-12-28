@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ansiParts } from '../src/components/data/ansi';
 import {
   contrastRatio,
   hexToOklch,
@@ -145,14 +146,20 @@ function parseColor(value: string): Color {
   if (/^#[0-9a-f]{6}$/.test(value)) return { hex: value, alpha: 1 };
   const lch = value.match(/^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/);
   if (lch) return { hex: oklch(Number(lch[1]), Number(lch[2]), Number(lch[3])), alpha: 1 };
-  const mixed = value.match(/^color-mix\(\s*in oklab, (.+?)\s*\)$/);
+  const mixed = value.match(/^color-mix\(\s*in (oklab|srgb), (.+?)\s*\)$/);
   if (!mixed) throw new Error(`Can't read the color ${value}`);
-  const [first, second] = splitArgs(mixed[1]);
+  const [first, second] = splitArgs(mixed[2]);
   const [, inner, percent] = first.match(/^(.+) ([\d.]+)%$/) ?? [];
   if (!inner) throw new Error(`Can't read the color ${value}`);
   const from = parseColor(inner);
   if (second === 'transparent') return { ...from, alpha: from.alpha * (Number(percent) / 100) };
-  return { hex: mix(from.hex, parseColor(second).hex, Number(percent) / 100), alpha: 1 };
+  const under = parseColor(second).hex;
+  const weight = Number(percent) / 100;
+  return {
+    hex:
+      mixed[1] === 'srgb' ? over({ ...from, alpha: weight }, under) : mix(from.hex, under, weight),
+    alpha: 1
+  };
 }
 
 const token = (name: string, vars: Vars) => parseColor(resolve(`var(${name})`, vars));
@@ -421,6 +428,126 @@ describe('high contrast', () => {
       }
     });
   }
+});
+
+const SYNTAX = [
+  'keyword',
+  'string',
+  'number',
+  'literal',
+  'key',
+  'tag',
+  'heading',
+  'comment',
+  'punct'
+].map((kind) => `--syntax-${kind}`);
+const LINE_TINTS = ['marked', 'added', 'removed', 'warn', 'error'].map((kind) => `--tint-${kind}`);
+const LEVELS: Record<string, { text: string; rows: string[] }> = {
+  debug: { text: '--console-dim', rows: ['--console-quiet'] },
+  info: { text: '--on-level-info', rows: ['--console-quiet'] },
+  warn: { text: '--on-level-warn', rows: ['--tint-warn'] },
+  error: { text: '--on-level-error', rows: ['--tint-error'] }
+};
+
+function codeFailures(label: string, vars: Vars): string[] {
+  const ground = token('--console-bg', vars).hex;
+  const low: string[] = [];
+  const check = (tone: string, under: string, where: string) => {
+    const [a, b] = [token(tone, vars).hex, under].map(luminance);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < 4.5) low.push(`${label}, ${tone} on ${where}, ${ratio.toFixed(2)}:1`);
+  };
+  const tones = ['--console-text', '--console-dim', ...SYNTAX];
+  for (const tone of tones) check(tone, ground, 'the code');
+  for (const tint of LINE_TINTS)
+    for (const tone of tones) check(tone, over(token(tint, vars), ground), tint);
+  for (const [level, { text, rows }] of Object.entries(LEVELS))
+    for (const row of [null, ...rows]) {
+      const line = row ? over(token(row, vars), ground) : ground;
+      check(text, over(token(`--level-${level}`, vars), line), `a ${level} badge`);
+    }
+  return low;
+}
+
+const ROWS = [
+  '--console-quiet',
+  '--tint-warn',
+  '--tint-warn-hover',
+  '--tint-error',
+  '--tint-error-hover',
+  '--tint-selected'
+];
+const CODES = [
+  ...Array.from({ length: 256 }, (_, i) => `5;${i}`),
+  ...['255;135;0', '1;2;3', '0;0;139', '255;255;224', '46;160;67', '128;128;129'].map(
+    (rgb) => `2;${rgb}`
+  )
+];
+const ansi = (code: string) => ansiParts(`${String.fromCharCode(27)}[${code}mtext`)[0];
+const FRONTS = [
+  ...new Set(
+    CODES.map((code) => {
+      const { color, tone } = ansi(`38;${code}`);
+      if (color) return color;
+      return tone === 'dim' ? 'var(--console-dim)' : `var(--ansi-${tone})`;
+    }).filter((color) => color !== 'var(--ansi-undefined)')
+  )
+];
+const ANSI_FILLS = [...new Set(CODES.map((code) => ansi(`48;${code}`).fill!))];
+
+function ansiFailures(label: string, vars: Vars): string[] {
+  const read = (value: string) => parseColor(resolve(value, vars));
+  const ground = token('--console-bg', vars).hex;
+  const rows = [ground, ...ROWS.map((row) => over(token(row, vars), ground))];
+  const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const text = luminance(token('--console-text', vars).hex);
+  const lights = rows.map(luminance);
+  return [
+    ...FRONTS.filter((front) => {
+      const light = luminance(read(front).hex);
+      return lights.some((row) => ratio(light, row) < 4.5);
+    }),
+    ...ANSI_FILLS.filter((fill) => {
+      const tint = read(fill);
+      return rows.some((row) => ratio(text, luminance(over(tint, row))) < 4.5);
+    })
+  ].map((color) => `${label}: ${color}`);
+}
+
+describe('code and logs', () => {
+  it('keeps every syntax color, line tint and level badge at 4.5:1', () => {
+    const themes = [DEFAULT, ...PRESETS, ...sweep(1, 1)];
+    const low = SCHEMES.flatMap((scheme) =>
+      themes.flatMap((theme) => {
+        const vars = baseVars(scheme, theme);
+        return [
+          ...codeFailures(`${theme.name}, ${scheme}`, vars),
+          ...HIGH_CONTRAST.flatMap((name) =>
+            codeFailures(`${theme.name}, ${scheme}, ${name}`, {
+              ...vars,
+              ...FALLBACKS[name](scheme)
+            })
+          )
+        ];
+      })
+    );
+    expect(low).toEqual([]);
+  });
+
+  it('keeps every terminal color at 4.5:1 on every log row, and text on every fill', () => {
+    const themes = [DEFAULT, ...PRESETS, ...sweep(1, 1)];
+    const low = SCHEMES.flatMap((scheme) =>
+      themes.flatMap((theme) =>
+        ['', ...HIGH_CONTRAST].flatMap((name) =>
+          ansiFailures(`${theme.name}, ${scheme}, ${name}`, {
+            ...baseVars(scheme, theme),
+            ...(name ? FALLBACKS[name](scheme) : {})
+          })
+        )
+      )
+    );
+    expect(low.slice(0, 20)).toEqual([]);
+  });
 });
 
 const GROUNDS = ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken'];

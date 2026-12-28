@@ -212,6 +212,20 @@
   }
 }
 
+@utility code-chip {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: calc(var(--radius-floor) * var(--corner-scale, 1));
+  corner-shape: var(--corner);
+  background: var(--console-hover);
+  color: var(--text-default);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 @layer base {
   html {
     --rond: var(--rond-body);

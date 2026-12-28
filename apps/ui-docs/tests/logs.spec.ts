@@ -1,0 +1,272 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import { bothWidths, everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+
+const FAMILY = ['Console', 'Log viewer', 'Step logs'];
+
+const surface = (page: Page, name: string) =>
+  page.locator('main').getByRole('region', { name, exact: true }).locator('.surface');
+
+const example = (page: Page, label: string) =>
+  page
+    .locator('main')
+    .locator('figure')
+    .filter({ has: page.getByText(label, { exact: true }) })
+    .first();
+
+const gapToEnd = (log: Locator) =>
+  log.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+
+function anatomy(log: Locator) {
+  return log.evaluate((box) => {
+    const from = box.getBoundingClientRect();
+    const round = (value: number) => Math.round(value * 100) / 100;
+    const at = (el: Element) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return { x: round(left - from.left), y: round(top - from.top), width, height };
+    };
+    const style = (el: Element) => getComputedStyle(el);
+    const bar = box.querySelector('.bar')!;
+    const rows = [...box.querySelectorAll('[data-index]')];
+    const row = rows.find((el) => el.querySelector('.badge'))!;
+    const controls = [
+      ...bar.querySelectorAll('.search > .field, .tools .button, .search .button')
+    ].filter((el) => el.checkVisibility());
+    const right = [...bar.querySelectorAll('.tools .button')]
+      .slice(-2)
+      .map((el) => round(from.right - el.getBoundingClientRect().right));
+    const font = (el: Element) => {
+      const { fontFamily, fontSize, lineHeight, fontWeight } = style(el);
+      return [fontFamily, fontSize, lineHeight, fontWeight].join(' ');
+    };
+    return {
+      width: from.width,
+      radius: style(box).borderTopLeftRadius,
+      ground: style(box).backgroundColor,
+      bar: { height: bar.getBoundingClientRect().height, padding: style(bar).padding },
+      material: [style(bar).backgroundColor, style(bar).backdropFilter],
+      heights: [...new Set(controls.map((el) => el.getBoundingClientRect().height))],
+      tops: [...new Set(controls.map((el) => at(el).y))],
+      radii: [...new Set(controls.map((el) => style(el).borderTopLeftRadius))],
+      right,
+      time: at(row.querySelector('.time')!).x,
+      level: [at(row.querySelector('.level')!).x, at(row.querySelector('.badge')!).width],
+      afterLevel: at([...row.querySelectorAll('.level ~ *')].find((el) => el.checkVisibility())!).x,
+      text: font(row.querySelector('.text')!),
+      stamp: font(row.querySelector('.time')!),
+      badge: font(row.querySelector('.badge')!)
+    };
+  });
+}
+
+test(
+  'every log on the overview has the same bar, columns and type',
+  everyMode,
+  async ({ warmPage: page }, info) => {
+    await gotoDocs(page, '/logs');
+    await expectNoOverflow(page);
+    const [first, ...others] = await Promise.all(
+      FAMILY.map((name) => anatomy(surface(page, name)))
+    );
+    expect(first.heights).toEqual([28]);
+    expect(first.tops).toEqual([8]);
+    expect(first.radii).toHaveLength(1);
+    expect(first.bar.height).toBe(44);
+    for (const [i, other] of others.entries()) expect(other, FAMILY[i + 1]).toEqual(first);
+    await info.attach('logs', {
+      body: await page.locator('main').screenshot(),
+      contentType: 'image/png'
+    });
+  }
+);
+
+test('every log opens over the window and goes back to its place', async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  const size = page.viewportSize()!;
+  for (const name of FAMILY) {
+    const log = surface(page, name);
+    const before = await log.evaluate((el) => el.offsetHeight);
+    await log.getByRole('button', { name: /^Expand/ }).click();
+    await expect.poll(() => log.evaluate((el) => el.offsetHeight)).toBe(size.height);
+    await expect(log.getByRole('button', { name: /^Collapse/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect.poll(() => log.evaluate((el) => el.offsetHeight)).toBe(before);
+  }
+});
+
+test('one Escape closes a log while a tooltip is open', async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  const log = surface(page, 'Log viewer');
+  await log.getByRole('button', { name: /^Expand/ }).click();
+  await log.getByRole('button', { name: 'Wrap lines' }).hover();
+  await expect(log.locator('[role=tooltip][data-open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(log.getByRole('button', { name: /^Expand/ })).toBeVisible();
+});
+
+test('Escape closes an open menu before the log', async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  const log = surface(page, 'Log viewer');
+  await log.getByRole('button', { name: /^Expand/ }).click();
+  await log.getByRole('button', { name: /^Filter/ }).click();
+  await expect(log.getByRole('menu').or(log.getByRole('dialog'))).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(log.getByRole('menu').or(log.getByRole('dialog'))).toBeHidden();
+  await expect(log.getByRole('button', { name: /^Collapse/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(log.getByRole('button', { name: /^Expand/ })).toBeVisible();
+});
+
+test('actions that do not fit are in the More menu', bothWidths, async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  for (const name of FAMILY) {
+    const log = surface(page, name);
+    const download = log.getByRole('button', { name: 'Download', exact: true });
+    const more = log.getByRole('button', { name: 'More', exact: true });
+    if (page.viewportSize()!.width > 768) {
+      await expect(download).toBeVisible();
+      await expect(more).toHaveCount(0);
+      continue;
+    }
+    await expect(download).toHaveCount(0);
+    await more.click();
+    await expect(page.getByRole('menuitem', { name: 'Download' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menuitem', { name: 'Download' })).toHaveCount(0);
+  }
+});
+
+test('the edge under the bar shows once lines go below it', async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  for (const name of FAMILY) {
+    const log = surface(page, name);
+    const edge = () =>
+      log.locator('.bar').evaluate((el) => getComputedStyle(el, '::after').opacity);
+    await expect.poll(edge).toBe('1');
+    await log.getByRole('log').evaluate((el) => el.scrollTo({ top: 0 }));
+    await expect.poll(edge).toBe('0');
+  }
+});
+
+test('marks sit where their lines are and have their color', async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  const log = surface(page, 'Step logs');
+  const lines = log.getByRole('log');
+  const found = await log.locator('.tick').evaluateAll((ticks) =>
+    ticks.map((el) => ({
+      line: Number((el as HTMLElement).dataset.line),
+      error: el.classList.contains('tick--error'),
+      top: parseFloat((el as HTMLElement).style.top)
+    }))
+  );
+  expect(found.length).toBeGreaterThan(2);
+  const track = await log.locator('.rail').evaluate((el) => el.clientHeight);
+  for (const mark of found) {
+    const at = await lines.evaluate(async (el, index) => {
+      for (let top = 0; top <= el.scrollHeight; top += 100) {
+        el.scrollTo({ top });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const row = el.querySelector<HTMLElement>(`[data-index="${index}"]`);
+        if (!row) continue;
+        const bar = parseFloat(getComputedStyle(el).getPropertyValue('scroll-padding-top'));
+        const box = row.getBoundingClientRect();
+        const y = box.top + box.height / 2 - el.getBoundingClientRect().top + el.scrollTop - bar;
+        return { level: row.dataset.level, share: y / (el.scrollHeight - bar) };
+      }
+      return null;
+    }, mark.line);
+    expect(at!.level).toBe(mark.error ? 'error' : 'warn');
+    expect(Math.abs(mark.top + 1.5 - at!.share * track)).toBeLessThanOrEqual(4);
+  }
+});
+
+test('a log that fits has no marks', async ({ page }) => {
+  await gotoDocs(page, '/logs');
+  const log = surface(page, 'Log viewer');
+  await expect(log.locator('.tick')).not.toHaveCount(0);
+  await log.getByRole('textbox', { name: 'Filter logs' }).fill('payment failed');
+  await expect(log.locator('[data-level="error"]')).toHaveCount(2);
+  await expect(log.locator('.tick')).toHaveCount(0);
+});
+
+test(
+  'long lines wrap between words, under the first word',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, '/logs');
+    const log = surface(page, 'Log viewer');
+    await log.getByRole('log').evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+    await expect.poll(() => gapToEnd(log.getByRole('log'))).toBeLessThan(2);
+    const broken = await log.locator('.text').evaluateAll((texts) =>
+      texts.flatMap((el) =>
+        ['30 s', '1021:14', '10.42.3.17:443', '29 ms'].flatMap((unit) => {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          const out: string[] = [];
+          while (walker.nextNode()) {
+            const at = walker.currentNode.textContent!.indexOf(unit);
+            if (at < 0) continue;
+            const range = document.createRange();
+            range.setStart(walker.currentNode, at);
+            range.setEnd(walker.currentNode, at + unit.length);
+            if (new Set([...range.getClientRects()].map(({ top }) => top)).size > 1) out.push(unit);
+          }
+          return out;
+        })
+      )
+    );
+    expect(broken).toEqual([]);
+  }
+);
+
+test('code says when a line goes on past the edge', bothWidths, async ({ page }) => {
+  await gotoDocs(page, '/components/data/code-block');
+  const long = example(page, 'Scrolls sideways');
+  const region = long.getByRole('region');
+  const fade = (side: string) =>
+    long.locator(`.fade--${side}`).evaluate((el) => Number(getComputedStyle(el).opacity));
+  await expect.poll(() => fade('right')).toBe(1);
+  expect(await fade('left')).toBe(0);
+  await region.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect.poll(() => fade('right')).toBe(0);
+  await expect.poll(() => fade('left')).toBe(1);
+  const short = example(page, 'No title');
+  await expect(short.locator('.fade--on')).toHaveCount(0);
+});
+
+test('a diff wraps, and its numbers and signs stay out of the text', async ({ page }) => {
+  await gotoDocs(page, '/components/data/code-block');
+  const diff = example(page, 'Diff');
+  const region = diff.getByRole('region', { name: 'orders.ts' });
+  const text = await region.locator('code').evaluate((el) => (el as HTMLElement).innerText);
+  expect(text).toContain('if (!total) return;');
+  expect(text).not.toMatch(/^\s*\d+\s*$|^[-+]/m);
+  await expect(diff.locator('.line--added')).toHaveCount(2);
+  await expect(diff.locator('.line--removed')).toHaveCount(1);
+  const over = () => region.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(await over()).toBeGreaterThan(0);
+  const wrap = diff.getByRole('button', { name: 'Wrap lines' });
+  await wrap.click();
+  await expect(wrap).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(over).toBe(0);
+});
+
+test('a code title starts on the same line as the code', everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/data/code-block');
+  const block = example(page, 'Title and language').locator('.code');
+  const left = await block.evaluate((box) => {
+    const range = document.createRange();
+    range.selectNodeContents(box.querySelector('.source')!);
+    const glyph = box.querySelector('.icon svg')!.getBoundingClientRect();
+    const middle = (el: Element) => {
+      const { top, height } = el.getBoundingClientRect();
+      return top + height / 2;
+    };
+    return {
+      ink: glyph.left + glyph.width / 12 - range.getBoundingClientRect().left,
+      icon: middle(box.querySelector('.icon')!) - middle(box.querySelector('.name')!),
+      copy: middle(box.querySelector('.head button')!) - middle(box.querySelector('.name')!)
+    };
+  });
+  expect(Math.abs(left.ink)).toBeLessThanOrEqual(1);
+  expect(Math.abs(left.icon)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(left.copy)).toBeLessThanOrEqual(0.5);
+});

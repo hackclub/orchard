@@ -159,10 +159,10 @@ test('tabbing to a step gives a ring and a lift', async ({ page }) => {
 
 test('step output nests its corners in its frame', async ({ page }) => {
   await gotoDocs(page, at('step-logs'));
-  const inner = page.locator('main .logs:visible').first();
-  const outer = inner.locator('..');
-  const inset = (await box(inner)).left - (await box(outer)).left;
-  expect(inset).toBeGreaterThan(0);
+  const outer = page.locator('main').getByRole('group', { name: 'Step output' }).first();
+  const inner = outer.getByRole('button', { name: 'Expand output' });
+  const inset = (await box(inner)).top - (await box(outer)).top;
+  expect(inset).toBe(8);
   expect(await radius(inner)).toBeCloseTo((await radius(outer)) - inset, 1);
 });
 

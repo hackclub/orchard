@@ -1082,3 +1082,24 @@ test('a popover with no room below opens above, inside the window', async ({ war
   await page.keyboard.press('Escape');
   await expect(popover(page)).toBeHidden();
 });
+
+test('an open panel places itself once when it moves', async ({ page }) => {
+  await gotoDocs(page, '/motion');
+  await page.getByRole('button', { name: 'Preview link' }).click();
+  await expect(popover(page)).toBeVisible();
+  const panel = page.locator('#grow [data-grow="popover"][data-open]');
+  const reads = await panel.evaluate(async (el: HTMLElement) => {
+    const read = el.getBoundingClientRect.bind(el);
+    let count = 0;
+    el.getBoundingClientRect = () => {
+      const box = read();
+      count += 1;
+      return new DOMRect(box.x + (count < 100 ? (count % 2) * 4 : 0), box.y, box.width, box.height);
+    };
+    el.style.setProperty('--moved', '1');
+    await new Promise((done) => setTimeout(done, 200));
+    return count;
+  });
+  expect(reads).toBeGreaterThan(0);
+  expect(reads).toBeLessThan(20);
+});

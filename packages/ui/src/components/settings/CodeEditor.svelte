@@ -185,6 +185,7 @@
   }
   .tk--keyword {
     color: var(--syntax-keyword);
+    font-weight: var(--weight-code);
   }
   .tk--string {
     color: var(--syntax-string);

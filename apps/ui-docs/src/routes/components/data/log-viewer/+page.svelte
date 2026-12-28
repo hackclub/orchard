@@ -113,6 +113,23 @@
       default: "'Source'",
       description: 'What a source is here, such as Pod or Step.'
     },
+    {
+      name: 'notice',
+      type: 'Snippet',
+      description: 'A pill over the lines, such as Paused with a Resume button.'
+    },
+    {
+      name: 'expandable',
+      type: 'boolean',
+      default: 'true',
+      description: 'Adds the expand button. It needs the frame.'
+    },
+    {
+      name: 'expanded',
+      type: 'boolean',
+      default: 'false',
+      description: 'Covers the window. Can be bound.'
+    },
     { name: 'caption', type: 'string', description: 'Where the lines come from.' },
     { name: 'empty', type: 'Snippet', description: 'Replaces "No output yet".' }
   ];
@@ -144,6 +161,29 @@
       text: `Rejected payload ${JSON.stringify({ items: Array.from({ length: 160 }, (_, i) => ({ sku: `apple-pie-${i}` })) })}`
     }
   ];
+  const wide: LogLine[] = [
+    {
+      id: 1,
+      time: NOW - 4000,
+      level: 'info',
+      source: 'web',
+      text: '注文 80214 を受け付けました。合計 ¥1,480、配送先は東京都渋谷区神南一丁目です。'
+    },
+    {
+      id: 2,
+      time: NOW - 3000,
+      level: 'warn',
+      source: 'web',
+      text: 'Livraison retardée à Orléans : 30 min · créneau 14:00–16:00 · code « ÉTÉ »'
+    },
+    {
+      id: 3,
+      time: NOW - 2000,
+      source: 'web',
+      text: 'digest sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'
+    },
+    { id: 4, time: NOW - 1000, level: 'debug', source: 'web', text: 'مرحبا من المتجر' }
+  ];
   const plain = few.slice(0, 6).map(({ id, text }) => ({ id, text }));
 
   const range = { range: 'custom' as const, from: NOW - 12_000, to: NOW };
@@ -165,6 +205,9 @@
     </State>
     <State align="fill" label="Very long line, wrapped">
       <LogViewer lines={packed} toolbar={false} following={false} height="14rem" />
+    </State>
+    <State align="fill" label="Other alphabets, and a line without a level">
+      <LogViewer lines={wide} height="12rem" />
     </State>
     <State align="fill" label="Search">
       <LogViewer lines={many} filters={{ query: 'order 80214' }} height="12rem" />

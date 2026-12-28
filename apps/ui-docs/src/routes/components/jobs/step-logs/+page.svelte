@@ -28,11 +28,28 @@
       description: 'Says that older output was cut.'
     },
     { name: 'loading', type: 'boolean', default: 'false', description: 'Turns the refresh icon.' },
+    {
+      name: 'height',
+      type: 'string',
+      description: 'Any CSS height. Without it, it grows with the output up to 26rem.'
+    },
+    {
+      name: 'filename',
+      type: 'string',
+      default: "'output'",
+      description: 'Name of the download, without .log.'
+    },
+    {
+      name: 'expanded',
+      type: 'boolean',
+      default: 'false',
+      description: 'Covers the window. Can be bound.'
+    },
     { name: 'onrefresh', type: '() => void', description: 'Adds a refresh button.' },
     {
       name: 'children',
       type: 'Snippet',
-      description: 'Draws the lines yourself, for colored output.'
+      description: 'Draws the lines yourself. Colors in text already work without it.'
     }
   ];
 </script>
@@ -42,7 +59,7 @@
   {props}
   guide={[
     'Use it for the output of one step.',
-    'Use it for app logs. Log viewer filters and searches them.'
+    'Use it for app logs. They have times, sources and more than one step.'
   ]}
 >
   <StateGrid columns={2}>

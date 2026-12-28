@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clock, LEVEL_WORD, lineLevel, segments } from './log';
+  import { clock, LEVEL_WORD, lineLevel, pieces, segments } from './log';
   import type { LogLine } from './types';
   import { tip } from '../overlays/tip.svelte';
 
@@ -9,7 +9,6 @@
     match,
     selected,
     current,
-    levels,
     times,
     precise,
     numbers,
@@ -20,7 +19,6 @@
     match: RegExp | null;
     selected: boolean;
     current: boolean;
-    levels: boolean;
     times: boolean;
     precise: boolean;
     numbers: number;
@@ -29,6 +27,10 @@
 
   const level = $derived(lineLevel(line));
 </script>
+
+{#snippet words(text: string)}{#each pieces(text) as piece, i (i)}{#if piece.after}<wbr
+      />{/if}{#if piece.whole}<span class="whole">{piece.text}</span
+      >{:else}{piece.text}{/if}{/each}{/snippet}
 
 <div
   class="line"
@@ -40,7 +42,6 @@
   {#if numbers}
     <span class="number" data-gutter style:width="{numbers}ch">{line.number ?? ''}</span>
   {/if}
-  {#if levels}<span class="level" data-gutter>{level ? LEVEL_WORD[level] : ''}</span>{/if}
   {#if times}
     <span
       class="time"
@@ -50,6 +51,9 @@
       >{line.time == null ? '' : clock(line.time, precise)}</span
     >
   {/if}
+  <span class="level" data-gutter
+    >{#if level}<span class="badge">{LEVEL_WORD[level]}</span>{/if}</span
+  >
   {#if sources}
     <span class="source" style:width="{sources}ch" {@attach tip(() => line.source)}
       >{line.source ?? ''}</span
@@ -57,11 +61,11 @@
   {/if}
   <span class="text" data-text
     >{#each segments(line.text, match) as part, i (i)}{#if part.match}<mark class="mark"
-          >{part.text}</mark
+          >{@render words(part.text)}</mark
         >{:else if part.tone || part.bold}<span
           class="tone tone--{part.tone ?? 'plain'}"
-          class:tone--bold={part.bold}>{part.text}</span
-        >{:else}{part.text}{/if}{/each}</span
+          class:tone--bold={part.bold}>{@render words(part.text)}</span
+        >{:else}{@render words(part.text)}{/if}{/each}</span
   >
 </div>
 
@@ -71,19 +75,19 @@
     align-items: baseline;
     gap: var(--space-3);
     min-height: var(--log-row);
-    padding: 0 var(--space-6) 0 var(--space-3);
+    padding: 0 var(--space-6) 0 var(--space-4);
   }
-  :global(.log:not(.log--framed)) .line {
+  :global(.surface:not(.surface--framed)) .line {
     padding-left: 0;
   }
   .line:hover {
     background: var(--console-quiet);
   }
   .line[data-level='warn'] {
-    background: color-mix(in oklab, var(--amber-7) 7%, transparent);
+    background: var(--tint-warn);
   }
   .line[data-level='error'] {
-    background: color-mix(in oklab, var(--red-7) 8%, transparent);
+    background: var(--tint-error);
   }
   .line[data-level='warn']:hover {
     background: color-mix(in oklab, var(--amber-7) 12%, transparent);
@@ -105,7 +109,7 @@
   .level,
   .source {
     flex-shrink: 0;
-    color: var(--console-faint);
+    color: var(--console-dim);
     user-select: none;
   }
   .number {
@@ -113,22 +117,38 @@
   }
   .time {
     width: 8ch;
+    font-variant-numeric: tabular-nums;
   }
   .time--precise {
     width: 12ch;
   }
   .level {
-    width: 3ch;
-    font-weight: var(--weight-medium);
+    width: 2rem;
   }
-  .line[data-level='info'] .level {
-    color: var(--status-info);
+  .badge {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 2rem;
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--level-debug);
+    color: var(--console-dim);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-code);
+    line-height: var(--space-4);
+    text-align: center;
   }
-  .line[data-level='warn'] .level {
-    color: var(--status-warning);
+  .line[data-level='info'] .badge {
+    background: var(--level-info);
+    color: var(--on-level-info);
   }
-  .line[data-level='error'] .level {
-    color: var(--status-error);
+  .line[data-level='warn'] .badge {
+    background: var(--level-warn);
+    color: var(--on-level-warn);
+  }
+  .line[data-level='error'] .badge {
+    background: var(--level-error);
+    color: var(--on-level-error);
   }
   .source {
     overflow: clip;
@@ -150,6 +170,9 @@
   .text::selection,
   .text :global(::selection) {
     background: color-mix(in oklab, var(--console-strong) 24%, transparent);
+  }
+  .whole {
+    white-space: nowrap;
   }
   .mark {
     border-radius: 2px;

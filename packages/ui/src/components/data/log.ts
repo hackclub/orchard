@@ -40,6 +40,8 @@ const ISO_RE =
 const ERROR_RE =
   /(^|[\s[(|:=])(fatal|panic|error|err|crit|critical|emerg)([\s\]):|=]|$)|\b(exception|traceback|uncaught|unhandled)\b/i;
 const WARN_RE = /(^|[\s[(|:=])(warn|warning)([\s\]):|=]|$)/i;
+const INFO_RE = /^\s*\[?(info|notice)\]?[\s:]/i;
+const LEVEL_RE = /^(DEBUG|INFO|WARN|ERROR) +/;
 const DEBUG_RE = /(^|[\s[(|:=])(debug|trace|dbg)([\s\]):|=]|$)/i;
 
 const TONES: Record<number, LogSegment['tone']> = {
@@ -68,6 +70,7 @@ export function guessLevel(text: string): LogLevel | undefined {
   if (ERROR_RE.test(head)) return 'error';
   if (WARN_RE.test(head)) return 'warn';
   if (DEBUG_RE.test(head)) return 'debug';
+  if (INFO_RE.test(head)) return 'info';
   return undefined;
 }
 
@@ -95,20 +98,23 @@ export function plainLine(line: LogLine): string {
 
 export const plainText = (lines: readonly LogLine[]) => lines.map(plainLine).join('\n');
 
-export function parseLogs(text: string): LogLine[] {
+export function parseLogs(text: string, { blank = false } = {}): LogLine[] {
   const seen = new Map<string, number>();
   const out: LogLine[] = [];
   for (const raw of text.replace(/\r/g, '').split('\n')) {
-    if (!stripAnsi(raw).trim()) continue;
+    if (!blank && !stripAnsi(raw).trim()) continue;
     const stamp = ISO_RE.exec(stripAnsi(raw));
     const at = stamp ? Date.parse(stamp[1].replace(' ', 'T').replace(',', '.')) : NaN;
     const timed = stamp && Number.isFinite(at) && raw.startsWith(stamp[0]);
     const count = seen.get(raw) ?? 0;
     seen.set(raw, count + 1);
+    const rest = timed ? raw.slice(stamp[0].length) : raw;
+    const word = timed ? LEVEL_RE.exec(rest) : null;
     out.push({
       id: count ? `${raw}#${count}` : raw,
-      text: timed ? raw.slice(stamp[0].length) : raw,
-      time: timed ? at : null
+      text: word ? rest.slice(word[0].length) : rest,
+      time: timed ? at : null,
+      ...(word && { level: word[1].toLowerCase() as LogLevel })
     });
   }
   return out;
@@ -171,6 +177,43 @@ export function segments(text: string, match: RegExp | null): LogSegment[] {
     if (at < end) out.push({ ...part, text: plain.slice(at, end) });
     start = end;
   }
+  return out;
+}
+
+export interface LogPiece {
+  text: string;
+  after?: boolean;
+  whole?: boolean;
+}
+
+const MEASURE = /\d[\d,.]*(?:\s|\s\/\s)(?:ms|s|m|h|d|[KMGT]i?B|B|%)(?![\w/])/g;
+const BREAKS = /([/\\,;&?|=)\]}]+)(?=[^\s/\\,;&?|=)\]}])/g;
+const LONG_TOKEN = /\S{13,}/;
+const BREAK_LIMIT = 4000;
+
+export function pieces(text: string): LogPiece[] {
+  const out: LogPiece[] = [];
+  const push = (part: string) => {
+    if (!part) return;
+    if (part.length > BREAK_LIMIT || !LONG_TOKEN.test(part)) {
+      out.push({ text: part });
+      return;
+    }
+    let at = 0;
+    for (const stop of part.matchAll(BREAKS)) {
+      const end = stop.index + stop[0].length;
+      out.push({ text: part.slice(at, end), after: at > 0 });
+      at = end;
+    }
+    if (at < part.length) out.push({ text: part.slice(at), after: at > 0 });
+  };
+  let at = 0;
+  for (const measure of text.matchAll(MEASURE)) {
+    push(text.slice(at, measure.index));
+    out.push({ text: measure[0], whole: true });
+    at = measure.index + measure[0].length;
+  }
+  push(text.slice(at));
   return out;
 }
 

@@ -645,14 +645,11 @@
           </EmptyState>
         {:else}
           <div class="relative min-h-104 flex-1">
-            <div
-              class="absolute inset-0 flex flex-col overflow-clip rounded-sheet bg-(--console-bg) p-3 shadow-(--shadow-raised)"
-            >
+            <div class="absolute inset-0">
               <LogViewer
                 {lines}
                 bind:filters
                 bind:following
-                framed={false}
                 precise
                 height="100%"
                 filename="{name}-logs"
@@ -662,17 +659,8 @@
                 {atStart}
                 onloadearlier={loadEarlier}
                 onexport={exportLines}
+                notice={paused ? pausedNotice : undefined}
               />
-              {#if paused}
-                <div
-                  class="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-control-lg bg-surface py-1 pr-1 pl-3.5 text-callout font-medium shadow-(--shadow-raised)"
-                  role="status"
-                >
-                  <StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
-                  <span>Paused</span>
-                  <Button size="sm" onclick={() => (paused = false)}>Resume</Button>
-                </div>
-              {/if}
             </div>
           </div>
         {/if}
@@ -680,6 +668,12 @@
     </div>
   </div>
 </Shell>
+
+{#snippet pausedNotice()}
+  <StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
+  <span>Paused</span>
+  <Button size="sm" onclick={() => (paused = false)}>Resume</Button>
+{/snippet}
 
 <Dialog
   bind:open={() => dialog === 'rename', (open) => (dialog = open ? 'rename' : null)}

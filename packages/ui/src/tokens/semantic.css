@@ -407,16 +407,32 @@
   --console-quiet: color-mix(in srgb, var(--ink) 4%, transparent);
   --console-strong: var(--ink);
 
-  --syntax-mix: 62%;
-  --syntax-keyword: color-mix(in oklab, var(--hue-violet) var(--syntax-mix), var(--console-text));
-  --syntax-string: color-mix(in oklab, var(--hue-green) var(--syntax-mix), var(--console-text));
-  --syntax-number: color-mix(in oklab, var(--hue-amber) var(--syntax-mix), var(--console-text));
-  --syntax-literal: color-mix(in oklab, var(--hue-pink) var(--syntax-mix), var(--console-text));
-  --syntax-key: color-mix(in oklab, var(--hue-blue) var(--syntax-mix), var(--console-text));
-  --syntax-tag: color-mix(in oklab, var(--hue-blue) var(--syntax-mix), var(--console-text));
+  --code-size: var(--text-callout);
+  --code-line: 1.25rem;
+  --weight-code: 520;
+
+  --syntax-keyword: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
+  --syntax-string: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
+  --syntax-number: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
+  --syntax-literal: color-mix(in oklab, var(--status-success) 80%, var(--console-text));
+  --syntax-key: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
+  --syntax-tag: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
   --syntax-heading: var(--console-text);
-  --syntax-comment: var(--console-faint);
+  --syntax-comment: var(--console-dim);
   --syntax-punct: var(--console-dim);
+
+  --tint-marked: color-mix(in oklab, var(--accent-solid) 8%, transparent);
+  --tint-added: color-mix(in oklab, var(--green-7) 10%, transparent);
+  --tint-removed: color-mix(in oklab, var(--red-7) 9%, transparent);
+  --tint-warn: color-mix(in oklab, var(--amber-7) 7%, transparent);
+  --tint-error: color-mix(in oklab, var(--red-7) 8%, transparent);
+  --on-level-info: color-mix(in oklab, var(--status-info) 80%, var(--console-text));
+  --on-level-warn: color-mix(in oklab, var(--status-warning) 80%, var(--console-text));
+  --on-level-error: color-mix(in oklab, var(--status-error) 80%, var(--console-text));
+  --level-debug: color-mix(in oklab, var(--ink) 6%, transparent);
+  --level-info: color-mix(in oklab, var(--status-info) 9%, transparent);
+  --level-warn: color-mix(in oklab, var(--status-warning) 11%, transparent);
+  --level-error: color-mix(in oklab, var(--status-error) 11%, transparent);
 }
 
 html.contrast-high,
@@ -529,7 +545,6 @@ html.reduce-transparency *::after {
   --hue-amber: #fbbf24;
 
   --console-bg: var(--bg-app);
-  --syntax-mix: 78%;
 }
 
 :root,

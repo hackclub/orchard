@@ -2,7 +2,6 @@
 	import { onDestroy } from 'svelte';
 	import { StepLogs } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
-	import { ansiToHtmlLines } from '$lib/utils/format';
 
 	let {
 		runId,
@@ -19,16 +18,6 @@
 	let loaded = $state(false);
 	let truncated = $state(false);
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
-
-	const logLines = $derived.by(() => {
-		if (!logs) return [];
-		const seen = new Map<string, number>();
-		return ansiToHtmlLines(logs).map((html) => {
-			const n = seen.get(html) ?? 0;
-			seen.set(html, n + 1);
-			return { key: n ? `${html}#${n}` : html, html };
-		});
-	});
 
 	async function fetchLogs() {
 		if (loading) return;
@@ -74,6 +63,4 @@
 	onrefresh={() => {
 		fetchLogs().catch(() => {});
 	}}
->
-	{#each logLines as { key, html } (key)}<div>{@html html}</div>{/each}
-</StepLogs>
+/>

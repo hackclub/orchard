@@ -1,3 +1,4 @@
+import { tokenizeSvelte } from './syntax-svelte';
 import type { SyntaxLanguage } from './types';
 
 export type TokenKind =
@@ -121,6 +122,7 @@ const GRAMMARS: Record<SyntaxLanguage, Grammar> = {
     keyBeforeColon: true
   },
   html: { block: ['<!--', '-->'], quotes: ['"', "'"] },
+  svelte: { block: ['<!--', '-->'], quotes: ['"', "'"] },
   markdown: { quotes: ['`'], headerLine: /^\s{0,3}#{1,6}\s/ },
   sql: {
     line: ['--'],
@@ -245,7 +247,7 @@ function tokenizeHtmlLine(line: string, state: SyntaxState): Token[] {
 }
 
 export function tokenizeLine(line: string, language: SyntaxLanguage, state: SyntaxState): Token[] {
-  if (language === 'html') return tokenizeHtmlLine(line, state);
+  if (language === 'html' || language === 'svelte') return tokenizeHtmlLine(line, state);
   const g = GRAMMARS[language];
   const out: Token[] = [];
   let i = 0;
@@ -357,7 +359,19 @@ export function tokenizeLine(line: string, language: SyntaxLanguage, state: Synt
   return out;
 }
 
+function byLine(tokens: Token[]): Token[][] {
+  const lines: Token[][] = [[]];
+  for (const { kind, text } of tokens) {
+    text.split('\n').forEach((part, i) => {
+      if (i) lines.push([]);
+      if (part) lines[lines.length - 1].push({ kind, text: part });
+    });
+  }
+  return lines;
+}
+
 export function tokenize(code: string, language: SyntaxLanguage | null): Token[][] {
+  if (language === 'svelte') return byLine(tokenizeSvelte(code.replace(/\n$/, '')));
   const lines = code.replace(/\n$/, '').split('\n');
   if (!language) return lines.map((text) => (text ? [{ kind: null, text }] : []));
   const state: SyntaxState = { block: false, quote: null };

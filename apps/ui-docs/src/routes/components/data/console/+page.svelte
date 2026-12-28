@@ -1,16 +1,6 @@
 <script lang="ts">
-  import {
-    Button,
-    Console,
-    IconButton,
-    LogViewer,
-    Menu,
-    MenuItem,
-    SelectTrigger,
-    StatusDot,
-    statusMeta
-  } from '@orchardlabs/ui';
-  import type { SessionTab } from '@orchardlabs/ui/components/data/types.ts';
+  import { Button, Console, LogViewer, StatusDot, statusMeta } from '@orchardlabs/ui';
+  import type { LogAction, SessionTab } from '@orchardlabs/ui/components/data/types.ts';
   import { Pause, Play, SquareTerminal } from 'lucide-svelte';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { makeLogs, NOW } from '../samples';
@@ -34,9 +24,15 @@
       description: 'Accessible name.'
     },
     {
+      name: 'actions',
+      type: 'LogAction[]',
+      description:
+        'Buttons and menus in the toolbar: id, label, icon, value, items, named, pressed and onclick. Those that do not fit go in the More menu.'
+    },
+    {
       name: 'tools',
       type: 'Snippet',
-      description: 'Controls before the expand button, small. The first one stays left on a phone.'
+      description: 'Your own controls before the expand button, small. They never go in More.'
     },
     {
       name: 'notice',
@@ -78,6 +74,32 @@
   let shells = $state<SessionTab[]>([]);
   let opened = 0;
 
+  const reading = $derived<LogAction[]>([
+    {
+      id: 'pod',
+      label: 'Pod',
+      value: instance,
+      items: instances.map((name) => ({
+        label: name,
+        checked: name === instance,
+        onclick: () => (instance = name)
+      }))
+    },
+    {
+      id: 'pause',
+      label: paused ? 'Resume logs' : 'Pause logs',
+      icon: paused ? Play : Pause,
+      onclick: () => (paused = !paused)
+    }
+  ]);
+  const shell: LogAction = {
+    id: 'shell',
+    label: 'Shell',
+    icon: SquareTerminal,
+    named: true,
+    onclick: openShell
+  };
+
   function openShell() {
     const id = `shell-${++opened}`;
     shells = [...shells, { id, label: `Shell ${opened}`, icon: SquareTerminal, closable: true }];
@@ -109,29 +131,9 @@
         tabs={[{ id: 'logs', label: 'Logs' }, ...shells]}
         bind:value={tab}
         onclose={close}
+        actions={[...(tab === 'logs' ? reading : []), shell]}
         notice={tab === 'logs' && paused ? pausedNotice : undefined}
       >
-        {#snippet tools()}
-          {#if tab === 'logs'}
-            <Menu label="Pod" placement="bottom-end">
-              {#snippet trigger(attrs, open)}
-                <SelectTrigger {...attrs} {open} size="sm" mono label="Pod" value={instance} />
-              {/snippet}
-              {#each instances as name (name)}
-                <MenuItem checked={name === instance} onclick={() => (instance = name)}
-                  >{name}</MenuItem
-                >
-              {/each}
-            </Menu>
-            <IconButton
-              size="sm"
-              icon={paused ? Play : Pause}
-              label={paused ? 'Resume logs' : 'Pause logs'}
-              onclick={() => (paused = !paused)}
-            />
-          {/if}
-          <Button size="sm" icon={SquareTerminal} onclick={openShell}>Shell</Button>
-        {/snippet}
         {#if tab === 'logs'}
           <LogViewer lines={logs} framed={false} height="100%" />
         {:else}

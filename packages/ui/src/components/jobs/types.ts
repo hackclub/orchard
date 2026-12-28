@@ -92,6 +92,9 @@ export interface StepLogsProps {
   truncated?: boolean;
   loading?: boolean;
   onrefresh?: () => void;
+  height?: string;
+  filename?: string;
+  expanded?: boolean;
   children?: Snippet;
 }
 
