@@ -56,7 +56,7 @@
       <header class="head">
         <div class="heading">
           {#if title}
-            <h2 class="title" id="{uid}-title" {@attach href && shared(`title:${href}`)}>
+            <h2 class="title" id="{uid}-title" {@attach href ? shared(`title:${href}`) : undefined}>
               {title}
             </h2>
           {/if}

@@ -39,7 +39,7 @@
   class:card--acts={count > 0}
   style:--count={count}
   aria-label={name}
-  {@attach (href || onclick) && lift('card', { specular: true })}
+  {@attach href || onclick ? lift('card', { specular: true }) : undefined}
   in:rowIn
   out:rowOut
 >
@@ -49,12 +49,15 @@
     <button type="button" class="hit" {onclick} aria-label={name} bind:this={hit}></button>
   {/if}
   <div class="top">
-    <span class="icon" {@attach href && shared(`icon:${href}`)}
+    <span class="icon" {@attach href ? shared(`icon:${href}`) : undefined}
       ><ItemTile {icon} {image} size="lg" /></span
     >
     <div class="text">
-      <span class="name" data-allow-clip title={name} {@attach href && shared(`title:${href}`)}
-        >{name}</span
+      <span
+        class="name"
+        data-allow-clip
+        title={name}
+        {@attach href ? shared(`title:${href}`) : undefined}>{name}</span
       >
       {#if detail}<span class="detail" data-allow-clip title={detail}>{detail}</span>{/if}
     </div>

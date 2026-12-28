@@ -60,13 +60,18 @@
       <button type="button" class="hit" {onclick} aria-label={title}></button>
     {/if}
     {#if leading}
-      <div class="leading" {@attach href && shared(`icon:${href}`)}>{@render leading()}</div>
+      <div class="leading" {@attach href ? shared(`icon:${href}`) : undefined}>
+        {@render leading()}
+      </div>
     {/if}
     <div class="content">
       <div class="text">
         <div class="title-line">
-          <span class="title" data-allow-clip {title} {@attach href && shared(`title:${href}`)}
-            >{title}</span
+          <span
+            class="title"
+            data-allow-clip
+            {title}
+            {@attach href ? shared(`title:${href}`) : undefined}>{title}</span
           >
           {#if titleSuffix}{@render titleSuffix()}{/if}
         </div>

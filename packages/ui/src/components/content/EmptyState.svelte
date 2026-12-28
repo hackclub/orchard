@@ -62,7 +62,7 @@
   .action {
     display: flex;
     gap: var(--gap-related);
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
     flex-wrap: wrap;
     justify-content: center;
   }
