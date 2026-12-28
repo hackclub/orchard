@@ -964,7 +964,7 @@
   .sheet-state {
     display: flex;
     flex-shrink: 0;
-    align-items: center;
+    align-items: baseline;
     gap: 0.375rem;
     color: var(--island-muted);
     font-size: var(--text-callout);

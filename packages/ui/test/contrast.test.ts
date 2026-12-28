@@ -424,6 +424,22 @@ describe('high contrast', () => {
 });
 
 describe('progress', () => {
+  it('keeps the bar over a picture at 3:1 on its track', () => {
+    const low: string[] = [];
+    for (const scheme of SCHEMES) {
+      const vars = baseVars(scheme, DEFAULT);
+      for (const picture of CUBE) {
+        const track = over(token('--on-media-track', vars), picture);
+        const edge = over(token('--on-media-track-edge', vars), track);
+        const fill = token('--on-media', vars).hex;
+        const shape = Math.max(contrastRatio(track, picture), contrastRatio(edge, picture));
+        if (contrastRatio(fill, track) < 3) low.push(`${scheme}, fill over ${picture}`);
+        if (shape < 3) low.push(`${scheme}, track over ${picture}: ${shape.toFixed(2)}`);
+      }
+    }
+    expect(low).toEqual([]);
+  });
+
   const FILLS = ['fill', 'success', 'warning', 'error'].map((name) => `--progress-${name}`);
   const PAGES = ['--bg-app', '--bg-surface', '--bg-raised'];
 

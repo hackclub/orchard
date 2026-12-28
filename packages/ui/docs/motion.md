@@ -85,7 +85,7 @@ The interaction tokens are generated with the curves, from `src/tokens/springs.t
 | Switch, checkbox, radio                                    | the thumb moves on `glide`, the mark appears on `pop`                                       |
 | Toast, `Notifier`, `LiveIsland`                            | `morph`                                                                                     |
 | Progress, capacity and phase bars                          | the fill grows on `glide`; with no value yet, a dimmed segment travels                      |
-| Counts, percentages and elapsed time that update           | `NumberRoll`: each digit rolls on `pop` and keeps its width                                 |
+| Counts, percentages and elapsed time that update           | `NumberRoll`: a digit that changed turns once, on `pop`                                     |
 | Status, build steps, pods, rows arriving from the cluster  | instant, then a short fading trail                                                          |
 | Typing: filtering a list, search results, live validation  | instant. Rows never stagger per keystroke and the panel resizes without a spring            |
 | Focus ring                                                 | instant                                                                                     |

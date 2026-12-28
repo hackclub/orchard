@@ -22,6 +22,8 @@
   });
 
   const share = $derived(value == null ? null : shareOf(value));
+  const failed = $derived(tone === 'error');
+  const busy = $derived(!failed && (share === null || share < 1));
 </script>
 
 <div
@@ -33,10 +35,10 @@
   aria-valuemax={100}
   aria-valuenow={share === null ? undefined : Math.round(share * 100)}
   aria-valuetext={share === null ? undefined : detail}
-  aria-busy={share === null || share < 1}
+  aria-busy={busy}
 >
   <TrackHead label={labelHidden ? undefined : label} detail={share === null ? undefined : detail} />
-  <Track value={share} {tone} working />
+  <Track value={failed ? (share ?? 0) : share} {tone} working={busy} />
 </div>
 
 <style>

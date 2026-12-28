@@ -1,92 +1,109 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { TransitionConfig } from 'svelte/transition';
   import { motionLevel, springProgress } from '../../motion';
-  import { FADE, tempo } from '../../tokens/springs';
+  import { FADE, STAGGER, tempo } from '../../tokens/springs';
 
   let { value, label = undefined }: { value: string; label?: string } = $props();
 
-  const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-  const isDigit = (ch: string) => ch >= '0' && ch <= '9';
-  const chars = $derived([...value].reverse());
+  const ROLLS = /^[\d\s.,:%+\-−/$€£a-z]{1,16}$/i;
+  const rolls = $derived(ROLLS.test(value) && /\d/.test(value));
+  const chars = $derived(
+    rolls ? [...value].reverse().map((ch, i) => ({ id: `${i}${ch}`, ch, i })) : []
+  );
 
-  function digit(
+  const partsOf = (text: string) =>
+    (text.replaceAll(',', '').match(/\d+(\.\d+)?/g) ?? []).map(Number);
+
+  function direction(from: number[], to: number[]) {
+    if (from.length !== to.length) return Math.sign(to.length - from.length);
+    const at = to.findIndex((part, i) => part !== from[i]);
+    return at < 0 ? 0 : Math.sign(to[at] - from[at]);
+  }
+
+  let last = untrack(() => partsOf(value));
+  let way = 1;
+
+  $effect.pre(() => {
+    const next = partsOf(value);
+    way = direction(last, next) || way;
+    last = next;
+  });
+
+  function turn(
     _node: HTMLElement,
-    _params?: undefined,
+    { i }: { i: number },
     options: { direction?: 'in' | 'out' | 'both' } = {}
   ): TransitionConfig {
     const level = motionLevel();
     if (level === 'off') return { duration: 0 };
     const leaves = options.direction === 'out';
-    const place = leaves ? 'position: absolute; ' : '';
     if (level === 'reduced')
-      return {
-        duration: (leaves ? FADE.out : FADE.in) * tempo(),
-        css: (t) => `${place}opacity: ${t}`
-      };
-    const spring = springProgress('pop', { exit: leaves });
+      return { duration: (leaves ? FADE.out : FADE.in) * tempo(), css: (t) => `opacity: ${t}` };
+    const spring = springProgress('pop');
+    const from = (leaves ? -0.7 : 0.7) * way;
     return {
       duration: spring.duration,
+      delay: Math.min(i, STAGGER.cap) * STAGGER.step * tempo(),
       css: (t) => {
-        const at = spring.at(t * spring.duration);
-        return `${place}opacity: ${Math.min(1, Math.max(0, at)).toFixed(3)}; transform: translateY(${((1 - at) * 0.4).toFixed(3)}em)`;
+        const at = leaves
+          ? 1 - spring.at((1 - t) * spring.duration)
+          : spring.at(t * spring.duration);
+        return `opacity: ${Math.min(1, Math.max(0, at)).toFixed(3)}; transform: translateY(${((1 - at) * from).toFixed(3)}em)`;
       }
     };
   }
 </script>
 
-<span class="roll" aria-label={label ?? value} role="img">
-  {#each chars as ch, i (i)}
-    <span
-      class="slot"
-      class:slot--digit={isDigit(ch)}
-      aria-hidden="true"
-      style:order={-i}
-      in:digit
-      out:digit
-    >
-      {#if isDigit(ch)}
-        <span class="strip" style:--n={+ch} style:--i={Math.min(i, 5)}>
-          {#each DIGITS as d (d)}<span class="digit">{d}</span>{/each}
-        </span>
-      {:else}
-        <span class="glyph">{ch}</span>
-      {/if}
-    </span>
-  {/each}
-</span>
+<span class="roll" class:roll--plain={!rolls}
+  ><span class="text" aria-label={label} role={label ? 'img' : undefined}>{value}</span
+  >{#if rolls}<span class="slots" aria-hidden="true" data-allow-clip
+      >{#each chars as { id, ch, i } (id)}<span
+          class="slot"
+          data-ch={ch}
+          style:grid-column="{-i - 2} / {-i - 1}"
+          in:turn={{ i }}
+          out:turn={{ i }}
+        ></span>{/each}</span
+    >{/if}</span
+>
 
 <style>
   .roll {
     position: relative;
-    display: inline-flex;
-    height: 1.2em;
-    line-height: 1.2em;
-    vertical-align: -0.04em;
+    display: inline-block;
+    font-kerning: none;
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
-    white-space: nowrap;
+    white-space: pre;
+  }
+  .roll--plain {
+    display: inline;
+    white-space: inherit;
+  }
+  .roll:not(.roll--plain) .text {
+    color: transparent;
+  }
+  .slots {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(16, auto);
+    pointer-events: none;
+    user-select: none;
   }
   .slot {
-    display: inline-block;
-    height: 1.2em;
-    overflow: hidden;
-  }
-  .slot--digit {
-    mask-image: linear-gradient(transparent, black 22%, black 78%, transparent);
-  }
-  .strip {
-    display: flex;
-    flex-direction: column;
-    transform: translateY(calc(var(--n) * -1.2em));
-    transition: transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop)
-      calc(var(--i) * 30ms * var(--tempo) * var(--motion-move));
-  }
-  .digit {
-    display: block;
-    height: 1.2em;
+    grid-row: 1;
     text-align: center;
   }
-  .glyph {
-    white-space: pre;
+  .slot::before {
+    content: attr(data-ch);
+  }
+  @media (forced-colors: active) {
+    .slots {
+      display: none;
+    }
   }
 </style>

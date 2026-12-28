@@ -45,6 +45,9 @@
     color: var(--text-muted);
     flex-shrink: 0;
     overflow: hidden;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
   .ui-tone-tile--success {
     background: var(--status-success-bg);
