@@ -157,8 +157,7 @@
 	{/if}
 	<form
 		class="np-form"
-		class:np-form--glass={glowSrc}
-		data-material={glowSrc ? 'regular' : undefined}
+		class:np-form--raised={glowSrc}
 		onsubmit={(e) => {
 			e.preventDefault();
 			submit();
@@ -390,8 +389,9 @@
 		corner-shape: var(--corner);
 	}
 
-	.np-form--glass {
-		border-color: var(--material-border);
+	.np-form--raised {
+		background: var(--bg-raised);
+		border-color: var(--border-default);
 		box-shadow: var(--shadow-overlay);
 	}
 
