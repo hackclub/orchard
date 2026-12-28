@@ -108,6 +108,7 @@
       shift = -(scrollY % 16);
       column = columnOf();
       lines = textNodes(document.body)
+        .filter((node) => !node.parentElement?.closest('[data-reticle], [data-reticle-skip]'))
         .slice(0, TEXT_LIMIT)
         .flatMap(linesOf)
         .filter(({ top, bottom }) => bottom > 0 && top < innerHeight);

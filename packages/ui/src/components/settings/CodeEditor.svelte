@@ -123,7 +123,7 @@
   }
   .editor--error:has(.input:focus-visible),
   .editor:has(.input[aria-invalid='true']:focus-visible) {
-    box-shadow: inset 0 0 0 1px var(--status-error);
+    box-shadow: inset 0 0 0 2px var(--status-error);
   }
   .numbers {
     flex-shrink: 0;
