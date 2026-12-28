@@ -1,9 +1,9 @@
 <script lang="ts">
   import { TriangleAlert } from 'lucide-svelte';
-  import { arrive, reflow } from '../../motion/index';
+  import { reflow } from '../../motion/index';
   import { capacityTone } from './capacity';
   import { appear, vanish } from './chart-motion.svelte';
-  import { departRow } from './list-motion';
+  import { arriveRow, departRow } from './list-motion';
   import type { CapacityListProps } from './types';
 
   let {
@@ -38,7 +38,7 @@
       <li
         class="item item--{row.tone}"
         class:item--missing={row.ratio === null}
-        in:arrive
+        in:arriveRow
         out:departRow
       >
         <span class="track">

@@ -8,13 +8,13 @@
     type SpringName,
     type SpringSpec
   } from '../../tokens/springs';
-  import { press } from '../../motion/index';
+  import { arrive, depart, press, reflow } from '../../motion/index';
   import { Spinner } from '../content';
   import { motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
   import Announcer from './Announcer.svelte';
   import PhaseBar from './PhaseBar.svelte';
-  import { islandRoom, leave, stay } from './motion.svelte';
+  import { islandRoom, leave, settleDown, stay } from './motion.svelte';
   import {
     LABELS,
     ago,
@@ -514,6 +514,11 @@
       b.face.animate([{ transform: placeOf(from) }, { transform: placeOf(to) }], timing).id =
         'shape';
     }
+    if (id === 'head' && sheetEl) {
+      stop(sheetEl, 'height');
+      if (Math.abs(from.w - to.w) < 1)
+        sheetEl.animate({ height: [px(from.h), px(to.h)] }, timing).id = 'height';
+    }
     if (appearing) fadeGroup(b, true);
     if (vanishing) fadeGroup(b, false);
     neck(b, t, from, to, b.spec);
@@ -762,7 +767,7 @@
               >
               {#if live.status === 'running' && live.phase}
                 {#key live.phase}
-                  <span class="head-sub line" {@attach swapIn}>{live.phase}</span>
+                  <span class="head-sub head-sub--phase line" {@attach swapIn}>{live.phase}</span>
                 {/key}
               {:else if live.status === 'error' && live.message}
                 <span class="head-sub line" title={live.message}>{live.message}</span>
@@ -779,6 +784,7 @@
 
     <div
       class="face sheet"
+      class:sheet--scrolls={contentH > sheetMax}
       id="{uid}-sheet"
       role="dialog"
       aria-label="Activity"
@@ -787,69 +793,67 @@
       {@attach part('sheet', 'face')}
     >
       <div class="face-in sheet-in" {@attach measureSheet}>
-        {#if activities.length}
-          <ul class="lives">
-            {#each activities as live (live.id)}
-              <li class="live">
-                <div class="live-top">
-                  {@render glyph(live)}
-                  <span class="who">
-                    <span class="live-title line" title={live.title}>{live.title}</span>
-                    {#if live.context}
-                      <span class="context line" title={live.context}>{live.context}</span>
+        <ul class="lives" {@attach reflow()}>
+          {#each activities as live (live.id)}
+            <li class="live" in:arrive out:depart>
+              <div class="live-top">
+                {@render glyph(live)}
+                <span class="who">
+                  <span class="live-title line" title={live.title}>{live.title}</span>
+                  {#if live.context}
+                    <span class="context line" title={live.context}>{live.context}</span>
+                  {/if}
+                </span>
+                <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
+                {#if timed(live)}
+                  <span class="live-clock line">{clock(elapsed(live, now))}</span>
+                {/if}
+                {#if onopen || ondismiss}
+                  <span class="acts">
+                    {#if onopen}
+                      <button
+                        type="button"
+                        class="act"
+                        {@attach press('control')}
+                        aria-label="{labels.open} {live.title}"
+                        title={labels.open}
+                        onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
+                      >
+                    {/if}
+                    {#if ondismiss}
+                      <button
+                        type="button"
+                        class="act"
+                        {@attach press('control')}
+                        aria-label="{labels.dismiss} {live.title}"
+                        title={labels.dismiss}
+                        onclick={() => ondismiss(live.id)}><X size={14} /></button
+                      >
                     {/if}
                   </span>
-                  <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
-                  {#if timed(live)}
-                    <span class="live-clock line">{clock(elapsed(live, now))}</span>
-                  {/if}
-                  {#if onopen || ondismiss}
-                    <span class="acts">
-                      {#if onopen}
-                        <button
-                          type="button"
-                          class="act"
-                          {@attach press('control')}
-                          aria-label="{labels.open} {live.title}"
-                          title={labels.open}
-                          onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
-                        >
-                      {/if}
-                      {#if ondismiss}
-                        <button
-                          type="button"
-                          class="act"
-                          {@attach press('control')}
-                          aria-label="{labels.dismiss} {live.title}"
-                          title={labels.dismiss}
-                          onclick={() => ondismiss(live.id)}><X size={14} /></button
-                        >
-                      {/if}
-                    </span>
-                  {/if}
+                {/if}
+              </div>
+              {#if live.phases?.length}
+                <div class="phases">
+                  <PhaseBar phases={live.phases} {now} running={live.status === 'running'} />
                 </div>
-                {#if live.phases?.length}
-                  <div class="phases">
-                    <PhaseBar phases={live.phases} {now} running={live.status === 'running'} />
-                  </div>
-                {/if}
-                {#if live.message || live.detail}
-                  <p class="message line">
-                    {live.message ?? ''}{#if live.detail}<span class="detail"
-                        >{live.message ? ' · ' : ''}{live.detail}</span
-                      >{/if}
-                  </p>
-                {/if}
-              </li>
-            {/each}
-          </ul>
-        {/if}
+              {/if}
+              {#if live.message || live.detail}
+                <p class="message line">
+                  {live.message ?? ''}{#if live.detail}<span class="detail"
+                      >{live.message ? ' · ' : ''}{live.detail}</span
+                    >{/if}
+                </p>
+              {/if}
+            </li>
+          {/each}
+        </ul>
         {#if notes.length}
-          <div class="recent">
+          <div class="recent" in:arrive out:depart {@attach settleDown}>
             <span class="caption line" id="{uid}-recent">{recentLabel}</span>
-            <ul class="notes" aria-labelledby="{uid}-recent">
+            <ul class="notes" aria-labelledby="{uid}-recent" {@attach reflow()}>
               {#each notes as note (note.id)}
-                <li class="note">
+                <li class="note" in:arrive out:depart>
                   {@render toneGlyph(note.tone, true)}
                   <span class="note-title line" title={note.title}>{note.title}</span>
                   <span class="ago line">{ago(note.at, now)}</span>
@@ -1071,7 +1075,7 @@
   }
   .head-title {
     flex-shrink: 0;
-    max-width: 11rem;
+    max-width: min(11rem, 100%);
     font-weight: var(--weight-medium);
   }
   .head-title[data-tone='error'] {
@@ -1083,6 +1087,14 @@
   .head-sub {
     min-width: 0;
     color: var(--text-muted);
+  }
+  .head-title:has(~ .head-sub--phase) {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .head-sub--phase {
+    flex-shrink: 0;
+    max-width: min(9rem, calc(100% - 0.375rem));
   }
   .head-clock {
     flex-shrink: 0;
@@ -1105,18 +1117,22 @@
   .sheet {
     width: var(--card-w);
     max-height: var(--sheet-max, none);
-    overflow: hidden auto;
+    overflow: hidden;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     transform: translateX(calc(var(--card-w) / -2));
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
+  .sheet--scrolls {
+    overflow-y: auto;
+  }
   .sheet:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
   .sheet-in {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -1124,6 +1140,7 @@
   }
   .lives,
   .notes {
+    position: relative;
     display: flex;
     flex-direction: column;
     margin: 0;

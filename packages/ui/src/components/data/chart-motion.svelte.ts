@@ -284,6 +284,19 @@ export function vanish(node: Element): TransitionConfig {
   return { duration: FADE.out * tempo(), easing: cubicOut, css: (t) => `opacity: ${t * from}` };
 }
 
+export function onLost(
+  ids: () => readonly string[],
+  drop: (lost: (id: string | null) => boolean) => void
+) {
+  let before = new Set<string>();
+  $effect.pre(() => {
+    const now = new Set(ids());
+    const gone = before;
+    before = now;
+    untrack(() => drop((id) => id !== null && gone.has(id) && !now.has(id)));
+  });
+}
+
 export class Calm<T extends { id: string }> {
   #items: () => readonly T[];
   #order = $state.raw<readonly string[] | null>(null);
@@ -330,6 +343,10 @@ export class Calm<T extends { id: string }> {
     for (const name of events) el.addEventListener(name, after);
     return () => {
       for (const name of events) el.removeEventListener(name, after);
+      clearTimeout(this.#timer);
+      this.#timer = 0;
+      this.#busy = false;
+      this.#order = null;
     };
   };
 }

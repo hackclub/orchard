@@ -763,7 +763,8 @@
     font-weight: var(--weight-semibold);
   }
   .face-phase {
-    min-width: 0;
+    flex-shrink: 0;
+    max-width: min(9rem, calc(100% - 0.375rem));
     color: var(--island-muted);
     font-size: var(--text-callout);
   }

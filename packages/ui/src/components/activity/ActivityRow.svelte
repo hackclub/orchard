@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { arrive } from '../../motion/index';
-  import { departRow } from '../data/list-motion';
+  import { arriveRow, departRow } from '../data/list-motion';
   import type { ActivityRowProps } from './types';
 
   let {
@@ -34,7 +33,7 @@
   role="listitem"
   aria-current={selected ? 'true' : undefined}
   {...rest}
-  in:arrive
+  in:arriveRow
   out:departRow
 >
   <div class="ui-arow-tile">{@render tile()}</div>
@@ -59,7 +58,7 @@
     column-gap: var(--gap-row);
     min-height: 3.5rem;
     margin-inline: calc(var(--arow-inset) * -1);
-    padding: 0.375rem var(--arow-inset);
+    padding: var(--space-1) var(--arow-inset);
     border-radius: calc(
       max(var(--radius-floor), var(--widget-r, var(--radius-card)) - var(--arow-inset)) *
         var(--corner-scale)

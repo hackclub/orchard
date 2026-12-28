@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { arrive, reflow } from '../../motion/index';
-  import { Calm } from './chart-motion.svelte';
-  import { departRow } from './list-motion';
+  import { reflow } from '../../motion/index';
+  import { Calm, onLost } from './chart-motion.svelte';
+  import { arriveRow, departRow } from './list-motion';
   import type { TopListProps } from './types';
 
   let {
@@ -16,19 +16,27 @@
     [...items].sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity))
   );
   const calm = new Calm(() => ranked);
+  const front = $derived(items.some((item) => item.id === emphasis) ? emphasis : null);
   const peak = $derived(Math.max(0, ...ranked.map((item) => item.value ?? 0)) || 1);
+
+  onLost(
+    () => items.map((item) => item.id),
+    (lost) => {
+      if (lost(emphasis)) emphasis = null;
+    }
+  );
 </script>
 
 <ol class="top {className}" aria-label={label} {@attach reflow()} {@attach calm.watch}>
   {#each calm.shown as item (item.id)}
     <li
       class="item"
-      class:item--on={emphasis === item.id}
-      class:item--dim={emphasis !== null && emphasis !== item.id}
+      class:item--on={front === item.id}
+      class:item--dim={front !== null && front !== item.id}
       data-series={item.id}
       onpointerenter={() => (emphasis = item.id)}
       onpointerleave={() => (emphasis = null)}
-      in:arrive
+      in:arriveRow
       out:departRow
     >
       <span class="value" class:value--none={item.value === null}

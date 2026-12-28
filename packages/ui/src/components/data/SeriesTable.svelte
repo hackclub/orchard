@@ -15,6 +15,7 @@
 <script lang="ts">
   import { Search, TriangleAlert } from 'lucide-svelte';
   import { lift } from '../../motion/index';
+  import { onLost } from './chart-motion.svelte';
   import Input from '../forms/Input.svelte';
 
   let {
@@ -23,7 +24,8 @@
     label,
     valueLabel,
     avgLabel,
-    emphasis = $bindable(null)
+    emphasis = $bindable(null),
+    pinned = $bindable(null)
   }: {
     rows: SeriesRow[];
     format: (value: number) => string;
@@ -31,16 +33,25 @@
     valueLabel: string;
     avgLabel: string;
     emphasis?: string | null;
+    pinned?: string | null;
   } = $props();
 
   const FILTER_AT = 6;
 
   let query = $state('');
-  let pinned = $state<string | null>(null);
 
   const needle = $derived(query.trim().toLowerCase());
   const shown = $derived(rows.filter((row) => row.label.toLowerCase().includes(needle)));
+  const front = $derived(rows.some((row) => row.id === emphasis) ? emphasis : null);
   const back = () => (emphasis = shown.some((row) => row.id === pinned) ? pinned : null);
+
+  onLost(
+    () => rows.map((row) => row.id),
+    (lost) => {
+      if (lost(pinned)) pinned = null;
+      if (lost(emphasis)) emphasis = pinned;
+    }
+  );
 
   function pin(id: string) {
     pinned = pinned === id ? null : id;
@@ -69,7 +80,7 @@
         {#each shown as row (row.id)}
           <tr
             class="row"
-            class:row--dim={emphasis !== null && emphasis !== row.id}
+            class:row--dim={front !== null && front !== row.id}
             data-series={row.id}
             onpointerenter={() => (emphasis = row.id)}
             onpointerleave={back}

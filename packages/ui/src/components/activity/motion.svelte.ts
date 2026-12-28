@@ -130,3 +130,34 @@ export function islandRoom(height: () => number) {
     return () => shareRoom(owner, 0);
   });
 }
+
+export function settleDown(el: HTMLElement) {
+  const box = el.parentElement;
+  if (!box) return;
+  let last = el.offsetTop;
+  let running: Animation | undefined;
+  const follow = () => {
+    const now = el.offsetTop;
+    const by = last - now;
+    last = now;
+    if (Math.abs(by) < 0.5 || 'leaving' in el.dataset) return;
+    const { translate } = getComputedStyle(el);
+    const from = by + (parseFloat(translate.split(' ')[1]) || 0);
+    running?.cancel();
+    if (motionLevel() !== 'full') return;
+    running = el.animate(
+      { translate: [`0px ${from}px`, '0px 0px'] },
+      {
+        ...springTiming(by > 0 ? 'settle' : 'glide'),
+        delay: by > 0 ? ARRIVE.lag * tempo() : 0,
+        fill: 'backwards'
+      }
+    );
+  };
+  const observer = new ResizeObserver(follow);
+  observer.observe(box);
+  return () => {
+    observer.disconnect();
+    running?.cancel();
+  };
+}

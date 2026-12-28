@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     ChartArea,
     ChartBarDecreasing,
@@ -11,7 +12,7 @@
   import Card from '../content/Card.svelte';
   import SegmentedControl from '../forms/SegmentedControl.svelte';
   import { chartTime, isDaily, seriesColor, seriesStats, stepOf, valueAt } from './chart';
-  import { appear, vanish } from './chart-motion.svelte';
+  import { appear, onLost, vanish } from './chart-motion.svelte';
   import SeriesTable, { type SeriesRow } from './SeriesTable.svelte';
   import TimeChart from './TimeChart.svelte';
   import TopList from './TopList.svelte';
@@ -54,6 +55,20 @@
   ];
 
   let emphasis = $state<string | null>(null);
+  let pinned = $state<string | null>(null);
+
+  $effect.pre(() => {
+    void mode;
+    untrack(() => (emphasis = pinned = null));
+  });
+
+  onLost(
+    () => (series.length > 1 ? series.map((item) => item.id) : []),
+    (lost) => {
+      if (lost(pinned)) pinned = null;
+      if (lost(emphasis)) emphasis = pinned;
+    }
+  );
 
   const options = $derived(MODES.filter((item) => modes.includes(item.value as MetricPanelMode)));
   const step = $derived(stepOf(series, to - from, sparse));
@@ -141,7 +156,7 @@
           display={mode}
           legend={!table && series.length > 1}
           bind:hover
-          bind:emphasis
+          bind:emphasis={() => emphasis, (next) => (emphasis = next ?? pinned)}
           {events}
           {findings}
           {thresholds}
@@ -162,6 +177,7 @@
         {avgLabel}
         label="{title} by series"
         bind:emphasis
+        bind:pinned
       />
     {/if}
     {#if note}<div class="note">{@render note()}</div>{/if}

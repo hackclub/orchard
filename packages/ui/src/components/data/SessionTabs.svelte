@@ -189,7 +189,10 @@
   .hit:focus-visible,
   .close:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
+    outline-offset: var(--focus-ring-offset);
+  }
+  .close:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .title {
     overflow: hidden;

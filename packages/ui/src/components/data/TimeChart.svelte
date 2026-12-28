@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     areaBetween,
     barPath,
@@ -18,9 +19,9 @@
     type Spot
   } from './chart';
   import { chartAxis } from './chart-axis.svelte';
-  import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
+  import { appear, ChartMotion, Follower, onLost, vanish, type Frame } from './chart-motion.svelte';
   import ChartTip, { type TipRow } from './ChartTip.svelte';
-  import { lift } from '../../motion/index';
+  import { arrive, depart, lift, reflow } from '../../motion/index';
   import type { TimeChartProps } from './types';
 
   let {
@@ -66,6 +67,25 @@
   let keyed = $state(false);
   let drag = $state<{ from: number; to: number } | null>(null);
   let pinned = $state<string | null>(null);
+
+  const front = $derived(series.some((item) => item.id === emphasis) ? emphasis : null);
+
+  onLost(
+    () => (series.length > 1 ? series.map((item) => item.id) : []),
+    (lost) => {
+      if (lost(pinned)) pinned = null;
+      if (lost(emphasis)) emphasis = pinned;
+    }
+  );
+
+  $effect.pre(() => {
+    void display;
+    untrack(() => {
+      if (pinned === null) return;
+      pinned = null;
+      emphasis = null;
+    });
+  });
 
   const span = $derived(Math.max(1, to - from));
   const bottom = $derived(Math.max(TOP + 1, height - AXIS));
@@ -280,7 +300,7 @@
         name: reading.name,
         value: format(reading.value),
         color: reading.color,
-        strong: series.length > 1 && reading.id === emphasis
+        strong: series.length > 1 && reading.id === front
       })),
       ...marks
         .filter((mark) => near(mark.x, NEAR))
@@ -480,7 +500,7 @@
             {#each drawn as item (item.id)}
               <g
                 class="series"
-                class:series--dim={emphasis !== null && emphasis !== item.id}
+                class:series--dim={front !== null && front !== item.id}
                 data-series={item.id}
                 style:--series={item.color}
               >
@@ -495,7 +515,7 @@
                       <path
                         class="line"
                         class:line--dashed={item.dashed}
-                        class:line--strong={emphasis === item.id}
+                        class:line--strong={front === item.id}
                         d={item.line}
                       />
                       {#each item.lone as [x, y], i (i)}
@@ -574,7 +594,7 @@
                 {#each readings as reading (reading.id)}
                   <circle
                     class="knob"
-                    class:knob--dim={emphasis !== null && emphasis !== reading.id}
+                    class:knob--dim={front !== null && front !== reading.id}
                     cx={glide}
                     cy={knobY(reading.id, reading.y)}
                     r="4"
@@ -642,9 +662,14 @@
     {/if}
   </div>
   {#if named}
-    <ul class="legend">
+    <ul class="legend" in:appear out:vanish {@attach reflow()}>
       {#each drawn as item (item.id)}
-        <li class="entry" class:entry--dim={emphasis !== null && emphasis !== item.id}>
+        <li
+          class="entry"
+          class:entry--dim={front !== null && front !== item.id}
+          in:arrive
+          out:depart
+        >
           <button
             type="button"
             class="key"
@@ -857,9 +882,10 @@
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
+    outline-offset: var(--focus-ring-offset);
   }
   .legend {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--gap-control);
