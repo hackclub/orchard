@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fade, fromTrigger } from '$lib/utils/transitions';
+	import { fade, fromTrigger, presence } from '$lib/utils/transitions';
 	import { onDestroy, untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
@@ -964,7 +964,13 @@
 
 {#snippet customPanel()}
 	{#if showCustom}
-		<div class="metrics-custompanel" role="group" aria-label="Custom date range">
+		<div
+			in:presence
+			out:presence
+			class="metrics-custompanel"
+			role="group"
+			aria-label="Custom date range"
+		>
 			<label>
 				<span>From</span>
 				<input type="datetime-local" bind:value={customStartInput} />
@@ -1241,6 +1247,7 @@
 	>
 		<div
 			class="metrics-modal"
+			data-material="thick"
 			transition:fromTrigger
 			role="dialog"
 			aria-modal="true"
@@ -1667,7 +1674,6 @@
 		inset: 0;
 		z-index: 80;
 		background: rgba(15, 15, 20, 0.55);
-		backdrop-filter: blur(4px);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1683,7 +1689,6 @@
 		gap: var(--gap-field);
 		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-raised);
 		box-shadow: var(--shadow-overlay);
 	}
 	.metrics-modal-head {

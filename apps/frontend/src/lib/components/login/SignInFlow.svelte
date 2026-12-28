@@ -741,12 +741,14 @@
 	}
 	.pop {
 		display: inline-flex;
-		animation: badge-in var(--spring-bouncy-duration) var(--spring-bouncy);
+		transition:
+			opacity var(--fade-in) var(--curve-out),
+			scale var(--spring-bouncy-duration) var(--spring-bouncy);
 	}
-	@keyframes badge-in {
-		from {
-			transform: scale(0.4);
+	@starting-style {
+		.pop {
 			opacity: 0;
+			scale: calc(1 - 0.6 * var(--motion-move));
 		}
 	}
 </style>

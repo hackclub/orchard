@@ -125,6 +125,7 @@
 	<div
 		bind:this={el}
 		class="log-tip motion-entering"
+		data-material="regular"
 		role="tooltip"
 		style="left: {x}px; top: {y}px;"
 	>
@@ -147,10 +148,8 @@
 		min-width: 15rem;
 		max-width: min(24rem, calc(100vw - 1rem));
 		padding: var(--space-2) var(--space-3);
-		border: 1px solid var(--border-default);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-overlay);
 		box-shadow: var(--elev-4);
 		pointer-events: none;
 		transform-origin: center top;

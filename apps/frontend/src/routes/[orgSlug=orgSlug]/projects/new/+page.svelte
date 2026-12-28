@@ -158,6 +158,7 @@
 	<form
 		class="np-form"
 		class:np-form--glass={glowSrc}
+		data-material={glowSrc ? 'regular' : undefined}
 		onsubmit={(e) => {
 			e.preventDefault();
 			submit();
@@ -390,46 +391,8 @@
 	}
 
 	.np-form--glass {
-		background: color-mix(in srgb, var(--bg-app) 60%, transparent);
-		backdrop-filter: blur(22px) saturate(1.4);
-		-webkit-backdrop-filter: blur(22px) saturate(1.4);
-		border-color: color-mix(in srgb, var(--center-channel-color) 12%, transparent);
-		box-shadow:
-			0 8px 32px rgba(0, 0, 0, 0.12),
-			inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
-	}
-
-	.np-form--glass::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 12%;
-		right: 12%;
-		height: 1px;
-		background: linear-gradient(
-			90deg,
-			transparent,
-			color-mix(in srgb, #fff 70%, transparent),
-			transparent
-		);
-		pointer-events: none;
-	}
-
-	:global(.dark) .np-form--glass {
-		background: color-mix(in srgb, var(--bg-app) 55%, transparent);
-		border-color: color-mix(in srgb, #fff 10%, transparent);
-		box-shadow:
-			0 8px 32px rgba(0, 0, 0, 0.35),
-			inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
-	}
-
-	:global(.dark) .np-form--glass::before {
-		background: linear-gradient(
-			90deg,
-			transparent,
-			color-mix(in srgb, #fff 18%, transparent),
-			transparent
-		);
+		border-color: var(--material-border);
+		box-shadow: var(--shadow-overlay);
 	}
 
 	.np-head {
@@ -608,8 +571,5 @@
 		.np-grid {
 			grid-template-columns: 1fr;
 		}
-	}
-	:global(html.reduce-transparency) .np-form--glass {
-		background: var(--bg-app);
 	}
 </style>

@@ -59,11 +59,11 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/new/+page.svelte`]: {
 		hexColors: {
-			count: 8,
-			why: 'GitHub purple, Docker blue and database amber icons are fixed in both schemes, and the five #fff glass highlights, gradients and dark border are decoration that --on-solid would turn into text ink'
+			count: 3,
+			why: 'GitHub purple, Docker blue and database amber icons are fixed in both schemes'
 		},
 		legacyTokens: {
-			count: 14,
+			count: 13,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {

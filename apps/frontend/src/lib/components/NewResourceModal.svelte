@@ -184,7 +184,12 @@
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 	<div class="nr-overlay" transition:fade onclick={() => (open = false)}>
-		<div class="nr-modal" transition:fromTrigger onclick={(e) => e.stopPropagation()}>
+		<div
+			class="nr-modal"
+			data-material="thick"
+			transition:fromTrigger
+			onclick={(e) => e.stopPropagation()}
+		>
 			<div class="nr-header">
 				<h2 class="nr-title">Create new resource</h2>
 				<button class="nr-close" onclick={() => (open = false)}>
@@ -332,7 +337,6 @@
 		flex-direction: column;
 		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-raised);
 		box-shadow: var(--shadow-overlay);
 	}
 

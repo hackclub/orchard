@@ -194,8 +194,8 @@
 		"rawControls": 37
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/new/+page.svelte": {
-		"hexColors": 8,
-		"legacyTokens": 14,
+		"hexColors": 3,
+		"legacyTokens": 13,
 		"rawControls": 6
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/+page.svelte": {

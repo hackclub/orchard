@@ -779,7 +779,7 @@
 			</div>
 		{/if}
 		{#if controls && !toolbar}
-			<div class="lv-tools">
+			<div class="lv-tools" data-material="regular">
 				<button
 					type="button"
 					class="lv-tool"
@@ -794,7 +794,7 @@
 			</div>
 		{/if}
 		{#if newWhileScrolled}
-			<button type="button" class="lv-newlogs" onclick={jumpToLatest}>
+			<button type="button" class="lv-newlogs" data-material="regular" onclick={jumpToLatest}>
 				<ArrowDown size={12} /><span class="lv-newlogs-label">New logs</span>
 			</button>
 		{/if}
@@ -953,8 +953,6 @@
 		padding: 2px;
 		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--material-glass-bg);
-		backdrop-filter: var(--material-glass-filter);
 		box-shadow: var(--shadow-floating);
 		opacity: 0;
 		transition: opacity var(--fade-in) var(--curve-out);
@@ -1000,19 +998,17 @@
 		gap: var(--gap-related);
 		height: var(--control-sm);
 		padding: 0 var(--space-3) 0 var(--space-3);
-		border: none;
 		border-radius: var(--radius-pill);
-		background: var(--material-glass-bg);
-		backdrop-filter: var(--material-glass-filter);
 		box-shadow: var(--shadow-floating);
-		color: var(--text-default);
 		font-family: var(--font-sans);
 		font-size: var(--text-caption);
 		font-weight: var(--weight-medium);
 		cursor: pointer;
 		translate: -50% 0;
-		animation: lv-rise var(--spring-pop-duration) var(--spring-pop) both;
-		transition: transform var(--spring-press-duration) var(--spring-press);
+		transition:
+			opacity var(--fade-in) var(--curve-out),
+			scale var(--spring-pop-duration) var(--spring-pop),
+			transform var(--spring-press-duration) var(--spring-press);
 	}
 	.lv-newlogs:active {
 		transform: scale(0.96);
@@ -1021,10 +1017,10 @@
 		display: block;
 		text-box: trim-both cap alphabetic;
 	}
-	@keyframes lv-rise {
-		from {
+	@starting-style {
+		.lv-newlogs {
 			opacity: 0;
-			transform: translateY(0.5rem) scale(0.94);
+			scale: var(--grow-start);
 		}
 	}
 	.lv-empty {

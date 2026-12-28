@@ -33,7 +33,7 @@
 		<div class="nf-grid-overlay"></div>
 	</div>
 
-	<div class="nf-card">
+	<div class="nf-card" data-material="regular">
 		<img
 			src="https://http.cat/{status}"
 			alt={String(status)}
@@ -157,11 +157,8 @@
 		width: 100%;
 		padding: var(--card-pad-lg);
 		margin: var(--space-6);
-		backdrop-filter: blur(24px);
-		-webkit-backdrop-filter: blur(24px);
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
 		box-shadow: var(--shadow-overlay);
 	}
 

@@ -687,7 +687,7 @@
 		role="dialog"
 		aria-modal="true"
 	>
-		<div class="ws-dialog" transition:fromTrigger>
+		<div class="ws-dialog" data-material="thick" transition:fromTrigger>
 			<div class="ws-dialog-header">
 				<h2>Add member</h2>
 				<button
@@ -1240,7 +1240,6 @@
 		color: var(--center-channel-color);
 		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-raised);
 		box-shadow: var(--shadow-overlay);
 	}
 

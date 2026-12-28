@@ -295,7 +295,7 @@
 	color: var(--status-progress);
 }
 .dep-header-card--hasbg .dep-status-chip {
-	backdrop-filter: blur(8px);
+	backdrop-filter: var(--material-thin-filter);
 }
 
 /* Environment badge in the deployment header: tinted in the env's own color. */
@@ -323,7 +323,7 @@
 	flex-shrink: 0;
 }
 .dep-header-card--hasbg .dep-env-chip {
-	backdrop-filter: blur(8px);
+	backdrop-filter: var(--material-thin-filter);
 	background-color: color-mix(in srgb, var(--env-c) 22%, transparent);
 	color: var(--on-solid);
 	border-color: color-mix(in srgb, #fff 30%, transparent);
