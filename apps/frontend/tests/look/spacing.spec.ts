@@ -23,6 +23,9 @@ const SETUP = {
 const answer = (page: Page, path: string, json: object) =>
 	page.route(`**/apiv1${path}`, (route) => route.fulfill({ json }));
 
+const eased = (page: Page, text: string) =>
+	page.locator('.reveal > *, .reveal > .stack > *', { hasText: text }).last();
+
 async function invite(page: Page, changes: object) {
 	await answer(page, '/invitations/northwind', { ...INVITE, ...changes });
 	await visit(page, '/invite/northwind');
@@ -75,7 +78,7 @@ for (const width of WIDTHS) {
 			await visit(page, '/setup');
 			await page.getByRole('button', { name: 'Provider' }).click();
 			await page.getByRole('option', { name: 'MinIO or another S3 service' }).click();
-			const field = (label: string) => page.locator('.reveal > .stack > *', { hasText: label });
+			const field = (label: string) => eased(page, label);
 			await expectGap(field('Endpoint'), field('Region'), 12);
 		});
 
@@ -84,7 +87,7 @@ for (const width of WIDTHS) {
 			await prepare(page, 'light', width);
 			await visit(page, '/ysws/projects/hackclub-site/deployments/new?source=github');
 			await page.getByRole('button', { name: 'Build and output settings' }).click();
-			const below = page.locator('.reveal > .stack > *', { hasText: 'Build from the repository' });
+			const below = eased(page, 'Build from the repository');
 			await expectGap(below.locator('xpath=preceding-sibling::*[1]'), below, 16);
 		});
 
