@@ -174,7 +174,7 @@
 	}
 
 	function reading(text: string): { value: string; unit?: string } {
-		const parts = text.match(/^(\S+) (.+)$/) ?? text.match(/^([\d.,]+)(\D+)$/);
+		const parts = text.match(/^([\d.,]+)\s*(\D+)$/);
 		return parts ? { value: parts[1], unit: parts[2] } : { value: text };
 	}
 
@@ -244,6 +244,10 @@
 
 	$effect(() => {
 		if (openName && !openRow) openName = null;
+	});
+	$effect(() => {
+		void openName;
+		return () => (acting = false);
 	});
 
 	function toneOf(kind: StatusMeta['kind']): 'ok' | 'warn' | 'bad' {

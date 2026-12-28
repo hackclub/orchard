@@ -395,10 +395,10 @@
 		color: var(--text-default);
 	}
 	@media (hover: hover) and (pointer: fine) {
-.section-head:hover {
-		background: color-mix(in oklab, var(--console-bg) 92%, var(--ink));
+		.section-head:hover {
+			background: color-mix(in oklab, var(--console-bg) 92%, var(--ink));
+		}
 	}
-}
 	.section-head:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: -2px;
@@ -470,10 +470,10 @@
 		color: var(--text-default);
 	}
 	@media (hover: hover) and (pointer: fine) {
-.stage-head:hover {
-		background: color-mix(in oklab, var(--console-bg) 90%, var(--ink));
+		.stage-head:hover {
+			background: color-mix(in oklab, var(--console-bg) 90%, var(--ink));
+		}
 	}
-}
 	.stage-head:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: -2px;
@@ -529,10 +529,10 @@
 		color: var(--console-text);
 	}
 	@media (hover: hover) and (pointer: fine) {
-.step-head:not(:disabled):hover {
-		background: color-mix(in oklab, var(--console-bg) 90%, var(--ink));
+		.step-head:not(:disabled):hover {
+			background: color-mix(in oklab, var(--console-bg) 90%, var(--ink));
+		}
 	}
-}
 	.step-head:disabled {
 		cursor: default;
 	}

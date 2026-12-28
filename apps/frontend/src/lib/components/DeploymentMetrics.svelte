@@ -23,6 +23,7 @@
 		CalendarRange
 	} from 'lucide-svelte';
 	import {
+		Button,
 		SegmentedControl,
 		StatusDot,
 		statusMeta,
@@ -943,15 +944,14 @@
 		value={activeQuickId ?? ''}
 		onchange={(id) => setQuickRange(QUICK_RANGES.find((r) => r.id === id)!.ms)}
 	/>
-	<button
-		class="metrics-iconbtn"
-		class:active={isCustom || showCustom}
+	<Button
+		variant={isCustom || showCustom ? 'secondary' : 'ghost'}
+		size="sm"
+		icon={CalendarRange}
+		label="Custom range"
+		aria-expanded={showCustom}
 		onclick={toggleCustomPanel}
-		type="button"
-		{@attach titled('Custom range')}
-		aria-label="Custom range"
-		aria-expanded={showCustom}><CalendarRange class="h-3.5 w-3.5" /></button
-	>
+	/>
 	<button
 		class="metrics-iconbtn"
 		onclick={togglePause}
@@ -1450,10 +1450,6 @@
 			background-color: var(--fill-medium);
 			color: var(--text-default);
 		}
-	}
-	.metrics-iconbtn.active {
-		background-color: var(--fill-medium);
-		color: var(--text-default);
 	}
 	.metrics-iconbtn--small {
 		width: 1.375rem;

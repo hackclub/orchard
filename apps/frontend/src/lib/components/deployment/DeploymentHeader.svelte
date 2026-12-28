@@ -500,7 +500,7 @@
 		.dh-setup {
 			order: 1;
 			flex: 1 0 100%;
-			margin-left: calc(var(--space-3) * -1);
+			margin-left: calc(var(--space-2) * -1);
 		}
 	}
 	.dh-verdict {
