@@ -370,7 +370,7 @@
 	.rules {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		margin: var(--space-4) 0 0;
 		padding: 0;
 		list-style: none;
@@ -379,7 +379,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 8rem auto;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		margin-top: var(--space-4);

@@ -425,7 +425,7 @@
 	.url {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.125rem;
+		gap: var(--space-1);
 		min-width: 0;
 		color: inherit;
 		text-decoration: none;

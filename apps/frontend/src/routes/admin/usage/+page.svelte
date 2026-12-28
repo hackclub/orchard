@@ -196,12 +196,12 @@
 	.metrics {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.lead {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.chevron {
 		display: inline-flex;
@@ -212,7 +212,7 @@
 	}
 	.node {
 		min-width: 0;
-		padding-left: 3.625rem;
+		padding-left: var(--space-16);
 		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;

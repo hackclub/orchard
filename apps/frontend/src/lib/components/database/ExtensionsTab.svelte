@@ -204,7 +204,7 @@
 	.ext-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 var(--space-2);
+		gap: 0 var(--gap-related);
 	}
 	.ext-meta > * + *::before {
 		content: '·';
@@ -232,11 +232,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.ext-skeleton-text {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 </style>

@@ -420,7 +420,7 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		margin: 0;
@@ -431,6 +431,6 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 </style>

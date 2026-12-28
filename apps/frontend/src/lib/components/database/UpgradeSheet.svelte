@@ -152,13 +152,13 @@
 	.sheet {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--space-5);
 	}
 	.steps {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding-left: 1.25rem;
+		gap: var(--gap-related);
+		padding-left: var(--space-5);
 		list-style: decimal;
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);

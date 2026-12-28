@@ -96,9 +96,9 @@
 		bottom: 1.25rem;
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.375rem;
-		border-radius: calc(0.875rem * var(--corner-scale));
+		gap: var(--gap-related);
+		padding: var(--space-2);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow:
@@ -112,7 +112,7 @@
 		place-items: center;
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: calc(0.625rem * var(--corner-scale));
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: 0 0 0 0.5px var(--rule);
 	}

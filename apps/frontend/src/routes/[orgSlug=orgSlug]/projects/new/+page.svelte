@@ -277,7 +277,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 3.5rem 2.5rem;
+		padding: var(--space-12) var(--space-10);
 		overflow: hidden;
 	}
 
@@ -288,17 +288,15 @@
 		overflow: hidden;
 		z-index: 0;
 		transform-origin: 50% 50%;
-		animation: np-glow-in 1100ms cubic-bezier(0.34, 1.32, 0.5, 1) both;
+		transition:
+			opacity var(--fade-long) var(--curve-out),
+			transform var(--spring-morph-duration) var(--spring-morph);
 		contain: layout style paint;
 	}
-	@keyframes np-glow-in {
-		0% {
+	@starting-style {
+		.np-glow {
 			opacity: 0;
-			transform: scale(0.72);
-		}
-		100% {
-			opacity: 1;
-			transform: scale(1);
+			transform: scale(calc(1 - 0.1 * var(--motion-move)));
 		}
 	}
 
@@ -379,14 +377,13 @@
 		max-width: 32rem;
 		display: flex;
 		flex-direction: column;
-		gap: 1.75rem;
-		padding: 1.5rem;
+		gap: var(--gap-group);
+		padding: var(--card-pad-lg);
 		border: 1px solid transparent;
 		transition:
-			background var(--dur-base) ease,
-			backdrop-filter var(--dur-base) ease,
-			border-color var(--dur-base) ease,
-			box-shadow var(--dur-base) ease;
+			background var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out);
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
@@ -448,15 +445,15 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		color: var(--surface-muted);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		cursor: pointer;
 		transition:
-			border-color var(--dur-fast),
-			color var(--dur-fast);
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		border: 1px dashed var(--border-strong);
@@ -474,16 +471,17 @@
 	.np-id {
 		display: flex;
 		align-items: center;
-		gap: 0.875rem;
-		margin: -1.75rem 0 0 1.25rem;
-		padding-right: 1.25rem;
+		gap: var(--gap-card);
+		margin: calc(var(--space-6) * -1) 0 0 var(--space-5);
+		padding-right: var(--space-5);
 	}
 
 	.np-icon-edit {
 		flex-shrink: 0;
 		width: 4rem;
 		height: 4rem;
-		border-radius: var(--radius-xl);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 3px solid var(--bg-app);
 		background: color-mix(in srgb, var(--center-channel-color) 6%, var(--bg-app));
 		display: flex;
@@ -492,7 +490,7 @@
 		color: var(--surface-muted);
 		cursor: pointer;
 		overflow: hidden;
-		transition: color var(--dur-fast);
+		transition: color var(--fade-color) var(--curve-out);
 	}
 
 	.np-icon-edit:hover {
@@ -517,8 +515,8 @@
 		line-height: var(--lh-title-2);
 		font-weight: 700;
 		letter-spacing: -0.011em;
-		padding: 0.35rem 0.25rem;
-		transition: border-color var(--dur-fast) ease;
+		padding: var(--space-1) var(--space-1);
+		transition: border-color var(--fade-color) var(--curve-out);
 	}
 
 	.np-name::placeholder {
@@ -534,7 +532,7 @@
 	.np-starter {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.np-starter-label {
@@ -551,23 +549,23 @@
 	.np-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.np-card {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		text-align: left;
 		cursor: pointer;
 		border: 0;
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--dur-base) ease;
+		transition: box-shadow var(--fade-color) var(--curve-out);
 	}
 
 	.np-card:hover {
@@ -582,7 +580,8 @@
 	.np-cicon {
 		width: 2rem;
 		height: 2rem;
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -605,7 +604,7 @@
 		align-self: flex-end;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: var(--gap-related);
 	}
 
 	@media (max-width: 540px) {

@@ -256,14 +256,14 @@
 	.env-modal-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.env-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		min-height: 2.75rem;
-		padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+		gap: var(--gap-row);
+		min-height: var(--space-10);
+		padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: inset 0 0 0 1px var(--rule);
@@ -302,7 +302,7 @@
 	.env-row-actions {
 		display: flex;
 		flex-shrink: 0;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		margin-left: auto;
 	}
 	.env-row-ns + .env-row-actions {
@@ -314,7 +314,7 @@
 	}
 	.env-modal-create {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		align-items: center;
 		width: 100%;
 	}

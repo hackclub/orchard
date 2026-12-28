@@ -1263,7 +1263,7 @@
 		display: grid;
 		place-items: center;
 		min-height: 17rem;
-		padding: 0 1rem;
+		padding: 0 var(--control-pad-lg);
 	}
 	.waiting > :global(.ui-loadbar) {
 		max-width: 24rem;
@@ -1272,13 +1272,13 @@
 		container: board / inline-size;
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 		min-width: 0;
 	}
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 	.grid > :global(:last-child:nth-child(odd)) {
 		grid-column: 1 / -1;
@@ -1291,13 +1291,13 @@
 	.empty {
 		display: grid;
 		place-items: center;
-		min-height: 3rem;
+		min-height: var(--row-list);
 		margin: 0;
 		color: var(--text-faint);
 		font-size: var(--text-callout);
 	}
 	.headline {
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 		color: var(--text-default);
 		font-size: var(--text-callout);
 		font-weight: var(--weight-medium);
@@ -1331,21 +1331,21 @@
 	.stale {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		margin: 0;
-		padding-inline: 0.25rem;
+		padding-inline: var(--space-1);
 		color: var(--status-warning);
 		font-size: var(--text-footnote);
 	}
 	.detail {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.context {
 		display: flex;
 		height: 24rem;
-		padding: 0.75rem 1rem;
+		padding: var(--space-3) var(--space-4);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--console-bg);

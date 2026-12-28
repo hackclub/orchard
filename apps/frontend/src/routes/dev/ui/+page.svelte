@@ -58,9 +58,9 @@
 	.catalogue {
 		display: flex;
 		flex-direction: column;
-		gap: 3rem;
+		gap: var(--gap-section);
 		max-width: 72rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 8rem;
+		padding: var(--space-10) var(--space-10) var(--space-16);
 	}
 </style>

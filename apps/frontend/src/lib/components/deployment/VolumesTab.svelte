@@ -178,7 +178,7 @@
 	.vt-body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.vt-switch {
 		display: flex;
@@ -187,7 +187,7 @@
 	.vt-notes {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		margin: var(--space-3) 0 0;
 		padding: 0;
 		list-style: none;

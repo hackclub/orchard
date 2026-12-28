@@ -282,12 +282,12 @@
 	.hc-body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.hc-detected {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 var(--space-2);
+		gap: 0 var(--gap-related);
 		min-width: 0;
 	}
 	.hc-detected code {

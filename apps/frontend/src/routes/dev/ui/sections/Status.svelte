@@ -170,19 +170,19 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 1.25rem;
-		padding: 0.75rem 0 0.25rem;
+		gap: var(--space-5);
+		padding: var(--space-3) 0 var(--space-1);
 	}
 	.severity-demo {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 22rem));
-		gap: 2rem;
-		padding-top: 0.5rem;
+		gap: var(--space-8);
+		padding-top: var(--space-2);
 	}
 	.dot-cell {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 		font-size: var(--text-footnote);
 		color: var(--text-muted);
 	}

@@ -855,19 +855,19 @@
 	.side {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.projects {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.projects--compact {
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.more {
 		display: flex;
 		justify-content: center;
-		margin-top: 1rem;
+		margin-top: var(--space-4);
 	}
 </style>

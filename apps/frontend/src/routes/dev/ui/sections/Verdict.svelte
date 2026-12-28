@@ -30,7 +30,7 @@
 	.verdict {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 		margin: 0;
 	}
@@ -39,7 +39,7 @@
 		display: grid;
 		place-items: center;
 		min-height: 9rem;
-		padding: 1.5rem;
+		padding: var(--card-pad-lg);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -47,7 +47,7 @@
 	}
 	.stage--compact {
 		min-height: 0;
-		padding: 1rem 1.25rem;
+		padding: var(--space-4) var(--space-5);
 	}
 	.stage--stretch {
 		place-items: stretch;
@@ -56,7 +56,7 @@
 	.cap {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.tag {
@@ -64,8 +64,8 @@
 		align-items: center;
 		flex-shrink: 0;
 		height: 1.25rem;
-		padding: 0 0.375rem;
-		border-radius: calc(0.375rem * var(--corner-scale));
+		padding: 0 var(--control-pad-sm);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-active);
 		color: var(--text-muted);

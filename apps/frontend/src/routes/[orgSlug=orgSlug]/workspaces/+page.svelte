@@ -273,14 +273,14 @@
 	.pg {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 4rem;
+		padding: var(--space-10) var(--space-10) var(--space-16);
 	}
 	.pg-head {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 2rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-8);
 	}
 	.pg-title {
 		font-size: var(--text-title-2);
@@ -293,15 +293,15 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	.create-bar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
-		padding: 1rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-6);
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -315,17 +315,17 @@
 	.ws-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.ws-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 1rem;
+		gap: var(--gap-row);
+		padding: var(--card-pad);
 		text-decoration: none;
 		color: var(--center-channel-color);
-		transition: box-shadow var(--dur-fast);
+		transition: box-shadow var(--fade-color) var(--curve-out);
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -343,12 +343,13 @@
 	.ws-card-top {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.ws-card-icon {
 		width: 2rem;
 		height: 2rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 		display: flex;
 		align-items: center;
@@ -374,7 +375,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--surface-muted);
-		margin-top: 0.125rem;
+		margin-top: 2px;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -385,13 +386,19 @@
 		justify-content: center;
 		width: 1.5rem;
 		height: 1.5rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: none;
 		background: none;
 		color: var(--surface-muted);
 		cursor: pointer;
 		opacity: 0;
-		transition: all var(--dur-fast);
+		transition:
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-color) var(--curve-out);
 		flex-shrink: 0;
 	}
 	.ws-card:hover .ws-card-del {
@@ -405,12 +412,12 @@
 	.ws-card-foot {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.ws-card-stat {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--surface-muted);
@@ -419,7 +426,7 @@
 		margin-left: auto;
 		color: var(--surface-muted);
 		opacity: 0;
-		transition: opacity var(--dur-fast);
+		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.ws-card:hover :global(.ws-card-arrow) {
 		opacity: 1;

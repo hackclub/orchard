@@ -105,7 +105,7 @@
 		color: var(--text-muted);
 	}
 	.cli-section {
-		margin-top: 1.25rem;
+		margin-top: var(--space-5);
 	}
 	.cli-heading {
 		font-size: var(--text-micro);
@@ -116,23 +116,24 @@
 		--rond: var(--rond-caps);
 		letter-spacing: 0.06em;
 		color: var(--text-faint);
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-2);
 	}
 	.cli-block {
 		border: 1px solid var(--border-edge);
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: var(--bg-raised);
-		padding: 0.625rem 0.75rem;
+		padding: var(--space-2) var(--space-3);
 	}
 	.cli-block + .cli-block {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 	}
 	.cli-block-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
-		margin-bottom: 0.375rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-1);
 	}
 	.cli-label {
 		font-size: var(--text-micro);
@@ -143,7 +144,7 @@
 	.cli-copy {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--text-muted);
@@ -164,7 +165,7 @@
 		word-break: break-all;
 	}
 	.cli-note {
-		margin-top: 0.375rem;
+		margin-top: var(--space-1);
 		font-size: var(--text-micro);
 		line-height: var(--lh-caption);
 		color: var(--text-faint);
@@ -172,12 +173,12 @@
 	.cli-usage {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.cli-usage-row {
 		display: flex;
 		align-items: baseline;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		flex-wrap: wrap;
 	}
 	.cli-usage-command {

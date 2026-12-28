@@ -65,14 +65,14 @@
 		</div>
 		<div class="grid grid-cols-2 gap-4">
 			<Verdict kind="do" note="Padding 12, gap 8.">
-				<div class="spaced" style:--pad="12px" style:--gap="8px">
+				<div class="spaced" style:--pad="var(--space-3)" style:--gap="var(--space-2)">
 					<span class="text-body text-fg">hackclub-site</span>
 					<span class="text-callout text-muted">main · 4 minutes ago</span>
 					<span class="text-callout text-muted">2 replicas</span>
 				</div>
 			</Verdict>
 			<Verdict kind="dont" note="Padding 8, gap 12. The edge crowds the content.">
-				<div class="spaced" style:--pad="8px" style:--gap="12px">
+				<div class="spaced" style:--pad="var(--space-2)" style:--gap="var(--space-3)">
 					<span class="text-body text-fg">hackclub-site</span>
 					<span class="text-callout text-muted">main · 4 minutes ago</span>
 					<span class="text-callout text-muted">2 replicas</span>
@@ -243,19 +243,19 @@
 	.steps {
 		display: flex;
 		align-items: flex-end;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.step {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.step-bar {
 		display: block;
 		height: 1.5rem;
 		min-width: 2px;
-		border-radius: 2px;
+		border-radius: var(--radius-pill);
 		background: var(--accent-5);
 	}
 	.spaced {
@@ -275,16 +275,17 @@
 		display: grid;
 		grid-template-columns: 1.5rem max-content;
 		align-items: center;
-		column-gap: 0.5rem;
-		row-gap: 0.125rem;
-		padding: 0.75rem;
-		border-radius: 1.25rem;
+		column-gap: var(--gap-related);
+		row-gap: var(--space-1);
+		padding: var(--card-pad-sm);
+		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--toast-fill);
 		--tone: var(--toast-success);
 	}
 	.toast--dont {
-		padding: 0.5rem 1rem 0.875rem 0.5rem;
-		row-gap: 0.75rem;
+		padding: var(--space-2) var(--space-4) var(--space-3) var(--space-2);
+		row-gap: var(--gap-row);
 	}
 	.glyph {
 		display: grid;
@@ -370,12 +371,12 @@
 	.apps {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 	}
 	.app {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.app--grid {
 		display: grid;
@@ -385,7 +386,7 @@
 	.nav {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 	.nav--tight {
 		gap: 0;
@@ -393,9 +394,9 @@
 	.nav-row {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
-		height: 2.25rem;
-		padding: 0 0.625rem;
+		gap: var(--gap-row);
+		height: var(--row-menu);
+		padding: 0 var(--control-pad);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		color: var(--text-muted);
@@ -427,8 +428,8 @@
 	}
 	.focus-row {
 		flex-shrink: 0;
-		height: 2.25rem;
-		padding: 0 0.75rem;
+		height: var(--row-menu);
+		padding: 0 var(--control-pad);
 		border: none;
 		background: none;
 		color: var(--text-default);
@@ -453,15 +454,15 @@
 	.hrows {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 	.hrow {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
-		height: 2.25rem;
-		padding: 0 0.25rem 0 0.75rem;
+		gap: var(--gap-related);
+		height: var(--row-menu);
+		padding: 0 var(--space-1) 0 var(--space-3);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		transition: background-color var(--fade-in) var(--curve-out);
@@ -472,7 +473,7 @@
 	}
 	.acts {
 		display: flex;
-		gap: 0.125rem;
+		gap: var(--space-1);
 		opacity: 0;
 		transition: opacity var(--fade-out) var(--curve-in);
 	}

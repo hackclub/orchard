@@ -334,13 +334,14 @@
 	.stage {
 		display: flex;
 		justify-content: center;
-		padding: 2rem;
-		border-radius: var(--radius-card);
+		padding: var(--space-8);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-sunken);
 		box-shadow: inset 0 0 0 1px var(--border-default);
 	}
 	.stage--command {
-		padding: 2.5rem 2rem;
+		padding: var(--space-10) var(--space-8);
 	}
 	.specimen {
 		display: flex;
@@ -351,15 +352,16 @@
 	}
 	:global(.ui-popover.share) {
 		width: 20rem;
-		padding: 1rem;
+		padding: var(--card-pad);
 	}
 	.link {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
-		height: 2rem;
-		padding: 0 0.25rem 0 0.625rem;
-		border-radius: var(--radius-control);
+		gap: var(--space-1);
+		height: var(--control-md);
+		padding: 0 var(--space-1) 0 var(--space-3);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-raised);
 		box-shadow: inset 0 0 0 1px var(--border-default);
 	}
@@ -378,16 +380,17 @@
 	.dns {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.75rem;
-		border-radius: var(--radius-card);
+		gap: var(--gap-related);
+		padding: var(--card-pad-sm);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-sunken);
 		box-shadow: inset 0 0 0 1px var(--border-default);
 	}
 	.dns-row {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.dns-value {
@@ -408,7 +411,7 @@
 	.env-row {
 		display: grid;
 		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		align-items: center;
 	}
 </style>

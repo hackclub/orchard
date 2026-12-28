@@ -468,12 +468,12 @@
 	.presets {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.preset {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		color: var(--text-default);
 	}
@@ -495,13 +495,13 @@
 	.head {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.head-text {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.head-name {
@@ -518,7 +518,7 @@
 	.icon-row {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.role {
 		width: 9rem;

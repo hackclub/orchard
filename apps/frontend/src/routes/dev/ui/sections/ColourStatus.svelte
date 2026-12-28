@@ -172,8 +172,8 @@
 		display: grid;
 		grid-template-columns: 1.25rem 4.5rem minmax(0, 1fr);
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.625rem 0;
+		gap: var(--gap-row);
+		padding: var(--space-2) 0;
 		border-top: 1px solid var(--rule);
 	}
 	.meaning:first-child {
@@ -186,7 +186,7 @@
 	.swatch {
 		width: 1.25rem;
 		height: 1.25rem;
-		border-radius: calc(0.375rem * var(--corner-scale));
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent);
 	}
@@ -194,8 +194,8 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 2.5rem repeat(3, max-content);
 		align-items: center;
-		column-gap: 1.5rem;
-		row-gap: 0.75rem;
+		column-gap: var(--gap-group);
+		row-gap: var(--gap-row);
 	}
 	.kinds-head {
 		color: var(--text-faint);
@@ -204,19 +204,19 @@
 	.pods {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 	}
 	.pod {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 6rem;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.loud-tile {
 		display: inline-flex;
 		align-items: center;
-		height: 2rem;
-		padding: 0 0.75rem;
+		height: var(--control-md);
+		padding: 0 var(--control-pad);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--red-7);

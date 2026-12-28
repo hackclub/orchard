@@ -166,7 +166,7 @@
 
 <style>
 	.routes {
-		margin-block: -0.75rem;
+		margin-block: calc(var(--space-3) * -1);
 	}
 	.note {
 		color: var(--text-muted);

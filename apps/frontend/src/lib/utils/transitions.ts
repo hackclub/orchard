@@ -1,20 +1,9 @@
-import {
-	fade as fadeBase,
-	fly as flyBase,
-	scale as scaleBase,
-	slide as slideBase
-} from 'svelte/transition';
-import type {
-	FadeParams,
-	FlyParams,
-	ScaleParams,
-	SlideParams,
-	TransitionConfig
-} from 'svelte/transition';
+import { fade as fadeBase, scale as scaleBase } from 'svelte/transition';
+import type { FadeParams, ScaleParams, TransitionConfig } from 'svelte/transition';
 import { cubicInOut } from 'svelte/easing';
-import { REDUCED } from '$lib/design/springs';
+import { FADE, REDUCED } from '$lib/design/springs';
 import { effectiveAnimationLevel } from '$lib/stores/preferences';
-import { springProgress } from '$lib/utils/motion.svelte';
+import { centerOf, springProgress } from '$lib/utils/motion.svelte';
 
 const REDUCED_DURATION = REDUCED.spring;
 
@@ -32,14 +21,7 @@ export function fade(node: Element, params?: FadeParams) {
 	const level = effectiveAnimationLevel();
 	if (level === 'off') return fadeBase(node, instant(params));
 	if (level === 'reduced') return fadeBase(node, quick(params));
-	return fadeBase(node, params);
-}
-
-export function fly(node: Element, params?: FlyParams) {
-	const level = effectiveAnimationLevel();
-	if (level === 'off') return flyBase(node, instant(params));
-	if (level === 'reduced') return flyBase(node, quick({ ...params, x: 0, y: 0 }));
-	return flyBase(node, params);
+	return fadeBase(node, { duration: FADE.in, ...params });
 }
 
 export function scale(node: Element, params?: ScaleParams) {
@@ -49,11 +31,31 @@ export function scale(node: Element, params?: ScaleParams) {
 	return scaleBase(node, params);
 }
 
-export function slide(node: Element, params?: SlideParams) {
+const DIALOG_START = 0.9;
+const dialogTriggers = new WeakMap<Element, Element>();
+
+export function fromTrigger(node: HTMLElement): TransitionConfig {
 	const level = effectiveAnimationLevel();
-	if (level === 'off') return slideBase(node, instant(params));
-	if (level === 'reduced') return slideBase(node, quick(params));
-	return slideBase(node, params);
+	if (level === 'off') return { duration: 0 };
+	if (level === 'reduced') return { duration: REDUCED_DURATION, css: (t) => `opacity: ${t}` };
+	const focused = document.activeElement;
+	if (!dialogTriggers.has(node) && focused && focused !== document.body) {
+		dialogTriggers.set(node, focused);
+	}
+	const trigger = dialogTriggers.get(node);
+	if (trigger?.isConnected && !node.contains(trigger)) {
+		const box = node.getBoundingClientRect();
+		const from = centerOf(trigger);
+		node.style.transformOrigin = `${from.x - box.left}px ${from.y - box.top}px`;
+	}
+	const sheet = springProgress('sheet');
+	return {
+		duration: sheet.duration,
+		css: (t) => {
+			const p = sheet.at(t * sheet.duration);
+			return `opacity: ${Math.min(1, p * 2)}; scale: ${DIALOG_START + (1 - DIALOG_START) * p}`;
+		}
+	};
 }
 
 const PRESENCE_LAG = 50;

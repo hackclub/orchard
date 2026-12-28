@@ -62,15 +62,15 @@
 		height: 100%;
 	}
 	.said {
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}
 	.project {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin-bottom: 2rem;
+		gap: var(--gap-row);
+		margin-bottom: var(--space-8);
 	}
 	.project-name {
 		color: var(--text-muted);
@@ -81,6 +81,6 @@
 	.cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

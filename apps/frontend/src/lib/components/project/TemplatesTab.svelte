@@ -124,6 +124,6 @@
 	.templates {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

@@ -67,7 +67,7 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		margin: 0;

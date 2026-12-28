@@ -192,20 +192,20 @@
 	.detail {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 1rem 1rem 1rem 3.75rem;
+		gap: var(--gap-related);
+		padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
 		background: var(--bg-sunken);
 	}
 	.captured {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.captured-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		min-height: 1.75rem;
+		min-height: var(--control-sm);
 		font-size: var(--text-caption);
 		color: var(--text-muted);
 	}
@@ -234,8 +234,8 @@
 	.skeleton-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.625rem 1rem;
+		gap: var(--gap-row);
+		padding: var(--space-2) var(--space-4);
 	}
 	.skeleton-row + .skeleton-row {
 		box-shadow: inset 0 1px 0 var(--border-default);
@@ -244,6 +244,6 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 </style>

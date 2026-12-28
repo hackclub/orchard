@@ -152,7 +152,7 @@
 	.rules {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -161,7 +161,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		font-size: var(--text-callout);

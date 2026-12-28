@@ -1576,20 +1576,20 @@
 <div class="db-page">
 	{#if loading}
 		<div class="db-skeleton">
-			<div style="margin-bottom: 1.5rem;">
+			<div style="margin-bottom: var(--space-6);">
 				<Skeleton width="4rem" height="0.875rem" />
 			</div>
 			<div
-				style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;"
+				style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-6);"
 			>
-				<div style="display: flex; align-items: center; gap: 0.75rem;">
+				<div style="display: flex; align-items: center; gap: var(--gap-row);">
 					<Skeleton width="2rem" height="2rem" />
 					<Skeleton width="10rem" height="1.25rem" />
 					<Skeleton width="3.5rem" height="1rem" rounded="9999px" />
 				</div>
 				<Skeleton width="5rem" height="2rem" />
 			</div>
-			<div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem;">
+			<div style="display: flex; gap: var(--gap-row); margin-bottom: var(--space-6);">
 				<Skeleton height="4rem" rounded="0.75rem" class="flex-1" />
 				<Skeleton height="4rem" rounded="0.75rem" class="flex-1" />
 				<Skeleton height="4rem" rounded="0.75rem" class="flex-1" />
@@ -2092,7 +2092,7 @@
 
 <style>
 	.public-address {
-		padding-top: 0.75rem;
+		padding-top: var(--space-3);
 	}
 	.db-page {
 		--section-r: var(--radius-widget);
@@ -2101,24 +2101,24 @@
 		gap: var(--space-5);
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 1.5rem;
+		padding: var(--card-pad-lg);
 	}
 	.db-page :global(.bc) {
 		align-self: flex-start;
 		width: fit-content;
-		padding: 0.3125rem 0.75rem;
+		padding: var(--space-1) var(--space-3);
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-pill);
 		background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
 		box-shadow: var(--elev-1);
 	}
 	.db-skeleton {
-		padding: 2.5rem 0;
+		padding: var(--space-10) 0;
 	}
 	.db-overview {
 		display: grid;
 		grid-template-columns: minmax(0, 1.618fr) minmax(21rem, 1fr);
-		gap: 1rem;
+		gap: var(--gap-card);
 		height: max(26rem, calc(100dvh - 16.875rem));
 		min-height: 0;
 	}
@@ -2144,7 +2144,7 @@
 	.db-side {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 		min-width: 0;
 		min-height: 0;
 		margin: -2px;
@@ -2158,13 +2158,13 @@
 	.db-stack {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	.db-settings {
 		display: grid;
 		grid-template-columns: 12rem minmax(0, 1fr);
-		gap: var(--space-6);
+		gap: var(--gap-group);
 		align-items: start;
 	}
 	@media (max-width: 64rem) {
@@ -2179,7 +2179,7 @@
 	@media (max-width: 900px) {
 		.db-settings {
 			grid-template-columns: 1fr;
-			gap: var(--space-4);
+			gap: var(--gap-card);
 		}
 	}
 </style>

@@ -25,16 +25,16 @@
 		min-width: 0;
 	}
 	.stack--xs {
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.stack--sm {
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.stack--md {
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.stack--lg {
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.stack--xl {
 		gap: var(--space-10);

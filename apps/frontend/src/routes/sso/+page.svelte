@@ -16,7 +16,7 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);

@@ -103,12 +103,12 @@
 	.bar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		flex: 1 1 16rem;
 		min-width: 0;
-		height: 1.75rem;
-		padding: 0 0.125rem 0 0.6875rem;
-		border-radius: calc(0.5rem * var(--corner-scale));
+		height: var(--control-sm);
+		padding: 0 2px 0 var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
 		box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
@@ -147,14 +147,14 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border: none;
-		border-radius: calc((0.5rem - 0.125rem) * var(--corner-scale));
+		border-radius: calc((var(--radius-control-sm) - 2px) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: none;
 		color: var(--text-faint);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.edit:hover {
 		background: var(--bg-hover);

@@ -183,13 +183,13 @@
 <style>
 	.create {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.secrets {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		margin-top: 0.5rem;
+		gap: var(--gap-related);
+		margin-top: var(--space-2);
 	}
 	.name {
 		min-width: 0;
@@ -199,6 +199,6 @@
 	.examples {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

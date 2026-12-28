@@ -375,8 +375,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 0.75rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-3);
 	}
 	.search {
 		flex: 1 1 14rem;
@@ -406,14 +406,14 @@
 	.request {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 		min-width: 0;
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-4);
 	}
 	.request-head {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.url {
@@ -432,7 +432,7 @@
 		font-size: var(--text-caption);
 	}
 	.context-label {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-2);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}

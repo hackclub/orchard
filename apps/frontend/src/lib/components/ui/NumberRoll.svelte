@@ -55,7 +55,7 @@
 		flex-direction: column;
 		transform: translateY(calc(var(--n) * -1.2em));
 		transition: transform var(--spring-pop-duration) var(--spring-pop);
-		transition-delay: calc(var(--i) * 35ms * var(--tempo));
+		transition-delay: calc(var(--stagger-step) * var(--i));
 	}
 	.digit {
 		display: block;

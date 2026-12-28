@@ -126,7 +126,7 @@
 	.attacks {
 		display: grid;
 		grid-template-columns: minmax(0, 1.618fr) minmax(21rem, 1fr);
-		gap: 1rem;
+		gap: var(--gap-card);
 		align-items: stretch;
 	}
 	@media (max-width: 64rem) {
@@ -137,18 +137,18 @@
 	.kinds {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
+		gap: var(--space-1) var(--gap-row);
 	}
 	.kind {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		white-space: nowrap;
 	}
 	.swatch {
 		width: 0.5rem;
 		height: 0.5rem;
-		border-radius: 2px;
+		border-radius: var(--radius-pill);
 		background: var(--swatch);
 	}
 	.count {
@@ -164,6 +164,6 @@
 	}
 	.empty {
 		margin: 0;
-		padding: 1rem 0;
+		padding: var(--space-4) 0;
 	}
 </style>

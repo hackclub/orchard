@@ -303,7 +303,7 @@
 	.gs-loading {
 		display: flex;
 		align-items: center;
-		padding: 0.5rem 0;
+		padding: var(--space-2) 0;
 		color: var(--text-faint);
 	}
 </style>

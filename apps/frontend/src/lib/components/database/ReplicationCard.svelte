@@ -118,7 +118,7 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.note {
 		font-size: var(--text-callout);

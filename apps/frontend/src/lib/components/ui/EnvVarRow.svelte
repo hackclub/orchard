@@ -72,10 +72,10 @@
 		display: grid;
 		grid-template-columns: minmax(8rem, 2fr) minmax(0, 3fr) minmax(7.5rem, max-content);
 		align-items: center;
-		gap: 1rem;
-		min-height: 2.75rem;
-		padding: 0.375rem 0.5rem 0.375rem 1rem;
-		transition: background-color var(--dur-fast) ease;
+		gap: var(--gap-card);
+		min-height: var(--control-lg);
+		padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 	.env:not(:first-child) {
 		box-shadow: inset 0 1px 0 var(--border-default);
@@ -86,15 +86,15 @@
 	.key {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.name {
 		display: block;
 		min-width: 0;
 		overflow-x: clip;
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 		font-family: inherit;
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
@@ -116,8 +116,8 @@
 		display: block;
 		min-width: 0;
 		overflow-x: clip;
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 		font-family: var(--font-mono);
 		font-size: var(--text-callout);
 		line-height: var(--lh-body);
@@ -156,7 +156,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
-		gap: 0.125rem;
+		gap: var(--space-1);
 	}
 	.tool {
 		display: grid;
@@ -165,14 +165,14 @@
 		height: 1.75rem;
 		padding: 0;
 		border: none;
-		border-radius: calc(0.375rem * var(--corner-scale));
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.tool:hover {
 		background: var(--bg-active);

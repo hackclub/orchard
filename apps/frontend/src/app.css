@@ -58,15 +58,10 @@
 	--dropdown-bg: var(--bg-overlay);
 	--dropdown-border: var(--border-default);
 	--dropdown-hover-bg: var(--bg-hover);
-	/* Liquid-glass recipe (light). blur + saturate for vibrancy, a translucent
-	   fill, a hairline border, an inset top highlight for edge refraction, and
-	   a soft ambient shadow. */
-	--glass-bg: color-mix(in srgb, #ffffff 40%, transparent);
-	--glass-blur: blur(16px) saturate(1.9) brightness(1.03);
-	--glass-border: color-mix(in srgb, #ffffff 55%, var(--surface-border));
-	--glass-shadow:
-		inset 0 1px 0 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-		0 6px 24px rgba(48, 38, 39, 0.08);
+	--glass-bg: var(--material-regular-tint);
+	--glass-blur: var(--material-regular-filter);
+	--glass-border: var(--material-regular-border);
+	--glass-shadow: var(--elev-3);
 	--divider-color: var(--border-default);
 	--org-trigger-bg: #ffffff;
 	--org-trigger-hover-bg: #efdddf;
@@ -93,14 +88,6 @@
 	--mention-highlight-bg: #302627;
 	--mention-highlight-link: #fb5e71;
 	--org-trigger-bg: #161314;
-	/* Liquid-glass recipe (dark). Darker translucent fill, a faint white top
-	   highlight for refraction, deeper ambient shadow. */
-	--glass-bg: color-mix(in srgb, #161314 46%, transparent);
-	--glass-blur: blur(16px) saturate(1.8) brightness(1.05);
-	--glass-border: color-mix(in srgb, #ffffff 10%, transparent);
-	--glass-shadow:
-		inset 0 1px 0 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.03),
-		0 8px 30px rgba(0, 0, 0, 0.4);
 	--org-trigger-hover-bg: #302627;
 }
 
@@ -146,9 +133,6 @@ body {
 	color: var(--text-default);
 	font-family: var(--font-sans);
 	@apply antialiased;
-	transition:
-		background-color var(--dur-fast) ease,
-		color var(--dur-fast) ease;
 	font-feature-settings: var(--font-features-body);
 	font-weight: var(--weight-regular);
 	line-height: 1.5;
@@ -259,15 +243,17 @@ html {
 
 /* Button base styles: primary/secondary/tertiary hierarchy */
 .btn {
-	@apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+	@apply inline-flex items-center justify-center gap-2 rounded-control px-3 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+	min-height: var(--control-md);
 	letter-spacing: 0.01em;
 	line-height: 1.25;
 	transition:
-		color var(--dur-fast) ease,
-		background-color var(--dur-fast) ease,
-		border-color var(--dur-fast) ease,
-		box-shadow var(--dur-fast) ease,
-		opacity var(--dur-fast) ease;
+		transform var(--spring-lift-duration) var(--spring-lift),
+		color var(--fade-color) var(--curve-out),
+		background-color var(--fade-color) var(--curve-out),
+		border-color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out),
+		opacity var(--fade-in) var(--curve-out);
 }
 
 /* Primary: solid, high contrast, the obvious action */
@@ -275,21 +261,20 @@ html {
 	@apply focus-visible:ring-primary-500;
 	background-color: var(--accent);
 	color: var(--text-on-accent);
-	box-shadow:
-		0 1px 2px rgb(0 0 0 / 0.08),
-		0 1px 1px rgb(0 0 0 / 0.04);
+	box-shadow: var(--elev-1);
 }
 
 .btn-primary:hover {
 	background-color: var(--button-hover-bg);
-	box-shadow:
-		0 2px 6px rgb(0 0 0 / 0.12),
-		0 1px 2px rgb(0 0 0 / 0.06);
-	transform: translateY(-0.5px);
+	box-shadow: var(--elev-2);
+	transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
 }
 
-.btn-primary:active {
-	transform: translateY(0);
+.btn-primary:active,
+.btn-danger:active {
+	transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
+	transition-duration: var(--spring-press-duration);
+	transition-timing-function: var(--spring-press);
 	box-shadow: var(--elev-1);
 }
 
@@ -300,9 +285,9 @@ html {
 	color: var(--control-text);
 	border: 1px solid var(--surface-border);
 	transition:
-		background-color var(--dur-fast) ease,
-		color var(--dur-fast) ease,
-		border-color var(--dur-fast) ease;
+		background-color var(--fade-color) var(--curve-out),
+		color var(--fade-color) var(--curve-out),
+		border-color var(--fade-color) var(--curve-out);
 }
 
 .btn-secondary:hover {
@@ -315,8 +300,8 @@ html {
 	@apply bg-transparent focus-visible:ring-gray-500;
 	color: var(--surface-muted);
 	transition:
-		background-color var(--dur-fast) ease,
-		color var(--dur-fast) ease;
+		background-color var(--fade-color) var(--curve-out),
+		color var(--fade-color) var(--curve-out);
 }
 
 .btn-ghost:hover {
@@ -335,11 +320,12 @@ html {
 .btn-danger:hover {
 	background-color: var(--error-text-color);
 	box-shadow: var(--elev-2);
-	transform: translateY(-0.5px);
+	transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
 }
 
 .btn-sm {
-	@apply px-3 py-1.5 text-xs rounded-md;
+	@apply px-2 text-xs rounded-control-sm;
+	min-height: var(--control-sm);
 }
 
 .ui-glass-rim::after {
@@ -347,7 +333,7 @@ html {
 	position: absolute;
 	inset: 0;
 	z-index: 3;
-	padding: 1.25px;
+	padding: 1px;
 	border-radius: inherit;
 	corner-shape: inherit;
 	background: var(--rim-glass);
@@ -368,9 +354,9 @@ html {
 .ui-tabs {
 	display: flex;
 	align-items: center;
-	gap: 0.25rem;
-	padding: 0.25rem;
-	border-radius: calc(var(--radius-md) * var(--corner-scale));
+	gap: var(--space-1);
+	padding: var(--space-1);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
 	corner-shape: var(--corner);
 	background-color: var(--control-bg);
 	width: fit-content;
@@ -381,10 +367,10 @@ html {
 .ui-tab {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.5rem 0.75rem;
+	gap: var(--gap-related);
+	padding: var(--space-2) var(--space-3);
 	border: 1px solid transparent;
-	border-radius: calc(var(--radius-sm) * var(--corner-scale));
+	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 	corner-shape: var(--corner);
 	background-color: transparent;
 	color: var(--surface-muted);
@@ -394,10 +380,10 @@ html {
 	white-space: nowrap;
 	cursor: pointer;
 	transition:
-		background-color var(--dur-fast) ease,
-		border-color var(--dur-fast) ease,
-		color var(--dur-fast) ease,
-		box-shadow var(--dur-fast) ease;
+		background-color var(--fade-color) var(--curve-out),
+		border-color var(--fade-color) var(--curve-out),
+		color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out);
 }
 
 .ui-tab:hover,
@@ -421,7 +407,7 @@ html {
 .ui-field {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 }
 
 .ui-field-label {
@@ -451,16 +437,16 @@ html {
 }
 
 .ui-select {
-	@apply w-full rounded-lg border text-sm focus:outline-none;
+	@apply w-full rounded-control border text-sm focus:outline-none;
 	appearance: none;
-	padding: 0.75rem 2.25rem 0.75rem 0.875rem;
+	padding: var(--space-3) var(--space-10) var(--space-3) var(--space-4);
 	border-color: var(--surface-border);
 	background-color: var(--surface-bg);
 	color: var(--center-channel-color);
 	cursor: pointer;
 	transition:
-		border-color var(--dur-fast) ease,
-		box-shadow var(--dur-fast) ease;
+		border-color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out);
 }
 
 .ui-select:focus-visible {
@@ -478,11 +464,11 @@ html {
 .ui-dropdown-trigger {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	width: 100%;
 	min-width: 0;
-	height: 2rem;
-	padding: 0 0.5rem 0 0.625rem;
+	height: var(--control-md);
+	padding: 0 var(--space-2) 0 var(--space-3);
 	border: none;
 	border-radius: calc(var(--radius-control) * var(--corner-scale));
 	corner-shape: var(--corner);
@@ -493,7 +479,7 @@ html {
 	line-height: var(--lh-body);
 	text-align: left;
 	cursor: pointer;
-	transition: background-color var(--dur-fast) ease;
+	transition: background-color var(--fade-color) var(--curve-out);
 }
 
 .ui-dropdown-trigger:hover:not(:disabled),
@@ -517,7 +503,7 @@ html {
 	display: flex;
 	flex: 1;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	min-width: 0;
 }
 
@@ -537,13 +523,13 @@ html {
 	flex-wrap: wrap;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 0.75rem;
-	margin-bottom: 1rem;
+	gap: var(--gap-row);
+	margin-bottom: var(--space-4);
 }
 .section-card-heading {
 	display: flex;
 	flex-direction: column;
-	gap: 0.125rem;
+	gap: var(--gap-hint);
 	min-width: 0;
 }
 .section-card-title {
@@ -560,7 +546,7 @@ html {
 .section-card-actions {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	flex-shrink: 0;
 }
 
@@ -569,8 +555,8 @@ html {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 0.5rem;
-	padding: 3rem 1.5rem;
+	gap: var(--gap-related);
+	padding: var(--space-12) var(--space-6);
 	text-align: center;
 }
 
@@ -580,11 +566,11 @@ html {
 	justify-content: center;
 	width: 3.5rem;
 	height: 3.5rem;
-	border-radius: calc(var(--radius-lg) * var(--corner-scale));
+	border-radius: calc(var(--radius-card) * var(--corner-scale));
 	corner-shape: var(--corner);
 	background-color: var(--control-bg);
 	color: var(--surface-muted);
-	margin-bottom: 0.5rem;
+	margin-bottom: var(--space-2);
 }
 
 .ui-empty-title {
@@ -602,7 +588,7 @@ html {
 }
 
 .ui-empty-action {
-	margin-top: 0.75rem;
+	margin-top: var(--space-3);
 }
 
 .ui-skeleton {
@@ -637,13 +623,14 @@ html {
 }
 
 .input {
-	@apply w-full rounded-lg border px-3.5 py-2.5 text-sm focus:outline-none;
+	@apply w-full rounded-control border px-3 py-1 text-sm focus:outline-none;
+	min-height: var(--control-md);
 	border-color: var(--surface-border);
 	background-color: var(--surface-bg);
 	color: var(--center-channel-color);
 	transition:
-		border-color var(--dur-fast) ease,
-		box-shadow var(--dur-fast) ease;
+		border-color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out);
 	line-height: 1.5;
 }
 
@@ -662,7 +649,7 @@ select.input {
 	background-position: right 0.5rem center;
 	background-repeat: no-repeat;
 	background-size: 1.5em 1.5em;
-	padding-right: 2.5rem;
+	padding-right: var(--space-10);
 }
 
 select.input:focus {
@@ -674,13 +661,10 @@ select.input:focus {
 }
 
 :where([data-graft]) .card {
-	@apply rounded-xl border;
+	@apply rounded-card;
 	background-color: var(--card-bg);
-	border-color: var(--surface-border);
 	color: var(--center-channel-color);
-	box-shadow:
-		0 1px 3px rgb(0 0 0 / 0.04),
-		0 1px 2px rgb(0 0 0 / 0.02);
+	box-shadow: var(--elev-1);
 }
 
 :where([data-graft]) .card-body {
@@ -689,7 +673,7 @@ select.input:focus {
 }
 
 .badge {
-	@apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold;
+	@apply inline-flex items-center rounded-mark px-2 py-0.5 text-xs font-semibold;
 	letter-spacing: 0.02em;
 }
 
@@ -730,9 +714,9 @@ select.input:focus {
 	--alert-tone: var(--surface-muted);
 	display: flex;
 	align-items: flex-start;
-	gap: 0.75rem;
-	padding: 0.75rem 1rem;
-	border-radius: calc(var(--radius-md) * var(--corner-scale));
+	gap: var(--gap-row);
+	padding: var(--space-3) var(--space-4);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
 	corner-shape: var(--corner);
 	border: 1px solid color-mix(in srgb, var(--alert-tone) 25%, var(--surface-border));
 	background-color: color-mix(in srgb, var(--alert-tone) 7%, var(--surface-bg));
@@ -760,7 +744,7 @@ select.input:focus {
 .alert-icon {
 	display: inline-flex;
 	flex-shrink: 0;
-	margin-top: 0.0625rem;
+	margin-top: 1px;
 	color: color-mix(in srgb, var(--alert-tone) 75%, var(--center-channel-color));
 }
 
@@ -775,7 +759,7 @@ select.input:focus {
 }
 
 .alert-title + .alert-body {
-	margin-top: 0.5rem;
+	margin-top: var(--space-2);
 }
 
 /* Animation utilities */
@@ -919,9 +903,9 @@ select.input:focus {
 
 .log-ts {
 	display: inline-block;
-	margin-right: 0.125rem;
-	padding: 0 0.5rem;
-	border-radius: calc(var(--radius-xs) * var(--corner-scale));
+	margin-right: 2px;
+	padding: 0 var(--control-pad-sm);
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
 	corner-shape: var(--corner);
 	background: var(--console-quiet);
 	color: var(--console-dim);
@@ -935,8 +919,8 @@ select.input:focus {
 	user-select: none;
 	cursor: default;
 	transition:
-		background var(--dur-fast),
-		color var(--dur-fast);
+		background var(--fade-color) var(--curve-out),
+		color var(--fade-color) var(--curve-out);
 }
 
 .log-ts:hover {
@@ -945,7 +929,7 @@ select.input:focus {
 }
 
 .log-ts-date {
-	margin-right: 0.4em;
+	margin-right: var(--space-1);
 	opacity: 0.75;
 	text-transform: uppercase;
 	font-feature-settings: var(--font-features-caps);
@@ -958,7 +942,7 @@ select.input:focus {
 }
 
 .log-ts-zone {
-	margin-left: 0.4em;
+	margin-left: var(--space-1);
 	opacity: 0.6;
 	font-size: 0.9em;
 	letter-spacing: 0.04em;
@@ -983,14 +967,14 @@ select.input:focus {
 	);
 	background-size: 200% 100%;
 	animation: skeleton-shimmer 1.5s ease-in-out infinite;
-	border-radius: calc(var(--radius-xs) * var(--corner-scale));
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
 	corner-shape: var(--corner);
 }
 
 .skeleton-icon {
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: calc(var(--radius-md) * var(--corner-scale));
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
 	corner-shape: var(--corner);
 }
 
@@ -1007,7 +991,7 @@ select.input:focus {
 .skeleton-badge {
 	height: 0.875rem;
 	width: 2.5rem;
-	border-radius: calc(var(--radius-xs) * var(--corner-scale));
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
 	corner-shape: var(--corner);
 }
 

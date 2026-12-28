@@ -228,7 +228,7 @@
 	.queries {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.lenses {
@@ -237,7 +237,7 @@
 	.loading {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 	.sql {
 		display: block;
@@ -253,7 +253,7 @@
 	.total {
 		display: inline-flex;
 		align-items: baseline;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.share {
 		min-width: 2.25rem;

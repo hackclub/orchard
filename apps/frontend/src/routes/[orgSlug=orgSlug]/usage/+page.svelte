@@ -1266,18 +1266,18 @@
 		gap: var(--space-5);
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 1.5rem;
+		padding: var(--card-pad-lg);
 	}
 	.usage-bar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 		flex-wrap: wrap;
 	}
 	.tiles {
 		display: grid;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.tiles--4 {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1288,7 +1288,7 @@
 	.split {
 		display: grid;
 		grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
-		gap: var(--space-4);
+		gap: var(--gap-card);
 		align-items: start;
 	}
 	.split--even {
@@ -1298,15 +1298,15 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.form {
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.choice {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		font-size: var(--text-callout);
@@ -1329,7 +1329,7 @@
 	.util {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		width: 100%;
 		min-width: 0;
 	}

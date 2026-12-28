@@ -121,8 +121,8 @@
 	.card {
 		position: relative;
 		width: 16rem;
-		padding: 1.25rem;
-		border-radius: calc((0.75rem + 1.25rem) * var(--corner-scale));
+		padding: var(--space-5);
+		border-radius: calc(var(--radius-widget) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow:
@@ -143,7 +143,7 @@
 	.rules {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1rem 1.5rem;
+		gap: var(--gap-card) var(--gap-group);
 	}
 	.rule {
 		font-size: var(--text-body);
@@ -164,8 +164,8 @@
 	}
 	.mini-card {
 		position: relative;
-		padding: 0.5rem 1rem;
-		border-radius: calc(0.75rem * var(--corner-scale));
+		padding: var(--space-2) var(--space-4);
+		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
@@ -180,7 +180,7 @@
 	.code-demo {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		max-width: 20rem;
 	}
 </style>

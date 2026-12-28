@@ -105,14 +105,14 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		height: 100%;
 		min-height: 4rem;
 	}
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		height: 100%;
 		min-height: 0;
 		padding: 0;
@@ -120,7 +120,7 @@
 	.reading {
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.value {
 		display: inline-flex;

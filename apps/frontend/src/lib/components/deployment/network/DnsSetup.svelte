@@ -94,7 +94,7 @@
 	.dns-setup {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	.lead {
@@ -107,7 +107,7 @@
 		font-weight: var(--weight-semibold);
 	}
 	.note {
-		margin-top: -0.25rem;
+		margin-top: calc(var(--space-1) * -1);
 		color: var(--text-muted);
 		font-size: var(--text-footnote);
 	}
@@ -115,13 +115,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		min-height: 2rem;
+		gap: var(--gap-card);
+		min-height: var(--control-md);
 	}
 	.state {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.ago {
 		color: var(--text-faint);

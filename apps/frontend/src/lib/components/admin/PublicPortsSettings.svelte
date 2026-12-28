@@ -267,12 +267,12 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.range {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		width: 14rem;
 	}
 	.to {

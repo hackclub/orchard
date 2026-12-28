@@ -322,7 +322,7 @@
 	.metrics {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.quiet {
 		color: var(--text-muted);
@@ -331,7 +331,7 @@
 	.size {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		width: 100%;
 		min-width: 0;
 		padding-block: var(--space-2);
@@ -339,6 +339,6 @@
 	.custom {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 </style>

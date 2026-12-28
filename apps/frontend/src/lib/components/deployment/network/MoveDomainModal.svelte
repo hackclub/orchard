@@ -240,14 +240,14 @@
 	.dm-loading {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 
 	.dm-summary {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
-		padding: 1rem;
+		gap: var(--gap-related);
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -258,7 +258,7 @@
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		font-size: var(--text-callout);
 		color: var(--text-default);
 	}

@@ -104,12 +104,12 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--space-5);
 	}
 	.port {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: end;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

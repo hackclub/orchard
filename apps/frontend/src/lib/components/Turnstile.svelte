@@ -144,7 +144,7 @@
 	.ts-wrap--visible {
 		display: block;
 		width: 100%;
-		margin: 0.875rem 0;
+		margin: var(--space-3) 0;
 	}
 
 	.ts-host {
@@ -156,6 +156,7 @@
 	.ts-host :global(iframe) {
 		width: 100% !important;
 		max-width: 100%;
-		border-radius: var(--radius-lg);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 </style>

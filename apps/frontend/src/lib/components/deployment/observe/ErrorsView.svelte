@@ -297,11 +297,11 @@
 	.errors {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.summary {
 		margin: 0;
-		padding-inline: 0.25rem;
+		padding-inline: var(--space-1);
 		font-size: var(--text-callout);
 		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
@@ -326,13 +326,13 @@
 	.who {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		white-space: nowrap;
 	}
 	.count {
 		display: inline-flex;
 		align-items: baseline;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
 	}
@@ -351,8 +351,8 @@
 	.detail {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 1rem 1rem 1rem 2.75rem;
+		gap: var(--gap-field);
+		padding: var(--space-4) var(--space-4) var(--space-4) var(--space-10);
 		background: var(--bg-sunken);
 	}
 	.sha {
@@ -375,8 +375,8 @@
 	.skeleton-row {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.875rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-3) var(--space-4);
 	}
 	.skeleton-row + .skeleton-row {
 		box-shadow: inset 0 1px 0 var(--border-default);

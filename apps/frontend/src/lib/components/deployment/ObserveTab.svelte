@@ -499,7 +499,7 @@
 		container: observe / inline-size;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	.toolbar {
@@ -507,7 +507,7 @@
 		flex-wrap: wrap;
 		align-items: flex-end;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
+		gap: var(--gap-related) var(--gap-card);
 		box-shadow: inset 0 -1px 0 var(--border-default);
 	}
 	.views {
@@ -518,15 +518,15 @@
 		border-bottom: none;
 	}
 	.views :global(.ui-tab) {
-		padding-block: 0.875rem;
+		padding-block: var(--space-3);
 		margin-bottom: 0;
 	}
 	.controls {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		margin-left: auto;
-		padding-bottom: 0.5rem;
+		padding-bottom: var(--space-2);
 	}
 	.range {
 		width: 8.5rem;
@@ -548,6 +548,6 @@
 	.custom {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 </style>

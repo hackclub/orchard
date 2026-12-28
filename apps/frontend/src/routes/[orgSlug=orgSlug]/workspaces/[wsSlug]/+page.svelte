@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fade, fromTrigger } from '$lib/utils/transitions';
 	import { Dropdown, Combobox, Breadcrumbs } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -403,7 +404,10 @@
 		<div class="ws-header">
 			<div class="ws-header-top">
 				<div class="ws-header-info">
-					<div class="skeleton" style="height: 1.5rem; width: 40%; margin-bottom: 0.5rem;"></div>
+					<div
+						class="skeleton"
+						style="height: 1.5rem; width: 40%; margin-bottom: var(--space-2);"
+					></div>
 					<div class="skeleton" style="height: 0.875rem; width: 60%;"></div>
 				</div>
 			</div>
@@ -411,8 +415,8 @@
 		<div class="ws-stats">
 			{#each Array(3) as _, i (i)}
 				<div
-					class="skeleton"
-					style="height: 1.75rem; width: 5.5rem; border-radius: var(--radius-sm);"
+					class="skeleton h-7"
+					style="width: 5.5rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 				></div>
 			{/each}
 		</div>
@@ -441,7 +445,7 @@
 				{#each Array(3) as _, i (i)}
 					<div
 						class="skeleton"
-						style="width: 5rem; height: 1.875rem; border-radius: var(--radius-pill);"
+						style="width: 5rem; height: var(--space-8); border-radius: var(--radius-pill);"
 					></div>
 				{/each}
 			</div>
@@ -477,7 +481,7 @@
 				{/if}
 			</div>
 			{#if deleteError}
-				<div class="ws-error" style="margin-top: 0.75rem;">{deleteError}</div>
+				<div class="ws-error" style="margin-top: var(--space-3);">{deleteError}</div>
 			{/if}
 		</div>
 
@@ -669,13 +673,14 @@
 {#if showInviteDialog}
 	<div
 		class="ws-dialog-overlay"
+		transition:fade
 		onclick={(e) => {
 			if (e.target === e.currentTarget) showInviteDialog = false;
 		}}
 		role="dialog"
 		aria-modal="true"
 	>
-		<div class="ws-dialog">
+		<div class="ws-dialog" transition:fromTrigger>
 			<div class="ws-dialog-header">
 				<h2>Add member</h2>
 				<button
@@ -791,40 +796,41 @@
 	.ws-page {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 3rem;
+		padding: var(--space-10) var(--space-10) var(--space-12);
 	}
 
 	.ws-loading {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 3rem 0;
+		gap: var(--gap-row);
+		padding: var(--space-12) 0;
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 	}
 
 	.ws-error {
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.ws-header {
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.ws-header-top {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 
 	.ws-header-info {
@@ -845,22 +851,23 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	.ws-stats {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-6);
 	}
 
 	.ws-stat {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -876,8 +883,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 1rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-4);
 	}
 
 	.ws-section-title {
@@ -895,7 +902,7 @@
 	.ws-projects-toolbar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.ws-project-search-bar {
@@ -904,8 +911,9 @@
 
 	.ws-search-input {
 		width: 100%;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -925,15 +933,15 @@
 	.ws-project-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-		gap: 0.75rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-row);
+		margin-bottom: var(--space-6);
 	}
 
 	.ws-project-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
-		padding: 1rem;
+		gap: var(--gap-field);
+		padding: var(--card-pad);
 		text-decoration: none;
 		color: var(--center-channel-color);
 		cursor: pointer;
@@ -941,7 +949,7 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--dur-fast);
+		transition: box-shadow var(--fade-color) var(--curve-out);
 	}
 
 	.ws-project-card:hover,
@@ -961,7 +969,8 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
 		color: var(--sidebar-text-active-border);
 		flex-shrink: 0;
@@ -970,11 +979,11 @@
 	.ws-project-deploy-badge {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--surface-muted);
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-1) var(--space-2);
 		border-radius: var(--radius-pill);
 		background-color: color-mix(in srgb, var(--surface-border) 40%, transparent);
 	}
@@ -987,7 +996,7 @@
 	.ws-project-card-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 
 	.ws-project-name {
@@ -1011,20 +1020,20 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 3rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-12) var(--space-4);
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 		border: 1px dashed var(--border-strong);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 
 	.ws-team {
-		margin-top: 0.5rem;
-		padding: 1rem;
+		margin-top: var(--space-2);
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -1035,13 +1044,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 0.75rem;
+		margin-bottom: var(--space-3);
 	}
 
 	.ws-team-title {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
@@ -1056,23 +1065,23 @@
 	.ws-team-actions {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.ws-team-avatars {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.ws-team-member {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+		gap: var(--gap-related);
+		padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
 		border-radius: var(--radius-pill);
 		background-color: color-mix(in srgb, var(--surface-border) 35%, transparent);
-		transition: background-color var(--dur-fast);
+		transition: background-color var(--fade-color) var(--curve-out);
 		cursor: default;
 	}
 
@@ -1127,16 +1136,17 @@
 	.ws-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.875rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-4);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		border: none;
 		cursor: pointer;
 		text-decoration: none;
-		transition: opacity var(--dur-fast);
+		transition: opacity var(--fade-in) var(--curve-out);
 		white-space: nowrap;
 	}
 
@@ -1162,7 +1172,7 @@
 	}
 
 	.ws-btn-mt {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 	}
 
 	.ws-btn-secondary {
@@ -1186,8 +1196,9 @@
 	.ws-btn-ghost {
 		background: none;
 		color: var(--surface-muted);
-		padding: 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 
 	.ws-btn-ghost:hover {
@@ -1195,10 +1206,10 @@
 	}
 
 	.ws-btn-sm {
-		padding: 0.3125rem 0.75rem;
+		padding: var(--space-1) var(--space-3);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		gap: 0.25rem;
+		gap: var(--space-1);
 	}
 
 	.ws-btn-full {
@@ -1214,7 +1225,7 @@
 		align-items: center;
 		justify-content: center;
 		background-color: rgba(0, 0, 0, 0.5);
-		padding: 1rem;
+		padding: var(--card-pad);
 	}
 
 	.ws-dialog {
@@ -1231,29 +1242,29 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-bottom: 1px solid var(--surface-border);
 		font-weight: 600;
 	}
 
 	.ws-dialog-body {
-		padding: 1rem;
+		padding: var(--card-pad);
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 
 	.ws-dialog-actions {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		justify-content: flex-end;
-		padding-top: 0.5rem;
+		padding-top: var(--space-2);
 	}
 
 	.ws-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.ws-label {

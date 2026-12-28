@@ -868,7 +868,7 @@ resources:
 												placeholder={'{{ params.domain }}'}
 											/>
 										</div>
-										<div class="nt-field nt-field-check" style="padding-top: 1.25rem">
+										<div class="nt-field nt-field-check" style="padding-top: var(--space-5)">
 											<label class="nt-check-label">
 												<input type="checkbox" bind:checked={res.tlsEnabled} />
 												TLS enabled
@@ -941,14 +941,14 @@ resources:
 	.nt-page {
 		max-width: 48rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 4rem;
+		padding: var(--space-10) var(--space-10) var(--space-16);
 	}
 
 	.nt-header {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.75rem;
-		margin-bottom: 2rem;
+		gap: var(--gap-row);
+		margin-bottom: var(--space-8);
 	}
 	.nt-title {
 		font-size: var(--text-title-3);
@@ -962,23 +962,24 @@ resources:
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	.nt-mode-toggle {
 		display: flex;
 		gap: 0;
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 		border: 1px solid var(--surface-border);
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		overflow: hidden;
 		width: fit-content;
 	}
 	.nt-mode-btn {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-4);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
@@ -986,7 +987,12 @@ resources:
 		background: transparent;
 		color: var(--surface-muted);
 		cursor: pointer;
-		transition: all var(--dur-fast);
+		transition:
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-color) var(--curve-out);
 	}
 	.nt-mode-btn:not(:last-child) {
 		border-right: 1px solid var(--surface-border);
@@ -997,20 +1003,21 @@ resources:
 	}
 
 	.nt-error {
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.nt-yaml-section {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.nt-yaml-hint {
 		font-size: var(--text-footnote);
@@ -1030,8 +1037,9 @@ resources:
 	.nt-yaml-editor {
 		width: 100%;
 		min-height: 500px;
-		padding: 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--card-pad);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -1049,14 +1057,14 @@ resources:
 	.nt-visual {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 
 	.nt-section {
-		padding: 1rem;
+		padding: var(--card-pad);
 		display: flex;
 		flex-direction: column;
-		gap: 1.125rem;
+		gap: var(--gap-field);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -1082,20 +1090,21 @@ resources:
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
-		margin: -0.5rem 0 0;
+		margin: calc(var(--space-2) * -1) 0 0;
 	}
 	.nt-section-desc code {
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		padding: 0.125rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: 2px var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 	}
 
 	.nt-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 	.nt-field-check {
 		justify-content: center;
@@ -1115,8 +1124,9 @@ resources:
 
 	.nt-input {
 		min-width: 0;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -1128,12 +1138,12 @@ resources:
 		border-color: var(--sidebar-text-active-border);
 	}
 	.nt-input-sm {
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-2) var(--space-3);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 	}
 	.nt-input-xs {
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-1) var(--space-2);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 	}
@@ -1152,7 +1162,7 @@ resources:
 	.nt-check-label {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--center-channel-color);
@@ -1162,19 +1172,19 @@ resources:
 	.nt-grid-2 {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.nt-grid-3 {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.nt-param-card {
-		padding: 1rem;
+		padding: var(--card-pad);
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -1183,7 +1193,7 @@ resources:
 	.nt-param-header {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.nt-param-num {
 		font-size: var(--text-micro);
@@ -1203,31 +1213,33 @@ resources:
 	.nt-res-header {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.75rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-3) var(--space-4);
 		background-color: color-mix(in srgb, var(--surface-border) 20%, transparent);
 	}
 	.nt-res-body {
-		padding: 1rem;
+		padding: var(--card-pad);
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		border-top: 1px solid var(--surface-border);
 	}
 	.nt-res-context {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
 	}
 	.nt-res-context code {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		padding: 0.0625rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: 1px var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 		color: var(--center-channel-color);
 	}
@@ -1235,7 +1247,7 @@ resources:
 	.nt-sub-section {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.nt-sub-header {
 		display: flex;
@@ -1249,7 +1261,7 @@ resources:
 	.nt-option-row {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.nt-env-row > input:first-child {
 		max-width: 12rem;
@@ -1261,13 +1273,19 @@ resources:
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: none;
 		background: transparent;
 		color: var(--surface-muted);
 		cursor: pointer;
 		flex-shrink: 0;
-		transition: all var(--dur-fast);
+		transition:
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-color) var(--curve-out);
 	}
 	.nt-remove-btn:hover {
 		background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
@@ -1280,7 +1298,8 @@ resources:
 		justify-content: center;
 		width: 1.5rem;
 		height: 1.5rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: none;
 		background: transparent;
 		color: var(--surface-muted);
@@ -1309,7 +1328,7 @@ resources:
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		border: 1px dashed var(--border-strong);
@@ -1318,18 +1337,18 @@ resources:
 	.nt-options {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.nt-actions {
-		margin-top: 1.5rem;
-		padding-top: 1.25rem;
+		margin-top: var(--space-6);
+		padding-top: var(--space-5);
 		border-top: 1px solid var(--surface-border);
 	}
 
 	@media (max-width: 640px) {
 		.nt-page {
-			padding-inline: 1rem;
+			padding-inline: var(--space-4);
 		}
 		.nt-grid-2,
 		.nt-grid-3 {

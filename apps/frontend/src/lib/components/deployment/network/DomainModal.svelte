@@ -327,17 +327,17 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.address {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.address > :global(.wrap) {
 		flex: 1;
@@ -345,16 +345,16 @@
 	.routes {
 		display: grid;
 		grid-template-columns: max-content minmax(0, 1fr);
-		column-gap: 1.5rem;
-		margin-top: -0.75rem;
-		padding: 0.25rem 0;
+		column-gap: var(--gap-group);
+		margin-top: calc(var(--space-3) * -1);
+		padding: var(--space-1) 0;
 	}
 	.route {
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
 		align-items: baseline;
-		padding-block: 0.3125rem;
+		padding-block: var(--space-1);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}
@@ -376,7 +376,7 @@
 	.route-app {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.route--fresh .route-path,
 	.route--fresh .route-app {

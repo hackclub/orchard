@@ -212,7 +212,7 @@
 		min-width: 0;
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
 		corner-shape: var(--corner);
-		scroll-margin-top: 1rem;
+		scroll-margin-top: var(--space-4);
 	}
 	.anchor > :global(.widget) {
 		flex: 1;
@@ -220,7 +220,7 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.view {
@@ -239,7 +239,7 @@
 		pointer-events: none;
 	}
 	.headline {
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 		color: var(--text-default);
 		font-size: var(--text-callout);
 		font-weight: var(--weight-medium);

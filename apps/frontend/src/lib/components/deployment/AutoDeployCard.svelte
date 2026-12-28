@@ -295,7 +295,7 @@
 	.ad-body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.ad-alert {
 		margin-bottom: var(--space-3);
@@ -309,7 +309,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		margin-top: var(--space-2);
 	}
 	.ad-hook-field {
@@ -336,7 +336,7 @@
 	.ad-runs {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -344,8 +344,8 @@
 	.ad-run {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
-		min-height: 2rem;
+		gap: var(--gap-related);
+		min-height: var(--control-md);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 	}

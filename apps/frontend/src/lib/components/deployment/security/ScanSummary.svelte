@@ -186,19 +186,19 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	.reading {
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.dot {
 		display: inline-flex;
 		align-self: center;
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 	}
 	.value {
 		color: var(--text-default);
@@ -229,7 +229,7 @@
 		font-size: var(--text-callout);
 	}
 	.facts {
-		padding-top: 1rem;
+		padding-top: var(--space-4);
 		box-shadow: inset 0 1px 0 var(--border-default);
 	}
 </style>

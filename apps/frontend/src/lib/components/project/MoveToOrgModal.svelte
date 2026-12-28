@@ -281,7 +281,7 @@
 		width: 1rem;
 		height: 1rem;
 		overflow: hidden;
-		border-radius: calc(0.25rem * var(--corner-scale));
+		border-radius: calc(var(--radius-floor) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 	.org-avatar :global(.org-avatar-img) {

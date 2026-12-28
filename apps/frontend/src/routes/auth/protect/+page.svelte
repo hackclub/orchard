@@ -237,7 +237,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 1.5rem;
+		padding: var(--card-pad-lg);
 		background: var(--bg-app);
 	}
 
@@ -260,11 +260,12 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: var(--radius-lg);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--surface-bg);
 		border: 1px solid var(--surface-border);
 		color: var(--text-default);
-		margin-bottom: 1.25rem;
+		margin-bottom: var(--space-5);
 	}
 
 	.protect-icon--error {
@@ -278,14 +279,14 @@
 		font-weight: 600;
 		letter-spacing: -0.011em;
 		color: var(--text-default);
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-2);
 		line-height: 1.3;
 	}
 
 	.protect-subtitle {
 		font-size: var(--text-callout);
 		color: var(--surface-muted);
-		margin: 0 0 1.5rem;
+		margin: 0 0 var(--space-6);
 		line-height: 1.6;
 	}
 
@@ -308,13 +309,13 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.protect-form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.protect-form :global(.protect-input) {
@@ -332,7 +333,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);

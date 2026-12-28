@@ -549,12 +549,12 @@
 
 <style>
 	.nd-alert {
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-4);
 	}
 	.nd-form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.nd-note {
 		font-size: var(--text-callout);
@@ -564,6 +564,6 @@
 	.nd-stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 </style>

@@ -175,7 +175,7 @@
 	.nw-page {
 		max-width: 32rem;
 		margin: 0 auto;
-		padding: 2rem;
+		padding: var(--space-8);
 		min-height: 100%;
 		display: flex;
 		flex-direction: column;
@@ -185,8 +185,8 @@
 	.nw-header {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		margin-bottom: 2rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-8);
 	}
 
 	.nw-header-icon {
@@ -195,7 +195,8 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: var(--radius-lg);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 10%, transparent);
 		color: var(--sidebar-text-active-border);
 		flex-shrink: 0;
@@ -213,32 +214,33 @@
 	.nw-subtitle {
 		font-size: var(--text-callout);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 		line-height: 1.4;
 	}
 
 	.nw-error {
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-4);
 	}
 
 	.nw-form {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 
 	/* Field: clear spacing between label/input groups */
 	.nw-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		position: relative;
 	}
 
@@ -249,7 +251,7 @@
 		color: var(--surface-muted);
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.nw-optional {
@@ -268,14 +270,15 @@
 
 	.nw-input {
 		width: 100%;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		transition: border-color var(--dur-fast);
+		transition: border-color var(--fade-color) var(--curve-out);
 		resize: none;
 	}
 
@@ -296,9 +299,10 @@
 	.nw-org-display {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -308,9 +312,10 @@
 	.nw-preview {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.75rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-row);
+		padding: var(--space-3) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
 	}
 
@@ -334,9 +339,9 @@
 	.nw-actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.75rem;
-		margin-top: 1.75rem;
-		padding-top: 1.5rem;
+		gap: var(--gap-row);
+		margin-top: var(--space-6);
+		padding-top: var(--space-6);
 		border-top: 1px solid color-mix(in srgb, var(--surface-border) 60%, transparent);
 	}
 
@@ -344,15 +349,21 @@
 	.nw-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 1rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-4);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		border: none;
 		cursor: pointer;
-		transition: all var(--dur-base) ease;
+		transition:
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-color) var(--curve-out);
 		white-space: nowrap;
 	}
 

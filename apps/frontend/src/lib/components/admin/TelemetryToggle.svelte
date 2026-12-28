@@ -84,12 +84,12 @@
 	.report {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.sent {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		padding-left: var(--space-4);
 		list-style: disc;
 		font-size: var(--text-callout);
@@ -102,7 +102,7 @@
 		color: var(--text-muted);
 	}
 	.payload {
-		padding: var(--space-3);
+		padding: var(--card-pad-sm);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);

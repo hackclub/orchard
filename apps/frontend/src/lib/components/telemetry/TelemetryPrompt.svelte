@@ -103,7 +103,7 @@
 	.tp-head {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.tp-title {
 		font-size: var(--text-title-2);
@@ -121,9 +121,9 @@
 	.tp-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
-		margin: 1.25rem 0 0;
-		padding-left: 1.1rem;
+		gap: var(--gap-related);
+		margin: var(--space-5) 0 0;
+		padding-left: var(--space-4);
 		list-style: disc;
 		font-size: var(--text-footnote);
 		line-height: 1.45;
@@ -134,11 +134,11 @@
 	}
 
 	.tp-never {
-		margin-top: 1rem;
+		margin-top: var(--space-4);
 		font-size: var(--text-caption);
 		line-height: 1.5;
 		color: var(--text-muted);
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -146,7 +146,7 @@
 	}
 
 	.tp-peek {
-		margin-top: 0.875rem;
+		margin-top: var(--space-3);
 		padding: 0;
 		border: 0;
 		background: none;
@@ -162,9 +162,9 @@
 
 	.tp :global(.tp-payload) {
 		max-height: 10rem;
-		margin-top: 0.625rem;
+		margin-top: var(--space-2);
 		color: var(--text-default);
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -172,7 +172,7 @@
 	}
 
 	.tp-admin {
-		margin-top: 1rem;
+		margin-top: var(--space-4);
 		font-size: var(--text-caption);
 		color: var(--text-faint);
 	}
@@ -180,9 +180,9 @@
 	.tp-footer {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		width: 100%;
-		padding-top: 1rem;
+		padding-top: var(--space-4);
 	}
 	.tp-never-link {
 		color: var(--text-link);

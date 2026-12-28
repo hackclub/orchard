@@ -164,21 +164,21 @@
 		flex-direction: column;
 		height: var(--fit-h, 36rem);
 		min-height: 0;
-		--console-pad: 0.75rem;
+		--console-pad: var(--space-3);
 		padding: var(--console-pad);
-		border-radius: calc((var(--console-pad) + 1rem) * var(--corner-scale));
+		border-radius: calc((var(--console-pad) + var(--radius-control)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--console-bg);
 		box-shadow: var(--shadow-raised);
 		overflow: clip;
 	}
 	.console :global(.lv-actions) {
-		margin-right: 0.125rem;
+		margin-right: 2px;
 	}
 	.console :global(.log-pod) {
 		display: inline-block;
 		min-width: 5ch;
-		margin-right: 0.75rem;
+		margin-right: var(--space-3);
 		color: var(--console-dim);
 		user-select: none;
 	}
@@ -186,8 +186,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 3rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-12) var(--space-4);
 		color: var(--console-faint);
 		font-family: var(--font-sans);
 		font-size: var(--text-callout);
@@ -198,8 +198,8 @@
 		left: 50%;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+		gap: var(--gap-related);
+		padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
 		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);

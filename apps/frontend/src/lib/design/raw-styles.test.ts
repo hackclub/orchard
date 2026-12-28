@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { FRONTEND_ROOT, STYLE_KEYS, rawStyles, scanStyles } from '../../../scripts/design-scan.mjs';
+
+const FILES = globSync('src/**/*.{svelte,css}', { cwd: FRONTEND_ROOT }).sort();
+
+for (const key of STYLE_KEYS) {
+	test(`no orchard style sets ${key}`, () => {
+		assert.ok(FILES.length > 200);
+		const found = FILES.flatMap((file) =>
+			rawStyles(readFileSync(join(FRONTEND_ROOT, file), 'utf8'), file)
+				.filter((raw) => raw.key === key)
+				.map((raw) => `${file}: ${raw.prop}: ${raw.value}`)
+		);
+		assert.deepEqual(found, []);
+	});
+}
+
+const count = (key: (typeof STYLE_KEYS)[number], source: string, file = 'X.svelte') =>
+	scanStyles(source, file)[key];
+
+test('raw values are found in styles, attributes, classes and transitions', () => {
+	assert.equal(count('rawRadii', '.a { border-radius: 9px; }', 'a.css'), 1);
+	assert.equal(count('rawRadii', '<style>.a { border-top-left-radius: 0.6rem; }</style>'), 1);
+	assert.equal(count('rawSpacing', '<style>.a { padding: 0.75rem var(--gap-row); }</style>'), 1);
+	assert.equal(count('rawSpacing', '<p style="gap: 10px">Hi</p>'), 1);
+	assert.equal(count('rawDurations', '<style>.a { transition: opacity 200ms ease; }</style>'), 1);
+	assert.equal(count('rawDurations', '<p transition:fade={{ duration: 150 }}>Hi</p>'), 1);
+});
+
+test('tokens, hairlines and live loops pass', () => {
+	const source = `<style>
+		.a {
+			margin: -1px 0 0;
+			padding: var(--space-3) var(--gap-row);
+			border-radius: calc(var(--radius-control) * var(--corner-scale));
+			corner-shape: var(--corner);
+			transition: opacity var(--fade-in) var(--curve-out);
+			animation: spin 0.8s linear infinite;
+		}
+	</style>`;
+	assert.deepEqual(scanStyles(source, 'X.svelte'), {
+		rawRadii: 0,
+		rawSpacing: 0,
+		rawSizes: 0,
+		rawDurations: 0
+	});
+});

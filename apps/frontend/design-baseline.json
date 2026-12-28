@@ -1,7 +1,7 @@
 {
 	"apps/frontend/src/app.css": {
-		"hexColors": 56,
-		"legacyTokens": 58,
+		"hexColors": 52,
+		"legacyTokens": 56,
 		"unknownTokens": 8
 	},
 	"apps/frontend/src/lib/components/CliModal.svelte": {
@@ -18,7 +18,7 @@
 		"unknownTokens": 9
 	},
 	"apps/frontend/src/lib/components/DeploymentProgress.svelte": {
-		"unknownTokens": 10
+		"unknownTokens": 7
 	},
 	"apps/frontend/src/lib/components/DonutChart.svelte": {
 		"hexColors": 10,
@@ -122,7 +122,7 @@
 	},
 	"apps/frontend/src/lib/components/patterns/ProjectGroup.svelte": {
 		"rawControls": 2,
-		"unknownTokens": 20
+		"unknownTokens": 18
 	},
 	"apps/frontend/src/lib/components/setup/SettingCommand.svelte": {
 		"unknownTokens": 1

@@ -99,8 +99,8 @@
 		--row-tone: var(--status-warning);
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.75rem 1rem;
+		gap: var(--gap-row);
+		padding: var(--space-3) var(--space-4);
 	}
 	.anom-row--error,
 	.anom-row--critical {
@@ -114,7 +114,8 @@
 		place-items: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 		color: var(--row-tone);
 		background: color-mix(in srgb, var(--row-tone) 12%, transparent);
@@ -138,10 +139,10 @@
 		text-decoration: underline;
 	}
 	.anom-title-rest {
-		margin-left: 0.25rem;
+		margin-left: var(--space-1);
 	}
 	.anom-detail {
-		margin: 0.125rem 0 0;
+		margin: 2px 0 0;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted);
@@ -157,13 +158,14 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
-		padding: 0.375rem 0.625rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-1) var(--space-3);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid color-mix(in srgb, var(--row-tone) 30%, var(--border-default));
 		color: var(--row-tone);
 		text-decoration: none;
 		background: transparent;
-		transition: background-color var(--dur-fast) ease;
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 	.anom-action:hover {
 		background: color-mix(in srgb, var(--row-tone) 10%, transparent);

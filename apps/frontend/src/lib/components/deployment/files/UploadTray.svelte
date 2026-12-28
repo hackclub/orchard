@@ -114,8 +114,8 @@
 	.tray {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 1rem;
+		gap: var(--gap-row);
+		padding: var(--card-pad);
 		border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -124,7 +124,7 @@
 	.top {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.lead {
 		display: flex;
@@ -134,7 +134,7 @@
 	.summary {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		flex: 1;
 		min-width: 0;
 	}
@@ -159,10 +159,10 @@
 	}
 	.trail {
 		display: flex;
-		margin-right: -0.625rem;
+		margin-right: calc(var(--space-3) * -1);
 	}
 	.icon-btn--trail {
-		margin-right: -0.3125rem;
+		margin-right: calc(var(--space-1) * -1);
 	}
 	.rows {
 		display: flex;
@@ -176,8 +176,8 @@
 	.row {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		min-height: 1.75rem;
+		gap: var(--gap-related);
+		min-height: var(--control-sm);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 	}
@@ -194,7 +194,7 @@
 	.dot {
 		width: 0.375rem;
 		height: 0.375rem;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		background: var(--border-strong);
 	}
 	.file {
@@ -236,7 +236,7 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border: none;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;

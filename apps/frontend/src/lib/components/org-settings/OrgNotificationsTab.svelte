@@ -446,7 +446,7 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.quiet,
 	.note {
@@ -474,6 +474,6 @@
 	.health {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 </style>

@@ -34,7 +34,7 @@
 	.graft-cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-		gap: 1rem;
-		margin-top: 1rem;
+		gap: var(--gap-card);
+		margin-top: var(--space-4);
 	}
 </style>

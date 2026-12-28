@@ -1283,9 +1283,9 @@
 	.osp-state {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 1.5rem;
+		padding: var(--card-pad-lg);
 	}
 </style>

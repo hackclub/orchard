@@ -414,7 +414,7 @@
 	.src-row {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		min-width: 0;
 		color: var(--text-default);
 		font-size: var(--text-body);
@@ -462,6 +462,6 @@
 	.src-form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 </style>

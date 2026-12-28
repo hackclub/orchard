@@ -37,24 +37,24 @@
 	.lab {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 		max-width: var(--page-wide);
 		margin: 0 auto;
-		padding: 2rem 2rem 6rem;
+		padding: var(--space-8) var(--space-8) var(--space-16);
 	}
 	.masthead {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 	.heading {
 		font-size: var(--text-title-1);
 		font-weight: var(--weight-semibold);
 		color: var(--text-default);
 		text-box: trim-both cap alphabetic;
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 	}
 	.picked {
 		color: var(--text-muted);
@@ -63,13 +63,13 @@
 	.apps {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.app {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 1rem;
+		gap: var(--gap-related);
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -78,8 +78,8 @@
 	.name,
 	.meta {
 		text-box: trim-both cap alphabetic;
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 	}
 	.name {
 		font-size: var(--text-body);

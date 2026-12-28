@@ -324,22 +324,23 @@
 	.pod-containers {
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
-		margin-bottom: 1rem;
+		gap: var(--gap-hint);
+		margin-bottom: var(--space-4);
 	}
 
 	.pod-container-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-row);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: none;
 		background: none;
 		text-align: start;
 		cursor: pointer;
 		min-width: 0;
-		transition: background-color var(--dur-fast) ease;
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 
 	.pod-container-row:hover {
@@ -379,8 +380,8 @@
 	.pod-logs-toolbar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 0.75rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-3);
 	}
 
 	.pod-logs-container {
@@ -397,8 +398,8 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
-		padding: 3rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-12) var(--space-4);
 		opacity: 0.7;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);

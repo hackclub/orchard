@@ -951,17 +951,17 @@
 <style>
 	.files {
 		--pane-h: 32rem;
-		--pane-pad: 1rem;
+		--pane-pad: var(--space-4);
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 1rem;
+		gap: var(--gap-related) var(--gap-card);
 		min-width: 0;
 	}
 	.nav,
@@ -969,7 +969,7 @@
 	.acts {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.nav {
@@ -993,7 +993,7 @@
 	.fact {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		flex-shrink: 0;
 		color: var(--text-muted);
 		font-size: var(--text-caption);
@@ -1013,7 +1013,7 @@
 		display: none;
 	}
 	.toolbar--compact {
-		column-gap: 0.5rem;
+		column-gap: var(--gap-related);
 	}
 	.toolbar--compact .tools {
 		flex: 1 1 0;
@@ -1034,7 +1034,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		align-items: start;
-		gap: 1rem;
+		gap: var(--gap-card);
 		min-width: 0;
 	}
 	.body--split {
@@ -1064,12 +1064,12 @@
 	.loading {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.more-note {
 		flex-shrink: 0;
 		margin: 0;
-		padding: 0.75rem var(--pane-pad);
+		padding: var(--space-3) var(--pane-pad);
 		box-shadow: inset 0 1px 0 var(--border-default);
 		color: var(--text-faint);
 		font-size: var(--text-caption);
@@ -1082,7 +1082,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		background: color-mix(in oklab, var(--accent-7) 10%, var(--bg-surface));
 		box-shadow: inset 0 0 0 1.5px var(--accent-7);
 		color: var(--text-default);
@@ -1101,7 +1101,7 @@
 	}
 	.names {
 		margin: 0;
-		padding: 0.5rem 0.75rem;
+		padding: var(--space-2) var(--space-3);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);

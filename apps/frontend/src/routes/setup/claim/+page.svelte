@@ -152,7 +152,7 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 100dvh;
-		padding: 2rem 1rem;
+		padding: var(--space-8) var(--space-4);
 	}
 
 	.claim-card {
@@ -170,13 +170,13 @@
 	.claim-form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 
 	.claim-actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
-		margin-top: 1rem;
+		gap: var(--gap-related);
+		margin-top: var(--space-4);
 	}
 </style>

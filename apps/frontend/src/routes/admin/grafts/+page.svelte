@@ -494,12 +494,12 @@
 	.graft-end {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.graft-badges {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.graft-status {
 		display: flex;
@@ -509,7 +509,7 @@
 	.graft-detail {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		padding-bottom: var(--space-4);
 	}
 	.tier {
@@ -564,14 +564,14 @@
 	.lines {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.claim {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.value {
 		min-width: 0;
@@ -591,7 +591,7 @@
 	.routes {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.routes-title {
 		font-size: var(--text-body);
@@ -603,7 +603,7 @@
 		.graft-badges {
 			flex-direction: column;
 			align-items: flex-end;
-			gap: var(--space-1);
+			gap: var(--gap-hint);
 		}
 		.graft-status {
 			justify-content: flex-end;

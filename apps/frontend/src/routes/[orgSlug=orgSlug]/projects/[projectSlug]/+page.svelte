@@ -1296,13 +1296,13 @@
 		gap: var(--space-5);
 		max-width: calc(var(--page-wide) + 4rem);
 		margin: 0 auto;
-		padding: 2rem 2rem 1.5rem;
+		padding: var(--space-8) var(--space-8) var(--space-6);
 	}
 	.bar {
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	:global(html.vt-hero) .bar {
 		view-transition-name: page-bar;
@@ -1337,7 +1337,7 @@
 		flex-shrink: 0;
 		margin-left: auto;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.body,
 	.overview,
@@ -1345,17 +1345,17 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	@media (max-width: 640px) {
 		.hero {
-			padding: 1rem;
+			padding: var(--card-pad);
 		}
 		.bar {
 			flex-direction: column;
 			align-items: stretch;
-			gap: var(--space-3);
+			gap: var(--gap-row);
 		}
 		.bar-tools {
 			flex-shrink: 1;

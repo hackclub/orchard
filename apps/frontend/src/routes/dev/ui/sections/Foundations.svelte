@@ -82,7 +82,7 @@
 	.row {
 		display: grid;
 		grid-template-columns: 4.5rem repeat(10, minmax(0, 1fr));
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		align-items: center;
 	}
 	.role {
@@ -96,8 +96,9 @@
 		font-weight: var(--weight-medium);
 	}
 	.swatch {
-		height: 2rem;
-		border-radius: 0.375rem;
+		height: var(--control-md);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 10%, transparent);
 	}
 	.radius {
@@ -109,11 +110,12 @@
 	.elev {
 		width: 3.5rem;
 		height: 3.5rem;
-		border-radius: var(--radius-card);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-surface);
 	}
 	.space {
-		border-radius: 2px;
+		border-radius: var(--radius-pill);
 		background: var(--accent-5);
 	}
 </style>

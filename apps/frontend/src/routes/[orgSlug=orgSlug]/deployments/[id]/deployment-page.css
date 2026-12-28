@@ -2,17 +2,18 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
-	margin-top: 0.75rem;
-	padding: 0.5rem 0.75rem;
-	border-radius: var(--radius-sm);
+	gap: var(--gap-card);
+	margin-top: var(--space-3);
+	padding: var(--space-2) var(--space-3);
+	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+	corner-shape: var(--corner);
 	cursor: pointer;
-	transition: background-color var(--dur-fast);
+	transition: background-color var(--fade-color) var(--curve-out);
 }
 
 .dom-advanced-body .dm-toggle-row {
 	margin-top: 0;
-	margin-inline: -0.625rem;
+	margin-inline: calc(var(--space-3) * -1);
 }
 
 .dm-toggle-row:hover {
@@ -22,7 +23,7 @@
 .dm-toggle-text {
 	display: flex;
 	flex-direction: column;
-	gap: 0.125rem;
+	gap: var(--gap-hint);
 	min-width: 0;
 }
 
@@ -52,9 +53,10 @@
 	flex-shrink: 0;
 	width: 2.25rem;
 	height: 1.25rem;
-	border-radius: var(--radius-md);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: color-mix(in srgb, var(--surface-border) 80%, var(--text-default));
-	transition: background-color var(--dur-base);
+	transition: background-color var(--fade-color) var(--curve-out);
 }
 
 .dm-toggle-input:checked + .dm-toggle-track {
@@ -70,7 +72,7 @@
 	border-radius: 50%;
 	background-color: var(--on-solid);
 	box-shadow: var(--elev-1);
-	transition: transform var(--dur-base);
+	transition: transform var(--spring-snap-duration) var(--spring-snap);
 }
 
 .dm-toggle-input:checked + .dm-toggle-track .dm-toggle-thumb {
@@ -87,10 +89,10 @@
 	background-color: transparent;
 	color: var(--surface-muted);
 	transition:
-		background-color var(--dur-fast) ease,
-		border-color var(--dur-fast) ease,
-		color var(--dur-fast) ease,
-		box-shadow var(--dur-fast) ease;
+		background-color var(--fade-color) var(--curve-out),
+		border-color var(--fade-color) var(--curve-out),
+		color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out);
 }
 
 .tabs-trigger[data-active] {
@@ -125,8 +127,8 @@
 	color: var(--text-default);
 	display: inline-flex;
 	align-items: center;
-	gap: 0.25rem;
-	padding: 0.25rem 0.65rem;
+	gap: var(--space-1);
+	padding: var(--space-1) var(--space-3);
 	border-radius: var(--radius-pill);
 }
 
@@ -144,7 +146,7 @@
 	   the same across the org → project → deployment hierarchy. */
 .deployment-page .bc {
 	align-self: flex-start;
-	padding: 0.3125rem 0.75rem;
+	padding: var(--space-1) var(--space-3);
 	border-radius: var(--radius-pill);
 	background: color-mix(in srgb, var(--surface-bg, var(--bg-app)) 94%, transparent);
 	border: 1px solid var(--surface-border);
@@ -154,14 +156,14 @@
 }
 
 .dep-header {
-	padding: 0.25rem 0;
+	padding: var(--space-1) 0;
 }
 
 /* Compact mode: tighter top/bottom padding, less generous spacing under the title.
 	   Body height is animated by motion; the card pads in sympathy. */
 .dep-header-card--collapsed {
-	padding-top: 0.875rem;
-	padding-bottom: 0.875rem;
+	padding-top: var(--space-3);
+	padding-bottom: var(--space-3);
 }
 .dep-header-card--hasbg {
 	border-color: transparent;
@@ -246,14 +248,14 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: var(--gap-card);
 	flex-wrap: wrap;
 }
 
 .dep-header-identity {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: var(--gap-row);
 	min-width: 0;
 	flex: 1;
 }
@@ -263,8 +265,8 @@
 .dep-status-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.125rem 0.5rem 0.125rem 0.4rem;
+	gap: var(--gap-related);
+	padding: 2px var(--space-2) 2px var(--space-2);
 	border-radius: var(--radius-pill);
 	font-size: var(--text-micro);
 	font-weight: 600;
@@ -300,8 +302,8 @@
 .dep-env-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.125rem 0.5rem 0.125rem 0.4rem;
+	gap: var(--gap-related);
+	padding: 2px var(--space-2) 2px var(--space-2);
 	border-radius: var(--radius-pill);
 	font-size: var(--text-micro);
 	font-weight: 600;
@@ -339,7 +341,7 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 .dep-header-actions {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	flex-shrink: 0;
 	flex-wrap: wrap;
 	justify-content: flex-end;
@@ -350,8 +352,8 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 .dep-header-body {
 	display: flex;
 	flex-direction: column;
-	gap: 0.875rem;
-	margin-top: 0.875rem;
+	gap: var(--gap-field);
+	margin-top: var(--space-3);
 }
 
 /* Single hairline divider that turns "stack of text" into two clear groups:
@@ -385,7 +387,8 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 	justify-content: center;
 	width: 26px;
 	height: 26px;
-	border-radius: var(--radius-sm);
+	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+	corner-shape: var(--corner);
 	color: var(--text-muted);
 	flex-shrink: 0;
 }
@@ -398,7 +401,7 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 .dep-header-domains {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem 1rem;
+	gap: var(--gap-related) var(--gap-card);
 }
 
 .dep-delete-btn {
@@ -407,8 +410,8 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 	background-color: var(--status-error-bg) !important;
 	opacity: 1 !important;
 	transition:
-		background-color var(--dur-fast),
-		color var(--dur-fast);
+		background-color var(--fade-color) var(--curve-out),
+		color var(--fade-color) var(--curve-out);
 }
 .dep-delete-btn:hover {
 	background-color: var(--status-error) !important;
@@ -419,7 +422,7 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 .dep-header-meta {
 	display: flex;
 	align-items: baseline;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	flex-wrap: wrap;
 	font-size: var(--text-footnote);
 	line-height: 1.5;
@@ -439,7 +442,7 @@ html.reduce-transparency .dep-header-card--hasbg .dep-env-chip {
 
 a.dep-meta-lead-link {
 	text-decoration: none;
-	transition: color var(--dur-fast);
+	transition: color var(--fade-color) var(--curve-out);
 }
 a.dep-meta-lead-link:hover {
 	color: var(--text-default);
@@ -469,7 +472,7 @@ a.dep-meta-lead-link:hover {
 	color: color-mix(in srgb, var(--text-default) 80%, transparent);
 	text-decoration: none;
 	font-weight: 600;
-	transition: color var(--dur-fast);
+	transition: color var(--fade-color) var(--curve-out);
 }
 .dep-meta-link:hover {
 	color: var(--text-default);
@@ -489,19 +492,19 @@ a.dep-meta-lead-link:hover {
 .dep-meta-domain {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.3125rem;
+	gap: var(--space-1);
 	color: color-mix(in srgb, var(--text-default) 55%, transparent);
 	text-decoration: none;
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	font-weight: 400;
 	transition:
-		color var(--dur-fast),
-		opacity var(--dur-fast);
+		color var(--fade-color) var(--curve-out),
+		opacity var(--fade-in) var(--curve-out);
 }
 .dep-meta-domain-icon {
 	opacity: 0.4;
-	transition: opacity var(--dur-fast);
+	transition: opacity var(--fade-in) var(--curve-out);
 }
 .dep-meta-domain:hover {
 	color: var(--text-default);
@@ -519,7 +522,7 @@ a.dep-meta-lead-link:hover {
 
 .dep-tabs-inner {
 	display: flex;
-	gap: 0.125rem;
+	gap: var(--space-1);
 	overflow-x: auto;
 	scrollbar-width: none;
 }
@@ -530,8 +533,8 @@ a.dep-meta-lead-link:hover {
 .dep-tab {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.75rem 0.875rem;
+	gap: var(--gap-related);
+	padding: var(--space-3) var(--space-4);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	font-weight: 600;
@@ -542,7 +545,7 @@ a.dep-meta-lead-link:hover {
 	color: var(--surface-muted);
 	cursor: pointer;
 	position: relative;
-	transition: color var(--dur-fast);
+	transition: color var(--fade-color) var(--curve-out);
 }
 
 .dep-tab:hover {
@@ -563,7 +566,7 @@ a.dep-meta-lead-link:hover {
 	left: 0.5rem;
 	right: 0.5rem;
 	height: 2px;
-	border-radius: 2px 2px 0 0;
+	border-radius: var(--radius-pill) var(--radius-pill) 0 0;
 	background-color: var(--sidebar-text-active-border);
 }
 
@@ -589,8 +592,8 @@ a.dep-meta-lead-link:hover {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.5rem;
-	padding: 0.5rem 0.5rem;
+	gap: var(--gap-related);
+	padding: var(--space-2) var(--space-2);
 	border-bottom: 1px solid var(--console-edge);
 	background: var(--console-quiet);
 }
@@ -598,16 +601,16 @@ a.dep-meta-lead-link:hover {
 .console-toolbar-left {
 	display: flex;
 	align-items: center;
-	gap: 0.25rem;
+	gap: var(--space-1);
 	min-width: 0;
 }
 
 .console-btn {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	min-height: 1.5rem;
-	padding: 0.25rem 0.5rem;
+	padding: var(--space-1) var(--space-2);
 	border: 1px solid transparent;
 	background: transparent;
 	color: var(--console-dim);
@@ -615,11 +618,12 @@ a.dep-meta-lead-link:hover {
 	font-family: var(--font-mono);
 	line-height: 1;
 	cursor: pointer;
-	border-radius: var(--radius-xs);
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
+	corner-shape: var(--corner);
 	transition:
-		background var(--dur-fast),
-		color var(--dur-fast),
-		border-color var(--dur-fast);
+		background var(--fade-color) var(--curve-out),
+		color var(--fade-color) var(--curve-out),
+		border-color var(--fade-color) var(--curve-out);
 	white-space: nowrap;
 	flex-shrink: 0;
 }
@@ -648,7 +652,7 @@ a.dep-meta-lead-link:hover {
 	border-color: color-mix(in srgb, var(--console-edge) 60%, var(--console-strong));
 }
 .console-btn--icon {
-	padding: 0.25rem;
+	padding: var(--space-1);
 }
 .console-btn--live {
 	color: var(--online-indicator);
@@ -670,12 +674,13 @@ a.dep-meta-lead-link:hover {
 	align-items: center;
 	justify-content: center;
 	padding: 1px;
-	border-radius: var(--radius-xs);
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
+	corner-shape: var(--corner);
 	opacity: 0.4;
 	cursor: pointer;
 	transition:
-		opacity var(--dur-fast),
-		background var(--dur-fast);
+		opacity var(--fade-in) var(--curve-out),
+		background var(--fade-color) var(--curve-out);
 }
 .console-tab-close:hover {
 	opacity: 1;
@@ -685,7 +690,7 @@ a.dep-meta-lead-link:hover {
 .console-toolbar-right {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	min-width: 0;
 }
 .console-src-label {
@@ -696,7 +701,7 @@ a.dep-meta-lead-link:hover {
 }
 .console-src-tag {
 	flex-shrink: 0;
-	padding: 0 0.3125rem;
+	padding: 0 var(--space-1);
 	border-radius: var(--radius-pill);
 	background: color-mix(in srgb, var(--away-indicator) 22%, transparent);
 	color: var(--away-indicator);
@@ -727,8 +732,8 @@ a.dep-meta-lead-link:hover {
 	transform: translateX(-50%);
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.25rem 0.75rem;
+	gap: var(--gap-related);
+	padding: var(--space-1) var(--space-3);
 	border: 1px solid var(--console-edge);
 	border-radius: var(--radius-pill);
 	background: var(--console-raised);
@@ -738,7 +743,7 @@ a.dep-meta-lead-link:hover {
 	font-family: var(--font-mono);
 	cursor: pointer;
 	box-shadow: var(--elev-3);
-	transition: background var(--dur-fast);
+	transition: background var(--fade-color) var(--curve-out);
 }
 .console-newlogs:hover {
 	background: color-mix(in srgb, var(--console-raised) 88%, var(--console-strong));
@@ -747,7 +752,7 @@ a.dep-meta-lead-link:hover {
 .console-body {
 	flex: 1;
 	min-height: 0;
-	padding: 0.75rem;
+	padding: var(--card-pad-sm);
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -772,8 +777,8 @@ a.dep-meta-lead-link:hover {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.5rem;
-	padding: 0.5rem 0;
+	gap: var(--gap-related);
+	padding: var(--space-2) 0;
 	color: var(--surface-muted);
 	font-size: var(--text-micro);
 	line-height: var(--lh-micro);
@@ -793,7 +798,8 @@ a.dep-meta-lead-link:hover {
 }
 .console-output::-webkit-scrollbar-thumb {
 	background: color-mix(in srgb, var(--console-strong) 18%, transparent);
-	border-radius: var(--radius-xs);
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
+	corner-shape: var(--corner);
 }
 .console-output::-webkit-scrollbar-thumb:hover {
 	background: color-mix(in srgb, var(--console-strong) 30%, transparent);
@@ -804,8 +810,8 @@ a.dep-meta-lead-link:hover {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 0.5rem;
-	padding: 3rem 1rem;
+	gap: var(--gap-related);
+	padding: var(--space-12) var(--space-4);
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
 	opacity: 0.4;
@@ -820,8 +826,8 @@ a.dep-meta-lead-link:hover {
 	flex-direction: column;
 	align-items: stretch;
 	width: 100%;
-	gap: 0.25rem;
-	padding: 0.5rem var(--pod-pad);
+	gap: var(--gap-hint);
+	padding: var(--space-2) var(--pod-pad);
 	border: none;
 	background: none;
 	color: inherit;
@@ -836,7 +842,7 @@ a.dep-meta-lead-link:hover {
 .pv-b-row {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	min-width: 0;
 }
 .pv-b-name {
@@ -869,9 +875,9 @@ a.dep-meta-lead-link:hover {
 .pv-b-act {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.375rem;
-	min-height: 1.75rem;
-	margin: 0.125rem 0 0.375rem var(--pod-pad);
+	gap: var(--gap-related);
+	min-height: var(--control-sm);
+	margin: 2px 0 var(--space-1) var(--pod-pad);
 	border: none;
 	background: transparent;
 	color: var(--accent);
@@ -903,7 +909,7 @@ a.dep-meta-lead-link:hover {
 	height: 1.25rem;
 	border-radius: var(--radius-pill);
 	background-color: var(--surface-border);
-	transition: background-color var(--dur-fast) ease;
+	transition: background-color var(--fade-color) var(--curve-out);
 	position: relative;
 }
 .adv-switch-track::after {
@@ -916,7 +922,7 @@ a.dep-meta-lead-link:hover {
 	border-radius: 50%;
 	background: white;
 	box-shadow: var(--elev-1);
-	transition: transform var(--dur-fast) ease;
+	transition: transform var(--spring-snap-duration) var(--spring-snap);
 }
 .adv-switch input:checked + .adv-switch-track {
 	background-color: #22c55e;
@@ -935,13 +941,14 @@ a.dep-meta-lead-link:hover {
 /* Port protocol toggle */
 .svc-protocol-toggle {
 	display: flex;
-	border-radius: var(--radius-sm);
+	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+	corner-shape: var(--corner);
 	overflow: hidden;
 	border: 1px solid var(--surface-border);
 }
 
 .svc-proto-btn {
-	padding: 0.5rem 0.75rem;
+	padding: var(--space-2) var(--space-3);
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
 	font-weight: 600;
@@ -949,7 +956,12 @@ a.dep-meta-lead-link:hover {
 	color: var(--surface-muted);
 	border: none;
 	cursor: pointer;
-	transition: all var(--dur-fast);
+	transition:
+		background-color var(--fade-color) var(--curve-out),
+		border-color var(--fade-color) var(--curve-out),
+		color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out),
+		opacity var(--fade-color) var(--curve-out);
 }
 
 .svc-proto-btn:first-child {
@@ -963,8 +975,8 @@ a.dep-meta-lead-link:hover {
 
 .svc-port-row {
 	transition:
-		border-color var(--dur-base),
-		box-shadow var(--dur-base);
+		border-color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out);
 }
 
 .svc-port-editing {
@@ -976,7 +988,7 @@ a.dep-meta-lead-link:hover {
 .dom-generated {
 	display: flex;
 	align-items: center;
-	gap: var(--space-2);
+	gap: var(--gap-related);
 	flex-wrap: wrap;
 }
 
@@ -984,15 +996,16 @@ a.dep-meta-lead-link:hover {
 	display: inline-flex;
 	align-items: center;
 	max-width: 100%;
-	padding: 0.5rem 0.875rem;
+	padding: var(--space-2) var(--space-4);
 	border: 1px solid var(--border-default);
-	border-radius: var(--radius-md);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: var(--bg-surface);
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
 	transition:
-		border-color var(--dur-fast) var(--ease-out),
-		box-shadow var(--dur-fast) var(--ease-out);
+		border-color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out);
 }
 
 .dom-field:focus-within {
@@ -1040,17 +1053,18 @@ a.dep-meta-lead-link:hover {
 
 .dom-input {
 	width: 100%;
-	padding: 0.5rem 0.875rem;
+	padding: var(--space-2) var(--space-4);
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
 	border: 1px solid var(--border-default);
-	border-radius: var(--radius-md);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: var(--bg-surface);
 	color: var(--text-default);
 	outline: none;
 	transition:
-		border-color var(--dur-fast) var(--ease-out),
-		box-shadow var(--dur-fast) var(--ease-out);
+		border-color var(--fade-color) var(--curve-out),
+		box-shadow var(--fade-color) var(--curve-out);
 }
 
 .dom-input:focus {
@@ -1082,7 +1096,7 @@ a.dep-meta-lead-link:hover {
 .dom-row {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-2);
+	gap: var(--gap-related);
 	min-width: 0;
 }
 
@@ -1101,7 +1115,7 @@ a.dep-meta-lead-link:hover {
 .dom-advanced-trigger {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--space-2);
+	gap: var(--gap-related);
 	padding: 0;
 	border: none;
 	background: none;
@@ -1114,7 +1128,7 @@ a.dep-meta-lead-link:hover {
 	font-feature-settings: var(--font-features-caps);
 	--rond: var(--rond-caps);
 	color: var(--text-faint);
-	transition: color var(--dur-fast) var(--ease-out);
+	transition: color var(--fade-color) var(--curve-out);
 }
 
 .dom-advanced-trigger:hover {
@@ -1129,14 +1143,14 @@ a.dep-meta-lead-link:hover {
 .dom-advanced-body {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-3);
+	gap: var(--gap-row);
 	padding-top: var(--space-3);
 }
 
 .dom-actions {
 	display: flex;
 	justify-content: flex-end;
-	gap: var(--space-2);
+	gap: var(--gap-related);
 }
 
 .dns-panel-title {
@@ -1155,8 +1169,8 @@ a.dep-meta-lead-link:hover {
 	display: grid;
 	grid-template-columns: 3.5rem minmax(0, 1fr);
 	align-items: baseline;
-	row-gap: 0.5rem;
-	column-gap: var(--space-3);
+	row-gap: var(--gap-related);
+	column-gap: var(--gap-row);
 	margin: 0;
 }
 
@@ -1183,13 +1197,13 @@ a.dep-meta-lead-link:hover {
 .dns-copy {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	background: none;
 	border: none;
 	padding: 0;
 	cursor: pointer;
 	color: var(--text-default);
-	transition: color var(--dur-fast) var(--ease-out);
+	transition: color var(--fade-color) var(--curve-out);
 }
 
 .dns-copy:hover {
@@ -1215,7 +1229,7 @@ a.dep-meta-lead-link:hover {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: var(--space-3);
+	gap: var(--gap-row);
 	margin-top: var(--space-4);
 	padding-top: var(--space-3);
 	border-top: 1px solid var(--rule);
@@ -1224,7 +1238,7 @@ a.dep-meta-lead-link:hover {
 .dns-status {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
 	color: var(--text-muted);
@@ -1250,8 +1264,8 @@ a.dep-meta-lead-link:hover {
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 1rem;
-	padding: 1rem 1.25rem;
+	gap: var(--gap-card);
+	padding: var(--space-4) var(--space-5);
 	border-bottom: 1px solid var(--surface-border);
 }
 
@@ -1264,10 +1278,10 @@ a.dep-meta-lead-link:hover {
 	display: grid;
 	grid-template-columns: 140px minmax(0, 1fr) 90px 140px 130px 80px;
 	align-items: center;
-	gap: 0.75rem;
-	padding: 0.875rem 1.25rem;
+	gap: var(--gap-row);
+	padding: var(--space-3) var(--space-5);
 	border-bottom: 1px solid var(--surface-border);
-	transition: background-color var(--dur-fast);
+	transition: background-color var(--fade-color) var(--curve-out);
 	min-width: 0;
 }
 
@@ -1288,7 +1302,7 @@ a.dep-meta-lead-link:hover {
 	--rond: var(--rond-caps);
 	letter-spacing: 0.06em;
 	color: var(--surface-muted);
-	padding: 0.75rem 1.25rem;
+	padding: var(--space-3) var(--space-5);
 	background-color: color-mix(in srgb, var(--surface-border) 15%, transparent);
 }
 
@@ -1307,7 +1321,7 @@ a.dep-meta-lead-link:hover {
 .dep-status {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	min-width: 0;
 }
 
@@ -1331,7 +1345,7 @@ a.dep-meta-lead-link:hover {
 .dep-col-status {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	min-width: 0;
 }
 
@@ -1368,8 +1382,9 @@ a.dep-meta-lead-link:hover {
 	font-feature-settings: var(--font-features-caps);
 	--rond: var(--rond-caps);
 	letter-spacing: 0.08em;
-	padding: 0.125rem 0.5rem;
-	border-radius: var(--radius-xs);
+	padding: 2px var(--space-2);
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: color-mix(in srgb, #22c55e 18%, transparent);
 	color: #15803d;
 	border: 1px solid color-mix(in srgb, #22c55e 35%, transparent);
@@ -1378,7 +1393,7 @@ a.dep-meta-lead-link:hover {
 .dep-commit-stack {
 	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
+	gap: var(--gap-hint);
 	min-width: 0;
 }
 
@@ -1400,7 +1415,7 @@ a.dep-meta-lead-link:hover {
 .dep-commit-meta {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--gap-related);
 	flex-wrap: wrap;
 	min-width: 0;
 }
@@ -1408,12 +1423,13 @@ a.dep-meta-lead-link:hover {
 .dep-mini-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.25rem;
+	gap: var(--space-1);
 	font-size: var(--text-micro);
 	line-height: var(--lh-micro);
 	font-weight: 600;
-	padding: 0.0625rem 0.3125rem;
-	border-radius: var(--radius-xs);
+	padding: 1px var(--space-1);
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: color-mix(in srgb, var(--surface-border) 40%, transparent);
 	border: 1px solid var(--surface-border);
 	color: var(--text-default);
@@ -1439,7 +1455,7 @@ a.dep-meta-lead-link:hover {
 	line-height: var(--lh-micro);
 	color: var(--surface-muted);
 	display: block;
-	margin-top: 0.125rem;
+	margin-top: 2px;
 }
 
 .dep-meta-user {
@@ -1452,9 +1468,9 @@ a.dep-meta-lead-link:hover {
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
-	gap: 0.25rem;
+	gap: var(--space-1);
 	opacity: 0.4;
-	transition: opacity var(--dur-fast);
+	transition: opacity var(--fade-in) var(--curve-out);
 }
 
 .dep-list-row:hover .dep-col-actions {
@@ -1467,14 +1483,15 @@ a.dep-meta-lead-link:hover {
 	justify-content: center;
 	width: 1.75rem;
 	height: 1.75rem;
-	border-radius: var(--radius-xs);
+	border-radius: calc(var(--radius-mark) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background: transparent;
 	border: 1px solid transparent;
 	color: var(--text-default);
 	cursor: pointer;
 	transition:
-		background-color var(--dur-fast),
-		border-color var(--dur-fast);
+		background-color var(--fade-color) var(--curve-out),
+		border-color var(--fade-color) var(--curve-out);
 }
 
 .dep-action-btn:hover {
@@ -1489,7 +1506,7 @@ a.dep-meta-lead-link:hover {
 
 .dep-list-empty {
 	text-align: center;
-	padding: 3rem 1.5rem;
+	padding: var(--space-12) var(--space-6);
 }
 
 @media (max-width: 900px) {
@@ -1499,7 +1516,7 @@ a.dep-meta-lead-link:hover {
 			'status commit actions'
 			'status built meta'
 			'status author meta';
-		row-gap: 0.5rem;
+		row-gap: var(--gap-related);
 	}
 	.dep-list-row--head .dep-col-built,
 	.dep-list-row--head .dep-col-author,
@@ -1531,8 +1548,8 @@ a.dep-meta-lead-link:hover {
 .sse-reload-banner {
 	display: flex;
 	align-items: center;
-	gap: 1rem;
-	padding: 1rem;
+	gap: var(--gap-card);
+	padding: var(--card-pad);
 	border: 1.5px solid color-mix(in srgb, var(--error-text-color) 45%, transparent);
 	background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
 	color: var(--error-text-color);
@@ -1552,7 +1569,7 @@ a.dep-meta-lead-link:hover {
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
+	gap: var(--gap-hint);
 }
 
 .sse-reload-title {
@@ -1570,9 +1587,9 @@ a.dep-meta-lead-link:hover {
 .dep-error {
 	display: flex;
 	align-items: flex-start;
-	gap: 0.75rem;
-	padding: 0.75rem 1rem;
-	border-radius: calc(var(--radius-md) * var(--corner-scale));
+	gap: var(--gap-row);
+	padding: var(--space-3) var(--space-4);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
 	corner-shape: var(--corner);
 	border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, var(--surface-border));
 	background-color: color-mix(in srgb, var(--error-text-color) 7%, var(--surface-bg));
@@ -1584,9 +1601,10 @@ a.dep-meta-lead-link:hover {
 .sse-reload-btn {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.5rem 0.875rem;
-	border-radius: var(--radius-sm);
+	gap: var(--gap-related);
+	padding: var(--space-2) var(--space-4);
+	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+	corner-shape: var(--corner);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	font-weight: 700;
@@ -1596,7 +1614,7 @@ a.dep-meta-lead-link:hover {
 	cursor: pointer;
 	white-space: nowrap;
 	flex-shrink: 0;
-	transition: background-color var(--dur-fast);
+	transition: background-color var(--fade-color) var(--curve-out);
 }
 
 .sse-reload-btn:hover {
@@ -1616,10 +1634,11 @@ a.dep-meta-lead-link:hover {
 .deploy-queue-banner {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
-	padding: 0.75rem 0.875rem;
-	margin-bottom: 0.75rem;
-	border-radius: var(--radius-md);
+	gap: var(--gap-row);
+	padding: var(--space-3) var(--space-4);
+	margin-bottom: var(--space-3);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background: var(--status-info-bg);
 	border: 1px solid var(--status-info-border);
 	color: var(--text-default);
@@ -1633,7 +1652,7 @@ a.dep-meta-lead-link:hover {
 .deploy-queue-text {
 	display: flex;
 	flex-direction: column;
-	gap: 0.0625rem;
+	gap: var(--gap-hint);
 	min-width: 0;
 }
 
@@ -1672,10 +1691,11 @@ a.dep-meta-lead-link:hover {
 .dep-toolbar-tab {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--space-2);
+	gap: var(--gap-related);
 	padding: var(--space-2) var(--space-3);
 	border: none;
-	border-radius: var(--radius-md);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background: transparent;
 	color: var(--text-muted);
 	font-size: var(--text-callout);
@@ -1685,8 +1705,8 @@ a.dep-meta-lead-link:hover {
 	cursor: pointer;
 	flex-shrink: 0;
 	transition:
-		color var(--dur-fast) var(--ease-out),
-		background-color var(--dur-fast) var(--ease-out);
+		color var(--fade-color) var(--curve-out),
+		background-color var(--fade-color) var(--curve-out);
 }
 .dep-toolbar-tab:hover {
 	color: var(--text-default);
@@ -1743,9 +1763,9 @@ a.dep-meta-lead-link:hover {
 .svc-internal-row {
 	display: flex;
 	align-items: center;
-	gap: var(--space-2);
+	gap: var(--gap-related);
 	width: 100%;
-	padding: 0.5rem 1rem 0.625rem;
+	padding: var(--space-2) var(--space-4) var(--space-2);
 	border: none;
 	border-top: 1px solid color-mix(in srgb, var(--border-default) 55%, transparent);
 	background: none;
@@ -1754,8 +1774,8 @@ a.dep-meta-lead-link:hover {
 	text-align: left;
 	cursor: pointer;
 	transition:
-		color var(--dur-fast),
-		background-color var(--dur-fast);
+		color var(--fade-color) var(--curve-out),
+		background-color var(--fade-color) var(--curve-out);
 }
 
 .svc-internal-row:hover {
@@ -1796,7 +1816,7 @@ a.dep-meta-lead-link:hover {
 	right: 1.35rem;
 	width: 0.35rem;
 	height: 0.35rem;
-	border-radius: 9999px;
+	border-radius: var(--radius-pill);
 	background: var(--status-warning);
 }
 
@@ -1824,16 +1844,18 @@ html.vt-console::view-transition-new(console) {
 	mix-blend-mode: normal;
 }
 html.vt-console-open::view-transition-old(console) {
-	animation: console-vt-out 70ms var(--curve-in) both;
+	animation: console-vt-out var(--fade-out) var(--curve-in) both;
 }
 html.vt-console-open::view-transition-new(console) {
-	animation: console-vt-in 120ms var(--curve-out) 70ms both;
+	animation: console-vt-in var(--fade-in) var(--curve-out) var(--fade-out) both;
 }
 html.vt-console-close::view-transition-old(console) {
-	animation: console-vt-out 90ms var(--curve-in) calc(var(--spring-morph-duration) * 0.34) both;
+	animation: console-vt-out var(--fade-out) var(--curve-in)
+		calc(var(--spring-morph-duration) * 0.34) both;
 }
 html.vt-console-close::view-transition-new(console) {
-	animation: console-vt-in 140ms var(--curve-out) calc(var(--spring-morph-duration) * 0.52) both;
+	animation: console-vt-in var(--fade-in) var(--curve-out) calc(var(--spring-morph-duration) * 0.52)
+		both;
 }
 html.vt-console::view-transition-old(root),
 html.vt-console::view-transition-new(root) {
@@ -1857,6 +1879,7 @@ html.vt-console-close::view-transition-old(root) {
 @keyframes console-vt-square {
 	from {
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 	to {
 		border-radius: 0;
@@ -1868,6 +1891,7 @@ html.vt-console-close::view-transition-old(root) {
 	}
 	to {
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 }
 

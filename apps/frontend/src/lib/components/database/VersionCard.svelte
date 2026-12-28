@@ -301,15 +301,15 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.placeholder {
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.vulns {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 		margin-top: var(--space-2);
 	}
@@ -324,7 +324,7 @@
 	.sev {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.score {
 		font-size: var(--text-caption);
@@ -335,14 +335,14 @@
 	.ident {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		min-width: 0;
-		padding-block: 0.75rem;
+		padding-block: var(--space-3);
 	}
 	.cve {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		width: fit-content;
 		color: var(--text-default);
 		font-feature-settings: var(--font-features-ident);

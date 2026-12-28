@@ -310,7 +310,7 @@
 							{#if isDanglingLink(entry)}<span class="missing">missing</span>{/if}
 						{/if}
 						{#if mount}
-							<span class="mount-badge px-2.5 py-1 text-xs font-semibold tracking-[0.02em]"
+							<span class="mount-badge px-3 py-1 text-xs font-semibold tracking-[0.02em]"
 								><Badge>{mountLabel(mount.type)}</Badge></span
 							>
 						{/if}
@@ -416,7 +416,7 @@
 
 <style>
 	.listing {
-		--pad-x: 1rem;
+		--pad-x: var(--space-4);
 		display: flex;
 		flex-direction: column;
 		flex: 1 1 auto;
@@ -449,7 +449,7 @@
 		display: flex;
 		align-items: center;
 		min-width: 0;
-		padding: 0 0.75rem;
+		padding: 0 var(--control-pad);
 		white-space: nowrap;
 	}
 	.hcell:first-child {
@@ -467,12 +467,12 @@
 	.sort {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		height: 1.5rem;
-		padding: 0 0.5rem;
-		margin: 0 -0.5rem;
+		padding: 0 var(--control-pad-sm);
+		margin: 0 calc(var(--space-2) * -1);
 		border: 0;
-		border-radius: calc(0.375rem * var(--corner-scale));
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: none;
 		color: inherit;
@@ -480,8 +480,8 @@
 		font-variation-settings: 'ROND' var(--rond);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.sort > span {
 		text-box: trim-both cap alphabetic;
@@ -505,7 +505,7 @@
 	}
 	.sort :global(.sort-idle) {
 		opacity: 0;
-		transition: opacity var(--dur-fast) ease;
+		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.sort:is(:hover, :focus-visible) :global(.sort-idle) {
 		opacity: 1;
@@ -525,7 +525,7 @@
 	.name {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		max-width: 100%;
 		color: var(--text-default);
@@ -599,7 +599,7 @@
 		display: flex;
 		margin-inline-start: auto;
 		opacity: 0;
-		transition: opacity var(--dur-fast) ease;
+		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.list :global(.tr:is(:hover, :has(:focus-visible), .tr--selected) .row-menu),
 	.row-menu:has(.more--open) {
@@ -612,13 +612,13 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border: none;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.more:hover,
 	.more--open {

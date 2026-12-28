@@ -874,7 +874,7 @@
 	.meter {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		width: 100%;
 		min-width: 0;
 	}
@@ -893,7 +893,7 @@
 	.state-row {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.state-pods {
 		margin-right: auto;
@@ -905,7 +905,7 @@
 	.group-head {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 	}
 	.hint {
 		color: var(--text-muted);
@@ -936,11 +936,11 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 </style>

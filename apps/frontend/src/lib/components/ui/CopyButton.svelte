@@ -34,14 +34,14 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border: none;
-		border-radius: calc(0.375rem * var(--corner-scale));
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.copy:hover {
 		background: var(--bg-hover);

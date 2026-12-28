@@ -177,14 +177,14 @@
 <style>
 	:global(.ns) {
 		width: 22rem;
-		padding: 0.5rem 0 0.25rem;
+		padding: var(--space-2) 0 var(--space-1);
 	}
 	.ns-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.25rem 0.5rem 0.5rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-1) var(--space-2) var(--space-2) var(--space-4);
 	}
 	.ns-heading {
 		font-size: var(--text-headline);

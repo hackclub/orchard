@@ -207,7 +207,7 @@
 <style>
 	.iu-actions {
 		display: flex;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.iu-when {
 		white-space: nowrap;

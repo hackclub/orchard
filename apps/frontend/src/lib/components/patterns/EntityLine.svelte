@@ -60,15 +60,15 @@
 	.line {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
-		height: 1.75rem;
-		padding: 0 0.5rem;
-		border-radius: calc(0.5rem * var(--corner-scale));
+		gap: var(--gap-row);
+		height: var(--control-sm);
+		padding: 0 var(--control-pad-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		color: var(--text-default);
 		font-size: var(--text-caption);
 		text-decoration: none;
-		transition: background-color var(--dur-fast) ease;
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 	.line:hover {
 		--spark-ground: var(--bg-hover);
@@ -108,13 +108,13 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		color: var(--text-faint);
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 	}
 	.traffic {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		flex-shrink: 0;
 	}
 	.spark {

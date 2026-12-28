@@ -255,12 +255,12 @@
 	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.checked {
@@ -270,9 +270,9 @@
 	.name {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
-		padding-block: 0.75rem;
+		padding-block: var(--space-3);
 		color: var(--text-default);
 		font-weight: var(--weight-medium);
 		text-decoration: none;
@@ -284,7 +284,7 @@
 	.ident {
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.mono {
@@ -300,7 +300,7 @@
 	.sev {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.count {
 		font-size: var(--text-caption);

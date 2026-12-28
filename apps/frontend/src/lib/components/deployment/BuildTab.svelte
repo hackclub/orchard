@@ -227,12 +227,12 @@
 	.bt-body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.bt-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.bt-version {
 		font-size: var(--text-callout);

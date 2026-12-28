@@ -1138,32 +1138,32 @@
 	.backups {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 		min-width: 0;
 	}
 	.summary {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--gap-card);
 		min-width: 0;
 	}
 	.summary-actions {
 		display: flex;
 		flex-shrink: 0;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.kind {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3125rem;
+		gap: var(--space-1);
 	}
 	.tested {
 		display: flex;
-		padding-left: 1.5rem;
+		padding-left: var(--space-6);
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
@@ -1174,15 +1174,15 @@
 	.summary-text {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.line {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		column-gap: 0.375rem;
-		row-gap: 0.125rem;
+		column-gap: var(--gap-related);
+		row-gap: var(--space-1);
 		min-width: 0;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
@@ -1198,7 +1198,7 @@
 		width: 1rem;
 	}
 	.dot {
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 	}
 	.state {
 		font-weight: var(--weight-medium);
@@ -1212,7 +1212,7 @@
 		color: var(--text-faint);
 	}
 	.detail {
-		padding-left: 1.5rem;
+		padding-left: var(--space-6);
 		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -1223,7 +1223,7 @@
 	.schedule {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.picker {
 		width: 12rem;
@@ -1231,7 +1231,7 @@
 	.cron {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		width: 12rem;
 	}
 	.cron > :global(:first-child) {
@@ -1241,7 +1241,7 @@
 	.history {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.kept {
@@ -1268,9 +1268,9 @@
 	.skeleton-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		min-height: 3.25rem;
-		padding: 0.625rem 1rem;
+		gap: var(--gap-row);
+		min-height: var(--row-list-lg);
+		padding: var(--space-2) var(--space-4);
 	}
 	.skeleton-row + .skeleton-row {
 		box-shadow: inset 0 1px 0 var(--border-default);
@@ -1279,7 +1279,7 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	@media (max-width: 640px) {
 		.summary {

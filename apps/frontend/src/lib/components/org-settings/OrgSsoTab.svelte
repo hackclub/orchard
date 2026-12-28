@@ -852,13 +852,13 @@
 	.address {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		min-width: 0;
 		max-width: 30rem;
 	}
 	.mono {
 		min-width: 0;
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -871,7 +871,7 @@
 	.icons {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 	}
 	.ok {
 		color: var(--status-success);
@@ -892,7 +892,7 @@
 	.inline {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.grow {
@@ -903,14 +903,14 @@
 	.domain {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.status {
 		display: flex;
 		width: 5.5rem;
 	}
 	.color {
-		margin: -0.625rem -0.75rem;
+		margin: calc(var(--space-2) * -1) calc(var(--space-3) * -1);
 	}
 	.save {
 		margin-top: var(--space-4);

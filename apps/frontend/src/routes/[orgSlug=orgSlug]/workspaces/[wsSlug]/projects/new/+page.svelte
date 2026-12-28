@@ -240,21 +240,27 @@
 		{#if loading}
 			<div class="mx-auto max-w-2xl space-y-6">
 				<Card padding="lg">
-					<div class="skeleton" style="width: 3rem; height: 0.75rem; margin-bottom: 0.5rem;"></div>
-					<div class="skeleton" style="width: 10rem; height: 1.5rem; margin-bottom: 0.5rem;"></div>
+					<div
+						class="skeleton"
+						style="width: 3rem; height: 0.75rem; margin-bottom: var(--space-2);"
+					></div>
+					<div
+						class="skeleton"
+						style="width: 10rem; height: 1.5rem; margin-bottom: var(--space-2);"
+					></div>
 					<div class="skeleton" style="width: 14rem; height: 0.875rem;"></div>
 				</Card>
 				<Card padding="lg">
-					<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+					<div style="display: flex; flex-direction: column; gap: var(--gap-group);">
 						{#each [1, 2, 3] as n (n)}
 							<div>
 								<div
 									class="skeleton"
-									style="width: 6rem; height: 0.875rem; margin-bottom: 0.5rem;"
+									style="width: 6rem; height: 0.875rem; margin-bottom: var(--space-2);"
 								></div>
 								<div
 									class="skeleton"
-									style="width: 100%; height: 2.5rem; border-radius: var(--radius-md);"
+									style="width: 100%; height: var(--space-10); border-radius: calc(var(--radius-control) * var(--corner-scale)); corner-shape: var(--corner);"
 								></div>
 							</div>
 						{/each}

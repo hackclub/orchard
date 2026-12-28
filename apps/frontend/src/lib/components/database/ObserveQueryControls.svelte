@@ -38,10 +38,10 @@
 	.observe-query-controls {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 	}
 	.search {
 		width: 15rem;
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 	}
 </style>

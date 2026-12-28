@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fade, scale } from '$lib/utils/transitions';
+	import { fade, fromTrigger } from '$lib/utils/transitions';
 	import { goto } from '$app/navigation';
 	import {
 		X,
@@ -182,12 +182,8 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div class="nr-overlay" transition:fade={{ duration: 150 }} onclick={() => (open = false)}>
-		<div
-			class="nr-modal"
-			transition:scale={{ duration: 200, start: 0.95 }}
-			onclick={(e) => e.stopPropagation()}
-		>
+	<div class="nr-overlay" transition:fade onclick={() => (open = false)}>
+		<div class="nr-modal" transition:fromTrigger onclick={(e) => e.stopPropagation()}>
 			<div class="nr-header">
 				<h2 class="nr-title">Create new resource</h2>
 				<button class="nr-close" onclick={() => (open = false)}>
@@ -250,9 +246,11 @@
 								<div class="nr-tpl-card nr-tpl-skeleton">
 									<div
 										class="nr-bone"
-										style="width: 2.25rem; height: 2.25rem; border-radius: var(--radius-md); flex-shrink: 0;"
+										style="width: 2.25rem; height: 2.25rem; border-radius: calc(var(--radius-control) * var(--corner-scale)); corner-shape: var(--corner); flex-shrink: 0;"
 									></div>
-									<div style="flex: 1; display: flex; flex-direction: column; gap: 0.25rem;">
+									<div
+										style="flex: 1; display: flex; flex-direction: column; gap: var(--gap-hint);"
+									>
 										<div class="nr-bone" style="height: 0.8125rem; width: 60%;"></div>
 										<div class="nr-bone" style="height: 0.6875rem; width: 80%;"></div>
 									</div>
@@ -314,7 +312,7 @@
 		align-items: flex-start;
 		justify-content: center;
 		z-index: 1000;
-		padding: 6vh 1rem 1rem;
+		padding: var(--space-16) var(--space-4) var(--space-4);
 	}
 
 	.nr-modal {
@@ -333,7 +331,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 1.25rem 1.5rem 0;
+		padding: var(--space-5) var(--space-6) 0;
 	}
 
 	.nr-title {
@@ -350,14 +348,15 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: none;
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;
 		transition:
-			color var(--dur-fast),
-			background-color var(--dur-fast);
+			color var(--fade-color) var(--curve-out),
+			background-color var(--fade-color) var(--curve-out);
 	}
 
 	.nr-close:hover {
@@ -367,7 +366,7 @@
 
 	.nr-search-wrap {
 		position: relative;
-		padding: 0.75rem 1.5rem;
+		padding: var(--space-3) var(--space-6);
 	}
 
 	.nr-search-wrap :global(.nr-search-icon) {
@@ -381,8 +380,9 @@
 
 	.nr-search {
 		width: 100%;
-		padding: 0.5rem 0.75rem 0.5rem 2.25rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--border-default);
 		background-color: var(--bg-app);
 		color: var(--text-default);
@@ -401,11 +401,11 @@
 
 	.nr-body {
 		overflow-y: auto;
-		padding: 0 1.5rem 1.5rem;
+		padding: 0 var(--space-6) var(--space-6);
 	}
 
 	.nr-section {
-		margin-top: 1rem;
+		margin-top: var(--space-4);
 	}
 
 	.nr-section-header {
@@ -423,7 +423,7 @@
 		--rond: var(--rond-caps);
 		letter-spacing: 0.05em;
 		color: var(--text-muted);
-		margin: 0 0 0.75rem;
+		margin: 0 0 var(--space-3);
 	}
 
 	.nr-browse-link {
@@ -434,7 +434,7 @@
 		border: none;
 		cursor: pointer;
 		padding: 0;
-		margin-bottom: 0.75rem;
+		margin-bottom: var(--space-3);
 	}
 
 	.nr-browse-link:hover {
@@ -444,7 +444,7 @@
 	.nr-quick-grid {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	@media (max-width: 480px) {
@@ -456,16 +456,16 @@
 	.nr-quick-card {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		cursor: pointer;
 		text-align: left;
-		padding: 1rem;
+		padding: var(--card-pad);
 		border: 0;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--dur-base) ease;
+		transition: box-shadow var(--fade-color) var(--curve-out);
 	}
 
 	.nr-quick-card:hover {
@@ -478,14 +478,15 @@
 		justify-content: center;
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 
 	.nr-quick-info {
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--gap-hint);
 	}
 
 	.nr-quick-label {
@@ -504,21 +505,22 @@
 	.nr-tpl-grid {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 
 	.nr-tpl-card {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.75rem 0.75rem;
+		gap: var(--gap-row);
+		padding: var(--space-3) var(--space-3);
 		border: 1px solid transparent;
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: none;
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast),
-			border-color var(--dur-fast);
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out);
 		text-align: left;
 		width: 100%;
 	}
@@ -541,7 +543,7 @@
 		);
 		background-size: 200% 100%;
 		animation: nr-shimmer 1.5s ease-in-out infinite;
-		border-radius: calc(var(--radius-xs) * var(--corner-scale));
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 
@@ -560,7 +562,8 @@
 		justify-content: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 
@@ -569,7 +572,7 @@
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--gap-hint);
 	}
 
 	.nr-tpl-name {
@@ -592,7 +595,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		padding: 0.0625rem 0.5rem;
+		padding: 1px var(--space-2);
 		border-radius: var(--radius-pill);
 		text-transform: capitalize;
 		flex-shrink: 0;
@@ -601,8 +604,8 @@
 	.nr-tpl-empty {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 1.5rem;
+		gap: var(--gap-related);
+		padding: var(--card-pad-lg);
 		justify-content: center;
 		color: var(--text-muted);
 		font-size: var(--text-footnote);

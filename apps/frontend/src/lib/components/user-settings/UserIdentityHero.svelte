@@ -190,7 +190,7 @@
 	.email {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		min-width: 0;
 		max-width: 100%;
 	}
@@ -212,11 +212,11 @@
 	.uh-form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.uh-form-row {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

@@ -423,7 +423,7 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.quiet {
 		margin: 0;
@@ -434,6 +434,6 @@
 	.events {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-		gap: var(--space-2) var(--space-4);
+		gap: var(--gap-related) var(--gap-card);
 	}
 </style>

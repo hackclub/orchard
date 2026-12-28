@@ -178,7 +178,7 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 100dvh;
-		padding: 2rem 1rem;
+		padding: var(--space-8) var(--space-4);
 	}
 
 	.github-setup > div,
@@ -197,21 +197,21 @@
 	.github-form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 
 	.github-actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
-		margin-top: 1rem;
+		gap: var(--gap-related);
+		margin-top: var(--space-4);
 	}
 
 	.github-locked {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
-		margin-top: 0.75rem;
+		gap: var(--gap-related);
+		margin-top: var(--space-3);
 		font-size: 0.8125rem;
 		color: var(--text-faint);
 	}

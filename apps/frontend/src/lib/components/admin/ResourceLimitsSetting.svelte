@@ -336,7 +336,7 @@
 	.on {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.copy {
 		font-size: var(--text-body);
@@ -354,7 +354,7 @@
 	.orgs {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		max-height: 22rem;
 		overflow-y: auto;
 	}

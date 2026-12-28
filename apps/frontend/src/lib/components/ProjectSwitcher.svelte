@@ -203,13 +203,13 @@
 	.ps-create {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
-		padding: 0.25rem;
+		gap: var(--gap-related);
+		padding: var(--space-1);
 	}
 	.ps-create-row {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.ps-create-row > :global(:first-child) {
 		flex: 1;
@@ -217,7 +217,7 @@
 	}
 	.ps-create-error {
 		margin: 0;
-		padding: 0 0.25rem;
+		padding: 0 var(--space-1);
 		color: var(--status-error);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);

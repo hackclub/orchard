@@ -362,11 +362,11 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.sized {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 </style>

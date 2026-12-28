@@ -22,7 +22,7 @@
 	.change {
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		text-align: left;
 		font-size: var(--text-caption);

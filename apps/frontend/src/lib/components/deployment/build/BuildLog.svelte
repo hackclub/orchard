@@ -116,14 +116,14 @@
 		align-items: center;
 		min-height: var(--build-head-h, 3.5rem);
 		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0.625rem 0.75rem 0.625rem 0.875rem;
+		gap: var(--gap-row);
+		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
 		box-shadow: inset 0 -1px 0 var(--console-edge);
 	}
 	.bar-text {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.bar-title {
@@ -152,6 +152,6 @@
 		flex-direction: column;
 		height: calc(var(--build-log-h, 30rem) - var(--build-head-h, 3.5rem));
 		min-height: 0;
-		padding: 0.5rem 0.75rem 0.75rem;
+		padding: var(--space-2) var(--space-3) var(--space-3);
 	}
 </style>

@@ -68,7 +68,7 @@
 	} from 'lucide-svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import { Clock } from '@jis3r/icons';
-	import { scale, fade, slide } from '$lib/utils/transitions';
+	import { scale, fade, presence } from '$lib/utils/transitions';
 	import { animate } from 'motion';
 	import {
 		Puzzle,
@@ -3096,7 +3096,7 @@
 		{@const _commitLeadMono = !deployment.githubRepo && !!deployment.image}
 		<div class="dep-stack">
 			{#if sseReloadPrompt || debugAlerts}
-				<div class="sse-reload-banner" role="alert" transition:slide={{ duration: 150 }}>
+				<div class="sse-reload-banner" role="alert" in:presence out:presence>
 					<div class="sse-reload-icon"><WifiOff size={22} /></div>
 					<div class="sse-reload-body">
 						<span class="sse-reload-title">Live updates disconnected</span>
@@ -3631,13 +3631,13 @@
 	.dep-skeleton {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.dep-skeleton-head {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 1.5rem;
+		gap: var(--gap-field);
+		padding: var(--card-pad-lg);
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -3646,18 +3646,18 @@
 	.dep-skeleton-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.dep-skeleton-fill {
 		flex: 1;
 	}
 	.dep-skeleton-tabs {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		align-self: flex-start;
 		max-width: 100%;
 		overflow: hidden;
-		padding: 0.25rem;
+		padding: var(--space-1);
 		border-radius: var(--radius-pill);
 		background: var(--material-glass-bg);
 	}

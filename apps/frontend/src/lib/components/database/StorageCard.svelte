@@ -178,13 +178,13 @@
 	.notices {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		margin-bottom: var(--space-6);
 	}
 	.usage {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.note {
 		margin: 0;

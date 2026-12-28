@@ -112,21 +112,21 @@
 	.ts-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 0.25rem;
+		gap: var(--gap-row);
+		padding: var(--space-1);
 	}
 
 	.ts-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 
 	.ts-row--stack {
 		flex-direction: column;
 		align-items: stretch;
-		gap: 0.4rem;
+		gap: var(--gap-related);
 	}
 
 	.ts-label {
@@ -137,7 +137,7 @@
 	.ts-stepper {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 	}
 
 	.ts-step {
@@ -146,7 +146,8 @@
 		justify-content: center;
 		width: 1.5rem;
 		height: 1.5rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--border-edge);
 		background: var(--bg-raised);
 		color: var(--text-muted);
@@ -174,8 +175,8 @@
 	.ts-hints {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
-		padding-top: 0.5rem;
+		gap: var(--space-1) var(--gap-row);
+		padding-top: var(--space-2);
 		border-top: 1px solid var(--border-edge);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);

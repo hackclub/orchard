@@ -114,8 +114,8 @@
 	.pill {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.625rem;
-		padding: 0.625rem 1rem 0.625rem 0.625rem;
+		gap: var(--gap-row);
+		padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
 		border-radius: var(--radius-pill);
 		background: var(--toast-fill);
 	}

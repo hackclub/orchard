@@ -525,15 +525,15 @@
 	.invite {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		width: min(20rem, calc(100vw - 3rem));
-		padding: 0.25rem;
+		padding: var(--space-1);
 	}
 	.invite-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.invite-role {
 		width: 7.5rem;
@@ -553,12 +553,12 @@
 	}
 	.pull {
 		display: flex;
-		margin-inline-start: -0.625rem;
+		margin-inline-start: calc(var(--space-3) * -1);
 	}
 	.icons {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 	}
 	@media (max-width: 64rem) {
 		.filters {

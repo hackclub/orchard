@@ -1090,20 +1090,20 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.form--wide {
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.usage {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.group-head {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 	}
 	.hint {
 		color: var(--text-muted);
@@ -1113,7 +1113,7 @@
 	.choice {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.combo-empty {
 		color: var(--text-muted);

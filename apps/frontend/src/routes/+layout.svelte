@@ -353,7 +353,7 @@
 		height: 13.33333px;
 		border-radius: 50%;
 		background: currentColor;
-		animation-timing-function: cubic-bezier(0, 1, 1, 0);
+		animation-timing-function: var(--curve-out);
 	}
 	.lds-ellipsis div:nth-child(1) {
 		left: 9.33333px;

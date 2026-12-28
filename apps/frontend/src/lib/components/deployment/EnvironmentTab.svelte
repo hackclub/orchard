@@ -354,12 +354,12 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.conflicts {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -372,15 +372,15 @@
 	}
 	.empty-actions {
 		display: flex;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.token {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		max-width: 100%;
-		height: 1.75rem;
-		padding: 0 0.625rem;
+		height: var(--control-sm);
+		padding: 0 var(--control-pad);
 		border: 0;
 		border-radius: var(--radius-pill);
 		background: color-mix(in oklab, var(--accent) 12%, transparent);

@@ -321,21 +321,27 @@
 	{/if}
 
 	{#if loading}
-		<div class="skeleton" style="height: 0.8125rem; width: 6rem; margin-bottom: 1rem;"></div>
+		<div
+			class="skeleton"
+			style="height: 0.8125rem; width: 6rem; margin-bottom: var(--space-4);"
+		></div>
 		<div class="pj-header">
 			<div class="pj-header-top">
 				<div class="pj-header-info">
-					<div class="skeleton" style="height: 1.5rem; width: 40%; margin-bottom: 0.5rem;"></div>
+					<div
+						class="skeleton"
+						style="height: 1.5rem; width: 40%; margin-bottom: var(--space-2);"
+					></div>
 					<div class="skeleton" style="height: 0.875rem; width: 55%;"></div>
 				</div>
 				<div class="pj-header-actions">
 					<div
 						class="skeleton"
-						style="height: 2rem; width: 4.5rem; border-radius: var(--radius-sm);"
+						style="height: var(--space-8); width: 4.5rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 					></div>
 					<div
 						class="skeleton"
-						style="height: 2rem; width: 5rem; border-radius: var(--radius-sm);"
+						style="height: var(--space-8); width: 5rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 					></div>
 				</div>
 			</div>
@@ -343,8 +349,8 @@
 		<div class="pj-stats">
 			{#each Array(3) as _, i (i)}
 				<div
-					class="skeleton"
-					style="height: 1.75rem; width: 6rem; border-radius: var(--radius-sm);"
+					class="skeleton h-7"
+					style="width: 6rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 				></div>
 			{/each}
 		</div>
@@ -534,7 +540,7 @@
 		{/if}
 
 		{#if templateInstances.length}
-			<div class="pj-deployments-header" style="margin-top: 1rem;">
+			<div class="pj-deployments-header" style="margin-top: var(--space-4);">
 				<h2 class="pj-section-title">
 					<LayoutTemplate
 						class="h-4 w-4"
@@ -650,40 +656,41 @@
 	.pj-page {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 3rem;
+		padding: var(--space-10) var(--space-10) var(--space-12);
 	}
 
 	.pj-loading {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 3rem 0;
+		gap: var(--gap-row);
+		padding: var(--space-12) 0;
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 	}
 
 	.pj-error {
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.pj-header {
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.pj-header-top {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 
 	.pj-header-info {
@@ -704,28 +711,29 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	.pj-header-actions {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		flex-shrink: 0;
 	}
 
 	.pj-stats {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-6);
 	}
 
 	.pj-stat {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -755,8 +763,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 1rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-4);
 		flex-wrap: wrap;
 	}
 
@@ -775,7 +783,7 @@
 	.pj-deployments-toolbar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.pj-deployment-search-bar {
@@ -784,8 +792,9 @@
 
 	.pj-search-input {
 		width: 100%;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -805,15 +814,15 @@
 	.pj-deployment-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-		gap: 0.75rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-row);
+		margin-bottom: var(--space-6);
 	}
 
 	.pj-deployment-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
-		padding: 1rem;
+		gap: var(--gap-field);
+		padding: var(--card-pad);
 		text-decoration: none;
 		color: var(--center-channel-color);
 		cursor: pointer;
@@ -821,7 +830,7 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--dur-fast);
+		transition: box-shadow var(--fade-color) var(--curve-out);
 	}
 
 	.pj-deployment-card:hover,
@@ -841,7 +850,8 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 
@@ -889,7 +899,7 @@
 	.pj-deployment-card-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 
 	.pj-deployment-name {
@@ -913,12 +923,13 @@
 	.pj-deployment-branch {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--surface-muted);
-		padding: 0.125rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: 2px var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 40%, transparent);
 		width: fit-content;
 	}
@@ -938,7 +949,7 @@
 		line-height: var(--lh-caption);
 		font-weight: 600;
 		text-transform: capitalize;
-		padding: 0.25rem 0.75rem;
+		padding: var(--space-1) var(--space-3);
 		border-radius: var(--radius-pill);
 		flex-shrink: 0;
 	}
@@ -967,7 +978,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-1) var(--space-2);
 		border-radius: var(--radius-pill);
 		flex-shrink: 0;
 	}
@@ -986,12 +997,12 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 4rem 1.5rem;
+		gap: var(--gap-row);
+		padding: var(--space-16) var(--space-6);
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 		border: 1px dashed var(--border-strong);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -1000,16 +1011,17 @@
 	.pj-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.875rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-4);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		border: none;
 		cursor: pointer;
 		text-decoration: none;
-		transition: opacity var(--dur-fast);
+		transition: opacity var(--fade-in) var(--curve-out);
 		white-space: nowrap;
 	}
 
@@ -1035,7 +1047,7 @@
 	}
 
 	.pj-btn-mt {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 	}
 
 	.pj-btn-secondary {
@@ -1060,7 +1072,7 @@
 	}
 
 	.pj-members-section {
-		margin-top: 2rem;
+		margin-top: var(--space-8);
 	}
 
 	.pj-members-list {
@@ -1071,8 +1083,8 @@
 	.pj-member {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.5rem 0;
+		gap: var(--gap-row);
+		padding: var(--space-2) 0;
 	}
 
 	.pj-member + .pj-member {

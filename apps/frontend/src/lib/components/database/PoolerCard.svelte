@@ -229,7 +229,7 @@
 	.address {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		max-width: 32rem;
 	}

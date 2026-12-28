@@ -38,11 +38,11 @@
 <style>
 	.body {
 		display: grid;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 	.link {
 		display: grid;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 </style>

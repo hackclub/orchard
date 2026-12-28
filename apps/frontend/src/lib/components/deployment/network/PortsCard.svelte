@@ -186,7 +186,7 @@
 	.addresses {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		min-width: 0;
 		pointer-events: auto;
 	}
@@ -206,13 +206,13 @@
 	.acts {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin-right: -0.4375rem;
+		gap: var(--gap-related);
+		margin-right: calc(var(--space-2) * -1);
 	}
 	.public {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		color: var(--text-muted);
 		font-size: var(--text-footnote);
 		cursor: pointer;
@@ -227,8 +227,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		min-height: 3rem;
+		gap: var(--gap-card);
+		min-height: var(--row-list);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}

@@ -140,12 +140,12 @@
 		white-space: nowrap;
 	}
 	.rows {
-		margin-block: -0.75rem;
+		margin-block: calc(var(--space-3) * -1);
 	}
 	.lines {
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 		white-space: normal;
 		overflow-wrap: anywhere;

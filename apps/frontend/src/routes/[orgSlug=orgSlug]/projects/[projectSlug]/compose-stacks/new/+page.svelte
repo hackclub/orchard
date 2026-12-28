@@ -432,11 +432,11 @@
 	.cs-page {
 		max-width: 44rem;
 		margin: 0 auto;
-		padding: 1.5rem 2.5rem 3rem;
+		padding: var(--space-6) var(--space-10) var(--space-12);
 	}
 
 	.cs-hero {
-		padding: 2rem 0 1.75rem;
+		padding: var(--space-8) 0 var(--space-6);
 	}
 
 	.cs-page-title {
@@ -459,7 +459,7 @@
 	.cs-page-subtitle {
 		font-size: var(--text-footnote);
 		color: var(--surface-muted);
-		margin: 0.5rem 0 0;
+		margin: var(--space-2) 0 0;
 		line-height: 1.5;
 	}
 
@@ -469,8 +469,9 @@
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		padding: 0.0625rem 0.25rem;
-		border-radius: var(--radius-xs);
+		padding: 1px var(--space-1);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 	}
 
@@ -486,15 +487,15 @@
 	.cs-source-row {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.875rem 1.5rem;
+		gap: var(--gap-related);
+		padding: var(--space-3) var(--space-6);
 		border-bottom: 1px solid var(--surface-border);
 	}
 
 	.cs-source-label {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
@@ -509,8 +510,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 1.25rem 1.5rem;
+		gap: var(--gap-related);
+		padding: var(--space-5) var(--space-6);
 		border-bottom: 1px solid var(--surface-border);
 	}
 
@@ -525,8 +526,9 @@
 	.cs-name-input {
 		flex: 1 1 9rem;
 		min-width: 0;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -543,16 +545,16 @@
 	}
 
 	.cs-card-body {
-		padding: 1.25rem 1.5rem 1.5rem;
+		padding: var(--space-5) var(--space-6) var(--space-6);
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 
 	.cs-pickers {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 
@@ -572,9 +574,9 @@
 	.cs-toggle {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		cursor: pointer;
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -582,13 +584,13 @@
 	}
 
 	.cs-toggle input {
-		margin-top: 0.25rem;
+		margin-top: var(--space-1);
 	}
 
 	.cs-toggle-label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--gap-hint);
 	}
 
 	.cs-toggle-title {
@@ -607,12 +609,13 @@
 	.cs-actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.cs-warning {
-		padding: 0.75rem 0.875rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 30%, var(--surface-border));
 		background-color: color-mix(in srgb, var(--error-text-color) 5%, var(--surface-bg));
 	}
@@ -621,7 +624,7 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
-		margin: 0 0 0.25rem;
+		margin: 0 0 var(--space-1);
 		color: var(--center-channel-color);
 	}
 
@@ -635,8 +638,8 @@
 	.cs-loader {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 4rem 0;
+		gap: var(--gap-related);
+		padding: var(--space-16) 0;
 		justify-content: center;
 		color: var(--surface-muted);
 		font-size: var(--text-callout);

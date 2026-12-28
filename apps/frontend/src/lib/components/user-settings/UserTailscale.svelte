@@ -141,15 +141,15 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.steps {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--space-5);
 		list-style: decimal;
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--text-muted);

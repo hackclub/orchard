@@ -182,20 +182,20 @@
 	.rule-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.stage {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.stage-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
-		min-height: 2rem;
+		gap: var(--gap-row);
+		min-height: var(--control-md);
 	}
 	.stage-title {
 		font-size: var(--text-callout);
@@ -208,7 +208,7 @@
 		color: var(--text-muted);
 	}
 	.swap-card {
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -217,7 +217,7 @@
 	.swap-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.instant-list {
 		display: flex;
@@ -228,7 +228,7 @@
 		list-style: none;
 	}
 	.instant-row {
-		padding: 0.375rem 0.5rem;
+		padding: var(--space-1) var(--space-2);
 		font-family: var(--font-mono);
 		font-size: var(--text-callout);
 		color: var(--text-default);

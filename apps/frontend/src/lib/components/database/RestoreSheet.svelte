@@ -299,15 +299,15 @@
 	.sheet {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--space-5);
 	}
 	.group {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 	}
 	.fork-fields {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 	}
 	.label {
 		font-size: var(--text-callout);

@@ -75,7 +75,7 @@
 
 <style>
 	.graft-error-text {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-2);
 		font-family: var(--font-mono, monospace);
 		font-size: 0.8125rem;
 	}

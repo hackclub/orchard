@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { fly } from '$lib/utils/transitions';
+	import { swap } from '$lib/utils/transitions';
 	import {
 		pendingInvitations,
 		organizations,
@@ -293,7 +293,7 @@
 
 				<div class="setup-card-body">
 					{#if currentStep === 'profile'}
-						<div in:fly={{ x: 20, duration: 200 }}>
+						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--primary">
 									<User class="h-5 w-5" />
@@ -339,7 +339,7 @@
 								</div>
 							</div>
 
-							<div class="setup-form-field" style="margin-top: 1rem;">
+							<div class="setup-form-field" style="margin-top: var(--space-4);">
 								<Field label="Username" for="username">
 									<Input id="username" bind:value={username} placeholder="username" />
 								</Field>
@@ -358,7 +358,7 @@
 							</div>
 						</div>
 					{:else if currentStep === 'github'}
-						<div in:fly={{ x: 20, duration: 200 }}>
+						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--github">
 									<Github class="h-5 w-5" />
@@ -447,7 +447,7 @@
 							{/if}
 						</div>
 					{:else if currentStep === 'done'}
-						<div in:fly={{ x: 20, duration: 200 }}>
+						<div in:swap>
 							<div class="setup-step-header">
 								<div class="setup-step-icon setup-step-icon--primary">
 									<PartyPopper class="h-5 w-5" />
@@ -511,7 +511,7 @@
 		position: relative;
 		z-index: 1;
 		border-bottom: 3px solid var(--color-primary-600);
-		padding: 2.5rem 3rem 2rem;
+		padding: var(--space-10) var(--space-12) var(--space-8);
 	}
 
 	.setup-header-inner {
@@ -529,7 +529,7 @@
 		font-weight: 800;
 		letter-spacing: -0.017em;
 		color: var(--text-default);
-		margin: 2rem 0 0.5rem;
+		margin: var(--space-8) 0 var(--space-2);
 		line-height: 1.2;
 	}
 
@@ -549,7 +549,7 @@
 		z-index: 1;
 		display: flex;
 		justify-content: center;
-		padding: 4rem 2.5rem 6rem;
+		padding: var(--space-16) var(--space-10) var(--space-16);
 	}
 
 	.setup-card {
@@ -563,35 +563,35 @@
 	}
 
 	.setup-card-head {
-		padding: 1.5rem 2rem;
+		padding: var(--space-6) var(--space-8);
 		border-bottom: 1px solid var(--border-default);
 	}
 
 	.setup-card-body {
-		padding: 2.5rem 2rem;
+		padding: var(--space-10) var(--space-8);
 	}
 
 	.setup-loading {
 		text-align: center;
-		padding: 10rem 0;
+		padding: var(--space-16) 0;
 	}
 
 	.setup-loading-inline {
 		display: flex;
 		justify-content: center;
-		padding: 4rem 0;
+		padding: var(--space-16) 0;
 	}
 
 	.setup-steps {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.setup-tab {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		background: none;
 		border: none;
 		padding: 0;
@@ -616,8 +616,8 @@
 		background-color: var(--control-bg);
 		color: var(--text-muted);
 		transition:
-			background-color var(--dur-fast),
-			color var(--dur-fast);
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 		flex-shrink: 0;
 	}
 
@@ -631,7 +631,7 @@
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		color: var(--text-muted);
-		transition: color var(--dur-fast);
+		transition: color var(--fade-color) var(--curve-out);
 	}
 
 	.setup-tab--active .setup-step-label {
@@ -641,9 +641,10 @@
 	.setup-step-line {
 		flex: 0 0 2rem;
 		height: 2px;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: var(--border-default);
-		transition: background-color var(--dur-fast);
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 
 	.setup-step-line--active {
@@ -653,19 +654,20 @@
 	.setup-step-header {
 		display: flex;
 		align-items: flex-start;
-		gap: 1rem;
-		margin-bottom: 2.5rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-10);
 	}
 
 	.setup-step-icon {
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		margin-top: 0.1rem;
+		margin-top: 2px;
 	}
 
 	.setup-step-icon--primary {
@@ -694,16 +696,16 @@
 	.setup-step-desc {
 		font-size: var(--text-callout);
 		color: var(--text-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 		line-height: 1.5;
 	}
 
 	.setup-profile-preview {
 		display: flex;
 		align-items: center;
-		gap: 1.25rem;
-		padding: 1rem;
-		margin-bottom: 2rem;
+		gap: var(--space-5);
+		padding: var(--card-pad);
+		margin-bottom: var(--space-8);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -713,7 +715,8 @@
 	:global(.setup-profile-avatar) {
 		width: 3.5rem;
 		height: 3.5rem;
-		border-radius: var(--radius-lg);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		object-fit: cover;
 	}
 
@@ -730,26 +733,26 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--text-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	.setup-form-row {
 		display: flex;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 
 	.setup-form-field {
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.setup-actions {
 		display: flex;
-		gap: 0.75rem;
-		margin-top: 2.5rem;
-		padding-top: 2rem;
+		gap: var(--gap-row);
+		margin-top: var(--space-10);
+		padding-top: var(--space-8);
 		border-top: 1px solid var(--border-default);
 	}
 
@@ -761,17 +764,17 @@
 	.setup-back-link {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
+		gap: var(--space-1);
 		background: none;
 		border: none;
-		padding: 0.25rem 0;
+		padding: var(--space-1) 0;
 		font-family: inherit;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		color: var(--text-muted);
 		cursor: pointer;
-		transition: color var(--dur-fast);
+		transition: color var(--fade-color) var(--curve-out);
 	}
 
 	.setup-back-link:hover {
@@ -781,8 +784,8 @@
 	.setup-github-connected {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		padding: 1rem;
+		gap: var(--gap-card);
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -800,7 +803,7 @@
 	}
 
 	.setup-github-info {
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -811,32 +814,32 @@
 		line-height: var(--lh-callout);
 		font-weight: 600;
 		color: var(--text-default);
-		margin: 0 0 0.75rem;
+		margin: 0 0 var(--space-3);
 	}
 
 	.setup-github-info-list {
 		list-style: disc;
-		padding-left: 1.25rem;
+		padding-left: var(--space-5);
 		font-size: var(--text-callout);
 		color: var(--text-muted);
 		margin: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: var(--gap-hint);
 		line-height: 1.5;
 	}
 
 	@media (max-width: 640px) {
 		.setup-header {
-			padding: 1.75rem 1.5rem 1.5rem;
+			padding: var(--space-6) var(--space-6) var(--space-6);
 		}
 		.setup-title {
 			font-size: var(--text-title-2);
 			line-height: var(--lh-title-2);
-			margin-top: 1.5rem;
+			margin-top: var(--space-6);
 		}
 		.setup-content {
-			padding: 2.5rem 1.5rem 4rem;
+			padding: var(--space-10) var(--space-6) var(--space-16);
 		}
 		.setup-form-row {
 			flex-direction: column;

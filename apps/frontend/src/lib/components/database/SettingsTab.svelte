@@ -189,18 +189,18 @@
 	.params {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.param-group {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.param-skeleton {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.param-save {
 		position: sticky;

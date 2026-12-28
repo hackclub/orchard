@@ -258,9 +258,9 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.placeholder {
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 </style>

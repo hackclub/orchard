@@ -103,11 +103,11 @@
 	.stack {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		flex-shrink: 0;
 		max-width: 45%;
 		height: 1.125rem;
-		padding: 0 0.375rem;
+		padding: 0 var(--control-pad-sm);
 		border-radius: var(--radius-pill);
 		background: var(--bg-active);
 		color: var(--text-muted);

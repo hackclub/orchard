@@ -228,13 +228,13 @@
 	.address {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		min-width: 0;
 		max-width: 30rem;
 	}
 	.mono {
 		min-width: 0;
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -248,9 +248,9 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.placeholder {
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 </style>

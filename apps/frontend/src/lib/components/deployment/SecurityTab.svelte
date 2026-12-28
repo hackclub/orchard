@@ -90,13 +90,13 @@
 	.security {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 		min-width: 0;
 	}
 	.top {
 		display: grid;
 		grid-template-columns: minmax(0, 1.618fr) minmax(21rem, 1fr);
-		gap: 1rem;
+		gap: var(--gap-card);
 		align-items: stretch;
 	}
 	@media (max-width: 64rem) {

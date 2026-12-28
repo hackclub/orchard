@@ -1816,12 +1816,13 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) max-content;
 		align-items: end;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	:global(.app-picture img) {
 		width: 2rem;
 		height: 2rem;
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		object-fit: cover;
 	}
 </style>

@@ -64,6 +64,161 @@ function markup(content) {
 		.replace(/<style\b[\s\S]*?<\/style>/g, '');
 }
 
+export const STYLE_KEYS = ['rawRadii', 'rawSpacing', 'rawSizes', 'rawDurations'];
+
+const RADIUS_PROP = /^(?:border(?:-\w+)*-radius|--(?:[\w-]*-)?(?:r|radius))$/;
+const SPACING_PROP =
+	/^(?:(?:scroll-)?(?:padding|margin)(?:-\w+)*|(?:row-|column-)?gap|--(?:[\w-]*-)?(?:pad|gap|gutter)(?:-[xy])?)$/;
+const SIZE_PROP = /^(?:min-)?(?:height|block-size)$/;
+const DURATION_PROP =
+	/^(?:transition|animation)(?:-(?:duration|delay|timing-function|property))?$|^--[\w-]*-(?:dur|duration|delay)$/;
+const LENGTH = /(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:rem|px|em|ch|vw|vh|vmin|vmax)\b/g;
+const TIME = /(?<![\w.-])(?:\d+\.?\d*|\.\d+)m?s\b/g;
+const EASING =
+	/cubic-bezier\(|(?<![\w-])(?:ease(?:-in)?(?:-out)?|linear)(?![\w(-])|(?<![\w-])all(?![\w-])|--dur-(?:fast|base)/;
+const HAIRLINE = /^-?[12]px$/;
+const CONTROL_HEIGHTS = new Set([28, 30, 32, 34, 36, 38, 40, 42, 44, 48, 52, 56]);
+const SPACE_CLASS =
+	/(?<![\w-])-?(?:gap(?:-[xy])?|[pm][xytblrse]?|space-[xy])-(\[[^\]]+\]|\d+(?:\.\d+)?)(?![\w.-])/g;
+const SPACE_STEPS = new Set(['0', '0.5', '1', '2', '3', '4', '5', '6', '8', '10', '12', '16']);
+const RADIUS_CLASS = /(?<![\w-])rounded(?:-[trblse]{1,2})?-\[[^\]]+\]/g;
+const MOTION_CLASS =
+	/(?<![\w-])(?:duration-(?:\d+|\[[^\]]+\])|delay-(?:\d+|\[[^\]]+\])|ease-(?:in|out|in-out|linear|\[[^\]]+\])|transition-all)(?![\w-])/g;
+const MOTION_PARAM = /\b(?:in|out|transition):\w+=\{\{[^}]*\b(?:duration|delay):\s*(?!0\b)[\d.]+/g;
+
+const isZero = (length) => Number.parseFloat(length) === 0;
+const literals = (value, pattern) =>
+	(value.match(pattern) ?? []).filter((literal) => !isZero(literal));
+const offGrid = (value) => literals(value, LENGTH).filter((literal) => !HAIRLINE.test(literal));
+const withoutUrls = (css) =>
+	css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g, 'url()');
+
+export function cssRules(css) {
+	const rules = [];
+	const open = [{ selector: '', declarations: [] }];
+	let text = '';
+	let depth = 0;
+	const declare = () => {
+		const colon = text.indexOf(':');
+		if (colon > 0 && !text.trim().startsWith('@')) {
+			open.at(-1).declarations.push({
+				prop: text.slice(0, colon).trim(),
+				value: text.slice(colon + 1).trim()
+			});
+		}
+		text = '';
+	};
+	for (const char of withoutUrls(css)) {
+		if (char === '(') depth++;
+		if (char === ')') depth--;
+		if (depth > 0 || !'{};'.includes(char)) {
+			text += char;
+			continue;
+		}
+		if (char === '{') {
+			open.push({ selector: text.trim(), declarations: [] });
+			text = '';
+			continue;
+		}
+		declare();
+		if (char === '}' && open.length > 1) rules.push(open.pop());
+	}
+	declare();
+	rules.push(open[0]);
+	return rules.filter((rule) => rule.declarations.length);
+}
+
+function rawRadius(prop, value, rule) {
+	if (value === '50%') return false;
+	if (offGrid(value).length) return true;
+	if (/(?<![\w.-])[1-9]\d*%/.test(value)) return true;
+	if (prop.startsWith('--')) return false;
+	const token = /var\(--radius-(?!pill)/.test(value);
+	if (token && !value.includes('--corner-scale')) return true;
+	return (
+		value.includes('--corner-scale') && !rule.declarations.some((d) => d.prop === 'corner-shape')
+	);
+}
+
+const squareOf = (rule, value) =>
+	rule.declarations.some(
+		({ prop, value: other }) => /^(?:min-)?width$/.test(prop) && other === value
+	);
+
+function rawSize(value, rule) {
+	const literal = value.match(/^(\d+\.?\d*|\.\d+)(rem|px)$/);
+	if (!literal || squareOf(rule, value)) return false;
+	return CONTROL_HEIGHTS.has(Number(literal[1]) * (literal[2] === 'rem' ? 16 : 1));
+}
+
+function rawDuration(prop, value) {
+	if (/\binfinite\b/.test(value)) return false;
+	return literals(value, TIME).length > 0 || EASING.test(value);
+}
+
+export function rawDeclarations(css) {
+	return cssRules(css).flatMap((rule) =>
+		rule.declarations.flatMap(({ prop, value }) => {
+			const found = (key) => [{ key, selector: rule.selector, prop, value }];
+			if (RADIUS_PROP.test(prop)) return rawRadius(prop, value, rule) ? found('rawRadii') : [];
+			if (SPACING_PROP.test(prop)) {
+				return offGrid(value).length ? found('rawSpacing') : [];
+			}
+			if (SIZE_PROP.test(prop)) return rawSize(value, rule) ? found('rawSizes') : [];
+			if (DURATION_PROP.test(prop)) return rawDuration(prop, value) ? found('rawDurations') : [];
+			return [];
+		})
+	);
+}
+
+function styleSources(content, file) {
+	if (file.endsWith('.css')) return [content];
+	const template = markup(content);
+	return [
+		...[...content.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]),
+		...[...template.matchAll(/\sstyle="([^"]*)"/g)].map((match) =>
+			match[1].replace(/\{[^}]*\}/g, 'var(--set)')
+		),
+		...[...template.matchAll(/\sstyle:([\w-]+)=(?:"([^"{}]*)"|\{'([^'{}]*)'\})/g)].map(
+			(match) => `${match[1]}: ${match[2] ?? match[3]}`
+		)
+	];
+}
+
+const badClass = (step) =>
+	step.startsWith('[') ? !step.includes('var(--') : !SPACE_STEPS.has(step);
+
+export function rawStyles(content, file = '') {
+	const css = file.endsWith('.css');
+	const classes = css
+		? [...content.matchAll(/@apply([^;]*);/g)].map((match) => match[1]).join('\n')
+		: markup(content);
+	const listed = (key, matches) =>
+		matches.map((value) => ({ key, selector: '', prop: 'class', value }));
+	return [
+		...styleSources(content, file).flatMap(rawDeclarations),
+		...listed(
+			'rawRadii',
+			(classes.match(RADIUS_CLASS) ?? []).filter((c) => !c.includes('var(--'))
+		),
+		...listed(
+			'rawSpacing',
+			[...classes.matchAll(SPACE_CLASS)].filter((match) => badClass(match[1])).map(([text]) => text)
+		),
+		...listed('rawDurations', [
+			...(classes.match(MOTION_CLASS) ?? []),
+			...(classes.match(MOTION_PARAM) ?? [])
+		])
+	];
+}
+
+export function scanStyles(content, file = '') {
+	const raw = rawStyles(content, file);
+	return Object.fromEntries(
+		STYLE_KEYS.map((key) => [key, raw.filter((found) => found.key === key).length])
+	);
+}
+
 export function countHex(content) {
 	return (content.match(HEX) ?? []).length;
 }

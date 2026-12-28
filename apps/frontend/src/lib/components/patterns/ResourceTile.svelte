@@ -53,7 +53,7 @@
 	.tile :global(.tile-img) {
 		width: 1.25rem;
 		height: 1.25rem;
-		border-radius: calc(0.25rem * var(--corner-scale));
+		border-radius: calc(var(--radius-floor) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 	.dot {
@@ -61,7 +61,7 @@
 		right: -0.1875rem;
 		bottom: -0.1875rem;
 		display: flex;
-		padding: 0.125rem;
+		padding: 2px;
 		border-radius: 50%;
 		background: var(--bg-surface);
 	}

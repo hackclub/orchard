@@ -211,7 +211,7 @@
 
 <style>
 	.label {
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-2);
 		color: var(--text-muted);
 		font-size: var(--text-footnote);
 		font-weight: var(--weight-medium);
@@ -219,12 +219,12 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding-top: 1.5rem;
+		gap: var(--gap-field);
+		padding-top: var(--space-6);
 	}
 </style>

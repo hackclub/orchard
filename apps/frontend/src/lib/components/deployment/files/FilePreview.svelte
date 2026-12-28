@@ -304,7 +304,7 @@
 	.preview {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 		min-height: 0;
 		height: 100%;
@@ -312,21 +312,21 @@
 	.head {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.title-row {
 		--control-shift: calc(0.5cap - 0.875rem);
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: var(--text-headline);
 	}
 	.name {
 		flex: 1;
 		min-width: 0;
 		overflow-x: clip;
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		font-size: var(--text-headline);
@@ -345,13 +345,13 @@
 		margin-block: var(--control-shift);
 		margin-right: var(--control-shift);
 		border: none;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.close:hover {
 		background: var(--bg-hover);
@@ -364,7 +364,7 @@
 	.facts {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
+		gap: var(--space-1) var(--gap-row);
 		color: var(--text-muted);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
@@ -377,19 +377,19 @@
 	.actions {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		flex: 1;
 		min-height: 0;
 	}
 	.editor {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		flex: 1;
 		min-height: 0;
 	}
@@ -399,8 +399,8 @@
 	.loading {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.75rem;
+		gap: var(--gap-related);
+		padding: var(--card-pad-sm);
 	}
 	.well {
 		display: flex;
@@ -408,7 +408,7 @@
 		justify-content: center;
 		flex: 1;
 		min-height: 12rem;
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background-color: var(--bg-sunken);

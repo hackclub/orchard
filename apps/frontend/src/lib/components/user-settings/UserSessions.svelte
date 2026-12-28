@@ -144,7 +144,7 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.quiet {
 		font-size: var(--text-callout);

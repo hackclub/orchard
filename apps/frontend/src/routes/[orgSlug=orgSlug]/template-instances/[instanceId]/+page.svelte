@@ -487,18 +487,18 @@
 		gap: var(--space-5);
 		max-width: var(--page-wide);
 		margin: 0 auto;
-		padding: 1.5rem;
+		padding: var(--card-pad-lg);
 	}
 	.ti-body {
 		display: grid;
 		grid-template-columns: minmax(0, 1.618fr) minmax(21rem, 1fr);
 		align-items: start;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 	.ti-main {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	@media (max-width: 64rem) {
@@ -512,12 +512,12 @@
 	.fact {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.acts {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.125rem;
+		gap: var(--space-1);
 	}
 	.value {
 		display: block;
@@ -536,7 +536,7 @@
 	.hidden-value {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}
