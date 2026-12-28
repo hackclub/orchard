@@ -17,6 +17,12 @@ const OWNED = [
 	)
 ];
 
+const FILE_PICKERS = [
+	'org-settings/SsoProviderModal.svelte',
+	'user-settings/UserAppearance.svelte',
+	'admin/KubeconfigField.svelte'
+];
+
 const RENAMED = ['Modal', 'PageTabs', 'PopoverPanel', 'RadioGroup', 'SectionCard'];
 
 const KEPT_LOCAL: Record<string, string> = {
@@ -48,13 +54,25 @@ function localNames(source: string) {
 }
 
 for (const key of COUNT_KEYS) {
-	test(`settings and admin have no ${key}`, () => {
+	test(`settings and admin have no ${key} beyond the listed ones`, () => {
 		const found = Object.entries(scanned)
 			.filter(([, counts]) => counts[key] > 0)
 			.map(([file, counts]) => [short(file), counts[key]]);
 		assert.deepEqual(Object.fromEntries(found), {});
 	});
 }
+
+test('each listed raw control is still the one described', () => {
+	for (const file of FILE_PICKERS) {
+		const source = read(`${COMPONENTS}/${file}`);
+		assert.equal(source.match(/<FilePicker\b/g)?.length, 1, `${file}: picks files with FilePicker`);
+		assert.doesNotMatch(
+			source,
+			/<input\b[^>]*type="file"/,
+			`${file}: has no file input of its own`
+		);
+	}
+});
 
 test('settings and admin take every component the library has from the library', () => {
 	const exported = libraryNames();

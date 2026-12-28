@@ -482,7 +482,7 @@
 		padding: 1px var(--space-1);
 		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
+		background-color: color-mix(in oklab, var(--neutral-10) 8%, transparent);
 	}
 
 	.cs-main-card {
