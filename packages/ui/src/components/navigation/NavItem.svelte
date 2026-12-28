@@ -179,6 +179,10 @@
   .count {
     transition: opacity var(--fade-in) var(--curve-out);
   }
+  .item--collapsed {
+    width: var(--nav-row-w, var(--nav-row-h, var(--row-menu)));
+    padding-left: var(--nav-row-lead, calc((var(--nav-row-h, var(--row-menu)) - 1.5rem) / 2));
+  }
   .item--collapsed .label {
     opacity: 0;
     transition: opacity var(--fade-out) var(--curve-in);

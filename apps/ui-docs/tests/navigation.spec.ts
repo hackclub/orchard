@@ -751,6 +751,30 @@ test('a long page title keeps both ends', async ({ page }) => {
   expect(await cutTitles(page, 'h1.title')).toBeGreaterThan(0);
 });
 
+test('a collapsed nav item is a square around its icon', everyMode, async ({ warmPage: page }) => {
+  await open(page, 'nav-item');
+  const items = page.locator('main .item--collapsed');
+  await expect(items).toHaveCount(2);
+  const boxes = await items.evaluateAll((all) =>
+    all.map((item) => {
+      const box = item.getBoundingClientRect();
+      const icon = item.querySelector('svg')!.getBoundingClientRect();
+      return {
+        width: box.width,
+        height: box.height,
+        x: icon.x + icon.width / 2 - box.x - box.width / 2,
+        y: icon.y + icon.height / 2 - box.y - box.height / 2
+      };
+    })
+  );
+  for (const { width, height, x, y } of boxes) {
+    expect(height).toBeGreaterThan(24);
+    expect(Math.abs(width - height)).toBeLessThan(0.5);
+    expect(Math.abs(x)).toBeLessThan(1);
+    expect(Math.abs(y)).toBeLessThan(1);
+  }
+});
+
 test('every icon in a folded sidebar is whole', bothWidths, async ({ warmPage: page }) => {
   await open(page, 'sidebar');
   const cut = await page.getByRole('navigation', { name: 'Collapsed example' }).evaluate((rail) => {

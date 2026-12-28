@@ -521,6 +521,8 @@
   }
 
   .list {
+    --nav-row-w: 100%;
+    --nav-row-lead: 0.375rem;
     position: relative;
     display: flex;
     flex: 1;
