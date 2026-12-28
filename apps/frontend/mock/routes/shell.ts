@@ -1,4 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import {
+	DEFAULT_ICON_COLOR,
+	INSTANCE_ICON_SIZES,
+	parseIconColor,
+	renderInstanceIcon
+} from '../../../server/src/instance-settings/instance-icon.ts';
 import type { MockContext } from '../plugin.ts';
 import { STREAMING, notFound, reply, type Router } from '../router.ts';
 import {
@@ -179,8 +185,28 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 	r.get('/organizations', () => store.myOrgs().map((o) => orgRow(store, o)));
 	r.get('/invitations/pending', () => []);
 	r.get('/grafts', () => []);
+	let iconColor: string | null = null;
+	const iconView = () => ({
+		value: iconColor ?? DEFAULT_ICON_COLOR,
+		dbValue: iconColor,
+		default: DEFAULT_ICON_COLOR
+	});
+	r.get('/admin/instance-settings/icon', () => iconView());
+	r.patch('/admin/instance-settings/icon', ({ body }) => {
+		iconColor = parseIconColor(body?.color);
+		return iconView();
+	});
+	r.get('/instance/icons/:file', async ({ params, res }) => {
+		const size = INSTANCE_ICON_SIZES.get(params.file);
+		if (!size) return notFound('Icon not found');
+		const png = await renderInstanceIcon(iconView().value, size);
+		res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-cache' });
+		res.end(png);
+		return STREAMING;
+	});
 	r.get('/instance/features', () => ({
 		mcp: true,
+		iconColor: iconView().value,
 		sandboxes: false,
 		fastBuilder: true,
 		email: true,

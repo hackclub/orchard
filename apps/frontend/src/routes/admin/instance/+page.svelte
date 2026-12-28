@@ -20,6 +20,7 @@
 		ToggleRow
 	} from '$lib/components/ui';
 	import { presence } from '$lib/utils/transitions';
+	import InstanceIconSetting from '$lib/components/admin/InstanceIconSetting.svelte';
 	import McpToggle from '$lib/components/admin/McpToggle.svelte';
 	import ResourceLimitsSetting from '$lib/components/admin/ResourceLimitsSetting.svelte';
 	import NewOrgDefaults from '$lib/components/admin/NewOrgDefaults.svelte';
@@ -531,6 +532,7 @@
 				</div>
 			{/each}
 
+			<InstanceIconSetting />
 			<ResourceLimitsSetting change={changes.limits} />
 			<NewOrgDefaults />
 			<McpToggle change={changes.mcp} />

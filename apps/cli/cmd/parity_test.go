@@ -664,6 +664,7 @@ var routeExclusions = map[string]string{
 
 	// web-UI-only conveniences
 	"GET /deployments/favicon":                       "web UI favicon proxy for deployment URLs",
+	"GET /instance/icons/:file":                      "browser tab icon image",
 	"GET /deployments/recent-builds":                 "web dashboard widget (CLI: overview --builds)",
 	"GET /projects/by-slugs/:orgSlug/:projectSlug":   "web URL resolver (CLI resolves via GET /projects/slug/:slug)",
 	"GET /organizations/:id/members/me":              "web UI permission preflight (CLI reads the members list)",

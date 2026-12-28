@@ -22,6 +22,7 @@ export class InstanceFeaturesController {
     const grafts = loadedGrafts().map((g) => g.id);
     return {
       mcp: await this.settings.isMcpEnabled(),
+      iconColor: (await this.settings.getIconColorState()).value,
       grafts,
       sandboxes: grafts.includes('greenhouse'),
       earlyAccessOpen: !this.analytics.configured,

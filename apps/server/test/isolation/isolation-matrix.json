@@ -964,6 +964,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /admin/instance-settings/icon": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "InstanceSettingsController.getIcon",
+    "params": [],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /admin/instance-settings/image-scanning": {
     "class": "superadmin",
     "auth": "superadmin",
@@ -2758,6 +2767,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /instance/icons/:file": {
+    "class": "public",
+    "auth": "public",
+    "handler": "InstanceIconController.icon",
+    "params": ["file:unknown"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /invitations/:token": {
     "class": "public",
     "auth": "public",
@@ -4004,6 +4022,15 @@
     "class": "superadmin",
     "auth": "superadmin",
     "handler": "InstanceSettingsController.setFastBuilder",
+    "params": [],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PATCH /admin/instance-settings/icon": {
+    "class": "superadmin",
+    "auth": "superadmin",
+    "handler": "InstanceSettingsController.setIcon",
     "params": [],
     "queryIds": [],
     "bodyIds": [],
