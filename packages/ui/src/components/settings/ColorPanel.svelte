@@ -281,6 +281,7 @@
     <div class="contrast" data-contrast={passes ? 'pass' : 'fail'}>
       <span
         class="sample"
+        data-audit-sample
         aria-hidden="true"
         style:color={againstRole === 'text' ? ground : seen}
         style:background={againstRole === 'text' ? seen : ground}>Aa</span

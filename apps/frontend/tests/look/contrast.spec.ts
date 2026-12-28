@@ -40,8 +40,6 @@ function check(name: string, found: Finding[], stuck: string[] = []) {
 	if (REPORT) {
 		mkdirSync(REPORT, { recursive: true });
 		writeFileSync(join(REPORT, `orchard-${name.replaceAll(' ', '-')}.json`), JSON.stringify(found));
-		for (const line of stuck) console.log(`stuck: ${name}: ${line}`);
-		return;
 	}
 	const lines = [...stuck, ...found.filter(fails).map(told)];
 	expect(lines, lines.join('\n')).toEqual([]);

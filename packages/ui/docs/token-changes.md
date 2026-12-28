@@ -95,10 +95,11 @@ Left for the component tasks:
 
 ## Contrast on every surface
 
-| Token                                          | Before                              | Now                                                 | Rule                |
-| ---------------------------------------------- | ----------------------------------- | --------------------------------------------------- | ------------------- |
-| `--control-edge`, `--mark-edge`                | None                                | Ink at 60%, and a 1 px ring of it                   | R-TONE-5, R-TONE-16 |
-| `--opacity-disabled`                           | A different value in each component | 60%, on marks only. Disabled text is `--text-faint` | R-TONE-17           |
-| `--status-warning-solid`, light                | `--amber-7`, 1.8:1                  | 68% `--amber-9`, 3:1 or more                        | R-TONE-13           |
-| `--text-*` and `--status-*` in `data-material` | The page's                          | The tone for that material                          | R-MATERIAL-5        |
-| Scales in `data-scheme`                        | The page's                          | Those of the area's scheme                          | R-TONE-21           |
+| Token                                                | Before                              | Now                                                 | Rule                |
+| ---------------------------------------------------- | ----------------------------------- | --------------------------------------------------- | ------------------- |
+| `--control-edge`, `--mark-edge`                      | None                                | Ink at 60%, and a 1 px ring of it                   | R-TONE-5, R-TONE-16 |
+| `--opacity-disabled`                                 | A different value in each component | 60%, on marks only. Disabled text is `--text-faint` | R-TONE-17           |
+| `--status-warning-solid`, light                      | `--amber-7`, 1.8:1                  | 68% `--amber-9`, 3:1 or more                        | R-TONE-13           |
+| `--text-*` and `--status-*` in `data-material`       | The page's                          | The tone for that material                          | R-MATERIAL-5        |
+| `--status-*-mark`, `--progress-*` in `data-material` | The page's                          | At least 3:1 over any backdrop                      | R-MATERIAL-16       |
+| Scales in `data-scheme`                              | The page's                          | Those of the area's scheme                          | R-TONE-21           |

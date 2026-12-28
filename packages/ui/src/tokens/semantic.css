@@ -146,10 +146,6 @@
   --nf-shade-far: color-mix(in oklab, var(--neutral-10) 10%, transparent);
   --nf-wash: color-mix(in oklab, var(--neutral-10) 6%, transparent);
   --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 11%, transparent);
-  --phase-neutral: var(--neutral-7);
-  --phase-amber-soft: var(--amber-5);
-  --phase-green-soft: var(--green-5);
-  --mark-success: color-mix(in oklab, var(--status-success) 40%, var(--status-success-solid));
   --status-deploy-fill: color-mix(in oklab, var(--status-deploy-solid) 76%, black);
   --backdrop-veil: linear-gradient(
     to bottom,
@@ -158,7 +154,6 @@
     color-mix(in oklab, var(--bg-app) 90%, transparent) 42%,
     var(--bg-app) 70%
   );
-  --bar-strength: 22%;
   --line-strength: 100%;
   --mark-edge: inset 0 0 0 1px var(--control-edge);
   --scrim: rgb(0 0 0 / 0.4);
@@ -559,7 +554,8 @@ html.contrast-high .btn {
   outline-offset: -1px;
 }
 
-html:root.reduce-transparency {
+html:root.reduce-transparency,
+html:root.reduce-transparency [data-scheme] {
   --material-chrome-bg: var(--neutral-chrome);
   --material-glass-bg: var(--bg-raised);
   --material-glass-filter: none;
@@ -613,9 +609,6 @@ html.reduce-transparency *::after {
   --nf-shade-far: color-mix(in oklab, black 42%, transparent);
   --nf-wash: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 14%, transparent);
-  --phase-neutral: var(--neutral-8);
-  --phase-amber-soft: var(--amber-8);
-  --phase-green-soft: var(--green-9);
   --status-warning-solid: var(--amber-7);
   --job-live: #c084fc;
   --job-done-ink: #4ade80;

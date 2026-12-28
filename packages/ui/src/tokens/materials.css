@@ -150,9 +150,12 @@ html:root.contrast-high [data-scheme] {
   --status-progress: var(--material-thin-text);
   --status-deploy: var(--material-thin-text);
   --line-strength: 40%;
-  --bar-strength: 12%;
-  --status-warning-solid: var(--material-soft-warning);
-  --status-progress-solid: var(--material-soft-progress);
+  --status-success-mark: var(--material-soft-success);
+  --status-warning-mark: var(--material-soft-warning);
+  --status-error-mark: var(--material-soft-error);
+  --status-info-mark: var(--material-soft-info);
+  --status-neutral-mark: var(--material-soft-neutral);
+  --status-progress-mark: var(--material-soft-progress);
 }
 
 [data-material='regular'] {
@@ -172,8 +175,6 @@ html:root.contrast-high [data-scheme] {
   --status-neutral: var(--material-soft-neutral);
   --status-progress: var(--material-soft-progress);
   --status-deploy: var(--material-soft-deploy);
-  --status-warning-solid: var(--status-warning-mark);
-  --status-progress-solid: var(--status-progress-mark);
 }
 
 [data-material='thick'] {
@@ -201,8 +202,36 @@ html:root.contrast-high [data-scheme] {
   --status-neutral: var(--material-soft-neutral);
   --status-progress: var(--material-soft-progress);
   --status-deploy: var(--material-soft-deploy);
+}
+
+[data-material='thin'],
+[data-material='regular'],
+[data-material='chrome'] {
   --status-warning-solid: var(--status-warning-mark);
   --status-progress-solid: var(--status-progress-mark);
+}
+
+@media (forced-colors: none) {
+  [data-material='thin'],
+  [data-material='regular'],
+  [data-material='chrome'] {
+    --progress-edge: color-mix(in oklab, var(--ink) 64%, transparent);
+    --progress-success: var(--status-success-mark);
+    --progress-warning: var(--status-warning-mark);
+    --progress-error: var(--status-error-mark);
+    --progress-info: var(--status-info-mark);
+    --progress-idle: var(--status-neutral-mark);
+    --progress-accent: var(--accent-9);
+    --progress-violet: color-mix(in oklab, var(--hue-violet) 70%, var(--text-default));
+    --progress-success-soft: color-mix(in oklab, var(--progress-success) 68%, var(--ink));
+    --progress-warning-soft: color-mix(in oklab, var(--progress-warning) 68%, var(--ink));
+  }
+
+  [data-material='thin'] {
+    --progress-edge: color-mix(in oklab, var(--ink) 80%, transparent);
+    --progress-accent: var(--material-soft-link);
+    --progress-violet: color-mix(in oklab, var(--hue-violet) 42%, var(--text-default));
+  }
 }
 
 [data-material] {

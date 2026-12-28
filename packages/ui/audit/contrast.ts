@@ -347,7 +347,7 @@ async function collect(page: Page, scope: string, state: string) {
           const text = node.textContent?.trim();
           const el = node.parentElement;
           if (!text || !el || /^(SCRIPT|STYLE|OPTION|TITLE|NOSCRIPT)$/i.test(el.tagName)) continue;
-          if (el.closest('svg') || !shown(el)) continue;
+          if (el.closest('svg') || el.hasAttribute('data-audit-sample') || !shown(el)) continue;
           if (!inked(text, getComputedStyle(el))) continue;
           const range = document.createRange();
           range.selectNodeContents(node);

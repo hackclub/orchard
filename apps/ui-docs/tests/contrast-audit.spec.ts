@@ -43,8 +43,6 @@ function check(name: string, found: Finding[], stuck: string[] = []) {
   if (REPORT) {
     mkdirSync(REPORT, { recursive: true });
     writeFileSync(join(REPORT, `${name.replace(/[/ ]/g, '-')}.json`), JSON.stringify(found));
-    for (const line of stuck) console.log(`stuck: ${name}: ${line}`);
-    return;
   }
   const lines = [...stuck, ...found.filter(fails).map(told)];
   expect(lines, lines.join('\n')).toEqual([]);
@@ -105,6 +103,7 @@ test.describe('contrast', () => {
       <p style="color:#000">plain</p>
       <p style="color:#fff">vanished</p>
       <p style="color:#777">nearly</p>
+      <p style="color:#777"><span data-audit-sample>sample</span> <span>beside</span></p>
       <p style="color:#767676">enough</p>
       <p style="background:#222;color:#333">buried</p>
       <button disabled style="color:#fff;background:#fff;border:0">gone</button>
@@ -117,19 +116,27 @@ test.describe('contrast', () => {
     expect(caught.sort()).toEqual([
       'edge edge',
       'icon icon',
+      'text "beside"',
       'text "buried"',
       'text "gone"',
       'text "nearly"',
       'text "vanished"'
     ]);
+    expect(found.filter(({ what }) => what.startsWith('"sample"'))).toEqual([]);
     expect(found.find(({ what }) => what.startsWith('"vanished"'))?.ratio).toBe(1);
     expect(found.find(({ what }) => what.startsWith('"plain"'))?.ratio).toBe(21);
   });
 
-  for (const { name, dark, high } of THEMES) {
-    test(`an area of the other theme wears all of its tokens, ${name}`, async ({ page }) => {
+  const looks = THEMES.flatMap((theme) => [false, true].map((solid) => ({ ...theme, solid })));
+  for (const { name, dark, high, solid } of looks) {
+    const look = solid ? `${name}, reduced transparency` : name;
+    test(`an area of the other theme wears all of its tokens, ${look}`, async ({ page }) => {
       const theme = { name, dark, high };
       await gotoDocs(page, '/components/overlays/menu');
+      await page.evaluate(
+        (solid) => document.documentElement.classList.toggle('reduce-transparency', solid),
+        solid
+      );
       await paint(page, theme);
       const whole = await tokensOf(page, 'html');
       await paint(page, { ...theme, dark: !dark });
@@ -152,8 +159,8 @@ test.describe('contrast', () => {
     const [, dark] = THEMES;
     await page.setViewportSize({ width: WIDTH, height: HEIGHT });
     await show(page, '/components/shell/spotlight-search', true);
-    const layer = page.locator('.layer').first();
-    const search = page.locator('main .sheet input, .layer[data-floating] input').first();
+    const layer = page.locator('body > .layer').first();
+    const search = page.locator('main .sheet input, body > .layer[data-floating] input').first();
     for (const scheme of ['light', 'dark', 'light'] as const) {
       await flip(page, scheme);
       await expect(layer).toHaveAttribute('data-scheme', scheme);
@@ -218,8 +225,9 @@ test.describe('contrast', () => {
         const found: Finding[] = [];
         const cdp = await openAudit(page);
         await show(page, path, dark);
-        if (path.startsWith('/screens/')) await freeze(page);
-        else await fit(page, WIDTH);
+        await freeze(page);
+        if (!path.startsWith('/screens/')) await fit(page, WIDTH);
+        await still(page);
         for (const theme of themes) {
           await paint(page, theme);
           for (const state of STATES)

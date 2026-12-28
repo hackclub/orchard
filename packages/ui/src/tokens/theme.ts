@@ -132,11 +132,12 @@ export function themeCss(theme: UiTheme): string {
 const areas = new WeakMap<Document, CSSStyleSheet>();
 
 function applyToAreas(page: Document, theme: UiTheme | null) {
-  if (typeof CSSStyleSheet === 'undefined' || !page.adoptedStyleSheets) return;
+  const Sheet = page.defaultView?.CSSStyleSheet;
+  if (!Sheet || !page.adoptedStyleSheets) return;
   let sheet = areas.get(page);
   if (!sheet) {
     if (!theme) return;
-    sheet = new CSSStyleSheet();
+    sheet = new Sheet();
     areas.set(page, sheet);
     page.adoptedStyleSheets = [...page.adoptedStyleSheets, sheet];
   }
@@ -160,7 +161,7 @@ export function applyTheme(
   ]);
   for (const name of names) root.style.removeProperty(name);
   const theme = overrides && resolveTheme(overrides);
-  applyToAreas(root.ownerDocument, theme);
+  if (root === root.ownerDocument.documentElement) applyToAreas(root.ownerDocument, theme);
   if (!theme) return;
   for (const [name, value] of Object.entries(themeVars(theme, scheme))) {
     root.style.setProperty(name, value);
