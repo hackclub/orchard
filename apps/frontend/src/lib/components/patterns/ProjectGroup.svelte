@@ -351,6 +351,8 @@
 		min-width: 0;
 	}
 	.name {
+		width: fit-content;
+		max-width: 100%;
 		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;

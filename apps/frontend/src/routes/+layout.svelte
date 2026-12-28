@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { carryShared } from '@orchardlabs/ui/motion';
+	import { afterHeader } from '$lib/utils/shared-parts';
 	import '../app.css';
 	import '$lib/components/ui/overlay-motion';
 	import 'blobatar/motion.css';
@@ -149,7 +150,10 @@
 	onNavigate((navigation) => {
 		if (navigation.willUnload || navigation.from?.url.pathname === navigation.to?.url.pathname)
 			return;
-		return carryShared(navigation);
+		const complete = navigation.to
+			? afterHeader(navigation.complete, navigation.to.url.pathname)
+			: navigation.complete;
+		return carryShared({ complete });
 	});
 
 	// The guard above only helps tabs that navigate. Parked tabs (logs,

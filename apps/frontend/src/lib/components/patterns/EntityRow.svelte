@@ -2,6 +2,7 @@
 	import { ListRow, RelativeTime } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { Layers, LayoutTemplate } from 'lucide-svelte';
+	import { carriesTitle } from '$lib/utils/shared-parts';
 	import ResourceTile from './ResourceTile.svelte';
 	import type { StatusMeta } from '@orchardlabs/ui';
 
@@ -40,7 +41,9 @@
 
 <ListRow title={name} {href} {actions} {presence} {flush}>
 	{#snippet leading()}
-		<ResourceTile {kind} {image} {status} {href} />
+		<span class="lead" {@attach carriesTitle(href)}
+			><ResourceTile {kind} {image} {status} {href} /></span
+		>
 	{/snippet}
 	{#snippet titleSuffix()}
 		{#if stack}
@@ -72,6 +75,9 @@
 </ListRow>
 
 <style>
+	.lead {
+		display: contents;
+	}
 	.state {
 		font-size: var(--text-caption);
 		font-weight: var(--weight-medium);
