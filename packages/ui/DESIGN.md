@@ -385,14 +385,14 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-AURA-6 | Saturation          | Raised                                    | 127%                                     | Kept                                                                                                              |
 | R-AURA-7 | Frames              | 15 a second                               | 30 a second                              | Kept                                                                                                              |
 
-| Id        | Rule                               | Number or example                                                                                                                            |
-| --------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-AURA-8  | Draw small, then enlarge           | The field is 128 by 128 px, down from 256. The canvas has 0.5 px for each CSS px at any screen density, and at most 1024 px on its long side |
-| R-AURA-9  | Look the same as before            | Against the earlier shader the mean difference is at most 1.4 of 255, over 5 sizes and 3 moments                                             |
-| R-AURA-10 | One WebGL context for the page     | 6 auras used 6 contexts, and now share 1                                                                                                     |
-| R-AURA-11 | Stop when nobody sees it           | Off screen, in a hidden tab and with reduced motion it holds one frame                                                                       |
-| R-AURA-12 | Never a flat fill                  | A picture that can't be read gives way to the colours of the name. Without WebGL2 the same layers are drawn once, blurred and still          |
-| R-AURA-13 | A new picture or theme cross-fades | 260 ms, or 110 ms with reduced motion                                                                                                        |
+| Id        | Rule                               | Number or example                                                                                                                                         |
+| --------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-AURA-8  | Draw small, then enlarge           | The field is 128 by 128 px, down from 256. The canvas has 0.5 px for each CSS px at any screen density, and at most 1024 px on its long side              |
+| R-AURA-9  | Look the same as before            | Against the earlier shader the mean difference is at most 1.4 of 255, over 5 sizes and 3 moments                                                          |
+| R-AURA-10 | One WebGL context for the page     | 6 auras used 6 contexts, and now share 1                                                                                                                  |
+| R-AURA-11 | Stop when nobody sees it           | Off screen, in a hidden tab and with reduced motion it holds one frame                                                                                    |
+| R-AURA-12 | Never a flat fill                  | A picture that can't be read, or takes over 1.5 s, gives way to the colours of the name. Without WebGL2 the same layers are drawn once, blurred and still |
+| R-AURA-13 | A new picture or theme cross-fades | 260 ms, or 110 ms with reduced motion                                                                                                                     |
 
 ## Focus
 

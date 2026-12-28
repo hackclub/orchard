@@ -41,6 +41,7 @@
   let scene = $state.raw<AuraScene | null>(null);
   let ready = $state(false);
   let seeded: string | null = null;
+  const PATIENCE = 1500;
 
   function show(image: CanvasImageSource) {
     if (!scene) return;
@@ -123,7 +124,11 @@
       return;
     }
     let current = true;
+    const late = setTimeout(() => {
+      if (!untrack(() => ready)) seed(seedName);
+    }, PATIENCE);
     loadImage(picture).then((image) => {
+      clearTimeout(late);
       if (!current) return;
       if (!image) {
         seed(seedName);
@@ -134,6 +139,7 @@
     });
     return () => {
       current = false;
+      clearTimeout(late);
     };
   });
 </script>

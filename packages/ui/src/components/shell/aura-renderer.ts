@@ -1,4 +1,5 @@
 import { ambientHeld } from './motion';
+import { soften } from './soften';
 import { BLUR, BLUR_SIZE, COMPOSITE, FIELD_SIZE, PRESENT, VERTEX } from './aura-shaders';
 
 const PICTURE_SIZE = 256;
@@ -189,6 +190,8 @@ function paintStill(scene: Scene) {
   still ??= context(FIELD_SIZE);
   if (!still) return;
   const size = FIELD_SIZE;
+  still.setTransform(1, 0, 0, 1, 0, 0);
+  still.fillRect(0, 0, size, size);
   for (let i = 0; i < STILL_SCALES.length; i++) {
     const phase = (i * Math.PI) / 2;
     const side = STILL_SCALES[i] * size;
@@ -200,26 +203,26 @@ function paintStill(scene: Scene) {
     still.rotate(phase);
     still.drawImage(scene.picture.canvas, -side / 2, -side / 2, side, side);
   }
+  const pixels = still.getImageData(0, 0, size, size);
+  soften(pixels.data, size, STILL_BLUR * size, SATURATION);
+  still.putImageData(pixels, 0, 0);
   const { width, height } = scene.canvas;
   const aspect = width / height;
   const wide = aspect > ASPECT;
   const cropWidth = wide ? size : (size * aspect) / ASPECT;
   const cropHeight = wide ? (size * ASPECT) / aspect : size;
-  const blur = STILL_BLUR * (wide ? width : height * ASPECT);
-  const bleed = blur * 2;
-  scene.ctx.filter = `blur(${blur}px) saturate(${SATURATION})`;
+  scene.ctx.imageSmoothingQuality = 'high';
   scene.ctx.drawImage(
     still.canvas,
     (size - cropWidth) / 2,
     wide ? Math.min(size * 0.04, size - cropHeight) : 0,
     cropWidth,
     cropHeight,
-    -bleed,
-    -bleed,
-    width + bleed * 2,
-    height + bleed * 2
+    0,
+    0,
+    width,
+    height
   );
-  scene.ctx.filter = 'none';
 }
 
 function blend(scene: Scene) {

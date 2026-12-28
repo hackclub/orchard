@@ -188,6 +188,7 @@
     padding: var(--space-2);
     overflow-x: auto;
     border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
   }
   table {
     width: 100%;

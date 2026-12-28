@@ -82,6 +82,25 @@ test('an aura moves on screen and holds still off screen', async ({ page }) => {
   expect(await picture(first)).toBe(held);
 });
 
+test('an aura stops in a hidden tab and carries on after', async ({ page }) => {
+  await open(page);
+  const first = aura(page);
+  await expect(first).toHaveClass(/aura--ready/);
+  const hide = (hidden: boolean) =>
+    page.evaluate((on) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => on });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  const shown = await picture(first);
+  await expect.poll(() => picture(first)).not.toBe(shown);
+  await hide(true);
+  const held = await picture(first);
+  await page.waitForTimeout(500);
+  expect(await picture(first)).toBe(held);
+  await hide(false);
+  await expect.poll(() => picture(first)).not.toBe(held);
+});
+
 test('an aura holds one frame with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
@@ -107,6 +126,22 @@ test('a picture that cannot be read gives way to the colours of the name', async
   await open(page);
   await expect(aura(page)).toHaveClass(/aura--ready/);
   await expect.poll(() => range(aura(page))).toBeGreaterThan(24);
+});
+
+test('a picture that never arrives gives way to the colours of the name', async ({ page }) => {
+  let answer = () => {};
+  const waiting = new Promise<void>((done) => (answer = done));
+  await page.route('**/screens/terra-banner.webp', async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/shell/aura', { waitUntil: 'domcontentloaded' });
+  await expect(aura(page)).toHaveClass(/aura--ready/);
+  await expect.poll(() => range(aura(page))).toBeGreaterThan(24);
+  const named = await picture(aura(page));
+  answer();
+  await expect.poll(() => picture(aura(page))).not.toBe(named);
 });
 
 test('without WebGL2 an aura is still a gradient', async ({ page }) => {

@@ -54,3 +54,23 @@ describe('pictures an aura reads', () => {
     ]);
   });
 });
+
+describe('the still an aura draws without WebGL2', () => {
+  it('blurs a hard edge into small steps and leaves flat colour alone', async () => {
+    const { soften } = await import('../src/components/shell/soften');
+    const size = 32;
+    const data = new Uint8ClampedArray(size * size * 4).fill(255);
+    for (let i = 0; i < size * size; i++) if (i % size < size / 2) data.fill(0, i * 4, i * 4 + 3);
+    soften(data, size, 4, 1);
+    const row = Array.from({ length: size }, (_, x) => data[(size * 16 + x) * 4]);
+    const steps = row.slice(1).map((value, x) => value - row[x]);
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...steps)).toBeLessThan(40);
+    expect(row.at(-1)! - row[0]).toBeGreaterThan(200);
+
+    const flat = new Uint8ClampedArray(size * size * 4).fill(120);
+    soften(flat, size, 4, 1.27);
+    expect(flat[0]).toBeGreaterThanOrEqual(119);
+    expect(flat[0]).toBeLessThanOrEqual(121);
+  });
+});

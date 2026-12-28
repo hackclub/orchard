@@ -31,6 +31,13 @@ configureImages({
 
   let own = $state<string | null>(null);
   const upload = async (file: File) => URL.createObjectURL(file);
+
+  $effect(() => {
+    const shown = own;
+    return () => {
+      if (shown) URL.revokeObjectURL(shown);
+    };
+  });
 </script>
 
 <ComponentDoc
@@ -57,11 +64,16 @@ configureImages({
     <State label="Project page, 544 px tall" align="fill">
       <Stage width={1200} height={544}><Aura name="lantern" class="h-full" /></Stage>
     </State>
-    <State label="Page header, 160 px tall" align="fill">
-      <Aura name="web" class="h-40 rounded-card" />
+    <State label="Spotlight, 352 px tall" align="fill">
+      <Aura name="web" class="h-88 rounded-card" />
     </State>
-    <State label="Spotlight banner, 144 px tall" align="fill">
-      <Aura name="worker" class="h-36 rounded-card" />
+    <State label="Medium spotlight, 248 px tall" align="fill">
+      <Aura name="ember" class="h-62 rounded-card" />
+    </State>
+    <State label="Spotlight banner, the top 144 px" align="fill">
+      <div class="h-36 overflow-hidden rounded-card" data-allow-clip>
+        <Aura name="worker" class="h-88" />
+      </div>
     </State>
   </StateGrid>
 
