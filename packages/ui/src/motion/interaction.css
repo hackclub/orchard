@@ -9,8 +9,8 @@
   --_rise: 0px;
   --_shadow: 0;
   --_wash: 0;
-  --_time: var(--spring-lift-duration);
-  --_curve: var(--spring-lift);
+  --_time: var(--hover-out);
+  --_curve: var(--curve-out);
   --_near-time: 0s;
   --_near-delay: 0s;
   position: relative;
@@ -20,20 +20,16 @@
 }
 
 :where([data-group='dim'], [data-group='part']) > :where(*) {
-  --_near-time: var(--spring-lift-duration);
+  --_near-time: var(--hover-out);
   --_near-delay: 0s;
-}
-
-:where([data-group='dim']) > :where(*) {
-  --_near-delay: var(--neighbor-grace);
 }
 
 :where([data-lift], [data-press], [data-group='dim'] > *, [data-group='part'] > *) {
   transition:
     transform calc(var(--_time, 0s) * var(--motion-move)) var(--_curve, linear),
-    scale var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
-    translate var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
-    opacity var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
+    scale var(--_near-time, 0s) var(--curve-out) var(--_near-delay, 0s),
+    translate var(--_near-time, 0s) var(--curve-out) var(--_near-delay, 0s),
+    opacity var(--_near-time, 0s) var(--curve-out) var(--_near-delay, 0s),
     var(--motion-also, visibility 0s);
 }
 
@@ -98,7 +94,7 @@
   transform: scale(calc(1 / (1 + (var(--_scale) - 1) * var(--motion-move))))
     translateY(calc(var(--_rise) * var(--motion-move)));
   transition:
-    opacity var(--fade-color) var(--curve-out),
+    opacity var(--_time) var(--_curve),
     transform calc(var(--_time) * var(--motion-move)) var(--_curve);
 }
 
@@ -112,7 +108,7 @@
   box-shadow: var(--lift-shadow);
   opacity: var(--_shadow);
   pointer-events: none;
-  transition: opacity var(--spring-lift-duration) var(--spring-lift);
+  transition: opacity var(--_time) var(--_curve);
 }
 
 :where([data-lift], [data-press]):where(:focus-visible) {
@@ -129,10 +125,14 @@
   --_rise: var(--lift-rise);
   --_shadow: 1;
   --_wash: calc(var(--lift-wash) / var(--wash-press));
+  --_time: var(--spring-lift-duration);
+  --_curve: var(--spring-lift);
 }
 
 @media (hover: hover) and (pointer: fine) {
   :where([data-lift]):where(:hover) {
+    --_time: var(--hover-in);
+    --_curve: var(--curve-out);
     --_scale: min(var(--lift-scale), var(--lift-cap, 2));
     --_rise: var(--lift-rise);
     --_shadow: 1;
@@ -207,47 +207,6 @@
   --_wash: 0;
 }
 
-:where([data-lift-media]) {
-  position: relative;
-}
-
-:where([data-lift-shine]) {
-  --shine-strength: var(--shine-text);
-  position: absolute;
-  inset: 0;
-  overflow: clip;
-  border-radius: inherit;
-  corner-shape: inherit;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--spring-lift-duration) var(--spring-lift);
-}
-
-:where([data-lift-shine='media']) {
-  --shine-strength: var(--shine-media);
-}
-
-:where([data-lift-shine][data-on]) {
-  opacity: 1;
-}
-
-:where([data-lift-shine])::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--shine-size);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(255 255 255 / var(--shine-strength)),
-    rgb(255 255 255 / 0)
-  );
-  translate: calc((var(--shine-x, 0px) - 50%) * var(--motion-move))
-    calc((var(--shine-y, 0px) - 50%) * var(--motion-move));
-}
-
 :where([data-group='dim']) {
   --_dim: var(--neighbor-dim);
 }
@@ -295,6 +254,8 @@
           ):has(> :is(:disabled, [aria-disabled='true']))
       )
     ) {
+    --_near-time: var(--hover-in);
+    --_near-delay: var(--neighbor-grace);
     opacity: var(--_dim);
     scale: calc(1 - (1 - var(--neighbor-scale)) * var(--motion-move));
   }
@@ -340,7 +301,6 @@
   )
   > :where(
     :not(
-      :hover,
       :focus-visible,
       :has(:focus-visible),
       :active,
@@ -352,12 +312,20 @@
         ):has(> :is(:disabled, [aria-disabled='true']))
     )
   ) {
+  --_near-time: var(--spring-lift-duration);
+  --_near-delay: var(--neighbor-grace);
   opacity: var(--_dim);
   scale: calc(1 - (1 - var(--neighbor-scale)) * var(--motion-move));
 }
 
-:where([data-group='dim']) > :where(:hover, :focus-visible, :has(:focus-visible), :active) {
+:where([data-group='dim']) > :where(:focus-visible, :has(:focus-visible), :active) {
   --_near-delay: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where([data-group='dim']) > :where(:hover) {
+    --_near-delay: 0s;
+  }
 }
 
 :where([data-group='plate']) {
@@ -383,10 +351,6 @@
 :where([data-group-plate][data-on]) {
   opacity: calc(var(--wash-hover) / var(--wash-press));
   transition: opacity var(--fade-in) var(--curve-out);
-}
-
-:where([data-group-plate='instant']) {
-  transition: none;
 }
 
 :where([data-group='plate']:has(> :active:not([data-group-plate]), > * :active))

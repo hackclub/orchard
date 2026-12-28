@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pace, springTiming, type MotionLevel } from '../src/motion';
-import { inset, localBox, onScreen, unscale } from '../src/motion/geometry';
-import { dims, plateMove, plateTransform } from '../src/motion/group';
+import { fitTransform, inset, localBox, onScreen, unscale } from '../src/motion/geometry';
+import { dims } from '../src/motion/group';
 import { GROW_SPRING, growOrigin, growSpring } from '../src/motion/grow.svelte';
-import { liftScale, tiltPose, tiltTransform } from '../src/motion/lift';
+import { liftScale } from '../src/motion/lift';
 import {
   flipOffset,
   presenceCss,
@@ -21,6 +21,7 @@ import {
   ARRIVE,
   CURVES,
   GROW,
+  HOVER,
   LIFT,
   NEIGHBOR,
   SPRINGS,
@@ -184,12 +185,17 @@ describe('lift', () => {
     }
   });
 
-  it('tilts at most 2 degrees and shifts the picture at most 4px', () => {
-    expect(tiltPose(1, -1, 'full')).toEqual({ rotateX: 2, rotateY: 2, shiftX: -4, shiftY: 4 });
-    expect(tiltPose(9, 9, 'full')).toEqual(tiltPose(1, 1, 'full'));
-    expect(tiltTransform(tiltPose(0.5, 0, 'full'))).toBe(
-      'perspective(1000px) rotateX(0.000deg) rotateY(1.000deg)'
+  it('ends a hover at least as fast as it starts, within 150ms and without a spring', () => {
+    expect(HOVER.out).toBeLessThanOrEqual(HOVER.in);
+    expect(HOVER.in).toBeLessThanOrEqual(150);
+    const css = readFileSync(join(import.meta.dirname, '../src/motion/interaction.css'), 'utf8');
+    const [base] = parseRules(css).filter(
+      ({ selector }) => selector === ':where([data-lift], [data-press])'
     );
+    expect(base.decls).toMatchObject({
+      '--_time': 'var(--hover-out)',
+      '--_curve': 'var(--curve-out)'
+    });
   });
 });
 
@@ -199,13 +205,11 @@ describe('group', () => {
     expect(NEIGHBOR).toMatchObject({ dim: 0.92, dimMedia: 0.85, scale: 0.99, grace: 80 });
   });
 
-  it('glides the plate from where it is, and places it when it was hidden', () => {
+  it('maps one box onto another', () => {
     const a = { left: 0, top: 0, width: 200, height: 36 };
     const b = { left: 0, top: 40, width: 180, height: 36 };
-    expect(plateMove(null, b, 'full')).toEqual({ glide: false, from: b, to: b });
-    expect(plateMove(a, b, 'full')).toEqual({ glide: true, from: a, to: b });
-    expect(plateTransform(a, b)).toBe('translate(0.00px, 0.00px) scale(1.1111, 1.0000)');
-    expect(plateTransform(b, b)).toBe('translate(0.00px, 40.00px) scale(1.0000, 1.0000)');
+    expect(fitTransform(a, b)).toBe('translate(0.00px, 0.00px) scale(1.1111, 1.0000)');
+    expect(fitTransform(b, b)).toBe('translate(0.00px, 40.00px) scale(1.0000, 1.0000)');
   });
 });
 
@@ -407,19 +411,10 @@ describe('shared', () => {
 
 describe('reduced motion', () => {
   it.each(CALM)('%s: no piece emits a transform', (level) => {
-    expect(tiltPose(1, 1, level)).toEqual({ rotateX: 0, rotateY: 0, shiftX: 0, shiftY: 0 });
-    expect(tiltTransform(tiltPose(1, 1, level))).toBe('');
     expect(presencePose(0, level).scale).toBe(1);
     expect(presenceCss(0.4, level)).toBe('opacity: 0.4000');
     expect(presenceCss(0.4, level)).not.toMatch(MOVES);
     expect(flipOffset({ x: 0, y: 120 }, { x: 0, y: 80 }, { x: 0, y: 0 }, level)).toBeNull();
-    expect(
-      plateMove(
-        { left: 0, top: 0, width: 10, height: 10 },
-        { left: 0, top: 40, width: 10, height: 10 },
-        level
-      ).glide
-    ).toBe(false);
     expect(
       resizeFrames({ width: 10, height: 10 }, { width: 10, height: 90 }, 'both', level)
     ).toBeNull();

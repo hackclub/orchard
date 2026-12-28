@@ -130,7 +130,7 @@
   .detail {
     position: relative;
     pointer-events: none;
-    transition: translate calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+    transition: translate calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .step:not(:first-child) {
     box-shadow: inset 0 1px 0 var(--border-default);
@@ -153,7 +153,7 @@
     color: var(--text-default);
     transition:
       color var(--fade-color) var(--curve-out),
-      translate calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+      translate calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .step[data-state='queued'] .label,
   .step[data-state='skipped'] .label {

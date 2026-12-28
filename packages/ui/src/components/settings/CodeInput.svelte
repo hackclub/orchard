@@ -150,8 +150,10 @@
   .cell--split {
     margin-right: var(--gap-control);
   }
-  .code:hover .cell {
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .code:hover .cell {
+      background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    }
   }
   .native:focus + .cells .cell--active {
     background: var(--bg-surface);
@@ -176,6 +178,6 @@
     box-shadow: inset 0 0 0 1px var(--red-solid);
   }
   .native:disabled + .cells {
-    opacity: 0.5;
+    color: var(--text-faint);
   }
 </style>

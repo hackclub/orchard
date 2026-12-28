@@ -102,6 +102,7 @@
     class:seg--icons={iconOnly}
     class:seg--truncate={truncate}
     class:seg--disabled={disabled}
+    data-switcher
     role="radiogroup"
     aria-label={label}
     aria-describedby={ids(field.describedby, tipId)}
@@ -137,7 +138,9 @@
 <style>
   .seg {
     --seg-pad: calc(var(--space-1) / 2);
-    --seg-inner: calc((var(--ctl-radius) - var(--seg-pad)) * var(--corner-scale));
+    --seg-radius: var(--radius-switch);
+    --radius-inner: calc(var(--seg-radius) - var(--seg-pad));
+    --seg-inner: calc(var(--radius-inner) * var(--corner-scale));
     position: relative;
     max-width: 100%;
     display: inline-flex;
@@ -146,11 +149,17 @@
     width: fit-content;
     height: var(--ctl-h);
     padding: var(--seg-pad);
-    border-radius: var(--ctl-r);
-    corner-shape: var(--corner);
+    border-radius: calc(var(--seg-radius) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
     background: var(--bg-active);
     isolation: isolate;
     transition: opacity var(--fade-color) var(--curve-out);
+  }
+  .seg--sm {
+    --seg-radius: var(--radius-switch-sm);
+  }
+  .seg--lg {
+    --seg-radius: var(--radius-switch-lg);
   }
   .seg--grow {
     display: flex;
@@ -163,20 +172,21 @@
   .seg--grow.seg .opt {
     width: 100%;
   }
-  .seg--disabled {
-    opacity: 0.5;
+  .seg--disabled .opt {
+    color: var(--text-faint);
+  }
+  .seg--disabled .thumb {
+    background: transparent;
+    box-shadow: none;
   }
   .thumb {
     position: absolute;
     top: 0;
     left: 0;
     border-radius: var(--seg-inner);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-switch);
     background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow:
-      0 0 0 0.5px rgb(0 0 0 / 0.06),
-      0 1px 2px rgb(0 0 0 / 0.1),
-      0 2px 6px rgb(0 0 0 / 0.04);
+    box-shadow: var(--elev-1);
     pointer-events: none;
     will-change: transform;
   }
@@ -186,7 +196,7 @@
     inset: 0;
     border-radius: inherit;
     corner-shape: inherit;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+    box-shadow: var(--elev-2);
     opacity: 0;
     transition: opacity var(--spring-lift-duration) var(--spring-lift);
   }
@@ -206,7 +216,7 @@
     padding: 0;
     border: none;
     border-radius: var(--seg-inner);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-switch);
     background: none;
     color: var(--text-muted);
     font: inherit;
@@ -242,11 +252,8 @@
   }
   .opt:disabled,
   .opt[aria-disabled='true'] {
+    color: var(--text-faint);
     cursor: not-allowed;
-  }
-  .seg:not(.seg--disabled) .opt:disabled,
-  .opt[aria-disabled='true'] {
-    opacity: 0.4;
   }
   .opt--active,
   .opt:active:not(:disabled, [aria-disabled='true']) {
@@ -260,7 +267,7 @@
     top: 0;
     left: 0;
     border-radius: var(--seg-inner);
-    corner-shape: var(--corner);
+    corner-shape: var(--corner-switch);
     pointer-events: none;
     will-change: transform;
   }

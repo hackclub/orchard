@@ -91,7 +91,7 @@
     justify-content: flex-end;
     gap: var(--gap-row) var(--gap-related);
     padding: var(--space-3);
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow: inset 0 0 0 1px var(--tone-border);
     background: var(--tone-bg);
@@ -178,9 +178,11 @@
   .actions + .dismiss {
     margin-left: 0;
   }
-  .dismiss:hover {
-    background: var(--float-hover);
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .dismiss:hover {
+      background: var(--float-hover);
+      color: var(--text-default);
+    }
   }
   .dismiss:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

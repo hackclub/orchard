@@ -516,13 +516,18 @@
     opacity: 0;
     transition: opacity var(--fade-out) var(--curve-in);
   }
-  .row:hover .tool,
   .row:has(:focus-visible) .tool,
   .tool:has(:popover-open) {
     opacity: 1;
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  @media (hover: none) {
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover .tool {
+      opacity: 1;
+      transition: opacity var(--fade-in) var(--curve-out);
+    }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
     .tool {
       opacity: 1;
     }
@@ -548,7 +553,7 @@
     }
   }
   .sheet--disabled .cell {
-    opacity: 0.5;
+    color: var(--text-faint);
     cursor: not-allowed;
   }
   .sheet--disabled > :global([data-group-plate]) {

@@ -38,6 +38,9 @@
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
   }
+  .list:not(:has(> :global([role='listitem'] ~ [role='listitem']))) {
+    --list-r: var(--section-r, var(--radius-strip));
+  }
   .list > :global([data-selection]) {
     position: absolute;
     top: 0;

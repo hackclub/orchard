@@ -298,7 +298,7 @@
     cursor: not-allowed;
   }
   .field--disabled :is(.lead, .end) {
-    opacity: 0.5;
+    color: var(--text-faint);
   }
   .empty-text {
     display: block;

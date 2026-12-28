@@ -103,8 +103,10 @@
     min-width: var(--least);
     transition: color var(--fade-color) var(--curve-out);
   }
-  .crumb--link:hover {
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .crumb--link:hover {
+      color: var(--text-default);
+    }
   }
   .crumb--link:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

@@ -182,7 +182,7 @@
     cursor: pointer;
   }
   .trigger--clearable {
-    padding-right: calc(var(--ctl-h) - var(--space-1) + var(--gap-control-sm));
+    padding-right: var(--ctl-h);
   }
   .trigger--leading {
     padding-left: var(--ctl-pad-icon);
@@ -194,11 +194,14 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
-  .trigger:disabled {
-    opacity: 0.5;
+  .trigger:disabled,
+  .trigger:disabled :is(.value, .prefix, .chev) {
+    background-color: var(--neutral-2);
+    color: var(--text-faint);
     cursor: not-allowed;
   }
   .leading {
+    --tile-r-max: var(--radius-floor);
     display: inline-flex;
     flex-shrink: 0;
   }

@@ -176,11 +176,14 @@
   thead th {
     border-top: 0;
   }
-  .row {
+  .row .swatch {
     transition: opacity var(--fade-color) var(--curve-out);
   }
-  .row--dim {
+  .row--dim .swatch {
     opacity: var(--dim);
+  }
+  .row--dim :is(.who, .num) {
+    color: var(--text-muted);
   }
   .name {
     width: 100%;

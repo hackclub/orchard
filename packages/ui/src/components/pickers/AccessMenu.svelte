@@ -242,7 +242,7 @@
     }
   }
   .revoke[data-off] {
-    opacity: 0.4;
+    color: var(--text-faint);
   }
   .word {
     transition: opacity var(--fade-color) var(--curve-out);

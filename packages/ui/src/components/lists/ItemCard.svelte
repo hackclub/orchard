@@ -40,7 +40,7 @@
   class:card--acts={count > 0}
   style:--count={count}
   aria-label={name}
-  {@attach href || onclick ? lift('card', { specular: true }) : undefined}
+  {@attach href || onclick ? lift('card') : undefined}
   in:rowIn
   out:rowOut
 >
@@ -88,7 +88,7 @@
 
 <style>
   .card {
-    --hover-actions-top: 1.5rem;
+    --hover-actions-top: calc(var(--card-pad) + (var(--tile-lg) - var(--control-sm)) / 2);
     --hover-actions-right: var(--card-pad);
     position: relative;
     container-type: inline-size;
@@ -96,6 +96,7 @@
     flex-direction: column;
     gap: var(--gap-row);
     min-width: 0;
+    --tile-r-max: max(var(--radius-control), var(--item-r, var(--radius-card)) - var(--card-pad));
     padding: var(--card-pad);
     border-radius: calc(var(--item-r, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -158,7 +159,7 @@
     inherits: false;
     initial-value: 0px;
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .card--acts .text {
       mask-image: linear-gradient(
         90deg,
@@ -191,7 +192,8 @@
   }
   .bottom {
     gap: var(--gap-row);
-    padding-top: var(--space-3);
+    margin-inline: calc(var(--card-pad) * -1);
+    padding: var(--space-3) var(--card-pad) 0;
     box-shadow: inset 0 1px 0 var(--border-default);
     color: var(--text-muted);
     font-size: var(--text-caption);
@@ -203,9 +205,17 @@
   .status {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-related);
+    gap: var(--space-1);
     margin-right: auto;
   }
+  .status > :global(.dot:not(.dot--live)) {
+    transform: translate(-0.125rem, calc((1cap - 1ex) / 2));
+  }
+  .status > :global(.dot--live) {
+    transform: translateY(calc((1cap - 1ex) / 2));
+  }
+  .reading,
+  .meta,
   .label {
     text-box: trim-both cap alphabetic;
   }
@@ -238,7 +248,7 @@
       display: none;
     }
   }
-  @media (hover: none) {
+  @media not ((hover: hover) and (pointer: fine)) {
     .card--acts .top {
       padding-right: 2.5rem;
     }

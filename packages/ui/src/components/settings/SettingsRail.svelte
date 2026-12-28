@@ -114,9 +114,13 @@
     text-decoration: none;
     transition: color var(--fade-color) var(--curve-out);
   }
-  .link:hover,
   .link--active {
     color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      color: var(--text-default);
+    }
   }
   .link:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { drive, motionLevel } from '../../../motion/index';
-import { plateTransform } from '../../../motion/group';
+import { fitTransform } from '../../../motion/geometry';
 import { EASE, REDUCED } from '../../../tokens/springs';
 
 const STRETCH_SPEED = 600;
@@ -21,7 +21,7 @@ export function glide(active: () => HTMLElement | null | undefined, gain = STRET
       const along = (v: number) => 1 + Math.min(STRETCH_CAP, Math.abs(v) / STRETCH_SPEED) * gain;
       const width = (box.width * along(speed.left)) / along(speed.top);
       const height = (box.height * along(speed.top)) / along(speed.left);
-      mark.style.transform = plateTransform(
+      mark.style.transform = fitTransform(
         {
           left: box.left - (width - box.width) / 2,
           top: box.top - (height - box.height) / 2,
@@ -57,7 +57,7 @@ export function glide(active: () => HTMLElement | null | undefined, gain = STRET
       const level = motionLevel();
       if (placed && animated && level === 'full') {
         motion.to(target, 'glide', Math.hypot(target.left - from.left, target.top - from.top));
-        mark.style.transform = plateTransform(motion.values, target);
+        mark.style.transform = fitTransform(motion.values, target);
         return;
       }
       motion.stop();

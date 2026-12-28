@@ -104,7 +104,7 @@
     align-self: start;
     width: var(--space-4);
     height: var(--space-4);
-    transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+    transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .control::before {
     content: '';
@@ -115,7 +115,7 @@
     box-shadow: var(--lift-shadow-control);
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--spring-lift-duration) var(--spring-lift);
+    transition: opacity var(--hover-out) var(--curve-out);
   }
   .control:has(.native:focus-visible) {
     transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));

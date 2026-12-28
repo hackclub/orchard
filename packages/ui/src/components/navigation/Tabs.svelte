@@ -19,7 +19,7 @@
     class: className
   }: TabsProps<T> = $props();
 
-  const REVEAL = 56;
+  const REVEAL = 80;
   const variant = $derived(given === 'accent' ? 'underline' : given === 'card' ? 'toolbar' : given);
   const els: Record<string, HTMLElement | undefined> = $state({});
   let track: HTMLElement;
@@ -91,6 +91,7 @@
 
 <div
   class={['tabs', `tabs--${variant}`, className]}
+  data-switcher={variant === 'underline' ? undefined : ''}
   role="tablist"
   aria-label={label}
   tabindex="-1"
@@ -149,6 +150,12 @@
 
 <style>
   .tabs {
+    --tab-h: var(--control-sm);
+    --tabs-pad: 0.125rem;
+    --tabs-radius: var(--radius-switch);
+    --radius-inner: calc(var(--tabs-radius) - var(--tabs-pad));
+    --fade-from: calc(var(--tab-h) + var(--space-2));
+    --fade-to: calc(var(--tab-h) + var(--space-10));
     position: relative;
     isolation: isolate;
     min-width: 0;
@@ -158,14 +165,14 @@
   }
   .tabs--pill {
     display: inline-flex;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--tabs-radius) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
     background: var(--bg-active);
   }
   .tabs--toolbar {
     display: inline-flex;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--tabs-radius) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
     background: var(--fill-soft);
   }
   .track {
@@ -182,12 +189,12 @@
   }
   .track--pill {
     gap: 0.125rem;
-    padding: 0.125rem;
+    padding: var(--tabs-pad);
     border-radius: inherit;
   }
   .track--toolbar {
     gap: 0.125rem;
-    padding: 0.125rem;
+    padding: var(--tabs-pad);
     border-radius: inherit;
   }
   .track--underline {
@@ -198,50 +205,63 @@
   .track:global([data-more-end]) {
     mask-image: linear-gradient(
       to right,
-      black calc(100% - 3.25rem),
-      transparent calc(100% - 2rem)
+      black calc(100% - var(--fade-to)),
+      transparent calc(100% - var(--fade-from))
     );
   }
   .track:global([data-more-start]) {
-    mask-image: linear-gradient(to left, black calc(100% - 3.25rem), transparent calc(100% - 2rem));
+    mask-image: linear-gradient(
+      to left,
+      black calc(100% - var(--fade-to)),
+      transparent calc(100% - var(--fade-from))
+    );
   }
   .track:global([data-more-start][data-more-end]) {
     mask-image: linear-gradient(
       to right,
-      transparent 2rem,
-      black 3.25rem,
-      black calc(100% - 3.25rem),
-      transparent calc(100% - 2rem)
+      transparent var(--fade-from),
+      black var(--fade-to),
+      black calc(100% - var(--fade-to)),
+      transparent calc(100% - var(--fade-from))
     );
   }
   .nudge {
     position: absolute;
-    inset-block: 0;
+    top: var(--tabs-pad);
     z-index: 3;
     display: grid;
     place-items: center;
-    width: 2rem;
+    width: var(--tab-h);
+    height: var(--tab-h);
     padding: 0;
     border: none;
-    border-radius: inherit;
-    background: none;
+    border-radius: calc(var(--radius-inner) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
+    background: var(--fill-soft);
     color: var(--text-muted);
     cursor: pointer;
     opacity: 0;
     visibility: hidden;
     transition:
+      background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out),
       visibility var(--fade-color);
   }
-  .nudge:hover {
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .nudge:hover {
+      background: var(--fill-medium);
+      color: var(--text-default);
+    }
+  }
+  .tabs--underline {
+    --tabs-pad: var(--space-1);
   }
   .nudge--start {
-    left: 0;
+    left: var(--tabs-pad);
   }
   .nudge--end {
-    right: 0;
+    right: var(--tabs-pad);
   }
   .track:global([data-more-start]) ~ .nudge--start,
   .track:global([data-more-end]) ~ .nudge--end {
@@ -271,18 +291,24 @@
     cursor: pointer;
     transition: color var(--fade-in) var(--curve-out);
   }
-  .tab:hover {
-    background: none;
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .tab:hover {
+      background: none;
+      color: var(--text-default);
+    }
   }
   .tab--active {
     color: var(--text-default);
   }
-  .tab--disabled,
-  .tab--disabled:hover {
+  .tab--disabled {
     color: var(--text-faint);
-    opacity: 0.6;
     cursor: not-allowed;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tab--disabled:hover {
+      color: var(--text-faint);
+      cursor: not-allowed;
+    }
   }
   .tab:focus-visible {
     background: none;
@@ -290,16 +316,16 @@
     outline-offset: -2px;
   }
   .tab--pill {
-    height: var(--control-sm);
+    height: var(--tab-h);
     padding: 0 var(--control-pad);
-    border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--radius-inner) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
   }
   .tab--toolbar {
-    height: var(--control-sm);
+    height: var(--tab-h);
     padding: 0 var(--control-pad);
-    border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--radius-inner) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
     font-size: var(--text-callout);
   }
   .tab--underline {
@@ -309,11 +335,15 @@
     corner-shape: var(--corner);
   }
   @media (pointer: coarse) {
+    .tabs {
+      --tab-h: var(--control-lg);
+      --tabs-radius: var(--radius-switch-lg);
+    }
     .tab--pill,
     .tab--toolbar,
     .tab--underline {
       min-width: 2.75rem;
-      height: 2.5rem;
+      height: var(--tab-h);
     }
     .tab::before {
       content: '';
@@ -339,12 +369,12 @@
     pointer-events: none;
   }
   .ink--pill {
-    border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--radius-inner) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
   }
   .ink--toolbar {
-    border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--radius-inner) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
   }
   .ink--pill,
   .ink--toolbar {
@@ -363,13 +393,13 @@
   }
 
   .count {
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-size: var(--text-callout);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }
   .tab--active .count {
-    color: var(--text-muted);
+    color: color-mix(in oklab, var(--text-muted) 40%, var(--text-default));
   }
   .badge {
     display: grid;

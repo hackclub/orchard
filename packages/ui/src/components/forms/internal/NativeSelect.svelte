@@ -203,7 +203,7 @@
     cursor: pointer;
     transition:
       background-color var(--fade-color) var(--curve-out),
-      box-shadow var(--spring-lift-duration) var(--spring-lift),
+      box-shadow var(--hover-out) var(--curve-out),
       opacity var(--fade-color) var(--curve-out);
   }
   @media (hover: hover) and (pointer: fine) {
@@ -231,7 +231,8 @@
     outline-offset: var(--focus-ring-offset);
   }
   .select:disabled {
-    opacity: 0.5;
+    background-color: var(--neutral-2);
+    color: var(--text-faint);
     cursor: not-allowed;
   }
   .chev {
@@ -246,7 +247,7 @@
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .select:disabled + .chev {
-    opacity: 0.5;
+    color: var(--text-faint);
   }
   @media (pointer: coarse) {
     .select {

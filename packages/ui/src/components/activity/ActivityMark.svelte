@@ -11,11 +11,11 @@
   let failed = $state<string | null>(null);
 </script>
 
-<span class="mark mark--{size}" aria-hidden="true">
+<span class="mark mark--{size}" aria-hidden="true" data-tile>
   {#if image && failed !== image}
     <img src={image} alt="" decoding="async" onerror={() => (failed = image)} />
   {:else if Icon}
-    <Icon size={size === 'md' ? 17 : 13} strokeWidth={2} />
+    <Icon size={size === 'md' ? 16 : 12} strokeWidth={2} />
   {:else}
     {[...title][0]?.toUpperCase()}
   {/if}
@@ -27,9 +27,9 @@
     flex-shrink: 0;
     place-items: center;
     overflow: hidden;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    width: var(--tile-sm);
+    height: var(--tile-sm);
+    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--neutral-9);
     color: var(--neutral-app);
@@ -38,9 +38,9 @@
     line-height: 1;
   }
   .mark--md {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    width: var(--tile-md);
+    height: var(--tile-md);
+    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
     font-size: var(--text-headline);
   }
   img {

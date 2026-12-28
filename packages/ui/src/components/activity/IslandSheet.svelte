@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { hasOpenFloat } from '../overlays/focus';
   import { Spring, motionLevel } from '../overlays/motion.svelte';
   import type { IslandSheetProps } from './types';
 
@@ -94,7 +95,7 @@
   tabindex="-1"
   style:opacity={seen}
   onkeydown={(e) => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !hasOpenFloat(e.currentTarget)) {
       e.stopPropagation();
       close();
     }
@@ -131,7 +132,7 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     color: var(--island-fg);
     outline: none;
@@ -145,9 +146,7 @@
     border-radius: inherit;
     corner-shape: inherit;
     background: var(--bg-surface);
-    box-shadow:
-      inset 0 0 0 0.5px var(--border-strong),
-      var(--shadow-raised);
+    box-shadow: var(--shadow-floating);
     pointer-events: none;
   }
   .sheet:focus-visible .shell {

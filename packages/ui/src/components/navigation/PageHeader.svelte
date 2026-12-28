@@ -127,8 +127,10 @@
     transition: color var(--fade-color) var(--curve-out);
     border-radius: var(--radius-floor);
   }
-  .back:hover {
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .back:hover {
+      color: var(--text-default);
+    }
   }
   .row {
     display: flex;
@@ -199,9 +201,13 @@
     cursor: pointer;
     transition: background-color var(--fade-color) var(--curve-out);
   }
-  .more:hover,
   .more[aria-expanded='true'] {
     background: var(--float-press);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .more:hover {
+      background: var(--float-press);
+    }
   }
   @container page-header (max-width: 30rem) {
     .more:has(+ .actions > :global(*)) {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { MetricProps } from '../../contracts';
   import NumberRoll from './NumberRoll.svelte';
+  import { fullText } from '../forms/internal/clipped';
   import { swap } from './swap.svelte';
   import { tip } from '../overlays/tip.svelte';
 
@@ -17,8 +18,6 @@
     tooltip = undefined,
     class: className = ''
   }: MetricProps = $props();
-
-  const full = (text: string) => (!tooltip && text.length > 32 ? text : undefined);
 </script>
 
 <div
@@ -26,7 +25,7 @@
   class:metric--stretch={stretch}
   {@attach tip(() => tooltip)}
 >
-  <span class="label" {@attach tip(() => full(label))}>{label}</span>
+  <span class="label" {@attach !tooltip && fullText}>{label}</span>
   <span class="value-line">
     {#if roll}
       <span class="value"><NumberRoll value={String(value)} /></span>
@@ -52,6 +51,9 @@
     overflow-wrap: anywhere;
   }
   .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
@@ -112,7 +114,6 @@
     margin-top: auto;
     padding-top: var(--space-2);
   }
-  .label,
   .metric:not(.metric--sm) .detail {
     display: -webkit-box;
     overflow: hidden;

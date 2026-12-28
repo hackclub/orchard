@@ -19,7 +19,7 @@
     type Spot
   } from './chart';
   import { chartAxis } from './chart-axis.svelte';
-  import { appear, ChartMotion, Follower, onLost, vanish, type Frame } from './chart-motion.svelte';
+  import { appear, ChartMotion, onLost, vanish, type Frame } from './chart-motion.svelte';
   import ChartTip, { type TipRow } from './ChartTip.svelte';
   import { arrive, depart, lift, reflow } from '../../motion/index';
   import type { TimeChartProps } from './types';
@@ -265,8 +265,6 @@
     timeTicks(from, to, plot, daily).map((tick) => ({ ...tick, x: sx(tick.t) }))
   );
   const cross = $derived(hover !== null && hover >= from && hover <= to ? sx(hover) : null);
-  const follower = new Follower(() => cross);
-  const glide = $derived(cross === null ? null : (follower.current ?? cross));
 
   function highAt(index: number, t: number, tolerance: number) {
     const point = nearestPoint(layers[index], t);
@@ -421,9 +419,9 @@
   }
 
   function knobY(id: string, fallback: number) {
-    if (glide === null || barred) return fallback;
+    if (cross === null || barred) return fallback;
     const layer = view.layers.find((item) => item.id === id);
-    const t = view.from + ((glide - inset) / Math.max(1, plot - inset * 2)) * shownSpan;
+    const t = view.from + ((cross - inset) / Math.max(1, plot - inset * 2)) * shownSpan;
     const value = layer && heightAt(layer.points, t);
     return value == null ? fallback : sy(value);
   }
@@ -592,15 +590,15 @@
             />
           {/if}
 
-          {#if glide !== null}
+          {#if cross !== null}
             <g in:appear out:vanish>
-              <line class="cross" x1={glide} x2={glide} y1={TOP} y2={bottom} />
+              <line class="cross" x1={cross} x2={cross} y1={TOP} y2={bottom} />
               {#if !drag}
                 {#each readings as reading (reading.id)}
                   <circle
                     class="knob"
                     class:knob--dim={front !== null && front !== reading.id}
-                    cx={glide}
+                    cx={cross}
                     cy={knobY(reading.id, reading.y)}
                     r="4"
                     style:--series={reading.color}
@@ -615,7 +613,7 @@
               <g in:appear out:vanish>
                 <text
                   class="axis axis--time"
-                  class:axis--under={glide !== null && Math.abs(tick.x - glide) < nowWidth / 2 + 24}
+                  class:axis--under={cross !== null && Math.abs(tick.x - cross) < nowWidth / 2 + 24}
                   x={tick.x}
                   y={height - 6}
                   text-anchor="middle">{tick.text}</text
@@ -627,12 +625,12 @@
       </svg>
 
       <div class="field" style:left="{gutter}px" style:width="{plot}px">
-        {#if glide !== null}
+        {#if cross !== null}
           <span
             class="now"
             style:width="{nowWidth}px"
             style:transform="translateX({Math.min(
-              Math.max(glide - nowWidth / 2, 0),
+              Math.max(cross - nowWidth / 2, 0),
               Math.max(0, plot - nowWidth)
             )}px)"
             in:appear
@@ -769,12 +767,12 @@
   }
   .series,
   .knob,
-  .entry {
+  .swatch {
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .series--dim,
   .knob--dim,
-  .entry--dim {
+  .entry--dim .swatch {
     opacity: var(--dim);
   }
   .line {
@@ -922,10 +920,14 @@
     cursor: pointer;
     --motion-also: color var(--fade-color) var(--curve-out);
   }
-  .key:hover,
   .key:focus-visible,
   .key[aria-pressed='true'] {
     color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .key:hover {
+      color: var(--text-default);
+    }
   }
   .key[aria-pressed='true'] {
     background: var(--float-hover);

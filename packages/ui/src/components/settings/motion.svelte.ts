@@ -9,8 +9,7 @@ import {
   reveal,
   springTiming
 } from '../../motion/index';
-import { layoutSize, localBox, type Box } from '../../motion/geometry';
-import { plateTransform } from '../../motion/group';
+import { fitTransform, layoutSize, localBox, type Box } from '../../motion/geometry';
 import { EASE, FADE, tempo } from '../../tokens/springs';
 
 const RISE = 8;
@@ -23,7 +22,7 @@ export function follow(active: () => HTMLElement | null | undefined) {
     if (!track) return;
     let target: Box | null = null;
     const motion = drive({ left: 0, top: 0, width: 0, height: 0 }, (box) => {
-      if (target) mark.style.transform = plateTransform(box, target);
+      if (target) mark.style.transform = fitTransform(box, target);
     });
 
     const place = (glides: boolean) => {
@@ -47,7 +46,7 @@ export function follow(active: () => HTMLElement | null | undefined) {
       const level = motionLevel();
       if (shown && glides && level === 'full') {
         motion.to(to, 'glide', Math.hypot(to.left - shown.left, to.top - shown.top));
-        mark.style.transform = plateTransform(motion.values, to);
+        mark.style.transform = fitTransform(motion.values, to);
         return;
       }
       motion.stop();

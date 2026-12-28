@@ -69,7 +69,9 @@
     height: calc(var(--thumb) + var(--inset) * 2);
     padding: 0;
     border: none;
-    border-radius: var(--radius-pill);
+    --track-r: calc((var(--thumb) + var(--inset) * 2) * 0.45);
+    border-radius: calc(var(--track-r) * var(--corner-scale));
+    corner-shape: var(--corner);
     background-color: var(--neutral-5);
     cursor: pointer;
     vertical-align: middle;
@@ -89,8 +91,14 @@
     outline-offset: var(--focus-ring-offset);
   }
   .switch:disabled {
-    opacity: 0.4;
+    background-color: var(--neutral-3);
     cursor: not-allowed;
+  }
+  .switch[aria-checked='true']:disabled {
+    background-color: var(--green-5);
+  }
+  .switch:disabled .thumb {
+    background: var(--neutral-surface);
   }
   .thumb {
     position: absolute;
@@ -98,7 +106,8 @@
     left: var(--inset);
     width: var(--thumb);
     height: var(--thumb);
-    border-radius: var(--radius-pill);
+    border-radius: calc((var(--track-r) - var(--inset)) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: white;
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.2),

@@ -38,10 +38,9 @@
 
 <style>
   .widget {
-    --widget-r: var(--radius-widget);
+    --widget-r: var(--radius-card);
     --widget-pad: var(--card-pad);
     --widget-title-gap: var(--gap-row);
-    --widget-control-shift: calc(var(--widget-r) - var(--radius-control-sm) - var(--widget-pad));
     position: relative;
     display: flex;
     flex-direction: column;
@@ -94,7 +93,6 @@
     --rond: var(--rond-data);
   }
   .meta:has(:global(.button)) {
-    margin-block: var(--widget-control-shift) calc(var(--space-1) * -1);
-    margin-right: var(--widget-control-shift);
+    margin-block: calc(var(--space-1) * -1);
   }
 </style>

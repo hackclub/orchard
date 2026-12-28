@@ -34,9 +34,11 @@
 
 <style>
   .rh {
-    --rh-inset: calc(var(--section-r, var(--radius-widget)) - var(--space-2));
+    --rh-inset: calc(var(--section-r, var(--radius-card)) - var(--space-2));
     padding: var(--space-5) var(--space-6);
-    border-radius: calc(var(--section-r, var(--radius-widget)) * var(--corner-scale));
+    border-radius: calc(
+      var(--section-r, var(--radius-inner, var(--radius-card))) * var(--corner-scale)
+    );
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
@@ -48,11 +50,12 @@
     padding: var(--rh-inset);
     --rh-lead-r: max(
       var(--radius-floor),
-      calc(var(--section-r, var(--radius-widget)) - var(--rh-inset))
+      calc(var(--section-r, var(--radius-card)) - var(--rh-inset))
     );
     --avatar-radius: var(--rh-lead-r);
   }
   .rh-lead {
+    --tile-r-max: var(--radius-control);
     display: flex;
     flex-shrink: 0;
   }

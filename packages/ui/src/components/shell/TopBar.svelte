@@ -9,6 +9,7 @@
   let {
     org,
     scrolled = false,
+    attached = false,
     onMenu,
     onSearch = undefined,
     children = undefined,
@@ -19,8 +20,8 @@
 <header
   class="topbar"
   class:topbar--raised={scrolled}
+  class:topbar--attached={attached}
   data-material="chrome"
-  data-material-edge="bottom"
   {@attach group('plate', { rows: '.topbar-btn' })}
 >
   <button
@@ -31,7 +32,7 @@
   >
     <PanelLeft size={16} strokeWidth={1.75} aria-hidden="true" />
   </button>
-  <div class="topbar-place">
+  <div class="topbar-place" class:topbar-place--own={!!children}>
     {#if children}
       {@render children()}
     {:else}
@@ -55,8 +56,11 @@
 
 <style>
   .topbar {
+    --topbar-pad: var(--space-2);
+    --topbar-radius: var(--radius-panel);
+    --topbar-top: max(var(--bar-top, var(--space-2)), env(safe-area-inset-top, 0px));
     position: sticky;
-    top: 0;
+    top: var(--topbar-top);
     z-index: 30;
     display: flex;
     flex-shrink: 0;
@@ -64,15 +68,31 @@
     gap: var(--gap-control);
     box-sizing: border-box;
     height: var(--bar-height);
-    padding: 0 var(--space-2);
+    margin: var(--topbar-top) var(--bar-inset, var(--page-gutter)) 0;
+    padding: 0 var(--topbar-pad);
     border: 0;
+    border-radius: calc(var(--topbar-radius) * var(--corner-scale));
+    corner-shape: var(--corner);
+    box-shadow: var(--shadow-raised);
+  }
+  .topbar > * {
+    --radius-inner: calc(var(--topbar-radius) - var(--topbar-pad));
+  }
+  .topbar--attached {
+    --topbar-top: 0px;
+    height: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
+    margin-inline: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
   }
   .topbar::after {
     content: '';
     position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: var(--material-border);
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: var(--shadow-lifted);
     opacity: 0;
     transition: opacity var(--fade-in) var(--curve-out);
     pointer-events: none;
@@ -90,9 +110,9 @@
     height: var(--control-md);
     padding: 0;
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    border-radius: calc(var(--radius-inner) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: none;
+    background: var(--fill-soft);
     color: var(--material-text-muted);
     cursor: pointer;
     transition:
@@ -102,8 +122,10 @@
   .topbar-menu {
     display: var(--bar-menu, inline-flex);
   }
-  .topbar-btn:hover {
-    color: var(--material-text);
+  @media (hover: hover) and (pointer: fine) {
+    .topbar-btn:hover {
+      color: var(--material-text);
+    }
   }
   .topbar-btn:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -118,6 +140,10 @@
     .topbar-btn:active {
       background: var(--float-press);
     }
+    .topbar-actions {
+      gap: var(--gap-touch);
+      margin-right: calc(var(--gap-touch) - var(--gap-control));
+    }
   }
   .topbar-place {
     display: flex;
@@ -125,7 +151,9 @@
     align-items: center;
     gap: var(--gap-label);
     min-width: 0;
-    padding-inline: var(--space-1);
+  }
+  .topbar-place--own {
+    padding-left: var(--space-2);
   }
   .topbar-actions {
     display: flex;
@@ -137,14 +165,14 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--control-md);
+    height: var(--control-md);
     overflow: hidden;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    border-radius: calc(var(--radius-inner) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--fill-medium);
     color: var(--material-text-muted);
-    font-size: var(--text-micro);
+    font-size: var(--text-body);
     font-weight: var(--weight-semibold);
     line-height: 1;
   }

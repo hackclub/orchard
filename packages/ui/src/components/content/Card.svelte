@@ -19,7 +19,6 @@
     children = undefined
   }: CardProps = $props();
 
-  const FOLLOW = { specular: true, tilt: true };
   const uid = $props.id();
   const structured = $derived(
     !!(title || description || actions || footer || flush || fill || size || tone !== 'default')
@@ -79,7 +78,7 @@
     class="panel panel--interactive panel--pad-{padding} {className}"
     in:flowIn
     out:flowOut
-    {@attach lift('card', FOLLOW)}
+    {@attach lift('card')}
     {@attach sized()}>{@render children?.()}</a
   >
 {/snippet}
@@ -91,7 +90,7 @@
     class="panel panel--interactive panel--pad-{padding} {className}"
     in:flowIn
     out:flowOut
-    {@attach lift('card', FOLLOW)}
+    {@attach lift('card')}
     {@attach sized()}>{@render children?.()}</button
   >
 {/snippet}
@@ -169,8 +168,8 @@
   .section--danger {
     background: color-mix(in oklab, var(--status-error) 5%, var(--bg-surface));
     box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--status-error) 24%, var(--border-default)),
-      0 1px 2px rgb(0 0 0 / 0.04);
+      0 0 0 var(--hairline) color-mix(in oklab, var(--status-error) 40%, var(--border-default)),
+      0 1px 2px rgb(0 0 0 / 0.05);
   }
   .section--danger .title {
     color: var(--status-error);
@@ -322,7 +321,7 @@
     cursor: pointer;
   }
   .section--scrolls {
-    --motion-also: box-shadow var(--spring-lift-duration) var(--spring-lift);
+    --motion-also: box-shadow var(--_time) var(--_curve);
     display: grid;
     grid-template-rows: minmax(max-content, 1fr) auto;
     overflow-y: auto;
@@ -331,8 +330,13 @@
   .section--scrolls::after {
     display: none;
   }
-  .section--scrolls:is(:hover, :has(> .hit:focus-visible)):not(:has(> .hit:active)) {
+  .section--scrolls:is(:has(> .hit:focus-visible)):not(:has(> .hit:active)) {
     box-shadow: var(--shadow-lifted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .section--scrolls:is(:hover):not(:has(> .hit:active)) {
+      box-shadow: var(--shadow-lifted);
+    }
   }
   .section--scrolls > .hit {
     position: relative;

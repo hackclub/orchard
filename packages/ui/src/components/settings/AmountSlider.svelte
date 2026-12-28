@@ -361,8 +361,12 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
-  .amount--off {
-    opacity: 0.55;
+  .amount--off :is(.label, .value, .mark, .words) {
+    color: var(--text-faint);
+  }
+  .amount--off .fill,
+  .amount--off .used {
+    background: var(--neutral-6);
   }
   .head {
     display: flex;
@@ -408,8 +412,10 @@
     text-align: right;
     transition: background-color var(--fade-in) var(--curve-out);
   }
-  .value:hover:not(:disabled) {
-    background: var(--bg-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .value:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
   }
   .value:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

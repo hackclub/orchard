@@ -84,7 +84,7 @@
     border-radius: 1px;
     background: var(--status-warning-solid);
     transform-origin: right;
-    transition: transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
+    transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   @media (hover: hover) and (pointer: fine) {
     .rail:hover .tick {

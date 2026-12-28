@@ -35,17 +35,23 @@
     aria-label={job.name}
     {@attach lift('card')}
   >
-    <div class="main">
-      <div class="title">
-        <a class="name" {href} {@attach tip(() => job.name)}
-          ><span class="words" {@attach shared(`job:${href}`)}>{job.name}</span></a
-        >
+    <div class="title">
+      <a class="name" {href} {@attach tip(() => job.name)}
+        ><span class="words" {@attach shared(`job:${href}`)}>{job.name}</span></a
+      >
+      {#if job.lastRun}
+        <span class="status" {@attach shared(`job-status:${href}`)}>
+          <StatusBadge meta={runStatus(job.lastRun.status)} />
+        </span>
+      {/if}
+    </div>
+
+    <div class="about">
+      {#if job.description}<p class="description">{job.description}</p>{/if}
+      <div class="meta">
         {#if job.projectName}
           <span class="project" {@attach tip(() => job.projectName)}>{job.projectName}</span>
         {/if}
-      </div>
-      {#if job.description}<p class="description">{job.description}</p>{/if}
-      <div class="meta">
         <ScheduleBadge
           scheduleCron={job.scheduleCron}
           timeZone={job.timeZone}
@@ -57,20 +63,17 @@
       </div>
     </div>
 
-    <div class="history">
-      {#if job.recentRuns?.length}<RunHistoryStrip runs={job.recentRuns} href={runHref} />{/if}
-    </div>
+    {#if job.recentRuns?.length}
+      <div class="history">
+        <RunHistoryStrip runs={job.recentRuns} href={runHref} />
+      </div>
+    {/if}
 
     <div class="last">
-      {#if job.lastRun}
-        <span class="status" {@attach shared(`job-status:${href}`)}>
-          <StatusBadge meta={runStatus(job.lastRun.status)} />
-        </span>
-        {#if active}
-          <LiveDuration startedAt={job.lastRun.startedAt} />
-        {:else}
-          <span class="when">{timeAgo(job.lastRun.finishedAt ?? job.lastRun.createdAt)}</span>
-        {/if}
+      {#if job.lastRun && active}
+        <LiveDuration startedAt={job.lastRun.startedAt} />
+      {:else if job.lastRun}
+        <span class="when">{timeAgo(job.lastRun.finishedAt ?? job.lastRun.createdAt)}</span>
       {:else}
         <span class="when">Never run</span>
       {/if}
@@ -108,9 +111,12 @@
   }
   .card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(9.5rem, auto) auto;
+    grid-template-areas:
+      'title history last actions'
+      'about history last actions';
+    grid-template-columns: minmax(0, 1fr) auto minmax(5rem, auto) auto;
     align-items: center;
-    gap: var(--gap-group);
+    gap: var(--gap-hint) var(--gap-group);
     padding: var(--card-pad);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -131,16 +137,18 @@
     --_time: var(--spring-press-duration);
     --_curve: var(--spring-press);
   }
-  .main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-hint);
-    min-width: 0;
-  }
   .title {
     display: flex;
-    align-items: baseline;
-    gap: var(--gap-control);
+    grid-area: title;
+    align-items: center;
+    gap: var(--gap-related);
+    min-width: 0;
+  }
+  .about {
+    display: flex;
+    flex-direction: column;
+    grid-area: about;
+    gap: var(--gap-related);
     min-width: 0;
   }
   .words,
@@ -172,8 +180,7 @@
     outline: none;
   }
   .project {
-    flex-shrink: 100;
-    min-width: 3.5rem;
+    max-width: 100%;
     color: var(--text-muted);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
@@ -190,7 +197,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--gap-hint) var(--gap-row);
-    padding-top: var(--space-1);
   }
   .next {
     display: inline-flex;
@@ -205,18 +211,20 @@
     position: relative;
   }
   .history {
-    min-width: 0;
     display: flex;
+    grid-area: history;
+    min-width: 0;
     justify-content: flex-end;
   }
   .last {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--gap-hint);
+    grid-area: last;
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
   }
   .status {
     display: inline-flex;
+    flex-shrink: 0;
   }
   .when {
     color: var(--text-muted);
@@ -226,6 +234,7 @@
   }
   .actions {
     display: flex;
+    grid-area: actions;
     align-items: center;
     gap: var(--gap-hint);
   }
@@ -234,41 +243,53 @@
   }
   @container (max-width: 53rem) {
     .card {
+      grid-template-areas:
+        'title actions'
+        'about about'
+        'history last';
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--gap-row) var(--gap-field);
-    }
-    .main {
-      grid-column: 1 / -1;
-    }
-    .history {
-      grid-row: 3;
-      justify-self: start;
-    }
-    .last {
-      flex-direction: row;
-      align-items: center;
-      gap: var(--gap-control);
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-self: start;
+      gap: var(--card-pad);
     }
     .actions {
-      grid-row: 3;
-      grid-column: 2;
+      margin-block: calc((var(--lh-headline) - var(--control-sm)) / 2);
     }
-    .card--linked .last {
-      grid-column: 1;
-    }
-    .card--linked .actions {
-      grid-row: 2;
-    }
-    .card--linked .history {
-      grid-column: 1 / -1;
+    .history {
+      justify-self: start;
       max-width: 100%;
+    }
+    .card:not(:has(.history)) {
+      grid-template-areas:
+        'title actions'
+        'about about'
+        'last last';
+    }
+    .card:not(:has(.history)) .last {
+      justify-content: flex-start;
+    }
+    @container (max-width: 24rem) {
+      .card {
+        grid-template-areas:
+          'title title'
+          'about about'
+          'history history'
+          'last actions';
+      }
+      .card:not(:has(.history)) {
+        grid-template-areas:
+          'title title'
+          'about about'
+          'last actions';
+      }
+      .last {
+        justify-content: flex-start;
+      }
+      .actions {
+        margin-block: 0;
+      }
     }
     @media (pointer: coarse) {
       .card--linked .history {
-        margin-top: var(--space-2);
+        margin-block: var(--space-2);
       }
     }
   }

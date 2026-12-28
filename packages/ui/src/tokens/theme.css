@@ -37,8 +37,10 @@
   --font-weight-medium: 550;
   --font-weight-semibold: 650;
 
-  --font-sans: 'Allo', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  --font-sans: 'Allo', 'Allo Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, 'SF Mono', Menlo,
+    monospace;
   --font-mono-terminal:
     'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace;
 
@@ -47,9 +49,15 @@
   --radius-control-sm: 0.5rem;
   --radius-control: 0.625rem;
   --radius-control-lg: 0.75rem;
-  --radius-card: 0.875rem;
+  --radius-tile-sm: 0.375rem;
+  --radius-tile-md: 0.5rem;
+  --radius-tile-lg: 0.75rem;
+  --radius-strip: 0.875rem;
+  --radius-switch-sm: 0.8125rem;
+  --radius-switch: 0.875rem;
+  --radius-switch-lg: 1.125rem;
+  --radius-card: 1.5rem;
   --radius-panel: 1.125rem;
-  --radius-widget: 1.375rem;
   --radius-sheet: 1.75rem;
   --radius-floor: 0.25rem;
 }
@@ -128,6 +136,34 @@
   }
 }
 
+@utility rounded-strip {
+  &:not(._) {
+    border-radius: calc(var(--radius-strip) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-switch-sm {
+  &:not(._) {
+    border-radius: calc(var(--radius-switch-sm) * var(--corner-scale, 1));
+    corner-shape: var(--corner-switch);
+  }
+}
+
+@utility rounded-switch {
+  &:not(._) {
+    border-radius: calc(var(--radius-switch) * var(--corner-scale, 1));
+    corner-shape: var(--corner-switch);
+  }
+}
+
+@utility rounded-switch-lg {
+  &:not(._) {
+    border-radius: calc(var(--radius-switch-lg) * var(--corner-scale, 1));
+    corner-shape: var(--corner-switch);
+  }
+}
+
 @utility rounded-card {
   &:not(._) {
     border-radius: calc(var(--radius-card) * var(--corner-scale, 1));
@@ -142,9 +178,23 @@
   }
 }
 
-@utility rounded-widget {
+@utility rounded-tile-sm {
   &:not(._) {
-    border-radius: calc(var(--radius-widget) * var(--corner-scale, 1));
+    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-tile-md {
+  &:not(._) {
+    border-radius: calc(var(--radius-tile-md) * var(--corner-scale, 1));
+    corner-shape: var(--corner);
+  }
+}
+
+@utility rounded-tile-lg {
+  &:not(._) {
+    border-radius: calc(var(--radius-tile-lg) * var(--corner-scale, 1));
     corner-shape: var(--corner);
   }
 }

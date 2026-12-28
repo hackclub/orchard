@@ -91,29 +91,52 @@
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
   }
-  .item:is(:hover, :focus-visible, :active) {
+  .item:is(:focus-visible, :active) {
     --mark-mix: 50%;
   }
-  .item:is(:hover, :focus-visible) {
+  @media (hover: hover) and (pointer: fine) {
+    .item:is(:hover) {
+      --mark-mix: 50%;
+    }
+  }
+  .item:is(:focus-visible) {
     background: var(--nav-wash, var(--float-hover));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .item:is(:hover) {
+      background: var(--nav-wash, var(--float-hover));
+    }
   }
   .item:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: -2px;
   }
   .item--active,
-  .item--active:is(:hover, :focus-visible) {
+  .item--active:is(:focus-visible) {
     background: var(--nav-mark, var(--nav-active-bg));
     color: var(--nav-active-fg);
     box-shadow: var(--nav-mark-shadow, var(--nav-active-shadow));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .item--active:is(:hover) {
+      background: var(--nav-mark, var(--nav-active-bg));
+      color: var(--nav-active-fg);
+      box-shadow: var(--nav-mark-shadow, var(--nav-active-shadow));
+    }
   }
   .item:active {
     background: var(--nav-wash, var(--float-press));
   }
   .item--liquid,
-  .item--liquid:is(:hover, :focus-visible, :active) {
+  .item--liquid:is(:focus-visible, :active) {
     background: none;
     box-shadow: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .item--liquid:is(:hover) {
+      background: none;
+      box-shadow: none;
+    }
   }
   @media not ((hover: hover) and (pointer: fine)) {
     .item:hover {
@@ -133,6 +156,9 @@
     place-items: center;
     width: 1.5rem;
     height: 1.5rem;
+  }
+  .lead {
+    --tile-r-max: var(--radius-floor);
   }
   .tile {
     color: var(--material-text-muted, var(--text-muted));

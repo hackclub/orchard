@@ -89,7 +89,7 @@
       </span>
     </button>
     <span class="halo" aria-hidden="true"></span>
-    <HoverActions {actions} {menu} layout="inline" label="Actions for {name}" />
+    <HoverActions {actions} {menu} layout="inline" size="md" label="Actions for {name}" />
     {#if status}{@render state(status, false)}{/if}
   </header>
   <div
@@ -112,14 +112,21 @@
 
 <style>
   .group {
-    --group-r: var(--radius-widget);
+    --group-r: var(--radius-card);
+    --head-pad: var(--card-pad);
+    --head-r: calc((var(--group-r) - var(--head-pad)) * var(--corner-scale));
+    --control-r: calc(
+      min(var(--radius-control), var(--group-r) - var(--head-pad)) * var(--corner-scale)
+    );
     --group-pad: var(--space-2);
-    --tray-pad: var(--gap-card);
-    --head-h: 5rem;
+    --tray-pad: var(--space-2);
+    --head-h: calc(var(--tile-lg) + var(--head-pad) * 2);
     --fg: var(--text-default);
     --quiet: var(--text-muted);
     --tint: var(--float-hover);
     --tint-press: var(--float-press);
+    --hover-action-bg: transparent;
+    --hover-action-bg-hover: var(--tint-press);
     container-type: inline-size;
     min-width: 0;
     border-radius: calc(var(--group-r) * var(--corner-scale));
@@ -129,7 +136,8 @@
     overflow: clip;
   }
   .group--sm {
-    --head-h: 3rem;
+    --head-pad: var(--space-2);
+    --head-h: calc(var(--control-md) + var(--head-pad) * 2);
   }
   .group--media {
     --fg: var(--on-media);
@@ -147,7 +155,7 @@
     align-items: center;
     gap: var(--gap-row);
     height: var(--head-h);
-    padding: 0 var(--space-4);
+    padding: 0 var(--head-pad);
     color: var(--fg);
   }
   .group:not(.group--media) .head--open {
@@ -178,7 +186,7 @@
     flex: 1;
     align-items: center;
     align-self: stretch;
-    gap: var(--gap-row);
+    gap: var(--gap-related);
     min-width: 0;
     padding: 0;
     border: none;
@@ -196,9 +204,9 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    width: var(--control-md);
+    height: var(--control-md);
+    border-radius: var(--control-r);
     corner-shape: var(--corner);
     color: var(--quiet);
     transition:
@@ -209,9 +217,11 @@
   .toggle[aria-expanded='true'] .chevron {
     transform: rotate(90deg);
   }
-  .toggle:hover .chevron {
-    background: var(--tint);
-    color: var(--fg);
+  @media (hover: hover) and (pointer: fine) {
+    .toggle:hover .chevron {
+      background: var(--tint);
+      color: var(--fg);
+    }
   }
   .toggle:active .chevron {
     background: var(--tint-press);
@@ -240,6 +250,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    margin-inline-start: var(--space-1);
   }
   .name,
   .details {
@@ -265,13 +276,20 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--gap-related);
+    gap: var(--space-1);
     min-width: 6rem;
     color: var(--quiet);
     font-size: var(--text-callout);
+    line-height: var(--lh-callout);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;
+  }
+  .status > :global(.dot:not(.dot--live)) {
+    transform: translate(-0.125rem, calc((1cap - 1ex) / 2));
+  }
+  .status > :global(.dot--live) {
+    transform: translateY(calc((1cap - 1ex) / 2));
   }
   .status-label {
     text-box: trim-both cap alphabetic;
@@ -285,10 +303,12 @@
   }
   .group--sm .head {
     gap: var(--gap-related);
-    padding: 0 var(--space-4) 0 var(--space-2);
   }
-  .group--sm .toggle {
-    gap: var(--gap-related);
+  .group--sm .status {
+    margin-inline-end: var(--space-2);
+  }
+  .group--sm .status--narrow {
+    margin-inline-end: 0;
   }
   .group--sm .text {
     flex-direction: row;
@@ -308,10 +328,10 @@
     overflow: clip;
   }
   .items {
-    --item-r: var(--radius-card);
+    --item-r: calc(var(--group-r) - var(--tray-pad));
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
-    gap: var(--gap-card);
+    gap: var(--tray-pad);
     padding: var(--tray-pad);
     background: var(--bg-sunken);
   }
@@ -339,10 +359,6 @@
   @container (max-width: 30rem) {
     .head {
       gap: var(--gap-related);
-      padding-right: var(--space-4);
-    }
-    .toggle {
-      gap: var(--gap-related);
     }
     .details,
     .status {
@@ -356,6 +372,7 @@
       display: inline-flex;
       justify-content: flex-start;
       min-width: 0;
+      height: var(--lh-callout);
     }
   }
 </style>

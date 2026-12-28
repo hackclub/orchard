@@ -105,14 +105,23 @@
   .photo > :global(*) {
     transition: color var(--fade-color) var(--curve-out);
   }
-  .avatar--edit:is(:hover, :focus-visible, :global([aria-expanded='true'])) .photo > :global(*),
+  .avatar--edit:is(:focus-visible, :global([aria-expanded='true'])) .photo > :global(*),
   .avatar--busy .photo > :global(*) {
     color: transparent;
   }
-  .avatar--edit:hover .veil,
+  @media (hover: hover) and (pointer: fine) {
+    .avatar--edit:is(:hover) .photo > :global(*) {
+      color: transparent;
+    }
+  }
   .avatar--edit:focus-visible .veil,
   .avatar--edit:global([aria-expanded='true']) .veil,
   .avatar--busy .veil {
     opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .avatar--edit:hover .veil {
+      opacity: 1;
+    }
   }
 </style>

@@ -130,6 +130,8 @@
     --sidebar-radius: 0;
     --sidebar-edge: -1px 0 0 0;
     --bar-menu: none;
+    --bar-inset: var(--page-gutter);
+    --bar-top: var(--space-2);
     position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -138,6 +140,9 @@
   }
   .frame--scrolled {
     --sidebar-line: 1;
+  }
+  .frame:has(> .backdrop) {
+    --page-desc: var(--text-default);
   }
   .backdrop {
     position: absolute;
@@ -164,10 +169,13 @@
     position: relative;
     min-width: 0;
     overflow-y: auto;
-    scroll-padding-top: var(--bar-height);
+    scroll-padding-top: calc(var(--bar-height) + var(--bar-top));
   }
   .top {
     display: none;
+  }
+  .frame--wide-bar {
+    --sidebar-top: var(--bar-top);
   }
   .frame--wide-bar .top {
     display: contents;

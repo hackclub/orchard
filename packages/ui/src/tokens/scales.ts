@@ -12,6 +12,7 @@ export type ScaleVars = Record<string, string>;
 
 export const TEXT_TARGET = 4.5;
 export const EDGE_TARGET = 3;
+export const SOLID_TARGET = 7;
 
 type Tone = { l: number; c: number };
 type NeutralLadder = { steps: Tone[]; app: Tone; surface: Tone; raised: Tone };
@@ -216,6 +217,7 @@ export function generateScales(
     for (const [step, value] of Object.entries(fitted)) vars[`--${name}-${step}`] = value;
   }
 
+  vars['--neutral-solid'] = fitBackground(vars['--neutral-7'], [{ hex: '#ffffff' }], TEXT_TARGET);
   vars['--neutral-border'] = colors.surfaceBorder;
   const sidebarPinned = pinned.has('sidebarBackground');
   vars['--neutral-chrome'] = sidebarPinned
@@ -256,7 +258,7 @@ export function generateScales(
     scale['8'] = fitBackground(scale['8'], [{ hex: contrast }], TEXT_TARGET);
     for (const [step, value] of Object.entries(scale)) vars[`--${name}-${step}`] = value;
     vars[`--${name}-contrast`] = contrast;
-    const solid = fitBackground(scale['7'], [{ hex: '#ffffff' }], TEXT_TARGET);
+    const solid = fitBackground(scale['7'], [{ hex: '#ffffff' }], SOLID_TARGET);
     const { l, c, h } = hexToOklch(solid);
     vars[`--${name}-solid`] = solid;
     vars[`--${name}-solid-hover`] = oklch(Math.max(0.05, l - 0.045), c, h);

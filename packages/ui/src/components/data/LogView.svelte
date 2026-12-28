@@ -82,6 +82,12 @@
     following: { get: () => following, set: (on) => (following = on) }
   });
   const selection = new LogSelection(() => visible, view);
+  let placed = $state(false);
+  $effect(() => {
+    if (placed || !view.viewport) return;
+    const frame = requestAnimationFrame(() => (placed = true));
+    return () => cancelAnimationFrame(frame);
+  });
 
   const facts = $derived.by(() => {
     const sources = new Set<string>();
@@ -341,6 +347,7 @@
         >
           <div
             class="rows"
+            class:rows--placed={placed}
             style:transform="translateY({view.before}px)"
             {@attach view.watch}
             {@attach selection.watch}
@@ -495,6 +502,9 @@
     top: 0;
     left: 0;
     width: 100%;
+  }
+  .rows:not(.rows--placed) {
+    visibility: hidden;
   }
   .log--dragging .rows {
     user-select: none;

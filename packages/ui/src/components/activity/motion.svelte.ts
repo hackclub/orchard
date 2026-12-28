@@ -5,7 +5,6 @@ import { ARRIVE, EASE, STAGGER, tempo } from '../../tokens/springs';
 import { motionLevel, springTiming } from '../overlays/motion.svelte';
 
 const SWEEP = 340;
-const GLIDE = 'glide';
 const LEAVE = 'leave';
 
 function fade(el: HTMLElement) {
@@ -102,15 +101,6 @@ export function stay(el: HTMLElement) {
   if (!exit) return;
   exit.onfinish = null;
   exit.cancel();
-}
-
-export function glideX(el: HTMLElement, x: number, jump: boolean) {
-  const to = `translateX(${x}px)`;
-  const from = getComputedStyle(el).transform;
-  for (const running of el.getAnimations()) if (running.id === GLIDE) running.cancel();
-  el.style.transform = to;
-  if (jump || from === 'none' || motionLevel() !== 'full') return;
-  el.animate({ transform: [from, to] }, springTiming('glide')).id = GLIDE;
 }
 
 const rooms = new Map<symbol, number>();

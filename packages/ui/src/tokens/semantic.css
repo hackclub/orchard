@@ -52,7 +52,7 @@
   --control-pad-lg: var(--space-4);
 
   --card-pad-sm: var(--space-3);
-  --card-pad: var(--space-4);
+  --card-pad: var(--space-3);
   --card-pad-lg: var(--space-4);
 
   --row-menu: 2.25rem;
@@ -78,6 +78,14 @@
 @media (width >= 80rem) {
   html:root {
     --page-gutter: var(--space-8);
+  }
+}
+
+@media (min-resolution: 2dppx) {
+  html:root {
+    --hairline: 0.5px;
+    --edge-light: 14%;
+    --edge-dark: 16%;
   }
 }
 
@@ -137,7 +145,7 @@
   --status-warning-solid: var(--amber-7);
   --status-error-solid: var(--red-7);
   --status-info-solid: var(--blue-7);
-  --status-neutral-solid: var(--neutral-7);
+  --status-neutral-solid: var(--neutral-solid);
   --status-progress-solid: var(--amber-7);
   --status-deploy-solid: oklch(0.62 0.19 293);
 
@@ -176,33 +184,39 @@
   --material-glass-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 
   --shadow-raised: var(--elev-1);
-  --shadow-glass: 0 1px 2px rgb(0 0 0 / 0.06), 0 20px 44px -22px rgb(0 0 0 / 0.32);
-  --bevel-glass: inset 0 1px 14px rgb(255 255 255 / 0.08);
-  --rim-glass: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 0.95) 0%,
-    rgb(255 255 255 / 0.45) 12%,
-    rgb(255 255 255 / 0.2) 32%,
-    rgb(255 255 255 / 0.14) 55%,
-    rgb(255 255 255 / 0.3) 82%,
-    rgb(255 255 255 / 0.8) 100%
-  );
+  --shadow-glass: var(--elev-3);
+  --bevel-glass: var(--elev-top);
+  --rim-glass: linear-gradient(var(--elev-edge), var(--elev-edge));
   --shadow-lifted: var(--elev-2);
   --shadow-floating: var(--elev-3);
   --shadow-overlay: var(--elev-4);
 
+  --hairline: 1px;
+  --edge-light: 10%;
+  --edge-dark: 10%;
+
   --control-sm: 1.75rem;
   --control-md: 2rem;
   --control-lg: 2.5rem;
+
+  --tile-sm: 1.25rem;
+  --tile-md: 1.75rem;
+  --tile-lg: 2.75rem;
 
   --radius-mark-sm: 0.3125rem;
   --radius-mark: 0.375rem;
   --radius-control-sm: 0.5rem;
   --radius-control: 0.625rem;
   --radius-control-lg: 0.75rem;
-  --radius-card: 0.875rem;
+  --radius-tile-sm: 0.375rem;
+  --radius-tile-md: 0.5rem;
+  --radius-tile-lg: 0.75rem;
+  --radius-strip: 0.875rem;
+  --radius-switch-sm: 0.8125rem;
+  --radius-switch: 0.875rem;
+  --radius-switch-lg: 1.125rem;
+  --radius-card: 1.5rem;
   --radius-panel: 1.125rem;
-  --radius-widget: 1.375rem;
   --radius-sheet: 1.75rem;
   --float-pad: 0.375rem;
   --float-r: calc(var(--radius-panel) * var(--corner-scale));
@@ -214,6 +228,7 @@
   --float-press: color-mix(in oklab, var(--neutral-10) 11%, transparent);
   --radius-floor: 0.25rem;
   --corner: round;
+  --corner-switch: round;
   --corner-scale: 1;
 
   --weight-regular: 450;
@@ -246,6 +261,8 @@
   --on-media-muted: oklch(1 0 0 / 0.74);
   --on-media-fill: oklch(1 0 0 / 0.16);
   --on-media-fill-hover: oklch(1 0 0 / 0.26);
+  --on-media-solid: oklch(0.26 0 0 / 0.84);
+  --on-media-solid-hover: oklch(0.32 0 0 / 0.88);
   --on-media-edge: oklch(1 0 0 / 0.22);
   --on-media-shadow: 0 2px 8px oklch(0 0 0 / 0.18);
   --media-veil:
@@ -295,7 +312,7 @@
   --setup-paper: #fdfbf7;
   --setup-paper-deep: #f8f2e7;
   --setup-ink: #2a2320;
-  --setup-ink-soft: #8a7f76;
+  --setup-ink-soft: #6b6159;
   --setup-ink-faint: #b5aba2;
   --setup-line: rgba(42, 35, 32, 0.13);
   --setup-crimson: #bf3747;
@@ -313,9 +330,9 @@
   --hue-red: #ef4444;
   --hue-amber: #f59e0b;
 
-  --job-live: #a855f7;
+  --job-live: var(--status-deploy);
   --job-done: #22c55e;
-  --job-done-ink: #16a34a;
+  --job-done-ink: var(--green-9);
 
   --skeleton-base: color-mix(in srgb, var(--ink) 9%, transparent);
   --skeleton-sheen: color-mix(in srgb, var(--ink) 4%, transparent);
@@ -385,13 +402,22 @@
   --fill-soft: color-mix(in srgb, var(--ink) 6%, transparent);
   --fill-medium: color-mix(in srgb, var(--ink) 10%, transparent);
 
-  --elev-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
+  --elev-edge: rgb(0 0 0 / var(--edge-light));
+  --elev-top: 0 0 #0000;
+  --elev-ring: 0 0 0 var(--hairline) var(--elev-edge), var(--elev-top);
+  --elev-bg-1: var(--bg-surface);
+  --elev-bg-2: var(--bg-surface);
+  --elev-bg-3: var(--bg-raised);
+  --elev-bg-4: var(--bg-raised);
   --elev-0: 0 0 #0000;
-  --elev-1: 0 0 0 1px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.04);
-  --elev-2:
-    0 0 0 1px var(--border-default), 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.08);
-  --elev-3: 0 0 0 1px var(--elev-edge), 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.14);
-  --elev-4: 0 0 0 1px var(--elev-edge), 0 2px 4px rgb(0 0 0 / 0.06), 0 24px 64px rgb(0 0 0 / 0.22);
+  --elev-1: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.05);
+  --elev-2: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.06);
+  --elev-3:
+    var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 16px rgb(0 0 0 / 0.06),
+    0 16px 40px rgb(0 0 0 / 0.08);
+  --elev-4:
+    var(--elev-ring), 0 4px 8px rgb(0 0 0 / 0.04), 0 16px 32px rgb(0 0 0 / 0.08),
+    0 32px 72px rgb(0 0 0 / 0.14);
 
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-fast: 140ms;
@@ -494,6 +520,8 @@ html:root.reduce-transparency {
   --on-media-muted: oklch(0.86 0 0);
   --on-media-fill: oklch(0.28 0 0);
   --on-media-fill-hover: oklch(0.34 0 0);
+  --on-media-solid: oklch(0.28 0 0);
+  --on-media-solid-hover: oklch(0.34 0 0);
   --on-media-edge: oklch(0.4 0 0);
 }
 
@@ -527,21 +555,21 @@ html.reduce-transparency *::after {
   --border-strong: var(--neutral-5);
   --brand-field: color-mix(in oklab, var(--accent-solid) 82%, black);
 
-  --elev-1:
-    0 0 0 1px var(--border-default), inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 1px 2px rgb(0 0 0 / 0.1);
-  --elev-2:
-    0 0 0 1px var(--border-default), inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 2px 4px rgb(0 0 0 / 0.1), 0 8px 24px rgb(0 0 0 / 0.2);
+  --elev-edge: rgb(255 255 255 / var(--edge-dark));
+  --elev-top: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --elev-ring: 0 0 0 var(--hairline) var(--elev-edge), var(--elev-top);
+  --elev-bg-1: var(--bg-surface);
+  --elev-bg-2: color-mix(in oklab, var(--bg-surface) 97%, var(--neutral-10));
+  --elev-bg-3: var(--bg-raised);
+  --elev-bg-4: color-mix(in oklab, var(--bg-raised) 96%, var(--neutral-10));
+  --elev-1: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.16);
+  --elev-2: var(--elev-ring), 0 1px 2px rgb(0 0 0 / 0.16), 0 4px 12px rgb(0 0 0 / 0.2);
   --elev-3:
-    0 0 0 1px var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.15),
-    0 12px 32px rgb(0 0 0 / 0.35);
+    var(--elev-ring), 0 2px 4px rgb(0 0 0 / 0.16), 0 8px 16px rgb(0 0 0 / 0.2),
+    0 16px 40px rgb(0 0 0 / 0.28);
   --elev-4:
-    0 0 0 1px var(--elev-edge), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.15),
-    0 24px 64px rgb(0 0 0 / 0.55);
-  --shadow-glass: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 52px -20px rgb(0 0 0 / 0.65);
-  --bevel-glass: inset 0 1px 16px rgb(255 255 255 / 0.05);
-  --rim-glass: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.07));
+    var(--elev-ring), 0 4px 8px rgb(0 0 0 / 0.2), 0 16px 32px rgb(0 0 0 / 0.28),
+    0 32px 72px rgb(0 0 0 / 0.4);
 
   --hue-gray: #9ca3af;
   --hue-slate: #94a3b8;
@@ -666,11 +694,17 @@ html.motion-reduce [role='img'][aria-label] {
    its pose instantly - which is what the library itself does under
    `prefers-reduced-motion`. The pose is not dropped, only the travel to it: an
    expression carries state, and state arrives rather than animates. */
-html.motion-reduce .mo-root,
-html.motion-reduce .mo-root:hover {
+html.motion-reduce .mo-root {
   --mo-amp: 0;
   transform: none;
   transition: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.motion-reduce .mo-root:hover {
+    --mo-amp: 0;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Progress indicators keep running at every tier: a frozen spinner reads as a
@@ -693,11 +727,12 @@ html.motion-reduce .lds-ellipsis div {
   animation-iteration-count: infinite !important;
 }
 
-@supports (corner-shape: superellipse(1.4)) {
+@supports (corner-shape: superellipse(2)) {
   :root,
   [data-scheme] {
-    --corner: superellipse(1.4);
-    --corner-scale: 1.25;
+    --corner: superellipse(2);
+    --corner-switch: superellipse(1.25);
+    --corner-scale: 1.6;
   }
 }
 

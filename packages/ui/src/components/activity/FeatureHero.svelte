@@ -116,7 +116,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--col);
     min-height: max(15rem, var(--col));
-    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
@@ -179,10 +179,7 @@
     background: var(--bg-raised);
     border-radius: calc(var(--col) * 0.618 * 0.225 * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow:
-      0 0 0 0.5px var(--rule),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent),
-      0 18px 40px -18px color-mix(in oklab, var(--neutral-10) 28%, transparent);
+    box-shadow: var(--elev-3);
   }
   .poster-letter {
     font-size: calc(var(--col) * 0.25);

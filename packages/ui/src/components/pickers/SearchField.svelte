@@ -139,7 +139,7 @@
     height: 1.25rem;
     margin-right: calc((var(--ctl-h) - 1.25rem) / 2 - var(--space-1));
     padding: 0 0.375rem;
-    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: inset 0 0 0 1px var(--border-default);
@@ -149,7 +149,7 @@
     line-height: 1;
     font-weight: var(--weight-medium);
   }
-  @media (hover: none) {
+  @media not ((hover: hover) and (pointer: fine)) {
     .kbd {
       display: none;
     }

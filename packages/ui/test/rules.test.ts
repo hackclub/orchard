@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { cornerRadius } from '../src/tokens/corner';
 import { contrastOver, hexToOklch, oklch } from '../src/tokens/color';
 import { composePalette, type SimpleThemeColors } from '../src/tokens/generate';
 import { generateScales } from '../src/tokens/scales';
@@ -314,12 +315,22 @@ describe('size rules', () => {
       '--radius-control-sm',
       '--radius-control',
       '--radius-control-lg',
-      '--radius-card',
       '--radius-panel',
-      '--radius-widget',
+      '--radius-card',
       '--radius-sheet'
     ].map((name) => px(name));
     expect(ladder).toEqual([...new Set(ladder)].sort((a, b) => a - b));
+  });
+
+  it('a radius comes from the height, by one curve', () => {
+    for (const [height, radius] of [
+      ...sizes,
+      ['--tile-sm', '--radius-tile-sm'],
+      ['--tile-md', '--radius-tile-md']
+    ])
+      expect(px(radius), radius).toBe(cornerRadius(px(height)));
+    expect(px('--radius-tile-lg')).toBe(px('--radius-card') - px('--card-pad'));
+    expect(px('--radius-card')).toBe(cornerRadius(400));
   });
 
   it('R-RADIUS-3: a control radius is less than half its height', () => {

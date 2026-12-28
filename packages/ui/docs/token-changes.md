@@ -18,7 +18,7 @@ What changed in the static tokens to meet [DESIGN.md](../DESIGN.md), and the rul
 | `--gap-section`                                         | None    | 48                                   | R-GAP-13         |
 | `--gap-page-end`                                        | None    | 64                                   | R-GAP-14         |
 | `--control-pad-sm`, `--control-pad`, `--control-pad-lg` | None    | 8, 12 and 16                         | R-MEASURE-2      |
-| `--card-pad-sm`, `--card-pad`, `--card-pad-lg`          | None    | 12, 16 and 24, the last 16 below 768 | R-MEASURE-3      |
+| `--card-pad-sm`, `--card-pad`, `--card-pad-lg`          | None    | 12, 12 and 24, the last 16 below 768 | R-MEASURE-3      |
 | `--row-menu`, `--row-table`                             | None    | 36 and 40, both 44 on touch          | R-MEASURE-4      |
 | `--row-list`, `--row-list-lg`                           | None    | 48 and 56                            | R-MEASURE-4      |
 | `--nav-width`, `--nav-width-collapsed`, `--nav-pad`     | None    | 256, 52 and 8                        | R-MEASURE-5      |
@@ -52,29 +52,29 @@ Two of these are off the 4px grid: `--gap-control-sm` and `--float-pad` are 6, a
 
 ## Corners
 
-| Token                               | Before                | Now                                          | Rule                             |
-| ----------------------------------- | --------------------- | -------------------------------------------- | -------------------------------- |
-| `--radius-*`                        | 5 to 28               | The same                                     | R-CURVE-1 to R-CURVE-9           |
-| `--radius-mark`, `--radius-mark-sm` | Ignored `radiusScale` | Follow it, up to 7 and 5.5                   | R-CURVE-1, R-CURVE-2, R-CURVE-15 |
-| `rounded-*`                         | Squircle for 8 tokens | Squircle for every radius token but the pill | R-CURVE-12                       |
-| `--corner` in a `data-scheme` frame | Round                 | Squircle, as on the page                     | R-CURVE-12                       |
-| `--radius-inner`, `rounded-inner`   | None                  | max(4, outer - gap), set by `.concentric`    | R-CURVE-10                       |
+| Token                               | Before                | Now                                                                                 | Rule                                           |
+| ----------------------------------- | --------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `--radius-*`                        | 5 to 28               | The same, but card 24, large control 12, and new `tile`, `strip` and `switch` steps | R-CURVE-1 to R-CURVE-9, R-CURVE-19, R-CURVE-20 |
+| `--radius-mark`, `--radius-mark-sm` | Ignored `radiusScale` | Follow it, up to 7 and 5.5                                                          | R-CURVE-1, R-CURVE-2, R-CURVE-15               |
+| `rounded-*`                         | Squircle for 8 tokens | Squircle for every radius token but the pill                                        | R-CURVE-12                                     |
+| `--corner` in a `data-scheme` frame | Round                 | Squircle, as on the page                                                            | R-CURVE-12                                     |
+| `--radius-inner`, `rounded-inner`   | None                  | max(10, outer - gap), or max(4, outer - gap) up to 8, set by `.concentric`          | R-CURVE-10                                     |
 
-With the 1.25 corner scale, those caps keep a 16px mark at 6.9 of a possible 8 and a 20px mark at 8.8 of a possible 10 at any `radiusScale`, so a checkbox never reads as a radio. `--radius-floor` stops at 5, so it stays the smallest radius.
+The corner scale is 1.6, on a true squircle. Those caps hold at any `radiusScale`, so a checkbox never reads as a radio. `--radius-floor` stops at 5, so it stays the smallest radius.
 
 A parent has the class `concentric` and sets `--concentric-radius` and `--concentric-gap`. A child draws `calc(var(--radius-inner) * var(--corner-scale))`. The subtraction comes first and the scale last, R-CURVE-14. A surface that is both a child and a parent sets its own `--concentric-radius` from a token, not from `--radius-inner`. Neither property inherits. A gap of 0 or none gives the outer radius, and no radius means `--radius-card`.
 
 ## Elevation
 
-| Token                           | Before, light                        | Now, light                        | Rule     |
-| ------------------------------- | ------------------------------------ | --------------------------------- | -------- |
-| `--elev-0`                      | None                                 | No shadow                         | R-ELEV-1 |
-| `--elev-1`, `--shadow-raised`   | Edge, 0 1 2 at 4%                    | The same                          | R-ELEV-2 |
-| `--elev-2`, `--shadow-lifted`   | Edge, 0 1 2 at 4%, 0 4 12 at 4%      | Edge, 0 2 4 at 4%, 0 8 24 at 8%   | R-ELEV-3 |
-| `--elev-3`, `--shadow-floating` | Edge, 0 4 12 at 6%, 0 12 32 at 8%    | Edge, 0 1 2 at 6%, 0 12 32 at 14% | R-ELEV-4 |
-| `--elev-4`, `--shadow-overlay`  | Edge, 0 12 24 at 10%, 0 32 64 at 14% | Edge, 0 2 4 at 6%, 0 24 64 at 22% | R-ELEV-5 |
+| Token                           | Before, light                        | Now, light                                       | Rule     |
+| ------------------------------- | ------------------------------------ | ------------------------------------------------ | -------- |
+| `--elev-0`                      | None                                 | No shadow                                        | R-ELEV-1 |
+| `--elev-1`, `--shadow-raised`   | Edge, 0 1 2 at 4%                    | Edge, 0 1 2 at 5%                                | R-ELEV-2 |
+| `--elev-2`, `--shadow-lifted`   | Edge, 0 1 2 at 4%, 0 4 12 at 4%      | Edge, 0 1 2 at 4%, 0 4 12 at 6%                  | R-ELEV-3 |
+| `--elev-3`, `--shadow-floating` | Edge, 0 4 12 at 6%, 0 12 32 at 8%    | Edge, 0 2 4 at 4%, 0 8 16 at 6%, 0 16 40 at 8%   | R-ELEV-4 |
+| `--elev-4`, `--shadow-overlay`  | Edge, 0 12 24 at 10%, 0 32 64 at 14% | Edge, 0 4 8 at 4%, 0 16 32 at 8%, 0 32 72 at 14% | R-ELEV-5 |
 
-In dark each alpha is 2.5 times the light one, with a 1px top edge of white at 8%. `--elev-edge` is the hairline of levels 3 and 4.
+The dark alphas are in DESIGN.md, with a 1px top edge of white at 6%. `--elev-ring` is the hairline of every level: `--hairline` wide, 1px or 0.5px on a 2x screen, in `--elev-edge`.
 
 ## Color
 

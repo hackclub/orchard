@@ -542,15 +542,15 @@
     content: '';
     position: absolute;
     top: 0;
-    left: var(--pad-x);
-    right: var(--pad-x);
+    left: 0;
+    right: 0;
     height: 1px;
     background: var(--border-default);
     transition: opacity var(--fade-color) var(--curve-out);
     pointer-events: none;
   }
   .tbody--stale .td {
-    opacity: 0.55;
+    opacity: 0.8;
   }
   .tr::after {
     content: '';
@@ -571,11 +571,8 @@
     border-radius: 0;
     background: var(--border-default);
     height: 1px;
-    inset: auto var(--pad-x) 0;
+    inset: auto 0 0;
     opacity: 1;
-  }
-  .frame--scroll .tr--head::after {
-    inset-inline: 0;
   }
   .frame--inset.frame--scroll .tr--head {
     --_r: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
@@ -589,11 +586,15 @@
   .tr--selected + .tr::before {
     opacity: 0;
   }
-  .tr--interactive:hover::before,
-  .tr--interactive:hover + .tr::before,
   .tr--interactive:has(.hit:focus-visible)::before,
   .tr--interactive:has(.hit:focus-visible) + .tr::before {
     opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tr--interactive:hover::before,
+    .tr--interactive:hover + .tr::before {
+      opacity: 0;
+    }
   }
   .th,
   .td {
@@ -697,9 +698,11 @@
       inset: -0.625rem 0;
     }
   }
-  .sorter:hover {
-    background: var(--float-hover);
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .sorter:hover {
+      background: var(--float-hover);
+      color: var(--text-default);
+    }
   }
   .sorter--on {
     color: var(--text-default);
@@ -815,8 +818,13 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }
-  :is(.sorter:hover, .sorter--on) .chev {
+  :is(.sorter--on) .chev {
     color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.sorter:hover) .chev {
+      color: var(--text-default);
+    }
   }
   .text:focus-visible {
     border-radius: var(--radius-floor);

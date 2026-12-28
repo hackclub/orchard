@@ -336,9 +336,9 @@
     flex-shrink: 0;
     align-items: center;
     box-sizing: border-box;
-    height: var(--bar-height);
+    height: calc(var(--bar-height) + var(--sidebar-top, 0px));
     margin-inline: calc(var(--nav-pad) * -1);
-    padding-inline: var(--nav-pad);
+    padding: var(--sidebar-top, 0px) var(--nav-pad) 0;
   }
   .top::after {
     content: '';
@@ -440,7 +440,7 @@
     overflow: hidden;
     border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--neutral-7);
+    background: var(--neutral-solid);
     color: var(--on-solid);
     font-size: var(--text-caption);
     font-weight: var(--weight-semibold);
