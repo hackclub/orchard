@@ -9,12 +9,13 @@ const pages = readdirSync(new URL('../src/routes/components', import.meta.url), 
   .filter((path) => path.endsWith('+page.svelte') && path.split('/').length === 3)
   .map((path) => path.replace('/+page.svelte', ''));
 
-test.describe.configure({ mode: 'parallel', retries: 1 });
+test.describe.configure({ mode: 'parallel' });
 
 type Pose = Record<string, string>;
 
 const TIMER = 5000;
 const STILL = 0.001;
+const FRAME = 50;
 
 const MOVES = ['transform', 'translate', 'scale', 'rotate', 'width', 'height', 'clipPath'];
 
@@ -72,7 +73,7 @@ async function record(page: Page) {
 
 async function shiftsOf(page: Page) {
   await page.addInitScript(() => {
-    const seen = { shifts: 0, long: [] as number[], since: 0 };
+    const seen = { shifts: 0, since: 0 };
     Object.assign(window, { e2eSeen: seen });
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as (PerformanceEntry & {
@@ -81,26 +82,50 @@ async function shiftsOf(page: Page) {
       })[])
         if (!entry.hadRecentInput && entry.startTime > seen.since) seen.shifts += entry.value;
     }).observe({ type: 'layout-shift' });
-    new PerformanceObserver((list) => {
-      for (const { startTime, duration } of list.getEntries())
-        if (startTime > seen.since) seen.long.push(Math.round(duration));
-    }).observe({ type: 'longtask' });
   });
 }
 
 const seen = (page: Page) =>
-  page.evaluate(
-    () => (window as unknown as { e2eSeen: { shifts: number; long: number[] } }).e2eSeen
-  );
+  page.evaluate(() => (window as unknown as { e2eSeen: { shifts: number } }).e2eSeen);
 
 const forget = (page: Page) =>
   page.evaluate(() =>
     Object.assign((window as unknown as { e2eSeen: object }).e2eSeen, {
       shifts: 0,
-      long: [],
       since: performance.now()
     })
   );
+
+type Traced = {
+  name: string;
+  ph: string;
+  pid: number;
+  tid: number;
+  tdur?: number;
+  args: { name?: string };
+};
+
+async function busy(page: Page, act: () => Promise<void>) {
+  const browser = page.context().browser()!;
+  await browser.startTracing(page, { categories: ['toplevel'] });
+  try {
+    await act();
+  } finally {
+    const { traceEvents } = JSON.parse(String(await browser.stopTracing())) as {
+      traceEvents: Traced[];
+    };
+    const mains = traceEvents
+      .filter(({ name, args }) => name === 'thread_name' && args.name === 'CrRendererMain')
+      .map(({ pid, tid }) => `${pid} ${tid}`);
+    const tasks = traceEvents.filter(
+      ({ name, tdur, pid, tid }) =>
+        name.endsWith('RunTask') && tdur !== undefined && mains.includes(`${pid} ${tid}`)
+    );
+    expect(tasks.length).toBeGreaterThan(0);
+    const slow = tasks.map(({ tdur }) => Math.round(tdur! / 1000)).filter((ms) => ms > FRAME);
+    expect.soft(slow).toEqual([]);
+  }
+}
 
 async function calm(page: Page) {
   const pause = page
@@ -148,8 +173,17 @@ const unsettled = (page: Page) =>
   }, TIMER);
 
 const poses = (page: Page) =>
-  page.evaluate((selector) => {
+  page.evaluate((timer) => {
     const stage = document.querySelector('.sheet--stage')!;
+    const looping = stage
+      .getAnimations({ subtree: true })
+      .filter(({ effect }) => {
+        const { iterations, duration } = effect!.getTiming();
+        return iterations === Infinity || Number(duration) > timer;
+      })
+      .map(({ effect }) => (effect as KeyframeEffect).target!);
+    const loops = (el: Element) =>
+      looping.some((one) => one.contains(el) || (el instanceof SVGGElement && el.contains(one)));
     const from = stage.getBoundingClientRect();
     const read = (el: Element): Pose => {
       const { transform, scale, translate, opacity, filter } = getComputedStyle(el);
@@ -157,13 +191,20 @@ const poses = (page: Page) =>
       const box = [left - from.left, top - from.top, width, height]
         .map((n) => Math.round(n * 2) / 2)
         .join(' ');
-      return { transform, scale, translate, opacity, filter, box };
+      const name = `${el.tagName} ${el.classList[0]}`;
+      return { name, transform, scale, translate, opacity, filter, box };
     };
-    return [stage, ...stage.querySelectorAll(selector)]
+    return [stage, ...stage.querySelectorAll('*')]
+      .filter((el) => !loops(el))
       .filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
       .filter((el) => el.getBoundingClientRect().width > 0)
       .map(read);
-  }, PRESSABLE);
+  }, TIMER);
+
+async function atRest(page: Page, before: Pose[]) {
+  await expect.poll(() => unsettled(page), { timeout: 3000 }).toEqual([]);
+  await expect.poll(() => poses(page), { timeout: 2000 }).toEqual(before);
+}
 
 for (const path of pages) {
   const href = `/components/${path}`;
@@ -207,73 +248,105 @@ for (const path of pages) {
           return { el, x: box.left + box.width / 2, y: box.top + box.height / 2 };
         })
         .filter(({ el, x, y }) => el.contains(top(x, y)))
-        .slice(0, 4)
         .map(({ x, y }) => ({ x, y }));
     }, PRESSABLE);
-    await forget(page);
-    for (const { x, y } of spots) {
-      for (let i = 0; i < 3; i++) {
-        await page.mouse.move(x, y);
-        await page.waitForTimeout(30);
-        await page.mouse.move(1, 1);
-        await page.waitForTimeout(30);
+    const box = page.locator('.frame-box').filter({ has: stage });
+    const code = box.getByRole('button', { name: /^Show code/ });
+    const preview = box.getByRole('button', { name: /^Show preview/ });
+    const size = page.viewportSize()!;
+    if (spots[0]) await page.mouse.move(spots[0].x, spots[0].y);
+    await code.click();
+    await page.waitForTimeout(40);
+    await page.setViewportSize({ width: size.width - 300, height: size.height });
+    await page.waitForTimeout(40);
+    await preview.click();
+    await page.setViewportSize(size);
+    await page.mouse.move(1, 1);
+    await atRest(page, before);
+    const hurry = async () => {
+      for (const button of [code, preview, code, preview]) {
+        await button.click();
+        await page.waitForTimeout(40);
       }
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-      await page.waitForTimeout(30);
-      await page.mouse.move(x, y + 60);
-      await page.mouse.up();
-      await page.mouse.move(1, 1);
-    }
-    await stage.evaluate(async (root) => {
-      const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-      const usable = (el: HTMLElement) =>
-        !el.closest('[inert], [aria-hidden="true"]') &&
-        !el.matches(':disabled, [aria-disabled="true"], a');
-      const pick = (selector: string) =>
-        [...root.querySelectorAll<HTMLElement>(selector)].filter(usable);
-      const chosen = pick('[role="tab"], [role="radio"]').filter((el) =>
-        el.matches('[aria-selected="true"], [aria-checked="true"]')
+      await page.waitForTimeout(600);
+      await forget(page);
+      await box.locator('.tools button').last().focus();
+      const scrolled = await stage.evaluateHandle((root) =>
+        [...root.querySelectorAll('*')].map((el) => ({
+          el,
+          left: el.scrollLeft,
+          top: el.scrollTop
+        }))
       );
-      for (const [choice, on] of [
-        ['[role="tab"]', 'aria-selected'],
-        ['[role="radio"]', 'aria-checked']
-      ]) {
-        const from = pick(choice).find((el) => el.getAttribute(on) === 'true');
-        const group = from?.closest('[role="tablist"], [role="radiogroup"]');
-        const to = pick(choice).find((el) => el !== from && group?.contains(el));
-        if (!from || !to) continue;
-        for (let i = 0; i < 6; i++) {
-          (i % 2 ? from : to).click();
+      for (let i = 0; i < Math.min(12, spots.length + 1); i++) {
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(20);
+      }
+      await scrolled.evaluate((all) => {
+        (document.activeElement as HTMLElement | null)?.blur();
+        for (const { el, left, top } of all) el.scrollTo({ left, top, behavior: 'instant' });
+      });
+      for (const { x, y } of spots) {
+        for (let i = 0; i < 2; i++) {
+          await page.mouse.move(x, y);
+          await page.waitForTimeout(16);
+          await page.mouse.move(1, 1);
+          await page.waitForTimeout(16);
+        }
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.waitForTimeout(24);
+        await page.mouse.move(x, y + 60);
+        await page.mouse.up();
+        await page.mouse.move(1, 1);
+      }
+      await stage.evaluate(async (root) => {
+        const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+        const usable = (el: HTMLElement) =>
+          !el.closest('[inert], [aria-hidden="true"]') &&
+          !el.matches(':disabled, [aria-disabled="true"], a');
+        const pick = (selector: string) =>
+          [...root.querySelectorAll<HTMLElement>(selector)].filter(usable);
+        const chosen = pick('[role="tab"], [role="radio"]').filter((el) =>
+          el.matches('[aria-selected="true"], [aria-checked="true"]')
+        );
+        for (const [choice, on] of [
+          ['[role="tab"]', 'aria-selected'],
+          ['[role="radio"]', 'aria-checked']
+        ]) {
+          const from = pick(choice).find((el) => el.getAttribute(on) === 'true');
+          const group = from?.closest('[role="tablist"], [role="radiogroup"]');
+          const to = pick(choice).find((el) => el !== from && group?.contains(el));
+          if (!from || !to) continue;
+          for (let i = 0; i < 6; i++) {
+            (i % 2 ? from : to).click();
+            await wait(40);
+          }
+        }
+        const toggle = pick(
+          '[role="switch"], [role="checkbox"], [aria-pressed], [aria-expanded]'
+        )[0];
+        for (let i = 0; toggle && i < 6; i++) {
+          toggle.click();
+          await wait(40);
+          if (usable(toggle)) continue;
+          document.activeElement?.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+          );
           await wait(40);
         }
-      }
-      const toggle = pick('[role="switch"], [role="checkbox"], [aria-pressed], [aria-expanded]')[0];
-      for (let i = 0; toggle && i < 6; i++) {
-        toggle.click();
-        await wait(40);
-        if (usable(toggle)) continue;
+        for (const el of chosen)
+          if (!el.matches('[aria-selected="true"], [aria-checked="true"]')) el.click();
+        await wait(200);
         document.activeElement?.dispatchEvent(
           new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
         );
-        await wait(40);
-      }
-      for (const el of chosen)
-        if (!el.matches('[aria-selected="true"], [aria-checked="true"]')) el.click();
-      await wait(200);
-      document.activeElement?.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-      );
-      await wait(200);
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    });
-    await expect.poll(() => poses(page), { timeout: 1000 }).toEqual(before);
-    await expect.poll(() => unsettled(page), { timeout: 1000 }).toEqual([]);
-    const { shifts, long } = await seen(page);
-    expect(shifts).toBeLessThan(STILL);
-    const drawn = await stage.locator('canvas').count();
-    const overlay = await stage.locator('[aria-haspopup]').count();
-    const limit = overlay ? 100 : 50;
-    if (!drawn) expect(long.filter((ms) => ms > limit)).toEqual([]);
+        await wait(200);
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+    };
+    await busy(page, hurry);
+    await atRest(page, before);
+    expect((await seen(page)).shifts).toBeLessThan(STILL);
   });
 }

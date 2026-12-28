@@ -10,7 +10,7 @@
   export const replay = cycle.restart;
 
   onMount(() => {
-    const seen = new IntersectionObserver(([entry]) => cycle.show(entry.isIntersecting));
+    const seen = new IntersectionObserver(([entry]) => cycle.show(entry.intersectionRatio > 0));
     seen.observe(stage);
     return () => {
       seen.disconnect();

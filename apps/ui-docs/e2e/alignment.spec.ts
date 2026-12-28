@@ -44,7 +44,7 @@ for (let shard = 0; shard < SHARDS; shard++) {
         };
         return {
           sidebar: box('aside[data-material]'),
-          head: box('aside[data-material] nav .head'),
+          head: box('aside[data-material] nav > .top'),
           bar: box('header[data-material]'),
           title: box('main[data-page] h1'),
           column: box('main[data-page] .sections'),

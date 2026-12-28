@@ -166,9 +166,9 @@ async function widths(page: Page, frames: number) {
   }, frames);
 }
 
-test('folding the sidebar takes the page with it, frame by frame', async ({ warmPage: page }) => {
-  await open(page, 'app-frame?tempo=4');
-  const seen = await widths(page, 60);
+test('folding the sidebar takes the page with it, frame by frame', async ({ slowPage: page }) => {
+  await open(page, 'app-frame');
+  const seen = await widths(page, 150);
   expect(seen.at(-1)).toEqual([52, 52]);
   for (const [side, content] of seen) expect(Math.abs(side - content)).toBeLessThanOrEqual(1);
   expect(new Set(seen.map(([side]) => side)).size).toBeGreaterThan(6);
@@ -183,7 +183,9 @@ test('folding does not slide with reduced motion', async ({ page }) => {
   expect(new Set(seen.map(([side]) => side)).size).toBeLessThanOrEqual(2);
 });
 
-test('on a phone the sidebar slides in from the edge and gives focus back', async ({ page }) => {
+test('on a phone the sidebar slides in from the edge and gives focus back', async ({
+  slowPage: page
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, 'app-frame');
   const menu = bars(page).getByRole('button', { name: 'Open navigation' });
@@ -192,7 +194,7 @@ test('on a phone the sidebar slides in from the edge and gives focus back', asyn
   const lefts = await bars(page).evaluate(async (frame) => {
     frame.querySelector<HTMLElement>('.topbar-menu')!.click();
     const seen: number[] = [];
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 150; i++) {
       await new Promise(requestAnimationFrame);
       const box = frame.querySelector('.side')!.getBoundingClientRect();
       seen.push(Math.round(box.left - frame.getBoundingClientRect().left));
@@ -335,7 +337,7 @@ function leaveBusy(page: Page) {
     });
     const seen = [read()];
     (button as HTMLElement).click();
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 150; i++) {
       await new Promise(requestAnimationFrame);
       seen.push(read());
     }
@@ -343,7 +345,7 @@ function leaveBusy(page: Page) {
   });
 }
 
-test('a setup step fades and grows out of busy', async ({ warmPage: page }) => {
+test('a setup step fades and grows out of busy', async ({ slowPage: page }) => {
   await open(page, 'setup-step');
   const seen = await leaveBusy(page);
   expect(Math.max(...seen.map((one) => one.fading))).toBe(2);
@@ -360,8 +362,8 @@ test('a setup step only fades with reduced motion', async ({ page }) => {
   expect(new Set(seen.map((one) => one.height)).size).toBeLessThanOrEqual(3);
 });
 
-test('shelf tiles move to their new place', async ({ warmPage: page }) => {
-  await open(page, 'shelf?tempo=4');
+test('shelf tiles move to their new place', async ({ slowPage: page }) => {
+  await open(page, 'shelf');
   const lefts = await page
     .getByRole('button', { name: 'Move the first to the end' })
     .evaluate(async (button) => {
@@ -369,7 +371,7 @@ test('shelf tiles move to their new place', async ({ warmPage: page }) => {
       const read = () => Math.round(tile.getBoundingClientRect().left);
       const seen = [read()];
       (button as HTMLElement).click();
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 150; i++) {
         await new Promise(requestAnimationFrame);
         seen.push(read());
       }
