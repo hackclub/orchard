@@ -30,6 +30,32 @@ test('raw values are found in styles, attributes, classes and transitions', () =
 	assert.equal(count('rawDurations', '<p transition:fade={{ duration: 150 }}>Hi</p>'), 1);
 });
 
+test('raw values are found in style expressions', () => {
+	const bar =
+		'<div style={`width: ${value}%; transition: width var(--dur-fast) linear; color: ${on ? "red" : "blue"};`}></div>';
+	assert.equal(count('rawDurations', bar), 1);
+	assert.equal(count('rawSpacing', "<p style={open ? 'gap: 10px' : 'gap: 12px'}>Hi</p>"), 2);
+	assert.equal(count('rawSpacing', "<p style=\"color: red; {open ? 'gap: 10px' : ''}\">Hi</p>"), 1);
+	assert.equal(
+		count('rawSpacing', "<p style={`color: red; ${open ? 'gap: 10px' : ''}`}>Hi</p>"),
+		1
+	);
+	assert.equal(
+		count('rawSpacing', "<p style:gap={size === '9px' ? '10px' : 'var(--space-2)'}>Hi</p>"),
+		1
+	);
+});
+
+test('values set at run time pass', () => {
+	const source = '<p style={`height: ${size}px; gap: ${gap}px; padding: ${pad}`}>Hi</p>';
+	assert.deepEqual(scanStyles(source, 'X.svelte'), {
+		rawRadii: 0,
+		rawSpacing: 0,
+		rawSizes: 0,
+		rawDurations: 0
+	});
+});
+
 test('text in quotes does not hide later rules', () => {
 	const css = `.a::before { content: "("; } .b::after { content: '};\\''; } .c { border-radius: 9px; gap: 10px; }`;
 	assert.equal(count('rawRadii', css, 'a.css'), 1);

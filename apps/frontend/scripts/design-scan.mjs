@@ -183,13 +183,55 @@ function styleSources(content, file) {
 	const template = markup(content);
 	return [
 		...[...content.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]),
-		...[...template.matchAll(/\sstyle="([^"]*)"/g)].map((match) =>
-			match[1].replace(/\{[^}]*\}/g, 'var(--set)')
-		),
-		...[...template.matchAll(/\sstyle:([\w-]+)=(?:"([^"{}]*)"|\{'([^'{}]*)'\})/g)].map(
-			(match) => `${match[1]}: ${match[2] ?? match[3]}`
+		...attributeTexts(template, /\sstyle=(?=["'{])/g).map(({ text }) => text),
+		...attributeTexts(template, /\sstyle:([\w-]+)=(?=["'{])/g).map(
+			({ name, text }) => `${name}: ${text}`
 		)
 	];
+}
+
+function attributeTexts(content, opening) {
+	return [...content.matchAll(opening)].flatMap((match) => {
+		const start = match.index + match[0].length;
+		const texts =
+			content[start] === '{'
+				? expressionTexts(content.slice(start + 1, closingBrace(content, start)))
+				: quotedTexts(content, start).texts;
+		return texts.map((text) => ({ name: match[1], text }));
+	});
+}
+
+function quotedTexts(source, start) {
+	const quote = source[start];
+	const found = [];
+	let text = '';
+	let i = start + 1;
+	for (; i < source.length && source[i] !== quote; i++) {
+		if (source[i] === '\\') {
+			text += source.slice(i, ++i + 1);
+		} else if (source[i] === '{' || (source[i] === '$' && source[i + 1] === '{')) {
+			const open = source.indexOf('{', i);
+			const end = closingBrace(source, open);
+			found.push(...expressionTexts(source.slice(open + 1, end)));
+			text += 'var(--set)';
+			i = end;
+		} else {
+			text += source[i];
+		}
+	}
+	return { texts: [text, ...found], end: i };
+}
+
+function expressionTexts(source) {
+	const expression = source.replace(COMPARED, '');
+	const found = [];
+	for (let i = 0; i < expression.length; i++) {
+		if (!'\'"`'.includes(expression[i])) continue;
+		const { texts, end } = quotedTexts(expression, i);
+		found.push(...texts);
+		i = end;
+	}
+	return found;
 }
 
 const badClass = (step) =>
