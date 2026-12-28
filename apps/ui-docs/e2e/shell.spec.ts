@@ -209,7 +209,7 @@ test.describe('frame', () => {
     const theme = expect.stringMatching(/^Switch to (light|dark) theme$/);
     expect(names).toEqual(
       isNarrow(page)
-        ? ['Open navigation', 'Search components', 'Motion: full', theme]
+        ? ['Open navigation', 'Search components', 'Show alignment', 'Motion: full', theme]
         : ['Search components', 'Show alignment', 'Motion: full', theme, 'Accent colour']
     );
     const sizes = await page
