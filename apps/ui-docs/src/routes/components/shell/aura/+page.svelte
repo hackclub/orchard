@@ -66,7 +66,7 @@ configureImages({
   </StateGrid>
 
   {#snippet good()}<div class="w-full overflow-hidden rounded-card border border-edge">
-      <Aura name="riverside" class="h-16" />
+      <Aura name="riverside" class="h-16 mask-b-from-20%" />
       <p class="p-3 text-body">riverside</p>
     </div>{/snippet}
   {#snippet bad()}<div class="grid w-full grid-cols-2 gap-2">
