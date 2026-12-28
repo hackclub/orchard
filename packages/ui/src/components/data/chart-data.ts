@@ -1,4 +1,12 @@
-import { chartTime, nearestPoint, OTHER_COLOR, runsOf, type Spot } from './chart';
+import {
+  chartTime,
+  nearestPoint,
+  OTHER_COLOR,
+  runsOf,
+  SERIES_COLORS,
+  valueAt,
+  type Spot
+} from './chart';
 import type {
   ChartAggregate,
   ChartExpected,
@@ -212,8 +220,91 @@ export function aggregate(
   return sum / values.length;
 }
 
-export function totalled(series: readonly ChartSeries[], how: 'sum' | 'avg' = 'sum'): ChartPoint[] {
-  if (series.length === 1) return [...series[0].points];
+type Figure = {
+  series: readonly ChartSeries[];
+  line: readonly ChartPoint[];
+  how: ChartAggregate;
+  adds: 'sum' | 'avg';
+  from: number;
+  to: number;
+  at: number | null;
+  step: number;
+};
+
+export function figureOf({ series, line, how, adds, from, to, at, step }: Figure): number | null {
+  const pools = adds === 'avg' && how !== 'avg' && how !== 'last';
+  const lines = pools ? series.map((item) => item.points) : [line];
+  if (at === null)
+    return aggregate(
+      lines.flatMap((points) => within(points, from, to)),
+      how,
+      to - from
+    );
+  return aggregate(
+    lines.map((points) => ({ x: at, y: valueAt(points, at, step * 0.75) })),
+    how,
+    step
+  );
+}
+
+export function reaches(
+  points: readonly ChartPoint[],
+  from: number,
+  to: number,
+  slack: number
+): boolean {
+  const first = points.find(({ y }) => y !== null);
+  const last = points.findLast(({ y }) => y !== null);
+  return !!first && !!last && first.x <= from + slack && last.x >= to - slack;
+}
+
+const REGULAR = 0.1;
+const TOGETHER = 0.9;
+
+function beatOf(points: readonly ChartPoint[]): number {
+  const gaps: number[] = [];
+  for (let i = 1; i < points.length; i += 1) gaps.push(points[i].x - points[i - 1].x);
+  const middle = [...gaps].sort((a, b) => a - b)[gaps.length >> 1] ?? 0;
+  const even = gaps.filter((gap) => Math.abs(gap - middle) <= middle * REGULAR).length;
+  return even >= gaps.length * 0.8 ? middle : 0;
+}
+
+export function aligned<T extends ChartSeries>(series: readonly T[]): readonly T[] {
+  if (series.length < 2) return series;
+  const longest = series.reduce((a, b) => (b.points.length > a.points.length ? b : a)).points;
+  const same = series.every(({ points }) => {
+    let at = 0;
+    return points.every(({ x }) => {
+      while (at < longest.length && longest[at].x < x) at += 1;
+      return longest[at]?.x === x;
+    });
+  });
+  if (same) return series;
+  const beat = beatOf(longest);
+  if (!beat) return series;
+  const all = series
+    .flatMap(({ points }, item) => points.map(({ x }, i) => ({ x, item, i })))
+    .sort((a, b) => a.x - b.x);
+  const slots = series.map(({ points }) => points.map(({ x }) => x));
+  let start = -Infinity;
+  let taken = new Set<number>();
+  for (const { x, item, i } of all) {
+    if (x - start >= beat * TOGETHER || taken.has(item)) {
+      start = x;
+      taken = new Set();
+    }
+    taken.add(item);
+    slots[item][i] = start;
+  }
+  return series.map((item, at) => ({
+    ...item,
+    points: item.points.map(({ y }, i) => ({ x: slots[at][i], y }))
+  }));
+}
+
+export function totalled(given: readonly ChartSeries[], how: 'sum' | 'avg' = 'sum'): ChartPoint[] {
+  if (given.length === 1) return [...given[0].points];
+  const series = aligned(given);
   const sums = new Map<number, { sum: number; count: number }>();
   for (const item of series)
     for (const { x, y } of item.points) {
@@ -232,6 +323,60 @@ export function totalled(series: readonly ChartSeries[], how: 'sum' | 'avg' = 's
     }));
 }
 
+export const OTHER_ID = 'chart:other';
+
+export function colored<T extends ChartSeries>(
+  series: readonly T[],
+  book: Map<string, string>
+): readonly T[] {
+  const used = new Set(series.flatMap(({ color }) => (color ? [color] : [])));
+  const chosen = new Map<string, string>();
+  const open = series.filter(({ color, tone }) => !color && !tone);
+  const take = (id: string, color: string) => {
+    used.add(color);
+    chosen.set(id, color);
+  };
+  for (const { id } of open) {
+    const color = book.get(id);
+    if (color && !used.has(color)) take(id, color);
+  }
+  for (const { id } of open) {
+    if (chosen.has(id)) continue;
+    const owned = new Set(book.values());
+    const free = SERIES_COLORS.filter((color) => !used.has(color));
+    const own = SERIES_COLORS[series.findIndex((item) => item.id === id)];
+    const color =
+      own && free.includes(own) && !owned.has(own)
+        ? own
+        : (free.find((each) => !owned.has(each)) ??
+          [...book.values()].find((held) => free.some((each) => each === held)));
+    if (!color) continue;
+    for (const [other, held] of book) if (held === color) book.delete(other);
+    book.set(id, color);
+    take(id, color);
+  }
+  return series.map((item) =>
+    item.color || item.tone ? item : { ...item, color: chosen.get(item.id) ?? OTHER_COLOR }
+  );
+}
+
+export function named<T>(items: readonly T[], name: (item: T) => string): (T & { key: string })[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const base = name(item);
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return { ...item, key: count ? `${base}#${count}` : base };
+  });
+}
+
+export const fileName = (title: string) =>
+  title
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '') || 'chart';
+
 export function topSeries(
   series: readonly ChartSeries[],
   most: number,
@@ -244,7 +389,7 @@ export function topSeries(
   return [
     ...ranked.slice(0, most),
     {
-      id: 'other',
+      id: OTHER_ID,
       label: `${name} (${rest.length})`,
       color: OTHER_COLOR,
       points: totalled(rest, how)
@@ -271,11 +416,14 @@ export function splitBy(
   return [...groups].map(([value, items]) => ({
     id: `${tag}:${value}`,
     label: value,
+    ...(items.length === 1 && items[0].color ? { color: items[0].color } : {}),
+    ...(items.length === 1 && items[0].tone ? { tone: items[0].tone } : {}),
     points: totalled(items, how)
   }));
 }
 
-export function shareOf(series: readonly ChartSeries[]): readonly ChartSeries[] {
+export function shareOf(given: readonly ChartSeries[]): readonly ChartSeries[] {
+  const series = aligned(given);
   const totals = new Map(totalled(series).map(({ x, y }) => [x, y]));
   return series.map((item) => ({
     ...item,
@@ -411,20 +559,20 @@ export function heatCells(
   const counts = new Map<number, number>();
   const rows = bounds.length - 1;
   for (const { x, y } of samples) {
-    if (x < from || x >= to || y < bounds[0]) continue;
+    if (x < from || x >= to || !(y >= bounds[0])) continue;
     const column = Math.min(columns - 1, Math.floor((x - from) / width));
     let row = 0;
     while (row < rows - 1 && y >= bounds[row + 1]) row += 1;
     const key = column * rows + row;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  return [...counts].map(([key, count]) => {
+  return Array.from({ length: columns * rows }, (_, key) => {
     const row = key % rows;
     return {
       x: from + ((key - row) / rows) * width,
       low: bounds[row],
       high: bounds[row + 1],
-      count
+      count: counts.get(key) ?? 0
     };
   });
 }

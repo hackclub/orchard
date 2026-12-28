@@ -3,7 +3,7 @@
   import Skeleton from '../content/Skeleton.svelte';
   import { AGGREGATES, aggregate as aggregated, aggregateLabel } from './chart-data';
   import { SERIES_COLORS, stepOf, valueAt } from './chart';
-  import { chartLink } from './chart-link.svelte';
+  import { chartLink, Hold } from './chart-link.svelte';
   import DeltaChip from './DeltaChip.svelte';
   import Dropdown from '../overlays/Dropdown.svelte';
   import Sparkline from './Sparkline.svelte';
@@ -11,12 +11,12 @@
 
   let {
     label,
-    points,
+    points: given,
     format,
     unit = undefined,
     aggregate = $bindable('last'),
     aggregates = [],
-    previous = undefined,
+    previous: earlier = undefined,
     compareLabel = 'previous period',
     better = 'neither',
     thresholds = [],
@@ -28,12 +28,24 @@
 
   const MOST = 60;
   const link = chartLink();
+  const source = new Hold(
+    () => link?.paused ?? false,
+    () => ({ points: given, previous: earlier })
+  );
+  const points = $derived(source.current.points);
+  const previous = $derived(source.current.previous);
   const at = $derived(link ? link.hover : hover);
   const span = $derived(points.length > 1 ? points[points.length - 1].x - points[0].x : 0);
   const step = $derived(stepOf([{ id: 'stat', points }], span, false));
-  const picked = $derived(at === null ? null : valueAt(points, at, step * 0.75));
+  const nearAt = (all: typeof points, t: number) =>
+    aggregated([{ x: t, y: valueAt(all, t, step * 0.75) }], aggregate, step);
+  const picked = $derived(at === null ? null : nearAt(points, at));
   const value = $derived(picked ?? aggregated(points, aggregate, span));
-  const before = $derived(previous ? aggregated(previous, aggregate, span) : null);
+  const before = $derived.by(() => {
+    if (!previous?.length) return null;
+    if (at === null || picked === null) return aggregated(previous, aggregate, span);
+    return nearAt(previous, at - (points[0].x - previous[0].x));
+  });
   const tone = $derived.by(() => {
     if (value === null) return 'neutral' as const;
     const over = thresholds

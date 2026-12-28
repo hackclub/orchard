@@ -7,9 +7,11 @@
     ChartColumnStacked,
     ChartLine,
     Check,
+    Copy,
     Ellipsis,
     FileSpreadsheet,
     ImageDown,
+    Images,
     Layers,
     Link,
     Maximize2,
@@ -33,8 +35,13 @@
     aggregate as aggregated,
     AGGREGATES,
     aggregateLabel,
+    colored,
     compareName,
     compareOffset,
+    figureOf,
+    fileName,
+    OTHER_ID,
+    reaches,
     shareOf,
     shifted,
     splitBy,
@@ -45,12 +52,12 @@
     within
   } from './chart-data';
   import { chartImage } from './chart-image';
-  import { chartLink, provideChartLink } from './chart-link.svelte';
+  import { chartLink, Hold, holdCharts, provideChartLink } from './chart-link.svelte';
   import { appear, onLost, vanish } from './chart-motion.svelte';
   import { resize } from '../../motion/index';
   import ChartBar from './ChartBar.svelte';
   import ChartData from './ChartData.svelte';
-  import { copyText, saveBlob, saveText } from './clipboard';
+  import { copiesImages, copyImage, copyText, saveBlob, saveText } from './clipboard';
   import DeltaChip from './DeltaChip.svelte';
   import { settleDown, swapIn, swapOut } from './list-motion';
   import MetricExplore from './MetricExplore.svelte';
@@ -60,8 +67,6 @@
   import TopList from './TopList.svelte';
   import type {
     ChartAggregate,
-    ChartPoint,
-    ChartSeries,
     MetricExport,
     MetricPanelMode,
     MetricPanelProps,
@@ -137,21 +142,17 @@
   let exploring = $state(false);
   let room = $state(360);
   let anchor = $state<HTMLElement | null>(null);
-  let copied = $state(false);
+  let copied = $state<string | null>(null);
   let draft = $state<{ t: number; text: string } | null>(null);
   let copying = 0;
 
-  let kept: { series: typeof given; from: number; to: number } | null = null;
-  const source = $derived.by(() => {
-    const now = { series: given, ...rangeOf() };
-    if (!paused) {
-      kept = null;
-      return now;
-    }
-    return (kept ??= now);
-  });
-
   const outer = chartLink();
+  const hold = new Hold(
+    () => outer?.paused ?? paused,
+    () => ({ series: given, ...rangeOf() })
+  );
+  const source = $derived(hold.current);
+  holdCharts();
   const link =
     outer ??
     provideChartLink({
@@ -256,57 +257,44 @@
     const rest = split.filter((item) => !names.has(item.id));
     const folded = [
       ...split.filter((item) => names.has(item.id)),
-      ...(rest.length && names.has('other') ? [{ id: 'other', points: totalled(rest, adds) }] : [])
+      ...(rest.length && names.has(OTHER_ID)
+        ? [{ id: OTHER_ID, points: totalled(rest, adds) }]
+        : [])
     ];
     return { ...compared, series: shares ? shareOf(folded) : folded };
   });
 
-  const painted = $derived(
-    series.map((item, index) => ({
+  const books = new Map<string | null, Map<string, string>>();
+  const painted = $derived.by(() => {
+    const book = books.get(tag) ?? new Map<string, string>();
+    books.set(tag, book);
+    return colored(series, book).map((item) => ({
       ...item,
-      color: seriesColor(item, index),
+      color: seriesColor(item),
       dashed: !!item.dashed
-    }))
-  );
+    }));
+  });
   const real = $derived(source.series.filter((item) => !item.projected));
   const total = $derived(totalled(real, adds));
   const how = $derived(aggregate ?? (sum ? 'sum' : 'avg'));
   const inside = $derived(within(total, from, to));
-  const pools = $derived(adds === 'avg' && how !== 'avg' && how !== 'last');
-
-  function figureOf(
-    all: readonly ChartSeries[],
-    line: readonly ChartPoint[],
-    a: number,
-    b: number,
-    t: number | null
-  ) {
-    if (t === null)
-      return aggregated(
-        pools ? all.flatMap((item) => within(item.points, a, b)) : within(line, a, b),
-        how,
-        b - a
-      );
-    if (how !== 'max' && how !== 'min') return valueAt(line, t, step * 0.75);
-    const values = all.flatMap((item) => {
-      const y = pools ? valueAt(item.points, t, step * 0.75) : null;
-      return y === null ? [] : [{ x: t, y }];
-    });
-    return pools ? aggregated(values, how) : valueAt(line, t, step * 0.75);
-  }
-
-  const main = $derived(figureOf(real, total, from, to, at));
+  const main = $derived(figureOf({ series: real, line: total, how, adds, from, to, at, step }));
   const past = $derived.by(() => {
     if (!compared) return null;
     const { offset, series: other } = compared;
     const line = other ? totalled(other, adds) : total;
-    return figureOf(
-      other ?? real,
+    const before = { from: from - offset, to: to - offset };
+    const slack = sparse ? (to - from) / 4 : step * 1.5;
+    if (at === null && !reaches(line, before.from, before.to, slack)) return null;
+    return figureOf({
+      series: other ?? real,
       line,
-      from - offset,
-      to - offset,
-      at === null ? null : at - offset
-    );
+      how,
+      adds,
+      ...before,
+      at: at === null ? null : at - offset,
+      step
+    });
   });
   const shape = $derived.by(() => {
     if (mode !== 'top' && mode !== 'data') return [];
@@ -350,12 +338,7 @@
   const written = $derived(
     draft ? [...notes, { id: 'draft', t: draft.t, text: draft.text || 'New note' }] : notes
   );
-  const file = $derived(
-    title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-  );
+  const file = $derived(fileName(title));
   const menued = $derived(!!onnote || exports.length > 0 || !!linkTo);
 
   function openExplore() {
@@ -374,6 +357,21 @@
     draft = null;
   }
 
+  const picture = (host: HTMLElement) =>
+    chartImage({
+      title,
+      series: painted.filter((item) =>
+        isolated ? item.id === isolated : !hidden.includes(item.id)
+      ),
+      from,
+      to,
+      format,
+      display: as === 'top' || as === 'data' ? 'lines' : as,
+      thresholds: shares ? [] : thresholds,
+      integer: sum,
+      host
+    });
+
   async function take(kind: MetricExport) {
     if (kind === 'csv') {
       const csv = toCsv(series, from, to);
@@ -381,20 +379,7 @@
       return saveText(csv, `${file}.csv`, 'text/csv');
     }
     if (kind === 'png') {
-      if (!anchor) return;
-      const blob = await chartImage({
-        title,
-        series: painted.filter((item) =>
-          isolated ? item.id === isolated : !hidden.includes(item.id)
-        ),
-        from,
-        to,
-        format,
-        display: as === 'top' || as === 'data' ? 'lines' : as,
-        thresholds: shares ? [] : thresholds,
-        integer: sum,
-        host: anchor
-      });
+      const blob = anchor && (await picture(anchor));
       if (!blob) return;
       if (onexport) return onexport(kind, blob);
       return saveBlob(blob, `${file}.png`);
@@ -402,10 +387,14 @@
     const url = linkTo?.(from, to);
     if (!url) return;
     if (onexport) return onexport(kind, url);
-    if (!(await copyText(url))) return;
-    copied = true;
+    confirm('Link copied', await copyText(url));
+  }
+
+  function confirm(name: string, done: boolean) {
+    if (!done) return;
+    copied = name;
     clearTimeout(copying);
-    copying = window.setTimeout(() => (copied = false), 1600);
+    copying = window.setTimeout(() => (copied = null), 1600);
   }
 
   $effect(() => () => clearTimeout(copying));
@@ -432,7 +421,7 @@
           {...attrs}
           size="sm"
           icon={copied ? Check : Ellipsis}
-          label={copied ? 'Link copied' : 'More'}
+          label={copied ?? 'More'}
         />
       {/snippet}
       {#if onnote}
@@ -442,9 +431,22 @@
       {/if}
       {#if exports.includes('csv')}
         <MenuItem icon={FileSpreadsheet} onclick={() => take('csv')}>Save as CSV</MenuItem>
+        <MenuItem
+          icon={Copy}
+          onclick={async () => confirm('CSV copied', await copyText(toCsv(series, from, to)))}
+          >Copy as CSV</MenuItem
+        >
       {/if}
       {#if exports.includes('png')}
         <MenuItem icon={ImageDown} onclick={() => take('png')}>Save as image</MenuItem>
+        {#if copiesImages()}
+          <MenuItem
+            icon={Images}
+            onclick={async () =>
+              anchor && confirm('Image copied', await copyImage(picture(anchor)))}
+            >Copy as image</MenuItem
+          >
+        {/if}
       {/if}
       {#if linkTo}
         <MenuItem icon={Link} onclick={() => take('link')}>Copy link</MenuItem>

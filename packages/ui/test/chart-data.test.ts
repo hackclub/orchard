@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   aggregate,
+  aligned,
+  colored,
   deltaOf,
   describe as told,
   expectedRange,
+  figureOf,
+  fileName,
   heatCells,
   lttb,
   measureOf,
+  named,
+  OTHER_ID,
   quantileOf,
+  reaches,
   shareOf,
   splitBy,
   thin,
@@ -17,7 +24,8 @@ import {
   unusual,
   within
 } from '../src/components/data/chart-data';
-import { timeTicks } from '../src/components/data/chart';
+import type { ChartAggregate, ChartSeries } from '../src/components/data/types';
+import { OTHER_COLOR, SERIES_COLORS, timeTicks } from '../src/components/data/chart';
 
 const line = (values: (number | null)[], step = 60_000) =>
   values.map((y, i) => ({ x: i * step, y }));
@@ -121,6 +129,7 @@ describe('heatmap', () => {
     expect(cells).toEqual([
       { x: 0, low: 0, high: 10, count: 1 },
       { x: 0, low: 10, high: 20, count: 1 },
+      { x: 50, low: 0, high: 10, count: 0 },
       { x: 50, low: 10, high: 20, count: 1 }
     ]);
   });
@@ -165,5 +174,172 @@ describe('words and files', () => {
   it('shows seconds when ticks are closer than a minute', () => {
     const texts = timeTicks(0, 120_000, 600).map(({ text }) => text);
     expect(new Set(texts).size).toBe(texts.length);
+  });
+});
+
+describe('the big number', () => {
+  const series = [
+    { id: 'a', points: line([10, 20]) },
+    { id: 'b', points: line([30, 60]) }
+  ];
+  const read = (how: ChartAggregate, adds: 'sum' | 'avg', at: number | null) =>
+    figureOf({
+      series,
+      line: totalled(series, adds),
+      how,
+      adds,
+      from: 0,
+      to: 60_000,
+      at,
+      step: 60_000
+    });
+
+  it.each([
+    ['avg', 40, 80],
+    ['min', 20, 80],
+    ['max', 60, 80],
+    ['p50', 40, 80],
+    ['sum', 80, 80],
+    ['last', 40, 80]
+  ] as const)('reads %s of the pointed time from every series', (how, averaged, added) => {
+    expect(read(how, 'avg', 60_000)).toBe(averaged);
+    expect(read(how, 'sum', 60_000)).toBe(added);
+  });
+
+  it('reads the slowest shares and the rate of the pointed time', () => {
+    expect(read('p95', 'avg', 60_000)).toBeCloseTo(58);
+    expect(read('p99', 'avg', 60_000)).toBeCloseTo(59.6);
+    expect(read('rate', 'avg', 60_000)).toBeCloseTo(80 / 60);
+    expect(read('rate', 'sum', 60_000)).toBeCloseTo(80 / 60);
+  });
+
+  it('sums up the whole range when nothing is pointed at', () => {
+    expect(read('sum', 'sum', null)).toBe(120);
+    expect(read('max', 'avg', null)).toBe(60);
+  });
+
+  it('needs the earlier period to be there from its start', () => {
+    const points = line([1, 2, 3, 4]);
+    expect(reaches(points, 0, 180_000, 90_000)).toBe(true);
+    expect(reaches(points, -180_000, 0, 90_000)).toBe(false);
+    expect(reaches(points, -120_000, 60_000, 90_000)).toBe(false);
+  });
+});
+
+describe('one color per series', () => {
+  const of = (...ids: string[]): ChartSeries[] => ids.map((id) => ({ id, points: line([1]) }));
+  const read = (series: readonly ChartSeries[]) =>
+    Object.fromEntries(series.map(({ id, color }) => [id, color]));
+
+  it('keeps each color when the order changes', () => {
+    const book = new Map<string, string>();
+    const first = read(colored(of('a', 'b', 'c'), book));
+    expect(first).toEqual({ a: SERIES_COLORS[0], b: SERIES_COLORS[1], c: SERIES_COLORS[2] });
+    expect(read(colored(of('c', 'a', 'b'), book))).toEqual(first);
+    const joined = read(colored(of('d', 'c', 'a'), book));
+    expect(joined).toMatchObject({ a: first.a, c: first.c });
+    expect(Object.values(first)).not.toContain(joined.d);
+    expect(read(colored(of('b', 'd'), book))).toEqual({ b: first.b, d: joined.d });
+  });
+
+  it('keeps the colors of the ranked ones and gives Other its own', () => {
+    const book = new Map<string, string>();
+    const sized = (sizes: number[]) =>
+      topSeries(
+        sizes.map((size, i) => ({ id: `s${i}`, points: line([size]) })),
+        3
+      );
+    const before = read(colored(sized([9, 8, 7, 1, 1]), book));
+    const after = read(colored(sized([7, 9, 1, 8, 1]), book));
+    expect(after.s0).toBe(before.s0);
+    expect(after.s1).toBe(before.s1);
+    expect([before[OTHER_ID], after[OTHER_ID]]).toEqual([OTHER_COLOR, OTHER_COLOR]);
+    expect(new Set(Object.values(after)).size).toBe(4);
+  });
+
+  it('never shows one color twice after many series came and went', () => {
+    const book = new Map<string, string>();
+    for (let i = 0; i < 20; i += 1) {
+      const shown = colored(of(`${i}`, `${i + 3}`, `${i + 7}`, `${i + 9}`, 'stays'), book);
+      expect(new Set(shown.map(({ color }) => color)).size).toBe(5);
+    }
+  });
+
+  it('leaves a color the host gave', () => {
+    const [own, other] = colored(
+      [{ ...of('a')[0], color: SERIES_COLORS[1] }, of('b')[0]],
+      new Map()
+    );
+    expect(own.color).toBe(SERIES_COLORS[1]);
+    expect(other.color).not.toBe(SERIES_COLORS[1]);
+  });
+
+  it('carries the color of a group with one series', () => {
+    const [lone, pair] = splitBy(
+      [
+        { id: 'a', points: line([1]), tone: 'error', tags: { kind: 'x' } },
+        { id: 'b', points: line([1]), color: 'red', tags: { kind: 'y' } },
+        { id: 'c', points: line([1]), color: 'red', tags: { kind: 'y' } }
+      ],
+      'kind'
+    );
+    expect(lone.tone).toBe('error');
+    expect(pair.color).toBeUndefined();
+  });
+});
+
+describe('uneven data', () => {
+  it('adds up series read a little apart', () => {
+    const late = (by: number, y: number) => line([y, y, y]).map((p) => ({ ...p, x: p.x + by }));
+    const series = [
+      { id: 'a', points: late(0, 1) },
+      { id: 'b', points: late(40, 2) },
+      { id: 'c', points: late(48_000, 3) }
+    ];
+    expect(totalled(series).map(({ y }) => y)).toEqual([6, 6, 6]);
+    expect(shareOf(series)[2].points.map(({ y }) => y)).toEqual([50, 50, 50]);
+  });
+
+  it('leaves times that match or follow no beat', () => {
+    const series = [
+      { id: 'a', points: line([1, 2, 3]) },
+      { id: 'b', points: line([1, 2]) }
+    ];
+    expect(aligned(series)).toBe(series);
+    const events = [
+      { id: 'a', points: [0, 7, 90, 1000, 1004].map((x) => ({ x, y: 1 })) },
+      { id: 'b', points: [3, 80].map((x) => ({ x, y: 1 })) }
+    ];
+    expect(aligned(events)).toBe(events);
+  });
+
+  it('keeps a series called other apart from the folded ones', () => {
+    const series = ['other', 'b', 'c'].map((id, i) => ({ id, points: line([9 - i]) }));
+    expect(new Set(topSeries(series, 1).map(({ id }) => id)).size).toBe(2);
+  });
+
+  it('keeps empty cells and skips readings that are not numbers', () => {
+    const cells = heatCells(
+      [
+        { x: 0, y: 5 },
+        { x: 1, y: NaN }
+      ],
+      { from: 0, to: 20, columns: 2, bounds: [0, 10, 20, 40] }
+    );
+    expect(cells).toHaveLength(6);
+    expect(cells.reduce((sum, { count }) => sum + count, 0)).toBe(1);
+  });
+
+  it('gives moments with one time and name their own key', () => {
+    const twice = { t: 1, label: 'Deployed' };
+    const keys = named([twice, twice], ({ t, label }) => `${t}${label}`).map(({ key }) => key);
+    expect(new Set(keys).size).toBe(2);
+  });
+
+  it('names files in any language', () => {
+    expect(fileName('Slowest 5%')).toBe('slowest-5');
+    expect(fileName('Задержка сети')).toBe('задержка-сети');
+    expect(fileName('Café')).toBe('café');
+    expect(fileName('%')).toBe('chart');
   });
 });

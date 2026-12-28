@@ -18,7 +18,7 @@ Read on 2026-12-28. Products first, then chart libraries. In the product notes M
 | Breakdown             | The largest 5 and then Other. A click shows one alone and the axis fits it, Alt-click hides one                                                              | Grafana, PostHog      |
 | Not in front          | Other series at 30%                                                                                                                                          | Tremor                |
 | Heatmap               | 1 px gaps, colour by the square root of the count, p50 and p95 lines on top, a dragged box to select                                                         | Grafana, Honeycomb    |
-| Limits                | 1.5 px dashed line with a label and a 6% wash beyond it                                                                                                      | Datadog, R-CHART-5    |
+| Limits                | 1.5 px dashed line with a label and an 8% wash beyond it                                                                                                     | Datadog, R-CHART-5    |
 | Missing data          | A gap, never 0 and never a line across                                                                                                                       | Datadog               |
 | Live                  | New points slide in up to once a second. Pause holds the picture                                                                                             | R-CHART-10            |
 | Full size             | The card grows into the view on a spring and shrinks back into its place. With reduced motion it only fades                                                  | Apple                 |

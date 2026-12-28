@@ -998,7 +998,9 @@ One `MetricGroup` for the page. It holds the period, the comparison and the zoom
 </MetricGroup>
 ```
 
-Say which way is good with `better`; without it a change is grey. Pass a gap as `null`, never as 0. While numbers load give `status="loading"`, and `status="reconnecting"` when a live chart stops getting new ones.
+Say which way is good with `better`; without it a change is grey. Pass a gap as `null`, never as 0. While numbers load give `status="loading"`, and `status="reconnecting"` when a live chart stops getting new ones; `reconnecting` on a `MetricGroup` says it on every chart.
+
+People save or copy a panel as CSV or as an image; `exports` picks which, `link` adds Copy link, and `onexport` takes over saving. Give `HeatmapChart` cells from `heatCells`, or pass `bounds` and `step` when empty cells are missing.
 
 ### Form
 

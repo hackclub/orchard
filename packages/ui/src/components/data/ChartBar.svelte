@@ -44,7 +44,8 @@
     const span = ranges.find((option) => option.value === value)?.span;
     if (!span) return;
     clear();
-    onrange?.(to - span, to, value);
+    const now = Date.now();
+    onrange?.(now - span, now, value);
   }
 
   function clear() {

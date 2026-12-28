@@ -1,5 +1,6 @@
 <script lang="ts">
   import { CalendarRange } from 'lucide-svelte';
+  import { untrack } from 'svelte';
   import Button from '../forms/Button.svelte';
   import Field from '../forms/Field.svelte';
   import Input from '../forms/Input.svelte';
@@ -37,8 +38,10 @@
 
   $effect(() => {
     if (!open) return;
-    if (from !== undefined) start = local(from);
-    if (to !== undefined) end = local(to);
+    untrack(() => {
+      if (from !== undefined) start = local(from);
+      if (to !== undefined) end = local(to);
+    });
   });
 
   function choose(next: string) {

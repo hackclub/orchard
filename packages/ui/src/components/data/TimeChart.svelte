@@ -28,6 +28,8 @@
   } from './chart';
   import { chartAxis } from './chart-axis.svelte';
   import {
+    aligned,
+    colored,
     compareName,
     compareOffset,
     coverOf,
@@ -37,6 +39,7 @@
     expectedAt,
     firstAt,
     measureOf,
+    named as keyedBy,
     prepared,
     shifted,
     spanText,
@@ -45,10 +48,10 @@
     unusual,
     within
   } from './chart-data';
-  import { ChartLink, chartLink } from './chart-link.svelte';
+  import { ChartLink, chartLink, chartsHeld, Hold } from './chart-link.svelte';
   import { appear, ChartMotion, Follower, onLost, vanish, type Frame } from './chart-motion.svelte';
   import { arrive, depart, lift, reflow } from '../../motion/index';
-  import type { ChartRange, ChartSeries, TimeChartProps } from './types';
+  import type { ChartDrag, ChartRange, ChartSeries, TimeChartProps } from './types';
   import { tip as titled } from '../overlays/tip.svelte';
 
   let {
@@ -77,14 +80,14 @@
     integer = false,
     sparse = false,
     zoomable = undefined,
-    drag = 'zoom',
+    drag = $bindable('zoom'),
     onzoom = undefined,
     ranges = undefined,
     range = $bindable(null),
     onrange = undefined,
     live = false,
     paused = $bindable(false),
-    status = 'ready',
+    status: told = 'ready',
     onretry = undefined,
     empty = undefined,
     seriesCount = 0,
@@ -114,25 +117,34 @@
   let pointer = $state<{ x: number; y: number } | null>(null);
   let keyed = $state(false);
   let origin = $state<number | null>(null);
-  let pressed = $state<'zoom' | 'measure'>('zoom');
+  let pressed = $state<ChartDrag>('zoom');
   const touches = new Map<number, number>();
+  let spread = false;
 
   const group = chartLink();
-  const own = new ChartLink({ range: () => whole, onzoom: (a, b) => onzoom?.(a, b) });
+  const own = new ChartLink({
+    range: () => whole,
+    onzoom: (a, b) => onzoom?.(a, b),
+    drag: () => drag,
+    ondrag: (next) => (drag = next)
+  });
   const link = group ?? own;
   const following = $derived(group ? group.live : live);
   const held = $derived(group ? group.paused : paused);
 
-  let kept: { series: readonly ChartSeries[]; range: ChartRange } | null = null;
-  const source = $derived.by(() => {
-    if (!held) {
-      kept = null;
-      return { series: given, range: rangeOf(given) };
-    }
-    return (kept ??= { series: given, range: rangeOf(given) });
-  });
-  const series = $derived(source.series);
-  const whole = $derived(source.range);
+  const status = $derived(told === 'ready' && group?.reconnecting ? 'reconnecting' : told);
+
+  const outside = chartsHeld();
+  const source = new Hold(
+    () => held && !outside,
+    () => ({ series: given, range: rangeOf(given) })
+  );
+  const colors = new Map<string, string>();
+  const stacked = $derived(display === 'stacked' || display === 'stackedAreas');
+  const series = $derived(
+    colored(stacked ? aligned(source.current.series) : source.current.series, colors)
+  );
+  const whole = $derived(source.current.range);
   const keeps = $derived(zoomable ?? (!!group || !!ranges));
   const zooms = $derived(keeps || !!onzoom);
   const shownRange = $derived(keeps ? (link.zoom ?? whole) : whole);
@@ -153,6 +165,11 @@
       high = Math.max(high, points[points.length - 1].x);
     }
     return { from: start ?? (low < high ? low : 0), to: end ?? (low < high ? high : 1) };
+  }
+
+  function pickRange(a: number, b: number, id: string | null) {
+    paused = false;
+    onrange?.(a, b, id);
   }
 
   function point(t: number | null) {
@@ -206,7 +223,6 @@
   const step = $derived(stepOf(series, span, sparse));
   const daily = $derived(isDaily(series));
   const widest = $derived(sparse ? Infinity : step * 2.5);
-  const stacked = $derived(display === 'stacked' || display === 'stackedAreas');
   const barred = $derived(display === 'bars' || display === 'stacked');
   const target = $derived(Math.max(120, Math.round((width || 600) * (barred ? 0.2 : 1))));
   const dense = $derived(series.some((item) => item.points.length > target * 2));
@@ -467,21 +483,22 @@
   );
 
   const marks = $derived([
-    ...[...(group?.events ?? []), ...events]
-      .filter((event) => event.t >= from && event.t <= to)
-      .map((event) => ({
-        key: `${event.t}${event.label}`,
-        kind: 'event' as const,
-        t: event.t,
-        label: event.label,
-        detail: [event.detail, event.actor && `by ${event.actor}`].filter(Boolean).join(', '),
-        x: sx(event.t),
-        color: EVENT_COLORS[event.tone ?? 'neutral']
-      })),
+    ...keyedBy(
+      [...(group?.events ?? []), ...events].filter((event) => event.t >= from && event.t <= to),
+      (event) => `event ${event.t} ${event.label}`
+    ).map((event) => ({
+      key: event.key,
+      kind: 'event' as const,
+      t: event.t,
+      label: event.label,
+      detail: [event.detail, event.actor && `by ${event.actor}`].filter(Boolean).join(', '),
+      x: sx(event.t),
+      color: EVENT_COLORS[event.tone ?? 'neutral']
+    })),
     ...notes
       .filter((note) => note.t >= from && note.t <= to)
       .map((note) => ({
-        key: note.id,
+        key: `note ${note.id}`,
         kind: 'note' as const,
         t: note.t,
         label: note.text,
@@ -739,8 +756,10 @@
     if (touches.has(event.pointerId)) touches.set(event.pointerId, spot.x);
     if (touches.size === 2) {
       const [a, b] = [...touches.values()];
+      spread = true;
       return measure(snap(timeAt(a)), snap(timeAt(b)));
     }
+    if (spread) return;
     pointer = spot;
     keyed = false;
     if (origin !== null) measure(origin, snap(timeAt(spot.x)));
@@ -758,13 +777,17 @@
 
   function down(event: PointerEvent) {
     if (event.pointerType === 'touch') {
+      if (!touches.size) {
+        spread = false;
+        link.measured = null;
+      }
       touches.set(event.pointerId, place(event).x);
       return move(event);
     }
     if (event.button !== 0) return;
     const t = snap(timeAt(place(event).x));
     if ((event.altKey || placing) && onnote) return onnote(t);
-    const way = zooms ? (group ? group.drag : drag) : 'measure';
+    const way = zooms ? link.drag : 'measure';
     pressed = event.shiftKey && zooms ? (way === 'zoom' ? 'measure' : 'zoom') : way;
     origin = t;
     link.measured = null;
@@ -772,25 +795,37 @@
   }
 
   function up(event: PointerEvent) {
-    if (touches.delete(event.pointerId)) {
-      link.measured = null;
+    if (touches.size) {
+      const both = touches.size === 2;
+      touches.delete(event.pointerId);
+      if (both) finish(zooms ? link.drag : 'measure');
+      else if (!spread && placing && onnote) onnote(snap(timeAt(place(event).x)));
       return;
     }
     if (origin === null) return;
     origin = null;
+    finish(pressed);
+  }
+
+  function finish(way: ChartDrag) {
     if (!measured) return;
     const wide = Math.abs(sx(measured.to) - sx(measured.from)) >= LEAST_ZOOM;
     if (!wide) {
       link.measured = null;
       return;
     }
-    if (pressed === 'zoom') enlarge(measured);
+    if (way === 'zoom') enlarge(measured);
   }
 
   function enlarge(picked: ChartRange) {
     link.measured = null;
-    if (keeps) link.zoomTo(picked.from, picked.to);
+    if (keeps) announce(link.zoomTo(picked.from, picked.to));
     else onzoom?.(picked.from, picked.to);
+  }
+
+  function announce(moved: boolean) {
+    const range = group?.range;
+    if (moved && range) onzoom?.(range.from, range.to);
   }
 
   function resize(by: number) {
@@ -800,12 +835,13 @@
       from: Math.max(whole.from, middle - half),
       to: Math.min(whole.to, middle + half)
     };
-    if (next.from <= whole.from && next.to >= whole.to) link.reset();
-    else link.zoomTo(next.from, next.to);
+    if (next.from <= whole.from && next.to >= whole.to) announce(link.reset());
+    else announce(link.zoomTo(next.from, next.to));
   }
 
   function drop() {
     origin = null;
+    spread = false;
     touches.clear();
     link.measured = null;
     leave();
@@ -837,7 +873,7 @@
     }
     if (keeps && ['+', '=', '-', 'Backspace'].includes(event.key)) {
       event.preventDefault();
-      if (event.key === 'Backspace') return link.back();
+      if (event.key === 'Backspace') return announce(link.back());
       return resize(event.key === '-' ? 2 : 0.5);
     }
     if (!seen.length) return;
@@ -1156,7 +1192,7 @@
       from={whole.from}
       to={whole.to}
       live={following}
-      {onrange}
+      onrange={pickRange}
     />
   {/if}
   <div
@@ -1225,7 +1261,7 @@
           onpointerup={up}
           onpointercancel={drop}
           onpointerleave={leave}
-          ondblclick={() => keeps && link.reset()}
+          ondblclick={() => keeps && announce(link.reset())}
           onkeydown={keydown}
           onblur={leave}
         ></div>
@@ -1259,45 +1295,47 @@
     <ChartNotice {status} {onretry} empty={filled ? undefined : empty} foot={AXIS} />
   </div>
   <p class="summary" id="{uid}-summary">{summary}</p>
-  {#if waiting}
-    <div class="legend"><span class="key"></span></div>
-  {/if}
-  {#if named}
-    <ul class="legend" in:appear out:vanish {@attach reflow()}>
-      {#each drawn as item (item.id)}
-        <li
-          class="entry"
-          class:entry--dim={(front !== null && front !== item.id) || away.has(item.id)}
-          in:arrive
-          out:depart
-        >
-          <button
-            type="button"
-            class="key"
-            {@attach titled(() => item.name)}
-            aria-label={hidden.includes(item.id) ? `${item.name}, hidden` : undefined}
-            aria-pressed={isolated === item.id}
-            onpointerenter={() => forward(item.id)}
-            onpointerleave={back}
-            onfocus={(event) => {
-              if (event.currentTarget.matches(':focus-visible')) forward(item.id);
-            }}
-            onblur={back}
-            onclick={(event) => pick(event, item.id)}
-            onkeydown={(event) => {
-              if (event.key.toLowerCase() === 'h' && !event.metaKey && !event.ctrlKey)
-                hide(item.id);
-            }}
-            {@attach lift('control')}
+  <div class="names">
+    {#if waiting}
+      <div class="legend"><span class="key"></span></div>
+    {/if}
+    {#if named}
+      <ul class="legend" in:appear out:vanish {@attach reflow()}>
+        {#each drawn as item (item.id)}
+          <li
+            class="entry"
+            class:entry--dim={(front !== null && front !== item.id) || away.has(item.id)}
+            in:arrive
+            out:depart
           >
-            <span class="swatch" class:swatch--dashed={item.dashed} style:--series={item.color}
-            ></span>
-            <span class="name" class:name--away={hidden.includes(item.id)}>{item.name}</span>
-          </button>
-        </li>
-      {/each}
-    </ul>
-  {/if}
+            <button
+              type="button"
+              class="key"
+              {@attach titled(() => item.name)}
+              aria-label={hidden.includes(item.id) ? `${item.name}, hidden` : undefined}
+              aria-pressed={isolated === item.id}
+              onpointerenter={() => forward(item.id)}
+              onpointerleave={back}
+              onfocus={(event) => {
+                if (event.currentTarget.matches(':focus-visible')) forward(item.id);
+              }}
+              onblur={back}
+              onclick={(event) => pick(event, item.id)}
+              onkeydown={(event) => {
+                if (event.key.toLowerCase() === 'h' && !event.metaKey && !event.ctrlKey)
+                  hide(item.id);
+              }}
+              {@attach lift('control')}
+            >
+              <span class="swatch" class:swatch--dashed={item.dashed} style:--series={item.color}
+              ></span>
+              <span class="name" class:name--away={hidden.includes(item.id)}>{item.name}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
 </figure>
 
 <style>
@@ -1569,8 +1607,19 @@
   .undo:hover {
     background: var(--bg-active);
   }
+  .names {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .names:not(:has(> *)) {
+    display: none;
+  }
+  .names > * {
+    grid-area: 1 / 1;
+  }
   .legend {
     position: relative;
+    align-self: start;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--gap-control);

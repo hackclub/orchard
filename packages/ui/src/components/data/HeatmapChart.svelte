@@ -1,8 +1,8 @@
 <script lang="ts">
   import { chartTime, timeTicks } from './chart';
   import { chartAxis } from './chart-axis.svelte';
-  import { firstAt, quantileOf } from './chart-data';
-  import { chartLink } from './chart-link.svelte';
+  import { firstAt, named, quantileOf } from './chart-data';
+  import { chartLink, Hold } from './chart-link.svelte';
   import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
   import { fitCanvas, inkOf, lookNow, watchLooks } from './chart-paint.svelte';
   import ChartNotice from './ChartNotice.svelte';
@@ -10,7 +10,7 @@
   import type { HeatmapCell, HeatmapChartProps } from './types';
 
   let {
-    cells,
+    cells: given,
     from: start = undefined,
     to: end = undefined,
     label,
@@ -23,7 +23,9 @@
     selection = $bindable(null),
     onselect = undefined,
     events = [],
-    status = 'ready',
+    bounds: edges = undefined,
+    step: wide = undefined,
+    status: told = 'ready',
     onretry = undefined,
     empty = undefined,
     class: className = ''
@@ -46,11 +48,19 @@
   let corner = $state<{ x: number; y: number } | null>(null);
   let selecting = $state(false);
   let own = $state<number | null>(null);
+  const touches = new Map<number, { x: number; y: number }>();
+  let spread = false;
 
   watchLooks();
 
   const link = chartLink();
   const axis = chartAxis();
+  const hold = new Hold(
+    () => link?.paused ?? false,
+    () => given
+  );
+  const cells = $derived(hold.current);
+  const status = $derived(told === 'ready' && link?.reconnecting ? 'reconnecting' : told);
   const at = $derived(link ? link.hover : (hover ?? own));
 
   const columns = $derived.by(() => {
@@ -70,6 +80,7 @@
       }));
   });
   const step = $derived.by(() => {
+    if (wide) return wide;
     let least = Infinity;
     for (let i = 1; i < columns.length; i += 1)
       least = Math.min(least, columns[i].x - columns[i - 1].x);
@@ -86,10 +97,11 @@
   const span = $derived(Math.max(1, to - from));
 
   const bounds = $derived(
-    [...new Set(cells.flatMap((cell) => [cell.low, cell.high]))].sort((a, b) => a - b)
+    [...new Set(edges ?? cells.flatMap((cell) => [cell.low, cell.high]))].sort((a, b) => a - b)
   );
   const rows = $derived(Math.max(1, bounds.length - 1));
   const bottom = $derived(Math.max(TOP + 1, height - AXIS));
+  const filled = $derived(cells.some((cell) => cell.count > 0));
   const most = $derived(cells.reduce((top, cell) => Math.max(top, cell.count), 1));
 
   const labels = $derived.by(() => {
@@ -139,16 +151,15 @@
     const cellWidth = sx(view.from + step);
     const gap = Math.min(cellHeight, cellWidth) >= 5 ? 1 : 0;
     const round = Math.min(cellHeight, cellWidth) >= 8 ? 2 : 0;
+    const rowOf = new Map(bounds.map((bound, i) => [bound, i]));
     for (const column of columns) {
       const x = sx(column.x);
       if (x + cellWidth < 0 || x > plot) continue;
       for (const cell of column.inside) {
         if (!cell.count) continue;
         const level = Math.round(Math.sqrt(cell.count / most) * (STEPS - 1));
-        const i = firstAt(
-          bounds.map((bound) => ({ x: bound })),
-          cell.low
-        );
+        const i = rowOf.get(cell.low);
+        if (i === undefined) continue;
         pen.fillStyle = ink(heat(level));
         pen.beginPath();
         pen.roundRect(
@@ -183,7 +194,10 @@
 
   const ticks = $derived(timeTicks(from, to, plot).map((tick) => ({ ...tick, x: sx(tick.t) })));
   const marks = $derived(
-    [...(link?.events ?? []), ...events].filter((event) => event.t >= from && event.t <= to)
+    named(
+      [...(link?.events ?? []), ...events].filter((event) => event.t >= from && event.t <= to),
+      (event) => `${event.t} ${event.label}`
+    )
   );
   const current = $derived(at === null || at < from || at > to ? null : columnAt(at));
   const cross = $derived(at === null || at < from || at > to ? null : sx(at));
@@ -283,7 +297,21 @@
 
   function move(event: PointerEvent) {
     const spot = place(event);
+    if (touches.has(event.pointerId)) touches.set(event.pointerId, spot);
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()];
+      if (!spread) selecting = !!onselect;
+      spread = true;
+      origin = a;
+      return reach(b);
+    }
+    if (spread) return;
     row = rowAt(spot.y);
+    if (origin) reach(spot);
+    point(timeAt(spot.x));
+  }
+
+  function reach(spot: { x: number; y: number }) {
     if (origin) {
       corner = spot;
       if (!selecting && link)
@@ -292,11 +320,17 @@
           to: Math.max(timeAt(origin.x), timeAt(spot.x))
         };
     }
-    point(timeAt(spot.x));
   }
 
   function down(event: PointerEvent) {
-    if (event.pointerType === 'touch') return move(event);
+    if (event.pointerType === 'touch') {
+      if (!touches.size) {
+        spread = false;
+        if (link) link.measured = null;
+      }
+      if (onselect || link) touches.set(event.pointerId, place(event));
+      return move(event);
+    }
     if (event.button !== 0 || (!onselect && !link)) return;
     selecting = !!onselect && !(event.shiftKey && link);
     origin = corner = place(event);
@@ -304,7 +338,12 @@
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   }
 
-  function up() {
+  function up(event: PointerEvent) {
+    if (touches.size) {
+      const both = touches.size === 2;
+      touches.delete(event.pointerId);
+      if (!both) return;
+    }
     const done = origin;
     const last = corner;
     origin = corner = null;
@@ -418,7 +457,7 @@
               <path class="line" class:line--dashed={line.name === 'p50'} d={line.d} />
             {/each}
           </g>
-          {#each marks as mark (mark.t + mark.label)}
+          {#each marks as mark (mark.key)}
             <g style:--mark="var(--status-{mark.tone ?? 'neutral'}-solid)" in:appear out:vanish>
               <line class="event" x1={sx(mark.t)} x2={sx(mark.t)} y1={TOP - 4} y2={bottom} />
               <rect
@@ -499,6 +538,8 @@
           onpointerdown={down}
           onpointerup={up}
           onpointercancel={() => {
+            touches.clear();
+            spread = false;
             origin = corner = null;
             if (link) link.measured = null;
             leave();
@@ -515,10 +556,10 @@
           />{/if}
       </div>
     {/if}
-    <ChartNotice {status} {onretry} empty={cells.length ? undefined : empty} foot={AXIS} />
+    <ChartNotice {status} {onretry} empty={filled ? undefined : empty} foot={AXIS} />
   </div>
   <p class="summary" id="{uid}-summary">{summary}</p>
-  <div class="key" class:key--none={!cells.length} aria-hidden="true">
+  <div class="key" class:key--none={!filled} aria-hidden="true">
     {#each lines as line (line.name)}
       <span class="named"
         ><span class="dash" class:dash--dashed={line.name === 'p50'}></span>{line.name}</span

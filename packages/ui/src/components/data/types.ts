@@ -269,6 +269,8 @@ export interface HeatmapChartProps {
   selection?: HeatmapSelection | null;
   onselect?: (selection: HeatmapSelection | null) => void;
   events?: readonly ChartEvent[];
+  bounds?: readonly number[];
+  step?: number;
   status?: ChartStatus;
   onretry?: () => void;
   empty?: string;
