@@ -1031,7 +1031,7 @@
 										{/if}
 										{#if t.result?.recoveryMs}
 											<span class="sep" aria-hidden="true">·</span>
-											<span>recovered in {duration(t.result.recoveryMs)}</span>
+											<span class="when">recovered in {duration(t.result.recoveryMs)}</span>
 										{/if}
 									{:else}
 										{@const reason = t.error ?? t.result?.verdict?.reasons?.[0]}
@@ -1285,6 +1285,17 @@
 		gap: var(--gap-related);
 	}
 	@media (max-width: 640px) {
+		.kind {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+		.kind + .sep {
+			display: none;
+		}
 		.summary {
 			flex-direction: column;
 			align-items: flex-start;
