@@ -2,6 +2,7 @@ import { cubicInOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 import {
   EASE,
+  FADE,
   PACE,
   REDUCED,
   SPRINGS,

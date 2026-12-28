@@ -32,7 +32,7 @@
     const next = ratio;
     const before = last;
     last = next;
-    if (next !== 1 || before === 1 || before === null || !flash) return;
+    if (next !== 1 || before === 1 || before === null || tone === 'error' || !flash) return;
     if (motionLevel() === 'off') return;
     flash.animate(
       { opacity: [0, 0.7, 0] },

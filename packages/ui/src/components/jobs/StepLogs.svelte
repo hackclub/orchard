@@ -63,7 +63,6 @@
     background: var(--bg-sunken);
   }
   .logs {
-    overflow: clip;
     border-radius: calc((var(--radius-card) - var(--shell-pad)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--console-bg);
@@ -101,15 +100,15 @@
   .output:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(-1 * var(--focus-ring-width));
-    border-radius: 0 0 calc((var(--radius-card) - var(--shell-pad)) * var(--corner-scale))
-      calc((var(--radius-card) - var(--shell-pad)) * var(--corner-scale));
-    corner-shape: var(--corner);
   }
   .output {
     max-height: 26rem;
     margin: 0;
     padding: var(--space-3);
     overflow-y: auto;
+    border-radius: 0 0 calc((var(--radius-card) - var(--shell-pad)) * var(--corner-scale))
+      calc((var(--radius-card) - var(--shell-pad)) * var(--corner-scale));
+    corner-shape: var(--corner);
     color: var(--console-text);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);

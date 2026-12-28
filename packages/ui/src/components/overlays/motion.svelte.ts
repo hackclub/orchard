@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
 import { cubicInOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
+import { freezePage } from '../../motion/freeze';
 import { motionLevel as pageLevel, pace, springProgress, type MotionLevel } from '../../motion';
 import { grow, type GrowEdge, type GrowKind } from '../../motion/grow.svelte';
 import {
@@ -44,6 +45,7 @@ let held = 0;
 function pageHold(on: boolean) {
   held = Math.max(0, held + (on ? 1 : -1));
   document.documentElement.toggleAttribute('data-overlay', held > 0);
+  freezePage(held > 0);
 }
 
 const settings: Required<OverlaySettings> = {

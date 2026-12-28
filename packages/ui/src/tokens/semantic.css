@@ -691,12 +691,6 @@ html.motion-reduce .lds-ellipsis div {
   }
 }
 
-html[data-overlay] main *,
-html[data-overlay] main *::before,
-html[data-overlay] main *::after {
-  animation-play-state: paused !important;
-}
-
 @media (forced-colors: active) {
   html:root:root,
   html:root:root [data-scheme] {

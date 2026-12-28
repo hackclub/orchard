@@ -408,12 +408,16 @@
     hover = times[next];
   }
 
-  const forward = (id: string) => (emphasis = id);
-  const back = () => (emphasis = pinned);
+  let near: string | null = null;
+  const forward = (id: string) => (emphasis = near = id);
+  const back = () => {
+    near = null;
+    emphasis = pinned;
+  };
 
   function pin(id: string) {
     pinned = pinned === id ? null : id;
-    emphasis = pinned ?? id;
+    emphasis = pinned ?? near;
   }
 
   function knobY(id: string, fallback: number) {

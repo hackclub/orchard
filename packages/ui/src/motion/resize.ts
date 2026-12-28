@@ -26,6 +26,15 @@ export function resizeFrames(from: Size, to: Size, axis: ResizeAxis, level: Moti
   };
 }
 
+type Nodes = Iterable<{ dataset?: DOMStringMap }>;
+
+const counted = (nodes: Nodes) =>
+  [...nodes].some((node) => !node.dataset || !('morphOld' in node.dataset));
+
+export function childCause(record: { addedNodes: Nodes; removedNodes: Nodes }) {
+  return { added: counted(record.addedNodes), removed: counted(record.removedNodes) };
+}
+
 export function resizePlan(cause: ReflowCause, change?: Change): ReturnType<typeof reflowPlan> {
   const swapped = change === 'content' || (cause.added && cause.leaving);
   const layout = cause.added || cause.removed || cause.leaving;
@@ -104,8 +113,11 @@ export function resize(options: ResizeOptions = {}) {
     const changed = new MutationObserver((records) => {
       if (records.some((record) => record.type === 'childList' && record.target === el)) watch();
       for (const record of records) {
-        if (record.type === 'childList' && record.addedNodes.length) cause.added = true;
-        if (record.type === 'childList' && record.removedNodes.length) cause.removed = true;
+        if (record.type === 'childList') {
+          const { added, removed } = childCause(record);
+          cause.added ||= added;
+          cause.removed ||= removed;
+        }
         if (record.type !== 'attributes' || !(record.target instanceof HTMLElement)) continue;
         if ('leaving' in record.target.dataset) cause.leaving = true;
         else cause.added = true;

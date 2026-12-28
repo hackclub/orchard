@@ -6,6 +6,7 @@ export {
   springTiming,
   type MotionLevel
 } from '../motion';
+export { freezePage } from './freeze';
 export { atRest, drive, stepSpring, type Drive, type SpringState } from './spring';
 export { lift, liftScale, press, tiltPose, type LiftOptions } from './lift';
 export { dims, group, type GroupMode, type GroupOptions } from './group';

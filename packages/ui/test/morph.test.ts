@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TransitionConfig } from 'svelte/transition';
 import { morphLook, morphTime } from '../src/motion/morph.svelte';
 import { renewed } from '../src/motion/renewed';
-import { resizeFrames, resizePlan } from '../src/motion/resize';
+import { childCause, resizeFrames, resizePlan } from '../src/motion/resize';
 import { MORPH_BLUR, REDUCED, SPRINGS, sampleSpring, tempo } from '../src/tokens/springs';
 
 const calm = { added: false, removed: false, leaving: false };
@@ -36,6 +36,18 @@ describe('resize', () => {
     expect(resizePlan(calm).spring).toBe('morph');
     expect(resizePlan({ ...calm, added: true, leaving: true }).spring).toBe('morph');
     expect(resizePlan({ ...calm, added: true }, 'content').spring).toBe('morph');
+  });
+
+  it('does not count the fading copy of old content as a layout change', () => {
+    const ghost = { dataset: { morphOld: '' } };
+    const row = { dataset: {} };
+    const none = { added: false, removed: false };
+    expect(childCause({ addedNodes: [ghost], removedNodes: [] })).toEqual(none);
+    expect(childCause({ addedNodes: [], removedNodes: [ghost] })).toEqual(none);
+    expect(childCause({ addedNodes: [ghost, row], removedNodes: [{}] })).toEqual({
+      added: true,
+      removed: true
+    });
   });
 
   it('moves on a layout spring when something is added or removed', () => {
