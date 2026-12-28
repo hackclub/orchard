@@ -138,7 +138,10 @@
 	}
 
 	let { data } = $props<{ data: PageData }>();
-	const usageProgress = $derived(fromStore<{ done: number; total: number }>(data.usageProgress));
+	const usageProgress = $derived(fromStore(data.usageProgress));
+	const usageRatio = $derived(
+		usageProgress.current.total ? usageProgress.current.done / usageProgress.current.total : null
+	);
 
 	let role = $state<Role>('member');
 	let isAdmin = $state(false);
@@ -896,9 +899,9 @@
 		{@const { done, total } = usageProgress.current}
 		<div class="waiting">
 			<LoadingBar
-				label={total ? 'Usage report' : 'Loading usage'}
-				value={total ? done / total : null}
-				detail="{done} of {total}"
+				label="Loading usage"
+				value={usageRatio}
+				detail={usageRatio === null ? undefined : `${Math.round(usageRatio * 100)}%`}
 			/>
 		</div>
 	{:else if activeTab === 'overview' && orgQuota}

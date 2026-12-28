@@ -799,7 +799,9 @@
 			<LoadingBar
 				label={metrics.loadTotal ? 'Charts ready' : 'Loading metrics'}
 				value={metrics.loadTotal ? metrics.loadDone / metrics.loadTotal : null}
-				detail={metrics.loadTotal ? `${metrics.loadDone} of ${metrics.loadTotal}` : undefined}
+				detail={metrics.loadTotal
+					? `${Math.round((metrics.loadDone / metrics.loadTotal) * 100)}%`
+					: undefined}
 			/>
 		</div>
 	{:else}
