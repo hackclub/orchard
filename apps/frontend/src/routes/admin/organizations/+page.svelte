@@ -1018,7 +1018,7 @@
 						{#if qConnections.length > 0}
 							<List inset={false} label="Connected organizations">
 								{#each qConnections as conn (conn.id)}
-									<ListRow flush pinned title={conn.name} subtitle={conn.slug}>
+									<ListRow presence flush pinned title={conn.name} subtitle={conn.slug}>
 										{#snippet leading()}<Avatar
 												seed={conn.id}
 												size={32}

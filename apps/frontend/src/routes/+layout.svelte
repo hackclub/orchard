@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { carryShared } from '@orchardlabs/ui/motion';
 	import '../app.css';
 	import '$lib/components/ui/overlay-motion';
 	import 'blobatar/motion.css';
 	import { onMount, tick, untrack } from 'svelte';
 	import { browser, dev } from '$app/environment';
-	import { goto, beforeNavigate } from '$app/navigation';
+	import { goto, beforeNavigate, onNavigate } from '$app/navigation';
 	import { page, updated } from '$app/stores';
 	import {
 		user,
@@ -143,6 +144,12 @@
 		if (!dev && $updated && !willUnload && to?.url) {
 			location.href = to.url.href;
 		}
+	});
+
+	onNavigate((navigation) => {
+		if (navigation.willUnload || navigation.from?.url.pathname === navigation.to?.url.pathname)
+			return;
+		return carryShared(navigation);
 	});
 
 	// The guard above only helps tabs that navigate. Parked tabs (logs,

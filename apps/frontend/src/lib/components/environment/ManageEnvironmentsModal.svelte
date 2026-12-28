@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Dialog, Button, Input, Badge } from '@orchardlabs/ui';
 	import { escapeHtml } from '$lib/utils/html';
 	import { createQuery } from '@tanstack/svelte-query';
@@ -146,12 +148,14 @@
 		toasts.add({ title: `Deleted ${env.name}`, color: 'success' });
 		invalidate();
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Dialog bind:open title="Environments" size="md">
-	<div class="env-modal-list">
+	<div class="env-modal-list" {@attach moves.reflow} {@attach resize()}>
 		{#each environments as env (env.id)}
-			<div class="env-row">
+			<div in:moves.arrive out:moves.depart class="env-row">
 				<span class="env-dot" style:background={envDotColor(env.slug)}></span>
 				{#if editingId === env.id}
 					<span class="env-rename-input">

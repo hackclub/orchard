@@ -174,6 +174,7 @@
 				{#each githubInstallations as inst (inst.id)}
 					{@const isOrg = inst.accountType === 'Organization'}
 					<ListRow
+						presence
 						flush
 						title={inst.accountLogin}
 						subtitle="{isOrg ? 'Organization' : 'Personal account'} · {inst.repositorySelection ===

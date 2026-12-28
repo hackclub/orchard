@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Breadcrumbs } from '@orchardlabs/ui';
 	import { safeHttpUrl } from '$lib/utils/html';
 	import { page } from '$app/stores';
@@ -313,6 +315,8 @@
 		event.preventDefault();
 		openDeployment(id);
 	}
+
+	const moves = rowMotion(() => deploymentSearch);
 </script>
 
 <div class="pj-page">
@@ -480,13 +484,16 @@
 				</button>
 			</div>
 		{:else if filteredDeployments.length}
-			<div class="pj-deployment-grid">
+			<div class="pj-deployment-grid" {@attach moves.reflow} {@attach group('dim')}>
 				{#each filteredDeployments as deployment (deployment.id)}
 					{@const href = `/${orgSlug}/deployments/${deployment.id}`}
 					{@const item = deploymentMenu.getItem(deployment, {
 						onSelect: () => openDeployment(deployment.id)
 					})}
 					<a
+						in:moves.arrive
+						out:moves.depart
+						{@attach lift('card')}
 						class="pj-deployment-card"
 						class:is-highlighted={item.highlighted}
 						{...mergeAttrs(item.attrs, {
@@ -549,9 +556,15 @@
 					Template instances
 				</h2>
 			</div>
-			<div class="pj-deployment-grid">
+			<div class="pj-deployment-grid" {@attach moves.reflow} {@attach group('dim')}>
 				{#each templateInstances as ti (ti.id)}
-					<a href="/{orgSlug}/template-instances/{ti.id}" class="pj-deployment-card">
+					<a
+						in:moves.arrive
+						out:moves.depart
+						{@attach lift('card')}
+						href="/{orgSlug}/template-instances/{ti.id}"
+						class="pj-deployment-card"
+					>
 						<div class="pj-deployment-card-top">
 							<div
 								class="pj-deployment-indicator"
@@ -593,9 +606,9 @@
 				<div class="pj-deployments-header">
 					<h2 class="pj-section-title"><Users size={16} /> Members</h2>
 				</div>
-				<div class="pj-members-list">
+				<div class="pj-members-list" {@attach moves.reflow}>
 					{#each wsMembers as m (m.id)}
-						<div class="pj-member">
+						<div in:moves.arrive out:moves.depart class="pj-member">
 							{#if m.user.imageUrl}
 								<img src={m.user.imageUrl} alt="" class="pj-member-avatar" />
 							{:else}
@@ -830,10 +843,9 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--fade-color) var(--curve-out);
+		--motion-also: box-shadow var(--fade-color) var(--curve-out);
 	}
 
-	.pj-deployment-card:hover,
 	.pj-deployment-card.is-highlighted {
 		box-shadow: var(--shadow-floating);
 	}

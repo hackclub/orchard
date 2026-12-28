@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ResourceTile from '$lib/components/patterns/ResourceTile.svelte';
+	import { sharedPart } from '$lib/utils/shared-parts';
 	import type { Snippet } from 'svelte';
 	import {
 		Ellipsis,
@@ -153,10 +155,12 @@
 
 {#snippet identity()}
 	<div class="dh-identity">
-		{#if deployment.icon}
-			<img class="dh-app-icon" src={deployment.icon} alt="" />
-		{/if}
-		<h1 class="dh-name" title={deployment.displayName || deployment.name}>
+		<ResourceTile kind="deployment" image={deployment.icon} href={$page.url.pathname} />
+		<h1
+			class="dh-name"
+			title={deployment.displayName || deployment.name}
+			{@attach sharedPart('name', $page.url.pathname)}
+		>
 			{deployment.displayName || deployment.name}
 		</h1>
 		<StatusBadge meta={deploymentStatusChip} />
@@ -456,14 +460,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.dh-app-icon {
-		width: 2rem;
-		height: 2rem;
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
-		object-fit: cover;
-		flex: none;
 	}
 	.dh-actions {
 		display: flex;

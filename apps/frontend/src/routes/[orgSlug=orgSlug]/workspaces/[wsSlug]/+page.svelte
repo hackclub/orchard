@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { fade, fromTrigger } from '$lib/utils/transitions';
 	import { Dropdown, Combobox, Breadcrumbs } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
@@ -393,6 +395,8 @@
 			deletingWorkspace = false;
 		}
 	}
+
+	const moves = rowMotion(() => projectSearch);
 </script>
 
 <div class="ws-page">
@@ -544,13 +548,16 @@
 				</a>
 			</div>
 		{:else if filteredProjects.length}
-			<div class="ws-project-grid">
+			<div class="ws-project-grid" {@attach moves.reflow} {@attach group('dim')}>
 				{#each filteredProjects as project (project.id)}
 					{@const href = `/${orgSlug}/workspaces/${wsSlug}/projects/${project.slug}`}
 					{@const item = projectMenu.getItem(project, {
 						onSelect: () => openProject(project.slug)
 					})}
 					<a
+						in:moves.arrive
+						out:moves.depart
+						{@attach lift('card')}
 						class="ws-project-card"
 						class:is-highlighted={item.highlighted}
 						{...mergeAttrs(item.attrs, {
@@ -949,10 +956,9 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--fade-color) var(--curve-out);
+		--motion-also: box-shadow var(--fade-color) var(--curve-out);
 	}
 
-	.ws-project-card:hover,
 	.ws-project-card.is-highlighted {
 		box-shadow: var(--shadow-floating);
 	}

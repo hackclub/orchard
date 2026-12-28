@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { ChevronDown, ExternalLink, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-svelte';
 	import {
@@ -363,7 +364,7 @@
 							{#each overview.grafts as g (g.id)}
 								{@const isOpen = !!open[g.id]}
 								{@const toggle = () => (open = { ...open, [g.id]: !open[g.id] })}
-								<div class="graft">
+								<div class="graft" in:presence out:presence>
 									{#snippet subtitle()}
 										<span class="line" title={g.description ?? g.id}>
 											{g.description ??
@@ -469,7 +470,7 @@
 					>
 						<List inset={false} label="Taps">
 							{#each overview.taps as tap (tap.name)}
-								<ListRow flush title={tap.name} subtitle={tap.url}>
+								<ListRow presence flush title={tap.name} subtitle={tap.url}>
 									{#snippet trailing()}
 										<code class="mono mono--muted">key {tap.keyId}</code>
 									{/snippet}

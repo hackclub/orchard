@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Flame, RotateCcw, ShieldAlert, TriangleAlert, Activity, Database } from 'lucide-svelte';
 	import { anomalyAge, type Anomaly, type AnomalyScope } from './anomalies';
 	import { anomalyFeed } from './anomaly-feed.svelte';
@@ -43,14 +44,16 @@
 			? 'error'
 			: (shown[0]?.severity ?? 'warning')
 	);
+
+	const moves = rowMotion();
 </script>
 
 {#if loaded && shown.length > 0}
 	<section class="anom anom--{worst}" aria-label="Alerts">
-		<ul class="anom-list">
+		<ul class="anom-list" {@attach moves.reflow}>
 			{#each shown as a (a.id)}
 				{@const Icon = icons[a.kind] ?? (a.resource.kind === 'database' ? Database : TriangleAlert)}
-				<li class="anom-row anom-row--{a.severity}">
+				<li in:moves.arrive out:moves.depart class="anom-row anom-row--{a.severity}">
 					<span class="anom-icon"><Icon size={15} /></span>
 					<div class="anom-body">
 						<p class="anom-title">

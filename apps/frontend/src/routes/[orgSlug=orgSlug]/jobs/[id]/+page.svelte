@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -324,7 +325,13 @@
 					Jobs
 				</a>
 				<div class="job-page-title-row">
-					<h1 class="job-page-title" title={job.name}>{job.name}</h1>
+					<h1
+						class="job-page-title"
+						title={job.name}
+						{@attach sharedPart('name', `/${orgSlug}/jobs/${jobId}`)}
+					>
+						{job.name}
+					</h1>
 					<ScheduleBadge
 						scheduleCron={job.scheduleCron}
 						timeZone={job.timeZone}

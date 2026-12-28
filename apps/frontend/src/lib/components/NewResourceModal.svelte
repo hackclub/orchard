@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { group, lift } from '@orchardlabs/ui/motion';
 	import { fade, fromTrigger } from '$lib/utils/transitions';
 	import { goto } from '$app/navigation';
 	import {
@@ -206,10 +207,14 @@
 				{#if filteredActions.length > 0}
 					<div class="nr-section">
 						<h3 class="nr-section-title">Quick start</h3>
-						<div class="nr-quick-grid">
+						<div class="nr-quick-grid" {@attach group('dim')}>
 							{#each filteredActions as action (action.id)}
 								{@const Icon = action.icon}
-								<button class="nr-quick-card" onclick={() => navigateToNew(action.id)}>
+								<button
+									class="nr-quick-card"
+									{@attach lift('card')}
+									onclick={() => navigateToNew(action.id)}
+								>
 									<div
 										class="nr-quick-icon"
 										style="background-color: color-mix(in srgb, {action.color} 12%, transparent)"
@@ -241,7 +246,7 @@
 					</div>
 
 					{#if loadingTemplates}
-						<div class="nr-tpl-grid">
+						<div class="nr-tpl-grid" {@attach group('dim')}>
 							{#each Array(4) as _, i (i)}
 								<div class="nr-tpl-card nr-tpl-skeleton">
 									<div
@@ -265,10 +270,14 @@
 							>
 						</div>
 					{:else}
-						<div class="nr-tpl-grid">
+						<div class="nr-tpl-grid" {@attach group('dim')}>
 							{#each filteredTemplates as template (template.id)}
 								{@const Icon = getIconForTemplate(template.icon)}
-								<button class="nr-tpl-card" onclick={() => navigateToTemplate(template.id)}>
+								<button
+									class="nr-tpl-card"
+									{@attach lift('card')}
+									onclick={() => navigateToTemplate(template.id)}
+								>
 									<div
 										class="nr-tpl-icon"
 										style="background-color: color-mix(in srgb, {getCategoryColor(
@@ -465,11 +474,6 @@
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--fade-color) var(--curve-out);
-	}
-
-	.nr-quick-card:hover {
-		box-shadow: var(--shadow-floating);
 	}
 
 	.nr-quick-icon {

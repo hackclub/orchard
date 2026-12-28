@@ -40,7 +40,7 @@
 
 <ListRow title={name} {href} {actions} {presence} {flush}>
 	{#snippet leading()}
-		<ResourceTile {kind} {image} {status} />
+		<ResourceTile {kind} {image} {status} {href} />
 	{/snippet}
 	{#snippet titleSuffix()}
 		{#if stack}

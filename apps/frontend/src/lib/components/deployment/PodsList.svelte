@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import {
 		Copy,
 		FileText,
@@ -243,6 +244,8 @@
 		await navigator.clipboard.writeText(name);
 		toasts.add({ title: 'Pod name copied', color: 'success' });
 	}
+
+	const moves = rowMotion();
 </script>
 
 {#snippet podFace(r: Row, tone: 'ok' | 'warn' | 'bad')}
@@ -295,9 +298,9 @@
 
 <Widget title="Pods" meta={controls} fill class="pods">
 	{#if rows.length}
-		<ul class="islands" aria-label="Pods">
+		<ul class="islands" aria-label="Pods" {@attach moves.reflow}>
 			{#each rows as r (r.pod.name)}
-				<li>
+				<li in:moves.arrive out:moves.depart>
 					<IslandPill
 						bind:element={pills[r.pod.name]}
 						tone={toneOf(r.state.meta.kind)}

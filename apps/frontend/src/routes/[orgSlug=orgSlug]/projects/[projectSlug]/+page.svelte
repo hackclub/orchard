@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { carries } from '$lib/utils/shared-parts';
 	import {
 		Alert,
 		Button,
@@ -979,6 +980,7 @@
 
 {#snippet deploymentRow(d: Deployment)}
 	<EntityRow
+		presence={!deploymentSearch}
 		kind="deployment"
 		name={d.displayName || d.name}
 		status={resourceStatus(d.status, d.buildStatus)}
@@ -1027,7 +1029,13 @@
 		aside={activeTab === 'resources' && (attention.length || builds.length) ? side : undefined}
 	>
 		{#snippet hero()}
-			<div class="hero">
+			<div
+				class="hero"
+				{@attach carries(`/${orgSlug}/projects/${projectSlug}`, {
+					icon: '.copy--spotlight .byline-icon > *',
+					name: '.copy--spotlight h2'
+				})}
+			>
 				<ProjectSpotlight
 					items={spotlight}
 					variant={activeTab === 'resources' ? 'spotlight' : 'banner'}
@@ -1128,6 +1136,7 @@
 								{/each}
 								{#each envFilteredDatabases as db (db.id)}
 									<EntityRow
+										presence={!deploymentSearch}
 										kind="database"
 										name={db.name}
 										status={resourceStatus(db.status)}

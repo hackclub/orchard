@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { group, lift } from '@orchardlabs/ui/motion';
 	import { Button } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -229,7 +230,7 @@
 			<span class="np-starter-label" {@attach motionStagger({ index: 1, from: { y: 10 } })}
 				>Start with</span
 			>
-			<div class="np-grid">
+			<div class="np-grid" {@attach group('dim')}>
 				{#each resources as r, i (r.id)}
 					{@const Icon = r.icon}
 					<button
@@ -238,7 +239,7 @@
 						class:np-card--on={selected === r.id}
 						onclick={() => (selected = selected === r.id ? null : r.id)}
 						{@attach motionStagger({ index: 2 + i, from: { y: 12 } })}
-						{@attach springHover({ lift: -2 })}
+						{@attach lift('card')}
 					>
 						<div
 							class="np-cicon"
@@ -553,6 +554,7 @@
 	}
 
 	.np-card {
+		--motion-also: box-shadow var(--fade-color) var(--curve-out);
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
@@ -565,11 +567,6 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--fade-color) var(--curve-out);
-	}
-
-	.np-card:hover {
-		box-shadow: var(--shadow-floating);
 	}
 
 	.np-card--on,

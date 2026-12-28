@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { GitCommit, Layers } from 'lucide-svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryClient } from '$lib/query';
@@ -65,6 +66,8 @@
 			unsubStatus();
 		};
 	});
+
+	const moves = rowMotion();
 </script>
 
 {#if queued.length > 0}
@@ -74,17 +77,18 @@
 			<span class="bq-head-title">Up next</span>
 			<span class="bq-head-count">{queued.length}</span>
 		</div>
-		<div class="bq-rows">
-			{#each queued as run, i (run.id)}
+		<div class="bq-rows" {@attach moves.reflow}>
+			{#each queued as run (run.id)}
 				{@const href = commitHref(run.commitSha)}
 				<svelte:element
 					this={href ? 'a' : 'div'}
+					in:moves.arrive
+					out:moves.depart
 					class="bq-row"
 					class:bq-row--link={!!href}
 					href={href || undefined}
 					target={href ? '_blank' : undefined}
 					rel={href ? 'noopener noreferrer' : undefined}
-					{@attach motionStagger({ index: i, from: { y: 5 } })}
 				>
 					{#if run.commitSha}
 						<span class="bq-sha"><GitCommit size={11} />{run.commitSha.slice(0, 7)}</span>

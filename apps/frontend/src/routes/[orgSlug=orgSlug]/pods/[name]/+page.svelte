@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { press } from '@orchardlabs/ui/motion';
 	import { page } from '$app/stores';
 	import { onMount, onDestroy, untrack } from 'svelte';
 	import { apiFetch, toasts, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
@@ -240,6 +241,7 @@
 					<button
 						type="button"
 						class="pod-container-row"
+						{@attach press('row')}
 						class:pod-container-row--active={selectedContainer === container.name}
 						onclick={() => (selectedContainer = container.name)}
 					>
@@ -340,7 +342,7 @@
 		text-align: start;
 		cursor: pointer;
 		min-width: 0;
-		transition: background-color var(--fade-color) var(--curve-out);
+		--motion-also: background-color var(--fade-color) var(--curve-out);
 	}
 
 	.pod-container-row:hover {

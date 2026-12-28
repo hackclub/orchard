@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { ExternalLink, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-svelte';
 	import {
 		Alert,
@@ -545,6 +546,7 @@
 						</span>
 					{/snippet}
 					<ListRow
+						presence
 						flush
 						pinned
 						title={provider.name}
@@ -650,7 +652,7 @@
 				</div>
 			{/if}
 			{#each domains as domain (domain.id)}
-				<div class="domain">
+				<div class="domain" in:presence out:presence>
 					<SettingRow
 						label={domain.domain}
 						hint={domain.verified

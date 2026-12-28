@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Button, Input, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -153,6 +155,8 @@
 	});
 
 	onMount(fetchWorkspaces);
+
+	const moves = rowMotion();
 </script>
 
 <div class="pg">
@@ -219,9 +223,15 @@
 			{#snippet icon()}<Boxes size={28} />{/snippet}
 		</EmptyState>
 	{:else}
-		<div class="ws-grid">
+		<div class="ws-grid" {@attach moves.reflow} {@attach group('dim')}>
 			{#each workspaces as ws (ws.id)}
-				<a href="/{orgSlug}/workspaces/{ws.slug}" class="ws-card">
+				<a
+					in:moves.arrive
+					out:moves.depart
+					{@attach lift('card')}
+					href="/{orgSlug}/workspaces/{ws.slug}"
+					class="ws-card"
+				>
 					<div class="ws-card-top">
 						<div class="ws-card-icon"><Boxes size={16} /></div>
 						<div class="ws-card-info">
@@ -325,15 +335,11 @@
 		padding: var(--card-pad);
 		text-decoration: none;
 		color: var(--center-channel-color);
-		transition: box-shadow var(--fade-color) var(--curve-out);
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-	}
-	.ws-card:hover {
-		box-shadow: var(--shadow-floating);
 	}
 	.ws-card--skel {
 		pointer-events: none;

@@ -85,6 +85,7 @@
 			{#each instances as ti (ti.id)}
 				{@const resources = resourcesOf.get(ti.id) ?? []}
 				<StackRow
+					presence
 					kind="template"
 					image={ti.template.icon ?? null}
 					name={ti.name}

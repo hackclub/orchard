@@ -93,7 +93,7 @@
 				<div class="routes">
 					<List inset={false} label="Tunnel routes">
 						{#each state.routes as route (route.record)}
-							<ListRow flush pinned title={route.record} subtitle={route.label}>
+							<ListRow presence flush pinned title={route.record} subtitle={route.label}>
 								{#snippet actions()}
 									{#if route.routed}
 										<StatusBadge meta={statusMeta('success', 'Routed')} />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import {
 		pendingInvitations,
 		showPendingInvitationsModal,
@@ -120,6 +121,8 @@
 		if (!closable) return;
 		showPendingInvitationsModal.hide();
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Dialog open={isOpen} {closable} size="lg" onclose={handleClose}>
@@ -161,9 +164,13 @@
 			</div>
 		</div>
 
-		<div class="-m-0.5 max-h-96 space-y-3 overflow-y-auto p-0.5">
+		<div class="-m-0.5 max-h-96 space-y-3 overflow-y-auto p-0.5" {@attach moves.reflow}>
 			{#each invitations as invitation (invitation.id)}
-				<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
+				<div
+					in:moves.arrive
+					out:moves.depart
+					class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
+				>
 					<div class="flex items-start gap-3">
 						<div
 							class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"

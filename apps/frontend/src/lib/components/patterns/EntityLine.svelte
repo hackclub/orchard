@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import { lift } from '@orchardlabs/ui/motion';
 	import { Box, Database, Timer } from 'lucide-svelte';
 	import { StatusDot, type StatusMeta, Sparkline, RelativeTime } from '@orchardlabs/ui';
 	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
@@ -31,10 +33,10 @@
 	const reading = $derived(traffic ? trafficReading(traffic, scrub) : null);
 </script>
 
-<a class="line" data-entity={name} {href}>
+<a class="line" data-entity={name} {href} {@attach lift('row')}>
 	<StatusDot meta={status} size={8} />
-	<span class="kind"><KindIcon size={14} /></span>
-	<span class="name" title={name}>{name}</span>
+	<span class="kind" {@attach sharedPart('icon', href)}><KindIcon size={14} /></span>
+	<span class="name" title={name} {@attach sharedPart('name', href)}>{name}</span>
 	{#if loud}<span class="state state--{status.kind}">{status.label}</span>{/if}
 	<span class="detail">{detail ?? ''}</span>
 	{#if traffic}
@@ -68,7 +70,7 @@
 		color: var(--text-default);
 		font-size: var(--text-caption);
 		text-decoration: none;
-		transition: background-color var(--fade-color) var(--curve-out);
+		--motion-also: background-color var(--fade-color) var(--curve-out);
 	}
 	.line:hover {
 		--spark-ground: var(--bg-hover);

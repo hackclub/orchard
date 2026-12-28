@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { HardDrive, Plus } from 'lucide-svelte';
 	import { Button, Card, EmptyState, Input, Switch, FormActions, Swap } from '@orchardlabs/ui';
 	import { RowList } from '$lib/components/ui';
@@ -115,6 +116,8 @@
 		isEditing = false;
 		onSave();
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card size="md" title="Volumes">
@@ -150,9 +153,9 @@
 					{/snippet}
 				</RowList>
 				{#if notes.length > 0}
-					<ul class="vt-notes">
+					<ul class="vt-notes" {@attach moves.reflow}>
 						{#each notes as note (keyOf(note.volume))}
-							<li class="vt-note vt-note--{note.seen?.tone}">
+							<li in:moves.arrive out:moves.depart class="vt-note vt-note--{note.seen?.tone}">
 								<code>{note.volume.pvcName || note.volume.name}</code>
 								{note.seen?.text}
 							</li>

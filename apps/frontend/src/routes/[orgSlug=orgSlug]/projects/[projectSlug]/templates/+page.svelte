@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Button, Input, Badge, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -157,6 +159,8 @@
 	}
 
 	onMount(fetchTemplates);
+
+	const moves = rowMotion(() => search);
 </script>
 
 <div class="tpl-page">
@@ -263,10 +267,13 @@
 				{#snippet icon()}<LayoutTemplate size={28} />{/snippet}
 			</EmptyState>
 		{:else}
-			<div class="tpl-grid">
+			<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
 				{#each filteredTemplates as template (template.id)}
 					{@const Icon = getIconForTemplate(template.icon)}
 					<a
+						in:moves.arrive
+						out:moves.depart
+						{@attach lift('card')}
 						href="/{orgSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
 						class="tpl-card"
 					>
@@ -520,11 +527,6 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--fade-color) var(--curve-out);
-	}
-
-	.tpl-card:hover {
-		box-shadow: var(--shadow-floating);
 	}
 
 	.tpl-card--skel {

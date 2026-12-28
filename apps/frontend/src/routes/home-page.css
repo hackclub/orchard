@@ -277,11 +277,9 @@
 	corner-shape: var(--corner);
 	background: var(--bg-surface);
 	box-shadow: var(--shadow-raised);
-	transition: box-shadow var(--fade-color) var(--curve-out);
 }
 .hp-card:hover {
 	color: var(--text-default);
-	box-shadow: var(--shadow-floating);
 }
 .hp-card:hover .hp-card-arrow {
 	opacity: 1;

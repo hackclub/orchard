@@ -357,6 +357,7 @@
 						<List inset={false} label="Resources">
 							{#each instance.deployments as dep (dep.id)}
 								<EntityRow
+									presence
 									flush
 									kind="deployment"
 									name={dep.displayName || dep.name}
@@ -368,6 +369,7 @@
 							{/each}
 							{#each instance.databases as db (db.id)}
 								<EntityRow
+									presence
 									flush
 									kind="database"
 									name={db.name}

@@ -135,7 +135,12 @@
 		{#if rows.length}
 			<List label="Running instances" inset={false}>
 				{#each rows as row (row.pod.name)}
-					<ListRow title={row.isPrimary ? 'Primary' : 'Standby'} subtitle={row.pod.name} flush>
+					<ListRow
+						presence
+						title={row.isPrimary ? 'Primary' : 'Standby'}
+						subtitle={row.pod.name}
+						flush
+					>
 						{#snippet leading()}<StatusDot meta={row.meta} label={row.meta.label} />{/snippet}
 						{#snippet trailing()}<span class="state">{row.meta.label}</span>{/snippet}
 					</ListRow>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Button, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { telemetry } from '$lib/stores';
@@ -62,6 +64,8 @@
 	const all = $derived([...items, ...(email ? [email] : []), ...(reports ? [reports] : [])]);
 	const ready = $derived(all.filter((item) => item.state === 'configured'));
 	const open = $derived(all.filter((item) => item.state !== 'configured'));
+
+	const moves = rowMotion();
 </script>
 
 {#snippet command(item: SetupOverviewItem)}
@@ -76,9 +80,9 @@
 <SetupStep title="You're set" address={url}>
 	{#if open.length > 0}
 		<h3>Skipped or not set</h3>
-		<ul>
+		<ul {@attach moves.reflow} {@attach resize()}>
 			{#each open as item (item.id)}
-				<li>
+				<li in:moves.arrive out:moves.depart>
 					<div class="row">
 						<span class="name">{item.title}</span>
 						<span class="state">{item.state === 'skipped' ? 'Skipped' : item.value}</span>
@@ -102,9 +106,9 @@
 
 	{#if ready.length > 0}
 		<h3>Configured</h3>
-		<ul>
+		<ul {@attach moves.reflow} {@attach resize()}>
 			{#each ready as item (item.id)}
-				<li>
+				<li in:moves.arrive out:moves.depart>
 					<div class="row">
 						<span class="name">{item.title}</span>
 						<span class="state">{item.value}</span>

@@ -112,6 +112,7 @@
 			<List label="Compose stacks">
 				{#each composeStacks as cs (cs.id)}
 					<StackRow
+						presence
 						name={cs.name}
 						status={resourceStatus(cs.status, cs.buildStatus)}
 						services={services(cs)}

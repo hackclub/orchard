@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import { Alert, Button, Card, Input, Select, Skeleton, FormActions } from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -116,6 +118,8 @@
 	function addRow() {
 		rows = [...rows, { key: key(), value: '', projectId: projects[0]?.id ?? '', role: 'member' }];
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card
@@ -142,9 +146,9 @@
 		<Alert tone="error">{loadError}</Alert>
 	{:else}
 		{#if rows.length}
-			<ul class="rules" aria-label="Project rules">
+			<ul class="rules" aria-label="Project rules" {@attach moves.reflow} {@attach resize()}>
 				{#each rows as row (row.key)}
-					<li class="rule">
+					<li in:moves.arrive out:moves.depart class="rule">
 						<Input
 							bind:value={row.value}
 							placeholder="Group name"

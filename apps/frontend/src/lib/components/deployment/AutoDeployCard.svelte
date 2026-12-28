@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { ExternalLink, Eye } from 'lucide-svelte';
 	import {
 		Alert,
@@ -120,6 +121,8 @@
 		if (status === 'in_progress') return dotMeta('progress', 'In progress', true);
 		return dotMeta('neutral', status);
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card size="md" title="Auto-deploy">
@@ -252,9 +255,9 @@
 			{/if}
 			{#if githubDeployments.length > 0}
 				<Disclosure title="Recent deployments" note={String(githubDeployments.length)}>
-					<ul class="ad-runs">
+					<ul class="ad-runs" {@attach moves.reflow}>
 						{#each githubDeployments.slice(0, 5) as run (run.id)}
-							<li class="ad-run">
+							<li in:moves.arrive out:moves.depart class="ad-run">
 								<StatusDot meta={ghDot(run.status)} size={8} />
 								<code class="ad-sha">{run.commitSha.substring(0, 7)}</code>
 								<span class="ad-ref" title={run.ref}>{run.ref}</span>

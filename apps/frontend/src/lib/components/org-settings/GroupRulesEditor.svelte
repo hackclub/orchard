@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import {
 		Alert,
@@ -152,6 +154,8 @@
 	function removeRow(key: string) {
 		rows = rows.filter((r) => r.key !== key);
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card
@@ -197,9 +201,14 @@
 		</SettingsList>
 
 		{#if rows.length}
-			<ul class="rules" aria-label="Group rules">
+			<ul class="rules" aria-label="Group rules" {@attach moves.reflow} {@attach resize()}>
 				{#each rows as row (row.key)}
-					<li class="rule" class:rule--org={fixedOrganizationId === null}>
+					<li
+						in:moves.arrive
+						out:moves.depart
+						class="rule"
+						class:rule--org={fixedOrganizationId === null}
+					>
 						<Input
 							bind:value={row.value}
 							placeholder="Group name"

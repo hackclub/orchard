@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import { group } from '@orchardlabs/ui/motion';
 	import { StatusDot, statusMeta, AppIcon, RelativeTime } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
@@ -96,7 +98,7 @@
 			<span class="chev" class:chev--open={expanded} aria-hidden="true"
 				><ChevronRight size={16} /></span
 			>
-			<span class="icon" bind:this={iconEl}
+			<span class="icon" bind:this={iconEl} {@attach sharedPart('icon', href)}
 				><AppIcon
 					{name}
 					kind="project"
@@ -105,7 +107,7 @@
 				/></span
 			>
 			<span class="text">
-				<span class="name" title={name}>{name}</span>
+				<span class="name" title={name} {@attach sharedPart('name', href)}>{name}</span>
 				<span class="meta" {@attach fadeOverflow}>
 					{#if owner}<span class="owner">{owner}</span>{/if}
 					{#each counts as c, i (i)}
@@ -136,7 +138,12 @@
 	</header>
 
 	<div class="body" {@attach folder(() => expanded, { origin: () => iconEl })}>
-		<div class="cards cards--{layout}">{@render children()}</div>
+		<div
+			class="cards cards--{layout}"
+			{@attach layout === 'lines' || layout === 'rows' ? undefined : group('dim')}
+		>
+			{@render children()}
+		</div>
 	</div>
 </section>
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import { Alert, Button, Card, Input, Skeleton, FormActions } from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -72,6 +74,8 @@
 			saving = false;
 		}
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card
@@ -98,9 +102,14 @@
 		<Alert tone="error">{loadError}</Alert>
 	{:else}
 		{#if rows.length}
-			<ul class="rules" aria-label="Security manager groups">
+			<ul
+				class="rules"
+				aria-label="Security manager groups"
+				{@attach moves.reflow}
+				{@attach resize()}
+			>
 				{#each rows as item (item.key)}
-					<li class="rule">
+					<li in:moves.arrive out:moves.depart class="rule">
 						<Input
 							bind:value={item.value}
 							placeholder="Group name"

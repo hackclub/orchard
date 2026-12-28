@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import {
 		Alert,
@@ -190,6 +192,8 @@
 			autoSaving = false;
 		}
 	}
+
+	const moves = rowMotion();
 </script>
 
 {#if mappable.length}
@@ -267,9 +271,14 @@
 				</div>
 			{/if}
 			{#if autoRows.length}
-				<ul class="rules" aria-label="Organizations from groups">
+				<ul
+					class="rules"
+					aria-label="Organizations from groups"
+					{@attach moves.reflow}
+					{@attach resize()}
+				>
 					{#each autoRows as row (row.key)}
-						<li class="rule">
+						<li in:moves.arrive out:moves.depart class="rule">
 							<Input
 								bind:value={row.value}
 								placeholder="Group name"

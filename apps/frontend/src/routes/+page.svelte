@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import './home-page.css';
 	import { Button, AuthShell } from '@orchardlabs/ui';
@@ -309,6 +311,8 @@
 			color: 'success'
 		});
 	}
+
+	const moves = rowMotion(() => searchQuery);
 </script>
 
 {#snippet reticle()}<GoldenReticle />{/snippet}
@@ -477,9 +481,12 @@
 						{/if}
 					</div>
 				{:else if filteredWorkspaces.length}
-					<div class="hp-grid">
+					<div class="hp-grid" {@attach moves.reflow} {@attach group('dim')}>
 						{#each filteredWorkspaces as workspace (workspace.id)}
 							<a
+								in:moves.arrive
+								out:moves.depart
+								{@attach lift('card')}
 								href={projectPath(workspace)}
 								onclick={(event) => handleWorkspaceClick(event, workspace)}
 								class="hp-card"

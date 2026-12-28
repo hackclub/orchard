@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { carries } from '$lib/utils/shared-parts';
+	import { group, stagger } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
@@ -124,6 +127,8 @@
 			deleteTarget = null;
 		}
 	}
+
+	const moves = rowMotion();
 </script>
 
 <svelte:head>
@@ -167,9 +172,13 @@
 			<Button variant="primary" href="/{orgSlug}/jobs/new">New job</Button>
 		</div>
 	{:else}
-		<div class="jobs-list">
-			{#each visibleJobs as job, i (job.id)}
-				<div {@attach motionStagger({ index: i })}>
+		<div class="jobs-list" {@attach stagger()} {@attach moves.reflow} {@attach group('dim')}>
+			{#each visibleJobs as job (job.id)}
+				<div
+					in:moves.arrive
+					out:moves.depart
+					{@attach carries(`/${orgSlug}/jobs/${job.id}`, { name: '.title > .name' })}
+				>
 					<JobCard
 						{job}
 						href="/{orgSlug}/jobs/{job.id}"

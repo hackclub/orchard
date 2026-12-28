@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { tick, untrack } from 'svelte';
 	import { Globe, Link, Shuffle } from 'lucide-svelte';
 	import {
@@ -185,6 +186,8 @@
 			el.select();
 		});
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Dialog bind:open size="md" closable={false} dismissable labelledby="{uid}-title" onclose={onReset}>
@@ -234,9 +237,11 @@
 				</div>
 
 				{#if routeMap.length > 0}
-					<div class="routes" aria-label="Paths on {normalizedHost}">
+					<div class="routes" aria-label="Paths on {normalizedHost}" {@attach moves.reflow}>
 						{#each routeMap as route (route.path + route.name)}
 							<div
+								in:moves.arrive
+								out:moves.depart
 								class="route"
 								class:route--fresh={route.fresh}
 								class:route--taken={taken && route.path === normalizedPath}
