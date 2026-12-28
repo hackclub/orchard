@@ -1,101 +1,152 @@
 <script lang="ts">
   import { PanelLeft, Search } from 'lucide-svelte';
+  import { group } from '../../motion/index';
+  import { hint, isTruncated } from '../navigation/hint';
+  import { initial } from '../navigation/initial';
   import RemoteImg from './RemoteImg.svelte';
   import type { TopBarProps } from './types';
 
-  let { org, scrolled = false, onMenu, onSearch = undefined }: TopBarProps = $props();
+  let {
+    org,
+    scrolled = false,
+    onMenu,
+    onSearch = undefined,
+    children = undefined,
+    actions = undefined
+  }: TopBarProps = $props();
 </script>
 
-<header class="topbar" class:topbar--raised={scrolled}>
-  <button type="button" class="topbar-btn" aria-label="Open navigation" onclick={onMenu}>
-    <PanelLeft size={19} aria-hidden="true" />
+<header
+  class="topbar"
+  class:topbar--raised={scrolled}
+  data-material="chrome"
+  data-material-edge="bottom"
+  {@attach group('plate', { rows: '.topbar-btn' })}
+>
+  <button
+    type="button"
+    class="topbar-btn topbar-menu"
+    aria-label="Open navigation"
+    onclick={onMenu}
+  >
+    <PanelLeft size={16} strokeWidth={1.75} aria-hidden="true" />
   </button>
-  <span class="topbar-title" aria-hidden={!scrolled}>
-    <span class="topbar-org-avatar">
-      {#if org.avatar}<RemoteImg src={org.avatar} />{:else}{org.name.charAt(0)}{/if}
-    </span>
-    <span class="topbar-org-name" data-allow-clip>{org.name}</span>
-  </span>
+  <div class="topbar-place">
+    {#if children}
+      {@render children()}
+    {:else}
+      <span class="topbar-org-avatar" aria-hidden="true">
+        {#if org.avatar}<RemoteImg src={org.avatar} />{:else}{initial(org.name)}{/if}
+      </span>
+      <span
+        class="topbar-org-name"
+        data-allow-clip
+        {@attach hint((el) => (isTruncated(el) ? org.name : null), 'bottom')}>{org.name}</span
+      >
+    {/if}
+  </div>
+  {#if actions}<div class="topbar-actions">{@render actions()}</div>{/if}
   {#if onSearch}
     <button type="button" class="topbar-btn" aria-label="Search" onclick={onSearch}>
-      <Search size={19} aria-hidden="true" />
+      <Search size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
   {/if}
 </header>
 
 <style>
   .topbar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    height: 2.75rem;
-    padding: 0 var(--space-1);
-    flex-shrink: 0;
     position: sticky;
     top: 0;
     z-index: 30;
-    background-color: transparent;
-    transition:
-      background-color var(--dur-base) ease,
-      box-shadow var(--dur-base) ease;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--gap-control);
+    box-sizing: border-box;
+    height: var(--bar-height);
+    padding: 0 var(--space-2);
+    border: 0;
   }
-  .topbar--raised {
-    background-color: color-mix(in srgb, var(--bg-app) 72%, transparent);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    box-shadow: 0 0.5px 0 var(--rule);
+  .topbar::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--material-border);
+    opacity: 0;
+    transition: opacity var(--fade-in) var(--curve-out);
+    pointer-events: none;
+  }
+  .topbar--raised::after {
+    opacity: 1;
   }
   .topbar-btn {
+    position: relative;
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex-shrink: 0;
-    border: none;
-    border-radius: var(--radius-pill);
-    background: none;
-    color: var(--accent);
-    cursor: pointer;
+    width: var(--control-md);
+    height: var(--control-md);
     padding: 0;
+    border: none;
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: none;
+    color: var(--material-text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
+  }
+  .topbar-menu {
+    display: var(--bar-menu, inline-flex);
+  }
+  .topbar-btn:hover {
+    color: var(--material-text);
   }
   .topbar-btn:focus-visible {
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
-  .topbar-btn:active {
-    opacity: 0.5;
+  @media not ((hover: hover) and (pointer: fine)) {
+    .topbar-btn::before {
+      content: '';
+      position: absolute;
+      inset: -0.375rem;
+    }
+    .topbar-btn:active {
+      background: var(--float-press);
+    }
   }
-  .topbar-title {
+  .topbar-place {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
     flex: 1;
+    align-items: center;
+    gap: var(--gap-label);
     min-width: 0;
-    opacity: 0;
-    transform: translate3d(0, 6px, 0);
-    transition:
-      opacity var(--dur-base) ease,
-      transform var(--dur-base) var(--ease-out);
+    padding-inline: var(--space-1);
   }
-  .topbar--raised .topbar-title {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+  .topbar-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--gap-control);
   }
   .topbar-org-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
     width: 1.25rem;
     height: 1.25rem;
-    border-radius: var(--radius-xs);
     overflow: hidden;
-    flex-shrink: 0;
-    font-size: var(--text-micro);
-    line-height: var(--lh-micro);
-    font-weight: 700;
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--fill-medium);
-    color: var(--text-muted);
+    color: var(--material-text-muted);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
   }
   .topbar-org-avatar :global(img) {
     width: 100%;
@@ -103,22 +154,14 @@
     object-fit: cover;
   }
   .topbar-org-name {
-    font-size: var(--text-headline);
-    line-height: var(--lh-headline);
-    font-weight: 600;
-    letter-spacing: var(--track-headline);
-    color: var(--text-default);
-    white-space: nowrap;
+    min-width: 0;
     overflow: hidden;
+    color: var(--material-text);
+    font-size: var(--text-headline);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-headline);
+    line-height: var(--lh-headline);
     text-overflow: ellipsis;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .topbar,
-    .topbar-title {
-      transition: none;
-    }
-  }
-  :global(html.reduce-transparency) .topbar--raised {
-    background-color: var(--bg-app);
+    white-space: nowrap;
   }
 </style>

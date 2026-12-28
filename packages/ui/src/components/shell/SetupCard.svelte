@@ -12,7 +12,7 @@
     if (level === 'off') return;
     const from =
       level === 'full'
-        ? { opacity: 0, transform: 'translateY(44px)', filter: 'blur(12px)' }
+        ? { opacity: 0, transform: 'translateY(24px)', filter: 'blur(12px)' }
         : { opacity: 0 };
     const to =
       level === 'full' ? { opacity: 1, transform: 'none', filter: 'blur(0px)' } : { opacity: 1 };
@@ -29,7 +29,7 @@
       if (to === from) return;
       shell.animate(
         [{ height: `${from}px` }, { height: `${to}px` }],
-        springTiming('smooth', { distance: Math.abs(to - from) })
+        springTiming('glide', { distance: Math.abs(to - from) })
       );
     });
   }
@@ -76,8 +76,9 @@
     color: var(--text-default);
     overflow: hidden;
     text-align: center;
-    padding: 2.4rem 2.2rem 2rem;
-    border-radius: 1.5rem;
+    padding: var(--space-10) var(--space-8) var(--space-8);
+    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: linear-gradient(168deg, var(--setup-paper) 0%, var(--setup-paper-deep) 100%);
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.9) inset,
@@ -92,7 +93,8 @@
     pointer-events: none;
     opacity: 0.26;
     mix-blend-mode: multiply;
-    border-radius: 1.5rem;
+    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    corner-shape: var(--corner);
     z-index: 3;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23g)' opacity='.46'/%3E%3C/svg%3E");
   }
@@ -100,8 +102,8 @@
   .setup-dots {
     display: flex;
     justify-content: center;
-    gap: 0.45rem;
-    margin-bottom: 2.1rem;
+    gap: var(--space-2);
+    margin-bottom: var(--space-8);
     position: relative;
     z-index: 2;
   }
@@ -109,9 +111,9 @@
   .setup-dots i {
     width: 5px;
     height: 5px;
-    border-radius: 999px;
+    border-radius: 50%;
     background: rgba(42, 35, 32, 0.14);
-    transition: background-color 0.35s ease;
+    transition: background-color var(--fade-color) var(--curve-out);
   }
 
   .setup-dots i.on {
@@ -124,11 +126,11 @@
 
   @media (max-height: 47.5rem) {
     .setup-card {
-      padding: 1.8rem 1.9rem 1.5rem;
+      padding: var(--space-8) var(--space-8) var(--space-6);
     }
 
     .setup-dots {
-      margin-bottom: 1.5rem;
+      margin-bottom: var(--space-6);
     }
   }
 </style>

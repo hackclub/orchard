@@ -69,7 +69,7 @@
 <style>
   .ui-remote-img {
     opacity: 0;
-    transition: opacity var(--dur-fast) ease-out;
+    transition: opacity var(--fade-color) var(--curve-out);
   }
   .ui-remote-img.is-ready {
     opacity: 1;

@@ -8,7 +8,7 @@
   import { motionLevel } from '../overlays/motion.svelte';
   import { locate, segments, type Segment } from '../overlays/palette';
   import AppIcon from './AppIcon.svelte';
-  import { delayedSpring as springTiming, fadeTiming as fade, staggerDelay } from './motion';
+  import { delayedSpring as springTiming, fadeTiming as fade } from './motion';
   import type { SpotlightSearchProps } from './types';
 
   let {
@@ -297,19 +297,12 @@
     if (!layer) return Promise.resolve(true);
     if (!physical()) return settled(tween(layer, '--spot-o', '0', springTiming('settle')));
     const rows = list ? [...list.querySelectorAll<HTMLElement>('[data-row]')] : [];
-    exits = rows.map((el, i) => {
-      const cs = getComputedStyle(el);
-      return el.animate(
-        [
-          { opacity: cs.opacity, transform: cs.transform },
-          { opacity: 0, transform: 'translateY(-0.5rem) scale(0.96)' }
-        ],
-        {
-          ...springTiming('settle', { delay: staggerDelay(rows.length - 1 - i) / 2 }),
-          fill: 'forwards'
-        }
-      );
-    });
+    exits = rows.map((el) =>
+      el.animate(
+        { opacity: [getComputedStyle(el).opacity, 0] },
+        { ...fade('out'), fill: 'forwards' }
+      )
+    );
     const now = parseFloat(getComputedStyle(layer).getPropertyValue('--spot-h')) || BUD;
     tween(layer, '--spot-h', `${BUD}`, springTiming('settle', { distance: now - BUD }));
     tween(layer, '--spot-spread', '0', springTiming('settle', { delay: SPREAD_TRAIL * tempo() }));
@@ -369,10 +362,6 @@
       return;
     }
     const to = `translateY(${row.offsetTop}px)`;
-    if (hlPlaced && motionLevel() === 'full') {
-      tween(hl, 'transform', to, springTiming('glide'));
-      return;
-    }
     set(hl, 'transform', to);
     const first = !hlPlaced;
     hlPlaced = true;
@@ -387,23 +376,11 @@
     untrack(() => placeHighlight(v, index));
   });
 
-  function rowIn(index: number) {
-    return (el: Element) => {
-      if (entered.has(el)) return;
-      entered.add(el);
-      if (motionLevel() === 'off') return;
-      const frames =
-        motionLevel() === 'full'
-          ? [
-              { opacity: 0, transform: 'translateY(-0.375rem) scale(0.97)' },
-              { opacity: 1, transform: 'none' }
-            ]
-          : [{ opacity: 0 }, { opacity: 1 }];
-      (el as HTMLElement).animate(frames, {
-        ...springTiming('pop', { delay: dripLead + staggerDelay(index) }),
-        fill: 'backwards'
-      });
-    };
+  function rowIn(el: Element) {
+    if (entered.has(el)) return;
+    entered.add(el);
+    if (!dripLead || motionLevel() === 'off') return;
+    el.animate({ opacity: [0, 1] }, { ...fade('in', dripLead), fill: 'backwards' });
   }
 
   function choose(item: PaletteItem) {
@@ -461,7 +438,7 @@
 <div class="slot" style:width data-away={phase !== 'closed' || undefined} bind:this={slot}>
   <span class="plate" aria-hidden="true"></span>
   <span class="ghost" aria-hidden="true" bind:this={ghost}>
-    <span class="glyph"><Search size={15} /></span>
+    <span class="glyph"><Search size={16} strokeWidth={1.75} /></span>
     <span class="ghost-text" data-allow-clip>{placeholder}</span>
   </span>
   {#if shortcut}<kbd class="slash" bind:this={slash}>{shortcut}</kbd>{/if}
@@ -525,7 +502,7 @@
           <div class="list" id={listId} role="listbox" aria-label="Search results" bind:this={list}>
             <span class="hl" aria-hidden="true" bind:this={hl}></span>
             {#if view?.empty}
-              <p class="empty" data-row {@attach rowIn(0)}>
+              <p class="empty" data-row {@attach rowIn}>
                 <span class="empty-text">No apps or projects match “{view.empty}”</span>
               </p>
             {/if}
@@ -542,7 +519,7 @@
   </div>
 
   <div class="bar carry" data-where={where} bind:this={bar}>
-    <span class="glyph" aria-hidden="true"><Search size={15} /></span>
+    <span class="glyph" aria-hidden="true"><Search size={16} strokeWidth={1.75} /></span>
     <input
       bind:this={input}
       bind:value={query}
@@ -570,7 +547,7 @@
 
 {#snippet group(title: string, key: string, hits: Hit[], offset: number)}
   <div class="set" role="group" aria-labelledby="{uid}-{key}">
-    <div class="heading" id="{uid}-{key}" data-row {@attach rowIn(offset)}>{title}</div>
+    <div class="heading" id="{uid}-{key}" data-row {@attach rowIn}>{title}</div>
     {#each hits as hit, i (hit.item.id)}
       {@const index = offset + i}
       <div
@@ -585,7 +562,7 @@
         onkeydown={(e) => {
           if (e.key === 'Enter') choose(hit.item);
         }}
-        {@attach rowIn(index + 1)}
+        {@attach rowIn}
       >
         <AppIcon name={hit.item.label} kind={hit.item.kind} icon={hit.item.icon} size="sm" />
         <span class="name"
@@ -675,7 +652,7 @@
     position: relative;
     display: block;
     flex-shrink: 0;
-    height: 2rem;
+    height: var(--control-md);
     font-size: var(--text-body);
   }
   .plate {
@@ -683,12 +660,12 @@
     inset: 0;
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
+    background: var(--float-hover);
     box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    transition: background-color var(--dur-fast) ease;
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .slot:not([data-away]):hover .plate {
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    background: var(--float-press);
   }
   .slot[data-away] .plate {
     background: color-mix(in oklab, var(--neutral-10) 4%, transparent);
@@ -725,7 +702,7 @@
   .esc {
     position: absolute;
     padding: 0.1875rem 0.375rem;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: inset 0 0 0 0.5px var(--border-strong);
@@ -815,14 +792,14 @@
   .scrim {
     position: absolute;
     inset: 0;
-    background: rgb(0 0 0 / 0.14);
+    background: rgb(0 0 0 / 0.4);
     opacity: var(--t);
   }
   .layer[data-floating] .scrim {
     pointer-events: auto;
   }
   :global(:root.dark) .scrim {
-    background: rgb(0 0 0 / 0.36);
+    background: rgb(0 0 0 / 0.6);
   }
   .stage {
     position: absolute;
@@ -948,15 +925,15 @@
     top: 0;
     right: 0.375rem;
     left: 0.375rem;
-    height: 2.5rem;
+    height: var(--row-table);
     border-radius: calc((var(--radius-panel) - 0.375rem) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+    background: var(--float-hover);
     opacity: 0;
     pointer-events: none;
   }
   .set + .set {
-    margin-top: 0.25rem;
+    margin-top: var(--space-1);
   }
   .heading {
     padding: 0.625rem 0.625rem 0.5rem;
@@ -970,8 +947,8 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
-    height: 2.5rem;
+    gap: var(--gap-label);
+    height: var(--row-table);
     padding: 0 0.625rem 0 0.5rem;
     cursor: pointer;
     user-select: none;

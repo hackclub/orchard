@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { shared } from '../../motion/index';
+  import { partKey } from '../navigation/part';
   import IconTile from './IconTile.svelte';
   import { initial } from '../navigation/initial';
   import type { ProductHeaderProps } from './types';
@@ -21,7 +23,7 @@
 {/snippet}
 
 <header class="product product--{layout}">
-  <span class="poster">
+  <span class="poster" {@attach shared(partKey('icon', title))}>
     <IconTile src={icon} class="poster-img" tint="var(--bg-raised)">
       {#snippet fallback()}<span class="letter">{letter}</span>{/snippet}
     </IconTile>
@@ -29,7 +31,7 @@
   <div class="copy">
     {#if typeof eyebrow === 'string'}<p class="eyebrow">{eyebrow}</p>
     {:else if eyebrow}<div class="eyebrow">{@render eyebrow()}</div>{/if}
-    <h1 class="title">{title}</h1>
+    <h1 class="title" {@attach shared(partKey('title', title))}>{title}</h1>
     {#if description}<p class="description">{description}</p>{/if}
     {#if typeof meta === 'string'}<p class="meta">{meta}</p>
     {:else if meta}<div class="meta">{@render meta()}</div>{/if}
@@ -43,7 +45,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 1.75rem;
+    gap: var(--space-6);
   }
   .poster {
     display: block;
@@ -54,12 +56,11 @@
     display: grid;
     width: 100%;
     height: 100%;
-    border-radius: 22.37%;
+    border-radius: calc(var(--radius-sheet) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow:
       0 0 0 0.5px var(--rule),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent),
-      0 16px 32px -16px color-mix(in oklab, var(--neutral-10) 30%, transparent);
+      var(--shadow-lifted);
   }
   .letter {
     font-size: 3rem;
@@ -69,7 +70,7 @@
   .copy {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: var(--gap-hint);
     min-width: 0;
   }
   .eyebrow {
@@ -84,11 +85,11 @@
     font-size: var(--text-title-1);
     line-height: var(--lh-title-1);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.011em;
+    letter-spacing: var(--track-title);
     overflow-wrap: anywhere;
   }
   .description {
-    max-width: 40rem;
+    max-width: var(--measure);
     margin: 0;
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
@@ -99,25 +100,25 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
+    gap: var(--gap-control);
+    margin-top: var(--space-1);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.875rem;
+    gap: var(--gap-control);
+    margin-top: var(--space-3);
   }
   .product--hero {
     display: flex;
     align-items: flex-end;
-    gap: 1rem;
+    gap: var(--space-4);
     width: 100%;
-    max-width: calc(var(--page-wide) + 4rem);
+    max-width: calc(var(--page-wide) + var(--page-gutter) * 2);
     min-height: 13rem;
-    margin: 0 auto 1.5rem;
-    padding: 0 2rem;
+    margin: 0 auto var(--gap-group);
+    padding: 0 var(--page-gutter);
   }
   .product--hero .poster {
     flex-shrink: 0;
@@ -125,7 +126,7 @@
     height: 4.5rem;
   }
   .product--hero .poster :global(.poster-img) {
-    border-radius: calc(1.25rem * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     background: var(--bg-surface);
     box-shadow:
       0 0 0 0.5px var(--border-strong),
@@ -137,13 +138,10 @@
   }
   .product--hero .copy {
     flex: 1;
-    padding-bottom: 0.25rem;
+    padding-bottom: var(--space-1);
   }
   .product--hero .eyebrow {
     font-weight: var(--weight-regular);
-  }
-  .product--hero .title {
-    letter-spacing: -0.018em;
   }
   .product--hero .meta {
     margin-top: 0;
@@ -154,7 +152,7 @@
     flex-shrink: 0;
     flex-wrap: nowrap;
     margin-top: 0;
-    padding-bottom: 0.25rem;
+    padding-bottom: var(--space-1);
   }
   @media (max-width: 40rem) {
     .product--poster {
@@ -164,9 +162,11 @@
       width: 5rem;
       height: 5rem;
     }
+    .product--poster .poster :global(.poster-img) {
+      border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    }
     .product--hero {
       flex-wrap: wrap;
-      padding: 0 1rem;
     }
     .product--hero .copy {
       flex-basis: 10rem;

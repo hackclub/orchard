@@ -14,7 +14,7 @@
   .backdrop {
     position: absolute;
     inset: 0;
-    animation: glow-in 700ms ease-out both;
+    animation: glow-in var(--fade-long) var(--curve-out) both;
   }
   .backdrop :global(.field) {
     position: absolute;

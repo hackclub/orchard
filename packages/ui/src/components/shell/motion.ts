@@ -42,7 +42,7 @@ export function enter({ index = 0, y = 8 }: { index?: number; y?: number } = {})
           { opacity: 0, transform: from },
           { opacity: 1, transform: 'none' }
         ],
-        { ...delayedSpring('smooth', { delay: index * STRIDE }), fill: 'backwards' }
+        { ...delayedSpring('glide', { delay: index * STRIDE }), fill: 'backwards' }
       );
     });
 }

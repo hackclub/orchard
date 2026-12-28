@@ -59,7 +59,8 @@
     --bg-active: color-mix(in oklab, var(--setup-ink) 8%, transparent);
     --border-default: var(--setup-line);
     --border-strong: color-mix(in oklab, var(--setup-ink) 22%, transparent);
-    --focus-ring: 0 0 0 3px color-mix(in oklab, var(--setup-crimson) 28%, transparent);
+    --focus-ring: color-mix(in oklab, var(--setup-crimson) 80%, transparent);
+    --focus-ring-color: var(--setup-crimson);
     --neutral-raised: var(--setup-paper);
     color: var(--setup-ink);
   }
@@ -88,32 +89,33 @@
   h2 {
     --rond: var(--rond-hero);
     margin: 0;
-    font-size: 1.3125rem;
-    font-weight: 600;
-    letter-spacing: -0.012em;
-    line-height: 1.25;
+    font-size: var(--text-title-2);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-title);
+    line-height: var(--lh-title-2);
     color: var(--setup-ink);
   }
   .step > p {
-    margin: 0.55rem auto 0;
-    max-width: 29ch;
-    font-size: 0.84375rem;
-    line-height: 1.55;
+    margin: var(--space-2) auto 0;
+    max-width: 32ch;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    text-wrap: pretty;
     color: var(--setup-ink-soft);
   }
   .step > .status {
     max-width: 34ch;
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
-    font-size: 0.71875rem;
-    line-height: 1.6;
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
   .body {
-    margin-top: 1.7rem;
+    margin-top: var(--gap-group);
   }
   .fields {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--gap-field);
     text-align: left;
   }
   .busy {
@@ -122,23 +124,25 @@
     color: var(--setup-ink-soft);
   }
   .result {
-    margin-top: 0.75rem;
+    margin-top: var(--space-3);
     text-align: left;
   }
   .result:not(:has(> *)) {
     display: none;
   }
   .address {
-    padding: 0.75rem 0.8rem;
+    padding: var(--space-3);
     overflow: hidden;
     border: 1px solid var(--setup-line);
-    border-radius: 0.75rem;
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: rgba(255, 255, 255, 0.55);
     color: var(--setup-ink);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
     font-variant-ligatures: none;
-    font-size: 0.78125rem;
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -147,21 +151,18 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    margin-top: 1.9rem;
+    gap: var(--gap-control);
+    margin-top: var(--gap-group);
   }
   .acts > :global(*) {
     width: 100%;
   }
   @media (max-height: 47.5rem) {
-    h2 {
-      font-size: 1.1875rem;
-    }
     .body {
-      margin-top: 1.3rem;
+      margin-top: var(--space-4);
     }
     .acts {
-      margin-top: 1.4rem;
+      margin-top: var(--space-5);
     }
   }
 </style>

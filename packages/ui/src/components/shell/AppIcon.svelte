@@ -9,7 +9,7 @@
 
   const GLYPH = { deployment: Box, database: Database, job: Timer, project: Sprout };
   const Glyph = $derived(GLYPH[kind]);
-  const glyphSize = $derived({ xs: 11, sm: 13, md: 17, lg: 21 }[size]);
+  const glyphSize = $derived({ xs: 12, sm: 14, md: 16, lg: 20 }[size]);
   const hue = $derived(hueOf(name, APP_HUES));
   let failed = $state<string | null>(null);
 </script>
@@ -23,7 +23,7 @@
     <span
       class="glyph"
       style:--tile={hue === 'neutral' ? 'var(--neutral-9)' : `var(--${hue}-solid)`}
-      ><Glyph size={glyphSize} strokeWidth={2} /></span
+      ><Glyph size={glyphSize} strokeWidth={1.75} /></span
     >
   {/if}
 </span>
@@ -46,25 +46,25 @@
   .icon--xs {
     width: 1.25rem;
     height: 1.25rem;
-    border-radius: calc(0.3125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .icon--sm {
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .icon--md {
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: calc(0.5625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .icon--lg {
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: calc(0.6875rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .icon :global(.img) {

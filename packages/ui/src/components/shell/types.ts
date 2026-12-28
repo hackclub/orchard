@@ -8,6 +8,8 @@ export interface AppFrameProps {
   topbar?: Snippet<[boolean]>;
   backdrop?: Snippet;
   collapsed?: boolean;
+  open?: boolean;
+  wideBar?: boolean;
   path?: string;
   children: Snippet;
 }
@@ -262,4 +264,6 @@ export interface TopBarProps {
   scrolled?: boolean;
   onMenu: () => void;
   onSearch?: () => void;
+  children?: Snippet;
+  actions?: Snippet;
 }

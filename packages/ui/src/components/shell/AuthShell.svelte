@@ -113,9 +113,9 @@
 
 <style>
   .auth {
-    --sheet-pad: 1.75rem;
-    --sheet-inner-r: 0.75rem;
-    --sheet-r: calc((var(--sheet-inner-r) + var(--sheet-pad)) * var(--corner-scale));
+    --sheet-pad: var(--space-6);
+    --sheet-inner-r: var(--radius-floor);
+    --sheet-r: calc(var(--radius-sheet) * var(--corner-scale));
     position: relative;
     min-height: var(--screen-h, 100dvh);
     isolation: isolate;
@@ -155,7 +155,7 @@
     position: sticky;
     top: 0;
     height: var(--screen-h, 100dvh);
-    padding: 2.25rem 3rem;
+    padding: var(--space-8) var(--space-12);
     overflow: hidden;
     isolation: isolate;
     background: var(--brand-field);
@@ -169,7 +169,7 @@
   .wordmark {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-label);
     min-width: 0;
     height: 2rem;
   }
@@ -184,11 +184,11 @@
     right: 3rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-4);
     max-width: 26rem;
   }
   .title {
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--gap-group);
     font-size: var(--text-title-2);
     line-height: var(--lh-title-2);
     font-weight: var(--weight-semibold);
@@ -225,7 +225,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: 1.25rem;
+    gap: var(--space-5);
     min-height: var(--screen-h, 100dvh);
     padding: max(3rem, calc(var(--screen-h, 100dvh) / 2 - 13rem)) 1rem 3rem;
   }
@@ -240,7 +240,7 @@
     padding-top: 3rem;
   }
   .sheet {
-    width: min(100%, 23.5rem);
+    width: min(100%, 25rem);
     padding: var(--sheet-pad);
     border-radius: var(--sheet-r);
     corner-shape: var(--corner);
@@ -250,7 +250,7 @@
       var(--shadow-floating);
   }
   .sheet--landed {
-    --sheet-pad: 1.5rem;
+    --sheet-pad: var(--space-6);
     width: min(100%, 16rem);
   }
   .morph {
@@ -258,13 +258,13 @@
   }
   .morph:global([data-morphing]) {
     overflow: clip;
-    overflow-clip-margin: 0.375rem;
+    overflow-clip-margin: var(--space-2);
   }
   .body {
     display: flow-root;
   }
   .foot {
-    max-width: 23.5rem;
+    max-width: 25rem;
     text-align: center;
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
@@ -286,7 +286,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 2.5rem;
+      gap: var(--space-10);
       height: auto;
       padding: 1.5rem 1.5rem 6rem;
     }
@@ -300,10 +300,10 @@
   }
   @media (max-width: 40rem) {
     .auth:not(.auth--hero) .stage {
-      padding: 4.5rem 0.5rem 10rem;
+      padding: var(--space-16) var(--space-2) 10rem;
     }
     .sheet:not(.sheet--landed) {
-      --sheet-pad: 1.25rem;
+      --sheet-pad: var(--space-4);
     }
     .auth:not(.auth--hero) .sheet {
       background: transparent;
