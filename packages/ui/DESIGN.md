@@ -371,6 +371,29 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-MATERIAL-15 | Labels that repeat over pictures have no blur                       | In a media grid each label is on solid `--bg-raised`. 12 tiles with a thin label would be 12 blurred surfaces                                                                                                                                                                      |
 | R-MATERIAL-16 | Dots and icons on a material use the text tone                      | `--status-success`, not `--status-success-solid`. On regular in light the solid green has 2.1:1 at worst and the text tone 3.3:1. On a hovered or pressed row they are mixed half way, as in R-MATERIAL-5                                                                          |
 
+## Moving art
+
+`Aura` lays four turning copies of a picture over each other, twists them and blurs the result. It follows [Apple Music's web player](https://www.aadishv.dev/music). Its numbers come from the script that page links.
+
+| Id       | Part                | Apple Music on the web                    | Ours                                     | Why                                                                                                               |
+| -------- | ------------------- | ----------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| R-AURA-1 | Copies              | 4, at 125%, 80%, 50% and 25% of the width | 4, at 170%, 100%, 60% and 32%            | Kept from Orchard. 170% covers the corners at every angle                                                         |
+| R-AURA-2 | Turning, per second | 0.09, 0.24, 0.18 and 0.12 rad             | 0.066, 0.084, 0.108 and 0.138 rad        | Kept. Slower, because text sits on it                                                                             |
+| R-AURA-3 | Circling            | Two small copies, 25% out                 | Two small copies, 16% and 22% out        | Kept                                                                                                              |
+| R-AURA-4 | Twist               | 3.25 rad                                  | 3.2 rad within 62% of the field          | Kept                                                                                                              |
+| R-AURA-5 | Blur                | Five passes: 5, 10, 20, 40 and 80 px      | One, reaching 7.8% of the field each way | Same reach. 13 samples across and 13 down replace a 7 by 7 grid, whose gaps drew faint stripes over busy pictures |
+| R-AURA-6 | Saturation          | Raised                                    | 127%                                     | Kept                                                                                                              |
+| R-AURA-7 | Frames              | 15 a second                               | 30 a second                              | Kept                                                                                                              |
+
+| Id        | Rule                               | Number or example                                                                                                                            |
+| --------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-AURA-8  | Draw small, then enlarge           | The field is 128 by 128 px, down from 256. The canvas has 0.5 px for each CSS px at any screen density, and at most 1024 px on its long side |
+| R-AURA-9  | Look the same as before            | Against the earlier shader the mean difference is at most 1.4 of 255, over 5 sizes and 3 moments                                             |
+| R-AURA-10 | One WebGL context for the page     | 6 auras used 6 contexts, and now share 1                                                                                                     |
+| R-AURA-11 | Stop when nobody sees it           | Off screen, in a hidden tab and with reduced motion it holds one frame                                                                       |
+| R-AURA-12 | Never a flat fill                  | A picture that can't be read gives way to the colours of the name. Without WebGL2 the same layers are drawn once, blurred and still          |
+| R-AURA-13 | A new picture or theme cross-fades | 260 ms, or 110 ms with reduced motion                                                                                                        |
+
 ## Focus
 
 | Id     | Rule                                              | Number or example                                                                                                                                                                                                                                                                                                                                                  |

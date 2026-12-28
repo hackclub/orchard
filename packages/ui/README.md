@@ -31,6 +31,7 @@ Menu, Dropdown, Popover, Tooltip, Dialog, ConfirmDialog, Sheet, toasts and Comma
 - Toasts: render `<ToastViewport />` once in the root layout, then call `toasts.add({ title: 'Domain added', color: 'success' })` from anywhere. Set lifetimes with `createToastStore({ duration, durations })` and pass that store to the viewport.
 - Command palette: the `shortcut` prop sets the keys that open it. It defaults to `mod+k`; `null` turns it off.
 - Motion: overlays follow `prefers-reduced-motion`. `configureOverlays({ motionLevel })` connects an app setting instead.
+- Pictures: `Aura`, `ProjectBackdrop` and `Shelf` read the colours of a picture. For one on another site, call `configureImages({ proxy: (url) => string })` once with an address on your own site, or serve it with `Access-Control-Allow-Origin`. Without either, `Aura` uses the colours of its `name`.
 
 ## Use it
 

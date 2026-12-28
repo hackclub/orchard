@@ -4,6 +4,8 @@
   import { Button, IconButton, Kbd } from '@orchardlabs/ui';
   import { ArrowLeft, ArrowRight, CircleCheck, CircleX } from 'lucide-svelte';
   import Block from './Block.svelte';
+  import Code from './Code.svelte';
+  import CopyButton from './CopyButton.svelte';
   import Example from './Example.svelte';
   import type { Example as ExampleData } from './examples';
   import Page from './Page.svelte';
@@ -17,6 +19,7 @@
     title,
     props,
     keys,
+    setup,
     guide,
     good,
     bad,
@@ -26,6 +29,7 @@
     title: string;
     props: Prop[];
     keys?: Key[];
+    setup?: { title: string; code: string };
     guide: [string, string];
     good: Snippet;
     bad: Snippet;
@@ -142,6 +146,17 @@
         </Block>
       {/if}
 
+      {#if setup}
+        <Block title={setup.title}>
+          <div class="card setup">
+            <div class="setup-code" tabindex="0" role="region" aria-label={setup.title}>
+              <Code code={setup.code} />
+            </div>
+            <CopyButton text={setup.code} label="Copy code" size="md" />
+          </div>
+        </Block>
+      {/if}
+
       <Block title="Do and don't">
         <div class="pair">
           {@render verdict('Do', guide[0], good)}
@@ -160,6 +175,19 @@
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--elev-1);
+  }
+  .setup {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap-related);
+    padding: var(--space-2);
+  }
+  .setup-code {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-2);
+    overflow-x: auto;
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
   }
   table {
     width: 100%;
