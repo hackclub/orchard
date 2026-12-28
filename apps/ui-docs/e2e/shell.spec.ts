@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import {
   ACCENT_KEY,
   bothThemes,
@@ -11,10 +11,294 @@ import {
   test
 } from './helpers';
 
-const accent = (page: import('@playwright/test').Page) =>
+type Frame = {
+  pose: string;
+  opacity: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+declare global {
+  interface Window {
+    e2eFrames?: Promise<Frame[]>;
+  }
+}
+
+const accent = (page: Page) =>
   page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--accent-7').trim()
   );
+
+const NARROW = { width: 390, height: 844 };
+
+type Part = [selector: string, pseudo?: string];
+
+type Surface = { blur: string; alpha: number };
+
+const surface = (page: Page, [selector, pseudo]: Part) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el, layer): Surface => {
+      const { backdropFilter, backgroundColor } = getComputedStyle(el, layer);
+      const pen = document.createElement('canvas').getContext('2d')!;
+      pen.fillStyle = backgroundColor;
+      pen.fillRect(0, 0, 1, 1);
+      return { blur: backdropFilter, alpha: pen.getImageData(0, 0, 1, 1).data[3] / 255 };
+    }, pseudo);
+
+async function record(page: Page, selector: string, act: () => Promise<unknown>, ms = 900) {
+  await page.evaluate(
+    ([target, time]) => {
+      const frames: Frame[] = [];
+      const started = performance.now();
+      window.e2eFrames = new Promise((resolve) => {
+        const tick = () => {
+          const el = [...document.querySelectorAll(target)].find(
+            (found) => found.getBoundingClientRect().width
+          );
+          if (el) {
+            const rect = el.getBoundingClientRect();
+            const { transform, scale, translate, opacity } = getComputedStyle(el);
+            frames.push({
+              pose: `${transform} ${scale} ${translate}`,
+              opacity: Number(opacity),
+              left: rect.left,
+              top: rect.top,
+              width: rect.width,
+              height: rect.height
+            });
+          }
+          if (performance.now() - started < Number(time)) requestAnimationFrame(tick);
+          else resolve(frames);
+        };
+        requestAnimationFrame(tick);
+      });
+    },
+    [selector, String(ms)] as const
+  );
+  await act();
+  return page.evaluate(() => window.e2eFrames!);
+}
+
+const poses = (frames: Frame[]) => new Set(frames.map(({ pose }) => pose)).size;
+
+test.describe('frame', () => {
+  test(
+    'the sidebar and the top bar are glass, and solid when asked',
+    everyMode,
+    async ({ page }) => {
+      if (isNarrow(page)) await page.setViewportSize(NARROW);
+      await gotoDocs(page, '/');
+      const parts: Part[] = isNarrow(page)
+        ? [['header[data-material]']]
+        : [['header[data-material]'], ['aside .head', '::before']];
+      if (!isNarrow(page))
+        await page.locator('aside .list').evaluate((el) => {
+          el.scrollTop = 120;
+        });
+      await expect.poll(async () => (await surface(page, parts.at(-1)!)).blur).toContain('blur(');
+      const session = await page.context().newCDPSession(page);
+      for (const part of parts) {
+        const { blur, alpha } = await surface(page, part);
+        expect(blur, part[0]).toContain('blur(');
+        expect(alpha, part[0]).toBeLessThan(1);
+        expect(alpha, part[0]).toBeGreaterThan(0.5);
+      }
+      for (const feature of [
+        { name: 'prefers-reduced-transparency', value: 'reduce' },
+        { name: 'prefers-contrast', value: 'more' }
+      ]) {
+        await session.send('Emulation.setEmulatedMedia', { features: [feature] });
+        for (const part of parts)
+          expect(await surface(page, part), `${part[0]}, ${feature.name}`).toEqual({
+            blur: 'none',
+            alpha: 1
+          });
+      }
+    }
+  );
+
+  test('the sidebar list scrolls under its header', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/');
+    const list = page.locator('aside .list');
+    const first = list.getByRole('link').first();
+    const top = async () => (await first.boundingBox())!.y;
+    expect(await top()).toBeGreaterThan(48);
+    await list.evaluate((el) => el.scrollTo({ top: 64, behavior: 'instant' }));
+    expect(await top()).toBeLessThan(48);
+    const { alpha } = await surface(page, ['aside[data-material]']);
+    expect(alpha).toBeGreaterThan(0.5);
+    expect(alpha).toBeLessThan(1);
+  });
+
+  test('going straight back shows the page in the address', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/content/card');
+    await page.evaluate(async () => {
+      document.querySelector<HTMLElement>('main a[href="/components/content/progress"]')!.click();
+      while (location.pathname.endsWith('card')) await new Promise((r) => setTimeout(r));
+      history.back();
+    });
+    await expect(page).toHaveURL(/\/content\/card$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Card');
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Card');
+  });
+
+  test('the page scrolls under the top bar', everyMode, async ({ warmPage: page }) => {
+    await gotoDocs(page, '/rules');
+    await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
+    const bar = await page.locator('header[data-material]').boundingBox();
+    expect(bar!.y).toBe(0);
+    const covered = await page.locator('main li').evaluateAll((all) =>
+      all.some((li) => {
+        const { top, bottom } = li.getBoundingClientRect();
+        return top < 48 && bottom > 0;
+      })
+    );
+    expect(covered).toBe(true);
+  });
+
+  test('every top bar control has a name', everyMode, async ({ warmPage: page }) => {
+    await gotoDocs(page, '/tokens');
+    const names = await page
+      .getByRole('banner')
+      .locator('button:visible')
+      .evaluateAll((all) => all.map((el) => el.getAttribute('aria-label') ?? ''));
+    const theme = expect.stringMatching(/^Switch to (light|dark) theme$/);
+    expect(names).toEqual(
+      isNarrow(page)
+        ? ['Open navigation', 'Search components', theme]
+        : ['Search components', theme, 'Accent colour']
+    );
+    const sizes = await page
+      .getByRole('banner')
+      .locator('button:visible')
+      .evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().height)));
+    expect(new Set(sizes)).toEqual(new Set([32]));
+  });
+
+  test('the menu grows from its button', everyMode, async ({ warmPage: page }) => {
+    test.skip(!isNarrow(page), 'the sidebar is always open on a wide window');
+    await page.setViewportSize(NARROW);
+    await gotoDocs(page, '/tokens');
+    const button = page.getByRole('button', { name: 'Open navigation' });
+    const from = (await button.boundingBox())!;
+    const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
+    const frames = await record(page, 'dialog[data-material]', () => button.click());
+    const [first, last] = [frames[0], frames.at(-1)!];
+    expect(first.opacity).toBeLessThan(0.5);
+    expect(first.width).toBeLessThan(last.width);
+    const fixed = (at: number, size: number, end: number) => at / (1 - size / end);
+    expect(Math.abs(fixed(first.left, first.width, last.width) - x)).toBeLessThan(1);
+    expect(Math.abs(fixed(first.top, first.height, last.height) - y)).toBeLessThan(1);
+    expect(last).toMatchObject({ left: 0, top: 0, width: 256, height: 844, opacity: 1 });
+    expect(poses(frames)).toBeGreaterThan(4);
+    await page.getByRole('button', { name: 'Close navigation' }).click();
+    await expect(page.locator('dialog[data-material]')).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+
+  test('the highlight glides to the page you pick', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/');
+    const nav = page.getByRole('navigation', { name: 'Documentation' });
+    const link = nav.getByRole('link', { name: 'Switch', exact: true });
+    const frames = await record(page, 'aside nav .plate', () => link.click(), 2000);
+    const tops = frames.map(({ top }) => top);
+    const [start, end] = [tops[0], tops.at(-1)!];
+    expect(tops.filter((top) => top > start + 1 && top < end - 1).length).toBeGreaterThan(3);
+    const row = await link.boundingBox();
+    await expect.poll(() => page.locator('aside nav .plate').boundingBox()).toEqual(row);
+  });
+
+  test('the sidebar keeps its place between pages', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/');
+    const list = page.locator('aside nav .list');
+    await list.evaluate((el) => el.scrollTo(0, 700));
+    await page
+      .getByRole('navigation', { name: 'Documentation' })
+      .getByRole('link', { name: 'Tooltip', exact: true })
+      .click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Tooltip' })).toBeVisible();
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(700);
+  });
+
+  test('On this page follows the scroll', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/tokens');
+    const list = page.getByRole('navigation', { name: 'On this page' });
+    const current = list.locator('[aria-current]');
+    await expect(current).toHaveText('Colour scales');
+    const box = (await list.boundingBox())!;
+    expect([box.x, box.width]).toEqual([1104, 208]);
+    const frames = await record(page, 'nav[aria-labelledby="on-this-page"] .marker', () =>
+      list.getByRole('link', { name: 'Corners' }).click()
+    );
+    expect(poses(frames)).toBeGreaterThan(4);
+    await expect(current).toHaveText('Corners');
+    await expect(page.getByRole('heading', { name: 'Corners' })).toBeInViewport();
+    await expect(page).toHaveURL(/#radius$/);
+    await page.mouse.move(600, 500);
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(0, -4000);
+        return current.textContent();
+      })
+      .toBe('Colour scales');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(list).toBeHidden();
+  });
+
+  test('a gallery title travels into its page', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components');
+    const tile = page.locator('.tiles').getByRole('link', { name: 'Checkbox' });
+    const frames = await record(page, 'main h1 span', () => tile.click(), 1800);
+    const title = page.getByRole('heading', { level: 1, name: 'Checkbox' }).locator('span');
+    await expect.poll(async () => (await title.boundingBox())!.x).toBe(288);
+    const { y } = (await title.boundingBox())!;
+    expect(frames.some(({ top }) => top > y + 20)).toBe(true);
+  });
+
+  test('code takes the place of the preview and the panel follows', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/forms/button');
+    const example = page.getByRole('region', { name: 'Preview', exact: true });
+    const frames = await record(page, 'main .frame-box', () =>
+      example.getByRole('button', { name: /^Show code/ }).click()
+    );
+    expect(new Set(frames.map(({ height }) => Math.round(height))).size).toBeGreaterThan(3);
+    await expect(example.getByRole('button', { name: 'Deploy app' })).toBeHidden();
+    await example.getByRole('button', { name: /^Show preview/ }).click();
+    await expect(example.getByRole('button', { name: 'Deploy app' })).toBeVisible();
+    await expect(example.getByRole('region', { name: 'Preview code' })).toBeHidden();
+  });
+
+  test('nothing travels with reduced motion', everyMode, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (isNarrow(page)) {
+      await page.setViewportSize(NARROW);
+      await gotoDocs(page, '/');
+      const open = page.getByRole('button', { name: 'Open navigation' });
+      const frames = await record(page, 'dialog[data-material]', () => open.click());
+      expect(poses(frames)).toBe(1);
+      expect(frames[0]).toMatchObject({ left: 0, top: 0, width: 256, height: 844 });
+      return;
+    }
+    await gotoDocs(page, '/components');
+    const nav = page.getByRole('navigation', { name: 'Documentation' });
+    const jump = await record(
+      page,
+      'aside nav .plate',
+      () => nav.getByRole('link', { name: 'Motion', exact: true }).click(),
+      2000
+    );
+    expect(poses(jump)).toBeLessThanOrEqual(2);
+    await gotoDocs(page, '/components');
+    const tile = page.locator('.tiles').getByRole('link', { name: 'Checkbox' });
+    const title = await record(page, 'main h1 span', () => tile.click(), 2000);
+    expect(poses(title)).toBe(1);
+  });
+});
 
 test.describe('docs shell', () => {
   test('home loads with a title', async ({ warmPage: page }) => {
@@ -72,13 +356,30 @@ test.describe('docs shell', () => {
     async ({ warmPage: page }) => {
       await gotoDocs(page, '/');
       await expectAllFocusable(page, page.getByRole('banner'));
+      if (isNarrow(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
+      await expectAllFocusable(page, page.getByRole('navigation', { name: 'Documentation' }));
       await page.getByRole('button', { name: 'Accent colour' }).click();
       await expectAllFocusable(page, page.getByRole('dialog', { name: 'Accent colour' }));
       await page.keyboard.press('Escape');
-      if (isNarrow(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
-      await expectAllFocusable(page, page.getByRole('navigation', { name: 'Documentation' }));
+      await expect(page.getByRole('dialog', { name: 'Accent colour' })).toBeHidden();
     }
   );
+
+  test('Escape closes the accent picker before the navigation', async ({ warmPage: page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoDocs(page, '/');
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const nav = page.getByRole('navigation', { name: 'Documentation' });
+    const picker = page.getByRole('dialog', { name: 'Accent colour' });
+    await page.getByRole('button', { name: 'Accent colour' }).click();
+    await picker.getByRole('slider').focus();
+    await page.keyboard.press('Escape');
+    await expect(picker).toBeHidden();
+    await expect(nav).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(nav).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused();
+  });
 
   test('open navigation keeps focus off the page behind it', async ({ warmPage: page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

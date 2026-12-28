@@ -101,7 +101,7 @@
       {/each}
     </ul>
   </Block>
-  <Block title="Rules"><RuleList groups={patternGroups} /></Block>
+  <RuleList groups={patternGroups} contents />
 </Page>
 
 <style>
@@ -111,8 +111,8 @@
   li {
     display: grid;
     align-items: center;
-    gap: 0.75rem 2rem;
-    padding: 1.25rem 0;
+    gap: var(--space-3) var(--space-8);
+    padding: var(--space-4) 0;
     border-bottom: 1px solid var(--border-default);
   }
   .demo {

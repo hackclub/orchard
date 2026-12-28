@@ -134,7 +134,7 @@
     display: grid;
     gap: var(--space-2);
     width: 100%;
-    padding: var(--space-2);
+    padding: var(--space-1);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
@@ -149,9 +149,9 @@
   .media {
     display: grid;
     place-items: center;
-    aspect-ratio: 16 / 10;
+    height: 6.5rem;
     overflow: clip;
-    border-radius: calc((var(--radius-card) - var(--space-2)) * var(--corner-scale));
+    border-radius: calc((var(--radius-card) - var(--space-1)) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .media--blue {

@@ -4,58 +4,31 @@
   let { columns = 3, children }: { columns?: 1 | 2 | 3; children: Snippet } = $props();
 </script>
 
-<div class="states" data-columns={columns}>
-  {@render children()}
+<div class="room">
+  <div class="states" data-columns={columns}>
+    {@render children()}
+  </div>
 </div>
 
 <style>
+  .room {
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+    overflow: clip;
+    overflow-clip-margin: var(--space-4);
+  }
   .states {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem 1rem;
+    gap: var(--gap-card);
   }
-  @media (width < 40rem) {
-    .states[data-columns='3'] {
-      display: flex;
-      flex-wrap: wrap;
-    }
-    .states[data-columns='3'] > :global(figure) {
-      flex: 0 0 calc(50% - 0.5rem);
-      min-width: fit-content;
-      max-width: 100%;
-    }
-    .states[data-columns='3']
-      > :global(
-        :is(
-          figure[data-long],
-          figure:has(
-            .control,
-            .area,
-            .select,
-            .trigger,
-            .seg,
-            .notice,
-            .choice,
-            .choices--list,
-            .track,
-            .shown,
-            .flex-wrap
-          )
-        )
-      ) {
-      flex-basis: 100%;
-      min-width: 0;
-    }
-  }
-  @media (width >= 40rem) {
-    .states {
-      gap: 2rem;
-    }
+  @container (width >= 32rem) {
     .states:not([data-columns='1']) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (width >= 64rem) {
+  @container (width >= 44rem) {
     .states[data-columns='3'] {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }

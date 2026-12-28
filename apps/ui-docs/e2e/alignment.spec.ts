@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { everyMode, gotoDocs, isNarrow, test } from './helpers';
 
@@ -10,6 +11,90 @@ const PAGES = [
   '/components',
   '/components/forms/button'
 ];
+
+const routes = readdirSync(new URL('../src/routes', import.meta.url), {
+  recursive: true,
+  encoding: 'utf8'
+})
+  .filter((file) => file.endsWith('+page.svelte'))
+  .map((file) => `/${file.replace(/\/?\+page\.svelte$/, '')}`)
+  .sort();
+const SHARDS = 8;
+
+for (let shard = 0; shard < SHARDS; shard++) {
+  test(`every page sits on one grid, part ${shard + 1}`, everyMode, async ({ warmPage: page }) => {
+    const narrow = isNarrow(page);
+    if (narrow) await page.setViewportSize({ width: 390, height: 844 });
+    const width = page.viewportSize()!.width;
+    const mine = routes.filter((_, i) => i % SHARDS === shard);
+    expect(mine.length).toBeGreaterThan(5);
+    for (const path of mine) {
+      await gotoDocs(page, path);
+      const seen = await page.evaluate(() => {
+        const box = (selector: string) => {
+          const rect = document.querySelector(selector)?.getBoundingClientRect();
+          return rect?.width
+            ? { left: rect.left, bottom: rect.bottom, width: rect.width, height: rect.height }
+            : null;
+        };
+        const clipped = (el: Element) => {
+          for (let up = el.parentElement; up && up !== document.body; up = up.parentElement)
+            if (getComputedStyle(up).overflowX !== 'visible') return true;
+          return false;
+        };
+        return {
+          sidebar: box('aside[data-material]'),
+          head: box('aside[data-material] nav > .head'),
+          bar: box('header[data-material]'),
+          title: box('main[data-page] h1'),
+          column: box('main[data-page] .sections'),
+          tools: box('[data-page] .page > .bar > :first-child'),
+          scrolls: document.documentElement.scrollWidth > innerWidth,
+          wide: [...document.querySelectorAll('[data-page] *')]
+            .filter((el) => el.getBoundingClientRect().width > innerWidth && !clipped(el))
+            .map((el) => `${el.tagName}.${el.getAttribute('class')}`)
+        };
+      });
+      const left = narrow ? 16 : 288;
+      expect(seen.scrolls, path).toBe(false);
+      expect(seen.wide, path).toEqual([]);
+      expect(seen.bar!.height, path).toBe(48);
+      expect(seen.bar!.left, path).toBe(narrow ? 0 : 256);
+      expect(seen.bar!.width, path).toBe(narrow ? width : width - 256);
+      if (narrow) expect(seen.sidebar, path).toBeNull();
+      else {
+        expect(seen.sidebar!.width, path).toBe(256);
+        expect(seen.sidebar!.left, path).toBe(0);
+        expect(seen.head!.bottom, path).toBe(seen.bar!.bottom);
+      }
+      if (path.startsWith('/screens/')) expect(seen.tools!.left, path).toBe(left);
+      else {
+        expect(seen.title!.left, path).toBe(left);
+        expect(seen.column!.left, path).toBe(left);
+        expect(seen.column!.width, path).toBe(narrow ? width - 32 : 768);
+      }
+    }
+  });
+}
+
+test('pages keep one rhythm', everyMode, async ({ warmPage: page }) => {
+  for (const path of PAGES) {
+    await gotoDocs(page, path);
+    const seen = await page.evaluate(() => {
+      const bar = document.querySelector('header[data-material]')!.getBoundingClientRect();
+      const head = document.querySelector('main .head')!.getBoundingClientRect();
+      const parts = [...document.querySelector('main .sections')!.children].map((el) =>
+        el.getBoundingClientRect()
+      );
+      return {
+        top: head.top - bar.bottom,
+        title: parts[0].top - head.bottom,
+        gaps: [...new Set(parts.slice(1).map((part, i) => Math.round(part.top - parts[i].bottom)))]
+      };
+    });
+    expect(seen, path).toEqual({ top: 32, title: 32, gaps: [48] });
+  }
+});
 
 test('every page starts on the same left edge', everyMode, async ({ warmPage: page }) => {
   const edges: Record<string, number[]> = {};
@@ -32,19 +117,27 @@ test('every page starts on the same left edge', everyMode, async ({ warmPage: pa
 
 test('sidebar titles sit 8px over rows that are 4px apart', async ({ warmPage: page }) => {
   await gotoDocs(page, '/');
-  const groups = await page.locator('aside nav > div').evaluateAll((all) =>
-    all.map((group) => {
-      const title = group.querySelector('h2')!.getBoundingClientRect();
-      const rows = [...group.querySelectorAll('a')].map((row) => row.getBoundingClientRect());
+  const groups = await page.locator('aside nav .list > .heading').evaluateAll((all) =>
+    all.map((heading, at) => {
+      const title = heading.firstElementChild!.getBoundingClientRect();
+      const above = heading.previousElementSibling!.getBoundingClientRect();
+      const rows = [...heading.nextElementSibling!.querySelectorAll('a')].map((row) =>
+        row.getBoundingClientRect()
+      );
       return {
+        above: at ? Math.round(title.top - above.bottom) : 24,
         title: Math.round(rows[0].top - title.bottom),
-        rows: [...new Set(rows.slice(1).map((row, i) => Math.round(row.top - rows[i].bottom)))]
+        rows: [...new Set(rows.slice(1).map((row, i) => Math.round(row.top - rows[i].bottom)))],
+        heights: [...new Set(rows.map((row) => Math.round(row.height)))]
       };
     })
   );
+  expect(groups.length).toBeGreaterThan(5);
   for (const group of groups) {
+    expect(group.above).toBe(24);
     expect(group.title).toBe(8);
     expect(group.rows.every((gap) => gap === 4)).toBe(true);
+    expect(group.heights).toEqual([36]);
   }
 });
 

@@ -6,10 +6,10 @@ const componentPages = import.meta.glob('/src/routes/components/*/*/+page.svelte
 export const foundations: NavItem[] = [
   { href: '/', title: 'Introduction' },
   { href: '/rules', title: 'Rules' },
-  { href: '/patterns', title: 'Patterns' },
-  { href: '/motion', title: 'Motion' },
   { href: '/tokens', title: 'Tokens' },
-  { href: '/materials', title: 'Materials' }
+  { href: '/motion', title: 'Motion' },
+  { href: '/materials', title: 'Materials' },
+  { href: '/patterns', title: 'Patterns' }
 ];
 
 export const screens: NavItem[] = [
@@ -77,4 +77,26 @@ export function placeOf(pathname: string) {
     previous: at > 0 ? allComponents[at - 1] : undefined,
     next: at === -1 ? undefined : allComponents[at + 1]
   };
+}
+
+export const navGroups: NavGroup[] = [
+  { id: 'foundations', title: 'Foundations', items: foundations },
+  {
+    id: 'components',
+    title: 'Components',
+    items: [{ href: '/components', title: 'All components' }]
+  },
+  ...componentGroups,
+  { id: 'screens', title: 'Screens', items: screens }
+];
+
+export function trailOf(pathname: string): { label: string; href?: string }[] {
+  const group = navGroups.find(({ items }) => items.some(({ href }) => href === pathname));
+  const item = group?.items.find(({ href }) => href === pathname);
+  if (!group || !item) return [];
+  const family = componentGroups.includes(group);
+  return [
+    { label: group.title, href: family ? `/components#${group.id}` : undefined },
+    { label: item.title }
+  ];
 }

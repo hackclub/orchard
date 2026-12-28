@@ -1,106 +1,193 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { ChevronRight } from 'lucide-svelte';
+  import { press, resize } from '@orchardlabs/ui';
+  import { carryFirst } from './carry';
   import Code from './Code.svelte';
   import CopyButton from './CopyButton.svelte';
 
   let {
     code,
     label = '',
+    stage = false,
+    centred = false,
+    carry,
     children
-  }: { code?: string; label?: string; children: Snippet } = $props();
+  }: {
+    code?: string;
+    label?: string;
+    stage?: boolean;
+    centred?: boolean;
+    carry?: string;
+    children: Snippet;
+  } = $props();
 
   const uid = $props.id();
+  const suffix = $derived(label ? `, ${label}` : '');
   let open = $state(false);
+  let used = $state(false);
+
+  function show(next: boolean) {
+    open = next;
+    used = true;
+  }
 </script>
 
-<div class="frame-box">
-  <div class="sheet">{@render children()}</div>
+<div class="frame-box" class:used>
   {#if code}
-    <div class="source">
-      <button
-        type="button"
-        class="toggle"
-        aria-expanded={open}
-        aria-controls={uid}
-        aria-label="Show code, {label}"
-        onclick={() => (open = !open)}
-      >
-        <span class="chevron" data-open={open || undefined}><ChevronRight size={16} /></span>
-        Show code
-      </button>
-      {#if open}
-        <div class="copy"><CopyButton text={code} label="Copy code" /></div>
-        <div id={uid} class="full" tabindex="0" role="region" aria-label="{label} code">
-          <Code {code} />
-        </div>
-      {/if}
+    <div class="bar touch-hit">
+      <div class="switch" role="group" aria-label="View{suffix}" data-code={open || undefined}>
+        <span class="thumb" aria-hidden="true"></span>
+        <button
+          type="button"
+          aria-pressed={!open}
+          aria-label="Show preview{suffix}"
+          onclick={() => show(false)}
+          {@attach press('control')}>Preview</button
+        >
+        <button
+          type="button"
+          aria-pressed={open}
+          aria-controls={uid}
+          aria-label="Show code{suffix}"
+          onclick={() => show(true)}
+          {@attach press('control')}>Code</button
+        >
+      </div>
+      <CopyButton text={code} label="Copy code" size="md" />
     </div>
   {/if}
+  <div class="view" class:view--ground={centred} {@attach resize()}>
+    <div
+      class="sheet"
+      class:sheet--stage={stage}
+      class:sheet--centred={centred}
+      hidden={open}
+      {@attach carryFirst(carry)}
+    >
+      {@render children()}
+    </div>
+    {#if code}
+      <div
+        id={uid}
+        class="source"
+        hidden={!open}
+        tabindex="0"
+        role="region"
+        aria-label="{label} code"
+      >
+        <Code {code} />
+      </div>
+    {/if}
+  </div>
 </div>
 
 <style>
   .frame-box {
+    box-sizing: border-box;
     min-width: 0;
-    overflow: clip;
-    border: 1px solid var(--border-default);
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    padding: var(--space-1);
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
+    box-shadow: var(--elev-1);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.5rem;
+    padding: 0 var(--space-1) var(--space-1);
+  }
+  .switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 2rem;
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-active);
+  }
+  .switch button {
+    z-index: 1;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: none;
+    color: var(--text-muted);
+    font-size: var(--text-callout);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+  }
+  .switch button:hover,
+  .switch button[aria-pressed='true'] {
+    color: var(--text-default);
+  }
+  .thumb {
+    position: absolute;
+    inset: 2px 50% 2px 2px;
+    border-radius: calc((var(--radius-control) - 2px) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
+    box-shadow: var(--elev-1);
+    will-change: translate;
+    transition: translate var(--spring-glide-duration) var(--spring-glide);
+  }
+  .switch[data-code] .thumb {
+    translate: 100%;
+  }
+  .view {
+    border-radius: calc((var(--radius-panel) - var(--space-1)) * var(--corner-scale));
+    corner-shape: var(--corner);
+  }
+  .view--ground {
+    background: var(--bg-app);
   }
   .sheet {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    padding: 1.5rem;
+    gap: var(--space-8);
+    align-content: center;
+    box-sizing: border-box;
+    padding: var(--space-4);
   }
-  .sheet > :global(.justify-center) {
-    justify-content: flex-start;
+  .sheet--centred {
+    justify-items: center;
   }
-  .sheet > :global(.justify-items-center) {
-    justify-items: start;
+  .sheet--centred > :global(:where(.frame)) {
+    width: 100%;
+  }
+  .sheet--stage {
+    min-height: 15rem;
+  }
+  .sheet[hidden],
+  .source[hidden] {
+    display: none;
   }
   .source {
-    position: relative;
-    border-top: 1px solid var(--border-default);
-    background: var(--page);
-  }
-  .toggle {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    width: 100%;
-    height: 3rem;
-    padding: 0 1.25rem;
-    border: 0;
-    background: none;
-    color: var(--text-muted);
-    font-size: var(--text-body);
-    cursor: pointer;
-  }
-  .toggle:hover {
-    color: var(--text-default);
-  }
-  .toggle:focus-visible,
-  .full:focus-visible {
-    outline-offset: -2px;
-  }
-  .chevron {
-    display: flex;
-    transition: transform var(--spring-snap-duration) var(--spring-snap);
-  }
-  .chevron[data-open] {
-    transform: rotate(90deg);
-  }
-  .full {
     max-height: 28rem;
-    padding: 0.5rem 1.5rem 1.5rem;
+    padding: var(--space-4);
+    border-radius: inherit;
+    corner-shape: inherit;
     overflow: auto;
   }
-  .copy {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.75rem;
-    z-index: 1;
+  .source:focus-visible {
+    outline-offset: -2px;
+  }
+  .used :is(.sheet, .source) {
+    transition: opacity var(--fade-long) var(--curve-out);
+  }
+  @starting-style {
+    .used :is(.sheet, .source):not([hidden]) {
+      opacity: 0;
+    }
+  }
+  @media (width >= 48rem) {
+    .sheet--centred {
+      padding: var(--space-8);
+    }
+    .sheet--stage {
+      min-height: 20rem;
+    }
   }
 </style>

@@ -44,7 +44,7 @@
   guide={['Start at the height the text needs.', 'Ask for a sentence in a single line.']}
   {keys}
 >
-  <StateGrid>
+  <StateGrid columns={2}>
     <State label="Empty"
       ><Textarea label="Notes" placeholder="What this app does" class="w-full" /></State
     >

@@ -6,7 +6,6 @@
   import Block from './Block.svelte';
   import Example from './Example.svelte';
   import type { Example as ExampleData } from './examples';
-  import Frame from './Frame.svelte';
   import Page from './Page.svelte';
   import { placeOf } from './nav';
   import { inSheet } from './sheet';
@@ -38,6 +37,7 @@
   const examples = $derived((page.data.examples ?? []) as ExampleData[]);
   const place = $derived(placeOf(page.url.pathname));
   const defaults = $derived(props.some((prop) => prop.default));
+  const variants = $derived(examples.some((example) => example.title === 'Variants'));
 </script>
 
 <svelte:head>
@@ -45,22 +45,17 @@
 </svelte:head>
 
 {#snippet verdict(kind: 'Do' | "Don't", text: string, demo: Snippet)}
-  <div class="grid min-w-0 grid-cols-1 grid-rows-[1fr_auto] gap-3">
-    <div
-      class="grid min-h-44 grid-cols-1 place-items-center rounded-card border border-edge p-5 sm:p-6"
-      inert
-    >
-      {@render demo()}
-    </div>
-    <p class="flex items-start gap-2 text-body text-muted">
-      <span class="flex h-5 shrink-0 items-center {kind === 'Do' ? 'text-success' : 'text-error'}">
+  <div class="verdict">
+    <div class="demo" inert>{@render demo()}</div>
+    <p>
+      <span class="mark {kind === 'Do' ? 'text-success' : 'text-error'}">
         {#if kind === 'Do'}
           <CircleCheck size={16} aria-hidden="true" />
         {:else}
           <CircleX size={16} aria-hidden="true" />
         {/if}
       </span>
-      <span><strong class="font-semibold text-fg">{kind}.</strong> {text}</span>
+      <span><strong>{kind}.</strong> {text}</span>
     </p>
   </div>
 {/snippet}
@@ -92,44 +87,29 @@
         <Example {...example} />
       {/each}
 
-      <Block title="States">
-        <Frame>{@render children()}</Frame>
-      </Block>
+      <Block title={variants ? 'States' : 'Variants'}>{@render children()}</Block>
 
       {#if props.length}
         <Block title="Props">
-          <dl class="border-t border-edge lg:hidden">
-            {#each props as prop (prop.name)}
-              <div class="border-b border-edge py-3">
-                <dt class="font-mono text-callout font-medium text-fg">{prop.name}</dt>
-                <dd class="mt-1 text-body">{prop.description}</dd>
-                <dd class="mt-1 font-mono text-caption break-words text-muted">
-                  {prop.type}{prop.default ? `, default ${prop.default}` : ''}
-                </dd>
-              </div>
-            {/each}
-          </dl>
-          <div class="hidden lg:block" role="region" aria-label="Props table">
-            <table class="w-full min-w-[32rem] border-collapse text-left text-body">
-              <thead class="text-callout text-muted">
-                <tr class="border-b border-edge">
-                  <th class="py-2 pr-6 font-medium">Name</th>
-                  <th class="py-2 pr-6 font-medium">Type</th>
-                  {#if defaults}<th class="py-2 pr-6 font-medium">Default</th>{/if}
-                  <th class="py-2 font-medium">Description</th>
+          <div class="card" role="region" aria-label="Props table">
+            <table class="props" class:props--defaults={defaults}>
+              <thead>
+                <tr>
+                  <th class="name">Name</th>
+                  <th class="type">Type</th>
+                  {#if defaults}<th class="default">Default</th>{/if}
+                  <th>Description</th>
                 </tr>
               </thead>
               <tbody>
                 {#each props as prop (prop.name)}
-                  <tr class="border-b border-edge align-baseline">
-                    <td class="py-2 pr-6 font-mono text-callout font-medium">{prop.name}</td>
-                    <td class="py-2 pr-6 font-mono text-callout text-muted">{prop.type}</td>
+                  <tr>
+                    <td class="name">{prop.name}</td>
+                    <td class="type">{prop.type}</td>
                     {#if defaults}
-                      <td class="py-2 pr-6 font-mono text-callout text-muted"
-                        >{prop.default ?? ''}</td
-                      >
+                      <td class="default" class:none={!prop.default}>{prop.default ?? ''}</td>
                     {/if}
-                    <td class="py-2">{prop.description}</td>
+                    <td class="about">{prop.description}</td>
                   </tr>
                 {/each}
               </tbody>
@@ -140,28 +120,30 @@
 
       {#if keys?.length}
         <Block title="Keyboard">
-          <table class="w-full border-collapse text-left text-body">
-            <thead class="sr-only">
-              <tr><th>Key</th><th>Action</th></tr>
-            </thead>
-            <tbody class="border-t border-edge">
-              {#each keys as key (key.action)}
-                <tr class="border-b border-edge">
-                  <td class="w-36 py-2 pr-4 sm:w-52">
-                    <span class="flex flex-wrap gap-1">
-                      {#each key.keys as cap (cap)}<Kbd keys={cap} />{/each}
-                    </span>
-                  </td>
-                  <td class="py-2">{key.action}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
+          <div class="card">
+            <table class="keys">
+              <thead class="sr-only">
+                <tr><th>Key</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                {#each keys as key (key.action)}
+                  <tr>
+                    <td>
+                      <span class="caps">
+                        {#each key.keys as cap (cap)}<Kbd keys={cap} />{/each}
+                      </span>
+                    </td>
+                    <td>{key.action}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
         </Block>
       {/if}
 
-      <Block title="Guidelines">
-        <div class="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
+      <Block title="Do and don't">
+        <div class="pair">
           {@render verdict('Do', guide[0], good)}
           {@render verdict("Don't", guide[1], bad)}
         </div>
@@ -169,3 +151,161 @@
     </Page>
   {/if}
 </div>
+
+<style>
+  .card {
+    container-type: inline-size;
+    overflow: clip;
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-surface);
+    box-shadow: var(--elev-1);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    text-align: left;
+  }
+  tr + tr,
+  .props tbody tr {
+    border-top: 1px solid var(--border-default);
+  }
+  .props {
+    table-layout: fixed;
+  }
+  th,
+  td {
+    padding: var(--space-3) var(--space-2);
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+  }
+  th {
+    padding-block: var(--space-2);
+    color: var(--text-muted);
+    font-size: var(--text-callout);
+    font-weight: var(--weight-medium);
+  }
+  tr > :first-child {
+    padding-left: var(--space-4);
+  }
+  tr > :last-child {
+    padding-right: var(--space-4);
+  }
+  th.name {
+    width: 22%;
+  }
+  th.type {
+    width: 28%;
+  }
+  th.default {
+    width: 14%;
+  }
+  td:is(.name, .type, .default) {
+    font-family: var(--font-mono);
+    font-size: var(--text-callout);
+  }
+  td.name {
+    font-weight: var(--weight-medium);
+  }
+  td:is(.type, .default) {
+    color: var(--text-muted);
+  }
+  .keys td:first-child {
+    width: 13rem;
+  }
+  .caps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  @container (width < 40rem) {
+    .props thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .props,
+    .props tbody {
+      display: block;
+    }
+    .props tbody tr {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-3) var(--space-4);
+    }
+    .props tbody tr:first-child {
+      border-top: 0;
+    }
+    .props td {
+      padding: 0;
+    }
+    .props td.none {
+      display: none;
+    }
+    .props td.default::before {
+      content: 'default ';
+    }
+    .props td.about {
+      order: -1;
+    }
+    .props td.name {
+      order: -2;
+    }
+    .keys td:first-child {
+      width: 9rem;
+    }
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-group) var(--gap-card);
+  }
+  .verdict {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-row);
+    min-width: 0;
+  }
+  .demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-content: center;
+    place-items: center;
+    box-sizing: border-box;
+    min-height: 11rem;
+    padding: var(--space-4);
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-surface);
+    box-shadow: var(--elev-1);
+  }
+  .verdict p {
+    display: flex;
+    gap: var(--gap-related);
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+  .verdict strong {
+    color: var(--text-default);
+    font-weight: var(--weight-semibold);
+  }
+  .mark {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: var(--lh-body);
+  }
+  @media (width >= 48rem) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
