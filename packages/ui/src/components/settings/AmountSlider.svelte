@@ -1,6 +1,9 @@
 <script lang="ts">
   import { RotateCcw } from 'lucide-svelte';
+  import { untrack } from 'svelte';
+  import { drive, motionLevel } from '../../motion/index';
   import Button from '../forms/Button.svelte';
+  import { appear } from './motion.svelte';
   import type { AmountSliderProps } from './types';
 
   let {
@@ -40,6 +43,18 @@
   const exhausted = $derived(limit != null && limit <= 0);
   const ceiling = $derived(limit != null && limit > 0 ? limit : null);
   const over = $derived(shown != null && ceiling != null && shown > ceiling);
+  const notes = $derived.by(() => {
+    if (exhausted) return [{ text: exhaustedText, wrong: true }];
+    if (over && ceiling != null) {
+      const text = isDefault
+        ? `${fallbackLabel} is more than the ${format(ceiling)} you have left`
+        : `Over ${limitLabel.toLowerCase()} of ${format(ceiling)}`;
+      return [{ text, wrong: true }];
+    }
+    if (usage != null) return [{ text: `Using ${format(usage)} right now`, wrong: false }];
+    if (ceiling != null) return [{ text: `${format(ceiling)} available`, wrong: false }];
+    return [];
+  });
   const near = (a: number, b: number) => Math.abs(Math.log(a) - Math.log(b)) < Math.log(1.25);
 
   const scale = $derived.by(() => {
@@ -127,6 +142,11 @@
     onchange?.(next);
   }
 
+  function reset() {
+    (exhausted ? root : range)?.focus({ preventScroll: true });
+    commit(null);
+  }
+
   function fromTrack(p: number) {
     const n = Math.exp(lo + p * (hi - lo));
     const list = usable.length ? usable : scale;
@@ -142,6 +162,52 @@
     else if (shown != null && dir < 0 && current > shown) i = at;
     else i = at + dir;
     commit(list[Math.min(list.length - 1, Math.max(0, i))]);
+  }
+
+  const place = $derived(shown != null ? pos(shown) : 0);
+  const start = untrack(() => place);
+  let root = $state<HTMLElement>();
+  let track = $state<HTMLElement>();
+  let range = $state<HTMLInputElement>();
+  let caught = false;
+  let fresh = false;
+  const thumb = drive(
+    { at: start },
+    ({ at }) => track?.style.setProperty('--at', at.toFixed(5)),
+    0.0005
+  );
+
+  $effect(() => {
+    const at = place;
+    if (!dragging) settle(at);
+  });
+  $effect(() => () => thumb.stop());
+
+  function settle(at: number) {
+    if (motionLevel() === 'full') return thumb.to({ at }, 'glide');
+    thumb.stop();
+    thumb.jump({ at });
+  }
+
+  function hold(at: number) {
+    const far = Math.abs(at - thumb.values.at) * (track?.offsetWidth ?? 0) > 1.5;
+    const chase = motionLevel() === 'full' && far && !caught && (fresh || thumb.moving());
+    fresh = false;
+    if (chase) return thumb.to({ at }, 'track');
+    caught = true;
+    thumb.stop();
+    thumb.jump({ at });
+  }
+
+  function slide(at: number) {
+    if (dragging) hold(at);
+    fromTrack(at);
+  }
+
+  function grab() {
+    caught = false;
+    fresh = true;
+    dragging = true;
   }
 
   function onkeydown(e: KeyboardEvent) {
@@ -168,19 +234,30 @@
   }
 </script>
 
-<div class="amount" class:amount--off={disabled || exhausted}>
+<div
+  class="amount"
+  class:amount--off={disabled || exhausted}
+  role="group"
+  aria-label={label}
+  tabindex="-1"
+  bind:this={root}
+>
   <div class="head">
     <label class="label" for="{uid}-value">{label}</label>
     <div class="readout">
-      {#if !isDefault && fallback != null}
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={RotateCcw}
-          label="Use {fallbackLabel.toLowerCase()}"
-          {disabled}
-          onclick={() => commit(null)}
-        />
+      {#if fallback != null}
+        <span class="slot">
+          {#if !isDefault}<span class="reset" transition:appear>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={RotateCcw}
+                label="Use {fallbackLabel.toLowerCase()}"
+                {disabled}
+                onclick={reset}
+              /></span
+            >{/if}
+        </span>
       {/if}
       <input
         id="{uid}-value"
@@ -216,7 +293,8 @@
   <div
     class="track"
     class:track--dragging={dragging}
-    style:--at={shown != null ? pos(shown) : 0}
+    bind:this={track}
+    style:--at={start}
     style:--limit={ceiling != null ? pos(ceiling) : 1}
     style:--used={usage != null ? pos(usage) : 0}
     style:--suggested={recommended != null ? pos(recommended) : 0}
@@ -233,6 +311,7 @@
     <input
       type="range"
       class="range"
+      bind:this={range}
       min="0"
       max="1000"
       step="1"
@@ -240,8 +319,8 @@
       aria-label={label}
       aria-valuetext={display}
       disabled={disabled || exhausted}
-      oninput={(e) => fromTrack(Number((e.currentTarget as HTMLInputElement).value) / 1000)}
-      onpointerdown={() => (dragging = true)}
+      oninput={(e) => slide(Number((e.currentTarget as HTMLInputElement).value) / 1000)}
+      onpointerdown={grab}
       onpointerup={() => (dragging = false)}
       onpointercancel={() => (dragging = false)}
       {onkeydown}
@@ -260,19 +339,9 @@
   </div>
 
   <p class="note" id="{uid}-note">
-    {#if exhausted}
-      <span class="note--over">{exhaustedText}</span>
-    {:else if over && isDefault}
-      <span class="note--over"
-        >{fallbackLabel} is more than the {format(ceiling!)} you have left</span
-      >
-    {:else if over}
-      <span class="note--over">Over {limitLabel.toLowerCase()} of {format(ceiling!)}</span>
-    {:else if usage != null}
-      Using {format(usage)} right now
-    {:else if ceiling != null}
-      {format(ceiling)} available
-    {/if}
+    {#each notes as { text, wrong } (text)}
+      <span class="words" class:words--over={wrong} transition:appear>{text}</span>
+    {/each}
   </p>
 </div>
 
@@ -280,8 +349,17 @@
   .amount {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--gap-related);
     min-width: 0;
+  }
+  .amount:focus {
+    outline: none;
+  }
+  .amount:focus-visible {
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .amount--off {
     opacity: 0.55;
@@ -290,7 +368,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--gap-row);
     min-height: 2rem;
   }
   .label {
@@ -304,13 +382,20 @@
     align-items: center;
     gap: var(--space-2);
   }
+  .slot,
+  .reset {
+    display: inline-flex;
+  }
+  .slot {
+    min-width: var(--control-sm);
+  }
   .value {
     field-sizing: content;
     min-width: 3.5rem;
     height: 2rem;
-    padding: 0 0.625rem;
+    padding: 0 var(--control-pad);
     border: none;
-    border-radius: calc(0.5rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--fill-quiet);
     color: var(--text-default);
@@ -327,11 +412,9 @@
     background: var(--bg-hover);
   }
   .value:focus-visible {
-    outline: var(--focus-ring-width) solid transparent;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     background: var(--bg-raised);
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
   }
   .value--default {
     font-weight: var(--weight-medium);
@@ -381,10 +464,9 @@
   }
   .fill {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: calc(var(--at) * 100%);
+    inset: 0;
     background: var(--accent-solid);
-    transition: width var(--spring-glide-duration) var(--spring-glide);
+    transform: translateX(calc((var(--at) - 1) * 100%));
   }
   .fill--default {
     background: color-mix(in oklab, var(--neutral-10) 22%, transparent);
@@ -401,7 +483,7 @@
       0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 18%, transparent),
       0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
     transform: translate(-50%, -50%);
-    transition: left var(--spring-glide-duration) var(--spring-glide);
+    transition: scale var(--spring-lift-duration) var(--spring-lift);
     pointer-events: none;
   }
   .thumb--default {
@@ -414,9 +496,8 @@
       inset 0 0 0 2px var(--status-error),
       0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
   }
-  .track--dragging .fill,
   .track--dragging .thumb {
-    transition: none;
+    scale: calc(1 + 0.12 * var(--motion-move));
   }
   .range {
     position: absolute;
@@ -464,13 +545,17 @@
     color: var(--text-faint);
   }
   .note {
+    display: grid;
     min-height: 1.125rem;
     margin: 0;
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     color: var(--text-muted);
   }
-  .note--over {
+  .words {
+    grid-area: 1 / 1;
+  }
+  .words--over {
     color: var(--status-error);
   }
   @media (pointer: coarse) {

@@ -1,9 +1,17 @@
 <script lang="ts">
   import { Plus, Trash2 } from 'lucide-svelte';
+  import { arrive, depart, reflow, resize } from '../../motion/index';
+  import Button from '../forms/Button.svelte';
   import { rawToEnvVars } from '../settings/env';
+  import { rowKeys } from '../settings/keys';
+  import { moveFocus } from '../settings/motion.svelte';
   import type { JobStepDraft } from './types';
 
   let { envVars = $bindable([]) }: { envVars?: JobStepDraft['envVars'] } = $props();
+
+  let list = $state<HTMLElement>();
+  const { keysOf, plan, fresh } = rowKeys<JobStepDraft['envVars'][number]>();
+  const keys = $derived(keysOf(envVars));
 
   function paste(event: ClipboardEvent, i: number) {
     const text = event.clipboardData?.getData('text') ?? '';
@@ -11,17 +19,34 @@
     const parsed = rawToEnvVars(text);
     if (parsed.length === 0) return;
     event.preventDefault();
-    const next = envVars.toSpliced(i, 1, ...parsed);
-    envVars = next.filter((row, at) => row.key || row.value || at === next.length - 1);
+    const next = envVars
+      .map((row, at) => ({ row, id: keys[at] }))
+      .toSpliced(i, 1, ...parsed.map((row) => ({ row, id: fresh() })))
+      .filter(({ row }, at, all) => row.key || row.value || at === all.length - 1);
+    plan(next.map(({ id }) => id));
+    envVars = next.map(({ row }) => row);
+  }
+
+  function remove(i: number) {
+    moveFocus(list, i, '[data-env-remove] button');
+    plan(keys.toSpliced(i, 1));
+    envVars = envVars.toSpliced(i, 1);
+  }
+
+  function add() {
+    plan([...keys, fresh()]);
+    envVars = [...envVars, { key: '', value: '' }];
   }
 </script>
 
-<div class="rows">
-  {#each envVars as row, i (i)}
-    <div class="row">
+<div class="rows" bind:this={list} {@attach reflow()} {@attach resize()}>
+  {#each envVars as row, i (keys[i])}
+    <div class="row" data-env-row in:arrive out:depart>
       <input
         placeholder="KEY"
         aria-label="Name of variable {i + 1}"
+        autocomplete="off"
+        spellcheck="false"
         bind:value={row.key}
         onpaste={(event) => paste(event, i)}
       />
@@ -29,104 +54,67 @@
         type={row.secret ? 'password' : 'text'}
         placeholder={row.secret ? 'Sealed, type to replace' : 'value'}
         aria-label="Value of variable {i + 1}"
+        autocomplete="off"
+        spellcheck="false"
         bind:value={row.value}
       />
-      <button
-        type="button"
-        class="remove"
-        aria-label="Remove variable"
-        onclick={() => (envVars = envVars.toSpliced(i, 1))}
-      >
-        <Trash2 size={14} />
-      </button>
+      <span data-env-remove>
+        <Button variant="ghost" icon={Trash2} label="Remove variable" onclick={() => remove(i)} />
+      </span>
     </div>
   {/each}
-  <button
-    type="button"
-    class="add"
-    onclick={() => (envVars = [...envVars, { key: '', value: '' }])}
-  >
-    <Plus size={13} />
-    Add variable
-  </button>
+  <div class="add" data-list-add>
+    <Button size="sm" icon={Plus} onclick={add}>Add variable</Button>
+  </div>
 </div>
 
 <style>
   .rows {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-control);
+  }
+  .rows:global([data-resizing]) {
+    margin: calc(var(--space-1) * -1);
+    padding: var(--space-1);
   }
   .row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
   }
   input {
     width: 100%;
     min-width: 0;
-    padding: 0.625rem 0.875rem;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
-    background: var(--bg-surface);
+    text-overflow: ellipsis;
+    height: var(--control-md);
+    padding: 0 var(--control-pad);
+    border: none;
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--fill-soft);
+    box-shadow: inset 0 0 0 1px var(--rule);
     color: var(--text-default);
     font-family: var(--font-mono);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    transition:
-      border-color var(--dur-fast) ease,
-      box-shadow var(--dur-fast) ease;
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    transition: background-color var(--fade-color) var(--curve-out);
   }
-  input:focus {
-    border-color: var(--accent);
-    outline-style: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+  input:hover {
+    background: var(--fill-medium);
   }
-  input::placeholder {
-    color: color-mix(in srgb, var(--text-muted) 65%, transparent);
-  }
-  .remove,
-  .add {
-    display: inline-flex;
-    align-items: center;
-    background: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition:
-      color var(--dur-fast) ease,
-      background-color var(--dur-fast) ease,
-      border-color var(--dur-fast) ease;
-  }
-  .remove {
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: none;
-    border-radius: var(--radius-sm);
-  }
-  .remove:hover {
-    background: color-mix(in srgb, var(--status-error) 10%, transparent);
-    color: var(--status-error);
-  }
-  .add {
-    align-self: flex-start;
-    gap: 0.35rem;
-    padding: 0.25rem 0.6rem;
-    border: 1px dashed var(--border-default);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    font-weight: 600;
-  }
-  .add:hover {
-    border-color: var(--text-muted);
-    color: var(--text-default);
-  }
-  .remove:focus-visible,
-  .add:focus-visible {
+  input:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+    background: var(--bg-surface);
+  }
+  input::placeholder {
+    color: var(--text-faint);
+  }
+  @media (pointer: coarse) {
+    input {
+      font-size: 1rem;
+    }
   }
 </style>

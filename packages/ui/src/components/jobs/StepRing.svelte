@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Check, Minus, X } from 'lucide-svelte';
   import { runStatus } from '../content/status';
-  import { popWhen } from './motion.svelte';
+  import { appear } from '../settings/motion.svelte';
   import type { JobRunStatus } from './types';
 
   let { status = null, number }: { status?: JobRunStatus | null; number: number } = $props();
@@ -20,17 +20,19 @@
   class="state state--{kind}"
   role="img"
   aria-label={status ? runStatus(status).label : `Step ${number}`}
-  {@attach popWhen(() => kind === 'succeeded' || kind === 'failed')}
 >
+  {#if kind === 'pending' || kind === 'running'}
+    <span class="mark number" transition:appear>{number}</span>
+  {/if}
+  {#if kind === 'running'}<span class="spin" transition:appear></span>{/if}
   {#if kind === 'succeeded'}
-    <Check size={MARK} strokeWidth={3} />
-  {:else if kind === 'failed'}
-    <X size={MARK} strokeWidth={3} />
-  {:else if kind === 'skipped'}
-    <Minus size={MARK} strokeWidth={3} />
-  {:else}
-    <span class="number">{number}</span>
-    {#if kind === 'running'}<span class="spin"></span>{/if}
+    <span class="mark" transition:appear><Check size={MARK} strokeWidth={3} /></span>
+  {/if}
+  {#if kind === 'failed'}
+    <span class="mark" transition:appear><X size={MARK} strokeWidth={3} /></span>
+  {/if}
+  {#if kind === 'skipped'}
+    <span class="mark" transition:appear><Minus size={MARK} strokeWidth={3} /></span>
   {/if}
 </span>
 
@@ -44,7 +46,11 @@
     width: 22px;
     height: 22px;
     border: 1.5px solid var(--border-default);
-    border-radius: var(--radius-pill);
+    border-radius: 50%;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      border-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
   .state--pending {
     background: var(--bg-surface);
@@ -70,10 +76,18 @@
     background: var(--bg-sunken);
     color: var(--text-muted);
   }
+  .mark {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
   .number {
     font-size: var(--text-micro);
     line-height: 1;
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
   }
   .spin {
     position: absolute;
@@ -82,7 +96,7 @@
     height: 22px;
     border: 1.5px solid transparent;
     border-top-color: var(--job-live);
-    border-radius: var(--radius-pill);
+    border-radius: 50%;
     animation: spin 0.9s linear infinite;
   }
   @keyframes spin {

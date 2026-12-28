@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { EnvVarEditor, type EnvVarEditorRow, type EnvVarIssue } from '@orchardlabs/ui';
+  import { untrack } from 'svelte';
+  import { Button, EnvVarEditor, type EnvVarEditorRow, type EnvVarIssue } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -49,7 +50,7 @@
       name: 'stack',
       type: 'boolean',
       default: 'true',
-      description: 'Puts the value under its name below 320px.'
+      description: 'Puts the value under its name below 416px.'
     },
     {
       name: 'disabled',
@@ -113,6 +114,26 @@
       secret: false
     }
   ]);
+  const staging = $state<EnvVarEditorRow[]>([
+    { key: 'API_TOKEN', value: 'demo-token', secret: true },
+    { key: 'SMTP_PASSWORD', value: 'demo-password', secret: true },
+    { key: 'REGION', value: 'eu-west-1', secret: false }
+  ]);
+  const production = $state<EnvVarEditorRow[]>([
+    { key: 'API_TOKEN', value: 'live-token', secret: true },
+    { key: 'DATABASE_PASSWORD', value: 'demo-password', secret: true },
+    { key: 'LOG_LEVEL', value: 'info', secret: false }
+  ]);
+  let live = $state(false);
+  let loaded = $state<EnvVarEditorRow[]>(untrack(() => staging));
+  function load() {
+    live = !live;
+    loaded = live ? production : staging;
+  }
+  let rebuilt = $state<EnvVarEditorRow[]>([
+    { key: 'API_TOKEN', value: 'demo-token', secret: true },
+    { key: '', value: '', secret: false }
+  ]);
   let goodRows = $state<EnvVarEditorRow[]>([
     { key: 'PASSWORD', value: 'demo-password', secret: true }
   ]);
@@ -148,6 +169,19 @@
         confirmSecret
         rows={shared}
         reference={(key) => `$\{{shared.${key}}}`}
+      /></State
+    >
+    <State align="fill" label="Loads another set, masked again"
+      ><div class="grid w-full gap-3">
+        <EnvVarEditor secrets bind:rows={loaded} />
+        <div><Button onclick={load}>Load {live ? 'staging' : 'production'}</Button></div>
+      </div></State
+    >
+    <State align="fill" label="Rows rebuilt by the page on each change"
+      ><EnvVarEditor
+        secrets
+        bind:rows={rebuilt}
+        onedit={() => (rebuilt = rebuilt.map((row) => ({ ...row })))}
       /></State
     >
     <State align="fill" label="Long values"

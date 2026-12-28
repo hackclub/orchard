@@ -47,6 +47,17 @@
         ></FormActions
       ></State
     >
+    <State align="fill" label="Long error"
+      ><FormActions
+        >{#snippet hint()}<span class="text-error"
+            >Not saved.
+            https://api.example.com/v1/organizations/storefront/variables?environment=production
+            answered 502.</span
+          >{/snippet}<Button variant="ghost">Discard</Button><Button variant="primary"
+          >Save changes</Button
+        ></FormActions
+      ></State
+    >
     <State align="fill" label="Long hint"
       ><FormActions hint="Saving restarts the app, which takes about a minute"
         ><Button variant="ghost">Discard</Button><Button variant="primary">Save changes</Button

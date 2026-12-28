@@ -37,9 +37,9 @@ export const job = (patch: Partial<JobSummary> = {}): JobSummary => ({
 });
 
 export const plan = (): PipelineStep[] => [
-  { stepOrder: 0, name: 'render', type: 'app', summary: 'bin/render-digest' },
-  { stepOrder: 1, name: 'resize', type: 'image', summary: 'ghcr.io/acme/resize:2' },
-  { stepOrder: 2, name: 'send', type: 'script', summary: 'bash script' }
+  { stepOrder: 1, name: 'render', type: 'app', summary: 'bin/render-digest' },
+  { stepOrder: 2, name: 'resize', type: 'image', summary: 'ghcr.io/acme/resize:2' },
+  { stepOrder: 3, name: 'send', type: 'script', summary: 'bash script' }
 ];
 
 export const ran = (statuses: JobRunStatus[]): PipelineStep[] =>

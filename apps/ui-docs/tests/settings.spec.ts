@@ -388,3 +388,501 @@ test('Settings rail switches in the page and keeps its links', async ({ warmPage
   await expect(link).toHaveAttribute('aria-current', 'page');
   expect(new URL(page.url()).hash).toBe('');
 });
+
+async function film(
+  target: Locator,
+  read: 'top' | 'left' | 'transform',
+  act: () => Promise<unknown>,
+  time = 700
+) {
+  const subject = (await target.elementHandle())!;
+  await subject.scrollIntoViewIfNeeded();
+  await subject.evaluate((el, what) => {
+    const seen: string[] = [];
+    const tick = () => {
+      if (what === 'transform') seen.push(getComputedStyle(el).transform);
+      else seen.push(el.getBoundingClientRect()[what].toFixed(1));
+      (el as Element & { filming?: number }).filming = requestAnimationFrame(tick);
+    };
+    tick();
+    (el as Element & { film?: string[] }).film = seen;
+  }, read);
+  await act();
+  await target.page().waitForTimeout(time);
+  const seen = await subject.evaluate((el) => {
+    const held = el as Element & { film?: string[]; filming?: number };
+    cancelAnimationFrame(held.filming!);
+    return held.film!;
+  });
+  return seen.filter((value, i) => value !== seen[i - 1]);
+}
+
+const box = (target: Locator) => target.evaluate((el) => el.getBoundingClientRect().toJSON());
+
+const radius = (target: Locator) =>
+  target.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return parseFloat(style.borderTopLeftRadius) / Number(style.getPropertyValue('--corner-scale'));
+  });
+
+const shown = (target: Locator) =>
+  target.evaluate((el) => {
+    const { transform, outlineStyle, outlineWidth } = getComputedStyle(el);
+    return { transform, ring: outlineStyle === 'solid' ? parseFloat(outlineWidth) : 0 };
+  });
+
+test('Removing and adding a variable glides its neighbours', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Secrets masked');
+  const second = editor.locator('[data-env-row]').nth(1);
+  await second.hover();
+  const add = editor.getByRole('button', { name: 'Add variable' });
+  const grown = await film(add, 'top', () => add.click());
+  expect(grown.length).toBeGreaterThan(5);
+  const remove = editor.getByRole('button', { name: 'Remove variable' }).first();
+  const closed = await film(second, 'top', () => remove.click());
+  expect(closed.length).toBeGreaterThan(5);
+  expect(Number(closed.at(-1))).toBeLessThan(Number(closed[0]) - 20);
+});
+
+test('The highlight fits a new variable row', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Secrets masked');
+  const add = editor.getByRole('button', { name: 'Add variable' });
+  await add.click();
+  await editor.locator('[data-env-row]').last().hover();
+  await page.waitForTimeout(700);
+  const [row, plate] = await Promise.all([
+    box(editor.locator('[data-env-row]').last()),
+    box(editor.locator('[data-group-plate]').first())
+  ]);
+  expect(plate.left).toBeCloseTo(row.left, 0);
+  expect(plate.width).toBeCloseTo(row.width, 0);
+  expect(plate.top).toBeCloseTo(row.top, 0);
+});
+
+test('Removing a variable keeps the keyboard in the list', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Secrets masked');
+  await editor.getByRole('button', { name: 'Remove variable' }).first().focus();
+  await page.keyboard.press('Enter');
+  await expect(editor.locator('[data-env-row]')).toHaveCount(1);
+  await expect(editor.getByRole('button', { name: 'Remove variable' })).toBeFocused();
+});
+
+test('Rows in a settings card share columns and nest their corners', async ({ page }) => {
+  await open(page, 'settings-list');
+  const list = state(page, 'Long labels').locator('[data-settings-list]');
+  const rows = list.locator(':scope > :not([data-group-plate])');
+  await expect(rows).toHaveCount(2);
+  const words = await Promise.all(
+    ['Deploy every pull request', 'Comment with the address'].map((text) =>
+      box(list.getByText(text).first())
+    )
+  );
+  expect(words[0].left).toBeCloseTo(words[1].left, 0);
+  const switches = await Promise.all([0, 1].map((i) => box(list.getByRole('switch').nth(i))));
+  expect(switches[0].right).toBeCloseTo(switches[1].right, 0);
+  const card = list.locator('xpath=ancestor::section[1]');
+  const [outer, inner] = await Promise.all([box(card), box(rows.first())]);
+  const inset = Math.round(inner.left - outer.left);
+  expect(inset).toBeGreaterThan(0);
+  expect(await radius(rows.first())).toBeCloseTo((await radius(card)) - inset, 0);
+});
+
+test('Settings rail highlight glides to the section and can turn back', async ({ page }) => {
+  await open(page, 'settings-rail');
+  const rail = state(page, 'Switches in the page');
+  const here = rail.locator('[data-rail-here]');
+  const path = await film(here, 'top', () => rail.getByRole('link', { name: 'Audit log' }).click());
+  expect(path.length).toBeGreaterThan(5);
+  const end = await box(rail.getByRole('link', { name: 'Audit log' }));
+  expect((await box(here)).top).toBeCloseTo(end.top, 0);
+  await rail.getByRole('link', { name: 'Sign-in' }).click();
+  await rail.getByRole('link', { name: 'General' }).click();
+  const general = rail.getByRole('link', { name: 'General' });
+  await expect
+    .poll(async () => Math.abs((await box(here)).top - (await box(general)).top))
+    .toBeLessThan(1);
+});
+
+test('Tabbing to a color gives a ring and a lift', async ({ page }) => {
+  await open(page, 'swatch-picker');
+  const options = state(page, 'Default').getByRole('radio');
+  await options.first().focus();
+  await page.keyboard.press('ArrowRight');
+  const focused = page.locator(':focus');
+  await expect.poll(async () => (await shown(focused)).ring).toBe(2);
+  await expect.poll(async () => (await shown(focused)).transform).not.toBe('none');
+});
+
+test('Slider follows the pointer at once and settles on its stop', async ({ page }) => {
+  await open(page, 'slider');
+  const slider = state(page, 'Ticks and value').getByRole('slider');
+  await slider.scrollIntoViewIfNeeded();
+  const track = await box(slider);
+  const knob = slider.locator('.knob');
+  const middle = async () => {
+    const at = await box(knob);
+    return at.left + at.width / 2;
+  };
+  await page.mouse.move(track.left + track.width / 2, track.top + track.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(400);
+  const x = track.left + track.width * 0.56;
+  await page.mouse.move(x, track.top + 4);
+  expect(Math.abs((await middle()) - x)).toBeLessThan(3);
+  await page.mouse.up();
+  const stops = Array.from({ length: 7 }, (_, i) => track.left + 10 + ((track.width - 20) * i) / 6);
+  await expect
+    .poll(async () => {
+      const at = await middle();
+      return Math.min(...stops.map((stop) => Math.abs(stop - at)));
+    })
+    .toBeLessThan(1);
+});
+
+test('With reduced motion settings change without travelling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'settings-rail');
+  const rail = state(page, 'Switches in the page');
+  const path = await film(rail.locator('[data-rail-here]'), 'top', () =>
+    rail.getByRole('link', { name: 'Audit log' }).click()
+  );
+  expect(path.length).toBeLessThanOrEqual(2);
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Secrets masked');
+  const second = editor.locator('[data-env-row]').nth(1);
+  await second.hover();
+  const moved = await film(second, 'transform', () =>
+    editor.getByRole('button', { name: 'Remove variable' }).first().click()
+  );
+  expect(moved).toEqual(['none']);
+});
+
+test('Another set of variables starts masked, and secrets are spotted again', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Loads another set, masked again');
+  const values = editor.getByLabel(/^Value/);
+  const names = editor.getByLabel('Variable name');
+  await editor.locator('[data-env-row]').first().hover();
+  await editor.getByRole('button', { name: 'Show value' }).first().click();
+  await names.first().fill('API_TOKEN_2');
+  await expect(values.first()).toHaveAttribute('type', 'text');
+  await editor.getByRole('button', { name: 'Make secret' }).click();
+  await editor.getByRole('button', { name: 'Load production' }).click();
+  await expect(names).toHaveCount(3);
+  await expect(names.first()).toHaveValue('API_TOKEN');
+  await expect(values.first()).toHaveAttribute('type', 'password');
+  await expect(values.nth(2)).toHaveAttribute('type', 'text');
+  await names.nth(2).fill('STRIPE_SECRET');
+  await expect(values.nth(2)).toHaveAttribute('type', 'password');
+});
+
+test('A shown secret is masked on the first frame another set reuses its name', async ({
+  page
+}) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Loads another set, masked again');
+  for (const [i, value] of ['live-token', 'demo-password'].entries()) {
+    const row = editor.locator('[data-env-row]').nth(i);
+    await row.hover();
+    await row.getByRole('button', { name: 'Show value' }).click();
+    await expect(row.getByLabel(/^Value/)).toHaveAttribute('type', 'text');
+    if (i) continue;
+    const seen = await editor.evaluate(async (el, wanted) => {
+      const shown: string[] = [];
+      const look = () => {
+        const input = el.querySelector<HTMLInputElement>('[data-env-row] .value input')!;
+        if (input.value === wanted) shown.push(input.type);
+      };
+      const load = [...el.querySelectorAll('button')].find((b) => b.innerText.startsWith('Load'))!;
+      load.click();
+      for (let frame = 0; frame < 20; frame++) {
+        look();
+        await new Promise(requestAnimationFrame);
+      }
+      return shown;
+    }, value);
+    expect(seen.length).toBeGreaterThan(10);
+    expect([...new Set(seen)]).toEqual(['password']);
+  }
+});
+
+test('A saved set comes back masked after a secret of another set was shown', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Loads another set, masked again');
+  const row = editor.locator('[data-env-row]').first();
+  const value = row.getByLabel(/^Value/);
+  await editor.getByRole('button', { name: 'Load production' }).click();
+  await expect(value).toHaveValue('live-token');
+  await row.hover();
+  await row.getByRole('button', { name: 'Show value' }).click();
+  await expect(value).toHaveAttribute('type', 'text');
+  await editor.getByRole('button', { name: 'Load staging' }).click();
+  await expect(value).toHaveValue('demo-token');
+  await expect(value).toHaveAttribute('type', 'password');
+  await editor.getByRole('button', { name: 'Load production' }).click();
+  await expect(value).toHaveValue('live-token');
+  await expect(value).toHaveAttribute('type', 'password');
+});
+
+test('Typing stays shown and focused while the page rebuilds the rows', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Rows rebuilt by the page on each change');
+  const value = editor.getByLabel(/^Value/).first();
+  await editor.locator('[data-env-row]').first().hover();
+  await editor.getByRole('button', { name: 'Show value' }).click();
+  await value.press('End');
+  for (const letter of '-new') {
+    await page.keyboard.type(letter);
+    await expect(value).toBeFocused();
+    await expect(value).toHaveAttribute('type', 'text');
+  }
+  await expect(value).toHaveValue('demo-token-new');
+  const name = editor.getByLabel('Variable name').nth(1);
+  await name.click();
+  await page.keyboard.type('REGION');
+  await expect(name).toHaveValue('REGION');
+  await expect(name).toBeFocused();
+});
+
+test('The ring glides from one color to the next', async ({ page }) => {
+  await open(page, 'swatch-picker');
+  const picker = state(page, 'Default');
+  const ring = picker.locator('[data-swatch-ring]');
+  await expect(ring).toHaveCount(1);
+  const last = picker.getByRole('radio').last();
+  const first = picker.getByRole('radio').first();
+  await first.click();
+  await page.waitForTimeout(800);
+  const path = await film(ring, 'left', () => last.click());
+  const [from, to] = [path[0], path.at(-1)!].map(Number);
+  expect(path.map(Number).filter((at) => at > from + 2 && at < to - 2).length).toBeGreaterThan(3);
+  const [mark, swatch] = await Promise.all([ring.boundingBox(), last.boundingBox()]);
+  expect(mark!.x + mark!.width / 2).toBeCloseTo(swatch!.x + swatch!.width / 2, 0);
+  await expect(state(page, 'Nothing picked').locator('[data-swatch-ring]')).toHaveCSS(
+    'opacity',
+    '0'
+  );
+});
+
+test('A typed digit is there at once', async ({ page }) => {
+  await open(page, 'code-input');
+  const input = page.locator('.code input:enabled').first();
+  await input.fill('');
+  const moving = await input.evaluate((el: HTMLInputElement) => {
+    el.value = '4';
+    el.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    return new Promise<string[]>((done) =>
+      requestAnimationFrame(() => {
+        const cell = el.parentElement!.querySelector('.cell')!;
+        const parts = [cell, ...cell.querySelectorAll('*')];
+        const props = parts.flatMap((part) =>
+          part.getAnimations().map((a) => (a as CSSTransition).transitionProperty)
+        );
+        done([cell.textContent!.trim(), ...props.filter((p) => p === 'opacity' || p === 'scale')]);
+      })
+    );
+  });
+  expect(moving).toEqual(['4']);
+});
+
+test('The avatar button stays put under the pointer', async ({ page }) => {
+  await open(page, 'avatar-edit');
+  const button = state(page, 'Default').getByRole('button');
+  await button.scrollIntoViewIfNeeded();
+  const before = await button.boundingBox();
+  await button.hover();
+  await page.waitForTimeout(400);
+  expect(await button.boundingBox()).toEqual(before);
+});
+
+test('Going back to the default keeps focus when nothing is left', async ({ page }) => {
+  await open(page, 'amount-slider');
+  const amount = state(page, 'Nothing left');
+  await pressFocused(page, amount.getByRole('button', { name: 'Use default' }), 'Enter');
+  await expect(amount.getByRole('button', { name: 'Use default' })).toHaveCount(0);
+  await expect(amount.getByRole('group', { name: 'Memory' })).toBeFocused();
+});
+
+test('Settings controls are 44px targets on touch', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true
+  });
+  const page = await context.newPage();
+  const reach = (target: Locator) =>
+    target.evaluateAll((els) =>
+      els.map((el) => {
+        el.scrollIntoView({ block: 'center' });
+        const box = el.getBoundingClientRect();
+        const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+        return [
+          [x - 21, y],
+          [x + 21, y],
+          [x, y - 21],
+          [x, y + 21]
+        ].every(([left, top]) => el.contains(document.elementFromPoint(left, top)));
+      })
+    );
+  const all = (hits: boolean[]) => {
+    expect(hits.length).toBeGreaterThan(1);
+    expect(hits).not.toContain(false);
+  };
+  await open(page, 'stepper');
+  all(await reach(page.getByRole('figure').locator('.stepper .step:enabled')));
+  await open(page, 'swatch-picker');
+  all(await reach(state(page, 'Default').getByRole('radio')));
+  all(await reach(state(page, 'Long list, wraps').getByRole('radio')));
+  await open(page, 'env-var-editor');
+  const tools = state(page, 'Asks before making secret, copies references').locator(
+    '[data-env-row]:nth-child(2) .tool'
+  );
+  const boxes = await tools.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+  expect(boxes.length).toBeGreaterThan(2);
+  for (const [i, box] of boxes.entries())
+    if (i) expect(box.left - boxes[i - 1].right).toBeGreaterThanOrEqual(12);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await context.close();
+});
+
+async function fades(target: Locator, act: () => Promise<unknown>) {
+  const scope = (await target.elementHandle())!;
+  await scope.evaluate((el) => {
+    const seen: Record<string, number[]> = {};
+    const held = el as Element & { faded?: typeof seen; fading?: number };
+    held.faded = seen;
+    const names = new WeakMap<Element, string>();
+    let count = 0;
+    const tick = () => {
+      for (const child of el.querySelectorAll('.words, .reset, .flag')) {
+        if (!names.has(child)) names.set(child, `${child.classList[0]}-${count++}`);
+        (seen[names.get(child)!] ??= []).push(Number(getComputedStyle(child).opacity));
+      }
+      held.fading = requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  await act();
+  await target.page().waitForTimeout(500);
+  const seen = await scope.evaluate((el) => {
+    const held = el as Element & { faded?: Record<string, number[]>; fading?: number };
+    cancelAnimationFrame(held.fading!);
+    return held.faded!;
+  });
+  return Object.entries(seen).map(([name, steps]) => ({
+    name: name.split('-')[0],
+    partly: steps.filter((n) => n > 0.02 && n < 0.98).length,
+    last: steps.at(-1)!
+  }));
+}
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const)
+  test(`Amount slider fades its note and reset, motion ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await open(page, 'amount-slider');
+    const amount = state(page, 'With a limit and usage');
+    const value = amount.getByRole('textbox');
+    const right = async () => (await box(value)).right;
+    const before = await right();
+    const over = await fades(amount, async () => {
+      await value.fill('64 GB');
+      await value.press('Enter');
+    });
+    expect(over.filter(({ name, partly }) => name === 'words' && partly > 0)).toHaveLength(2);
+    const reset = amount.getByRole('button', { name: /^Use / });
+    await reset.focus();
+    const gone = await fades(amount, () => page.keyboard.press('Enter'));
+    expect(gone.find(({ name }) => name === 'reset')!.partly).toBeGreaterThan(0);
+    await expect(reset).toBeHidden();
+    await expect(amount.getByRole('slider')).toBeFocused();
+    expect(await right()).toBeCloseTo(before, 0);
+  });
+
+test('A variable warning fades out and comes back when retyped', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Error and warning');
+  const name = editor.getByLabel('Variable name').first();
+  const flags = await fades(editor, () => name.fill('FAST'));
+  expect(flags.some(({ partly }) => partly > 0)).toBe(true);
+  await expect(editor.locator('.flag')).toHaveCount(1);
+  await name.evaluate((el: HTMLInputElement) => {
+    const type = (text: string) => {
+      el.value = text;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    type('2FAST');
+    setTimeout(() => type('FAST'), 40);
+    setTimeout(() => type('2FAST'), 80);
+  });
+  await page.waitForTimeout(500);
+  await expect(editor.locator('.flag')).toHaveCount(2);
+  await expect(editor.locator('.flag').first()).toHaveCSS('opacity', '1');
+});
+
+test('Lines in a settings card run from the label to the card edge', async ({ page }) => {
+  await open(page, 'settings-list');
+  const list = state(page, 'Long labels').locator('[data-settings-list]');
+  const row = list.locator(':scope > :not([data-group-plate])').nth(1);
+  const line = () =>
+    row.evaluate((el) => {
+      const style = getComputedStyle(el, '::after');
+      const { left, right } = el.getBoundingClientRect();
+      return {
+        left: left + parseFloat(style.left),
+        right: right - parseFloat(style.right),
+        height: style.height,
+        radius: style.borderTopLeftRadius,
+        opacity: style.opacity
+      };
+    });
+  const drawn = await line();
+  const label = await box(row.getByText('Comment with the address').first());
+  const card = await box(list.locator('xpath=ancestor::section[1]'));
+  expect(drawn.left).toBeCloseTo(label.left, 0);
+  expect(drawn.right).toBeCloseTo(card.right, 0);
+  expect(drawn).toMatchObject({ height: '1px', radius: '0px', opacity: '1' });
+  await row.hover();
+  await expect.poll(async () => (await line()).opacity).toBe('0');
+});
+
+for (const width of [390, 1280, 1440])
+  test(`Palette sits on the right edge in even lines at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, 'theme-picker');
+    const palette = page.getByRole('radiogroup', { name: 'Palette' }).first();
+    const spots = await palette.getByRole('radio').evaluateAll((all) =>
+      all.map((el) => ({
+        top: (el as HTMLElement).offsetTop,
+        right: el.getBoundingClientRect().right
+      }))
+    );
+    const lines = [...new Set(spots.map(({ top }) => top))].map((top) =>
+      spots.filter((spot) => spot.top === top)
+    );
+    const counts = lines.map((line) => line.length);
+    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+    const ends = lines.map((line) => line.at(-1)!.right);
+    for (const end of ends) expect(Math.abs(end - ends[0])).toBeLessThan(2);
+  });
+
+test('A long save error wraps clear of the buttons on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'form-actions');
+  const bar = state(page, 'Long error');
+  const [text, discard, save] = await Promise.all([
+    bar.getByText('Not saved.').evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().toJSON();
+    }),
+    box(bar.getByRole('button', { name: 'Discard' })),
+    box(bar.getByRole('button', { name: 'Save changes' }))
+  ]);
+  expect(text.right).toBeLessThanOrEqual(save.right + 1);
+  expect(text.bottom).toBeLessThanOrEqual(discard.top);
+  expect(discard.top).toBeCloseTo(save.top, 0);
+});

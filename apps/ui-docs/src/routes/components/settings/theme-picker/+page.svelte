@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SettingRow, SwatchPicker, ThemePicker } from '@orchardlabs/ui';
+  import { Card, SettingRow, SwatchPicker, ThemePicker } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -59,25 +59,29 @@
   guide={['Set every color from one wheel.', 'Ask for each color on its own.']}
 >
   <StateGrid columns={1}>
-    <State align="fill" label="Default"><ThemePicker /></State>
+    <State align="fill" label="Default"><Card title="Theme"><ThemePicker /></Card></State>
     <State align="fill" label="Three colors, always dark"
-      ><ThemePicker
-        mode="dark"
-        presetId={null}
-        spec={{ angle: 200, radius: 0.7, count: 3, blend: 0.6, grain: 0.2 }}
-        scheme="dark"
-      /></State
+      ><Card title="Theme"
+        ><ThemePicker
+          mode="dark"
+          presetId={null}
+          spec={{ angle: 200, radius: 0.7, count: 3, blend: 0.6, grain: 0.2 }}
+          scheme="dark"
+        /></Card
+      ></State
     >
     <State align="fill" label="With another row"
-      ><ThemePicker
-        ><SettingRow label="Classic"
-          ><SwatchPicker label="Classic themes" options={classic} /></SettingRow
-        ></ThemePicker
+      ><Card title="Theme"
+        ><ThemePicker
+          ><SettingRow label="Classic"
+            ><SwatchPicker label="Classic themes" options={classic} /></SettingRow
+          ></ThemePicker
+        ></Card
       ></State
     >
   </StateGrid>
 
-  {#snippet good()}<div class="w-full"><ThemePicker /></div>{/snippet}
+  {#snippet good()}<div class="w-full"><Card title="Theme"><ThemePicker /></Card></div>{/snippet}
   {#snippet bad()}<div class="flex w-full flex-col gap-3">
       {#each ['Background', 'Text', 'Border', 'Accent'] as name (name)}<SettingRow label={name}
           ><SwatchPicker label={name} options={classic} /></SettingRow

@@ -66,33 +66,37 @@
 
 <style>
   section {
-    padding: 1.5rem 1.6rem;
+    padding: var(--card-pad-lg);
   }
   section + section {
-    border-top: 1px solid var(--border-default);
+    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat
+      var(--card-pad-lg) 0 / 100% 1px;
   }
   .head {
-    margin-bottom: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-hint);
+    margin-bottom: var(--gap-field);
   }
   h3 {
+    margin: 0;
     color: var(--text-default);
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: var(--text-headline);
+    line-height: var(--lh-headline);
+    font-weight: var(--weight-semibold);
   }
   .head p {
-    margin-top: 0.15rem;
+    margin: 0;
     color: var(--text-muted);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
   }
   .fields {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--gap-field);
   }
   .fields--below {
-    margin-top: 0.75rem;
+    margin-top: var(--gap-field);
   }
   @media (min-width: 48rem) {
     .fields {

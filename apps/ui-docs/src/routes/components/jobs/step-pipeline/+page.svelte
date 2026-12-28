@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { StepPipeline, StepLogs } from '@orchardlabs/ui';
+  import { Button, StepPipeline, StepLogs, type JobRunStatus } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { LOGS, LONG, plan, ran } from '../demo';
 
-  let expanded = $state(1);
+  let expanded = $state(2);
 
   const props = [
     {
@@ -21,6 +21,13 @@
     },
     { name: 'detail', type: 'Snippet<[step]>', description: 'What an open step shows.' }
   ];
+
+  const PLAY: JobRunStatus[][] = [
+    ['running', 'pending', 'pending'],
+    ['succeeded', 'running', 'pending'],
+    ['succeeded', 'failed', 'skipped']
+  ];
+  let turn = $state(0);
 </script>
 
 <ComponentDoc
@@ -45,11 +52,19 @@
     <State label="Succeeded" align="fill"
       ><StepPipeline steps={ran(['succeeded', 'succeeded', 'succeeded'])} /></State
     >
+    <State label="Step by step" align="fill"
+      ><div class="grid w-full gap-3">
+        <StepPipeline steps={ran(PLAY[turn])} />
+        <div>
+          <Button onclick={() => (turn = (turn + 1) % PLAY.length)}>Next status</Button>
+        </div>
+      </div></State
+    >
     <State label="Long text" align="fill"
       ><StepPipeline
         steps={[
           {
-            stepOrder: 0,
+            stepOrder: 1,
             name: LONG,
             type: 'image',
             summary: `ghcr.io/acme/${LONG}:latest --verbose`
@@ -60,7 +75,7 @@
   </StateGrid>
 
   {#snippet good()}<div class="w-full">
-      <StepPipeline expandable expanded={1} steps={ran(['succeeded', 'failed']).slice(0, 2)}
+      <StepPipeline expandable expanded={2} steps={ran(['succeeded', 'failed']).slice(0, 2)}
         >{#snippet detail()}<StepLogs text={LOGS} />{/snippet}</StepPipeline
       >
     </div>{/snippet}

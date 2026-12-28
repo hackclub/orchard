@@ -1,6 +1,7 @@
 <script lang="ts">
   import Dropdown from '../overlays/Dropdown.svelte';
   import Field from '../forms/Field.svelte';
+  import { swap } from '../settings/motion.svelte';
   import type { JobScriptRuntime } from './types';
 
   let {
@@ -50,7 +51,7 @@
         {options}
       />
     </Field>
-    <code>{RUNTIMES[runtime].image}</code>
+    <code {@attach swap(() => runtime)}>{RUNTIMES[runtime].image}</code>
   </div>
   <textarea
     aria-label="Script"
@@ -66,49 +67,49 @@
   .editor {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: var(--gap-field);
   }
   .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: end;
-    gap: 0.75rem;
+    gap: var(--gap-control) var(--gap-row);
   }
   code {
-    margin-bottom: 0.7rem;
-    padding: 0.1rem 0.35rem;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-xs);
-    background: var(--bg-sunken);
-    color: var(--text-default);
-    font-family: inherit;
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    font-feature-settings: var(--font-features-ident);
-    --rond: var(--rond-ident);
+    height: var(--control-md);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-footnote);
+    line-height: var(--control-md);
   }
   textarea {
+    display: block;
     width: 100%;
-    min-height: 280px;
-    padding: 0.85rem 1rem;
+    min-height: 17.5rem;
+    padding: var(--space-3) var(--space-4);
     resize: vertical;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    border: none;
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--console-bg);
+    box-shadow: inset 0 0 0 1px var(--console-edge);
     color: var(--console-text);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
-    line-height: 1.55;
+    line-height: var(--lh-body);
     tab-size: 2;
   }
   textarea:focus {
-    border-color: color-mix(in srgb, var(--job-live) 45%, var(--border-default));
-    outline: none;
-  }
-  textarea:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
   textarea::placeholder {
     color: var(--console-faint);
+  }
+  @media (pointer: coarse) {
+    textarea {
+      font-size: 1rem;
+      line-height: var(--lh-title-3);
+    }
   }
 </style>

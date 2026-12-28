@@ -1,8 +1,9 @@
 <script lang="ts">
   import { Check, Copy, Eye, EyeOff, X } from 'lucide-svelte';
-  import { reveal } from '../../motion';
+  import { resize } from '../../motion/index';
   import { copyText } from '../data/clipboard';
   import IconButton from '../forms/IconButton.svelte';
+  import { swap, unfold } from './motion.svelte';
   import type { SecretStringProps } from './types';
 
   let { masked, resolve, label = 'Secret', disabled = false }: SecretStringProps = $props();
@@ -57,8 +58,10 @@
   }
 </script>
 
-<div class="secret ph-no-capture">
-  <code class="value" aria-label={label}>{shown && full ? full : masked}</code>
+<div class="secret ph-no-capture" {@attach resize()}>
+  <code class="value" aria-label={label} {@attach swap(() => shown)}
+    >{shown && full ? full : masked}</code
+  >
   <div class="tools">
     <IconButton
       size="sm"
@@ -80,19 +83,19 @@
   </div>
 </div>
 {#if failed}
-  <p class="problem" role="alert" transition:reveal>The value didn't load. Try again.</p>
+  <p class="problem" role="alert" transition:unfold>The value didn't load. Try again.</p>
 {/if}
 
 <style>
   .secret {
     position: relative;
-    --secret-pad: 0.375rem;
+    --secret-pad: var(--space-1);
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--gap-control);
     min-width: 0;
-    padding: var(--secret-pad) var(--secret-pad) var(--secret-pad) 0.75rem;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    padding: var(--secret-pad) var(--secret-pad) var(--secret-pad) var(--control-pad);
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--console-bg);
     box-shadow: inset 0 0 0 1px var(--console-edge);
@@ -100,7 +103,7 @@
   .value {
     flex: 1 1 auto;
     min-width: 0;
-    padding-block: 0.25rem;
+    padding-block: var(--space-1);
     font-family: var(--font-mono);
     font-size: var(--text-footnote);
     line-height: 1.25rem;
@@ -112,11 +115,14 @@
   .tools {
     display: flex;
     flex-shrink: 0;
-    gap: 0.125rem;
+    gap: var(--space-1);
+  }
+  .secret:has(:focus-visible) {
+    z-index: 1;
   }
   .problem {
     margin: 0;
-    padding-top: var(--space-1);
+    padding-top: var(--gap-hint);
     color: var(--status-error);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);

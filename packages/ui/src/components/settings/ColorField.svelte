@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lift } from '../../motion/index';
   import CopyButton from '../data/CopyButton.svelte';
   import type { ColorFieldProps } from './types';
 
@@ -55,6 +56,7 @@
     {disabled}
     onclick={() => picker?.click()}
     aria-label="Pick {label}"
+    {@attach lift('control')}
   >
     <input
       bind:this={picker}
@@ -107,21 +109,23 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: 0.625rem var(--space-3);
-    border-radius: calc(var(--radius-md) * var(--corner-scale));
+    gap: var(--gap-row);
+    min-height: var(--row-list-lg);
+    padding: var(--space-2) var(--space-2);
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    transition: background-color var(--dur-fast);
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .root:hover {
     background-color: var(--fill-quiet);
   }
   .swatch {
     position: relative;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--control-lg);
+    height: var(--control-lg);
     flex-shrink: 0;
-    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    --motion-also: background-color var(--fade-color) var(--curve-out);
+    border-radius: calc((var(--radius-card) - var(--space-2)) * var(--corner-scale));
     corner-shape: var(--corner);
     border: none;
     padding: 0;
@@ -130,10 +134,6 @@
     box-shadow:
       inset 0 0 0 1px var(--rule-strong),
       var(--elev-1);
-  }
-  .swatch:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
   }
   .picker {
     position: absolute;
@@ -152,27 +152,27 @@
     flex-direction: column;
   }
   .label {
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-    font-weight: 600;
-    letter-spacing: var(--track-body);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-medium);
     color: var(--text-default);
   }
   .desc {
     font-size: var(--text-footnote);
     color: var(--text-muted);
-    line-height: 1.4;
+    line-height: var(--lh-footnote);
   }
   .value {
     display: flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: var(--gap-hint);
     flex-shrink: 0;
   }
   .hex {
     width: 5.5rem;
-    padding: 0.25rem var(--space-2);
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    height: var(--control-sm);
+    padding: 0 var(--control-pad-sm);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     border: 1px solid transparent;
     background-color: transparent;
@@ -183,16 +183,16 @@
     color: var(--text-muted);
     text-align: right;
     transition:
-      border-color var(--dur-fast),
-      background-color var(--dur-fast),
-      color var(--dur-fast);
+      border-color var(--fade-color) var(--curve-out),
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
   .hex:hover:not(:disabled) {
     border-color: var(--border-default);
   }
   .hex:focus {
-    outline: var(--focus-ring-width) solid transparent;
-    border-color: var(--accent);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     background-color: var(--bg-surface);
     color: var(--text-default);
     text-align: left;

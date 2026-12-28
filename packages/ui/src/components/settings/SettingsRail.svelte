@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { group as grouped } from '../../motion/index';
+  import { follow } from './motion.svelte';
   import type { SettingsRailProps } from './types';
 
   let {
@@ -10,6 +12,11 @@
 
   let railEl = $state<HTMLElement | undefined>(undefined);
   let lastScrolled: string | null = null;
+
+  const current = () => {
+    void groups;
+    return railEl?.querySelector<HTMLElement>(`[data-rail-id="${CSS.escape(activeId)}"]`);
+  };
 
   function pick(event: MouseEvent, id: string) {
     if (!onselect || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -31,7 +38,13 @@
   });
 </script>
 
-<nav class="rail" aria-label={label} bind:this={railEl}>
+<nav
+  class="rail"
+  aria-label={label}
+  bind:this={railEl}
+  {@attach grouped('plate', { rows: '[data-rail-id]' })}
+>
+  <span class="here" data-rail-here aria-hidden="true" {@attach follow(current)}></span>
   {#each groups as group (group.label)}
     <div class="group">
       <p class="title">{group.label}</p>
@@ -57,58 +70,70 @@
     top: var(--space-2);
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--gap-group);
+  }
+  .here {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--nav-active-bg);
+    opacity: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+  .here:global([data-on]) {
+    opacity: 1;
   }
   .group {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
   .title {
+    margin: 0 0 var(--space-1);
+    padding-left: var(--space-2);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
-    font-weight: 600;
-    letter-spacing: var(--track-body);
-    color: var(--text-faint);
-    margin: 0 0 0.25rem;
-    padding-left: var(--space-2);
+    font-weight: var(--weight-medium);
+    color: var(--text-muted);
   }
   .link {
     display: flex;
     align-items: center;
-    height: 2rem;
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-    font-weight: 600;
-    letter-spacing: var(--track-body);
+    min-height: var(--row-menu);
+    padding: var(--space-1) var(--space-2);
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-medium);
     color: var(--text-muted);
     text-decoration: none;
-    border-radius: calc(var(--radius-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
-    padding: 0 var(--space-2);
-    transition:
-      color var(--dur-fast),
-      background-color var(--dur-fast);
+    transition: color var(--fade-color) var(--curve-out);
   }
-  .link:hover {
+  .link:hover,
+  .link--active {
     color: var(--text-default);
-    background-color: var(--fill-soft);
   }
   .link:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
-  .link--active {
-    color: var(--text-default);
-    background-color: var(--fill-medium);
+  @media (pointer: coarse) {
+    .link {
+      min-height: 2.75rem;
+    }
   }
   @media (max-width: 900px) {
     .rail {
-      position: static;
+      position: relative;
+      top: 0;
       flex-direction: row;
+      gap: var(--space-1);
       overflow-x: auto;
-      gap: var(--space-4);
-      padding-bottom: 0.25rem;
       scrollbar-width: none;
     }
     .rail::-webkit-scrollbar {
@@ -117,13 +142,13 @@
     .group {
       flex-direction: row;
       align-items: center;
-      gap: 0.25rem;
       flex-shrink: 0;
     }
     .title {
       display: none;
     }
     .link {
+      padding: var(--space-1) var(--space-3);
       white-space: nowrap;
     }
   }

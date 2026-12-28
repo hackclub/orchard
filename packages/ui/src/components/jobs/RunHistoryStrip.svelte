@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { arrive, depart, reflow } from '../../motion/index';
   import { runStatus } from '../content/status';
   import type { JobRunMark, RunHistoryStripProps } from './types';
 
   let { runs, href = undefined, slots = 10 }: RunHistoryStripProps = $props();
 
   const ordered = $derived(runs.slice(0, slots).reverse());
+  const latest = $derived(ordered.at(-1)?.id);
   const empty = $derived(Math.max(0, slots - ordered.length));
 
   function toneOf({ status }: JobRunMark) {
@@ -13,30 +15,30 @@
     if (status === 'running' || status === 'pending') return 'live';
     return 'muted';
   }
+  function newest(strip: HTMLElement) {
+    void latest;
+    strip.scrollLeft = strip.scrollWidth;
+  }
   const name = (run: JobRunMark) => `Run #${run.number}, ${runStatus(run.status).label}`;
 </script>
 
-<ul class="strip" aria-label="Recent runs">
+<ul
+  class="strip"
+  class:strip--linked={!!href}
+  aria-label="Recent runs"
+  {@attach reflow()}
+  {@attach newest}
+>
   {#each { length: empty } as _, i (i)}
-    <li class="bar bar--empty" aria-hidden="true"></li>
+    <li class="bar bar--empty" aria-hidden="true" out:depart></li>
   {/each}
-  {#each ordered as run, i (run.id)}
-    <li>
+  {#each ordered as run (run.id)}
+    <li in:arrive out:depart>
       {#if href}
-        <a
-          class="bar bar--{toneOf(run)}"
-          style:--i={i}
-          href={href(run)}
-          title={name(run)}
-          aria-label={name(run)}
+        <a class="bar bar--{toneOf(run)}" href={href(run)} title={name(run)} aria-label={name(run)}
         ></a>
       {:else}
-        <span
-          class="bar bar--{toneOf(run)}"
-          style:--i={i}
-          title={name(run)}
-          role="img"
-          aria-label={name(run)}
+        <span class="bar bar--{toneOf(run)}" title={name(run)} role="img" aria-label={name(run)}
         ></span>
       {/if}
     </li>
@@ -47,10 +49,25 @@
   .strip {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .strip--linked {
+    --target: 1.5rem;
+    --bleed: calc((var(--target) - 6px) / 2);
+    gap: calc(var(--target) - 6px);
+    max-width: calc(100% + var(--bleed) * 2);
+    margin: -0.75rem calc(var(--bleed) * -1);
+    padding: 0.75rem var(--bleed);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  @media (pointer: coarse) {
+    .strip--linked {
+      --target: 2.75rem;
+    }
   }
   li {
     display: block;
@@ -60,24 +77,30 @@
     position: relative;
     display: block;
     width: 6px;
-    height: 18px;
-    border-radius: var(--radius-xs);
-    transform-origin: bottom;
-    transition: transform var(--dur-fast) ease;
-    animation: bar-in 260ms var(--curve-out) calc(var(--i, 0) * 35ms) backwards;
+    height: 20px;
+    border-radius: calc(var(--radius-floor) / 2 * var(--corner-scale));
+    corner-shape: var(--corner);
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      transform var(--spring-lift-duration) var(--spring-lift);
   }
   a.bar::after {
     content: '';
     position: absolute;
-    inset: -5px -2px;
+    inset: calc((20px - max(var(--target), 1.5rem)) / 2) calc(var(--bleed) * -1);
   }
-  a.bar:hover {
-    transform: scaleY(1.2);
+  @media (hover: hover) and (pointer: fine) {
+    a.bar:hover {
+      transform: scaleY(calc(1 + 0.2 * var(--motion-move)));
+    }
+  }
+  a.bar:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    transform: scaleY(calc(1 + 0.2 * var(--motion-move)));
   }
   .bar--empty {
-    border: 1px solid var(--border-default);
-    background: var(--bg-sunken);
-    animation: none;
+    background: var(--fill-soft);
   }
   .bar--ok {
     background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
@@ -89,20 +112,6 @@
     background: var(--job-live);
   }
   .bar--muted {
-    background: var(--border-default);
-  }
-  @keyframes bar-in {
-    from {
-      transform: scaleY(0.2);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full):not(.motion-reduce))) .bar {
-      animation: none;
-    }
-    :global(:where(html:not(.motion-full))) a.bar:hover {
-      transform: none;
-    }
+    background: var(--border-strong);
   }
 </style>

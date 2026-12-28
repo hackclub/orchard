@@ -1,5 +1,6 @@
 <script lang="ts">
   import SettingsRail from './SettingsRail.svelte';
+  import { swap } from './motion.svelte';
   import { scrollFade } from './scroll-fade';
   import type { SettingsShellProps } from './types';
 
@@ -23,7 +24,9 @@
       <SettingsRail {groups} {activeId} {label} {onselect} />
     </div>
     <div class="stack" {@attach scrollFade()}>
-      {@render children()}
+      <div class="sections" {@attach swap(() => activeId, { rise: true })}>
+        {@render children()}
+      </div>
       {#if footer}<div class="foot">{@render footer()}</div>{/if}
     </div>
   </div>
@@ -31,33 +34,38 @@
 
 <style>
   .shell {
-    --section-r: var(--radius-widget);
+    --section-r: var(--radius-card);
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--gap-page-title);
     max-width: 100rem;
     margin: 0 auto;
-    padding: 1.5rem;
+    padding: var(--page-gutter);
   }
   .grid {
     display: grid;
     grid-template-columns: 12rem minmax(0, 1fr);
-    gap: var(--space-6);
+    gap: var(--gap-group);
     align-items: start;
   }
   .stack {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--gap-group);
+    min-width: 0;
+  }
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-group);
     min-width: 0;
   }
   .foot {
     display: flex;
     justify-content: center;
-    padding-top: var(--space-4);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    color: var(--text-faint);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+    color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
   }
@@ -92,20 +100,26 @@
       );
     }
     .aside :global(nav) {
-      position: static;
+      position: relative;
+      top: 0;
     }
+    .aside,
     .stack {
-      margin: -0.5rem;
-      padding: 0.5rem;
+      margin: calc(var(--space-2) * -1);
+      padding: var(--space-2);
     }
-    .stack > :global(*) {
+    .stack > *,
+    .sections > :global(*) {
       flex-shrink: 0;
     }
   }
   @media (max-width: 64rem) {
+    .shell {
+      gap: var(--gap-group);
+    }
     .grid {
-      grid-template-columns: 1fr;
-      gap: var(--space-4);
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--gap-field);
     }
   }
 </style>

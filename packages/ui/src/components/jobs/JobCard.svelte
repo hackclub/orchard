@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CalendarClock, MoreVertical, Pause, Pencil, Play, Trash2 } from 'lucide-svelte';
+  import { CalendarClock, EllipsisVertical, Pause, Pencil, Play, Trash2 } from 'lucide-svelte';
+  import { lift, shared } from '../../motion/index';
   import StatusBadge from '../content/StatusBadge.svelte';
   import { runStatus } from '../content/status';
   import Button from '../forms/Button.svelte';
@@ -9,6 +10,7 @@
   import RunHistoryStrip from './RunHistoryStrip.svelte';
   import ScheduleBadge from './ScheduleBadge.svelte';
   import { timeAgo } from './time';
+  import { swap } from '../settings/motion.svelte';
   import type { JobCardProps } from './types';
 
   let {
@@ -27,10 +29,17 @@
 </script>
 
 <div class="fit">
-  <article class="card" aria-label={job.name}>
+  <article
+    class="card"
+    class:card--linked={!!runHref && !!job.recentRuns?.length}
+    aria-label={job.name}
+    {@attach lift('card')}
+  >
     <div class="main">
       <div class="title">
-        <a class="name" {href} title={job.name}>{job.name}</a>
+        <a class="name" {href} title={job.name}
+          ><span class="words" {@attach shared(`job:${href}`)}>{job.name}</span></a
+        >
         {#if job.projectName}
           <span class="project" title={job.projectName}>{job.projectName}</span>
         {/if}
@@ -54,7 +63,13 @@
 
     <div class="last">
       {#if job.lastRun}
-        <StatusBadge meta={runStatus(job.lastRun.status)} />
+        <span
+          class="status"
+          {@attach shared(`job-status:${href}`)}
+          {@attach swap(() => job.lastRun?.status)}
+        >
+          <StatusBadge meta={runStatus(job.lastRun.status)} />
+        </span>
         {#if active}
           <LiveDuration startedAt={job.lastRun.startedAt} />
         {:else}
@@ -66,15 +81,16 @@
     </div>
 
     <div class="actions">
-      <Button variant="ghost" size="sm" loading={starting} onclick={onrun}>
-        <Play size={13} />
-        Run
-      </Button>
+      <Button variant="ghost" size="sm" icon={Play} loading={starting} onclick={onrun}>Run</Button>
       <Menu label="Actions for {job.name}">
         {#snippet trigger(props)}
-          <button type="button" class="more" aria-label="Actions for {job.name}" {...props}>
-            <MoreVertical size={15} />
-          </button>
+          <Button
+            {...props}
+            variant="ghost"
+            size="sm"
+            icon={EllipsisVertical}
+            label="Actions for {job.name}"
+          />
         {/snippet}
         {#if job.scheduleCron}
           <MenuItem icon={job.enabled ? Pause : Play} onclick={ontogglepause}>
@@ -95,67 +111,59 @@
     min-width: 0;
   }
   .card {
-    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(9.5rem, auto) auto;
     align-items: center;
-    gap: 1.5rem;
-    padding: 1rem;
+    gap: var(--gap-group);
+    padding: var(--card-pad);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
-    transition:
-      box-shadow var(--dur-fast),
-      transform var(--spring-snap-duration) var(--spring-snap);
   }
-  .card:hover {
-    box-shadow: var(--shadow-floating);
-    transform: translateY(-1px);
+  .card:has(.name:focus-visible) {
+    --_scale: min(var(--lift-scale), var(--lift-cap, 2));
+    --_rise: var(--lift-rise);
+    --_shadow: 1;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
-  :global(html:is(.motion-reduce, .motion-off)) .card:hover {
-    transform: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .card:hover {
-      transform: none;
-    }
-  }
-  @media (max-width: 860px) {
-    .card {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-  }
-  @container (max-width: 33rem) {
-    .card {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
+  .card:has(.name:active) {
+    --_scale: var(--press-scale);
+    --_rise: 0px;
+    --_shadow: 0;
+    --_time: var(--spring-press-duration);
+    --_curve: var(--spring-press);
   }
   .main {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--gap-hint);
     min-width: 0;
   }
   .title {
     display: flex;
     align-items: baseline;
-    gap: 0.6rem;
+    gap: var(--gap-control);
     min-width: 0;
   }
-  .name,
+  .words,
   .project,
   .description {
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .words {
+    display: block;
+  }
   .name {
     min-width: 0;
     color: var(--text-default);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    font-weight: 600;
+    font-size: var(--text-headline);
+    line-height: var(--lh-headline);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
   }
   .name::after {
     content: '';
@@ -167,42 +175,41 @@
   .name:focus-visible {
     outline: none;
   }
-  .card:has(.name:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
   .project {
     flex-shrink: 100;
-    min-width: 0;
-    color: var(--text-muted);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-  }
-  .description {
-    max-width: 34rem;
+    min-width: 3.5rem;
     color: var(--text-muted);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
+  }
+  .description {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
   }
   .meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-hint) var(--gap-row);
+    padding-top: var(--space-1);
   }
   .next {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     color: var(--text-muted);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
   }
   .history,
   .actions {
     position: relative;
   }
   .history {
+    min-width: 0;
     display: flex;
     justify-content: flex-end;
   }
@@ -210,41 +217,63 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
+  }
+  .status {
+    display: inline-flex;
   }
   .when {
     color: var(--text-muted);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
     white-space: nowrap;
   }
   .actions {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
   }
-  .more {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+  .card--linked .history {
+    max-width: 15rem;
   }
-  .more:hover {
-    background: var(--bg-sunken);
-    color: var(--text-default);
-  }
-  .more:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+  @container (max-width: 53rem) {
+    .card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--gap-row) var(--gap-field);
+    }
+    .main {
+      grid-column: 1 / -1;
+    }
+    .history {
+      grid-row: 3;
+      justify-self: start;
+    }
+    .last {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--gap-control);
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: start;
+    }
+    .actions {
+      grid-row: 3;
+      grid-column: 2;
+    }
+    .card--linked .last {
+      grid-column: 1;
+    }
+    .card--linked .actions {
+      grid-row: 2;
+    }
+    .card--linked .history {
+      grid-column: 1 / -1;
+      max-width: 100%;
+    }
+    @media (pointer: coarse) {
+      .card--linked .history {
+        margin-top: var(--space-2);
+      }
+    }
   }
 </style>

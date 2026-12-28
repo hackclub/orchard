@@ -6,6 +6,7 @@
   import ToggleRow from '../forms/ToggleRow.svelte';
   import Dropdown from '../overlays/Dropdown.svelte';
   import SecretInput from './SecretInput.svelte';
+  import { unfold } from './motion.svelte';
   import type { ParamFieldProps } from './types';
 
   const SEGMENTED_MAX = 4;
@@ -100,7 +101,7 @@
     {#snippet hint()}
       {param.description ?? ''}
       {#if suggestion && value !== suggestion}
-        <span class="suggest">
+        <span class="suggest" transition:unfold>
           <Button size="sm" variant="tinted" {disabled} onclick={() => (value = suggestion)}>
             Use {suggestion}
           </Button>
@@ -113,6 +114,6 @@
 <style>
   .suggest {
     display: block;
-    margin-top: var(--space-2);
+    padding-top: var(--gap-label);
   }
 </style>

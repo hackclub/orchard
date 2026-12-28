@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
 
 const PAGES = [
@@ -71,4 +71,305 @@ test('job form adds, moves and removes steps', async ({ page }) => {
   await expect(remove).toHaveCount(total);
   await save.click();
   await expect(page.getByText('Job saved')).toBeVisible();
+});
+
+async function film(
+  target: Locator,
+  read: 'top' | 'transform',
+  act: () => Promise<unknown>,
+  time = 700
+) {
+  const subject = (await target.elementHandle())!;
+  await subject.scrollIntoViewIfNeeded();
+  await subject.evaluate((el, what) => {
+    const seen: string[] = [];
+    const tick = () => {
+      if (what === 'top') seen.push(el.getBoundingClientRect().top.toFixed(1));
+      else seen.push(getComputedStyle(el).transform);
+      (el as Element & { filming?: number }).filming = requestAnimationFrame(tick);
+    };
+    tick();
+    (el as Element & { film?: string[] }).film = seen;
+  }, read);
+  await act();
+  await target.page().waitForTimeout(time);
+  const seen = await subject.evaluate((el) => {
+    const held = el as Element & { film?: string[]; filming?: number };
+    cancelAnimationFrame(held.filming!);
+    return held.film!;
+  });
+  return seen.filter((value, i) => value !== seen[i - 1]);
+}
+
+const box = (target: Locator) => target.evaluate((el) => el.getBoundingClientRect().toJSON());
+
+const radius = (target: Locator) =>
+  target.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return parseFloat(style.borderTopLeftRadius) / Number(style.getPropertyValue('--corner-scale'));
+  });
+
+const shown = (target: Locator) =>
+  target.evaluate((el) => {
+    const { transform, outlineStyle, outlineWidth } = getComputedStyle(el);
+    return { transform, ring: outlineStyle === 'solid' ? parseFloat(outlineWidth) : 0 };
+  });
+
+test('removing a step glides the next one up', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const next = page.locator('main [data-step-row]:visible').nth(1);
+  const path = await film(next, 'top', () =>
+    page.getByRole('button', { name: 'Remove step' }).first().click()
+  );
+  expect(path.length).toBeGreaterThan(5);
+});
+
+test('moving a step glides both and keeps the button focused', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const first = page.locator('main [data-step-row]:visible').first();
+  const path = await film(first, 'top', async () => {
+    await first.getByRole('button', { name: 'Move down' }).focus();
+    await page.keyboard.press('Enter');
+  });
+  expect(path.length).toBeGreaterThan(5);
+  await expect(page.locator(':focus')).toHaveAttribute('aria-label', 'Move up');
+});
+
+test('an opened step grows and pushes the next one down', async ({ page }) => {
+  await gotoDocs(page, at('step-pipeline'));
+  const steps = page
+    .locator('button[aria-expanded]:visible')
+    .filter({ hasText: /render|resize|send/ });
+  await steps.nth(1).click();
+  await page.waitForTimeout(700);
+  const path = await film(steps.nth(2), 'top', () => steps.nth(1).click());
+  expect(path.length).toBeGreaterThan(5);
+});
+
+test('tabbing to a step gives a ring and a lift', async ({ page }) => {
+  await gotoDocs(page, at('step-pipeline'));
+  const step = page.locator('figure button.card[aria-expanded]:visible').first();
+  await step.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(step).toBeFocused();
+  await expect.poll(async () => (await shown(step)).ring).toBe(2);
+  await expect.poll(async () => (await shown(step)).transform).toMatch(/^matrix\(1\.0\d*[1-9]/);
+});
+
+test('step output nests its corners in its frame', async ({ page }) => {
+  await gotoDocs(page, at('step-logs'));
+  const inner = page.locator('main .logs:visible').first();
+  const outer = inner.locator('..');
+  const inset = (await box(inner)).left - (await box(outer)).left;
+  expect(inset).toBeGreaterThan(0);
+  expect(await radius(inner)).toBeCloseTo((await radius(outer)) - inset, 1);
+});
+
+test('with reduced motion steps change without travelling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, at('job-form'));
+  const next = page.locator('main [data-step-row]:visible').nth(1);
+  const moved = await film(next, 'transform', () =>
+    page.locator('main').getByRole('button', { name: 'Remove step' }).first().click()
+  );
+  expect(moved).toEqual(['none']);
+});
+
+test('removing the last step with the keyboard lands on the first kind', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const list = page
+    .locator('.list')
+    .filter({ has: page.locator('[data-step-row]') })
+    .first();
+  const remove = list.getByRole('button', { name: 'Remove step' });
+  await remove.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(remove).toHaveCount(1);
+  await expect(remove).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.kind:focus')).toContainText('Script');
+});
+
+test('removing the last step while the kinds are open lands on the first kind', async ({
+  page
+}) => {
+  await gotoDocs(page, at('job-form'));
+  await page.getByRole('button', { name: 'Add step' }).first().click();
+  const list = page
+    .locator('.list')
+    .filter({ has: page.locator('.kind') })
+    .first();
+  const remove = list.getByRole('button', { name: 'Remove step' });
+  await remove.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(remove).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.kind:focus')).toContainText('Script');
+});
+
+test('removing the only step while it is open lands on the first kind', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const list = page
+    .locator('.list')
+    .filter({ has: page.locator('[data-step-row]') })
+    .first();
+  const remove = list.getByRole('button', { name: 'Remove step' });
+  await remove.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(remove).toHaveCount(1);
+  await list.locator('.toggle').click();
+  await expect(list.getByRole('button', { name: 'Add variable' })).toBeVisible();
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.kind:focus')).toContainText('Script');
+});
+
+test('adding a step with the keyboard keeps focus in the list', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const list = page
+    .locator('.list')
+    .filter({ has: page.locator('[data-step-row]') })
+    .first();
+  await list.getByRole('button', { name: 'Add step' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(list.locator('.kind').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const toggles = list.locator('[data-step-row] .toggle');
+  await expect(toggles).toHaveCount(3);
+  await expect(toggles.last()).toBeFocused();
+  await expect(toggles.last()).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('refreshing the runs leaves the strip where it was scrolled', async ({ page }) => {
+  await gotoDocs(page, at('run-history-strip'));
+  const strip = page.locator('.strip--linked').filter({ has: page.locator('li:nth-child(30)') });
+  const left = () => strip.evaluate((el) => el.scrollLeft);
+  await expect.poll(left).toBeGreaterThan(100);
+  await strip.evaluate((el) => (el.scrollLeft = 20));
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await page.waitForTimeout(100);
+  expect(await left()).toBe(20);
+  await page.getByRole('button', { name: 'New run' }).click();
+  await expect.poll(left).toBeGreaterThan(100);
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const)
+  test(`a step mark cross-fades in place, motion ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await gotoDocs(page, at('step-pipeline'));
+    const next = page.getByRole('button', { name: 'Next status' });
+    const ring = page
+      .getByText('Step by step', { exact: true })
+      .locator('xpath=ancestor::*[.//button][1]')
+      .locator('.state')
+      .first();
+    await next.scrollIntoViewIfNeeded();
+    const seen = await ring.evaluate(async (el) => {
+      const button = [...document.querySelectorAll('button')].find(
+        (one) => one.textContent?.trim() === 'Next status'
+      )!;
+      const read = () =>
+        [...el.querySelectorAll('.mark')].map((mark) => ({
+          opacity: Number(getComputedStyle(mark).opacity),
+          scale: getComputedStyle(mark).scale,
+          width: mark.getBoundingClientRect().width
+        }));
+      const frames: ReturnType<typeof read>[] = [];
+      button.click();
+      for (let i = 0; i < 40; i++) {
+        await new Promise(requestAnimationFrame);
+        frames.push(read());
+      }
+      return frames;
+    });
+    const both = seen.filter((marks) => marks.length === 2);
+    expect(both.length).toBeGreaterThan(2);
+    for (const marks of both) {
+      expect(marks[0].width).toBeCloseTo(marks[1].width, 1);
+      expect(marks.map(({ scale }) => scale)).toEqual(['none', 'none']);
+    }
+    expect(seen.at(-1)).toHaveLength(1);
+    await next.evaluate((el: HTMLElement) => {
+      for (let i = 0; i < 6; i++) setTimeout(() => el.click(), i * 30);
+    });
+    await page.waitForTimeout(600);
+    await expect(ring.locator('.mark')).toHaveCount(1);
+    await expect(ring.locator('.mark')).toHaveCSS('opacity', '1');
+  });
+
+async function targets(page: Page, size: number) {
+  await gotoDocs(page, at('job-card'));
+  return page
+    .getByRole('list', { name: 'Recent runs' })
+    .filter({ has: page.getByRole('link') })
+    .first()
+    .evaluate((strip, wanted) => {
+      strip.scrollIntoView({ block: 'center' });
+      const links = [...strip.querySelectorAll('a')];
+      const last = links.at(-1)!.getBoundingClientRect();
+      const [x, y] = [last.left + last.width / 2, last.top + last.height / 2];
+      const reach = wanted / 2 - 1;
+      const edges = [
+        [x - reach, y],
+        [x + reach, y],
+        [x, y - reach],
+        [x, y + reach]
+      ].map(([left, top]) => document.elementFromPoint(left, top) === links.at(-1));
+      const before = links.at(-2)!.getBoundingClientRect();
+      return { edges, pitch: last.left - before.left };
+    }, size);
+}
+
+test('a linked run is easy to hit with a mouse', async ({ page }) => {
+  const { edges, pitch } = await targets(page, 24);
+  expect(edges).toEqual([true, true, true, true]);
+  expect(pitch).toBeGreaterThanOrEqual(24);
+});
+
+test('touch targets reach 44px and the job card fits a phone', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true
+  });
+  const page = await context.newPage();
+  const { edges, pitch } = await targets(page, 44);
+  expect(edges).toEqual([true, true, true, true]);
+  expect(pitch).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await gotoDocs(page, at('job-form'));
+  await page.locator('[data-step-row] .toggle').first().click();
+  const head = page.locator('[data-step-row] .head').first();
+  const sizes = await head.evaluate((el) => ({
+    toggle: el.querySelector<HTMLElement>('.toggle')!.offsetHeight,
+    lefts: [...el.querySelectorAll('.actions button')].map((b) => b.getBoundingClientRect())
+  }));
+  expect(sizes.toggle).toBeGreaterThanOrEqual(44);
+  for (const [i, box] of sizes.lefts.entries())
+    if (i) expect(box.left - sizes.lefts[i - 1].right).toBeGreaterThanOrEqual(12);
+  const more = page.getByRole('button', { name: 'Advanced' }).first();
+  await more.scrollIntoViewIfNeeded();
+  const hit = await more.evaluate((el) => {
+    const { left, top, bottom } = el.getBoundingClientRect();
+    const middle = (top + bottom) / 2;
+    return [middle - 21, middle + 21].map(
+      (y) => document.elementFromPoint(left + 20, y)?.closest('button') === el
+    );
+  });
+  expect(hit).toEqual([true, true]);
+  await context.close();
+});
+
+test('run bars are rounded bars, not pills', async ({ page }) => {
+  await gotoDocs(page, at('run-history-strip'));
+  const bar = page.locator('.strip .bar').first();
+  const [width, corner] = await bar.evaluate((el) => [
+    el.getBoundingClientRect().width,
+    parseFloat(getComputedStyle(el).borderTopLeftRadius)
+  ]);
+  expect(corner).toBeGreaterThan(0);
+  expect(corner).toBeLessThan(width / 2);
 });

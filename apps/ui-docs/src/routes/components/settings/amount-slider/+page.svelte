@@ -118,6 +118,7 @@
         {...memory}
         bind:value={picked}
         limit={4096 * MB}
+        fallback={512 * MB}
         usage={300 * MB}
       /></State
     >
@@ -146,6 +147,7 @@
       ><AmountSlider
         label="Memory"
         {...memory}
+        value={1024 * MB}
         limit={0}
         fallback={512 * MB}
         exhaustedText="All 8 GB in your plan are in use"

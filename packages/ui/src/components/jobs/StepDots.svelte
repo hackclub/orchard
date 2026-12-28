@@ -28,12 +28,16 @@
   .dots {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    flex-wrap: wrap;
+    gap: var(--gap-hint);
   }
   .dot {
     width: 8px;
     height: 8px;
-    border-radius: var(--radius-pill);
+    border-radius: 50%;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      scale var(--spring-pop-duration) var(--spring-pop);
   }
   .dot--succeeded {
     background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
@@ -43,9 +47,10 @@
   }
   .dot--running {
     background: var(--job-live);
+    scale: calc(1 + 0.25 * var(--motion-move));
   }
   .dot--pending {
-    border: 1.5px solid var(--border-default);
+    box-shadow: inset 0 0 0 1.5px var(--border-strong);
   }
   .dot--skipped {
     background: var(--border-default);

@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { ChevronDown } from 'lucide-svelte';
+  import { ChevronRight } from 'lucide-svelte';
   import Dropdown from '../overlays/Dropdown.svelte';
   import Field from '../forms/Field.svelte';
   import Input from '../forms/Input.svelte';
   import Tabs from '../navigation/Tabs.svelte';
+  import { press } from '../../motion/index';
+  import { swap, unfold } from '../settings/motion.svelte';
   import EnvRows from './EnvRows.svelte';
   import ScriptEditor from './ScriptEditor.svelte';
   import type { JobFormProps, JobStepDraft } from './types';
@@ -34,35 +36,37 @@
 
   <div><Tabs variant="toolbar" label="Step type" tabs={kinds} bind:value={step.type} /></div>
 
-  {#if step.type === 'script'}
-    <ScriptEditor bind:script={step.script} bind:runtime={step.scriptRuntime} />
-  {:else}
-    <div class="fields">
-      {#if step.type === 'app'}
-        <Field label="App">
-          <Dropdown
-            bind:value={step.deploymentId}
-            placeholder="Select an app…"
-            options={deployments.map(({ id, name }) => ({ value: id, label: name }))}
-          />
-        </Field>
-      {:else}
-        <Field label="Image">
-          <span class="ident">
-            <Input placeholder="ghcr.io/acme/tool:latest" bind:value={step.image} />
+  <div {@attach swap(() => step.type, { rise: true })}>
+    {#if step.type === 'script'}
+      <ScriptEditor bind:script={step.script} bind:runtime={step.scriptRuntime} />
+    {:else}
+      <div class="fields">
+        {#if step.type === 'app'}
+          <Field label="App">
+            <Dropdown
+              bind:value={step.deploymentId}
+              placeholder="Select an app…"
+              options={deployments.map(({ id, name }) => ({ value: id, label: name }))}
+            />
+          </Field>
+        {:else}
+          <Field label="Image">
+            <span class="ident">
+              <Input placeholder="ghcr.io/acme/tool:latest" bind:value={step.image} />
+            </span>
+          </Field>
+        {/if}
+        <Field label="Command">
+          <span class="mono">
+            <Input
+              placeholder={step.type === 'app' ? 'rails db:cleanup' : 'image entrypoint'}
+              bind:value={step.command}
+            />
           </span>
         </Field>
-      {/if}
-      <Field label="Command">
-        <span class="mono">
-          <Input
-            placeholder={step.type === 'app' ? 'rails db:cleanup' : 'image entrypoint'}
-            bind:value={step.command}
-          />
-        </span>
-      </Field>
-    </div>
-  {/if}
+      </div>
+    {/if}
+  </div>
 
   <div role="group" aria-labelledby="env-{index}">
     <p class="label" id="env-{index}">
@@ -76,12 +80,13 @@
     class="more"
     aria-expanded={advanced}
     onclick={() => (advanced = !advanced)}
+    {@attach press('tint')}
   >
-    <span class="chevron" class:chevron--open={advanced}><ChevronDown size={13} /></span>
+    <span class="chevron" class:chevron--open={advanced}><ChevronRight size={14} /></span>
     Advanced
   </button>
   {#if advanced}
-    <div class="fields fields--three">
+    <div class="fields fields--three" transition:unfold>
       <Field label="Timeout (seconds)">
         <Input type="number" min="30" max="21600" bind:value={step.timeoutSeconds} />
       </Field>
@@ -105,11 +110,11 @@
   .editor {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: var(--gap-field);
   }
   .fields {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--gap-field);
   }
   @media (min-width: 48rem) {
     .fields {
@@ -124,8 +129,6 @@
   }
   .mono :global(input) {
     font-family: var(--font-mono);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
   }
   .ident {
     display: contents;
@@ -135,44 +138,49 @@
     --rond: var(--rond-ident);
   }
   .label {
-    margin-bottom: 0.45rem;
+    margin: 0 0 var(--gap-label);
     color: var(--text-default);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    font-weight: 600;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-medium);
   }
   .more {
+    --motion-also: color var(--fade-color) var(--curve-out);
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    gap: 0.25rem;
-    position: relative;
-    padding: 0;
+    gap: var(--gap-hint);
+    height: var(--control-sm);
+    margin-left: calc(var(--space-1) * -1);
+    padding: 0 var(--space-2) 0 var(--space-1);
     border: none;
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: none;
     color: var(--text-muted);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    font-weight: 600;
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    font-weight: var(--weight-medium);
     cursor: pointer;
   }
-  .more::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
+  @media (pointer: coarse) {
+    .more {
+      position: relative;
+    }
+    .more::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--control-sm) - 2.75rem) / 2) 0;
+    }
   }
   .more:hover {
     color: var(--text-default);
   }
-  .more:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
   .chevron {
     display: inline-flex;
-    transition: transform var(--spring-snap-duration) var(--spring-snap);
+    transition: rotate calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   .chevron--open {
-    transform: rotate(180deg);
+    rotate: 90deg;
   }
 </style>

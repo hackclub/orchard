@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { describeCron, draftError, emptyStepDraft, validateCron } from '../src/components/jobs';
+import type { Component } from 'svelte';
+import { render } from 'svelte/server';
+import {
+  StepPipeline,
+  describeCron,
+  draftError,
+  emptyStepDraft,
+  validateCron,
+  type JobRunStatus,
+  type PipelineStep
+} from '../src/components/jobs';
 
 describe('cron', () => {
   it('accepts five valid fields', () => {
@@ -27,5 +37,38 @@ describe('step drafts', () => {
     expect(draftError([script, emptyStepDraft('image')])).toBe('Step 2: enter an image');
     expect(draftError([script, emptyStepDraft('app')])).toBe('Step 2: select an app');
     expect(draftError([script])).toBeNull();
+  });
+});
+
+describe('StepPipeline', () => {
+  const step = (stepOrder: number, status: JobRunStatus): PipelineStep => ({
+    stepOrder,
+    name: `step-${stepOrder}`,
+    type: 'script',
+    runStep: { status, startedAt: null, finishedAt: null }
+  });
+
+  it('gives each step the phase its look follows, and joins all but the last', () => {
+    const { body } = render(StepPipeline as Component<any>, {
+      props: { steps: [step(1, 'succeeded'), step(2, 'running'), step(3, 'pending')] }
+    });
+    expect([...body.matchAll(/data-phase="(\w+)"/g)].map(([, phase]) => phase)).toEqual([
+      'done',
+      'running',
+      'pending'
+    ]);
+    expect(body.match(/class="wire/g)).toHaveLength(2);
+    expect(body).toContain('Script');
+  });
+
+  it('counts from 1 when the steps are ordered from 0', () => {
+    const { body } = render(StepPipeline as Component<any>, {
+      props: { steps: [step(0, 'running'), step(1, 'pending'), step(2, 'pending')] }
+    });
+    expect([...body.matchAll(/class="mark number[^>]*>(\d+)</g)].map(([, n]) => n)).toEqual([
+      '1',
+      '2',
+      '3'
+    ]);
   });
 });

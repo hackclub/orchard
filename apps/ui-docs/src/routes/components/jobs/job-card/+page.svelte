@@ -4,6 +4,7 @@
   import { LONG, at, job, marks } from '../demo';
 
   const noop = () => {};
+  const runHref = (run: { number: number }) => `/screens/job?tab=runs&run=${run.number}`;
   const RUN_MS = 3000;
   let live = $state(job());
 
@@ -78,6 +79,7 @@
           recentRuns: marks(['failed', 'succeeded', 'succeeded'])
         })}
         href="/screens/job"
+        {runHref}
         onrun={noop}
         ontogglepause={noop}
         ondelete={noop}
@@ -108,10 +110,12 @@
           name: LONG,
           projectName: 'storefront-and-payments',
           description:
-            'Match every order against the provider ledger, then file a ticket for each one that differs'
+            'Match every order against the provider ledger, then file a ticket for each one that differs',
+          recentRuns: marks(Array(10).fill('succeeded'))
         })}
         href="/screens/job"
         next="in 12h"
+        {runHref}
         onrun={noop}
         ontogglepause={noop}
         ondelete={noop}

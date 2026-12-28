@@ -2,6 +2,7 @@
   import Dropdown from '../overlays/Dropdown.svelte';
   import Field from '../forms/Field.svelte';
   import Input from '../forms/Input.svelte';
+  import { unfold } from '../settings/motion.svelte';
   import { CRON_PRESETS, describeCron, validateCron } from './cron';
   import type { ScheduleFieldProps } from './types';
 
@@ -48,21 +49,22 @@
     <Dropdown bind:value={preset} {options} onchange={pick} />
   </Field>
   {#if preset === 'custom'}
-    <Field label="Cron expression" {error}>
-      <span class="mono">
-        <Input
-          type="text"
-          placeholder="0 2 * * *"
-          bind:value={custom}
-          oninput={() => save(custom.trim() || null)}
-        />
-      </span>
-    </Field>
+    <div transition:unfold>
+      <Field label="Cron expression" {error}>
+        <span class="mono">
+          <Input
+            type="text"
+            placeholder="0 2 * * *"
+            bind:value={custom}
+            oninput={() => save(custom.trim() || null)}
+          />
+        </span>
+      </Field>
+    </div>
   {/if}
 </div>
 {#if scheduleCron && !error}
-  <p class="preview">
-    <span class="dot"></span>
+  <p class="preview" transition:unfold>
     {describeCron(scheduleCron, null)}
     {#if preset === 'custom'}<code>{scheduleCron}</code>{/if}
   </p>
@@ -70,12 +72,15 @@
 
 <style>
   .fields {
-    display: grid;
-    gap: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-field);
   }
   @media (min-width: 48rem) {
     .fields {
+      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
     }
   }
   .mono {
@@ -83,32 +88,23 @@
   }
   .mono :global(input) {
     font-family: var(--font-mono);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
   }
   .preview {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
-    margin-top: 0.65rem;
-    color: var(--text-default);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-  }
-  .dot {
-    flex-shrink: 0;
-    width: 7px;
-    height: 7px;
-    border-radius: var(--radius-pill);
-    background: var(--hue-violet);
+    gap: var(--gap-hint) var(--gap-control);
+    margin: var(--gap-label) 0 0;
+    color: var(--text-muted);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
   }
   code {
-    padding: 0.1rem 0.35rem;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-xs);
-    background: var(--bg-sunken);
-    font-family: inherit;
-    font-feature-settings: var(--font-features-ident);
-    --rond: var(--rond-ident);
+    padding: 0 var(--space-1);
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--fill-soft);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
   }
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Camera, Trash2, Upload } from 'lucide-svelte';
+  import { press } from '../../motion/index';
   import Spinner from '../content/Spinner.svelte';
   import Menu from '../overlays/Menu.svelte';
   import MenuItem from '../overlays/MenuItem.svelte';
@@ -43,8 +44,9 @@
         style:--avatar-size="{size}px"
         aria-label={label}
         disabled={busy}
+        {@attach press('tint')}
       >
-        {@render children()}
+        <span class="photo">{@render children()}</span>
         <span class="veil" aria-hidden="true">
           {#if busy}<Spinner size={16} />{:else}<Camera size={16} />{/if}
         </span>
@@ -56,7 +58,9 @@
     {/if}
   </Menu>
 {:else}
-  <span class="avatar" style:--avatar-size="{size}px">{@render children()}</span>
+  <span class="avatar" style:--avatar-size="{size}px"
+    ><span class="photo">{@render children()}</span></span
+  >
 {/if}
 
 <style>
@@ -70,17 +74,30 @@
   .avatar {
     position: relative;
     display: grid;
-    place-items: center;
     width: var(--avatar-size);
     height: var(--avatar-size);
     flex-shrink: 0;
-    overflow: hidden;
+    padding: 0;
+    border: none;
     border-radius: calc(var(--avatar-radius, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-sunken);
+  }
+  .photo,
+  .veil {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+    border-radius: inherit;
+    corner-shape: inherit;
+  }
+  .photo {
     box-shadow: inset 0 0 0 1px var(--border-default);
   }
-  .avatar > :global(:not(.veil)) {
+  .photo > :global(*) {
     width: 100%;
     height: 100%;
     border-radius: 0;
@@ -90,22 +107,22 @@
     cursor: pointer;
   }
   .veil {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: color-mix(in oklab, var(--neutral-10) 45%, transparent);
+    background: color-mix(in oklab, black 60%, transparent);
     color: var(--on-media);
     opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-color) var(--curve-out);
+  }
+  .photo > :global(*) {
+    transition: color var(--fade-color) var(--curve-out);
+  }
+  .avatar--edit:is(:hover, :focus-visible, :global([aria-expanded='true'])) .photo > :global(*),
+  .avatar--busy .photo > :global(*) {
+    color: transparent;
   }
   .avatar--edit:hover .veil,
   .avatar--edit:focus-visible .veil,
+  .avatar--edit:global([aria-expanded='true']) .veil,
   .avatar--busy .veil {
     opacity: 1;
-  }
-  .avatar--edit:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
   }
 </style>

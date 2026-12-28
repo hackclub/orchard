@@ -14,6 +14,7 @@ import {
   rawToEnvVars,
   type ParamDef
 } from '../src/components/settings';
+import { rowKeys } from '../src/components/settings/keys';
 
 function html<P extends Record<string, any>>(component: Component<P>, props: P): string {
   return render(component as Component<any>, { props }).body.replace(/<!--[\s\S]*?-->/g, '');
@@ -123,4 +124,74 @@ it.each([
   [84000, '1m 24s']
 ])('formatStepDuration(%i) is %s', (ms, text) => {
   expect(formatStepDuration(ms)).toBe(text);
+});
+
+describe('row keys', () => {
+  it('forgets what a row was allowed once its value or name is replaced', () => {
+    type Row = { key: string; value: string };
+    const { keysOf, plan, fresh, stateOf } = rowKeys<Row>(
+      (row, before) => row.key === before.key && row.value === before.value
+    );
+    const rows = [
+      { key: 'API_TOKEN', value: 'a' },
+      { key: 'REGION', value: 'b' },
+      { key: '', value: '' }
+    ];
+    const before = keysOf(rows);
+    expect(rows.map(stateOf)).toEqual(before);
+    rows[1].value = 'typed';
+    const next = [
+      { key: 'API_TOKEN', value: 'other' },
+      { key: 'REGION', value: 'typed' },
+      { key: '', value: '' }
+    ];
+    expect(keysOf(next)).toEqual(before);
+    expect(before).not.toContain(stateOf(next[0]));
+    expect(next.slice(1).map(stateOf)).toEqual(before.slice(1));
+    const renamed = next.map((row) => ({ ...row, key: `${row.key}_2` }));
+    const held = next.map(stateOf);
+    expect(keysOf(renamed)).toEqual(before);
+    for (const row of renamed) expect(held).not.toContain(stateOf(row));
+    const planned = [fresh(), fresh()];
+    plan(planned);
+    const own = [
+      { key: 'A', value: '1' },
+      { key: 'B', value: '2' }
+    ];
+    expect(keysOf(own)).toEqual(planned);
+    expect(own.map(stateOf)).toEqual(planned);
+  });
+
+  it('forget a row object once it is gone, so bringing it back starts over', () => {
+    type Row = { key: string; value: string };
+    const { keysOf, stateOf } = rowKeys<Row>(
+      (row, before) => row.key === before.key && row.value === before.value
+    );
+    const staging = [{ key: 'API_TOKEN', value: 'a' }];
+    const production = [{ key: 'DATABASE_PASSWORD', value: 'b' }];
+    keysOf(staging);
+    const first = stateOf(staging[0]);
+    keysOf(production);
+    const second = stateOf(production[0]);
+    keysOf(staging);
+    expect([first, second]).not.toContain(stateOf(staging[0]));
+    const both = keysOf([staging[0], production[0]]);
+    expect(new Set(both).size).toBe(2);
+    const third = stateOf(staging[0]);
+    keysOf([]);
+    keysOf(staging);
+    expect(stateOf(staging[0])).not.toBe(third);
+  });
+
+  it('follow a row when it moves, and stay when a row is replaced in place', () => {
+    const { keysOf, plan } = rowKeys<{ key: string }>();
+    const rows = ['a', 'b', 'c'].map((key) => ({ key }));
+    const [a, b, c] = keysOf(rows);
+    expect(new Set([a, b, c]).size).toBe(3);
+    expect(keysOf([rows[2], rows[0], rows[1]])).toEqual([c, a, b]);
+    expect(keysOf([rows[2], { key: 'edited' }, rows[1]])).toEqual([c, a, b]);
+    expect(keysOf([rows[2], rows[1]])).toEqual([c, b]);
+    plan([b, c]);
+    expect(keysOf([{ key: 'b' }, { key: 'c' }])).toEqual([b, c]);
+  });
 });

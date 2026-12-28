@@ -164,8 +164,7 @@
           <span
             class="node"
             class:node--lead={index === 0}
-            style="left: {entry.node.x * 100}%; top: {entry.node.y *
-              100}%; --node-color: {entry.color};"
+            style="--x: {entry.node.x}; --y: {entry.node.y}; --node-color: {entry.color};"
           ></span>
         {/each}
       </div>
@@ -195,7 +194,7 @@
           onchange={setCount}
         />
       </SettingRow>
-      <SettingRow label="Blend" hint="How much the colors tint surfaces">
+      <SettingRow wide label="Blend" hint="How much the colors tint surfaces">
         <div class="dial">
           <Slider
             label="Blend"
@@ -207,7 +206,7 @@
           />
         </div>
       </SettingRow>
-      <SettingRow label="Grain" hint="Noise texture over the background">
+      <SettingRow wide label="Grain" hint="Noise texture over the background">
         <div class="dial">
           <Slider
             label="Grain"
@@ -231,7 +230,7 @@
   .picker {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+    gap: var(--gap-group);
   }
 
   @container (min-width: 44rem) {
@@ -248,6 +247,7 @@
 
   .wheel {
     position: relative;
+    container-type: inline-size;
     width: min(15rem, 100%);
     aspect-ratio: 1;
     border-radius: 50%;
@@ -257,6 +257,7 @@
     box-shadow:
       inset 0 0 0 1px var(--border-default),
       var(--shadow-raised);
+    transition: box-shadow var(--spring-lift-duration) var(--spring-lift);
   }
 
   .wheel--dragging {
@@ -274,12 +275,19 @@
   }
 
   .grab:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .wheel:has(.grab:focus-visible) {
+    box-shadow: var(--shadow-lifted);
   }
 
   .node {
     position: absolute;
+    top: 0;
+    left: 0;
+    translate: calc(var(--x) * 100cqw) calc(var(--y) * 100cqw);
     width: 1.75rem;
     height: 1.75rem;
     margin: -0.875rem 0 0 -0.875rem;
@@ -287,7 +295,11 @@
     background: var(--node-color);
     box-shadow:
       0 0 0 3px var(--bg-raised),
-      0 6px 16px rgb(0 0 0 / 0.18);
+      var(--shadow-lifted);
+    transition:
+      translate calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
+      scale var(--spring-lift-duration) var(--spring-lift),
+      background-color var(--fade-color) var(--curve-out);
     pointer-events: none;
   }
 
@@ -297,10 +309,17 @@
     margin: -1.25rem 0 0 -1.25rem;
     box-shadow:
       0 0 0 4px var(--bg-raised),
-      0 10px 24px rgb(0 0 0 / 0.22);
+      var(--shadow-lifted);
+  }
+
+  .wheel--dragging .node {
+    scale: calc(1 + 0.08 * var(--motion-move));
+    transition:
+      scale var(--spring-lift-duration) var(--spring-lift),
+      background-color 0s;
   }
 
   .dial {
-    width: 12rem;
+    width: min(12rem, 100%);
   }
 </style>

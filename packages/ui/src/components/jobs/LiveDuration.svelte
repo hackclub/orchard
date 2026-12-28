@@ -28,15 +28,16 @@
 
 <style>
   .duration {
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
     color: var(--text-muted);
+    transition: color var(--fade-color) var(--curve-out);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;
   }
   .duration--live {
     color: var(--job-live);
-    font-weight: 600;
+    font-weight: var(--weight-medium);
   }
 </style>

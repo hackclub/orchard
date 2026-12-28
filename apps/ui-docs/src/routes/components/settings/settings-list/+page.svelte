@@ -68,19 +68,25 @@
   </StateGrid>
 
   {#snippet good()}<div class="w-full">
-      <SettingsList label="Limits"
-        ><SettingRow label="Replicas"><Stepper label="Replicas" value={2} /></SettingRow><SettingRow
-          label="Workers"><Stepper label="Workers" value={4} /></SettingRow
-        ></SettingsList
+      <Card title="Limits"
+        ><SettingsList label="Limits"
+          ><SettingRow label="Replicas"><Stepper label="Replicas" value={2} /></SettingRow
+          ><SettingRow label="Workers"><Stepper label="Workers" value={4} /></SettingRow
+          ></SettingsList
+        ></Card
       >
     </div>{/snippet}
   {#snippet bad()}<div class="grid w-full gap-6">
-      <SettingsList label="Replicas"
-        ><SettingRow label="Replicas"><Stepper label="Replicas" value={2} /></SettingRow
-        ></SettingsList
-      ><SettingsList label="Workers"
-        ><SettingRow label="Workers"><Stepper label="Workers" value={4} /></SettingRow
-        ></SettingsList
+      <Card title="Replicas"
+        ><SettingsList label="Replicas"
+          ><SettingRow label="Replicas"><Stepper label="Replicas" value={2} /></SettingRow
+          ></SettingsList
+        ></Card
+      ><Card title="Workers"
+        ><SettingsList label="Workers"
+          ><SettingRow label="Workers"><Stepper label="Workers" value={4} /></SettingRow
+          ></SettingsList
+        ></Card
       >
     </div>{/snippet}
 </ComponentDoc>
