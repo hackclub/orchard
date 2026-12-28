@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 const PAGES = [
   'notifier',
@@ -603,8 +603,8 @@ test('a long name leaves room for the phase on a phone', async ({ page }) => {
   }
 });
 
-function dismissOne(box: Locator) {
-  return box.evaluate(async (root) => {
+function dismissOne(box: Locator, time = 1200) {
+  return box.evaluate(async (root, time) => {
     const rows = root.querySelectorAll<HTMLElement>('.live');
     const [gone, next] = rows;
     const recent = root.querySelector<HTMLElement>('.recent')!;
@@ -629,7 +629,7 @@ function dismissOne(box: Locator) {
     };
     read();
     gone.querySelector<HTMLElement>('[aria-label^="Dismiss"]')!.click();
-    const until = performance.now() + 1200;
+    const until = performance.now() + time;
     while (performance.now() < until) {
       await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
       read();
@@ -640,14 +640,14 @@ function dismissOne(box: Locator) {
       drift: Math.max(...drift),
       content: root.querySelector<HTMLElement>('.sheet-in')!.offsetHeight
     };
-  });
+  }, time);
 }
 
 test('dismissing one of several activities closes the gap', async ({ page }) => {
   await gotoDocs(page, at('notifier'));
   const box = example(page, 'Open, dismiss one');
   await box.scrollIntoViewIfNeeded();
-  const full = await dismissOne(box);
+  const full = await slowly(page, () => dismissOne(box, 4800));
   expect(full.faded.length).toBeGreaterThan(2);
   expect(full.next.length).toBeGreaterThan(2);
   expect(full.recent.length).toBeGreaterThan(2);
@@ -658,7 +658,7 @@ test('dismissing one of several activities closes the gap', async ({ page }) => 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, at('notifier'));
   await box.scrollIntoViewIfNeeded();
-  const reduced = await dismissOne(box);
+  const reduced = await slowly(page, () => dismissOne(box, 4800));
   expect(reduced.faded.length).toBeGreaterThan(2);
   expect(reduced.next).toHaveLength(2);
   expect(reduced.recent).toHaveLength(2);
