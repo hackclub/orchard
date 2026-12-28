@@ -1,6 +1,10 @@
 <script lang="ts">
   import source from '../../../../../packages/ui/docs/motion.md?raw';
-  import { Button } from '@orchardlabs/ui';
+  import { onMount } from 'svelte';
+  import { onNavigate } from '$app/navigation';
+  import { page } from '$app/state';
+  import { Button, carryShared } from '@orchardlabs/ui';
+  import { TEMPO, setTempo } from '@orchardlabs/ui/tokens/springs';
   import { Play } from 'lucide-svelte';
   import Block from '$lib/Block.svelte';
   import CopyText from '$lib/CopyText.svelte';
@@ -8,6 +12,14 @@
   import Page from '$lib/Page.svelte';
   import RuleList from '$lib/RuleList.svelte';
   import { ruleGroups, split } from '$lib/rules';
+  import GroupDemo from './GroupDemo.svelte';
+  import GrowDemo from './GrowDemo.svelte';
+  import LiftDemo from './LiftDemo.svelte';
+  import ListDemo from './ListDemo.svelte';
+  import PressDemo from './PressDemo.svelte';
+  import ResizeDemo from './ResizeDemo.svelte';
+  import SharedDemo from './SharedDemo.svelte';
+  import StaggerDemo from './StaggerDemo.svelte';
 
   const rows = (heading: string) =>
     source
@@ -31,6 +43,28 @@
   }));
   const moves = rows('What moves');
   const rules = ruleGroups.filter(({ title }) => title === 'Motion' || title === 'Reduced motion');
+
+  const usage = Object.groupBy(
+    rows('The kit'),
+    ([piece]) => piece.replaceAll('`', '').split(',')[0]
+  );
+  const code = (...pieces: string[]) =>
+    pieces
+      .flatMap((piece) => usage[piece] ?? [])
+      .map(([, , line]) => line.replace(/^`|`$/g, ''))
+      .filter((line, i, all) => all.indexOf(line) === i)
+      .join('\n');
+
+  onNavigate((navigation) =>
+    carryShared(navigation, { page: () => document.querySelector('#shared .views') })
+  );
+
+  onMount(() => {
+    const slow = Number(page.url.searchParams.get('tempo'));
+    if (!(slow > 0)) return;
+    setTempo(slow);
+    return () => setTempo(TEMPO);
+  });
 
   let out = $state<Record<string, boolean>>({});
   let all = $state(false);
@@ -75,6 +109,30 @@
         {/each}
       </ul>
     </Frame>
+  </Block>
+  <Block title="Lift" id="lift">
+    <Frame code={code('lift', 'group')} label="Lift"><LiftDemo /></Frame>
+  </Block>
+  <Block title="Press" id="press">
+    <Frame code={code('press')} label="Press"><PressDemo /></Frame>
+  </Block>
+  <Block title="Group" id="group">
+    <Frame code={code('group')} label="Group"><GroupDemo /></Frame>
+  </Block>
+  <Block title="Grow" id="grow">
+    <Frame code={code('grow')} label="Grow"><GrowDemo /></Frame>
+  </Block>
+  <Block title="Lists" id="lists">
+    <Frame code={code('reflow', 'resize', 'arrive')} label="Lists"><ListDemo /></Frame>
+  </Block>
+  <Block title="Stagger" id="stagger">
+    <Frame code={code('stagger')} label="Stagger"><StaggerDemo /></Frame>
+  </Block>
+  <Block title="Resize" id="resize">
+    <Frame code={code('resize')} label="Resize"><ResizeDemo /></Frame>
+  </Block>
+  <Block title="Shared" id="shared">
+    <Frame code={code('shared', 'carryShared')} label="Shared"><SharedDemo /></Frame>
   </Block>
   <Block title="What moves">
     <dl class="moves">

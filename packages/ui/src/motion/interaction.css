@@ -1,0 +1,535 @@
+:where([data-lift], [data-press]) {
+  --lift-scale: 1;
+  --lift-rise: 0px;
+  --lift-shadow: none;
+  --lift-wash: 0;
+  --press-scale: 1;
+  --press-wash: 0;
+  --_scale: 1;
+  --_rise: 0px;
+  --_shadow: 0;
+  --_wash: 0;
+  --_time: var(--spring-lift-duration);
+  --_curve: var(--spring-lift);
+  --_near-time: 0s;
+  --_near-delay: 0s;
+  position: relative;
+  isolation: isolate;
+  transform: translateY(calc(var(--_rise) * var(--motion-move) * -1))
+    scale(calc(1 + (var(--_scale) - 1) * var(--motion-move)));
+}
+
+:where([data-group='dim'], [data-group='part']) > :where(*) {
+  --_near-time: var(--spring-lift-duration);
+  --_near-delay: 0s;
+}
+
+:where([data-group='dim']) > :where(*) {
+  --_near-delay: var(--neighbor-grace);
+}
+
+:where([data-lift], [data-press], [data-group='dim'] > *, [data-group='part'] > *) {
+  transition:
+    transform var(--_time, 0s) var(--_curve, linear),
+    scale var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
+    translate var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
+    opacity var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
+    var(--motion-also, visibility 0s);
+}
+
+:where([data-lift='control']) {
+  --lift-scale: var(--lift-scale-control);
+  --lift-rise: var(--lift-rise-control);
+  --lift-shadow: var(--lift-shadow-control);
+  --lift-wash: var(--lift-wash-control);
+}
+
+:where([data-lift='row']) {
+  --lift-scale: var(--lift-scale-row);
+  --lift-rise: var(--lift-rise-row);
+  --lift-shadow: var(--lift-shadow-row);
+  --lift-wash: var(--lift-wash-row);
+}
+
+:where([data-lift='tile']) {
+  --lift-scale: var(--lift-scale-tile);
+  --lift-rise: var(--lift-rise-tile);
+  --lift-shadow: var(--lift-shadow-tile);
+  --lift-wash: var(--lift-wash-tile);
+}
+
+:where([data-lift='card']) {
+  --lift-scale: var(--lift-scale-card);
+  --lift-rise: var(--lift-rise-card);
+  --lift-shadow: var(--lift-shadow-card);
+  --lift-wash: var(--lift-wash-card);
+}
+
+:where([data-lift='control'], [data-press='control']) {
+  --press-scale: var(--press-scale-control);
+}
+
+:where([data-lift='row'], [data-press='row']) {
+  --press-scale: var(--press-scale-row);
+}
+
+:where([data-lift='tile'], [data-press='tile']) {
+  --press-scale: var(--press-scale-tile);
+}
+
+:where([data-lift='card'], [data-press='card']) {
+  --press-scale: var(--press-scale-card);
+}
+
+:where([data-press='tint']) {
+  --press-scale: 1;
+  --press-wash: 1;
+}
+
+:where([data-lift], [data-press])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--float-press);
+  opacity: var(--_wash);
+  transform: scale(calc(1 / (1 + (var(--_scale) - 1) * var(--motion-move))))
+    translateY(calc(var(--_rise) * var(--motion-move)));
+  transition:
+    opacity var(--fade-color) var(--curve-out),
+    transform var(--_time) var(--_curve);
+}
+
+:where([data-lift])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: var(--lift-shadow);
+  opacity: var(--_shadow);
+  pointer-events: none;
+  transition: opacity var(--spring-lift-duration) var(--spring-lift);
+}
+
+:where([data-lift], [data-press]):where(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+:where([data-press='tint'][aria-expanded='true']) {
+  --_wash: calc(var(--wash-hover) / var(--wash-press));
+}
+
+:where([data-lift]):where(:focus-visible) {
+  --_scale: min(var(--lift-scale), var(--lift-cap, 2));
+  --_rise: var(--lift-rise);
+  --_shadow: 1;
+  --_wash: calc(var(--lift-wash) / var(--wash-press));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where([data-lift]):where(:hover) {
+    --_scale: min(var(--lift-scale), var(--lift-cap, 2));
+    --_rise: var(--lift-rise);
+    --_shadow: 1;
+    --_wash: calc(var(--lift-wash) / var(--wash-press));
+  }
+
+  :where([data-lift], [data-press]):where(
+    :active:is(:hover, :focus-visible):not(
+        :has(
+          :is(
+            a,
+            button,
+            input,
+            select,
+            textarea,
+            label,
+            [role='button'],
+            [data-lift],
+            [data-press]
+          ):active
+        )
+      )
+  ) {
+    --_scale: var(--press-scale);
+    --_rise: 0px;
+    --_shadow: 0;
+    --_wash: max(
+      calc(var(--lift-wash) / var(--wash-press)),
+      var(--press-wash),
+      calc(1 - var(--motion-move))
+    );
+    --_time: var(--spring-press-duration);
+    --_curve: var(--spring-press);
+  }
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  :where([data-lift], [data-press]):where(
+    :active:not(
+      :has(
+        :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          label,
+          [role='button'],
+          [data-lift],
+          [data-press]
+        ):active
+      )
+    )
+  ) {
+    --_scale: var(--press-scale);
+    --_rise: 0px;
+    --_shadow: 0;
+    --_wash: max(
+      calc(var(--lift-wash) / var(--wash-press)),
+      var(--press-wash),
+      calc(1 - var(--motion-move))
+    );
+    --_time: var(--spring-press-duration);
+    --_curve: var(--spring-press);
+  }
+}
+
+:where([data-lift], [data-press]):where(:disabled, [aria-disabled='true']) {
+  --_scale: 1;
+  --_rise: 0px;
+  --_shadow: 0;
+  --_wash: 0;
+}
+
+:where([data-lift-media]) {
+  position: relative;
+}
+
+:where([data-lift-shine]) {
+  --shine-strength: var(--shine-text);
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  corner-shape: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--spring-lift-duration) var(--spring-lift);
+}
+
+:where([data-lift-shine='media']) {
+  --shine-strength: var(--shine-media);
+}
+
+:where([data-lift-shine][data-on]) {
+  opacity: 1;
+}
+
+:where([data-lift-shine])::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--shine-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / var(--shine-strength)),
+    rgb(255 255 255 / 0)
+  );
+  translate: calc((var(--shine-x, 0px) - 50%) * var(--motion-move))
+    calc((var(--shine-y, 0px) - 50%) * var(--motion-move));
+}
+
+:where([data-group='dim']) {
+  --_dim: var(--neighbor-dim);
+}
+
+:where([data-group='dim'][data-group-media]) {
+  --_dim: var(--neighbor-dim-media);
+}
+
+:where(html.contrast-high [data-group='dim']) {
+  --_dim: 1;
+}
+
+@media (prefers-contrast: more) {
+  :where([data-group='dim']) {
+    --_dim: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(
+      [data-group='dim']:not(:has(> :nth-child(13))):has(
+          > :hover:not(
+            :disabled,
+            [aria-disabled='true'],
+            :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+              [data-lift],
+              [data-press]
+            )
+          ),
+          > :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+              [data-lift],
+              [data-press]
+            )
+            > :hover:not(:disabled, [aria-disabled='true'])
+        )
+    )
+    > :where(
+      :not(
+        :hover,
+        :disabled,
+        [aria-disabled='true'],
+        :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+            [data-lift],
+            [data-press]
+          ):has(> :is(:disabled, [aria-disabled='true']))
+      )
+    ) {
+    opacity: var(--_dim);
+    scale: calc(1 - (1 - var(--neighbor-scale)) * var(--motion-move));
+  }
+
+  :where([data-group='part']) > :where(:hover) {
+    translate: 0 calc(var(--neighbor-shift) * var(--motion-move) * -1);
+  }
+
+  :where([data-group='part']) > :where(:hover + *) {
+    translate: calc(var(--neighbor-shift) * var(--motion-move)) 0;
+  }
+
+  :where([data-group='part']) > :where(:hover + * + *) {
+    translate: calc(var(--neighbor-shift) * var(--motion-move) / 2) 0;
+  }
+
+  :where([data-group='part']) > :where(:has(+ :hover)) {
+    translate: calc(var(--neighbor-shift) * var(--motion-move) * -1) 0;
+  }
+
+  :where([data-group='part']) > :where(:has(+ * + :hover)) {
+    translate: calc(var(--neighbor-shift) * var(--motion-move) / -2) 0;
+  }
+}
+
+:where(
+    [data-group='dim']:not(:has(> :nth-child(13))):has(
+        > :is(:focus-visible, :active):not(
+          :disabled,
+          [aria-disabled='true'],
+          :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+            [data-lift],
+            [data-press]
+          )
+        ),
+        > :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+            [data-lift],
+            [data-press]
+          )
+          > :active:not(:disabled, [aria-disabled='true']),
+        > * :focus-visible:not([aria-disabled='true'])
+      )
+  )
+  > :where(
+    :not(
+      :hover,
+      :focus-visible,
+      :has(:focus-visible),
+      :active,
+      :disabled,
+      [aria-disabled='true'],
+      :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+          [data-lift],
+          [data-press]
+        ):has(> :is(:disabled, [aria-disabled='true']))
+    )
+  ) {
+  opacity: var(--_dim);
+  scale: calc(1 - (1 - var(--neighbor-scale)) * var(--motion-move));
+}
+
+:where([data-group='dim']) > :where(:hover, :focus-visible, :has(:focus-visible), :active) {
+  --_near-delay: 0s;
+}
+
+:where([data-group='plate']) {
+  position: relative;
+  isolation: isolate;
+}
+
+:where([data-group-plate]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--float-press);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: opacity var(--fade-out) var(--curve-in);
+}
+
+:where([data-group-plate][data-on]) {
+  opacity: calc(var(--wash-hover) / var(--wash-press));
+  transition: opacity var(--fade-in) var(--curve-out);
+}
+
+:where([data-group-plate='instant']) {
+  transition: none;
+}
+
+:where([data-group='plate']:has(> :active:not([data-group-plate]), > * :active))
+  > :where([data-group-plate][data-on]) {
+  opacity: 1;
+}
+
+:where([data-grow]) {
+  --_grow-time: var(--spring-snap-exit-duration);
+  --_grow-curve: var(--spring-snap-exit);
+  opacity: 0;
+  scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
+  pointer-events: none;
+  transition:
+    opacity var(--fade-out) var(--curve-in),
+    scale var(--_grow-time) var(--_grow-curve),
+    translate var(--_grow-time) var(--_grow-curve);
+}
+
+:where([data-grow='dialog'], [data-grow='sheet']) {
+  --_grow-time: var(--spring-sheet-exit-duration);
+  --_grow-curve: var(--spring-sheet-exit);
+}
+
+:where([data-grow][data-grow-edge]) {
+  --_grow-time: var(--spring-sheet-exit-duration);
+  --_grow-curve: var(--spring-sheet-exit);
+  opacity: calc(1 - var(--motion-move));
+  scale: 1;
+}
+
+:where([data-grow][data-grow-edge='bottom']) {
+  translate: 0 calc(100% * var(--motion-move));
+}
+
+:where([data-grow][data-grow-edge='top']) {
+  translate: 0 calc(-100% * var(--motion-move));
+}
+
+:where([data-grow][data-grow-edge='left']) {
+  translate: calc(-100% * var(--motion-move)) 0;
+}
+
+:where([data-grow][data-grow-edge='right']) {
+  translate: calc(100% * var(--motion-move)) 0;
+}
+
+:where([data-grow][data-open]) {
+  --_grow-time: var(--spring-snap-duration);
+  --_grow-curve: var(--spring-snap);
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  pointer-events: auto;
+  transition:
+    opacity var(--fade-in) var(--curve-out),
+    scale var(--_grow-time) var(--_grow-curve),
+    translate var(--_grow-time) var(--_grow-curve);
+}
+
+:where(
+  [data-grow='dialog'][data-open],
+  [data-grow='sheet'][data-open],
+  [data-grow][data-grow-edge][data-open]
+) {
+  --_grow-time: var(--spring-sheet-duration);
+  --_grow-curve: var(--spring-sheet);
+}
+
+@starting-style {
+  :where([data-grow][data-open]) {
+    opacity: 0;
+    scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
+  }
+
+  :where([data-grow][data-grow-edge][data-open]) {
+    opacity: calc(1 - var(--motion-move));
+    scale: 1;
+  }
+
+  :where([data-grow][data-grow-edge='bottom'][data-open]) {
+    translate: 0 calc(100% * var(--motion-move));
+  }
+
+  :where([data-grow][data-grow-edge='top'][data-open]) {
+    translate: 0 calc(-100% * var(--motion-move));
+  }
+
+  :where([data-grow][data-grow-edge='left'][data-open]) {
+    translate: calc(-100% * var(--motion-move)) 0;
+  }
+
+  :where([data-grow][data-grow-edge='right'][data-open]) {
+    translate: calc(100% * var(--motion-move)) 0;
+  }
+}
+
+:where([data-reflow]) {
+  position: relative;
+}
+
+:where([data-resizing]) {
+  overflow: clip;
+}
+
+:root[data-shared-nav] {
+  view-transition-name: none;
+}
+
+:root[data-shared-nav]::view-transition {
+  pointer-events: none;
+}
+
+:where([data-shared-page]) {
+  view-transition-name: shared-page;
+}
+
+:root[data-shared-nav]::view-transition-group(shared-page) {
+  animation: none;
+  clip-path: var(--shared-page-clip, none);
+}
+
+:root[data-shared-nav]::view-transition-old(shared-page),
+:root[data-shared-nav]::view-transition-new(shared-page),
+:root[data-shared-nav]::view-transition-old(*.shared-part):only-child {
+  animation-duration: var(--fade-in);
+  animation-timing-function: var(--curve-out);
+  animation-delay: 0s;
+}
+
+:root[data-shared-nav]::view-transition-group(*.shared-part) {
+  animation: none;
+}
+
+:root[data-shared-nav]::view-transition-old(*.shared-part) {
+  display: none;
+}
+
+:root[data-shared-nav]::view-transition-old(*.shared-part):only-child {
+  display: block;
+}
+
+:root[data-shared-nav]::view-transition-new(*.shared-part) {
+  animation: none;
+  mix-blend-mode: normal;
+}

@@ -2,7 +2,24 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { EASE, FADE, REDUCED, SPRINGS, TEMPO, exitSpec, springCurve } from '../src/tokens/springs';
+import {
+  ARRIVE,
+  EASE,
+  FADE,
+  GROW,
+  LIFT,
+  LIFT_GROWTH,
+  NEIGHBOR,
+  REDUCED,
+  SHINE,
+  SPRINGS,
+  STAGGER,
+  TEMPO,
+  TILT,
+  WASH,
+  exitSpec,
+  springCurve
+} from '../src/tokens/springs';
 import {
   DEFAULT_THEME,
   accentVars,
@@ -33,6 +50,44 @@ const fades = (values: Record<string, number>) =>
 const reducedSprings = (ms: number) =>
   Object.keys(SPRINGS).flatMap((name) => spring(name, 'ease', `${ms}ms`, 'ease', `${ms}ms`));
 
+function interaction(): string[] {
+  const lines = ['--motion-move: 1;'];
+  for (const [kind, spec] of Object.entries(LIFT)) {
+    lines.push(
+      `--lift-scale-${kind}: ${spec.scale};`,
+      `--lift-rise-${kind}: ${spec.rise}px;`,
+      `--lift-shadow-${kind}: ${spec.shadow};`,
+      `--lift-wash-${kind}: ${spec.wash};`,
+      `--press-scale-${kind}: ${spec.press};`
+    );
+  }
+  lines.push(
+    `--lift-growth: ${LIFT_GROWTH}px;`,
+    `--wash-hover: ${WASH.hover};`,
+    `--wash-press: ${WASH.press};`,
+    `--tilt-angle: ${TILT.degrees}deg;`,
+    `--tilt-perspective: ${TILT.perspective}px;`,
+    `--tilt-shift: ${TILT.shift}px;`,
+    `--shine-size: ${SHINE.size * 100}%;`,
+    `--shine-media: ${SHINE.media};`,
+    `--shine-text: ${SHINE.text};`,
+    `--neighbor-dim: ${NEIGHBOR.dim};`,
+    `--neighbor-dim-media: ${NEIGHBOR.dimMedia};`,
+    `--neighbor-scale: ${NEIGHBOR.scale};`,
+    `--neighbor-shift: ${NEIGHBOR.shift}px;`,
+    `--neighbor-grace: ${NEIGHBOR.grace}ms;`,
+    `--stagger-step: ${timed(STAGGER.step)};`,
+    `--stagger-cap: ${STAGGER.cap};`,
+    `--stagger-rise: ${STAGGER.rise}px;`,
+    `--grow-start: ${GROW.start};`,
+    `--arrive-start: ${ARRIVE.start};`,
+    `--arrive-lag: ${timed(ARRIVE.lag)};`
+  );
+  return lines;
+}
+
+const STILL = ['--motion-move: 0;', '--stagger-step: 0ms;', '--arrive-lag: 0ms;'];
+
 function springs(): string {
   const lines = [`--tempo: ${TEMPO};`];
   for (const [name, value] of Object.entries(EASE)) {
@@ -46,14 +101,19 @@ function springs(): string {
       ...spring(name, enter.easing, timed(enter.durationMs), exit.easing, timed(exit.durationMs))
     );
   }
+  lines.push(...interaction());
   const calm = [
     ...Object.keys(FADE).map((name) => `--fade-${name}: ${REDUCED.fade}ms;`),
-    ...reducedSprings(REDUCED.spring)
+    ...reducedSprings(REDUCED.spring),
+    `--neighbor-grace: ${NEIGHBOR.grace}ms;`,
+    ...STILL
   ];
   return [
     ...rule(':root', lines),
     '',
     ...rule('html.motion-reduce', calm),
+    '',
+    ...rule('html.motion-off', STILL),
     '',
     '@media (prefers-reduced-motion: reduce) {',
     ...rule(':root:where(:not(.motion-full))', calm, '\t'),

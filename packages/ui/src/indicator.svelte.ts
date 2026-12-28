@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
 import { EASE, REDUCED, SPRINGS, physics } from './tokens/springs';
 import { motionLevel } from './motion';
+import { stepSpring } from './motion/spring';
 
 export function slidingIndicator(getActive: () => HTMLElement | null | undefined) {
   return (indicator: HTMLElement) => {
@@ -43,7 +44,6 @@ const STRETCH_GAIN = 0.36;
 const REST_DISTANCE = 0.05;
 const REST_VELOCITY = 2;
 const MAX_STEP = 1 / 30;
-const SUBSTEPS = 4;
 
 export function stretchIndicator(getActive: () => HTMLElement | null | undefined) {
   return (indicator: HTMLElement) => {
@@ -78,14 +78,10 @@ export function stretchIndicator(getActive: () => HTMLElement | null | undefined
     };
 
     const tick = (now: number) => {
-      const dt = Math.min(MAX_STEP, (now - last) / 1000) / SUBSTEPS;
+      const seconds = Math.min(MAX_STEP, (now - last) / 1000);
       last = now;
-      for (let i = 0; i < SUBSTEPS; i++) {
-        vx += (-spring.stiffness * (x - tx) - spring.damping * vx) * dt;
-        x += vx * dt;
-        vw += (-spring.stiffness * (w - tw) - spring.damping * vw) * dt;
-        w += vw * dt;
-      }
+      ({ value: x, velocity: vx } = stepSpring({ value: x, velocity: vx }, tx, spring, seconds));
+      ({ value: w, velocity: vw } = stepSpring({ value: w, velocity: vw }, tw, spring, seconds));
       const rest =
         Math.abs(x - tx) < REST_DISTANCE &&
         Math.abs(w - tw) < REST_DISTANCE &&

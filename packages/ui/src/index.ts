@@ -9,4 +9,17 @@ export * from './components/jobs';
 export * from './components/pickers';
 export * from './components/settings';
 export * from './components/shell';
+export {
+  arrive,
+  carryShared,
+  depart,
+  group,
+  grow,
+  lift,
+  press,
+  reflow,
+  resize,
+  shared,
+  stagger
+} from './motion/index';
 export type * from './contracts';
