@@ -164,3 +164,25 @@ test('the motion control sets the same classes as Orchard', bothWidths, async ({
   await expect(html).toHaveClass(/motion-full/);
   await expect(html).not.toHaveClass(/motion-reduce/);
 });
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('the motion control centres each label in its segment', async ({ page }) => {
+    await gotoDocs(page, '/components/activity/loading-bar');
+    await page.getByRole('banner').getByRole('button', { name: 'Motion' }).click();
+    const segments = page.getByRole('radiogroup', { name: 'Motion' }).getByRole('radio');
+    await expect(segments).toHaveText(['Full', 'Reduced', 'Off']);
+    for (const segment of await segments.all()) {
+      const off = () =>
+        segment.evaluate((el) => {
+          const words = document.createRange();
+          words.selectNodeContents(el);
+          const text = words.getBoundingClientRect();
+          const box = el.getBoundingClientRect();
+          return Math.abs(text.left + text.width / 2 - (box.left + box.width / 2));
+        });
+      await expect.poll(off, { timeout: 3000 }).toBeLessThanOrEqual(0.5);
+    }
+  });
+});

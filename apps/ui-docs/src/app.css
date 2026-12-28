@@ -39,10 +39,10 @@ code,
 }
 
 @media (pointer: coarse) {
-  .touch-hit button:not(.button) {
+  .touch-hit button:not(.button, [role='radio']) {
     position: relative;
   }
-  .touch-hit button:not(.button)::after {
+  .touch-hit button:not(.button, [role='radio'])::after {
     position: absolute;
     top: 50%;
     left: 50%;
