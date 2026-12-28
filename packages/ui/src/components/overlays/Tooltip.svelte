@@ -101,6 +101,9 @@
     min-width: 0;
     max-width: 100%;
   }
+  .trigger > :global([data-lift='control']) {
+    --lift-rise: 0px;
+  }
   .tip {
     z-index: var(--z-tooltip);
     align-items: center;
