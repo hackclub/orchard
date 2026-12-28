@@ -34,23 +34,50 @@ type Flow = { changed(leaving: boolean): void };
 
 const flows = new WeakMap<Element, Flow>();
 
+type Place = { x: number; y: number; left: number; top: number; width: string; height: string };
+
+const places = new WeakMap<Element, Map<Element, Place>>();
+
+function placeOf(node: HTMLElement): Place {
+  const style = getComputedStyle(node);
+  const rect = node.getBoundingClientRect();
+  return {
+    x: node.offsetLeft - (parseFloat(style.marginLeft) || 0),
+    y: node.offsetTop - (parseFloat(style.marginTop) || 0),
+    left: rect.left,
+    top: rect.top,
+    width: style.width,
+    height: style.height
+  };
+}
+
+function placesIn(parent: Element) {
+  const known = places.get(parent);
+  if (known) return known;
+  const taken = new Map<Element, Place>();
+  for (const child of parent.children)
+    if (child instanceof HTMLElement && !pins.has(child)) taken.set(child, placeOf(child));
+  places.set(parent, taken);
+  queueMicrotask(() => places.delete(parent));
+  return taken;
+}
+
 function pin(node: HTMLElement) {
   if (pins.has(node)) return;
   const { position, left, top, width, height } = node.style;
-  const style = getComputedStyle(node);
-  if (style.position === 'absolute' || style.position === 'fixed') return;
-  const before = node.getBoundingClientRect();
-  const x = node.offsetLeft - (parseFloat(style.marginLeft) || 0);
-  const y = node.offsetTop - (parseFloat(style.marginTop) || 0);
+  const set = getComputedStyle(node).position;
+  if (set === 'absolute' || set === 'fixed') return;
+  const parent = node.parentElement;
+  const place = (parent && placesIn(parent).get(node)) ?? placeOf(node);
   pins.set(node, { position, left, top, width, height });
-  node.style.width = style.width;
-  node.style.height = style.height;
+  node.style.width = place.width;
+  node.style.height = place.height;
   node.style.position = 'absolute';
-  node.style.left = `${x}px`;
-  node.style.top = `${y}px`;
+  node.style.left = `${place.x}px`;
+  node.style.top = `${place.y}px`;
   const after = node.getBoundingClientRect();
-  node.style.left = `${x + before.left - after.left}px`;
-  node.style.top = `${y + before.top - after.top}px`;
+  node.style.left = `${place.x + place.left - after.left}px`;
+  node.style.top = `${place.y + place.top - after.top}px`;
   node.dataset.leaving = '';
 }
 

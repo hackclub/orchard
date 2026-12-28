@@ -236,6 +236,23 @@ test('removing a row moves the rows below over time', async ({ warmPage: page })
   expect(Math.max(...steps(samples))).toBeLessThan((from - first.y) * 0.6);
 });
 
+test('removing a row closes the list once, without a step back', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const list = page.locator('#lists .vars');
+  const count = page.locator('#lists .count');
+  await list.scrollIntoViewIfNeeded();
+  const from = (await count.boundingBox())!.y;
+  await record(count, 'top');
+  await rows(page).first().getByRole('button').click();
+  await expect(page.locator('#lists .vars > li')).toHaveCount(3);
+  await expect.poll(() => list.evaluate((el) => el.getAnimations().length)).toBe(0);
+  const to = (await count.boundingBox())!.y;
+  const samples = await recorded(page);
+  expect(to).toBeLessThan(from - 40);
+  expect(distinct(samples, from, to)).toBeGreaterThanOrEqual(3);
+  expect(samples.slice(1).every(({ value }, i) => value <= samples[i].value + 0.5)).toBe(true);
+});
+
 test('adding a row makes room for it over time', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');

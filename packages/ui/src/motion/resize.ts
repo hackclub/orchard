@@ -91,7 +91,13 @@ export function resize(options: ResizeOptions = {}) {
       if (records.some((record) => record.type === 'childList' && record.target === el)) watch();
       check();
     });
-    changed.observe(el, { childList: true, subtree: true, characterData: true });
+    changed.observe(el, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['data-leaving']
+    });
     watch();
 
     const onresize = () => {
