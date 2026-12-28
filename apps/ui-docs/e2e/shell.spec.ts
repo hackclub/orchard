@@ -94,7 +94,7 @@ test.describe('frame', () => {
       await gotoDocs(page, '/');
       const parts: Part[] = isNarrow(page)
         ? [['header[data-material]']]
-        : [['header[data-material]'], ['aside .head', '::before']];
+        : [['header[data-material]'], ['aside .top', '::before']];
       if (!isNarrow(page))
         await page.locator('aside .list').evaluate((el) => {
           el.scrollTop = 120;

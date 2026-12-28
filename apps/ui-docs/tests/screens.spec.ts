@@ -281,12 +281,13 @@ test('members rejects a bad address and keeps one entry per person', async ({ wa
     await email.fill(address);
     await email.press('Enter');
   };
+  const alert = page.getByRole('alert').and(page.locator(':not([inert])'));
   await invite('nobody');
-  await expect(page.getByRole('alert')).toContainText('name@company.com');
+  await expect(alert).toContainText('name@company.com');
   await invite('KAI@example.test');
-  await expect(page.getByRole('alert')).toContainText('already a member');
+  await expect(alert).toContainText('already a member');
   await invite('New-Hire@example.test');
-  await expect(page.getByRole('alert')).toContainText('already has an invitation');
+  await expect(alert).toContainText('already has an invitation');
   await invite('priya@example.test');
   await expect(page.getByText('Invitation sent to priya@example.test')).toBeVisible();
   await expect(

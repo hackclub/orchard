@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
+import { ENTRANCE, STATIC } from '../src/lib/still';
 import { bothWidths, gotoDocs, isNarrow, test } from '../e2e/helpers';
 
 const root = fileURLToPath(new URL('../src/routes/components/', import.meta.url));
@@ -11,14 +12,15 @@ const folders = (path: string) =>
 const groups = folders(root).map((group) => ({ group, names: folders(root + group) }));
 
 const TRAVEL =
-  /^(transform|translate|scale|rotate|offsetPath|width|height|clipPath|strokeDashoffset|top|left|right|bottom)$/;
+  /^(style|transform|translate|scale|rotate|offsetPath|width|height|clipPath|strokeDashoffset|top|left|right|bottom)$/;
 
 async function replay(page: Page, long: boolean) {
   await page.evaluate(
-    (ms) => {
+    ({ ms, entrance }) => {
       const old = new Set(document.getAnimations());
       const seen = new Set<string>();
       let shift = 0;
+      let staged = false;
       const pose = (name: string, value: string) => {
         if (name === 'transform' && /^(none|(translate|scale)\w*\([\d.,px -]*\) ?)+$/.test(value))
           return String(new DOMMatrix(value));
@@ -38,12 +40,28 @@ async function replay(page: Page, long: boolean) {
         (el) => el.textContent?.trim() === 'Replay'
       );
       const bar = document.querySelector('header');
+      const box = button!.closest('.frame-box')!;
+      const elsewhere = (target: Element) => {
+        const frame = target.closest('.frame-box, figure');
+        return !!frame && frame !== box && !box.contains(frame);
+      };
+      const poses = new Map<Element, Set<string>>();
+      const watch = (el: Element, now: string, name: string, least: number) => {
+        const all = poses.get(el) ?? new Set();
+        poses.set(el, all.add(now));
+        if (all.size > least) seen.add(name);
+      };
       window.e2eReplay = new Promise((done) => {
         const start = performance.now();
         const look = () => {
           for (const animation of document.getAnimations()) {
             const { effect } = animation;
             if (old.has(animation) || !(effect instanceof KeyframeEffect)) continue;
+            if (animation.id === entrance) {
+              staged = true;
+              continue;
+            }
+            if (!effect.target || elsewhere(effect.target)) continue;
             if (button?.contains(effect.target) || bar?.contains(effect.target)) continue;
             if (Number(effect.getTiming().duration) < 1) continue;
             if (animation instanceof CSSAnimation && animation.animationName.endsWith('spin'))
@@ -54,16 +72,20 @@ async function replay(page: Page, long: boolean) {
               if (new Set(values).size > 1) seen.add(name);
             }
           }
+          for (const el of box.querySelectorAll<HTMLElement>('.sheet [style]'))
+            watch(el, el.style.cssText.replace(/(opacity|--tint|--lift): [^;]+;/g, ''), 'style', 5);
+          for (const canvas of box.querySelectorAll('canvas'))
+            watch(canvas, canvas.toDataURL(), 'canvas', 3);
           for (const name of ['offset', 'computedOffset']) seen.delete(name);
-          if (performance.now() - start < (seen.size ? ms : 3000))
+          if (performance.now() - start < (seen.size || staged ? ms : 3000))
             return requestAnimationFrame(look);
           observer.disconnect();
-          done({ moved: [...seen], shift });
+          done({ moved: [...seen], shift, staged });
         };
         requestAnimationFrame(look);
       });
     },
-    long ? 1500 : 450
+    { ms: long ? 1500 : 450, entrance: ENTRANCE }
   );
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
   return page.evaluate(() => window.e2eReplay!);
@@ -71,7 +93,7 @@ async function replay(page: Page, long: boolean) {
 
 declare global {
   interface Window {
-    e2eReplay?: Promise<{ moved: string[]; shift: number }>;
+    e2eReplay?: Promise<{ moved: string[]; shift: number; staged: boolean }>;
   }
 }
 
@@ -80,8 +102,10 @@ for (const { group, names } of groups) {
     for (const name of names) {
       const where = `${group}/${name}`;
       await gotoDocs(page, `/components/${where}`);
-      const { moved, shift } = await replay(page, name === 'live-island');
-      expect.soft(moved, where).not.toEqual([]);
+      const { moved, shift, staged } = await replay(page, name === 'live-island');
+      const still = STATIC.includes(where);
+      expect.soft(staged, where).toBe(still);
+      if (!still) expect.soft(moved, where).not.toEqual([]);
       expect.soft(shift, where).toBeLessThan(0.001);
     }
   });
@@ -134,5 +158,9 @@ test('the motion control sets the same classes as Orchard', bothWidths, async ({
   await pick('Reduced');
   await expect(html).not.toHaveClass(/motion-off/);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(html).toHaveClass(/motion-reduce/);
+  await pick('Full');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(html).toHaveClass(/motion-full/);
   await expect(html).not.toHaveClass(/motion-reduce/);
 });

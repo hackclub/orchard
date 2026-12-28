@@ -1,6 +1,6 @@
 <script lang="ts">
   import { IconButton, Popover, SegmentedControl } from '@orchardlabs/ui';
-  import { Sparkles } from 'lucide-svelte';
+  import { Wind } from 'lucide-svelte';
   import { motion } from './motion.svelte';
 
   let { compact = false }: { compact?: boolean } = $props();
@@ -12,12 +12,13 @@
   ];
 </script>
 
-{#snippet control(tooltip?: string)}
+{#snippet control(tooltip?: string, grow = false)}
   <SegmentedControl
     label="Motion"
     value={motion.tier}
     {options}
     {tooltip}
+    {grow}
     onchange={(value) => motion.choose(value)}
   />
 {/snippet}
@@ -25,12 +26,12 @@
 {#if compact}
   <Popover label="Motion" placement="bottom-end">
     {#snippet trigger(attrs, open)}
-      <IconButton {...attrs} icon={Sparkles} label="Motion" data-open={open || undefined} />
+      <IconButton {...attrs} icon={Wind} label="Motion" data-open={open || undefined} />
     {/snippet}
     {#snippet children()}
-      <div class="grid w-60 gap-3 p-4">
-        {@render control()}
-        <p class="m-0 text-callout text-muted">{motion.note}</p>
+      <div class="grid w-60 gap-3">
+        {@render control(undefined, true)}
+        {#if motion.follows}<p class="m-0 text-callout text-muted">{motion.note}</p>{/if}
       </div>
     {/snippet}
   </Popover>

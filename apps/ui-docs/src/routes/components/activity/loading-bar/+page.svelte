@@ -63,7 +63,7 @@
       </div></State
     >
     <State label="Known length" align="fill">
-      <LoadingBar delay={0} label="Loading usage" value={0.4} />
+      <LoadingBar delay={0} label="Usage this week" value={0.4} />
     </State>
     <State label="With a detail" align="fill">
       <LoadingBar delay={0} label="Usage this week" detail="3 of 7 days" value={3 / 7} />
@@ -77,8 +77,11 @@
         tone="error"
       />
     </State>
+    <State label="Failed before it started" align="fill">
+      <LoadingBar delay={0} label="Couldn't load usage" tone="error" />
+    </State>
     <State label="Label hidden" align="fill">
-      <LoadingBar delay={0} label="Loading memory" labelHidden value={0.7} />
+      <LoadingBar delay={0} label="Memory this week" labelHidden value={0.7} />
     </State>
     <State label="Live" align="fill">
       <div class="flex items-center gap-4">
@@ -86,7 +89,7 @@
         <div class="min-w-0 flex-1">
           {#if value !== null}<LoadingBar
               delay={0}
-              label="Loading usage"
+              label="Usage this week"
               labelHidden
               {value}
             />{/if}
@@ -94,12 +97,12 @@
       </div>
     </State>
     <State label="Long text" align="fill">
-      <LoadingBar delay={0} label="Loading {LONG}" detail="12 of 30 days" value={0.4} />
+      <LoadingBar delay={0} label="Usage of {LONG}" detail="12 of 30 days" value={0.4} />
     </State>
   </StateGrid>
 
   {#snippet good()}
-    <div class="w-full max-w-60"><LoadingBar delay={0} label="Loading usage" value={0.5} /></div>
+    <div class="w-full max-w-60"><LoadingBar delay={0} label="Usage this week" value={0.5} /></div>
   {/snippet}
   {#snippet bad()}
     <div class="grid w-full max-w-60 gap-3">

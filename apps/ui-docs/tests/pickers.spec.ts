@@ -66,6 +66,22 @@ test('access menu revokes with the keyboard and keeps focus', async ({ warmPage:
   await expect(button(page, '23 sites')).toBeFocused();
 });
 
+test('access menu leaves focus where someone put it while it opens', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('access-menu'));
+  await button(page, '24 sites').evaluate((opener: HTMLElement) => {
+    const later = window.setTimeout;
+    window.setTimeout = ((run: () => void, ms?: number) =>
+      later(run, ms || 200)) as typeof window.setTimeout;
+    opener.click();
+  });
+  const search = page
+    .getByRole('menu', { name: 'Many sites' })
+    .getByRole('textbox', { name: 'Search sites' });
+  await search.focus();
+  await page.waitForTimeout(500);
+  await expect(search).toBeFocused();
+});
+
 test('access menu search clears before the menu closes', async ({ warmPage: page }) => {
   await gotoDocs(page, at('access-menu'));
   await button(page, '24 sites').click();

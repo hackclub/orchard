@@ -25,7 +25,7 @@
     if (act(stage, page.url.pathname)) return;
     copy += 1;
     await tick();
-    enter(stage);
+    enter(stage, page.url.pathname);
   }
 
   const key = untrack(() => (preview ? `preview:${page.url.pathname}` : undefined));

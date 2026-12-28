@@ -1,0 +1,22 @@
+<script lang="ts">
+  import { Button, SetupCard } from '@orchardlabs/ui';
+  import Stage from '../Stage.svelte';
+
+  let { turn }: { turn: number } = $props();
+
+  const STEPS = ['Name your organization', 'Invite your team', 'Connect GitHub'];
+  const index = $derived((turn + 1) % STEPS.length);
+</script>
+
+<Stage width={480} height={236}
+  ><div class="grid justify-items-center p-6">
+    {#key index}
+      <SetupCard total={3} {index}
+        ><div class="grid gap-4">
+          <p class="text-title-3">{STEPS[index]}</p>
+          <Button variant="primary">Continue</Button>
+        </div></SetupCard
+      >
+    {/key}
+  </div></Stage
+>

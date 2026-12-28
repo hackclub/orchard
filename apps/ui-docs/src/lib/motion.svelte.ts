@@ -45,14 +45,13 @@ class DocsMotion {
 
   choose(value: string) {
     if (!isTier(value)) return;
-    this.choice = value === this.system ? null : value;
-    try {
-      if (this.choice === null) localStorage.removeItem(MOTION_KEY);
-      else localStorage.setItem(MOTION_KEY, this.choice);
-    } catch {
-      return this.#paint();
-    }
+    this.choice = value;
     this.#paint();
+    try {
+      localStorage.setItem(MOTION_KEY, value);
+    } catch {
+      return;
+    }
   }
 
   #paint() {
