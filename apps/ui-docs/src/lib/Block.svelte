@@ -1,5 +1,7 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
+  import { inSheet } from './sheet';
+  import { listed, slug } from './contents.svelte';
 
   let {
     title,
@@ -11,28 +13,41 @@
     $props();
 
   const uid = $props.id();
+  const sheet = inSheet();
+  const name = $derived(title ?? label);
+  const anchor = $derived(id ?? (name && !sheet ? slug(name) : undefined));
+  listed(untrack(() => (anchor && name ? { id: anchor, title: name } : undefined)));
 </script>
 
 <section
-  class="block-row"
-  {id}
+  id={anchor}
   aria-label={title ? undefined : label}
   aria-labelledby={title ? uid : undefined}
 >
   {#if title}
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h2 id={uid} class="text-title-1 text-fg">{title}</h2>
-      {#if actions}<div class="flex flex-wrap gap-2">{@render actions()}</div>{/if}
+    <div class="head">
+      <h2 id={uid} class="text-title-2 text-fg">{title}</h2>
+      {#if actions}<div class="actions">{@render actions()}</div>{/if}
     </div>
   {/if}
   {@render children()}
 </section>
 
 <style>
-  .block-row {
+  section {
     min-width: 0;
-    padding: 2.5rem var(--page-x);
-    border-top: 1px solid var(--border-default);
-    scroll-margin-top: 4rem;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--gap-card);
+    margin-bottom: var(--gap-row);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-related);
   }
 </style>

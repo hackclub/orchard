@@ -1,24 +1,38 @@
 <script lang="ts">
   import { Button } from '@orchardlabs/ui';
-  import { Check, Copy, X } from 'lucide-svelte';
+  import CopyIcon from './CopyIcon.svelte';
+  import { createCopier, type CopyStatus } from './copy.svelte';
 
   let { text, label }: { text: string; label: string } = $props();
 
-  let status = $state<'idle' | 'copied' | 'failed'>('idle');
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      status = 'copied';
-    } catch {
-      status = 'failed';
-    }
-    clearTimeout(timer);
-    timer = setTimeout(() => (status = 'idle'), status === 'copied' ? 1500 : 4000);
-  }
+  const copier = createCopier();
+  const words = $derived<[CopyStatus, string][]>([
+    ['idle', label],
+    ['copied', 'Copied'],
+    ['failed', 'Copy failed']
+  ]);
 </script>
 
-<Button icon={status === 'copied' ? Check : status === 'failed' ? X : Copy} onclick={copy}>
-  {status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed' : label}
+<Button icon={CopyIcon} onclick={() => copier.copy(text)}>
+  <span class="words">
+    {#each words as [status, word] (status)}
+      <span data-on={copier.status === status || undefined}>{word}</span>
+    {/each}
+  </span>
 </Button>
+
+<style>
+  .words {
+    display: grid;
+  }
+  .words > span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--fade-in) var(--curve-out);
+  }
+  .words > span[data-on] {
+    visibility: visible;
+    opacity: 1;
+  }
+</style>

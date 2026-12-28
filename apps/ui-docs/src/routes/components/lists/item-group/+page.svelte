@@ -118,6 +118,7 @@
 
 <ComponentDoc
   title="Item group"
+  truncates
   {props}
   {keys}
   guide={['Start with the groups people use most open.', 'Wrap a single item in a group.']}

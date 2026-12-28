@@ -13,13 +13,13 @@ Docs and example screens for `@orchardlabs/ui`, built only from its tokens.
 
 Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, libraries.dev, evilcharts.com, affectui.com, kobra.systems and uistacks.dev. Patterns only.
 
-- Shape: laid out like Geist and Cloudscape. Foundations first, then components and screens, with ruled sections and a Show code row under each example.
-- Introduction: the prompt and the install command, a tile for each part, then the rules. `/components` has every variation of every component on one page.
-- Components: one frame per example, with a Show code row under it that opens the source.
-- Navigation: one sidebar for everything, with search in the header.
+- Shape: laid out like Geist and Cloudscape. Foundations first, then components and screens, on one grid: a 256 sidebar, a 48 top bar over the content, and a 768 column that starts at the page gutter on every page.
+- Introduction: the prompt and the install command, a tile for each part, then the rules. `/components` is a gallery of tiles, and its All variations view has every state of every component with a button to copy its code.
+- Components: the live example first, with Preview and Code in one frame, then the variants as even tiles, props, keys, and do beside don't.
+- Navigation: one sidebar for everything, with search in the top bar. Below 1024 (1280 on a screen page) the sidebar is a sheet that grows from the menu button. From 1440 an On this page list sits beside the column.
 - Type: a confident heading, one muted line under it, small body text.
 - Colour: plain neutral pages, so the components carry the colour. Only the Orchard screens keep Orchard's tint. Light and dark are one click apart.
-- Motion: short hover and enter transitions only, off with reduced motion.
+- Motion: the library's springs. A gallery tile travels into its page, the sidebar highlight and the On this page marker glide, and code takes the preview's place in one frame. Reduced motion keeps only the fades.
 - Words (itsbatu.com/skills/ux-writing): name the thing, sentence case, nothing that repeats what is on screen.
 
 ## For agents
@@ -39,10 +39,14 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 
 ## Layout helpers (`$lib`)
 
+- `Page`: `title`, `actions?` beside it, and the column. A `Block` with a `title` inside it joins the On this page list.
+- `Frame`: a card around a live example. With `code` it gets the Preview and Code switch and a copy button. The switch is built here because the library's `SegmentedControl` is a radio group, and this needs plain buttons that tests find by name (Show code, Sizes) and that point at the code they open.
+- `Tiles`: the gallery's tiles.
 - `ComponentDoc`: `title`, `props` (`{ name, type, default?, description }[]`), `keys?` (`{ keys, action }[]`), `guide` (what to do, what not to do) with `good` and `bad` snippets, and the states as children. It draws the examples itself.
 - `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label`, `align` (`center`, `start`, `fill`) and `ground` (`surface`, `app`).
 - `Panel`: a floating surface drawn in place, for showing a dialog or menu without opening it.
-- `CopyButton`: `text` and `label`.
+- `CopyButton`: `text` and `label`. The icon turns into a check in place.
+- `DocsNav`, `DocsBar`, `NavSheet` and `Toc`: the site's frame, used once in `src/routes/+layout.svelte` and `Page`. The library has no sheet that grows from its button and no list of a page's sections, so those two are built here. The sidebar and the crumbs are the library's.
 - `ScreenPage`: the row above a screen, with its state (filled, loading, empty, error), its code and full screen. It hands the screen `view` and `retry`.
 
 ## Tests

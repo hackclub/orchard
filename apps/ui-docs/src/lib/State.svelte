@@ -16,15 +16,53 @@
 
 <figure
   data-long={/^long/i.test(label) || undefined}
-  class="m-0 grid min-w-0 grid-cols-1 content-start gap-3"
+  data-ground={align === 'fill' ? 'app' : ground}
 >
-  <figcaption class="text-callout text-muted first-letter:uppercase">{label}</figcaption>
-  <div
-    class="grid min-h-8 min-w-0 grid-cols-1 content-center [:where(&)>*]:max-w-full [:where(&)>*]:min-w-0 {align ===
-    'fill'
-      ? ''
-      : 'justify-items-start'} {ground === 'app' ? 'rounded-card bg-app p-4' : ''}"
-  >
-    {@render children()}
-  </div>
+  <figcaption class="first-letter:uppercase">{label}</figcaption>
+  <div class="sample" data-align={align}>{@render children()}</div>
 </figure>
+
+<style>
+  figure {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-row);
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-surface);
+    box-shadow: var(--elev-1);
+  }
+  figure[data-ground='app'] {
+    background: var(--bg-app);
+  }
+  figcaption {
+    color: var(--text-muted);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+  }
+  .sample {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-width: 0;
+    min-height: var(--space-16);
+  }
+  .sample[data-align='center'] {
+    justify-items: center;
+  }
+  .sample[data-align='start'] {
+    align-content: start;
+    justify-items: start;
+  }
+  @layer base {
+    .sample > :global(*) {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+</style>

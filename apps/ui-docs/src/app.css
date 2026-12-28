@@ -6,10 +6,9 @@
 
 :root {
   --page: var(--bg-app);
-  --page-x: 1rem;
   --code-ground: var(--bg-sunken);
   color-scheme: light;
-  scroll-padding-block: 5rem 2rem;
+  scroll-padding-block: calc(var(--bar-height) + var(--space-6)) var(--space-8);
 }
 
 :root.dark {
@@ -23,9 +22,6 @@ body {
   font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  transition:
-    background-color var(--dur-fast) ease,
-    color var(--dur-fast) ease;
 }
 
 :focus-visible {
@@ -40,12 +36,6 @@ body {
 code,
 .font-mono {
   font-variant-ligatures: none;
-}
-
-@media (width >= 48rem) {
-  :root {
-    --page-x: 3rem;
-  }
 }
 
 @media (pointer: coarse) {

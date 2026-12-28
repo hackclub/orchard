@@ -3,8 +3,8 @@
   import { Check, KeyRound, LayoutDashboard, Rocket, ScrollText, Settings } from 'lucide-svelte';
 
   const environments = [
-    { id: 'production', name: 'Production', note: 'main, deployed 4 minutes ago' },
-    { id: 'staging', name: 'Staging', note: 'release/2.8, deployed 1 hour ago' },
+    { id: 'production', name: 'Production', note: 'main, 4 minutes ago' },
+    { id: 'staging', name: 'Staging', note: 'release/2.8, 1 hour ago' },
     { id: 'preview', name: 'Preview', note: 'Building, not ready yet', disabled: true }
   ];
   const sections = [

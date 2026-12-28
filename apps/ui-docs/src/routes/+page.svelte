@@ -7,6 +7,7 @@
     StatusDot,
     Switch,
     Tabs,
+    resize,
     resourceStatus
   } from '@orchardlabs/ui';
   import { Box, Play } from 'lucide-svelte';
@@ -15,6 +16,7 @@
   import CopyText from '$lib/CopyText.svelte';
   import Page from '$lib/Page.svelte';
   import RuleList from '$lib/RuleList.svelte';
+  import Tiles from '$lib/Tiles.svelte';
   import { ruleGroups } from '$lib/rules';
 
   const starts = {
@@ -35,7 +37,7 @@
 <svelte:head><title>Orchard Design System</title></svelte:head>
 
 {#snippet components()}
-  <div class="flex flex-wrap items-center gap-3">
+  <div class="flex flex-wrap items-center justify-center gap-3">
     <Button variant="primary">Deploy</Button>
     <IconButton icon={Play} label="Play" variant="secondary" />
     <Switch checked aria-label="Example" />
@@ -63,27 +65,27 @@
   <Block label="Get started">
     <Tabs
       label="Start with"
-      variant="underline"
       bind:value={start}
       tabs={[
         { id: 'prompt', label: 'Prompt' },
         { id: 'install', label: 'Install' }
       ]}
     />
-    <div class="command">
-      <code>{starts[start].text}</code>
+    <div class="command" {@attach resize()}>
+      {#key start}<code>{starts[start].text}</code>{/key}
       <CopyButton text={starts[start].text} label={starts[start].copy} size="md" />
     </div>
   </Block>
 
-  <div class="tiles">
-    {#each [{ title: 'Components', href: '/components', art: components }, { title: 'Colors and tokens', href: '/tokens', art: colors }, { title: 'Motion', href: '/motion', art: motion }, { title: 'Screens', href: '/screens/your-apps', art: screens }] as tile (tile.href)}
-      <div class="tile">
-        <div class="art" inert aria-hidden="true">{@render tile.art()}</div>
-        <a href={tile.href} class="text-headline text-fg">{tile.title}</a>
-      </div>
-    {/each}
-  </div>
+  <Tiles
+    label="Parts"
+    tiles={[
+      { title: 'Components', href: '/components', picture: components },
+      { title: 'Tokens', href: '/tokens', picture: colors },
+      { title: 'Motion', href: '/motion', picture: motion },
+      { title: 'Screens', href: '/screens/your-apps', picture: screens }
+    ]}
+  />
 
   <Block title="Rules" id="rules">
     {#snippet actions()}
@@ -99,58 +101,25 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.75rem;
-    min-height: 4.5rem;
-    margin-top: 0.75rem;
-    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-    border: 1px solid var(--border-default);
+    gap: var(--space-3);
+    margin-top: var(--gap-row);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
+    box-shadow: var(--elev-1);
   }
   .command code {
     font-family: var(--font-mono);
     font-size: var(--text-callout);
-    line-height: 1.375rem;
+    line-height: var(--lh-callout);
     overflow-wrap: anywhere;
+    transition: opacity var(--fade-in) var(--curve-out);
   }
-  .tiles {
-    display: grid;
-    gap: 1px;
-    border-top: 1px solid var(--border-default);
-    background: var(--border-default);
-  }
-  .tile {
-    position: relative;
-    display: grid;
-    grid-template-rows: 1fr auto;
-    gap: 1rem;
-    min-width: 0;
-    min-height: 13rem;
-    padding: 1.5rem var(--page-x);
-    background: var(--page);
-  }
-  .tile a {
-    text-decoration: none;
-  }
-  .tile a::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-  }
-  .tile:hover {
-    background: var(--bg-surface);
-  }
-  .tile a:focus-visible {
-    outline: none;
-  }
-  .tile a:focus-visible::after {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: -2px;
-  }
-  .art {
-    display: grid;
-    align-items: center;
+  @starting-style {
+    .command code {
+      opacity: 0;
+    }
   }
   .hue {
     width: 2rem;
@@ -160,8 +129,9 @@
   }
   .track {
     container-type: inline-size;
-    max-width: 18rem;
-    padding: 0.375rem;
+    width: 15rem;
+    max-width: 100%;
+    padding: var(--space-1);
     border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-active);
@@ -175,24 +145,21 @@
     background: var(--accent);
     transition: transform var(--spring-glide-duration) var(--spring-glide);
   }
-  .tile:hover .puck {
-    transform: translateX(calc(100cqi - 2rem));
+  :global(.tile:is(:hover, :focus-within)) .puck {
+    transform: translateX(calc((100cqi - 2rem) * var(--motion-move)));
   }
   .row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    max-width: 20rem;
-    padding: 0.875rem 1rem;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    width: 18rem;
+    max-width: 100%;
+    padding: var(--space-3) var(--space-4);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--elev-1);
     color: var(--text-muted);
-  }
-  @media (width >= 60rem) {
-    .tiles {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 </style>

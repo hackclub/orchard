@@ -55,9 +55,10 @@
       .filter((line, i, all) => all.indexOf(line) === i)
       .join('\n');
 
-  onNavigate((navigation) =>
-    carryShared(navigation, { page: () => document.querySelector('#shared .views') })
-  );
+  onNavigate((navigation) => {
+    if (navigation.to?.url.pathname !== page.url.pathname) return;
+    return carryShared(navigation, { page: () => document.querySelector('#shared .views') });
+  });
 
   onMount(() => {
     const slow = Number(page.url.searchParams.get('tempo'));

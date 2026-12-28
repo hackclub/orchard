@@ -94,12 +94,12 @@
 {/snippet}
 
 {#snippet pair(demo: Snippet)}
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     {#each schemes as scheme (scheme)}
       <div
         data-scheme={scheme}
         style={varsOf(scheme)}
-        class="grid min-w-0 content-start gap-5 overflow-clip rounded-panel border border-edge bg-app p-5 text-fg sm:p-6"
+        class="grid min-w-0 content-start gap-5 overflow-clip rounded-card bg-app p-4 text-fg shadow-[var(--elev-1)]"
       >
         <h3 class="text-callout font-medium text-muted">{scheme === 'dark' ? 'Dark' : 'Light'}</h3>
         {@render demo()}
@@ -111,7 +111,7 @@
 {#snippet scaleRows()}
   <ul class="grid gap-3">
     {#each scales as scale (scale)}
-      <li class="grid gap-1 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:items-center">
+      <li class="grid gap-1">
         <code class="font-mono text-caption text-muted">{scale}</code>
         <span class="grid grid-cols-10 overflow-hidden rounded-control">
           {#each steps as step (step)}
@@ -125,7 +125,7 @@
 {/snippet}
 
 {#snippet semanticRows()}
-  <div class="grid gap-x-6 gap-y-6 sm:grid-cols-2">
+  <div class="grid grid-cols-1 gap-6">
     {#each semantic as set (set.group)}
       <div>
         <h4 class="mb-2 text-callout font-medium text-fg">{set.group}</h4>
@@ -151,7 +151,7 @@
 {#snippet typeScale()}
   <div class="mb-8 grid gap-4 sm:grid-cols-2">
     {#each [{ name: 'Allo', use: 'Everything people read', font: 'var(--font-sans)' }, { name: 'JetBrains Mono', use: 'Code, logs and terminals', font: 'var(--font-mono)' }] as face (face.name)}
-      <div class="rounded-card border border-edge bg-surface p-6" style:font-family={face.font}>
+      <div class="rounded-card bg-surface p-4 shadow-[var(--elev-1)]" style:font-family={face.font}>
         <p class="text-title-1 text-fg">{face.name}</p>
         <p class="mt-1 text-body text-muted">{face.use}</p>
         <p class="mt-4 text-title-3 font-normal text-fg">AaBbCcDdEeFfGg 0123456789</p>
@@ -199,7 +199,7 @@
 {/snippet}
 
 {#snippet radius()}
-  <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+  <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-5">
     {#each radii as name (name)}
       <li class="grid gap-2">
         <span

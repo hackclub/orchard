@@ -1,23 +1,78 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
+  import { page } from '$app/state';
+  import { Page, shared } from '@orchardlabs/ui';
+  import Toc from './Toc.svelte';
+  import { createToc } from './contents.svelte';
 
   let { title, actions, children }: { title: string; actions?: Snippet; children: Snippet } =
     $props();
+
+  const toc = createToc();
+  const key = untrack(() => `title:${page.url.pathname}`);
 </script>
 
-<div class="head">
-  <h1 class="text-display text-fg">{title}</h1>
-  {#if actions}<div class="flex flex-wrap gap-2">{@render actions()}</div>{/if}
+<div class="docs-page">
+  <Page {title} width="narrow">
+    {#snippet header()}
+      <div class="head">
+        <h1 class="text-display text-fg">
+          <span class="name" {@attach shared(key)}>{title}</span>
+        </h1>
+        {#if actions}<div class="actions">{@render actions()}</div>{/if}
+      </div>
+    {/snippet}
+    <div class="sections">{@render children()}</div>
+  </Page>
+  <div class="aside"><Toc {toc} /></div>
 </div>
-{@render children()}
 
 <style>
+  .docs-page {
+    display: grid;
+    grid-template-columns: minmax(0, var(--page-narrow));
+    padding-inline: var(--page-gutter);
+  }
+  .docs-page > :global(.frame) {
+    max-width: none;
+    margin: 0;
+    padding: var(--space-8) 0 var(--gap-page-end);
+  }
+  .docs-page > :global(.frame > .custom-head) {
+    margin-bottom: var(--gap-page-title);
+  }
   .head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 2.5rem var(--page-x);
+    gap: var(--space-3) var(--gap-card);
+    min-height: var(--lh-display);
+  }
+  .name {
+    display: inline-block;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-related);
+  }
+  .sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-section);
+  }
+  .aside {
+    display: none;
+  }
+  @media (width >= 90rem) {
+    .docs-page {
+      grid-template-columns: minmax(0, var(--page-narrow)) 13rem;
+      column-gap: var(--space-12);
+    }
+    .aside {
+      display: block;
+    }
   }
 </style>

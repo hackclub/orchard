@@ -1,12 +1,26 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { RuleGroup } from './rules';
+  import { listed, slug } from './contents.svelte';
 
-  let { groups }: { groups: RuleGroup[] } = $props();
+  let { groups, contents = false }: { groups: RuleGroup[]; contents?: boolean } = $props();
+
+  untrack(() => {
+    if (contents) for (const { title } of groups) listed({ id: slug(title), title });
+  });
 </script>
 
 {#each groups as group (group.title)}
-  <section class="group" aria-label={group.title}>
-    <h3 class="text-title-3 text-fg">{group.title}</h3>
+  <section
+    class:group={!contents}
+    id={contents ? slug(group.title) : undefined}
+    aria-label={group.title}
+  >
+    {#if contents}
+      <h2 class="text-title-2 text-fg">{group.title}</h2>
+    {:else}
+      <h3 class="text-title-3 text-fg">{group.title}</h3>
+    {/if}
     <ul>
       {#each group.rules as rule (rule.id)}
         <li id={rule.id}>
@@ -23,34 +37,33 @@
 
 <style>
   .group + .group {
-    margin-top: 2.5rem;
+    margin-top: var(--space-8);
   }
   ul {
-    margin-top: 0.75rem;
+    margin-top: var(--gap-row);
     border-top: 1px solid var(--border-default);
   }
   li {
     display: grid;
-    gap: 0.25rem 2rem;
+    gap: var(--space-1) var(--space-8);
     padding: 0.75rem 0;
     border-bottom: 1px solid var(--border-default);
-    scroll-margin-top: 5rem;
   }
   p {
-    max-width: 80ch;
+    max-width: 72ch;
     color: var(--text-default);
     font-size: var(--text-body);
-    line-height: 1.375rem;
+    line-height: var(--lh-body);
     text-wrap: pretty;
   }
   .id {
     color: var(--text-muted);
     font-size: var(--text-caption);
-    line-height: 1.375rem;
+    line-height: var(--lh-body);
     font-variant-numeric: tabular-nums;
   }
   code {
-    padding: 0.0625rem 0.25rem;
+    padding: 0 0.25rem;
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-active);

@@ -31,8 +31,7 @@
   let codeOpen = $state(false);
   let full = $state(false);
   let file = $state('page');
-  let room = $state(0);
-  let bar = $state(0);
+  let height = $state(0);
 
   const path = $derived(page.url.pathname);
   const title = $derived(screens.find(({ href }) => href === path)?.title ?? 'Screen');
@@ -69,8 +68,8 @@
 
 <svelte:head><title>{title} screen · Orchard Design System</title></svelte:head>
 
-<div class="page" class:page--full={full} bind:clientHeight={room}>
-  <div class="bar" bind:offsetHeight={bar}>
+<div class="page" class:page--full={full}>
+  <div class="bar">
     <SegmentedControl
       label="Screen state"
       options={views}
@@ -114,9 +113,10 @@
     <div
       class="stage"
       data-screen
+      bind:clientHeight={height}
       data-truncates
       data-scheme={scheme}
-      style="{colors};--screen-h:{room - bar}px"
+      style="{colors};--screen-h:{height}px"
     >
       {#key view}{@render children(view, retry)}{/key}
     </div>
@@ -127,14 +127,14 @@
   .page {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 3.5rem);
+    height: calc(100dvh - var(--bar-height));
     min-height: 32rem;
     background: var(--page);
   }
   .page--full {
     position: fixed;
     inset: 0;
-    z-index: 40;
+    z-index: calc(var(--z-nav) + 1);
     height: auto;
   }
   .bar {
@@ -142,13 +142,12 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--border-default);
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--page-gutter);
   }
   .tools {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
   .stage {
     position: relative;
@@ -160,6 +159,7 @@
     color: var(--text-default);
   }
   .code {
+    background: var(--bg-surface);
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -168,15 +168,23 @@
   .code-bar {
     display: flex;
     align-items: center;
-    padding: 0.75rem 1rem 0;
+    padding: var(--space-3) var(--space-4) 0;
   }
   .code-body {
     flex: 1;
     min-height: 0;
-    padding: 0.75rem 1.5rem 1.5rem;
+    padding: var(--space-3) var(--space-4) var(--space-4);
     overflow: auto;
   }
   .code-body:focus-visible {
     outline-offset: -2px;
+  }
+  @media (width >= 64rem) {
+    .page:not(.page--full) > :is(.stage, .code) {
+      margin: 0 var(--page-gutter) var(--page-gutter);
+      border-radius: calc(var(--radius-panel) * var(--corner-scale));
+      corner-shape: var(--corner);
+      box-shadow: var(--elev-1);
+    }
   }
 </style>

@@ -121,7 +121,14 @@ test.describe('touch', () => {
       page.getByRole('button', { name: 'Copy prompt' })
     ])
       expect(await reach(control), await control.getAttribute('aria-label')).toBe(true);
-    await page.getByRole('button', { name: 'Accent colour' }).click();
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const accent = page.getByRole('button', { name: 'Accent colour' });
+    const close = page.getByRole('button', { name: 'Close navigation' });
+    for (const control of [accent, close])
+      await expect
+        .poll(() => reach(control), { message: (await control.getAttribute('aria-label'))! })
+        .toBe(true);
+    await accent.click();
     const picker = page.getByRole('dialog', { name: 'Accent colour' });
     for (const swatch of await picker.getByRole('button', { name: 'Accent preset' }).all())
       await expect
