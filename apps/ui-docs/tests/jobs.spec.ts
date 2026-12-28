@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 const PAGES = [
   'job-card',
@@ -91,8 +91,10 @@ async function film(
     tick();
     (el as Element & { film?: string[] }).film = seen;
   }, read);
-  await act();
-  await target.page().waitForTimeout(time);
+  await slowly(target.page(), async () => {
+    await act();
+    await target.page().waitForTimeout(time * 4);
+  });
   const seen = await subject.evaluate((el) => {
     const held = el as Element & { film?: string[]; filming?: number };
     cancelAnimationFrame(held.filming!);

@@ -87,6 +87,7 @@ test('access menu search clears before the menu closes', async ({ warmPage: page
   await button(page, '24 sites').click();
   const menu = page.getByRole('menu', { name: 'Many sites' });
   const search = menu.getByRole('textbox', { name: 'Search sites' });
+  await expect(menu).toBeFocused();
   await search.fill('greenhouse');
   await expect(menu).toContainText('Nothing found for “greenhouse”');
   await page.keyboard.press('Escape');
@@ -105,6 +106,7 @@ test('access menu keeps its search and focus inside what was found', async ({ wa
   const revoke = menu.getByRole('menuitem', { name: /^Revoke / });
   const focused = (name: string) =>
     expect(menu.getByRole('menuitem', { name: `Revoke ${name}` })).toBeFocused();
+  await expect(menu).toBeFocused();
   await search.fill('st');
   await expect(revoke).toHaveCount(3);
   await page.keyboard.press('ArrowDown');

@@ -371,6 +371,7 @@ test('new app points at each missing field, then deploys', async ({ warmPage: pa
   await expect(page.getByText('Choose a repository', { exact: true }).last()).toBeVisible();
   await expect(page.getByText('Enter an app name')).toBeVisible();
   await stage(page).getByRole('radio', { name: 'Image' }).click();
+  await expect(stage(page).locator('[data-fault="true"]')).toHaveCount(0);
   await stage(page).getByRole('textbox', { name: 'Image' }).fill('ghcr.io/hackclub/web:1');
   const name = stage(page).getByRole('textbox', { name: 'Name', exact: true });
   await name.fill('No Spaces');

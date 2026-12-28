@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 const at = '/components/data/console';
 const live = (page: Page) =>
@@ -458,9 +458,9 @@ test('a search ends when its field goes', async ({ page }) => {
   await expect(rows).toHaveCount(5);
 });
 
-function rowLeaves(panel: Locator, id: string, name: string) {
+function rowLeaves(panel: Locator, id: string, name: string, time = 1200) {
   return panel.evaluate(
-    async (box, [id, name]) => {
+    async (box, [id, name, ms]) => {
       const row = box.querySelector<HTMLElement>(`tr[data-series="${id}"]`)!;
       const after = row.nextElementSibling;
       const button = [...box.querySelectorAll('button')].find(
@@ -494,7 +494,7 @@ function rowLeaves(panel: Locator, id: string, name: string) {
       };
       read();
       button.click();
-      const until = performance.now() + 1200;
+      const until = performance.now() + ms;
       while (performance.now() < until) {
         await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
         read();
@@ -507,7 +507,7 @@ function rowLeaves(panel: Locator, id: string, name: string) {
         below: seen.below.size
       };
     },
-    [id, name] as const
+    [id, name, time] as const
   );
 }
 
@@ -520,7 +520,7 @@ for (const [where, id, name] of [
     const panel = example(page, 'Series come and go');
     await expect(panel.locator('.plot > svg')).toBeVisible();
     await panel.scrollIntoViewIfNeeded();
-    const full = await rowLeaves(panel, id, name);
+    const full = await slowly(page, () => rowLeaves(panel, id, name, 3600));
     expect(full.fades).toBeGreaterThan(2);
     expect(full.below).toBeGreaterThan(2);
     if (where === 'first') expect(full.after).toBeGreaterThan(2);

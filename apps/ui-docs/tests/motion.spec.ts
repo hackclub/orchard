@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { bothThemes, everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { bothThemes, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 type Pose = { transform: string; scale: string; translate: string; opacity: number };
 type Sample = { at: number; value: number };
@@ -467,15 +467,17 @@ test('leaving a tile in the middle of its lift does not jump', async ({ slowPage
   await tile.scrollIntoViewIfNeeded();
   const at = await middle(tile);
   await record(tile, 'size');
-  await page.mouse.move(at.x, at.y);
-  await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
-  await page.mouse.move(0, 0);
-  await expect.poll(() => size(tile)).toBe(1);
+  await slowly(page, async () => {
+    await page.mouse.move(at.x, at.y);
+    await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => size(tile)).toBe(1);
+  });
   const samples = await recorded(page);
   const peak = Math.max(...samples.map(({ value }) => value));
   expect(peak).toBeGreaterThan(1.004);
   expect(peak).toBeLessThan(1.0195);
-  expect(Math.max(...steps(samples))).toBeLessThan((peak - 1) * 0.6);
+  expect(Math.max(...paced(samples))).toBeLessThan((peak - 1) * 0.6);
   const after = samples.slice(samples.findIndex(({ value }) => value === peak));
   expect(distinct(after, 1, peak)).toBeGreaterThanOrEqual(3);
 });
