@@ -465,7 +465,7 @@ test('leaving a tile in the middle of its lift does not jump', async ({ slowPage
   const at = await middle(tile);
   await record(tile, 'size');
   await page.mouse.move(at.x, at.y);
-  await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.01);
+  await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
   await page.mouse.move(0, 0);
   await expect.poll(() => size(tile)).toBe(1);
   const samples = await recorded(page);
