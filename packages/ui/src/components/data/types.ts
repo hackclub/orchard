@@ -303,6 +303,7 @@ export interface ConsoleProps {
   value?: string;
   label?: string;
   expanded?: boolean;
+  animating?: boolean;
   onexpand?: () => void;
   onselect?: (id: string) => void;
   onclose?: (id: string) => void;

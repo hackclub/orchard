@@ -161,6 +161,9 @@
   ]);
 
   const panel: LogPanel = {
+    get toolbar() {
+      return toolbar;
+    },
     get filters() {
       return applied;
     },
@@ -169,6 +172,9 @@
     },
     get total() {
       return lines.length;
+    },
+    get scrolled() {
+      return view.top > 1 && visible.length > 0;
     },
     get sources() {
       return facts.sources;
@@ -194,28 +200,10 @@
     change
   };
 
-  $effect.pre(() => {
-    if (!toolbar || !host) return;
-    host.panel = panel;
-    return () => {
-      if (host.panel === panel) host.panel = null;
-    };
-  });
-
-  $effect.pre(() => {
-    if (!host) return;
-    host.viewed = true;
-    return () => (host.viewed = false);
-  });
+  $effect.pre(() => host?.view(panel));
 
   $effect.pre(() => {
     view.inset = host?.inset ?? 0;
-  });
-
-  $effect(() => {
-    if (!host) return;
-    host.scrolled = view.top > 1 && visible.length > 0;
-    return () => (host.scrolled = false);
   });
 
   $effect(() => () => clearTimeout(timer));

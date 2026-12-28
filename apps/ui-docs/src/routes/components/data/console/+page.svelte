@@ -46,6 +46,13 @@
       description: 'Covers the window. Can be bound.'
     },
     {
+      name: 'animating',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'True from the moment it starts to expand or collapse until its size has settled. Bind it to hold a terminal back from refitting.'
+    },
+    {
       name: 'height',
       type: 'string',
       default: "'100%'",
@@ -60,7 +67,7 @@
     {
       name: 'onexpand',
       type: '() => void',
-      description: 'Replaces what the expand button does, to animate it yourself.'
+      description: 'Called instead of changing expanded, when you keep that state yourself.'
     },
     { name: 'children', type: 'Snippet', description: 'The open tab: a LogViewer or a terminal.' }
   ];
@@ -73,6 +80,7 @@
   let paused = $state(false);
   let shells = $state<SessionTab[]>([]);
   let opened = 0;
+  let rang = $state('logs');
 
   const reading = $derived<LogAction[]>([
     {
@@ -143,14 +151,22 @@
     </State>
     <State align="fill" label="A tab that rang">
       <Console
-        height="10rem"
+        height="12rem"
         tabs={[
           { id: 'logs', label: 'Logs' },
           { id: 'killed', label: 'Killed' },
           { id: 'psql', label: 'psql', icon: SquareTerminal, bell: true }
         ]}
+        bind:value={rang}
+        notice={rang === 'psql' ? undefined : restartedNotice}
       >
-        <LogViewer lines={logs.slice(0, 4)} framed={false} toolbar={false} height="100%" />
+        {#if rang === 'logs'}
+          <LogViewer lines={logs.slice(0, 4)} framed={false} height="100%" />
+        {:else if rang === 'killed'}
+          <LogViewer lines={logs.slice(40, 43)} framed={false} height="100%" />
+        {:else}
+          <p class="font-mono text-caption">storefront=#</p>
+        {/if}
       </Console>
     </State>
   </StateGrid>
@@ -175,4 +191,9 @@
   <StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
   <span>Paused</span>
   <Button size="sm" onclick={() => (paused = false)}>Resume</Button>
+{/snippet}
+
+{#snippet restartedNotice()}
+  <StatusDot meta={statusMeta('warning', 'Restarted')} size={8} />
+  <span class="pr-2">Restarted twice</span>
 {/snippet}

@@ -15,6 +15,7 @@
     toolbar = true,
     expandable = true,
     expanded = $bindable(false),
+    animating = $bindable(false),
     onexpand = undefined,
     height = undefined,
     maxHeight = undefined,
@@ -34,6 +35,7 @@
     toolbar?: boolean;
     expandable?: boolean;
     expanded?: boolean;
+    animating?: boolean;
     onexpand?: () => void;
     height?: string;
     maxHeight?: string;
@@ -85,6 +87,7 @@
           if (running !== mine) return;
           running = null;
           mine.cancel();
+          animating = false;
         });
       })
       .catch(() => {});
@@ -92,12 +95,15 @@
 
   async function move(next: boolean) {
     const el = element;
+    animating = true;
     if (el && next && !full) home = el.offsetHeight;
     if (!el || motionLevel() !== 'full') {
       running?.cancel();
       running = null;
       full = next;
       if (el && motionLevel() === 'reduced') el.animate({ opacity: [0, 1] }, springTiming('morph'));
+      await tick();
+      if (wanted === next && !running) animating = false;
       return;
     }
     const live = getComputedStyle(el);
@@ -121,7 +127,11 @@
     });
   });
 
-  $effect(() => () => running?.cancel());
+  $effect(() => () => {
+    running?.cancel();
+    running = null;
+    animating = false;
+  });
 
   function toggle() {
     if (onexpand) onexpand();

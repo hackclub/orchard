@@ -82,6 +82,8 @@
 		podShortName: (name: string) => string;
 	} = $props();
 
+	let consoleAnimating = $state(false);
+
 	const FOLLOW_MS = 5_000;
 	const PAGE_LINES = 500;
 	const MAX_LINES = 5_000;
@@ -207,6 +209,7 @@
 		]}
 		bind:value={activeConsoleTab}
 		bind:expanded={consoleExpanded}
+		bind:animating={consoleAnimating}
 		onselect={(id) => {
 			const t = terminalTabs.find((x) => x.id === id);
 			if (t) t.bell = false;
@@ -333,6 +336,7 @@
 				namespace={database.namespace ?? 'default'}
 				container={ttab.container}
 				visible={visible && activeConsoleTab === ttab.id}
+				resizeFrozen={consoleAnimating}
 				sessionHandle={ttab.sessionHandle}
 				onTitle={(title) => onTerminalTitle?.(ttab.id, title)}
 				onBell={() => onTerminalBell?.(ttab.id)}

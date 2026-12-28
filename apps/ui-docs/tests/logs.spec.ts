@@ -404,3 +404,21 @@ test('times inside a message are drawn, and copied as printed', async ({ page })
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toMatch(/\n2026-01-15T00:00:03\.500Z next build at 2026-01-15T06:00:00Z$/);
 });
+
+test('one notice shows while a console switches between two logs', async ({ page }) => {
+  await gotoDocs(page, '/components/data/console');
+  const panel = example(page, 'A tab that rang').locator('.surface');
+  const notice = panel.getByText('Restarted twice');
+  const filter = panel.getByRole('textbox');
+  await expect(notice).toHaveCount(1);
+  for (const tab of ['Killed', 'Logs', 'Killed']) {
+    await panel.getByRole('tab', { name: tab }).click();
+    await expect(panel.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
+    await page.waitForTimeout(400);
+    await expect(notice).toHaveCount(1);
+    await expect(filter).toHaveCount(1);
+  }
+  await panel.getByRole('tab', { name: 'psql' }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(filter).toHaveCount(0);
+});

@@ -34,10 +34,9 @@
 		selectedContainer = $bindable(),
 		scaleReplicas = $bindable(),
 		consoleExpanded,
-		consoleAnimating,
+		consoleAnimating = $bindable(),
 		consoleVisible = true,
 		consoleRef = $bindable(),
-		consoleInlineRect,
 		scaling,
 		deletingPod,
 		activeConsoleTab = $bindable(),
@@ -74,7 +73,6 @@
 		consoleAnimating: boolean;
 		consoleVisible?: boolean;
 		consoleRef: HTMLElement | null;
-		consoleInlineRect: { top: number; left: number; width: number; height: number } | null;
 		scaling: boolean;
 		deletingPod: string | null;
 		activeConsoleTab: string;
@@ -277,6 +275,7 @@
 			bind:value={activeConsoleTab}
 			bind:element={consoleRef}
 			expanded={consoleExpanded}
+			bind:animating={consoleAnimating}
 			onexpand={onToggleConsoleExpand}
 			onselect={(id) => {
 				const t = terminalTabs.find((x) => x.id === id);
@@ -285,9 +284,6 @@
 			onclose={onCloseTerminalTab}
 			height="auto"
 			class="console-panel"
-			style={consoleInlineRect && !consoleExpanded
-				? `top:${consoleInlineRect.top}px;left:${consoleInlineRect.left}px;width:${consoleInlineRect.width}px;height:${consoleInlineRect.height}px;`
-				: ''}
 			notice={activeConsoleTab === 'logs' &&
 			selectedPod &&
 			!showPreviousLogs &&
