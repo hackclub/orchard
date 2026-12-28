@@ -55,11 +55,11 @@
     if (open) return remember;
   });
 
-  const ahead = { onpointerenter: start, onfocusin: start };
-
-  function start() {
-    if (!disabled) started = true;
-  }
+  const early = (props: Record<string, unknown>) => ({
+    ...props,
+    onpointerenter: () => (started = true),
+    onfocus: () => (started = true)
+  });
 
   function remember() {
     const kept = untrack(() => normalizeHex(value, true));
@@ -107,11 +107,10 @@
   <Popover {label} {placement} bind:open class="ui-color-popover">
     {#snippet trigger(props, shown)}
       {#if custom}
-        {@render custom({ ...props, ...ahead }, shown)}
+        {@render custom(early(props), shown)}
       {:else}
         <button
-          {...props}
-          {...ahead}
+          {...early(props)}
           type="button"
           id={field.id}
           class="well ui-control ui-control--{size}"

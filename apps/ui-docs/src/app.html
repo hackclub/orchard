@@ -19,12 +19,12 @@
           motion = localStorage.getItem('ui-docs:motion');
         } catch (e) {}
         var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var level = chosen ? motion : calm ? 'reduced' : 'full';
-        var classes = document.documentElement.classList;
-        classes.toggle('motion-reduce', level !== 'full');
-        classes.toggle('motion-off', level === 'off');
-        classes.toggle('motion-full', calm && chosen && level === 'full');
-        document.documentElement.toggleAttribute('data-motion-system', calm && !chosen);
+        var level = /^(full|reduced|off)$/.test(motion) ? motion : calm ? 'reduced' : 'full';
+        document.documentElement.classList.toggle('motion-full', motion === 'full');
+        document.documentElement.classList.toggle('motion-reduce', level !== 'full');
+        document.documentElement.classList.toggle('motion-off', level === 'off');
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
       })();
     </script>
     %sveltekit.head%
