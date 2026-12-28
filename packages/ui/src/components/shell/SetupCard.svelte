@@ -37,7 +37,7 @@
 
 <div class="setup-card-wrap" {@attach arrive}>
   <div class="setup-halo" data-reticle-skip></div>
-  <div class="setup-card" data-surface="card" bind:this={shell}>
+  <div class="setup-card" data-surface="card" data-scheme="light" bind:this={shell}>
     <div class="setup-dots">
       {#each { length: total } as _, i (i)}
         <i class:on={i < index} class:now={i === index}></i>
@@ -68,11 +68,14 @@
       radial-gradient(54% 52% at 60% 92%, rgba(191, 55, 71, 0.24), transparent 72%);
   }
 
-  .setup-card {
+  .setup-card[data-scheme] {
     --text-default: var(--setup-ink);
     --text-muted: var(--setup-ink-soft);
     --text-faint: var(--setup-ink-faint);
     --focus-ring-color: var(--setup-crimson);
+  }
+
+  .setup-card {
     position: relative;
     color: var(--text-default);
     overflow: hidden;

@@ -551,7 +551,8 @@
     pointer-events: none;
   }
   .tbody--stale .td {
-    opacity: 0.8;
+    color: var(--text-muted);
+    filter: grayscale(1);
   }
   .tr::after {
     content: '';
@@ -581,6 +582,7 @@
     corner-shape: var(--corner);
   }
   .tr--selected::after {
+    box-shadow: var(--mark-edge);
     opacity: 1;
   }
   .tr--selected::before,

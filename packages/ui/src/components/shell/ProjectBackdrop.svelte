@@ -25,13 +25,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: 34rem;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--bg-app) 28%, transparent) 0%,
-      color-mix(in oklab, var(--bg-app) 48%, transparent) 22%,
-      color-mix(in oklab, var(--bg-app) 86%, transparent) 42%,
-      var(--bg-app) 70%
-    );
+    background: var(--backdrop-veil);
   }
   @keyframes glow-in {
     from {

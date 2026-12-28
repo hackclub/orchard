@@ -44,7 +44,7 @@
   }
 </script>
 
-<div class="root" class:root--disabled={disabled}>
+<div class="root" class:root--disabled={disabled} data-disabled={disabled || undefined}>
   <ColorPicker {label} {value} {against} {againstRole} {disabled} onchange={set}>
     {#snippet trigger(props)}
       <button

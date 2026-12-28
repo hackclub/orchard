@@ -26,7 +26,8 @@
 	--color-primary-950: #161314;
 }
 
-:root {
+:root,
+[data-scheme] {
 	color-scheme: light;
 	--sidebar-bg: #ffffff;
 	--sidebar-text: #302627;
@@ -78,7 +79,8 @@
 	--success-muted: var(--status-success);
 }
 
-:root.dark {
+:root.dark,
+[data-scheme='dark'] {
 	color-scheme: dark;
 	--sidebar-bg: #251e1f;
 	--sidebar-text: #efdddf;

@@ -98,7 +98,7 @@
     color: var(--on-solid);
   }
   .ui-tone-tile--solid.ui-tone-tile--warning {
-    background: var(--status-warning-solid);
+    background: var(--amber-solid);
     color: var(--on-solid);
   }
   .ui-tone-tile--solid.ui-tone-tile--info {

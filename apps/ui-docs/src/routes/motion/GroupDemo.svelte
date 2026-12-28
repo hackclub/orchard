@@ -144,7 +144,7 @@
   }
   :global(.chosen-mark) {
     flex: none;
-    color: var(--accent);
+    color: var(--accent-9);
   }
   .pair {
     display: grid;
@@ -172,9 +172,10 @@
   .item[aria-current] {
     color: var(--text-default);
     font-weight: 500;
+    box-shadow: var(--mark-edge);
   }
   .item[aria-current] :global(svg) {
-    color: var(--accent);
+    color: var(--accent-9);
   }
   .stack {
     display: flex;
@@ -196,19 +197,19 @@
   }
   .avatar--blue {
     background: var(--blue-9);
-    color: var(--blue-contrast);
+    color: var(--neutral-app);
   }
   .avatar--green {
     background: var(--green-9);
-    color: var(--green-contrast);
+    color: var(--neutral-app);
   }
   .avatar--amber {
     background: var(--amber-9);
-    color: var(--amber-contrast);
+    color: var(--neutral-app);
   }
   .avatar--accent {
     background: var(--accent-9);
-    color: var(--accent-contrast);
+    color: var(--neutral-app);
   }
   @media (width >= 48rem) {
     .cards {

@@ -125,7 +125,12 @@ function scales(theme: UiTheme): string {
       selector,
       Object.entries(accentVars(theme, scheme)).map(([name, value]) => `${name}: ${value};`)
     );
-  return [...block(':root', 'light'), '', ...block(':root.dark', 'dark'), ''].join('\n');
+  return [
+    ...block(":root,\n[data-scheme='light']", 'light'),
+    '',
+    ...block(":root.dark,\n[data-scheme='dark']", 'dark'),
+    ''
+  ].join('\n');
 }
 
 const { values } = parseArgs({

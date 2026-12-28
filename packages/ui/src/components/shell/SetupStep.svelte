@@ -18,7 +18,7 @@
   }: SetupStepProps = $props();
 </script>
 
-<section class="step">
+<section class="step" data-scheme="light">
   <h2>{title}</h2>
   <Swap key={status}
     >{#if status}<p class="line status">{status}</p>{/if}</Swap
@@ -54,7 +54,7 @@
 </section>
 
 <style>
-  .step {
+  .step[data-scheme] {
     --accent: var(--setup-crimson);
     --accent-7: var(--setup-crimson);
     --accent-9: var(--setup-crimson);
@@ -78,29 +78,10 @@
     --focus-ring: color-mix(in oklab, var(--setup-crimson) 80%, transparent);
     --focus-ring-color: var(--setup-crimson);
     --neutral-raised: var(--setup-paper);
-    color: var(--setup-ink);
-  }
-  :global(.dark) .step {
     --ink: var(--setup-ink);
-    --skeleton-base: color-mix(in oklab, var(--setup-ink) 9%, transparent);
-    --status-error: var(--setup-crimson-deep);
-    --red-2: color-mix(in oklab, var(--setup-crimson) 7%, var(--setup-paper));
-    --red-4: color-mix(in oklab, var(--setup-crimson) 24%, var(--setup-paper));
-    --red-9: var(--setup-crimson-deep);
-    --green-2: #def8e3;
-    --green-4: #93f4af;
-    --green-9: #237542;
     --console-bg: var(--setup-paper);
     --console-edge: var(--setup-line);
-    --console-text: var(--setup-ink);
-    --console-strong: var(--setup-ink);
-    --console-faint: var(--setup-ink-soft);
-    --console-hover: color-mix(in oklab, var(--setup-ink) 5%, transparent);
-    --syntax-key: var(--setup-crimson-deep);
-    --syntax-string: #237542;
-    --syntax-number: #1f63b1;
-    --syntax-literal: #1f63b1;
-    --syntax-punct: var(--setup-ink-soft);
+    color: var(--setup-ink);
   }
   h2 {
     --rond: var(--rond-hero);

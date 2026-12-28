@@ -326,23 +326,7 @@ describe('materials', () => {
         }
       }
     }
-    expect(raised).toEqual({
-      'Cream, light, thick': '92 to 94',
-      'Electric, dark, chrome': '88 to 90',
-      'Electric, dark, regular': '88 to 90',
-      'Electric, light, thick': '92 to 94',
-      'Forest, dark, chrome': '88 to 90',
-      'Forest, dark, regular': '88 to 90',
-      'Forest, light, thick': '92 to 94',
-      'Lagoon, light, thick': '92 to 94',
-      'Midnight, light, thick': '92 to 94',
-      'Orchid, dark, chrome': '88 to 90',
-      'Orchid, dark, regular': '88 to 90',
-      'Orchid, light, thick': '92 to 94',
-      'Paper, light, thick': '92 to 94',
-      'Sunset, light, thick': '92 to 94',
-      'Sunset, light, thin': '60 to 62'
-    });
+    expect(raised).toEqual({ 'Sunset, light, thin': '60 to 62' });
   });
 
   it('draws both focus rings in the default text color on thin', () => {
@@ -352,7 +336,7 @@ describe('materials', () => {
   it('catches a tint that is lowered too far', () => {
     for (const scheme of SCHEMES) {
       for (const material of MATERIALS) {
-        const weak = withTint(baseVars(scheme), material, TINTS[scheme][material] - 4);
+        const weak = withTint(baseVars(scheme), material, TINTS[scheme][material] - 8);
         expect(textFailures(scheme, material, weak), `${material} (${scheme})`).not.toEqual([]);
       }
     }

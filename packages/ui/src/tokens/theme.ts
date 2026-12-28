@@ -122,9 +122,9 @@ const block = (selector: string, vars: Record<string, string>) =>
 
 export function themeCss(theme: UiTheme): string {
   return [
-    block(':root', themeVars(theme, 'light')),
+    block(":root,\n[data-scheme='light']", themeVars(theme, 'light')),
     '',
-    block(':root.dark', themeVars(theme, 'dark')),
+    block(":root.dark,\n[data-scheme='dark']", themeVars(theme, 'dark')),
     ''
   ].join('\n');
 }

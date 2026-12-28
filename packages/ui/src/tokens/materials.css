@@ -50,6 +50,15 @@
   --material-chrome-border: color-mix(in oklab, var(--ink) 9%, transparent);
   --material-chrome-text: var(--text-default);
   --material-chrome-text-muted: color-mix(in oklab, var(--text-muted) 50%, var(--text-default));
+
+  --material-soft-link: color-mix(in oklab, var(--text-link) 50%, var(--text-default));
+  --material-soft-success: color-mix(in oklab, var(--status-success) 50%, var(--text-default));
+  --material-soft-warning: color-mix(in oklab, var(--status-warning) 50%, var(--text-default));
+  --material-soft-error: color-mix(in oklab, var(--status-error) 50%, var(--text-default));
+  --material-soft-info: color-mix(in oklab, var(--status-info) 50%, var(--text-default));
+  --material-soft-neutral: color-mix(in oklab, var(--status-neutral) 50%, var(--text-default));
+  --material-soft-progress: color-mix(in oklab, var(--status-progress) 50%, var(--text-default));
+  --material-soft-deploy: color-mix(in oklab, var(--status-deploy) 50%, var(--text-default));
 }
 
 :root.dark,
@@ -130,6 +139,19 @@ html:root.contrast-high [data-scheme] {
   --material-border: var(--material-thin-border);
   --material-text: var(--material-thin-text);
   --material-text-muted: var(--material-thin-text-muted);
+  --text-muted: var(--material-thin-text-muted);
+  --text-faint: var(--material-thin-text-muted);
+  --text-link: var(--material-thin-text);
+  --status-success: var(--material-thin-text);
+  --status-warning: var(--material-thin-text);
+  --status-error: var(--material-thin-text);
+  --status-info: var(--material-thin-text);
+  --status-neutral: var(--material-thin-text);
+  --status-progress: var(--material-thin-text);
+  --status-deploy: var(--material-thin-text);
+  --line-strength: 40%;
+  --status-warning-solid: var(--material-soft-warning);
+  --status-progress-solid: var(--material-soft-progress);
 }
 
 [data-material='regular'] {
@@ -138,6 +160,18 @@ html:root.contrast-high [data-scheme] {
   --material-border: var(--material-regular-border);
   --material-text: var(--material-regular-text);
   --material-text-muted: var(--material-regular-text-muted);
+  --text-muted: var(--material-regular-text-muted);
+  --text-faint: var(--material-regular-text-muted);
+  --text-link: var(--material-soft-link);
+  --status-success: var(--material-soft-success);
+  --status-warning: var(--material-soft-warning);
+  --status-error: var(--material-soft-error);
+  --status-info: var(--material-soft-info);
+  --status-neutral: var(--material-soft-neutral);
+  --status-progress: var(--material-soft-progress);
+  --status-deploy: var(--material-soft-deploy);
+  --status-warning-solid: var(--material-soft-warning);
+  --status-progress-solid: var(--material-soft-progress);
 }
 
 [data-material='thick'] {
@@ -154,6 +188,18 @@ html:root.contrast-high [data-scheme] {
   --material-border: var(--material-chrome-border);
   --material-text: var(--material-chrome-text);
   --material-text-muted: var(--material-chrome-text-muted);
+  --text-muted: var(--material-chrome-text-muted);
+  --text-faint: var(--material-chrome-text-muted);
+  --text-link: var(--material-soft-link);
+  --status-success: var(--material-soft-success);
+  --status-warning: var(--material-soft-warning);
+  --status-error: var(--material-soft-error);
+  --status-info: var(--material-soft-info);
+  --status-neutral: var(--material-soft-neutral);
+  --status-progress: var(--material-soft-progress);
+  --status-deploy: var(--material-soft-deploy);
+  --status-warning-solid: var(--material-soft-warning);
+  --status-progress-solid: var(--material-soft-progress);
 }
 
 [data-material] {

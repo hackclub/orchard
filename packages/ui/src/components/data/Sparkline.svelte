@@ -192,7 +192,7 @@
     --spark: var(--green-7);
   }
   .spark--warning {
-    --spark: var(--amber-7);
+    --spark: var(--status-warning-solid);
   }
   .spark--error {
     --spark: var(--red-7);

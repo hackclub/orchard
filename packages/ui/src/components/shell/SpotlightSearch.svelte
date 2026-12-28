@@ -1,6 +1,7 @@
 <script lang="ts">
   import { flushSync, tick, untrack } from 'svelte';
   import { Search } from 'lucide-svelte';
+  import { followTheme } from '../overlays/scope';
   import type { PaletteItem } from '../../contracts';
   import { tempo } from '../../tokens/springs';
   import StatusDot from '../content/StatusDot.svelte';
@@ -427,6 +428,10 @@
     close(false);
   }
 
+  $effect(() => {
+    if (slot && layer) return followTheme(slot, layer);
+  });
+
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
     return () => node.remove();
@@ -793,14 +798,11 @@
   .scrim {
     position: absolute;
     inset: 0;
-    background: rgb(0 0 0 / 0.4);
+    background: var(--scrim);
     opacity: var(--t);
   }
   .layer[data-floating] .scrim {
     pointer-events: auto;
-  }
-  :global(:root.dark) .scrim {
-    background: rgb(0 0 0 / 0.6);
   }
   .stage {
     position: absolute;
@@ -931,6 +933,7 @@
     border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--float-hover);
+    box-shadow: var(--mark-edge);
     opacity: 0;
     pointer-events: none;
   }

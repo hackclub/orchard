@@ -157,19 +157,19 @@
   }
   .media--blue {
     background: linear-gradient(160deg, var(--blue-8), var(--blue-9));
-    color: var(--blue-contrast);
+    color: var(--neutral-app);
   }
   .media--green {
     background: linear-gradient(160deg, var(--green-8), var(--green-9));
-    color: var(--green-contrast);
+    color: var(--neutral-app);
   }
   .media--amber {
     background: linear-gradient(160deg, var(--amber-8), var(--amber-9));
-    color: var(--amber-contrast);
+    color: var(--neutral-app);
   }
   .media--accent {
     background: linear-gradient(160deg, var(--accent-8), var(--accent-9));
-    color: var(--accent-contrast);
+    color: var(--neutral-app);
   }
   .picture {
     display: grid;
@@ -202,7 +202,7 @@
   }
   :global(.chosen-mark) {
     flex: none;
-    color: var(--accent);
+    color: var(--accent-9);
   }
   .kinds {
     display: grid;
@@ -232,7 +232,7 @@
     font-size: var(--text-footnote);
   }
   .pin[data-on] {
-    color: var(--accent);
+    color: var(--accent-9);
   }
   .rows {
     display: grid;

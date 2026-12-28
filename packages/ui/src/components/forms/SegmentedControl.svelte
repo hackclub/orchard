@@ -186,7 +186,7 @@
     border-radius: var(--seg-inner);
     corner-shape: var(--corner-switch);
     background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow: var(--elev-1);
+    box-shadow: var(--mark-edge), var(--elev-1);
     pointer-events: none;
     will-change: transform;
   }

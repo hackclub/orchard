@@ -1,6 +1,7 @@
 <script lang="ts">
   import { motionLevel, springTiming } from '../../motion/index';
   import type { Side } from '../../contracts';
+  import { themeScope } from '../overlays/scope';
   import { place } from './float';
 
   let el: HTMLElement;
@@ -10,6 +11,11 @@
     const live = el.matches(':popover-open') || Number(getComputedStyle(el).opacity) > 0.01;
     const from = live ? el.getBoundingClientRect() : null;
     glide?.cancel();
+    const home = themeScope(anchor) ?? document.body;
+    if (el.parentElement !== home) {
+      if (el.matches(':popover-open')) el.hidePopover();
+      home.append(el);
+    }
     el.textContent = text;
     if (!el.matches(':popover-open')) el.showPopover();
     place(el, anchor, { side });

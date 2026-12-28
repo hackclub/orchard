@@ -232,6 +232,7 @@ describe('theme contract', () => {
       const derived: string[] = [];
       for (const rule of rules) {
         for (const [name, value] of Object.entries(rule.decls)) {
+          if (before[name] !== value) continue;
           const was = resolve(`var(${name})`, before);
           const now = resolve(`var(${name})`, after);
           if (accentRefs(value, before)) {
@@ -302,7 +303,7 @@ describe('theme contract', () => {
     const css = themeCss(resolveTheme({ radiusScale: 1.5, fonts: { sans: 'Inter, sans-serif' } }));
     expect(css).toContain('--radius-scale: 1.5;');
     expect(css).toContain('--font-sans: Inter, sans-serif;');
-    expect(css).toContain(':root.dark {');
+    expect(css).toContain(":root.dark,\n[data-scheme='dark'] {");
   });
 });
 

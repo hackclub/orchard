@@ -270,6 +270,11 @@
   .button--ghost:disabled:not(.button--loading) {
     background-color: transparent;
   }
+  .button[aria-pressed='true'] {
+    background-color: var(--float-hover);
+    color: var(--text-default);
+    box-shadow: var(--mark-edge);
+  }
   @media (hover: hover) and (pointer: fine) {
     .button--primary:hover:not(:disabled) {
       background-color: var(--accent-solid-hover);
