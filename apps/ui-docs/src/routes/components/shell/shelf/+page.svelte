@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Shelf } from '@orchardlabs/ui';
+  import { Button, Shelf } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { recents, templates } from '../samples';
 
@@ -32,6 +32,8 @@
     }
   ];
 
+  let mixed = $state(templates);
+
   const keys = [{ keys: ['Tab'], action: 'Moves through the cards' }];
 </script>
 
@@ -49,7 +51,14 @@
       <Shelf title="Jump back in" items={recents} columns={3} compact />
     </State>
     <State label="Plain" align="fill">
-      <Shelf title="Databases" items={templates} columns={4} plain />
+      <div class="grid min-w-0 gap-3" data-testid="mixed">
+        <Shelf title="Databases" items={mixed} columns={4} plain />
+        <div>
+          <Button size="sm" onclick={() => (mixed = [...mixed.slice(1), mixed[0]])}
+            >Move the first to the end</Button
+          >
+        </div>
+      </div>
     </State>
     <State label="Long text" align="fill">
       <Shelf

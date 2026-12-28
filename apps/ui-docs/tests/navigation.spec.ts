@@ -8,6 +8,7 @@ import {
   isNarrow,
   test
 } from '../e2e/helpers';
+import { cutTitles, small } from './measure';
 
 const pages = ['tabs', 'table', 'page-header', 'sidebar', 'nav-item'];
 const open = (page: Page, name: string) => gotoDocs(page, `/components/navigation/${name}`);
@@ -320,7 +321,7 @@ test.describe('sidebar', () => {
     everyMode,
     async ({ warmPage: page }) => {
       await open(page, 'sidebar');
-      const nav = page.getByRole('navigation', { name: 'Sliding example' });
+      const nav = page.getByRole('navigation', { name: 'Stretching example' });
       const gap = () =>
         nav.evaluate((el) => {
           const plate = el.querySelector('.plate')!.getBoundingClientRect();
@@ -452,11 +453,17 @@ async function follow(page: Page, moving: string, pick: string, within: string, 
   return page.locator(within).evaluate(
     async (root, [mover, target, count]) => {
       const el = root.querySelector(mover as string)!;
+      await document.fonts.ready;
       const read = () => {
         const box = el.getBoundingClientRect();
         const from = root.getBoundingClientRect();
         return [box.left - from.left, box.top - from.top, box.width].map(Math.round).join(' ');
       };
+      for (let i = 0, was = ''; i < 5; i++) {
+        await new Promise(requestAnimationFrame);
+        if (read() !== was) i = 0;
+        was = read();
+      }
       const seen = [read()];
       root.querySelector<HTMLElement>(target as string)!.click();
       for (let i = 0; i < (count as number); i++) {
@@ -512,7 +519,8 @@ test.describe('movement', () => {
     await open(page, 'tabs');
     const list = '[role=tablist][aria-label="People"]';
     const tabs = await follow(page, '.ink', '[role=tab]:last-of-type', list, 12);
-    expect(new Set(tabs).size).toBeLessThanOrEqual(2);
+    expect(new Set(tabs).size).toBe(2);
+    expect(tabs[1]).toBe(tabs.at(-1));
     await open(page, 'sidebar');
     const nav = await follow(
       page,
@@ -521,8 +529,206 @@ test.describe('movement', () => {
       '[data-testid=open]',
       12
     );
-    expect(new Set(nav).size).toBeLessThanOrEqual(2);
+    expect(new Set(nav).size).toBe(2);
+    expect(nav[1]).toBe(nav.at(-1));
   });
+
+  test('sidebar rows come and go, and the marker rides along', async ({ warmPage: page }) => {
+    await open(page, 'sidebar');
+    const root = page.getByTestId('changing');
+    const watch = (name: string) =>
+      root.getByRole('button', { name }).evaluate(async (button) => {
+        const nav = button.closest('[data-testid]')!.querySelector('nav')!;
+        const row = (label: string) => nav.querySelector(`a[href="#changing-${label}"]`);
+        const top = (el: Element) => Math.round(el.getBoundingClientRect().top);
+        const read = () => {
+          const api = row('api')?.closest('li');
+          return {
+            api: api ? Number(getComputedStyle(api).opacity) : -1,
+            open: top(row('mercury')!),
+            marker: top(nav.querySelector('.plate')!),
+            below: top(row('members')!)
+          };
+        };
+        const seen = [read()];
+        (button as HTMLElement).click();
+        for (let i = 0; i < 60; i++) {
+          await new Promise(requestAnimationFrame);
+          await new Promise((next) => setTimeout(next));
+          seen.push(read());
+        }
+        return seen;
+      });
+    for (const name of ['Pin api', 'Unpin api']) {
+      const seen = await watch(name);
+      const distinct = (pick: (one: (typeof seen)[number]) => number) =>
+        new Set(seen.map(pick)).size;
+      expect(seen.some((one) => one.api > 0 && one.api < 1)).toBe(true);
+      expect(distinct((one) => one.open)).toBeGreaterThan(5);
+      expect(distinct((one) => one.below)).toBeGreaterThan(5);
+      expect(Math.abs(seen.at(-1)!.below - seen[0].below)).toBe(40);
+      for (const one of seen) expect(Math.abs(one.marker - one.open)).toBeLessThanOrEqual(2);
+      expect(seen.at(-1)!.api).toBe(name === 'Pin api' ? 1 : -1);
+    }
+  });
+
+  test('sidebar rows change without moving with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, 'sidebar');
+    const root = page.getByTestId('changing');
+    const tops = await root.getByRole('button', { name: 'Pin api' }).evaluate(async (button) => {
+      const row = button.closest('[data-testid]')!.querySelector('a[href="#changing-members"]')!;
+      const read = () => Math.round(row.getBoundingClientRect().top);
+      await document.fonts.ready;
+      const seen = [read()];
+      (button as HTMLElement).click();
+      for (let i = 0; i < 20; i++) {
+        await new Promise(requestAnimationFrame);
+        seen.push(read());
+      }
+      return seen;
+    });
+    expect(new Set(tops).size).toBe(2);
+  });
+
+  test('a status fades to its new color and word', async ({ warmPage: page }) => {
+    await open(page, 'sidebar');
+    const root = page.getByTestId('changing');
+    const seen = await root
+      .getByRole('button', { name: 'Take mercury down' })
+      .evaluate(async (button) => {
+        const row = button.closest('[data-testid]')!.querySelector('a[href="#changing-mercury"]')!;
+        const dot = row.querySelector('.trail .dot')!;
+        const read = () => ({
+          color: getComputedStyle(dot).backgroundColor,
+          faces: [...row.querySelectorAll('.word .face')].map((el) =>
+            Number(getComputedStyle(el).opacity)
+          )
+        });
+        const all = [read()];
+        (button as HTMLElement).click();
+        for (let i = 0; i < 30; i++) {
+          await new Promise(requestAnimationFrame);
+          all.push(read());
+        }
+        return all;
+      });
+    expect(new Set(seen.map((one) => one.color)).size).toBeGreaterThan(3);
+    expect(seen.some((one) => one.faces.some((value) => value > 0 && value < 1))).toBe(true);
+    expect(seen.at(-1)!.faces).toEqual([1]);
+    await expect(root.getByRole('link', { name: /mercury/ })).toContainText('Down');
+  });
+});
+
+test('dots on the sidebar use the text tone, mixed under the pointer', async ({
+  warmPage: page
+}) => {
+  await open(page, 'sidebar');
+  const row = page.getByTestId('changing').getByRole('link', { name: /flavortown/ });
+  const dot = row.locator('.trail .dot');
+  const tones = await dot.evaluate((el) => {
+    const probe = document.createElement('i');
+    el.parentElement!.append(probe);
+    const paint = (color: string) => {
+      probe.style.background = color;
+      return getComputedStyle(probe).backgroundColor;
+    };
+    const mix = (share: number) =>
+      paint(`color-mix(in oklab, var(--status-success), var(--text-default) ${share}%)`);
+    const all = { rest: mix(0), hovered: mix(50) };
+    probe.remove();
+    return all;
+  });
+  await expect(dot).toHaveCSS('background-color', tones.rest);
+  await row.hover();
+  await expect(dot).toHaveCSS('background-color', tones.hovered);
+});
+
+test.describe('a long table', () => {
+  const place = (page: Page) =>
+    page
+      .getByTestId('long')
+      .locator('.frame')
+      .evaluate((frame) => {
+        const from = frame.getBoundingClientRect();
+        const rows = [...frame.querySelectorAll<HTMLElement>('.tr--row')];
+        const seen = rows.filter((row) => {
+          const box = row.getBoundingClientRect();
+          return box.bottom > from.top + 60 && box.top < from.bottom - 10;
+        });
+        return {
+          drawn: rows.length,
+          top: frame.scrollTop,
+          height: frame.scrollHeight,
+          seen: seen.map((row) => Number(row.getAttribute('aria-rowindex')))
+        };
+      });
+
+  test('draws the rows in view wherever it is scrolled', async ({ warmPage: page }) => {
+    await open(page, 'table');
+    const frame = page.getByTestId('long').locator('.frame');
+    for (const top of [0, 3000, 21000, 1e6, 12000]) {
+      await frame.evaluate((el, to) => el.scrollTo(0, to), top);
+      await expect.poll(async () => (await place(page)).seen.length).toBeGreaterThanOrEqual(3);
+      const now = await place(page);
+      expect(now.drawn).toBeLessThan(60);
+      expect(now.seen).toEqual(now.seen.map((_, i) => now.seen[0] + i));
+    }
+    await frame.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await expect.poll(async () => (await place(page)).seen.at(-1)).toBe(1001);
+  });
+
+  test('keeps its place when it grows past 200 rows', async ({ warmPage: page }) => {
+    await open(page, 'table');
+    const long = page.getByTestId('long');
+    await long.getByRole('button', { name: 'Show 150' }).click();
+    await expect(long.locator('.tr--row')).toHaveCount(150);
+    await long.locator('.frame').evaluate((el) => el.scrollTo(0, 4000));
+    await page.waitForTimeout(100);
+    const before = await place(page);
+    await long.getByRole('button', { name: 'Show all' }).click();
+    await expect.poll(async () => (await place(page)).drawn).toBeLessThan(60);
+    const after = await place(page);
+    expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(60);
+    expect(after.height).toBeGreaterThan(before.height * 4);
+    expect(after.seen.length).toBeGreaterThanOrEqual(3);
+  });
+
+  test('keeps the focused row through scrolling and loading again', async ({ warmPage: page }) => {
+    await open(page, 'table');
+    const long = page.getByTestId('long');
+    await long.getByRole('button', { name: 'Let rows open' }).click();
+    const row = long.getByRole('button', { name: 'Run 997', exact: true });
+    await row.focus();
+    const frame = long.locator('.frame');
+    for (const top of [9000, 30000, 9000, 0]) {
+      await frame.evaluate((el, to) => el.scrollTo(0, to), top);
+      await page.waitForTimeout(80);
+      await expect(row).toBeFocused();
+    }
+    await long
+      .getByRole('button', { name: 'Load again' })
+      .evaluate((button) => (button as HTMLElement).click());
+    await page.waitForTimeout(80);
+    await expect(row).toBeFocused();
+  });
+});
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('tabs and sort buttons take a 44px touch', async ({ page }) => {
+    await open(page, 'tabs');
+    expect(await small(page, '.tab')).toEqual([]);
+    await open(page, 'table');
+    expect(await small(page, '.sorter')).toEqual([]);
+  });
+});
+
+test('a long page title keeps both ends', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'page-header');
+  expect(await cutTitles(page, 'h1.title')).toBeGreaterThan(0);
 });
 
 test('every icon in a folded sidebar is whole', bothWidths, async ({ warmPage: page }) => {

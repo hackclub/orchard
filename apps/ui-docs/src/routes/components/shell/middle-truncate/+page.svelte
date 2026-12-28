@@ -9,6 +9,12 @@
       description: 'The whole text. A tooltip shows it when it is cut.'
     },
     { name: 'tail', type: 'number', description: 'How many letters to keep at the end.' },
+    {
+      name: 'side',
+      type: "'top' | 'bottom'",
+      default: "'top'",
+      description: 'Where the tooltip opens.'
+    },
     { name: 'mono', type: 'boolean', default: 'false', description: 'For ids and hashes.' }
   ];
 </script>

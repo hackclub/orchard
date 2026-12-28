@@ -8,6 +8,7 @@ import {
   gotoDocs,
   test
 } from '../e2e/helpers';
+import { cutTitles, small } from './measure';
 
 const pages = readdirSync(new URL('../src/routes/components/shell', import.meta.url), {
   withFileTypes: true
@@ -257,4 +258,142 @@ test('breadcrumbs line up with what is under them', bothWidths, async ({ warmPag
       el.querySelector('.text')!.getBoundingClientRect().left - el.getBoundingClientRect().left
   );
   expect(Math.abs(gap)).toBeLessThan(1);
+});
+
+async function openSheet(page: Page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'app-frame');
+  await bars(page).getByRole('button', { name: 'Open navigation' }).click();
+  const side = bars(page).locator('.side');
+  await expect
+    .poll(async () => {
+      const [box, frame] = [await side.boundingBox(), await bars(page).boundingBox()];
+      return Math.abs(box!.x - frame!.x);
+    })
+    .toBeLessThanOrEqual(1);
+  return side;
+}
+
+test('the phone sidebar lets the page through', everyMode, async ({ warmPage: page }) => {
+  const side = await openSheet(page);
+  const bar = side.locator('.bar');
+  await expect(bar).toHaveAttribute('data-material', 'thick');
+  const { blurred, alpha } = await bar.evaluate(ground);
+  expect(blurred).toBe(true);
+  expect(alpha).toBeGreaterThan(0.5);
+  expect(alpha).toBeLessThan(1);
+  const solid = await bar.evaluate((el) => {
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const alphaOf = (color: string) => {
+      canvas.clearRect(0, 0, 1, 1);
+      canvas.fillStyle = color;
+      canvas.fillRect(0, 0, 1, 1);
+      return canvas.getImageData(0, 0, 1, 1).data[3] / 255;
+    };
+    const box = el.getBoundingClientRect();
+    const page = el.closest('.frame')!.querySelector('.content')!;
+    page.removeAttribute('inert');
+    const under = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    const between = under.slice(
+      under.indexOf(el) + 1,
+      under.findIndex((one) => page.contains(one))
+    );
+    return {
+      reaches: under.some((one) => page.contains(one)),
+      solid: between
+        .filter((one) => alphaOf(getComputedStyle(one).backgroundColor) > 0.95)
+        .map((one) => one.className)
+    };
+  });
+  expect(solid).toEqual({ reaches: true, solid: [] });
+});
+
+for (const [name, value] of [
+  ['prefers-reduced-transparency', 'reduce'],
+  ['prefers-contrast', 'more']
+]) {
+  test(`the phone sidebar is solid with ${name}`, async ({ page }) => {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
+    const side = await openSheet(page);
+    expect(await side.locator('.bar').evaluate(ground)).toEqual({ blurred: false, alpha: 1 });
+  });
+}
+
+function leaveBusy(page: Page) {
+  return page.getByRole('button', { name: 'Finish the check' }).evaluate(async (button) => {
+    const step = button.closest('.step')!;
+    const read = () => ({
+      height: step.getBoundingClientRect().height,
+      panes: [...step.querySelectorAll('.pane:has(> .body)')].map((el) =>
+        Number(getComputedStyle(el).opacity)
+      ),
+      fading: [...step.querySelectorAll('.pane:has(> .body)')].filter((el) =>
+        el.getAnimations().some((one) => one.playState === 'running')
+      ).length
+    });
+    const seen = [read()];
+    (button as HTMLElement).click();
+    for (let i = 0; i < 60; i++) {
+      await new Promise(requestAnimationFrame);
+      seen.push(read());
+    }
+    return seen;
+  });
+}
+
+test('a setup step fades and grows out of busy', async ({ warmPage: page }) => {
+  await open(page, 'setup-step');
+  const seen = await leaveBusy(page);
+  expect(Math.max(...seen.map((one) => one.fading))).toBe(2);
+  expect(new Set(seen.map((one) => one.height)).size).toBeGreaterThan(2);
+  expect(seen.at(-1)!.panes).toEqual([1]);
+  await expect(page.getByText('Valid for 90 days')).toBeVisible();
+});
+
+test('a setup step only fades with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'setup-step');
+  const seen = await leaveBusy(page);
+  expect(seen.at(-1)!.panes).toEqual([1]);
+  expect(new Set(seen.map((one) => one.height)).size).toBeLessThanOrEqual(3);
+});
+
+test('shelf tiles move to their new place', async ({ warmPage: page }) => {
+  await open(page, 'shelf');
+  const lefts = await page
+    .getByRole('button', { name: 'Move the first to the end' })
+    .evaluate(async (button) => {
+      const tile = button.closest('[data-testid]')!.querySelectorAll('.slot')[1];
+      const read = () => Math.round(tile.getBoundingClientRect().left);
+      const seen = [read()];
+      (button as HTMLElement).click();
+      for (let i = 0; i < 40; i++) {
+        await new Promise(requestAnimationFrame);
+        seen.push(read());
+      }
+      return seen;
+    });
+  expect(new Set(lefts).size).toBeGreaterThan(5);
+});
+
+test('long titles and the open page keep both ends', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'resource-header');
+  expect(await cutTitles(page, 'h1.rh-name')).toBeGreaterThan(0);
+  await open(page, 'breadcrumbs');
+  expect(await cutTitles(page, '.crumb--current .mt')).toBeGreaterThan(0);
+  await open(page, 'top-bar');
+  await cutTitles(page, '.crumb--current .mt');
+});
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('breadcrumb links take a 44px touch', async ({ page }) => {
+    for (const name of ['breadcrumbs', 'top-bar']) {
+      await open(page, name);
+      expect(await small(page, '.crumb--link')).toEqual([]);
+    }
+  });
 });

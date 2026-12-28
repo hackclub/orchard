@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { IconButton, Table, type TableColumn, type TableSort } from '@orchardlabs/ui';
+  import { Button, IconButton, Table, type TableColumn, type TableSort } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { ArrowUpToLine, Trash2 } from 'lucide-svelte';
 
@@ -63,6 +63,22 @@
     { id: 'seconds', label: 'Seconds', numeric: true, sortable: true }
   ];
 
+  const makeRuns = () =>
+    Array.from({ length: 1000 }, (_, i) => ({
+      run: `Run ${1000 - i}`,
+      note: i % 7 === 2 ? 'Retried after the registry timed out, then passed' : 'Passed',
+      seconds: 12 + ((i * 53) % 240)
+    }));
+  const runColumns: TableColumn<ReturnType<typeof makeRuns>[number]>[] = [
+    { id: 'run', label: 'Run', width: '7rem' },
+    { id: 'note', label: 'Result', width: 'minmax(7rem, 1fr)' },
+    { id: 'seconds', label: 'Seconds', numeric: true }
+  ];
+  let runs = $state.raw(makeRuns());
+  let few = $state(false);
+  let opens = $state(false);
+  let openRun = $state('none');
+
   let sort = $state<TableSort | null>({ id: 'memory', dir: 'desc' });
   let picked = $state('api');
   let running = $state(services);
@@ -75,6 +91,12 @@
         'id and label, plus width, align, numeric, sortable, sortValue and from: sm, md or lg, how wide the table must be to show the column.'
     },
     { name: 'rows', type: 'T[]', description: 'The items to list.' },
+    {
+      name: 'rowKey',
+      type: '(item, index) => unknown',
+      description:
+        'Names each row, so it moves and keeps focus when the list is loaded again in another order.'
+    },
     { name: 'cell', type: 'Snippet<[T, TableColumn, number]>', description: 'Draws one cell.' },
     {
       name: 'row',
@@ -114,7 +136,12 @@
       default: "'Nothing here yet'",
       description: 'The line shown when there are no rows.'
     },
-    { name: 'maxHeight', type: 'string', description: 'Scrolls inside, under a fixed header.' },
+    {
+      name: 'maxHeight',
+      type: 'string',
+      description:
+        'Scrolls inside, under a fixed header. From 200 rows, only the rows in view are drawn.'
+    },
     {
       name: 'columnMin',
       type: 'string',
@@ -185,6 +212,32 @@
           dense
           label="Builds"
         />
+      </div>
+    </State>
+    <State label="1,000 rows, drawn as you scroll. Open run: {openRun}">
+      <div class="grid w-full min-w-0 gap-3" data-testid="long">
+        <Table
+          columns={runColumns}
+          rows={few ? runs.slice(0, 150) : runs}
+          maxHeight="16rem"
+          label="Runs"
+          onRowClick={opens ? (run) => (openRun = run.run) : undefined}
+        >
+          {#snippet cell(run, column)}
+            {#if column.id === 'note'}
+              <span class="py-2">{run.note}</span>
+            {:else}
+              <span>{run[column.id as 'run' | 'seconds']}</span>
+            {/if}
+          {/snippet}
+        </Table>
+        <div class="flex flex-wrap gap-2">
+          <Button size="sm" onclick={() => (runs = makeRuns())}>Load again</Button>
+          <Button size="sm" onclick={() => (opens = !opens)}
+            >{opens ? 'Stop rows opening' : 'Let rows open'}</Button
+          >
+          <Button size="sm" onclick={() => (few = !few)}>{few ? 'Show all' : 'Show 150'}</Button>
+        </div>
       </div>
     </State>
     <State label="Fewer columns when narrow">
