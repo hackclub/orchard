@@ -13,7 +13,7 @@ import (
 )
 
 func TestDeployEnvCopy(t *testing.T) {
-	const response = `{"sourceDeploymentId":"d1","targetDeploymentId":"d2","added":["TOKEN"],"overwritten":[],"skippedExisting":["PORT"],"skippedUnconnected":["DATABASE_URL"],"missingShared":[]}`
+	const response = `{"sourceDeploymentId":"d1","targetDeploymentId":"d2","added":["TOKEN"],"overwritten":[],"skippedExisting":["PORT"],"skippedUnconnected":["DATABASE_URL"],"missingShared":[],"status":"running"}`
 	for _, tc := range []struct {
 		name string
 		args []string

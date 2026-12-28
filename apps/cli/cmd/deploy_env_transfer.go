@@ -55,7 +55,7 @@ func deployEnvCopyCmd() *cobra.Command {
 				output.Warnf("copied, but they reference a shared variable the target's environment doesn't have: %s", strings.Join(keys, ", "))
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return emitDeployment(cmd.Context(), cl, args[1], raw)
 			}
 			rows := [][]string{}
 			for _, k := range added {

@@ -2110,7 +2110,7 @@
     "unseeded": []
   },
   "GET /deployments/:id/env/export": {
-    "class": "unclassified",
+    "class": "resource-scoped",
     "auth": "authenticated",
     "handler": "EnvTransferController.export",
     "params": [
