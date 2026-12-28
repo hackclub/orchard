@@ -112,7 +112,9 @@ test('a changed host reaches the cluster on the class it serves', async () => {
   const closed: boolean[] = [];
   h.ingress.claimHost = async () => ({
     tx: h.prisma,
-    close: async (ok: boolean) => void closed.push(ok)
+    close: async (ok: boolean) => {
+      closed.push(ok);
+    }
   });
   await h.update('new.example.com');
   assert.equal(h.written[0].spec.rules[0].host, 'new.example.com');
