@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { runsOf } from './chart';
   import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
   import type { SparklineProps } from './types';
@@ -76,7 +77,7 @@
       )
       .join('')
   );
-  const spot = $derived(index === null ? null : spots[index]);
+  const spot = $derived(index === null || index > last ? null : (spots[index] ?? null));
   const follower = new Follower(() => spot?.x ?? null);
   const at = $derived(spot === null ? null : (follower.current ?? spot.x));
   const knob = $derived.by(() => {
@@ -88,6 +89,13 @@
     return b.x === a.x ? b.y : a.y + (b.y - a.y) * ((at - a.x) / (b.x - a.x));
   });
   const value = $derived(values[index ?? last]);
+
+  $effect.pre(() => {
+    const end = last;
+    untrack(() => {
+      if (index !== null && index > end) pick(null);
+    });
+  });
 
   function shifted(old: readonly (number | null)[], next: readonly (number | null)[]) {
     if (old.length < 3 || old.length !== next.length) return 0;

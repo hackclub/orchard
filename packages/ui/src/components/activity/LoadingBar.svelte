@@ -110,4 +110,12 @@
       transform: translateX(290%);
     }
   }
+  :global(html.motion-reduce) .fill {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .fill {
+      transition: none;
+    }
+  }
 </style>

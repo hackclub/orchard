@@ -34,7 +34,7 @@
       class:item--on={front === item.id}
       class:item--dim={front !== null && front !== item.id}
       data-series={item.id}
-      onpointerenter={() => (emphasis = item.id)}
+      onpointerenter={() => (emphasis = calm.gone(item.id) ? null : item.id)}
       onpointerleave={() => (emphasis = null)}
       in:arriveRow
       out:departRow
@@ -51,7 +51,9 @@
             style:--bar={item.color ?? 'var(--neutral-8)'}
           ></span>
         {/if}
-        <span class="name" data-allow-clip title={item.label}>{item.label}</span>
+        <span class="name" data-allow-clip title={item.label}
+          >{item.label}{#if calm.gone(item.id)}<span class="gone">, removed</span>{/if}</span
+        >
       </span>
     </li>
   {/each}
@@ -123,11 +125,14 @@
     );
     background: color-mix(in oklab, var(--bar) 28%, transparent);
     transition:
-      clip-path var(--spring-glide-duration) var(--spring-glide),
-      background-color var(--fade-color) var(--curve-out);
+      background-color var(--fade-color) var(--curve-out),
+      clip-path var(--spring-glide-duration) var(--spring-glide);
   }
   .item--on .fill {
     background: color-mix(in oklab, var(--bar) 45%, transparent);
+  }
+  .gone {
+    color: var(--text-muted);
   }
   .name {
     position: relative;
@@ -137,5 +142,13 @@
     color: var(--text-default);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  :global(html.motion-reduce) .fill {
+    transition-property: background-color;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .fill {
+      transition-property: background-color;
+    }
   }
 </style>

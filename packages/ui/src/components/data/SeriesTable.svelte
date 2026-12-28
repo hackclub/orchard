@@ -14,8 +14,9 @@
 
 <script lang="ts">
   import { Search, TriangleAlert } from 'lucide-svelte';
-  import { lift } from '../../motion/index';
-  import { onLost } from './chart-motion.svelte';
+  import { lift, reflow } from '../../motion/index';
+  import { appear, onLost, vanish } from './chart-motion.svelte';
+  import { arriveCells, departCells } from './list-motion';
   import Input from '../forms/Input.svelte';
 
   let {
@@ -40,7 +41,8 @@
 
   let query = $state('');
 
-  const needle = $derived(query.trim().toLowerCase());
+  const filters = $derived(rows.length > FILTER_AT);
+  const needle = $derived(filters ? query.trim().toLowerCase() : '');
   const shown = $derived(rows.filter((row) => row.label.toLowerCase().includes(needle)));
   const front = $derived(rows.some((row) => row.id === emphasis) ? emphasis : null);
   const back = () => (emphasis = shown.some((row) => row.id === pinned) ? pinned : null);
@@ -62,8 +64,16 @@
 </script>
 
 <div class="series">
-  {#if rows.length > FILTER_AT}
-    <Input size="sm" icon={Search} label="Search series" placeholder="Search" bind:value={query} />
+  {#if filters}
+    <div in:appear out:vanish>
+      <Input
+        size="sm"
+        icon={Search}
+        label="Search series"
+        placeholder="Search"
+        bind:value={query}
+      />
+    </div>
   {/if}
   {#if shown.length}
     <table class="grid-table" aria-label={label}>
@@ -76,45 +86,49 @@
           <th scope="col" class="num">{valueLabel}</th>
         </tr>
       </thead>
-      <tbody>
-        {#each shown as row (row.id)}
-          <tr
-            class="row"
-            class:row--dim={front !== null && front !== row.id}
-            data-series={row.id}
-            onpointerenter={() => (emphasis = row.id)}
-            onpointerleave={back}
-          >
-            <th scope="row" class="name">
-              <button
-                type="button"
-                class="who"
-                title={row.label}
-                aria-pressed={pinned === row.id}
-                onfocus={(event) => {
-                  if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;
-                }}
-                onblur={back}
-                onclick={() => pin(row.id)}
-                {@attach lift('control')}
-              >
-                <span class="swatch" class:swatch--dashed={row.dashed} style:--series={row.color}
-                ></span>
-                <span class="text" data-allow-clip>{row.label}</span>
-              </button>
-              {#if row.finding}
-                <span class="finding"
-                  ><TriangleAlert size={12} aria-hidden="true" />{row.finding}</span
+      {#key needle}
+        <tbody {@attach reflow()}>
+          {#each shown as row (row.id)}
+            <tr
+              class="row"
+              class:row--dim={front !== null && front !== row.id}
+              data-series={row.id}
+              onpointerenter={() => (emphasis = row.id)}
+              onpointerleave={back}
+              in:arriveCells
+              out:departCells
+            >
+              <th scope="row" class="name">
+                <button
+                  type="button"
+                  class="who"
+                  title={row.label}
+                  aria-pressed={pinned === row.id}
+                  onfocus={(event) => {
+                    if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;
+                  }}
+                  onblur={back}
+                  onclick={() => pin(row.id)}
+                  {@attach lift('control')}
                 >
-              {/if}
-            </th>
-            <td class="num num--avg">{cell(row.avg)}</td>
-            <td class="num num--min">{cell(row.min)}</td>
-            <td class="num">{cell(row.max)}</td>
-            <td class="num num--value">{cell(row.value)}</td>
-          </tr>
-        {/each}
-      </tbody>
+                  <span class="swatch" class:swatch--dashed={row.dashed} style:--series={row.color}
+                  ></span>
+                  <span class="text" data-allow-clip>{row.label}</span>
+                </button>
+                {#if row.finding}
+                  <span class="finding"
+                    ><TriangleAlert size={12} aria-hidden="true" />{row.finding}</span
+                  >
+                {/if}
+              </th>
+              <td class="num num--avg">{cell(row.avg)}</td>
+              <td class="num num--min">{cell(row.min)}</td>
+              <td class="num">{cell(row.max)}</td>
+              <td class="num num--value">{cell(row.value)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      {/key}
     </table>
   {:else}
     <p class="none">No series match "{query.trim()}"</p>
@@ -139,6 +153,7 @@
     }
   }
   .grid-table {
+    position: relative;
     width: 100%;
     border-collapse: collapse;
     color: var(--text-muted);
@@ -171,6 +186,9 @@
     max-width: 0;
     padding-left: 0;
     text-align: left;
+  }
+  .row:global([data-leaving]) .name {
+    max-width: none;
   }
   .who {
     display: flex;

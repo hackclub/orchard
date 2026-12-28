@@ -60,8 +60,8 @@
     background: var(--phase);
     transform-origin: left center;
     transition:
-      flex-grow var(--spring-glide-duration) var(--spring-glide),
-      background-color var(--fade-color) var(--curve-out);
+      background-color var(--fade-color) var(--curve-out),
+      flex-grow var(--spring-glide-duration) var(--spring-glide);
   }
   .bar--chosen .segment:not(.segment--on) {
     background: color-mix(in oklab, var(--phase), var(--bg-surface) 38%);
@@ -72,6 +72,14 @@
   @keyframes breathe {
     50% {
       opacity: 0.55;
+    }
+  }
+  :global(html.motion-reduce) .segment {
+    transition-property: background-color;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .segment {
+      transition-property: background-color;
     }
   }
 </style>

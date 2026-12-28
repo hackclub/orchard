@@ -48,8 +48,8 @@
     stroke: var(--phase);
     stroke-linecap: round;
     transition:
-      stroke-dashoffset var(--spring-glide-duration) var(--spring-glide),
-      stroke var(--fade-color) var(--curve-out);
+      stroke var(--fade-color) var(--curve-out),
+      stroke-dashoffset var(--spring-glide-duration) var(--spring-glide);
   }
   .pulse {
     flex-shrink: 0;
@@ -62,6 +62,14 @@
   @keyframes breathe {
     50% {
       opacity: 0.45;
+    }
+  }
+  :global(html.motion-reduce) .fill {
+    transition-property: stroke;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .fill {
+      transition-property: stroke;
     }
   }
 </style>

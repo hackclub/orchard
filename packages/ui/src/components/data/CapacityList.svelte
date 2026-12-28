@@ -129,8 +129,8 @@
     );
     background: color-mix(in oklab, var(--bar) 30%, transparent);
     transition:
-      clip-path var(--spring-glide-duration) var(--spring-glide),
-      background-color var(--fade-color) var(--curve-out);
+      background-color var(--fade-color) var(--curve-out),
+      clip-path var(--spring-glide-duration) var(--spring-glide);
   }
   .name {
     position: relative;
@@ -169,6 +169,14 @@
     .value {
       justify-content: flex-start;
       padding-left: var(--space-2);
+    }
+  }
+  :global(html.motion-reduce) .fill {
+    transition-property: background-color;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .fill {
+      transition-property: background-color;
     }
   }
 </style>

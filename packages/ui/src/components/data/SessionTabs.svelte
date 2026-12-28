@@ -52,8 +52,11 @@
     event.preventDefault();
     const tabs = [
       ...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')
-    ];
-    const at = (tabs.indexOf(tab as HTMLElement) + step + tabs.length) % tabs.length;
+    ].filter((each) => !each.closest('[data-leaving]'));
+    const own = tabs.indexOf(tab as HTMLElement);
+    if (own < 0) return;
+    const at = (own + step + tabs.length) % tabs.length;
+    if (!items[at]) return;
     select(items[at].id);
     tabs[at].focus();
   }

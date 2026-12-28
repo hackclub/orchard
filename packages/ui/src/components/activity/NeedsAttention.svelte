@@ -16,11 +16,14 @@
     <Widget {title}>
       <div class="rows" {@attach reflow()} {@attach calm.watch}>
         {#each calm.shown as item (item.id)}
+          {@const gone = calm.gone(item.id)}
           <a
             class="row"
             class:row--arriving={arriving.includes(item.id)}
             data-attention={item.id}
             href={item.href}
+            aria-disabled={gone ? 'true' : undefined}
+            onclick={(event) => gone && event.preventDefault()}
             out:depart
             {@attach lift('row')}
             {@attach rise(() => arriving.includes(item.id))}
@@ -28,7 +31,9 @@
             <ItemTile icon={item.icon} image={item.image} />
             <span class="text">
               <span class="name" title={item.title}>{item.title}</span>
-              {#if item.reason}<span class="reason" title={item.reason}>{item.reason}</span>{/if}
+              {#if gone}<span class="reason reason--gone">No longer needs attention</span
+                >{:else if item.reason}<span class="reason" title={item.reason}>{item.reason}</span
+                >{/if}
             </span>
           </a>
         {/each}
@@ -81,5 +86,8 @@
   .reason {
     color: var(--status-error);
     font-size: var(--text-caption);
+  }
+  .reason--gone {
+    color: var(--text-muted);
   }
 </style>

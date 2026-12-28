@@ -126,9 +126,9 @@
     stroke-dasharray: 100 100;
     stroke-linecap: round;
     transition:
-      stroke-dashoffset var(--spring-glide-duration) var(--spring-glide),
       stroke var(--fade-color) var(--curve-out),
-      opacity var(--fade-in) var(--curve-out);
+      opacity var(--fade-in) var(--curve-out),
+      stroke-dashoffset var(--spring-glide-duration) var(--spring-glide);
   }
   .arc--none {
     opacity: 0;
@@ -175,5 +175,13 @@
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     line-height: var(--lh-callout);
+  }
+  :global(html.motion-reduce) .arc {
+    transition-property: stroke, opacity;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .arc {
+      transition-property: stroke, opacity;
+    }
   }
 </style>

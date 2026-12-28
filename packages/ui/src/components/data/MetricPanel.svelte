@@ -13,6 +13,8 @@
   import SegmentedControl from '../forms/SegmentedControl.svelte';
   import { chartTime, isDaily, seriesColor, seriesStats, stepOf, valueAt } from './chart';
   import { appear, onLost, vanish } from './chart-motion.svelte';
+  import { resize } from '../../motion/index';
+  import { settleDown, swapIn, swapOut } from './list-motion';
   import SeriesTable, { type SeriesRow } from './SeriesTable.svelte';
   import TimeChart from './TimeChart.svelte';
   import TopList from './TopList.svelte';
@@ -57,11 +59,6 @@
   let emphasis = $state<string | null>(null);
   let pinned = $state<string | null>(null);
 
-  $effect.pre(() => {
-    void mode;
-    untrack(() => (emphasis = pinned = null));
-  });
-
   onLost(
     () => (series.length > 1 ? series.map((item) => item.id) : []),
     (lost) => {
@@ -77,6 +74,14 @@
       item.points.some((point) => point.y !== null && (zeroIsData || point.y !== 0))
     )
   );
+  const listed = $derived(table && filled && mode !== 'top');
+
+  $effect.pre(() => {
+    void mode;
+    void listed;
+    untrack(() => (emphasis = pinned = null));
+  });
+
   const painted = $derived(
     series.map((item, index) => ({
       ...item,
@@ -129,10 +134,10 @@
       />
     {/if}
   {/snippet}
-  <div class="stack">
+  <div class="stack" {@attach resize()}>
     <div class="view" style:min-height="{height}px">
       {#if mode === 'top'}
-        <div class="ranked" style:height="{height}px" in:appear>
+        <div class="ranked" style:height="{height}px" in:swapIn out:swapOut>
           <TopList
             label="{title}, {avgLabel.toLowerCase()}"
             items={rows.map((row) => ({
@@ -146,50 +151,59 @@
           />
         </div>
       {:else}
-        <TimeChart
-          series={painted}
-          {from}
-          {to}
-          {format}
-          {height}
-          label={title}
-          display={mode}
-          legend={!table && series.length > 1}
-          bind:hover
-          bind:emphasis={() => emphasis, (next) => (emphasis = next ?? pinned)}
-          {events}
-          {findings}
-          {thresholds}
-          {bands}
-          {peaks}
-          integer={sum}
-          {sparse}
-          {onzoom}
-        />
-        {#if !filled}<p class="empty" in:appear out:vanish>{empty}</p>{/if}
+        <div class="drawn" in:swapIn out:swapOut>
+          <TimeChart
+            series={painted}
+            {from}
+            {to}
+            {format}
+            {height}
+            label={title}
+            display={mode}
+            legend={!table && series.length > 1}
+            bind:hover
+            bind:emphasis={() => emphasis, (next) => (emphasis = next ?? pinned)}
+            {events}
+            {findings}
+            {thresholds}
+            {bands}
+            {peaks}
+            integer={sum}
+            {sparse}
+            {onzoom}
+          />
+          {#if !filled}<p class="empty" in:appear out:vanish>{empty}</p>{/if}
+        </div>
       {/if}
     </div>
-    {#if table && filled && mode !== 'top'}
-      <SeriesTable
-        {rows}
-        {format}
-        {valueLabel}
-        {avgLabel}
-        label="{title} by series"
-        bind:emphasis
-        bind:pinned
-      />
+    {#if listed}
+      <div in:swapIn out:swapOut>
+        <SeriesTable
+          {rows}
+          {format}
+          {valueLabel}
+          {avgLabel}
+          label="{title} by series"
+          bind:emphasis
+          bind:pinned
+        />
+      </div>
     {/if}
-    {#if note}<div class="note">{@render note()}</div>{/if}
+    {#if note}<div class="note" {@attach settleDown}>{@render note()}</div>{/if}
   </div>
 </Card>
 
 <style>
   .stack {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--gap-row);
     min-width: 0;
+  }
+  .stack:global([data-resizing]) {
+    overflow: clip;
+    overflow-clip-margin: var(--space-2);
   }
   .view {
     position: relative;

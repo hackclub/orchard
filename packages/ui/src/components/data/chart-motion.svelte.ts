@@ -1,4 +1,4 @@
-import { untrack } from 'svelte';
+import { tick, untrack } from 'svelte';
 import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 import { motionLevel, stepSpring, type SpringState } from '../../motion/index';
@@ -278,10 +278,13 @@ export function appear(_node: Element): TransitionConfig {
   return { duration: FADE.in * tempo(), easing: cubicOut, css: (t) => `opacity: ${t}` };
 }
 
-export function vanish(node: Element): TransitionConfig {
-  if (motionLevel() === 'off') return { duration: 0 };
-  const from = parseFloat(getComputedStyle(node).opacity) || 1;
-  return { duration: FADE.out * tempo(), easing: cubicOut, css: (t) => `opacity: ${t * from}` };
+export function vanish(node: Element): () => TransitionConfig {
+  return () => {
+    if (motionLevel() === 'off') return { duration: 0 };
+    const opacity = parseFloat(getComputedStyle(node).opacity);
+    const from = Number.isFinite(opacity) ? opacity : 1;
+    return { duration: FADE.out * tempo(), easing: cubicOut, css: (t) => `opacity: ${t * from}` };
+  };
 }
 
 export function onLost(
@@ -297,56 +300,150 @@ export function onLost(
   });
 }
 
+const HOLD = 3000;
+const GUARD = 300;
+
 export class Calm<T extends { id: string }> {
   #items: () => readonly T[];
-  #order = $state.raw<readonly string[] | null>(null);
+  #held = $state.raw<readonly T[] | null>(null);
+  #hold: number;
   #timer = 0;
   #busy = false;
+  #pressed = false;
+  #input = 0;
+  #el: HTMLElement | null = null;
+  #tops: Map<Element, number> | null = null;
+  #until = 0;
+  #refused = false;
+  #at = '';
+
+  #ids = $derived.by(() => new Set(this.#items().map((item) => item.id)));
 
   shown = $derived.by(() => {
     const items = this.#items();
-    if (!this.#order) return items;
+    if (!this.#held) return items;
     const byId = new Map(items.map((item) => [item.id, item]));
-    const kept = this.#order.flatMap((id) => byId.get(id) ?? []);
-    const known = new Set(this.#order);
-    return [...kept, ...items.filter((item) => !known.has(item.id))];
+    return this.#held.map((item) => byId.get(item.id) ?? item);
   });
 
-  constructor(items: () => readonly T[], hold = 3000) {
+  constructor(items: () => readonly T[], hold = HOLD) {
     this.#items = items;
+    this.#hold = hold;
     $effect.pre(() => {
-      const ids = items().map((item) => item.id);
-      untrack(() => {
-        if (!this.#busy) return;
-        const held = this.#order;
-        if (!held || this.#timer || ids.join('\n') === held.join('\n')) return;
-        this.#timer = window.setTimeout(() => {
-          this.#timer = 0;
-          this.#order = items().map((item) => item.id);
-        }, hold);
-      });
+      void items();
+      untrack(() => this.#wait());
     });
     $effect(() => () => clearTimeout(this.#timer));
   }
 
+  gone = (id: string) => !this.#ids.has(id);
+
+  #changed() {
+    const next = this.#items();
+    const held = this.#held;
+    return (
+      !!held && (held.length !== next.length || held.some((item, i) => item.id !== next[i].id))
+    );
+  }
+
+  #wait() {
+    if (!this.#held || this.#timer || this.#pressed || !this.#changed()) return;
+    const left = this.#input + this.#hold - performance.now();
+    if (left <= 0) return this.#apply();
+    this.#timer = window.setTimeout(() => {
+      this.#timer = 0;
+      this.#wait();
+    }, left);
+  }
+
+  #apply() {
+    clearTimeout(this.#timer);
+    this.#timer = 0;
+    const changed = this.#changed();
+    this.#held = this.#busy ? this.#items() : null;
+    const el = this.#el;
+    if (!changed || !el) return;
+    const rows = [...el.children].filter((row) => !row.hasAttribute('data-leaving'));
+    this.#tops = new Map(rows.map((row) => [row, (row as HTMLElement).offsetTop]));
+    this.#until = performance.now() + GUARD;
+    const at = rows.findIndex((row) => row.contains(document.activeElement));
+    if (at < 0) return;
+    void tick().then(() => {
+      const stays = (row: Element) => row.isConnected && !row.hasAttribute('data-leaving');
+      if (stays(rows[at])) return;
+      const next = rows.slice(at + 1).find(stays) ?? rows.slice(0, at).findLast(stays);
+      if (next instanceof HTMLElement) next.focus({ preventScroll: true });
+    });
+  }
+
+  #moved(target: EventTarget | null) {
+    if (!this.#tops || performance.now() > this.#until || !(target instanceof Node)) return false;
+    const row = [...(this.#el?.children ?? [])].find((each) => each.contains(target));
+    return row instanceof HTMLElement && this.#tops.get(row) !== row.offsetTop;
+  }
+
   watch = (el: HTMLElement) => {
+    this.#el = el;
     const check = () => {
       const busy = el.matches(':hover') || el.contains(document.activeElement);
       if (busy === this.#busy) return;
       this.#busy = busy;
-      clearTimeout(this.#timer);
-      this.#timer = 0;
-      this.#order = busy ? this.#items().map((item) => item.id) : null;
+      this.#input = performance.now();
+      if (busy) this.#held ??= this.#items();
+      else if (!this.#pressed) this.#apply();
     };
     const after = () => queueMicrotask(check);
-    const events = ['pointerenter', 'pointerleave', 'focusin', 'focusout'] as const;
-    for (const name of events) el.addEventListener(name, after);
-    return () => {
-      for (const name of events) el.removeEventListener(name, after);
+    const touch = () => (this.#input = performance.now());
+    const move = (event: PointerEvent) => {
+      const at = `${event.clientX},${event.clientY}`;
+      if (at === this.#at) return;
+      this.#at = at;
+      this.#tops = null;
+      touch();
+    };
+    const refuse = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    const down = (event: PointerEvent) => {
+      this.#refused = this.#moved(event.target);
+      if (this.#refused) return refuse(event);
+      touch();
+      this.#pressed = true;
+      this.#held ??= this.#items();
       clearTimeout(this.#timer);
       this.#timer = 0;
-      this.#busy = false;
-      this.#order = null;
+    };
+    const up = () => {
+      if (!this.#pressed) return;
+      setTimeout(() => {
+        this.#pressed = false;
+        touch();
+        if (this.#busy) this.#wait();
+        else this.#apply();
+      });
+    };
+    const click = (event: MouseEvent) => {
+      if (this.#refused && event.detail > 0) refuse(event);
+      this.#refused = false;
+    };
+    const hears = new AbortController();
+    const { signal } = hears;
+    for (const name of ['pointerenter', 'pointerleave', 'focusin', 'focusout'] as const)
+      el.addEventListener(name, after, { signal });
+    el.addEventListener('pointermove', move, { signal });
+    el.addEventListener('keydown', touch, { signal });
+    el.addEventListener('pointerdown', down, { signal, capture: true });
+    el.addEventListener('click', click, { signal, capture: true });
+    for (const name of ['pointerup', 'pointercancel'] as const)
+      window.addEventListener(name, up, { signal });
+    return () => {
+      hears.abort();
+      clearTimeout(this.#timer);
+      this.#timer = 0;
+      this.#busy = this.#pressed = this.#refused = false;
+      this.#el = this.#tops = null;
+      this.#held = null;
     };
   };
 }

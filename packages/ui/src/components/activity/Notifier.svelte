@@ -11,10 +11,11 @@
   import { arrive, depart, press, reflow } from '../../motion/index';
   import { Spinner } from '../content';
   import { motionLevel, shake, springTiming } from '../overlays/motion.svelte';
+  import { settleDown } from '../data/list-motion';
   import ActivityMark from './ActivityMark.svelte';
   import Announcer from './Announcer.svelte';
   import PhaseBar from './PhaseBar.svelte';
-  import { islandRoom, leave, settleDown, stay } from './motion.svelte';
+  import { islandRoom, leave, stay } from './motion.svelte';
   import {
     LABELS,
     ago,
@@ -1322,6 +1323,14 @@
     }
     button.face::after {
       inset: -0.25rem 0;
+    }
+  }
+  :global(html.motion-reduce) .meter-fill {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .meter-fill {
+      transition: none;
     }
   }
 </style>
