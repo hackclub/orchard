@@ -65,6 +65,8 @@ const CONTROLS = [
   '[role=treeitem]'
 ].join(',');
 
+const CARET_ONLY = '.bar > .field, .search > .field';
+
 const STATES: Record<'rest' | 'hover' | 'pressed' | 'focused', string[]> = {
   rest: [],
   hover: ['hover'],
@@ -151,7 +153,7 @@ export async function paint(page: Page, theme: Theme) {
 
 async function collect(page: Page, scope: string, state: string) {
   return page.evaluate(
-    ({ scope, controls, focused, moving, skip }) => {
+    ({ scope, controls, caretOnly, focused, moving, skip }) => {
       document.documentElement.dataset.audit = 'find';
       const asleep = [...document.querySelectorAll<HTMLElement>('[inert]')];
       for (const el of asleep) {
@@ -526,9 +528,11 @@ async function collect(page: Page, scope: string, state: string) {
         }
         if (!focused) continue;
         const rings = new Set<Element>();
+        const outlined = new Set<Element>();
         for (const el of root.querySelectorAll(live))
           for (let up: Element | null = el, i = 0; up && i < 3; up = up.parentElement, i++)
             rings.add(up);
+        for (const slide of root.querySelectorAll('.focus-ring-slide')) rings.add(slide);
         for (const el of rings) {
           if (!shown(el) || shrunk(el as HTMLElement)) continue;
           const style = getComputedStyle(el);
@@ -539,6 +543,12 @@ async function collect(page: Page, scope: string, state: string) {
             /, 0\)$|^transparent$/.test(style.outlineColor)
           )
             continue;
+          const shared = el.matches('.focus-ring-slide')
+            ? [...el.closest('.seg')!.querySelectorAll(live)]
+            : [];
+          const owner = el.matches(live) ? el : (shared[0] ?? el.querySelector(live) ?? el);
+          const fields = [...el.querySelectorAll('input, textarea')];
+          for (const one of [owner, ...shared, ...fields]) outlined.add(one);
           const out = parseFloat(style.outlineOffset) + wide / 2;
           const rect = el.getBoundingClientRect();
           const box = windowOf(el.parentElement);
@@ -559,12 +569,18 @@ async function collect(page: Page, scope: string, state: string) {
           ].filter(([x, y]) => x > box.left && x < box.right && y > box.top && y < box.bottom);
           if (points.length > 2 && rect.width > 4)
             add(
-              el.matches(live) ? el : (el.querySelector(live) ?? el),
+              owner,
               'focus ring',
               'ring',
               [[rect.left, rect.top, rect.right, rect.bottom]],
               [points]
             );
+        }
+        for (const el of root.querySelectorAll<HTMLElement>(live)) {
+          if (outlined.has(el) || el.matches(caretOnly) || !shown(el) || shrunk(el)) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 4 && rect.height > 4)
+            add(el, 'focus ring', 'focus', clip(el, [rect]).slice(0, 1));
         }
       }
       for (const el of asleep) {
@@ -577,6 +593,7 @@ async function collect(page: Page, scope: string, state: string) {
     {
       scope,
       controls: CONTROLS,
+      caretOnly: CARET_ONLY,
       focused: state === 'focused',
       moving: state in STATES && state !== 'rest',
       skip: SKIP
@@ -782,6 +799,20 @@ async function measure(page: Page, shapes: Shape[], clip: Clip, before?: Before)
         return { ratio: worst.ratio, color: hex(worst.over), ground: hex(worst.under) };
       };
 
+      const answered = ([left, top, right, bottom]: number[]): Measured => {
+        if (!rest) return null;
+        const found: { ratio: number; over: Rgb; under: Rgb }[] = [];
+        for (let y = Math.floor(top) - 8; y < bottom + 8; y++)
+          for (let x = Math.floor(left) - 8; x < right + 8; x++) {
+            if (!inside(x, y)) continue;
+            const [over, under] = [at(ground, x, y), calm(x, y)];
+            found.push({ ratio: ratio(over, under), over, under });
+          }
+        found.sort((a, b) => b.ratio - a.ratio);
+        const best = found[Math.floor(Math.min(120, right - left + bottom - top)) - 1];
+        return best ? { ratio: best.ratio, color: hex(best.over), ground: hex(best.under) } : null;
+      };
+
       const chosen = ([box, other]: number[][]): Measured => {
         const wide = Math.min(box[2] - box[0], other[2] - other[0]);
         const tall = Math.min(box[3] - box[1], other[3] - other[1]);
@@ -802,7 +833,8 @@ async function measure(page: Page, shapes: Shape[], clip: Clip, before?: Before)
 
       return shapes.map((shape) => {
         if (shape.kind === 'selected') return chosen(shape.rects);
-        if (shape.kind === 'focus ring') return ringed(shape.points![0]);
+        if (shape.kind === 'focus ring')
+          return shape.points ? ringed(shape.points[0]) : answered(shape.rects[0]);
         if (shape.kind === 'edge') return edged(shape.rects[0]);
         if (shape.kind === 'line') return traced(shape.points![0]);
         return drawn(shape);
@@ -820,13 +852,14 @@ async function forcer(cdp: CDPSession, scope: string) {
       CONTROLS.split(',').map((control) => `${part.trim()} ${control}:not([inert] *)`)
     )
     .join(',');
-  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
-  return (forcedPseudoClasses: string[]) =>
-    Promise.all(
+  return async (forcedPseudoClasses: string[]) => {
+    const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+    await Promise.all(
       nodeIds.map((nodeId) =>
         cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses }).catch(() => {})
       )
     );
+  };
 }
 
 export async function openAudit(page: Page) {
@@ -914,9 +947,9 @@ export async function scanEach(
   for (const state of states) {
     if (state === 'focused')
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-    await force?.(STATES[state]);
     for (const theme of themes) {
       await paint(page, theme);
+      await force?.(STATES[state]);
       found.push(...(await look(page, cdp, { component, scope, theme, state }, force, kept)));
     }
   }

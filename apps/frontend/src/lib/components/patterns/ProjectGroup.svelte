@@ -87,7 +87,7 @@
 			<div class="veil"></div>
 		</div>{/if}
 
-	<header class="head">
+	<header class="head" data-on-media={background ? '' : undefined}>
 		<button
 			type="button"
 			class="toggle"
@@ -95,7 +95,7 @@
 			aria-expanded={expanded}
 			onclick={() => (expanded = !expanded)}
 		>
-			<span class="chev" class:chev--open={expanded} aria-hidden="true"
+			<span class="chev" class:chev--open={expanded} data-focus-ring aria-hidden="true"
 				><ChevronRight size={16} /></span
 			>
 			<span class="icon" bind:this={iconEl} {@attach sharedPart('icon', href)}
@@ -213,14 +213,6 @@
 		--h-fill-hover: var(--on-media-fill-hover);
 		--h-edge: var(--on-media-edge);
 		--h-pill: var(--on-media-pill);
-	}
-	.project--media .head {
-		--focus-ring-color: var(--on-media);
-	}
-	.project--media .round:focus-visible {
-		box-shadow:
-			0 0 0 var(--focus-ring-offset) var(--on-media-ring),
-			0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width) * 2) var(--on-media-ring);
 	}
 	.project:not(.project--media) .head {
 		box-shadow: inset 0 -1px 0 var(--border-default);
@@ -346,17 +338,6 @@
 		font-variation-settings: 'ROND' var(--rond);
 		text-align: left;
 		cursor: pointer;
-	}
-	.toggle:focus-visible {
-		outline: none;
-	}
-	.toggle:focus-visible .chev {
-		box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
-	}
-	.project--media .toggle:focus-visible .chev {
-		box-shadow:
-			0 0 0 var(--focus-ring-width) var(--focus-ring-color),
-			0 0 0 calc(var(--focus-ring-width) * 2) var(--on-media-ring);
 	}
 	.icon {
 		display: flex;

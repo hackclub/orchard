@@ -1,7 +1,26 @@
+import { createServer } from 'node:net';
 import { defineConfig, devices } from '@playwright/test';
 import { bothThemes, bothWidths, everyMode } from './e2e/helpers';
 
-const port = Number(process.env.UI_DOCS_PORT ?? 5180);
+const wanted = Number(process.env.UI_DOCS_PORT ?? 5180);
+const reuse = !!process.env.UI_DOCS_REUSE_SERVER;
+
+const free = (port: number) =>
+  new Promise<boolean>((done) => {
+    const probe = createServer();
+    probe.once('error', () => done(false));
+    probe.listen(port, 'localhost', () => probe.close(() => done(true)));
+  });
+
+async function pick() {
+  if (reuse) return wanted;
+  for (let port = wanted; port < wanted + 10; port++) if (await free(port)) return port;
+  return wanted;
+}
+
+process.env.UI_DOCS_SERVED ??= String(await pick());
+const port = Number(process.env.UI_DOCS_SERVED);
+const beside = port === wanted ? '' : `-${port}`;
 const channel = process.env.PW_CHROMIUM_CHANNEL;
 const executablePath = process.env.PW_CHROMIUM_PATH;
 
@@ -17,9 +36,10 @@ const apart = [
 ];
 const named = process.argv
   .slice(2)
-  .map((arg) => arg.match(/^(?:.*\/)?([\w-]+)\.spec(?:\.ts)?(?::\d+)*$/)?.[1]);
+  .map((arg) => arg.match(/^(?:.*\/)?([\w-]+)(?:\.spec(?:\.ts)?)?(?::\d+)*$/)?.[1]);
+const picker = process.argv.some((arg) => /^(--ui|test-server)/.test(arg));
 const skipped = apart
-  .filter((name) => !named.includes(name))
+  .filter((name) => !picker && !named.includes(name))
   .map((name) => `tests/${name}.spec.ts`);
 
 const viewports = {
@@ -58,6 +78,7 @@ export default defineConfig({
   testDir: '.',
   testMatch: /(e2e|tests)\/.*\.spec\.ts/,
   testIgnore: skipped,
+  outputDir: `test-results${beside}`,
   timeout: 60_000,
   expect: { timeout: 20_000 },
   fullyParallel: true,
@@ -80,7 +101,8 @@ export default defineConfig({
   webServer: {
     command: `vite build && vite preview --port ${port} --strictPort`,
     url: `http://localhost:${port}/`,
-    reuseExistingServer: !!process.env.UI_DOCS_REUSE_SERVER,
+    env: beside ? { UI_DOCS_OUT: `.svelte-kit/beside${beside}` } : {},
+    reuseExistingServer: reuse,
     timeout: 120_000
   }
 });

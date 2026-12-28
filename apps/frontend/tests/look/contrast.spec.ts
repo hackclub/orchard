@@ -82,6 +82,8 @@ async function show(page: Page, path: string, dark: boolean) {
 }
 
 test.describe('contrast', () => {
+	test.describe.configure({ timeout: 240_000 });
+
 	for (const [name, path] of Object.entries(SCREENS)) {
 		for (const dark of [false, true]) {
 			const title = `${name} in ${dark ? 'dark' : 'light'}`;

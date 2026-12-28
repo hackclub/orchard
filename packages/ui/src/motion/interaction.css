@@ -116,6 +116,27 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+[data-on-media] {
+  --focus-ring-color: var(--on-media);
+}
+
+:focus-visible > [data-focus-ring] {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+[data-on-media] :is(a, button):focus-visible,
+[data-on-media] :focus-visible > [data-focus-ring] {
+  box-shadow:
+    0 0 0 var(--focus-ring-offset) var(--on-media-ring),
+    0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width) * 2) var(--on-media-ring);
+}
+
+:is(a, button):focus-visible:has(> [data-focus-ring]) {
+  outline: none;
+  box-shadow: none;
+}
+
 :where([data-press='tint'][aria-expanded='true']) {
   --_wash: calc(var(--wash-hover) / var(--wash-press));
 }

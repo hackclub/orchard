@@ -57,7 +57,12 @@
   class:group--media={!!background}
   aria-label={name}
 >
-  <header class="head" class:head--open={expanded} data-hover-host>
+  <header
+    class="head"
+    class:head--open={expanded}
+    data-hover-host
+    data-on-media={background ? '' : undefined}
+  >
     {#if background}
       <div class="backdrop" aria-hidden="true" data-allow-clip>
         <img src={background} alt="" loading="lazy" decoding="async" />
@@ -140,9 +145,6 @@
     --head-pad: var(--space-2);
     --head-h: calc(var(--control-md) + var(--head-pad) * 2);
   }
-  .group--media .head {
-    --focus-ring-color: var(--on-media);
-  }
   .group--media {
     --fg: var(--on-media);
     --quiet: var(--on-media-muted);
@@ -204,6 +206,7 @@
   }
   .toggle:focus-visible {
     outline: none;
+    box-shadow: none;
   }
   .chevron {
     display: grid;
