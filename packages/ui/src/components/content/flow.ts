@@ -1,7 +1,7 @@
 import type { TransitionConfig } from 'svelte/transition';
-import { motionLevel, springTiming } from '../../motion';
-import { arrive, depart, reflow } from '../../motion/index';
-import { ARRIVE, FADE, tempo } from '../../tokens/springs';
+import { motionLevel } from '../../motion';
+import { arrive, depart, reflow, resize } from '../../motion/index';
+import { FADE, tempo } from '../../tokens/springs';
 import { onTyping, typing } from './typing';
 
 const LONG = 200;
@@ -52,117 +52,67 @@ export function vanish(node: HTMLElement): TransitionConfig | (() => TransitionC
 
 const SIZES = ['height', 'maxHeight', 'blockSize', 'gridTemplateRows'];
 
-function resizesInside(el: HTMLElement, mine: Animation | undefined) {
-  return el.getAnimations({ subtree: true }).some((animation) => {
-    if (animation === mine || animation.playState !== 'running') return false;
-    const { effect } = animation;
-    return (
-      effect instanceof KeyframeEffect &&
-      effect.target !== el &&
-      effect.getKeyframes().some((frame) => SIZES.some((name) => name in frame))
-    );
+function resizingInside(el: HTMLElement) {
+  return el.getAnimations({ subtree: true }).filter(({ effect, playState }) => {
+    if (playState !== 'running' || !(effect instanceof KeyframeEffect)) return false;
+    if (effect.target === el) return false;
+    return effect.getKeyframes().some((frame) => SIZES.some((name) => name in frame));
   });
 }
 
-export function sized() {
-  return (el: HTMLElement) => {
-    let running: Animation | undefined;
-    let windowChanged = false;
-    let frame = 0;
+type Attach = (el: HTMLElement) => () => void;
 
-    const read = () => {
-      const { width, height } = getComputedStyle(el);
-      return { width: parseFloat(width) || 0, height: parseFloat(height) || 0 };
-    };
-    const natural = () => {
-      const effect = running?.effect;
-      if (!(effect instanceof KeyframeEffect)) return read();
-      effect.target = null;
-      const size = read();
-      effect.target = el;
-      return size;
-    };
-    const stop = () => {
-      running?.cancel();
-      running = undefined;
-      delete el.dataset.resizing;
-    };
+type Pace = { many?: number; nested?: boolean };
 
-    let last = read();
-
-    const check = () => {
-      const shown = read();
-      const next = natural();
-      if (Math.abs(next.height - last.height) < 0.5 && Math.abs(next.width - last.width) < 0.5)
-        return;
-      const widened = Math.abs(next.width - last.width) >= 0.5;
-      const from = running ? shown.height : last.height;
-      const appearing = !last.height;
-      last = next;
-      stop();
-      if (appearing || !next.height || widened || windowChanged || typing()) return;
-      if (motionLevel() !== 'full' || el.childElementCount > LONG) return;
-      if (resizesInside(el, running)) return;
-      const leaving = [...el.children].some(
-        (child) => child instanceof HTMLElement && 'leaving' in child.dataset
-      );
-      el.dataset.resizing = '';
-      const mine = el.animate([{ height: `${from}px` }, { height: `${next.height}px` }], {
-        ...springTiming(leaving ? 'settle' : 'glide', { distance: Math.abs(next.height - from) }),
-        delay: leaving ? ARRIVE.lag * tempo() : 0,
-        fill: 'backwards'
-      });
-      running = mine;
-      mine.onfinish = () => {
-        if (running === mine) stop();
-      };
-    };
-
-    const sizes = new ResizeObserver(check);
-    sizes.observe(el);
-    const children = new MutationObserver(check);
-    children.observe(el, { childList: true });
-    const resized = () => {
-      windowChanged = true;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => (windowChanged = false));
-      });
-    };
-    window.addEventListener('resize', resized);
-    return () => {
-      sizes.disconnect();
-      children.disconnect();
-      window.removeEventListener('resize', resized);
-      cancelAnimationFrame(frame);
-      stop();
-    };
+function paced(el: HTMLElement, attach: Attach, { many = Infinity, nested = false }: Pace = {}) {
+  let stop: (() => void) | undefined;
+  let held = false;
+  let done = false;
+  const start = () => {
+    if (!stop && !held && !done && !typing() && el.childElementCount <= LONG) stop = attach(el);
   };
+  const pause = () => {
+    stop?.();
+    stop = undefined;
+  };
+  const inside = new ResizeObserver(() => {
+    const moving = held ? [] : resizingInside(el);
+    if (!moving.length) return;
+    held = true;
+    pause();
+    Promise.allSettled(moving.map(({ finished }) => finished)).then(() => {
+      held = false;
+      start();
+    });
+  });
+  if (nested) inside.observe(el);
+  const changed = new MutationObserver((records) => {
+    const added = records.reduce((sum, record) => sum + record.addedNodes.length, 0);
+    if (added > many || el.childElementCount > LONG) pause();
+    start();
+  });
+  changed.observe(el, { childList: true });
+  const listening = onTyping((quiet) => (quiet ? pause() : start()));
+  start();
+  return () => {
+    done = true;
+    inside.disconnect();
+    changed.disconnect();
+    listening();
+    pause();
+  };
+}
+
+export function sized() {
+  return (el: HTMLElement) => paced(el, resize(), { nested: true });
 }
 
 export function flow() {
   return (el: HTMLElement) => {
-    let stop: (() => void) | undefined;
-    const start = () => {
-      if (!stop && !typing() && el.childElementCount <= LONG) stop = reflow()(el);
-    };
-    const pause = () => {
-      stop?.();
-      stop = undefined;
-    };
-    const changed = new MutationObserver((records) => {
-      const added = records.reduce((sum, record) => sum + record.addedNodes.length, 0);
-      if (added > MANY || el.childElementCount > LONG) pause();
-      start();
-    });
-    changed.observe(el, { childList: true });
-    const listening = onTyping((quiet) => (quiet ? pause() : start()));
-    start();
+    const unflow = paced(el, reflow(), { many: MANY });
     const unsize = sized()(el);
     return () => {
-      changed.disconnect();
-      listening();
-      pause();
+      unflow();
       unsize();
     };
   };

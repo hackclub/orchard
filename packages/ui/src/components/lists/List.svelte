@@ -1,6 +1,7 @@
 <script lang="ts">
   import { group } from '../../motion/index';
   import { flow } from '../content/flow';
+  import { keepFocus } from './focus';
   import { marker } from './motion.svelte';
   import type { ListProps } from './types';
 
@@ -16,6 +17,7 @@
   {@attach group('plate', { rows: '[data-row-face="target"]' })}
   {@attach marker()}
   {@attach flow()}
+  {@attach keepFocus()}
 >
   {@render children()}
 </div>

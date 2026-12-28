@@ -36,9 +36,16 @@
     isolation: isolate;
     animation: bone-in var(--fade-long) var(--curve-out) calc(160ms * var(--tempo)) both;
   }
+  @layer base {
+    .bone--line {
+      height: 1.25rem;
+    }
+  }
   .bone--line {
-    height: 1.25rem;
-    clip-path: inset(0.3125rem 0 round var(--bone-r));
+    --off-line: max(100% - 1.25rem, 1.25rem - 100%);
+    clip-path: inset(
+      max(0px, 0.3125rem - max(0px, var(--off-line) - 1px) * 100) 0 round var(--bone-r)
+    );
   }
   .bone::after {
     content: '';
@@ -47,6 +54,14 @@
     background: linear-gradient(90deg, transparent 0%, var(--sheen) 50%, transparent 100%);
     transform: translateX(-100%);
     animation: bone-sheen 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.4s infinite;
+  }
+  :global([data-handoff]) .bone {
+    animation-delay: calc(160ms * var(--tempo) - var(--bone-age, 0ms));
+    animation-play-state: paused;
+  }
+  :global([data-handoff]) .bone::after {
+    animation-delay: calc(0.4s - var(--bone-age, 0ms));
+    animation-play-state: paused;
   }
   :global(.dark) .bone {
     --sheen: color-mix(in oklab, var(--ink) 6%, transparent);

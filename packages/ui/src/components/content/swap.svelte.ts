@@ -9,6 +9,7 @@ export function swap(key: () => unknown) {
   return (el: HTMLElement) => {
     let last = untrack(key);
     let faded = -PACE;
+    let pending: HTMLElement | undefined;
     let old: HTMLElement | undefined;
     let running: Animation[] = [];
     const stop = () => {
@@ -18,18 +19,19 @@ export function swap(key: () => unknown) {
       old = undefined;
     };
     $effect.pre(() => {
-      if (key() === last || old || typing() || motionLevel() === 'off') return;
+      pending = undefined;
+      if (key() === last || typing() || motionLevel() === 'off') return;
       if (performance.now() - faded < PACE) return;
-      old = el.cloneNode(true) as HTMLElement;
+      pending = el.cloneNode(true) as HTMLElement;
     });
     $effect(() => {
       const next = key();
       if (next === last) return;
       last = next;
-      const before = old;
-      old = undefined;
-      if (!before) return;
+      const before = pending;
+      pending = undefined;
       stop();
+      if (!before) return;
       faded = performance.now();
       old = before;
       before.removeAttribute('id');

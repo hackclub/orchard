@@ -265,15 +265,19 @@
     border-top: 1px solid var(--border-default);
     background: var(--bg-sunken);
   }
-  .section--interactive > :is(.body--flush, .foot) {
+  .section--interactive > .body {
+    overflow-wrap: anywhere;
+  }
+  .section--interactive:not(.section--fill) > .body,
+  .section--interactive > .foot {
     overflow: clip;
     corner-shape: inherit;
   }
-  .section--interactive > :is(.body--flush, .foot):last-child {
+  .section--interactive > :is(.body, .foot):last-child {
     border-bottom-right-radius: inherit;
     border-bottom-left-radius: inherit;
   }
-  .section--interactive > .hit + .body--flush {
+  .section--interactive > .hit + .body {
     border-top-left-radius: inherit;
     border-top-right-radius: inherit;
   }

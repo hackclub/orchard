@@ -163,6 +163,7 @@
 												imageUrl: row.org.organization.avatarUrl
 											}}
 											size={24}
+											class="org-logo"
 										/>
 									</span>
 								{/snippet}
@@ -192,6 +193,10 @@
 </Swap>
 
 <style>
+	.lead :global(.org-logo) {
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
+	}
 	.metrics {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));

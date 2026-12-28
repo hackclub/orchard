@@ -4,6 +4,7 @@ import { typing } from './typing';
 
 const BONE = '[data-bone]';
 
+const since = new WeakMap<Element, number>();
 let bones = 0;
 let observer: MutationObserver | undefined;
 
@@ -25,6 +26,13 @@ function windowOf(el: Element) {
   return box;
 }
 
+function freeze(skeleton: HTMLElement) {
+  const now = Number(document.timeline.currentTime);
+  for (const bone of [skeleton, ...skeleton.querySelectorAll<HTMLElement>(BONE)])
+    if (bone.matches(BONE))
+      bone.style.setProperty('--bone-age', `${now - (since.get(bone) ?? now)}ms`);
+}
+
 function leaveBehind(skeleton: HTMLElement, content: HTMLElement) {
   if (/^(TR|TD|TBODY|LI)$/.test(skeleton.tagName) || !content.offsetWidth) return;
   const rect = content.getBoundingClientRect();
@@ -42,6 +50,7 @@ function leaveBehind(skeleton: HTMLElement, content: HTMLElement) {
     clipPath: `inset(${top - rect.top}px ${rect.right - right}px ${rect.bottom - bottom}px ${left - rect.left}px)`,
     pointerEvents: 'none'
   });
+  freeze(skeleton);
   layer.append(skeleton);
   document.body.append(layer);
   const done = () => layer.remove();
@@ -75,12 +84,17 @@ function replaced(records: MutationRecord[]) {
 export function handoff(bone: HTMLElement) {
   bones += 1;
   bone.dataset.bone = '';
+  const frame = requestAnimationFrame((now) => {
+    const started = bone.getAnimations()[0]?.startTime;
+    since.set(bone, typeof started === 'number' ? started : now);
+  });
   if (!observer) {
     observer = new MutationObserver(replaced);
     observer.observe(document.body, { childList: true, subtree: true });
   }
   return () => {
     bones -= 1;
+    cancelAnimationFrame(frame);
     setTimeout(() => {
       if (bones || !observer) return;
       observer.disconnect();

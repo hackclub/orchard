@@ -385,21 +385,32 @@ test.describe('content components', () => {
     const swap = page.getByTestId('skeleton-swap');
     await swap.scrollIntoViewIfNeeded();
     const before = await swap.boundingBox();
+    await expect(swap.locator('[data-bone]').first()).toHaveCSS('opacity', '1');
     const faded = await swap.evaluate(async (node) => {
       const { shifts } = window as unknown as { shifts: number[] };
       shifts.length = 0;
       node.querySelector('button')!.click();
       const seen = new Set<string>();
+      const leaving: number[] = [];
       const started = performance.now();
       while (performance.now() - started < 800) {
         await new Promise(requestAnimationFrame);
         const content = node.querySelector('[data-loaded]');
         if (content) seen.add(getComputedStyle(content).opacity);
+        const layer = document.querySelector('[data-handoff]');
+        const bone = layer?.querySelector('[data-bone]');
+        if (layer && bone)
+          leaving.push(
+            Number(getComputedStyle(layer).opacity) * Number(getComputedStyle(bone).opacity)
+          );
       }
-      return { steps: seen.size, shifts: [...shifts] };
+      return { steps: seen.size, shifts: [...shifts], leaving };
     });
     expect(faded.shifts).toEqual([]);
     expect(faded.steps).toBeGreaterThan(3);
+    expect(faded.leaving[0]).toBeGreaterThan(0.5);
+    expect(faded.leaving).toEqual([...faded.leaving].sort((a, b) => b - a));
+    expect(new Set(faded.leaving.map((at) => at.toFixed(2))).size).toBeGreaterThan(2);
     expect(await swap.boundingBox()).toEqual(before);
     await expect(page.locator('[data-handoff]')).toHaveCount(0);
   });
@@ -432,5 +443,119 @@ test.describe('content components', () => {
     await expect
       .poll(() => cards.nth(1).evaluate((card) => getComputedStyle(card, '::after').opacity))
       .toBe('1');
+  });
+
+  test('a skeleton that never showed does not flash on its way out', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('skeleton'));
+    const swap = page.getByTestId('skeleton-swap');
+    await swap.scrollIntoViewIfNeeded();
+    const seen = await swap.evaluate(async (node) => {
+      const frame = () => new Promise(requestAnimationFrame);
+      const button = node.querySelector('button')!;
+      button.click();
+      for (let at = 0; at < 30; at++) await frame();
+      button.click();
+      for (let at = 0; at < 3; at++) await frame();
+      button.click();
+      const opacities: number[] = [];
+      for (let at = 0; at < 20; at++) {
+        await frame();
+        const bone = document.querySelector('[data-handoff] [data-bone]');
+        if (bone) opacities.push(Number(getComputedStyle(bone).opacity));
+      }
+      return opacities;
+    });
+    expect(seen.length).toBeGreaterThan(0);
+    expect(Math.max(...seen)).toBe(0);
+  });
+
+  test('a value that changes twice never shows the first again', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('metric'));
+    const tile = page.locator('figure', { hasText: 'changing value' });
+    await tile.scrollIntoViewIfNeeded();
+    const seen = await tile.evaluate(async (node) => {
+      const button = node.querySelector('button')!;
+      const shown = () => [...node.querySelectorAll('.value')].map((el) => el.textContent!.trim());
+      const frame = () => new Promise(requestAnimationFrame);
+      const frames = [shown()];
+      button.click();
+      await frame();
+      frames.push(shown());
+      const started = performance.now();
+      while (performance.now() - started < 30) await frame();
+      button.click();
+      const gap = performance.now() - started;
+      const after: string[][] = [];
+      while (performance.now() - started < 600) {
+        await frame();
+        after.push(shown());
+      }
+      return { frames, gap, after };
+    });
+    expect(seen.gap).toBeLessThan(90);
+    expect(seen.frames).toEqual([['42'], ['38', '42']]);
+    expect(new Set(seen.after.map((values) => values.join()))).toEqual(new Set(['51']));
+  });
+
+  test('a clickable card keeps wide content inside', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoDocs(page, route('card'));
+    const card = page.getByTestId('interactive-cards').locator('section').first();
+    const read = () =>
+      card.evaluate((node) => {
+        const body = node.querySelector('.body')!;
+        const { right } = node.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(body.querySelector('p')!);
+        return {
+          clip: getComputedStyle(body).overflowX,
+          past: Math.max(...[...text.getClientRects()].map((rect) => rect.right)) - right,
+          reaches: node.scrollWidth - node.clientWidth
+        };
+      });
+    await card.evaluate((node) => {
+      node.querySelector('.body p')!.textContent = 'x'.repeat(200);
+    });
+    const text = await read();
+    expect(text.past).toBeLessThanOrEqual(0);
+    expect(text).toMatchObject({ clip: 'clip', reaches: 0 });
+    await expect(card).toHaveCSS('overflow-x', 'visible');
+    await card.evaluate((node) => {
+      const pre = document.createElement('pre');
+      pre.textContent = 'x'.repeat(200);
+      node.querySelector('.body')!.append(pre);
+    });
+    expect((await read()).reaches).toBe(0);
+  });
+
+  test('only digits fade at their edges when a number rolls', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('metric'));
+    const masks = await page
+      .locator('.roll .slot')
+      .evaluateAll((slots) =>
+        slots.map((slot) => [
+          !!slot.querySelector('.strip'),
+          getComputedStyle(slot).maskImage !== 'none'
+        ])
+      );
+    expect(masks.some(([digit]) => !digit)).toBe(true);
+    for (const [digit, masked] of masks) expect(masked).toBe(digit);
+  });
+
+  test('a skeleton takes the height its class gives it', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('skeleton'));
+    const bone = page.locator('figure', { hasText: 'Line' }).locator('[data-bone]').first();
+    const read = () =>
+      bone.evaluate((node) => {
+        node.scrollIntoView({ block: 'center' });
+        const box = node.getBoundingClientRect();
+        const hit = (y: number) =>
+          document.elementsFromPoint(box.left + box.width / 2, y).includes(node);
+        return { height: box.height, edges: [hit(box.top + 2), hit(box.bottom - 2)] };
+      });
+    expect(await read()).toEqual({ height: 20, edges: [false, false] });
+    await page.addStyleTag({ content: '@layer utilities { .tall-bone { height: 5rem; } }' });
+    await bone.evaluate((node) => node.classList.add('tall-bone'));
+    expect(await read()).toEqual({ height: 80, edges: [true, true] });
   });
 });

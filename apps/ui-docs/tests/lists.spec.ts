@@ -238,4 +238,100 @@ test.describe('list components', () => {
     }
     await page.mouse.up();
   });
+
+  test('removing the focused row moves focus to the next one', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const list = page.getByRole('list', { name: 'Notifications' });
+    const remove = (name: string) => list.getByRole('button', { name: `Remove ${name}` });
+    await remove('Failed builds to #on-call').focus();
+    await page.keyboard.press('Enter');
+    await expect(remove('Database backups to #storage')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(remove('Deploys to #releases')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(list).toBeFocused();
+    await expect(list).toHaveAttribute('tabindex', '-1');
+    await expect(list.getByRole('listitem')).toHaveCount(0);
+    await expect(list).toBeFocused();
+  });
+
+  test('holding Enter removes one row only', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const list = page.getByRole('list', { name: 'Notifications' });
+    await list.getByRole('button').first().focus();
+    for (let press = 0; press < 5; press++) await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    await page.keyboard.press('Enter');
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+  });
+
+  test('focus the page moved itself stays where it is', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const list = page.getByRole('list', { name: 'Notifications' });
+    const add = page.getByRole('button', { name: 'Add notification' });
+    await list.evaluate((node) => {
+      const first = node.querySelector('button')!;
+      first.focus();
+      first.addEventListener('click', () =>
+        [...document.querySelectorAll('button')]
+          .find(({ textContent }) => textContent!.trim() === 'Add notification')!
+          .focus()
+      );
+    });
+    await page.keyboard.press('Enter');
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    await expect(add).toBeFocused();
+  });
+
+  for (const how of ['Enter', 'click'] as const)
+    test(`a row added with ${how} right after typing arrives over several frames`, async ({
+      warmPage: page
+    }) => {
+      await gotoDocs(page, route('list'));
+      const list = page.getByRole('list', { name: 'Notifications' });
+      await list.scrollIntoViewIfNeeded();
+      const poses = list.evaluate(async (node) => {
+        const seen = new Set<string>();
+        const started = performance.now();
+        while (performance.now() - started < 3000 && seen.size < 6) {
+          await new Promise(requestAnimationFrame);
+          const row = node.querySelectorAll('.row')[3];
+          if (row) seen.add(getComputedStyle(row).opacity);
+        }
+        return seen.size;
+      });
+      const field = page.getByRole('textbox', { name: 'New notification' });
+      await field.pressSequentially('Alerts');
+      if (how === 'Enter') await field.press('Enter');
+      else await page.getByRole('button', { name: 'Add notification' }).click();
+      expect(await poses).toBeGreaterThan(3);
+      await expect(list.getByRole('listitem')).toHaveCount(4);
+    });
+
+  test('filtering on each letter is instant', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const list = page.getByRole('list', { name: 'Members' });
+    const field = page.getByRole('searchbox', { name: 'Search members' });
+    const settled = () =>
+      list.evaluate(async (node) => {
+        await new Promise(requestAnimationFrame);
+        return {
+          rows: node.querySelectorAll('.row').length,
+          moving: node
+            .getAnimations({ subtree: true })
+            .filter(
+              ({ effect }) =>
+                effect instanceof KeyframeEffect &&
+                (effect.target === node || (effect.target as Element).matches('.row'))
+            ).length
+        };
+      });
+    await field.press('i');
+    await field.press('n');
+    expect(await settled()).toEqual({ rows: 1, moving: 0 });
+    await field.press('Backspace');
+    await field.press('Backspace');
+    expect(await settled()).toEqual({ rows: 3, moving: 0 });
+  });
 });

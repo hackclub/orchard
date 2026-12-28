@@ -750,6 +750,7 @@
 									user={org.avatarUrl ? { id: org.id, imageUrl: org.avatarUrl } : undefined}
 									seed={org.id}
 									size={32}
+									class="org-logo"
 								/>
 							{/snippet}
 						</ItemLabel>
@@ -1060,6 +1061,10 @@
 </Dialog>
 
 <style>
+	:global(.org-logo) {
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
+	}
 	.search {
 		width: 13rem;
 	}

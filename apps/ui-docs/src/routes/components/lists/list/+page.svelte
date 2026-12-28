@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Card, ItemTile, List, ListRow, SectionTitle } from '@orchardlabs/ui';
+  import { Button, Card, Input, ItemTile, List, ListRow, SectionTitle } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { Globe, HardDrive, MapPin } from 'lucide-svelte';
 
@@ -27,12 +27,25 @@
     { name: 'Storage', value: '4.2 GB', icon: HardDrive }
   ];
 
+  let query = $state('');
+  const found = $derived(
+    people.filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()))
+  );
+
   let next = $state(4);
+  let channel = $state('');
   let hooks = $state([
     { id: 1, name: 'Deploys to #releases' },
     { id: 2, name: 'Failed builds to #on-call' },
     { id: 3, name: 'Database backups to #storage' }
   ]);
+
+  function add(event: SubmitEvent) {
+    event.preventDefault();
+    hooks.push({ id: next, name: channel.trim() || `Release ${next} to #releases` });
+    next += 1;
+    channel = '';
+  }
 </script>
 
 <ComponentDoc
@@ -73,15 +86,25 @@
             </ListRow>
           {/each}
         </List>
-        <div>
-          <Button
-            size="sm"
-            onclick={() => {
-              hooks.push({ id: next, name: `Release ${next} to #releases` });
-              next += 1;
-            }}>Add notification</Button
-          >
-        </div>
+        <form class="flex items-center gap-2" onsubmit={add}>
+          <Input
+            class="min-w-0 flex-1"
+            label="New notification"
+            placeholder="Releases to #releases"
+            bind:value={channel}
+          />
+          <Button type="submit">Add notification</Button>
+        </form>
+      </div>
+    </State>
+    <State label="Filtered as you type" align="fill">
+      <div class="grid gap-3">
+        <Input type="search" label="Search members" placeholder="Name" bind:value={query} />
+        <List label="Members">
+          {#each found as person (person.name)}
+            <ListRow title={person.name} trailing={person.role} href="#people" />
+          {/each}
+        </List>
       </div>
     </State>
     <State label="Under a title" align="fill">

@@ -31,7 +31,10 @@
   ];
 
   const bars = [32, 44, 38, 56, 62, 48, 70, 82, 76, 94];
+  const latencies = [42, 38, 51];
   let replicas = $state(9);
+  let spend = $state(1284.5);
+  let reading = $state(0);
 </script>
 
 <ComponentDoc
@@ -60,6 +63,23 @@
       <div class="flex w-full items-start justify-between gap-3" data-allow-clip>
         <Metric label="Replicas" value={replicas} roll />
         <Button size="sm" onclick={() => (replicas += 1)}>Add one</Button>
+      </div>
+    </State>
+    <State align="start" label="rolling, with a decimal">
+      <div class="flex w-full items-start justify-between gap-3" data-allow-clip>
+        <Metric
+          label="Spend"
+          value={spend.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+          unit="USD"
+          roll
+        />
+        <Button size="sm" onclick={() => (spend += 12.75)}>Add 12.75</Button>
+      </div>
+    </State>
+    <State align="start" label="changing value">
+      <div class="flex w-full items-start justify-between gap-3">
+        <Metric label="Latency" value={latencies[reading % latencies.length]} unit="ms" />
+        <Button size="sm" onclick={() => (reading += 1)}>Measure</Button>
       </div>
     </State>
     <State align="start" label="chart">
