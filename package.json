@@ -12,7 +12,7 @@
     "dev:gateway": "pnpm --filter gateway dev",
     "build": "pnpm --parallel run build",
     "build:server": "pnpm --filter server build",
-    "lint": "oxlint && node apps/frontend/scripts/check-design.mjs",
+    "lint": "oxlint && node apps/frontend/scripts/check-design.mjs && node packages/ui/scripts/check-native.mjs",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
