@@ -56,6 +56,7 @@ var mutationCases = map[string]mutationCase{
 	"db extension uninstall":      {args: "d1 vector", id: "d1", status: true},
 	"db fork":                     {args: "d1", id: "new1"},
 	"db move":                     {args: "d1 --to-project p2", id: "new1", status: true},
+	"db notes set":                {args: "d1 hello", id: "d1"},
 	"db ops cancel":               {args: "op1", id: "op1"},
 	"db ops undo":                 {args: "op1", id: "new1"},
 	"db pooler set":               {args: "d1 --enabled on", id: "d1", status: true},
@@ -92,6 +93,7 @@ var mutationCases = map[string]mutationCase{
 	"deploy image-update auto":    {args: "a1 on", id: "a1", status: true},
 	"deploy image-update check":   {args: "a1", id: "a1", status: true},
 	"deploy move":                 {args: "a1 --to-project p2", id: "a1", status: true},
+	"deploy notes set":            {args: "a1 hello", id: "a1"},
 	"deploy pull-policy set":      {args: "a1 --policy always", id: "a1", status: true},
 	"deploy rebuild":              {args: "a1", id: "a1", status: true},
 	"deploy resources set":        {args: "a1 --cpu 500", id: "a1", status: true},
@@ -124,6 +126,7 @@ var mutationCases = map[string]mutationCase{
 	"job create":                  {args: "--project p1 --name nightly --steps STEPS.json", id: "new1"},
 	"job delete":                  {args: "j1", id: "j1"},
 	"job move":                    {args: "j1 --to-project p2", id: "j1"},
+	"job notes set":               {args: "j1 hello", id: "j1"},
 	"job pause":                   {args: "j1", id: "j1"},
 	"job resume":                  {args: "j1", id: "j1"},
 	"job run":                     {args: "j1", id: "new1", status: true},
@@ -215,16 +218,16 @@ alert_list alert_metrics alert_status api api_describe api_search audit_list aut
 auth_session_list auth_status auth_token_list claude_list commands compose_get compose_list console
 context_clear context_current context_list context_remove context_rename context_show context_use
 db_activity db_backup_list db_backup-schedule_get db_checkpoint_group db_checkpoint_list db_connection
-db_diagnose db_extension_list db_get db_killed_list db_killed_logs db_list db_logs db_metrics db_ops_get
+db_diagnose db_extension_list db_get db_killed_list db_killed_logs db_list db_logs db_metrics db_notes_get db_ops_get
 db_ops_list db_pooler_get db_psql db_recovery db_replication_get db_security db_settings_get
 db_test-backup_list db_trash_list db_user_list db_versions deploy_auto-deploy_status
 deploy_bindings_list deploy_bindings_options deploy_env_get deploy_get deploy_github-deployments
 deploy_history deploy_image-update_status deploy_killed_list deploy_killed_logs deploy_list deploy_logs
-deploy_metrics deploy_pods deploy_releases deploy_resources_get deploy_status deploy_volumes_get
+deploy_metrics deploy_notes_get deploy_pods deploy_releases deploy_resources_get deploy_status deploy_volumes_get
 deploy_webhook-token_list doctor domain_get domain_list domain_protection_get domain_validate-dns env_get
 env_list env_pull env_vars_get events_tail exit-codes git_branches git_detect git_list git_repos
 git_webhook github_branches github_contents github_dockerfile-info github_dockerfiles github_install
-github_installations github_link github_repos github_status invitation_list job_get job_list job_runs
+github_installations github_link github_repos github_status invitation_list job_get job_list job_notes_get job_runs
 job-run_get job-run_logs licenses link logs member_invites_list member_list notify_channel_list
 notify_deliveries observe_activity observe_capabilities observe_errors observe_http observe_logs
 observe_overview observe_runtime open org_backup-settings_get org_get org_list org_registry_list overview
