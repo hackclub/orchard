@@ -26,7 +26,7 @@
   {#snippet good()}<EmptyState title="No jobs yet"
       >{#snippet icon()}<PipelineArt />{/snippet}</EmptyState
     >{/snippet}
-  {#snippet bad()}<div class="grid w-full gap-3">
+  {#snippet bad()}<div class="grid w-full gap-3" data-truncates>
       <PipelineArt /><StepPipeline steps={plan().slice(0, 1)} />
     </div>{/snippet}
 </ComponentDoc>

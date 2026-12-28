@@ -35,6 +35,11 @@
       : {}
   );
 
+  function leave(node: HTMLElement, params?: undefined, options?: Parameters<typeof relay>[2]) {
+    node.removeAttribute('role');
+    return relay(node, params, options);
+  }
+
   function announce({ currentTarget: message }: Event & { currentTarget: HTMLElement }) {
     if (message.classList.contains('msg--error') && !message.inert)
       message.setAttribute('role', 'alert');
@@ -68,7 +73,7 @@
           class:msg--error={error}
           role={error ? 'alert' : undefined}
           in:relay
-          out:relay
+          out:leave
           onintrostart={announce}
           onoutrostart={announce}
         >

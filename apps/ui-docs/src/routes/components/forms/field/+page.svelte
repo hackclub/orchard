@@ -80,7 +80,7 @@
   {props}
   guide={['Say how to fix the value.', 'Say only that the value is wrong.']}
 >
-  <StateGrid>
+  <StateGrid columns={2}>
     <State label="Label">
       <Field label="App name" class="w-full"><Input value="storefront" /></Field>
     </State>

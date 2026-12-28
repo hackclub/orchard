@@ -74,7 +74,7 @@
     align-items: center;
     gap: var(--gap-control);
     min-height: var(--row-menu);
-    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    padding: var(--space-1) var(--space-3);
     box-shadow: inset 0 -1px 0 var(--console-edge);
   }
   .label {
@@ -97,9 +97,6 @@
     color: var(--console-dim);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
-  }
-  .note:last-child {
-    padding-right: var(--space-2);
   }
   .output:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

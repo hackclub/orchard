@@ -95,7 +95,8 @@ test(
   }
 );
 
-const bars = (page: Page) => page.locator('.frame:has(nav[aria-label="Bar frame example"])');
+const bars = (page: Page) =>
+  page.locator('.frame:has(> .side nav[aria-label="Bar frame example"])');
 
 function ground(el: Element) {
   const style = getComputedStyle(el);
@@ -252,7 +253,7 @@ test('search results do not move while someone types', async ({ warmPage: page }
 
 test('breadcrumbs line up with what is under them', bothWidths, async ({ warmPage: page }) => {
   await open(page, 'breadcrumbs');
-  const nav = page.getByRole('navigation', { name: 'Breadcrumb' }).first();
+  const nav = page.getByRole('navigation', { name: 'Two levels' });
   const gap = await nav.evaluate(
     (el) =>
       el.querySelector('.text')!.getBoundingClientRect().left - el.getBoundingClientRect().left
