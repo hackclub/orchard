@@ -4,6 +4,7 @@
 	import { apiFetch } from '$lib/stores';
 	import { logDisplaySignature } from '$lib/stores/log-display.svelte';
 	import { formatLogText, formatLogTime } from '$lib/utils/format';
+	import { filledLines } from '$lib/utils/log-lines';
 
 	let {
 		runId,
@@ -37,10 +38,14 @@
 		}
 	}
 
-	const output = $derived(formatLogText(logs));
+	const output = $derived(filledLines(logs).join('\n'));
 	const formatTime = $derived.by(() => {
 		logDisplaySignature();
 		return (time: number) => formatLogTime(time);
+	});
+	const formatText = $derived.by(() => {
+		logDisplaySignature();
+		return (text: string) => formatLogText(text);
 	});
 
 	let wasRunning = false;
@@ -66,6 +71,7 @@
 <StepLogs
 	text={loaded ? output : null}
 	{formatTime}
+	{formatText}
 	{running}
 	{truncated}
 	{loading}

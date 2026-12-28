@@ -388,3 +388,19 @@ test('a code title starts on the same line as the code', everyMode, async ({ war
   expect(Math.abs(left.icon)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(left.copy)).toBeLessThanOrEqual(0.5);
 });
+
+test('times inside a message are drawn, and copied as printed', async ({ page }) => {
+  await gotoDocs(page, '/components/jobs/step-logs');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const log = example(page, 'Times in UTC, 256 colors').locator('.surface');
+  await expect(log.locator('[data-text]').last()).toHaveText(/^next build at .*06:00:00 UTC$/);
+  const copy = log.getByRole('button', { name: 'Copy lines shown' });
+  if (await copy.isVisible()) await copy.click();
+  else {
+    await log.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Copy lines shown' }).click();
+  }
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toMatch(/\n2026-01-15T00:00:03\.500Z next build at 2026-01-15T06:00:00Z$/);
+});

@@ -14,7 +14,8 @@
     `2026-01-14T23:58:07.120Z ${ESC}[38;5;208mvite${ESC}[0m building for production`,
     `2026-01-14T23:58:09.480Z ${ESC}[1;38;2;46;160;67m\u2713${ESC}[0m 1,204 modules transformed`,
     `2026-01-15T00:00:02.015Z ${ESC}[43m WARN ${ESC}[0m ${ESC}[33mone chunk is over 500 kB`,
-    `2026-01-15T00:00:02.016Z split it with a dynamic import${ESC}[0m`
+    `2026-01-15T00:00:02.016Z split it with a dynamic import${ESC}[0m`,
+    '2026-01-15T00:00:03.500Z next build at 2026-01-15T06:00:00Z'
   ].join('\n');
   const shape = new Intl.DateTimeFormat('en-GB', {
     month: 'short',
@@ -25,6 +26,9 @@
     timeZone: 'UTC'
   });
   const utc = (time: number) => `${shape.format(time)} UTC`;
+
+  const STAMP = /\d{4}-\d\d-\d\dT[\d:.]+Z/g;
+  const inline = (text: string) => text.replace(STAMP, (stamp) => utc(Date.parse(stamp)));
 
   const props = [
     {
@@ -62,6 +66,12 @@
       description: 'Writes the time of a line, for example in UTC. Without it, local HH:MM:SS.'
     },
     {
+      name: 'formatText',
+      type: '(text: string) => string',
+      description:
+        'Changes how the words of a line are drawn. Search looks at the drawn words. Copy and download keep the original.'
+    },
+    {
       name: 'expanded',
       type: 'boolean',
       default: 'false',
@@ -93,7 +103,7 @@
       ><StepLogs truncated text={`${LOGS}\nhttps://example.com/${'segment/'.repeat(24)}`} /></State
     >
     <State label="Times in UTC, 256 colors" align="fill"
-      ><StepLogs text={COLORS} formatTime={utc} /></State
+      ><StepLogs text={COLORS} formatTime={utc} formatText={inline} /></State
     >
   </StateGrid>
 

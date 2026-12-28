@@ -62,6 +62,7 @@ export function lineLevel(line: LogLine): LogLevel | undefined {
 }
 
 export function plainLine(line: LogLine): string {
+  if (line.raw !== undefined && !line.source) return stripAnsi(line.raw);
   return [
     line.time == null ? '' : new Date(line.time).toISOString(),
     line.level?.toUpperCase() ?? '',
@@ -91,6 +92,7 @@ export function parseLogs(text: string, { blank = false } = {}): LogLine[] {
     const word = timed ? LEVEL_RE.exec(rest) : null;
     out.push({
       id: count ? `${raw}#${count}` : raw,
+      raw,
       text: open + (word ? rest.slice(word[0].length) : rest),
       time: timed ? at : null,
       ...(word && { level: word[1].toLowerCase() as LogLevel })
@@ -179,7 +181,11 @@ export const isFiltering = (filters: LogFilters) =>
     ? filters.from !== null || filters.to !== null
     : filters.range !== 'all');
 
-export function filterLines(lines: readonly LogLine[], filters: LogFilters): readonly LogLine[] {
+export function filterLines(
+  lines: readonly LogLine[],
+  filters: LogFilters,
+  formatText?: (text: string) => string
+): readonly LogLine[] {
   if (!isFiltering(filters)) return lines;
   const needle = filters.query.trim().toLowerCase();
   let latest = Date.now();
@@ -195,7 +201,9 @@ export function filterLines(lines: readonly LogLine[], filters: LogFilters): rea
       if (level !== 'error' && (filters.level === 'error' || level !== 'warn')) return false;
     }
     if (timed && (time === null || time < from || time > to)) return false;
-    return !needle || stripAnsi(line.text).toLowerCase().includes(needle);
+    if (!needle) return true;
+    const text = formatText ? formatText(line.text) : line.text;
+    return stripAnsi(text).toLowerCase().includes(needle);
   });
 }
 

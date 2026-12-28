@@ -1,5 +1,4 @@
 import { AnsiUp } from 'ansi_up';
-import { filledLines } from './log-lines';
 import { clockOptions, logDisplay, logDisplaySignature } from '$lib/stores/log-display.svelte';
 import { elapsedSince } from '@orchardlabs/ui/components/shell/clock';
 
@@ -134,14 +133,10 @@ export function formatLogTime(time: number): string {
 }
 
 export function formatLogText(text: string): string {
-	return filledLines(text)
-		.map((line) =>
-			line.replace(ISO_TS_RE, (ts, at: number) => {
-				const time = Date.parse(ts);
-				return at === 0 || Number.isNaN(time) ? ts : formatLogTime(time);
-			})
-		)
-		.join('\n');
+	return text.replace(ISO_TS_RE, (ts) => {
+		const time = Date.parse(ts);
+		return Number.isNaN(time) ? ts : formatLogTime(time);
+	});
 }
 
 function timestampPill(ts: string): string {

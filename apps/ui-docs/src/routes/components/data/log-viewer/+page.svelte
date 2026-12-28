@@ -120,6 +120,12 @@
       description: 'Writes the time of a line, for example in UTC. Without it, local HH:MM:SS.'
     },
     {
+      name: 'formatText',
+      type: '(text: string) => string',
+      description:
+        'Changes how the words of a line are drawn. Search looks at the drawn words. Copy and download keep the original.'
+    },
+    {
       name: 'notice',
       type: 'Snippet',
       description: 'A pill over the lines, such as Paused with a Resume button.'

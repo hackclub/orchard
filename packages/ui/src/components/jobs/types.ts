@@ -95,6 +95,7 @@ export interface StepLogsProps {
   height?: string;
   filename?: string;
   formatTime?: (time: number) => string;
+  formatText?: (text: string) => string;
   expanded?: boolean;
   children?: Snippet;
 }

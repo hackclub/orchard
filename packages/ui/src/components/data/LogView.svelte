@@ -33,6 +33,7 @@
     toolbar = true,
     precise = false,
     formatTime = undefined,
+    formatText = undefined,
     notice = undefined,
     wrap = $bindable(true),
     following = $bindable(true),
@@ -72,7 +73,7 @@
   const applied = $derived<LogFilters>({ ...NO_FILTERS, ...filters });
   const save = () => saveText(plainText(visible), `${filename}.log`);
   const filtering = $derived(isFiltering(applied));
-  const visible = $derived(filterLines(lines, applied));
+  const visible = $derived(filterLines(lines, applied, formatText));
   const match = $derived(matcher(applied.query));
 
   const view = new LogWindow({
@@ -108,7 +109,13 @@
   });
   const pill = $derived(notice ?? host?.notice);
   const longest = $derived(
-    wrap ? 0 : visible.reduce((most, line) => Math.max(most, stripAnsi(line.text).length), 0)
+    wrap
+      ? 0
+      : visible.reduce(
+          (most, { text }) =>
+            Math.max(most, stripAnsi(formatText ? formatText(text) : text).length),
+          0
+        )
   );
   const rows = $derived(visible.slice(view.start, view.end));
 
@@ -361,6 +368,7 @@
                 times={facts.times}
                 {precise}
                 {formatTime}
+                {formatText}
                 {stampWidth}
                 numbers={facts.numbers}
                 sources={sourceWidth}

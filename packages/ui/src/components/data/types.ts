@@ -10,6 +10,7 @@ export interface LogLine {
   level?: LogLevel;
   source?: string | null;
   number?: number;
+  raw?: string;
 }
 
 export type LogRange = 'all' | '5m' | '15m' | '1h' | '24h' | 'custom';
@@ -31,6 +32,7 @@ export interface LogViewerProps {
   framed?: boolean;
   precise?: boolean;
   formatTime?: (time: number) => string;
+  formatText?: (text: string) => string;
   wrap?: boolean;
   following?: boolean;
   filters?: Partial<LogFilters>;

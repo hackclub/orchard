@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { ansiParts, stripAnsi } from '../src/components/data/ansi';
 import { parseDiff, tokenizeDiff } from '../src/components/data/diff';
 import { actionWidth, fitActions } from '../src/components/data/log-fit';
-import { lineLevel, parseLogs, pieces, plainText } from '../src/components/data/log';
+import {
+  filterLines,
+  lineLevel,
+  NO_FILTERS,
+  parseLogs,
+  pieces,
+  plainText
+} from '../src/components/data/log';
 import { tokenize } from '../src/components/data/syntax';
 import type { LogAction } from '../src/components/data/types';
 
@@ -129,6 +136,17 @@ describe('log lines', () => {
     const [line] = parseLogs(text);
     expect(line).toMatchObject({ level: 'warn', text: 'disk is 91% full' });
     expect(plainText([line])).toBe(text);
+  });
+
+  it('copies a line as it was printed, however its words are drawn', () => {
+    const text = '2026-01-02T03:04:05.123456789Z info: next at 2026-01-02T06:00:00Z';
+    const lines = parseLogs(text);
+    const drawn = (words: string) => words.replace(/\d{4}-\S+Z/, '06:00');
+    const find = (query: string) => filterLines(lines, { ...NO_FILTERS, query }, drawn);
+    expect(plainText(lines)).toBe(text);
+    expect(find('at 06:00')).toHaveLength(1);
+    expect(plainText(find('at 06:00'))).toBe(text);
+    expect(find('nothing')).toHaveLength(0);
   });
 
   it('knows an info line by its first word only', () => {
