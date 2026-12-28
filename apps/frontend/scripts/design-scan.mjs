@@ -73,7 +73,7 @@ const SIZE_PROP = /^(?:min-)?(?:height|block-size)$/;
 const DURATION_PROP =
 	/^(?:transition|animation)(?:-(?:duration|delay|timing-function|property))?$|^--[\w-]*-(?:dur|duration|delay)$/;
 const LENGTH = /(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:rem|px|em|ch|vw|vh|vmin|vmax)\b/g;
-const TIME = /(?<![\w.-])(?:\d+\.?\d*|\.\d+)m?s\b/g;
+const TIME = /(?<![\w.-])-?(?:\d+\.?\d*|\.\d+)m?s\b/g;
 const EASING =
 	/cubic-bezier\(|(?<![\w-])(?:ease(?:-in)?(?:-out)?|linear)(?![\w(-])|(?<![\w-])all(?![\w-])|--dur-(?:fast|base)/;
 const HAIRLINE = /^-?[12]px$/;
@@ -84,7 +84,8 @@ const SPACE_STEPS = new Set(['0', '0.5', '1', '2', '3', '4', '5', '6', '8', '10'
 const RADIUS_CLASS = /(?<![\w-])rounded(?:-[trblse]{1,2})?-\[[^\]]+\]/g;
 const MOTION_CLASS =
 	/(?<![\w-])(?:duration-(?:\d+|\[[^\]]+\])|delay-(?:\d+|\[[^\]]+\])|ease-(?:in|out|in-out|linear|\[[^\]]+\])|transition-all)(?![\w-])/g;
-const MOTION_PARAM = /\b(?:in|out|transition):\w+=\{\{[^}]*\b(?:duration|delay):\s*(?!0\b)[\d.]+/g;
+const MOTION_PARAM =
+	/\b(?:in|out|transition):\w+=\{\{[^}]*\b(?:duration|delay):\s*-?(?!0\b)[\d.]+/g;
 
 const isZero = (length) => Number.parseFloat(length) === 0;
 const literals = (value, pattern) =>
@@ -108,7 +109,10 @@ export function cssRules(css) {
 		if (colon > 0 && !text.trim().startsWith('@')) {
 			open.at(-1).declarations.push({
 				prop: text.slice(0, colon).trim(),
-				value: text.slice(colon + 1).trim()
+				value: text
+					.slice(colon + 1)
+					.replace(/!\s*important\s*$/, '')
+					.trim()
 			});
 		}
 		text = '';

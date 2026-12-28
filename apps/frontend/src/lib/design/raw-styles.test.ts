@@ -77,6 +77,14 @@ test('a live loop does not excuse the animations listed beside it', () => {
 	assert.equal(count('rawDurations', '.a { animation: spin 1s linear infinite; }', 'a.css'), 0);
 });
 
+test('negative times and important sizes are found', () => {
+	assert.equal(count('rawDurations', '.a { animation-delay: -200ms; }', 'a.css'), 1);
+	assert.equal(count('rawDurations', '.a { animation-delay: var(--wait-200ms); }', 'a.css'), 0);
+	assert.equal(count('rawDurations', '<p in:fade={{ delay: -150 }}>Hi</p>'), 1);
+	assert.equal(count('rawSizes', '.a { height: 32px !important; }', 'a.css'), 1);
+	assert.equal(count('rawSizes', '.a { width: 32px; height: 32px !important; }', 'a.css'), 0);
+});
+
 test('tokens, hairlines and live loops pass', () => {
 	const source = `<style>
 		.a {
