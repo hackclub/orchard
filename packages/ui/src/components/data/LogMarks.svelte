@@ -77,6 +77,9 @@
     background: none;
     cursor: pointer;
   }
+  .rail:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
   .tick {
     position: absolute;
     right: 3px;

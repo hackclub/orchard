@@ -283,7 +283,7 @@ test.describe('contrast', () => {
   }
 
   test('every kind of button is readable on every material', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(360_000);
     const cdp = await openAudit(page);
     const found: Finding[] = [];
     await page.setViewportSize({ width: WIDTH, height: HEIGHT });

@@ -76,13 +76,13 @@
   }
   .ui-tone-tile--accent {
     background: color-mix(in oklab, var(--accent-solid) 12%, transparent);
-    color: var(--accent-9);
+    color: var(--tinted-text);
   }
   .ui-tone-tile--solid.ui-tone-tile--accent {
     background: var(--accent-solid);
   }
   .ui-tone-tile--solid {
-    color: var(--text-on-accent);
+    color: var(--on-solid);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
   }
   .ui-tone-tile--solid.ui-tone-tile--neutral {

@@ -161,7 +161,7 @@
     grid-area: 1 / 1;
     width: var(--space-4);
     height: var(--space-4);
-    color: var(--text-on-accent);
+    color: var(--on-solid);
     pointer-events: none;
   }
   .tick,
