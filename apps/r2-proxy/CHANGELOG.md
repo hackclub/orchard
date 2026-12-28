@@ -97,7 +97,7 @@
 
 * pin the go toolchain floor so the stdlib patches land ([b1d2b0e](https://github.com/hackclub/orchard/commit/b1d2b0e8e125a959b9b21ca5a8d87cef989a539e))
 
-## [0.2.0](https://github.com/LeafdTK/leaf/compare/r2-proxy/v0.1.0...r2-proxy/v0.2.0) (2026-06-16)
+## [0.2.0](https://github.com/hackclub/orchard/compare/r2-proxy/v0.1.0...r2-proxy/v0.2.0) (2026-06-16)
 
 
 ### Features

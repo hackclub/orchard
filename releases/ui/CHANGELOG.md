@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.0.0](https://github.com/hackclub/orchard/compare/ui/v2.0.0...ui/v3.0.0) (2026-11-01)
+## 3.0.0 (2026-11-01)
 
 
 ### ⚠ BREAKING CHANGES

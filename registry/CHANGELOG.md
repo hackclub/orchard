@@ -70,7 +70,7 @@
 
 * the template registry defaults to assets.orchard.my, with a latest copy of every template ([7ed8e49](https://github.com/hackclub/orchard/commit/7ed8e49e17125de6d969f4893e1f241bde588422))
 
-## [0.2.0](https://github.com/hackclub/orchard/compare/templates/v0.1.0...templates/v0.2.0) (2026-09-28)
+## 0.2.0 (2026-09-28)
 
 
 ### Features

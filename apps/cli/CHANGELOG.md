@@ -145,7 +145,7 @@
 
 ### Features
 
-* **cli:** prompt for Orchard instance during login ([#199](https://github.com/hackclub/orchard/issues/199)) ([a06ab1d](https://github.com/hackclub/orchard/commit/a06ab1d53e39f219dea19d15fc7839f399f3ecca))
+* **cli:** prompt for Orchard instance during login ([a06ab1d](https://github.com/hackclub/orchard/commit/a06ab1d53e39f219dea19d15fc7839f399f3ecca))
 
 ## [0.36.0](https://github.com/hackclub/orchard/compare/cli/v0.35.0...cli/v0.36.0) (2026-11-01)
 
@@ -193,7 +193,7 @@
 
 ### Features
 
-* share organization registry credentials across projects ([#162](https://github.com/hackclub/orchard/issues/162)) ([ec5a3c2](https://github.com/hackclub/orchard/commit/ec5a3c2340e8ab71aa95d1e6623291174d4b98db))
+* share organization registry credentials across projects ([ec5a3c2](https://github.com/hackclub/orchard/commit/ec5a3c2340e8ab71aa95d1e6623291174d4b98db))
 
 ## [0.31.1](https://github.com/hackclub/orchard/compare/cli/v0.31.0...cli/v0.31.1) (2026-10-21)
 
@@ -392,7 +392,7 @@
 
 ### Features
 
-* probe apps with the HEALTHCHECK their Dockerfile declares ([#44](https://github.com/hackclub/orchard/issues/44)) ([4afc98b](https://github.com/hackclub/orchard/commit/4afc98b71eaf5e83ed2d4135c29c54cb43b00fde))
+* probe apps with the HEALTHCHECK their Dockerfile declares ([4afc98b](https://github.com/hackclub/orchard/commit/4afc98b71eaf5e83ed2d4135c29c54cb43b00fde))
 
 
 ### Bug Fixes
@@ -425,14 +425,14 @@
 
 * match express 5 splat routes in the cli parity map ([024b94b](https://github.com/hackclub/orchard/commit/024b94b034f6994fd8f96f2c415c586f738e9581))
 
-## [0.12.0](https://github.com/LeafdTK/leaf/compare/cli/v0.11.0...cli/v0.12.0) (2026-08-28)
+## [0.12.0](https://github.com/hackclub/orchard/compare/cli/v0.11.0...cli/v0.12.0) (2026-08-28)
 
 
 ### Features
 
 * transfer project ownership by request and accept ([36bf9a7](https://github.com/LeafdTK/leaf/commit/36bf9a761fd7ae0e4df84e29fe6e11ac09a70e37))
 
-## [0.11.0](https://github.com/LeafdTK/leaf/compare/cli/v0.10.0...cli/v0.11.0) (2026-08-27)
+## [0.11.0](https://github.com/hackclub/orchard/compare/cli/v0.10.0...cli/v0.11.0) (2026-08-27)
 
 
 ### Features
@@ -447,21 +447,21 @@
 
 * format docs and close the cli route parity gaps ([b495832](https://github.com/LeafdTK/leaf/commit/b495832ae8fd57254fc9a0e732730199c5c01285))
 
-## [0.10.0](https://github.com/LeafdTK/leaf/compare/cli/v0.9.0...cli/v0.10.0) (2026-08-25)
+## [0.10.0](https://github.com/hackclub/orchard/compare/cli/v0.9.0...cli/v0.10.0) (2026-08-25)
 
 
 ### Features
 
 * dns-verified org domains, tenant-scoped sso sessions, sso off by default ([61eeaa7](https://github.com/LeafdTK/leaf/commit/61eeaa7716bad680433f7fdc93d1f7f87506b796))
 
-## [0.9.0](https://github.com/LeafdTK/leaf/compare/cli/v0.8.0...cli/v0.9.0) (2026-08-24)
+## [0.9.0](https://github.com/hackclub/orchard/compare/cli/v0.8.0...cli/v0.9.0) (2026-08-24)
 
 
 ### Features
 
 * multi-provider sso with org login pages and per-org admin controls ([00cc117](https://github.com/LeafdTK/leaf/commit/00cc1172b6cbf07c896f9dfe641b997f08686e07))
 
-## [0.8.0](https://github.com/LeafdTK/leaf/compare/cli/v0.7.0...cli/v0.8.0) (2026-08-05)
+## [0.8.0](https://github.com/hackclub/orchard/compare/cli/v0.7.0...cli/v0.8.0) (2026-08-05)
 
 
 ### Features
@@ -473,7 +473,7 @@
 
 * scope scim-managed profiles to the provisioning org ([5588231](https://github.com/LeafdTK/leaf/commit/55882318fc0b22931a0aa51d2fe16afa40b5bc35))
 
-## [0.7.0](https://github.com/LeafdTK/leaf/compare/cli/v0.6.0...cli/v0.7.0) (2026-08-05)
+## [0.7.0](https://github.com/hackclub/orchard/compare/cli/v0.6.0...cli/v0.7.0) (2026-08-05)
 
 
 ### Features
@@ -488,14 +488,14 @@
 * sandbox cards, ssh identities, and cloud code chat ([e09fa8e](https://github.com/LeafdTK/leaf/commit/e09fa8ea3ae7d18ab405f53e0f1e80f38405901c))
 * sandbox conversations with disk backed history and markdown transcript ([1032977](https://github.com/LeafdTK/leaf/commit/10329772860dbc5d9f5da9d7b11243bcb0c7a622))
 
-## [0.6.0](https://github.com/LeafdTK/leaf/compare/cli/v0.5.0...cli/v0.6.0) (2026-07-28)
+## [0.6.0](https://github.com/hackclub/orchard/compare/cli/v0.5.0...cli/v0.6.0) (2026-07-28)
 
 
 ### Features
 
 * **builder:** detect frameworks and expose build overrides on railpack builds ([d827c87](https://github.com/LeafdTK/leaf/commit/d827c87780f095f389b3d06759aa5a529074e228))
 
-## [0.5.0](https://github.com/LeafdTK/leaf/compare/cli/v0.4.0...cli/v0.5.0) (2026-07-22)
+## [0.5.0](https://github.com/hackclub/orchard/compare/cli/v0.4.0...cli/v0.5.0) (2026-07-22)
 
 
 ### Features
@@ -509,21 +509,21 @@
 * orchard up local directory deploys ([685b735](https://github.com/LeafdTK/leaf/commit/685b7350af9cff84abf50ac42e02339a3a3c558a))
 * runtime log streaming over sse and event-driven metrics refresh ([81dc35f](https://github.com/LeafdTK/leaf/commit/81dc35fc16953aba8a58d3a60f6e70899d33806c))
 
-## [0.4.0](https://github.com/LeafdTK/leaf/compare/cli/v0.3.2...cli/v0.4.0) (2026-07-21)
+## [0.4.0](https://github.com/hackclub/orchard/compare/cli/v0.3.2...cli/v0.4.0) (2026-07-21)
 
 
 ### Features
 
 * allow overriding cli default api url via ldflags ([bbb6143](https://github.com/LeafdTK/leaf/commit/bbb6143cd3fec40c2a6310f293ddd01272c1f466))
 
-## [0.3.2](https://github.com/LeafdTK/leaf/compare/cli/v0.3.1...cli/v0.3.2) (2026-07-16)
+## [0.3.2](https://github.com/hackclub/orchard/compare/cli/v0.3.1...cli/v0.3.2) (2026-07-16)
 
 
 ### Bug Fixes
 
 * **cli:** brew cask links binary orchard, not the cask name ([f4551a5](https://github.com/LeafdTK/leaf/commit/f4551a5508b2b048bdae7d37b9b305d3e16ad9c9))
 
-## [0.3.1](https://github.com/LeafdTK/leaf/compare/cli/v0.3.0...cli/v0.3.1) (2026-07-16)
+## [0.3.1](https://github.com/hackclub/orchard/compare/cli/v0.3.0...cli/v0.3.1) (2026-07-16)
 
 
 ### Bug Fixes
@@ -531,7 +531,7 @@
 * **cli:** publish release binaries to public orchard-releases repo ([a44085c](https://github.com/LeafdTK/leaf/commit/a44085c8fb353500729dd9a350f2b89b0707ba42))
 * **cli:** rename brew cask to orchard-cli, homebrew core owns orchard ([75e49ab](https://github.com/LeafdTK/leaf/commit/75e49ab0ce99a2ea8f88fd0bcfd7843bfed07c7e))
 
-## [0.3.0](https://github.com/LeafdTK/leaf/compare/cli/v0.2.0...cli/v0.3.0) (2026-07-16)
+## [0.3.0](https://github.com/hackclub/orchard/compare/cli/v0.2.0...cli/v0.3.0) (2026-07-16)
 
 
 ### Features
@@ -543,7 +543,7 @@
 * **cli:** publish brew cask to homebrew-tap on release ([3785757](https://github.com/LeafdTK/leaf/commit/378575722d24b741c423e0f29a0c5d84a5cf074a))
 * **cli:** sse live updates and confirm modal in tui ([9ef4809](https://github.com/LeafdTK/leaf/commit/9ef4809f8d30a85fab111b60e0992cea92bb23d7))
 
-## [0.2.0](https://github.com/LeafdTK/leaf/compare/cli/v0.1.0...cli/v0.2.0) (2026-07-15)
+## [0.2.0](https://github.com/hackclub/orchard/compare/cli/v0.1.0...cli/v0.2.0) (2026-07-15)
 
 
 ### Features
