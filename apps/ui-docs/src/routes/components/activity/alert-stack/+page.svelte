@@ -15,6 +15,17 @@
       alert.tone === 'warning' ? { ...alert, tone: 'error' } : alert
     ));
 
+  const TONES = ['error', 'warning', 'info'] as const;
+  let crowd = $state<StackAlert[]>(
+    Array.from({ length: 20 }, (_, i) => ({
+      id: `crowd-${i}`,
+      tone: TONES[i % 3],
+      title: `${i % 4 ? 'worker' : LONG}-${i + 1} needs a restart`,
+      hint: 'Its settings changed',
+      dismissible: true
+    }))
+  );
+
   const props = [
     {
       name: 'alerts',
@@ -57,6 +68,14 @@
     >
     <State label="Several, spread" align="fill">
       <AlertStack open {alerts} ondismiss={() => {}} />
+    </State>
+    <State label="Twenty, dismiss one" align="fill">
+      <AlertStack
+        open
+        label="Restarts"
+        alerts={crowd}
+        ondismiss={(id) => (crowd = crowd.filter((alert) => alert.id !== id))}
+      />
     </State>
     <State label="Working on it" align="fill">
       <AlertStack

@@ -134,6 +134,16 @@
     { id: 3, number: 43, text: "error TS2339: Property 'total' does not exist on type 'Cart'." },
     { id: 4, number: 44, text: 'Build stopped after 41 s' }
   ];
+  const packed: LogLine[] = [
+    ...few.slice(0, 3),
+    {
+      id: 'packed',
+      level: 'error',
+      source: 'web',
+      time: NOW,
+      text: `Rejected payload ${JSON.stringify({ items: Array.from({ length: 160 }, (_, i) => ({ sku: `apple-pie-${i}` })) })}`
+    }
+  ];
   const plain = few.slice(0, 6).map(({ id, text }) => ({ id, text }));
 
   const range = { range: 'custom' as const, from: NOW - 12_000, to: NOW };
@@ -152,6 +162,9 @@
     <State align="fill" label="10,000 lines"><LogViewer lines={many} height="20rem" /></State>
     <State align="fill" label="Long lines, not wrapped">
       <LogViewer lines={few} wrap={false} height="14rem" />
+    </State>
+    <State align="fill" label="Very long line, wrapped">
+      <LogViewer lines={packed} toolbar={false} following={false} height="14rem" />
     </State>
     <State align="fill" label="Search">
       <LogViewer lines={many} filters={{ query: 'order 80214' }} height="12rem" />

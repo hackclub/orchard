@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lift } from '../../motion/index';
   import type { IslandPillProps } from './types';
 
   let {
@@ -18,6 +19,7 @@
   aria-label={label}
   aria-expanded={expanded}
   {onclick}
+  {@attach lift('row')}
 >
   {@render children()}
 </button>
@@ -32,12 +34,12 @@
     --island-tone: var(--text-default);
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     width: 100%;
     height: 2.25rem;
-    padding: 0 0.875rem 0 0.75rem;
+    padding: 0 var(--space-3);
     border: none;
-    border-radius: calc(1.125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow:
@@ -48,13 +50,6 @@
     font-variation-settings: 'ROND' var(--rond);
     text-align: left;
     cursor: pointer;
-  }
-  .pill:hover {
-    background: color-mix(in oklab, var(--neutral-10) 3%, var(--bg-surface));
-  }
-  .pill:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
   }
   .pill--warn {
     --island-tone: var(--status-warning);

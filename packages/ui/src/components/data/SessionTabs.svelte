@@ -1,5 +1,6 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
+  import { arrive, depart, motionLevel, reflow, press } from '../../motion/index';
   import type { SessionTabsProps } from './types';
 
   let {
@@ -9,6 +10,35 @@
     onselect = undefined,
     onclose = undefined
   }: SessionTabsProps = $props();
+
+  let row = $state<HTMLElement>();
+  let thumb = $state<{ x: number; width: number } | null>(null);
+  let glides = $state(false);
+
+  function place() {
+    const active = row?.querySelector<HTMLElement>('.session--active:not([data-leaving])');
+    if (!active) {
+      thumb = null;
+      glides = false;
+      return;
+    }
+    const next = { x: active.offsetLeft, width: active.offsetWidth };
+    if (thumb?.x === next.x && thumb.width === next.width) return;
+    glides = thumb !== null && motionLevel() === 'full';
+    thumb = next;
+  }
+
+  $effect(() => {
+    void value;
+    void items;
+    place();
+  });
+
+  function watch(el: HTMLElement) {
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }
 
   function select(id: string) {
     value = id;
@@ -22,14 +52,35 @@
     event.preventDefault();
     const tabs = [
       ...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')
-    ];
-    const at = (tabs.indexOf(tab as HTMLElement) + step + tabs.length) % tabs.length;
+    ].filter((each) => !each.closest('[data-leaving]'));
+    const own = tabs.indexOf(tab as HTMLElement);
+    if (own < 0) return;
+    const at = (own + step + tabs.length) % tabs.length;
+    if (!items[at]) return;
     select(items[at].id);
     tabs[at].focus();
   }
 </script>
 
-<div class="sessions" role="tablist" tabindex="-1" aria-label={label} onkeydown={keydown}>
+<div
+  bind:this={row}
+  class="sessions"
+  role="tablist"
+  tabindex="-1"
+  aria-label={label}
+  onkeydown={keydown}
+  {@attach reflow()}
+  {@attach watch}
+>
+  {#if thumb}
+    <span
+      class="thumb"
+      class:thumb--glides={glides}
+      style:width="{thumb.width}px"
+      style:transform="translateX({thumb.x}px)"
+      aria-hidden="true"
+    ></span>
+  {/if}
   {#each items as item (item.id)}
     {@const Icon = item.icon}
     <span
@@ -37,6 +88,8 @@
       class:session--closable={item.closable && !!onclose}
       class:session--bell={item.bell && value !== item.id}
       class:session--active={value === item.id}
+      in:arrive
+      out:depart
     >
       <button
         type="button"
@@ -54,7 +107,9 @@
           type="button"
           class="close"
           aria-label="Close {item.label}"
+          title="Close {item.label}"
           onclick={() => onclose?.(item.id)}
+          {@attach press('control')}
         >
           <X size={12} />
         </button>
@@ -67,10 +122,12 @@
   .sessions {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    position: relative;
+    isolation: isolate;
+    gap: var(--space-1);
     min-width: 0;
-    margin-block: -0.25rem;
-    padding-block: 0.25rem;
+    margin: calc(var(--space-1) * -1);
+    padding: var(--space-1);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -85,20 +142,35 @@
     font-size: var(--text-footnote);
     font-weight: var(--weight-medium);
     transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
-  .session:has(.hit:hover) {
-    background: var(--console-hover, var(--bg-hover));
-    color: var(--console-text, var(--text-default));
-  }
-  .session--active,
-  .session--active:has(.hit:hover) {
+  .thumb {
+    position: absolute;
+    top: var(--space-1);
+    left: 0;
+    z-index: -1;
+    height: 1.75rem;
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--bg-surface);
-    color: var(--console-text, var(--text-default));
     box-shadow:
       inset 0 0 0 0.5px var(--border-strong),
       0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
+  }
+  .thumb--glides {
+    transition:
+      transform var(--spring-glide-duration) var(--spring-glide),
+      width var(--spring-glide-duration) var(--spring-glide);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .session:not(.session--active):has(.hit:hover) {
+      background: var(--console-hover, var(--bg-hover));
+      color: var(--console-text, var(--text-default));
+    }
+  }
+  .session--active {
+    color: var(--console-text, var(--text-default));
   }
   .session--bell {
     color: var(--status-warning);
@@ -106,10 +178,10 @@
   .hit {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
     max-width: 12rem;
     height: 100%;
-    padding: 0 0.75rem;
+    padding: 0 var(--space-3);
     border-radius: inherit;
     color: inherit;
     cursor: pointer;
@@ -119,8 +191,11 @@
   }
   .hit:focus-visible,
   .close:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .close:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .title {
     overflow: hidden;
@@ -132,10 +207,15 @@
     place-items: center;
     width: 1.25rem;
     height: 1.25rem;
-    margin-right: 0.25rem;
-    border-radius: 50%;
+    margin-right: var(--space-1);
+    border-radius: calc(
+      max(var(--radius-floor), var(--radius-control-sm) - var(--space-1)) * var(--corner-scale)
+    );
+    corner-shape: var(--corner);
     color: var(--console-faint, var(--text-faint));
     cursor: pointer;
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
   }
   .close:hover {
     background: var(--console-hover, var(--bg-hover));

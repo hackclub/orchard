@@ -8,6 +8,8 @@
   const play = new Play();
   onDestroy(play.stop);
   const recent = notes();
+  const several = [building, queued, pushing];
+  let open = $state.raw(several);
 
   const props = [
     {
@@ -79,6 +81,22 @@
     <State label="Open"><Notifier inline open activities={[building]} /></State>
     <State label="Open, several">
       <Notifier inline open activities={[building, queued, pushing]} />
+    </State>
+    <State label="Open, dismiss one">
+      <div class="grid w-full gap-3">
+        <Notifier
+          inline
+          open
+          activities={open}
+          {recent}
+          ondismiss={(id) => (open = open.filter((item) => item.id !== id))}
+        />
+        <div>
+          <Button size="sm" disabled={open === several} onclick={() => (open = several)}
+            >Bring them back</Button
+          >
+        </div>
+      </div>
     </State>
     <State label="Open, failed"><Notifier inline open activities={[failed]} /></State>
     <State label="Long text, open"><Notifier inline open activities={[long]} /></State>

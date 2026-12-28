@@ -1,6 +1,9 @@
 <script lang="ts">
   import { TriangleAlert } from 'lucide-svelte';
+  import { reflow } from '../../motion/index';
   import { capacityTone } from './capacity';
+  import { appear, vanish } from './chart-motion.svelte';
+  import { arriveRow, departRow } from './list-motion';
   import type { CapacityListProps } from './types';
 
   let {
@@ -30,12 +33,22 @@
 </script>
 
 <div class="capacity {className}">
-  <ul class="rows" aria-label={label}>
+  <ul class="rows" aria-label={label} {@attach reflow()}>
     {#each rows as row (row.id)}
-      <li class="item item--{row.tone}" class:item--missing={row.ratio === null}>
+      <li
+        class="item item--{row.tone}"
+        class:item--missing={row.ratio === null}
+        in:arriveRow
+        out:departRow
+      >
         <span class="track">
           {#if row.ratio !== null}
-            <span class="fill" style:width="{Math.min(1, Math.max(0, row.ratio)) * 100}%"></span>
+            <span
+              class="fill"
+              style:--share="{Math.min(1, Math.max(0, row.ratio)) * 100}%"
+              in:appear
+              out:vanish
+            ></span>
           {/if}
           <span class="name" data-allow-clip title={row.label}
             >{row.label}{#if row.detail}<span class="detail">{row.detail}</span>{/if}</span
@@ -65,7 +78,8 @@
   .rows {
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
-    gap: 0.25rem 0.75rem;
+    position: relative;
+    gap: var(--gap-hint) var(--gap-row);
     margin: 0;
     padding: 0;
     font-size: var(--text-callout);
@@ -80,6 +94,7 @@
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+    column-gap: var(--gap-row);
     align-items: center;
   }
   .item--warning {
@@ -107,21 +122,27 @@
   }
   .fill {
     position: absolute;
-    inset: 0 auto 0 0;
-    min-width: 2px;
+    inset: 0;
+    clip-path: inset(
+      0 calc(100% - max(4px, var(--share))) 0 0 round
+        calc(var(--radius-control-sm) * var(--corner-scale))
+    );
     background: color-mix(in oklab, var(--bar) 30%, transparent);
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      clip-path var(--spring-glide-duration) var(--spring-glide);
   }
   .name {
     position: relative;
     min-width: 0;
     overflow-x: clip;
-    padding-inline: 0.5rem;
+    padding-inline: var(--space-2);
     color: var(--text-default);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .detail {
-    margin-left: 0.375rem;
+    margin-left: var(--space-2);
     color: var(--text-muted);
     font-size: var(--text-caption);
   }
@@ -129,8 +150,9 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.375rem;
+    gap: var(--space-1);
     color: var(--value);
+    transition: color var(--fade-color) var(--curve-out);
     white-space: nowrap;
   }
   .item--missing .value {
@@ -139,14 +161,22 @@
   @container capacity (width < 26rem) {
     .rows {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
+      gap: var(--gap-row);
     }
     .item {
-      gap: 0.25rem;
+      gap: var(--gap-hint);
     }
     .value {
       justify-content: flex-start;
-      padding-left: 0.5rem;
+      padding-left: var(--space-2);
+    }
+  }
+  :global(html.motion-reduce) .fill {
+    transition-property: background-color;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .fill {
+      transition-property: background-color;
     }
   }
 </style>

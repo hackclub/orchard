@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Figure from './Figure.svelte';
   import { capacityTone } from './capacity';
   import type { RingProps } from './types';
 
@@ -63,7 +64,8 @@
       <span class="center">{@render children()}</span>
     {:else if showValue && size >= 40}
       <span class="center center--{step}" aria-hidden="true"
-        >{#if percent === null}–{:else}{percent}<span class="unit">%</span>{/if}</span
+        >{#if percent === null}–{:else}<Figure text={String(percent)} /><span class="unit">%</span
+          >{/if}</span
       >
     {/if}
   </div>
@@ -80,7 +82,7 @@
     --tone: var(--accent);
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     min-width: 0;
     max-width: 100%;
   }
@@ -123,10 +125,13 @@
     stroke: var(--tone);
     stroke-dasharray: 100 100;
     stroke-linecap: round;
-    transition: stroke-dashoffset var(--spring-glide-duration) var(--spring-glide);
+    transition:
+      stroke var(--fade-color) var(--curve-out),
+      opacity var(--fade-in) var(--curve-out),
+      stroke-dashoffset var(--spring-glide-duration) var(--spring-glide);
   }
   .arc--none {
-    visibility: hidden;
+    opacity: 0;
   }
   .center {
     display: flex;
@@ -154,7 +159,7 @@
   .caption {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 0;
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -170,5 +175,13 @@
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     line-height: var(--lh-callout);
+  }
+  :global(html.motion-reduce) .arc {
+    transition-property: stroke, opacity;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .arc {
+      transition-property: stroke, opacity;
+    }
   }
 </style>

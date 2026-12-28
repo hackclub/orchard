@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { CircleAlert, Info, TriangleAlert, X } from 'lucide-svelte';
+  import { arrive, depart, press, staggerDelay } from '../../motion/index';
   import { Button } from '../forms';
   import Announcer from './Announcer.svelte';
+  import { fold } from './motion.svelte';
   import { alertEvents } from './phase';
   import type { AlertStackProps, StackAlert } from './types';
 
@@ -20,6 +23,7 @@
   let hovering = $state(false);
   let pinned = $state(false);
   let focused = $state(false);
+  let fanning = $state(false);
   let leaveTimer: ReturnType<typeof setTimeout> | undefined;
 
   const all = $derived(
@@ -40,6 +44,7 @@
   });
   const many = $derived(sorted.length > 1);
   const spread = $derived(many && (open || hovering || pinned || focused));
+  let fanned = untrack(() => spread);
   const counts = $derived(
     (['error', 'warning', 'info'] as const)
       .map((tone) => ({ tone, n: all.filter((a) => a.tone === tone).length }))
@@ -51,6 +56,19 @@
     if (!many) pinned = false;
     if (!all.length) hovering = focused = false;
   });
+
+  $effect.pre(() => {
+    if (spread === fanned) return;
+    fanned = spread;
+    fanning = true;
+    const timer = setTimeout(() => (fanning = false), 240);
+    return () => clearTimeout(timer);
+  });
+
+  function delay(i: number) {
+    if (!fanning) return 0;
+    return spread ? staggerDelay(i) : staggerDelay(sorted.length - 1 - i) / 2;
+  }
 
   function enter(e: PointerEvent) {
     if (e.pointerType === 'touch') return;
@@ -73,7 +91,7 @@
 <Announcer events={alertEvents(all)} />
 
 {#if sorted.length}
-  <div class="frame">
+  <div class="frame" transition:fold>
     <section
       class="alerts"
       class:alerts--open={spread}
@@ -98,9 +116,11 @@
           class:note--gone={!spread && i > 2}
           style:transform={place(i)}
           style:z-index={sorted.length - i}
-          style:transition-delay="{spread ? i * 24 : (sorted.length - 1 - i) * 12}ms"
+          style:--fan="{delay(i)}ms"
           aria-hidden={!spread && i > 0 ? 'true' : undefined}
           inert={!spread && i > 0}
+          in:arrive
+          out:depart
         >
           <span class="icon"><Glyph size={16} aria-hidden="true" /></span>
           <p class="text" title={alert.hint}>
@@ -138,6 +158,7 @@
                   aria-expanded={spread}
                   aria-label="{all.length} alerts, {pinned ? 'collapse' : 'keep open'}"
                   onclick={() => (pinned = !pinned)}
+                  {@attach press('control')}
                 >
                   {#each counts as c (c.tone)}
                     {@const CountGlyph = ICON[c.tone]}
@@ -174,13 +195,15 @@
   }
   .alerts {
     --card: 2.75rem;
-    --gap: 0.5rem;
+    --gap: var(--space-2);
+    --inner: max(var(--radius-floor), var(--radius-card) - var(--space-2));
     --full: calc(var(--count) * (var(--card) + var(--gap)) - var(--gap));
     position: relative;
     height: var(--card);
+    transition: height var(--spring-glide-duration) var(--spring-glide);
   }
   .alerts--many {
-    margin-bottom: 0.375rem;
+    margin-bottom: var(--space-2);
   }
   .alerts--spread {
     height: var(--full);
@@ -202,9 +225,9 @@
     inset: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     height: var(--card);
-    padding: 0 0.5rem 0 0.875rem;
+    padding: 0 var(--space-2) 0 var(--space-3);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(var(--tint), var(--tint)), var(--bg-surface);
@@ -213,7 +236,7 @@
       0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent);
     transform-origin: 50% 0;
     transition:
-      transform var(--spring-glide-duration) var(--spring-glide),
+      transform var(--spring-glide-duration) var(--spring-glide) var(--fan, 0ms),
       opacity var(--fade-in) var(--curve-out),
       box-shadow var(--fade-in) var(--curve-out);
   }
@@ -261,7 +284,7 @@
   .text {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
@@ -277,7 +300,7 @@
     white-space: nowrap;
   }
   .hint {
-    flex-shrink: 1000;
+    flex: 1 1 0;
     min-width: 0;
     overflow-x: clip;
     color: var(--text-muted);
@@ -287,8 +310,12 @@
   .acts {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
     flex-shrink: 0;
+  }
+  .acts,
+  .end {
+    --radius-control-sm: var(--inner);
   }
   .end {
     display: flex;
@@ -305,7 +332,7 @@
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       align-content: center;
-      gap: 0.25rem 0.75rem;
+      gap: var(--space-1) var(--space-3);
     }
     .alerts--tall .text {
       grid-column: 2;
@@ -323,14 +350,15 @@
   .counts {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     height: 1.75rem;
-    padding: 0 0.625rem;
+    padding: 0 var(--space-2);
     border: none;
-    border-radius: calc(0.5625rem * var(--corner-scale));
+    border-radius: calc(var(--inner) * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--tone) 10%, transparent);
     cursor: pointer;
+    --motion-also: background-color var(--fade-color) var(--curve-out);
   }
   .counts:hover,
   .counts[aria-expanded='true'] {
@@ -339,7 +367,7 @@
   .count {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-1);
     font-size: var(--text-callout);
     font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
@@ -354,10 +382,6 @@
   .count--info {
     color: var(--status-info);
   }
-  .counts:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
   @media (pointer: coarse) {
     .counts {
       position: relative;
@@ -368,12 +392,12 @@
       inset: -0.5rem 0;
     }
   }
-  :global(html.motion-reduce) .note {
-    transition-property: opacity;
+  :global(html.motion-reduce) .alerts {
+    transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .note {
-      transition-property: opacity;
+    :global(html:not(.motion-full)) .alerts {
+      transition: none;
     }
   }
 </style>

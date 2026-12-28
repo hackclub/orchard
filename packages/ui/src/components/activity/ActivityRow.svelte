@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { arriveRow, departRow } from '../data/list-motion';
   import type { ActivityRowProps } from './types';
 
   let {
@@ -32,6 +33,8 @@
   role="listitem"
   aria-current={selected ? 'true' : undefined}
   {...rest}
+  in:arriveRow
+  out:departRow
 >
   <div class="ui-arow-tile">{@render tile()}</div>
   <div class="ui-arow-main">
@@ -48,19 +51,20 @@
 
 <style>
   .ui-arow {
-    --arow-inset: 0.5rem;
+    --arow-inset: var(--space-2);
     display: grid;
     grid-template-columns: 1.75rem minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 0.75rem;
+    column-gap: var(--gap-row);
+    min-height: 3.5rem;
     margin-inline: calc(var(--arow-inset) * -1);
-    padding: var(--arow-inset);
+    padding: var(--space-1) var(--arow-inset);
     border-radius: calc(
       max(var(--radius-floor), var(--widget-r, var(--radius-card)) - var(--arow-inset)) *
         var(--corner-scale)
     );
     corner-shape: var(--corner);
-    transition: background-color var(--fade-in) var(--curve-out);
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .ui-arow:not(.ui-arow--pinned):hover {
     background-color: var(--bg-hover);
@@ -85,7 +89,7 @@
   .ui-arow-title {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     min-width: 0;
     height: var(--lh-body);
     font-size: var(--text-body);
@@ -141,7 +145,7 @@
   .ui-arow-actions {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-1);
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;

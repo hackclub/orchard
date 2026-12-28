@@ -8,8 +8,10 @@
     type SpringName,
     type SpringSpec
   } from '../../tokens/springs';
+  import { arrive, depart, press, reflow } from '../../motion/index';
   import { Spinner } from '../content';
   import { motionLevel, shake, springTiming } from '../overlays/motion.svelte';
+  import { settleDown } from '../data/list-motion';
   import ActivityMark from './ActivityMark.svelte';
   import Announcer from './Announcer.svelte';
   import PhaseBar from './PhaseBar.svelte';
@@ -513,6 +515,11 @@
       b.face.animate([{ transform: placeOf(from) }, { transform: placeOf(to) }], timing).id =
         'shape';
     }
+    if (id === 'head' && sheetEl) {
+      stop(sheetEl, 'height');
+      if (Math.abs(from.w - to.w) < 1)
+        sheetEl.animate({ height: [px(from.h), px(to.h)] }, timing).id = 'height';
+    }
     if (appearing) fadeGroup(b, true);
     if (vanishing) fadeGroup(b, false);
     neck(b, t, from, to, b.spec);
@@ -692,7 +699,7 @@
 {#snippet toneGlyph(tone: RecentNote['tone'], small = false)}
   {@const Icon = ICONS[tone]}
   <span class="glyph" class:glyph--small={small} data-tone={tone}>
-    <Icon size={small ? 12 : 14} strokeWidth={2.5} aria-hidden="true" />
+    <Icon size={small ? 14 : 16} strokeWidth={2.25} aria-hidden="true" />
   </span>
 {/snippet}
 
@@ -761,7 +768,7 @@
               >
               {#if live.status === 'running' && live.phase}
                 {#key live.phase}
-                  <span class="head-sub line" {@attach swapIn}>{live.phase}</span>
+                  <span class="head-sub head-sub--phase line" {@attach swapIn}>{live.phase}</span>
                 {/key}
               {:else if live.status === 'error' && live.message}
                 <span class="head-sub line" title={live.message}>{live.message}</span>
@@ -778,6 +785,7 @@
 
     <div
       class="face sheet"
+      class:sheet--scrolls={contentH > sheetMax}
       id="{uid}-sheet"
       role="dialog"
       aria-label="Activity"
@@ -786,67 +794,67 @@
       {@attach part('sheet', 'face')}
     >
       <div class="face-in sheet-in" {@attach measureSheet}>
-        {#if activities.length}
-          <ul class="lives">
-            {#each activities as live (live.id)}
-              <li class="live">
-                <div class="live-top">
-                  {@render glyph(live)}
-                  <span class="who">
-                    <span class="live-title line" title={live.title}>{live.title}</span>
-                    {#if live.context}
-                      <span class="context line" title={live.context}>{live.context}</span>
+        <ul class="lives" {@attach reflow()}>
+          {#each activities as live (live.id)}
+            <li class="live" in:arrive out:depart>
+              <div class="live-top">
+                {@render glyph(live)}
+                <span class="who">
+                  <span class="live-title line" title={live.title}>{live.title}</span>
+                  {#if live.context}
+                    <span class="context line" title={live.context}>{live.context}</span>
+                  {/if}
+                </span>
+                <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
+                {#if timed(live)}
+                  <span class="live-clock line">{clock(elapsed(live, now))}</span>
+                {/if}
+                {#if onopen || ondismiss}
+                  <span class="acts">
+                    {#if onopen}
+                      <button
+                        type="button"
+                        class="act"
+                        {@attach press('control')}
+                        aria-label="{labels.open} {live.title}"
+                        title={labels.open}
+                        onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
+                      >
+                    {/if}
+                    {#if ondismiss}
+                      <button
+                        type="button"
+                        class="act"
+                        {@attach press('control')}
+                        aria-label="{labels.dismiss} {live.title}"
+                        title={labels.dismiss}
+                        onclick={() => ondismiss(live.id)}><X size={14} /></button
+                      >
                     {/if}
                   </span>
-                  <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
-                  {#if timed(live)}
-                    <span class="live-clock line">{clock(elapsed(live, now))}</span>
-                  {/if}
-                  {#if onopen || ondismiss}
-                    <span class="acts">
-                      {#if onopen}
-                        <button
-                          type="button"
-                          class="act"
-                          aria-label="{labels.open} {live.title}"
-                          title={labels.open}
-                          onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
-                        >
-                      {/if}
-                      {#if ondismiss}
-                        <button
-                          type="button"
-                          class="act"
-                          aria-label="{labels.dismiss} {live.title}"
-                          title={labels.dismiss}
-                          onclick={() => ondismiss(live.id)}><X size={14} /></button
-                        >
-                      {/if}
-                    </span>
-                  {/if}
+                {/if}
+              </div>
+              {#if live.phases?.length}
+                <div class="phases">
+                  <PhaseBar phases={live.phases} {now} running={live.status === 'running'} />
                 </div>
-                {#if live.phases?.length}
-                  <div class="phases">
-                    <PhaseBar phases={live.phases} {now} running={live.status === 'running'} />
-                  </div>
-                {/if}
-                {#if live.message || live.detail}
-                  <p class="message line">
-                    {live.message ?? ''}{#if live.detail}<span class="detail"
-                        >{live.message ? ' · ' : ''}{live.detail}</span
-                      >{/if}
-                  </p>
-                {/if}
-              </li>
-            {/each}
-          </ul>
-        {/if}
+              {/if}
+              {#if live.message || live.detail}
+                <p class="message line">
+                  {live.message ?? ''}{#if live.detail}<span class="detail"
+                      >{live.message ? ' · ' : ''}{live.detail}</span
+                    >{/if}
+                </p>
+              {/if}
+            </li>
+          {/each}
+        </ul>
         {#if notes.length}
-          <div class="recent">
+          <div class="recent" in:arrive out:depart {@attach settleDown}>
             <span class="caption line" id="{uid}-recent">{recentLabel}</span>
-            <ul class="notes" aria-labelledby="{uid}-recent">
+            <ul class="notes" aria-labelledby="{uid}-recent" {@attach reflow()}>
               {#each notes as note (note.id)}
-                <li class="note">
+                <li class="note" in:arrive out:depart>
                   {@render toneGlyph(note.tone, true)}
                   <span class="note-title line" title={note.title}>{note.title}</span>
                   <span class="ago line">{ago(note.at, now)}</span>
@@ -863,6 +871,7 @@
 <style>
   .notifier {
     --nf-fill: var(--bg-raised);
+    --live-r: max(var(--radius-floor), var(--radius-panel) - var(--space-2));
     --nf-edge: color-mix(in oklab, var(--neutral-10) 17%, transparent);
     --nf-shade: color-mix(in oklab, var(--neutral-10) 9%, transparent);
     --nf-shade-far: color-mix(in oklab, var(--neutral-10) 10%, transparent);
@@ -928,7 +937,7 @@
   .corner {
     width: calc(2.25rem * var(--corner-scale));
     height: calc(2.25rem * var(--corner-scale));
-    border-radius: calc(1.125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .neck {
@@ -966,12 +975,12 @@
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     cursor: pointer;
-    border-radius: calc(1.125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   button.face:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .line {
@@ -991,9 +1000,7 @@
     flex-shrink: 0;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: 50%;
     color: var(--tone-ink);
-    background: color-mix(in oklab, var(--tone) 17%, transparent);
   }
   .glyph--small {
     width: 1.25rem;
@@ -1033,6 +1040,7 @@
   .meter-fill {
     stroke: var(--tone-ink);
     stroke-linecap: round;
+    transition: stroke-dashoffset var(--spring-glide-duration) var(--spring-glide);
   }
 
   .head-face {
@@ -1049,7 +1057,7 @@
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     width: max-content;
     max-width: var(--head-max);
     height: 2.25rem;
@@ -1068,7 +1076,7 @@
   }
   .head-title {
     flex-shrink: 0;
-    max-width: 11rem;
+    max-width: min(11rem, 100%);
     font-weight: var(--weight-medium);
   }
   .head-title[data-tone='error'] {
@@ -1080,6 +1088,14 @@
   .head-sub {
     min-width: 0;
     color: var(--text-muted);
+  }
+  .head-title:has(~ .head-sub--phase) {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .head-sub--phase {
+    flex-shrink: 0;
+    max-width: min(9rem, calc(100% - 0.375rem));
   }
   .head-clock {
     flex-shrink: 0;
@@ -1102,25 +1118,30 @@
   .sheet {
     width: var(--card-w);
     max-height: var(--sheet-max, none);
-    overflow: hidden auto;
+    overflow: hidden;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     transform: translateX(calc(var(--card-w) / -2));
-    border-radius: calc(1.125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
+  .sheet--scrolls {
+    overflow-y: auto;
+  }
   .sheet:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .sheet-in {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: 0.75rem;
+    gap: var(--space-4);
+    padding: var(--space-2);
   }
   .lives,
   .notes {
+    position: relative;
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -1128,16 +1149,16 @@
     list-style: none;
   }
   .lives {
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
   .live {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
-    padding: 0.5rem;
-    border-radius: calc(0.625rem * var(--corner-scale));
+    gap: var(--gap-related);
+    padding: var(--space-2);
+    border-radius: calc(var(--live-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    transition: background-color var(--dur-fast) ease;
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .live:hover,
   .live:focus-within {
@@ -1147,7 +1168,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     min-height: 1.5rem;
   }
   .who {
@@ -1194,10 +1215,10 @@
     top: 50%;
     right: -0.25rem;
     display: flex;
-    gap: 0.125rem;
+    gap: 2px;
     translate: 0 -50%;
     opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .live:hover .acts,
   .live:focus-within .acts {
@@ -1205,7 +1226,7 @@
   }
   .state,
   .live-clock {
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .live:hover :is(.state, .live-clock),
   .live:focus-within :is(.state, .live-clock) {
@@ -1218,28 +1239,29 @@
     height: 1.5rem;
     padding: 0;
     border: none;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(
+      max(var(--radius-floor), var(--live-r) - var(--space-1)) * var(--corner-scale)
+    );
     corner-shape: var(--corner);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
   }
   .act:hover {
     background: var(--nf-wash-strong);
     color: var(--text-default);
   }
   .act:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .phases {
-    margin-inline-start: 2.125rem;
+    margin-inline-start: 2rem;
   }
   .message {
-    margin: 0 0 0 2.125rem;
+    margin: 0 0 0 2rem;
     color: var(--text-default);
   }
   .detail {
@@ -1248,9 +1270,9 @@
   .recent {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding-inline: 0.5rem;
-    padding-block-end: 0.25rem;
+    gap: var(--space-3);
+    padding-inline: var(--space-2);
+    padding-block-end: var(--space-2);
   }
   .caption {
     color: var(--text-faint);
@@ -1258,12 +1280,12 @@
     font-weight: var(--weight-medium);
   }
   .notes {
-    gap: 0.625rem;
+    gap: var(--gap-related);
   }
   .note {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     min-width: 0;
   }
   .note-title {
@@ -1301,6 +1323,14 @@
     }
     button.face::after {
       inset: -0.25rem 0;
+    }
+  }
+  :global(html.motion-reduce) .meter-fill {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .meter-fill {
+      transition: none;
     }
   }
 </style>

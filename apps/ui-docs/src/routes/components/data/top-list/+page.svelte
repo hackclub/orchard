@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { TopList } from '@orchardlabs/ui';
+  import { Button, TopList } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -32,6 +32,11 @@
     { id: 'worker', label: 'worker', value: 41, color: 'var(--hue-pink)' },
     { id: 'cron', label: 'cron', value: 8, color: 'var(--neutral-10)' }
   ];
+  let turn = $state(0);
+  const moving = $derived(
+    paths.slice(0, 4).map((path, i) => ({ ...path, value: 4_000 + ((i + turn) % 4) * 3_100 }))
+  );
+  let shorter = $state(false);
   const long = [
     {
       id: 'long',
@@ -56,6 +61,22 @@
     </State>
     <State align="fill" label="Long names">
       <TopList items={long} format={count} label="Requests by path" />
+    </State>
+    <State align="fill" label="Rows come and go">
+      <div class="grid gap-3">
+        <TopList items={paths.slice(0, shorter ? 2 : 3)} format={count} label="Requests by path" />
+        <div>
+          <Button size="sm" onclick={() => (shorter = !shorter)}
+            >{shorter ? 'Add /cart' : 'Remove /cart'}</Button
+          >
+        </div>
+      </div>
+    </State>
+    <State align="fill" label="New numbers">
+      <div class="grid gap-3">
+        <TopList items={moving} format={count} label="Requests by path" />
+        <div><Button size="sm" onclick={() => (turn += 1)}>Load new numbers</Button></div>
+      </div>
     </State>
   </StateGrid>
 

@@ -19,7 +19,7 @@ export function pop(
     css: (t) => {
       const moved = curve.at((entering ? t : 1 - t) * curve.duration);
       const shown = entering ? moved : 1 - moved;
-      return `opacity: ${Math.min(1, Math.max(0, shown))}; transform: translateY(${(1 - shown) * 8}px) scale(${0.94 + 0.06 * shown})`;
+      return `opacity: ${Math.min(1, Math.max(0, shown))}; transform: translateY(${(1 - shown) * 4}px) scale(${0.96 + 0.04 * shown})`;
     }
   };
 }

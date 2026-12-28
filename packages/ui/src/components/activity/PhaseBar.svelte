@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments';
-  import { clock, phaseColor, phaseTime } from './phase';
+  import { appear } from '../data/chart-motion.svelte';
+  import { clock, phaseColor, phaseTime, phaseWeight } from './phase';
   import type { ActivityPhase } from './types';
 
   let {
@@ -39,7 +40,8 @@
         class:segment--on={phase.id === chosen}
         data-motion={phase.live && running ? 'progress' : undefined}
         style:--phase={phaseColor(phase.tone)}
-        style:flex-grow={Math.max(ms, total * 0.03)}
+        style:flex-grow={phaseWeight(ms, total)}
+        in:appear
       ></span>
     {/each}
   </span>
@@ -57,7 +59,9 @@
     border-radius: var(--radius-pill);
     background: var(--phase);
     transform-origin: left center;
-    transition: background-color var(--dur-fast) ease;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      flex-grow var(--spring-glide-duration) var(--spring-glide);
   }
   .bar--chosen .segment:not(.segment--on) {
     background: color-mix(in oklab, var(--phase), var(--bg-surface) 38%);
@@ -68,6 +72,14 @@
   @keyframes breathe {
     50% {
       opacity: 0.55;
+    }
+  }
+  :global(html.motion-reduce) .segment {
+    transition-property: background-color;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .segment {
+      transition-property: background-color;
     }
   }
 </style>

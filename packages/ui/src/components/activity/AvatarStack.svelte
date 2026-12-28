@@ -1,4 +1,5 @@
 <script lang="ts" generics="Person extends StackPerson">
+  import { group } from '../../motion/index';
   import Avatar from '../content/Avatar.svelte';
   import type { AvatarStackProps, StackPerson } from './types';
 
@@ -26,9 +27,10 @@
   role="group"
   aria-label={label ?? `${people.length} people`}
   title={names || undefined}
+  {@attach group('part')}
 >
   {#each shown as person, i (`${person.user?.id ?? person.seed}:${i}`)}
-    <span class="slot" style:--i={i} style:z-index={shown.length - i + 1}>
+    <span class="slot" style:z-index={shown.length - i + 1}>
       {#if avatar}{@render avatar(person, size)}{:else}
         <Avatar
           user={person.user}
@@ -40,7 +42,7 @@
     </span>
   {/each}
   {#if rest > 0}
-    <span class="slot more" style:--i={shown.length} aria-label="{rest} more">
+    <span class="slot more" aria-label="{rest} more">
       <span class="more-label">+{rest}</span>
     </span>
   {/if}
@@ -61,16 +63,14 @@
     width: var(--size);
     height: var(--size);
     margin-left: var(--overlap);
-    border-radius: calc(26% * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: 0 0 0 var(--gap) var(--bg-surface);
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
   }
-  .stack:hover .slot {
-    transform: translateX(calc(var(--i) * var(--size) * 0.08));
+  .slot > :global(*),
+  .more {
+    box-shadow: 0 0 0 var(--gap) var(--bg-surface);
   }
   .more {
+    border-radius: calc(26% * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--bg-active);
     color: var(--text-muted);
     font-size: max(0.6875rem, calc(var(--size) * 0.4));
@@ -81,6 +81,7 @@
   }
   .more-label {
     display: block;
+    box-shadow: none;
     line-height: 1;
     transform: translateX(calc(var(--overlap) * -0.3));
     text-box: trim-both cap alphabetic;

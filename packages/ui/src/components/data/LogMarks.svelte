@@ -18,7 +18,7 @@
   const SLOT = 4;
 
   const marks = $derived.by(() => {
-    const height = view.viewport - SLOT;
+    const height = view.viewport - view.inset - SLOT;
     const slots = new Map<number, { index: number; error: boolean }>();
     if (height <= 0 || view.total <= view.viewport) return [];
     for (let i = 0; i < lines.length; i++) {
@@ -57,7 +57,7 @@
 <style>
   .rail {
     position: absolute;
-    top: 0;
+    top: var(--log-bar, 0px);
     bottom: 0;
     width: 0.875rem;
     padding: 0;
@@ -67,13 +67,22 @@
   }
   .tick {
     position: absolute;
-    right: 0.1875rem;
+    right: 3px;
     width: 0.375rem;
     height: 3px;
+    border-radius: 1px;
     background: var(--status-warning-solid);
   }
+  .tick {
+    transform-origin: right;
+    transition: transform var(--spring-snap-duration) var(--spring-snap);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rail:hover .tick {
+      transform: scaleX(calc(1 + 0.25 * var(--motion-move)));
+    }
+  }
   .tick--error {
-    right: 0.1875rem;
     width: 0.5rem;
     background: var(--status-error-solid);
   }

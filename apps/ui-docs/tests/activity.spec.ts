@@ -361,3 +361,336 @@ test('toasts past the third wait their turn', async ({ page }) => {
     await expect(toasts).toHaveCount(left);
   }
 });
+
+const example = (page: Page, name: string | RegExp) =>
+  page.locator('figure').filter({ has: page.locator('figcaption', { hasText: name }) });
+
+type Box = { x: number; y: number; width: number; height: number };
+
+function boxesOf(watch: string, act: Locator) {
+  return act.evaluate(
+    (trigger, selector) =>
+      new Promise<Box[]>((done) => {
+        const boxes: Box[] = [];
+        const until = performance.now() + 900;
+        const read = () => {
+          const el = document.querySelector(selector);
+          if (!el) return;
+          const { x, y, width, height } = el.getBoundingClientRect();
+          const before = boxes.at(-1);
+          const same = before && [
+            x - before.x,
+            y - before.y,
+            width - before.width,
+            height - before.height
+          ];
+          if (!same || same.some((by) => Math.abs(by) > 0.1)) boxes.push({ x, y, width, height });
+        };
+        const grown = new MutationObserver(read);
+        const step = () => {
+          read();
+          if (performance.now() < until) return requestAnimationFrame(step);
+          grown.disconnect();
+          done(boxes);
+        };
+        grown.observe(document.body, { childList: true, subtree: true });
+        (trigger as HTMLElement).click();
+        requestAnimationFrame(step);
+      }),
+    watch
+  );
+}
+
+test('the island sheet grows out of its pill and goes back', async ({ page }) => {
+  await gotoDocs(page, at('island-sheet'));
+  const pill = button(page, 'web-1, ready');
+  await pill.scrollIntoViewIfNeeded();
+  const from = (await pill.boundingBox())!;
+  const live = '[aria-expanded] ~ [role="dialog"] .shell';
+  const grown = await boxesOf(live, pill);
+  for (const side of ['x', 'y', 'width', 'height'] as const)
+    expect(Math.abs(grown[0][side] - from[side])).toBeLessThan(2);
+  expect(grown.length).toBeGreaterThan(3);
+  expect(grown.at(-1)!.height).toBeGreaterThan(from.height * 3);
+  const close = page
+    .locator('[aria-expanded] ~ [role="dialog"]')
+    .getByRole('button', { name: /close/i });
+  const shrunk = await boxesOf(live, close);
+  expect(shrunk.at(-1)!.height).toBeLessThan(from.height * 2);
+  await expect(page.locator(live)).toHaveCount(0);
+});
+
+test('dismissing an alert closes the gap over several frames', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const stack = example(page, 'Twenty, dismiss one');
+  const second = stack.locator('.note').nth(1);
+  const third = await stack.locator('.note').nth(2).elementHandle();
+  const top = (await second.boundingBox())!.y;
+  await third!.evaluate((el) => el.setAttribute('data-watched', ''));
+  await second.evaluate((el) => {
+    const state = window as Window & { faded?: number[] };
+    state.faded = [];
+    const step = () => {
+      if (!el.isConnected) return;
+      const now = Number(getComputedStyle(el).opacity);
+      if (now < 1) state.faded!.push(now);
+      requestAnimationFrame(step);
+    };
+    step();
+  });
+  const moved = await boxesOf('[data-watched]', second.getByRole('button', { name: /^Dismiss/ }));
+  expect(moved.length).toBeGreaterThan(3);
+  const faded = await page.evaluate(() => (window as Window & { faded?: number[] }).faded!);
+  expect(new Set(faded).size).toBeGreaterThan(1);
+  const now = (await stack.locator('[data-watched]').boundingBox())!.y;
+  const first = (await stack.locator('.note').first().boundingBox())!.y;
+  expect(moved[0].y - moved.at(-1)!.y).toBeGreaterThan(40);
+  expect(now - first).toBeGreaterThan(40);
+  expect(Math.abs(top - now)).toBeLessThan(120);
+});
+
+test('avatars make room for the one under the pointer', async ({ page }) => {
+  await gotoDocs(page, at('avatar-stack'));
+  const slots = example(page, 'Limit of 6').locator('.slot');
+  await slots.nth(2).hover();
+  await expect(slots.nth(2)).toHaveCSS('translate', '0px -4px');
+  await expect(slots.nth(3)).toHaveCSS('translate', '4px');
+  await expect(slots.nth(1)).toHaveCSS('translate', '-4px');
+});
+
+test('corners inside an alert follow its own', async ({ page }) => {
+  await gotoDocs(page, at('alert-stack'));
+  const stack = example(page, 'Several, spread');
+  const read = () =>
+    stack.evaluate((box) => {
+      const radius = (el: Element) => {
+        const style = getComputedStyle(el);
+        const scale = Number(style.getPropertyValue('--corner-scale')) || 1;
+        return parseFloat(style.borderTopLeftRadius) / scale;
+      };
+      const note = box.querySelector('.note')!;
+      const counts = box.querySelector('.counts')!;
+      return {
+        outer: radius(note),
+        gap: note.getBoundingClientRect().right - counts.getBoundingClientRect().right,
+        padding: parseFloat(getComputedStyle(note).paddingRight),
+        counts: radius(counts),
+        actions: [...box.querySelectorAll('.acts .button')].map(radius),
+        dismiss: [...box.querySelectorAll('.end .button')].map(radius)
+      };
+    });
+  const corners = await read();
+  expect(corners.gap).toBeCloseTo(corners.padding, 0);
+  expect(corners.actions).toHaveLength(4);
+  expect(corners.dismiss).toHaveLength(2);
+  for (const inner of [corners.counts, ...corners.actions, ...corners.dismiss])
+    expect(inner).toBeCloseTo(corners.outer - corners.padding, 1);
+  await stack.evaluate((el) => el.style.setProperty('--radius-card', '10px'));
+  const small = await read();
+  for (const inner of [small.counts, ...small.actions, ...small.dismiss])
+    expect(inner).toBeCloseTo(4, 1);
+});
+
+test('a focused problem gets a ring and rises', async ({ page }) => {
+  await gotoDocs(page, at('needs-attention'));
+  const row = example(page, 'Several').locator('a').first();
+  await row.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(row).toBeFocused();
+  await expect(row).toHaveCSS('outline-style', 'solid');
+  await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
+});
+
+test('with reduced motion the sheet and alerts stay in place', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, at('island-sheet'));
+  const live = '[aria-expanded] ~ [role="dialog"] .shell';
+  expect(await boxesOf(live, button(page, 'web-1, ready'))).toHaveLength(1);
+  await gotoDocs(page, at('alert-stack'));
+  const stack = example(page, 'Twenty, dismiss one');
+  const third = stack.locator('.note').nth(2);
+  await third.evaluate((el) => el.setAttribute('data-watched', ''));
+  const dismiss = stack
+    .locator('.note')
+    .nth(1)
+    .getByRole('button', { name: /^Dismiss/ });
+  expect((await boxesOf('[data-watched]', dismiss)).length).toBeLessThanOrEqual(2);
+});
+
+for (const motion of ['motion-full', 'motion-off']) {
+  test(`a list emptied under the pointer comes back in its new order with ${motion}`, async ({
+    page
+  }) => {
+    await gotoDocs(page, at('needs-attention'));
+    await page.evaluate((name) => document.documentElement.classList.add(name), motion);
+    const box = example(page, /^Live$/);
+    const press = (name: string) =>
+      box.getByRole('button', { name, exact: true }).evaluate((el: HTMLElement) => el.click());
+    const names = () => box.locator('a .name').allTextContents();
+    await press('Add a problem');
+    await box.locator('a').first().hover();
+    await press('Reverse the order');
+    expect(await names()).toEqual(['Storefront', 'Orders']);
+    await press('Clear all');
+    await expect(box.locator('.rows')).toHaveCount(0);
+    await page.mouse.move(0, 0);
+    await press('Add a problem');
+    await press('Add a problem');
+    await expect(box.locator('a')).toHaveCount(2);
+    expect(await names()).toEqual(['Orders', 'Storefront']);
+  });
+}
+
+test('a long name leaves room for the phase on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [name, text, title] of [
+    ['notifier', '.head-sub', '.head-title'],
+    ['live-island', '.face-phase', '.face-app']
+  ]) {
+    await gotoDocs(page, at(name));
+    const pill = example(page, /^Long text$/);
+    await expect(pill.locator(text)).toHaveText('Building');
+    const read = (el: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const words = range.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      return { cut: words.width - box.width, left: box.left, right: box.right };
+    };
+    const phase = await pill.locator(text).evaluate(read);
+    const long = await pill.locator(title).evaluate(read);
+    const next = await pill
+      .locator(text)
+      .evaluate((el) => el.parentElement!.nextElementSibling!.getBoundingClientRect().left);
+    expect(phase.cut).toBeLessThanOrEqual(0.5);
+    expect(phase.left).toBeGreaterThanOrEqual(long.right);
+    expect(phase.right).toBeLessThanOrEqual(next);
+    expect(long.right - long.left).toBeGreaterThan(40);
+    await expect(pill.locator(title)).toHaveCSS('text-overflow', 'ellipsis');
+  }
+});
+
+function dismissOne(box: Locator) {
+  return box.evaluate(async (root) => {
+    const rows = root.querySelectorAll<HTMLElement>('.live');
+    const [gone, next] = rows;
+    const recent = root.querySelector<HTMLElement>('.recent')!;
+    const sheet = root.querySelector<HTMLElement>('.sheet')!;
+    const seen = { faded: [] as string[], next: [] as number[], recent: [] as number[] };
+    const pieces = [...root.querySelectorAll('.blob:last-child .piece')];
+    const tall: number[] = [];
+    const drift: number[] = [];
+    const note = <T>(list: T[], value: T) => list.at(-1) !== value && list.push(value);
+    const read = () => {
+      const top = sheet.getBoundingClientRect().top;
+      for (const one of gone.getAnimations())
+        for (const frame of (one.effect as KeyframeEffect).getKeyframes())
+          if (frame.opacity !== undefined) note(seen.faded, String(frame.opacity));
+      note(seen.next, Math.round(next.getBoundingClientRect().top - top));
+      note(seen.recent, Math.round(recent.getBoundingClientRect().top - top));
+      const { height, bottom } = sheet.getBoundingClientRect();
+      note(tall, Math.round(height));
+      drift.push(
+        Math.abs(bottom - Math.max(...pieces.map((el) => el.getBoundingClientRect().bottom)))
+      );
+    };
+    read();
+    gone.querySelector<HTMLElement>('[aria-label^="Dismiss"]')!.click();
+    const until = performance.now() + 1200;
+    while (performance.now() < until) {
+      await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
+      read();
+    }
+    return {
+      ...seen,
+      tall,
+      drift: Math.max(...drift),
+      content: root.querySelector<HTMLElement>('.sheet-in')!.offsetHeight
+    };
+  });
+}
+
+test('dismissing one of several activities closes the gap', async ({ page }) => {
+  await gotoDocs(page, at('notifier'));
+  const box = example(page, 'Open, dismiss one');
+  await box.scrollIntoViewIfNeeded();
+  const full = await dismissOne(box);
+  expect(full.faded.length).toBeGreaterThan(2);
+  expect(full.next.length).toBeGreaterThan(2);
+  expect(full.recent.length).toBeGreaterThan(2);
+  expect(full.recent[0] - full.recent.at(-1)!).toBeGreaterThan(40);
+  expect(full.tall.length).toBeGreaterThan(2);
+  expect(full.drift).toBeLessThan(2);
+  expect(Math.abs(full.tall.at(-1)! - full.content)).toBeLessThan(2);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, at('notifier'));
+  await box.scrollIntoViewIfNeeded();
+  const reduced = await dismissOne(box);
+  expect(reduced.faded.length).toBeGreaterThan(2);
+  expect(reduced.next).toHaveLength(2);
+  expect(reduced.recent).toHaveLength(2);
+});
+
+test('activity rows share one height', async ({ page }) => {
+  await gotoDocs(page, at('activity-row'));
+  const heights = await page
+    .locator('.ui-arow')
+    .evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight));
+  expect(new Set(heights)).toEqual(new Set([56]));
+});
+
+test('a list waits for the person on it, then ignores one stray press', async ({ page }) => {
+  await gotoDocs(page, at('needs-attention'));
+  const box = example(page, /^Live$/);
+  const press = (name: string) =>
+    box.getByRole('button', { name, exact: true }).evaluate((el: HTMLElement) => el.click());
+  const names = () => box.locator('a:not([data-leaving]) .name').allTextContents();
+  await press('Add a problem');
+  const row = box.locator('a').first();
+  await row.hover();
+  const spot = (await row.boundingBox())!;
+  const clicks = () => page.evaluate(() => (window as unknown as { hits: string[] }).hits);
+  await box.evaluate((root) => {
+    const hits: string[] = [];
+    Object.assign(window, { hits });
+    root.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest('a');
+      if (!link) return;
+      event.preventDefault();
+      hits.push(link.querySelector('.name')!.textContent!);
+    });
+  });
+  await press('Reverse the order');
+  for (let turn = 0; turn < 8; turn++) {
+    await page.mouse.move(spot.x + 40 + turn, spot.y + 20);
+    await page.waitForTimeout(500);
+    expect(await names()).toEqual(['Storefront', 'Orders']);
+  }
+  await page.mouse.down();
+  await page.waitForTimeout(3300);
+  expect(await names()).toEqual(['Storefront', 'Orders']);
+  await page.mouse.up();
+  expect(await clicks()).toEqual(['Storefront']);
+  await box.evaluate(
+    (root) =>
+      new Promise<void>((done) => {
+        const seen = new MutationObserver(() => {
+          if (root.querySelector('a .name')!.textContent !== 'Orders') return;
+          seen.disconnect();
+          const link = root.querySelector('a')!;
+          const at = { bubbles: true, cancelable: true, detail: 1 };
+          link.dispatchEvent(new PointerEvent('pointerdown', at));
+          link.dispatchEvent(new MouseEvent('click', at));
+          done();
+        });
+        seen.observe(root, { childList: true, subtree: true });
+      })
+  );
+  expect(await clicks()).toEqual(['Storefront']);
+  await page.waitForTimeout(600);
+  await page.mouse.move(spot.x + 60, spot.y + 24);
+  await page.mouse.down();
+  await page.mouse.up();
+  expect(await clicks()).toEqual(['Storefront', 'Orders']);
+});

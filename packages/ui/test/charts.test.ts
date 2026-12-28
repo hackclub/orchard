@@ -1,6 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { chartTime, isDaily, timeTicks } from '../src/components/data/chart';
+import {
+  OTHER_COLOR,
+  SERIES_COLORS,
+  barPath,
+  chartTime,
+  heightAt,
+  isDaily,
+  seriesColor,
+  timeTicks
+} from '../src/components/data/chart';
+import { offsetTo, posed, streams, type Frame } from '../src/components/data/chart-motion.svelte';
 
 const day = (month: number, date: number) => new Date(2026, month, date).getTime();
 const daily = (count: number) => [
@@ -96,5 +106,72 @@ describe('package source', () => {
     expect(
       files.filter((path) => !readFileSync(new URL(path, root), 'utf8').includes('lang="ts"'))
     ).toEqual([]);
+  });
+});
+
+describe('charts that change', () => {
+  const frame = (ys: (number | null)[], patch: Partial<Frame> = {}): Frame => ({
+    from: 0,
+    to: 100,
+    max: 10,
+    step: 50,
+    layers: [{ id: 'web', points: ys.map((y, i) => ({ x: i * 50, y, low: 0, high: y ?? 0 })) }],
+    ...patch
+  });
+  const heights = (shown: Frame) => shown.layers[0].points.map((point) => point.high);
+
+  it('starts at the old numbers and ends at the new ones', () => {
+    const next = frame([8, 6, 4], { max: 20 });
+    const offset = offsetTo(frame([2, 4, 6]), null, next);
+    const first = posed(next, offset, 1, 0);
+    expect(heights(first)).toEqual([2, 4, 6]);
+    expect(first.max).toBe(10);
+    expect(heights(posed(next, offset, 0.5, 0))).toEqual([5, 5, 5]);
+    expect(heights(posed(next, offset, 0, 0))).toEqual([8, 6, 4]);
+    expect(posed(next, null, 1, 0)).toBe(next);
+  });
+
+  it('never moves a gap to a number', () => {
+    const next = frame([8, null, 4]);
+    const shown = posed(next, offsetTo(frame([2, 4, 6]), null, next), 1, 0);
+    expect(shown.layers[0].points[1].y).toBeNull();
+    expect(heights(shown)).toEqual([2, 0, 6]);
+  });
+
+  it('puts a new series where it belongs', () => {
+    const next = frame([8, 6, 4]);
+    const other = { ...frame([1, 1, 1]), layers: [] };
+    expect(heights(posed(next, offsetTo(other, null, next), 1, 0))).toEqual([8, 6, 4]);
+  });
+
+  it('survives no points and one point', () => {
+    for (const ys of [[], [5]])
+      expect(heights(posed(frame(ys), offsetTo(frame([1, 2, 3]), null, frame(ys)), 0, 0))).toEqual(
+        ys
+      );
+  });
+
+  it('rounds the top of a bar and keeps its foot square', () => {
+    expect(barPath(0, 10, 20, 40, 4)).toBe('M0,50V14Q0,10 4,10H16Q20,10 20,14V50Z');
+    expect(barPath(0, 49, 20, 1, 4)).toBe('M0,50V50Q0,49 1,49H19Q20,49 20,50V50Z');
+  });
+
+  it('reads the height of a line between two points', () => {
+    const [layer] = frame([2, 6, null]).layers;
+    expect(heightAt(layer.points, 25)).toBe(4);
+    expect(heightAt([], 25)).toBeNull();
+  });
+
+  it('knows a live chart from a new range', () => {
+    const now = frame([1]);
+    expect(streams(now, frame([1], { from: 10, to: 110 }))).toBe(true);
+    expect(streams(now, frame([1], { from: 80, to: 100 }))).toBe(false);
+    expect(streams(now, frame([2]))).toBe(false);
+  });
+
+  it('gives six series their own colour and the rest one', () => {
+    const colors = Array.from({ length: 12 }, (_, i) => seriesColor({ id: `${i}`, points: [] }, i));
+    expect(colors.slice(0, 6)).toEqual(SERIES_COLORS);
+    expect(new Set(colors.slice(6))).toEqual(new Set([OTHER_COLOR]));
   });
 });

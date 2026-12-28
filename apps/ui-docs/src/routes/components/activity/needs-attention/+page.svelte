@@ -5,12 +5,13 @@
   import { LONG, attention } from '../demo';
 
   let count = $state(1);
-  let arriving = $state<string[]>([]);
+  let reversed = $state(false);
+  const live = $derived.by(() => {
+    const items = attention.slice(0, count);
+    return reversed ? items.reverse() : items;
+  });
 
-  function add() {
-    count = (count % attention.length) + 1;
-    arriving = [attention[count - 1].id];
-  }
+  const add = () => (count = Math.min(attention.length, count + 1));
 
   const props = [
     {
@@ -28,7 +29,8 @@
       name: 'arriving',
       type: 'string[]',
       default: '[]',
-      description: 'Ids that flash because they were just added.'
+      description:
+        'Ids kept hidden until they leave this list, while something flies into their place.'
     }
   ];
 </script>
@@ -61,8 +63,16 @@
     </State>
     <State label="Live" align="fill">
       <div class="grid content-start gap-3">
-        <div><Button size="sm" onclick={add}>Add a problem</Button></div>
-        <NeedsAttention items={attention.slice(0, count)} {arriving} />
+        <div class="flex flex-wrap gap-2">
+          <Button size="sm" disabled={count === attention.length} onclick={add}
+            >Add a problem</Button
+          >
+          <Button size="sm" disabled={count < 2} onclick={() => (reversed = !reversed)}
+            >Reverse the order</Button
+          >
+          <Button size="sm" disabled={count === 0} onclick={() => (count = 0)}>Clear all</Button>
+        </div>
+        <NeedsAttention items={live} />
       </div>
     </State>
   </StateGrid>

@@ -20,7 +20,7 @@
 >
   <span class="bars" aria-hidden="true">
     {#each [1, 2, 3, 4] as step (step)}
-      <span class="bar" class:bar--on={step <= meta.level}></span>
+      <span class="bar" class:bar--on={step <= meta.level} style:--i={step - 1}></span>
     {/each}
   </span>
   {#if label}<span class="label">{meta.label}</span>{/if}
@@ -31,11 +31,12 @@
     --on: var(--status-neutral-solid);
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
     min-width: 0;
     color: var(--text-muted);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
+    transition: color var(--fade-color) var(--curve-out);
   }
   .severity--error {
     --on: var(--status-error-solid);
@@ -49,14 +50,29 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: flex-end;
-    gap: 0.125rem;
+    gap: 2px;
     height: 0.75rem;
   }
   .bar {
-    width: 0.1875rem;
-    border-radius: calc(var(--radius-floor) / 4 * var(--corner-scale));
-    corner-shape: var(--corner);
+    position: relative;
+    width: 3px;
+    border-radius: 1px;
     background: var(--border-strong);
+  }
+  .bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--on);
+    opacity: 0;
+    transform: scaleY(calc(1 - var(--motion-move)));
+    transform-origin: bottom;
+    transition:
+      transform var(--spring-pop-duration) var(--spring-pop),
+      opacity var(--fade-in) var(--curve-out),
+      background-color var(--fade-color) var(--curve-out);
+    transition-delay: calc(var(--i) * var(--stagger-step));
   }
   .bar:nth-child(1) {
     height: 40%;
@@ -70,8 +86,9 @@
   .bar:nth-child(4) {
     height: 100%;
   }
-  .bar--on {
-    background: var(--on);
+  .bar--on::after {
+    opacity: 1;
+    transform: none;
   }
   .label {
     min-width: 0;

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CapacityList } from '@orchardlabs/ui';
+  import { Button, CapacityList } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { bytes } from '../samples';
 
@@ -29,6 +29,12 @@
     { id: 'logs', label: 'logs', value: 0, max: 2_048 },
     { id: 'backup', label: 'backups', value: null, max: 20_480 }
   ];
+  let fewer = $state(false);
+  let used = $state(4_000);
+  const filling = $derived([
+    { id: 'uploads', label: 'uploads', value: used, max: 20_480 },
+    { id: 'cache', label: 'cache', value: 420, max: 1_024 }
+  ]);
   const long = [
     {
       id: 'long',
@@ -50,6 +56,26 @@
     </State>
     <State align="fill" label="Long name">
       <CapacityList items={long} format={bytes} label="Volumes" />
+    </State>
+    <State align="fill" label="Rows come and go">
+      <div class="grid gap-3">
+        <CapacityList items={volumes.slice(fewer ? 1 : 0, 3)} format={bytes} label="Volumes" />
+        <div>
+          <Button size="sm" onclick={() => (fewer = !fewer)}
+            >{fewer ? 'Add uploads' : 'Remove uploads'}</Button
+          >
+        </div>
+      </div>
+    </State>
+    <State align="fill" label="Fills up">
+      <div class="grid gap-3">
+        <CapacityList items={filling} format={bytes} label="Volumes" />
+        <div>
+          <Button size="sm" onclick={() => (used = used >= 20_000 ? 4_000 : used + 4_000)}
+            >Add 4 GB</Button
+          >
+        </div>
+      </div>
     </State>
   </StateGrid>
 

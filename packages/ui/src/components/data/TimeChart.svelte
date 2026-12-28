@@ -1,15 +1,17 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     areaBetween,
+    barPath,
     chartTime,
     curve,
     emptySpans,
+    heightAt,
     isDaily,
     nearestPoint,
     peaksOf,
     runsOf,
     seriesColor,
-    seriesDashed,
     stepOf,
     timeTicks,
     valueAt,
@@ -17,7 +19,9 @@
     type Spot
   } from './chart';
   import { chartAxis } from './chart-axis.svelte';
+  import { appear, ChartMotion, Follower, onLost, vanish, type Frame } from './chart-motion.svelte';
   import ChartTip, { type TipRow } from './ChartTip.svelte';
+  import { arrive, depart, lift, reflow } from '../../motion/index';
   import type { TimeChartProps } from './types';
 
   let {
@@ -45,7 +49,8 @@
   const uid = $props.id();
   const TOP = 12;
   const AXIS = 24;
-  const GAP = 10;
+  const GAP = 12;
+  const BAR_ROUND = 4;
   const LEAST_ZOOM = 12;
   const NEAR = 6;
   const MOST_READINGS = 5;
@@ -61,6 +66,26 @@
   let pointer = $state<{ x: number; y: number } | null>(null);
   let keyed = $state(false);
   let drag = $state<{ from: number; to: number } | null>(null);
+  let pinned = $state<string | null>(null);
+
+  const front = $derived(series.some((item) => item.id === emphasis) ? emphasis : null);
+
+  onLost(
+    () => (series.length > 1 ? series.map((item) => item.id) : []),
+    (lost) => {
+      if (lost(pinned)) pinned = null;
+      if (lost(emphasis)) emphasis = pinned;
+    }
+  );
+
+  $effect.pre(() => {
+    void display;
+    untrack(() => {
+      if (pinned === null) return;
+      pinned = null;
+      emphasis = null;
+    });
+  });
 
   const span = $derived(Math.max(1, to - from));
   const bottom = $derived(Math.max(TOP + 1, height - AXIS));
@@ -99,17 +124,32 @@
   $effect(() => axis?.report(uid, ownGutter));
   $effect(() => () => axis?.drop(uid));
 
-  const barWidth = $derived(Math.min(24, Math.max(1, (step / (span + step)) * plot * 0.72)));
-  const inset = $derived(display === 'bars' || display === 'stacked' ? barWidth / 2 : 0);
+  const motion = new ChartMotion((): Frame => ({
+    from,
+    to,
+    max: scale.max,
+    step,
+    layers: series.map((item, index) => ({ id: item.id, points: layers[index] }))
+  }));
+  const view = $derived(motion.view);
+  const shownSpan = $derived(Math.max(1, view.to - view.from));
+  const barred = $derived(display === 'bars' || display === 'stacked');
 
-  const sx = (t: number) => inset + ((t - from) / span) * (plot - inset * 2);
-  const sy = (value: number) => bottom - (value / scale.max) * (bottom - TOP);
+  const barWidth = $derived(
+    Math.min(24, Math.max(1, (view.step / (shownSpan + view.step)) * plot * 0.72))
+  );
+  const inset = $derived(barred ? barWidth / 2 : 0);
+
+  const sx = (t: number) => inset + ((t - view.from) / shownSpan) * (plot - inset * 2);
+  const sy = (value: number) => bottom - (value / view.max) * (bottom - TOP);
   const timeAt = (x: number) =>
     from + Math.min(1, Math.max(0, (x - inset) / (plot - inset * 2))) * span;
+  const inPlot = (x: number, room = 0) => x >= room && x <= plot - room;
 
   const drawn = $derived(
-    series.map((item, index) => {
-      const runs = runsOf(layers[index], widest).map((run) => ({
+    view.layers.map((layer, index) => {
+      const item = series[index];
+      const runs = runsOf(layer.points, sparse ? Infinity : view.step * 2.5).map((run) => ({
         top: run.map((p): Spot => [sx(p.x), sy(p.high)]),
         base: run.map((p): Spot => [sx(p.x), sy(p.low)])
       }));
@@ -117,17 +157,44 @@
         id: item.id,
         name: item.label ?? item.id,
         color: seriesColor(item, index),
-        dashed: seriesDashed(item, index),
+        dashed: !!item.dashed,
         points: item.points,
         line: runs.map((run) => curve(run.top)).join(''),
-        area: runs.map((run) => areaBetween(run.top, run.base)).join(''),
+        area: display === 'lines' ? '' : runs.map((run) => areaBetween(run.top, run.base)).join(''),
         lone: runs.filter((run) => run.top.length === 1).map((run) => run.top[0]),
-        bars: layers[index]
-          .filter((p) => p.y !== null)
-          .map((p) => ({ x: sx(p.x), y: sy(p.high), height: sy(p.low) - sy(p.high), low: p.low }))
+        bars: barred ? barsOf(index) : ''
       };
     })
   );
+
+  const peaksByTime = $derived.by(() => {
+    const top = new Map<number, number>();
+    if (display === 'stacked')
+      layers.forEach((layer, index) => {
+        for (const p of layer) if (p.y) top.set(p.x, index);
+      });
+    return top;
+  });
+
+  function barsOf(index: number) {
+    const count = display === 'bars' ? series.length : 1;
+    const slot = barWidth / count;
+    const wide = Math.max(1, slot - (count > 1 && slot > 5 ? 2 : count > 1 && slot > 3 ? 1 : 0));
+    const shift = count > 1 ? index * slot : 0;
+    return view.layers[index].points
+      .map((p) => {
+        if (p.y === null) return '';
+        const x = sx(p.x) - barWidth / 2 + shift;
+        const base = display === 'stacked' && index > 0;
+        if (!p.y && base) return '';
+        const foot = sy(p.low);
+        const gap = base && foot - sy(p.high) > 4 && p.low > 0 ? 2 : 0;
+        const tall = Math.max(p.y ? 0.5 : 1, foot - sy(p.high) - gap);
+        const topmost = display === 'bars' || peaksByTime.get(p.x) === index;
+        return barPath(x, foot - gap - tall, wide, tall, topmost ? BAR_ROUND : 0);
+      })
+      .join('');
+  }
 
   const gaps = $derived(
     sparse
@@ -197,6 +264,8 @@
     timeTicks(from, to, plot, daily).map((tick) => ({ ...tick, x: sx(tick.t) }))
   );
   const cross = $derived(hover !== null && hover >= from && hover <= to ? sx(hover) : null);
+  const follower = new Follower(() => cross);
+  const glide = $derived(cross === null ? null : (follower.current ?? cross));
 
   function highAt(index: number, t: number, tolerance: number) {
     const point = nearestPoint(layers[index], t);
@@ -231,7 +300,7 @@
         name: reading.name,
         value: format(reading.value),
         color: reading.color,
-        strong: series.length > 1 && reading.id === emphasis
+        strong: series.length > 1 && reading.id === front
       })),
       ...marks
         .filter((mark) => near(mark.x, NEAR))
@@ -288,7 +357,7 @@
     keyed = false;
     if (drag) drag = { ...drag, to: spot.x };
     hover = snap(timeAt(spot.x));
-    if (series.length > 1) emphasis = nearest?.id ?? null;
+    if (series.length > 1) emphasis = pinned ?? nearest?.id ?? null;
   }
 
   function leave() {
@@ -296,7 +365,7 @@
     pointer = null;
     keyed = false;
     hover = null;
-    if (series.length > 1) emphasis = null;
+    if (series.length > 1) emphasis = pinned;
   }
 
   function down(event: PointerEvent) {
@@ -338,6 +407,22 @@
     hover = times[next];
   }
 
+  const forward = (id: string) => (emphasis = id);
+  const back = () => (emphasis = pinned);
+
+  function pin(id: string) {
+    pinned = pinned === id ? null : id;
+    emphasis = pinned ?? id;
+  }
+
+  function knobY(id: string, fallback: number) {
+    if (glide === null || barred) return fallback;
+    const layer = view.layers.find((item) => item.id === id);
+    const t = view.from + ((glide - inset) / Math.max(1, plot - inset * 2)) * shownSpan;
+    const value = layer && heightAt(layer.points, t);
+    return value == null ? fallback : sy(value);
+  }
+
   function probe(el: HTMLElement) {
     const observer = new ResizeObserver(() => {
       charWidth = el.offsetWidth / 10 || charWidth;
@@ -348,10 +433,14 @@
 </script>
 
 <figure class="chart {className}" aria-label={label}>
-  <div class="plot" style:height="{height}px" bind:clientWidth={width}>
+  <div
+    class="plot"
+    style:height="{height}px"
+    bind:clientWidth={() => width, (next) => (width = next || width)}
+  >
     <span class="probe" aria-hidden="true" {@attach probe}>0000000000</span>
     {#if width > 0}
-      <svg {width} {height} aria-hidden="true">
+      <svg {width} {height} aria-hidden="true" in:appear>
         <defs>
           <clipPath id="plot-{uid}"
             ><rect x="0" y="0" width={plot} height={bottom + 1.5} /></clipPath
@@ -368,189 +457,237 @@
         </defs>
 
         {#each scale.ticks as tick (tick.value)}
-          <line class="rule" x1="0" x2={plot} y1={sy(tick.value)} y2={sy(tick.value)} />
-          <text
-            class="axis"
-            x={width}
-            y={sy(tick.value)}
-            text-anchor="end"
-            dominant-baseline="middle">{tick.text}</text
-          >
-        {/each}
-
-        {#each gaps as [start, end] (start)}
-          <rect
-            x={sx(start)}
-            y={TOP}
-            width={sx(end) - sx(start)}
-            height={bottom - TOP}
-            fill="url(#gap-{uid})"
-          />
-        {/each}
-
-        {#each limits as limit, i (i)}
-          <rect
-            class="zone tone--{limit.tone}"
-            x="0"
-            y={limit.top}
-            width={plot}
-            height={Math.max(0, limit.line - limit.top)}
-          />
-        {/each}
-
-        {#each tinted as band, i (i)}
-          <g class="tone--{band.tone ?? 'error'}">
-            <rect class="band" x={band.x} y={TOP} width={band.width} height={bottom - TOP} />
-            <rect class="band-foot" x={band.x} y={bottom - 1} width={band.width} height="3" />
-          </g>
-        {/each}
-
-        <g clip-path="url(#plot-{uid})">
-          {#each drawn as item, index (item.id)}
-            <g
-              class="series"
-              class:series--dim={emphasis !== null && emphasis !== item.id}
-              style:--series={item.color}
+          <g in:appear out:vanish>
+            <line class="rule" x1={gutter} x2={width} y1={sy(tick.value)} y2={sy(tick.value)} />
+            <text class="axis" x="0" y={sy(tick.value)} dominant-baseline="middle">{tick.text}</text
             >
-              {#if display === 'bars' || display === 'stacked'}
-                {@const slot = display === 'bars' ? barWidth / series.length : barWidth}
-                {#each item.bars as bar, i (i)}
-                  {#if bar.height > 0 || (bar.low === 0 && (display === 'bars' || index === 0))}
-                    <rect
-                      class="bar"
-                      x={bar.x - barWidth / 2 + (display === 'bars' ? index * slot : 0)}
-                      y={bar.height > 0 ? bar.y : bottom - 1}
-                      width={Math.max(1, slot - (display === 'bars' && slot > 3 ? 1 : 0))}
-                      height={Math.max(1, bar.height - (bar.low > 0 && bar.height > 3 ? 1.5 : 0))}
-                    />
-                  {/if}
-                {/each}
-              {:else}
-                {#if display !== 'lines'}
-                  <path class="area" class:area--stacked={stacked} d={item.area} />
-                {/if}
-                <path
-                  class="line"
-                  class:line--dashed={item.dashed}
-                  class:line--strong={emphasis === item.id}
-                  d={item.line}
-                />
-                {#each item.lone as [x, y], i (i)}<circle class="dot" cx={x} cy={y} r="2" />{/each}
-              {/if}
-            </g>
-          {/each}
-        </g>
-
-        {#each limits as limit, i (i)}
-          <line class="limit tone--{limit.tone}" x1="0" x2={plot} y1={limit.line} y2={limit.line} />
-          <text class="limit-name" x="4" y={limit.line - 5}>{limit.label}</text>
-        {/each}
-
-        {#each marks as mark, i (i)}
-          <g style:--series={mark.color}>
-            <line class="event" x1={mark.x} x2={mark.x} y1={TOP - 4} y2={bottom} />
-            <rect
-              class="event-head"
-              x={mark.x - 3}
-              y={TOP - 7}
-              width="6"
-              height="6"
-              transform="rotate(45 {mark.x} {TOP - 4})"
-            />
           </g>
         {/each}
 
-        {#each tops as top, i (i)}
-          <circle class="knob" cx={top.x} cy={top.y} r="4" style:--series={top.color} />
-          <text
-            class="top"
-            x={Math.min(Math.max(top.x, 24), plot - 24)}
-            y={Math.max(top.y - 9, TOP + 8)}
-            text-anchor="middle">{top.text}</text
-          >
-        {/each}
-
-        {#each rings as ring, i (i)}<circle class="ring" cx={ring.x} cy={ring.y} r="7" />{/each}
-
-        {#if drag}
-          <rect
-            class="picked"
-            x={Math.min(drag.from, drag.to)}
-            y={TOP}
-            width={Math.abs(drag.to - drag.from)}
-            height={bottom - TOP}
-          />
-        {/if}
-
-        {#if cross !== null}
-          <line class="cross" x1={cross} x2={cross} y1={TOP} y2={bottom} />
-          {#if !drag}
-            {#each readings as reading (reading.id)}
-              <circle
-                class="knob"
-                class:knob--dim={emphasis !== null && emphasis !== reading.id}
-                cx={cross}
-                cy={reading.y}
-                r="4"
-                style:--series={reading.color}
+        <g transform="translate({gutter} 0)">
+          <g clip-path="url(#plot-{uid})">
+            {#each gaps as [start, end] (start)}
+              <rect
+                x={sx(start)}
+                y={TOP}
+                width={Math.max(0, sx(end) - sx(start))}
+                height={bottom - TOP}
+                fill="url(#gap-{uid})"
+                in:appear
+                out:vanish
               />
             {/each}
-          {/if}
-        {/if}
 
-        {#each ticks as tick (tick.t)}
-          {#if cross === null || Math.abs(tick.x - cross) >= nowWidth / 2 + 24}
-            <text class="axis" x={tick.x} y={height - 6} text-anchor="middle">{tick.text}</text>
+            {#each limits as limit, i (i)}
+              <rect
+                class="zone tone--{limit.tone}"
+                x="0"
+                y={limit.top}
+                width={plot}
+                height={Math.max(0, limit.line - limit.top)}
+                in:appear
+                out:vanish
+              />
+            {/each}
+
+            {#each tinted as band, i (i)}
+              <g class="tone--{band.tone ?? 'error'}" in:appear out:vanish>
+                <rect class="band" x={band.x} y={TOP} width={band.width} height={bottom - TOP} />
+                <rect class="band-foot" x={band.x} y={bottom - 1} width={band.width} height="3" />
+              </g>
+            {/each}
+
+            {#each drawn as item (item.id)}
+              <g
+                class="series"
+                class:series--dim={front !== null && front !== item.id}
+                data-series={item.id}
+                style:--series={item.color}
+              >
+                <g in:appear out:vanish>
+                  {#if barred}
+                    <path class="bar" d={item.bars} in:appear out:vanish />
+                  {:else}
+                    <g in:appear out:vanish>
+                      {#if display !== 'lines'}
+                        <path class="area" d={item.area} in:appear out:vanish />
+                      {/if}
+                      <path
+                        class="line"
+                        class:line--dashed={item.dashed}
+                        class:line--strong={front === item.id}
+                        d={item.line}
+                      />
+                      {#each item.lone as [x, y], i (i)}
+                        <circle class="dot" cx={x} cy={y} r="4" />
+                      {/each}
+                    </g>
+                  {/if}
+                </g>
+              </g>
+            {/each}
+          </g>
+
+          {#each limits as limit, i (i)}
+            <g in:appear out:vanish>
+              <line
+                class="limit tone--{limit.tone}"
+                x1="0"
+                x2={plot}
+                y1={limit.line}
+                y2={limit.line}
+              />
+              <text class="limit-name" x="4" y={limit.line - 5}>{limit.label}</text>
+            </g>
+          {/each}
+
+          {#each marks as mark (mark.t + mark.label)}
+            {#if inPlot(mark.x)}
+              <g style:--series={mark.color} in:appear out:vanish>
+                <line class="event" x1={mark.x} x2={mark.x} y1={TOP - 4} y2={bottom} />
+                <rect
+                  class="event-head"
+                  x={mark.x - 4}
+                  y={TOP - 8}
+                  width="8"
+                  height="8"
+                  rx="1"
+                  transform="rotate(45 {mark.x} {TOP - 4})"
+                />
+              </g>
+            {/if}
+          {/each}
+
+          {#each tops as top, i (i)}
+            <g in:appear out:vanish>
+              <circle class="knob" cx={top.x} cy={top.y} r="4" style:--series={top.color} />
+              <text
+                class="top"
+                x={Math.min(Math.max(top.x, 24), plot - 24)}
+                y={Math.max(top.y - 9, TOP + 8)}
+                text-anchor="middle">{top.text}</text
+              >
+            </g>
+          {/each}
+
+          {#each rings as ring, i (i)}
+            {#if inPlot(ring.x)}
+              <circle class="ring" cx={ring.x} cy={ring.y} r="8" in:appear out:vanish />
+            {/if}
+          {/each}
+
+          {#if drag}
+            <rect
+              class="picked"
+              x={Math.min(drag.from, drag.to)}
+              y={TOP}
+              width={Math.abs(drag.to - drag.from)}
+              height={bottom - TOP}
+              out:vanish
+            />
           {/if}
-        {/each}
+
+          {#if glide !== null}
+            <g in:appear out:vanish>
+              <line class="cross" x1={glide} x2={glide} y1={TOP} y2={bottom} />
+              {#if !drag}
+                {#each readings as reading (reading.id)}
+                  <circle
+                    class="knob"
+                    class:knob--dim={front !== null && front !== reading.id}
+                    cx={glide}
+                    cy={knobY(reading.id, reading.y)}
+                    r="4"
+                    style:--series={reading.color}
+                  />
+                {/each}
+              {/if}
+            </g>
+          {/if}
+
+          {#each ticks as tick (tick.t)}
+            {#if inPlot(tick.x, 12)}
+              <g in:appear out:vanish>
+                <text
+                  class="axis axis--time"
+                  class:axis--under={glide !== null && Math.abs(tick.x - glide) < nowWidth / 2 + 24}
+                  x={tick.x}
+                  y={height - 6}
+                  text-anchor="middle">{tick.text}</text
+                >
+              </g>
+            {/if}
+          {/each}
+        </g>
       </svg>
 
-      {#if cross !== null}
-        <span
-          class="now"
-          style:width="{nowWidth}px"
-          style:left="{Math.min(Math.max(cross - nowWidth / 2, 0), plot - nowWidth)}px">{now}</span
-        >
-      {/if}
-      <div
-        class="hit"
-        class:hit--zoom={!!onzoom}
-        role="slider"
-        tabindex="0"
-        aria-label="Time on {label}"
-        aria-valuemin={from}
-        aria-valuemax={to}
-        aria-valuenow={hover ?? to}
-        aria-valuetext={spoken}
-        style:width="{plot}px"
-        style:height="{bottom}px"
-        onpointermove={move}
-        onpointerdown={down}
-        onpointerup={up}
-        onpointercancel={() => {
-          drag = null;
-          leave();
-        }}
-        onpointerleave={leave}
-        onkeydown={keydown}
-        onblur={leave}
-      ></div>
+      <div class="field" style:left="{gutter}px" style:width="{plot}px">
+        {#if glide !== null}
+          <span
+            class="now"
+            style:width="{nowWidth}px"
+            style:transform="translateX({Math.min(
+              Math.max(glide - nowWidth / 2, 0),
+              Math.max(0, plot - nowWidth)
+            )}px)"
+            in:appear
+            out:vanish>{now}</span
+          >
+        {/if}
+        <div
+          class="hit"
+          class:hit--zoom={!!onzoom}
+          role="slider"
+          tabindex="0"
+          aria-label="Time on {label}"
+          aria-valuemin={from}
+          aria-valuemax={to}
+          aria-valuenow={hover ?? to}
+          aria-valuetext={spoken}
+          style:height="{bottom}px"
+          onpointermove={move}
+          onpointerdown={down}
+          onpointerup={up}
+          onpointercancel={() => {
+            drag = null;
+            leave();
+          }}
+          onpointerleave={leave}
+          onkeydown={keydown}
+          onblur={leave}
+        ></div>
 
-      {#if tip.length && cross !== null}<ChartTip rows={tip} at={cross} {plot} />{/if}
+        {#if tip.length && cross !== null}<ChartTip rows={tip} at={cross} {plot} />{/if}
+      </div>
     {/if}
   </div>
   {#if named}
-    <ul class="legend">
+    <ul class="legend" in:appear out:vanish {@attach reflow()}>
       {#each drawn as item (item.id)}
         <li
-          class="key"
-          class:key--dim={emphasis !== null && emphasis !== item.id}
-          onpointerenter={() => (emphasis = item.id)}
-          onpointerleave={() => (emphasis = null)}
+          class="entry"
+          class:entry--dim={front !== null && front !== item.id}
+          in:arrive
+          out:depart
         >
-          <span class="swatch" class:swatch--dashed={item.dashed} style:--series={item.color}
-          ></span>
-          <span class="name" title={item.name}>{item.name}</span>
+          <button
+            type="button"
+            class="key"
+            title={item.name}
+            aria-pressed={pinned === item.id}
+            onpointerenter={() => forward(item.id)}
+            onpointerleave={back}
+            onfocus={(event) => {
+              if (event.currentTarget.matches(':focus-visible')) forward(item.id);
+            }}
+            onblur={back}
+            onclick={() => pin(item.id)}
+            {@attach lift('control')}
+          >
+            <span class="swatch" class:swatch--dashed={item.dashed} style:--series={item.color}
+            ></span>
+            <span class="name">{item.name}</span>
+          </button>
         </li>
       {/each}
     </ul>
@@ -558,16 +695,32 @@
 </figure>
 
 <style>
+  :where(.plot svg, .plot svg *) {
+    transition: none;
+  }
   .chart {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--gap-control);
     width: 100%;
     min-width: 0;
     margin: 0;
     font-size: var(--text-micro);
     font-variant-numeric: tabular-nums;
+    line-height: var(--lh-micro);
     --rond: var(--rond-data);
+    --dim: 0.3;
+    --strong: 2px;
+  }
+  :global(html.contrast-high) .chart {
+    --dim: 1;
+    --strong: 3px;
+  }
+  @media (prefers-contrast: more) {
+    .chart {
+      --dim: 1;
+      --strong: 3px;
+    }
   }
   .plot {
     position: relative;
@@ -583,6 +736,7 @@
   .probe {
     position: absolute;
     visibility: hidden;
+    font-weight: var(--weight-medium);
   }
   .tone--warning {
     --tone: var(--status-warning-solid);
@@ -599,33 +753,42 @@
     shape-rendering: crispEdges;
   }
   .axis {
-    fill: var(--text-muted);
+    fill: var(--text-faint);
+    font-weight: var(--weight-medium);
   }
-  .series {
-    transition: opacity var(--dur-fast) ease;
+  .axis--time {
+    transition: opacity var(--fade-in) var(--curve-out);
   }
-  .series--dim {
-    opacity: 0.25;
+  .axis--under {
+    opacity: 0;
+  }
+  .series,
+  .knob,
+  .entry {
+    transition: opacity var(--fade-color) var(--curve-out);
+  }
+  .series--dim,
+  .knob--dim,
+  .entry--dim {
+    opacity: var(--dim);
   }
   .line {
     fill: none;
     stroke: var(--series);
-    stroke-width: 1.75;
+    stroke-width: 2px;
     stroke-linejoin: round;
     stroke-linecap: round;
+    transition: stroke-width var(--fade-color) var(--curve-out);
   }
   .line--strong {
-    stroke-width: 2.25;
+    stroke-width: var(--strong);
   }
   .line--dashed {
     stroke-dasharray: 4 4;
   }
   .area {
     fill: var(--series);
-    opacity: 0.12;
-  }
-  .area--stacked {
-    opacity: 0.28;
+    fill-opacity: 0.1;
   }
   .bar,
   .dot,
@@ -655,6 +818,7 @@
   }
   .limit-name {
     fill: var(--text-muted);
+    font-size: var(--text-footnote);
   }
   .band {
     fill: color-mix(in oklab, var(--tone) 13%, transparent);
@@ -680,33 +844,35 @@
     stroke: var(--chart-ground, var(--bg-surface));
     stroke-width: 2;
   }
-  .knob--dim {
-    opacity: 0.3;
-  }
   .picked {
     fill: color-mix(in oklab, var(--text-default) 8%, transparent);
     stroke: color-mix(in oklab, var(--text-default) 22%, transparent);
     stroke-width: 1;
     shape-rendering: crispEdges;
   }
+  .field {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
   .now {
     position: absolute;
-    bottom: 1px;
-    height: 1.125rem;
+    bottom: 0;
+    left: 0;
+    height: 1.25rem;
     border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--text-default);
     color: var(--bg-surface);
     font-weight: var(--weight-medium);
-    line-height: 1.125rem;
+    line-height: 1.25rem;
     text-align: center;
     white-space: nowrap;
     pointer-events: none;
   }
   .hit {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0 0 auto;
     touch-action: pan-y;
   }
   .hit--zoom {
@@ -716,29 +882,48 @@
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
+    outline-offset: var(--focus-ring-offset);
   }
   .legend {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin: 0;
+    gap: var(--space-1) var(--gap-control);
+    margin: 0 calc(var(--key-pad) * -1);
     padding: 0;
-    color: var(--text-default);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    color: var(--text-muted);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
     list-style: none;
+    --key-pad: 0.375rem;
+  }
+  .entry {
+    min-width: 0;
+    max-width: 100%;
   }
   .key {
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    min-width: 0;
     max-width: 100%;
-    transition: opacity var(--dur-fast) ease;
+    height: 1.5rem;
+    padding: 0 var(--key-pad);
+    border: 0;
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    --motion-also: color var(--fade-color) var(--curve-out);
   }
-  .key--dim {
-    opacity: 0.5;
+  .key:hover,
+  .key:focus-visible,
+  .key[aria-pressed='true'] {
+    color: var(--text-default);
+  }
+  .key[aria-pressed='true'] {
+    background: var(--float-hover);
   }
   .name {
     min-width: 0;
@@ -749,12 +934,17 @@
   .swatch {
     flex-shrink: 0;
     width: 0.75rem;
-    border-top: 2px solid var(--series);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--series);
   }
   .swatch--dashed {
     width: 1rem;
-    height: 2px;
-    border: 0;
     background: repeating-linear-gradient(90deg, var(--series) 0 4px, transparent 4px 6px);
+  }
+  @media (pointer: coarse) {
+    .key {
+      height: 2.75rem;
+    }
   }
 </style>
