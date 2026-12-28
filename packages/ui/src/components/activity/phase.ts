@@ -9,9 +9,9 @@ import type {
 } from './types';
 
 const PHASE_COLOR: Record<PhaseTone, string> = {
-  neutral: 'var(--phase-neutral, var(--neutral-5))',
+  neutral: 'var(--phase-neutral, var(--neutral-7))',
   'amber-soft': 'var(--phase-amber-soft, var(--amber-5))',
-  amber: 'var(--amber-7)',
+  amber: 'var(--phase-amber, var(--progress-warning))',
   violet: 'var(--hue-violet)',
   blue: 'var(--blue-7)',
   green: 'var(--green-7)',
@@ -91,12 +91,45 @@ export function announce(said: Announced[], events: Announcement[], key: () => n
   return [...kept, ...fresh.map((event) => ({ ...event, key: key() }))];
 }
 
-export const phaseWeight = (ms: number, total: number) => Math.max(ms, total * 0.03);
+const LEAST = 0.03;
 
-export function phaseMiddle(weights: number[], index: number, width: number, gap = 2) {
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  if (!(total > 0) || !(index in weights)) return 0;
-  const room = width - gap * (weights.length - 1);
-  const before = weights.slice(0, index).reduce((sum, weight) => sum + weight, 0);
-  return ((before + weights[index] / 2) / total) * room + gap * index;
+export function phaseShares(times: readonly number[], progress = 1) {
+  const room = Math.min(1, Math.max(LEAST * times.length, progress));
+  const total = times.reduce((sum, ms) => sum + ms, 0);
+  if (!(total > 0)) return times.map(() => room / times.length);
+  const weights = times.map((ms) => Math.max(ms, total * LEAST));
+  const heavy = weights.reduce((sum, weight) => sum + weight, 0);
+  return weights.map((weight) => (weight / heavy) * room);
+}
+
+export function phaseSpans(shares: readonly number[], width: number, gap = 2) {
+  const room = width - gap * Math.max(0, shares.length - 1);
+  const total = Math.max(
+    1,
+    shares.reduce((sum, share) => sum + share, 0)
+  );
+  let before = 0;
+  return shares.map((weight, i) => {
+    const share = weight / total;
+    const left = before * room + gap * i;
+    before += share;
+    return { left, right: left + share * room };
+  });
+}
+
+export function phaseMiddle(shares: readonly number[], index: number, width: number, gap = 2) {
+  const span = phaseSpans(shares, width, gap)[index];
+  return span ? (span.left + span.right) / 2 : 0;
+}
+
+export function phaseAt(shares: readonly number[], x: number, width: number, gap = 2) {
+  let best = -1;
+  let nearest = Infinity;
+  phaseSpans(shares, width, gap).forEach(({ left, right }, i) => {
+    const away = Math.max(0, left - x, x - right);
+    if (away >= nearest) return;
+    nearest = away;
+    best = i;
+  });
+  return best;
 }

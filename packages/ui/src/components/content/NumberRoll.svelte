@@ -9,17 +9,26 @@
   const isDigit = (ch: string) => ch >= '0' && ch <= '9';
   const chars = $derived([...value].reverse());
 
-  function digit(node: HTMLElement): TransitionConfig {
+  function digit(
+    _node: HTMLElement,
+    _params?: undefined,
+    options: { direction?: 'in' | 'out' | 'both' } = {}
+  ): TransitionConfig {
     const level = motionLevel();
     if (level === 'off') return { duration: 0 };
-    if (level === 'reduced') return { duration: FADE.in * tempo(), css: (t) => `opacity: ${t}` };
-    const { width } = node.getBoundingClientRect();
-    const spring = springProgress('glide');
+    const leaves = options.direction === 'out';
+    const place = leaves ? 'position: absolute; ' : '';
+    if (level === 'reduced')
+      return {
+        duration: (leaves ? FADE.out : FADE.in) * tempo(),
+        css: (t) => `${place}opacity: ${t}`
+      };
+    const spring = springProgress('pop', { exit: leaves });
     return {
       duration: spring.duration,
       css: (t) => {
         const at = spring.at(t * spring.duration);
-        return `width: ${(width * at).toFixed(2)}px; opacity: ${Math.min(1, at).toFixed(3)}`;
+        return `${place}opacity: ${Math.min(1, Math.max(0, at)).toFixed(3)}; transform: translateY(${((1 - at) * 0.4).toFixed(3)}em)`;
       }
     };
   }
@@ -48,6 +57,7 @@
 
 <style>
   .roll {
+    position: relative;
     display: inline-flex;
     height: 1.2em;
     line-height: 1.2em;

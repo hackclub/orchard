@@ -1,11 +1,14 @@
 <script lang="ts">
   import { arrive, depart, lift, reflow, resize } from '../../motion/index';
   import StatusDot from '../content/StatusDot.svelte';
+  import Track from '../content/Track.svelte';
   import { swap } from './motion.svelte';
+  import type { StatusKind } from '../../contracts';
   import type { CheckListProps } from './types';
 
   let { items, label }: CheckListProps = $props();
 
+  const toneOf = (kind: StatusKind) => (kind === 'warning' || kind === 'error' ? kind : 'neutral');
   const metered = $derived(items.some((i) => i.ratio != null));
 </script>
 
@@ -36,7 +39,7 @@
         {#if metered}
           {#if item.ratio !== undefined}
             <span class="meter" aria-hidden="true">
-              {#if ratio != null}<span class="fill" style:--ratio={ratio}></span>{/if}
+              <Track value={ratio ?? 0} tone={toneOf(item.meta.kind)} />
             </span>
           {/if}
         {/if}
@@ -105,29 +108,6 @@
     text-overflow: ellipsis;
     font-size: var(--text-footnote);
     color: var(--text-muted);
-  }
-  .meter {
-    position: relative;
-    height: 0.25rem;
-    border-radius: var(--radius-pill);
-    background: var(--bg-sunken);
-    overflow: hidden;
-  }
-  .fill {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--text-faint);
-    transform: translateX(calc((var(--ratio) - 1) * 100%));
-    transition:
-      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
-      background-color var(--fade-color) var(--curve-out);
-  }
-  .check--warning .fill {
-    background: var(--status-warning-solid);
-  }
-  .check--error .fill {
-    background: var(--status-error-solid);
   }
   .value {
     justify-self: end;

@@ -1,6 +1,12 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
-import type { AvatarUser, IconComponent, StatusKind, StatusMeta } from '../../contracts';
+import type {
+  AvatarUser,
+  IconComponent,
+  ProgressTone,
+  StatusKind,
+  StatusMeta
+} from '../../contracts';
 
 export type PhaseTone =
   | 'neutral'
@@ -241,6 +247,7 @@ export interface LoadingBarProps {
   label?: string;
   labelHidden?: boolean;
   detail?: string;
+  tone?: ProgressTone;
   delay?: number;
   class?: string;
 }

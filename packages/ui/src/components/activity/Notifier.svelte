@@ -14,6 +14,7 @@
   import { settleDown } from '../data/list-motion';
   import ActivityMark from './ActivityMark.svelte';
   import Announcer from './Announcer.svelte';
+  import NumberRoll from '../content/NumberRoll.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom, leave, stay } from './motion.svelte';
   import {
@@ -775,7 +776,7 @@
               {/if}
             </span>
             {#if timed(live)}
-              <span class="head-clock line">{clock(elapsed(live, now))}</span>
+              <span class="head-clock line"><NumberRoll value={clock(elapsed(live, now))} /></span>
             {/if}
             {@render face(live)}
           </span>
@@ -807,7 +808,9 @@
                 </span>
                 <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
                 {#if timed(live)}
-                  <span class="live-clock line">{clock(elapsed(live, now))}</span>
+                  <span class="live-clock line"
+                    ><NumberRoll value={clock(elapsed(live, now))} /></span
+                  >
                 {/if}
                 {#if onopen || ondismiss}
                   <span class="acts">
@@ -836,7 +839,13 @@
               </div>
               {#if live.phases?.length}
                 <div class="phases">
-                  <PhaseBar phases={live.phases} {now} running={live.status === 'running'} />
+                  <PhaseBar
+                    phases={live.phases}
+                    {now}
+                    running={live.status === 'running'}
+                    failed={live.status === 'error'}
+                    progress={live.status === 'success' ? 1 : (live.progress ?? null)}
+                  />
                 </div>
               {/if}
               {#if live.message || live.detail}

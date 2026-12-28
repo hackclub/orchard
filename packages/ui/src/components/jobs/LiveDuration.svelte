@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NumberRoll from '../content/NumberRoll.svelte';
   import type { LiveDurationProps } from './types';
 
   let { startedAt, finishedAt = null }: LiveDurationProps = $props();
@@ -24,7 +25,9 @@
   });
 </script>
 
-{#if label}<span class="duration" class:duration--live={live}>{label}</span>{/if}
+{#if label}<span class="duration" class:duration--live={live}
+    >{#if live}<NumberRoll value={label} />{:else}{label}{/if}</span
+  >{/if}
 
 <style>
   .duration {

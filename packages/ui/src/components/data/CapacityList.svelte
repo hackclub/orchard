@@ -1,7 +1,9 @@
 <script lang="ts">
   import { TriangleAlert } from 'lucide-svelte';
   import { reflow } from '../../motion/index';
-  import { capacityTone } from './capacity';
+  import NumberRoll from '../content/NumberRoll.svelte';
+  import Track from '../content/Track.svelte';
+  import { capacityText, capacityTone, capacityWord } from './capacity';
   import { appear, vanish } from './chart-motion.svelte';
   import { arriveRow, departRow } from './list-motion';
   import type { CapacityListProps } from './types';
@@ -12,6 +14,7 @@
     label,
     warning = 0.8,
     error = 0.9,
+    marker = undefined,
     missing = 'Not measured',
     class: className = ''
   }: CapacityListProps = $props();
@@ -19,67 +22,74 @@
   const rows = $derived(
     items.map((item) => {
       if (item.value === null || !item.max)
-        return { ...item, ratio: null, tone: 'neutral', text: missing };
+        return {
+          ...item,
+          ratio: null,
+          tone: 'neutral' as const,
+          amount: missing,
+          percent: null,
+          word: ''
+        };
       const ratio = item.value / item.max;
       const show = item.format ?? format;
+      const tone = capacityTone(ratio, warning, error);
       return {
         ...item,
         ratio,
-        tone: capacityTone(ratio, warning, error),
-        text: `${show(item.value)} of ${show(item.max)}, ${Math.round(ratio * 100)}%`
+        tone: tone === 'neutral' ? ('success' as const) : tone,
+        amount: capacityText(show(item.value), show(item.max)),
+        percent: Math.round(ratio * 100),
+        word: capacityWord(ratio, tone)
       };
     })
   );
 </script>
 
-<div class="capacity {className}">
-  <ul class="rows" aria-label={label} {@attach reflow()}>
-    {#each rows as row (row.id)}
-      <li
-        class="item item--{row.tone}"
-        class:item--missing={row.ratio === null}
-        in:arriveRow
-        out:departRow
+<ul class="capacity {className}" aria-label={label} {@attach reflow()}>
+  {#each rows as row (row.id)}
+    <li
+      class="item"
+      class:item--missing={row.ratio === null}
+      data-tone={row.tone}
+      in:arriveRow
+      out:departRow
+    >
+      <span
+        class="name"
+        data-allow-clip
+        title={row.detail ? `${row.label}, ${row.detail}` : row.label}
+        >{row.label}{#if row.detail}<span class="detail">{row.detail}</span>{/if}</span
       >
-        <span class="track">
-          {#if row.ratio !== null}
-            <span
-              class="fill"
-              style:--share="{Math.min(1, Math.max(0, row.ratio)) * 100}%"
-              in:appear
-              out:vanish
-            ></span>
+      <span class="value" title={row.amount}>{row.amount}</span>
+      {#if row.percent !== null}
+        <span class="percent">
+          {#if row.word}
+            <span class="mark" in:appear out:vanish
+              ><TriangleAlert size={14} strokeWidth={2.25} aria-label={row.word} /></span
+            >
           {/if}
-          <span class="name" data-allow-clip title={row.label}
-            >{row.label}{#if row.detail}<span class="detail">{row.detail}</span>{/if}</span
-          >
+          <NumberRoll value="{row.percent}%" />
         </span>
-        <span class="value"
-          >{#if row.tone !== 'neutral'}<TriangleAlert
-              size={14}
-              aria-label={(row.ratio ?? 0) > 1
-                ? 'Over the limit'
-                : row.tone === 'error'
-                  ? 'Almost full'
-                  : 'Filling up'}
-            />{/if}{row.text}</span
-        >
-      </li>
-    {/each}
-  </ul>
-</div>
+      {/if}
+      <span class="bar">
+        <Track
+          value={row.ratio ?? 0}
+          tone={row.tone}
+          marker={row.ratio === null ? undefined : marker}
+        />
+      </span>
+    </li>
+  {/each}
+</ul>
 
 <style>
   .capacity {
-    container: capacity / inline-size;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto max-content;
+    gap: var(--gap-field) var(--gap-row);
     width: 100%;
     min-width: 0;
-  }
-  .rows {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    position: relative;
-    gap: var(--gap-hint) var(--gap-row);
     margin: 0;
     padding: 0;
     font-size: var(--text-callout);
@@ -89,94 +99,60 @@
     --rond: var(--rond-data);
   }
   .item {
-    --bar: var(--neutral-8);
-    --value: var(--text-default);
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
-    column-gap: var(--gap-row);
-    align-items: center;
-  }
-  .item--warning {
-    --bar: var(--status-warning-solid);
-    --value: var(--status-warning);
-  }
-  .item--error {
-    --bar: var(--status-error-solid);
-    --value: var(--status-error);
-  }
-  .track {
-    position: relative;
-    display: flex;
-    align-items: center;
-    height: 1.75rem;
-    min-width: 0;
-    overflow: clip;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-8) 10%, transparent);
-  }
-  .item--missing .track {
-    background: repeating-linear-gradient(-45deg, var(--border-default) 0 1px, transparent 1px 6px);
-    box-shadow: inset 0 0 0 1px var(--border-default);
-  }
-  .fill {
-    position: absolute;
-    inset: 0;
-    clip-path: inset(
-      0 calc(100% - max(4px, var(--share))) 0 0 round
-        calc(var(--radius-control-sm) * var(--corner-scale))
-    );
-    background: color-mix(in oklab, var(--bar) 30%, transparent);
-    transition:
-      background-color var(--fade-color) var(--curve-out),
-      clip-path var(--spring-glide-duration) var(--spring-glide);
+    gap: var(--gap-related) var(--gap-row);
+    align-items: baseline;
   }
   .name {
-    position: relative;
     min-width: 0;
     overflow-x: clip;
-    padding-inline: var(--space-2);
     color: var(--text-default);
+    font-size: var(--text-body);
+    line-height: var(--lh-callout);
+    font-weight: var(--weight-medium);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .detail {
     margin-left: var(--space-2);
     color: var(--text-muted);
-    font-size: var(--text-caption);
+    font-size: var(--text-callout);
+    font-weight: var(--weight-regular);
   }
   .value {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-1);
-    color: var(--value);
-    transition: color var(--fade-color) var(--curve-out);
+    color: var(--text-muted);
+    text-align: right;
     white-space: nowrap;
   }
   .item--missing .value {
-    color: var(--text-muted);
+    grid-column: 2 / -1;
   }
-  @container capacity (width < 26rem) {
-    .rows {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--gap-row);
-    }
-    .item {
-      gap: var(--gap-hint);
-    }
-    .value {
-      justify-content: flex-start;
-      padding-left: var(--space-2);
-    }
+  .percent {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    color: var(--text-default);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-callout);
+    white-space: nowrap;
   }
-  :global(html.motion-reduce) .fill {
-    transition-property: background-color;
+  .mark {
+    display: flex;
+    flex-shrink: 0;
+    align-self: center;
+    color: var(--progress-warning);
   }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .fill {
-      transition-property: background-color;
-    }
+  [data-tone='error'] .mark {
+    color: var(--progress-error);
+  }
+  .bar {
+    grid-column: 1 / -1;
+  }
+  .item--missing .bar {
+    opacity: 0.6;
   }
 </style>
