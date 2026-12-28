@@ -30,6 +30,7 @@
     "./tokens/*": "./src/tokens/*.ts",
     "./contracts": "./src/contracts.ts",
     "./motion": "./src/motion/index.ts",
+    "./reticle": "./src/reticle/index.ts",
     "./components/shell/clock": "./src/components/shell/clock.svelte.ts",
     "./components/content/status": "./src/components/content/status.ts",
     "./components/settings/env": "./src/components/settings/env.ts",
