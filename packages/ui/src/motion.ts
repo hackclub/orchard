@@ -109,10 +109,14 @@ export function reveal(
 ): TransitionConfig {
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
-  const space = spaceOf(node);
-  if (level === 'reduced')
-    return { duration: REDUCED.spring, easing: cubicInOut, css: (t) => space.at(t) };
   const entering = options.direction !== 'out';
+  if (level === 'reduced')
+    return {
+      duration: (entering ? FADE.in : FADE.out) * tempo(),
+      easing: cubicInOut,
+      css: (t) => `opacity: ${t}`
+    };
+  const space = spaceOf(node);
   const shape = entering
     ? springProgress('glide', { distance: space.height })
     : springProgress('settle', { exit: true, distance: space.height });

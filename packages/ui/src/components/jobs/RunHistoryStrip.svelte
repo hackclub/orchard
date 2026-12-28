@@ -91,7 +91,7 @@
     corner-shape: var(--corner);
     transition:
       background-color var(--fade-color) var(--curve-out),
-      transform var(--spring-lift-duration) var(--spring-lift);
+      transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   a.bar::after {
     content: '';

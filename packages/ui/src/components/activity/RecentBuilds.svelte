@@ -142,7 +142,14 @@
       </span>
       {#if phases.length > 1 && total > 0}
         <span class="phase-track" {@attach hoverTrack}>
-          <PhaseBar {phases} {now} running={live} chosen={hovered} enter={sweepIn} />
+          <PhaseBar
+            {phases}
+            {now}
+            running={live}
+            failed={featured.status.kind === 'error'}
+            chosen={hovered}
+            enter={sweepIn}
+          />
           <span class="caret" aria-hidden="true" bind:this={caret}></span>
         </span>
       {/if}

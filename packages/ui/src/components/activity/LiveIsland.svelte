@@ -1,17 +1,18 @@
 <script lang="ts">
+  import { tip } from '../overlays/tip.svelte';
   import { onMount, untrack } from 'svelte';
-  import { arrive, press } from '../../motion/index';
-  import { EASE, FADE, tempo, type SpringName } from '../../tokens/springs';
-  import { Spring, motionLevel, shake, springTiming } from '../overlays/motion.svelte';
+  import type { TransitionConfig } from 'svelte/transition';
+  import { morph, press, springProgress } from '../../motion/index';
+  import { EASE, FADE, MORPH_BLUR, tempo, type SpringName } from '../../tokens/springs';
+  import { Spring, motionLevel, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
-  import NumberRoll from '../content/NumberRoll.svelte';
-  import ActivityState from './ActivityState.svelte';
+  import ActivityMeter from './ActivityMeter.svelte';
   import Announcer from './Announcer.svelte';
+  import NumberRoll from '../content/NumberRoll.svelte';
   import PhaseBar from './PhaseBar.svelte';
-  import { islandRoom, leave, melt, stay } from './motion.svelte';
+  import { islandRoom } from './motion.svelte';
   import { LABELS, announcements, clock, elapsed, headline, stateOf } from './phase';
   import type { LiveActivity, LiveIslandProps } from './types';
-  import { tip } from '../overlays/tip.svelte';
 
   let {
     activities,
@@ -29,10 +30,6 @@
   const CANVAS = 440;
   const CH = 280;
   const SIDE = 8;
-  const ROW_H = 44;
-  const ROW_GAP = 8;
-  const PEEKS = 2;
-  const PEEK = 5;
   const PILL_H = 36;
   const DOT = 10;
   const BUD_R = 18;
@@ -43,8 +40,8 @@
   const MAX_PILL = 288;
   const BLUR = 5;
   const RISE = 28;
-  const SHAKE = 7;
-  const SWAP_LEAD = 40;
+  const STACK_H = 52;
+  const STACK_GAP = 8;
   const SHEET_LEAD = 70;
 
   const uid = $props.id();
@@ -62,8 +59,6 @@
 
   let root = $state<HTMLElement>();
   let stage = $state<HTMLElement>();
-  let shaker = $state<HTMLElement>();
-  let popper = $state<HTMLElement>();
   let tint = $state<SVGPathElement>();
   let sheet = $state<HTMLElement>();
   let hitMain = $state<HTMLButtonElement>();
@@ -81,9 +76,7 @@
 
   const primary = $derived(activities.find((a) => a.status !== 'running') ?? activities[0]);
   const secondary = $derived(activities.find((a) => a.id !== primary?.id));
-  const others = $derived(activities.filter((a) => a.id !== focused?.id));
-  const peeks = $derived(Math.min(PEEKS, Math.max(0, activities.length - 2)));
-  const stackH = $derived(others.length * (ROW_H + ROW_GAP));
+  const hidden = $derived(Math.max(0, activities.length - 2));
   const focused = $derived(activities.find((a) => a.id === focusId) ?? primary);
 
   let heldPrimary: LiveActivity | undefined;
@@ -91,6 +84,8 @@
   let heldFocused: LiveActivity | undefined;
   const shownPrimary = $derived.by(() => (heldPrimary = primary ?? heldPrimary));
   const shownSecondary = $derived.by(() => (heldSecondary = secondary ?? heldSecondary));
+  const others = $derived(open ? activities.filter((a) => a.id !== focused?.id) : []);
+  const openH = $derived(sheetH + others.length * (STACK_H + STACK_GAP));
   const shownFocused = $derived.by(() => (heldFocused = focused ?? heldFocused));
 
   const budOut = $derived(!!secondary && !open);
@@ -146,9 +141,6 @@
     const stretch = full ? Math.sin(Math.PI * clamp(s, 0, 1.3)) * 0.16 : 0;
     return {
       d: squircle(mx - w / 2, 0, w, h, r),
-      w,
-      e,
-      h,
       mx,
       right,
       cy: baseH / 2,
@@ -173,7 +165,7 @@
 
   $effect(() => {
     const target = activities.length ? 1 : 0;
-    untrack(() => presence.to(target, 'morph', inline && !ready));
+    untrack(() => presence.to(target, 'bounce', inline && !ready));
   });
 
   $effect(() => {
@@ -183,18 +175,18 @@
 
   $effect(() => {
     const target = open ? 1 : 0;
-    untrack(() => drive(grow, target, 'morph'));
+    untrack(() => drive(grow, target, 'bounce'));
   });
 
   $effect(() => {
     const target = budOut ? 1 : 0;
-    const name = target ? 'pop' : open ? 'settle' : 'morph';
+    const name = target ? 'pop' : open ? 'settle' : 'bounce';
     untrack(() => drive(split, target, name));
   });
 
   $effect(() => {
     const target = sheetH;
-    untrack(() => cardH.to(target, 'glide', grow.current < 0.01 || motionLevel() !== 'full'));
+    untrack(() => cardH.to(target, 'morph', grow.current < 0.01 || motionLevel() !== 'full'));
   });
 
   $effect(() => {
@@ -216,27 +208,7 @@
     return () => clearInterval(id);
   });
 
-  islandRoom(() =>
-    inline || !activities.length ? 0 : (open ? sheetH + stackH : PILL_H) + BUD_GAP
-  );
-
-  type Face = { key: string; a: LiveActivity };
-  let faces = $state<Face[]>([]);
-
-  $effect(() => {
-    const a = shownPrimary;
-    if (!a) return;
-    const key = `${a.id}:${a.status}`;
-    const snap = $state.snapshot(a) as LiveActivity;
-    untrack(() => {
-      const top = faces.at(-1);
-      if (top?.key === key) {
-        top.a = snap;
-        return;
-      }
-      faces = [...faces.filter((f) => f.key !== key).slice(-2), { key, a: snap }];
-    });
-  });
+  islandRoom(() => (inline || !activities.length ? 0 : (open ? openH : PILL_H) + BUD_GAP));
 
   const seen = new Map<string, LiveActivity['status']>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -251,7 +223,7 @@
         clearTimeout(timers.get(id));
         timers.delete(id);
         if (status === 'success') {
-          if (before) celebrate();
+          if (before) flash('success');
           timers.set(
             id,
             setTimeout(() => {
@@ -260,7 +232,7 @@
             }, hold)
           );
         }
-        if (status === 'error' && before) refuse();
+        if (status === 'error' && before) flash('error');
       }
       for (const id of [...seen.keys()]) {
         if (list.some((a) => a.id === id)) continue;
@@ -280,17 +252,6 @@
         easing: EASE.out
       }
     );
-  }
-
-  function celebrate() {
-    flash('success');
-    if (motionLevel() !== 'full' || !popper) return;
-    popper.animate({ transform: ['scale(1.04)', 'scale(1)'] }, springTiming('bouncy'));
-  }
-
-  function refuse() {
-    flash('error');
-    shake(SHAKE, shaker);
   }
 
   function show(id: string | undefined) {
@@ -338,34 +299,31 @@
       motionLevel() === 'full'
         ? {
             opacity: [0, 1],
-            filter: ['blur(6px)', 'blur(0px)'],
-            transform: ['scale(0.96)', 'scale(1)']
+            filter: [`blur(${MORPH_BLUR}px)`, 'blur(0px)']
           }
         : { opacity: [0, 1] };
     return el.animate(kf, { ...springTiming('pop'), delay, fill: 'backwards' });
   }
 
-  function faceMotion(key: string) {
-    return (el: HTMLElement) => {
-      let entered = false;
-      $effect(() => {
-        const current = faces.at(-1)?.key === key;
-        const many = faces.length > 1;
-        untrack(() => {
-          if (current) stay(el);
-          if (current && !entered) {
-            entered = true;
-            if (many && ready) blurIn(el, SWAP_LEAD * tempo());
-            return;
-          }
-          if (current) return;
-          leave(
-            el,
-            { opacity: [1, 0], filter: ['blur(0px)', 'blur(6px)'] },
-            () => (faces = faces.filter((f) => f.key !== key))
-          );
-        });
-      });
+  function fan(
+    _node: Element,
+    { index }: { index: number },
+    options: { direction?: 'in' | 'out' | 'both' } = {}
+  ): TransitionConfig {
+    const level = motionLevel();
+    if (level === 'off') return { duration: 0 };
+    const leaving = options.direction === 'out';
+    if (level === 'reduced')
+      return { duration: (leaving ? FADE.out : FADE.in) * tempo(), css: (t) => `opacity: ${t}` };
+    const { duration, at } = springProgress('bounce', { exit: leaving });
+    const from = -(index + 1) * (STACK_H + STACK_GAP) * 0.6;
+    return {
+      delay: leaving ? 0 : index * 30 * tempo(),
+      duration,
+      css: (t) => {
+        const k = leaving ? 1 - at((1 - t) * duration) : at(t * duration);
+        return `opacity: ${Math.min(1, Math.max(0, k * 1.4))}; transform: translateY(${((1 - k) * from).toFixed(2)}px) scale(${(0.9 + 0.1 * k).toFixed(4)})`;
+      }
     };
   }
 
@@ -381,7 +339,7 @@
         }
         anim = el.animate(
           motionLevel() === 'full'
-            ? { opacity: [1, 0], filter: ['blur(0px)', 'blur(6px)'] }
+            ? { opacity: [1, 0], filter: ['blur(0px)', `blur(${MORPH_BLUR}px)`] }
             : { opacity: [1, 0] },
           { ...springTiming('settle'), fill: 'forwards' }
         );
@@ -419,7 +377,7 @@
   bind:clientWidth={width}
   style:left={inline ? undefined : `calc(50% + ${offsetLeft / 2 - CW / 2}px)`}
   style:width={inline ? undefined : `${CW}px`}
-  style:height="{inline ? (open ? sheetH + stackH : PILL_H) : CH}px"
+  style:height="{inline ? (open ? openH : PILL_H) : CH}px"
   style:--pill-min="{pillMin}px"
   style:--pill-max="{pillMax}px"
 >
@@ -430,277 +388,223 @@
     style:transform="translateY({geo.rise}px)"
     style:opacity={geo.alpha}
   >
-    <div class="shake" bind:this={shaker}>
-      <div class="swell" data-hover={(hovered && !open && motionLevel() === 'full') || undefined}>
-        <div class="pop" bind:this={popper}>
-          {#each { length: peeks } as _, i (i)}
-            <span
-              class="peek"
-              in:melt
-              out:melt
-              style:width="{geo.w}px"
-              style:height="{PILL_H}px"
-              style:transform="translate({geo.mx - geo.w / 2}px, {(i + 1) * PEEK}px) scaleX({1 -
-                (i + 1) * 0.07})"
-              style:opacity={clamp(geo.faceAlpha) * (0.7 - i * 0.25)}
-            ></span>
-          {/each}
-          <svg class="canvas" width={CW} height={CH} viewBox="0 0 {CW} {CH}" aria-hidden="true">
-            <defs>
-              <filter
-                id="goo-{uid}"
-                filterUnits="userSpaceOnUse"
-                x={geo.right - 60}
-                y={-BLUR * 3}
-                width={geo.bx - geo.right + geo.br * 2 + 90}
-                height={PILL_H + BLUR * 6}
-                color-interpolation-filters="sRGB"
-              >
-                <feGaussianBlur in="SourceGraphic" stdDeviation={BLUR} result="blur" />
-                <feColorMatrix
-                  in="blur"
-                  type="matrix"
-                  values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10"
-                />
-              </filter>
-            </defs>
-            {#if geo.goo}
-              <g class="shape" filter="url(#goo-{uid})">
-                <path d={geo.d} />
-                <ellipse cx={geo.bx} cy={geo.cy} rx={geo.rx} ry={geo.ry} />
-                {#if geo.neck > 0.5}
-                  <rect
-                    x={geo.right - geo.br}
-                    y={geo.cy - geo.neck / 2}
-                    width={Math.max(0, geo.bx - geo.right + geo.br)}
-                    height={geo.neck}
-                    rx={geo.neck / 2}
-                  />
-                {/if}
-              </g>
+    <div class="swell" data-hover={(hovered && !open && motionLevel() === 'full') || undefined}>
+      <svg class="canvas" width={CW} height={CH} viewBox="0 0 {CW} {CH}" aria-hidden="true">
+        <defs>
+          <filter
+            id="goo-{uid}"
+            filterUnits="userSpaceOnUse"
+            x={geo.right - 60}
+            y={-BLUR * 3}
+            width={geo.bx - geo.right + geo.br * 2 + 90}
+            height={PILL_H + BLUR * 6}
+            color-interpolation-filters="sRGB"
+          >
+            <feGaussianBlur in="SourceGraphic" stdDeviation={BLUR} result="blur" />
+            <feColorMatrix
+              in="blur"
+              type="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10"
+            />
+          </filter>
+        </defs>
+        {#if geo.goo}
+          <g class="shape" filter="url(#goo-{uid})">
+            <path d={geo.d} />
+            <ellipse cx={geo.bx} cy={geo.cy} rx={geo.rx} ry={geo.ry} />
+            {#if geo.neck > 0.5}
+              <rect
+                x={geo.right - geo.br}
+                y={geo.cy - geo.neck / 2}
+                width={Math.max(0, geo.bx - geo.right + geo.br)}
+                height={geo.neck}
+                rx={geo.neck / 2}
+              />
             {/if}
-            <path class="shape" d={geo.d} />
-            {#if geo.bud}
-              <ellipse class="shape" cx={geo.bx} cy={geo.cy} rx={geo.rx} ry={geo.ry} />
-            {/if}
-            <path class="tint tint--{tone}" d={geo.d} bind:this={tint} />
-          </svg>
+          </g>
+        {/if}
+        <path class="shape" d={geo.d} />
+        {#if geo.bud}
+          <ellipse class="shape" cx={geo.bx} cy={geo.cy} rx={geo.rx} ry={geo.ry} />
+        {/if}
+        <path class="tint tint--{tone}" d={geo.d} bind:this={tint} />
+      </svg>
 
-          <div class="main-layer" style:clip-path="path('{geo.d}')">
-            <div
-              class="face"
-              style:height="{PILL_H}px"
-              style:transform="translateX({geo.mx - CX}px)"
-              style:opacity={geo.faceAlpha}
-            >
-              {#each faces as f, i (f.key)}
-                {@const current = i === faces.length - 1}
-                {@const a = f.a}
-                <div
-                  class="face-row"
-                  class:face-row--past={!current}
-                  data-status={a.status}
-                  {@attach faceMotion(f.key)}
-                  {@attach current && measure((w) => (faceW = w))}
+      <div class="main-layer" style:clip-path="path('{geo.d}')">
+        <div
+          class="face"
+          style:height="{PILL_H}px"
+          style:transform="translateX({geo.mx - CX}px)"
+          style:opacity={geo.faceAlpha}
+        >
+          {#if shownPrimary}
+            {@const a = shownPrimary}
+            <div class="face-row" data-status={a.status} {@attach measure((w) => (faceW = w))}>
+              <span class="face-mark" {@attach morph(() => a.id)}>{@render face(a, 'sm')}</span>
+              <span
+                class="face-text"
+                {@attach morph(() => `${a.id}:${headline(a, labels)}:${a.phase}:${a.status}`)}
+              >
+                <span class="face-app face-app--{a.status}" {@attach tip(() => headline(a, labels))}
+                  >{headline(a, labels)}</span
                 >
-                  {@render face(a, 'sm')}
-                  <span class="face-text">
-                    <span
-                      class="face-app face-app--{a.status}"
-                      {@attach tip(() => (a.status === 'running' ? a.title : headline(a, labels)))}
-                      >{a.status === 'running' ? a.title : headline(a, labels)}</span
-                    >
-                    {#if a.status === 'running'}
-                      {#key a.phase}
-                        <span class="face-phase" in:melt out:melt>{a.phase}</span>
-                      {/key}
-                    {/if}
-                  </span>
-                  <span class="face-state"></span>
-                </div>
-              {/each}
+                {#if a.status === 'running' && a.phase}
+                  <span class="face-phase">{a.phase}</span>
+                {/if}
+              </span>
+              <ActivityMeter value={a.progress} tone={a.tone} status={a.status} />
             </div>
-            {#if shownPrimary}
-              <div
-                class="pill-state"
-                style:height="{PILL_H}px"
-                style:transform="translateX({geo.mx + geo.w / 2 - CW}px)"
-                style:opacity={geo.faceAlpha}
-              >
-                <ActivityState activity={shownPrimary} compact />
-              </div>
-            {/if}
+          {/if}
+        </div>
 
-            {#if shownFocused && (open || grow.current > 0.02)}
-              {@const f = shownFocused}
-              {@const total = elapsed(f, now)}
-              <div
-                class="sheet"
-                class:sheet--live={open}
-                role="dialog"
-                aria-label={headline(f, labels)}
-                tabindex="-1"
-                inert={!open}
-                bind:this={sheet}
-                style:left="{CX - CARD_W / 2}px"
-                style:width="{CARD_W}px"
-                {@attach sheetMotion}
-                {@attach measure((_, h) => (sheetH = h))}
-              >
-                <div class="sheet-head">
-                  {#key f.id}
-                    <span class="sheet-lead" in:melt out:melt>
-                      {@render face(f, 'md')}
-                      <span class="sheet-who">
-                        <span class="sheet-app" {@attach tip(() => f.title)}>{f.title}</span>
-                        {#if f.context}<span class="sheet-project" {@attach tip(() => f.context)}
-                            >{f.context}</span
-                          >{/if}
-                      </span>
-                    </span>
-                  {/key}
-                  <span class="sheet-state sheet-state--{f.status}">
-                    {#key stateOf(f, labels)}
-                      <span class="line" in:melt out:melt>{stateOf(f, labels)}</span>
-                    {/key}
-                    {#if total}<span class="sheet-clock"><NumberRoll value={clock(total)} /></span
-                      >{/if}
-                    {#if f.status !== 'running' || !f.phases?.length}
-                      <ActivityState activity={f} />
-                    {/if}
-                  </span>
-                </div>
-                {#if f.phases?.length}
-                  <PhaseBar
-                    phases={f.phases}
-                    {now}
-                    running={f.status === 'running'}
-                    failed={f.status === 'error'}
-                    progress={f.status === 'success' ? 1 : (f.progress ?? null)}
-                  />
+        {#if shownFocused && (open || grow.current > 0.02)}
+          {@const f = shownFocused}
+          {@const total = elapsed(f, now)}
+          <div
+            class="sheet"
+            class:sheet--live={open}
+            role="dialog"
+            aria-label={headline(f, labels)}
+            tabindex="-1"
+            inert={!open}
+            bind:this={sheet}
+            style:left="{CX - CARD_W / 2}px"
+            style:width="{CARD_W}px"
+            {@attach sheetMotion}
+            {@attach measure((_, h) => (sheetH = h))}
+          >
+            <div class="sheet-head">
+              <span class="face-mark" {@attach morph(() => f.id)}>{@render face(f, 'md')}</span>
+              <span class="sheet-who" {@attach morph(() => f.id)}>
+                <span class="sheet-app" {@attach tip(() => f.title)}>{f.title}</span>
+                {#if f.context}<span class="sheet-project" {@attach tip(() => f.context)}
+                    >{f.context}</span
+                  >{/if}
+              </span>
+              <span class="sheet-state sheet-state--{f.status}">
+                <span class="line" {@attach morph(() => stateOf(f, labels), { size: true })}
+                  >{stateOf(f, labels)}</span
+                >
+                {#if total}<span class="sheet-clock"><NumberRoll value={clock(total)} /></span>{/if}
+                <ActivityMeter value={f.progress} tone={f.tone} status={f.status} />
+              </span>
+            </div>
+            {#if f.phases?.length}
+              <PhaseBar
+                phases={f.phases}
+                {now}
+                running={f.status === 'running'}
+                failed={f.status === 'error'}
+                progress={f.status === 'running' ? f.progress : undefined}
+                unknown={f.status === 'running' && f.progress == null}
+              />
+            {/if}
+            {#if f.message || f.detail}
+              <p class="sheet-msg line" {@attach morph(() => `${f.message}:${f.detail}`)}>
+                {f.message ?? ''}{#if f.detail}<span class="sheet-detail"
+                    >{f.message ? ' · ' : ''}{f.detail}</span
+                  >{/if}
+              </p>
+            {/if}
+            {#if onopen || ondismiss}
+              <div class="sheet-actions">
+                {#if onopen}
+                  <button
+                    type="button"
+                    class="act act--open"
+                    {@attach press('control')}
+                    onclick={() => onopen(f.id)}>{labels.open}</button
+                  >
                 {/if}
-                {#if f.message || f.detail}
-                  {#key `${f.id}:${f.message}:${f.detail}`}
-                    <p class="sheet-msg line" in:melt out:melt>
-                      {f.message ?? ''}{#if f.detail}<span class="sheet-detail"
-                          >{f.message ? ' · ' : ''}{f.detail}</span
-                        >{/if}
-                    </p>
-                  {/key}
-                {/if}
-                {#if onopen || ondismiss}
-                  <div class="sheet-actions">
-                    {#if onopen}
-                      <button
-                        type="button"
-                        class="act act--open"
-                        {@attach press('control')}
-                        onclick={() => onopen(f.id)}>{labels.open}</button
-                      >
-                    {/if}
-                    {#if ondismiss}
-                      <button
-                        type="button"
-                        class="act"
-                        {@attach press('control')}
-                        onclick={() => {
-                          close(true);
-                          ondismiss(f.id);
-                        }}>{f.status === 'running' ? labels.cancel : labels.dismiss}</button
-                      >
-                    {/if}
-                  </div>
+                {#if ondismiss}
+                  <button
+                    type="button"
+                    class="act"
+                    {@attach press('control')}
+                    onclick={() => {
+                      close(true);
+                      ondismiss(f.id);
+                    }}>{f.status === 'running' ? labels.cancel : labels.dismiss}</button
+                  >
                 {/if}
               </div>
             {/if}
           </div>
-
-          {#if others.length && (open || grow.current > 0.02)}
-            <ul
-              class="stack"
-              inert={!open}
-              style:left="{CX - CARD_W / 2}px"
-              style:width="{CARD_W}px"
-            >
-              {#each others as a, i (a.id)}
-                {@const at = clamp(geo.e * (1 + i * 0.18) - i * 0.18, 0, 1.1)}
-                <li
-                  style:--slot="{i * (ROW_H + ROW_GAP)}px"
-                  style:z-index={others.length - i}
-                  in:arrive
-                  out:arrive
-                >
-                  <button
-                    type="button"
-                    class="other"
-                    style:height="{ROW_H}px"
-                    style:transform="translateY({lerp(PILL_H - ROW_H, geo.h + ROW_GAP, at) -
-                      (1 - at) * i * (ROW_H + ROW_GAP)}px) scale({lerp(0.82, 1, at)})"
-                    style:opacity={clamp(at * 1.6)}
-                    aria-label="{headline(a, labels)}, show details"
-                    onclick={() => show(a.id)}
-                  >
-                    {@render face(a, 'sm')}
-                    <span class="face-text">
-                      <span class="face-app face-app--{a.status}"
-                        >{a.status === 'running' ? a.title : headline(a, labels)}</span
-                      >
-                      {#if a.status === 'running'}<span class="face-phase">{a.phase}</span>{/if}
-                    </span>
-                    <ActivityState activity={a} compact />
-                  </button>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-
-          {#if geo.bud && shownSecondary}
-            <div
-              class="bud-face"
-              style:left="{CX - 12}px"
-              style:top="{PILL_H / 2 - 12}px"
-              style:transform="translate({geo.bx - CX}px, {geo.cy - PILL_H / 2}px) scale({geo.br /
-                BUD_R})"
-              style:opacity={geo.budAlpha}
-            >
-              {@render face(shownSecondary, 'sm')}
-            </div>
-          {/if}
-
-          {#if primary && !open}
-            <button
-              type="button"
-              class="hit hit--main"
-              bind:this={hitMain}
-              style:left="{targetMx - pillTarget / 2}px"
-              style:width="{pillTarget}px"
-              style:height="{PILL_H}px"
-              aria-expanded="false"
-              aria-label="{headline(primary, labels)}, show details"
-              onpointerenter={() => (hovered = true)}
-              onpointerleave={() => (hovered = false)}
-              onfocus={(e) => (hovered = e.currentTarget.matches(':focus-visible'))}
-              onblur={() => (hovered = false)}
-              onclick={() => show(primary?.id)}
-            ></button>
-          {/if}
-          {#if budOut && secondary}
-            <button
-              type="button"
-              class="hit hit--bud"
-              style:left="{targetMx + pillTarget / 2 + BUD_GAP}px"
-              style:width="{BUD_R * 2}px"
-              style:height="{BUD_R * 2}px"
-              aria-label="{headline(secondary, labels)}, show details"
-              onpointerenter={() => (hovered = true)}
-              onpointerleave={() => (hovered = false)}
-              onfocus={(e) => (hovered = e.currentTarget.matches(':focus-visible'))}
-              onblur={() => (hovered = false)}
-              onclick={() => show(secondary?.id)}
-            ></button>
-          {/if}
-        </div>
+        {/if}
       </div>
+
+      {#if geo.bud && shownSecondary}
+        <div
+          class="bud-face"
+          style:left="{CX - 12}px"
+          style:top="{PILL_H / 2 - 12}px"
+          style:transform="translate({geo.bx - CX}px, {geo.cy - PILL_H / 2}px) scale({geo.br /
+            BUD_R})"
+          style:opacity={geo.budAlpha}
+        >
+          <span class="face-mark" {@attach morph(() => shownSecondary.id)}
+            >{@render face(shownSecondary, 'sm')}</span
+          >
+          {#if hidden}<span class="bud-more" aria-hidden="true">+{hidden}</span>{/if}
+        </div>
+      {/if}
+      {#each others as other, i (other.id)}
+        <button
+          type="button"
+          class="stacked"
+          style:left="{CX - CARD_W / 2}px"
+          style:top="{sheetH + STACK_GAP + i * (STACK_H + STACK_GAP)}px"
+          style:width="{CARD_W}px"
+          style:height="{STACK_H}px"
+          aria-label="{headline(other, labels)}, show details"
+          in:fan|global={{ index: i }}
+          out:fan|global={{ index: i }}
+          onclick={() => show(other.id)}
+          {@attach press('card')}
+        >
+          {@render face(other, 'sm')}
+          <span class="face-text" {@attach morph(() => `${other.id}:${stateOf(other, labels)}`)}>
+            <span class="face-app face-app--{other.status}">{headline(other, labels)}</span>
+            {#if other.status === 'running' && other.phase}
+              <span class="face-phase">{other.phase}</span>
+            {/if}
+          </span>
+          <ActivityMeter value={other.progress} tone={other.tone} status={other.status} />
+        </button>
+      {/each}
+
+      {#if primary && !open}
+        <button
+          type="button"
+          class="hit hit--main"
+          bind:this={hitMain}
+          style:left="{targetMx - pillTarget / 2}px"
+          style:width="{pillTarget}px"
+          style:height="{PILL_H}px"
+          aria-expanded="false"
+          aria-label="{headline(primary, labels)}, show details"
+          onpointerenter={() => (hovered = true)}
+          onpointerleave={() => (hovered = false)}
+          onfocus={(e) => (hovered = e.currentTarget.matches(':focus-visible'))}
+          onblur={() => (hovered = false)}
+          onclick={() => show(primary?.id)}
+        ></button>
+      {/if}
+      {#if budOut && secondary}
+        <button
+          type="button"
+          class="hit hit--bud"
+          style:left="{targetMx + pillTarget / 2 + BUD_GAP}px"
+          style:width="{BUD_R * 2}px"
+          style:height="{BUD_R * 2}px"
+          aria-label="{headline(secondary, labels)}, show details"
+          onpointerenter={() => (hovered = true)}
+          onpointerleave={() => (hovered = false)}
+          onfocus={(e) => (hovered = e.currentTarget.matches(':focus-visible'))}
+          onblur={() => (hovered = false)}
+          onclick={() => show(secondary?.id)}
+        ></button>
+      {/if}
     </div>
   </div>
 </div>
@@ -714,13 +618,22 @@
     --island-bad: color-mix(in oklab, var(--red-7) 72%, var(--island-fg));
     --island-shadow: color-mix(in oklab, var(--neutral-10) 26%, transparent);
     --island-edge: transparent;
-    --progress-track: color-mix(in oklab, var(--island-fg) 16%, transparent);
-    --progress-edge: color-mix(in oklab, var(--island-fg) 45%, var(--island-fill));
-    --progress-sheen: color-mix(in oklab, white 45%, transparent);
-    --phase-neutral: color-mix(in oklab, var(--island-fg) 62%, var(--island-fill));
-    --phase-amber: var(--amber-7);
-    --phase-error: var(--island-bad);
     --island-pad: var(--space-3);
+    --status-success: var(--island-ok);
+    --status-error: var(--island-bad);
+    --progress-ground: var(--island-fill);
+    --progress-track: color-mix(in oklab, var(--island-fg) 14%, transparent);
+    --progress-edge: color-mix(in oklab, var(--island-fg) 48%, transparent);
+    --progress-mark: var(--island-fg);
+    --progress-neutral: var(--island-fg);
+    --progress-idle: color-mix(in oklab, var(--island-fg) 62%, var(--island-fill));
+    --progress-info: color-mix(in oklab, var(--blue-7) 72%, var(--island-fg));
+    --progress-violet: color-mix(in oklab, var(--hue-violet) 60%, var(--island-fg));
+    --progress-success: var(--island-ok);
+    --progress-success-soft: color-mix(in oklab, var(--green-7) 50%, var(--island-fg));
+    --progress-warning: color-mix(in oklab, var(--amber-7) 78%, var(--island-fg));
+    --progress-warning-soft: color-mix(in oklab, var(--amber-7) 50%, var(--island-fg));
+    --progress-error: var(--island-bad);
     position: fixed;
     top: 0.75rem;
     z-index: var(--z-toast);
@@ -731,8 +644,6 @@
     --island-fg: var(--neutral-10);
     --island-shadow: color-mix(in oklab, black 55%, transparent);
     --island-edge: color-mix(in oklab, var(--neutral-10) 30%, transparent);
-    --phase-amber-soft: var(--amber-8);
-    --phase-green-soft: var(--green-9);
   }
   .island--inline {
     position: relative;
@@ -744,15 +655,13 @@
     visibility: hidden;
   }
   .lift,
-  .shake,
-  .swell,
-  .pop {
+  .swell {
     position: absolute;
     inset: 0;
   }
   .swell {
     transform-origin: 50% 18px;
-    transition: transform var(--spring-lift-duration) var(--spring-lift);
+    transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   .swell[data-hover] {
     transform: translateY(1px) scale(1.02);
@@ -802,68 +711,9 @@
     height: 2.25rem;
     padding-inline: 0.375rem 0.75rem;
   }
-  .face-row--past {
-    pointer-events: none;
-  }
-  .face-state {
+  .face-mark {
+    display: grid;
     flex-shrink: 0;
-    width: 2rem;
-  }
-  .face-row:not([data-status='running']) .face-state {
-    width: 1rem;
-  }
-  .pill-state {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    box-sizing: border-box;
-    width: 100%;
-    padding-right: var(--space-3);
-  }
-  .peek {
-    position: absolute;
-    top: 0;
-    left: 0;
-    border-radius: var(--radius-pill);
-    background: var(--island-fill);
-    box-shadow: 0 0 0 0.6px var(--island-edge);
-  }
-  .stack {
-    position: absolute;
-    top: 0;
-    z-index: -1;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .stack li {
-    position: absolute;
-    inset: 0 0 auto;
-    transform: translateY(var(--slot));
-    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
-      var(--spring-glide);
-  }
-  .other {
-    display: flex;
-    align-items: center;
-    gap: var(--gap-row);
-    width: 100%;
-    padding: 0 var(--space-3);
-    border: 0;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--island-fill);
-    box-shadow:
-      0 0 0 0.6px var(--island-edge),
-      0 8px 18px var(--island-shadow);
-    color: var(--island-fg);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    pointer-events: auto;
   }
   .face-text {
     display: flex;
@@ -895,12 +745,6 @@
     color: var(--island-bad);
     font-weight: var(--weight-semibold);
   }
-  .face-text,
-  .sheet-state,
-  .sheet-head,
-  .sheet {
-    isolation: isolate;
-  }
   .face-phase {
     flex-shrink: 0;
     max-width: min(9rem, calc(100% - 0.375rem));
@@ -930,13 +774,6 @@
     display: flex;
     align-items: center;
     gap: var(--gap-row);
-  }
-  .sheet-lead {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--gap-row);
-    min-width: 0;
   }
   .sheet-who {
     display: flex;
@@ -970,6 +807,9 @@
     color: var(--island-muted);
     font-size: var(--text-callout);
   }
+  .sheet-state > :global(.meter) {
+    align-self: center;
+  }
   .sheet-state--success {
     color: var(--island-ok);
   }
@@ -979,6 +819,8 @@
   }
   .sheet-clock {
     color: var(--island-muted);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
     font-weight: var(--weight-regular);
   }
   .sheet-msg {
@@ -1023,7 +865,7 @@
     background: color-mix(in oklab, var(--island-fg) 88%, var(--island-fill));
   }
   .act:focus-visible,
-  .other:focus-visible,
+  .stacked:focus-visible,
   .hit:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
@@ -1034,6 +876,40 @@
     width: 1.5rem;
     height: 1.5rem;
     transform-origin: center;
+  }
+  .bud-more {
+    position: absolute;
+    right: -0.5rem;
+    bottom: -0.375rem;
+    min-width: 1rem;
+    padding-inline: 0.1875rem;
+    border-radius: var(--radius-pill);
+    background: var(--island-fg);
+    color: var(--island-fill);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-semibold);
+    line-height: 1rem;
+    text-align: center;
+  }
+  .stacked {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-row);
+    padding: 0 var(--island-pad);
+    border: none;
+    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--island-fill);
+    box-shadow:
+      0 0 0 0.6px var(--island-edge),
+      0 8px 18px var(--island-shadow);
+    color: var(--island-fg);
+    font: inherit;
+    font-variation-settings: 'ROND' var(--rond);
+    text-align: start;
+    cursor: pointer;
+    pointer-events: auto;
   }
   .hit {
     position: absolute;

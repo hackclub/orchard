@@ -1,40 +1,46 @@
 <script lang="ts">
+  import { tip } from '../overlays/tip.svelte';
   import type { ProgressProps } from '../../contracts';
-  import { shareOf } from './share.svelte';
-  import Track from './Track.svelte';
-  import TrackHead from './TrackHead.svelte';
+  import NumberRoll from './NumberRoll.svelte';
+  import ProgressTrack from './ProgressTrack.svelte';
+  import { swap } from './swap.svelte';
 
   let {
     value = null,
     max = 100,
+    working = false,
+    marker = undefined,
     size = 'md',
     tone = 'neutral',
     label = undefined,
     labelHidden = false,
     showValue = false,
     detail = undefined,
-    working = false,
-    marker = undefined,
     delay = 0,
     class: className = ''
   }: ProgressProps = $props();
 
   const indeterminate = $derived(value == null);
-  const ratio = $derived(shareOf(value, max));
+  const share = $derived(max > 0 ? (value ?? 0) / max : 0);
+  const ratio = $derived(Number.isNaN(share) ? 0 : Math.min(1, Math.max(0, share)));
   const percent = $derived(Math.round(ratio * 100));
+  const showHead = $derived(!!label && !labelHidden);
 </script>
 
 <div
-  class="progress {className}"
+  class="progress progress--{size} {className}"
   class:progress--delayed={delay > 0}
   style:--delay={delay > 0 ? `${delay}ms` : undefined}
 >
-  {#if label && !labelHidden}
-    <TrackHead
-      {label}
-      detail={indeterminate ? undefined : detail}
-      percent={showValue && !indeterminate ? percent : undefined}
-    />
+  {#if showHead}
+    <div class="head">
+      <span class="label" {@attach tip(() => label)}>{label}</span>
+      {#if detail && !indeterminate}
+        <span class="value" {@attach tip(() => detail)} {@attach swap(() => detail)}>{detail}</span>
+      {:else if showValue && !indeterminate}
+        <span class="value value--percent"><NumberRoll value="{percent}%" /></span>
+      {/if}
+    </div>
   {/if}
   <div
     role="progressbar"
@@ -45,9 +51,8 @@
     aria-valuetext={indeterminate ? undefined : detail}
     aria-busy={indeterminate || undefined}
   >
-    <Track
+    <ProgressTrack
       value={indeterminate ? null : ratio}
-      {size}
       {tone}
       {working}
       marker={marker === undefined ? undefined : marker / max}
@@ -59,12 +64,57 @@
   .progress {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-hint);
+    gap: var(--gap-label);
     min-width: 0;
   }
   .progress--delayed {
     animation: progress-appear 1ms linear both;
     animation-delay: var(--delay) !important;
+  }
+  .progress--sm {
+    --track-height: var(--space-1);
+  }
+  .progress--lg {
+    --track-height: var(--space-2);
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap-card);
+    min-width: 0;
+  }
+  .label {
+    display: block;
+    min-width: 0;
+    overflow-x: clip;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    color: var(--text-default);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-box: trim-both cap alphabetic;
+  }
+  .value {
+    display: block;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow-x: clip;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
+    text-box: trim-both cap alphabetic;
+  }
+  .value--percent {
+    flex-shrink: 0;
   }
   @keyframes progress-appear {
     from {

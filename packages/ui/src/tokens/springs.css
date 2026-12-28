@@ -576,6 +576,69 @@
   --spring-bouncy-exit-duration: calc(383ms * var(--tempo));
   --spring-morph: linear(
     0,
+    0.052 3.2%,
+    0.161 6.3%,
+    0.2884 9.5%,
+    0.4135 12.7%,
+    0.5264 15.9%,
+    0.6235 19%,
+    0.7042 22.2%,
+    0.7698 25.4%,
+    0.8223 28.6%,
+    0.8636 31.7%,
+    0.8959 34.9%,
+    0.9209 38.1%,
+    0.9401 41.3%,
+    0.9548 44.4%,
+    0.9659 47.6%,
+    0.9744 50.8%,
+    0.9808 54%,
+    0.9857 57.1%,
+    0.9893 60.3%,
+    0.992 63.5%,
+    0.994 66.7%,
+    0.9956 69.8%,
+    0.9967 73%,
+    0.9976 76.2%,
+    0.9982 79.4%,
+    0.9987 82.5%,
+    0.999 85.7%,
+    0.9993 88.9%,
+    0.9995 92.1%,
+    0.9996 95.2%,
+    0.9997 98.4%,
+    1
+  );
+  --spring-morph-duration: calc(525ms * var(--tempo));
+  --spring-morph-exit: linear(
+    0,
+    0.1093 4.5%,
+    0.3019 9.1%,
+    0.488 13.6%,
+    0.6393 18.2%,
+    0.7525 22.7%,
+    0.8332 27.3%,
+    0.8891 31.8%,
+    0.927 36.4%,
+    0.9523 40.9%,
+    0.969 45.5%,
+    0.98 50%,
+    0.9871 54.5%,
+    0.9917 59.1%,
+    0.9947 63.6%,
+    0.9966 68.2%,
+    0.9978 72.7%,
+    0.9986 77.3%,
+    0.9991 81.8%,
+    0.9994 86.4%,
+    0.9996 90.9%,
+    0.9998 95.5%,
+    1 100%,
+    1
+  );
+  --spring-morph-exit-duration: calc(367ms * var(--tempo));
+  --spring-bounce: linear(
+    0,
     0.0541 3.5%,
     0.1734 7%,
     0.3183 10.5%,
@@ -606,8 +669,8 @@
     0.9999 98.2%,
     1
   );
-  --spring-morph-duration: calc(475ms * var(--tempo));
-  --spring-morph-exit: linear(
+  --spring-bounce-duration: calc(475ms * var(--tempo));
+  --spring-bounce-exit: linear(
     0,
     0.1093 4.5%,
     0.3019 9.1%,
@@ -633,7 +696,7 @@
     1 100%,
     1
   );
-  --spring-morph-exit-duration: calc(367ms * var(--tempo));
+  --spring-bounce-exit-duration: calc(367ms * var(--tempo));
   --spring-cinematic: linear(
     0,
     0.039 3.1%,
@@ -968,6 +1031,10 @@ html.motion-reduce {
   --spring-morph-duration: 150ms;
   --spring-morph-exit: ease;
   --spring-morph-exit-duration: 150ms;
+  --spring-bounce: ease;
+  --spring-bounce-duration: 150ms;
+  --spring-bounce-exit: ease;
+  --spring-bounce-exit-duration: 150ms;
   --spring-cinematic: ease;
   --spring-cinematic-duration: 150ms;
   --spring-cinematic-exit: ease;
@@ -1042,6 +1109,10 @@ html.motion-off {
     --spring-morph-duration: 150ms;
     --spring-morph-exit: ease;
     --spring-morph-exit-duration: 150ms;
+    --spring-bounce: ease;
+    --spring-bounce-duration: 150ms;
+    --spring-bounce-exit: ease;
+    --spring-bounce-exit-duration: 150ms;
     --spring-cinematic: ease;
     --spring-cinematic-duration: 150ms;
     --spring-cinematic-exit: ease;

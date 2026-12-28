@@ -1,10 +1,10 @@
 import { motionLevel, springTiming, type MotionLevel } from '../motion';
 import { tempo } from '../tokens/springs';
-import { reflowPlan } from './list';
+import { reflowPlan, type Change, type ReflowCause } from './list';
 
 export type ResizeAxis = 'height' | 'width' | 'both';
 
-export type ResizeOptions = { axis?: ResizeAxis };
+export type ResizeOptions = { axis?: ResizeAxis; change?: Change };
 
 export type Size = { width: number; height: number };
 
@@ -24,6 +24,13 @@ export function resizeFrames(from: Size, to: Size, axis: ResizeAxis, level: Moti
       tall ? Math.abs(from.height - to.height) : 0
     )
   };
+}
+
+export function resizePlan(cause: ReflowCause, change?: Change): ReturnType<typeof reflowPlan> {
+  const swapped = change === 'content' || (cause.added && cause.leaving);
+  const layout = cause.added || cause.removed || cause.leaving;
+  if (change !== 'layout' && (swapped || !layout)) return { spring: 'morph', delay: 0 };
+  return reflowPlan(cause);
 }
 
 export function resize(options: ResizeOptions = {}) {
@@ -54,7 +61,7 @@ export function resize(options: ResizeOptions = {}) {
     const check = () => {
       const shown = read();
       const next = natural();
-      const plan = reflowPlan(cause);
+      const plan = resizePlan(cause, options.change);
       cause.added = cause.removed = cause.leaving = false;
       if (!next || !shown) return;
       if (

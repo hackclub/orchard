@@ -75,7 +75,7 @@
   }
   .tick {
     transform-origin: right;
-    transition: transform var(--spring-snap-duration) var(--spring-snap);
+    transition: transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   @media (hover: hover) and (pointer: fine) {
     .rail:hover .tick {

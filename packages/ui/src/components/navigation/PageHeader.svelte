@@ -228,7 +228,7 @@
       transform-origin: top right;
       transition:
         opacity var(--fade-out) var(--curve-in),
-        scale var(--spring-snap-exit-duration) var(--spring-snap-exit),
+        scale calc(var(--spring-snap-exit-duration) * var(--motion-move)) var(--spring-snap-exit),
         display var(--spring-snap-exit-duration) allow-discrete,
         overlay var(--spring-snap-exit-duration) allow-discrete;
     }
@@ -238,7 +238,7 @@
       scale: 1;
       transition:
         opacity var(--fade-in) var(--curve-out),
-        scale var(--spring-snap-duration) var(--spring-snap);
+        scale calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
     }
     .actions[popover][data-side='top'] {
       transform-origin: bottom right;

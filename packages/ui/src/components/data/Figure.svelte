@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { appear, vanish } from './chart-motion.svelte';
+  import { morphing } from '../../motion/index';
 
   let { text }: { text: string } = $props();
 </script>
 
 <span class="figure">
-  {#key text}<span class="face" in:appear out:vanish>{text}</span>{/key}
+  {#key text}<span class="face" in:morphing out:morphing>{text}</span>{/key}
 </span>
 
 <style>

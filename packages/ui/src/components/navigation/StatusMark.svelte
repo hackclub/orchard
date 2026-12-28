@@ -12,7 +12,7 @@
   class="mark mark--{meta.kind}"
   class:mark--badge={!dot}
   class:mark--material={onMaterial}
-  {@attach !dot && resize({ axis: 'width' })}
+  {@attach !dot && resize({ axis: 'width', change: 'content' })}
 >
   <span class="dot" class:dot--pulse={meta.pulse}></span>
   {#if dot}<span class="sr">{meta.label}</span>{:else}<span class="text"

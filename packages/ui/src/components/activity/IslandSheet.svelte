@@ -37,7 +37,7 @@
     untrack(() => {
       measure(el);
       if (origin) el.focus({ preventScroll: true });
-      progress.to(1, 'morph');
+      progress.to(1, 'bounce');
     });
     return () => progress.stop();
   });
@@ -52,7 +52,7 @@
     const reopen = () => {
       closing = false;
       sheet?.focus({ preventScroll: true });
-      progress.to(1, 'morph');
+      progress.to(1, 'bounce');
     };
     el.addEventListener('click', reopen);
     return () => el.removeEventListener('click', reopen);

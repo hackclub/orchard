@@ -46,6 +46,7 @@
     overflow-wrap: anywhere;
   }
   .label {
+    user-select: none;
     font-size: var(--text-body);
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);

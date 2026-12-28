@@ -1,18 +1,22 @@
 <script lang="ts">
   import { getContext } from 'svelte';
   import type { TransitionConfig } from 'svelte/transition';
-  import { motionLevel, resize, springProgress } from '../../motion/index';
+  import { morphing, motionLevel, resize, springProgress } from '../../motion/index';
   import { FADE, tempo } from '../../tokens/springs';
   import type { SwapProps } from './types';
 
-  let { key, children }: SwapProps = $props();
+  let { key, change = 'content', children }: SwapProps = $props();
 
   const RISE = 8;
   const inModal = getContext<boolean>('ui-modal-entrance') ?? false;
   let settled = $state(!inModal);
-  function come(_node: HTMLElement): TransitionConfig {
+  function come(node: HTMLElement): TransitionConfig {
     const level = motionLevel();
     if (!settled || level === 'off') return { duration: 0 };
+    if (change === 'content') {
+      node.dataset.morphing = '';
+      return morphing(node, { blur: false });
+    }
     const fade = FADE.in * tempo();
     if (level !== 'full') return { duration: fade, css: (t) => `opacity: ${t}` };
     const glide = springProgress('glide');
@@ -27,9 +31,17 @@
 
   function go(node: HTMLElement): TransitionConfig {
     if (motionLevel() === 'off') return { duration: 0 };
+    if (change === 'content') {
+      node.dataset.morphing = '';
+      return morphing(node, { blur: false }, { direction: 'out' });
+    }
     const opacity = Number(getComputedStyle(node).opacity);
     node.dataset.leaving = '';
     return { duration: FADE.out * tempo(), css: (t) => `opacity: ${t * opacity}` };
+  }
+
+  function rest({ currentTarget }: Event & { currentTarget: HTMLElement }) {
+    delete currentTarget.dataset.morphing;
   }
 
   $effect(() => {
@@ -38,10 +50,10 @@
   });
 </script>
 
-<div class="swap" {@attach resize()}>
+<div class="swap" {@attach resize({ change })}>
   <div class="inner">
     {#key key}
-      <div class="pane" in:come out:go>{@render children()}</div>
+      <div class="pane" in:come out:go onintroend={rest}>{@render children()}</div>
     {/key}
   </div>
 </div>
@@ -57,6 +69,10 @@
   }
   .inner {
     position: relative;
+    isolation: isolate;
+  }
+  .pane:global([data-morphing]) {
+    mix-blend-mode: plus-lighter;
   }
   .pane:global([data-leaving]) {
     position: absolute;

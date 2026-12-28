@@ -10,7 +10,6 @@
   import RunHistoryStrip from './RunHistoryStrip.svelte';
   import ScheduleBadge from './ScheduleBadge.svelte';
   import { timeAgo } from './time';
-  import { swap } from '../settings/motion.svelte';
   import type { JobCardProps } from './types';
   import { tip } from '../overlays/tip.svelte';
 
@@ -64,11 +63,7 @@
 
     <div class="last">
       {#if job.lastRun}
-        <span
-          class="status"
-          {@attach shared(`job-status:${href}`)}
-          {@attach swap(() => job.lastRun?.status)}
-        >
+        <span class="status" {@attach shared(`job-status:${href}`)}>
           <StatusBadge meta={runStatus(job.lastRun.status)} />
         </span>
         {#if active}

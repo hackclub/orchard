@@ -201,7 +201,7 @@
     --full: calc(var(--count) * (var(--card) + var(--gap)) - var(--gap));
     position: relative;
     height: var(--card);
-    transition: height var(--spring-glide-duration) var(--spring-glide);
+    transition: height calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
   }
   .alerts--many {
     margin-bottom: var(--space-2);
@@ -237,7 +237,8 @@
       0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent);
     transform-origin: 50% 0;
     transition:
-      transform var(--spring-glide-duration) var(--spring-glide) var(--fan, 0ms),
+      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide)
+        var(--fan, 0ms),
       opacity var(--fade-in) var(--curve-out),
       box-shadow var(--fade-in) var(--curve-out);
   }

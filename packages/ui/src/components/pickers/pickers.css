@@ -61,7 +61,7 @@
   scale: calc(1 - 0.4 * var(--motion-move));
   transition:
     opacity var(--fade-in) var(--curve-out),
-    scale var(--spring-pop-duration) var(--spring-pop);
+    scale calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
 }
 
 .ui-picker-box[data-checked] {

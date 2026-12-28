@@ -19,7 +19,7 @@
   {@attach tip(() => tooltip ?? (meta.label.length > 32 ? meta.label : undefined))}
 >
   {#if variant !== 'solid'}<StatusDot {meta} {tone} {steps} size={8} />{/if}
-  <span class="sb-label" {@attach swap(() => meta.label)}>{meta.label}</span>
+  <span class="sb-label" {@attach swap(() => meta.label, { size: true })}>{meta.label}</span>
 </span>
 
 <style>

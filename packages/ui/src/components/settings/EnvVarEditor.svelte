@@ -195,7 +195,7 @@
   class="frame"
   class:frame--grid={mode !== 'raw'}
   {@attach mode === 'raw' ? undefined : resize()}
-  {@attach swap(() => mode, { rise: true })}
+  {@attach swap(() => mode)}
 >
   {#if mode === 'raw'}
     <Textarea

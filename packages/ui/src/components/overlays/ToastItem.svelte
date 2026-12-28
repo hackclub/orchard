@@ -178,7 +178,7 @@
 
   $effect(() => {
     const target = open ? 1 : 0;
-    untrack(() => progress.to(target, target === 0 ? 'settle' : 'morph', !ready));
+    untrack(() => progress.to(target, target === 0 ? 'settle' : 'bounce', !ready));
   });
 
   $effect(() => {
@@ -213,7 +213,7 @@
   function measurePill() {
     if (!inner) return;
     const natural = inner.scrollWidth + INSET + TAIL + trailing;
-    pill.to(Math.min(width, natural), 'morph', !ready);
+    pill.to(Math.min(width, natural), 'bounce', !ready);
   }
 
   $effect(() => {
@@ -507,8 +507,8 @@
     translate: 0 var(--place);
     scale: 1;
     transition:
-      translate calc(var(--spring-morph-duration) * var(--motion-move)) var(--spring-morph),
-      scale calc(var(--spring-morph-duration) * var(--motion-move)) var(--spring-morph),
+      translate calc(var(--spring-bounce-duration) * var(--motion-move)) var(--spring-bounce),
+      scale calc(var(--spring-bounce-duration) * var(--motion-move)) var(--spring-bounce),
       opacity var(--fade-in) var(--curve-out);
   }
   .toast[data-ready][data-tucked],
@@ -518,9 +518,9 @@
     scale: calc(1 - (1 - var(--grow-start)) * var(--motion-move));
     pointer-events: none;
     transition:
-      translate calc(var(--spring-morph-exit-duration) * var(--motion-move))
-        var(--spring-morph-exit),
-      scale calc(var(--spring-morph-exit-duration) * var(--motion-move)) var(--spring-morph-exit),
+      translate calc(var(--spring-bounce-exit-duration) * var(--motion-move))
+        var(--spring-bounce-exit),
+      scale calc(var(--spring-bounce-exit-duration) * var(--motion-move)) var(--spring-bounce-exit),
       opacity var(--fade-out) var(--curve-in);
   }
   .toast[data-held]:not([data-tucked], [data-exiting])::before {
@@ -535,7 +535,8 @@
   .drag {
     position: absolute;
     inset: 0;
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
   }
   .drag--live {
     transition: none;
@@ -624,13 +625,13 @@
   @keyframes face-in {
     from {
       opacity: 0;
-      filter: blur(6px);
+      filter: blur(3px);
     }
   }
   @keyframes face-out {
     to {
       opacity: 0;
-      filter: blur(6px);
+      filter: blur(3px);
     }
   }
 

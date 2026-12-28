@@ -1,5 +1,6 @@
 <script lang="ts">
   import Figure from './Figure.svelte';
+  import ProgressTrack from '../content/ProgressTrack.svelte';
   import { capacityTone } from './capacity';
   import type { RingProps } from './types';
 
@@ -22,11 +23,10 @@
   const percent = $derived(share === null ? null : Math.round(share * 100));
   const shown = $derived(tone === 'auto' ? capacityTone(share ?? 0) : tone);
   const stroke = $derived(thickness ?? Math.max(3, Math.round(size / 11)));
-  const radius = $derived((size - stroke) / 2);
   const step = $derived(size < 56 ? 'sm' : size < 80 ? 'md' : 'lg');
 </script>
 
-<div class="gauge gauge--{shown} {className}">
+<div class="gauge {className}">
   <div
     class="dial"
     style:width="{size}px"
@@ -40,26 +40,14 @@
       ? 'Not measured'
       : [`${percent}%`, detail].filter(Boolean).join(', ')}
   >
-    <svg width={size} height={size} viewBox="0 0 {size} {size}" aria-hidden="true">
-      <circle
-        class="track"
-        class:track--missing={share === null}
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        stroke-width={stroke}
-      />
-      <circle
-        class="arc"
-        class:arc--none={ratio === 0}
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        stroke-width={stroke}
-        pathLength="100"
-        style:stroke-dashoffset={100 - ratio * 100}
-      />
-    </svg>
+    <ProgressTrack
+      shape="ring"
+      value={ratio}
+      tone={shown}
+      {size}
+      thickness={stroke}
+      class={share === null ? 'track--missing' : ''}
+    />
     {#if children}
       <span class="center">{@render children()}</span>
     {:else if showValue && size >= 40}
@@ -79,24 +67,11 @@
 
 <style>
   .gauge {
-    --tone: var(--accent);
     display: inline-flex;
     align-items: center;
     gap: var(--gap-row);
     min-width: 0;
     max-width: 100%;
-  }
-  .gauge--neutral {
-    --tone: var(--neutral-8);
-  }
-  .gauge--success {
-    --tone: var(--status-success-solid);
-  }
-  .gauge--warning {
-    --tone: var(--status-warning-solid);
-  }
-  .gauge--error {
-    --tone: var(--status-error-solid);
   }
   .dial {
     display: grid;
@@ -106,32 +81,8 @@
   .dial > * {
     grid-area: 1 / 1;
   }
-  svg {
-    display: block;
-    transform: rotate(-90deg);
-  }
-  .track,
-  .arc {
-    fill: none;
-  }
-  .track {
-    stroke: var(--bg-active);
-  }
-  .track--missing {
-    stroke: var(--border-strong);
-    stroke-dasharray: 2 4;
-  }
-  .arc {
-    stroke: var(--tone);
-    stroke-dasharray: 100 100;
-    stroke-linecap: round;
-    transition:
-      stroke var(--fade-color) var(--curve-out),
-      opacity var(--fade-in) var(--curve-out),
-      stroke-dashoffset var(--spring-glide-duration) var(--spring-glide);
-  }
-  .arc--none {
-    opacity: 0;
+  .dial > :global(.track--missing) {
+    opacity: 0.6;
   }
   .center {
     display: flex;
@@ -175,13 +126,5 @@
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     line-height: var(--lh-callout);
-  }
-  :global(html.motion-reduce) .arc {
-    transition-property: stroke, opacity;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .arc {
-      transition-property: stroke, opacity;
-    }
   }
 </style>

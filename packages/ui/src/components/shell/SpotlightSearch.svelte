@@ -265,8 +265,8 @@
   function dripIn(height: number) {
     if (physical()) {
       set(layer, '--spot-o', '1');
-      ooze(tween(layer, '--spot-fall', '1', springTiming('morph')));
-      tween(layer, '--spot-spread', '1', springTiming('morph', { delay: SPREAD_LEAD * tempo() }));
+      ooze(tween(layer, '--spot-fall', '1', springTiming('bounce')));
+      tween(layer, '--spot-spread', '1', springTiming('bounce', { delay: SPREAD_LEAD * tempo() }));
       tween(
         layer,
         '--spot-h',

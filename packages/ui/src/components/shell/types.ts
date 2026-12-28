@@ -1,4 +1,5 @@
 import type { Snippet } from 'svelte';
+import type { Change } from '../../motion/index';
 import type { IconComponent, PaletteItem, StatusKind } from '../../contracts';
 
 export type AppKind = 'deployment' | 'database' | 'job' | 'project';
@@ -241,6 +242,7 @@ export interface SpotlightSearchProps {
 
 export interface SwapProps {
   key: unknown;
+  change?: Change;
   children: Snippet;
 }
 

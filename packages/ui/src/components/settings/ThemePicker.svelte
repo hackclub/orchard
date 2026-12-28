@@ -298,7 +298,7 @@
       var(--shadow-lifted);
     transition:
       translate calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
-      scale var(--spring-lift-duration) var(--spring-lift),
+      scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift),
       background-color var(--fade-color) var(--curve-out);
     pointer-events: none;
   }
@@ -315,7 +315,7 @@
   .wheel--dragging .node {
     scale: calc(1 + 0.08 * var(--motion-move));
     transition:
-      scale var(--spring-lift-duration) var(--spring-lift),
+      scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift),
       background-color 0s;
   }
 

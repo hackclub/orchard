@@ -615,7 +615,29 @@ export interface MetricProps {
   class?: string;
 }
 
-export type ProgressTone = 'accent' | 'neutral' | 'success' | 'warning' | 'error';
+export type ProgressTone =
+  | 'accent'
+  | 'neutral'
+  | 'success'
+  | 'warning'
+  | 'error'
+  | 'info'
+  | 'violet'
+  | 'idle'
+  | 'success-soft'
+  | 'warning-soft';
+
+export interface ProgressTrackProps {
+  value?: number | null;
+  tone?: ProgressTone;
+  shape?: 'bar' | 'ring';
+  working?: boolean;
+  marker?: number;
+  size?: number;
+  thickness?: number;
+  children?: Snippet;
+  class?: string;
+}
 
 export interface ProgressProps {
   value?: number | null;
@@ -719,6 +741,7 @@ export interface ComponentContracts {
   NavItem: NavItemProps;
   Metric: MetricProps;
   Progress: ProgressProps;
+  ProgressTrack: ProgressTrackProps;
   CommandPalette: CommandPaletteProps;
 }
 

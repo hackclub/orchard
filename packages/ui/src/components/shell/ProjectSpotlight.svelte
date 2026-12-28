@@ -638,7 +638,7 @@
     white-space: nowrap;
     transition:
       opacity var(--fade-color) var(--curve-out),
-      transform var(--spring-press-duration) var(--spring-press);
+      transform calc(var(--spring-press-duration) * var(--motion-move)) var(--spring-press);
   }
   .open:hover {
     opacity: 0.9;

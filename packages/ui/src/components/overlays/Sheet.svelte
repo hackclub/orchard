@@ -277,7 +277,7 @@
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out),
-      scale var(--spring-press-duration) var(--spring-press);
+      scale calc(var(--spring-press-duration) * var(--motion-move)) var(--spring-press);
   }
   @media (hover: hover) {
     .close:hover {

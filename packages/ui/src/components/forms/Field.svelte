@@ -2,8 +2,7 @@
   import './internal/controls.css';
   import type { FieldProps } from '../../contracts';
   import { provideField } from './internal/field.svelte';
-  import { relay } from './internal/swap';
-  import { reveal } from '../../motion/index';
+  import { morphing, resize, reveal } from '../../motion/index';
 
   let {
     label = undefined,
@@ -35,9 +34,9 @@
       : {}
   );
 
-  function leave(node: HTMLElement, params?: undefined, options?: Parameters<typeof relay>[2]) {
+  function leave(node: HTMLElement, params?: undefined, options?: Parameters<typeof morphing>[2]) {
     node.removeAttribute('role');
-    return relay(node, params, options);
+    return morphing(node, params, options);
   }
 
   function announce({ currentTarget: message }: Event & { currentTarget: HTMLElement }) {
@@ -67,19 +66,21 @@
       in:reveal
       out:reveal
     >
-      {#key error || undefined}
-        <p
-          class="msg"
-          class:msg--error={error}
-          role={error ? 'alert' : undefined}
-          in:relay
-          out:leave
-          onintrostart={announce}
-          onoutrostart={announce}
-        >
-          {#if error}{error}{:else if typeof hint === 'string'}{hint}{:else}{@render hint?.()}{/if}
-        </p>
-      {/key}
+      <div class="lines" {@attach resize({ change: 'content' })}>
+        {#key error || undefined}
+          <p
+            class="msg"
+            class:msg--error={error}
+            role={error ? 'alert' : undefined}
+            in:morphing
+            out:leave
+            onintrostart={announce}
+            onoutrostart={announce}
+          >
+            {#if error}{error}{:else if typeof hint === 'string'}{hint}{:else}{@render hint?.()}{/if}
+          </p>
+        {/key}
+      </div>
     </div>
   {/if}
 {/snippet}
@@ -113,6 +114,7 @@
     min-width: 0;
   }
   .label {
+    user-select: none;
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     font-weight: var(--weight-medium);
@@ -147,19 +149,22 @@
     color: var(--text-default);
   }
   .slot {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
     min-width: 0;
+  }
+  .lines:has(> :global([data-leaving])) {
+    position: relative;
   }
   .field:not(.field--row) > .slot {
     margin-top: calc(var(--gap-hint) - var(--gap-label));
   }
   .msg {
-    grid-area: 1 / 1;
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     color: var(--text-muted);
+  }
+  .msg:global([data-leaving]) {
+    position: absolute;
+    inset: 0 0 auto;
   }
   .msg--error {
     color: var(--status-error);

@@ -140,6 +140,21 @@
   --status-neutral-solid: var(--neutral-7);
   --status-progress-solid: var(--amber-7);
   --status-deploy-solid: oklch(0.62 0.19 293);
+
+  --progress-height: 0.375rem;
+  --progress-track: color-mix(in oklab, var(--ink) 8%, transparent);
+  --progress-edge: color-mix(in oklab, var(--ink) 52%, transparent);
+  --progress-mark: var(--text-default);
+  --progress-neutral: var(--neutral-10);
+  --progress-idle: var(--neutral-8);
+  --progress-info: color-mix(in oklab, var(--blue-solid) 95%, var(--ink));
+  --progress-violet: color-mix(in oklab, var(--hue-violet) 92%, var(--ink));
+  --progress-accent: color-mix(in oklab, var(--accent-solid) 95%, var(--ink));
+  --progress-success: color-mix(in oklab, var(--green-solid) 95%, var(--ink));
+  --progress-warning: color-mix(in oklab, var(--amber-solid) 95%, var(--ink));
+  --progress-error: color-mix(in oklab, var(--red-solid) 95%, var(--ink));
+  --progress-success-soft: color-mix(in oklab, var(--progress-success) 68%, var(--ink));
+  --progress-warning-soft: color-mix(in oklab, var(--progress-warning) 68%, var(--ink));
   --status-deploy: oklch(0.5 0.19 293);
   --status-deploy-bg: oklch(0.96 0.03 293);
 
@@ -475,6 +490,12 @@ html.reduce-transparency *::after {
 :root.dark,
 [data-scheme='dark'] {
   --status-deploy-solid: oklch(0.68 0.17 293);
+
+  --progress-accent: color-mix(in oklab, var(--accent-solid) 70%, var(--ink));
+  --progress-info: color-mix(in oklab, var(--blue-7) 80%, var(--ink));
+  --progress-success: color-mix(in oklab, var(--green-7) 97%, var(--ink));
+  --progress-warning: color-mix(in oklab, var(--amber-7) 97%, var(--ink));
+  --progress-error: color-mix(in oklab, var(--red-7) 94%, var(--ink));
   --status-deploy: oklch(0.78 0.13 293);
   --status-deploy-bg: oklch(0.3 0.08 293);
   --bg-sheet: var(--neutral-raised);

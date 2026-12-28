@@ -60,7 +60,7 @@
     >
       <div class="copy" {@attach reflow()}>
         {#key current.id}
-          <div class="words" in:arrive out:depart>
+          <div class="words" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}>
             {#if current.eyebrow}<p class="eyebrow">{current.eyebrow}</p>{/if}
             <h2 class="title">{current.title}</h2>
             {#if current.description}<p class="description">{current.description}</p>{/if}
@@ -74,7 +74,11 @@
       </div>
       <div class="poster" aria-hidden="true">
         {#key current.id}
-          <span class="poster-tile" in:arrive out:depart>
+          <span
+            class="poster-tile"
+            in:arrive={{ change: 'content' }}
+            out:depart={{ change: 'content' }}
+          >
             {#if current.image && failed !== current.image}
               <img src={current.image} alt="" onerror={() => (failed = current.image ?? null)} />
             {:else}<span class="poster-letter">{[...current.title][0]}</span>{/if}
@@ -205,7 +209,7 @@
     cursor: pointer;
     transition:
       background-color var(--fade-color) var(--curve-out),
-      transform var(--spring-lift-duration) var(--spring-lift);
+      transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   .dot::after {
     content: '';

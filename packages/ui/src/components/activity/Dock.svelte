@@ -106,7 +106,7 @@
     box-shadow:
       inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent),
       0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent);
-    transition: transform var(--spring-lift-duration) var(--spring-lift);
+    transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   .art::before {
     content: '';

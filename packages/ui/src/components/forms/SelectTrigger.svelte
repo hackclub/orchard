@@ -6,12 +6,11 @@
   import './internal/controls.css';
   import type { Snippet } from 'svelte';
   import type { SelectTriggerProps } from '../../contracts';
-  import { arrive, depart, lift, press, resize } from '../../motion/index';
+  import { arrive, depart, lift, morph, morphing, press, resize } from '../../motion/index';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import Glyph from './internal/Glyph.svelte';
   import Spinner from './internal/Spinner.svelte';
-  import { swap } from './internal/swap';
   import Tip from './internal/Tip.svelte';
 
   let {
@@ -58,7 +57,7 @@
   <span
     class="wrap ui-control ui-control--{size}"
     class:wrap--block={block}
-    {@attach block ? undefined : resize({ axis: 'width' })}
+    {@attach block ? undefined : resize({ axis: 'width', change: 'content' })}
   >
     <button
       bind:this={trigger}
@@ -84,7 +83,8 @@
       data-press="tint"
       {@attach press('tint')}
     >
-      {#if leading}<span class="leading">{@render leading()}</span>{/if}
+      {#if leading}<span class="leading" {@attach morph(() => value)}>{@render leading()}</span
+        >{/if}
       {#if prefix}<span class="prefix" id="{uid}-prefix">{prefix}</span>{/if}
       <span
         class="value"
@@ -99,8 +99,8 @@
             <span
               class="word"
               id="{uid}-value"
-              in:swap
-              out:swap
+              in:morphing
+              out:morphing
               onintrostart={name}
               onoutrostart={name}>{value || placeholder}</span
             >
@@ -109,9 +109,13 @@
       </span>
       <span class="chev ui-swap">
         {#if loading}
-          <span in:arrive out:depart><Spinner size={16} /></span>
+          <span in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
+            ><Spinner size={16} /></span
+          >
         {:else}
-          <span in:arrive out:depart><Glyph name="chevrons" size={16} /></span>
+          <span in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
+            ><Glyph name="chevrons" size={16} /></span
+          >
         {/if}
       </span>
     </button>

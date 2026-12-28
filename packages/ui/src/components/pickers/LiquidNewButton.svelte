@@ -176,7 +176,7 @@
       if (pop !== gulp) return;
       const settle = el.animate(
         [{ transform: BULGE }, { transform: 'none' }],
-        springTiming('bouncy')
+        springTiming('bounce')
       );
       gulp.cancel();
       pop = settle;
@@ -201,7 +201,7 @@
     clearTimeout(retract);
     if (tier === 'full') {
       fade.to(target, 'glide', true);
-      if (target) p.to(1, 'morph');
+      if (target) p.to(1, 'bounce');
       else retract = setTimeout(() => p.to(0, 'settle'), RETRACT_LAG * tempo());
     } else if (tier === 'reduced') {
       p.to(target, 'glide', true);
@@ -557,7 +557,7 @@
   }
   .face :global(svg) {
     flex-shrink: 0;
-    transition: transform var(--spring-snap-duration) var(--spring-snap);
+    transition: transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   .trigger[data-spin] .face :global(svg) {
     transform: rotate(45deg);

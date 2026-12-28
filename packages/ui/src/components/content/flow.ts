@@ -38,7 +38,7 @@ export function flowIn(node: HTMLElement): TransitionConfig {
   return flowing(node) ? arrive(node) : fade(node);
 }
 
-export function flowOut(node: HTMLElement): TransitionConfig | (() => TransitionConfig) {
+export function flowOut(node: HTMLElement): TransitionConfig {
   return still(node) || !flowing(node) ? STILL : depart(node);
 }
 
@@ -46,7 +46,7 @@ export function appear(node: HTMLElement): TransitionConfig {
   return typing() ? STILL : arrive(node);
 }
 
-export function vanish(node: HTMLElement): TransitionConfig | (() => TransitionConfig) {
+export function vanish(node: HTMLElement): TransitionConfig {
   return typing() ? STILL : depart(node);
 }
 

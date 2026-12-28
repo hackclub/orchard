@@ -127,7 +127,7 @@
     background: color-mix(in oklab, var(--bar) 28%, transparent);
     transition:
       background-color var(--fade-color) var(--curve-out),
-      clip-path var(--spring-glide-duration) var(--spring-glide);
+      clip-path calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
   }
   .item--on .fill {
     background: color-mix(in oklab, var(--bar) 45%, transparent);

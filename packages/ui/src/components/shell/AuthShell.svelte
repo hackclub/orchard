@@ -55,7 +55,7 @@
         { width: `${before.width}px`, translate: `${dx}px ${dy}px` },
         { width: `${after.width}px`, translate: '0px 0px' }
       ],
-      springTiming('morph', { distance: Math.abs(dy) + Math.abs(before.width - after.width) })
+      springTiming('bounce', { distance: Math.abs(dy) + Math.abs(before.width - after.width) })
     );
   }
 </script>
@@ -95,7 +95,7 @@
       bind:this={sheet}
       {@attach enter({ index: headline ? 2 : 0, y: 10 })}
     >
-      <div class="morph" {@attach (el) => morphHeight(el, () => (compact ? 'morph' : 'glide'))}>
+      <div class="morph" {@attach (el) => morphHeight(el, () => (compact ? 'bounce' : 'glide'))}>
         <div class="body">
           {#if title}<h1 class="title">{title}</h1>{/if}
           {@render children()}

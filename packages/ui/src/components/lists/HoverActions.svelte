@@ -119,7 +119,7 @@
     transform: translate(calc(0.25rem * var(--motion-move)), calc(-0.25rem * var(--motion-move)))
       scale(calc(1 - 0.04 * var(--motion-move)));
     transition:
-      transform var(--spring-pop-exit-duration) var(--spring-pop-exit),
+      transform calc(var(--spring-pop-exit-duration) * var(--motion-move)) var(--spring-pop-exit),
       opacity var(--fade-out) var(--curve-in);
   }
   .fan--inline .item {
@@ -137,7 +137,7 @@
     pointer-events: auto;
     transform: none;
     transition:
-      transform var(--spring-pop-duration) var(--spring-pop),
+      transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop),
       opacity var(--fade-in) var(--curve-out);
   }
   .fan--corner .item :global(.button.button--ghost) {

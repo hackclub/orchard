@@ -1,13 +1,14 @@
 <script lang="ts">
+  import { tip } from '../overlays/tip.svelte';
   import { TriangleAlert } from 'lucide-svelte';
   import { reflow } from '../../motion/index';
   import NumberRoll from '../content/NumberRoll.svelte';
-  import Track from '../content/Track.svelte';
+  import ProgressTrack from '../content/ProgressTrack.svelte';
+  import { fade } from '../content/flow';
+  import { swap } from '../content/swap.svelte';
   import { capacityText, capacityTone, capacityWord } from './capacity';
-  import { appear, vanish } from './chart-motion.svelte';
   import { arriveRow, departRow } from './list-motion';
   import type { CapacityListProps } from './types';
-  import { tip } from '../overlays/tip.svelte';
 
   let {
     items,
@@ -23,24 +24,16 @@
   const rows = $derived(
     items.map((item) => {
       if (item.value === null || !item.max)
-        return {
-          ...item,
-          ratio: null,
-          tone: 'neutral' as const,
-          amount: missing,
-          percent: null,
-          word: ''
-        };
+        return { ...item, ratio: null, tone: 'neutral' as const, amount: missing, spoken: missing };
       const ratio = item.value / item.max;
       const show = item.format ?? format;
-      const tone = capacityTone(ratio, warning, error);
+      const [used, max] = [show(item.value), show(item.max)];
       return {
         ...item,
         ratio,
-        tone: tone === 'neutral' ? ('success' as const) : tone,
-        amount: capacityText(show(item.value), show(item.max)),
-        percent: Math.round(ratio * 100),
-        word: capacityWord(ratio, tone)
+        tone: capacityTone(ratio, warning, error),
+        amount: capacityText(used, max),
+        spoken: `${used} of ${max}`
       };
     })
   );
@@ -48,41 +41,37 @@
 
 <ul class="capacity {className}" aria-label={label} {@attach reflow()}>
   {#each rows as row (row.id)}
-    <li
-      class="item"
-      class:item--missing={row.ratio === null}
-      data-tone={row.tone}
-      in:arriveRow
-      out:departRow
-    >
-      <span
-        class="name"
-        data-allow-clip
-        {@attach tip(
-          (el) =>
-            el.scrollWidth > el.clientWidth + 1 &&
-            (row.detail ? `${row.label}, ${row.detail}` : row.label)
-        )}
-        >{row.label}{#if row.detail}<span class="detail">{row.detail}</span>{/if}</span
-      >
-      <span class="value" {@attach tip(() => row.amount)}>{row.amount}</span>
-      {#if row.percent !== null}
-        <span class="percent">
-          {#if row.word}
-            <span class="mark" in:appear out:vanish
-              ><TriangleAlert size={14} strokeWidth={2.25} aria-label={row.word} /></span
-            >
-          {/if}
-          <NumberRoll value="{row.percent}%" />
-        </span>
-      {/if}
-      <span class="bar">
-        <Track
-          value={row.ratio ?? 0}
-          tone={row.tone}
-          marker={row.ratio === null ? undefined : marker}
-        />
+    <li class="item item--{row.tone}" in:arriveRow out:departRow>
+      <span class="head">
+        <span
+          class="name"
+          data-allow-clip
+          {@attach tip(
+            (el) =>
+              el.scrollWidth > el.clientWidth + 1 &&
+              (row.detail ? `${row.label}, ${row.detail}` : row.label)
+          )}
+          >{row.label}{#if row.detail}<span class="detail">{row.detail}</span>{/if}</span
+        >
+        <span class="amount" {@attach tip(() => row.spoken)} {@attach swap(() => row.amount)}
+          >{row.amount}</span
+        >
+        {#if row.ratio !== null}
+          <span class="share">
+            {#if row.tone !== 'neutral'}
+              <span class="alarm" in:fade out:fade
+                ><TriangleAlert size={14} aria-label={capacityWord(row.ratio, row.tone)} /></span
+              >
+            {/if}
+            <NumberRoll value="{Math.round(row.ratio * 100)}%" />
+          </span>
+        {/if}
       </span>
+      <ProgressTrack
+        value={row.ratio ?? 0}
+        tone={row.tone === 'neutral' ? 'success' : row.tone}
+        marker={row.ratio === null ? undefined : marker}
+      />
     </li>
   {/each}
 </ul>
@@ -91,31 +80,40 @@
   .capacity {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto max-content;
-    gap: var(--gap-field) var(--gap-row);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
     width: 100%;
     min-width: 0;
     margin: 0;
     padding: 0;
     font-size: var(--text-callout);
-    font-variant-numeric: tabular-nums;
     line-height: var(--lh-callout);
     list-style: none;
-    --rond: var(--rond-data);
   }
   .item {
     display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    gap: var(--gap-related) var(--gap-row);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-label);
+    min-width: 0;
+  }
+  .item--warning {
+    --alarm: var(--progress-warning);
+  }
+  .item--error {
+    --alarm: var(--progress-error);
+  }
+  .head {
+    position: relative;
+    display: flex;
     align-items: baseline;
+    gap: var(--gap-row);
+    min-width: 0;
   }
   .name {
+    flex: 1;
     min-width: 0;
     overflow-x: clip;
     color: var(--text-default);
-    font-size: var(--text-body);
-    line-height: var(--lh-callout);
     font-weight: var(--weight-medium);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -123,41 +121,30 @@
   .detail {
     margin-left: var(--space-2);
     color: var(--text-muted);
-    font-size: var(--text-callout);
+    font-size: var(--text-caption);
     font-weight: var(--weight-regular);
   }
-  .value {
+  .amount {
+    flex-shrink: 0;
     color: var(--text-muted);
-    text-align: right;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    --rond: var(--rond-data);
   }
-  .item--missing .value {
-    grid-column: 2 / -1;
-  }
-  .percent {
+  .share {
     display: flex;
+    flex-shrink: 0;
     align-items: baseline;
     justify-content: flex-end;
     gap: var(--space-1);
+    min-width: 3.75rem;
     color: var(--text-default);
-    font-size: var(--text-body);
     font-weight: var(--weight-semibold);
-    line-height: var(--lh-callout);
-    white-space: nowrap;
   }
-  .mark {
+  .alarm {
     display: flex;
-    flex-shrink: 0;
     align-self: center;
-    color: var(--progress-warning);
-  }
-  [data-tone='error'] .mark {
-    color: var(--progress-error);
-  }
-  .bar {
-    grid-column: 1 / -1;
-  }
-  .item--missing .bar {
-    opacity: 0.6;
+    color: var(--alarm);
+    transition: color var(--fade-color) var(--curve-out);
   }
 </style>

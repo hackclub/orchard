@@ -116,7 +116,7 @@ export function rowIn(
 export function rowOut(
   node: HTMLElement,
   { fold: folds = false }: { fold?: boolean } = {}
-): TransitionConfig | (() => TransitionConfig) {
+): TransitionConfig {
   if (flowing(node) || !folds) return flowOut(node);
   return presence(node, {}, { direction: 'out' });
 }

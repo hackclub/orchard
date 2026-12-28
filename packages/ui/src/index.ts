@@ -16,6 +16,8 @@ export {
   group,
   grow,
   lift,
+  morph,
+  morphing,
   press,
   reflow,
   resize,
