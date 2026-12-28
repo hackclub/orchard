@@ -39,10 +39,15 @@ const watch = (page: Page, selector: string) =>
 const seen = (page: Page) =>
 	page.evaluate(() => (window as unknown as { seen: Seen[] }).seen) as Promise<Seen[]>;
 
+const SLOW = 5;
+
 test.beforeEach(async ({ page }) => {
 	await signIn();
 	await prepare(page, 'light', 1440);
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	const devtools = await page.context().newCDPSession(page);
+	await devtools.send('Animation.enable');
+	await devtools.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW });
 });
 
 test('a workspace dialog shrinks back towards its button as soon as it closes', async ({
@@ -74,7 +79,7 @@ test('a workspace dialog shrinks back towards its button as soon as it closes', 
 	expect(moving.length).toBeGreaterThan(3);
 	const half = moving.find(({ scale }) => scale < 0.95)!;
 	expect(half.opacity).toBeGreaterThan(0.2);
-	expect(half.at - moving[0].at).toBeLessThan(150);
+	expect(half.at - moving[0].at).toBeLessThan(150 * SLOW);
 });
 
 test('the first and last group rule ease in and out', async ({ page }) => {
