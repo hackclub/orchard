@@ -1,4 +1,4 @@
-import { cubicInOut } from 'svelte/easing';
+import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 import {
   EASE,
@@ -114,7 +114,7 @@ export function reveal(
   if (level === 'reduced')
     return {
       duration: (entering ? FADE.in : FADE.out) * tempo(),
-      easing: cubicInOut,
+      easing: cubicOut,
       css: (t) => `opacity: ${t}`
     };
   const space = spaceOf(node);
