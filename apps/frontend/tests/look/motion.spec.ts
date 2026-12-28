@@ -40,6 +40,49 @@ const seen = (page: Page) =>
 	page.evaluate(() => (window as unknown as { seen: Seen[] }).seen) as Promise<Seen[]>;
 
 const SLOW = 5;
+const POINT = 4;
+
+const heightsAlongPreview = async (page: Page, change: () => Promise<void>) => {
+	const watching = await page.locator('.np-fields').evaluateHandle((form, point) => {
+		const height = () => form.getBoundingClientRect().height;
+		const preview = () =>
+			[...form.children].find((el) => el.textContent?.includes('Namespace preview'));
+		const motions = () =>
+			document.getAnimations().filter(({ effect }) => {
+				const target = (effect as KeyframeEffect | null)?.target;
+				return !!target && target === preview();
+			});
+		const length = (motion: Animation) => Number(motion.effect!.getComputedTiming().endTime);
+		const frame = () => new Promise(requestAnimationFrame);
+		const measure = async () => {
+			const heights = [height()];
+			const shown = !!preview();
+			while (!!preview() === shown && !motions().length) await frame();
+			while (motions().length && !motions().some((motion) => length(motion) > 0)) await frame();
+			const moving = motions();
+			for (const motion of moving) motion.pause();
+			const longest = Math.max(0, ...moving.map(length));
+			const points = moving.length ? Math.ceil(longest / point) : -1;
+			for (let i = 0; i <= points; i++) {
+				for (const motion of moving)
+					motion.currentTime = Math.min((longest * i) / points, length(motion));
+				heights.push(height());
+			}
+			for (const motion of moving) motion.finish();
+			while (motions().length) await frame();
+			return [...heights, height()];
+		};
+		return { heights: measure() };
+	}, POINT);
+	await change();
+	return watching.evaluate(({ heights }) => heights);
+};
+
+const smooth = (heights: number[]) => {
+	const steps = heights.slice(1).map((height, i) => Math.abs(height - heights[i]));
+	expect(steps.reduce((sum, step) => sum + step, 0)).toBeGreaterThan(90);
+	expect(Math.max(...steps)).toBeLessThan(16);
+};
 
 test.beforeEach(async ({ page }) => {
 	await signIn();
@@ -160,35 +203,11 @@ test('the buttons under the namespace preview move without a jump', async ({ pag
 		route.fulfill({ json: WORKSPACE })
 	);
 	await visit(page, '/ysws/workspaces/retail/projects/new');
-	const link = await page.context().newCDPSession(page);
-	await link.send('Animation.enable');
-	await link.send('Animation.setPlaybackRate', { playbackRate: 0.2 });
-	const form = page.locator('.np-fields');
-	const settled = () =>
-		expect.poll(() => form.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
-	const moves = async () => {
-		const heights = (await seen(page)).map(({ height }) => height);
-		return heights
-			.slice(1)
-			.map((height, i) => Math.abs(height - heights[i]))
-			.filter((step) => step > 0);
-	};
-	const smooth = (steps: number[]) => {
-		expect(steps.reduce((sum, step) => sum + step, 0)).toBeGreaterThan(90);
-		expect(steps[0]).toBeLessThan(16);
-		expect(steps.at(-1)).toBeLessThan(16);
-	};
-	await watch(page, '.np-fields');
-	await page.locator('#name').fill('S');
+	smooth(await heightsAlongPreview(page, () => page.locator('#name').fill('S')));
 	await expect(page.getByText('Namespace preview')).toBeVisible();
-	await settled();
-	smooth(await moves());
 
-	await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen.splice(0));
-	await page.locator('#slug').fill('');
+	smooth(await heightsAlongPreview(page, () => page.locator('#slug').fill('')));
 	await expect(page.getByText('Namespace preview')).toHaveCount(0);
-	await settled();
-	smooth(await moves());
 });
 
 test('the new project form is out of reach while it saves and back after a failure', async ({
