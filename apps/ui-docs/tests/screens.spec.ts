@@ -22,6 +22,7 @@ const show = (page: Page, state: string) =>
     .click();
 
 async function expectSound(page: Page) {
+  await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveCount(0);
   await expectNoOverflow(page);
   const controls = stage(page).locator('a[href], button:not(:disabled), input:not(:disabled)');
   if (await controls.filter({ visible: true }).count()) await expectAllFocusable(page, stage(page));

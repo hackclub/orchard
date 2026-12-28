@@ -28,9 +28,7 @@ const seen = (page: Page) =>
 
 const settles = (panel: Locator, height: number) =>
 	expect
-		.poll(() =>
-			panel.evaluate((el: HTMLElement) => [el.offsetHeight, el.getAnimations().length])
-		)
+		.poll(() => panel.evaluate((el: HTMLElement) => [el.offsetHeight, el.getAnimations().length]))
 		.toEqual([height, 0]);
 
 async function openConsole(page: Page, tab: 'log' | 'terminal') {
