@@ -6,7 +6,7 @@
   import { afterNavigate, goto, onNavigate } from '$app/navigation';
   import { carryShared } from '@orchardlabs/ui';
   import { motionLevel } from '@orchardlabs/ui/motion';
-  import { EASE, FADE, TEMPO, setTempo, tempo } from '@orchardlabs/ui/tokens/springs';
+  import { EASE, FADE, setTempo, tempo } from '@orchardlabs/ui/tokens/springs';
   import DocsBar from '$lib/DocsBar.svelte';
   import DocsNav from '$lib/DocsNav.svelte';
   import { motion } from '$lib/motion.svelte';
@@ -37,6 +37,8 @@
   onMount(() => {
     theme.init();
     motion.init();
+    const slow = Number(page.url.searchParams.get('tempo'));
+    if (slow > 0) setTempo(slow);
     document.documentElement.dataset.ready = '';
     return stop;
   });
