@@ -498,9 +498,7 @@
     faults = next;
     if (Object.keys(next).length) {
       await tick();
-      const fault = [...(form?.querySelectorAll('[data-fault="true"]') ?? [])].find(
-        (field) => !field.closest('[inert]')
-      );
+      const fault = form?.querySelector('[data-fault="true"]:not([data-leaving] *)');
       fault?.scrollIntoView({ block: 'center' });
       (
         fault?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
