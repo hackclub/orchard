@@ -1,0 +1,144 @@
+<script lang="ts">
+  import Metric from '../content/Metric.svelte';
+  import Skeleton from '../content/Skeleton.svelte';
+  import { AGGREGATES, aggregate as aggregated, aggregateLabel } from './chart-data';
+  import { SERIES_COLORS, stepOf, valueAt } from './chart';
+  import { chartLink } from './chart-link.svelte';
+  import DeltaChip from './DeltaChip.svelte';
+  import Dropdown from '../overlays/Dropdown.svelte';
+  import Sparkline from './Sparkline.svelte';
+  import type { ChartAggregate, StatProps } from './types';
+
+  let {
+    label,
+    points,
+    format,
+    unit = undefined,
+    aggregate = $bindable('last'),
+    aggregates = [],
+    previous = undefined,
+    compareLabel = 'previous period',
+    better = 'neither',
+    thresholds = [],
+    chart = 'area',
+    hover = $bindable(null),
+    status = 'ready',
+    class: className = ''
+  }: StatProps = $props();
+
+  const MOST = 60;
+  const link = chartLink();
+  const at = $derived(link ? link.hover : hover);
+  const span = $derived(points.length > 1 ? points[points.length - 1].x - points[0].x : 0);
+  const step = $derived(stepOf([{ id: 'stat', points }], span, false));
+  const picked = $derived(at === null ? null : valueAt(points, at, step * 0.75));
+  const value = $derived(picked ?? aggregated(points, aggregate, span));
+  const before = $derived(previous ? aggregated(previous, aggregate, span) : null);
+  const tone = $derived.by(() => {
+    if (value === null) return 'neutral' as const;
+    const over = thresholds
+      .filter((limit) => value >= limit.value)
+      .sort((a, b) => b.value - a.value)[0];
+    return over?.tone ?? ('neutral' as const);
+  });
+  const limit = $derived(thresholds.find((item) => item.tone === tone));
+
+  const buckets = $derived.by(() => {
+    const size = Math.max(1, Math.ceil(points.length / MOST));
+    const every = (all: typeof points) =>
+      Array.from({ length: Math.ceil(all.length / size) }, (_, i) =>
+        aggregated(all.slice(i * size, (i + 1) * size), aggregate === 'max' ? 'max' : 'avg')
+      );
+    return { now: every(points), before: previous && every(previous) };
+  });
+</script>
+
+<div class="stat stat--{tone} {className}" aria-busy={status === 'loading' || undefined}>
+  {#if status === 'loading'}
+    <Metric {label} value=" " />
+    <div class="wait" aria-hidden="true"><Skeleton height="1.25rem" width="5rem" /></div>
+  {:else}
+    <Metric
+      {label}
+      value={value === null ? '–' : format(value)}
+      unit={value === null ? '' : unit}
+    />
+  {/if}
+  <div class="side">
+    {#if before !== null && status !== 'loading'}
+      <DeltaChip {value} previous={before} {format} {better} label={compareLabel} />
+    {/if}
+  </div>
+  {#if aggregates.length > 1}
+    <div class="pick">
+      <Dropdown
+        size="sm"
+        ariaLabel="{label}, how to sum up"
+        value={aggregate}
+        options={AGGREGATES.filter((item) => aggregates.includes(item.value)).map((item) => ({
+          ...item
+        }))}
+        onchange={(next) => (aggregate = next as ChartAggregate)}
+      />
+    </div>
+  {/if}
+  {#if limit}<span class="spoken">{limit.label}</span>{/if}
+  {#if chart !== 'none'}
+    <div class="chart">
+      <Sparkline
+        values={status === 'loading' ? [] : buckets.now}
+        previous={status === 'loading' ? undefined : buckets.before}
+        variant={chart}
+        height={40}
+        {tone}
+        color={tone === 'neutral' ? SERIES_COLORS[0] : undefined}
+        label="{label}, {aggregateLabel(aggregate).toLowerCase()}"
+        {format}
+      />
+    </div>
+  {/if}
+</div>
+
+<style>
+  .stat {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--gap-card);
+    align-items: end;
+    min-width: 0;
+  }
+  .stat--warning :global(.metric .value) {
+    color: var(--status-warning);
+  }
+  .stat--error :global(.metric .value) {
+    color: var(--status-error);
+  }
+  .pick {
+    display: flex;
+    justify-self: start;
+  }
+  .side {
+    display: flex;
+    align-items: center;
+    height: 1.75rem;
+  }
+  .wait {
+    position: absolute;
+    top: 1.5rem;
+    left: 0;
+  }
+  .pick,
+  .chart {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
