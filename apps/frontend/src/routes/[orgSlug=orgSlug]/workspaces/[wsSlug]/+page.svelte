@@ -1299,7 +1299,7 @@
 	.ws-field-hint {
 		display: flex;
 		align-items: center;
-		min-height: var(--control-md);
+		min-height: var(--space-8);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
