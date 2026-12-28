@@ -11,6 +11,18 @@ const REST_VELOCITY = 2;
 const MAX_STEP = 1 / 30;
 const SUBSTEPS = 4;
 
+function offsetIn(track: HTMLElement, target: HTMLElement) {
+  let x = 0;
+  let y = 0;
+  let at: HTMLElement | null = target;
+  while (at && at !== track && track.contains(at)) {
+    x += at.offsetLeft;
+    y += at.offsetTop;
+    at = at.offsetParent as HTMLElement | null;
+  }
+  return { x, y };
+}
+
 export function indicator(
   getActive: () => HTMLElement | null | undefined,
   { axis = 'x', stretch = 0 }: IndicatorOptions = {}
@@ -96,9 +108,10 @@ export function indicator(
       el.style.opacity = '1';
       el.style.width = `${target.offsetWidth}px`;
       el.style.height = `${target.offsetHeight}px`;
-      toAt = across ? target.offsetLeft : target.offsetTop;
+      const spot = offsetIn(track!, target);
+      toAt = across ? spot.x : spot.y;
       toSize = across ? target.offsetWidth : target.offsetHeight;
-      cross = across ? target.offsetTop : target.offsetLeft;
+      cross = across ? spot.y : spot.x;
       if (!placed || !animated || motionLevel() !== 'full') {
         placed = true;
         return jump();

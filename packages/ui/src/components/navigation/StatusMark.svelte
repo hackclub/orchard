@@ -16,11 +16,11 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
   }
   .mark--badge {
-    height: 1.375rem;
-    padding: 0 0.5rem;
+    height: 1.25rem;
+    padding: 0 var(--space-2);
     border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-active);

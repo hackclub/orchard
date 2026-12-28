@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { getContext } from 'svelte';
   import { on } from 'svelte/events';
+  import { group, press } from '../../motion/index';
   import type { SidebarItem, SidebarProps, StatusMeta } from '../../contracts';
   import { shortcutCaps } from '../overlays/keys';
   import Keys from '../overlays/Keys.svelte';
@@ -23,7 +25,7 @@
     searchShortcut,
     liquid = false,
     variant = 'panel',
-    collapsed = $bindable(false),
+    collapsed: folded = $bindable(false),
     onToggle,
     orgMenu,
     userMenu,
@@ -33,6 +35,11 @@
     label = 'Main',
     class: className
   }: SidebarProps = $props();
+
+  const inSheet = getContext<(() => boolean) | undefined>('ui-frame-sheet');
+  const sheet = $derived(inSheet?.() ?? false);
+  const collapsed = $derived(folded && !sheet);
+  const foldable = $derived(variant !== 'drawer' && !sheet);
 
   const id = $props.id();
   let list: HTMLElement;
@@ -45,7 +52,7 @@
 
   function toggle() {
     if (onToggle) onToggle();
-    else collapsed = !collapsed;
+    else folded = !folded;
   }
 
   function move(event: KeyboardEvent) {
@@ -84,7 +91,7 @@
 </script>
 
 {#snippet word(status?: StatusMeta)}
-  {#if status}<span class="word" class:word--collapsed={collapsed}>{status.label}</span>{/if}
+  {#if status}<span class="word">{status.label}</span>{/if}
 {/snippet}
 
 {#snippet orgFace()}
@@ -116,33 +123,38 @@
   class:bar--collapsed={collapsed}
   class:bar--drawer={variant === 'drawer'}
   aria-label={label}
+  data-material={variant === 'drawer' || sheet ? 'thick' : 'chrome'}
   bind:clientWidth={width}
 >
-  {#if orgMenu}
-    <Menu placement="bottom-start" size="lg" width={menuWidth} label={org.name}>
-      {#snippet trigger(attrs, open)}
-        <button
-          type="button"
-          class="head"
-          {...attrs}
-          {@attach hint(hintFor(org.name, open), 'right')}>{@render orgFace()}</button
-        >
-      {/snippet}
-      {@render orgMenu()}
-    </Menu>
-  {:else}
-    <div class="head" {@attach hint(hintFor(org.name, false), 'right')}>{@render orgFace()}</div>
-  {/if}
+  <div class="top">
+    {#if orgMenu}
+      <Menu placement="bottom-start" size="lg" width={menuWidth} label={org.name}>
+        {#snippet trigger(attrs, open)}
+          <button
+            type="button"
+            class="head"
+            {...attrs}
+            {@attach press('tint')}
+            {@attach hint(hintFor(org.name, open), 'right')}>{@render orgFace()}</button
+          >
+        {/snippet}
+        {@render orgMenu()}
+      </Menu>
+    {:else}
+      <div class="head" {@attach hint(hintFor(org.name, false), 'right')}>{@render orgFace()}</div>
+    {/if}
+  </div>
 
   {#if onSearch}
     <button
       type="button"
       class="search"
       onclick={onSearch}
+      {@attach press('tint')}
       {@attach hint(() => (collapsed ? 'Search' : null), 'right')}
     >
-      <Glyph name="search" size={16} />
-      <span class="words">Search</span>
+      <span class="glass"><Glyph name="search" size={16} strokeWidth={1.75} /></span>
+      <span class="words" data-allow-clip>Search</span>
       {#if searchShortcut}
         <span class="caps" aria-hidden="true"><Keys keys={shortcutCaps(searchShortcut)} /></span>
       {/if}
@@ -151,24 +163,26 @@
 
   <div
     class="list"
+    class:list--marked={!!current}
     bind:this={list}
     {@attach roving}
     {@attach find}
     {@attach edges('y', () => sections)}
+    {@attach group('plate', { rows: '.item' })}
   >
+    <span
+      class="plate"
+      aria-hidden="true"
+      {@attach indicator(() => current, { axis: 'y', stretch: liquid ? 0.2 : 0 })}
+    ></span>
     {#if children}
       {@render children()}
     {:else}
-      {#if liquid}
-        <span
-          class="plate"
-          aria-hidden="true"
-          {@attach indicator(() => current, { axis: 'y', stretch: 0.2 })}
-        ></span>
-      {/if}
       {#each sections as section, s (s)}
         {@const keys = uniqueKeys(section.items.map((item) => item.href))}
-        {#if section.label}<p class="heading" id="{id}-{s}"><span>{section.label}</span></p>{/if}
+        {#if section.label}<p class="heading" class:heading--first={s === 0} id="{id}-{s}">
+            <span data-allow-clip>{section.label}</span>
+          </p>{/if}
         <ul class="items" aria-labelledby={section.label ? `${id}-${s}` : undefined}>
           {#each section.items as item, i (keys[i])}
             <li>
@@ -207,8 +221,12 @@
                 >
                   {#snippet trailing()}
                     {@render word(item.status)}
-                    {#if item.status}<span class="trail"><StatusMark meta={item.status} dot /></span
-                      >{/if}
+                    {#if item.status}
+                      <span class="trail"><StatusMark meta={item.status} dot /></span>
+                      <span class="state state--rail" aria-hidden="true"
+                        ><StatusMark meta={{ ...item.status, label: '' }} dot /></span
+                      >
+                    {/if}
                   {/snippet}
                 </NavItem>
               {/if}
@@ -219,7 +237,12 @@
     {/if}
   </div>
 
-  {#if userMenu || person || variant !== 'drawer'}<div class="foot">
+  {#if userMenu || person || foldable}<div
+      class="foot"
+      class:foot--alone={!userMenu && !person}
+      class:foot--plain={!foldable}
+      {@attach group('plate', { rows: 'button.me, .fold' })}
+    >
       {#if userMenu}
         <div class="mine">
           <Menu placement="top-start" size="lg" width={menuWidth} label={person || 'Account'}>
@@ -239,7 +262,7 @@
           {@render userFace()}
         </div>
       {/if}
-      {#if variant !== 'drawer'}
+      {#if foldable}
         <button
           type="button"
           class="fold"
@@ -248,7 +271,7 @@
           onclick={toggle}
           {@attach hint(() => foldLabel, 'right')}
         >
-          <Glyph name="panel" size={16} strokeWidth={2} />
+          <Glyph name="panel" size={16} strokeWidth={1.75} />
         </button>
       {/if}
     </div>{/if}
@@ -256,38 +279,66 @@
 
 <style>
   .bar {
-    --gutter: 0.5rem;
-    --row: var(--nav-row-h, 2.25rem);
-    --nav-radius: calc((var(--radius-panel) - var(--gutter)) * var(--corner-scale));
+    --cell: calc(var(--nav-width-collapsed) - var(--nav-pad) * 2);
+    --row: var(--nav-row-h, var(--row-menu));
+    --glide: calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
+    --nav-radius: calc((var(--radius-panel) - var(--nav-pad)) * var(--corner-scale));
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-3);
     box-sizing: border-box;
-    width: var(--sidebar-w, 15rem);
+    width: var(--sidebar-w, var(--nav-width));
     max-width: 100%;
     height: 100%;
     min-height: 0;
-    padding: var(--gutter);
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    padding: 0 var(--nav-pad) var(--nav-pad);
+    border: 0;
+    border-radius: var(--sidebar-radius, calc(var(--radius-panel) * var(--corner-scale)));
     corner-shape: var(--corner);
-    background: var(--material-chrome-bg);
-    box-shadow:
-      inset 0 0 0 0.5px var(--material-chrome-edge),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent);
-    color: var(--text-default);
+    box-shadow: inset var(--sidebar-edge, 0 0 0 1px) var(--material-border);
     font-variation-settings: 'ROND' var(--rond);
     overflow: hidden;
-    transition: width var(--spring-glide-duration) var(--spring-glide);
+    transition: width var(--glide);
   }
   .bar--drawer {
-    background: var(--bg-raised);
+    --nav-radius: calc((var(--radius-sheet) - var(--space-4)) * var(--corner-scale));
+    border-radius: var(--sidebar-radius, calc(var(--radius-sheet) * var(--corner-scale)));
   }
   .bar--collapsed {
-    width: var(--sidebar-rail-w, calc(var(--row) + var(--gutter) * 2));
+    width: var(--sidebar-rail-w, var(--nav-width-collapsed));
+  }
+  @media (forced-colors: active) {
+    .bar {
+      border: 1px solid;
+    }
   }
   .bar :global(:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: -2px;
+  }
+
+  .top {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--bar-height);
+    margin-inline: calc(var(--nav-pad) * -1);
+    padding-inline: var(--nav-pad);
+  }
+  .top::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--material-border);
+    opacity: var(--sidebar-line, 0);
+    transition: opacity var(--fade-in) var(--curve-out);
+    pointer-events: none;
+  }
+  .bar:has(> .list:global([data-more-start])) .top::after {
+    opacity: 1;
   }
 
   .head,
@@ -308,24 +359,31 @@
     text-align: start;
   }
   .head {
-    gap: 0.375rem;
-    height: 2.75rem;
-    padding: 0 0.5rem 0 0.125rem;
+    gap: var(--gap-label);
+    height: var(--space-10);
+    padding: 0 var(--space-2) 0 calc((var(--cell) - 1.75rem) / 2);
   }
   .search {
-    gap: 0.625rem;
+    gap: var(--gap-label);
     height: var(--row);
-    padding: 0 0.625rem;
-    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    color: var(--text-muted);
+    padding: 0 var(--space-2) 0 calc((var(--cell) - 1.5rem) / 2);
+    background: var(--float-hover);
+    color: var(--material-text-muted);
     font-size: var(--text-body);
+  }
+  .glass {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
   }
   .me {
     flex: 1;
-    gap: 0.625rem;
+    gap: var(--gap-label);
     min-width: 0;
     height: var(--row);
-    padding: 0 0.375rem;
+    padding: 0 var(--space-2) 0 calc((var(--cell) - 1.5rem) / 2);
     font-size: var(--text-callout);
     font-weight: var(--weight-medium);
   }
@@ -334,17 +392,30 @@
   button.search,
   .fold {
     cursor: pointer;
-    transition: background-color var(--dur-fast) ease;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
-  button.head:hover,
-  button.me:hover,
-  .fold:hover,
-  button[aria-expanded='true']:is(.head, .me) {
+  @media (hover: hover) and (pointer: fine) {
+    button.head:hover {
+      background: var(--float-hover);
+    }
+    button.search:hover {
+      background: var(--float-press);
+      color: var(--material-text);
+    }
+    .fold:hover {
+      color: var(--material-text);
+    }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
+    :is(button.me, .fold):active {
+      background: var(--float-press);
+    }
+  }
+  button.head:focus-visible,
+  button.me[aria-expanded='true'] {
     background: var(--float-hover);
-  }
-  button.search:hover {
-    background: color-mix(in oklab, var(--neutral-10) 9%, transparent);
-    color: var(--text-default);
   }
 
   .avatar {
@@ -354,7 +425,7 @@
     width: 1.5rem;
     height: 1.5rem;
     overflow: hidden;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--neutral-7);
     color: var(--on-solid);
@@ -362,12 +433,12 @@
     font-weight: var(--weight-semibold);
   }
   .avatar--org {
-    width: 2rem;
-    height: 2rem;
-    border-radius: calc(var(--radius-sm) * var(--corner-scale));
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     background: var(--accent-solid);
     color: var(--on-solid);
-    font-size: var(--text-headline);
+    font-size: var(--text-callout);
   }
   .avatar > :global(*) {
     width: 100%;
@@ -381,15 +452,16 @@
   }
   .pip {
     position: absolute;
-    top: -0.625rem;
-    right: -0.625rem;
+    top: -0.375rem;
+    right: -0.375rem;
     display: grid;
     place-items: center;
     min-width: 1rem;
     height: 1rem;
     box-sizing: border-box;
-    padding: 0 0.1875rem;
-    border-radius: var(--radius-pill);
+    padding: 0 var(--space-1);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--accent-solid);
     box-shadow: 0 0 0 1.5px var(--bg-sunken);
     color: var(--on-solid);
@@ -409,7 +481,8 @@
   }
   .name,
   .plan,
-  .handle {
+  .handle,
+  .search .words {
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -420,7 +493,7 @@
     line-height: var(--lh-callout);
   }
   .plan {
-    color: var(--text-muted);
+    color: var(--material-text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
   }
@@ -431,7 +504,7 @@
   .chev {
     display: flex;
     flex-shrink: 0;
-    color: var(--text-faint);
+    color: var(--material-text-muted);
   }
 
   .list {
@@ -440,24 +513,29 @@
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+    margin-inline: calc(var(--nav-pad) * -1);
+    padding-inline: var(--nav-pad);
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: none;
+    --nav-wash: none;
+  }
+  .list--marked {
+    --nav-mark: none;
+    --nav-mark-shadow: none;
   }
   .list:global([data-more-end]) {
-    mask-image: linear-gradient(to top, transparent, black 2rem);
+    mask-image: linear-gradient(to top, transparent, black var(--space-4));
   }
   .list:global([data-more-start]) {
-    mask-image: linear-gradient(to bottom, transparent, black 2rem);
+    mask-image: linear-gradient(to bottom, transparent, black var(--space-4));
   }
   .list:global([data-more-start][data-more-end]) {
     mask-image: linear-gradient(
       to bottom,
       transparent,
-      black 2rem,
-      black calc(100% - 2rem),
+      black var(--space-4),
+      black calc(100% - var(--space-4)),
       transparent
     );
   }
@@ -465,7 +543,7 @@
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    gap: 0.25rem;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -474,13 +552,17 @@
     position: relative;
     flex-shrink: 0;
     box-sizing: border-box;
-    height: 2.75rem;
+    height: var(--space-12);
     margin: 0;
-    padding: 1.25rem 0.5rem 0.5rem;
-    color: var(--text-muted);
+    padding: var(--space-6) var(--space-2) var(--space-2);
+    color: var(--material-text-muted);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
-    line-height: 1rem;
+    line-height: var(--lh-caption);
+  }
+  .heading--first {
+    height: var(--space-6);
+    padding-top: 0;
   }
   .heading span {
     display: block;
@@ -492,8 +574,8 @@
     content: '';
     position: absolute;
     top: 50%;
-    left: 0.5rem;
-    width: calc(var(--row) - 1rem);
+    left: var(--space-2);
+    width: calc(var(--cell) - var(--space-4));
     height: 1px;
     background: var(--border-strong);
     opacity: 0;
@@ -503,14 +585,12 @@
     position: absolute;
     top: 0;
     left: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .plate {
     border-radius: var(--nav-radius);
     corner-shape: var(--corner);
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
+    opacity: 0;
+    pointer-events: none;
   }
   .tile {
     position: relative;
@@ -525,28 +605,41 @@
     border-radius: 50%;
     background: var(--bg-sunken);
   }
+  .state--rail {
+    right: auto;
+    bottom: 0.25rem;
+    left: 1.25rem;
+    opacity: 0;
+    transition: opacity var(--fade-in) var(--curve-out);
+  }
+  .bar--collapsed .state--rail {
+    opacity: 1;
+  }
   .word {
     flex-shrink: 0;
-    color: var(--text-muted);
+    color: var(--material-text-muted);
     font-size: var(--text-caption);
-  }
-  .word--collapsed {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   .trail {
     display: flex;
-    padding-inline: 0.25rem;
+    padding-inline: var(--space-1);
   }
 
   .foot {
+    position: relative;
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.25rem;
+    box-sizing: border-box;
+    min-height: var(--row);
+    padding-top: 0;
+    padding-right: calc(var(--cell) + var(--space-1));
+    transition:
+      padding-top var(--glide),
+      padding-right var(--glide);
+  }
+  .foot--plain {
+    padding-right: 0;
   }
   .mine {
     display: flex;
@@ -554,53 +647,56 @@
     min-width: 0;
   }
   .fold {
+    position: absolute;
+    right: 0;
+    bottom: 0;
     display: grid;
-    margin-left: auto;
-    flex-shrink: 0;
     place-items: center;
-    width: var(--row);
+    width: var(--cell);
     height: var(--row);
     padding: 0;
     border: none;
     border-radius: var(--nav-radius);
     corner-shape: var(--corner);
     background: none;
-    color: var(--text-muted);
-  }
-  .fold:hover {
-    color: var(--text-default);
+    color: var(--material-text-muted);
+    transition:
+      bottom var(--glide),
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
 
+  :is(.words, .chev, .caps, .word, .trail, .heading span) {
+    transition: opacity var(--fade-in) var(--curve-out);
+  }
   .bar--collapsed :is(.words, .heading span) {
+    opacity: 0;
+    transition: opacity var(--fade-out) var(--curve-in);
+  }
+  .bar--collapsed :is(.chev, .caps, .word, .trail) {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .bar--collapsed :is(.chev, .caps) {
-    display: none;
+    opacity: 0;
+    transition:
+      opacity var(--fade-out) var(--curve-in),
+      position 0s var(--fade-out) allow-discrete,
+      width 0s var(--fade-out) allow-discrete,
+      height 0s var(--fade-out) allow-discrete,
+      overflow 0s var(--fade-out) allow-discrete;
   }
   .bar--collapsed .heading::after {
     opacity: 1;
   }
-  .bar--collapsed .trail {
-    position: absolute;
-    top: 0.125rem;
-    right: 0.125rem;
-    padding: 0;
+  .bar--collapsed .heading--first::after {
+    opacity: 0;
   }
-  .bar--collapsed .foot {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-  }
-  .bar--collapsed .fold {
-    margin-left: 0;
-  }
-  .bar--collapsed :is(.me, .mine) {
-    flex: none;
-  }
-  .bar--collapsed .head {
+  .bar--collapsed .foot:not(.foot--alone, .foot--plain) {
+    padding-top: calc(var(--row) + var(--space-1));
     padding-right: 0;
+  }
+  .bar--collapsed .foot:not(.foot--alone) .fold {
+    bottom: calc(var(--row) + var(--space-1));
   }
 </style>

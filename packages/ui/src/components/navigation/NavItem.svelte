@@ -47,7 +47,7 @@
     <span class="lead">{@render leading()}</span>
   {:else if icon}
     {@const Icon = icon}
-    <span class="tile tile--{tone}"><Icon size={16} strokeWidth={2} aria-hidden="true" /></span>
+    <span class="tile tile--{tone}"><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></span>
   {/if}
   <span class="label" data-allow-clip bind:this={text}>{label}</span>
   {#if count !== undefined}<span class="count count--{countTone ?? tone}">{count}</span>{/if}
@@ -60,15 +60,17 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-label);
+    box-sizing: border-box;
     width: 100%;
-    height: var(--nav-row-h, 2.25rem);
-    padding: 0 0.5rem 0 0.375rem;
+    height: var(--nav-row-h, var(--row-menu));
+    margin: 0;
+    padding: 0 var(--space-2) 0 0.375rem;
     border: none;
-    border-radius: var(--nav-radius, calc(0.625rem * var(--corner-scale)));
+    border-radius: var(--nav-radius, calc(var(--radius-control) * var(--corner-scale)));
     corner-shape: var(--corner);
     background: none;
-    color: var(--text-default);
+    color: var(--material-text, var(--text-default));
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--text-body);
@@ -77,67 +79,60 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
+    scroll-margin-block: var(--space-10);
     transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease,
-      transform var(--spring-press-duration) var(--spring-press),
-      font-variation-settings var(--spring-smooth-duration) var(--spring-smooth);
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
-  .item:hover {
-    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
+  .item:is(:hover, :focus-visible) {
+    background: var(--nav-wash, var(--float-hover));
   }
   .item:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: -2px;
   }
-  .item:active {
-    transform: scale(0.98);
-  }
   .item--active,
-  .item--active:hover {
-    background: var(--nav-active-bg);
+  .item--active:is(:hover, :focus-visible) {
+    background: var(--nav-mark, var(--nav-active-bg));
     color: var(--nav-active-fg);
-    box-shadow: var(--nav-active-shadow);
+    box-shadow: var(--nav-mark-shadow, var(--nav-active-shadow));
+  }
+  .item:active {
+    background: var(--nav-wash, var(--float-press));
   }
   .item--liquid,
-  .item--liquid:hover,
-  .item--liquid.item--active,
-  .item--liquid.item--active:hover {
+  .item--liquid:is(:hover, :focus-visible, :active) {
     background: none;
     box-shadow: none;
   }
-  .item--liquid.item--active:not([data-on-pill]) {
-    color: var(--text-default);
+  @media not ((hover: hover) and (pointer: fine)) {
+    .item:hover {
+      background: none;
+    }
+    .item--active:hover {
+      background: var(--nav-mark, var(--nav-active-bg));
+    }
+    .item:active {
+      background: var(--float-press);
+    }
   }
-  .item--liquid[data-on-pill] {
-    color: var(--nav-active-fg);
-  }
-  .tile {
+  .tile,
+  .lead {
     display: grid;
-    place-items: center;
     flex-shrink: 0;
+    place-items: center;
     width: 1.5rem;
     height: 1.5rem;
-    color: var(--text-muted);
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+  }
+  .tile {
+    color: var(--material-text-muted, var(--text-muted));
+    transition: color var(--fade-color) var(--curve-out);
   }
   .tile--danger {
     color: var(--status-error);
   }
   .item--active .tile {
     color: var(--nav-active-icon);
-  }
-  .item--liquid.item--active:not([data-on-pill]) .tile {
-    color: var(--text-muted);
-  }
-  .lead {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 1.5rem;
-    height: 1.5rem;
   }
   .label {
     flex: 1;
@@ -151,14 +146,16 @@
   }
   .count {
     display: grid;
+    flex-shrink: 0;
     place-items: center;
+    box-sizing: border-box;
     min-width: 1.25rem;
     height: 1.25rem;
     padding: 0 0.375rem;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
-    color: var(--text-muted);
+    background: var(--float-hover);
+    color: var(--material-text-muted, var(--text-muted));
     font-size: var(--text-caption);
     font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
@@ -168,22 +165,30 @@
     background: var(--red-solid);
     color: var(--on-solid);
   }
-  .item--collapsed {
-    width: var(--nav-row-h, 2.25rem);
-    padding-right: 0;
+  .label,
+  .count {
+    transition: opacity var(--fade-in) var(--curve-out);
   }
-  .item--collapsed .label,
+  .item--collapsed .label {
+    opacity: 0;
+    transition: opacity var(--fade-out) var(--curve-in);
+  }
   .item--collapsed .count {
+    min-width: 0;
+    padding: 0;
     position: absolute;
     width: 1px;
     height: 1px;
-    min-width: 0;
-    padding: 0;
     overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .item:not(.item--liquid, .item--active):hover {
-    background: color-mix(in oklab, var(--neutral-10) 4%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--fade-out) var(--curve-in),
+      position 0s var(--fade-out) allow-discrete,
+      width 0s var(--fade-out) allow-discrete,
+      height 0s var(--fade-out) allow-discrete,
+      overflow 0s var(--fade-out) allow-discrete,
+      min-width 0s var(--fade-out) allow-discrete,
+      padding 0s var(--fade-out) allow-discrete;
   }
   .item--danger:not(.item--active) {
     color: var(--status-error);

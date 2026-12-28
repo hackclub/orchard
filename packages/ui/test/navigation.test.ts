@@ -4,6 +4,7 @@ import { NavItem, Sidebar, Table, Tabs } from '../src/components/navigation';
 import { initial } from '../src/components/navigation/initial';
 import { nextIndex, uniqueKeys } from '../src/components/navigation/keys';
 import { ariaSort, nextSort, sortRows } from '../src/components/navigation/sort';
+import { firstSpan, rowKeys, visibleSpan } from '../src/components/navigation/window';
 import type { TableColumn } from '../src/contracts';
 
 type Row = { name: string; memory: number | null };
@@ -197,5 +198,59 @@ describe('arrow keys', () => {
     const stops = tags(html, 'button').filter((tag) => tag.includes('tabindex="0"'));
     expect(stops).toHaveLength(1);
     expect(html.indexOf(stops[0])).toBeLessThan(html.indexOf('>B<'));
+  });
+});
+
+describe('the table draws only what is in view', () => {
+  it('draws every row of a short list and a slice of a long one', () => {
+    expect(firstSpan(12)).toEqual({ start: 0, end: 12 });
+    const span = visibleSpan(8000, 400, 40, 500);
+    expect(span.start).toBeLessThanOrEqual(200);
+    expect(span.end).toBeGreaterThanOrEqual(210);
+    expect(span.end - span.start).toBeLessThan(40);
+  });
+
+  it('reaches the last row and never runs past it', () => {
+    expect(visibleSpan(1e6, 400, 40, 500).end).toBe(500);
+    expect(visibleSpan(0, 400, 40, 500).start).toBe(0);
+  });
+
+  it('starts on an even row, so stripes and lines stay put while scrolling', () => {
+    for (let top = 0; top < 2000; top += 37)
+      expect(visibleSpan(top, 400, 40, 500).start % 2).toBe(0);
+  });
+
+  it('keeps a row under the same key when the order changes', () => {
+    const ids = new WeakMap<object, number>();
+    const [a, b, c] = rows;
+    const before = rowKeys([a, b, c], ids);
+    expect(new Set(before).size).toBe(3);
+    expect(rowKeys([c, a, b], ids)).toEqual([before[2], before[0], before[1]]);
+    expect(new Set(rowKeys([a, a], ids)).size).toBe(2);
+  });
+
+  it('tells screen readers how many rows there are', () => {
+    const many = Array.from({ length: 500 }, (_, i) => ({ name: `app ${i}`, memory: i }));
+    const { body } = render(Table, { props: { columns, rows: many, maxHeight: '20rem' } as never });
+    expect(body).toContain('aria-rowcount="501"');
+    expect(tags(body, 'tr').length).toBeLessThan(100);
+  });
+});
+
+describe('sidebar material', () => {
+  const org = { name: 'North Pier' };
+  const material = (props: object) =>
+    tags(render(Sidebar, { props: { org, ...props } as never }).body, 'nav')[0];
+
+  it('is chrome beside the page and thick over it', () => {
+    expect(material({})).toContain('data-material="chrome"');
+    expect(material({ variant: 'drawer' })).toContain('data-material="thick"');
+  });
+
+  it('has one marker for the open page, whichever way it is used', () => {
+    for (const liquid of [true, false]) {
+      const { body } = render(Sidebar, { props: { org, liquid } as never });
+      expect(body.match(/class="plate\b/g)).toHaveLength(1);
+    }
   });
 });

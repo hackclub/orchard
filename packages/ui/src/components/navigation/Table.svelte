@@ -1,15 +1,19 @@
 <script lang="ts" generics="T">
+  import { untrack } from 'svelte';
+  import { arrive, depart, group, motionLevel, reflow, shared } from '../../motion/index';
   import type { TableColumn, TableProps } from '../../contracts';
   import Glyph from './Glyph.svelte';
   import { hideHint, isTruncated, showHint } from './hint';
+  import { partKey } from './part';
   import { ariaSort, cellValue, nextSort, sortRows } from './sort';
+  import { WINDOW_FROM, firstSpan, rowKeys, visibleSpan } from './window';
 
   let {
     columns,
     rows,
     cell,
     row,
-    rowKey = (_item: T, i: number) => i,
+    rowKey,
     rowHref,
     onRowClick,
     rowActive,
@@ -55,7 +59,59 @@
   const sorted = $derived(onsort ? rows : sortRows(rows, columns, sort));
   const waiting = $derived(loading && rows.length === 0);
 
+  const ids = new WeakMap<object, number>();
+  const keys = $derived(rowKey ? sorted.map(rowKey) : rowKeys(sorted, ids));
+  const windowed = $derived(!!maxHeight && sorted.length >= WINDOW_FROM);
+  let view = $state({ top: 0, height: 0, row: 0 });
+  let held = $state<number[]>([]);
+  const span = $derived(
+    !windowed
+      ? { start: 0, end: sorted.length }
+      : view.row
+        ? visibleSpan(view.top, view.height, view.row, sorted.length)
+        : firstSpan(sorted.length)
+  );
+  const drawn = $derived(windowed ? sorted.slice(span.start, span.end) : sorted);
+  const steady = $derived(
+    windowed && !stepped && held.length
+      ? [
+          ...columns.map((c) => c.width ?? (c.numeric ? 'max-content' : `minmax(${least}, 1fr)`)),
+          ...(actions ? ['max-content'] : [])
+        ]
+          .map((track, i) =>
+            track === 'max-content' && held[i] ? `minmax(${held[i]}px, max-content)` : track
+          )
+          .join(' ')
+      : template
+  );
+
   let over: HTMLElement | null = null;
+  let still = $state(false);
+
+  const typing = () =>
+    typeof document !== 'undefined' &&
+    !!document.activeElement?.matches('input, textarea, [contenteditable="true"]');
+
+  $effect.pre(() => {
+    void sorted;
+    const next = windowed || typing();
+    untrack(() => (still = next));
+  });
+
+  const quiet = () => ({ duration: 0 });
+  const come = (node: HTMLElement) => (still ? quiet() : arrive(node));
+  const go = (node: HTMLElement) => (still ? quiet() : depart(node));
+
+  function appear(body: HTMLElement) {
+    let was = waiting;
+    $effect(() => {
+      const now = waiting;
+      if (was && !now && motionLevel() !== 'off')
+        for (const line of [...body.children].slice(0, 40))
+          line.animate({ opacity: [0, 1] }, { duration: 110, easing: 'ease-out' });
+      was = now;
+    });
+  }
 
   function toggle(column: TableColumn<T>) {
     const next = nextSort(sort, column);
@@ -97,7 +153,24 @@
   }
 
   function box(node: HTMLElement) {
+    const scrolled = () => {
+      node.toggleAttribute('data-scrolled', node.scrollTop > 1);
+      if (windowed) view.top = node.scrollTop;
+    };
+    const fit = () => {
+      const table = node.firstElementChild as HTMLElement;
+      const tracks = getComputedStyle(table).gridTemplateColumns;
+      node.style.setProperty('--tracks', tracks);
+      if (!windowed) return;
+      const line = node.querySelector<HTMLElement>('.tbody .tr');
+      if (line?.offsetHeight) view.row = line.offsetHeight;
+      view.height = node.clientHeight;
+      const widths = tracks.split(' ').map((track) => Math.ceil(parseFloat(track)) || 0);
+      if (widths.some((width, i) => width > (held[i] ?? 0) + 1))
+        held = widths.map((width, i) => Math.max(width, held[i] ?? 0));
+    };
     const measure = () => {
+      untrack(fit);
       const texts = [...node.querySelectorAll<HTMLElement>('.text:not(.hit ~ *)')];
       const cut = texts.filter(isTruncated);
       node.style.setProperty('--frame-w', `${node.clientWidth}px`);
@@ -115,7 +188,9 @@
     sizes.observe(node.firstElementChild!);
     const content = new MutationObserver(measure);
     content.observe(node, { childList: true, characterData: true, subtree: true });
+    node.addEventListener('scroll', scrolled, { passive: true });
     return () => {
+      node.removeEventListener('scroll', scrolled);
       sizes.disconnect();
       content.disconnect();
     };
@@ -136,17 +211,23 @@
 >
   <table
     class="tbl"
-    style:grid-template-columns={stepped ? undefined : template}
+    style:grid-template-columns={stepped ? undefined : steady}
     style:--cols={stepped ? templates[0] : undefined}
     style:--cols-sm={stepped ? templates[1] : undefined}
     style:--cols-md={stepped ? templates[2] : undefined}
     style:--cols-lg={stepped ? templates[3] : undefined}
     aria-label={label}
     aria-busy={loading ? true : undefined}
+    aria-rowcount={windowed ? sorted.length + (hasLabels ? 1 : 0) : undefined}
+    {@attach group('plate', { rows: '.tr--interactive' })}
   >
     {#if hasLabels}
       <thead class="thead">
-        <tr class="tr tr--head">
+        <tr
+          class="tr tr--head"
+          data-material={maxHeight ? 'chrome' : undefined}
+          data-material-edge={maxHeight ? 'bottom' : undefined}
+        >
           {#each columns as col (col.id)}
             <th
               class="th"
@@ -169,11 +250,12 @@
                     class:chev--desc={on && sort?.dir === 'desc'}
                     aria-hidden="true"
                   >
-                    <Glyph
-                      name={on ? 'chevron-up' : 'chevrons-up-down'}
-                      size={12}
-                      strokeWidth={2.5}
-                    />
+                    <span class="way" class:way--on={!on}
+                      ><Glyph name="chevrons-up-down" size={12} strokeWidth={2.5} /></span
+                    >
+                    <span class="way" class:way--on={on}
+                      ><Glyph name="chevron-up" size={12} strokeWidth={2.5} /></span
+                    >
                   </span>
                 </button>
               {:else}
@@ -194,6 +276,8 @@
       onpointerleave={letGo}
       {onfocusin}
       onfocusout={letGo}
+      {@attach appear}
+      {@attach !still && reflow()}
     >
       {#if waiting}
         {#each { length: loadingRows } as _, i (i)}
@@ -215,12 +299,19 @@
           </tr>
         {/each}
       {:else}
-        {#each sorted as item, i (rowKey(item, i))}
+        {#if span.start > 0}
+          <tr class="space" aria-hidden="true" style:height="{span.start * view.row}px"></tr>
+        {/if}
+        {#each drawn as item, at (keys[span.start + at])}
+          {@const i = span.start + at}
           <tr
             class="tr"
             class:tr--interactive={isActive(item)}
             class:tr--selected={rowSelected?.(item) ?? false}
             aria-selected={rowSelected ? rowSelected(item) : undefined}
+            aria-rowindex={windowed ? i + (hasLabels ? 2 : 1) : undefined}
+            in:come
+            out:go
             oncontextmenu={onRowContextMenu ? (e) => onRowContextMenu(item, e) : undefined}
           >
             {#if row}
@@ -250,7 +341,14 @@
                   {#if cell}
                     {@render cell(item, col, i)}
                   {:else}
-                    <span class="text" data-allow-clip>{cellValue(item, col) ?? ''}</span>
+                    <span
+                      class="text"
+                      data-allow-clip
+                      {@attach c === 0 &&
+                        rowHref &&
+                        shared(partKey('title', String(cellValue(item, col) ?? '')))}
+                      >{cellValue(item, col) ?? ''}</span
+                    >
                   {/if}
                 </td>
               {/each}
@@ -264,6 +362,13 @@
             </td>
           </tr>
         {/each}
+        {#if span.end < sorted.length}
+          <tr
+            class="space"
+            aria-hidden="true"
+            style:height="{(sorted.length - span.end) * view.row}px"
+          ></tr>
+        {/if}
       {/if}
     </tbody>
   </table>
@@ -271,18 +376,18 @@
 
 <style>
   .frame {
-    --row-h: 2.75rem;
-    --pad-x: 1rem;
+    --row-h: var(--row-table);
+    --pad-x: var(--card-pad);
     --hover-inset: 0.375rem;
     position: relative;
     min-width: 0;
     overflow-x: auto;
   }
   .frame--dense {
-    --row-h: 2.25rem;
+    --row-h: var(--row-menu);
   }
   .frame--compact {
-    --pad-x: 0.75rem;
+    --pad-x: var(--card-pad-sm);
     --cell-x: 0.375rem;
   }
   .frame--inset {
@@ -298,11 +403,26 @@
     overscroll-behavior: contain;
   }
   .tbl {
+    position: relative;
+    isolation: isolate;
     display: grid;
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    font-size: var(--text-callout);
+    line-height: var(--lh-callout);
+  }
+  .tbl > :global([data-group-plate]) {
+    clip-path: inset(
+      0.125rem var(--hover-inset) round
+        calc((var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale))
+    );
+  }
+  .space {
+    display: block;
+    grid-column: 1 / -1;
+  }
+  .tr:global([data-leaving]) {
+    grid-template-columns: var(--tracks);
   }
   .frame--stepped {
     width: 100%;
@@ -312,7 +432,7 @@
     grid-template-columns: var(--cols);
   }
   .frame--stepped .tr:not(.tr--empty) {
-    padding-right: calc(var(--pad-x) - var(--cell-x, 0.75rem));
+    padding-right: calc(var(--pad-x) - var(--cell-x, var(--space-3)));
   }
   @container (width >= 30rem) {
     .frame--stepped .tbl {
@@ -346,29 +466,8 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    min-height: 2.25rem;
-    background: color-mix(in oklab, var(--bg-surface) 92%, transparent);
-    backdrop-filter: blur(12px) saturate(1.4);
-  }
-  .tr--head::after {
-    content: '';
-    position: absolute;
-    right: var(--pad-x);
-    bottom: 0;
-    left: var(--pad-x);
-    height: 1px;
-    background: var(--border-default);
-    pointer-events: none;
-  }
-  .frame--inset .tr--head {
-    background: var(--bg-surface);
-    backdrop-filter: none;
-    min-height: calc(var(--pad-x) * 2 + 1cap);
-    font-size: var(--text-caption);
-  }
-  .frame:not(.frame--inset) .tr--head {
-    background: var(--bg-sheet);
-    backdrop-filter: none;
+    min-height: var(--row-menu);
+    border: 0;
   }
   .tbody .tr:not(:first-child)::before {
     content: '';
@@ -378,13 +477,13 @@
     right: var(--pad-x);
     height: 1px;
     background: var(--border-default);
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-color) var(--curve-out);
     pointer-events: none;
   }
   .tbody--stale .td {
     opacity: 0.55;
   }
-  .tr--interactive::after {
+  .tr::after {
     content: '';
     position: absolute;
     inset: 0.125rem var(--hover-inset);
@@ -393,26 +492,33 @@
       (var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale)
     );
     corner-shape: var(--corner);
-    background: var(--bg-hover);
+    background: var(--nav-active-bg);
     opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-color) var(--curve-out);
     pointer-events: none;
   }
-  .tr--interactive:hover::after,
-  .tr--interactive:has(.hit:focus-visible)::after {
+  .tr--head::after {
+    z-index: auto;
+    border-radius: 0;
+    background: var(--border-default);
+    height: 1px;
+    inset: auto var(--pad-x) 0;
     opacity: 1;
   }
-  .tr--selected::after,
-  .tr--selected.tr--interactive:hover::after {
+  .frame--scroll .tr--head::after {
+    inset-inline: 0;
+  }
+  .frame--inset.frame--scroll .tr--head {
+    --_r: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
+    border-radius: var(--_r) var(--_r) 0 0;
+    corner-shape: var(--corner);
+  }
+  .tr--selected::after {
     opacity: 1;
-    background: var(--bg-active);
   }
   .tr--selected::before,
   .tr--selected + .tr::before {
     opacity: 0;
-  }
-  .tr--interactive:active::after {
-    background: var(--bg-active);
   }
   .tr--interactive:hover::before,
   .tr--interactive:hover + .tr::before,
@@ -424,10 +530,10 @@
   .td {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     min-width: 0;
     height: 100%;
-    padding: 0 var(--cell-x, 0.75rem);
+    padding: 0 var(--cell-x, var(--space-3));
     text-align: start;
   }
   .th:first-child,
@@ -439,7 +545,7 @@
     padding-right: var(--pad-x);
   }
   .frame--stepped :is(.th, .td):last-child {
-    padding-right: var(--cell-x, 0.75rem);
+    padding-right: var(--cell-x, var(--space-3));
   }
   @container (width < 30rem) {
     .frame--stepped :global([data-from]) {
@@ -473,7 +579,7 @@
   }
   .td--actions {
     justify-content: flex-end;
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
   .th {
     font-size: var(--text-caption);
@@ -489,12 +595,12 @@
   .sorter {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-1);
     height: 1.5rem;
     margin: 0 -0.5rem;
     padding: 0 0.5rem;
     border: none;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: none;
     color: inherit;
@@ -502,33 +608,35 @@
     font-variation-settings: 'ROND' var(--rond);
     cursor: pointer;
     transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
   .cell--end .sorter {
     flex-direction: row-reverse;
   }
   .sorter:hover {
-    background: var(--bg-hover);
+    background: var(--float-hover);
     color: var(--text-default);
   }
   .sorter--on {
     color: var(--text-default);
   }
-  .chev {
+  .way {
     display: flex;
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity var(--fade-out) var(--curve-in);
+  }
+  .way--on {
+    opacity: 1;
+    transition: opacity var(--fade-in) var(--curve-out);
+  }
+  .chev {
+    display: grid;
     color: var(--text-faint);
-    opacity: 1;
     transition:
-      color var(--dur-fast) ease,
-      transform var(--spring-glide-duration) var(--spring-glide);
-  }
-  .sorter:hover .chev {
-    opacity: 1;
-  }
-  .sorter--on .chev {
-    color: var(--text-muted);
-    opacity: 1;
+      color var(--fade-color) var(--curve-out),
+      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
   }
   .chev--desc {
     transform: rotate(180deg);
@@ -554,9 +662,27 @@
     cursor: pointer;
   }
   .hit:focus-visible {
+    outline: none;
+  }
+  .hit:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0.125rem var(--hover-inset);
+    border-radius: calc(
+      (var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale)
+    );
+    corner-shape: var(--corner);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
-    outline-offset: -4px;
+    outline-offset: -2px;
+  }
+  .hit {
+    scroll-margin-block: var(--row-h) var(--space-2);
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
+    .tr--interactive:has(> .td > .hit:active)::after {
+      background: var(--float-press);
+      opacity: 1;
+    }
   }
   .bone {
     display: block;
@@ -587,9 +713,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  :global(html.reduce-transparency) .tr--head {
-    background: var(--bg-surface);
-  }
   @keyframes breathe {
     to {
       opacity: 0.45;
@@ -605,7 +728,7 @@
     outline-offset: var(--focus-ring-offset);
   }
   .td {
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-color) var(--curve-out);
   }
   .sorter:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
