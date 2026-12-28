@@ -4,6 +4,7 @@
   import { rowIn, rowOut } from './motion.svelte';
   import { needsAttention } from './split';
   import type { ItemLineProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     name,
@@ -36,11 +37,11 @@
 >
   <StatusDot meta={status} size={8} label={loud ? undefined : status.label} />
   <span class="icon"><Icon size={14} aria-hidden="true" /></span>
-  <span class="name" data-allow-clip title={name}>{name}</span>
+  <span class="name" data-allow-clip {@attach tip(() => name)}>{name}</span>
   {#if loud}<span class="state status--{status.kind}" {@attach swap(() => status.label)}
       >{status.label}</span
     >{/if}
-  <span class="detail" data-allow-clip title={detail}>{detail ?? ''}</span>
+  <span class="detail" data-allow-clip {@attach tip(() => detail)}>{detail ?? ''}</span>
   {#if chart || value}
     <span class="reading">
       {#if chart}<span class="chart">{@render chart()}</span>{/if}

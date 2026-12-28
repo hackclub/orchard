@@ -12,6 +12,9 @@
     disabled = false,
     ticks = false,
     showValue = false,
+    track = undefined,
+    thumb = undefined,
+    valueText = undefined,
     onchange = undefined
   }: SliderProps = $props();
 
@@ -117,11 +120,12 @@
 
   function onKeyDown(event: KeyboardEvent) {
     if (disabled) return;
+    const arrow = event.shiftKey ? step * 10 : step;
     const keys: Record<string, number> = {
-      ArrowRight: step,
-      ArrowUp: step,
-      ArrowLeft: -step,
-      ArrowDown: -step,
+      ArrowRight: arrow,
+      ArrowUp: arrow,
+      ArrowLeft: -arrow,
+      ArrowDown: -arrow,
       PageUp: step * 5,
       PageDown: -step * 5
     };
@@ -147,13 +151,17 @@
     bind:this={trackEl}
     class="hit"
     class:hit--pressed={pressed}
+    class:hit--track={!!track}
     style:--ratio={start}
+    style:--track={track}
+    style:--thumb={thumb}
     role="slider"
     tabindex={disabled ? -1 : 0}
     aria-label={label}
     aria-valuemin={min}
     aria-valuemax={max}
     aria-valuenow={value}
+    aria-valuetext={valueText}
     aria-disabled={disabled}
     onpointerdown={onPointerDown}
     onpointermove={onPointerMove}
@@ -286,6 +294,24 @@
       0 1px 2px color-mix(in oklab, black 14%, transparent),
       0 3px 8px color-mix(in oklab, black 10%, transparent);
     transition: transform var(--spring-lift-duration) var(--spring-lift);
+  }
+  .hit--track {
+    --knob: 1.5rem;
+    margin-block: 0;
+  }
+  .hit--track .groove {
+    height: 0.75rem;
+    margin-top: -0.375rem;
+    background: var(--track);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
+  }
+  .hit--track .fill {
+    display: none;
+  }
+  .hit--track .knob {
+    border: 3px solid white;
+    background: var(--thumb, white);
+    background-clip: padding-box;
   }
   .hit:hover:not([aria-disabled='true']) .knob {
     transform: scale(calc(1 + 0.06 * var(--motion-move)));

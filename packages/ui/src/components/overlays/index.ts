@@ -10,6 +10,7 @@ export { default as ConfirmDialog } from './ConfirmDialog.svelte';
 export { default as Sheet } from './Sheet.svelte';
 export { default as Popover } from './Popover.svelte';
 export { default as Tooltip } from './Tooltip.svelte';
+export { tip, type TipOptions, type TipText } from './tip.svelte';
 export { default as ToastViewport } from './ToastViewport.svelte';
 export { default as CommandPalette } from './CommandPalette.svelte';
 export { createToastStore, toasts, type ToastInput, type ToastStoreOptions } from './toast';

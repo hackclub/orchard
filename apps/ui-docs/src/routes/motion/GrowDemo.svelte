@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { Button, group, grow, press } from '@orchardlabs/ui';
+  import { Button, group, grow, press, tip } from '@orchardlabs/ui';
   import { ChevronDown, Link, PanelRight } from 'lucide-svelte';
 
   const narrow = new MediaQuery('width < 48rem');
@@ -227,7 +227,7 @@
     onclosed: () => popover?.hidePopover()
   })}
 >
-  <p class="url" title={url} data-truncates>{url}</p>
+  <p class="url" {@attach tip(() => url)} data-truncates>{url}</p>
   <div class="flex gap-2">
     <Button size="sm" variant="primary" onclick={copyLink}>
       <span class="swap">

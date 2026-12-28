@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Bot } from 'lucide-svelte';
-  import { Avatar } from '@orchardlabs/ui';
+  import { Avatar, tip } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -115,7 +115,7 @@
     <State label="Beside a long name">
       <div class="flex w-full min-w-0 items-center gap-2" data-allow-clip>
         <Avatar user={{ name: longName }} class="shrink-0" />
-        <span class="truncate text-body text-fg" title={longName}>{longName}</span>
+        <span class="truncate text-body text-fg" {@attach tip(() => longName)}>{longName}</span>
       </div>
     </State>
   </StateGrid>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { group, lift } from '@orchardlabs/ui';
+  import { group, lift, tip } from '@orchardlabs/ui';
   import { Check, KeyRound, LayoutDashboard, Rocket, ScrollText, Settings } from 'lucide-svelte';
 
   const environments = [
@@ -73,7 +73,7 @@
 
     <ul class="stack" aria-label="Members" {@attach group('part')}>
       {#each members as member (member.name)}
-        <li class="avatar avatar--{member.tone}" title={member.name}>
+        <li class="avatar avatar--{member.tone}" {@attach tip(() => member.name)}>
           <span aria-hidden="true">{initials(member.name)}</span>
           <span class="sr-only">{member.name}</span>
         </li>

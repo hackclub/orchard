@@ -7,6 +7,7 @@
   import { dragToClose } from './drag';
   import { modalKeys, modalLayer } from './modal.svelte';
   import { scrollStop } from './scroll';
+  import { tip } from './tip.svelte';
 
   let {
     open = $bindable(false),
@@ -106,7 +107,7 @@
             type="button"
             class="close"
             aria-label="Close"
-            title="Close"
+            {@attach tip('Close')}
             onclick={requestClose}
           >
             <Glyph name="close" />

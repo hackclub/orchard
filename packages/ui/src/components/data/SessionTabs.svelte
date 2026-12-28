@@ -2,6 +2,7 @@
   import { X } from 'lucide-svelte';
   import { arrive, depart, motionLevel, reflow, press } from '../../motion/index';
   import type { SessionTabsProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     items,
@@ -96,7 +97,7 @@
         role="tab"
         class="hit"
         aria-selected={value === item.id}
-        title={item.title ?? item.label}
+        {@attach tip(() => item.title ?? item.label)}
         onclick={() => select(item.id)}
       >
         {#if Icon}<Icon size={13} aria-hidden="true" />{/if}
@@ -107,7 +108,7 @@
           type="button"
           class="close"
           aria-label="Close {item.label}"
-          title="Close {item.label}"
+          {@attach tip(() => `Close ${item.label}`)}
           onclick={() => onclose?.(item.id)}
           {@attach press('control')}
         >

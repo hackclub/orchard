@@ -3,6 +3,7 @@
   import { Calm, onLost } from './chart-motion.svelte';
   import { arriveRow, departRow } from './list-motion';
   import type { TopListProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     items,
@@ -51,7 +52,7 @@
             style:--bar={item.color ?? 'var(--neutral-8)'}
           ></span>
         {/if}
-        <span class="name" data-allow-clip title={item.label}
+        <span class="name" data-allow-clip {@attach tip(() => item.label)}
           >{item.label}{#if calm.gone(item.id)}<span class="gone">, removed</span>{/if}</span
         >
       </span>

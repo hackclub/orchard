@@ -9,6 +9,7 @@
   import Popover from '../overlays/Popover.svelte';
   import { fromLocalInput, isFiltering, NO_FILTERS, rangeLabel, RANGES, toLocalInput } from './log';
   import type { LogFilters, LogRange } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     filters,
@@ -88,7 +89,7 @@
         type="button"
         class="more"
         aria-label="Filters"
-        title="Filters"
+        {@attach tip('Filters')}
         {@attach press('tint')}
       >
         <SlidersHorizontal size={14} aria-hidden="true" />
@@ -162,7 +163,7 @@
         type="button"
         class="chip"
         aria-label="Remove filter {chip.label}"
-        title="Remove filter {chip.label}"
+        {@attach tip(() => `Remove filter ${chip.label}`)}
         in:arrive
         out:depart
         {@attach press('control')}

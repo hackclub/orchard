@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Camera, Trash2, Upload } from 'lucide-svelte';
   import { press } from '../../motion/index';
+  import FilePicker from '../forms/FilePicker.svelte';
   import Spinner from '../content/Spinner.svelte';
   import Menu from '../overlays/Menu.svelte';
   import MenuItem from '../overlays/MenuItem.svelte';
@@ -22,13 +23,9 @@
 </script>
 
 {#if editable}
-  <input
-    bind:this={input}
-    type="file"
+  <FilePicker
+    bind:element={input}
     {accept}
-    class="file"
-    tabindex="-1"
-    aria-hidden="true"
     onchange={(e) => {
       onchange(e);
       e.currentTarget.value = '';
@@ -64,13 +61,6 @@
 {/if}
 
 <style>
-  .file {
-    position: absolute;
-    width: 0;
-    height: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
   .avatar {
     position: relative;
     display: grid;

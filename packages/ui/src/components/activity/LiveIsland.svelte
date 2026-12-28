@@ -11,6 +11,7 @@
   import { islandRoom, leave, melt, stay } from './motion.svelte';
   import { LABELS, announcements, clock, elapsed, headline, stateOf } from './phase';
   import type { LiveActivity, LiveIslandProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     activities,
@@ -506,7 +507,7 @@
                   <span class="face-text">
                     <span
                       class="face-app face-app--{a.status}"
-                      title={a.status === 'running' ? a.title : headline(a, labels)}
+                      {@attach tip(() => (a.status === 'running' ? a.title : headline(a, labels)))}
                       >{a.status === 'running' ? a.title : headline(a, labels)}</span
                     >
                     {#if a.status === 'running'}
@@ -551,8 +552,8 @@
                     <span class="sheet-lead" in:melt out:melt>
                       {@render face(f, 'md')}
                       <span class="sheet-who">
-                        <span class="sheet-app" title={f.title}>{f.title}</span>
-                        {#if f.context}<span class="sheet-project" title={f.context}
+                        <span class="sheet-app" {@attach tip(() => f.title)}>{f.title}</span>
+                        {#if f.context}<span class="sheet-project" {@attach tip(() => f.context)}
                             >{f.context}</span
                           >{/if}
                       </span>

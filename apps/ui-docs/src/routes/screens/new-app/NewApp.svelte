@@ -39,7 +39,8 @@
     statusMeta,
     toasts,
     type DropdownOption,
-    type EnvVarEditorRow
+    type EnvVarEditorRow,
+    FilePicker
   } from '@orchardlabs/ui';
   import {
     BookMarked,
@@ -868,13 +869,10 @@
                 }}
               />
             </Field>
-            <input
-              class="sr-only"
-              type="file"
-              tabindex="-1"
+            <FilePicker
               aria-label="App picture file"
               accept="image/jpeg,image/png,image/gif,image/webp"
-              bind:this={pictureInput}
+              bind:element={pictureInput}
               onchange={pickPicture}
             />
             <div class="pt-6">

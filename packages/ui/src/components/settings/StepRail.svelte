@@ -6,6 +6,7 @@
   import { trail, unfold } from './motion.svelte';
   import { formatStepDuration, railStatus } from './steps';
   import type { RailStepStatus, StepRailProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     steps,
@@ -39,7 +40,7 @@
         ></button>
       {/if}
       <span class="dot"><StatusDot meta={META[state]} label={META[state].label} /></span>
-      <span class="label" data-allow-clip title={step.label}>{step.label}</span>
+      <span class="label" data-allow-clip {@attach tip(() => step.label)}>{step.label}</span>
       <span class="dur">
         {#if state === 'skipped'}
           Skipped

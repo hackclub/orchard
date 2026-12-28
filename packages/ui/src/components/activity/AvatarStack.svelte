@@ -2,6 +2,7 @@
   import { arrive, depart, group, reflow } from '../../motion/index';
   import Avatar from '../content/Avatar.svelte';
   import type { AvatarStackProps, StackPerson } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     people,
@@ -35,7 +36,7 @@
   style:--size="{size}px"
   role="group"
   aria-label={label ?? `${people.length} people`}
-  title={names || undefined}
+  {@attach tip(() => names || undefined)}
   {@attach group('part')}
   {@attach reflow()}
 >

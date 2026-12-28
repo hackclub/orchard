@@ -1,6 +1,7 @@
 <script lang="ts">
   import { severityMeta } from './severity';
   import type { SeverityMeterProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     severity,
@@ -16,7 +17,7 @@
   class="severity severity--{quiet ? 'quiet' : meta.tone} {className}"
   role={label ? undefined : 'img'}
   aria-label={label ? undefined : `${meta.label} severity`}
-  title={label ? undefined : `${meta.label} severity`}
+  {@attach tip(() => (label ? undefined : `${meta.label} severity`))}
 >
   <span class="bars" aria-hidden="true">
     {#each [1, 2, 3, 4] as step (step)}

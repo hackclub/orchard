@@ -10,6 +10,7 @@
   import StepEditor from './StepEditor.svelte';
   import { emptyStepDraft } from './steps';
   import type { JobFormProps, JobStepDraft, JobStepType } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     steps = $bindable([]),
@@ -89,7 +90,9 @@
         >
           <span class="index">{i + 1}</span>
           <span class="type"><TypeIcon size={14} aria-hidden="true" /></span>
-          <span class="name" title={step.name.trim() || undefined}>{title(step, i)}</span>
+          <span class="name" {@attach tip(() => step.name.trim() || undefined)}
+            >{title(step, i)}</span
+          >
           {#if step.type === 'script'}<code>{step.scriptRuntime}</code>{/if}
           <span class="summary">{summary(step)}</span>
         </button>

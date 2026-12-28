@@ -3,4 +3,5 @@
 @import './semantic.css';
 @import './springs.css';
 @import './materials.css';
+@import './base.css';
 @import '../motion/interaction.css';

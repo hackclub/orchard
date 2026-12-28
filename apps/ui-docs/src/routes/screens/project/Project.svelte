@@ -54,7 +54,8 @@
     toasts,
     type EnvVarEditorRow,
     type EnvVarIssue,
-    type RecentBuild
+    type RecentBuild,
+    tip
   } from '@orchardlabs/ui';
   import {
     Box,
@@ -917,11 +918,15 @@
             {#snippet titleSuffix()}{@render word(stack.status)}{/snippet}
             {#snippet subtitle()}
               {#if stack.error}
-                <span class="truncate text-error" title={stack.error}>{stack.error}</span>
+                <span class="truncate text-error" {@attach tip(() => stack.error)}
+                  >{stack.error}</span
+                >
               {:else}
                 {@render services(stack.services)}
                 <span aria-hidden="true">·</span>
-                <span class="min-w-0 truncate text-faint" title={stack.source}>{stack.source}</span>
+                <span class="min-w-0 truncate text-faint" {@attach tip(() => stack.source)}
+                  >{stack.source}</span
+                >
               {/if}
             {/snippet}
             {#snippet trailing()}<RelativeTime date={stack.at} />{/snippet}

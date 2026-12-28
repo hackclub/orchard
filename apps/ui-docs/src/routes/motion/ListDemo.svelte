@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { arrive, depart, reflow, resize } from '@orchardlabs/ui';
+  import { arrive, depart, reflow, resize, tip } from '@orchardlabs/ui';
   import { Button, IconButton } from '@orchardlabs/ui';
   import { ArrowDownAZ, Plus, Trash2, Undo2 } from 'lucide-svelte';
 
@@ -74,7 +74,7 @@
     {#each rows as row (row.id)}
       <li class="var" data-row={row.id} data-truncates in:arrive out:depart>
         <span class="key">{row.key}</span>
-        <span class="value" title={row.value}>{row.value}</span>
+        <span class="value" {@attach tip(() => row.value)}>{row.value}</span>
         <IconButton
           icon={Trash2}
           label="Remove {row.key}"

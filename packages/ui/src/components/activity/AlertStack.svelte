@@ -7,6 +7,7 @@
   import { fold } from './motion.svelte';
   import { alertEvents } from './phase';
   import type { AlertStackProps, StackAlert } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     alerts,
@@ -123,8 +124,8 @@
           out:depart
         >
           <span class="icon"><Glyph size={16} aria-hidden="true" /></span>
-          <p class="text" title={alert.hint}>
-            <span class="title" title={alert.title}>{alert.title}</span>
+          <p class="text" {@attach tip(() => alert.hint)}>
+            <span class="title" {@attach tip(() => alert.title)}>{alert.title}</span>
             {#if alert.hint}<span class="hint">{alert.hint}</span>{/if}
           </p>
           {#if alert.actions?.length}<span class="acts">

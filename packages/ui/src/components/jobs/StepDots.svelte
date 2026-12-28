@@ -1,6 +1,7 @@
 <script lang="ts">
   import { runStatus } from '../content/status';
   import type { JobRunStatus, StepDotsProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let { steps }: StepDotsProps = $props();
 
@@ -20,7 +21,10 @@
   aria-label={steps.map((step) => `${step.name} ${word(step.status)}`).join(', ')}
 >
   {#each steps as step, i (i)}
-    <span class="dot dot--{toneOf(step.status)}" title="{step.name} · {word(step.status)}"></span>
+    <span
+      class="dot dot--{toneOf(step.status)}"
+      {@attach tip(() => `${step.name} · ${word(step.status)}`)}
+    ></span>
   {/each}
 </span>
 

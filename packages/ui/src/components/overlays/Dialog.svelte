@@ -7,6 +7,7 @@
   import { modalKeys, modalLayer } from './modal.svelte';
   import { morphHeight, rise } from './motion.svelte';
   import { scrollStop } from './scroll';
+  import { tip } from './tip.svelte';
 
   let {
     open = $bindable(false),
@@ -92,7 +93,7 @@
               type="button"
               class="ui-modal-close"
               aria-label="Close"
-              title="Close"
+              {@attach tip('Close')}
               onclick={requestClose}
             >
               <Glyph name="close" />

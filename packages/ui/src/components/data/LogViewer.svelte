@@ -480,8 +480,7 @@
     overscroll-behavior: contain;
     border-radius: 0 0 var(--log-r) var(--log-r);
     corner-shape: var(--corner);
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--console-strong) 22%, transparent) transparent;
+    --scroll-thumb: color-mix(in oklab, var(--console-strong) 22%, transparent);
   }
   .scroll:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

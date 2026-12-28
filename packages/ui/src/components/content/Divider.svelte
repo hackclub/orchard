@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { DividerProps } from '../../contracts';
+  import { tip } from '../overlays/tip.svelte';
 
   let { label = undefined }: DividerProps = $props();
 </script>
 
 {#if label}
   <div class="divider divider--label" role="separator" aria-label={label}>
-    <span class="label" title={label} aria-hidden="true">{label}</span>
+    <span class="label" {@attach tip(() => label)} aria-hidden="true">{label}</span>
   </div>
 {:else}
   <hr class="divider" />

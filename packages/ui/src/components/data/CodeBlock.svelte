@@ -3,6 +3,7 @@
   import { focusable } from './focusable';
   import { tokenize } from './syntax';
   import type { CodeBlockProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     code,
@@ -25,7 +26,7 @@
 <figure class="code {className}" class:code--fill={fill} class:code--wrap={wrap}>
   {#if heading}
     <figcaption class="head">
-      <span class="name" title={heading}>{heading}</span>
+      <span class="name" {@attach tip(() => heading)}>{heading}</span>
       {#if title && language}<span class="language">{language}</span>{/if}
       <span class="copy"><CopyButton text={code} label="Copy code" /></span>
     </figcaption>
@@ -137,8 +138,7 @@
   .scroll {
     overflow: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--console-strong) 22%, transparent) transparent;
+    --scroll-thumb: color-mix(in oklab, var(--console-strong) 22%, transparent);
   }
   .scroll:focus-visible {
     border-radius: 0 0 var(--code-r) var(--code-r);

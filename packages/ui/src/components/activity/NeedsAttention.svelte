@@ -4,6 +4,7 @@
   import { ItemTile, Widget } from '../lists';
   import { arrivals, fold } from './motion.svelte';
   import type { NeedsAttentionProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let { items, title = 'Needs attention', arriving = [] }: NeedsAttentionProps = $props();
 
@@ -30,9 +31,10 @@
           >
             <ItemTile icon={item.icon} image={item.image} />
             <span class="text">
-              <span class="name" title={item.title}>{item.title}</span>
+              <span class="name" {@attach tip(() => item.title)}>{item.title}</span>
               {#if gone}<span class="reason reason--gone">No longer needs attention</span
-                >{:else if item.reason}<span class="reason" title={item.reason}>{item.reason}</span
+                >{:else if item.reason}<span class="reason" {@attach tip(() => item.reason)}
+                  >{item.reason}</span
                 >{/if}
             </span>
           </a>

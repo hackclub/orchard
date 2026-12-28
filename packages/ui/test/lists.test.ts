@@ -53,7 +53,8 @@ describe('lists', () => {
   it('keeps the full text of a clipped row in its tooltips', () => {
     const out = html(ListRow, { title: 'storefront', subtitle: 'Production', trailing: '2m ago' });
     for (const part of ['storefront', 'Production', '2m ago'])
-      expect(out).toContain(`title="${part}"`);
+      expect(out).toContain(`data-allow-clip="">${part}</span>`);
+    expect(out).not.toMatch(/\stitle=/);
   });
 
   it('starts the separator inside the text column', () => {

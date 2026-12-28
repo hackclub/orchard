@@ -66,8 +66,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--neutral-10) 22%, transparent) transparent;
 }
 
 .ui-list .ui-dropdown-option {

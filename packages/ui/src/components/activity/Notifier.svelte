@@ -29,6 +29,7 @@
     stateOf
   } from './phase';
   import type { LiveActivity, NotifierProps, RecentNote } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     activities,
@@ -764,15 +765,17 @@
           >
             {@render glyph(live)}
             <span class="head-text">
-              <span class="head-title line" data-tone={live.status} title={headline(live, labels)}
-                >{headline(live, labels)}</span
+              <span
+                class="head-title line"
+                data-tone={live.status}
+                {@attach tip(() => headline(live, labels))}>{headline(live, labels)}</span
               >
               {#if live.status === 'running' && live.phase}
                 {#key live.phase}
                   <span class="head-sub head-sub--phase line" {@attach swapIn}>{live.phase}</span>
                 {/key}
               {:else if live.status === 'error' && live.message}
-                <span class="head-sub line" title={live.message}>{live.message}</span>
+                <span class="head-sub line" {@attach tip(() => live.message)}>{live.message}</span>
               {/if}
             </span>
             {#if timed(live)}
@@ -801,9 +804,11 @@
               <div class="live-top">
                 {@render glyph(live)}
                 <span class="who">
-                  <span class="live-title line" title={live.title}>{live.title}</span>
+                  <span class="live-title line" {@attach tip(() => live.title)}>{live.title}</span>
                   {#if live.context}
-                    <span class="context line" title={live.context}>{live.context}</span>
+                    <span class="context line" {@attach tip(() => live.context)}
+                      >{live.context}</span
+                    >
                   {/if}
                 </span>
                 <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
@@ -820,7 +825,7 @@
                         class="act"
                         {@attach press('control')}
                         aria-label="{labels.open} {live.title}"
-                        title={labels.open}
+                        {@attach tip(() => labels.open)}
                         onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
                       >
                     {/if}
@@ -830,7 +835,7 @@
                         class="act"
                         {@attach press('control')}
                         aria-label="{labels.dismiss} {live.title}"
-                        title={labels.dismiss}
+                        {@attach tip(() => labels.dismiss)}
                         onclick={() => ondismiss(live.id)}><X size={14} /></button
                       >
                     {/if}
@@ -865,7 +870,7 @@
               {#each notes as note (note.id)}
                 <li class="note" in:arrive out:depart>
                   {@render toneGlyph(note.tone, true)}
-                  <span class="note-title line" title={note.title}>{note.title}</span>
+                  <span class="note-title line" {@attach tip(() => note.title)}>{note.title}</span>
                   <span class="ago line">{ago(note.at, now)}</span>
                 </li>
               {/each}
@@ -1129,7 +1134,6 @@
     max-height: var(--sheet-max, none);
     overflow: hidden;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
     transform: translateX(calc(var(--card-w) / -2));
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);

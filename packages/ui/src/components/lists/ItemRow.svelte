@@ -4,6 +4,7 @@
   import ListRow from './ListRow.svelte';
   import { needsAttention, splitActions } from './split';
   import type { ItemRowProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     name,
@@ -30,7 +31,7 @@
 {#snippet suffix()}
   {#each tags as tag (tag.label)}
     {@const Icon = tag.icon}
-    <span class="tag" title={tag.tooltip ?? tag.label}>
+    <span class="tag" {@attach tip(() => tag.tooltip ?? tag.label)}>
       {#if Icon}<Icon size={12} aria-hidden="true" />{/if}
       <span class="clip" data-allow-clip>{tag.label}</span>
     </span>
@@ -41,9 +42,11 @@
 {/snippet}
 {#snippet subtitle()}
   <span class="facts">
-    {#if address}<span class="clip address" data-allow-clip title={address}>{address}</span>{/if}
+    {#if address}<span class="clip address" data-allow-clip {@attach tip(() => address)}
+        >{address}</span
+      >{/if}
     {#if detail}
-      <span class="clip detail" data-allow-clip title={detail}
+      <span class="clip detail" data-allow-clip {@attach tip(() => detail)}
         >{#if address}<span aria-hidden="true">·&nbsp;</span>{/if}{detail}</span
       >
     {/if}

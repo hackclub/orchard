@@ -5,6 +5,7 @@ export { default as SecretInput } from './SecretInput.svelte';
 export { default as SecretString } from './SecretString.svelte';
 export { default as CodeInput } from './CodeInput.svelte';
 export { default as CodeEditor } from './CodeEditor.svelte';
+export { default as ColorPicker } from './ColorPicker.svelte';
 export { default as ColorField } from './ColorField.svelte';
 export { default as SwatchPicker } from './SwatchPicker.svelte';
 export { default as ThemePicker } from './ThemePicker.svelte';

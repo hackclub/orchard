@@ -2,6 +2,7 @@
   import { arrive, depart, reflow } from '../../motion/index';
   import { runStatus } from '../content/status';
   import type { JobRunMark, RunHistoryStripProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let { runs, href = undefined, slots = 10 }: RunHistoryStripProps = $props();
 
@@ -35,10 +36,18 @@
   {#each ordered as run (run.id)}
     <li in:arrive out:depart>
       {#if href}
-        <a class="bar bar--{toneOf(run)}" href={href(run)} title={name(run)} aria-label={name(run)}
+        <a
+          class="bar bar--{toneOf(run)}"
+          href={href(run)}
+          {@attach tip(() => name(run))}
+          aria-label={name(run)}
         ></a>
       {:else}
-        <span class="bar bar--{toneOf(run)}" title={name(run)} role="img" aria-label={name(run)}
+        <span
+          class="bar bar--{toneOf(run)}"
+          {@attach tip(() => name(run))}
+          role="img"
+          aria-label={name(run)}
         ></span>
       {/if}
     </li>

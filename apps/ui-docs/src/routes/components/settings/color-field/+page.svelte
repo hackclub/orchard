@@ -6,6 +6,17 @@
     { name: 'label', type: 'string', description: 'Name of the color.' },
     { name: 'value', type: 'string', description: 'Hex color, bindable.' },
     { name: 'description', type: 'string', default: "''", description: 'Where the color is used.' },
+    {
+      name: 'against',
+      type: 'string',
+      description: 'The other color, as hex or var(--token). Shows the contrast in the picker.'
+    },
+    {
+      name: 'againstRole',
+      type: "'background' | 'text'",
+      default: "'background'",
+      description: 'Which of the two the other color is.'
+    },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks changes.' },
     {
       name: 'onchange',
@@ -36,7 +47,9 @@
   guide={['Name what the color changes.', 'Name the color itself.']}
 >
   <StateGrid columns={2}>
-    <State align="fill" label="Default"><ColorField label="Accent" bind:value={accent} /></State>
+    <State align="fill" label="Default"
+      ><ColorField label="Accent" bind:value={accent} against="var(--bg-app)" /></State
+    >
     <State align="fill" label="With description"
       ><ColorField label="Accent" description="Buttons and links" value="#2f7d4f" /></State
     >

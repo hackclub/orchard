@@ -23,6 +23,7 @@
   import ChartTip, { type TipRow } from './ChartTip.svelte';
   import { arrive, depart, lift, reflow } from '../../motion/index';
   import type { TimeChartProps } from './types';
+  import { tip as titled } from '../overlays/tip.svelte';
 
   let {
     series,
@@ -673,7 +674,7 @@
           <button
             type="button"
             class="key"
-            title={item.name}
+            {@attach titled(() => item.name)}
             aria-pressed={pinned === item.id}
             onpointerenter={() => forward(item.id)}
             onpointerleave={back}

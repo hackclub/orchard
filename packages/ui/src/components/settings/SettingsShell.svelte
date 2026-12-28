@@ -90,7 +90,6 @@
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior-y: contain;
-      scrollbar-width: thin;
       mask-image: linear-gradient(
         to bottom,
         rgb(0 0 0 / calc(1 - var(--fade-top))) 0,

@@ -1,29 +1,25 @@
 <script lang="ts">
   import { lift } from '../../motion/index';
   import CopyButton from '../data/CopyButton.svelte';
+  import { normalizeHex } from './color-space';
+  import ColorPicker from './ColorPicker.svelte';
   import type { ColorFieldProps } from './types';
 
   let {
     label,
     description = '',
     value = $bindable(),
+    against = undefined,
+    againstRole = 'background',
     disabled = false,
     onchange = undefined
   }: ColorFieldProps = $props();
 
   let draft = $state('');
   let editing = $state(false);
-  let picker = $state<HTMLInputElement>();
 
   const shown = $derived(editing ? draft : value);
-  const invalid = $derived(editing && normalize(draft) === null);
-
-  function normalize(raw: string) {
-    const hex = raw.trim().replace(/^#/, '');
-    if (/^[0-9a-f]{3}$/i.test(hex)) return `#${hex.replace(/./g, '$&$&').toLowerCase()}`;
-    if (/^[0-9a-f]{6}$/i.test(hex)) return `#${hex.toLowerCase()}`;
-    return null;
-  }
+  const invalid = $derived(editing && normalizeHex(draft) === null);
 
   function set(next: string) {
     if (next === value.toLowerCase()) return;
@@ -33,7 +29,7 @@
 
   function commit() {
     if (!editing) return;
-    const next = normalize(draft);
+    const next = normalizeHex(draft);
     editing = false;
     if (next) set(next);
   }
@@ -49,26 +45,19 @@
 </script>
 
 <div class="root" class:root--disabled={disabled}>
-  <button
-    type="button"
-    class="swatch"
-    style:--color={value}
-    {disabled}
-    onclick={() => picker?.click()}
-    aria-label="Pick {label}"
-    {@attach lift('control')}
-  >
-    <input
-      bind:this={picker}
-      class="picker"
-      type="color"
-      {value}
-      {disabled}
-      tabindex="-1"
-      aria-hidden="true"
-      oninput={(e) => set(e.currentTarget.value)}
-    />
-  </button>
+  <ColorPicker {label} {value} {against} {againstRole} {disabled} onchange={set}>
+    {#snippet trigger(props)}
+      <button
+        {...props}
+        type="button"
+        class="swatch"
+        style:--color={value}
+        {disabled}
+        aria-label="Pick {label}"
+        {@attach lift('control')}
+      ></button>
+    {/snippet}
+  </ColorPicker>
 
   <div class="text">
     <span class="label">{label}</span>
@@ -134,16 +123,6 @@
     box-shadow:
       inset 0 0 0 1px var(--rule-strong),
       var(--elev-1);
-  }
-  .picker {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    border: none;
-    padding: 0;
-    pointer-events: none;
   }
   .text {
     flex: 1;

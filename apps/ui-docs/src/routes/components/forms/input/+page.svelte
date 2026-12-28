@@ -29,6 +29,9 @@
   ];
 
   const keys = [{ keys: ['Tab'], action: 'Moves to the field and selects its text' }];
+
+  let day = $state('2026-12-24');
+  let moment = $state('2026-12-24T09:30');
 </script>
 
 <ComponentDoc
@@ -67,6 +70,11 @@
       />
     </State>
     <State label="Suffix"><Input label="Memory" value="512" suffix="MB" class="w-full" /></State>
+    <State label="Date"><Input type="date" label="Restore day" bind:value={day} /></State>
+    <State label="Date and time">
+      <Input type="datetime-local" label="Restore to" bind:value={moment} class="w-full" />
+    </State>
+    <State label="Number"><Input type="number" label="Retries" value={3} min={0} max={10} /></State>
     <State label="Short"><Input label="Port" value="8080" width="short" /></State>
     <State label="Small"><Input size="sm" label="App name" value="storefront" /></State>
     <State label="Large"><Input size="lg" label="App name" value="storefront" /></State>

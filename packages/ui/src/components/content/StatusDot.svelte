@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { StatusDotProps } from '../../contracts';
   import { movementAllowed } from './motion';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     meta,
@@ -66,7 +67,7 @@
   style:--dot-size="{size}px"
   style:--ring-size={orbit ? `${orbit}px` : undefined}
   data-motion={live ? 'progress' : undefined}
-  title={tooltip}
+  {@attach tip(() => tooltip)}
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}

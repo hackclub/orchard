@@ -5,6 +5,7 @@
   import LiveDuration from './LiveDuration.svelte';
   import StepRing from './StepRing.svelte';
   import type { PipelineStep, StepPipelineProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     steps,
@@ -34,7 +35,7 @@
   {@const Icon = type.icon}
   <span class="trail" aria-hidden="true" {@attach trail(() => step.runStep?.status)}></span>
   <StepRing status={step.runStep?.status ?? null} {number} />
-  <span class="name" title={step.name}
+  <span class="name" {@attach tip(() => step.name)}
     ><span {@attach expandable ? shared(`step:${uid}:${step.stepOrder}`) : undefined}
       >{step.name}</span
     ></span

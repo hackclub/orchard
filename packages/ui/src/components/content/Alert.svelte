@@ -4,6 +4,7 @@
   import type { AlertProps } from '../../contracts';
   import { midway, presence } from '../lists/motion.svelte';
   import { flowing, flowIn, flowOut } from './flow';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     tone = 'info',
@@ -74,7 +75,7 @@
     type="button"
     class="dismiss"
     aria-label="Dismiss"
-    title="Dismiss"
+    {@attach tip('Dismiss')}
     onclick={dismiss}
     {@attach press('control')}
   >

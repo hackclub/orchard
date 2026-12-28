@@ -11,6 +11,7 @@
   import { delayedSpring, fadeTiming, holdAmbient } from './motion';
   import RemoteImg from './RemoteImg.svelte';
   import type { ProjectSpotlightProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     items,
@@ -207,14 +208,18 @@
               <div class="heading">
                 <h2 class="name">{current.name}</h2>
                 {#if current.description}
-                  <p class="description" title={current.description}>{current.description}</p>
+                  <p class="description" {@attach tip(() => current.description)}>
+                    {current.description}
+                  </p>
                 {/if}
               </div>
               <p class="status status--{current.tone}">
                 <StatusDot
                   meta={statusMeta(current.tone, current.status, current.tone === 'progress')}
                   size={8}
-                /><span class="status-label" title={current.status}>{current.status}</span>
+                /><span class="status-label" {@attach tip(() => current.status)}
+                  >{current.status}</span
+                >
               </p>
             </div>
             <div class="actions">
@@ -236,7 +241,7 @@
               {#if apps.length}
                 <span class="apps" aria-label="{current.apps?.length} apps">
                   {#each apps as a (a.name)}
-                    <span class="app" title={a.name}
+                    <span class="app" {@attach tip(() => a.name)}
                       ><AppIcon name={a.name} kind={a.kind ?? 'deployment'} size="sm" /></span
                     >
                   {/each}
@@ -259,7 +264,9 @@
                 <StatusDot
                   meta={statusMeta(current.tone, current.status, current.tone === 'progress')}
                   size={8}
-                /><span class="status-label" title={current.status}>{current.status}</span>
+                /><span class="status-label" {@attach tip(() => current.status)}
+                  >{current.status}</span
+                >
               </p>
             </div>
           </div>

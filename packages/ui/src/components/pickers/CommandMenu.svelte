@@ -187,7 +187,6 @@
     padding: var(--float-pad);
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
   }
   .group + .group {
     margin-top: var(--space-2);

@@ -45,7 +45,9 @@
     ThemePicker,
     ToggleRow,
     ToneTile,
-    toasts
+    toasts,
+    tip,
+    FilePicker
   } from '@orchardlabs/ui';
   import {
     Building2,
@@ -1755,7 +1757,7 @@
             <time
               class="mr-1 inline-block rounded-sm bg-hover px-2 text-micro font-semibold text-muted"
               datetime={new Date(line.at).toISOString()}
-              title={new Date(line.at).toISOString()}
+              {@attach tip(() => new Date(line.at).toISOString())}
               >{#if shown.date}<span class="mr-1.5">{shown.date}</span
                 >{/if}{shown.time}{shown.fraction}{shown.rest}{#if logs.zone === 'utc'}<span
                   class="ml-1.5">UTC</span
@@ -2091,10 +2093,8 @@
         oninput={() => (errors['theme-json'] = null)}
       />
     </Field>
-    <input
-      bind:this={picker}
-      class="hidden"
-      type="file"
+    <FilePicker
+      bind:element={picker}
       accept=".json,application/json"
       aria-label="Theme file"
       onchange={chooseTheme}

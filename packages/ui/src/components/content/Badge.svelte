@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { BadgeProps } from '../../contracts';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     tone = 'neutral',
@@ -10,7 +11,7 @@
   }: BadgeProps = $props();
 </script>
 
-<span class="ui-badge ui-badge--{tone} ui-badge--{size} {className}" title={tooltip}
+<span class="ui-badge ui-badge--{tone} ui-badge--{size} {className}" {@attach tip(() => tooltip)}
   ><span class="ui-badge-text">{@render children()}</span></span
 >
 

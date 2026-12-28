@@ -3,6 +3,7 @@
   import { Badge, Spinner } from '../content';
   import { appear, vanish } from '../data/chart-motion.svelte';
   import type { DockItem, DockProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     items,
@@ -53,7 +54,7 @@
       </span>
       <span class="text">
         <span class="label">{item.label}</span>
-        {#if item.hint}<span class="hint" title={wrapHints ? undefined : item.hint}
+        {#if item.hint}<span class="hint" {@attach tip(() => (wrapHints ? undefined : item.hint))}
             >{item.hint}</span
           >{/if}
       </span>

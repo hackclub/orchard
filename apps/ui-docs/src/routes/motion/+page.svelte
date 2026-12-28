@@ -2,7 +2,7 @@
   import source from '../../../../../packages/ui/docs/motion.md?raw';
   import { onNavigate } from '$app/navigation';
   import { page } from '$app/state';
-  import { Button, carryShared } from '@orchardlabs/ui';
+  import { Button, carryShared, tip } from '@orchardlabs/ui';
   import { Play } from 'lucide-svelte';
   import Block from '$lib/Block.svelte';
   import CopyText from '$lib/CopyText.svelte';
@@ -85,7 +85,7 @@
               type="button"
               class="track"
               aria-label="Play {curve.name}"
-              title="Play {curve.name}"
+              {@attach tip(() => `Play ${curve.name}`)}
               onclick={() => (out[curve.name] = !out[curve.name])}
             >
               <span

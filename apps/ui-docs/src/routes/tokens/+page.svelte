@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { Button } from '@orchardlabs/ui';
+  import { Button, tip } from '@orchardlabs/ui';
   import { resolveTheme, themeVars } from '@orchardlabs/ui/tokens';
   import { Play } from 'lucide-svelte';
   import Block from '$lib/Block.svelte';
@@ -115,7 +115,10 @@
         <code class="font-mono text-caption text-muted">{scale}</code>
         <span class="grid grid-cols-10 overflow-hidden rounded-control">
           {#each steps as step (step)}
-            <span class="h-9" style:background="var(--{scale}-{step})" title="--{scale}-{step}"
+            <span
+              class="h-9"
+              style:background="var(--{scale}-{step})"
+              {@attach tip(() => `--${scale}-${step}`)}
             ></span>
           {/each}
         </span>

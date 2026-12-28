@@ -38,6 +38,9 @@ Terms used below:
 - **R-BEHAVIOR-1** Every action shows its result. If the change is somewhere else, go there. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-BEHAVIOR-2** Everything wrong on a page is in one stack of alerts, and what is not critical can be dismissed. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-BEHAVIOR-3** In a chart zero is drawn, and a missing value is a gap. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-BEHAVIOR-4** The browser draws none of our controls: no native color, date or range popup, number arrows, select list, checkbox, progress bar, details marker, `title` tooltip, `alert`, `confirm` or `prompt`. Keep the native element inside the component when it helps screen readers. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-BEHAVIOR-5** Two things stay with the system. On touch, a date field opens the phone's own picker, which has larger targets and the person's language. Choosing a file opens the system's file window, because a page can't list files. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
+- **R-BEHAVIOR-6** Scrollbars are thin, without arrows, on a clear track. `--scroll-thumb` changes their color, for example on a console. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 
 ## Color and contrast
 
