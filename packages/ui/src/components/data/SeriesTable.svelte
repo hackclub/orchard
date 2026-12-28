@@ -165,21 +165,20 @@
                     >
                   {/if}
                   {#if switches}
-                    <label
+                    <button
+                      type="button"
                       class="eye"
+                      role="checkbox"
+                      aria-label="Show {row.label}"
+                      aria-checked={!hidden.includes(row.id)}
+                      onclick={() => show(row.id)}
                       {@attach tip(() => (hidden.includes(row.id) ? 'Show' : 'Hide'))}
                     >
-                      <input
-                        type="checkbox"
-                        aria-label="Show {row.label}"
-                        checked={!hidden.includes(row.id)}
-                        onchange={() => show(row.id)}
-                      />
                       {#if hidden.includes(row.id)}<EyeOff
                           size={14}
                           aria-hidden="true"
                         />{:else}<Eye size={14} aria-hidden="true" />{/if}
-                    </label>
+                    </button>
                   {/if}
                 </span>
                 {#if row.finding}
@@ -282,8 +281,11 @@
     place-items: center;
     width: 1.5rem;
     height: 1.5rem;
+    padding: 0;
+    border: 0;
     border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
+    background: none;
     color: var(--text-faint);
     cursor: pointer;
   }
@@ -291,14 +293,7 @@
     background: var(--float-hover);
     color: var(--text-default);
   }
-  .eye input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .eye:has(:focus-visible) {
+  .eye:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }

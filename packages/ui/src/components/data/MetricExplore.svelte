@@ -34,27 +34,15 @@
   });
 
   const close = () => (open = false);
-
-  function home(el: HTMLDialogElement) {
-    const box = card()?.getBoundingClientRect();
-    if (!box?.width) return { opacity: 0 };
-    const right = Math.max(0, el.offsetWidth - box.width);
-    const below = Math.max(0, el.offsetHeight - box.height);
-    return {
-      opacity: 0,
-      x: box.left - el.offsetLeft,
-      y: box.top - el.offsetTop,
-      clip: `inset(0px ${right}px ${below}px 0px round 1.25rem)`
-    };
-  }
 </script>
 
 {#if rendered}
   <dialog
     bind:this={dialog}
     tabindex="-1"
-    class="ui-modal explore"
+    class="ui-modal ui-layer ui-grow explore"
     class:ui-modal--closing={!open}
+    data-material="thick"
     aria-labelledby="{uid}-title"
     onclick={(event) => {
       if (event.target === dialog) close();
@@ -66,17 +54,14 @@
       close();
     }}
     onclose={(event) => {
-      if (event.target !== dialog) return;
+      if (event.target !== dialog || dialog?.open) return;
       open = false;
-      rendered = false;
     }}
     {@attach modalLayer({
-      closing: () => !open,
+      open: () => open,
       onClosed: () => (rendered = false),
       land: landFocus,
-      from: home,
-      enter: 'glide',
-      leave: 'glide'
+      origin: card
     })}
   >
     <header>

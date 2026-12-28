@@ -89,18 +89,18 @@ test('a panel grows into the window and back into its place', async ({ page }) =
   const open = board(page).getByRole('button', { name: 'Open CPU' });
   await open.scrollIntoViewIfNeeded();
   await open.focus();
-  const clips = await page.evaluate(async () => {
+  const sizes = await page.evaluate(async () => {
     (document.activeElement as HTMLElement).click();
     const seen = new Set<string>();
     const until = performance.now() + 1500;
     while (performance.now() < until) {
       await new Promise(requestAnimationFrame);
       const dialog = document.querySelector('dialog.explore');
-      if (dialog) seen.add(getComputedStyle(dialog).clipPath);
+      if (dialog) seen.add(getComputedStyle(dialog).scale);
     }
     return seen.size;
   });
-  expect(clips).toBeGreaterThan(3);
+  expect(sizes).toBeGreaterThan(3);
   const dialog = page.getByRole('dialog', { name: 'CPU' });
   await expect(dialog.getByRole('table')).toBeVisible();
   await page.keyboard.press('Escape');

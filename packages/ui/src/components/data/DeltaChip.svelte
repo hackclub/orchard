@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-svelte';
   import { swap } from '../content/swap.svelte';
+  import { tip } from '../overlays/tip.svelte';
   import { changeText, deltaOf } from './chart-data';
   import type { DeltaChipProps } from './types';
 
@@ -36,7 +37,9 @@
   {@const Icon = ICONS[delta.direction]}
   <span
     class="delta delta--{tone} delta--{size} {className}"
-    title={label ? `${format(previous)}, ${label}` : format(previous)}
+    {@attach tip(() =>
+      previous === null ? null : label ? `${format(previous)}, ${label}` : format(previous)
+    )}
   >
     <Icon size={size === 'sm' ? 12 : 14} aria-hidden="true" />
     <span aria-hidden="true" {@attach swap(() => text)}>{text}</span>

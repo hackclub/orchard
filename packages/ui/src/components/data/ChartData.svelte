@@ -61,7 +61,6 @@
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     line-height: 1.5rem;
-    scrollbar-width: thin;
     --rond: var(--rond-data);
   }
   .data:focus-visible {
