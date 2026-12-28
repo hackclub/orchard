@@ -19,11 +19,6 @@
 </div>
 
 <style>
-  @property --row-line {
-    syntax: '<color>';
-    inherits: false;
-    initial-value: transparent;
-  }
   .settings {
     --row-inset: calc(var(--settings-pad, var(--card-pad)) - var(--space-1));
     --row-r: calc(
@@ -46,34 +41,42 @@
   }
   .settings > :global(:not([data-settings-group], [data-group-plate])),
   .settings > :global([data-settings-group] > *) {
-    --row-line: transparent;
+    position: relative;
     min-height: var(--row-list-lg);
     padding: var(--space-3) var(--row-inset);
     border-radius: var(--row-r);
     corner-shape: var(--corner);
-    background-image: linear-gradient(var(--row-line), var(--row-line));
-    background-position: var(--row-inset) 0;
-    background-size: 100% 1px;
-    background-repeat: no-repeat;
-    background-clip: border-box;
-    transition: --row-line var(--fade-out) var(--curve-in);
+  }
+  .settings > :global(:not([data-settings-group], [data-group-plate]))::after,
+  .settings > :global([data-settings-group] > *)::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--space-1) * -1) auto var(--row-inset);
+    z-index: auto;
+    height: 1px;
+    border-radius: 0;
+    background: var(--border-default);
+    box-shadow: none;
+    opacity: 0;
+    transition: opacity var(--fade-out) var(--curve-in);
+    pointer-events: none;
   }
   .settings > :global([data-settings-group]) {
     display: flex;
     flex-direction: column;
     min-height: 0;
   }
-  .settings > :global(:not([data-group-plate]) + :not([data-settings-group])),
-  .settings > :global([data-settings-group] > * + *),
-  .settings > :global(:not([data-group-plate]) + [data-settings-group] > :first-child) {
-    --row-line: var(--border-default);
+  .settings > :global(:not([data-group-plate]) + :not([data-settings-group]))::after,
+  .settings > :global([data-settings-group] > * + *)::after,
+  .settings > :global(:not([data-group-plate]) + [data-settings-group] > :first-child)::after {
+    opacity: 1;
   }
   @media (hover: hover) and (pointer: fine) {
-    .settings > :global(:hover:not([data-settings-group])),
-    .settings > :global(:hover:not([data-settings-group]) + *),
-    .settings > :global([data-settings-group] > :hover),
-    .settings > :global([data-settings-group] > :hover + *) {
-      --row-line: transparent;
+    .settings > :global(:hover:not([data-settings-group]))::after,
+    .settings > :global(:hover:not([data-settings-group]) + *)::after,
+    .settings > :global([data-settings-group] > :hover)::after,
+    .settings > :global([data-settings-group] > :hover + *)::after {
+      opacity: 0;
     }
   }
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Check, Minus, X } from 'lucide-svelte';
   import { runStatus } from '../content/status';
+  import { appear } from '../settings/motion.svelte';
   import type { JobRunStatus } from './types';
 
   let { status = null, number }: { status?: JobRunStatus | null; number: number } = $props();
@@ -20,15 +21,18 @@
   role="img"
   aria-label={status ? runStatus(status).label : `Step ${number}`}
 >
+  {#if kind === 'pending' || kind === 'running'}
+    <span class="mark number" transition:appear>{number}</span>
+  {/if}
+  {#if kind === 'running'}<span class="spin" transition:appear></span>{/if}
   {#if kind === 'succeeded'}
-    <Check size={MARK} strokeWidth={3} />
-  {:else if kind === 'failed'}
-    <X size={MARK} strokeWidth={3} />
-  {:else if kind === 'skipped'}
-    <Minus size={MARK} strokeWidth={3} />
-  {:else}
-    <span class="number">{number}</span>
-    {#if kind === 'running'}<span class="spin"></span>{/if}
+    <span class="mark" transition:appear><Check size={MARK} strokeWidth={3} /></span>
+  {/if}
+  {#if kind === 'failed'}
+    <span class="mark" transition:appear><X size={MARK} strokeWidth={3} /></span>
+  {/if}
+  {#if kind === 'skipped'}
+    <span class="mark" transition:appear><Minus size={MARK} strokeWidth={3} /></span>
   {/if}
 </span>
 
@@ -71,6 +75,12 @@
     border-style: dashed;
     background: var(--bg-sunken);
     color: var(--text-muted);
+  }
+  .mark {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
   }
   .number {
     font-size: var(--text-micro);

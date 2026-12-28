@@ -3,6 +3,7 @@
   import { untrack } from 'svelte';
   import { drive, motionLevel } from '../../motion/index';
   import Button from '../forms/Button.svelte';
+  import { appear } from './motion.svelte';
   import type { AmountSliderProps } from './types';
 
   let {
@@ -42,6 +43,18 @@
   const exhausted = $derived(limit != null && limit <= 0);
   const ceiling = $derived(limit != null && limit > 0 ? limit : null);
   const over = $derived(shown != null && ceiling != null && shown > ceiling);
+  const notes = $derived.by(() => {
+    if (exhausted) return [{ text: exhaustedText, wrong: true }];
+    if (over && ceiling != null) {
+      const text = isDefault
+        ? `${fallbackLabel} is more than the ${format(ceiling)} you have left`
+        : `Over ${limitLabel.toLowerCase()} of ${format(ceiling)}`;
+      return [{ text, wrong: true }];
+    }
+    if (usage != null) return [{ text: `Using ${format(usage)} right now`, wrong: false }];
+    if (ceiling != null) return [{ text: `${format(ceiling)} available`, wrong: false }];
+    return [];
+  });
   const near = (a: number, b: number) => Math.abs(Math.log(a) - Math.log(b)) < Math.log(1.25);
 
   const scale = $derived.by(() => {
@@ -129,6 +142,11 @@
     onchange?.(next);
   }
 
+  function reset() {
+    range?.focus({ preventScroll: true });
+    commit(null);
+  }
+
   function fromTrack(p: number) {
     const n = Math.exp(lo + p * (hi - lo));
     const list = usable.length ? usable : scale;
@@ -149,6 +167,7 @@
   const place = $derived(shown != null ? pos(shown) : 0);
   const start = untrack(() => place);
   let track = $state<HTMLElement>();
+  let range = $state<HTMLInputElement>();
   let caught = false;
   let fresh = false;
   const thumb = drive(
@@ -218,15 +237,19 @@
   <div class="head">
     <label class="label" for="{uid}-value">{label}</label>
     <div class="readout">
-      {#if !isDefault && fallback != null}
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={RotateCcw}
-          label="Use {fallbackLabel.toLowerCase()}"
-          {disabled}
-          onclick={() => commit(null)}
-        />
+      {#if fallback != null}
+        <span class="slot">
+          {#if !isDefault}<span class="reset" transition:appear>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={RotateCcw}
+                label="Use {fallbackLabel.toLowerCase()}"
+                {disabled}
+                onclick={reset}
+              /></span
+            >{/if}
+        </span>
       {/if}
       <input
         id="{uid}-value"
@@ -280,6 +303,7 @@
     <input
       type="range"
       class="range"
+      bind:this={range}
       min="0"
       max="1000"
       step="1"
@@ -307,19 +331,9 @@
   </div>
 
   <p class="note" id="{uid}-note">
-    {#if exhausted}
-      <span class="note--over">{exhaustedText}</span>
-    {:else if over && isDefault}
-      <span class="note--over"
-        >{fallbackLabel} is more than the {format(ceiling!)} you have left</span
-      >
-    {:else if over}
-      <span class="note--over">Over {limitLabel.toLowerCase()} of {format(ceiling!)}</span>
-    {:else if usage != null}
-      Using {format(usage)} right now
-    {:else if ceiling != null}
-      {format(ceiling)} available
-    {/if}
+    {#each notes as { text, wrong } (text)}
+      <span class="words" class:words--over={wrong} transition:appear>{text}</span>
+    {/each}
   </p>
 </div>
 
@@ -350,6 +364,13 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+  }
+  .slot,
+  .reset {
+    display: inline-flex;
+  }
+  .slot {
+    min-width: var(--control-sm);
   }
   .value {
     field-sizing: content;
@@ -507,13 +528,17 @@
     color: var(--text-faint);
   }
   .note {
+    display: grid;
     min-height: 1.125rem;
     margin: 0;
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     color: var(--text-muted);
   }
-  .note--over {
+  .words {
+    grid-area: 1 / 1;
+  }
+  .words--over {
     color: var(--status-error);
   }
   @media (pointer: coarse) {

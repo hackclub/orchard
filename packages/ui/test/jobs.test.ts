@@ -60,4 +60,15 @@ describe('StepPipeline', () => {
     expect(body.match(/class="wire/g)).toHaveLength(2);
     expect(body).toContain('Script');
   });
+
+  it('counts from 1 when the steps are ordered from 0', () => {
+    const { body } = render(StepPipeline as Component<any>, {
+      props: { steps: [step(0, 'running'), step(1, 'pending'), step(2, 'pending')] }
+    });
+    expect([...body.matchAll(/class="mark number[^>]*>(\d+)</g)].map(([, n]) => n)).toEqual([
+      '1',
+      '2',
+      '3'
+    ]);
+  });
 });

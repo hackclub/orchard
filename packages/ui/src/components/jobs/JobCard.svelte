@@ -29,7 +29,12 @@
 </script>
 
 <div class="fit">
-  <article class="card" aria-label={job.name} {@attach lift('card')}>
+  <article
+    class="card"
+    class:card--linked={!!runHref && !!job.recentRuns?.length}
+    aria-label={job.name}
+    {@attach lift('card')}
+  >
     <div class="main">
       <div class="title">
         <a class="name" {href} title={job.name}
@@ -204,6 +209,7 @@
     position: relative;
   }
   .history {
+    min-width: 0;
     display: flex;
     justify-content: flex-end;
   }
@@ -226,6 +232,9 @@
     display: flex;
     align-items: center;
     gap: var(--gap-hint);
+  }
+  .card--linked .history {
+    max-width: 15rem;
   }
   @container (max-width: 53rem) {
     .card {
@@ -250,6 +259,21 @@
     .actions {
       grid-row: 3;
       grid-column: 2;
+    }
+    .card--linked .last {
+      grid-column: 1;
+    }
+    .card--linked .actions {
+      grid-row: 2;
+    }
+    .card--linked .history {
+      grid-column: 1 / -1;
+      max-width: 100%;
+    }
+    @media (pointer: coarse) {
+      .card--linked .history {
+        margin-top: var(--space-2);
+      }
     }
   }
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ThemePicker } from '@orchardlabs/ui';
+  import { Card, ThemePicker } from '@orchardlabs/ui';
 </script>
 
-<ThemePicker />
+<div class="w-full"><Card title="Theme"><ThemePicker /></Card></div>

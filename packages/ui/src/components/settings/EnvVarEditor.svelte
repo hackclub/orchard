@@ -35,7 +35,7 @@
   const touched = new Set<number>();
   let focusId: number | null = null;
   let sheet = $state<HTMLElement>();
-  const { keysOf, plan, fresh, keyOf: idOf } = rowKeys<EnvVarEditorRow>();
+  const { keysOf, plan, fresh, keyOf: idOf } = rowKeys<EnvVarEditorRow>((row) => row.key);
   const keys = $derived(keysOf(rows));
   let shownMode = untrack(() => mode);
 
@@ -232,7 +232,7 @@
               onpaste={(e) => onPaste(e, i)}
             />
             {#if found.length}
-              <span class="flag" in:arrive>
+              <span class="flag" in:arrive out:depart>
                 <Tooltip text={found.map((f) => f.text).join(' ')} delay={0}>
                   <span
                     class="issue issue--{tone}"

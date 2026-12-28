@@ -118,6 +118,7 @@
         {...memory}
         bind:value={picked}
         limit={4096 * MB}
+        fallback={512 * MB}
         usage={300 * MB}
       /></State
     >

@@ -559,3 +559,141 @@ test('With reduced motion settings change without travelling', async ({ page }) 
   );
   expect(moved).toEqual(['none']);
 });
+
+test('Another set of variables starts masked, and secrets are spotted again', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Loads another set, masked again');
+  const values = editor.getByLabel(/^Value/);
+  const names = editor.getByLabel('Variable name');
+  await editor.locator('[data-env-row]').first().hover();
+  await editor.getByRole('button', { name: 'Show value' }).click();
+  await names.first().fill('API_TOKEN_2');
+  await expect(values.first()).toHaveAttribute('type', 'text');
+  await editor.getByRole('button', { name: 'Make secret' }).click();
+  await editor.getByRole('button', { name: 'Load production' }).click();
+  await expect(names).toHaveCount(2);
+  await expect(names.first()).toHaveValue('DATABASE_PASSWORD');
+  await expect(values.first()).toHaveAttribute('type', 'password');
+  await expect(values.nth(1)).toHaveAttribute('type', 'text');
+  await names.nth(1).fill('STRIPE_SECRET');
+  await expect(values.nth(1)).toHaveAttribute('type', 'password');
+});
+
+async function fades(target: Locator, act: () => Promise<unknown>) {
+  const scope = (await target.elementHandle())!;
+  await scope.evaluate((el) => {
+    const seen: Record<string, number[]> = {};
+    const held = el as Element & { faded?: typeof seen; fading?: number };
+    held.faded = seen;
+    const names = new WeakMap<Element, string>();
+    let count = 0;
+    const tick = () => {
+      for (const child of el.querySelectorAll('.words, .reset, .flag')) {
+        if (!names.has(child)) names.set(child, `${child.classList[0]}-${count++}`);
+        (seen[names.get(child)!] ??= []).push(Number(getComputedStyle(child).opacity));
+      }
+      held.fading = requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  await act();
+  await target.page().waitForTimeout(500);
+  const seen = await scope.evaluate((el) => {
+    const held = el as Element & { faded?: Record<string, number[]>; fading?: number };
+    cancelAnimationFrame(held.fading!);
+    return held.faded!;
+  });
+  return Object.entries(seen).map(([name, steps]) => ({
+    name: name.split('-')[0],
+    partly: steps.filter((n) => n > 0.02 && n < 0.98).length,
+    last: steps.at(-1)!
+  }));
+}
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const)
+  test(`Amount slider fades its note and reset, motion ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await open(page, 'amount-slider');
+    const amount = state(page, 'With a limit and usage');
+    const value = amount.getByRole('textbox');
+    const right = async () => (await box(value)).right;
+    const before = await right();
+    const over = await fades(amount, async () => {
+      await value.fill('64 GB');
+      await value.press('Enter');
+    });
+    expect(over.filter(({ name, partly }) => name === 'words' && partly > 0)).toHaveLength(2);
+    const reset = amount.getByRole('button', { name: /^Use / });
+    await reset.focus();
+    const gone = await fades(amount, () => page.keyboard.press('Enter'));
+    expect(gone.find(({ name }) => name === 'reset')!.partly).toBeGreaterThan(0);
+    await expect(reset).toBeHidden();
+    await expect(amount.getByRole('slider')).toBeFocused();
+    expect(await right()).toBeCloseTo(before, 0);
+  });
+
+test('A variable warning fades out and comes back when retyped', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Error and warning');
+  const name = editor.getByLabel('Variable name').first();
+  const flags = await fades(editor, () => name.fill('FAST'));
+  expect(flags.some(({ partly }) => partly > 0)).toBe(true);
+  await expect(editor.locator('.flag')).toHaveCount(1);
+  await name.evaluate((el: HTMLInputElement) => {
+    const type = (text: string) => {
+      el.value = text;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    type('2FAST');
+    setTimeout(() => type('FAST'), 40);
+    setTimeout(() => type('2FAST'), 80);
+  });
+  await page.waitForTimeout(500);
+  await expect(editor.locator('.flag')).toHaveCount(2);
+  await expect(editor.locator('.flag').first()).toHaveCSS('opacity', '1');
+});
+
+test('Lines in a settings card run from the label to the card edge', async ({ page }) => {
+  await open(page, 'settings-list');
+  const list = state(page, 'Long labels').locator('[data-settings-list]');
+  const row = list.locator(':scope > :not([data-group-plate])').nth(1);
+  const line = () =>
+    row.evaluate((el) => {
+      const style = getComputedStyle(el, '::after');
+      const { left, right } = el.getBoundingClientRect();
+      return {
+        left: left + parseFloat(style.left),
+        right: right - parseFloat(style.right),
+        height: style.height,
+        radius: style.borderTopLeftRadius,
+        opacity: style.opacity
+      };
+    });
+  const drawn = await line();
+  const label = await box(row.getByText('Comment with the address').first());
+  const card = await box(list.locator('xpath=ancestor::section[1]'));
+  expect(drawn.left).toBeCloseTo(label.left, 0);
+  expect(drawn.right).toBeCloseTo(card.right, 0);
+  expect(drawn).toMatchObject({ height: '1px', radius: '0px', opacity: '1' });
+  await row.hover();
+  await expect.poll(async () => (await line()).opacity).toBe('0');
+});
+
+for (const width of [390, 1280, 1440])
+  test(`Palette sits on the right edge in even lines at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, 'theme-picker');
+    const palette = page.getByRole('radiogroup', { name: 'Palette' }).first();
+    const spots = await palette
+      .getByRole('radio')
+      .evaluateAll((all) =>
+        all.map((el) => ({ top: el.offsetTop, right: el.getBoundingClientRect().right }))
+      );
+    const lines = [...new Set(spots.map(({ top }) => top))].map((top) =>
+      spots.filter((spot) => spot.top === top)
+    );
+    const counts = lines.map((line) => line.length);
+    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+    const ends = lines.map((line) => line.at(-1)!.right);
+    for (const end of ends) expect(Math.abs(end - ends[0])).toBeLessThan(2);
+  });

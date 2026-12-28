@@ -127,6 +127,22 @@ it.each([
 });
 
 describe('row keys', () => {
+  it('gives a replaced row its old id only while the name matches', () => {
+    const { keysOf, plan, fresh } = rowKeys<{ key: string }>((row) => row.key);
+    const rows = [{ key: 'API_TOKEN' }, { key: 'REGION' }, { key: '' }];
+    const before = keysOf(rows);
+    rows[1].key = 'ZONE';
+    expect(keysOf(rows)).toEqual(before);
+    const after = keysOf([{ key: 'DATABASE_PASSWORD' }, { key: ' ZONE ' }, { key: '' }]);
+    expect(after[1]).toBe(before[1]);
+    expect(before).not.toContain(after[0]);
+    expect(before).not.toContain(after[2]);
+    const planned = [fresh(), fresh(), fresh()];
+    plan(planned);
+    expect(keysOf([{ key: 'A' }, { key: 'B' }, { key: '' }])).toEqual(planned);
+    expect(keysOf([{ key: 'C' }, { key: 'B' }, { key: '' }])[0]).not.toBe(planned[0]);
+  });
+
   it('follow a row when it moves, and stay when a row is replaced in place', () => {
     const { keysOf, plan } = rowKeys<{ key: string }>();
     const rows = ['a', 'b', 'c'].map((key) => ({ key }));

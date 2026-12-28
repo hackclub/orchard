@@ -102,6 +102,7 @@
   code {
     padding: 0 var(--space-1);
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--fill-soft);
     font-family: var(--font-mono);
     overflow-wrap: anywhere;

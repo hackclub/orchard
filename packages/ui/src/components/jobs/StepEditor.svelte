@@ -163,6 +163,16 @@
     font-weight: var(--weight-medium);
     cursor: pointer;
   }
+  @media (pointer: coarse) {
+    .more {
+      position: relative;
+    }
+    .more::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--control-sm) - 2.75rem) / 2) 0;
+    }
+  }
   .more:hover {
     color: var(--text-default);
   }

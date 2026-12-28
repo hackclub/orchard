@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { EnvVarEditor, type EnvVarEditorRow, type EnvVarIssue } from '@orchardlabs/ui';
+  import { Button, EnvVarEditor, type EnvVarEditorRow, type EnvVarIssue } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -113,6 +113,20 @@
       secret: false
     }
   ]);
+  const staging = () => [
+    { key: 'API_TOKEN', value: 'demo-token', secret: true },
+    { key: 'REGION', value: 'eu-west-1', secret: false }
+  ];
+  const production = () => [
+    { key: 'DATABASE_PASSWORD', value: 'demo-password', secret: true },
+    { key: 'LOG_LEVEL', value: 'info', secret: false }
+  ];
+  let loaded = $state<EnvVarEditorRow[]>(staging());
+  let live = $state(false);
+  function load() {
+    live = !live;
+    loaded = live ? production() : staging();
+  }
   let goodRows = $state<EnvVarEditorRow[]>([
     { key: 'PASSWORD', value: 'demo-password', secret: true }
   ]);
@@ -149,6 +163,12 @@
         rows={shared}
         reference={(key) => `$\{{shared.${key}}}`}
       /></State
+    >
+    <State align="fill" label="Loads another set, masked again"
+      ><div class="grid w-full gap-3">
+        <EnvVarEditor secrets bind:rows={loaded} />
+        <div><Button onclick={load}>Load {live ? 'staging' : 'production'}</Button></div>
+      </div></State
     >
     <State align="fill" label="Long values"
       ><div class="w-full" data-allow-clip><EnvVarEditor secrets rows={long} /></div></State

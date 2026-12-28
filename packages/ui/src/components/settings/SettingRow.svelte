@@ -67,6 +67,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: flex-end;
+    --swatch-align: end;
+    --swatch-wrap: balance;
     gap: var(--gap-control);
     min-width: 0;
     max-width: 61.8%;
@@ -89,6 +91,8 @@
     flex-basis: auto;
   }
   .setting--stack .control {
+    --swatch-align: start;
+    --swatch-wrap: wrap;
     margin-left: 0;
     flex: 1 1 auto;
     justify-content: stretch;

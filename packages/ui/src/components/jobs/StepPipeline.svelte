@@ -29,11 +29,11 @@
   }
 </script>
 
-{#snippet face(step: T)}
+{#snippet face(step: T, number: number)}
   {@const type = TYPES[step.type]}
   {@const Icon = type.icon}
   <span class="trail" aria-hidden="true" {@attach trail(() => step.runStep?.status)}></span>
-  <StepRing status={step.runStep?.status ?? null} number={step.stepOrder} />
+  <StepRing status={step.runStep?.status ?? null} {number} />
   <span class="name" title={step.name}
     ><span {@attach expandable ? shared(`step:${uid}:${step.stepOrder}`) : undefined}
       >{step.name}</span
@@ -62,10 +62,10 @@
           onclick={() => (expanded = open ? -1 : step.stepOrder)}
           {@attach lift('card')}
         >
-          {@render face(step)}
+          {@render face(step, i + 1)}
         </button>
       {:else}
-        <div class="card">{@render face(step)}</div>
+        <div class="card">{@render face(step, i + 1)}</div>
       {/if}
       {#if open && detail}
         <div class="detail" id="{uid}-{step.stepOrder}" transition:unfold>

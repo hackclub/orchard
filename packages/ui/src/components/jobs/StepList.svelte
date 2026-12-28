@@ -116,7 +116,7 @@
   {/each}
 
   {#if choosing || steps.length === 0}
-    <div class="kinds" in:appear {@attach group('dim')}>
+    <div class="kinds" data-list-add in:appear {@attach group('dim')}>
       {#each KINDS as { type, label, icon: KindIcon } (type)}
         <button type="button" class="kind" onclick={() => add(type)} {@attach lift('tile')}>
           <KindIcon size={20} aria-hidden="true" />
@@ -223,6 +223,7 @@
     flex-shrink: 0;
     padding: 0 var(--space-1);
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: var(--fill-soft);
     color: var(--text-muted);
     font-family: var(--font-mono);

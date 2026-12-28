@@ -14,10 +14,20 @@
     if (status === 'running' || status === 'pending') return 'live';
     return 'muted';
   }
+  function newest(strip: HTMLElement) {
+    void ordered;
+    strip.scrollLeft = strip.scrollWidth;
+  }
   const name = (run: JobRunMark) => `Run #${run.number}, ${runStatus(run.status).label}`;
 </script>
 
-<ul class="strip" aria-label="Recent runs" {@attach reflow()}>
+<ul
+  class="strip"
+  class:strip--linked={!!href}
+  aria-label="Recent runs"
+  {@attach reflow()}
+  {@attach newest}
+>
   {#each { length: empty } as _, i (i)}
     <li class="bar bar--empty" aria-hidden="true" out:depart></li>
   {/each}
@@ -43,6 +53,21 @@
     padding: 0;
     list-style: none;
   }
+  .strip--linked {
+    --target: 1.5rem;
+    --bleed: calc((var(--target) - 6px) / 2);
+    gap: calc(var(--target) - 6px);
+    max-width: calc(100% + var(--bleed) * 2);
+    margin: -0.75rem calc(var(--bleed) * -1);
+    padding: 0.75rem var(--bleed);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  @media (pointer: coarse) {
+    .strip--linked {
+      --target: 2.75rem;
+    }
+  }
   li {
     display: block;
     flex-shrink: 0;
@@ -52,7 +77,8 @@
     display: block;
     width: 6px;
     height: 20px;
-    border-radius: 3px;
+    border-radius: calc(var(--radius-floor) / 2 * var(--corner-scale));
+    corner-shape: var(--corner);
     transition:
       background-color var(--fade-color) var(--curve-out),
       transform var(--spring-lift-duration) var(--spring-lift);
@@ -60,7 +86,7 @@
   a.bar::after {
     content: '';
     position: absolute;
-    inset: -6px -2px;
+    inset: calc((20px - max(var(--target), 1.5rem)) / 2) calc(var(--bleed) * -1);
   }
   @media (hover: hover) and (pointer: fine) {
     a.bar:hover {

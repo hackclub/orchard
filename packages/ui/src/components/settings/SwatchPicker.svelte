@@ -63,12 +63,15 @@
 
 <style>
   .swatches {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--gap-row);
-    padding: var(--space-1);
-    margin: calc(var(--space-1) * -1);
+    --swatch-gap: var(--gap-control);
+    margin: calc(var(--swatch-gap) / -2);
+    line-height: 0;
+    text-align: var(--swatch-align, start);
+    text-wrap: var(--swatch-wrap, wrap);
+  }
+  .swatches > :global(:not([popover])) {
+    margin: calc(var(--swatch-gap) / 2);
+    vertical-align: top;
   }
   .swatch {
     --motion-also: scale var(--spring-lift-duration) var(--spring-lift);
@@ -115,6 +118,9 @@
     cursor: not-allowed;
   }
   @media (pointer: coarse) {
+    .swatches {
+      --swatch-gap: var(--gap-row);
+    }
     .swatch::before {
       inset: -0.625rem -0.375rem;
       background: none;
