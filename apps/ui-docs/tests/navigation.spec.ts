@@ -7,7 +7,6 @@ import {
   gotoDocs,
   isNarrow,
   slowly,
-  slowMotion,
   test
 } from '../e2e/helpers';
 import { cutTitles, small } from './measure';
