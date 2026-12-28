@@ -199,7 +199,7 @@
   }
   .track--underline {
     gap: var(--space-1);
-    padding-bottom: var(--space-1);
+    padding-bottom: var(--tabs-foot, var(--space-1));
     box-shadow: inset 0 -1px 0 var(--border-default);
   }
   .track:global([data-more-end]) {
@@ -227,7 +227,8 @@
   }
   .nudge {
     position: absolute;
-    top: var(--tabs-pad);
+    inset-block: 0;
+    margin-block: auto;
     z-index: 3;
     display: grid;
     place-items: center;
@@ -256,6 +257,9 @@
   }
   .tabs--underline {
     --tabs-pad: var(--space-1);
+  }
+  .tabs--underline > .nudge {
+    bottom: var(--tabs-foot, var(--space-1));
   }
   .nudge--start {
     left: var(--tabs-pad);

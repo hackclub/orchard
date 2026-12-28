@@ -105,6 +105,36 @@ test.describe('tabs', () => {
     }
   );
 
+  for (const touch of [false, true])
+    test(`arrows are whole and level with the tabs ${touch ? 'on touch' : 'with a mouse'}`, async ({
+      browser,
+      baseURL
+    }) => {
+      const context = await browser.newContext({
+        baseURL,
+        hasTouch: touch,
+        isMobile: touch,
+        viewport: { width: 390, height: 844 }
+      });
+      const page = await context.newPage();
+      await open(page, 'tabs');
+      const arrows = await page.locator('main [role="tablist"] .nudge').evaluateAll((all) =>
+        all.map((el) => {
+          const list = el.closest('[role="tablist"]')!;
+          const [own, around, tab] = [el, list, list.querySelector('[role="tab"]')!].map((at) =>
+            at.getBoundingClientRect()
+          );
+          return {
+            whole: own.top >= around.top && own.bottom <= around.bottom,
+            level: Math.abs(own.top + own.bottom - tab.top - tab.bottom) < 1.2
+          };
+        })
+      );
+      expect(arrows.length).toBeGreaterThan(4);
+      expect(arrows.filter(({ whole, level }) => !whole || !level)).toEqual([]);
+      await context.close();
+    });
+
   test(
     'the highlight follows its tab when something is added before it',
     everyMode,
