@@ -10,6 +10,7 @@ import {
   fileName,
   heatCells,
   lttb,
+  layersOf,
   measureOf,
   named,
   OTHER_ID,
@@ -298,6 +299,19 @@ describe('uneven data', () => {
     ];
     expect(totalled(series).map(({ y }) => y)).toEqual([6, 6, 6]);
     expect(shareOf(series)[2].points.map(({ y }) => y)).toEqual([50, 50, 50]);
+  });
+
+  it('stacks series read a little apart on top of each other', () => {
+    const series = [
+      { id: 'a', points: line([1, 1, 1]) },
+      { id: 'b', points: line([2, 2, 2]).map((p) => ({ ...p, x: p.x + 900 })) }
+    ];
+    expect(layersOf(series, true)[1].map(({ low, high }) => [low, high])).toEqual([
+      [1, 3],
+      [1, 3],
+      [1, 3]
+    ]);
+    expect(layersOf(series, false)[1][0]).toEqual({ x: 900, y: 2, low: 0, high: 2 });
   });
 
   it('leaves times that match or follow no beat', () => {

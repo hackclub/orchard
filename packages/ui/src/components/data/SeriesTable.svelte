@@ -15,6 +15,7 @@
     avgLabel = 'Average',
     shares = false,
     hideable = true,
+    pickable = true,
     emphasis = $bindable(null),
     isolated = $bindable(null),
     hidden = $bindable([]),
@@ -88,6 +89,11 @@
   const cell = (value: number | null) => (value === null ? '–' : format(value));
 </script>
 
+{#snippet named(row: SeriesRow)}
+  <span class="swatch" class:swatch--dashed={row.dashed} style:--series={row.color}></span>
+  <span class="text" data-allow-clip>{row.label}</span>
+{/snippet}
+
 {#snippet head(by: Column, name: string)}
   <th
     scope="col"
@@ -138,25 +144,26 @@
             >
               <th scope="row" class="name">
                 <span class="lead">
-                  <button
-                    type="button"
-                    class="who"
-                    {@attach tip(() => row.label)}
-                    aria-pressed={isolated === row.id}
-                    onfocus={(event) => {
-                      if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;
-                    }}
-                    onblur={back}
-                    onclick={(event) => (switches && event.altKey ? show(row.id) : pin(row.id))}
-                    {@attach lift('control')}
-                  >
-                    <span
-                      class="swatch"
-                      class:swatch--dashed={row.dashed}
-                      style:--series={row.color}
-                    ></span>
-                    <span class="text" data-allow-clip>{row.label}</span>
-                  </button>
+                  {#if pickable}
+                    <button
+                      type="button"
+                      class="who"
+                      {@attach tip(() => row.label)}
+                      aria-pressed={isolated === row.id}
+                      onfocus={(event) => {
+                        if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;
+                      }}
+                      onblur={back}
+                      onclick={(event) => (switches && event.altKey ? show(row.id) : pin(row.id))}
+                      {@attach lift('control')}
+                    >
+                      {@render named(row)}
+                    </button>
+                  {:else}
+                    <span class="who who--still" {@attach tip(() => row.label)}
+                      >{@render named(row)}</span
+                    >
+                  {/if}
                   {#if switches}
                     <label
                       class="eye"
@@ -320,6 +327,9 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
+  }
+  .who--still {
+    cursor: default;
   }
   .who[aria-pressed='true'] {
     background: var(--float-hover);

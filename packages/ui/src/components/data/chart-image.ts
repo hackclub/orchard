@@ -12,7 +12,7 @@ import {
   runsOf,
   type Spot
 } from './chart';
-import { prepared, totalled } from './chart-data';
+import { layersOf, prepared, totalled } from './chart-data';
 import { inkOf } from './chart-paint.svelte';
 import type { ChartSeries, ChartThreshold, TimeChartProps } from './types';
 
@@ -82,17 +82,16 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
     const step = stepOf(series, span, false);
     const widest = step * 2.5;
     const dense = series.some((item) => item.points.length > WIDTH * 2);
-    const base = new Map<number, number>();
     const inside = (t: number) => t >= from && t <= to;
-    const layers = series.map((item) =>
-      (dense && !stacked ? prepared(item.points, { from, to }, WIDTH, widest) : item.points)
-        .filter((point) => inside(point.x))
-        .map(({ x, y }) => {
-          const low = stacked ? (base.get(x) ?? 0) : 0;
-          if (stacked) base.set(x, low + (y ?? 0));
-          return { x, y, low, high: low + (y ?? 0) };
-        })
-    );
+    const layers = layersOf(
+      dense && !stacked
+        ? series.map((item) => ({
+            ...item,
+            points: prepared(item.points, { from, to }, WIDTH, widest)
+          }))
+        : series,
+      stacked
+    ).map((points) => points.filter((point) => inside(point.x)));
     const peak = (stacked ? totalled(series) : series.flatMap((item) => [...item.points])).reduce(
       (most, point) => (point.y !== null && inside(point.x) ? Math.max(most, point.y) : most),
       0

@@ -277,6 +277,7 @@
   const real = $derived(source.series.filter((item) => !item.projected));
   const total = $derived(totalled(real, adds));
   const how = $derived(aggregate ?? (sum ? 'sum' : 'avg'));
+  const each = $derived(shares && (how === 'sum' || how === 'rate') ? 'avg' : how);
   const inside = $derived(within(total, from, to));
   const main = $derived(figureOf({ series: real, line: total, how, adds, from, to, at, step }));
   const past = $derived.by(() => {
@@ -305,6 +306,9 @@
   });
 
   const rows = $derived.by<SeriesRow[]>(() => {
+    const sizes = new Map(
+      ranked.map((item) => [item.id, aggregated(within(item.points, from, to), 'sum')])
+    );
     const shown = painted
       .filter((item) => !item.projected)
       .map((item) => {
@@ -315,13 +319,11 @@
           label: item.label ?? item.id,
           color: item.color,
           dashed: item.dashed,
-          avg: aggregate
-            ? aggregated(points, how, to - from)
-            : ((sum ? stats?.sum : stats?.avg) ?? null),
+          avg: aggregated(points, each, to - from),
           min: stats?.min ?? null,
           max: stats?.max ?? null,
           value: at === null ? (stats?.last ?? null) : valueAt(item.points, at, step * 0.75),
-          share: stats?.sum ?? null,
+          share: sizes.get(item.id) ?? null,
           finding: findings.find((finding) => finding.seriesId === item.id)?.label ?? null
         };
       });
@@ -334,7 +336,7 @@
   const valueLabel = $derived(
     at === null ? 'Latest' : chartTime(at, to - from, false, isDaily(series))
   );
-  const avgLabel = $derived(aggregate ? aggregateLabel(aggregate) : sum ? 'Total' : 'Average');
+  const avgLabel = $derived(aggregateLabel(each));
   const written = $derived(
     draft ? [...notes, { id: 'draft', t: draft.t, text: draft.text || 'New note' }] : notes
   );
@@ -663,6 +665,7 @@
       {/snippet}
     </ChartBar>
     {#if mode === 'top'}
+      {@render writing()}
       <TopList
         label="{title}, {avgLabel.toLowerCase()}"
         items={rows.map((row) => ({
@@ -675,6 +678,7 @@
         bind:emphasis
       />
     {:else if mode === 'data'}
+      {@render writing()}
       <ChartData {series} {from} {to} {format} height={room * 1.5} label={title} />
     {:else}
       {@render drawing(room, false)}

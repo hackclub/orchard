@@ -859,6 +859,7 @@
   function keydown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey) return;
     if (event.key === 'Escape' && (measured || at !== null)) {
+      event.preventDefault();
       event.stopPropagation();
       if (measured) {
         link.measured = null;

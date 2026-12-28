@@ -302,6 +302,18 @@ export function aligned<T extends ChartSeries>(series: readonly T[]): readonly T
   }));
 }
 
+export function layersOf(given: readonly ChartSeries[], stacked: boolean) {
+  const base = new Map<number, number>();
+  return (stacked ? aligned(given) : given).map((item) =>
+    item.points.map(({ x, y }) => {
+      const low = stacked ? (base.get(x) ?? 0) : 0;
+      const high = low + (y ?? 0);
+      if (stacked) base.set(x, high);
+      return { x, y, low, high };
+    })
+  );
+}
+
 export function totalled(given: readonly ChartSeries[], how: 'sum' | 'avg' = 'sum'): ChartPoint[] {
   if (given.length === 1) return [...given[0].points];
   const series = aligned(given);

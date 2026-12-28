@@ -243,6 +243,10 @@
       Escape: null
     }[event.key];
     if (next === undefined || last < 1) return;
+    if (event.key === 'Escape') {
+      if (index === null) return;
+      event.stopPropagation();
+    }
     event.preventDefault();
     pick(next);
   }

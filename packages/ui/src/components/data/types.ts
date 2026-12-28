@@ -420,6 +420,7 @@ export interface SeriesTableProps {
   avgLabel?: string;
   shares?: boolean;
   hideable?: boolean;
+  pickable?: boolean;
   emphasis?: string | null;
   isolated?: string | null;
   hidden?: readonly string[];

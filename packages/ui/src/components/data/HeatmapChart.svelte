@@ -391,6 +391,7 @@
   function keydown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === 'Escape' && (selection || at !== null)) {
+      event.preventDefault();
       event.stopPropagation();
       if (!selection) return leave();
       selection = null;
