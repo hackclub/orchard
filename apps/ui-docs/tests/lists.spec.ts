@@ -1,12 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import {
-  everyMode,
-  expectAllFocusable,
-  expectNoOverflow,
-  gotoDocs,
-  slowed,
-  test
-} from '../e2e/helpers';
+import { everyMode, expectAllFocusable, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
 
 const PAGES = [
   ['disclosure', 'Disclosure'],
@@ -166,9 +159,8 @@ test.describe('list components', () => {
     await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
   });
 
-  test('removing a row moves the rows below over several frames', async ({ page }) => {
-    await gotoDocs(page, route('list'));
-    await slowed(page);
+  test('removing a row moves the rows below over several frames', async ({ warmPage: page }) => {
+    await gotoDocs(page, `${route('list')}?tempo=2`);
     const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }));
     const [from, to] = [seen[0], seen.at(-1)!];
     expect(from - to).toBeCloseTo(48, 0);

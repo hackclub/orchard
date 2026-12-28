@@ -7,7 +7,6 @@ import {
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
-  slowed,
   isNarrow,
   slowly,
   test
@@ -232,9 +231,7 @@ test.describe('frame', () => {
     const button = page.getByRole('button', { name: 'Open navigation' });
     const from = (await button.boundingBox())!;
     const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
-    const frames = await slowly(page, () =>
-      record(page, 'dialog[data-material]', () => button.click(), 3600)
-    );
+    const frames = await record(page, 'dialog[data-material]', () => button.click(), 1800);
     const [first, last] = [frames[0], frames.at(-1)!];
     expect(first.opacity).toBeLessThan(0.5);
     expect(first.width).toBeLessThan(last.width);
@@ -374,13 +371,12 @@ test.describe('frame', () => {
   });
 
   test('a gallery preview travels into its page', async ({ page }) => {
-    await slowed(page);
     const open = async () => {
-      await gotoDocs(page, '/components');
+      await gotoDocs(page, '/components?tempo=3');
       const tile = page.locator('.tiles > li').filter({ hasText: 'Checkbox' }).first();
       const from = (await tile.locator('.art > *').first().boundingBox())!;
       const link = tile.getByRole('link', { name: 'Checkbox' });
-      const frames = await recordTravel(page, 'main .sheet--stage > *', CHECKBOX, link);
+      const frames = await record(page, 'main .sheet--stage > *', () => link.click(), 3600);
       return { from, first: frames[0], last: frames.at(-1)!, frames };
     };
     const full = await open();
