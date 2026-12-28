@@ -189,7 +189,7 @@
 		"rawControls": 4
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/templates/new/+page.svelte": {
-		"legacyTokens": 39,
+		"legacyTokens": 37,
 		"rawControls": 37
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/new/+page.svelte": {

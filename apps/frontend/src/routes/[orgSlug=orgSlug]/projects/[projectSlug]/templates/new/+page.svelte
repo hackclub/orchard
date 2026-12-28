@@ -545,7 +545,7 @@ resources:
 										<span class="nt-param-num">#{i + 1}</span>
 										<input
 											type="text"
-											class="nt-input nt-input-sm"
+											class="nt-input"
 											bind:value={param.name}
 											placeholder="param-name"
 										/>
@@ -561,7 +561,7 @@ resources:
 											<label class="nt-label-sm">Display name</label>
 											<input
 												type="text"
-												class="nt-input nt-input-sm"
+												class="nt-input"
 												bind:value={param.displayName}
 												placeholder="Display name"
 											/>
@@ -569,7 +569,6 @@ resources:
 										<div class="nt-field">
 											<label class="nt-label-sm">Type</label>
 											<Dropdown
-												size="sm"
 												bind:value={param.type}
 												options={[
 													{ value: 'string', label: 'String' },
@@ -584,7 +583,7 @@ resources:
 										<label class="nt-label-sm">Description</label>
 										<input
 											type="text"
-											class="nt-input nt-input-sm"
+											class="nt-input"
 											bind:value={param.description}
 											placeholder="Help text for this parameter"
 										/>
@@ -594,7 +593,7 @@ resources:
 											<label class="nt-label-sm">Default</label>
 											<input
 												type="text"
-												class="nt-input nt-input-sm"
+												class="nt-input"
 												bind:value={param.default}
 												placeholder="Default value"
 											/>
@@ -603,7 +602,7 @@ resources:
 											<label class="nt-label-sm">Placeholder</label>
 											<input
 												type="text"
-												class="nt-input nt-input-sm"
+												class="nt-input"
 												bind:value={param.placeholder}
 												placeholder="Hint text"
 											/>
@@ -625,7 +624,7 @@ resources:
 															<label class="nt-label-sm">Validation pattern</label>
 															<input
 																type="text"
-																class="nt-input nt-input-sm nt-input-mono"
+																class="nt-input nt-input-mono"
 																bind:value={param.validationPattern}
 																placeholder="^[a-z][a-z0-9-]+$"
 															/>
@@ -634,7 +633,7 @@ resources:
 															<label class="nt-label-sm">Validation message</label>
 															<input
 																type="text"
-																class="nt-input nt-input-sm"
+																class="nt-input"
 																bind:value={param.validationMessage}
 																placeholder="Error message"
 															/>
@@ -650,7 +649,7 @@ resources:
 															<label class="nt-label-sm">Min</label>
 															<input
 																type="text"
-																class="nt-input nt-input-sm"
+																class="nt-input"
 																bind:value={param.validationMin}
 																placeholder="0"
 															/>
@@ -659,7 +658,7 @@ resources:
 															<label class="nt-label-sm">Max</label>
 															<input
 																type="text"
-																class="nt-input nt-input-sm"
+																class="nt-input"
 																bind:value={param.validationMax}
 																placeholder="100"
 															/>
@@ -679,18 +678,18 @@ resources:
 																		<div class="nt-option-row" in:moves.arrive out:moves.depart>
 																			<input
 																				type="text"
-																				class="nt-input nt-input-sm"
+																				class="nt-input"
 																				bind:value={opt.label}
 																				placeholder="Label"
 																			/>
 																			<input
 																				type="text"
-																				class="nt-input nt-input-sm"
+																				class="nt-input"
 																				bind:value={opt.value}
 																				placeholder="Value"
 																			/>
 																			<button
-																				class="nt-remove-btn-sm"
+																				class="nt-remove-btn"
 																				onclick={() =>
 																					(param.options = without(param.options, opt))}
 																			>
@@ -749,13 +748,12 @@ resources:
 										</button>
 										<input
 											type="text"
-											class="nt-input nt-input-sm"
+											class="nt-input"
 											bind:value={res.name}
 											placeholder="resource-name"
 										/>
 										<div class="nt-res-type">
 											<Dropdown
-												size="sm"
 												bind:value={res.type}
 												options={[
 													{ value: 'deployment', label: 'App' },
@@ -783,7 +781,7 @@ resources:
 																	<label class="nt-label-sm">Database name</label>
 																	<input
 																		type="text"
-																		class="nt-input nt-input-sm"
+																		class="nt-input"
 																		bind:value={res.dbName}
 																		placeholder={'{{ params.app-name }}-db'}
 																	/>
@@ -806,7 +804,7 @@ resources:
 																		<label class="nt-label-sm">Image</label>
 																		<input
 																			type="text"
-																			class="nt-input nt-input-sm"
+																			class="nt-input"
 																			bind:value={res.image}
 																			placeholder={'{{ params.image }}'}
 																		/>
@@ -815,7 +813,7 @@ resources:
 																		<label class="nt-label-sm">Replicas</label>
 																		<input
 																			type="text"
-																			class="nt-input nt-input-sm"
+																			class="nt-input"
 																			bind:value={res.replicas}
 																			placeholder="1"
 																		/>
@@ -844,25 +842,24 @@ resources:
 																					<div class="nt-port-row" in:moves.arrive out:moves.depart>
 																						<input
 																							type="text"
-																							class="nt-input nt-input-xs"
+																							class="nt-input"
 																							bind:value={port.name}
 																							placeholder="name"
 																						/>
 																						<input
 																							type="number"
-																							class="nt-input nt-input-xs"
+																							class="nt-input"
 																							bind:value={port.containerPort}
 																							placeholder="container"
 																						/>
 																						<input
 																							type="number"
-																							class="nt-input nt-input-xs"
+																							class="nt-input"
 																							bind:value={port.servicePort}
 																							placeholder="service"
 																						/>
 																						<div class="nt-port-protocol">
 																							<Dropdown
-																								size="sm"
 																								bind:value={port.protocol}
 																								options={[
 																									{ value: 'TCP', label: 'TCP' },
@@ -871,7 +868,7 @@ resources:
 																							/>
 																						</div>
 																						<button
-																							class="nt-remove-btn-sm"
+																							class="nt-remove-btn"
 																							onclick={() => (res.ports = without(res.ports, port))}
 																						>
 																							<Trash2 class="h-3 w-3" />
@@ -905,18 +902,18 @@ resources:
 																					<div class="nt-env-row" in:moves.arrive out:moves.depart>
 																						<input
 																							type="text"
-																							class="nt-input nt-input-sm nt-input-mono"
+																							class="nt-input nt-input-mono"
 																							bind:value={env.key}
 																							placeholder="KEY"
 																						/>
 																						<input
 																							type="text"
-																							class="nt-input nt-input-sm"
+																							class="nt-input"
 																							bind:value={env.value}
 																							placeholder={'value or {{ params.x }}'}
 																						/>
 																						<button
-																							class="nt-remove-btn-sm"
+																							class="nt-remove-btn"
 																							onclick={() => (res.env = without(res.env, env))}
 																						>
 																							<Trash2 class="h-3 w-3" />
@@ -942,7 +939,7 @@ resources:
 																		<label class="nt-label-sm">Host</label>
 																		<input
 																			type="text"
-																			class="nt-input nt-input-sm"
+																			class="nt-input"
 																			bind:value={res.host}
 																			placeholder={'{{ params.domain }}'}
 																		/>
@@ -984,26 +981,26 @@ resources:
 																					>
 																						<input
 																							type="text"
-																							class="nt-input nt-input-sm"
+																							class="nt-input"
 																							bind:value={route.path}
 																							placeholder="/"
 																							style="max-width: 5rem"
 																						/>
 																						<input
 																							type="text"
-																							class="nt-input nt-input-sm"
+																							class="nt-input"
 																							bind:value={route.serviceName}
 																							placeholder={'{{ resources.app.serviceName }}'}
 																						/>
 																						<input
 																							type="number"
-																							class="nt-input nt-input-sm"
+																							class="nt-input"
 																							bind:value={route.servicePort}
 																							placeholder="80"
 																							style="max-width: 5rem"
 																						/>
 																						<button
-																							class="nt-remove-btn-sm"
+																							class="nt-remove-btn"
 																							onclick={() =>
 																								(res.routes = without(res.routes, route))}
 																						>
@@ -1235,7 +1232,8 @@ resources:
 
 	.nt-input {
 		min-width: 0;
-		padding: var(--space-2) var(--space-3);
+		height: var(--control-md);
+		padding: 0 var(--space-3);
 		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
@@ -1247,16 +1245,6 @@ resources:
 	.nt-input:focus {
 		outline: none;
 		border-color: var(--sidebar-text-active-border);
-	}
-	.nt-input-sm {
-		padding: var(--space-2) var(--space-3);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-	}
-	.nt-input-xs {
-		padding: var(--space-1) var(--space-2);
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
 	}
 	.nt-input-mono {
 		font-family: var(--font-mono);
@@ -1416,8 +1404,8 @@ resources:
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 1.75rem;
-		height: 1.75rem;
+		width: var(--control-md);
+		height: var(--control-md);
 		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 		border: none;
@@ -1434,24 +1422,6 @@ resources:
 	}
 	.nt-remove-btn:hover {
 		background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
-		color: var(--error-text-color);
-	}
-
-	.nt-remove-btn-sm {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 1.5rem;
-		height: 1.5rem;
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
-		border: none;
-		background: transparent;
-		color: var(--surface-muted);
-		cursor: pointer;
-		flex-shrink: 0;
-	}
-	.nt-remove-btn-sm:hover {
 		color: var(--error-text-color);
 	}
 
