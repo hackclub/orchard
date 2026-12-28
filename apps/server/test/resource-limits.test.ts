@@ -558,11 +558,12 @@ function workloadService() {
   return { service, patches };
 }
 
-test('a restart with no sizing is the same annotation patch it always was', async () => {
+test('a restart with no sizing only stamps the restart and turns service links off', async () => {
   const { service, patches } = workloadService();
   await service.restartDeployment('web', 'project');
   assert.deepEqual(Object.keys(patches[0]), ['spec']);
-  assert.deepEqual(Object.keys(patches[0].spec.template), ['metadata']);
+  assert.deepEqual(Object.keys(patches[0].spec.template), ['metadata', 'spec']);
+  assert.deepEqual(patches[0].spec.template.spec, { enableServiceLinks: false });
 });
 
 test('a restart with limits off drops them in the same patch as the restart', async () => {

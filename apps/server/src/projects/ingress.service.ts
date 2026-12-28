@@ -1336,6 +1336,22 @@ export class IngressService implements OnModuleInit {
     return { ingressName, tlsSecretName, tlsHosts, clusterIssuer, entrypoints, annotations };
   }
 
+  private async applyIngressUpdate(options: Parameters<K8sNetworkService['updateIngress']>[0]) {
+    const applied = await this.k8sNetwork.updateIngress(options);
+    await this.clearFailedSync(options.namespace, options.name);
+    return applied;
+  }
+
+  async clearFailedSync(namespace: string, name: string): Promise<void> {
+    try {
+      await this.deployments.ingressApplied(namespace, name);
+    } catch (error) {
+      this.logger.warn(
+        `couldn't clear the failed sync of ingress ${namespace}/${name}: ${(error as Error)?.message}`
+      );
+    }
+  }
+
   private claimHost(rawHost: string, projectId: string) {
     return beginHostClaim(this.prisma, (tx) =>
       this.access.assertHostnameUnclaimed(rawHost, projectId, tx)
@@ -1758,7 +1774,7 @@ export class IngressService implements OnModuleInit {
       const mergedTlsEnabled = !!mergeTarget.tlsSecretName;
       const walled = existingForHost.find((e) => e.protectionMode !== 'none');
 
-      await this.k8sNetwork.updateIngress({
+      await this.applyIngressUpdate({
         namespace: mergeTarget.namespace,
         name: mergeTarget.name,
         host: rawHost,
@@ -2355,7 +2371,7 @@ export class IngressService implements OnModuleInit {
     const claim = rawHost !== ingress.host ? await this.claimHost(rawHost, project.id) : null;
     try {
       try {
-        await this.k8sNetwork.updateIngress({
+        await this.applyIngressUpdate({
           namespace: ingress.namespace,
           name: ingress.name,
           host: rawHost,
@@ -2493,6 +2509,7 @@ export class IngressService implements OnModuleInit {
 
     try {
       await this.k8sNetwork.deleteIngress(ingress.namespace, ingress.name);
+      await this.clearFailedSync(ingress.namespace, ingress.name);
     } catch (error) {
       if (error instanceof BadRequestException) {
         throw error;
@@ -2605,7 +2622,7 @@ export class IngressService implements OnModuleInit {
           const existingAnnotations = (ingress.annotations as Record<string, string> | null) ?? {};
           const existingEntrypoints = Array.isArray(ingress.entrypoints) ? ingress.entrypoints : [];
 
-          await this.k8sNetwork.updateIngress({
+          await this.applyIngressUpdate({
             namespace: ingress.namespace,
             name: ingress.name,
             host: ingress.host,
@@ -2625,6 +2642,7 @@ export class IngressService implements OnModuleInit {
     } else {
       try {
         await this.k8sNetwork.deleteIngress(ingress.namespace, ingress.name);
+        await this.clearFailedSync(ingress.namespace, ingress.name);
       } catch (error) {
         if (error instanceof BadRequestException) {
           throw error;
@@ -2911,7 +2929,7 @@ export class IngressService implements OnModuleInit {
           basicAuthConfig = { enabled: false, username: '', password: '' };
         }
 
-        await this.k8sNetwork.updateIngress({
+        await this.applyIngressUpdate({
           namespace: ingress.namespace,
           name: ingress.name,
           host: rawHost,
@@ -3415,7 +3433,7 @@ export class IngressService implements OnModuleInit {
         }
         const write = async (options: CreateIngressOptions) => {
           if (existing.has(newName)) {
-            await this.k8sNetwork.updateIngress(options);
+            await this.applyIngressUpdate(options);
             return;
           }
           await this.k8sNetwork.createIngress(options);

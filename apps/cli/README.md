@@ -228,9 +228,12 @@ echo '{"replicas":3}' | orchard api POST /deployments/abc/scale --data -
   context (also via `ORCHARD_ORG/PROJECT/ENV`; precedence is flag, then env
   var, then the directory link written by `orchard link`, then `orchard use`
   context). `db list`, `deploy list` and `job list` with only `--org` list the
-  whole organization, whatever project is saved
+  whole organization, whatever project is saved. Commands that take a
+  deployment, database or domain id use that id's project and organization, and
+  fail when `--project` or `--org` contradicts it
 - `--yes / -y`: skip confirmation prompts (required for destructive commands
-  when stdin is not a TTY)
+  when stdin is not a TTY). `project delete` also takes `--confirm <name>`,
+  which deletes only when the name matches the project
 - `-o, --output json|table`: force the output format (default: auto by TTY)
 - `--version`: print the CLI version (same as `orchard version`)
 

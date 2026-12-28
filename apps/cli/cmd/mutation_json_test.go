@@ -309,6 +309,7 @@ func mutationServer(t *testing.T, response string) *httptest.Server {
 			got[k] = list
 		}
 		got["parameters"] = map[string]any{}
+		got["services"] = []any{map[string]any{"id": "svc1", "port": 80, "targetPort": 3000, "protocol": "TCP"}}
 		_ = json.NewEncoder(w).Encode(got)
 	}))
 	t.Cleanup(srv.Close)

@@ -112,6 +112,18 @@ The preview can show these messages:
 3. In **Delete project**, select **Delete**.
 4. Select **Delete project forever**.
 
+From the CLI, pass the project's name with `--confirm`. Nothing is deleted when the name does not match:
+
+```bash
+orchard project delete my-app --confirm "My App"
+```
+
+The API takes the same name in the body of `DELETE /apiv1/projects/<ID>`:
+
+```json
+{ "confirmName": "My App" }
+```
+
 ## Related resources
 
 - [Manage variables and environments](/run/environments/) - Configure the apps inside a project.

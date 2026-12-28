@@ -2,14 +2,15 @@ package cmd
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 
 	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/hackclub/orchard/cli/internal/dnshint"
 	"github.com/hackclub/orchard/cli/internal/output"
 	"github.com/spf13/cobra"
 )
@@ -65,15 +66,6 @@ func ingressTarget(m map[string]any) string {
 		parts = append(parts, t)
 	}
 	return strings.Join(parts, ", ")
-}
-
-// expectedCNAME mirrors the frontend's PUBLIC_INGRESS_CNAME default; the
-// validate-dns endpoint deliberately never echoes DNS details back.
-func expectedCNAME() string {
-	if v := os.Getenv("ORCHARD_INGRESS_CNAME"); v != "" {
-		return v
-	}
-	return "your instance's hostname"
 }
 
 func domainListCmd() *cobra.Command {
@@ -453,11 +445,14 @@ func domainValidateDNSCmd() *cobra.Command {
 				return err
 			}
 			body := map[string]any{"projectId": projectID, "domain": args[0]}
-			var raw map[string]any
+			var raw json.RawMessage
 			if err := cl.Send(cmd.Context(), http.MethodPost, "/projects/ingresses/validate-dns", body, &raw); err != nil {
 				return err
 			}
-			valid := raw["valid"] == true
+			var verdict dnshint.Verdict
+			if err := json.Unmarshal(raw, &verdict); err != nil {
+				return err
+			}
 			if fmtFlag() == output.FormatJSON {
 				if err := output.JSON(raw); err != nil {
 					return err
@@ -465,15 +460,15 @@ func domainValidateDNSCmd() *cobra.Command {
 			} else {
 				output.KV([][2]string{
 					{"domain", args[0]},
-					{"valid", fmt.Sprintf("%v", valid)},
-					{"message", pick(raw, "message")},
-					{"expected cname", expectedCNAME()},
+					{"valid", fmt.Sprintf("%v", verdict.Valid)},
+					{"message", verdict.Message},
+					{"expected cname", orDashStr(verdict.CNAME())},
 				})
 			}
-			if !valid {
-				return fmt.Errorf("dns for %s isn't ready: point a CNAME at %s", args[0], expectedCNAME())
+			if !verdict.Valid {
+				return fmt.Errorf("dns for %s isn't ready: %s", args[0], verdict.Problem())
 			}
-			output.Successf("%s", pick(raw, "message"))
+			output.Successf("%s", verdict.Message)
 			return nil
 		},
 	}
