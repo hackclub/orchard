@@ -31,6 +31,12 @@
       description: 'Adds the part of the whole.'
     },
     {
+      name: 'sortable',
+      type: 'boolean',
+      default: 'false',
+      description: 'A click on a column heading sorts by it.'
+    },
+    {
       name: 'hideable',
       type: 'boolean',
       default: 'true',
@@ -117,6 +123,9 @@
   <StateGrid columns={2}>
     <State align="fill" label="With shares">
       <SeriesTable {rows} format={bytes} label="Memory by process" shares />
+    </State>
+    <State align="fill" label="Sortable">
+      <SeriesTable {rows} format={bytes} label="Memory by process" sortable />
     </State>
     <State align="fill" label="More than six">
       <SeriesTable rows={many} format={bytes} label="Memory by pod" />

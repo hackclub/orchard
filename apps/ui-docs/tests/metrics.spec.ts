@@ -405,6 +405,89 @@ test('a zoomed live group keeps what it showed until reset', everyMode, async ({
   await expect.poll(async () => (await read()).drawn).not.toBe(live.drawn);
 });
 
+const told = (group: Locator) =>
+  group.evaluate((el) => ({
+    charts: Object.fromEntries(
+      [...el.querySelectorAll('.plot [role=slider]')].map((hit) => [
+        hit.getAttribute('aria-label')!.replace('Time on ', ''),
+        document.getElementById(hit.getAttribute('aria-describedby')!)!.textContent!
+      ])
+    ),
+    stat: el.querySelector('.stat')!.textContent!
+  }));
+const latest = (text: string) => Number(/latest ([\d.]+)/.exec(text)![1]);
+const requests = (text: string) => Number(/([\d,]+) requests/.exec(text)![1].replace(',', ''));
+
+for (const paused of [false, true])
+  test(
+    `switching service while zoomed${paused ? ' and paused' : ''} shows only the new one`,
+    everyMode,
+    async ({ page }) => {
+      await gotoDocs(page, '/components/metrics/metric-group');
+      const group = page.locator('section.group[aria-label="Live"]');
+      await drag(page, group.getByRole('slider', { name: 'Time on CPU' }), 0.02, 0.12);
+      await page.mouse.move(0, 0);
+      await expect(undo(group)).toBeEnabled();
+      if (paused) await group.getByRole('button', { name: 'Pause' }).click();
+      const before = await told(group);
+      await group.getByRole('radio', { name: 'billing' }).click();
+      await page.mouse.move(0, 0);
+      await expect
+        .poll(async () => latest((await told(group)).charts.CPU))
+        .toBeLessThan(latest(before.charts.CPU) * 0.6);
+      const after = await told(group);
+      expect(latest(after.charts.Memory)).toBeLessThan(latest(before.charts.Memory) * 0.6);
+      expect(requests(after.charts.Latency)).toBeLessThan(requests(before.charts.Latency) * 0.75);
+      expect(parseFloat(after.stat.replace('CPU now', ''))).toBe(latest(after.charts.CPU));
+      await expect(undo(group)).toBeEnabled();
+      await page.waitForTimeout(3000);
+      const later = await told(group);
+      for (const name of ['CPU', 'Memory'])
+        expect(latest(later.charts[name])).toBeLessThan(latest(before.charts[name]) * 0.6);
+      expect(requests(later.charts.Latency)).toBeLessThan(requests(before.charts.Latency) * 0.75);
+    }
+  );
+
+test('zooming out of a live group draws up to the newest point', everyMode, async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="Live"]');
+  const plot = group.getByRole('slider', { name: 'Time on CPU' });
+  await drag(page, plot, 0.3, 0.6);
+  await page.mouse.move(0, 0);
+  await expect(undo(group)).toBeEnabled();
+  const zoomed = Number(await plot.getAttribute('aria-valuemax'));
+  await page.waitForTimeout(3500);
+  const lines = () =>
+    group.evaluate((el) =>
+      [...el.querySelectorAll('.plot')].flatMap((plot) => {
+        const box = plot.querySelector('[role=slider]')!.getBoundingClientRect();
+        const step = plot.querySelector('canvas') ? 1 / 45 : 1 / 120;
+        return [...plot.querySelectorAll<SVGPathElement>('path.line')].map((path) => {
+          const at = path.getScreenCTM()!;
+          const xs = [...path.getAttribute('d')!.matchAll(/(-?[\d.]+),-?[\d.]+/g)].map(
+            ([, x]) => (Number(x) * at.a + at.e - box.left) / box.width
+          );
+          const gap = Math.max(...xs.slice(1).map((x, i) => x - xs[i]));
+          return { from: xs[0] / step, to: (1 - xs[xs.length - 1]) / step, gap: gap / step };
+        });
+      })
+    );
+  await undo(group).evaluate(async (button: HTMLElement) => {
+    button.click();
+    await new Promise((done) => requestAnimationFrame(done));
+  });
+  const first = await lines();
+  expect(first).toHaveLength(7);
+  for (const { from, to } of first) expect(Math.max(from, to)).toBeLessThan(1);
+  await expect
+    .poll(async () => (await lines()).every((all) => Math.max(...Object.values(all)) < 1.2))
+    .toBe(true);
+  expect(Number(await plot.getAttribute('aria-valuemax'))).toBeGreaterThan(zoomed + 10_000);
+  const { charts, stat } = await told(group);
+  expect(requests(charts.Latency)).toBe(9000);
+  expect(parseFloat(stat.replace('CPU now', ''))).toBe(latest(charts.CPU));
+});
+
 test('a stat over a gap says there is no value', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/metric-group');
   const group = page.locator('section.group[aria-label="Checkout service"]');
