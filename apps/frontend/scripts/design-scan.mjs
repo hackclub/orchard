@@ -237,6 +237,12 @@ function expressionTexts(source) {
 const badClass = (step) =>
 	step.startsWith('[') ? !step.includes('var(--') : !SPACE_STEPS.has(step);
 
+const classTexts = (template) =>
+	[...template.matchAll(/\s(?:\w*C|c)lass=(?=["'{])/g)]
+		.flatMap((match) => attributeClasses(template, match.index + match[0].length))
+		.concat([...template.matchAll(/\sclass:([^\s=>]+)/g)].map((match) => match[1]))
+		.join('\n');
+
 export function rawStyles(content, file = '') {
 	const css = file.endsWith('.css');
 	const classes = css
@@ -252,7 +258,9 @@ export function rawStyles(content, file = '') {
 		),
 		...listed(
 			'rawSpacing',
-			[...classes.matchAll(SPACE_CLASS)].filter((match) => badClass(match[1])).map(([text]) => text)
+			[...(css ? classes : classTexts(classes)).matchAll(SPACE_CLASS)]
+				.filter((match) => badClass(match[1]))
+				.map(([text]) => text)
 		),
 		...listed('rawDurations', [
 			...(classes.match(MOTION_CLASS) ?? []),

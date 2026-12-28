@@ -56,6 +56,15 @@ test('values set at run time pass', () => {
 	});
 });
 
+test('spacing classes are read only from class values', () => {
+	assert.equal(count('rawSpacing', '<path d="m-9 0 9 9" />'), 0);
+	assert.equal(count('rawSpacing', '<p title="gap-7">Set gap-7 or p-9</p>'), 0);
+	assert.equal(count('rawSpacing', "<p class=\"gap-7 {open ? 'p-9' : ''}\">Hi</p>"), 2);
+	assert.equal(count('rawSpacing', "<p class={['m-9', open && 'gap-7']}>Hi</p>"), 2);
+	assert.equal(count('rawSpacing', '<p class:p-9={open}>Hi</p>'), 1);
+	assert.equal(count('rawSpacing', '<Menu triggerClass="gap-[7px]" />'), 1);
+});
+
 test('text in quotes does not hide later rules', () => {
 	const css = `.a::before { content: "("; } .b::after { content: '};\\''; } .c { border-radius: 9px; gap: 10px; }`;
 	assert.equal(count('rawRadii', css, 'a.css'), 1);
