@@ -33,7 +33,6 @@
   } = $props();
 
   const TIGHT = 440;
-  const CAPTION = 760;
 
   let width = $state(0);
   let leadWidth = $state(0);
@@ -51,7 +50,6 @@
     })
   );
   const caption = $derived(panel?.caption);
-  const wide = $derived(width >= CAPTION);
 </script>
 
 <div
@@ -73,7 +71,8 @@
       <div class="search">
         <LogField {panel} tight={width > 0 && width < TIGHT} />
         <LogFilterMenu {panel} />
-        {#if caption && wide}<span class="caption" {@attach tip(() => caption)}>{caption}</span
+        {#if caption}<span class="caption caption--beside" {@attach tip(() => caption)}
+            >{caption}</span
           >{/if}
       </div>
     {/if}
@@ -92,7 +91,7 @@
     </div>
   </div>
   {#if panel}<LogFilterChips {panel} />{/if}
-  {#if caption && !wide}<p class="caption caption--under">{caption}</p>{/if}
+  {#if caption}<p class="caption caption--under">{caption}</p>{/if}
 </div>
 
 <style>
@@ -188,6 +187,17 @@
   }
   .caption--under {
     padding-top: var(--space-2);
+  }
+  .caption--beside {
+    display: none;
+  }
+  @container log (width >= 760px) {
+    .caption--beside {
+      display: block;
+    }
+    .caption--under {
+      display: none;
+    }
   }
   @container log (width < 26rem) {
     .bar--tools .row {
