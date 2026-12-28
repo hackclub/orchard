@@ -241,7 +241,7 @@
     container: log / inline-size;
   }
   .surface--framed {
-    --log-r: calc(var(--radius-panel) * var(--corner-scale));
+    --log-r: calc(var(--radius-card) * var(--corner-scale));
     overflow: clip;
     border-radius: var(--log-r);
     corner-shape: var(--corner);

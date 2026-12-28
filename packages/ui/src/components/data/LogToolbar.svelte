@@ -113,7 +113,11 @@
     border-width: 0;
     border-radius: var(--log-r) var(--log-r) 0 0;
     corner-shape: var(--corner);
-    --radius-control-sm: max(var(--radius-floor), var(--radius-panel) - var(--log-inset));
+    --radius-control-sm: clamp(
+      var(--radius-floor),
+      var(--radius-card) - var(--log-inset),
+      var(--radius-control)
+    );
     --text-default: var(--material-text);
     --text-muted: var(--material-text-muted);
   }

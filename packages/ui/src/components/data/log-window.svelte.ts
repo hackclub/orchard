@@ -21,6 +21,7 @@ export class LogWindow {
 
   #lines: () => readonly LogLine[];
   #wrap: () => boolean;
+  #covered: () => number;
   #following: { get: () => boolean; set: (on: boolean) => void };
   #columns = $state(0);
   #version = $state(0);
@@ -33,10 +34,12 @@ export class LogWindow {
   constructor(options: {
     lines: () => readonly LogLine[];
     wrap: () => boolean;
+    covered: () => number;
     following: { get: () => boolean; set: (on: boolean) => void };
   }) {
     this.#lines = options.lines;
     this.#wrap = options.wrap;
+    this.#covered = options.covered;
     this.#following = options.following;
 
     $effect(() => {
@@ -52,7 +55,10 @@ export class LogWindow {
       void this.viewport;
       void this.foot;
       void this.#following.get();
-      untrack(() => this.#restore());
+      untrack(() => {
+        if (this.scroller) this.viewport = this.scroller.clientHeight;
+        this.#restore();
+      });
     });
 
     $effect(() => () => cancelAnimationFrame(this.#glide));
@@ -77,9 +83,10 @@ export class LogWindow {
     )
   );
   foot = $derived.by(() => {
-    const seen = this.viewport - this.inset - FOOT;
-    if (seen <= 0 || this.head + this.total + FOOT <= this.viewport) return FOOT;
-    return FOOT + (seen % this.rowHeight);
+    const foot = FOOT + this.#covered();
+    const seen = this.viewport - this.inset - foot;
+    if (seen <= 0 || this.head + this.total + foot <= this.viewport + 1) return foot;
+    return foot + (seen % this.rowHeight);
   });
   before = $derived(this.offsets[this.start]);
 

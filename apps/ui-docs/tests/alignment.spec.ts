@@ -208,9 +208,10 @@ test('the reticle opens from the top bar on a phone', async ({ page }) => {
       return { left, right, size: [width, height] };
     })
   );
-  expect(boxes.length).toBe(3);
+  expect(boxes.length).toBe(4);
   for (const { size } of boxes) expect(size).toEqual(boxes[0].size);
-  expect(boxes[1].left - boxes[0].right).toBeCloseTo(boxes[2].left - boxes[1].right, 1);
+  const gaps = boxes.slice(1).map(({ left }, i) => left - boxes[i].right);
+  for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 1);
   const title = bar.locator('.crumbs .item--last');
   expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   await toggle.click();
@@ -258,4 +259,23 @@ test('the reticle marks text at the end of a long page', async ({ page }) => {
       })
     )
     .toBe(true);
+});
+
+test('the reticle marks a bad corner after hundreds of elements', async ({ page }) => {
+  await open(page, '/components/lists/item-group');
+  await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.id = 'crowd';
+    box.style.cssText =
+      'position:fixed;inset:80px auto auto 300px;z-index:50;width:400px;height:200px;padding:8px;border-radius:24px;background:#888';
+    for (let i = 0; i < 450; i++) box.append(document.createElement('i'));
+    const bad = document.createElement('b');
+    bad.style.cssText = 'display:block;height:100px;border-radius:40px;background:#fff';
+    box.append(bad);
+    document.body.append(box);
+  });
+  await page.keyboard.press('Alt+Shift+KeyG');
+  await page.locator('#crowd').hover({ position: { x: 200, y: 190 } });
+  await expect(page.locator('[data-reticle] .flag')).toHaveCount(1);
+  await expect(page.locator('[data-reticle] .tag--flag')).toHaveText('40 > 16');
 });

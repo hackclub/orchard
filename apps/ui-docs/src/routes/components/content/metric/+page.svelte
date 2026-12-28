@@ -27,6 +27,12 @@
       default: 'false',
       description: 'Fills the height and pins the chart to the bottom.'
     },
+    {
+      name: 'nowrap',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the value and unit on one line.'
+    },
     { name: 'tooltip', type: 'string', description: 'Shown on hover.' }
   ];
 
@@ -75,6 +81,12 @@
           roll
         />
         <Button size="sm" onclick={() => (spend += 12.75)}>Add</Button>
+      </div>
+    </State>
+    <State align="start" label="one line">
+      <div class="grid w-full grid-cols-2 gap-3">
+        <Metric size="sm" label="Uptime" value="12h 45m" nowrap />
+        <Metric size="sm" label="CPU" value="1.5" unit="cores" nowrap />
       </div>
     </State>
     <State align="start" label="changing value">

@@ -238,6 +238,8 @@ for (const width of [1440, 390])
       for (const path of paths) {
         await open(page, path);
         await page.addStyleTag({ content: '.fill { animation-play-state: paused !important }' });
+        for (const pause of await page.getByRole('button', { name: 'Pause the demo' }).all())
+          await pause.click();
         await page.waitForTimeout(150);
         const fresh = await page.evaluate(
           (known) => {

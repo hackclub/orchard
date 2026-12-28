@@ -14,6 +14,7 @@
     chart = undefined,
     roll = false,
     stretch = false,
+    nowrap = false,
     size = 'md',
     tooltip = undefined,
     class: className = ''
@@ -23,6 +24,7 @@
 <div
   class="metric metric--{size} {className}"
   class:metric--stretch={stretch}
+  class:metric--nowrap={nowrap}
   {@attach tip(() => tooltip)}
 >
   <span class="label" {@attach !tooltip && fullText}>{label}</span>
@@ -64,6 +66,10 @@
     gap: var(--gap-hint);
     flex-wrap: wrap;
     row-gap: 0;
+  }
+  .metric--nowrap .value-line {
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
   .value {
     font-size: var(--text-title-2);

@@ -57,6 +57,8 @@
     cut?: string;
   } = $props();
 
+  const PILL_ROOM = 48;
+
   const host = logHost();
   const edges = new Edges();
 
@@ -79,6 +81,7 @@
   const view = new LogWindow({
     lines: () => visible,
     wrap: () => wrap,
+    covered: () => (pill ? PILL_ROOM : 0),
     following: { get: () => following, set: (on) => (following = on) }
   });
   const selection = new LogSelection(() => visible, view);
@@ -341,6 +344,7 @@
         <div
           class="body"
           bind:this={view.body}
+          style:height="{view.total}px"
           style:min-width={wrap
             ? undefined
             : `${view.textLeft + Math.ceil(longest * view.charWidth) + 24}px`}
@@ -552,6 +556,7 @@
   }
   .island--notice {
     max-width: 100%;
+    min-height: calc(var(--control-sm) + var(--island-gap) * 2);
     box-sizing: border-box;
     background: var(--bg-surface);
     color: var(--text-default);

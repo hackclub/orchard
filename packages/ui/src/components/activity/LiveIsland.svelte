@@ -970,16 +970,16 @@
   }
   .bud-more {
     position: absolute;
-    right: -0.5rem;
-    bottom: -0.375rem;
-    min-width: 1rem;
-    padding-inline: 0.1875rem;
+    right: -0.625rem;
+    bottom: -0.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
     border-radius: var(--radius-pill);
     background: var(--island-fg);
     color: var(--island-fill);
     font-size: var(--text-micro);
     font-weight: var(--weight-semibold);
-    line-height: 1rem;
+    line-height: 1.25rem;
     text-align: center;
   }
   .stack {
@@ -1013,7 +1013,7 @@
     gap: var(--gap-row);
     padding: 0 var(--island-pad);
     border: none;
-    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--island-fill);
     box-shadow:

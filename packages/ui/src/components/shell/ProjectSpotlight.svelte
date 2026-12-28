@@ -680,7 +680,7 @@
   }
   .open:focus-visible,
   .pip:focus-visible {
-    box-shadow: 0 0 0 2px var(--on-media-pill);
+    box-shadow: 0 0 0 2px oklch(from var(--on-media-pill) l c h / 1);
     outline: var(--focus-ring-width) solid var(--on-media);
     outline-offset: var(--focus-ring-offset);
   }

@@ -392,18 +392,20 @@
 						</span>
 					</div>
 					<div class="stats">
-						<Metric size="sm" label="Uptime" {...reading(uptime(r.pod.startTime) ?? '-')} />
+						<Metric size="sm" nowrap label="Uptime" {...reading(uptime(r.pod.startTime) ?? '-')} />
 						<Metric
 							size="sm"
+							nowrap
 							label="CPU"
 							{...reading(r.pod.cpuUsage ? formatCpu(r.pod.cpuUsage) : '-')}
 						/>
 						<Metric
 							size="sm"
+							nowrap
 							label="Memory"
 							{...reading(r.pod.cpuUsage ? formatMemory(r.pod.memoryUsage) : '-')}
 						/>
-						<Metric size="sm" label="Restarts" value={r.restarts} />
+						<Metric size="sm" nowrap label="Restarts" value={r.restarts} />
 					</div>
 					{#if r.exit}
 						<div class="exit">
@@ -534,10 +536,6 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
 		gap: var(--gap-row);
-	}
-	.stats :global(.value-line) {
-		flex-wrap: nowrap;
-		white-space: nowrap;
 	}
 	.exit {
 		display: flex;

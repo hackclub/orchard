@@ -28,7 +28,54 @@ function strays(source: string) {
   return found;
 }
 
+const defined = (source: string) =>
+  [...source.matchAll(/(--radius-[\w-]+)['"]?\s*(?::|=)/g)].map(([, name]) => name);
+const tokens = (...names: string[]) =>
+  new Set(
+    names.flatMap((name) =>
+      defined(readFileSync(resolve(root, 'packages/ui/src/tokens', name), 'utf8'))
+    )
+  );
+const LIBRARY = tokens('semantic.css', 'base.css', 'theme.css');
+const USERS = [
+  ['packages/ui', LIBRARY],
+  ['apps/ui-docs', LIBRARY],
+  ['apps/frontend', LIBRARY],
+  ['apps/docs', tokens('semantic.css')]
+] as const;
+function missing(source: string, known = LIBRARY) {
+  const own = new Set(defined(source));
+  return [...source.matchAll(/var\(\s*(--radius-[\w-]+)\s*\)/g)]
+    .map(([, name]) => name)
+    .filter((name) => !known.has(name) && !own.has(name));
+}
+
 describe('corner radii', () => {
+  it('only name tokens that exist, in the library and every app', () => {
+    const found = USERS.flatMap(([app, known]) =>
+      readdirSync(resolve(root, app, 'src'), { recursive: true, withFileTypes: true })
+        .filter(
+          (entry) => entry.isFile() && /\.(svelte|astro|css|ts|js|html|mdx?)$/.test(entry.name)
+        )
+        .flatMap((entry) => {
+          const file = resolve(entry.parentPath, entry.name);
+          return missing(readFileSync(file, 'utf8'), known).map(
+            (name) => `${file.slice(root.length + 1)}: ${name}`
+          );
+        })
+    );
+    expect(found).toEqual([]);
+  });
+
+  it('are caught when their token is gone, unless there is a fallback', () => {
+    expect(missing('a { border-radius: calc(var(--radius-widget) * 1.6); }')).toEqual([
+      '--radius-widget'
+    ]);
+    expect(missing('a { border-radius: var(--radius-gone, var(--radius-card)); }')).toEqual([]);
+    expect(missing('a { --radius-own: 4px; border-radius: var(--radius-own); }')).toEqual([]);
+    expect(missing('a { border-radius: var(--radius-card); }')).toEqual([]);
+  });
+
   it('come from tokens in every component and docs page (R-RADIUS-1)', () => {
     const found = files.flatMap((file) =>
       strays(readFileSync(resolve(root, file), 'utf8')).map((value) => `${file}: ${value}`)

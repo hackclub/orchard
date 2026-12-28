@@ -312,6 +312,9 @@
     background: var(--thumb, white);
     background-clip: padding-box;
   }
+  .hit--track .knob::after {
+    inset: -6px;
+  }
   @media (hover: hover) and (pointer: fine) {
     .hit:hover:not([aria-disabled='true']) .knob {
       transform: scale(calc(1 + 0.06 * var(--motion-move)));

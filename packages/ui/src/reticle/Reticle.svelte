@@ -61,14 +61,18 @@
     return { ...box, gutterLeft: pad.left, gutterRight: pad.right };
   }
 
+  const onScreen = ({ top, bottom }: { top: number; bottom: number }) =>
+    bottom > 0 && top < innerHeight;
+
   function pickOf(el: Element): Pick {
     const box = rectOf(el);
     const pad = paddingOf(el);
     const gaps = gapsOf(el);
     const flags: Flag[] = [];
-    for (const child of [el, ...[...el.querySelectorAll('*')].slice(0, FLAG_LIMIT)]) {
-      if (child instanceof SVGElement || !radiusOf(child) || !painted(child) || !visible(child))
-        continue;
+    const shapes = [el, ...el.querySelectorAll('*')]
+      .filter((child) => !(child instanceof SVGElement) && onScreen(child.getBoundingClientRect()))
+      .filter((child) => radiusOf(child) && painted(child) && visible(child));
+    for (const child of shapes.slice(0, FLAG_LIMIT)) {
       const nest = nesting(child);
       if (nest && !nest.ok)
         flags.push({ ...rectOf(child), text: `${round(nest.radius)} > ${round(nest.limit)}` });
@@ -92,9 +96,6 @@
       text: parts.join('   ')
     };
   }
-
-  const onScreen = ({ top, bottom }: { top: number; bottom: number }) =>
-    bottom > 0 && top < innerHeight;
 
   const frameOf = ({ left, top, right, bottom }: Rect) =>
     `M${left} ${top}H${right}V${bottom}H${left}Z`;
