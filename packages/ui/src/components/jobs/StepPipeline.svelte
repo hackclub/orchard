@@ -40,7 +40,8 @@
       >{step.name}</span
     ></span
   >
-  {#if step.summary}<span class="summary" {@attach tip(() => step.summary)}>{step.summary}</span
+  {#if step.summary}<span class="summary" data-allow-clip {@attach tip(() => step.summary)}
+      >{step.summary}</span
     >{/if}
   <span class="end">
     <span class="type"><Icon size={14} aria-hidden="true" /><span>{type.label}</span></span>
