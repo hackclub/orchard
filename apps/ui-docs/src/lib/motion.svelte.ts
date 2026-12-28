@@ -42,16 +42,23 @@ class DocsMotion {
     return () => query.removeEventListener('change', changed);
   }
 
-  set(choice: MotionChoice) {
-    this.choice = choice;
-    write(KEY, choice === 'system' ? null : choice);
-    this.#apply();
+  apply() {
+    const { classList, dataset } = document.documentElement;
+    classList.toggle('motion-reduce', this.level !== 'full');
+    classList.toggle('motion-off', this.level === 'off');
+    classList.toggle('motion-full', this.choice === 'full' && this.system === 'reduced');
+    if (this.following) dataset.motionSystem = '';
+    else delete dataset.motionSystem;
   }
 
-  #apply() {
-    const classes = classesOf(this.choice, this.calm);
-    for (const [name, on] of Object.entries(classes))
-      document.documentElement.classList.toggle(name, on);
+  set(level: string) {
+    if (!isLevel(level)) return;
+    this.choice = level;
+    try {
+      localStorage.setItem(KEY, level);
+    } catch {
+      return;
+    }
   }
 }
 
