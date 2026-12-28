@@ -1,6 +1,7 @@
 <script lang="ts">
-  import type { StatusDotProps } from '../../contracts';
+  import type { DotStep, StatusDotProps } from '../../contracts';
   import { movementAllowed } from './motion';
+  import { FADE, REDUCED, tempo } from '../../tokens/springs';
   import { tip } from '../overlays/tip.svelte';
 
   let {
@@ -19,20 +20,31 @@
   const SPAN = 270;
   const GAP = 26;
   const CAP = 1.4;
-  const SETTLE_MS = 520;
 
   const live = $derived(!!meta.pulse || !!steps?.length);
-  const mode = $derived(steps?.length ? 'gauge' : 'spin');
   let settling = $state(false);
+  let lastMode = $state<'gauge' | 'spin'>('spin');
+  let lastSteps = $state.raw<DotStep[]>([]);
   let wasLive = false;
 
-  $effect(() => {
+  const mode = $derived(steps?.length ? 'gauge' : live ? 'spin' : lastMode);
+
+  $effect.pre(() => {
+    if (!live) return;
+    lastMode = mode;
+    if (steps?.length) lastSteps = steps;
+  });
+
+  $effect.pre(() => {
     const landed = wasLive && !live;
     wasLive = live;
-    const settle = landed && movementAllowed();
-    settling = settle;
-    if (!settle) return;
-    const timer = setTimeout(() => (settling = false), SETTLE_MS);
+    settling = landed;
+    if (!landed) return;
+    const fade = movementAllowed() ? FADE.long * tempo() : REDUCED.fade;
+    const timer = setTimeout(() => {
+      settling = false;
+      lastSteps = [];
+    }, fade * 2);
     return () => clearTimeout(timer);
   });
 
@@ -40,7 +52,7 @@
   const kind = $derived(tone ?? meta.kind);
 
   const arcs = $derived.by(() => {
-    const list = steps ?? [];
+    const list = steps?.length ? steps : lastSteps;
     const n = list.length;
     if (!n) return [];
     const each = (SPAN - GAP * (n - 1)) / n;
@@ -165,6 +177,9 @@
   }
   .arc {
     stroke: var(--dot-color);
+  }
+  .arc,
+  .seg {
     transition: stroke var(--fade-color) var(--curve-out);
   }
   .orbit {
