@@ -82,7 +82,10 @@ const measureEachStep = (page: Page, selector: string) =>
 const takeHeights = (page: Page) =>
 	page.evaluate(async () => {
 		await new Promise(requestAnimationFrame);
-		return (window as unknown as { heights: number[] }).heights.splice(0);
+		const { heights } = window as unknown as { heights: number[] };
+		const taken = heights.slice();
+		heights.splice(0, heights.length - 1);
+		return taken;
 	});
 
 test.beforeEach(async ({ page }) => {
