@@ -142,7 +142,10 @@ const whenOpacity = (page: Page, selector: string, past: number, act: string) =>
         const el = document.querySelector(selector);
         const opacity = el ? Number(getComputedStyle(el).opacity) : rising ? 0 : 1;
         const there = rising ? opacity > past : opacity < -past;
-        if (!there) return void requestAnimationFrame(tick);
+        if (!there) {
+          requestAnimationFrame(tick);
+          return;
+        }
         const target = document.querySelector<HTMLElement>(act)!;
         if (target instanceof HTMLInputElement) {
           target.value = '';
