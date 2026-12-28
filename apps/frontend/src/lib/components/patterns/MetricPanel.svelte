@@ -204,6 +204,7 @@
 					avgLabel={sum ? 'Total' : 'Avg'}
 					label="{title} series"
 					hideable={false}
+					pickable={false}
 					bind:emphasis
 				/>
 			{/if}
