@@ -62,9 +62,9 @@
     }
   );
 
-  function pin(id: string) {
+  function pin(id: string, button: HTMLElement) {
     isolated = isolated === id ? null : id;
-    emphasis = isolated ?? id;
+    emphasis = isolated ?? (button.closest('tr')?.matches(':hover, :focus-within') ? id : null);
   }
 
   function sort(by: Column) {
@@ -154,7 +154,8 @@
                         if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;
                       }}
                       onblur={back}
-                      onclick={(event) => (switches && event.altKey ? show(row.id) : pin(row.id))}
+                      onclick={(event) =>
+                        switches && event.altKey ? show(row.id) : pin(row.id, event.currentTarget)}
                       {@attach lift('control')}
                     >
                       {@render named(row)}
