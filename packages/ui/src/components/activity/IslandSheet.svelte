@@ -46,6 +46,18 @@
     if (closing && progress.current <= 0.02) untrack(onclose);
   });
 
+  $effect(() => {
+    const el = origin;
+    if (!closing || !el) return;
+    const reopen = () => {
+      closing = false;
+      sheet?.focus({ preventScroll: true });
+      progress.to(1, 'morph');
+    };
+    el.addEventListener('click', reopen);
+    return () => el.removeEventListener('click', reopen);
+  });
+
   export function close() {
     if (closing) return;
     if (sheet) measure(sheet);
@@ -75,6 +87,7 @@
 <div
   bind:this={sheet}
   class="sheet sheet--{tone}"
+  class:sheet--closing={closing}
   role="dialog"
   aria-label={label}
   aria-modal="false"
@@ -122,6 +135,9 @@
     corner-shape: var(--corner);
     color: var(--island-fg);
     outline: none;
+  }
+  .sheet--closing {
+    pointer-events: none;
   }
   .shell {
     position: absolute;

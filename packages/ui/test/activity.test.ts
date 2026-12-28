@@ -5,6 +5,7 @@ import {
   AlertStack,
   AvatarStack,
   FeatureHero,
+  IslandSheet,
   LiveIsland,
   Notifier,
   RecentBuilds,
@@ -21,6 +22,7 @@ import {
   clock,
   elapsed,
   headline,
+  phaseMiddle,
   stateOf
 } from '../src/components/activity/phase';
 
@@ -180,5 +182,34 @@ describe('feature hero', () => {
     const out = html(FeatureHero, { items, index: 5 });
     expect(out.match(/aria-current="true"/g)).toHaveLength(1);
     expect(out).toMatch(/aria-current="true" aria-label="Redis"/);
+  });
+});
+
+describe('phase bar', () => {
+  it('finds the middle of a phase between its gaps', () => {
+    expect(phaseMiddle([1, 1], 0, 102)).toBe(25);
+    expect(phaseMiddle([1, 1], 1, 102)).toBe(77);
+    expect(phaseMiddle([], 0, 100)).toBe(0);
+  });
+});
+
+describe('shapes', () => {
+  const alerts: StackAlert[] = Array.from({ length: 20 }, (_, i) => ({
+    id: `${i}`,
+    tone: 'warning',
+    title: `Problem ${i + 1}`
+  }));
+
+  it('counts twenty alerts and shows five', () => {
+    const out = html(AlertStack, { alerts, open: true });
+    expect(out.match(/class="note /g)).toHaveLength(5);
+    expect(out).toContain('16 more');
+  });
+
+  it('draws a sheet without a pill at full size', () => {
+    const children = createRawSnippet(() => ({ render: () => '<i>Details</i>' }));
+    const out = html(IslandSheet, { label: 'web-1', onclose: () => {}, children });
+    expect(out).toMatch(/class="shell[^"]*"[^>]*inset:\s*0\.00px 0\.00px 0\.00px 0\.00px/);
+    expect(out).toContain('Details');
   });
 });

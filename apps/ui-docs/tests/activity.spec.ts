@@ -427,8 +427,21 @@ test('dismissing an alert closes the gap over several frames', async ({ page }) 
   const third = await stack.locator('.note').nth(2).elementHandle();
   const top = (await second.boundingBox())!.y;
   await third!.evaluate((el) => el.setAttribute('data-watched', ''));
+  await second.evaluate((el) => {
+    const state = window as Window & { faded?: number[] };
+    state.faded = [];
+    const step = () => {
+      if (!el.isConnected) return;
+      const now = Number(getComputedStyle(el).opacity);
+      if (now < 1) state.faded!.push(now);
+      requestAnimationFrame(step);
+    };
+    step();
+  });
   const moved = await boxesOf('[data-watched]', second.getByRole('button', { name: /^Dismiss/ }));
   expect(moved.length).toBeGreaterThan(3);
+  const faded = await page.evaluate(() => (window as Window & { faded?: number[] }).faded!);
+  expect(new Set(faded).size).toBeGreaterThan(1);
   const now = (await stack.locator('[data-watched]').boundingBox())!.y;
   const first = (await stack.locator('.note').first().boundingBox())!.y;
   expect(moved[0].y - moved.at(-1)!.y).toBeGreaterThan(40);

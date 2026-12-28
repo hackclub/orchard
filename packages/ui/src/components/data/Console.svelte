@@ -45,9 +45,11 @@
     el.classList.remove('console--full');
     el.style.height = height;
     const rect = el.getBoundingClientRect();
+    const { transform } = getComputedStyle(el);
+    const moved = new DOMMatrix(transform === 'none' ? '' : transform);
     el.style.height = was;
     el.classList.add('console--full');
-    return rect;
+    return new DOMRect(rect.x - moved.e, rect.y - moved.f, rect.width, rect.height);
   }
 
   function run(el: HTMLElement, frames: Keyframe[], exit: boolean) {

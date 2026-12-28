@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments';
   import { appear } from '../data/chart-motion.svelte';
-  import { clock, phaseColor, phaseTime } from './phase';
+  import { clock, phaseColor, phaseTime, phaseWeight } from './phase';
   import type { ActivityPhase } from './types';
 
   let {
@@ -40,7 +40,7 @@
         class:segment--on={phase.id === chosen}
         data-motion={phase.live && running ? 'progress' : undefined}
         style:--phase={phaseColor(phase.tone)}
-        style:flex-grow={Math.max(ms, total * 0.03)}
+        style:flex-grow={phaseWeight(ms, total)}
         in:appear
       ></span>
     {/each}

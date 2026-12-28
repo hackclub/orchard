@@ -9,7 +9,7 @@
   import ActivityMark from './ActivityMark.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { arrivals, glideX, sweepIn } from './motion.svelte';
-  import { ago, clock, phaseColor, phaseTime } from './phase';
+  import { ago, clock, phaseColor, phaseMiddle, phaseTime, phaseWeight } from './phase';
   import type { ActivityPhase, RecentBuild, RecentBuildsProps } from './types';
 
   let {
@@ -98,15 +98,15 @@
   }
 
   $effect(() => {
-    const segment = focused && segments[focused.id];
     if (!caret) return;
-    if (!segment) {
+    if (!focused || !segments[focused.id]) {
       caret.style.opacity = '0';
       caretShown = false;
       return;
     }
-    void total;
-    glideX(caret, segment.offsetLeft + segment.offsetWidth / 2, !caretShown);
+    const weights = phases.map((phase) => phaseWeight(phaseTime(phase, now), total));
+    const middle = phaseMiddle(weights, phases.indexOf(focused), caret.parentElement!.clientWidth);
+    glideX(caret, middle, !caretShown);
     caret.style.opacity = '1';
     caretShown = true;
   });

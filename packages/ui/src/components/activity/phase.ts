@@ -90,3 +90,13 @@ export function announce(said: Announced[], events: Announcement[], key: () => n
   if (!fresh.length && kept.length === said.length) return said;
   return [...kept, ...fresh.map((event) => ({ ...event, key: key() }))];
 }
+
+export const phaseWeight = (ms: number, total: number) => Math.max(ms, total * 0.03);
+
+export function phaseMiddle(weights: number[], index: number, width: number, gap = 2) {
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  if (!(total > 0) || !(index in weights)) return 0;
+  const room = width - gap * (weights.length - 1);
+  const before = weights.slice(0, index).reduce((sum, weight) => sum + weight, 0);
+  return ((before + weights[index] / 2) / total) * room + gap * index;
+}
