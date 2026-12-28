@@ -408,11 +408,11 @@
 	}
 	.categories {
 		columns: 3 16rem;
-		column-gap: 2rem;
+		column-gap: var(--space-8);
 	}
 	.category {
 		break-inside: avoid;
-		margin-bottom: 2rem;
+		margin-bottom: var(--space-8);
 	}
 	.category-icon {
 		zoom: 1.45;

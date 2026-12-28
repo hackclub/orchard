@@ -67,17 +67,17 @@
 	.lab {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: var(--space-8);
 		max-width: var(--page-wide);
 		margin: 0 auto;
-		padding: 1.5rem 2rem 6rem;
+		padding: var(--space-6) var(--space-8) var(--space-16);
 	}
 	.head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		min-height: 2.5rem;
+		gap: var(--gap-card);
+		min-height: var(--control-lg);
 	}
 	.title {
 		font-size: var(--text-title-2);
@@ -88,7 +88,7 @@
 	.actions {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.picked {
 		color: var(--text-muted);
@@ -97,7 +97,7 @@
 	.project {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.project-name {
 		color: var(--text-muted);
@@ -108,6 +108,6 @@
 	.cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import { Alert, Button, Card, Input, Select, Skeleton, FormActions } from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -116,6 +119,8 @@
 	function addRow() {
 		rows = [...rows, { key: key(), value: '', projectId: projects[0]?.id ?? '', role: 'member' }];
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card
@@ -142,56 +147,64 @@
 		<Alert tone="error">{loadError}</Alert>
 	{:else}
 		{#if rows.length}
-			<ul class="rules" aria-label="Project rules">
-				{#each rows as row (row.key)}
-					<li class="rule">
-						<Input
-							bind:value={row.value}
-							placeholder="Group name"
-							aria-label="Group name"
-							autocomplete="off"
-							spellcheck={false}
-							disabled={readonly}
-						/>
-						<Select bind:value={row.projectId} aria-label="Project" disabled={readonly}>
-							<option value="" disabled>Choose a project</option>
-							{#each projects as project (project.id)}
-								<option value={project.id}
-									>{project.group ? `${project.group} / ${project.name}` : project.name}</option
-								>
-							{/each}
-						</Select>
-						<Select bind:value={row.role} aria-label="Project role" disabled={readonly}>
-							{#each ROLES as option (option.value)}
-								<option value={option.value}>{option.label}</option>
-							{/each}
-						</Select>
-						{#if !readonly}
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Trash2}
-								label="Remove rule for {row.value || 'this group'}"
-								onclick={() => (rows = rows.filter((r) => r.key !== row.key))}
+			<Reveal>
+				<ul class="rules" aria-label="Project rules" {@attach moves.reflow} {@attach resize()}>
+					{#each rows as row (row.key)}
+						<li in:moves.arrive out:moves.depart class="rule">
+							<Input
+								bind:value={row.value}
+								placeholder="Group name"
+								aria-label="Group name"
+								autocomplete="off"
+								spellcheck={false}
+								disabled={readonly}
 							/>
-						{/if}
-					</li>
-				{/each}
-			</ul>
+							<Select bind:value={row.projectId} aria-label="Project" disabled={readonly}>
+								<option value="" disabled>Choose a project</option>
+								{#each projects as project (project.id)}
+									<option value={project.id}
+										>{project.group ? `${project.group} / ${project.name}` : project.name}</option
+									>
+								{/each}
+							</Select>
+							<Select bind:value={row.role} aria-label="Project role" disabled={readonly}>
+								{#each ROLES as option (option.value)}
+									<option value={option.value}>{option.label}</option>
+								{/each}
+							</Select>
+							{#if !readonly}
+								<Button
+									variant="ghost"
+									size="sm"
+									icon={Trash2}
+									label="Remove rule for {row.value || 'this group'}"
+									onclick={() => (rows = rows.filter((r) => r.key !== row.key))}
+								/>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</Reveal>
 		{:else}
-			<p class="quiet">
-				{projects.length
-					? 'No project rules. Project access stays whatever admins set by hand.'
-					: 'There are no projects to map yet.'}
-			</p>
+			<Reveal>
+				<p class="quiet">
+					{projects.length
+						? 'No project rules. Project access stays whatever admins set by hand.'
+						: 'There are no projects to map yet.'}
+				</p>
+			</Reveal>
 		{/if}
 		{#if duplicate}
-			<div class="notice">
-				<Alert tone="error">“{duplicate}” appears twice for the same project.</Alert>
-			</div>
+			<Reveal>
+				<div class="notice">
+					<Alert tone="error">“{duplicate}” appears twice for the same project.</Alert>
+				</div>
+			</Reveal>
 		{/if}
 		{#if saveError}
-			<div class="notice"><Alert tone="error">{saveError}</Alert></div>
+			<Reveal>
+				<div class="notice"><Alert tone="error">{saveError}</Alert></div>
+			</Reveal>
 		{/if}
 		{#if !readonly}
 			<div class="save">
@@ -215,7 +228,7 @@
 	.rules {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -224,7 +237,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 8rem auto;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		font-size: var(--text-callout);

@@ -1,5 +1,5 @@
-import { materialVars } from '@orchardlabs/ui/tokens/materials';
-import { generateScales } from '$lib/theme/scales';
+import { libraryVars, type Contrast } from '$lib/theme/mapping';
+import { contrastLevel } from '$lib/stores/preferences';
 import { writable, derived, get, type Readable } from 'svelte/store';
 import { browser } from '$app/environment';
 import {
@@ -289,12 +289,11 @@ const VAR_MAP: [string, keyof ThemeColors][] = [
 	['--org-trigger-hover-bg', 'orgTriggerHoverBg']
 ];
 
-function themeVars(state: ThemeState, scheme: Scheme): [string, string][] {
+function themeVars(state: ThemeState, scheme: Scheme, contrast: Contrast): [string, string][] {
 	const palette = composeColors(state.spec, scheme, state.overrides);
 	const chrome = generateChrome(state.spec, scheme);
 	const vars: [string, string][] = VAR_MAP.map(([name, key]) => [name, palette.colors[key]]);
-	const scales = generateScales(state.spec, scheme, palette);
-	vars.push(...Object.entries(scales), ...Object.entries(materialVars(scales, scheme)));
+	vars.push(...Object.entries(libraryVars({ spec: state.spec, scheme, palette, contrast })));
 	vars.push(
 		['--theme-grain', chrome.grain],
 		['--theme-accent-glow', chrome.accentGlow],
@@ -305,8 +304,19 @@ function themeVars(state: ThemeState, scheme: Scheme): [string, string][] {
 	return vars;
 }
 
-export function buildCssText(state: ThemeState, scheme: Scheme): string {
-	return themeVars(state, scheme)
+function activeContrast(): Contrast {
+	if (!browser) return 'default';
+	return get(contrastLevel) === 'high' || window.matchMedia('(prefers-contrast: more)').matches
+		? 'high'
+		: 'default';
+}
+
+export function buildCssText(
+	state: ThemeState,
+	scheme: Scheme,
+	contrast: Contrast = activeContrast()
+): string {
+	return themeVars(state, scheme, contrast)
 		.map(([name, value]) => `${name}:${value}`)
 		.join(';');
 }
@@ -331,7 +341,9 @@ function createThemeStore() {
 		const active = resolveScheme(next.mode, prefersDark());
 		const root = document.documentElement;
 		for (const name of FONT_TOKEN_NAMES) root.style.removeProperty(name);
-		for (const [name, value] of themeVars(next, active)) root.style.setProperty(name, value);
+		for (const [name, value] of themeVars(next, active, activeContrast())) {
+			root.style.setProperty(name, value);
+		}
 		root.classList.toggle('dark', active === 'dark');
 	}
 
@@ -398,6 +410,17 @@ function createThemeStore() {
 			const next = loadState();
 			saved.set(loadSaved());
 			commit(next);
+			const recontrast = () => {
+				const current = get(state);
+				paint(current);
+				persist(current);
+			};
+			let first = true;
+			contrastLevel.subscribe(() => {
+				if (!first) recontrast();
+				first = false;
+			});
+			window.matchMedia('(prefers-contrast: more)').addEventListener('change', recontrast);
 			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
 				systemDark.set(event.matches);
 				const current = get(state);

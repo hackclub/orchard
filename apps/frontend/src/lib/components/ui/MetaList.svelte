@@ -35,7 +35,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 1rem;
+		gap: var(--gap-related) var(--gap-card);
 		min-width: 0;
 		color: var(--text-muted);
 		font-size: var(--text-callout);
@@ -43,7 +43,7 @@
 	.item {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		max-width: 100%;
 		color: inherit;
@@ -62,8 +62,8 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		text-box: trim-both cap alphabetic;
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 	}
 	.label--mono {
 		font-feature-settings: var(--font-features-ident);

@@ -535,7 +535,7 @@
 		container: db-observe / inline-size;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	.toolbar {
@@ -543,8 +543,8 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		min-height: 2rem;
+		gap: var(--gap-related) var(--gap-card);
+		min-height: var(--control-md);
 	}
 	.toolbar--tabs {
 		box-shadow: inset 0 -1px 0 var(--border-default);
@@ -557,25 +557,25 @@
 		border-bottom: none;
 	}
 	.views :global(.ui-tab) {
-		padding-block: 0.75rem;
+		padding-block: var(--space-3);
 		margin-bottom: 0;
 	}
 	.controls {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		margin-left: auto;
 	}
 	.board {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 		min-width: 0;
 	}
 	.panels {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 	.panels > :global(:last-child:nth-child(odd)) {
 		grid-column: 1 / -1;

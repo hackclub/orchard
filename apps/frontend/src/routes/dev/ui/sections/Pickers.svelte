@@ -397,18 +397,18 @@
 	.hosts {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.host {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		font-size: var(--text-callout);
 		color: var(--text-muted);
 	}
 	.amounts {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--space-6) var(--space-8);
+		gap: var(--gap-group) var(--space-8);
 	}
 </style>

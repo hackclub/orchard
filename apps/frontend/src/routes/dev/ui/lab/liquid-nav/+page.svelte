@@ -43,14 +43,14 @@
 <style>
 	.lab {
 		display: flex;
-		gap: 3rem;
+		gap: var(--gap-section);
 		justify-content: center;
-		padding: 2rem 2rem 6rem;
+		padding: var(--space-8) var(--space-8) var(--space-16);
 	}
 	.slot {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.label {
 		color: var(--text-muted);

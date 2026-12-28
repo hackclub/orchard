@@ -229,12 +229,12 @@
 	.build {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.steps {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.step {
 		font-size: var(--text-callout);

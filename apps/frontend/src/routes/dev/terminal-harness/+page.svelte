@@ -63,25 +63,26 @@
 
 <style>
 	.harness {
-		padding: 1rem;
+		padding: var(--card-pad);
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		--console-bg: var(--bg-sunken);
 		--console-quiet: var(--bg-raised);
 		--console-faint: var(--text-faint);
 	}
 	.harness-controls {
 		display: flex;
-		gap: 1rem;
+		gap: var(--gap-card);
 		font-size: var(--text-caption);
 	}
 	.harness-frame {
 		border: 1px solid var(--border-default);
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		overflow: hidden;
 		transition:
-			width 300ms ease,
-			height 300ms ease;
+			width var(--spring-glide-duration) var(--spring-glide),
+			height var(--spring-glide-duration) var(--spring-glide);
 	}
 </style>

@@ -150,7 +150,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		position: relative;
 		width: 100%;
 		max-width: var(--max-w, 220px);
@@ -162,23 +162,13 @@
 		overflow: visible;
 	}
 	.speedo-fill {
-		animation: speedo-fill-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-		transition: stroke var(--dur-base) ease;
+		transition: stroke var(--fade-color) var(--curve-out);
 	}
 	.speedo-needle {
 		transform-origin: center;
-		animation: speedo-fill-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 		transition:
-			x2 var(--dur-base) cubic-bezier(0.22, 1, 0.36, 1),
-			y2 var(--dur-base) cubic-bezier(0.22, 1, 0.36, 1);
-	}
-	@keyframes speedo-fill-in {
-		from {
-			stroke-dasharray: 0 1000;
-		}
-		to {
-			stroke-dasharray: 1000 0;
-		}
+			x2 var(--spring-glide-duration) var(--spring-glide),
+			y2 var(--spring-glide-duration) var(--spring-glide);
 	}
 
 	.speedo-readout {
@@ -209,7 +199,7 @@
 
 	.speedo-meta {
 		text-align: center;
-		margin-top: -0.25rem;
+		margin-top: calc(var(--space-1) * -1);
 	}
 	.speedo-label {
 		font-size: var(--text-micro);
@@ -223,7 +213,7 @@
 		margin: 0;
 	}
 	.speedo-values {
-		margin: 0.125rem 0 0;
+		margin: 2px 0 0;
 		font-weight: 600;
 		color: var(--text-default);
 	}
@@ -239,6 +229,6 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--text-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 </style>

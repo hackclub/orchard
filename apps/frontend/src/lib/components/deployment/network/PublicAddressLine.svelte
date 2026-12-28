@@ -35,7 +35,7 @@
 	.line {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		max-width: 100%;
 		pointer-events: auto;

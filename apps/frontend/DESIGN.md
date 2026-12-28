@@ -779,14 +779,26 @@ first paint and the store removes that style element once it owns the values.
 `src` and `packages/graft-ui` and fails when a file has more of any of these than
 `design-baseline.json` allows it. A file that isn't in the baseline is allowed none.
 
-| Count             | What it finds                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| `hexColors`       | A hex color                                                                                      |
-| `legacyTokens`    | A token from before the library, such as `--surface-border`                                      |
-| `legacyClasses`   | A global class such as `btn` or `card`                                                           |
-| `statusTextFills` | A `--status-*` text color used as a background                                                   |
-| `rawControls`     | A `<button>`, `<input>`, `<select>` or `<textarea>` outside the library                          |
-| `unknownTokens`   | A custom property that isn't a library token or an app-only token, even if the same file sets it |
+| Count             | What it finds                                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hexColors`       | A hex color                                                                                                                                  |
+| `legacyTokens`    | A token from before the library, such as `--surface-border`                                                                                  |
+| `legacyClasses`   | A global class such as `btn` or `card`                                                                                                       |
+| `statusTextFills` | A `--status-*` text color used as a background                                                                                               |
+| `rawControls`     | A `<button>`, `<input>`, `<select>` or `<textarea>` outside the library                                                                      |
+| `unknownTokens`   | A custom property that isn't a library token or an app-only token, even if the same file sets it                                             |
+| `rawRadii`        | A radius other than `calc(var(--radius-*) * var(--corner-scale))`, `--radius-pill`, `50%` or 0, or one without `corner-shape: var(--corner)` |
+| `rawSpacing`      | A padding, margin, gap or Tailwind spacing class off the spacing tokens                                                                      |
+| `rawSizes`        | A control height written as a length instead of a `--control-*` token                                                                        |
+| `rawDurations`    | A transition or animation time or easing that isn't a motion token                                                                           |
+
+The last four have a second test, `src/lib/design/raw-styles.test.ts`, that allows none in orchard's
+own styles whatever the baseline says. These pass:
+
+- 1px and 2px hairlines
+- a height that equals the width beside it, which is a mark and not a control
+- an animation that loops with `infinite`; others in the same list still count
+- `packages/graft-ui`, which is only held to the first six counts
 
 App-only tokens are listed with their purpose in `design-app-tokens.json`. Add one there only when
 the library has no token for it.

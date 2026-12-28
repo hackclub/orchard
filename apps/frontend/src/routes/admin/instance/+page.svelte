@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount, tick } from 'svelte';
 	import { apiFetch, instanceChecklist, instanceFeatures, toasts } from '$lib/stores';
 	import { STORAGE_PROVIDERS, storageProvider } from '$lib/storage-providers';
@@ -459,14 +460,16 @@
 										/>
 									</Field>
 									{#if presetProvider?.placeLabel}
-										<Field label={presetProvider.placeLabel} for="storage-place">
-											<Input
-												id="storage-place"
-												placeholder={presetProvider.placeDefault}
-												bind:value={storagePlace}
-												oninput={applyStoragePreset}
-											/>
-										</Field>
+										<Reveal>
+											<Field label={presetProvider.placeLabel} for="storage-place">
+												<Input
+													id="storage-place"
+													placeholder={presetProvider.placeDefault}
+													bind:value={storagePlace}
+													oninput={applyStoragePreset}
+												/>
+											</Field>
+										</Reveal>
 									{/if}
 								</FieldGrid>
 							{/if}
@@ -546,6 +549,6 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 </style>

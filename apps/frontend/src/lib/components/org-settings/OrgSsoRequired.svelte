@@ -41,13 +41,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 1.5rem;
+		padding: var(--card-pad-lg);
 	}
 
 	.org-sso-actions {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { FolderInput } from 'lucide-svelte';
 	import { Stack } from '$lib/components/ui';
 	import {
@@ -400,7 +401,9 @@
 			{/if}
 
 			{#if submitError}
-				<Alert tone="error">{submitError}</Alert>
+				<Reveal>
+					<Alert tone="error">{submitError}</Alert>
+				</Reveal>
 			{/if}
 		{/if}
 	</Stack>
@@ -423,7 +426,7 @@
 	.move-loading {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		padding: var(--space-2) 0;
 	}
 
@@ -432,14 +435,14 @@
 		padding-left: var(--space-4);
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 	}
 
 	.move-summary {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
-		padding: 1rem;
+		gap: var(--gap-related);
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
@@ -458,7 +461,7 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		max-height: 7.5rem;
 		overflow-y: auto;
 	}
@@ -467,7 +470,7 @@
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		font-size: var(--text-callout);
 	}
 

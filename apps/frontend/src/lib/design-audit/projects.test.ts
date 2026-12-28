@@ -49,21 +49,21 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 39,
+			count: 37,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
 			count: 37,
-			why: 'the .nt-input grid, .nt-yaml-editor, checkboxes, .nt-mode-btn switch, .nt-link and the remove and collapse buttons are smaller than any Input, Textarea or Button size, so every resource row would grow'
+			why: 'the .nt-input grid keeps its smaller text and tighter corners, and .nt-yaml-editor, checkboxes, .nt-mode-btn switch, .nt-link and the remove and collapse buttons have no Textarea or Button of the same shape'
 		}
 	},
 	[`${ROUTES}/projects/new/+page.svelte`]: {
 		hexColors: {
-			count: 8,
-			why: 'GitHub purple, Docker blue and database amber icons are fixed in both schemes, and the five #fff glass highlights, gradients and dark border are decoration that --on-solid would turn into text ink'
+			count: 3,
+			why: 'GitHub purple, Docker blue and database amber icons are fixed in both schemes'
 		},
 		legacyTokens: {
-			count: 14,
+			count: 13,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
@@ -170,6 +170,7 @@ const KEPT_TOKENS = new Set([
 	'--center-channel-color',
 	'--control-bg',
 	'--control-hover-bg',
+	'--control-md',
 	'--error-text-color',
 	'--link-color',
 	'--sidebar-text-active-border',

@@ -138,12 +138,12 @@
 			'reading trend'
 			'bar bar';
 		align-items: center;
-		column-gap: 1rem;
+		column-gap: var(--gap-card);
 		padding: 0;
 	}
 	.row + .row {
-		margin-top: 0.875rem;
-		padding-top: 0.875rem;
+		margin-top: var(--space-3);
+		padding-top: var(--space-3);
 		box-shadow: inset 0 1px 0 var(--border-default);
 	}
 	.row--warning {
@@ -154,7 +154,7 @@
 	}
 	.label {
 		grid-area: label;
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--space-1);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted);
@@ -163,7 +163,7 @@
 		grid-area: reading;
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.value {
@@ -198,17 +198,17 @@
 		display: flex;
 		align-items: center;
 		min-width: 0;
-		height: 1.75rem;
+		height: var(--control-sm);
 	}
 	.trend > :global(*) {
 		flex: 1 1 auto;
 	}
 	.bar {
 		grid-area: bar;
-		margin-top: 0.625rem;
+		margin-top: var(--space-2);
 		height: 0.25rem;
 		overflow: hidden;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		background: var(--bg-active);
 	}
 	.fill {
@@ -229,11 +229,11 @@
 			margin: 0;
 		}
 		.row + .row {
-			margin-top: 0.625rem;
-			padding-top: 0.625rem;
+			margin-top: var(--space-2);
+			padding-top: var(--space-2);
 		}
 		.bar {
-			margin-top: 0.375rem;
+			margin-top: var(--space-1);
 		}
 	}
 </style>

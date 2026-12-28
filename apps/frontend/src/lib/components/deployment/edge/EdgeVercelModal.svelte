@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Alert, Button, Dialog, DnsRecord } from '@orchardlabs/ui';
 	import { EdgeProviderMark, ModalIntro, Stack } from '$lib/components/ui';
 	import type { EdgeDomain } from './edge-api';
@@ -37,7 +38,9 @@
 				: domain?.host}
 		/>
 		{#if domain?.applyError}
-			<Alert tone="error">{domain.applyError}</Alert>
+			<Reveal>
+				<Alert tone="error">{domain.applyError}</Alert>
+			</Reveal>
 		{:else if dns}
 			<DnsRecord {records} label="Records for {domain?.host}" />
 		{/if}

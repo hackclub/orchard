@@ -153,15 +153,15 @@
 	.lab {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: var(--space-8);
 		max-width: var(--page-wide);
 		margin: 0 auto;
-		padding: 20rem 2rem 6rem;
+		padding: var(--space-16) var(--space-8) var(--space-16);
 	}
 	.slot {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.label {
 		color: var(--text-muted);
@@ -171,7 +171,7 @@
 	.controls {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.note {
 		color: var(--text-faint);

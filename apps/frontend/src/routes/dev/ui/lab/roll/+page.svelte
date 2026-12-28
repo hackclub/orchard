@@ -15,8 +15,8 @@
 	.lab {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 3rem;
+		gap: var(--gap-field);
+		padding: var(--space-12);
 	}
 	.big {
 		font-size: 2rem;

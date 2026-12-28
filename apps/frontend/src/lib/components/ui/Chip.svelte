@@ -32,8 +32,8 @@
 	.ui-chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
-		padding: 0.0625rem 0.5rem;
+		gap: var(--space-1);
+		padding: 1px var(--space-2);
 		border-radius: var(--radius-pill);
 		background-color: var(--fill-quiet);
 		color: var(--text-muted);

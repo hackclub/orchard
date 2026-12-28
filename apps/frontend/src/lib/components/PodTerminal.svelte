@@ -533,7 +533,7 @@
 	.pod-terminal-canvas {
 		flex: 1;
 		min-height: 0;
-		padding: 0.75rem;
+		padding: var(--card-pad-sm);
 		border-radius: 0;
 		box-shadow: none;
 		scrollbar-gutter: stable;
@@ -589,8 +589,9 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-family: var(--font-mono);
-		padding: 0.25rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: var(--space-1) var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 
 	.pod-terminal-error {
@@ -599,11 +600,12 @@
 		border: 1px solid color-mix(in srgb, var(--status-error) 26%, transparent);
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.pod-terminal-error button {
-		padding: 0.125rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: 2px var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: color-mix(in srgb, var(--status-error) 22%, transparent);
 		color: var(--status-error);
 		font-size: var(--text-micro);

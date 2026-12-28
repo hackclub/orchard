@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import {
 		Building2,
@@ -865,9 +866,11 @@
 				/>
 			</Field>
 			{#if editFailure}
-				<Alert tone="error" title="Couldn't move {editingOrg?.name ?? 'this organization'}">
-					<MessageLines lines={editFailure} />
-				</Alert>
+				<Reveal>
+					<Alert tone="error" title="Couldn't move {editingOrg?.name ?? 'this organization'}">
+						<MessageLines lines={editFailure} />
+					</Alert>
+				</Reveal>
 			{/if}
 		{/if}
 	</div>
@@ -1018,7 +1021,7 @@
 						{#if qConnections.length > 0}
 							<List inset={false} label="Connected organizations">
 								{#each qConnections as conn (conn.id)}
-									<ListRow flush pinned title={conn.name} subtitle={conn.slug}>
+									<ListRow presence flush pinned title={conn.name} subtitle={conn.slug}>
 										{#snippet leading()}<Avatar
 												seed={conn.id}
 												size={32}
@@ -1090,20 +1093,20 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.form--wide {
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.usage {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.group-head {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 	}
 	.hint {
 		color: var(--text-muted);
@@ -1113,7 +1116,7 @@
 	.choice {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.combo-empty {
 		color: var(--text-muted);

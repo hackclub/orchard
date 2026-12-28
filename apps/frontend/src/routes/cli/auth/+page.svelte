@@ -147,7 +147,7 @@
 	.cli-scope {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		width: 100%;
 		text-align: left;
 	}
@@ -161,7 +161,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 2rem 1.5rem;
+		padding: var(--space-8) var(--space-6);
 		background: var(--bg-app);
 	}
 
@@ -175,11 +175,11 @@
 	}
 
 	.consent-brand {
-		margin-bottom: 1.75rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.consent-logo {
-		height: 1.75rem;
+		height: var(--control-sm);
 		width: auto;
 	}
 
@@ -189,7 +189,7 @@
 		font-weight: 600;
 		letter-spacing: -0.011em;
 		color: var(--text-default);
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-2);
 	}
 
 	.consent-subtitle {
@@ -209,8 +209,8 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin-top: 1.5rem;
+		gap: var(--gap-row);
+		margin-top: var(--space-6);
 	}
 
 	.consent-identity {
@@ -235,8 +235,8 @@
 
 	.cli-details {
 		width: 100%;
-		margin-top: 1.5rem;
-		padding: 1rem;
+		margin-top: var(--space-6);
+		padding: var(--card-pad);
 		text-align: left;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -248,20 +248,20 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted);
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-2);
 	}
 
 	.cli-host {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: var(--gap-related);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		font-weight: 600;
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 		color: var(--text-default);
-		margin: 0 0 0.25rem;
+		margin: 0 0 var(--space-1);
 	}
 
 	.cli-name {
@@ -269,7 +269,7 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-faint);
-		margin: 0 0 0.75rem;
+		margin: 0 0 var(--space-3);
 	}
 
 	.cli-warning {
@@ -277,7 +277,7 @@
 		line-height: var(--lh-footnote);
 		color: var(--text-muted);
 		margin: 0;
-		padding-top: 0.75rem;
+		padding-top: var(--space-3);
 		border-top: 1px solid var(--border-default);
 	}
 
@@ -285,7 +285,8 @@
 		font-family: var(--font-mono);
 		background: var(--bg-sunken);
 		color: var(--text-default);
-		padding: 0.1rem 0.25rem;
-		border-radius: var(--radius-xs);
+		padding: 2px var(--space-1);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 </style>

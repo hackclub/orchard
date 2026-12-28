@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { presence } from '$lib/utils/transitions';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { selectedOrganization, apiFetch, toasts } from '$lib/stores';
@@ -100,7 +102,9 @@
 
 	<Card padding="lg">
 		{#if error}
-			<div class="nw-error">{error}</div>
+			<Reveal>
+				<div class="nw-error">{error}</div>
+			</Reveal>
 		{/if}
 
 		<div class="nw-form">
@@ -137,7 +141,7 @@
 			</div>
 
 			{#if $selectedOrganization && slug}
-				<div class="nw-preview">
+				<div in:presence out:presence class="nw-preview">
 					<span class="nw-preview-label">Namespace</span>
 					<code class="nw-preview-value">{$selectedOrganization.slug}-{slug}</code>
 				</div>
@@ -175,7 +179,7 @@
 	.nw-page {
 		max-width: 32rem;
 		margin: 0 auto;
-		padding: 2rem;
+		padding: var(--space-8);
 		min-height: 100%;
 		display: flex;
 		flex-direction: column;
@@ -185,8 +189,8 @@
 	.nw-header {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		margin-bottom: 2rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-8);
 	}
 
 	.nw-header-icon {
@@ -195,7 +199,8 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: var(--radius-lg);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 10%, transparent);
 		color: var(--sidebar-text-active-border);
 		flex-shrink: 0;
@@ -213,32 +218,33 @@
 	.nw-subtitle {
 		font-size: var(--text-callout);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 		line-height: 1.4;
 	}
 
 	.nw-error {
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-4);
 	}
 
 	.nw-form {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 
 	/* Field: clear spacing between label/input groups */
 	.nw-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		position: relative;
 	}
 
@@ -249,7 +255,7 @@
 		color: var(--surface-muted);
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.nw-optional {
@@ -268,14 +274,15 @@
 
 	.nw-input {
 		width: 100%;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		transition: border-color var(--dur-fast);
+		transition: border-color var(--fade-color) var(--curve-out);
 		resize: none;
 	}
 
@@ -296,9 +303,10 @@
 	.nw-org-display {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
 		color: var(--center-channel-color);
 		font-size: var(--text-footnote);
@@ -308,9 +316,10 @@
 	.nw-preview {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.75rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-row);
+		padding: var(--space-3) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 30%, transparent);
 	}
 
@@ -334,9 +343,9 @@
 	.nw-actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.75rem;
-		margin-top: 1.75rem;
-		padding-top: 1.5rem;
+		gap: var(--gap-row);
+		margin-top: var(--space-6);
+		padding-top: var(--space-6);
 		border-top: 1px solid color-mix(in srgb, var(--surface-border) 60%, transparent);
 	}
 
@@ -344,15 +353,22 @@
 	.nw-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 1rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-4);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		border: none;
 		cursor: pointer;
-		transition: all var(--dur-base) ease;
+		transition:
+			transform var(--spring-lift-duration) var(--spring-lift),
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-in) var(--curve-out);
 		white-space: nowrap;
 	}
 
@@ -364,17 +380,20 @@
 	.nw-btn-primary {
 		background-color: var(--sidebar-text-active-border);
 		color: #fff;
-		box-shadow:
-			0 1px 2px rgb(0 0 0 / 0.08),
-			0 1px 1px rgb(0 0 0 / 0.04);
+		box-shadow: var(--elev-1);
 	}
 
 	.nw-btn-primary:hover:not(:disabled) {
 		opacity: 0.95;
-		transform: translateY(-0.5px);
-		box-shadow:
-			0 2px 4px rgb(0 0 0 / 0.08),
-			0 4px 12px rgb(0 0 0 / 0.06);
+		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+		box-shadow: var(--elev-2);
+	}
+
+	.nw-btn-primary:active:not(:disabled) {
+		transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
+		transition-duration: var(--spring-press-duration);
+		transition-timing-function: var(--spring-press);
+		box-shadow: var(--elev-1);
 	}
 
 	.nw-btn-secondary {

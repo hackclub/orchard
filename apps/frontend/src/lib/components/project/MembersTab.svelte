@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Crown, Eye, Pencil, ShieldCheck, Trash2, UserPlus, X } from 'lucide-svelte';
 	import {
 		Badge,
@@ -373,33 +374,35 @@
 						{/snippet}
 					</Combobox>
 					{#if picks.length > 0}
-						<List label="People to add">
-							{#each picks as p (p.email)}
-								{#snippet unpickAction()}
-									<Button
-										variant="ghost"
-										size="sm"
-										icon={X}
-										label="Remove {p.name ?? p.email}"
-										onclick={() => unpick(p.email)}
-									/>
-								{/snippet}
-								<ListRow
-									title={p.name ?? p.email}
-									subtitle={p.name ? p.email : undefined}
-									presence
-									pinned
-									actions={unpickAction}
-								>
-									{#snippet leading()}
-										<Avatar user={p.user ?? undefined} seed={p.email} size={28} />
+						<Reveal>
+							<List label="People to add">
+								{#each picks as p (p.email)}
+									{#snippet unpickAction()}
+										<Button
+											variant="ghost"
+											size="sm"
+											icon={X}
+											label="Remove {p.name ?? p.email}"
+											onclick={() => unpick(p.email)}
+										/>
 									{/snippet}
-									{#snippet titleSuffix()}
-										{#if p.guest}<Badge>Guest</Badge>{/if}
-									{/snippet}
-								</ListRow>
-							{/each}
-						</List>
+									<ListRow
+										title={p.name ?? p.email}
+										subtitle={p.name ? p.email : undefined}
+										presence
+										pinned
+										actions={unpickAction}
+									>
+										{#snippet leading()}
+											<Avatar user={p.user ?? undefined} seed={p.email} size={28} />
+										{/snippet}
+										{#snippet titleSuffix()}
+											{#if p.guest}<Badge>Guest</Badge>{/if}
+										{/snippet}
+									</ListRow>
+								{/each}
+							</List>
+						</Reveal>
 					{/if}
 				</Stack>
 			{:else}
@@ -464,15 +467,15 @@
 	.role {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0 0.75rem;
+		gap: var(--gap-related);
+		padding: 0 var(--space-3);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}
 	.controls {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 	}
 	.role-slot {
 		display: flex;
@@ -483,7 +486,7 @@
 		width: 100%;
 	}
 	.role-slot :global(.trigger) {
-		padding-left: 0.75rem;
+		padding-left: var(--space-3);
 	}
 	.role-slot > :global([popover]) {
 		min-width: var(--melt-invoker-width);
@@ -492,8 +495,8 @@
 		display: none;
 	}
 	.role-slot > :global([popover] .ui-dropdown-option) {
-		gap: 0.5rem;
-		padding-left: 0.375rem;
+		gap: var(--gap-related);
+		padding-left: var(--space-2);
 	}
 	.icon-slot {
 		display: flex;

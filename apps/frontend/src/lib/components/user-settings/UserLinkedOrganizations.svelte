@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence, swap } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { Building2, ExternalLink, Unlink } from 'lucide-svelte';
@@ -71,12 +72,16 @@
 	>
 		{#snippet actions()}
 			{#if !adding}
-				<Button size="sm" onclick={() => (adding = true)}>Add work organization</Button>
+				<span in:swap class="add-link"
+					><Button size="sm" onclick={() => (adding = true)}>Add work organization</Button></span
+				>
 			{/if}
 		{/snippet}
 		<div class="body">
 			{#if adding}
 				<form
+					in:presence
+					out:presence
 					class="add"
 					onsubmit={(e) => {
 						e.preventDefault();
@@ -140,19 +145,22 @@
 {/if}
 
 <style>
+	.add-link {
+		display: inline-flex;
+	}
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.add {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.add-actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 </style>

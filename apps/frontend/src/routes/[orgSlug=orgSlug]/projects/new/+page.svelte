@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { group, lift } from '@orchardlabs/ui/motion';
 	import { Button } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -156,7 +157,7 @@
 	{/if}
 	<form
 		class="np-form"
-		class:np-form--glass={glowSrc}
+		class:np-form--raised={glowSrc}
 		onsubmit={(e) => {
 			e.preventDefault();
 			submit();
@@ -229,7 +230,7 @@
 			<span class="np-starter-label" {@attach motionStagger({ index: 1, from: { y: 10 } })}
 				>Start with</span
 			>
-			<div class="np-grid">
+			<div class="np-grid" {@attach group('dim')}>
 				{#each resources as r, i (r.id)}
 					{@const Icon = r.icon}
 					<button
@@ -238,7 +239,7 @@
 						class:np-card--on={selected === r.id}
 						onclick={() => (selected = selected === r.id ? null : r.id)}
 						{@attach motionStagger({ index: 2 + i, from: { y: 12 } })}
-						{@attach springHover({ lift: -2 })}
+						{@attach lift('card')}
 					>
 						<div
 							class="np-cicon"
@@ -277,7 +278,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 3.5rem 2.5rem;
+		padding: var(--space-12) var(--page-gutter);
 		overflow: hidden;
 	}
 
@@ -288,17 +289,15 @@
 		overflow: hidden;
 		z-index: 0;
 		transform-origin: 50% 50%;
-		animation: np-glow-in 1100ms cubic-bezier(0.34, 1.32, 0.5, 1) both;
+		transition:
+			opacity var(--fade-long) var(--curve-out),
+			transform var(--spring-morph-duration) var(--spring-morph);
 		contain: layout style paint;
 	}
-	@keyframes np-glow-in {
-		0% {
+	@starting-style {
+		.np-glow {
 			opacity: 0;
-			transform: scale(0.72);
-		}
-		100% {
-			opacity: 1;
-			transform: scale(1);
+			transform: scale(calc(1 - 0.1 * var(--motion-move)));
 		}
 	}
 
@@ -379,59 +378,21 @@
 		max-width: 32rem;
 		display: flex;
 		flex-direction: column;
-		gap: 1.75rem;
-		padding: 1.5rem;
+		gap: var(--gap-group);
+		padding: var(--card-pad-lg);
 		border: 1px solid transparent;
 		transition:
-			background var(--dur-base) ease,
-			backdrop-filter var(--dur-base) ease,
-			border-color var(--dur-base) ease,
-			box-shadow var(--dur-base) ease;
+			background var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out);
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 
-	.np-form--glass {
-		background: color-mix(in srgb, var(--bg-app) 60%, transparent);
-		backdrop-filter: blur(22px) saturate(1.4);
-		-webkit-backdrop-filter: blur(22px) saturate(1.4);
-		border-color: color-mix(in srgb, var(--center-channel-color) 12%, transparent);
-		box-shadow:
-			0 8px 32px rgba(0, 0, 0, 0.12),
-			inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
-	}
-
-	.np-form--glass::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 12%;
-		right: 12%;
-		height: 1px;
-		background: linear-gradient(
-			90deg,
-			transparent,
-			color-mix(in srgb, #fff 70%, transparent),
-			transparent
-		);
-		pointer-events: none;
-	}
-
-	:global(.dark) .np-form--glass {
-		background: color-mix(in srgb, var(--bg-app) 55%, transparent);
-		border-color: color-mix(in srgb, #fff 10%, transparent);
-		box-shadow:
-			0 8px 32px rgba(0, 0, 0, 0.35),
-			inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
-	}
-
-	:global(.dark) .np-form--glass::before {
-		background: linear-gradient(
-			90deg,
-			transparent,
-			color-mix(in srgb, #fff 18%, transparent),
-			transparent
-		);
+	.np-form--raised {
+		background: var(--bg-raised);
+		border-color: var(--border-default);
+		box-shadow: var(--shadow-overlay);
 	}
 
 	.np-head {
@@ -448,15 +409,15 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		color: var(--surface-muted);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		cursor: pointer;
 		transition:
-			border-color var(--dur-fast),
-			color var(--dur-fast);
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		border: 1px dashed var(--border-strong);
@@ -474,16 +435,17 @@
 	.np-id {
 		display: flex;
 		align-items: center;
-		gap: 0.875rem;
-		margin: -1.75rem 0 0 1.25rem;
-		padding-right: 1.25rem;
+		gap: var(--gap-card);
+		margin: calc(var(--space-6) * -1) 0 0 var(--space-5);
+		padding-right: var(--space-5);
 	}
 
 	.np-icon-edit {
 		flex-shrink: 0;
 		width: 4rem;
 		height: 4rem;
-		border-radius: var(--radius-xl);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 3px solid var(--bg-app);
 		background: color-mix(in srgb, var(--center-channel-color) 6%, var(--bg-app));
 		display: flex;
@@ -492,7 +454,7 @@
 		color: var(--surface-muted);
 		cursor: pointer;
 		overflow: hidden;
-		transition: color var(--dur-fast);
+		transition: color var(--fade-color) var(--curve-out);
 	}
 
 	.np-icon-edit:hover {
@@ -517,8 +479,8 @@
 		line-height: var(--lh-title-2);
 		font-weight: 700;
 		letter-spacing: -0.011em;
-		padding: 0.35rem 0.25rem;
-		transition: border-color var(--dur-fast) ease;
+		padding: var(--space-1) var(--space-1);
+		transition: border-color var(--fade-color) var(--curve-out);
 	}
 
 	.np-name::placeholder {
@@ -534,7 +496,7 @@
 	.np-starter {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.np-starter-label {
@@ -551,27 +513,23 @@
 	.np-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.np-card {
+		--motion-also: box-shadow var(--fade-color) var(--curve-out);
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		text-align: left;
 		cursor: pointer;
 		border: 0;
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--dur-base) ease;
-	}
-
-	.np-card:hover {
-		box-shadow: var(--shadow-floating);
 	}
 
 	.np-card--on,
@@ -582,7 +540,8 @@
 	.np-cicon {
 		width: 2rem;
 		height: 2rem;
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -605,15 +564,12 @@
 		align-self: flex-end;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: var(--gap-related);
 	}
 
 	@media (max-width: 540px) {
 		.np-grid {
 			grid-template-columns: 1fr;
 		}
-	}
-	:global(html.reduce-transparency) .np-form--glass {
-		background: var(--bg-app);
 	}
 </style>

@@ -112,6 +112,6 @@
 	.is-body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 </style>

@@ -318,16 +318,16 @@
 	.spotlight-wrap {
 		max-width: calc(var(--page-wide) + 4rem);
 		margin: 0 auto;
-		padding: 2rem 2rem 1.5rem;
+		padding: var(--space-8) var(--space-8) var(--space-6);
 	}
 	.shelves {
 		display: flex;
 		flex-direction: column;
-		gap: 2.5rem;
+		gap: var(--space-10);
 	}
 	.switcher {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		position: fixed;
 		bottom: 1.375rem;
 		left: 1rem;

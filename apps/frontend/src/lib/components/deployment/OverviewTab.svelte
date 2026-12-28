@@ -480,14 +480,14 @@
 	.overview-board {
 		display: grid;
 		grid-template-columns: minmax(0, 1.618fr) minmax(21rem, 1fr);
-		gap: 1rem;
+		gap: var(--gap-card);
 		height: 100%;
 		min-height: 0;
 	}
 	.main {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 		min-width: 0;
 		min-height: 0;
 	}
@@ -505,7 +505,7 @@
 	.side {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 		min-width: 0;
 		min-height: 0;
 		margin: -2px;
@@ -527,7 +527,7 @@
 	}
 	.side > :global(.errors) {
 		flex: 1 1 0;
-		min-height: 3.5rem;
+		min-height: var(--row-list-lg);
 		container: errors / size;
 	}
 
@@ -535,8 +535,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 3rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-12) var(--space-4);
 		color: var(--console-faint);
 		font-size: var(--text-callout);
 	}

@@ -136,7 +136,7 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.quiet {
 		margin: 0;

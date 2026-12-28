@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		Alert,
 		Button,
@@ -85,7 +86,9 @@
 >
 	<Stack gap="lg">
 		{#if state?.error}
-			<Alert tone="error" title="Cloudflare rejected the request">{state.error}</Alert>
+			<Reveal>
+				<Alert tone="error" title="Cloudflare rejected the request">{state.error}</Alert>
+			</Reveal>
 		{/if}
 
 		{#if connected && state}
@@ -93,7 +96,7 @@
 				<div class="routes">
 					<List inset={false} label="Tunnel routes">
 						{#each state.routes as route (route.record)}
-							<ListRow flush pinned title={route.record} subtitle={route.label}>
+							<ListRow presence flush pinned title={route.record} subtitle={route.label}>
 								{#snippet actions()}
 									{#if route.routed}
 										<StatusBadge meta={statusMeta('success', 'Routed')} />
@@ -166,7 +169,7 @@
 
 <style>
 	.routes {
-		margin-block: -0.75rem;
+		margin-block: calc(var(--space-3) * -1);
 	}
 	.note {
 		color: var(--text-muted);

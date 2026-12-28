@@ -211,8 +211,8 @@
 		display: grid;
 		grid-template-columns: 6rem 4rem minmax(0, 1fr);
 		align-items: baseline;
-		gap: 1rem;
-		padding: 0.625rem 0;
+		gap: var(--gap-card);
+		padding: var(--space-2) 0;
 		border-top: 1px solid var(--rule);
 	}
 	.scale-row:first-child {
@@ -222,7 +222,7 @@
 	.weight {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.weight-sample {
 		color: var(--text-default);
@@ -241,8 +241,8 @@
 	.mini-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
-		padding: 0.75rem;
+		gap: var(--gap-hint);
+		padding: var(--card-pad-sm);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -255,26 +255,26 @@
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		padding: 0 0.25rem 0.5rem;
+		padding: 0 var(--space-1) var(--space-2);
 	}
 	.mini-row {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 6.5rem 5.5rem;
 		align-items: center;
-		gap: 0.75rem;
-		height: 2.25rem;
-		padding: 0 0.25rem;
+		gap: var(--gap-row);
+		height: var(--row-menu);
+		padding: 0 var(--space-1);
 	}
 	.status-cell {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.pill {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.75rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-3) var(--space-4);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--status-success-bg);

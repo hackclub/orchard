@@ -218,11 +218,11 @@
 	.rows {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		margin-block: -0.5rem;
+		gap: var(--gap-related);
+		margin-block: calc(var(--space-2) * -1);
 	}
 	.rows :global(.button) {
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		corner-shape: round;
 	}
 	.name {
@@ -238,12 +238,12 @@
 		flex-wrap: nowrap;
 		flex-shrink: 1;
 		min-width: 0;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 	.who,
 	.timer {
 		flex-shrink: 0;
-		margin-left: 0.625rem;
+		margin-left: var(--space-3);
 		color: var(--text-faint);
 	}
 	.who {
@@ -256,7 +256,7 @@
 	.timer {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
 	}

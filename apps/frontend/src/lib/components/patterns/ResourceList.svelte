@@ -38,7 +38,7 @@
 	.resources {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -46,11 +46,11 @@
 	.row {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.row :global(.ui-tone-tile) {
-		--tile-r: 0.375rem;
+		--tile-r: var(--radius-mark);
 	}
 	.name {
 		flex: 1;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onDestroy } from 'svelte';
 	import { fromStore } from 'svelte/store';
 	import { goto, invalidate } from '$app/navigation';
@@ -1135,14 +1136,16 @@
 					}
 				/>
 				{#if !defaultCpuUnlim}
-					<Input
-						id="usage-default-cpu"
-						type="number"
-						min="0"
-						placeholder="1000"
-						suffix="millicores"
-						bind:value={defaultCpuInput}
-					/>
+					<Reveal>
+						<Input
+							id="usage-default-cpu"
+							type="number"
+							min="0"
+							placeholder="1000"
+							suffix="millicores"
+							bind:value={defaultCpuInput}
+						/>
+					</Reveal>
 				{/if}
 			</div>
 		</Field>
@@ -1158,14 +1161,16 @@
 					}
 				/>
 				{#if !defaultMemUnlim}
-					<Input
-						id="usage-default-mem"
-						type="number"
-						min="0"
-						placeholder="1024"
-						suffix="MiB"
-						bind:value={defaultMemInput}
-					/>
+					<Reveal>
+						<Input
+							id="usage-default-mem"
+							type="number"
+							min="0"
+							placeholder="1024"
+							suffix="MiB"
+							bind:value={defaultMemInput}
+						/>
+					</Reveal>
 				{/if}
 			</div>
 		</Field>
@@ -1203,14 +1208,16 @@
 					}
 				/>
 				{#if !memCpuUnlim && !memCpuUseDefault}
-					<Input
-						id="usage-member-cpu"
-						type="number"
-						min="0"
-						placeholder="1000"
-						suffix="millicores"
-						bind:value={memCpuInput}
-					/>
+					<Reveal>
+						<Input
+							id="usage-member-cpu"
+							type="number"
+							min="0"
+							placeholder="1000"
+							suffix="millicores"
+							bind:value={memCpuInput}
+						/>
+					</Reveal>
 				{/if}
 			</div>
 		</Field>
@@ -1229,14 +1236,16 @@
 					}
 				/>
 				{#if !memMemUnlim && !memMemUseDefault}
-					<Input
-						id="usage-member-mem"
-						type="number"
-						min="0"
-						placeholder="1024"
-						suffix="MiB"
-						bind:value={memMemInput}
-					/>
+					<Reveal>
+						<Input
+							id="usage-member-mem"
+							type="number"
+							min="0"
+							placeholder="1024"
+							suffix="MiB"
+							bind:value={memMemInput}
+						/>
+					</Reveal>
 				{/if}
 			</div>
 		</Field>
@@ -1266,18 +1275,18 @@
 		gap: var(--space-5);
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 1.5rem;
+		padding: var(--space-6) var(--page-gutter);
 	}
 	.usage-bar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 		flex-wrap: wrap;
 	}
 	.tiles {
 		display: grid;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.tiles--4 {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1288,7 +1297,7 @@
 	.split {
 		display: grid;
 		grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
-		gap: var(--space-4);
+		gap: var(--gap-card);
 		align-items: start;
 	}
 	.split--even {
@@ -1298,15 +1307,15 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.form {
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	.choice {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		font-size: var(--text-callout);
@@ -1329,7 +1338,7 @@
 	.util {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		width: 100%;
 		min-width: 0;
 	}

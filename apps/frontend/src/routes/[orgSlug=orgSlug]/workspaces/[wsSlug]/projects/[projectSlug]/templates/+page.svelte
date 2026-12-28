@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -151,6 +154,8 @@
 	}
 
 	onMount(fetchTemplates);
+
+	const moves = rowMotion(() => search);
 </script>
 
 <div class="tpl-page">
@@ -159,30 +164,35 @@
 	{/if}
 
 	{#if loading}
-		<div class="skeleton" style="height: 0.8125rem; width: 6rem; margin-bottom: 1rem;"></div>
+		<div
+			class="skeleton"
+			style="height: 0.8125rem; width: 6rem; margin-bottom: var(--space-4);"
+		></div>
 		<div class="tpl-header">
 			<div class="tpl-header-info">
-				<div class="skeleton" style="height: 1.5rem; width: 10rem; margin-bottom: 0.5rem;"></div>
+				<div
+					class="skeleton"
+					style="height: 1.5rem; width: 10rem; margin-bottom: var(--space-2);"
+				></div>
 				<div class="skeleton" style="height: 0.875rem; width: 24rem;"></div>
 			</div>
 			<div class="tpl-header-actions">
 				<div
 					class="skeleton"
-					style="height: 2rem; width: 7rem; border-radius: var(--radius-sm);"
+					style="height: var(--space-8); width: 7rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 				></div>
 			</div>
 		</div>
 		<div class="tpl-filters">
 			<div
 				class="skeleton"
-				style="height: 2.25rem; width: 100%; border-radius: var(--radius-sm);"
+				style="height: var(--row-menu); width: 100%; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 			></div>
-			<div style="display: flex; gap: 0.5rem;">
+			<div style="display: flex; gap: var(--gap-related);">
 				{#each Array(4) as _, i (i)}
 					<div
-						class="skeleton"
-						style="height: 1.75rem; width: 4rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-		corner-shape: var(--corner);"
+						class="skeleton h-7"
+						style="width: 4rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 					></div>
 				{/each}
 			</div>
@@ -193,7 +203,7 @@
 					<div class="tpl-card-top">
 						<div
 							class="skeleton"
-							style="width: 2.75rem; height: 2.75rem; border-radius: var(--radius-md);"
+							style="width: 2.75rem; height: 2.75rem; border-radius: calc(var(--radius-control) * var(--corner-scale)); corner-shape: var(--corner);"
 						></div>
 						<div
 							class="skeleton"
@@ -209,7 +219,7 @@
 						{#each Array(3) as _, i (i)}
 							<div
 								class="skeleton"
-								style="height: 1.125rem; width: 3rem; border-radius: var(--radius-xs);"
+								style="height: 1.125rem; width: 3rem; border-radius: calc(var(--radius-mark) * var(--corner-scale)); corner-shape: var(--corner);"
 							></div>
 						{/each}
 					</div>
@@ -300,65 +310,72 @@
 		</div>
 
 		{#if filteredTemplates.length === 0}
-			<div class="tpl-empty">
-				<LayoutTemplate class="h-10 w-10" style="color: var(--surface-muted)" />
-				<p>No templates found</p>
-			</div>
+			<Reveal still={moves.still}>
+				<div class="tpl-empty">
+					<LayoutTemplate class="h-10 w-10" style="color: var(--surface-muted)" />
+					<p>No templates found</p>
+				</div>
+			</Reveal>
 		{:else}
-			<div class="tpl-grid">
-				{#each filteredTemplates as template (template.id)}
-					{@const Icon = getIconForTemplate(template.icon)}
-					<a
-						href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
-						class="tpl-card"
-					>
-						<div class="tpl-card-top">
-							<div
-								class="tpl-card-icon"
-								style="background-color: color-mix(in srgb, {getCategoryColor(
-									template.category
-								)} 12%, transparent)"
-							>
-								<Icon class="h-5 w-5" style="color: {getCategoryColor(template.category)}" />
+			<Reveal still={moves.still}>
+				<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each filteredTemplates as template (template.id)}
+						{@const Icon = getIconForTemplate(template.icon)}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
+							class="tpl-card"
+						>
+							<div class="tpl-card-top">
+								<div
+									class="tpl-card-icon"
+									style="background-color: color-mix(in srgb, {getCategoryColor(
+										template.category
+									)} 12%, transparent)"
+								>
+									<Icon class="h-5 w-5" style="color: {getCategoryColor(template.category)}" />
+								</div>
+								<div class="tpl-card-top-right">
+									{#if template.category}
+										<span
+											class="tpl-card-badge"
+											style="background-color: color-mix(in srgb, {getCategoryColor(
+												template.category
+											)} 15%, transparent); color: {getCategoryColor(template.category)}"
+										>
+											{template.category}
+										</span>
+									{/if}
+									{#if !template.isBuiltIn}
+										<button
+											class="tpl-card-delete"
+											onclick={(e) => confirmDelete(template, e)}
+											title="Delete template"
+										>
+											<Trash2 class="h-3.5 w-3.5" />
+										</button>
+									{/if}
+								</div>
 							</div>
-							<div class="tpl-card-top-right">
-								{#if template.category}
-									<span
-										class="tpl-card-badge"
-										style="background-color: color-mix(in srgb, {getCategoryColor(
-											template.category
-										)} 15%, transparent); color: {getCategoryColor(template.category)}"
-									>
-										{template.category}
-									</span>
-								{/if}
-								{#if !template.isBuiltIn}
-									<button
-										class="tpl-card-delete"
-										onclick={(e) => confirmDelete(template, e)}
-										title="Delete template"
-									>
-										<Trash2 class="h-3.5 w-3.5" />
-									</button>
+							<div class="tpl-card-body">
+								<span class="tpl-card-name">{template.displayName}</span>
+								{#if template.description}
+									<p class="tpl-card-desc">{template.description}</p>
 								{/if}
 							</div>
-						</div>
-						<div class="tpl-card-body">
-							<span class="tpl-card-name">{template.displayName}</span>
-							{#if template.description}
-								<p class="tpl-card-desc">{template.description}</p>
+							{#if template.tags.length}
+								<div class="tpl-card-tags">
+									{#each template.tags.slice(0, 4) as tag (tag)}
+										<span class="tpl-card-tag">{tag}</span>
+									{/each}
+								</div>
 							{/if}
-						</div>
-						{#if template.tags.length}
-							<div class="tpl-card-tags">
-								{#each template.tags.slice(0, 4) as tag (tag)}
-									<span class="tpl-card-tag">{tag}</span>
-								{/each}
-							</div>
-						{/if}
-					</a>
-				{/each}
-			</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{/if}
 	{/if}
 </div>
@@ -379,13 +396,13 @@
 	.tpl-page {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 3rem;
+		padding: var(--space-10) var(--page-gutter) var(--space-12);
 	}
 
 	.tpl-back {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -393,8 +410,8 @@
 		border: none;
 		cursor: pointer;
 		padding: 0;
-		margin-bottom: 1rem;
-		transition: color var(--dur-fast);
+		margin-bottom: var(--space-4);
+		transition: color var(--fade-color) var(--curve-out);
 	}
 
 	.tpl-back:hover {
@@ -406,8 +423,8 @@
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-6);
 	}
 
 	.tpl-header-info {
@@ -417,7 +434,7 @@
 
 	.tpl-header-actions {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		flex-shrink: 0;
 	}
 
@@ -434,23 +451,24 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	/* Stats: matches project page stats row */
 	.tpl-stats {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-6);
 	}
 
 	.tpl-stat {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -467,8 +485,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 0.75rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-3);
 		flex-wrap: wrap;
 	}
 
@@ -483,25 +501,26 @@
 	.tpl-toolbar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.tpl-error {
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.tpl-filters {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-row);
+		margin-bottom: var(--space-6);
 	}
 
 	.tpl-search-wrap {
@@ -520,8 +539,9 @@
 
 	.tpl-search {
 		width: 100%;
-		padding: 0.5rem 0.75rem 0.5rem 2.25rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -541,12 +561,12 @@
 	.tpl-categories {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-4);
 	}
 
 	.tpl-cat-btn {
-		padding: 0.25rem 0.75rem;
+		padding: var(--space-1) var(--space-3);
 		border-radius: var(--radius-pill);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
@@ -556,7 +576,12 @@
 		color: var(--surface-muted);
 		cursor: pointer;
 		text-transform: capitalize;
-		transition: all var(--dur-fast);
+		transition:
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-color) var(--curve-out);
 	}
 
 	.tpl-cat-btn:hover {
@@ -578,14 +603,14 @@
 	.tpl-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.tpl-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
-		padding: 1rem;
+		gap: var(--gap-field);
+		padding: var(--card-pad);
 		text-decoration: none;
 		color: var(--center-channel-color);
 		cursor: pointer;
@@ -593,11 +618,6 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--dur-fast);
-	}
-
-	.tpl-card:hover {
-		box-shadow: var(--shadow-floating);
 	}
 
 	.tpl-card-top {
@@ -612,14 +632,15 @@
 		justify-content: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 
 	.tpl-card-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 
 	.tpl-card-name {
@@ -632,7 +653,7 @@
 	.tpl-card-top-right {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.tpl-card-delete {
@@ -641,16 +662,17 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: none;
 		background: none;
 		color: var(--surface-muted);
 		cursor: pointer;
 		opacity: 0;
 		transition:
-			opacity var(--dur-fast),
-			color var(--dur-fast),
-			background-color var(--dur-fast);
+			opacity var(--fade-in) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			background-color var(--fade-color) var(--curve-out);
 	}
 
 	.tpl-card:hover .tpl-card-delete {
@@ -666,7 +688,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		padding: 0.125rem 0.5rem;
+		padding: 2px var(--space-2);
 		border-radius: var(--radius-pill);
 		text-transform: capitalize;
 		flex-shrink: 0;
@@ -686,15 +708,16 @@
 	.tpl-card-tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		margin-top: auto;
 	}
 
 	.tpl-card-tag {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		padding: 0.0625rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: 1px var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 		color: var(--surface-muted);
 	}
@@ -703,9 +726,10 @@
 	.tpl-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.875rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-4);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
@@ -713,34 +737,40 @@
 		cursor: pointer;
 		text-decoration: none;
 		transition:
-			opacity var(--dur-fast),
-			transform var(--dur-fast),
-			box-shadow var(--dur-fast);
+			transform var(--spring-lift-duration) var(--spring-lift),
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-in) var(--curve-out);
 		white-space: nowrap;
 	}
 
 	.tpl-btn-primary {
 		background-color: var(--sidebar-text-active-border);
 		color: #fff;
-		box-shadow:
-			0 1px 2px rgb(0 0 0 / 0.08),
-			0 1px 1px rgb(0 0 0 / 0.04);
+		box-shadow: var(--elev-1);
 	}
 
 	.tpl-btn-primary:hover {
 		opacity: 0.95;
-		transform: translateY(-0.5px);
-		box-shadow:
-			0 2px 4px rgb(0 0 0 / 0.08),
-			0 4px 12px rgb(0 0 0 / 0.06);
+		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+		box-shadow: var(--elev-2);
+	}
+
+	.tpl-btn-primary:active {
+		transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
+		transition-duration: var(--spring-press-duration);
+		transition-timing-function: var(--spring-press);
+		box-shadow: var(--elev-1);
 	}
 
 	.tpl-empty {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 4rem 1.5rem;
+		gap: var(--gap-row);
+		padding: var(--space-16) var(--space-6);
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);

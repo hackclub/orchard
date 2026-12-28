@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Flame, RotateCcw, ShieldAlert, TriangleAlert, Activity, Database } from 'lucide-svelte';
 	import { anomalyAge, type Anomaly, type AnomalyScope } from './anomalies';
 	import { anomalyFeed } from './anomaly-feed.svelte';
@@ -43,37 +45,46 @@
 			? 'error'
 			: (shown[0]?.severity ?? 'warning')
 	);
+
+	const moves = rowMotion();
 </script>
 
-{#if loaded && shown.length > 0}
-	<section class="anom anom--{worst}" aria-label="Alerts">
-		<ul class="anom-list">
-			{#each shown as a (a.id)}
-				{@const Icon = icons[a.kind] ?? (a.resource.kind === 'database' ? Database : TriangleAlert)}
-				<li class="anom-row anom-row--{a.severity}">
-					<span class="anom-icon"><Icon size={15} /></span>
-					<div class="anom-body">
-						<p class="anom-title">
-							{#if !hideResource}
-								<a class="anom-resource" href={a.href}>{a.resource.name}</a>
-								<span class="anom-title-rest">{a.kind === 'alert' ? `· ${a.title}` : a.title}</span>
-							{:else}
-								{a.title.replace(/^[a-z]/, (c) => c.toUpperCase())}
+{#if loaded}
+	{#if shown.length > 0}
+		<Reveal>
+			<section class="anom anom--{worst}" aria-label="Alerts">
+				<ul class="anom-list" {@attach moves.reflow}>
+					{#each shown as a (a.id)}
+						{@const Icon =
+							icons[a.kind] ?? (a.resource.kind === 'database' ? Database : TriangleAlert)}
+						<li in:moves.arrive out:moves.depart class="anom-row anom-row--{a.severity}">
+							<span class="anom-icon"><Icon size={15} /></span>
+							<div class="anom-body">
+								<p class="anom-title">
+									{#if !hideResource}
+										<a class="anom-resource" href={a.href}>{a.resource.name}</a>
+										<span class="anom-title-rest"
+											>{a.kind === 'alert' ? `· ${a.title}` : a.title}</span
+										>
+									{:else}
+										{a.title.replace(/^[a-z]/, (c) => c.toUpperCase())}
+									{/if}
+								</p>
+								<p class="anom-detail">
+									{a.detail}{#if anomalyAge(a.since)}<span class="anom-age">
+											· {anomalyAge(a.since)}</span
+										>{/if}
+								</p>
+							</div>
+							{#if a.action}
+								<a class="anom-action" href={a.action.href}>{a.action.label}</a>
 							{/if}
-						</p>
-						<p class="anom-detail">
-							{a.detail}{#if anomalyAge(a.since)}<span class="anom-age">
-									· {anomalyAge(a.since)}</span
-								>{/if}
-						</p>
-					</div>
-					{#if a.action}
-						<a class="anom-action" href={a.action.href}>{a.action.label}</a>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	</section>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		</Reveal>
+	{/if}
 {/if}
 
 <style>
@@ -99,8 +110,8 @@
 		--row-tone: var(--status-warning);
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.75rem 1rem;
+		gap: var(--gap-row);
+		padding: var(--space-3) var(--space-4);
 	}
 	.anom-row--error,
 	.anom-row--critical {
@@ -114,7 +125,8 @@
 		place-items: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 		color: var(--row-tone);
 		background: color-mix(in srgb, var(--row-tone) 12%, transparent);
@@ -138,10 +150,10 @@
 		text-decoration: underline;
 	}
 	.anom-title-rest {
-		margin-left: 0.25rem;
+		margin-left: var(--space-1);
 	}
 	.anom-detail {
-		margin: 0.125rem 0 0;
+		margin: 2px 0 0;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted);
@@ -157,13 +169,14 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
-		padding: 0.375rem 0.625rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-1) var(--space-3);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid color-mix(in srgb, var(--row-tone) 30%, var(--border-default));
 		color: var(--row-tone);
 		text-decoration: none;
 		background: transparent;
-		transition: background-color var(--dur-fast) ease;
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 	.anom-action:hover {
 		background: color-mix(in srgb, var(--row-tone) 10%, transparent);

@@ -1,4 +1,8 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { presence } from '$lib/utils/transitions';
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import {
 		Alert,
@@ -190,6 +194,8 @@
 			autoSaving = false;
 		}
 	}
+
+	const moves = rowMotion();
 </script>
 
 {#if mappable.length}
@@ -262,43 +268,54 @@
 				</SettingsList>
 			{/if}
 			{#if policy && !policy.autoCreateOrgs.enabled}
-				<div class="notice">
+				<div in:presence out:presence class="notice">
 					<Alert tone="info">Turned off above, so these groups create nothing yet.</Alert>
 				</div>
 			{/if}
 			{#if autoRows.length}
-				<ul class="rules" aria-label="Organizations from groups">
-					{#each autoRows as row (row.key)}
-						<li class="rule">
-							<Input
-								bind:value={row.value}
-								placeholder="Group name"
-								aria-label="Group name"
-								autocomplete="off"
-								spellcheck={false}
-							/>
-							<Select bind:value={row.role} aria-label="Role">
-								{#each ROLE_OPTIONS as option (option.value)}
-									<option value={option.value}>{option.label}</option>
-								{/each}
-							</Select>
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Trash2}
-								label="Remove {row.value || 'this group'}"
-								onclick={() => (autoRows = autoRows.filter((r) => r.key !== row.key))}
-							/>
-						</li>
-					{/each}
-				</ul>
+				<Reveal>
+					<ul
+						class="rules"
+						aria-label="Organizations from groups"
+						{@attach moves.reflow}
+						{@attach resize()}
+					>
+						{#each autoRows as row (row.key)}
+							<li in:moves.arrive out:moves.depart class="rule">
+								<Input
+									bind:value={row.value}
+									placeholder="Group name"
+									aria-label="Group name"
+									autocomplete="off"
+									spellcheck={false}
+								/>
+								<Select bind:value={row.role} aria-label="Role">
+									{#each ROLE_OPTIONS as option (option.value)}
+										<option value={option.value}>{option.label}</option>
+									{/each}
+								</Select>
+								<Button
+									variant="ghost"
+									size="sm"
+									icon={Trash2}
+									label="Remove {row.value || 'this group'}"
+									onclick={() => (autoRows = autoRows.filter((r) => r.key !== row.key))}
+								/>
+							</li>
+						{/each}
+					</ul>
+				</Reveal>
 			{:else if !autoLoading}
-				<p class="quiet">No groups create organizations.</p>
+				<Reveal>
+					<p class="quiet">No groups create organizations.</p>
+				</Reveal>
 			{/if}
 			{#if autoError}
-				<div class="notice">
-					<Alert tone="error">{autoError}</Alert>
-				</div>
+				<Reveal>
+					<div class="notice">
+						<Alert tone="error">{autoError}</Alert>
+					</div>
+				</Reveal>
 			{/if}
 			<div class="save">
 				<FormActions>
@@ -343,9 +360,11 @@
 				</SettingRow>
 			</SettingsList>
 			{#if ruleError}
-				<div class="notice">
-					<Alert tone="error">{ruleError}</Alert>
-				</div>
+				<Reveal>
+					<div class="notice">
+						<Alert tone="error">{ruleError}</Alert>
+					</div>
+				</Reveal>
 			{/if}
 			<div class="save">
 				<FormActions>
@@ -370,7 +389,7 @@
 	.rules {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		margin: var(--space-4) 0 0;
 		padding: 0;
 		list-style: none;
@@ -379,7 +398,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 8rem auto;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		margin-top: var(--space-4);

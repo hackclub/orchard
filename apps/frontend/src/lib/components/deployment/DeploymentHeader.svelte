@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ResourceTile from '$lib/components/patterns/ResourceTile.svelte';
+	import { sharedPart } from '$lib/utils/shared-parts';
 	import type { Snippet } from 'svelte';
 	import {
 		Ellipsis,
@@ -153,10 +155,12 @@
 
 {#snippet identity()}
 	<div class="dh-identity">
-		{#if deployment.icon}
-			<img class="dh-app-icon" src={deployment.icon} alt="" />
-		{/if}
-		<h1 class="dh-name" title={deployment.displayName || deployment.name}>
+		<ResourceTile kind="deployment" image={deployment.icon} href={$page.url.pathname} />
+		<h1
+			class="dh-name"
+			title={deployment.displayName || deployment.name}
+			{@attach sharedPart('name', $page.url.pathname)}
+		>
 			{deployment.displayName || deployment.name}
 		</h1>
 		<StatusBadge meta={deploymentStatusChip} />
@@ -338,7 +342,7 @@
 <style>
 	.dh-card {
 		--dh-control-inset: calc(var(--section-r, var(--radius-widget)) - 0.625rem);
-		padding: var(--dh-control-inset) var(--dh-control-inset) 1.25rem 1.5rem;
+		padding: var(--dh-control-inset) var(--dh-control-inset) var(--space-5) var(--space-6);
 		border-radius: calc(var(--section-r, var(--radius-widget)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -348,7 +352,7 @@
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
+		gap: var(--gap-related) var(--gap-group);
 		min-width: 0;
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
@@ -357,7 +361,7 @@
 	.dh-source {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		max-width: 100%;
 		text-decoration: none;
@@ -383,8 +387,8 @@
 		text-box: trim-both cap alphabetic;
 	}
 	.dh-more-domains {
-		padding: 0.125rem 0.375rem;
-		margin-left: -0.25rem;
+		padding: 2px var(--space-2);
+		margin-left: calc(var(--space-1) * -1);
 		border: none;
 		border-radius: var(--radius-pill);
 		background: none;
@@ -413,7 +417,7 @@
 		text-box: trim-both cap alphabetic;
 	}
 	.dh-source .dh-mono + :global(svg) {
-		margin-left: 0.375rem;
+		margin-left: var(--space-2);
 	}
 	.dh-branch,
 	.dh-image {
@@ -432,14 +436,14 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-3) var(--space-4);
+		gap: var(--gap-row) var(--gap-card);
 		flex-wrap: wrap;
 		min-width: 0;
 	}
 	.dh-identity {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		flex-wrap: wrap;
 		min-width: 0;
 		flex: 1 1 16rem;
@@ -457,17 +461,10 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.dh-app-icon {
-		width: 2rem;
-		height: 2rem;
-		border-radius: var(--radius-md);
-		object-fit: cover;
-		flex: none;
-	}
 	.dh-actions {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		flex-shrink: 0;
 	}
 	.dh-setup:not(:has(*)) {
@@ -477,11 +474,11 @@
 		overflow: hidden;
 	}
 	.dh-body-inner {
-		padding-top: 0.75rem;
+		padding-top: var(--space-3);
 	}
 	@media (max-width: 640px) {
 		.dh-card {
-			padding: var(--space-4);
+			padding: var(--card-pad);
 		}
 		.dh-actions {
 			width: 100%;
@@ -491,7 +488,7 @@
 		.dh-setup {
 			order: 1;
 			flex: 1 0 100%;
-			margin-left: -0.75rem;
+			margin-left: calc(var(--space-3) * -1);
 		}
 	}
 	.dh-verdict {
@@ -499,7 +496,7 @@
 		border-radius: var(--radius-pill);
 		color: inherit;
 		text-decoration: none;
-		transition: opacity var(--dur-fast) ease;
+		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.dh-verdict:hover {
 		opacity: 0.8;
@@ -508,7 +505,7 @@
 		display: inline-flex;
 		align-items: center;
 		height: 1.375rem;
-		padding: 0 0.5rem;
+		padding: 0 var(--control-pad-sm);
 		border-radius: var(--radius-pill);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);

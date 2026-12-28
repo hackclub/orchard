@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount, onDestroy } from 'svelte';
 	import { Check, X, Loader2, Database, ChevronDown } from 'lucide-svelte';
 	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
@@ -363,7 +364,7 @@
 					{/if}
 				</button>
 				{#if logsOpen}
-					<pre class="prov-logs" bind:this={logsRef}>{data.importLogs ||
+					<pre in:presence out:presence class="prov-logs" bind:this={logsRef}>{data.importLogs ||
 							'Waiting for migration job to start…'}</pre>
 				{/if}
 			</div>
@@ -388,7 +389,7 @@
 					</span>
 				</button>
 				{#if warningsOpen}
-					<div class="prov-warnings">
+					<div in:presence out:presence class="prov-warnings">
 						{#each warnings.slice(0, 25) as w (`${w.reason}::${w.message}`)}
 							{@const wid = `${w.reason}::${w.message}`}
 							{@const human = humanizeWarning(w.reason, w.message)}
@@ -440,19 +441,19 @@
 	.prov {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--space-5);
 	}
 
 	.prov-header {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: var(--gap-field);
 	}
 
 	.prov-title-row {
 		display: flex;
 		align-items: center;
-		gap: 0.875rem;
+		gap: var(--gap-card);
 		min-width: 0;
 	}
 
@@ -466,7 +467,8 @@
 		justify-content: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--color-primary-600) 14%, transparent);
 		color: var(--color-primary-600);
 	}
@@ -491,14 +493,14 @@
 	}
 
 	.prov-subtitle {
-		margin-top: 0.125rem;
+		margin-top: 2px;
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--text-muted);
 	}
 
 	.prov-phase {
-		margin-left: 0.25rem;
+		margin-left: var(--space-1);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 		font-size: var(--text-caption);
@@ -508,7 +510,7 @@
 	.prov-progress {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.prov-bar {
@@ -522,7 +524,7 @@
 	.prov-bar-fill {
 		height: 100%;
 		background-color: var(--color-primary-600);
-		transition: width var(--dur-base) ease;
+		transition: width var(--spring-glide-duration) var(--spring-glide);
 	}
 	.prov-bar-fill[data-failed='true'] {
 		background-color: var(--error-text-color);
@@ -540,11 +542,11 @@
 	.prov-error {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--text-muted);
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -570,8 +572,8 @@
 	.prov-step {
 		display: grid;
 		grid-template-columns: auto 1fr;
-		gap: 0.875rem;
-		padding: 0.875rem 1rem;
+		gap: var(--gap-card);
+		padding: var(--space-3) var(--space-4);
 		border-bottom: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
 	}
 	.prov-step:last-child {
@@ -592,7 +594,7 @@
 		height: 1.25rem;
 		border-radius: var(--radius-pill);
 		flex-shrink: 0;
-		margin-top: 0.125rem;
+		margin-top: 2px;
 	}
 	.prov-step-icon[data-status='done'] {
 		background-color: var(--online-indicator);
@@ -617,21 +619,22 @@
 	}
 
 	.prov-step-desc {
-		margin-top: 0.125rem;
+		margin-top: 2px;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted);
 	}
 
 	.prov-step-detail {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-default);
 		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
-		padding: 0.5rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: var(--space-2) var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		white-space: pre-wrap;
 		word-break: break-word;
 	}
@@ -656,9 +659,9 @@
 	.prov-panel-header {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		width: 100%;
-		padding: 0.75rem 0.875rem;
+		padding: var(--space-3) var(--space-4);
 		background: transparent;
 		border: none;
 		border-bottom: 1px solid var(--border-default);
@@ -675,7 +678,7 @@
 
 	.prov-chev {
 		color: var(--text-muted);
-		transition: transform var(--dur-fast);
+		transition: transform var(--spring-snap-duration) var(--spring-snap);
 	}
 
 	.prov-panel-title {
@@ -699,7 +702,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		padding: 0.1rem 0.45rem;
+		padding: 2px var(--space-2);
 		border-radius: var(--radius-pill);
 		text-transform: uppercase;
 		font-feature-settings: var(--font-features-caps);
@@ -721,7 +724,7 @@
 
 	.prov-logs {
 		margin: 0;
-		padding: 0.875rem 1rem;
+		padding: var(--space-3) var(--space-4);
 		max-height: 22rem;
 		overflow-y: auto;
 		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -736,14 +739,14 @@
 	.prov-warnings {
 		display: flex;
 		flex-direction: column;
-		padding: 0.25rem 0;
+		padding: var(--space-1) 0;
 	}
 
 	.prov-warn {
 		display: grid;
 		grid-template-columns: auto 1fr;
-		gap: 0.75rem;
-		padding: 0.75rem 0.875rem;
+		gap: var(--gap-row);
+		padding: var(--space-3) var(--space-4);
 		border-bottom: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
 	}
 	.prov-warn:last-child {
@@ -756,7 +759,8 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--away-indicator) 15%, transparent);
 		color: var(--away-indicator);
 		flex-shrink: 0;
@@ -765,14 +769,14 @@
 	.prov-warn-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 
 	.prov-warn-head-row {
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		flex-wrap: wrap;
 	}
 
@@ -795,7 +799,7 @@
 	.prov-warn-count {
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		padding: 0.05rem 0.4rem;
+		padding: 1px var(--space-2);
 		border-radius: var(--radius-pill);
 		background-color: color-mix(in srgb, var(--away-indicator) 18%, transparent);
 		color: var(--away-indicator);
@@ -810,7 +814,7 @@
 	}
 
 	.prov-warn-hint {
-		margin: 0.125rem 0 0;
+		margin: 2px 0 0;
 		font-size: var(--text-caption);
 		line-height: 1.45;
 		color: var(--text-default);
@@ -819,7 +823,7 @@
 	}
 
 	.prov-warn-raw {
-		margin: 0.125rem 0 0;
+		margin: 2px 0 0;
 		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 		font-size: var(--text-caption);
 		line-height: 1.45;
@@ -831,19 +835,20 @@
 
 	.prov-warn-toggle {
 		align-self: flex-start;
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		padding: 0.1rem 0.45rem;
-		border-radius: var(--radius-xs);
+		padding: 2px var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
 		background: transparent;
 		color: var(--text-muted);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast),
-			color var(--dur-fast);
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.prov-warn-toggle:hover {
 		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);

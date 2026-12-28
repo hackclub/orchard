@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { carries } from '$lib/utils/shared-parts';
 	import {
 		Alert,
 		Button,
@@ -979,6 +980,7 @@
 
 {#snippet deploymentRow(d: Deployment)}
 	<EntityRow
+		presence={!deploymentSearch}
 		kind="deployment"
 		name={d.displayName || d.name}
 		status={resourceStatus(d.status, d.buildStatus)}
@@ -1027,7 +1029,13 @@
 		aside={activeTab === 'resources' && (attention.length || builds.length) ? side : undefined}
 	>
 		{#snippet hero()}
-			<div class="hero">
+			<div
+				class="hero"
+				{@attach carries(`/${orgSlug}/projects/${projectSlug}`, {
+					icon: '.copy--spotlight .byline-icon > *',
+					name: '.copy--spotlight h2'
+				})}
+			>
 				<ProjectSpotlight
 					items={spotlight}
 					variant={activeTab === 'resources' ? 'spotlight' : 'banner'}
@@ -1128,6 +1136,7 @@
 								{/each}
 								{#each envFilteredDatabases as db (db.id)}
 									<EntityRow
+										presence={!deploymentSearch}
 										kind="database"
 										name={db.name}
 										status={resourceStatus(db.status)}
@@ -1296,13 +1305,13 @@
 		gap: var(--space-5);
 		max-width: calc(var(--page-wide) + 4rem);
 		margin: 0 auto;
-		padding: 2rem 2rem 1.5rem;
+		padding: var(--space-8) var(--space-8) var(--space-6);
 	}
 	.bar {
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 	}
 	:global(html.vt-hero) .bar {
 		view-transition-name: page-bar;
@@ -1337,7 +1346,7 @@
 		flex-shrink: 0;
 		margin-left: auto;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.body,
 	.overview,
@@ -1345,17 +1354,17 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	@media (max-width: 640px) {
 		.hero {
-			padding: 1rem;
+			padding: var(--card-pad);
 		}
 		.bar {
 			flex-direction: column;
 			align-items: stretch;
-			gap: var(--space-3);
+			gap: var(--gap-row);
 		}
 		.bar-tools {
 			flex-shrink: 1;

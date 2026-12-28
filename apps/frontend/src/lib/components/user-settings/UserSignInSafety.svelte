@@ -67,6 +67,6 @@
 
 <style>
 	.notice {
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-4);
 	}
 </style>

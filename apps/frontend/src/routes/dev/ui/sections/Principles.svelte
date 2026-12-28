@@ -99,7 +99,7 @@
 	.rules {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -107,7 +107,7 @@
 	.rule {
 		display: grid;
 		grid-template-columns: 1.5rem minmax(0, 1fr);
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		align-items: baseline;
 	}
 	.num {
@@ -125,8 +125,8 @@
 	.trait {
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
-		padding: 0.625rem 0;
+		gap: var(--gap-hint);
+		padding: var(--space-2) 0;
 		border-top: 1px solid var(--rule);
 	}
 	.trait:first-child {

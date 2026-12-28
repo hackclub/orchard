@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { HardDrive, Plus } from 'lucide-svelte';
 	import { Button, Card, EmptyState, Input, Switch, FormActions, Swap } from '@orchardlabs/ui';
 	import { RowList } from '$lib/components/ui';
@@ -115,6 +117,8 @@
 		isEditing = false;
 		onSave();
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card size="md" title="Volumes">
@@ -150,14 +154,16 @@
 					{/snippet}
 				</RowList>
 				{#if notes.length > 0}
-					<ul class="vt-notes">
-						{#each notes as note (keyOf(note.volume))}
-							<li class="vt-note vt-note--{note.seen?.tone}">
-								<code>{note.volume.pvcName || note.volume.name}</code>
-								{note.seen?.text}
-							</li>
-						{/each}
-					</ul>
+					<Reveal>
+						<ul class="vt-notes" {@attach moves.reflow}>
+							{#each notes as note (keyOf(note.volume))}
+								<li in:moves.arrive out:moves.depart class="vt-note vt-note--{note.seen?.tone}">
+									<code>{note.volume.pvcName || note.volume.name}</code>
+									{note.seen?.text}
+								</li>
+							{/each}
+						</ul>
+					</Reveal>
 				{/if}
 			{/if}
 		</Swap>
@@ -178,7 +184,7 @@
 	.vt-body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.vt-switch {
 		display: flex;
@@ -187,7 +193,7 @@
 	.vt-notes {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		margin: var(--space-3) 0 0;
 		padding: 0;
 		list-style: none;

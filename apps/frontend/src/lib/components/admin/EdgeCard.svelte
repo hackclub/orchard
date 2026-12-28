@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import {
 		Alert,
@@ -170,7 +171,9 @@
 	{:else if status && connected}
 		<Stack gap="lg">
 			{#if status.error}
-				<Alert tone="error" title="Cloudflare rejected the request">{status.error}</Alert>
+				<Reveal>
+					<Alert tone="error" title="Cloudflare rejected the request">{status.error}</Alert>
+				</Reveal>
 			{/if}
 			<CheckList items={checks} label="Edge protection" />
 			{#if live}

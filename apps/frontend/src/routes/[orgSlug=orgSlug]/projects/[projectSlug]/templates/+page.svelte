@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Button, Input, Badge, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -157,6 +160,8 @@
 	}
 
 	onMount(fetchTemplates);
+
+	const moves = rowMotion(() => search);
 </script>
 
 <div class="tpl-page">
@@ -259,54 +264,63 @@
 		</div>
 
 		{#if filteredTemplates.length === 0}
-			<EmptyState title="No templates found">
-				{#snippet icon()}<LayoutTemplate size={28} />{/snippet}
-			</EmptyState>
+			<Reveal still={moves.still}>
+				<EmptyState title="No templates found">
+					{#snippet icon()}<LayoutTemplate size={28} />{/snippet}
+				</EmptyState>
+			</Reveal>
 		{:else}
-			<div class="tpl-grid">
-				{#each filteredTemplates as template (template.id)}
-					{@const Icon = getIconForTemplate(template.icon)}
-					<a
-						href="/{orgSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
-						class="tpl-card"
-					>
-						<div class="tpl-card-top">
-							<div class="tpl-card-icon">
-								<Icon class="h-5 w-5" />
+			<Reveal still={moves.still}>
+				<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each filteredTemplates as template (template.id)}
+						{@const Icon = getIconForTemplate(template.icon)}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							href="/{orgSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
+							class="tpl-card"
+						>
+							<div class="tpl-card-top">
+								<div class="tpl-card-icon">
+									<Icon class="h-5 w-5" />
+								</div>
+								<div class="tpl-card-top-right">
+									{#if template.category}
+										<Badge tone={getCategoryTone(template.category)}
+											>{formatCategory(template.category)}</Badge
+										>
+									{/if}
+									{#if !template.isBuiltIn}
+										<button
+											class="tpl-card-delete"
+											onclick={(e) => confirmDelete(template, e)}
+											title="Delete template"
+										>
+											<Trash2 class="h-3.5 w-3.5" />
+										</button>
+									{/if}
+								</div>
 							</div>
-							<div class="tpl-card-top-right">
-								{#if template.category}
-									<Badge tone={getCategoryTone(template.category)}
-										>{formatCategory(template.category)}</Badge
-									>
-								{/if}
-								{#if !template.isBuiltIn}
-									<button
-										class="tpl-card-delete"
-										onclick={(e) => confirmDelete(template, e)}
-										title="Delete template"
-									>
-										<Trash2 class="h-3.5 w-3.5" />
-									</button>
+							<div class="tpl-card-body">
+								<span class="tpl-card-name" title={template.displayName}
+									>{template.displayName}</span
+								>
+								{#if template.description}
+									<p class="tpl-card-desc">{template.description}</p>
 								{/if}
 							</div>
-						</div>
-						<div class="tpl-card-body">
-							<span class="tpl-card-name" title={template.displayName}>{template.displayName}</span>
-							{#if template.description}
-								<p class="tpl-card-desc">{template.description}</p>
+							{#if template.tags.length}
+								<div class="tpl-card-tags">
+									{#each template.tags.slice(0, 4) as tag (tag)}
+										<span class="tpl-card-tag" title={tag}>{tag}</span>
+									{/each}
+								</div>
 							{/if}
-						</div>
-						{#if template.tags.length}
-							<div class="tpl-card-tags">
-								{#each template.tags.slice(0, 4) as tag (tag)}
-									<span class="tpl-card-tag" title={tag}>{tag}</span>
-								{/each}
-							</div>
-						{/if}
-					</a>
-				{/each}
-			</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{/if}
 	{/if}
 </div>
@@ -327,13 +341,13 @@
 	.tpl-page {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 3rem;
+		padding: var(--space-10) var(--page-gutter) var(--space-12);
 	}
 
 	.tpl-back {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -341,8 +355,8 @@
 		border: none;
 		cursor: pointer;
 		padding: 0;
-		margin-bottom: 1rem;
-		transition: color var(--dur-fast);
+		margin-bottom: var(--space-4);
+		transition: color var(--fade-color) var(--curve-out);
 	}
 
 	.tpl-back:hover {
@@ -350,22 +364,22 @@
 	}
 
 	.tpl-skel-back {
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-4);
 	}
 	.tpl-skel-title {
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-2);
 	}
 	.tpl-skel-chips {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.tpl-header {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-6);
 	}
 
 	.tpl-header-info {
@@ -375,7 +389,7 @@
 
 	.tpl-header-actions {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		flex-shrink: 0;
 	}
 
@@ -392,15 +406,15 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	.tpl-section-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 0.75rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-3);
 		flex-wrap: wrap;
 	}
 
@@ -415,25 +429,26 @@
 	.tpl-toolbar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.tpl-error {
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.tpl-filters {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-row);
+		margin-bottom: var(--space-6);
 	}
 
 	.tpl-search-wrap {
@@ -452,21 +467,22 @@
 	}
 
 	.tpl-search-wrap :global(.tpl-search) {
-		padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+		padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 
 	.tpl-categories {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-4);
 	}
 
 	.tpl-cat-btn {
-		padding: 0.25rem 0.75rem;
+		padding: var(--space-1) var(--space-3);
 		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		font-size: var(--text-caption);
@@ -477,7 +493,12 @@
 		color: var(--surface-muted);
 		cursor: pointer;
 		text-transform: capitalize;
-		transition: all var(--dur-fast);
+		transition:
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-color) var(--curve-out);
 	}
 
 	.tpl-cat-btn:hover {
@@ -498,14 +519,14 @@
 	.tpl-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.tpl-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
-		padding: 1rem;
+		gap: var(--gap-field);
+		padding: var(--card-pad);
 		text-decoration: none;
 		color: var(--center-channel-color);
 		cursor: pointer;
@@ -513,11 +534,6 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--dur-fast);
-	}
-
-	.tpl-card:hover {
-		box-shadow: var(--shadow-floating);
 	}
 
 	.tpl-card--skel {
@@ -536,7 +552,8 @@
 		justify-content: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 		background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent);
 		color: var(--sidebar-text-active-border);
@@ -545,7 +562,7 @@
 	.tpl-card-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 
@@ -562,7 +579,7 @@
 	.tpl-card-top-right {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.tpl-card-delete {
@@ -571,16 +588,17 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: none;
 		background: none;
 		color: var(--surface-muted);
 		cursor: pointer;
 		opacity: 0;
 		transition:
-			opacity var(--dur-fast),
-			color var(--dur-fast),
-			background-color var(--dur-fast);
+			opacity var(--fade-in) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			background-color var(--fade-color) var(--curve-out);
 	}
 
 	.tpl-card:hover .tpl-card-delete {
@@ -607,7 +625,7 @@
 	.tpl-card-tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		margin-top: auto;
 	}
 
@@ -618,8 +636,9 @@
 		white-space: nowrap;
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
-		padding: 0.0625rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: 1px var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
 		color: var(--surface-muted);
 	}

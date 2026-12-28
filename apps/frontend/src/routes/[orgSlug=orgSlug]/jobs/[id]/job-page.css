@@ -1,16 +1,16 @@
 .job-page {
 	max-width: 62rem;
 	margin: 0 auto;
-	padding: 2rem 1.5rem 4rem;
+	padding: var(--space-8) var(--page-gutter) var(--space-16);
 }
 
 .job-page-header {
 	display: flex;
 	align-items: flex-end;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: var(--gap-card);
 	flex-wrap: wrap;
-	margin-bottom: 1.25rem;
+	margin-bottom: var(--space-5);
 }
 
 .job-page-header-main {
@@ -21,7 +21,7 @@
 .job-page-title-row {
 	display: flex;
 	align-items: center;
-	gap: 0.7rem;
+	gap: var(--gap-row);
 	flex-wrap: wrap;
 }
 
@@ -42,41 +42,41 @@
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	color: var(--surface-muted);
-	margin-top: 0.25rem;
+	margin-top: var(--space-1);
 }
 
 .job-page-header-actions {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--gap-related);
 	flex-shrink: 0;
 }
 
 .job-page-tabs {
-	margin-bottom: 1.25rem;
+	margin-bottom: var(--space-5);
 }
 
 .job-overview {
 	display: flex;
 	flex-direction: column;
-	gap: 1.1rem;
+	gap: var(--gap-field);
 }
 
 .job-overview-cards {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-	gap: 1.1rem;
+	gap: var(--gap-card);
 }
 
 .job-overview-lastrun {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--gap-related);
 }
 
 .job-overview-link {
 	display: inline-block;
-	margin-top: 0.6rem;
+	margin-top: var(--space-2);
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	font-weight: 600;
@@ -96,7 +96,7 @@
 .job-overview-next {
 	display: flex;
 	align-items: center;
-	gap: 0.45rem;
+	gap: var(--gap-related);
 	font-size: var(--text-callout);
 	line-height: var(--lh-callout);
 	color: var(--text-default);
@@ -119,12 +119,12 @@
 	--rond: var(--rond-caps);
 	letter-spacing: 0.04em;
 	color: var(--surface-muted);
-	padding: 0.4rem 0.75rem;
+	padding: var(--space-1) var(--space-3);
 	border-bottom: 1px solid var(--surface-border);
 }
 
 .job-runs-table td {
-	padding: 0.6rem 0.75rem;
+	padding: var(--space-2) var(--space-3);
 	border-bottom: 1px solid var(--surface-border);
 	color: var(--text-default);
 }
@@ -135,7 +135,7 @@
 
 .job-runs-row {
 	cursor: pointer;
-	transition: background-color var(--dur-fast) ease;
+	transition: background-color var(--fade-color) var(--curve-out);
 }
 
 .job-runs-row:hover {
@@ -149,42 +149,42 @@
 .job-runs-more {
 	display: flex;
 	justify-content: center;
-	padding-top: 0.85rem;
+	padding-top: var(--space-3);
 }
 
 .job-settings {
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
+	gap: var(--space-5);
 }
 
 .job-run-header {
 	display: flex;
 	align-items: flex-end;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: var(--gap-card);
 	flex-wrap: wrap;
-	margin-bottom: 1.25rem;
+	margin-bottom: var(--space-5);
 }
 
 .job-run-title-row {
 	display: flex;
 	align-items: center;
-	gap: 0.7rem;
+	gap: var(--gap-row);
 	flex-wrap: wrap;
 }
 
 .job-run-meta {
 	display: flex;
 	align-items: center;
-	gap: 0.9rem;
+	gap: var(--gap-card);
 	flex-wrap: wrap;
-	margin-top: 0.35rem;
+	margin-top: var(--space-1);
 	font-size: var(--text-caption);
 	line-height: var(--lh-caption);
 	color: var(--surface-muted);
 }
 
 .job-run-error {
-	margin-bottom: 1.1rem;
+	margin-bottom: var(--space-4);
 }

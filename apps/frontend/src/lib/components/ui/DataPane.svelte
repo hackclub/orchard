@@ -58,7 +58,7 @@
 		content-visibility: visible !important;
 	}
 	:global([skullet-loading]) {
-		animation: data-pane-in var(--fade-long) var(--curve-out) calc(160ms * var(--tempo)) both;
+		animation: data-pane-in var(--fade-long) var(--curve-out) var(--fade-color) both;
 	}
 	@keyframes -global-data-pane-in {
 		from {

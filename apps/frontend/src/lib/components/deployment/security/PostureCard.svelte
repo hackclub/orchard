@@ -74,7 +74,7 @@
 	.loading {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.failed {
 		margin: 0;
@@ -84,7 +84,7 @@
 	.clear {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import {
@@ -202,6 +203,8 @@
 		dismissed = localStorage.getItem(DISMISSED_KEY);
 		void load();
 	});
+
+	const moves = rowMotion();
 </script>
 
 {#if state}
@@ -290,9 +293,9 @@
 
 			<p class="hint">{fallbackHint}</p>
 
-			<div class="orgs">
+			<div class="orgs" {@attach moves.reflow}>
 				{#each state.organizations as org (org.id)}
-					<div class="org">
+					<div in:moves.arrive out:moves.depart class="org">
 						{#if state.organizations.length > 1}
 							<p class="org-name">{org.name}</p>
 						{/if}
@@ -336,7 +339,7 @@
 	.on {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.copy {
 		font-size: var(--text-body);
@@ -354,7 +357,7 @@
 	.orgs {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		max-height: 22rem;
 		overflow-y: auto;
 	}

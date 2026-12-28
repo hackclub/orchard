@@ -131,22 +131,22 @@
 	.head {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.add {
 		display: inline-flex;
-		margin-right: -0.4375rem;
+		margin-right: calc(var(--space-2) * -1);
 	}
 	.acts {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin-right: -0.4375rem;
+		gap: var(--gap-related);
+		margin-right: calc(var(--space-2) * -1);
 	}
 	.empty {
 		display: flex;
 		align-items: center;
-		min-height: 3rem;
+		min-height: var(--row-list);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}

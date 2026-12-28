@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { group } from '@orchardlabs/ui/motion';
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceChecklist } from '$lib/stores';
 	import {
@@ -68,7 +69,7 @@
 		{:else if error}
 			<Alert tone="error" title="Couldn't load instance stats">{error}</Alert>
 		{:else}
-			<div class="metrics">
+			<div class="metrics" {@attach group('dim')}>
 				{#each metrics as metric (metric.label)}
 					<Card href={metric.href}>
 						<Metric label={metric.label} value={metric.value.toLocaleString()} />
@@ -83,6 +84,6 @@
 	.metrics {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 </style>

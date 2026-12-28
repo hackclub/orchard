@@ -155,21 +155,20 @@
 		text-align: center;
 		max-width: 26rem;
 		width: 100%;
-		padding: 1.5rem;
-		margin: 1.5rem;
-		backdrop-filter: blur(24px);
-		-webkit-backdrop-filter: blur(24px);
+		padding: var(--card-pad-lg);
+		background: var(--bg-raised);
+		margin: var(--space-6);
 		border-radius: calc(var(--radius-widget) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
 		box-shadow: var(--shadow-overlay);
 	}
 
 	.nf-cat {
 		width: 100%;
 		max-width: 20rem;
-		border-radius: var(--radius-md);
-		margin: 0 auto 1.5rem;
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
+		margin: 0 auto var(--space-6);
 		display: block;
 		object-fit: cover;
 	}
@@ -178,10 +177,7 @@
 		font-size: var(--text-title-3);
 		font-weight: 600;
 		color: var(--text-default);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 		line-height: 1.5;
-	}
-	:global(html.reduce-transparency) .nf-card {
-		background: var(--bg-surface);
 	}
 </style>

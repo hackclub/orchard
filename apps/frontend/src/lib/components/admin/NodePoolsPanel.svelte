@@ -474,12 +474,12 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.group-head {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		margin-top: var(--space-2);
 	}
 	.hint {

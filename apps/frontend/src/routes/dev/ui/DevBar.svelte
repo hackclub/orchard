@@ -86,9 +86,10 @@
 		z-index: var(--z-nav);
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.375rem;
-		border-radius: var(--radius-panel);
+		gap: var(--gap-related);
+		padding: var(--space-2);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--material-glass-bg);
 		backdrop-filter: var(--material-glass-filter);
 		box-shadow: var(--shadow-floating);

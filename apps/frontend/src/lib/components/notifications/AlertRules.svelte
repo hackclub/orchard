@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { untrack } from 'svelte';
 	import { BellRing, Pause, Play, Plus, Trash2 } from 'lucide-svelte';
 	import {
@@ -294,13 +295,17 @@
 				/>
 			</Field>
 			{#if metric?.requestRateGuard}
-				<Field label="Min req/s" hint="Skipped below this traffic">
-					<Input type="number" min="0" step="any" placeholder="0.2" bind:value={formMinRate} />
-				</Field>
+				<Reveal>
+					<Field label="Min req/s" hint="Skipped below this traffic">
+						<Input type="number" min="0" step="any" placeholder="0.2" bind:value={formMinRate} />
+					</Field>
+				</Reveal>
 			{/if}
 		</div>
 		{#if metric?.needsIngress}
-			<p class="quiet">Needs a domain on the app. Apps without one are skipped.</p>
+			<Reveal>
+				<p class="quiet">Needs a domain on the app. Apps without one are skipped.</p>
+			</Reveal>
 		{/if}
 	</form>
 	{#snippet footer()}
@@ -316,15 +321,15 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.form {
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.quiet {
 		font-size: var(--text-callout);
@@ -333,7 +338,8 @@
 	}
 	.tile {
 		display: inline-flex;
-		border-radius: calc(var(--radius-md) * var(--corner-scale));
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 	.sep {
 		color: var(--text-faint);

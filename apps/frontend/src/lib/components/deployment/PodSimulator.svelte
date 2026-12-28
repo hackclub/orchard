@@ -142,14 +142,14 @@
 <style>
 	:global(.sim) {
 		width: 24rem;
-		padding: 0.75rem;
+		padding: var(--card-pad-sm);
 	}
 	.head {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0 0.25rem 0.75rem;
+		gap: var(--gap-related);
+		padding: 0 var(--space-1) var(--space-3);
 	}
 	.title {
 		font-size: var(--text-headline);
@@ -164,8 +164,8 @@
 		display: grid;
 		grid-template-columns: 5.5rem minmax(0, 1fr);
 		align-items: center;
-		gap: 0.5rem 0.75rem;
-		padding: 0 0.25rem;
+		gap: var(--gap-related) var(--gap-row);
+		padding: 0 var(--space-1);
 	}
 	.name {
 		font-feature-settings: var(--font-features-ident);
@@ -178,12 +178,12 @@
 		color: var(--text-default);
 	}
 	.head--sub {
-		padding-top: 1rem;
+		padding-top: var(--space-4);
 	}
 	.foot {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.25rem;
-		padding-top: 0.75rem;
+		gap: var(--space-1);
+		padding-top: var(--space-3);
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fly } from '$lib/utils/transitions';
+	import { swap } from '$lib/utils/transitions';
 	import { user, showOnboarding, lastAcceptedOrganization, apiFetch, toasts } from '$lib/stores';
 	import { Loader2, User, Github, PartyPopper, ArrowRight, Check, Link2 } from 'lucide-svelte';
 	import { Avatar } from '$lib/components/ui';
@@ -164,7 +164,7 @@
 
 		<div class="p-6">
 			{#if currentStep === 'profile'}
-				<div in:fly={{ x: 20, duration: 200 }}>
+				<div in:swap>
 					<div class="mb-6 text-center">
 						<div
 							class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"
@@ -229,7 +229,7 @@
 					</div>
 				</div>
 			{:else if currentStep === 'github'}
-				<div in:fly={{ x: 20, duration: 200 }}>
+				<div in:swap>
 					<div class="mb-6 text-center">
 						<div
 							class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-900 dark:bg-white"
@@ -313,7 +313,7 @@
 					{/if}
 				</div>
 			{:else if currentStep === 'welcome'}
-				<div in:fly={{ x: 20, duration: 200 }}>
+				<div in:swap>
 					<div class="text-center">
 						<div
 							class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 dark:bg-primary-900/30"

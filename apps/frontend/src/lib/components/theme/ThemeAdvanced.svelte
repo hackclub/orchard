@@ -67,14 +67,14 @@
 	.adv {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 
 	.adv-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 
 	.adv-note {
@@ -87,7 +87,7 @@
 	.adv-group {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 
 	.adv-group-title {
@@ -101,13 +101,13 @@
 	.adv-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr));
-		gap: var(--space-4) var(--space-6);
+		gap: var(--gap-card) var(--gap-group);
 	}
 
 	.adv-cell {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 

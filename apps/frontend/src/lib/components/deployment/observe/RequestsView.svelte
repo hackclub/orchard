@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { untrack } from 'svelte';
 	import { Globe, Search, X } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
@@ -330,7 +331,7 @@
 	size="lg"
 >
 	{#if picked}
-		<div class="request">
+		<div in:presence out:presence class="request">
 			<div class="request-head">
 				<StatusBadge meta={httpStatus(picked.status)} />
 				<span class="mono url" title="{picked.host}{picked.path}">{picked.host}{picked.path}</span>
@@ -375,8 +376,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 0.75rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-3);
 	}
 	.search {
 		flex: 1 1 14rem;
@@ -406,14 +407,14 @@
 	.request {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 		min-width: 0;
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-4);
 	}
 	.request-head {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.url {
@@ -432,7 +433,7 @@
 		font-size: var(--text-caption);
 	}
 	.context-label {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-2);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}

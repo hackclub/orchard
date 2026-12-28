@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import {
 		Radio,
@@ -356,9 +357,11 @@
 	{/snippet}
 
 	{#if error}
-		<div class="nd-alert">
-			<Alert tone="error">{error}</Alert>
-		</div>
+		<Reveal>
+			<div class="nd-alert">
+				<Alert tone="error">{error}</Alert>
+			</div>
+		</Reveal>
 	{/if}
 
 	{#if project || !error}
@@ -549,12 +552,12 @@
 
 <style>
 	.nd-alert {
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-4);
 	}
 	.nd-form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.nd-note {
 		font-size: var(--text-callout);
@@ -564,6 +567,6 @@
 	.nd-stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 </style>

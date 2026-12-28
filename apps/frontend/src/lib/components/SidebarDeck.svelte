@@ -361,7 +361,7 @@
 		class="deck-scrim"
 		role="presentation"
 		onclick={() => mobileNavOpen.close()}
-		transition:fade={{ duration: 160 }}
+		transition:fade
 	></div>
 {/if}
 
@@ -496,8 +496,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0 0.125rem 0.375rem 0.5rem;
+		gap: var(--gap-row);
+		padding: 0 2px var(--space-1) var(--space-2);
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		color: var(--text-default);
@@ -510,13 +510,13 @@
 		width: 17.25rem;
 		height: 100%;
 		flex-shrink: 0;
-		padding: 0.625rem;
+		padding: var(--card-pad-sm);
 	}
 	.deck-scrim {
 		position: fixed;
 		inset: 0;
 		z-index: 40;
-		background-color: color-mix(in oklab, var(--neutral-10) 40%, transparent);
+		background-color: color-mix(in oklab, black 40%, transparent);
 	}
 	.deck-host--drawer {
 		position: fixed;

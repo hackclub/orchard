@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Button, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { telemetry } from '$lib/stores';
@@ -62,6 +64,8 @@
 	const all = $derived([...items, ...(email ? [email] : []), ...(reports ? [reports] : [])]);
 	const ready = $derived(all.filter((item) => item.state === 'configured'));
 	const open = $derived(all.filter((item) => item.state !== 'configured'));
+
+	const moves = rowMotion();
 </script>
 
 {#snippet command(item: SetupOverviewItem)}
@@ -76,9 +80,9 @@
 <SetupStep title="You're set" address={url}>
 	{#if open.length > 0}
 		<h3>Skipped or not set</h3>
-		<ul>
+		<ul {@attach moves.reflow} {@attach resize()}>
 			{#each open as item (item.id)}
-				<li>
+				<li in:moves.arrive out:moves.depart>
 					<div class="row">
 						<span class="name">{item.title}</span>
 						<span class="state">{item.state === 'skipped' ? 'Skipped' : item.value}</span>
@@ -102,9 +106,9 @@
 
 	{#if ready.length > 0}
 		<h3>Configured</h3>
-		<ul>
+		<ul {@attach moves.reflow} {@attach resize()}>
 			{#each ready as item (item.id)}
-				<li>
+				<li in:moves.arrive out:moves.depart>
 					<div class="row">
 						<span class="name">{item.title}</span>
 						<span class="state">{item.value}</span>
@@ -138,7 +142,7 @@
 
 <style>
 	h3 {
-		margin: 1.2rem 0 0.35rem;
+		margin: var(--space-5) 0 var(--space-1);
 		text-align: left;
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -155,15 +159,15 @@
 	}
 
 	li {
-		padding: 0.42rem 0;
+		padding: var(--space-1) 0;
 		border-top: 1px solid var(--setup-line);
 	}
 
 	.row {
-		margin-right: -0.625rem;
+		margin-right: calc(var(--space-3) * -1);
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: 0.8125rem;
 		line-height: 1.4;
 	}
@@ -187,12 +191,12 @@
 	.command {
 		--change-ink: var(--setup-ink-faint);
 		--change-ink-strong: var(--setup-ink-soft);
-		padding-top: 0.45rem;
+		padding-top: var(--space-2);
 	}
 
 	.detail {
 		max-width: none;
-		margin: 0.15rem 0 0;
+		margin: var(--space-1) 0 0;
 		font-size: 0.75rem;
 		line-height: 1.4;
 		color: var(--setup-ink-faint);

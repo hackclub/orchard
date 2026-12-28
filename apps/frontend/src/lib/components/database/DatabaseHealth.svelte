@@ -247,7 +247,7 @@
 	.verdict {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		font-size: var(--text-callout);
 		color: var(--text-muted);
 	}
@@ -258,12 +258,12 @@
 	.health {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.reasons {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--text-muted);

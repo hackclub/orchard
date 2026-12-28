@@ -239,7 +239,7 @@
 	.sub {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.sep {
@@ -248,23 +248,23 @@
 	.to {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 	}
 	.acts {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
-		margin-right: -0.4375rem;
+		gap: var(--space-1);
+		margin-right: calc(var(--space-2) * -1);
 	}
 	.edge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		pointer-events: auto;
 	}
 	.guard {
 		display: inline-flex;
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 		padding: 0;
 		border: none;
 		background: none;
@@ -272,15 +272,16 @@
 	}
 	.guard:focus-visible {
 		outline: none;
-		border-radius: 0.375rem;
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		box-shadow: 0 0 0 3px var(--focus-ring);
 	}
 	.empty {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		min-height: 3rem;
+		gap: var(--gap-card);
+		min-height: var(--row-list);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}

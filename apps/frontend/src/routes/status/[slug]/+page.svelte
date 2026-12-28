@@ -177,7 +177,7 @@
 	.sp {
 		max-width: 44rem;
 		margin: 0 auto;
-		padding: clamp(2rem, 6vw, 4.5rem) 1.25rem 3rem;
+		padding: var(--space-12) var(--space-5) var(--space-12);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
@@ -196,7 +196,7 @@
 	.sp-head {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 	.sp-org {
 		font-size: var(--text-micro);
@@ -225,7 +225,7 @@
 	.sp-overall {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		padding: var(--space-4) var(--space-5);
 		background: color-mix(in srgb, var(--sp-tone) 10%, var(--bg-raised));
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sp-tone) 25%, transparent);
@@ -257,13 +257,13 @@
 	.sp-incidents--live {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.sp-incident {
 		display: flex;
 		justify-content: space-between;
-		gap: var(--space-3);
-		padding: var(--space-3) var(--space-4);
+		gap: var(--gap-row);
+		padding: var(--space-4) var(--space-5);
 		background: var(--status-error-bg);
 		box-shadow: inset 0 0 0 1px var(--status-error-border);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
@@ -300,7 +300,7 @@
 	.sp-comp {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		padding: var(--space-4) var(--space-5);
 		border-top: 1px solid var(--rule);
 	}
@@ -310,7 +310,7 @@
 	.sp-comp-row {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.sp-comp-name {
 		flex: 1;
@@ -335,11 +335,12 @@
 		display: grid;
 		grid-auto-flow: column;
 		grid-auto-columns: 1fr;
-		gap: 3px;
+		gap: var(--space-1);
 		height: 1.5rem;
 	}
 	.sp-bar {
-		border-radius: 2px;
+		border-radius: calc(var(--radius-floor) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--status-success);
 		opacity: 0.85;
 	}
@@ -359,7 +360,7 @@
 	.sp-history {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.sp-h2 {
 		margin: 0 0 var(--space-1);

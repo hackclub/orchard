@@ -49,15 +49,15 @@
 	.severity-bar {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.track {
 		display: flex;
-		gap: 0.125rem;
+		gap: var(--space-1);
 		height: 0.375rem;
 		overflow: hidden;
-		border-radius: 999px;
+		border-radius: var(--radius-pill);
 		background: var(--bg-active);
 	}
 	.seg {
@@ -79,7 +79,7 @@
 	.legend {
 		display: grid;
 		grid-template-columns: repeat(var(--cols), minmax(max-content, 1fr));
-		gap: 1rem;
+		gap: var(--gap-card);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -87,7 +87,7 @@
 	.item {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.count {

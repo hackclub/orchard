@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Dialog, Button, Input, Badge } from '@orchardlabs/ui';
 	import { escapeHtml } from '$lib/utils/html';
 	import { createQuery } from '@tanstack/svelte-query';
@@ -146,15 +149,17 @@
 		toasts.add({ title: `Deleted ${env.name}`, color: 'success' });
 		invalidate();
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Dialog bind:open title="Environments" size="md">
-	<div class="env-modal-list">
+	<div class="env-modal-list" {@attach moves.reflow} {@attach resize()}>
 		{#each environments as env (env.id)}
-			<div class="env-row">
+			<div in:moves.arrive out:moves.depart class="env-row">
 				<span class="env-dot" style:background={envDotColor(env.slug)}></span>
 				{#if editingId === env.id}
-					<span class="env-rename-input">
+					<span in:swap class="env-rename-input">
 						<Input
 							size="sm"
 							bind:value={editName}
@@ -165,7 +170,7 @@
 							}}
 						/>
 					</span>
-					<span class="env-row-actions">
+					<span in:swap class="env-row-actions">
 						<Button
 							variant="ghost"
 							size="sm"
@@ -184,10 +189,10 @@
 						/>
 					</span>
 				{:else}
-					<span class="env-row-name" title={env.name}>{env.name}</span>
+					<span in:swap class="env-row-name" title={env.name}>{env.name}</span>
 					{#if env.isDefault}<Badge>Default</Badge>{/if}
 					<code class="env-row-ns" title={env.namespace}>{env.namespace}</code>
-					<span class="env-row-actions">
+					<span in:swap class="env-row-actions">
 						<Button
 							variant="ghost"
 							size="sm"
@@ -256,14 +261,14 @@
 	.env-modal-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.env-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		min-height: 2.75rem;
-		padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+		gap: var(--gap-row);
+		min-height: var(--space-10);
+		padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: inset 0 0 0 1px var(--rule);
@@ -302,7 +307,7 @@
 	.env-row-actions {
 		display: flex;
 		flex-shrink: 0;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		margin-left: auto;
 	}
 	.env-row-ns + .env-row-actions {
@@ -314,7 +319,7 @@
 	}
 	.env-modal-create {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		align-items: center;
 		width: 100%;
 	}

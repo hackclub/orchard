@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import { group } from '@orchardlabs/ui/motion';
 	import { StatusDot, statusMeta, AppIcon, RelativeTime } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
@@ -96,7 +98,7 @@
 			<span class="chev" class:chev--open={expanded} aria-hidden="true"
 				><ChevronRight size={16} /></span
 			>
-			<span class="icon" bind:this={iconEl}
+			<span class="icon" bind:this={iconEl} {@attach sharedPart('icon', href)}
 				><AppIcon
 					{name}
 					kind="project"
@@ -105,7 +107,7 @@
 				/></span
 			>
 			<span class="text">
-				<span class="name" title={name}>{name}</span>
+				<span class="name" title={name} {@attach sharedPart('name', href)}>{name}</span>
 				<span class="meta" {@attach fadeOverflow}>
 					{#if owner}<span class="owner">{owner}</span>{/if}
 					{#each counts as c, i (i)}
@@ -136,7 +138,12 @@
 	</header>
 
 	<div class="body" {@attach folder(() => expanded, { origin: () => iconEl })}>
-		<div class="cards cards--{layout}">{@render children()}</div>
+		<div
+			class="cards cards--{layout}"
+			{@attach layout === 'lines' || layout === 'rows' ? undefined : group('dim')}
+		>
+			{@render children()}
+		</div>
 	</div>
 </section>
 
@@ -149,9 +156,8 @@
 		--h-fill-hover: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 		--h-edge: color-mix(in oklab, var(--neutral-10) 10%, transparent);
 		--h-pill: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-		--item-r: 0.75rem;
-		--tray-pad: 0.875rem;
-		--project-r: calc(var(--item-r) + var(--tray-pad));
+		--item-r: var(--radius-control-lg);
+		--project-r: calc(var(--item-r) + var(--space-3));
 		position: relative;
 		min-width: 0;
 		border-radius: calc(var(--project-r) * var(--corner-scale));
@@ -163,12 +169,12 @@
 	}
 	.project--compact {
 		--head-h: 2.75rem;
-		--project-r: 0.75rem;
+		--project-r: var(--radius-control-lg);
 	}
 	.project--compact .text {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.project--compact .name {
 		min-width: 0;
@@ -181,8 +187,8 @@
 		font-size: var(--text-caption);
 	}
 	.project--compact .head {
-		gap: 0.5rem;
-		padding: 0 0.875rem 0 0.375rem;
+		gap: var(--gap-related);
+		padding: 0 var(--space-4) 0 var(--space-2);
 	}
 	.project--compact .chev {
 		width: 1.5rem;
@@ -285,9 +291,9 @@
 	.head {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		height: var(--head-h);
-		padding: 0 1.25rem 0 0.75rem;
+		padding: 0 var(--space-5) 0 var(--space-3);
 		color: var(--h-fg);
 	}
 	.chev {
@@ -302,7 +308,7 @@
 		color: var(--h-muted);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) ease,
+			background-color var(--fade-color) var(--curve-out),
 			transform var(--spring-snap-duration) var(--spring-snap);
 	}
 	.chev--open {
@@ -316,7 +322,7 @@
 		display: flex;
 		flex: 1;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		align-self: stretch;
 		min-width: 0;
 		padding: 0;
@@ -341,10 +347,12 @@
 	.text {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.name {
+		width: fit-content;
+		max-width: 100%;
 		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -352,13 +360,13 @@
 		font-weight: var(--weight-semibold);
 		letter-spacing: -0.012em;
 		text-box: trim-both cap alphabetic;
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 	}
 	.meta {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
@@ -366,8 +374,8 @@
 		font-size: var(--text-callout);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
-		padding-block: 0.3em;
-		margin-block: -0.3em;
+		padding-block: var(--space-1);
+		margin-block: calc(var(--space-1) * -1);
 	}
 	.meta:global([data-overflow]) {
 		mask-image: linear-gradient(90deg, black calc(100% - 1.5rem), transparent);
@@ -388,10 +396,10 @@
 	.actions {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		flex-shrink: 0;
 		opacity: 0;
-		transition: opacity var(--dur-fast) ease;
+		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.project:hover .actions,
 	.head:has(:focus-visible) .actions {
@@ -406,7 +414,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: flex-start;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		flex-shrink: 0;
 		width: 6.5rem;
 		color: var(--h-muted);
@@ -425,8 +433,8 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.25rem;
-		height: 1.75rem;
+		gap: var(--space-1);
+		height: var(--control-sm);
 		border: none;
 		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -438,7 +446,7 @@
 		font-weight: var(--weight-semibold);
 		text-decoration: none;
 		cursor: pointer;
-		transition: background-color var(--dur-fast) ease;
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 	.round {
 		width: 2rem;
@@ -454,8 +462,8 @@
 	.cards {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-		padding: var(--tray-pad);
+		gap: var(--gap-row);
+		padding: var(--space-3);
 		background: var(--bg-sunken);
 	}
 	@media (min-width: 100rem) {
@@ -465,25 +473,28 @@
 	}
 	.cards--dense {
 		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.project--dense {
-		--tray-pad: 0.625rem;
+		--project-r: calc(var(--item-r) + var(--space-2));
+	}
+	.project--dense .cards {
+		padding: var(--space-2);
 	}
 	.cards--lines :global(.line) {
-		border-radius: calc((var(--project-r) - 0.375rem) * var(--corner-scale));
+		border-radius: calc((var(--project-r) - var(--space-2)) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
-	.cards--lines {
+	.project .cards--lines {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0;
-		padding: 0.25rem 0.375rem;
+		padding: var(--space-1) var(--space-2);
 		background: none;
 	}
-	.cards--rows {
+	.project .cards--rows {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0;
-		padding: 0.375rem 0.5rem;
+		padding: var(--space-1) var(--space-2);
 		background: none;
 	}
 	@media (max-width: 720px) {
@@ -500,7 +511,7 @@
 			grid-template-columns: minmax(0, 1fr) auto;
 			grid-template-rows: minmax(0, 1fr) auto;
 			row-gap: 0;
-			padding-bottom: 1rem;
+			padding-bottom: var(--space-4);
 		}
 		.project:not(.project--compact) .actions {
 			grid-area: 1 / 2;
@@ -508,7 +519,7 @@
 		.project:not(.project--compact) .summary {
 			grid-area: 2 / 1;
 			width: auto;
-			padding-left: 2.5rem;
+			padding-left: var(--space-10);
 		}
 	}
 </style>

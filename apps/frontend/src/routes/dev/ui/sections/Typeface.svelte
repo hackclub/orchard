@@ -126,14 +126,15 @@
 	.typeface {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.specimen {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		padding: var(--space-5);
-		border-radius: var(--radius-card);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-raised);
 		transition: font-weight var(--spring-smooth-duration) var(--spring-smooth);
 	}
@@ -151,7 +152,7 @@
 	.controls {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.sub {
 		margin: var(--space-2) 0 0;
@@ -176,7 +177,7 @@
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: var(--space-4);
+		gap: var(--gap-card);
 		padding: var(--space-2) 0;
 		border-bottom: 1px solid var(--border-default);
 	}

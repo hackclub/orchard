@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { Stack } from '$lib/components/ui';
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { swap } from '$lib/utils/transitions';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { tick, untrack } from 'svelte';
 	import { Globe, Link, Shuffle } from 'lucide-svelte';
 	import {
@@ -185,12 +189,14 @@
 			el.select();
 		});
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Dialog bind:open size="md" closable={false} dismissable labelledby="{uid}-title" onclose={onReset}>
 	<Swap key={step}>
 		{#if step === 'dns'}
-			<div class="form">
+			<div in:swap class="form">
 				<ModalIntro
 					id="{uid}-title"
 					icon={Globe}
@@ -234,20 +240,24 @@
 				</div>
 
 				{#if routeMap.length > 0}
-					<div class="routes" aria-label="Paths on {normalizedHost}">
-						{#each routeMap as route (route.path + route.name)}
-							<div
-								class="route"
-								class:route--fresh={route.fresh}
-								class:route--taken={taken && route.path === normalizedPath}
-							>
-								<span class="route-path">{route.path}</span>
-								<span class="route-app"
-									>{routeLabel(route)}{#if route.fresh}<Badge>New</Badge>{/if}</span
+					<Reveal>
+						<div class="routes" aria-label="Paths on {normalizedHost}" {@attach moves.reflow}>
+							{#each routeMap as route (route.path + route.name)}
+								<div
+									in:moves.arrive
+									out:moves.depart
+									class="route"
+									class:route--fresh={route.fresh}
+									class:route--taken={taken && route.path === normalizedPath}
 								>
-							</div>
-						{/each}
-					</div>
+									<span class="route-path">{route.path}</span>
+									<span class="route-app"
+										>{routeLabel(route)}{#if route.fresh}<Badge>New</Badge>{/if}</span
+									>
+								</div>
+							{/each}
+						</div>
+					</Reveal>
 				{/if}
 
 				<SegmentedControl
@@ -301,12 +311,18 @@
 				{/if}
 
 				{#if error?.startsWith('Prove you own') && normalizedHost}
-					<Alert tone="warning"
-						>Add these records to prove you own {normalizedHost}, then add the domain again.</Alert
-					>
-					<DnsSetup host={normalizedHost} {onCheckDns} />
+					<Reveal>
+						<Stack gap="md">
+							<Alert tone="warning"
+								>Add these records to prove you own {normalizedHost}, then add the domain again.</Alert
+							>
+							<DnsSetup host={normalizedHost} {onCheckDns} />
+						</Stack>
+					</Reveal>
 				{:else if error}
-					<Alert tone="error">{error}</Alert>
+					<Reveal>
+						<Alert tone="error">{error}</Alert>
+					</Reveal>
 				{/if}
 			</form>
 		{/if}
@@ -327,17 +343,17 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.address {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.address > :global(.wrap) {
 		flex: 1;
@@ -345,16 +361,16 @@
 	.routes {
 		display: grid;
 		grid-template-columns: max-content minmax(0, 1fr);
-		column-gap: 1.5rem;
-		margin-top: -0.75rem;
-		padding: 0.25rem 0;
+		column-gap: var(--gap-group);
+		margin-top: calc(var(--space-3) * -1);
+		padding: var(--space-1) 0;
 	}
 	.route {
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
 		align-items: baseline;
-		padding-block: 0.3125rem;
+		padding-block: var(--space-1);
 		color: var(--text-muted);
 		font-size: var(--text-callout);
 	}
@@ -376,7 +392,7 @@
 	.route-app {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.route--fresh .route-path,
 	.route--fresh .route-app {

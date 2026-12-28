@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { KeyRound, Plus, Trash2, VolumeX, Webhook } from 'lucide-svelte';
 	import {
 		Badge,
@@ -310,49 +311,60 @@
 					/>
 				</Field>
 				{#if creatingChannel}
-					<Field label="Type" hint={$emailEnabled ? undefined : "This instance can't send email"}>
-						<SegmentedControl
-							label="Destination type"
-							options={TYPE_OPTIONS}
-							bind:value={formType}
-							grow
-						/>
-					</Field>
-					<Field label="Name" for="{uid}-name">
-						<Input
-							id="{uid}-name"
-							size="lg"
-							bind:value={formName}
-							placeholder="#deploys"
-							maxlength={100}
-						/>
-					</Field>
-					{#if formType === 'email'}
-						<Field
-							label="Recipients"
-							for="{uid}-recipients"
-							hint="Members of this {scopeNoun(scopeType)} only"
-						>
-							<Input
-								id="{uid}-recipients"
-								size="lg"
-								bind:value={formRecipients}
-								placeholder={typeMeta.placeholder}
-							/>
-						</Field>
-					{:else}
-						<Field label="Webhook URL" for="{uid}-url" hint={typeMeta.hint}>
-							<Input
-								id="{uid}-url"
-								size="lg"
-								mono
-								bind:value={formUrl}
-								placeholder={typeMeta.placeholder}
-								autocomplete="off"
-								spellcheck="false"
-							/>
-						</Field>
-					{/if}
+					<Reveal
+						><Stack>
+							<Field
+								label="Type"
+								hint={$emailEnabled ? undefined : "This instance can't send email"}
+							>
+								<SegmentedControl
+									label="Destination type"
+									options={TYPE_OPTIONS}
+									bind:value={formType}
+									grow
+								/>
+							</Field>
+							<Field label="Name" for="{uid}-name">
+								<Input
+									id="{uid}-name"
+									size="lg"
+									bind:value={formName}
+									placeholder="#deploys"
+									maxlength={100}
+								/>
+							</Field>
+							{#if formType === 'email'}
+								<Reveal>
+									<Field
+										label="Recipients"
+										for="{uid}-recipients"
+										hint="Members of this {scopeNoun(scopeType)} only"
+									>
+										<Input
+											id="{uid}-recipients"
+											size="lg"
+											bind:value={formRecipients}
+											placeholder={typeMeta.placeholder}
+										/>
+									</Field>
+								</Reveal>
+							{:else}
+								<Reveal>
+									<Field label="Webhook URL" for="{uid}-url" hint={typeMeta.hint}>
+										<Input
+											id="{uid}-url"
+											size="lg"
+											mono
+											bind:value={formUrl}
+											placeholder={typeMeta.placeholder}
+											autocomplete="off"
+											spellcheck="false"
+										/>
+									</Field>
+								</Reveal>
+							{/if}
+						</Stack></Reveal
+					>
 				{/if}
 				{#each groups as group (group.label)}
 					<Field label={group.label}>
@@ -423,7 +435,7 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.quiet {
 		margin: 0;
@@ -434,6 +446,6 @@
 	.events {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-		gap: var(--space-2) var(--space-4);
+		gap: var(--gap-related) var(--gap-card);
 	}
 </style>

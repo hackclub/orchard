@@ -122,12 +122,20 @@
 		>
 			<div class="grid grid-cols-2 gap-4">
 				<Verdict kind="do" note="Floored at 4px, drawn at 2x.">
-					<div class="outer outer--small" style:--r="20px" style:--g="28px">
+					<div
+						class="outer outer--small"
+						style:--r="calc(2 * var(--radius-control))"
+						style:--g="28px"
+					>
 						<div class="inner" style:--ir="8px"></div>
 					</div>
 				</Verdict>
 				<Verdict kind="dont" note="Clamped to 0. Reads as a hole.">
-					<div class="outer outer--small" style:--r="20px" style:--g="28px">
+					<div
+						class="outer outer--small"
+						style:--r="calc(2 * var(--radius-control))"
+						style:--g="28px"
+					>
 						<div class="inner" style:--ir="0px"></div>
 					</div>
 				</Verdict>
@@ -201,7 +209,7 @@
 	.formula {
 		display: flex;
 		align-items: baseline;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		font-size: var(--text-callout);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
@@ -214,7 +222,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		margin: 0;
 	}
 	.tile {
@@ -227,11 +235,11 @@
 		box-shadow: inset 0 0 0 1px var(--rule);
 	}
 	.tile--round {
-		border-radius: 2.25rem;
+		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
 		corner-shape: round;
 	}
 	.tile--continuous {
-		border-radius: calc(2.25rem * var(--corner-scale));
+		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 	.tile--overlay {
@@ -241,16 +249,16 @@
 	.tile-outline {
 		position: absolute;
 		inset: 0;
-		border-radius: 2.25rem;
+		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
 		corner-shape: round;
 		box-shadow: inset 0 0 0 1px var(--accent-7);
 	}
 	.capsule {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.625rem;
-		height: 2.5rem;
-		padding: 0 1rem 0 0.5rem;
+		gap: var(--gap-row);
+		height: var(--control-lg);
+		padding: 0 var(--space-4) 0 var(--space-2);
 		border-radius: var(--radius-pill);
 		background: var(--bg-raised);
 		box-shadow: var(--shadow-floating);

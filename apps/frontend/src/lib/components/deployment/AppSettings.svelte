@@ -334,20 +334,20 @@
 	.as-grid {
 		display: grid;
 		grid-template-columns: 12rem minmax(0, 1fr);
-		gap: var(--space-6);
+		gap: var(--gap-group);
 		align-items: start;
 	}
 	.as-stack {
 		--section-r: var(--radius-widget);
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		min-width: 0;
 	}
 	@media (max-width: 900px) {
 		.as-grid {
 			grid-template-columns: 1fr;
-			gap: var(--space-4);
+			gap: var(--gap-card);
 		}
 	}
 </style>

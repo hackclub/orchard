@@ -727,7 +727,7 @@
 		visibility: hidden;
 	}
 	.series {
-		transition: opacity var(--dur-fast) ease;
+		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.series--dim {
 		opacity: 0.22;
@@ -832,10 +832,10 @@
 		z-index: 2;
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		max-width: 18rem;
-		padding: 0.375rem 0.5rem;
-		border-radius: calc(0.5rem * var(--corner-scale));
+		padding: var(--space-1) var(--space-2);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-raised);
 		box-shadow:
@@ -852,7 +852,7 @@
 	.tip-row {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		white-space: nowrap;
 	}
@@ -864,17 +864,17 @@
 		flex-shrink: 0;
 		width: 0.5rem;
 		height: 0.5rem;
-		border-radius: 2px;
+		border-radius: var(--radius-pill);
 	}
 	.tip-row--note .tip-swatch {
-		margin-top: 0.25rem;
+		margin-top: var(--space-1);
 	}
 	.tip-swatch--event {
 		rotate: 45deg;
-		border-radius: 1px;
+		border-radius: 0;
 	}
 	.tip-swatch--band {
-		border-radius: 1px;
+		border-radius: 0;
 	}
 	.tip-swatch--error {
 		background: var(--status-error-solid);
@@ -893,7 +893,7 @@
 	}
 	.tip-value {
 		margin-left: auto;
-		padding-left: 0.5rem;
+		padding-left: var(--space-2);
 		font-weight: var(--weight-medium);
 	}
 	.tip-note {

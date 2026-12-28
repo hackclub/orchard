@@ -297,16 +297,16 @@
 	.progress {
 		--build-bar-h: 2rem;
 		--build-log-h: var(--progress-h, 32rem);
-		--card-pad: 1rem;
+		--card-pad: var(--space-4);
 		--hero-col: 3rem;
 		--build-head-h: calc(var(--hero-col) + var(--card-pad) * 2);
-		--hero-gap: 0.875rem;
+		--hero-gap: var(--space-3);
 		position: relative;
 		container-type: inline-size;
 	}
 	.layout {
 		display: grid;
-		gap: 1rem;
+		gap: var(--gap-card);
 		align-items: start;
 	}
 	@container (min-width: 44rem) {
@@ -339,7 +339,7 @@
 	.hero-text {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.hero-title {

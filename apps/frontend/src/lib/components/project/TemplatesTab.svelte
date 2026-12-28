@@ -85,6 +85,7 @@
 			{#each instances as ti (ti.id)}
 				{@const resources = resourcesOf.get(ti.id) ?? []}
 				<StackRow
+					presence
 					kind="template"
 					image={ti.template.icon ?? null}
 					name={ti.name}
@@ -124,6 +125,6 @@
 	.templates {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

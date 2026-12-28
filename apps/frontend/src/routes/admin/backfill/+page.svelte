@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { formatCpu, formatMemory, RESOURCE_PRESETS } from '$lib/presets';
@@ -274,7 +275,7 @@
 									options={sizeOptions(r)}
 								/>
 								{#if choices[key] === 'custom'}
-									<div class="custom">
+									<div in:presence out:presence class="custom">
 										<Input
 											size="sm"
 											type="number"
@@ -322,7 +323,7 @@
 	.metrics {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.quiet {
 		color: var(--text-muted);
@@ -331,7 +332,7 @@
 	.size {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		width: 100%;
 		min-width: 0;
 		padding-block: var(--space-2);
@@ -339,6 +340,6 @@
 	.custom {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 </style>

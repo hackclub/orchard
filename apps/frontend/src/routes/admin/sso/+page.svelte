@@ -511,7 +511,14 @@
 									</Menu>
 								</span>
 							{/snippet}
-							<ListRow flush pinned title={provider.name} subtitle={detail} actions={controls}>
+							<ListRow
+								presence
+								flush
+								pinned
+								title={provider.name}
+								subtitle={detail}
+								actions={controls}
+							>
 								{#snippet leading()}
 									<ToneTile size={32}>
 										<ProviderIcon preset={provider.preset} iconUrl={provider.iconUrl} size={16} />
@@ -712,7 +719,7 @@
 	.org-controls {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.org-status {
 		display: block;

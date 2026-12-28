@@ -118,19 +118,20 @@
 
 <style>
 	.sheet {
-		margin: -1rem -1.25rem 0;
-		padding: 0 1.5rem;
+		margin: calc(var(--space-4) * -1) calc(var(--space-5) * -1) 0;
+		padding: 0 var(--space-6);
 	}
 
 	.sheet-hero {
 		position: relative;
 		height: 8rem;
-		margin: 0 -1.5rem 1.25rem;
+		margin: 0 calc(var(--space-6) * -1) var(--space-5);
 		overflow: hidden;
 		background: var(--bg-sunken);
 		border-bottom: 1px solid var(--border-default);
-		border-top-left-radius: var(--radius-xl);
-		border-top-right-radius: var(--radius-xl);
+		border-top-left-radius: calc(var(--radius-panel) * var(--corner-scale));
+		border-top-right-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 	.sheet-hero :global(.sheet-vine) {
 		width: 100%;
@@ -142,7 +143,8 @@
 		left: 50%;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
 		transform: translate(-50%, -50%);
 	}
@@ -151,20 +153,21 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		text-align: center;
 	}
 	.sheet-meta {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.sheet-tag {
 		display: inline-flex;
 		align-items: center;
 		height: 1.25rem;
-		padding: 0 0.5rem;
-		border-radius: var(--radius-sm);
+		padding: 0 var(--control-pad-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--accent);
 		color: var(--text-on-accent);
 		font-size: var(--text-micro);
@@ -193,7 +196,7 @@
 	}
 
 	.sheet-intro {
-		margin-top: 1rem;
+		margin-top: var(--space-4);
 		font-size: var(--text-footnote);
 		line-height: 1.55;
 		color: var(--text-muted);
@@ -202,14 +205,14 @@
 	.sheet-features {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
-		margin: 1.375rem 0 0;
+		gap: var(--gap-field);
+		margin: var(--space-6) 0 0;
 		padding: 0;
 	}
 	.feature {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.feature-icon {
 		display: flex;
@@ -218,13 +221,14 @@
 		justify-content: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--accent-subtle);
 		color: var(--accent);
 	}
 	.feature-text {
 		min-width: 0;
-		padding-top: 0.1rem;
+		padding-top: 2px;
 	}
 	.feature-title {
 		font-size: var(--text-callout);
@@ -232,7 +236,7 @@
 		color: var(--text-default);
 	}
 	.feature-desc {
-		margin-top: 0.1rem;
+		margin-top: 2px;
 		font-size: var(--text-footnote);
 		line-height: 1.45;
 		color: var(--text-muted);
@@ -241,7 +245,7 @@
 		margin: 0;
 	}
 	.feature-desc :global(p + p) {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 	}
 	.feature-desc :global(strong) {
 		color: var(--text-default);
@@ -256,11 +260,11 @@
 	.sheet-footer {
 		display: flex;
 		width: 100%;
-		padding-top: 1.25rem;
+		padding-top: var(--space-5);
 	}
 	.sheet-footer :global(button) {
 		flex: 1;
 		justify-content: center;
-		padding-block: 0.55rem;
+		padding-block: var(--space-2);
 	}
 </style>

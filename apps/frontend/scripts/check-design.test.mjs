@@ -58,6 +58,9 @@ for (const [kind, source, key] of [
 		'statusTextFills'
 	],
 	['a raw form element', '<input type="text" />', 'rawControls'],
+	['a raw radius', '<p style="border-radius: 9px">Hi</p>', 'rawRadii'],
+	['a raw gap', '<p style="gap: 10px">Hi</p>', 'rawSpacing'],
+	['a raw duration', '<p style="transition: opacity 200ms ease">Hi</p>', 'rawDurations'],
 	['a token the library does not have', '<p style="color: var(--made-up)">Hi</p>', 'unknownTokens'],
 	['an unknown token in a utility', '<p class="w-(--made-up)">Hi</p>', 'unknownTokens'],
 	[

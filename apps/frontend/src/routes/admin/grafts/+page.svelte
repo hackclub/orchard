@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { ChevronDown, ExternalLink, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-svelte';
 	import {
@@ -363,7 +364,7 @@
 							{#each overview.grafts as g (g.id)}
 								{@const isOpen = !!open[g.id]}
 								{@const toggle = () => (open = { ...open, [g.id]: !open[g.id] })}
-								<div class="graft">
+								<div class="graft" in:presence out:presence>
 									{#snippet subtitle()}
 										<span class="line" title={g.description ?? g.id}>
 											{g.description ??
@@ -469,7 +470,7 @@
 					>
 						<List inset={false} label="Taps">
 							{#each overview.taps as tap (tap.name)}
-								<ListRow flush title={tap.name} subtitle={tap.url}>
+								<ListRow presence flush title={tap.name} subtitle={tap.url}>
 									{#snippet trailing()}
 										<code class="mono mono--muted">key {tap.keyId}</code>
 									{/snippet}
@@ -494,12 +495,12 @@
 	.graft-end {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.graft-badges {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.graft-status {
 		display: flex;
@@ -509,7 +510,7 @@
 	.graft-detail {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 		padding-bottom: var(--space-4);
 	}
 	.tier {
@@ -564,14 +565,14 @@
 	.lines {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.claim {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.value {
 		min-width: 0;
@@ -591,7 +592,7 @@
 	.routes {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.routes-title {
 		font-size: var(--text-body);
@@ -603,7 +604,7 @@
 		.graft-badges {
 			flex-direction: column;
 			align-items: flex-end;
-			gap: var(--space-1);
+			gap: var(--gap-hint);
 		}
 		.graft-status {
 			justify-content: flex-end;

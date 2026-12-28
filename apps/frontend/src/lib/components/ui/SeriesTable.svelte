@@ -87,7 +87,7 @@
 		container-type: inline-size;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.table {
@@ -103,11 +103,11 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) repeat(4, 4.75rem);
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-height: 1.5rem;
-		margin-inline: -0.5rem;
-		padding-inline: 0.5rem;
-		border-radius: calc(0.375rem * var(--corner-scale));
+		margin-inline: calc(var(--space-2) * -1);
+		padding-inline: var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 		outline: none;
 	}
@@ -125,7 +125,7 @@
 	.name {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.text {
@@ -142,7 +142,7 @@
 		width: 0.75rem;
 		height: 0;
 		border-top: 2px solid var(--swatch);
-		border-radius: 1px;
+		border-radius: var(--radius-pill);
 	}
 	.swatch--dashed {
 		border-top-style: dashed;

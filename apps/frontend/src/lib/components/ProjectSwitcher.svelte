@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { apiFetch, selectedOrganization } from '$lib/stores';
@@ -166,31 +167,37 @@
 	{#if canCreateProject}
 		<MenuSeparator />
 		{#if creating}
-			<div class="ps-create" bind:this={createEl}>
-				<div class="ps-create-row">
-					<Input
-						size="sm"
-						bind:value={newName}
-						placeholder="Project name"
-						aria-label="New project name"
-						error={!!createError}
-						onkeydown={handleCreateKey}
-					/>
-					<Button
-						variant="tinted"
-						size="sm"
-						icon={Check}
-						label="Use this name"
-						disabled={!newName.trim()}
-						onclick={stagePendingProject}
-					/>
+			<Reveal>
+				<div class="ps-create" bind:this={createEl}>
+					<div class="ps-create-row">
+						<Input
+							size="sm"
+							bind:value={newName}
+							placeholder="Project name"
+							aria-label="New project name"
+							error={!!createError}
+							onkeydown={handleCreateKey}
+						/>
+						<Button
+							variant="tinted"
+							size="sm"
+							icon={Check}
+							label="Use this name"
+							disabled={!newName.trim()}
+							onclick={stagePendingProject}
+						/>
+					</div>
+					{#if createError}
+						<Reveal><p class="ps-create-error" role="alert">{createError}</p></Reveal>
+					{/if}
 				</div>
-				{#if createError}<p class="ps-create-error" role="alert">{createError}</p>{/if}
-			</div>
+			</Reveal>
 		{:else}
-			<MenuItem icon={Plus} keepOpen onclick={beginCreate}>
-				{pendingProjectName ? 'Rename new project' : 'New project'}
-			</MenuItem>
+			<Reveal>
+				<MenuItem icon={Plus} keepOpen onclick={beginCreate}>
+					{pendingProjectName ? 'Rename new project' : 'New project'}
+				</MenuItem>
+			</Reveal>
 		{/if}
 	{/if}
 </Menu>
@@ -203,13 +210,13 @@
 	.ps-create {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
-		padding: 0.25rem;
+		gap: var(--gap-related);
+		padding: var(--space-1);
 	}
 	.ps-create-row {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.ps-create-row > :global(:first-child) {
 		flex: 1;
@@ -217,7 +224,7 @@
 	}
 	.ps-create-error {
 		margin: 0;
-		padding: 0 0.25rem;
+		padding: 0 var(--space-1);
 		color: var(--status-error);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);

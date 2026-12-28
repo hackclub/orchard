@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { presence } from '$lib/utils/transitions';
 	import { Shield } from 'lucide-svelte';
 	import {
 		Alert,
@@ -138,15 +140,17 @@
 			<Radio label="Protection type" options={OPTIONS} bind:value={mode} />
 			<Swap key={mode}>
 				{#if mode !== 'none'}
-					<div class="stack">
+					<div in:presence out:presence class="stack">
 						{#if openPaths.length > 0}
-							<Alert tone="warning">
-								{openPaths.join(', ')}
-								{openPaths.length === 1 ? 'is' : 'are'} still public on this domain. Protect {openPaths.length ===
-								1
-									? 'it'
-									: 'each one'} separately.
-							</Alert>
+							<Reveal>
+								<Alert tone="warning">
+									{openPaths.join(', ')}
+									{openPaths.length === 1 ? 'is' : 'are'} still public on this domain. Protect {openPaths.length ===
+									1
+										? 'it'
+										: 'each one'} separately.
+								</Alert>
+							</Reveal>
 						{/if}
 						{#if mode === 'password'}
 							<Field
@@ -211,7 +215,7 @@
 
 <style>
 	.label {
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-2);
 		color: var(--text-muted);
 		font-size: var(--text-footnote);
 		font-weight: var(--weight-medium);
@@ -219,12 +223,12 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding-top: 1.5rem;
+		gap: var(--gap-field);
+		padding-top: var(--space-6);
 	}
 </style>

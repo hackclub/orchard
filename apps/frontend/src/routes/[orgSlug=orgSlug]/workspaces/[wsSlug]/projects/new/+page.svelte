@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { fade, presence } from '$lib/utils/transitions';
 	import { Button, Card, Field, Input } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -76,7 +78,6 @@
 			startProgressAnimation();
 		} else {
 			cancelProgressAnimation();
-			progressValue = 0;
 		}
 
 		return () => {
@@ -169,6 +170,7 @@
 		}
 
 		submitting = true;
+		progressValue = 0;
 		showingProgress = true;
 		formError = null;
 
@@ -221,7 +223,7 @@
 </script>
 
 <div class="relative min-h-full">
-	<div class="p-6">
+	<div class="px-(--page-gutter) py-6">
 		<button
 			onclick={() => window.history.back()}
 			class="mb-6 inline-flex items-center gap-2 text-sm cursor-pointer"
@@ -240,21 +242,27 @@
 		{#if loading}
 			<div class="mx-auto max-w-2xl space-y-6">
 				<Card padding="lg">
-					<div class="skeleton" style="width: 3rem; height: 0.75rem; margin-bottom: 0.5rem;"></div>
-					<div class="skeleton" style="width: 10rem; height: 1.5rem; margin-bottom: 0.5rem;"></div>
+					<div
+						class="skeleton"
+						style="width: 3rem; height: 0.75rem; margin-bottom: var(--space-2);"
+					></div>
+					<div
+						class="skeleton"
+						style="width: 10rem; height: 1.5rem; margin-bottom: var(--space-2);"
+					></div>
 					<div class="skeleton" style="width: 14rem; height: 0.875rem;"></div>
 				</Card>
 				<Card padding="lg">
-					<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+					<div style="display: flex; flex-direction: column; gap: var(--gap-group);">
 						{#each [1, 2, 3] as n (n)}
 							<div>
 								<div
 									class="skeleton"
-									style="width: 6rem; height: 0.875rem; margin-bottom: 0.5rem;"
+									style="width: 6rem; height: 0.875rem; margin-bottom: var(--space-2);"
 								></div>
 								<div
 									class="skeleton"
-									style="width: 100%; height: 2.5rem; border-radius: var(--radius-md);"
+									style="width: 100%; height: var(--space-10); border-radius: calc(var(--radius-control) * var(--corner-scale)); corner-shape: var(--corner);"
 								></div>
 							</div>
 						{/each}
@@ -262,7 +270,7 @@
 				</Card>
 			</div>
 		{:else if workspace}
-			<div class="mx-auto max-w-2xl space-y-6">
+			<div class="mx-auto flex max-w-2xl flex-col gap-6">
 				<Card padding="lg">
 					<p class="text-xs uppercase type-caps tracking-wide" style="color: var(--surface-muted);">
 						Create
@@ -276,12 +284,14 @@
 				</Card>
 
 				{#if formError}
-					<div class="alert alert-error">{formError}</div>
+					<Reveal>
+						<div class="alert alert-error">{formError}</div>
+					</Reveal>
 				{/if}
 
 				<Card padding="lg">
 					<div class="relative">
-						<div class={['space-y-6', showingProgress ? 'opacity-0' : '']}>
+						<div class="np-fields" class:np-fields--away={showingProgress} inert={showingProgress}>
 							<Field label="Project name" for="name">
 								<Input id="name" bind:value={name} placeholder="My Project" />
 							</Field>
@@ -315,7 +325,11 @@
 							</Field>
 
 							{#if slug && workspace.organization}
-								<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
+								<div
+									in:presence
+									out:presence
+									class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
+								>
 									<p class="text-sm font-medium" style="color: var(--center-channel-color);">
 										Namespace preview
 									</p>
@@ -343,26 +357,27 @@
 
 						{#if showingProgress}
 							<div
-								class="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
+								transition:fade
+								class="np-progress absolute inset-0 z-10 flex items-center justify-center px-4"
 								style="background-color: var(--bg-app);"
 							>
-								<div class="flex flex-col items-center gap-2" style={clrStyle}>
+								<div class="flex w-full flex-col items-center gap-2" style={clrStyle}>
 									<span
 										class="origin-bottom font-semibold"
 										style={`color: var(--link-color); scale: ${scaleConvert(value, [0, 100], [1, 2])};`}
 									>
-										<NumberFlow {value} suffix="%" />
+										<NumberFlow {value} suffix="%" animated={false} />
 									</span>
 									<div
 										{...progress.root}
-										class="relative w-[300px] overflow-hidden rounded-full"
+										class="relative w-[300px] max-w-full overflow-hidden rounded-full"
 										style="background-color: var(--surface-border);"
 										style:height={`${scaleConvert(value, [0, 100], [8, 24])}px`}
 									>
 										<div
 											{...progress.progress}
 											class="h-full rounded-full"
-											style={`width: ${progressValue}%; transition: width var(--dur-fast) linear; background-color: var(--link-color);`}
+											style={`width: ${progressValue}%; background-color: var(--link-color);`}
 										></div>
 									</div>
 								</div>
@@ -374,3 +389,19 @@
 		{/if}
 	</div>
 </div>
+
+<style>
+	.np-fields {
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap-group);
+		transition: opacity var(--fade-in) var(--curve-out);
+	}
+	.np-fields--away {
+		opacity: 0;
+	}
+	.np-progress {
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
+	}
+</style>

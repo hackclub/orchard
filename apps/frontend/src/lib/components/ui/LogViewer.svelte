@@ -30,7 +30,7 @@
 		Spinner,
 		Tooltip
 	} from '@orchardlabs/ui';
-	import { scale } from '$lib/utils/transitions';
+	import { fade, scale } from '$lib/utils/transitions';
 
 	let {
 		lines,
@@ -766,7 +766,8 @@
 				style:top="{selAt.y}px"
 				role="toolbar"
 				aria-label="Selected lines"
-				transition:scale={{ start: 0.94 }}
+				in:scale={{ start: 0.94 }}
+				out:scale={{ start: 0.94 }}
 				onmousedown={(e) => e.preventDefault()}
 			>
 				<span class="lv-selbar-count">{selCount} {selCount === 1 ? 'line' : 'lines'}</span>
@@ -779,7 +780,7 @@
 			</div>
 		{/if}
 		{#if controls && !toolbar}
-			<div class="lv-tools">
+			<div class="lv-tools" data-material="regular">
 				<button
 					type="button"
 					class="lv-tool"
@@ -794,7 +795,13 @@
 			</div>
 		{/if}
 		{#if newWhileScrolled}
-			<button type="button" class="lv-newlogs" onclick={jumpToLatest}>
+			<button
+				type="button"
+				class="lv-newlogs"
+				data-material="regular"
+				out:fade
+				onclick={jumpToLatest}
+			>
 				<ArrowDown size={12} /><span class="lv-newlogs-label">New logs</span>
 			</button>
 		{/if}
@@ -831,7 +838,7 @@
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: inset 0 0 0 1px var(--console-edge);
-		padding: 0.5rem 0;
+		padding: var(--space-2) 0;
 	}
 	.lv-scroll {
 		flex: 1;
@@ -852,12 +859,12 @@
 	.lv-line {
 		display: flex;
 		align-items: baseline;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-height: 1.125rem;
-		transition: background-color 80ms ease;
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 	.lv--dark .lv-line {
-		padding: 0 0.875rem;
+		padding: 0 var(--control-pad-lg);
 	}
 	.lv-line:hover {
 		background: var(--console-quiet);
@@ -912,7 +919,7 @@
 	}
 	.lv-text :global(.log-ts) {
 		display: inline-block;
-		margin: 0 0.75rem 0 0;
+		margin: 0 var(--space-3) 0 0;
 		padding: 0;
 		border-radius: 0;
 		background: none;
@@ -922,11 +929,11 @@
 		line-height: inherit;
 		letter-spacing: 0;
 		cursor: text;
-		transition: color var(--dur-fast) ease;
+		transition: color var(--fade-color) var(--curve-out);
 	}
 	.lv-text :global(.log-pod) {
 		display: inline-block;
-		margin-right: 0.75rem;
+		margin-right: var(--space-3);
 		color: var(--console-dim);
 	}
 	.lv-line:hover :global(.log-ts) {
@@ -937,8 +944,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
-		padding: 0.375rem 0 0.625rem;
+		gap: var(--gap-related);
+		padding: var(--space-1) 0 var(--space-2);
 		color: var(--console-faint);
 		font-family: var(--font-sans);
 		font-size: var(--text-caption);
@@ -949,15 +956,13 @@
 		top: 0.375rem;
 		right: 0.375rem;
 		display: flex;
-		gap: 0.125rem;
-		padding: 0.125rem;
-		border-radius: calc(0.5rem * var(--corner-scale));
+		gap: var(--space-1);
+		padding: 2px;
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--material-glass-bg);
-		backdrop-filter: var(--material-glass-filter);
 		box-shadow: var(--shadow-floating);
 		opacity: 0;
-		transition: opacity var(--dur-fast) ease;
+		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.lv:hover .lv-tools,
 	.lv-tools:focus-within {
@@ -970,14 +975,14 @@
 		height: 1.75rem;
 		padding: 0;
 		border: none;
-		border-radius: calc(0.375rem * var(--corner-scale));
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: none;
 		color: var(--text-muted);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.lv-tool:hover {
 		background: var(--bg-hover);
@@ -997,22 +1002,20 @@
 		left: 50%;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
-		height: 1.75rem;
-		padding: 0 0.75rem 0 0.625rem;
-		border: none;
+		gap: var(--gap-related);
+		height: var(--control-sm);
+		padding: 0 var(--space-3) 0 var(--space-3);
 		border-radius: var(--radius-pill);
-		background: var(--material-glass-bg);
-		backdrop-filter: var(--material-glass-filter);
 		box-shadow: var(--shadow-floating);
-		color: var(--text-default);
 		font-family: var(--font-sans);
 		font-size: var(--text-caption);
 		font-weight: var(--weight-medium);
 		cursor: pointer;
 		translate: -50% 0;
-		animation: lv-rise var(--spring-pop-duration) var(--spring-pop) both;
-		transition: transform var(--spring-press-duration) var(--spring-press);
+		transition:
+			opacity var(--fade-in) var(--curve-out),
+			scale var(--spring-pop-duration) var(--spring-pop),
+			transform var(--spring-press-duration) var(--spring-press);
 	}
 	.lv-newlogs:active {
 		transform: scale(0.96);
@@ -1021,10 +1024,10 @@
 		display: block;
 		text-box: trim-both cap alphabetic;
 	}
-	@keyframes lv-rise {
-		from {
+	@starting-style {
+		.lv-newlogs {
 			opacity: 0;
-			transform: translateY(0.5rem) scale(0.94);
+			scale: var(--grow-start);
 		}
 	}
 	.lv-empty {
@@ -1032,8 +1035,8 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
-		padding: 3rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-12) var(--space-4);
 		color: var(--console-faint);
 		font-family: var(--font-sans);
 		font-size: var(--text-caption);
@@ -1045,22 +1048,22 @@
 	.lv-bar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0 0 0.5rem;
+		gap: var(--gap-related);
+		padding: 0 0 var(--space-2);
 		font-family: var(--font-sans);
 	}
 	.lv--dark .lv-bar {
-		padding: 0 0.5rem 0.5rem;
+		padding: 0 var(--space-2) var(--space-2);
 	}
 	.lv-filter {
 		display: flex;
 		flex: 1 1 auto;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		max-width: 34rem;
-		height: 2rem;
-		padding: 0 0.25rem 0 0.75rem;
+		height: var(--control-md);
+		padding: 0 var(--space-1) 0 var(--space-3);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--console-quiet, var(--fill-quiet));
@@ -1090,11 +1093,11 @@
 		display: inline-flex;
 		flex-shrink: 1;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		min-width: 0;
 		max-width: 12rem;
 		height: 1.375rem;
-		padding: 0 0.375rem 0 0.5rem;
+		padding: 0 var(--space-2) 0 var(--space-2);
 		border: none;
 		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -1150,7 +1153,7 @@
 	.lv-actions {
 		display: flex;
 		align-items: center;
-		gap: 0.125rem;
+		gap: var(--space-1);
 		margin-left: auto;
 	}
 	.lv-actions :global(.button[aria-pressed='true']) {
@@ -1169,15 +1172,15 @@
 	.lv-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		width: 18rem;
-		padding: 0.75rem;
+		padding: var(--card-pad-sm);
 		font-family: var(--font-sans);
 	}
 	.lv-panel-group {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.lv-panel-label {
 		color: var(--text-faint);
@@ -1195,12 +1198,12 @@
 	.lv-preset {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 0;
-		height: 2rem;
-		padding: 0 0.5rem;
+		height: var(--control-md);
+		padding: 0 var(--control-pad-sm);
 		border: none;
-		border-radius: calc(0.5rem * var(--corner-scale));
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: none;
 		color: var(--text-default);
@@ -1227,8 +1230,8 @@
 		display: grid;
 		grid-template-columns: auto 1fr;
 		align-items: center;
-		gap: 0.375rem 0.5rem;
-		padding: 0.25rem 0.5rem 0;
+		gap: var(--gap-related) var(--gap-related);
+		padding: var(--space-1) var(--space-2) 0;
 	}
 	.lv-range-label {
 		color: var(--text-muted);
@@ -1237,7 +1240,7 @@
 	.lv-panel-foot {
 		display: flex;
 		justify-content: flex-end;
-		padding-top: 0.5rem;
+		padding-top: var(--space-2);
 		border-top: 1px solid var(--rule);
 	}
 	.lv-frame {
@@ -1262,7 +1265,7 @@
 		height: 3px;
 		padding: 0;
 		border: none;
-		border-radius: 2px;
+		border-radius: var(--radius-pill);
 		pointer-events: auto;
 		cursor: pointer;
 		opacity: 0.85;
@@ -1288,8 +1291,8 @@
 		z-index: 3;
 		display: flex;
 		align-items: center;
-		gap: 0.125rem;
-		padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+		gap: var(--space-1);
+		padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
 		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -1303,7 +1306,7 @@
 		translate: -50% 0;
 	}
 	.lv-selbar-count {
-		padding-right: 0.25rem;
+		padding-right: var(--space-1);
 		color: var(--text-muted);
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);

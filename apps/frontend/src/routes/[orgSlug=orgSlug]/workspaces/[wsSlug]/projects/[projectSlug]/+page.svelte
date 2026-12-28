@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Breadcrumbs } from '@orchardlabs/ui';
 	import { safeHttpUrl } from '$lib/utils/html';
 	import { page } from '$app/stores';
@@ -313,6 +317,8 @@
 		event.preventDefault();
 		openDeployment(id);
 	}
+
+	const moves = rowMotion(() => deploymentSearch);
 </script>
 
 <div class="pj-page">
@@ -321,21 +327,27 @@
 	{/if}
 
 	{#if loading}
-		<div class="skeleton" style="height: 0.8125rem; width: 6rem; margin-bottom: 1rem;"></div>
+		<div
+			class="skeleton"
+			style="height: 0.8125rem; width: 6rem; margin-bottom: var(--space-4);"
+		></div>
 		<div class="pj-header">
 			<div class="pj-header-top">
 				<div class="pj-header-info">
-					<div class="skeleton" style="height: 1.5rem; width: 40%; margin-bottom: 0.5rem;"></div>
+					<div
+						class="skeleton"
+						style="height: 1.5rem; width: 40%; margin-bottom: var(--space-2);"
+					></div>
 					<div class="skeleton" style="height: 0.875rem; width: 55%;"></div>
 				</div>
 				<div class="pj-header-actions">
 					<div
 						class="skeleton"
-						style="height: 2rem; width: 4.5rem; border-radius: var(--radius-sm);"
+						style="height: var(--space-8); width: 4.5rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 					></div>
 					<div
 						class="skeleton"
-						style="height: 2rem; width: 5rem; border-radius: var(--radius-sm);"
+						style="height: var(--space-8); width: 5rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 					></div>
 				</div>
 			</div>
@@ -343,8 +355,8 @@
 		<div class="pj-stats">
 			{#each Array(3) as _, i (i)}
 				<div
-					class="skeleton"
-					style="height: 1.75rem; width: 6rem; border-radius: var(--radius-sm);"
+					class="skeleton h-7"
+					style="width: 6rem; border-radius: calc(var(--radius-control-sm) * var(--corner-scale)); corner-shape: var(--corner);"
 				></div>
 			{/each}
 		</div>
@@ -389,7 +401,15 @@
 		<div class="pj-header">
 			<div class="pj-header-top">
 				<div class="pj-header-info">
-					<h1 class="pj-title">{project.name}</h1>
+					<h1
+						class="pj-title"
+						{@attach sharedPart(
+							'name',
+							`/${orgSlug}/workspaces/${$page.params.wsSlug}/projects/${projectSlug}`
+						)}
+					>
+						{project.name}
+					</h1>
 					{#if project.description}
 						<p class="pj-description">{project.description}</p>
 					{/if}
@@ -462,124 +482,149 @@
 		</div>
 
 		{#if !project.deployments?.length}
-			<div class="pj-empty-card">
-				<span style:color="var(--surface-muted)"><Server class="h-10 w-10" /></span>
-				<p>No apps yet</p>
-				<button
-					class="pj-btn pj-btn-primary pj-btn-mt"
-					onclick={() => (showNewResourceModal = true)}
-				>
-					<Plus class="h-4 w-4" />
-					Create resource
-				</button>
-			</div>
-		{:else if filteredDeployments.length}
-			<div class="pj-deployment-grid">
-				{#each filteredDeployments as deployment (deployment.id)}
-					{@const href = `/${orgSlug}/deployments/${deployment.id}`}
-					{@const item = deploymentMenu.getItem(deployment, {
-						onSelect: () => openDeployment(deployment.id)
-					})}
-					<a
-						class="pj-deployment-card"
-						class:is-highlighted={item.highlighted}
-						{...mergeAttrs(item.attrs, {
-							href,
-							onclick: (event: Event) => handleDeploymentClick(event as MouseEvent, deployment.id)
-						})}
+			<Reveal still={moves.still}>
+				<div class="pj-empty-card">
+					<span style:color="var(--surface-muted)"><Server class="h-10 w-10" /></span>
+					<p>No apps yet</p>
+					<button
+						class="pj-btn pj-btn-primary pj-btn-mt"
+						onclick={() => (showNewResourceModal = true)}
 					>
-						<div class="pj-deployment-card-top">
-							<div class="pj-deployment-indicator {getStatusColor(deployment.status)}">
-								<div class="pj-deployment-status-dot {getStatusColor(deployment.status)}"></div>
-							</div>
-							<span class="pj-deployment-status-badge {getStatusColor(deployment.status)}">
-								{getStatusLabel(deployment.status)}
-							</span>
-							{#if deployment.buildStatus && deployment.buildStatus !== 'none' && deployment.buildStatus !== 'succeeded'}
-								<span class="pj-deployment-build-badge pj-build-{deployment.buildStatus}">
-									Deploy: {deployment.buildStatus === 'building'
-										? 'Building'
-										: deployment.buildStatus === 'failed'
-											? 'Failed'
-											: deployment.buildStatus}
+						<Plus class="h-4 w-4" />
+						Create resource
+					</button>
+				</div>
+			</Reveal>
+		{:else if filteredDeployments.length}
+			<Reveal still={moves.still}>
+				<div class="pj-deployment-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each filteredDeployments as deployment (deployment.id)}
+						{@const href = `/${orgSlug}/deployments/${deployment.id}`}
+						{@const item = deploymentMenu.getItem(deployment, {
+							onSelect: () => openDeployment(deployment.id)
+						})}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							class="pj-deployment-card"
+							class:is-highlighted={item.highlighted}
+							{...mergeAttrs(item.attrs, {
+								href,
+								onclick: (event: Event) => handleDeploymentClick(event as MouseEvent, deployment.id)
+							})}
+						>
+							<div class="pj-deployment-card-top">
+								<div
+									class="pj-deployment-indicator {getStatusColor(deployment.status)}"
+									{@attach sharedPart('icon', href)}
+								>
+									<div class="pj-deployment-status-dot {getStatusColor(deployment.status)}"></div>
+								</div>
+								<span class="pj-deployment-status-badge {getStatusColor(deployment.status)}">
+									{getStatusLabel(deployment.status)}
 								</span>
-							{/if}
-						</div>
-						<div class="pj-deployment-card-body">
-							<span class="pj-deployment-name">{deployment.name}</span>
-							{#if deployment.githubRepo}
-								<span class="pj-deployment-detail">{deployment.githubRepo}</span>
-								{#if deployment.githubBranch}
-									<span class="pj-deployment-branch">
-										<GitBranch class="h-3.5 w-3.5" />
-										{deployment.githubBranch}
+								{#if deployment.buildStatus && deployment.buildStatus !== 'none' && deployment.buildStatus !== 'succeeded'}
+									<span class="pj-deployment-build-badge pj-build-{deployment.buildStatus}">
+										Deploy: {deployment.buildStatus === 'building'
+											? 'Building'
+											: deployment.buildStatus === 'failed'
+												? 'Failed'
+												: deployment.buildStatus}
 									</span>
 								{/if}
-							{:else if deployment.image}
-								<span class="pj-deployment-detail">{deployment.image}</span>
-							{/if}
-						</div>
-						<div class="pj-deployment-card-footer">
-							<span class="pj-deployment-replicas">
-								{deployment.replicas} replica{deployment.replicas !== 1 ? 's' : ''}
-							</span>
-						</div>
-					</a>
-				{/each}
-			</div>
+							</div>
+							<div class="pj-deployment-card-body">
+								<span class="pj-deployment-name" {@attach sharedPart('name', href)}
+									>{deployment.name}</span
+								>
+								{#if deployment.githubRepo}
+									<span class="pj-deployment-detail">{deployment.githubRepo}</span>
+									{#if deployment.githubBranch}
+										<span class="pj-deployment-branch">
+											<GitBranch class="h-3.5 w-3.5" />
+											{deployment.githubBranch}
+										</span>
+									{/if}
+								{:else if deployment.image}
+									<span class="pj-deployment-detail">{deployment.image}</span>
+								{/if}
+							</div>
+							<div class="pj-deployment-card-footer">
+								<span class="pj-deployment-replicas">
+									{deployment.replicas} replica{deployment.replicas !== 1 ? 's' : ''}
+								</span>
+							</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{:else}
-			<div class="pj-empty-card">
-				<p>No apps match "{deploymentSearch}"</p>
-			</div>
+			<Reveal still={moves.still}>
+				<div class="pj-empty-card">
+					<p>No apps match "{deploymentSearch}"</p>
+				</div>
+			</Reveal>
 		{/if}
 
 		{#if templateInstances.length}
-			<div class="pj-deployments-header" style="margin-top: 1rem;">
-				<h2 class="pj-section-title">
-					<LayoutTemplate
-						class="h-4 w-4"
-						style="color: var(--sidebar-text-active-border); display: inline;"
-					/>
-					Template instances
-				</h2>
-			</div>
-			<div class="pj-deployment-grid">
-				{#each templateInstances as ti (ti.id)}
-					<a href="/{orgSlug}/template-instances/{ti.id}" class="pj-deployment-card">
-						<div class="pj-deployment-card-top">
-							<div
-								class="pj-deployment-indicator"
-								style="background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent)"
-							>
-								<LayoutTemplate class="h-5 w-5" style="color: var(--sidebar-text-active-border)" />
+			<Reveal>
+				<div class="pj-deployments-header" style="margin-top: var(--space-4);">
+					<h2 class="pj-section-title">
+						<LayoutTemplate
+							class="h-4 w-4"
+							style="color: var(--sidebar-text-active-border); display: inline;"
+						/>
+						Template instances
+					</h2>
+				</div>
+				<div class="pj-deployment-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each templateInstances as ti (ti.id)}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							href="/{orgSlug}/template-instances/{ti.id}"
+							class="pj-deployment-card"
+						>
+							<div class="pj-deployment-card-top">
+								<div
+									class="pj-deployment-indicator"
+									style="background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent)"
+								>
+									<LayoutTemplate
+										class="h-5 w-5"
+										style="color: var(--sidebar-text-active-border)"
+									/>
+								</div>
+								<span
+									class="pj-deployment-status-badge"
+									style="background-color: color-mix(in srgb, {ti.status === 'active'
+										? 'var(--pj-color-green)'
+										: ti.status === 'failed'
+											? 'var(--pj-color-red)'
+											: 'var(--pj-color-amber)'} 15%, transparent); color: {ti.status === 'active'
+										? 'var(--pj-color-green)'
+										: ti.status === 'failed'
+											? 'var(--pj-color-red)'
+											: 'var(--pj-color-amber)'}"
+								>
+									{ti.status}
+								</span>
 							</div>
-							<span
-								class="pj-deployment-status-badge"
-								style="background-color: color-mix(in srgb, {ti.status === 'active'
-									? 'var(--pj-color-green)'
-									: ti.status === 'failed'
-										? 'var(--pj-color-red)'
-										: 'var(--pj-color-amber)'} 15%, transparent); color: {ti.status === 'active'
-									? 'var(--pj-color-green)'
-									: ti.status === 'failed'
-										? 'var(--pj-color-red)'
-										: 'var(--pj-color-amber)'}"
-							>
-								{ti.status}
-							</span>
-						</div>
-						<div class="pj-deployment-card-body">
-							<span class="pj-deployment-name">{ti.name}</span>
-							<span class="pj-deployment-detail">{ti.template.displayName}</span>
-						</div>
-						<div class="pj-deployment-card-footer">
-							<span class="pj-deployment-replicas">
-								{ti.deployments.length + ti.databases.length + ti.ingresses.length} resources
-							</span>
-						</div>
-					</a>
-				{/each}
-			</div>
+							<div class="pj-deployment-card-body">
+								<span class="pj-deployment-name">{ti.name}</span>
+								<span class="pj-deployment-detail">{ti.template.displayName}</span>
+							</div>
+							<div class="pj-deployment-card-footer">
+								<span class="pj-deployment-replicas">
+									{ti.deployments.length + ti.databases.length + ti.ingresses.length} resources
+								</span>
+							</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{/if}
 
 		{#if wsMembers.length > 0}
@@ -587,9 +632,9 @@
 				<div class="pj-deployments-header">
 					<h2 class="pj-section-title"><Users size={16} /> Members</h2>
 				</div>
-				<div class="pj-members-list">
+				<div class="pj-members-list" {@attach moves.reflow}>
 					{#each wsMembers as m (m.id)}
-						<div class="pj-member">
+						<div in:moves.arrive out:moves.depart class="pj-member">
 							{#if m.user.imageUrl}
 								<img src={m.user.imageUrl} alt="" class="pj-member-avatar" />
 							{:else}
@@ -650,40 +695,41 @@
 	.pj-page {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 3rem;
+		padding: var(--space-10) var(--page-gutter) var(--space-12);
 	}
 
 	.pj-loading {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 3rem 0;
+		gap: var(--gap-row);
+		padding: var(--space-12) 0;
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 	}
 
 	.pj-error {
-		padding: 0.75rem 1rem;
-		border-radius: var(--radius-md);
+		padding: var(--space-3) var(--space-4);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		background-color: color-mix(in srgb, var(--error-text-color) 10%, transparent);
 		color: var(--error-text-color);
 		border: 1px solid color-mix(in srgb, var(--error-text-color) 25%, transparent);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.pj-header {
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 	}
 
 	.pj-header-top {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 
 	.pj-header-info {
@@ -692,6 +738,8 @@
 	}
 
 	.pj-title {
+		width: fit-content;
+		max-width: 100%;
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
 		font-weight: 700;
@@ -704,28 +752,29 @@
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	.pj-header-actions {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		flex-shrink: 0;
 	}
 
 	.pj-stats {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-6);
 	}
 
 	.pj-stat {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
@@ -755,8 +804,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 1rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-4);
 		flex-wrap: wrap;
 	}
 
@@ -775,7 +824,7 @@
 	.pj-deployments-toolbar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 
 	.pj-deployment-search-bar {
@@ -784,8 +833,9 @@
 
 	.pj-search-input {
 		width: 100%;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--surface-border);
 		background-color: var(--bg-app);
 		color: var(--center-channel-color);
@@ -805,15 +855,15 @@
 	.pj-deployment-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-		gap: 0.75rem;
-		margin-bottom: 1.5rem;
+		gap: var(--gap-row);
+		margin-bottom: var(--space-6);
 	}
 
 	.pj-deployment-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
-		padding: 1rem;
+		gap: var(--gap-field);
+		padding: var(--card-pad);
 		text-decoration: none;
 		color: var(--center-channel-color);
 		cursor: pointer;
@@ -821,10 +871,9 @@
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-		transition: box-shadow var(--dur-fast);
+		--motion-also: box-shadow var(--fade-color) var(--curve-out);
 	}
 
-	.pj-deployment-card:hover,
 	.pj-deployment-card.is-highlighted {
 		box-shadow: var(--shadow-floating);
 	}
@@ -841,7 +890,8 @@
 		justify-content: center;
 		width: 3rem;
 		height: 3rem;
-		border-radius: var(--radius-md);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 
@@ -889,10 +939,12 @@
 	.pj-deployment-card-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 	}
 
 	.pj-deployment-name {
+		width: fit-content;
+		max-width: 100%;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: 600;
@@ -913,12 +965,13 @@
 	.pj-deployment-branch {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--surface-muted);
-		padding: 0.125rem 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: 2px var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: color-mix(in srgb, var(--surface-border) 40%, transparent);
 		width: fit-content;
 	}
@@ -938,7 +991,7 @@
 		line-height: var(--lh-caption);
 		font-weight: 600;
 		text-transform: capitalize;
-		padding: 0.25rem 0.75rem;
+		padding: var(--space-1) var(--space-3);
 		border-radius: var(--radius-pill);
 		flex-shrink: 0;
 	}
@@ -967,7 +1020,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		font-weight: 600;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-1) var(--space-2);
 		border-radius: var(--radius-pill);
 		flex-shrink: 0;
 	}
@@ -986,12 +1039,12 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 4rem 1.5rem;
+		gap: var(--gap-row);
+		padding: var(--space-16) var(--space-6);
 		color: var(--surface-muted);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-6);
 		border: 1px dashed var(--border-strong);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -1000,16 +1053,23 @@
 	.pj-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.875rem;
-		border-radius: var(--radius-sm);
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-4);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		border: none;
 		cursor: pointer;
 		text-decoration: none;
-		transition: opacity var(--dur-fast);
+		transition:
+			transform var(--spring-lift-duration) var(--spring-lift),
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-in) var(--curve-out);
 		white-space: nowrap;
 	}
 
@@ -1021,21 +1081,24 @@
 	.pj-btn-primary {
 		background-color: var(--sidebar-text-active-border);
 		color: #fff;
-		box-shadow:
-			0 1px 2px rgb(0 0 0 / 0.08),
-			0 1px 1px rgb(0 0 0 / 0.04);
+		box-shadow: var(--elev-1);
 	}
 
 	.pj-btn-primary:hover:not(:disabled) {
 		opacity: 0.95;
-		transform: translateY(-0.5px);
-		box-shadow:
-			0 2px 4px rgb(0 0 0 / 0.08),
-			0 4px 12px rgb(0 0 0 / 0.06);
+		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+		box-shadow: var(--elev-2);
+	}
+
+	.pj-btn-primary:active:not(:disabled) {
+		transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
+		transition-duration: var(--spring-press-duration);
+		transition-timing-function: var(--spring-press);
+		box-shadow: var(--elev-1);
 	}
 
 	.pj-btn-mt {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 	}
 
 	.pj-btn-secondary {
@@ -1060,7 +1123,7 @@
 	}
 
 	.pj-members-section {
-		margin-top: 2rem;
+		margin-top: var(--space-8);
 	}
 
 	.pj-members-list {
@@ -1071,8 +1134,8 @@
 	.pj-member {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.5rem 0;
+		gap: var(--gap-row);
+		padding: var(--space-2) 0;
 	}
 
 	.pj-member + .pj-member {

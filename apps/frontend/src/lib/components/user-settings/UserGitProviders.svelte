@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Ellipsis, GitBranch, KeyRound, Link, Plus, Trash2 } from 'lucide-svelte';
 	import {
 		Button,
@@ -275,13 +276,15 @@
 		</Field>
 		<FieldGrid>
 			{#if spec.needsUsername}
-				<Field label={spec.usernameLabel ?? 'Username'} for="{uid}-user" hint={spec.usernameHint}>
-					<Input
-						id="{uid}-user"
-						bind:value={username}
-						placeholder={spec.usernamePlaceholder ?? 'username'}
-					/>
-				</Field>
+				<Reveal>
+					<Field label={spec.usernameLabel ?? 'Username'} for="{uid}-user" hint={spec.usernameHint}>
+						<Input
+							id="{uid}-user"
+							bind:value={username}
+							placeholder={spec.usernamePlaceholder ?? 'username'}
+						/>
+					</Field>
+				</Reveal>
 			{/if}
 			<Field label={spec.tokenLabel ?? 'Token'} for="{uid}-token" hint={tokenHint}>
 				<SecretInput id="{uid}-token" bind:value={token} placeholder="token" />
@@ -300,6 +303,6 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 </style>

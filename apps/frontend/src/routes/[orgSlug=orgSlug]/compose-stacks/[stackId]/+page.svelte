@@ -305,6 +305,7 @@
 					<List label="Services">
 						{#each stack.deployments as dep (dep.id)}
 							<EntityRow
+								presence
 								kind="deployment"
 								name={dep.composeServiceName ?? dep.name}
 								status={resourceStatus(dep.status, dep.buildStatus)}
@@ -408,6 +409,6 @@
 	.block {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

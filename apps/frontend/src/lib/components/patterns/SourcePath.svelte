@@ -25,13 +25,13 @@
 	.source {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.path {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.owner {
@@ -55,7 +55,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	@media (max-width: 40rem) {
 		.path {

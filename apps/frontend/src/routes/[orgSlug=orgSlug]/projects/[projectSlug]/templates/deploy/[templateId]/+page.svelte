@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		Alert,
 		Badge,
@@ -288,7 +289,11 @@
 					{#each tpl.tags.slice(0, 3) as tag (tag)}<Badge>{tag}</Badge>{/each}
 				{/snippet}
 			</ProductHeader>
-			{#if error}<Alert tone="error">{error}</Alert>{/if}
+			{#if error}
+				<Reveal>
+					<Alert tone="error">{error}</Alert>
+				</Reveal>
+			{/if}
 
 			{#if settings.length}
 				<Card title="Configure">
@@ -362,11 +367,11 @@
 	.form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.sized {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 </style>

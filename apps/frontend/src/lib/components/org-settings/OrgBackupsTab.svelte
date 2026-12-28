@@ -201,7 +201,7 @@
 	.placeholder {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.save {
 		margin-top: var(--space-4);

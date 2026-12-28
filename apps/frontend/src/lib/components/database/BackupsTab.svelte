@@ -621,17 +621,19 @@
 							<span class="dot"
 								><StatusDot meta={protection.meta} label={protection.meta.label} /></span
 							>
-							<span class="state" class:state--bad={protection.meta.kind === 'error'}
-								>{protection.title}</span
-							>
-							{#each protection.parts as part, i (i)}
-								<span class="sep" aria-hidden="true">·</span>
-								<span class="part"
-									>{part.text}{#if part.at}{' '}{#if part.relative}<RelativeTime
-												date={part.at}
-											/>{:else}<time datetime={part.at}>{formatWhen(part.at)}</time>{/if}{/if}</span
+							<span class="parts">
+								<span class="part state" class:state--bad={protection.meta.kind === 'error'}
+									>{protection.title}</span
 								>
-							{/each}
+								{#each protection.parts as part, i (i)}
+									<span class="part"
+										>{part.text}{#if part.at}{' '}{#if part.relative}<RelativeTime
+													date={part.at}
+												/>{:else}<time datetime={part.at}>{formatWhen(part.at)}</time
+												>{/if}{/if}</span
+									>
+								{/each}
+							</span>
 						</p>
 						{#if protection.detail}
 							<p class="detail" title={protection.detail}>{protection.detail}</p>
@@ -688,6 +690,7 @@
 							<form
 								class="cron"
 								in:presence
+								out:presence
 								onsubmit={(e) => {
 									e.preventDefault();
 									applyCustom();
@@ -858,7 +861,7 @@
 										<span class:failed={c.status === 'failed'}>{meta.label}</span>
 									{/if}
 									<span class="sep" aria-hidden="true">·</span>
-									<span>{formatWhen(c.createdAt)}</span>
+									<span class="when">{formatWhen(c.createdAt)}</span>
 									{#if checkpointDetail(c)}
 										<span class="sep" aria-hidden="true">·</span>
 										<span class="slug" title={c.detail}>{checkpointDetail(c)}</span>
@@ -927,7 +930,7 @@
 											<span>{meta.label}</span>
 										{/if}
 										<span class="sep" aria-hidden="true">·</span>
-										<span>{formatWhen(backup.completedAt ?? backup.createdAt)}</span>
+										<span class="when">{formatWhen(backup.completedAt ?? backup.createdAt)}</span>
 										{#if size}
 											<span class="sep" aria-hidden="true">·</span>
 											<span>{formatBytes(size)}</span>
@@ -1030,7 +1033,7 @@
 										{/if}
 										{#if t.result?.recoveryMs}
 											<span class="sep" aria-hidden="true">·</span>
-											<span>recovered in {duration(t.result.recoveryMs)}</span>
+											<span class="when">recovered in {duration(t.result.recoveryMs)}</span>
 										{/if}
 									{:else}
 										{@const reason = t.error ?? t.result?.verdict?.reasons?.[0]}
@@ -1138,32 +1141,32 @@
 	.backups {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 		min-width: 0;
 	}
 	.summary {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--gap-card);
 		min-width: 0;
 	}
 	.summary-actions {
 		display: flex;
 		flex-shrink: 0;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.kind {
 		display: inline-flex;
+		flex-shrink: 0;
 		align-items: center;
-		gap: 0.3125rem;
+		gap: var(--space-1);
 	}
 	.tested {
 		display: flex;
-		padding-left: 1.5rem;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
@@ -1174,15 +1177,13 @@
 	.summary-text {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.line {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		column-gap: 0.375rem;
-		row-gap: 0.125rem;
+		align-items: baseline;
+		gap: var(--gap-related);
 		min-width: 0;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
@@ -1197,8 +1198,29 @@
 		justify-content: center;
 		width: 1rem;
 	}
-	.dot {
-		margin-right: 0.25rem;
+	.dot,
+	.tested > :global(:first-child) {
+		flex-shrink: 0;
+		width: 1rem;
+	}
+	.parts {
+		display: flex;
+		flex-wrap: wrap;
+		min-width: 0;
+		margin-left: calc(var(--space-4) * -1);
+		clip-path: inset(0 0 0 var(--space-4));
+	}
+	.part {
+		position: relative;
+		padding-left: var(--space-4);
+	}
+	.part::before {
+		content: '·' / '';
+		position: absolute;
+		left: 0;
+		width: var(--space-4);
+		text-align: center;
+		color: var(--text-faint);
 	}
 	.state {
 		font-weight: var(--weight-medium);
@@ -1212,7 +1234,7 @@
 		color: var(--text-faint);
 	}
 	.detail {
-		padding-left: 1.5rem;
+		padding-left: var(--space-6);
 		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -1223,7 +1245,7 @@
 	.schedule {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.picker {
 		width: 12rem;
@@ -1231,7 +1253,7 @@
 	.cron {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		width: 12rem;
 	}
 	.cron > :global(:first-child) {
@@ -1241,7 +1263,7 @@
 	.history {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.kept {
@@ -1254,6 +1276,7 @@
 		font-weight: var(--weight-semibold);
 		color: var(--status-error);
 	}
+	.when,
 	.error,
 	.slug {
 		min-width: 0;
@@ -1268,9 +1291,9 @@
 	.skeleton-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		min-height: 3.25rem;
-		padding: 0.625rem 1rem;
+		gap: var(--gap-row);
+		min-height: var(--row-list-lg);
+		padding: var(--space-2) var(--space-4);
 	}
 	.skeleton-row + .skeleton-row {
 		box-shadow: inset 0 1px 0 var(--border-default);
@@ -1279,9 +1302,20 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	@media (max-width: 640px) {
+		.kind {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+		.kind + .sep {
+			display: none;
+		}
 		.summary {
 			flex-direction: column;
 			align-items: flex-start;

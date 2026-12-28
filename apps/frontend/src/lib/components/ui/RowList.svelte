@@ -76,14 +76,14 @@
 	.list {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.row {
 		display: grid;
 		grid-template-columns: var(--cols);
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		min-width: 0;
 	}
 	.head {

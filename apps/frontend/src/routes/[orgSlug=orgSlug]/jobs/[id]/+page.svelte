@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { swap } from '$lib/utils/transitions';
+	import { sharedPart } from '$lib/utils/shared-parts';
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -324,7 +327,13 @@
 					Jobs
 				</a>
 				<div class="job-page-title-row">
-					<h1 class="job-page-title" title={job.name}>{job.name}</h1>
+					<h1
+						class="job-page-title"
+						title={job.name}
+						{@attach sharedPart('name', `/${orgSlug}/jobs/${jobId}`)}
+					>
+						{job.name}
+					</h1>
 					<ScheduleBadge
 						scheduleCron={job.scheduleCron}
 						timeZone={job.timeZone}
@@ -359,7 +368,7 @@
 		</div>
 
 		{#if activeTab === 'overview'}
-			<div class="job-overview">
+			<div in:swap class="job-overview">
 				<Card title="Pipeline">
 					<StepPipeline
 						steps={(job.steps ?? []).map((s) => ({
@@ -465,7 +474,7 @@
 				{/if}
 			</Card>
 		{:else if activeTab === 'settings'}
-			<div class="job-settings">
+			<div in:swap class="job-settings">
 				<JobForm
 					bind:name={editName}
 					bind:description={editDescription}
@@ -475,7 +484,9 @@
 					deployments={projectDeployments}
 				/>
 				{#if settingsError}
-					<Alert tone="error">{settingsError}</Alert>
+					<Reveal>
+						<Alert tone="error">{settingsError}</Alert>
+					</Reveal>
 				{/if}
 				<div class="jobs-form-actions">
 					<Button variant="primary" loading={saving} onclick={saveSettings}>Save changes</Button>

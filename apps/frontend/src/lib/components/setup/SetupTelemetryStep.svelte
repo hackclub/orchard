@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Button, SetupStep } from '@orchardlabs/ui';
 	import { telemetry, toasts } from '$lib/stores';
 	import {
@@ -50,7 +51,9 @@
 		</Button>
 	</div>
 	{#if showPayload}
-		<TelemetryPayload class="tele-payload" />
+		<Reveal>
+			<TelemetryPayload class="tele-payload" />
+		</Reveal>
 	{/if}
 
 	{#snippet actions()}
@@ -81,9 +84,9 @@
 	.tele-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: var(--gap-hint);
 		margin: 0;
-		padding-left: 1rem;
+		padding-left: var(--space-4);
 		list-style: disc;
 		text-align: left;
 		font-size: 0.78125rem;
@@ -97,20 +100,21 @@
 
 	.tele-never {
 		max-width: none;
-		margin-top: 0.9rem;
+		margin-top: var(--space-4);
 		text-align: left;
 		font-size: 0.75rem;
 		color: var(--setup-ink-faint);
 	}
 
 	.tele-peek {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 	}
 
 	:global(.tele-payload) {
-		margin-top: 0.7rem;
-		padding: 0.7rem 0.8rem;
-		border-radius: 0.75rem;
+		margin-top: var(--space-3);
+		padding: var(--space-3) var(--space-3);
+		border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid var(--setup-line);
 		background: rgba(255, 255, 255, 0.55);
 		color: var(--setup-ink);

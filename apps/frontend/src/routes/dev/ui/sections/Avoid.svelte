@@ -149,7 +149,7 @@
 			</Verdict>
 			<Verdict kind="dont" note="Could be any product.">
 				<span class="flex flex-col gap-1">
-					<span class="flex items-center gap-1.5 text-headline font-medium text-fg">
+					<span class="flex items-center gap-2 text-headline font-medium text-fg">
 						<Sparkles size={16} /> Welcome back!
 					</span>
 					<span class="text-callout text-muted">Here is an overview of your projects.</span>
@@ -207,10 +207,10 @@
 	}
 	.tray {
 		--tray-r: var(--radius-panel);
-		--tray-pad: 0.5rem;
+		--tray-pad: var(--space-2);
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		width: 100%;
 		max-width: 13rem;
 		padding: var(--tray-pad);
@@ -228,10 +228,10 @@
 	.boxed {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		width: 100%;
 		max-width: 13rem;
-		padding: 0.5rem;
+		padding: var(--space-2);
 		border: 1px solid var(--border-strong);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -246,7 +246,7 @@
 	}
 	.tier-panel {
 		--p-r: var(--radius-panel);
-		--p-pad: 0.5rem;
+		--p-pad: var(--space-2);
 		padding: var(--p-pad);
 		border-radius: calc(var(--p-r) * var(--corner-scale));
 		corner-shape: var(--corner);
@@ -254,7 +254,7 @@
 	}
 	.tier-card {
 		--c-r: calc(var(--p-r) - var(--p-pad));
-		--c-pad: 0.75rem;
+		--c-pad: var(--space-3);
 		display: flex;
 		align-items: flex-end;
 		justify-content: flex-end;
@@ -269,8 +269,8 @@
 	.tier-control {
 		display: inline-flex;
 		align-items: center;
-		height: 1.75rem;
-		padding: 0 0.625rem;
+		height: var(--control-sm);
+		padding: 0 var(--control-pad);
 		border-radius: calc(max(var(--radius-floor), var(--c-r) - var(--c-pad)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--accent);
@@ -281,7 +281,8 @@
 	.tier-panel--same,
 	.tier-card--same,
 	.tier-control--same {
-		border-radius: 1.5rem;
+		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 	.glyph-tile {
 		display: grid;
@@ -302,8 +303,8 @@
 	.list-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
-		padding: 0.5rem;
+		gap: var(--gap-hint);
+		padding: var(--space-2);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -313,16 +314,16 @@
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		padding: 0.25rem 0.5rem 0.5rem;
+		padding: var(--space-1) var(--space-2) var(--space-2);
 	}
 	.list-row {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 6rem 2rem;
 		align-items: center;
-		gap: 0.75rem;
-		height: 2.25rem;
-		padding: 0 0.125rem 0 0.5rem;
-		border-radius: calc((var(--radius-card) - 0.5rem) * var(--corner-scale));
+		gap: var(--gap-row);
+		height: var(--row-menu);
+		padding: 0 2px 0 var(--space-2);
+		border-radius: calc((var(--radius-card) - var(--space-2)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		transition: background-color var(--fade-in) var(--curve-out);
 	}

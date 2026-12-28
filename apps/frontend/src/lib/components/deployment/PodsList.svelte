@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import {
 		Copy,
 		FileText,
@@ -243,6 +245,8 @@
 		await navigator.clipboard.writeText(name);
 		toasts.add({ title: 'Pod name copied', color: 'success' });
 	}
+
+	const moves = rowMotion();
 </script>
 
 {#snippet podFace(r: Row, tone: 'ok' | 'warn' | 'bad')}
@@ -295,23 +299,27 @@
 
 <Widget title="Pods" meta={controls} fill class="pods">
 	{#if rows.length}
-		<ul class="islands" aria-label="Pods">
-			{#each rows as r (r.pod.name)}
-				<li>
-					<IslandPill
-						bind:element={pills[r.pod.name]}
-						tone={toneOf(r.state.meta.kind)}
-						label="{r.name}, {r.state.label}"
-						expanded={openName === r.pod.name}
-						onclick={() => (openName = r.pod.name)}
-					>
-						{@render podFace(r, toneOf(r.state.meta.kind))}
-					</IslandPill>
-				</li>
-			{/each}
-		</ul>
+		<Reveal>
+			<ul class="islands" aria-label="Pods" {@attach moves.reflow}>
+				{#each rows as r (r.pod.name)}
+					<li in:moves.arrive out:moves.depart>
+						<IslandPill
+							bind:element={pills[r.pod.name]}
+							tone={toneOf(r.state.meta.kind)}
+							label="{r.name}, {r.state.label}"
+							expanded={openName === r.pod.name}
+							onclick={() => (openName = r.pod.name)}
+						>
+							{@render podFace(r, toneOf(r.state.meta.kind))}
+						</IslandPill>
+					</li>
+				{/each}
+			</ul>
+		</Reveal>
 	{:else}
-		<p class="empty">Pods show up here once the first one is scheduled.</p>
+		<Reveal>
+			<p class="empty">Pods show up here once the first one is scheduled.</p>
+		</Reveal>
 	{/if}
 	{#if openRow}
 		{@const r = openRow}
@@ -408,7 +416,7 @@
 	.islands {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -428,8 +436,8 @@
 		text-box: trim-both cap alphabetic;
 	}
 	.ver {
-		padding: 0.125rem 0.375rem;
-		border-radius: calc(0.3125rem * var(--corner-scale));
+		padding: 2px var(--space-2);
+		border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
@@ -450,8 +458,8 @@
 		text-decoration: line-through;
 	}
 	.logs-tag {
-		padding: 0.125rem 0.375rem;
-		border-radius: calc(0.3125rem * var(--corner-scale));
+		padding: 2px var(--space-2);
+		border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-active);
 		color: var(--island-muted);
@@ -479,29 +487,29 @@
 	.sheet-head {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
-		min-height: 1.75rem;
-		margin: -0.25rem -0.375rem 0.75rem 0;
+		gap: var(--gap-row);
+		min-height: var(--control-sm);
+		margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) var(--space-3) 0;
 	}
 	.sheet-head .pid {
 		font-size: var(--text-callout);
 	}
 	.sheet-head .face-end {
-		margin-right: 0.25rem;
+		margin-right: var(--space-1);
 	}
 	.kv {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.5rem 1.5rem;
+		gap: var(--gap-related) var(--gap-group);
 		margin: 0;
-		padding-top: 0.75rem;
+		padding-top: var(--space-3);
 		border-top: 1px solid var(--island-rule);
 	}
 	.kv > div {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--gap-card);
 	}
 	.kv .kv-wide {
 		grid-column: 1 / -1;
@@ -525,13 +533,13 @@
 	.acts {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		margin-top: auto;
-		padding-top: 0.75rem;
+		padding-top: var(--space-3);
 	}
 	.acts-end {
 		display: flex;
-		gap: 0.125rem;
+		gap: var(--space-1);
 		margin-left: auto;
 	}
 	.empty {

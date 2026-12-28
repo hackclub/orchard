@@ -377,8 +377,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 3rem 1rem;
+		gap: var(--gap-related);
+		padding: var(--space-12) var(--space-4);
 		color: var(--console-faint);
 		font-size: var(--text-callout);
 	}

@@ -187,7 +187,7 @@
 
 <style>
 	.job-run-step-meta {
-		margin-top: 0.45rem;
+		margin-top: var(--space-2);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--surface-muted);

@@ -421,14 +421,14 @@
 	.side {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.projects {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 	.projects--compact {
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 </style>

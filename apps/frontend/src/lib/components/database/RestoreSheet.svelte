@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { presence } from '$lib/utils/transitions';
 	import { Copy, RotateCcw } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
 	import {
@@ -258,7 +260,7 @@
 				bind:value={() => mode, (v) => (mode = v as Mode)}
 			/>
 			{#if mode === 'fork'}
-				<div class="fork-fields">
+				<div in:presence out:presence class="fork-fields">
 					<FieldGrid>
 						<Field label="Name" for="{uid}-name">
 							<Input id="{uid}-name" bind:value={name} autocomplete="off" spellcheck={false} />
@@ -277,7 +279,11 @@
 			{/if}
 		</div>
 
-		{#if error}<Alert tone="error">{error}</Alert>{/if}
+		{#if error}
+			<Reveal>
+				<Alert tone="error">{error}</Alert>
+			</Reveal>
+		{/if}
 
 		<p class="consequence">
 			{#if mode === 'fork'}
@@ -299,15 +305,15 @@
 	.sheet {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--space-5);
 	}
 	.group {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 	}
 	.fork-fields {
-		margin-top: 0.5rem;
+		margin-top: var(--space-2);
 	}
 	.label {
 		font-size: var(--text-callout);

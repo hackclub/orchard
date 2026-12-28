@@ -95,12 +95,12 @@
 	.param {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 var(--space-2);
+		gap: 0 var(--gap-related);
 		color: var(--text-faint);
 	}
 	.meta > * + *::before {

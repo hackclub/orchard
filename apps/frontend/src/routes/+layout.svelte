@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { carryShared } from '@orchardlabs/ui/motion';
+	import { afterHeader } from '$lib/utils/shared-parts';
 	import '../app.css';
 	import '$lib/components/ui/overlay-motion';
 	import 'blobatar/motion.css';
 	import { onMount, tick, untrack } from 'svelte';
 	import { browser, dev } from '$app/environment';
-	import { goto, beforeNavigate } from '$app/navigation';
+	import { goto, beforeNavigate, onNavigate } from '$app/navigation';
 	import { page, updated } from '$app/stores';
 	import {
 		user,
@@ -143,6 +145,15 @@
 		if (!dev && $updated && !willUnload && to?.url) {
 			location.href = to.url.href;
 		}
+	});
+
+	onNavigate((navigation) => {
+		if (navigation.willUnload || navigation.from?.url.pathname === navigation.to?.url.pathname)
+			return;
+		const complete = navigation.to
+			? afterHeader(navigation.complete, navigation.to.url.pathname)
+			: navigation.complete;
+		return carryShared({ complete });
 	});
 
 	// The guard above only helps tabs that navigate. Parked tabs (logs,
@@ -353,7 +364,7 @@
 		height: 13.33333px;
 		border-radius: 50%;
 		background: currentColor;
-		animation-timing-function: cubic-bezier(0, 1, 1, 0);
+		animation-timing-function: var(--curve-out);
 	}
 	.lds-ellipsis div:nth-child(1) {
 		left: 9.33333px;

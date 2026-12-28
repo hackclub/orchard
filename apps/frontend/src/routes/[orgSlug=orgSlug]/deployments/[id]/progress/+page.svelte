@@ -193,7 +193,7 @@
 </script>
 
 <div class="progress-page min-h-screen">
-	<div class="progress-content mx-auto max-w-2xl px-4 py-12">
+	<div class="progress-content mx-auto max-w-2xl px-(--page-gutter) py-12">
 		<button
 			onclick={() => window.history.back()}
 			class="back-link mb-8 inline-flex items-center gap-2 text-sm cursor-pointer"
@@ -246,7 +246,7 @@
 								href={liveUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="progress-url inline-flex min-w-0 max-w-full items-center gap-1.5 type-ident text-sm"
+								class="progress-url inline-flex min-w-0 max-w-full items-center gap-2 type-ident text-sm"
 								title={liveUrl.replace('https://', '')}
 							>
 								<span class="min-w-0 truncate">{liveUrl.replace('https://', '')}</span>
@@ -318,7 +318,7 @@
 	.progress-headline {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		font-size: var(--text-title-2);
 		line-height: var(--lh-title-2);
 		font-weight: 700;
@@ -343,7 +343,7 @@
 		color: var(--accent);
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-pill);
-		padding: 0.25rem 0.75rem;
+		padding: var(--space-1) var(--space-3);
 		background: var(--bg-raised);
 	}
 

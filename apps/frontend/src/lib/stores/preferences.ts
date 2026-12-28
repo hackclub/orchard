@@ -1,6 +1,12 @@
 import { writable } from 'svelte/store';
 import { MotionGlobalConfig } from 'motion';
 import { browser } from '$app/environment';
+import {
+	contrastClasses,
+	motionClasses,
+	paintClasses,
+	transparencyClasses
+} from '$lib/theme/mapping';
 
 const PROJECT_GRADIENT_KEY = 'project-gradient-enabled';
 
@@ -127,9 +133,7 @@ if (browser) {
 	let systemReduced = mq.matches;
 	const apply = () => {
 		currentEffective = level === 'system' ? (systemReduced ? 'reduced' : 'full') : level;
-		document.documentElement.classList.toggle('motion-reduce', currentEffective !== 'full');
-		document.documentElement.classList.toggle('motion-off', currentEffective === 'off');
-		document.documentElement.classList.toggle('motion-full', level === 'full');
+		paintClasses(document.documentElement, motionClasses(currentEffective, level === 'full'));
 		// CSS !important cannot reach Motion's WAAPI/JS animations, so `off` has
 		// to be enforced in the library too or unguarded animate() calls survive.
 		MotionGlobalConfig.skipAnimations = currentEffective === 'off';
@@ -222,12 +226,12 @@ export const reduceTransparency = {
 
 if (browser) {
 	contrastStore.subscribe((v) => {
-		document.documentElement.classList.toggle('contrast-high', v === 'high');
+		paintClasses(document.documentElement, contrastClasses(v));
 	});
 	textScaleStore.subscribe((v) => {
 		document.documentElement.style.fontSize = TEXT_SCALE_SIZES[v];
 	});
 	transparencyStore.subscribe((v) => {
-		document.documentElement.classList.toggle('reduce-transparency', v);
+		paintClasses(document.documentElement, transparencyClasses(v));
 	});
 }

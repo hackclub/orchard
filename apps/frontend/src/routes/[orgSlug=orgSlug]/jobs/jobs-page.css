@@ -1,15 +1,15 @@
 .jobs-page {
 	max-width: 62rem;
 	margin: 0 auto;
-	padding: 2rem 1.5rem 4rem;
+	padding: var(--space-8) var(--page-gutter) var(--space-16);
 }
 
 .jobs-page-header {
 	display: flex;
 	align-items: flex-end;
 	justify-content: space-between;
-	gap: 1rem;
-	margin-bottom: 1.5rem;
+	gap: var(--gap-card);
+	margin-bottom: var(--space-6);
 	flex-wrap: wrap;
 }
 
@@ -23,7 +23,7 @@
 .jobs-page-header-actions {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--gap-related);
 }
 
 .jobs-page-header-actions :global(.jobs-project-filter) {
@@ -33,15 +33,15 @@
 .jobs-list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.7rem;
+	gap: var(--gap-row);
 }
 
 .jobs-empty {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 4rem 1.5rem 4.5rem;
+	gap: var(--gap-related);
+	padding: var(--space-16) var(--space-6) var(--space-16);
 	border: 1px dashed var(--border-strong);
 	border-radius: calc(var(--radius-card) * var(--corner-scale));
 	corner-shape: var(--corner);
@@ -52,7 +52,7 @@
 	line-height: var(--lh-headline);
 	font-weight: 600;
 	color: var(--text-default);
-	margin-top: 1.5rem;
+	margin-top: var(--space-6);
 }
 
 .jobs-empty-desc {
@@ -61,17 +61,17 @@
 	font-size: var(--text-footnote);
 	line-height: var(--lh-footnote);
 	color: var(--text-muted);
-	margin-bottom: 1rem;
+	margin-bottom: var(--space-4);
 }
 
 .jobs-form-wrap {
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
+	gap: var(--space-5);
 }
 
 .jobs-form-actions {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--gap-related);
 }

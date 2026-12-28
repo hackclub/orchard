@@ -104,9 +104,9 @@
 	.pill {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		height: 2rem;
-		padding: 0 0.75rem;
+		gap: var(--gap-related);
+		height: var(--control-md);
+		padding: 0 var(--control-pad);
 		border: none;
 		border-radius: var(--radius-pill);
 		background: var(--material-glass-bg);
@@ -124,7 +124,7 @@
 		place-items: center;
 		min-width: 1.125rem;
 		height: 1.125rem;
-		padding: 0 0.3125rem;
+		padding: 0 var(--space-1);
 		border-radius: var(--radius-pill);
 		background: var(--accent-solid);
 		color: var(--on-solid);
@@ -149,7 +149,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.875rem 0.875rem 0.5rem 1rem;
+		padding: var(--space-3) var(--space-4) var(--space-2) var(--space-4);
 	}
 	.heading {
 		font-size: var(--text-headline);
@@ -169,11 +169,11 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		padding: 0 0.5rem 0.5rem;
+		padding: 0 var(--space-2) var(--space-2);
 		overflow-y: auto;
 	}
 	.group-label {
-		padding: 0.75rem 0.5rem 0.25rem;
+		padding: var(--space-3) var(--space-2) var(--space-1);
 		color: var(--text-faint);
 		font-size: var(--text-caption);
 		font-weight: var(--weight-semibold);
@@ -182,9 +182,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0.3125rem 0.5rem;
-		border-radius: calc((var(--radius-panel) - 0.5rem) * var(--corner-scale));
+		gap: var(--gap-row);
+		padding: var(--space-1) var(--space-2);
+		border-radius: calc((var(--radius-panel) - var(--space-2)) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 	.row--changed {
@@ -193,9 +193,9 @@
 	.label-wrap {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 		min-width: 0;
-		padding-block: 0.25rem;
+		padding-block: var(--space-1);
 	}
 	.label {
 		font-size: var(--text-callout);
@@ -210,7 +210,7 @@
 	.tempo {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 	}
 	.tempo input {
 		width: 8rem;
@@ -227,14 +227,14 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem;
-		padding: 0.25rem 0.5rem 0.5rem;
+		gap: var(--gap-related);
+		padding: var(--space-1) var(--space-2) var(--space-2);
 	}
 	.foot {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
-		padding: 0.625rem 0.875rem;
+		gap: var(--gap-related);
+		padding: var(--space-2) var(--space-4);
 		box-shadow: inset 0 0.5px 0 var(--border-default);
 	}
 </style>

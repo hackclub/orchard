@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { carries } from '$lib/utils/shared-parts';
 	import type { Snippet } from 'svelte';
 	import { Box, Database, Timer } from 'lucide-svelte';
 	import {
@@ -55,7 +56,12 @@
 {/snippet}
 {#snippet when()}<RelativeTime date={updatedAt ?? ''} />{/snippet}
 
-<div class="entity" data-entity={name} {@attach crashShiver(() => status.kind)}>
+<div
+	class="entity"
+	data-entity={name}
+	{@attach crashShiver(() => status.kind)}
+	{@attach carries(href, { icon: '.top > :first-child', name: '.top .name' })}
+>
 	<ItemCard
 		{name}
 		icon={KIND_ICON[kind]}

@@ -5,16 +5,17 @@
 	justify-content: center;
 	width: 2.5rem;
 	height: 2.5rem;
-	border-radius: var(--radius-md);
+	border-radius: calc(var(--radius-control) * var(--corner-scale));
+	corner-shape: var(--corner);
 	background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
 	color: var(--error-text-color);
-	margin-bottom: 0.75rem;
+	margin-bottom: var(--space-3);
 }
 
 .modal-desc {
 	font-size: var(--text-footnote);
 	color: var(--surface-muted);
-	margin: 0 0 1.25rem;
+	margin: 0 0 var(--space-5);
 	line-height: 1.5;
 }
 
@@ -24,7 +25,7 @@
 }
 
 .modal-progress-wrapper {
-	margin-bottom: 1.25rem;
+	margin-bottom: var(--space-5);
 }
 
 .modal-progress-track {
@@ -33,14 +34,14 @@
 	border-radius: var(--radius-pill);
 	background-color: color-mix(in srgb, var(--surface-border) 60%, transparent);
 	overflow: hidden;
-	margin-bottom: 0.5rem;
+	margin-bottom: var(--space-2);
 }
 
 .modal-progress-fill {
 	height: 100%;
 	border-radius: var(--radius-pill);
 	background-color: var(--error-text-color);
-	transition: width 1s linear;
+	transition: width var(--spring-glide-duration) var(--spring-glide);
 }
 
 .modal-countdown {

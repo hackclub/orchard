@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { presence } from '$lib/utils/transitions';
 	import { CircleArrowUp } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
 	import { Alert, Button, Dialog, DialogIntro, Dropdown, Field, ToggleRow } from '@orchardlabs/ui';
@@ -129,7 +131,7 @@
 
 		<ol class="steps">
 			{#if rehearse}
-				<li>A copy of {database.name} is upgraded to check it works.</li>
+				<li in:presence out:presence>A copy of {database.name} is upgraded to check it works.</li>
 			{/if}
 			<li>Orchard takes a checkpoint.</li>
 			<li>
@@ -138,7 +140,9 @@
 			<li>If the upgrade fails, it is put back on Postgres {security.major}.</li>
 		</ol>
 
-		{#if error}<Alert tone="error">{error}</Alert>{/if}
+		{#if error}
+			<Reveal><Alert tone="error">{error}</Alert></Reveal>
+		{/if}
 	</form>
 	{#snippet footer()}
 		<Button variant="ghost" disabled={submitting} onclick={() => (open = false)}>Cancel</Button>
@@ -152,13 +156,13 @@
 	.sheet {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--space-5);
 	}
 	.steps {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding-left: 1.25rem;
+		gap: var(--gap-related);
+		padding-left: var(--space-5);
 		list-style: decimal;
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);

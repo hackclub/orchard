@@ -241,7 +241,7 @@
 			})}
 		>
 			<div
-				class="build-widget-header flex items-center gap-2 px-3 py-2.5"
+				class="build-widget-header flex items-center gap-2 px-3 py-2"
 				onpointerdown={onHeaderPointerDown}
 				onpointermove={onHeaderPointerMove}
 				onpointerup={onHeaderPointerUp}
@@ -259,7 +259,7 @@
 					<Check size={16} class="h-4 w-4 shrink-0 text-green-500" />
 				{/if}
 				<span class="truncate text-sm font-medium">{cardName}</span>
-				<div class="ml-auto flex items-center gap-1.5 shrink-0">
+				<div class="ml-auto flex items-center gap-2 shrink-0">
 					<div
 						class="flex items-center gap-1 text-xs type-ident"
 						style="color: var(--surface-muted);"
@@ -295,7 +295,7 @@
 							style="background-color: var(--border-default);"
 						>
 							<div
-								class="h-full transition-[width] duration-500 ease-out rounded-full {cardStatus ===
+								class="h-full rounded-full transition-[width] duration-(--spring-glide-duration) ease-(--spring-glide) {cardStatus ===
 								'failed'
 									? 'bg-red-500'
 									: cardStatus === 'running'
@@ -304,7 +304,7 @@
 								style="width: {cardProgress}%"
 							></div>
 						</div>
-						<p class="mt-1.5 text-xs" style="color: var(--surface-muted);">
+						<p class="mt-2 text-xs" style="color: var(--surface-muted);">
 							{#if cardStatus === 'building'}
 								{cardStep === 'cloning'
 									? 'Scheduling builder...'
@@ -358,11 +358,12 @@
 		justify-content: center;
 		width: 1.5rem;
 		height: 1.5rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		color: var(--surface-muted);
 		transition:
-			background-color var(--dur-fast) ease,
-			color var(--dur-fast) ease;
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 
 	.build-widget-btn:hover {

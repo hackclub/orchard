@@ -155,7 +155,7 @@
 <style>
 	.names {
 		display: inline-flex;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		flex-shrink: 0;
 		white-space: nowrap;
 	}

@@ -39,6 +39,6 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 	}
 </style>

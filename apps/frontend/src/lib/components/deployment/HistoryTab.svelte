@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		ArrowDown,
 		Box,
@@ -436,9 +437,11 @@
 										{#snippet time()}<RelativeTime date={entry.at} />{/snippet}
 									</ActivityRow>
 									{#if open}
-										<div class="tl-fold-body" role="list">
-											{#each entry.folded as inner (inner.id)}{@render row(inner)}{/each}
-										</div>
+										<Reveal>
+											<div class="tl-fold-body" role="list">
+												{#each entry.folded as inner (inner.id)}{@render row(inner)}{/each}
+											</div>
+										</Reveal>
 									{/if}
 								{:else}
 									{@render row(entry)}
@@ -478,12 +481,12 @@
 	.tl {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.tl-list {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.tl-title {
 		min-width: 0;
@@ -522,7 +525,7 @@
 	.tl-fold {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		padding: 0;
 		border: none;
 		background: none;
@@ -544,11 +547,11 @@
 	.tl-fold-body {
 		display: flex;
 		flex-direction: column;
-		padding-left: 2.5rem;
+		padding-left: var(--space-10);
 	}
 	.tl-more {
 		display: flex;
 		justify-content: center;
-		padding-top: 0.5rem;
+		padding-top: var(--space-2);
 	}
 </style>

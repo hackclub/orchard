@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { resize } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import { Alert, Button, Card, Input, Skeleton, FormActions } from '@orchardlabs/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -72,6 +75,8 @@
 			saving = false;
 		}
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card
@@ -98,52 +103,67 @@
 		<Alert tone="error">{loadError}</Alert>
 	{:else}
 		{#if rows.length}
-			<ul class="rules" aria-label="Security manager groups">
-				{#each rows as item (item.key)}
-					<li class="rule">
-						<Input
-							bind:value={item.value}
-							placeholder="Group name"
-							aria-label="Group name"
-							autocomplete="off"
-							spellcheck={false}
-							disabled={readonly}
-						/>
-						{#if !readonly}
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Trash2}
-								label="Remove {item.value || 'this group'}"
-								onclick={() => (rows = rows.filter((r) => r.key !== item.key))}
+			<Reveal>
+				<ul
+					class="rules"
+					aria-label="Security manager groups"
+					{@attach moves.reflow}
+					{@attach resize()}
+				>
+					{#each rows as item (item.key)}
+						<li in:moves.arrive out:moves.depart class="rule">
+							<Input
+								bind:value={item.value}
+								placeholder="Group name"
+								aria-label="Group name"
+								autocomplete="off"
+								spellcheck={false}
+								disabled={readonly}
 							/>
-						{/if}
-					</li>
-				{/each}
-			</ul>
+							{#if !readonly}
+								<Button
+									variant="ghost"
+									size="sm"
+									icon={Trash2}
+									label="Remove {item.value || 'this group'}"
+									onclick={() => (rows = rows.filter((r) => r.key !== item.key))}
+								/>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</Reveal>
 		{:else}
-			<p class="quiet">No groups. Owners pick security managers on the Members tab.</p>
+			<Reveal>
+				<p class="quiet">No groups. Owners pick security managers on the Members tab.</p>
+			</Reveal>
 		{/if}
 		{#if duplicate}
-			<div class="notice"><Alert tone="error">“{duplicate}” is listed twice.</Alert></div>
+			<Reveal>
+				<div class="notice"><Alert tone="error">“{duplicate}” is listed twice.</Alert></div>
+			</Reveal>
 		{/if}
 		{#if saveError}
-			<div class="notice"><Alert tone="error">{saveError}</Alert></div>
+			<Reveal>
+				<div class="notice"><Alert tone="error">{saveError}</Alert></div>
+			</Reveal>
 		{/if}
 		{#if !readonly && (rows.length || dirty)}
-			<div class="save">
-				<FormActions>
-					<Button variant="ghost" disabled={!dirty || saving} onclick={() => load(baseUrl)}
-						>Discard</Button
-					>
-					<Button
-						variant="primary"
-						loading={saving}
-						disabled={!dirty || incomplete || !!duplicate}
-						onclick={save}>Save groups</Button
-					>
-				</FormActions>
-			</div>
+			<Reveal>
+				<div class="save">
+					<FormActions>
+						<Button variant="ghost" disabled={!dirty || saving} onclick={() => load(baseUrl)}
+							>Discard</Button
+						>
+						<Button
+							variant="primary"
+							loading={saving}
+							disabled={!dirty || incomplete || !!duplicate}
+							onclick={save}>Save groups</Button
+						>
+					</FormActions>
+				</div>
+			</Reveal>
 		{/if}
 	{/if}
 </Card>
@@ -152,7 +172,7 @@
 	.rules {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -161,7 +181,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.quiet {
 		font-size: var(--text-callout);

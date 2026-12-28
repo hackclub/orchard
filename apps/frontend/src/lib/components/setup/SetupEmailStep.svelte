@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Alert, Button, Field, Input, FieldGrid, SecretInput, SetupStep } from '@orchardlabs/ui';
 	import { Pending } from './pending.svelte';
 	import { apiFetch, toasts, user } from '$lib/stores';
@@ -138,9 +139,13 @@
 
 	{#snippet result()}
 		{#if failure}
-			<Alert tone="error">{failure}</Alert>
+			<Reveal>
+				<Alert tone="error">{failure}</Alert>
+			</Reveal>
 		{:else if passed}
-			<Alert tone="success">Test email sent to {to}.</Alert>
+			<Reveal>
+				<Alert tone="success">Test email sent to {to}.</Alert>
+			</Reveal>
 		{/if}
 	{/snippet}
 

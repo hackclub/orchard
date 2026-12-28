@@ -125,7 +125,7 @@
 	.deleted {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		min-width: 0;
 		margin-top: var(--space-4);
 	}

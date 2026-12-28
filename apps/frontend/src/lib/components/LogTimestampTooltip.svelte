@@ -125,6 +125,7 @@
 	<div
 		bind:this={el}
 		class="log-tip motion-entering"
+		data-material="regular"
 		role="tooltip"
 		style="left: {x}px; top: {y}px;"
 	>
@@ -146,17 +147,16 @@
 		z-index: 9999;
 		min-width: 15rem;
 		max-width: min(24rem, calc(100vw - 1rem));
-		padding: 0.625rem 0.75rem;
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-md);
-		background: var(--bg-overlay);
+		padding: var(--space-2) var(--space-3);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		box-shadow: var(--elev-4);
 		pointer-events: none;
 		transform-origin: center top;
 	}
 
 	.log-tip-ago {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-2);
 		color: var(--text-default);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
@@ -167,12 +167,13 @@
 		display: grid;
 		grid-template-columns: auto 1fr auto;
 		align-items: center;
-		gap: 0.3125rem 0.5rem;
+		gap: var(--space-1) var(--gap-related);
 	}
 
 	.log-tip-zone {
-		padding: 0 0.3125rem;
-		border-radius: var(--radius-xs);
+		padding: 0 var(--space-1);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--fill-soft);
 		color: var(--text-muted);
 		font-feature-settings: var(--font-features-ident);
@@ -202,8 +203,8 @@
 	}
 
 	.log-tip-raw {
-		margin: 0.5rem 0 0;
-		padding-top: 0.5rem;
+		margin: var(--space-2) 0 0;
+		padding-top: var(--space-2);
 		border-top: 1px solid var(--rule);
 		color: var(--text-faint);
 		font-feature-settings: var(--font-features-ident);

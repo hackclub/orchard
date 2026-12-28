@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { GitCommit, Layers } from 'lucide-svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryClient } from '$lib/query';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents, sseStatusFor } from '$lib/stores';
 	import { timeAgo } from '$lib/components/org-dashboard/helpers.svelte';
 	import { motionStagger } from '$lib/utils/motion.svelte';
-	import { slide } from '$lib/utils/transitions';
+	import { presence } from '$lib/utils/transitions';
 
 	interface BuildRun {
 		id: string;
@@ -65,26 +66,29 @@
 			unsubStatus();
 		};
 	});
+
+	const moves = rowMotion();
 </script>
 
 {#if queued.length > 0}
-	<div class="bq-section" transition:slide={{ duration: 160 }}>
+	<div class="bq-section" in:presence out:presence>
 		<div class="bq-head">
 			<Layers size={12} class="bq-head-icon" />
 			<span class="bq-head-title">Up next</span>
 			<span class="bq-head-count">{queued.length}</span>
 		</div>
-		<div class="bq-rows">
-			{#each queued as run, i (run.id)}
+		<div class="bq-rows" {@attach moves.reflow}>
+			{#each queued as run (run.id)}
 				{@const href = commitHref(run.commitSha)}
 				<svelte:element
 					this={href ? 'a' : 'div'}
+					in:moves.arrive
+					out:moves.depart
 					class="bq-row"
 					class:bq-row--link={!!href}
 					href={href || undefined}
 					target={href ? '_blank' : undefined}
 					rel={href ? 'noopener noreferrer' : undefined}
-					{@attach motionStagger({ index: i, from: { y: 5 } })}
 				>
 					{#if run.commitSha}
 						<span class="bq-sha"><GitCommit size={11} />{run.commitSha.slice(0, 7)}</span>
@@ -100,14 +104,14 @@
 <style>
 	.bq-section {
 		border-top: 1px solid var(--border-default);
-		padding: 0.5rem 1rem 0.75rem;
+		padding: var(--space-2) var(--space-4) var(--space-3);
 	}
 
 	.bq-head {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.125rem 0 0.5rem;
+		gap: var(--gap-related);
+		padding: 2px 0 var(--space-2);
 	}
 
 	.bq-section :global(.bq-head-icon) {
@@ -132,7 +136,7 @@
 		color: var(--text-muted);
 		background: var(--bg-sunken);
 		border-radius: var(--radius-pill);
-		padding: 0.0625rem 0.5rem;
+		padding: 1px var(--space-2);
 		margin-left: auto;
 	}
 
@@ -144,8 +148,8 @@
 	.bq-row {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.3125rem 0.25rem;
+		gap: var(--gap-related);
+		padding: var(--space-1) var(--space-1);
 		min-width: 0;
 	}
 
@@ -154,14 +158,15 @@
 	}
 
 	.bq-row--link {
-		margin: 0 -0.5rem;
-		padding-left: 0.5rem;
-		padding-right: 0.5rem;
-		border-radius: var(--radius-xs);
+		margin: 0 calc(var(--space-2) * -1);
+		padding-left: var(--space-2);
+		padding-right: var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		text-decoration: none;
 		color: inherit;
 		cursor: pointer;
-		transition: background-color var(--dur-fast) ease;
+		transition: background-color var(--fade-color) var(--curve-out);
 	}
 
 	.bq-row--link:hover {
@@ -175,7 +180,7 @@
 	.bq-sha {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.125rem;
+		gap: var(--space-1);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 		font-size: var(--text-micro);

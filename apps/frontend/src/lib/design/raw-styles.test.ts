@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { FRONTEND_ROOT, STYLE_KEYS, rawStyles, scanStyles } from '../../../scripts/design-scan.mjs';
+
+const FILES = globSync('src/**/*.{svelte,css}', { cwd: FRONTEND_ROOT }).sort();
+
+for (const key of STYLE_KEYS) {
+	test(`no orchard style sets ${key}`, () => {
+		assert.ok(FILES.length > 200);
+		const found = FILES.flatMap((file) =>
+			rawStyles(readFileSync(join(FRONTEND_ROOT, file), 'utf8'), file)
+				.filter((raw) => raw.key === key)
+				.map((raw) => `${file}: ${raw.prop}: ${raw.value}`)
+		);
+		assert.deepEqual(found, []);
+	});
+}
+
+const count = (key: (typeof STYLE_KEYS)[number], source: string, file = 'X.svelte') =>
+	scanStyles(source, file)[key];
+
+test('raw values are found in styles, attributes, classes and transitions', () => {
+	assert.equal(count('rawRadii', '.a { border-radius: 9px; }', 'a.css'), 1);
+	assert.equal(count('rawRadii', '<style>.a { border-top-left-radius: 0.6rem; }</style>'), 1);
+	assert.equal(count('rawSpacing', '<style>.a { padding: 0.75rem var(--gap-row); }</style>'), 1);
+	assert.equal(count('rawSpacing', '<p style="gap: 10px">Hi</p>'), 1);
+	assert.equal(count('rawDurations', '<style>.a { transition: opacity 200ms ease; }</style>'), 1);
+	assert.equal(count('rawDurations', '<p transition:fade={{ duration: 150 }}>Hi</p>'), 1);
+});
+
+test('raw values are found in style expressions', () => {
+	const bar =
+		'<div style={`width: ${value}%; transition: width var(--dur-fast) linear; color: ${on ? "red" : "blue"};`}></div>';
+	assert.equal(count('rawDurations', bar), 1);
+	assert.equal(count('rawSpacing', "<p style={open ? 'gap: 10px' : 'gap: 12px'}>Hi</p>"), 2);
+	assert.equal(count('rawSpacing', "<p style=\"color: red; {open ? 'gap: 10px' : ''}\">Hi</p>"), 1);
+	assert.equal(
+		count('rawSpacing', "<p style={`color: red; ${open ? 'gap: 10px' : ''}`}>Hi</p>"),
+		1
+	);
+	assert.equal(
+		count('rawSpacing', "<p style:gap={size === '9px' ? '10px' : 'var(--space-2)'}>Hi</p>"),
+		1
+	);
+});
+
+test('values set at run time pass', () => {
+	const source = '<p style={`height: ${size}px; gap: ${gap}px; padding: ${pad}`}>Hi</p>';
+	assert.deepEqual(scanStyles(source, 'X.svelte'), {
+		rawRadii: 0,
+		rawSpacing: 0,
+		rawSizes: 0,
+		rawDurations: 0
+	});
+});
+
+test('spacing classes are read only from class values', () => {
+	assert.equal(count('rawSpacing', '<path d="m-9 0 9 9" />'), 0);
+	assert.equal(count('rawSpacing', '<p title="gap-7">Set gap-7 or p-9</p>'), 0);
+	assert.equal(count('rawSpacing', "<p class=\"gap-7 {open ? 'p-9' : ''}\">Hi</p>"), 2);
+	assert.equal(count('rawSpacing', "<p class={['m-9', open && 'gap-7']}>Hi</p>"), 2);
+	assert.equal(count('rawSpacing', '<p class:p-9={open}>Hi</p>'), 1);
+	assert.equal(count('rawSpacing', '<Menu triggerClass="gap-[7px]" />'), 1);
+});
+
+test('text in quotes does not hide later rules', () => {
+	const css = `.a::before { content: "("; } .b::after { content: '};\\''; } .c { border-radius: 9px; gap: 10px; }`;
+	assert.equal(count('rawRadii', css, 'a.css'), 1);
+	assert.equal(count('rawSpacing', css, 'a.css'), 1);
+});
+
+test('a live loop does not excuse the animations listed beside it', () => {
+	const css = '.a { animation: spin 1s linear infinite, enter 200ms ease; }';
+	assert.equal(count('rawDurations', css, 'a.css'), 1);
+	assert.equal(count('rawDurations', '.a { animation: spin 1s linear infinite; }', 'a.css'), 0);
+});
+
+test('negative times and important sizes are found', () => {
+	assert.equal(count('rawDurations', '.a { animation-delay: -200ms; }', 'a.css'), 1);
+	assert.equal(count('rawDurations', '.a { animation-delay: var(--wait-200ms); }', 'a.css'), 0);
+	assert.equal(count('rawDurations', '<p in:fade={{ delay: -150 }}>Hi</p>'), 1);
+	assert.equal(count('rawSizes', '.a { height: 32px !important; }', 'a.css'), 1);
+	assert.equal(count('rawSizes', '.a { width: 32px; height: 32px !important; }', 'a.css'), 0);
+});
+
+test('tokens, hairlines and live loops pass', () => {
+	const source = `<style>
+		.a {
+			margin: -1px 0 0;
+			padding: var(--space-3) var(--gap-row);
+			border-radius: calc(var(--radius-control) * var(--corner-scale));
+			corner-shape: var(--corner);
+			transition: opacity var(--fade-in) var(--curve-out);
+			animation: spin 0.8s linear infinite;
+		}
+	</style>`;
+	assert.deepEqual(scanStyles(source, 'X.svelte'), {
+		rawRadii: 0,
+		rawSpacing: 0,
+		rawSizes: 0,
+		rawDurations: 0
+	});
+});

@@ -364,17 +364,17 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.metrics {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-6);
+		gap: var(--gap-group);
 	}
 	.control {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		width: 12rem;
 	}
 	.error {

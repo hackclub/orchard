@@ -106,7 +106,7 @@
 	.sheet {
 		height: 100dvh;
 		overflow-y: auto;
-		padding: 2rem;
+		padding: var(--space-8);
 		background: var(--setup-field);
 		color: var(--setup-ink);
 	}
@@ -115,7 +115,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 2rem;
+		margin-bottom: var(--space-8);
 	}
 
 	h1 {
@@ -126,7 +126,7 @@
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(27rem, 1fr));
-		gap: 2rem;
+		gap: var(--space-8);
 		align-items: start;
 	}
 
@@ -134,7 +134,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		margin: 0;
 	}
 

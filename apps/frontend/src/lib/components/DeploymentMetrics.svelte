@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { backdrop, fromTrigger, presence } from '$lib/utils/transitions';
 	import { onDestroy, untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
@@ -963,7 +964,13 @@
 
 {#snippet customPanel()}
 	{#if showCustom}
-		<div class="metrics-custompanel" role="group" aria-label="Custom date range">
+		<div
+			in:presence
+			out:presence
+			class="metrics-custompanel"
+			role="group"
+			aria-label="Custom date range"
+		>
 			<label>
 				<span>From</span>
 				<input type="datetime-local" bind:value={customStartInput} />
@@ -988,7 +995,9 @@
 					>
 				{/if}
 			</div>
-			{#if customError}<div class="metrics-custompanel-error">{customError}</div>{/if}
+			{#if customError}<div in:presence out:presence class="metrics-custompanel-error">
+					{customError}
+				</div>{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -1232,9 +1241,18 @@
 </div>
 
 {#if expandedCard}
-	<div class="metrics-modal-backdrop" role="presentation" onclick={() => (expandedCardId = null)}>
+	<div
+		class="metrics-modal-backdrop"
+		role="presentation"
+		in:backdrop
+		out:backdrop
+		onclick={() => (expandedCardId = null)}
+	>
 		<div
 			class="metrics-modal"
+			data-material="thick"
+			in:fromTrigger
+			out:fromTrigger
 			role="dialog"
 			aria-modal="true"
 			aria-label="{expandedCard.label} expanded"
@@ -1351,33 +1369,33 @@
 	.metrics-root {
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: var(--gap-row);
 	}
 
 	.metrics-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 		flex-wrap: wrap;
 	}
 	.metrics-heading {
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.metrics-controls {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		flex-wrap: wrap;
 	}
 
 	.metrics-title {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		font-weight: 600;
 		font-size: var(--text-headline);
 		line-height: var(--lh-headline);
@@ -1387,8 +1405,8 @@
 	.metrics-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3125rem;
-		padding: 0.125rem 0.5rem;
+		gap: var(--space-1);
+		padding: 2px var(--space-2);
 		border-radius: var(--radius-pill);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
@@ -1414,9 +1432,10 @@
 	.metrics-rangepick {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.125rem;
-		padding: 0.25rem;
-		border-radius: var(--radius-md);
+		gap: var(--space-1);
+		padding: var(--space-1);
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: var(--bg-sunken);
 		border: 1px solid var(--border-default);
 	}
@@ -1424,23 +1443,24 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		min-width: 2rem;
-		padding: 0.3125rem var(--space-3);
+		padding: var(--space-1) var(--space-3);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		font-weight: 600;
 		border: 0;
 		background: none;
 		color: var(--text-muted);
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		cursor: pointer;
 		transition:
-			background-color var(--dur-fast) var(--ease-out),
-			color var(--dur-fast) var(--ease-out);
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.metrics-rangebtn--icon {
-		padding: 0.3125rem var(--space-2);
+		padding: var(--space-1) var(--space-2);
 	}
 	.metrics-rangebtn:hover {
 		color: var(--text-default);
@@ -1458,14 +1478,15 @@
 		width: 1.875rem;
 		height: 1.875rem;
 		padding: 0;
-		border-radius: var(--radius-sm);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 0;
 		cursor: pointer;
 		background-color: var(--fill-soft);
 		color: var(--text-muted);
 		transition:
-			background-color var(--dur-fast) var(--ease-out),
-			color var(--dur-fast) var(--ease-out);
+			background-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out);
 	}
 	.metrics-iconbtn:hover {
 		background-color: var(--fill-medium);
@@ -1484,10 +1505,10 @@
 		color: var(--text-faint);
 		display: inline-flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 	}
 	.metrics-rangelabel--modal {
-		margin-top: -0.125rem;
+		margin-top: -2px;
 	}
 
 	@media (max-width: 560px) {
@@ -1505,7 +1526,7 @@
 	.metrics-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12px;
+		gap: var(--gap-row);
 	}
 	@media (max-width: 720px) {
 		.metrics-grid {
@@ -1516,9 +1537,9 @@
 	.metrics-card {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: var(--gap-related);
 		min-width: 0;
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -1528,17 +1549,17 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: var(--gap-row);
 	}
 	.metrics-card-head-right {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: var(--gap-related);
 	}
 	.metrics-card-label {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: var(--gap-related);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted, rgba(140, 140, 150, 0.95));
@@ -1564,24 +1585,25 @@
 	.mtx-loading-cell {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap-field);
 	}
 	.mtx-loading-chart {
 		height: 12rem;
 	}
 	.mtx-empty {
-		padding: 4rem 1rem;
+		padding: var(--space-16) var(--space-4);
 		text-align: center;
 		color: var(--text-muted);
 	}
 	.mtx-empty p {
 		color: var(--text-default);
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-2);
 	}
 	.metrics-card-skeleton {
 		width: 100%;
 		height: 100%;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: linear-gradient(
 			90deg,
 			rgba(120, 120, 128, 0.06) 0%,
@@ -1603,15 +1625,15 @@
 	.metrics-card-stats {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 8px;
+		gap: var(--gap-related);
 		margin: 0;
-		padding-top: 8px;
+		padding-top: var(--space-2);
 		border-top: 1px dashed rgba(120, 120, 128, 0.18);
 	}
 	.metrics-card-stats > div {
 		display: flex;
 		flex-direction: column;
-		gap: 1px;
+		gap: var(--gap-hint);
 		min-width: 0;
 	}
 	.metrics-card-stats dt {
@@ -1634,14 +1656,15 @@
 	}
 
 	.metrics-foot {
-		margin: 4px 0 0;
+		margin: var(--space-1) 0 0;
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted, rgba(140, 140, 150, 0.85));
 	}
 	.metrics-foot code {
-		padding: 1px 4px;
-		border-radius: var(--radius-xs);
+		padding: 1px var(--space-1);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: rgba(120, 120, 128, 0.1);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
@@ -1655,56 +1678,34 @@
 		inset: 0;
 		z-index: 80;
 		background: rgba(15, 15, 20, 0.55);
-		backdrop-filter: blur(4px);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 24px;
-		animation: metrics-fade 140ms ease-out;
-	}
-	@keyframes metrics-fade {
-		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
+		padding: var(--card-pad-lg);
 	}
 	.metrics-modal {
 		width: min(1000px, 100%);
 		max-height: calc(100vh - 48px);
 		overflow: auto;
-		padding: 1rem;
+		padding: var(--card-pad);
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
-		animation: metrics-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+		gap: var(--gap-field);
 		border-radius: calc(var(--radius-sheet) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background: var(--bg-raised);
 		box-shadow: var(--shadow-overlay);
-	}
-	@keyframes metrics-pop {
-		from {
-			opacity: 0;
-			transform: scale(0.97);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1);
-		}
 	}
 	.metrics-modal-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: var(--gap-row);
 		flex-wrap: wrap;
 	}
 	.metrics-modal-body {
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: var(--gap-row);
 		flex: 1 1 auto;
 		min-height: 0;
 	}
@@ -1720,17 +1721,18 @@
 	.metrics-custompanel {
 		display: flex;
 		align-items: flex-end;
-		gap: 12px;
+		gap: var(--gap-row);
 		flex-wrap: wrap;
-		padding: 12px 12px;
-		border-radius: var(--radius-sm);
+		padding: var(--space-3) var(--space-3);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: rgba(120, 120, 128, 0.06);
 		border: 1px solid rgba(120, 120, 128, 0.12);
 	}
 	.metrics-custompanel label {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--gap-hint);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted, rgba(140, 140, 150, 0.95));
@@ -1738,8 +1740,9 @@
 	.metrics-custompanel input[type='datetime-local'] {
 		font: inherit;
 		font-variation-settings: 'ROND' var(--rond);
-		padding: 4px 8px;
-		border-radius: var(--radius-xs);
+		padding: var(--space-1) var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: 1px solid rgba(120, 120, 128, 0.25);
 		background: var(--surface, white);
 		color: var(--text-primary, inherit);
@@ -1750,7 +1753,7 @@
 	}
 	.metrics-custompanel-actions {
 		display: inline-flex;
-		gap: 8px;
+		gap: var(--gap-related);
 	}
 	.metrics-custompanel-error {
 		flex-basis: 100%;
@@ -1765,8 +1768,9 @@
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
-		padding: 4px 12px;
-		border-radius: var(--radius-xs);
+		padding: var(--space-1) var(--space-3);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		cursor: pointer;
 		border: 1px solid rgba(120, 120, 128, 0.2);
 		background: transparent;
@@ -1787,7 +1791,8 @@
 	.mtx-chip {
 		width: 8px;
 		height: 8px;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 		display: inline-block;
 	}
@@ -1799,9 +1804,10 @@
 		pointer-events: none;
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
-		padding: 8px 9px;
-		border-radius: var(--radius-xs);
+		gap: var(--gap-hint);
+		padding: var(--space-2) var(--space-2);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--surface, white);
 		border: 1px solid rgba(120, 120, 128, 0.25);
 		box-shadow: var(--elev-3);
@@ -1824,7 +1830,7 @@
 	.mtx-tip-val {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: var(--gap-related);
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
@@ -1833,7 +1839,7 @@
 	.mtx-board {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12px;
+		gap: var(--gap-row);
 	}
 	@media (max-width: 720px) {
 		.mtx-board {
@@ -1843,9 +1849,9 @@
 	.mtx-cell {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--gap-hint);
 		min-width: 0;
-		padding: 1rem;
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -1854,7 +1860,7 @@
 	.mtx-cell-head {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.mtx-cell-label {
@@ -1884,13 +1890,13 @@
 	}
 	.mtx-cell-foot {
 		display: flex;
-		gap: 16px;
+		gap: var(--gap-card);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--text-muted, rgba(140, 140, 150, 0.9));
 		font-variant-numeric: tabular-nums;
 		--rond: var(--rond-data);
-		padding-top: 4px;
+		padding-top: var(--space-1);
 	}
 	.mtx-cell-foot b {
 		font-weight: 600;
@@ -1904,9 +1910,9 @@
 	.mtx-band {
 		display: grid;
 		grid-template-columns: 9.5rem minmax(0, 1fr);
-		gap: 16px;
+		gap: var(--gap-card);
 		align-items: stretch;
-		padding: 12px 0;
+		padding: var(--space-3) 0;
 	}
 	.mtx-band + .mtx-band {
 		border-top: 1px solid rgba(120, 120, 128, 0.14);
@@ -1914,14 +1920,14 @@
 	.mtx-band-gutter {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--gap-hint);
 		min-width: 0;
-		padding-top: 4px;
+		padding-top: var(--space-1);
 	}
 	.mtx-band-label {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: var(--gap-related);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		font-weight: 600;
@@ -1939,7 +1945,7 @@
 	.mtx-band-stats {
 		display: flex;
 		flex-direction: column;
-		gap: 1px;
+		gap: var(--gap-hint);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--text-muted, rgba(140, 140, 150, 0.9));
@@ -1954,23 +1960,23 @@
 	@media (max-width: 720px) {
 		.mtx-band {
 			grid-template-columns: 1fr;
-			gap: 8px;
+			gap: var(--gap-related);
 		}
 		.mtx-band-gutter {
 			flex-direction: row;
 			align-items: baseline;
-			gap: 12px;
+			gap: var(--gap-row);
 		}
 		.mtx-band-stats {
 			flex-direction: row;
-			gap: 8px;
+			gap: var(--gap-related);
 			margin-left: auto;
 		}
 	}
 
 	.btn-mini--ghost {
 		border: 0;
-		padding: 4px 8px;
+		padding: var(--space-1) var(--space-2);
 		color: var(--text-muted, rgba(140, 140, 150, 0.95));
 	}
 
@@ -1978,7 +1984,7 @@
 		flex: 0 0 auto;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		padding-top: var(--space-3);
 		border-top: 1px solid var(--border-subtle, var(--border-default));
 	}
@@ -1986,7 +1992,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.mtx-brush-label {
 		font-size: var(--text-caption);
@@ -2010,8 +2016,9 @@
 	}
 	.mtx-brush-track {
 		position: relative;
-		height: 3.25rem;
-		border-radius: var(--radius-sm);
+		height: var(--row-list-lg);
+		border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background-color: var(--fill-quiet);
 		overflow: hidden;
 		cursor: crosshair;
@@ -2068,18 +2075,19 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2) var(--space-4);
+		gap: var(--gap-related) var(--gap-card);
 	}
 	.mtx-legend-item {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		min-width: 0;
 	}
 	.mtx-legend-swatch {
 		width: 0.625rem;
 		height: 0.625rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 	.mtx-legend-name {

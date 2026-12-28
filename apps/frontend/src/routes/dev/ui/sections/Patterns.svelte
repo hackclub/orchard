@@ -170,7 +170,8 @@
 	.hero-demo {
 		position: relative;
 		height: 16rem;
-		border-radius: var(--radius-panel);
+		border-radius: calc(var(--radius-panel) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-app);
 		box-shadow: var(--shadow-raised);
 		overflow: hidden;

@@ -140,9 +140,10 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.75rem;
-		padding: 1.5rem;
-		border-radius: var(--radius-card);
+		gap: var(--gap-row);
+		padding: var(--card-pad-lg);
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
+		corner-shape: var(--corner);
 		background: var(--bg-sunken);
 		box-shadow: inset 0 0 0 1px var(--border-default);
 	}

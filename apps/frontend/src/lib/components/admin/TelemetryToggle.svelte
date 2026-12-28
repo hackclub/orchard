@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { telemetry, toasts } from '$lib/stores';
 	import { Badge, Card, ToggleRow, Disclosure, SettingRow, SettingsList } from '@orchardlabs/ui';
@@ -71,7 +72,7 @@
 
 			<Disclosure title="See the exact report" bind:open={showPayload}>
 				{#if showPayload}
-					<div class="payload">
+					<div class="payload" out:swap>
 						<TelemetryPayload />
 					</div>
 				{/if}
@@ -84,12 +85,12 @@
 	.report {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--gap-field);
 	}
 	.sent {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		padding-left: var(--space-4);
 		list-style: disc;
 		font-size: var(--text-callout);
@@ -102,7 +103,7 @@
 		color: var(--text-muted);
 	}
 	.payload {
-		padding: var(--space-3);
+		padding: var(--card-pad-sm);
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);

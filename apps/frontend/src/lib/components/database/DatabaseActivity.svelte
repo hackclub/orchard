@@ -109,9 +109,9 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto 6rem;
 		align-items: center;
-		column-gap: 0.875rem;
+		column-gap: var(--gap-card);
 		flex: 1 1 auto;
-		min-height: 1.75rem;
+		min-height: var(--control-sm);
 		max-height: 3.5rem;
 	}
 	.row + .row {
@@ -130,7 +130,7 @@
 		white-space: nowrap;
 	}
 	.unit {
-		margin-left: 0.125rem;
+		margin-left: 2px;
 		font-weight: var(--weight-regular);
 		color: var(--text-muted);
 	}

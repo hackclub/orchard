@@ -112,6 +112,7 @@
 			<List label="Compose stacks">
 				{#each composeStacks as cs (cs.id)}
 					<StackRow
+						presence
 						name={cs.name}
 						status={resourceStatus(cs.status, cs.buildStatus)}
 						services={services(cs)}
@@ -165,6 +166,6 @@
 	.stacks {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 </style>

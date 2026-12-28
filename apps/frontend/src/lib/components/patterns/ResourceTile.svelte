@@ -1,15 +1,18 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
 	import { Box, Database, Globe, Layers, LayoutTemplate, Timer } from 'lucide-svelte';
 	import { StatusDot, type StatusMeta, RemoteImg } from '@orchardlabs/ui';
 
 	let {
 		kind,
 		image = undefined,
-		status = undefined
+		status = undefined,
+		href = undefined
 	}: {
 		kind: 'deployment' | 'database' | 'job' | 'stack' | 'template' | 'domain';
 		image?: string | null;
 		status?: StatusMeta;
+		href?: string;
 	} = $props();
 
 	const KIND_ICON = {
@@ -25,7 +28,7 @@
 	const showImage = $derived(!!image && failedSrc !== image);
 </script>
 
-<span class="tile">
+<span class="tile" {@attach href ? sharedPart('icon', href) : undefined}>
 	{#if showImage}
 		<RemoteImg src={image} class="tile-img" onerror={() => (failedSrc = image ?? null)} />
 	{:else}
@@ -53,7 +56,7 @@
 	.tile :global(.tile-img) {
 		width: 1.25rem;
 		height: 1.25rem;
-		border-radius: calc(0.25rem * var(--corner-scale));
+		border-radius: calc(var(--radius-floor) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 	.dot {
@@ -61,7 +64,7 @@
 		right: -0.1875rem;
 		bottom: -0.1875rem;
 		display: flex;
-		padding: 0.125rem;
+		padding: 2px;
 		border-radius: 50%;
 		background: var(--bg-surface);
 	}

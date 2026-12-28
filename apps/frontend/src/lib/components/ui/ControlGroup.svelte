@@ -16,8 +16,8 @@
 		display: inline-flex;
 		align-items: center;
 		flex-shrink: 0;
-		height: 2rem;
-		padding: 0.125rem;
+		height: var(--control-md);
+		padding: 2px;
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-active);
@@ -25,14 +25,14 @@
 	.part {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.125rem;
+		gap: var(--space-1);
 		min-width: 0;
 	}
 	.sep {
 		flex-shrink: 0;
 		width: 1px;
 		height: 1rem;
-		margin-inline: 0.25rem;
+		margin-inline: var(--space-1);
 		background: var(--border-strong);
 	}
 	.ui-control-group :global(:is(.button, .trigger)) {

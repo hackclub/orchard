@@ -25,7 +25,7 @@
 </svelte:head>
 
 <div class="flex min-h-screen items-center justify-center" style="background-color: var(--bg-app);">
-	<div class="text-center" style="max-width: 26rem; padding: 0 1.5rem;">
+	<div class="text-center" style="max-width: 26rem; padding: 0 var(--space-6);">
 		<img src="/logo/logoiconcolor.svg" alt="Orchard" class="mx-auto mb-6 h-12 w-12" />
 		{#if ok}
 			<div

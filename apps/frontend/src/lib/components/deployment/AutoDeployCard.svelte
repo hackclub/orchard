@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { ExternalLink, Eye } from 'lucide-svelte';
 	import {
 		Alert,
@@ -120,6 +122,8 @@
 		if (status === 'in_progress') return dotMeta('progress', 'In progress', true);
 		return dotMeta('neutral', status);
 	}
+
+	const moves = rowMotion();
 </script>
 
 <Card size="md" title="Auto-deploy">
@@ -251,27 +255,29 @@
 				</SettingRow>
 			{/if}
 			{#if githubDeployments.length > 0}
-				<Disclosure title="Recent deployments" note={String(githubDeployments.length)}>
-					<ul class="ad-runs">
-						{#each githubDeployments.slice(0, 5) as run (run.id)}
-							<li class="ad-run">
-								<StatusDot meta={ghDot(run.status)} size={8} />
-								<code class="ad-sha">{run.commitSha.substring(0, 7)}</code>
-								<span class="ad-ref" title={run.ref}>{run.ref}</span>
-								<span class="ad-date">{new Date(run.createdAt).toLocaleDateString()}</span>
-								{#if run.logUrl}
-									<a
-										class="ad-link"
-										href={run.logUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label="Open on GitHub"><ExternalLink size={14} /></a
-									>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				</Disclosure>
+				<Reveal>
+					<Disclosure title="Recent deployments" note={String(githubDeployments.length)}>
+						<ul class="ad-runs" {@attach moves.reflow}>
+							{#each githubDeployments.slice(0, 5) as run (run.id)}
+								<li in:moves.arrive out:moves.depart class="ad-run">
+									<StatusDot meta={ghDot(run.status)} size={8} />
+									<code class="ad-sha">{run.commitSha.substring(0, 7)}</code>
+									<span class="ad-ref" title={run.ref}>{run.ref}</span>
+									<span class="ad-date">{new Date(run.createdAt).toLocaleDateString()}</span>
+									{#if run.logUrl}
+										<a
+											class="ad-link"
+											href={run.logUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label="Open on GitHub"><ExternalLink size={14} /></a
+										>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</Disclosure>
+				</Reveal>
 			{/if}
 		</SettingsList>
 
@@ -295,7 +301,7 @@
 	.ad-body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
 	}
 	.ad-alert {
 		margin-bottom: var(--space-3);
@@ -309,7 +315,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--gap-related);
 		margin-top: var(--space-2);
 	}
 	.ad-hook-field {
@@ -336,7 +342,7 @@
 	.ad-runs {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--gap-hint);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -344,8 +350,8 @@
 	.ad-run {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
-		min-height: 2rem;
+		gap: var(--gap-related);
+		min-height: var(--control-md);
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
 	}

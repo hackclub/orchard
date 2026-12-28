@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { page } from '$app/stores';
+	import ResourceTile from '$lib/components/patterns/ResourceTile.svelte';
+	import { carries } from '$lib/utils/shared-parts';
 	import {
 		Ellipsis,
 		FolderInput,
@@ -69,43 +72,48 @@
 	);
 </script>
 
-<ResourceHeader title={database.name}>
-	{#snippet badges()}<StatusBadge meta={status} />{/snippet}
-	{#snippet actions()}
-		{#if stopped}
-			<Button variant="primary" icon={Play} loading={starting} onclick={onStart}>Start</Button>
-		{:else}
-			<Button
-				variant="secondary"
-				icon={RefreshCw}
-				loading={restarting}
-				disabled={stopping}
-				onclick={onRestart}>Restart</Button
-			>
-			{#if onConnect}
-				<Button variant="primary" icon={Plug} onclick={onConnect}>Connect</Button>
+<div {@attach carries($page.url.pathname, { name: 'h1' })}>
+	<ResourceHeader title={database.name}>
+		{#snippet leading()}
+			<ResourceTile kind="database" href={$page.url.pathname} />
+		{/snippet}
+		{#snippet badges()}<StatusBadge meta={status} />{/snippet}
+		{#snippet actions()}
+			{#if stopped}
+				<Button variant="primary" icon={Play} loading={starting} onclick={onStart}>Start</Button>
+			{:else}
+				<Button
+					variant="secondary"
+					icon={RefreshCw}
+					loading={restarting}
+					disabled={stopping}
+					onclick={onRestart}>Restart</Button
+				>
+				{#if onConnect}
+					<Button variant="primary" icon={Plug} onclick={onConnect}>Connect</Button>
+				{/if}
 			{/if}
-		{/if}
-		<Menu placement="bottom-end">
-			{#snippet trigger(props)}
-				<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
-			{/snippet}
-			{#if !stopped && onStop}
-				<MenuItem icon={Square} disabled={stopping || restarting} onclick={onStop}>Stop</MenuItem>
-			{/if}
-			{#if onRename}
-				<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
-			{/if}
-			{#if onMove}
-				<MenuItem icon={FolderInput} onclick={onMove}>Move to project</MenuItem>
-			{/if}
-			<MenuSeparator />
-			<MenuItem icon={Trash2} danger disabled={deleting} onclick={onOpenDeleteModal}>
-				Delete database
-			</MenuItem>
-		</Menu>
-	{/snippet}
-	{#snippet facts()}
-		{#each factList as fact (fact)}<span>{fact}</span>{/each}
-	{/snippet}
-</ResourceHeader>
+			<Menu placement="bottom-end">
+				{#snippet trigger(props)}
+					<Button {...props} variant="ghost" icon={Ellipsis} label="More actions" />
+				{/snippet}
+				{#if !stopped && onStop}
+					<MenuItem icon={Square} disabled={stopping || restarting} onclick={onStop}>Stop</MenuItem>
+				{/if}
+				{#if onRename}
+					<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
+				{/if}
+				{#if onMove}
+					<MenuItem icon={FolderInput} onclick={onMove}>Move to project</MenuItem>
+				{/if}
+				<MenuSeparator />
+				<MenuItem icon={Trash2} danger disabled={deleting} onclick={onOpenDeleteModal}>
+					Delete database
+				</MenuItem>
+			</Menu>
+		{/snippet}
+		{#snippet facts()}
+			{#each factList as fact (fact)}<span>{fact}</span>{/each}
+		{/snippet}
+	</ResourceHeader>
+</div>

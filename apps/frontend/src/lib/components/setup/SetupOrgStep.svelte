@@ -113,7 +113,7 @@
 	.slug {
 		font-variant-ligatures: none;
 		max-width: none;
-		margin-top: 0.65rem;
+		margin-top: var(--space-3);
 		font-feature-settings: var(--font-features-ident);
 		--rond: var(--rond-ident);
 		font-size: 0.75rem;

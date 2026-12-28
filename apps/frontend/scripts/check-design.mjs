@@ -5,13 +5,17 @@ import {
 	COUNT_KEYS,
 	FRONTEND_ROOT,
 	REPO_ROOT,
+	STYLE_KEYS,
 	countLegacyTokens,
-	scanPaths
+	rawStyles,
+	scanPaths,
+	scanStyles
 } from './design-scan.mjs';
 
 const DEFAULT_PATHS = ['apps/frontend/src', 'packages/graft-ui'];
 const GENERATED = 'packages/graft-ui/src/';
-const KEYS = [...COUNT_KEYS, 'unknownTokens'];
+const OUTSIDE_STYLES = 'packages/graft-ui/';
+const KEYS = [...COUNT_KEYS, 'unknownTokens', ...STYLE_KEYS];
 const HELP = {
 	hexColors: 'use a color token from packages/ui/src/tokens',
 	legacyTokens: 'use the library token with the same meaning',
@@ -19,7 +23,12 @@ const HELP = {
 	statusTextFills: 'fill with --status-*-solid and put --on-solid text on it',
 	rawControls: 'use Button, IconButton, Input, Select, Textarea or Checkbox from @orchardlabs/ui',
 	unknownTokens:
-		'use a library token, or document the token in apps/frontend/design-app-tokens.json'
+		'use a library token, or document the token in apps/frontend/design-app-tokens.json',
+	rawRadii:
+		'use calc(var(--radius-*) * var(--corner-scale)) with corner-shape: var(--corner), or --radius-pill',
+	rawSpacing: 'use a gap token such as --gap-related, --card-pad or --space-4',
+	rawSizes: 'use --control-sm, --control-md, --control-lg or a --row-* height',
+	rawDurations: 'use a spring with its duration, or a fade such as --fade-color with --curve-out'
 };
 
 const { values, positionals } = parseArgs({
@@ -70,10 +79,22 @@ for (const [file, counts] of Object.entries(
 	scanPaths(paths, { extensions: ['.svelte', '.css'] })
 ).sort(([a], [b]) => (a < b ? -1 : 1))) {
 	if (file.startsWith(GENERATED)) continue;
-	const unknown = unknownTokens(readFileSync(join(REPO_ROOT, file), 'utf8'), file);
-	const found = { ...counts, unknownTokens: unknown.length };
+	const source = readFileSync(join(REPO_ROOT, file), 'utf8');
+	const unknown = unknownTokens(source, file);
+	const styled = !file.startsWith(OUTSIDE_STYLES);
+	const found = {
+		...counts,
+		unknownTokens: unknown.length,
+		...(styled ? scanStyles(source, file) : {})
+	};
 	const debt = Object.fromEntries(KEYS.filter((key) => found[key]).map((key) => [key, found[key]]));
-	if (Object.keys(debt).length) perFile[file] = { debt, unknown: [...new Set(unknown)] };
+	if (Object.keys(debt).length) {
+		perFile[file] = {
+			debt,
+			unknown: [...new Set(unknown)],
+			raw: styled ? rawStyles(source, file) : []
+		};
+	}
 }
 
 const total = (debts, key) => debts.reduce((sum, debt) => sum + (debt?.[key] ?? 0), 0);
@@ -111,8 +132,14 @@ for (const key of KEYS) {
 	}
 	failed = true;
 	console.error(`✗ ${key}: ${HELP[key]}`);
-	for (const [file, { debt, unknown }] of over) {
-		const names = key === 'unknownTokens' ? ` ${unknown.join(' ')}` : '';
+	for (const [file, { debt, unknown, raw }] of over) {
+		const names =
+			key === 'unknownTokens'
+				? ` ${unknown.join(' ')}`
+				: raw
+						.filter((found) => found.key === key)
+						.map(({ prop, value }) => `\n        ${prop}: ${value.replace(/\s+/g, ' ')}`)
+						.join('');
 		console.error(`    ${file}: ${debt[key]}, allowed ${baseline[file]?.[key] ?? 0}${names}`);
 	}
 }

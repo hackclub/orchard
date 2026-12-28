@@ -143,23 +143,25 @@
 					{:else}
 						{#if detected}
 							<SettingRow label="Detected">
-								{#if frameworkLabel(detected.framework)}
-									<Badge tone="info">
-										<span class="bt-badge">
-											<FrameworkIcon framework={detected.framework} size={13} />
-											{frameworkLabel(detected.framework)}
-										</span>
-									</Badge>
-								{/if}
-								{#if detected.isStatic}
-									<Badge tone="neutral">Static site</Badge>
-								{/if}
-								{#if detected.packageManager}
-									<Badge tone="neutral">{detected.packageManager}</Badge>
-								{/if}
-								{#if detected.railpackVersion}
-									<span class="bt-version">Railpack {detected.railpackVersion}</span>
-								{/if}
+								<div class="bt-detected">
+									{#if frameworkLabel(detected.framework)}
+										<Badge tone="info">
+											<span class="bt-badge">
+												<FrameworkIcon framework={detected.framework} size={13} />
+												{frameworkLabel(detected.framework)}
+											</span>
+										</Badge>
+									{/if}
+									{#if detected.isStatic}
+										<Badge tone="neutral">Static site</Badge>
+									{/if}
+									{#if detected.packageManager}
+										<Badge tone="neutral">{detected.packageManager}</Badge>
+									{/if}
+									{#if detected.railpackVersion}
+										<span class="bt-version">Railpack {detected.railpackVersion}</span>
+									{/if}
+								</div>
 							</SettingRow>
 						{/if}
 						<SettingRow label="Root directory" for="{uid}-root" wide>
@@ -227,12 +229,20 @@
 	.bt-body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--gap-row);
+	}
+	.bt-detected {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--gap-related);
+		min-width: 0;
 	}
 	.bt-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--gap-related);
 	}
 	.bt-version {
 		font-size: var(--text-callout);

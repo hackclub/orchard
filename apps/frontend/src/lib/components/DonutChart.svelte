@@ -108,7 +108,6 @@
 							stroke-width={thickness}
 							stroke-linecap="butt"
 							class="donut-slice"
-							style="--anim-delay: {i * 60}ms;"
 						/>
 					{/each}
 				</g>
@@ -146,7 +145,7 @@
 	.donut-wrap {
 		display: flex;
 		align-items: center;
-		gap: 1.5rem;
+		gap: var(--gap-group);
 		flex-wrap: wrap;
 	}
 	.donut-svg-wrap {
@@ -157,18 +156,7 @@
 		display: block;
 	}
 	.donut-slice {
-		animation: donut-fade 350ms cubic-bezier(0.22, 1, 0.36, 1) var(--anim-delay, 0ms) both;
 		transform-origin: center;
-	}
-	@keyframes donut-fade {
-		from {
-			opacity: 0;
-			transform: scale(0.92);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1);
-		}
 	}
 	.donut-center {
 		position: absolute;
@@ -190,7 +178,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--text-muted);
-		margin-top: 0.125rem;
+		margin-top: 2px;
 	}
 
 	.donut-legend {
@@ -199,14 +187,14 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		min-width: 14rem;
 		flex: 1;
 	}
 	.donut-legend-item {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--text-default);
@@ -214,7 +202,8 @@
 	.donut-legend-swatch {
 		width: 0.625rem;
 		height: 0.625rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 	}
 	.donut-legend-label {
@@ -226,7 +215,7 @@
 	}
 	.donut-legend-value {
 		display: inline-flex;
-		gap: 0.5rem;
+		gap: var(--gap-related);
 		align-items: baseline;
 	}
 	.donut-legend-amount {

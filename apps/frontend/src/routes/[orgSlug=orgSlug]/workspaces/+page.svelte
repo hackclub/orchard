@@ -1,4 +1,9 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { presence } from '$lib/utils/transitions';
+	import { group, lift } from '@orchardlabs/ui/motion';
+	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Button, Input, EmptyState, Skeleton } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -153,6 +158,8 @@
 	});
 
 	onMount(fetchWorkspaces);
+
+	const moves = rowMotion();
 </script>
 
 <div class="pg">
@@ -167,7 +174,7 @@
 	</div>
 
 	{#if showCreate}
-		<div class="create-bar">
+		<div in:presence out:presence class="create-bar">
 			<div class="create-input-wrap">
 				<Input
 					type="text"
@@ -214,42 +221,60 @@
 				</div>
 			{/each}
 		</div>
-	{:else if workspaces.length === 0}
-		<EmptyState title="No workspaces yet" description="Create one to get started.">
-			{#snippet icon()}<Boxes size={28} />{/snippet}
-		</EmptyState>
 	{:else}
-		<div class="ws-grid">
-			{#each workspaces as ws (ws.id)}
-				<a href="/{orgSlug}/workspaces/{ws.slug}" class="ws-card">
-					<div class="ws-card-top">
-						<div class="ws-card-icon"><Boxes size={16} /></div>
-						<div class="ws-card-info">
-							<span class="ws-card-name">{ws.name}</span>
-							{#if ws.description}
-								<span class="ws-card-desc">{ws.description}</span>
-							{/if}
-						</div>
-						<button
-							class="ws-card-del"
-							onclick={(e) => {
-								e.preventDefault();
-								e.stopPropagation();
-								deleteTarget = ws;
-							}}
-							aria-label="Delete"
+		{#if workspaces.length === 0}
+			<Reveal>
+				<EmptyState title="No workspaces yet" description="Create one to get started.">
+					{#snippet icon()}<Boxes size={28} />{/snippet}
+				</EmptyState>
+			</Reveal>
+		{:else}
+			<Reveal>
+				<div class="ws-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each workspaces as ws (ws.id)}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							href="/{orgSlug}/workspaces/{ws.slug}"
+							class="ws-card"
 						>
-							<Trash2 size={13} />
-						</button>
-					</div>
-					<div class="ws-card-foot">
-						<span class="ws-card-stat"><Users size={11} /> {ws.members?.length ?? 0} members</span>
-						<span class="ws-card-stat">{ws.projects?.length ?? 0} projects</span>
-						<ArrowRight size={13} class="ws-card-arrow" />
-					</div>
-				</a>
-			{/each}
-		</div>
+							<div class="ws-card-top">
+								<div class="ws-card-icon"><Boxes size={16} /></div>
+								<div class="ws-card-info">
+									<span
+										class="ws-card-name"
+										{@attach sharedPart('name', `/${orgSlug}/workspaces/${ws.slug}`)}
+										>{ws.name}</span
+									>
+									{#if ws.description}
+										<span class="ws-card-desc">{ws.description}</span>
+									{/if}
+								</div>
+								<button
+									class="ws-card-del"
+									onclick={(e) => {
+										e.preventDefault();
+										e.stopPropagation();
+										deleteTarget = ws;
+									}}
+									aria-label="Delete"
+								>
+									<Trash2 size={13} />
+								</button>
+							</div>
+							<div class="ws-card-foot">
+								<span class="ws-card-stat"
+									><Users size={11} /> {ws.members?.length ?? 0} members</span
+								>
+								<span class="ws-card-stat">{ws.projects?.length ?? 0} projects</span>
+								<ArrowRight size={13} class="ws-card-arrow" />
+							</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
+		{/if}
 	{/if}
 </div>
 
@@ -273,14 +298,14 @@
 	.pg {
 		max-width: 52rem;
 		margin: 0 auto;
-		padding: 2.5rem 2.5rem 4rem;
+		padding: var(--space-10) var(--page-gutter) var(--space-16);
 	}
 	.pg-head {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 2rem;
+		gap: var(--gap-card);
+		margin-bottom: var(--space-8);
 	}
 	.pg-title {
 		font-size: var(--text-title-2);
@@ -293,15 +318,15 @@
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);
-		margin: 0.25rem 0 0;
+		margin: var(--space-1) 0 0;
 	}
 
 	.create-bar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
-		padding: 1rem;
+		gap: var(--gap-related);
+		margin-bottom: var(--space-6);
+		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
@@ -315,25 +340,21 @@
 	.ws-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 
 	.ws-card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 1rem;
+		gap: var(--gap-row);
+		padding: var(--card-pad);
 		text-decoration: none;
 		color: var(--center-channel-color);
-		transition: box-shadow var(--dur-fast);
 		cursor: pointer;
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
-	}
-	.ws-card:hover {
-		box-shadow: var(--shadow-floating);
 	}
 	.ws-card--skel {
 		pointer-events: none;
@@ -343,12 +364,13 @@
 	.ws-card-top {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.ws-card-icon {
 		width: 2rem;
 		height: 2rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		flex-shrink: 0;
 		display: flex;
 		align-items: center;
@@ -361,6 +383,8 @@
 		min-width: 0;
 	}
 	.ws-card-name {
+		width: fit-content;
+		max-width: 100%;
 		display: block;
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);
@@ -374,7 +398,7 @@
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--surface-muted);
-		margin-top: 0.125rem;
+		margin-top: 2px;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -385,13 +409,19 @@
 		justify-content: center;
 		width: 1.5rem;
 		height: 1.5rem;
-		border-radius: var(--radius-xs);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
 		border: none;
 		background: none;
 		color: var(--surface-muted);
 		cursor: pointer;
 		opacity: 0;
-		transition: all var(--dur-fast);
+		transition:
+			background-color var(--fade-color) var(--curve-out),
+			border-color var(--fade-color) var(--curve-out),
+			color var(--fade-color) var(--curve-out),
+			box-shadow var(--fade-color) var(--curve-out),
+			opacity var(--fade-color) var(--curve-out);
 		flex-shrink: 0;
 	}
 	.ws-card:hover .ws-card-del {
@@ -405,12 +435,12 @@
 	.ws-card-foot {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--gap-row);
 	}
 	.ws-card-stat {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--space-1);
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		color: var(--surface-muted);
@@ -419,7 +449,7 @@
 		margin-left: auto;
 		color: var(--surface-muted);
 		opacity: 0;
-		transition: opacity var(--dur-fast);
+		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.ws-card:hover :global(.ws-card-arrow) {
 		opacity: 1;
