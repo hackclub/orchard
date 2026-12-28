@@ -363,11 +363,12 @@
 		border: none;
 		cursor: pointer;
 		transition:
+			transform var(--spring-lift-duration) var(--spring-lift),
 			background-color var(--fade-color) var(--curve-out),
 			border-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out),
 			box-shadow var(--fade-color) var(--curve-out),
-			opacity var(--fade-color) var(--curve-out);
+			opacity var(--fade-in) var(--curve-out);
 		white-space: nowrap;
 	}
 
@@ -379,17 +380,20 @@
 	.nw-btn-primary {
 		background-color: var(--sidebar-text-active-border);
 		color: #fff;
-		box-shadow:
-			0 1px 2px rgb(0 0 0 / 0.08),
-			0 1px 1px rgb(0 0 0 / 0.04);
+		box-shadow: var(--elev-1);
 	}
 
 	.nw-btn-primary:hover:not(:disabled) {
 		opacity: 0.95;
-		transform: translateY(-0.5px);
-		box-shadow:
-			0 2px 4px rgb(0 0 0 / 0.08),
-			0 4px 12px rgb(0 0 0 / 0.06);
+		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+		box-shadow: var(--elev-2);
+	}
+
+	.nw-btn-primary:active:not(:disabled) {
+		transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
+		transition-duration: var(--spring-press-duration);
+		transition-timing-function: var(--spring-press);
+		box-shadow: var(--elev-1);
 	}
 
 	.nw-btn-secondary {
