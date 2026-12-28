@@ -32,8 +32,11 @@ const PRESSABLE = [
 
 async function record(page: Page) {
   await page.evaluate((moves) => {
+    (window as unknown as { e2eStop?: () => void }).e2eStop?.();
     const seen = { all: new Set<string>(), moving: new Set<string>() };
     const stage = document.querySelector('.sheet--stage')!;
+    const old = new Set(document.getAnimations());
+    const styles = new Map<Element, Set<string>>();
     let frame = 0;
     const read = () => {
       for (const animation of document.getAnimations()) {
@@ -42,7 +45,10 @@ async function record(page: Page) {
         const { target } = effect;
         if (target.closest('.sheet--stage') !== stage && !target.closest('[popover], dialog'))
           continue;
-        if (target.closest('[data-motion="progress"]')) continue;
+        if (target.closest('[data-motion="progress"]')) {
+          if (!old.has(animation)) seen.all.add('progress');
+          continue;
+        }
         const { duration, delay = 0 } = effect.getTiming();
         if (Number(duration) + delay < 2) continue;
         const frames = effect.getKeyframes();
@@ -56,14 +62,17 @@ async function record(page: Page) {
           if (moves.includes(name)) seen.moving.add(`${target.className} ${name}`);
         }
       }
+      for (const el of stage.querySelectorAll<HTMLElement>('[style]')) {
+        const all = styles.get(el) ?? new Set();
+        styles.set(el, all.add(el.style.cssText));
+        if (all.size > 5) seen.all.add('style');
+      }
       frame = requestAnimationFrame(read);
     };
     frame = requestAnimationFrame(read);
     Object.assign(window, {
-      e2eMotion: () => {
-        cancelAnimationFrame(frame);
-        return { all: [...seen.all], moving: [...seen.moving] };
-      }
+      e2eMotion: () => ({ all: [...seen.all], moving: [...seen.moving] }),
+      e2eStop: () => cancelAnimationFrame(frame)
     });
   }, MOVES);
   return () =>
@@ -247,11 +256,12 @@ for (const path of pages) {
     await forget(page);
     await replay.click();
     await page.waitForTimeout(500);
-    expect((await full()).all).not.toEqual([]);
+    await expect.poll(async () => (await full()).all, { timeout: 2000 }).not.toEqual([]);
     expect((await seen(page)).shifts).toBeLessThan(STILL);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.locator('html')).toHaveClass(/motion-reduce/);
     await expect.poll(() => unsettled(page), { timeout: 5000 }).toEqual([]);
+    if (path === 'shell/spotlight-search') await page.keyboard.press('Escape');
     const reduced = await record(page);
     await replay.click();
     await page.waitForTimeout(500);

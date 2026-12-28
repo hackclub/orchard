@@ -9,4 +9,4 @@
   ];
 </script>
 
-<CapacityList {items} format={bytes} label="Memory by service" threshold={0.8} />
+<CapacityList {items} format={bytes} label="Memory by service" marker={0.8} />

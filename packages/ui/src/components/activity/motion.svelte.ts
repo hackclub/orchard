@@ -1,11 +1,10 @@
 import { untrack } from 'svelte';
 import type { TransitionConfig } from 'svelte/transition';
-import { springProgress, type MotionLevel } from '../../motion/index';
-import { ARRIVE, EASE, FADE, STAGGER, tempo } from '../../tokens/springs';
+import { springProgress } from '../../motion/index';
+import { ARRIVE, EASE, STAGGER, tempo } from '../../tokens/springs';
 import { motionLevel, springTiming } from '../overlays/motion.svelte';
 
 const SWEEP = 340;
-const MELT = 6;
 const GLIDE = 'glide';
 const LEAVE = 'leave';
 
@@ -17,11 +16,10 @@ export function sweepIn(bar: HTMLElement) {
   untrack(() => {
     const level = motionLevel();
     if (level === 'off') return;
-    const fills = bar.querySelectorAll<HTMLElement>('[data-part] > *');
-    fills.forEach((fill, i) => {
-      if (level === 'reduced') return fade(fill);
-      fill.animate(
-        { translate: ['-50% 0', '0 0'] },
+    [...bar.children].forEach((segment, i) => {
+      if (level === 'reduced') return fade(segment as HTMLElement);
+      segment.animate(
+        { transform: ['scaleX(0)', 'scaleX(1)'] },
         {
           duration: SWEEP * tempo(),
           easing: EASE.out,
@@ -86,32 +84,6 @@ export function fold(
       const moved = curve.at((leaves ? 1 - t : t) * curve.duration);
       const share = Math.max(0, leaves ? 1 - moved : moved);
       return `${opacity}; height: ${(tall * share).toFixed(2)}px; margin-bottom: ${(below * share - pull * (1 - share)).toFixed(2)}px`;
-    }
-  };
-}
-
-export function melt(
-  node: HTMLElement,
-  _params?: undefined,
-  options: { direction?: 'in' | 'out' | 'both' } = {}
-): TransitionConfig | (() => TransitionConfig) {
-  const level = motionLevel();
-  if (level === 'off') return { duration: 0 };
-  const leaves = options.direction === 'out';
-  if (!leaves) return melting(level, false, '');
-  const spot = `left: ${node.offsetLeft}px; top: ${node.offsetTop}px; width: ${node.offsetWidth}px; `;
-  return () => melting(level, true, `position: absolute; margin: 0; ${spot}`);
-}
-
-function melting(level: MotionLevel, leaves: boolean, place: string): TransitionConfig {
-  const curve = springProgress('pop', { exit: leaves });
-  const duration = level === 'full' ? curve.duration : (leaves ? FADE.out : FADE.in) * tempo();
-  return {
-    duration,
-    css: (t) => {
-      if (level !== 'full') return `${place}opacity: ${t.toFixed(3)}`;
-      const at = Math.min(1, Math.max(0, curve.at(t * curve.duration)));
-      return `${place}opacity: ${at.toFixed(3)}; filter: blur(${((1 - at) * MELT).toFixed(2)}px)`;
     }
   };
 }

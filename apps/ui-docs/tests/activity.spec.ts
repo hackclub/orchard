@@ -734,7 +734,7 @@ test('a loading bar stops looking busy once it has failed', async ({ page }) => 
       .locator('figure', { has: page.getByText(label, { exact: true }) })
       .getByRole('progressbar')
       .first();
-  const moving = '.sheen, .slider, .shimmer';
+  const moving = '.sheen, .slide';
   await expect(bar('Known length')).toHaveAttribute('aria-busy', 'true');
   await expect(bar('Known length').locator(moving)).toHaveCount(1);
   await expect(bar('Unknown length').locator(moving)).toHaveCount(1);

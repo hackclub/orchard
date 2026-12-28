@@ -2,7 +2,7 @@
   import { ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { arrive, depart, lift, reflow, shared } from '../../motion/index';
   import { partKey } from '../navigation/part';
-  import Track from '../content/Track.svelte';
+  import ProgressTrack from '../content/ProgressTrack.svelte';
   import Button from '../forms/Button.svelte';
   import SectionTitle from '../lists/SectionTitle.svelte';
   import { motionLevel } from '../overlays/motion.svelte';
@@ -193,7 +193,7 @@
                 >
                 {#if live}
                   <span class="bar" aria-hidden="true"
-                    ><Track value={item.progress ?? 0} size="sm" working /></span
+                    ><ProgressTrack value={item.progress ?? 0} working /></span
                   >
                 {/if}
               </span>
@@ -434,8 +434,9 @@
   .art--media .bar {
     --progress-track: var(--on-media-track);
     --progress-edge: var(--on-media-track-edge);
-    --progress-fill: var(--on-media);
-    --progress-sheen: var(--on-media-track-edge);
+    --progress-neutral: var(--on-media);
+    --track-height: var(--space-1);
+    --progress-ground: var(--on-media-track-edge);
   }
 
   .caption {

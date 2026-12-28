@@ -1,7 +1,7 @@
 <script lang="ts">
   import { arrive, depart, lift, reflow, resize } from '../../motion/index';
   import StatusDot from '../content/StatusDot.svelte';
-  import Track from '../content/Track.svelte';
+  import ProgressTrack from '../content/ProgressTrack.svelte';
   import { swap } from './motion.svelte';
   import type { StatusKind } from '../../contracts';
   import type { CheckListProps } from './types';
@@ -40,7 +40,7 @@
         {#if metered}
           {#if item.ratio !== undefined}
             <span class="meter" aria-hidden="true">
-              <Track value={ratio ?? 0} tone={toneOf(item.meta.kind)} />
+              <ProgressTrack value={ratio ?? 0} tone={toneOf(item.meta.kind)} />
             </span>
           {/if}
         {/if}

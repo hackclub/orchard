@@ -60,10 +60,10 @@ describe('toast stack', () => {
       'translate: 0 calc(var(--place) - var(--space-4) * var(--away) * var(--motion-move));'
     );
     expect(style).toContain(
-      'translate calc(var(--spring-morph-duration) * var(--motion-move)) var(--spring-morph)'
+      'translate calc(var(--spring-bounce-duration) * var(--motion-move)) var(--spring-bounce)'
     );
     expect(style).toContain(
-      'translate calc(var(--spring-morph-exit-duration) * var(--motion-move)) var(--spring-morph-exit)'
+      'translate calc(var(--spring-bounce-exit-duration) * var(--motion-move)) var(--spring-bounce-exit)'
     );
     expect(source).toContain('class="plate ui-plate"');
     expect(source).toContain('data-material="regular"');

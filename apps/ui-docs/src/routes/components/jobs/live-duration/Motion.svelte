@@ -5,7 +5,7 @@
   let { turn }: { turn: number } = $props();
 
   const startedAt = at(3);
-  const finishedAt = $derived(at([2.2, 1.6, 0.5][turn % 3]));
+  const finishedAt = $derived(turn % 2 ? null : at(2.2));
 </script>
 
 <LiveDuration {startedAt} {finishedAt} />

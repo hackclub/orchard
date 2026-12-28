@@ -10,7 +10,7 @@
     tone = 'neutral',
     shape = 'bar',
     working = false,
-    threshold = undefined,
+    marker = undefined,
     size = 16,
     thickness = 2.25,
     children = undefined,
@@ -23,7 +23,7 @@
   const ratio = $derived(value == null ? null : clamp(value));
   const radius = $derived((size - thickness) / 2);
   const outlined = $derived(thickness >= HAIRLINE_FROM);
-  const marked = $derived(threshold == null ? null : clamp(threshold));
+  const marked = $derived(marker === undefined ? null : clamp(marker));
 
   let flash = $state<HTMLElement>();
   let last = untrack(() => ratio);
@@ -89,7 +89,8 @@
         <span class="slide" data-motion="progress" in:fade out:fade></span>
       {:else}
         <span class="fill" class:fill--none={ratio === 0} style:--ratio={ratio} in:fade out:fade
-          ><span class="sheen" data-allow-clip></span></span
+          >{#if working && ratio !== 1}<span class="sheen" data-allow-clip in:fade out:fade
+            ></span>{/if}</span
         >
       {/if}
       <span class="flash" bind:this={flash}></span>
@@ -104,6 +105,7 @@
     position: relative;
     display: block;
     height: var(--track-height, var(--progress-height));
+    forced-color-adjust: none;
   }
   .track--neutral {
     --sheen: var(--progress-ground, var(--bg-app));
@@ -183,6 +185,7 @@
   .dial {
     display: block;
     flex-shrink: 0;
+    forced-color-adjust: none;
     transform: rotate(-90deg);
   }
   .dial circle {

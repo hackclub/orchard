@@ -25,17 +25,6 @@
         document.documentElement.classList.toggle('motion-off', level === 'off');
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-        var motion = null;
-        try {
-          motion = localStorage.getItem('ui-docs:motion');
-        } catch (e) {}
-        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        document.documentElement.classList.toggle(
-          'motion-reduce',
-          motion === 'reduced' || motion === 'off' || (motion !== 'full' && calm)
-        );
-        document.documentElement.classList.toggle('motion-off', motion === 'off');
-        document.documentElement.classList.toggle('motion-full', motion === 'full');
       })();
     </script>
     %sveltekit.head%
