@@ -4,7 +4,14 @@ import { KubernetesService } from '../../kubernetes/kubernetes.service';
 import { ClusterRegistryService, HOME_CLUSTER } from '../../kubernetes/cluster-registry.service';
 import { AuditService } from '../../audit/audit.service';
 import { EngineEventType, EngineObjectKey } from '../core/informer';
-import { GuardKind, GuardManifest, fingerprint, missingLabels, specDrift } from '../guard/compare';
+import {
+  GuardKind,
+  GuardManifest,
+  fingerprint,
+  guardedSpec,
+  missingLabels,
+  specDrift
+} from '../guard/compare';
 import { GuardCluster, GuardKey, K8sGuardCluster, statusOf } from '../guard/cluster';
 import {
   DATABASE_PLATFORM_POLICY,
@@ -469,13 +476,13 @@ export class GuardConsumer implements OnModuleDestroy {
 
   private verdict(key: GuardKey, want: DesiredObject, live: GuardManifest): Verdict {
     const id = idOf(key);
-    let specChanges = specDrift(key.kind, want.manifest.spec, live.spec);
+    let specChanges = specDrift(key.kind, guardedSpec(want.manifest), guardedSpec(live));
     if (specChanges.length > 0) {
       const known = this.accepted.get(id);
       if (
         known &&
-        known.desired === fingerprint(key.kind, want.manifest.spec) &&
-        known.live === fingerprint(key.kind, live.spec)
+        known.desired === fingerprint(key.kind, guardedSpec(want.manifest)) &&
+        known.live === fingerprint(key.kind, guardedSpec(live))
       ) {
         specChanges = [];
       }
@@ -492,14 +499,14 @@ export class GuardConsumer implements OnModuleDestroy {
 
   private rememberNormalisation(key: GuardKey, desired: GuardManifest, written: GuardManifest) {
     const id = idOf(key);
-    const drift = specDrift(key.kind, desired.spec, written.spec);
+    const drift = specDrift(key.kind, guardedSpec(desired), guardedSpec(written));
     if (drift.length === 0) {
       this.accepted.delete(id);
       return;
     }
     this.accepted.set(id, {
-      desired: fingerprint(key.kind, desired.spec),
-      live: fingerprint(key.kind, written.spec)
+      desired: fingerprint(key.kind, guardedSpec(desired)),
+      live: fingerprint(key.kind, guardedSpec(written))
     });
     this.logger.warn(
       `the apiserver stores ${id} differently from what orchard sends (${drift.join(', ')}); accepting its form`

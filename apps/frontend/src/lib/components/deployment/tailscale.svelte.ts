@@ -11,7 +11,7 @@ export class TailscaleController {
 
 	unexposing = $state(false);
 
-	linked = $state(false);
+	linked = $state<boolean | null>(null);
 
 	hostname = $state<string | null>(null);
 

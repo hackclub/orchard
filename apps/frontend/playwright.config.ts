@@ -2,10 +2,16 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.HARNESS_PORT ?? 3000);
 const ptyPort = Number(process.env.FAKE_PTY_PORT ?? 7681);
+const mockPort = Number(process.env.MOCK_PORT ?? 3010);
 const chromiumChannel = process.env.PW_CHROMIUM_CHANNEL;
 
+const chromium = {
+	...devices['Desktop Chrome'],
+	...(chromiumChannel ? { channel: chromiumChannel } : {})
+};
+
 export default defineConfig({
-	testDir: './tests/terminal',
+	testDir: './tests',
 	testMatch: /.*\.spec\.ts/,
 	timeout: 60_000,
 	expect: { timeout: 10_000 },
@@ -20,13 +26,20 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
-			use: {
-				...devices['Desktop Chrome'],
-				...(chromiumChannel ? { channel: chromiumChannel } : {})
-			}
+			testDir: './tests/terminal',
+			use: chromium
 		},
-		{ name: 'webkit', use: { ...devices['Desktop Safari'] } },
-		{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }
+		{ name: 'webkit', testDir: './tests/terminal', use: { ...devices['Desktop Safari'] } },
+		{
+			name: 'firefox',
+			testDir: './tests/terminal',
+			use: { ...devices['Desktop Firefox'] }
+		},
+		{
+			name: 'app',
+			testDir: './tests/app',
+			use: { ...chromium, baseURL: `http://localhost:${mockPort}` }
+		}
 	],
 	webServer: [
 		{
@@ -38,6 +51,12 @@ export default defineConfig({
 		{
 			command: `pnpm dev --port ${port} --strictPort`,
 			url: `http://localhost:${port}/dev/terminal-harness`,
+			reuseExistingServer: !process.env.CI,
+			timeout: 180_000
+		},
+		{
+			command: `pnpm dev:mock --port ${mockPort} --strictPort`,
+			url: `http://localhost:${mockPort}/apiv1/instance/features`,
 			reuseExistingServer: !process.env.CI,
 			timeout: 180_000
 		}

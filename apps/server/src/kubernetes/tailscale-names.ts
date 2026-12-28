@@ -34,6 +34,12 @@ export function legacyTailscaleNames(app: string) {
   };
 }
 
+export type TailscaleNames = ReturnType<typeof tailscaleNames>;
+
+export function tailscaleNameSets(app: string): TailscaleNames[] {
+  return [tailscaleNames(app), legacyTailscaleNames(app)];
+}
+
 export const TAILSCALE_OWNER_LABEL = 'orchard.my/tailscale';
 export const TAILSCALE_TARGET_LABEL = 'orchard.my/target-deployment';
 

@@ -14,11 +14,13 @@ import { PrismaGuardDesired } from '../src/engine/guard/desired';
 import { RestoreLimiter } from '../src/engine/guard/restore-limiter';
 import { buildEngineShards } from '../src/engine/shards';
 import {
+  CILIUM_DENY_POLICY,
   CNPG_POSTGRES_PORT,
   DATABASE_CLIENT_LABEL,
   DATABASE_PLATFORM_POLICY,
   TENANT_DENY_POLICY,
   basicAuthEnvoyConfig,
+  ciliumDenyPolicy,
   databasePlatformPolicy,
   publicDeploymentPolicy,
   tenantDenyPolicy
@@ -66,6 +68,10 @@ class FakeCluster implements GuardCluster {
     const stored = this.normalise(structuredClone(manifest));
     this.put(key, stored);
     return structuredClone(stored);
+  }
+
+  async deploymentLabels() {
+    return null;
   }
 
   async secretValue(namespace: string, name: string) {
@@ -251,7 +257,11 @@ test('a policy left in the shape an older server wrote is updated on the first c
     namespace: 'acme',
     name: DATABASE_PLATFORM_POLICY
   };
-  const apiserver = { ips: ['10.43.0.1', '203.0.113.10'], ports: [443, 6443] };
+  const apiserver = {
+    ips: ['10.43.0.1', '203.0.113.10'],
+    ports: [443, 6443],
+    backendPorts: [6443]
+  };
   const current = () =>
     databasePlatformPolicy('acme', {
       storage: null,
@@ -381,7 +391,7 @@ test('desired: the database platform policy only opens up without Cilium, and a 
   };
   const prisma = fakePrisma({});
   prisma.database.count = async () => 1;
-  const endpoints = async () => ({ ips: ['10.43.0.1'], ports: [443] });
+  const endpoints = async () => ({ ips: ['10.43.0.1'], ports: [443], backendPorts: [6443] });
   const cluster = new FakeCluster();
 
   const cilium = await new PrismaGuardDesired(prisma, async () => true, cluster, endpoints).desired(
@@ -809,6 +819,46 @@ test('address-bound roll-forward is deferred during mixed rollouts and runs once
   assert.equal(cluster.writes.length, 1);
   assert.equal(cluster.writes[0].op, 'replace');
   consumer.onModuleDestroy();
+});
+
+const CILIUM_DENY: GuardKey = {
+  kind: 'CiliumNetworkPolicy',
+  namespace: 'acme',
+  name: CILIUM_DENY_POLICY
+};
+
+test('the first check replaces a cilium deny written before proxies were exempt', async () => {
+  const { consumer, cluster } = build(() => ciliumDenyPolicy('acme'), [CILIUM_DENY]);
+  (consumer as any).clusterAddresses = async () => [];
+  (cluster as any).namespacesWithPolicy = async () => new Set(['acme']);
+  const before = ciliumDenyPolicy('acme');
+  before.spec.endpointSelector = {
+    matchExpressions: [{ key: 'cnpg.io/cluster', operator: 'DoesNotExist' }]
+  };
+  cluster.put(CILIUM_DENY, before);
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.deepEqual(
+    cluster.writes.map((w) => [w.op, w.manifest.spec]),
+    [['replace', ciliumDenyPolicy('acme').spec]]
+  );
+
+  await consumer.checkTenantPolicies({ rollForwardReady: true });
+  assert.equal(cluster.writes.length, 1);
+  consumer.onModuleDestroy();
+});
+
+test('the guard restores the port deny for proxies when it is edited or removed', async () => {
+  const want = () => ciliumDenyPolicy('acme', { blockedPorts: [25] });
+  for (const specs of [undefined, ciliumDenyPolicy('acme', { blockedPorts: [26] }).specs]) {
+    const { consumer, cluster } = build(want, [CILIUM_DENY]);
+    cluster.put(CILIUM_DENY, { ...want(), specs });
+    assert.equal(await consumer.enforce(CILIUM_DENY, null, true), 'ok');
+    assert.deepEqual(cluster.writes[0]?.manifest.specs, want().specs);
+    await consumer.enforce(CILIUM_DENY, null, true);
+    assert.equal(cluster.writes.length, 1);
+    consumer.onModuleDestroy();
+  }
 });
 
 test('policyConfigFingerprint tracks policy-shaping env vars and ignores unrelated env vars', () => {

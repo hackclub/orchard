@@ -277,7 +277,11 @@ function fakeKube() {
     kc: { home: true },
     getCoreV1Api: () => homeCore,
     ensureKubeConfig: () => {},
-    apiserverEndpoints: async (id?: string) => ({ ips: [id ?? 'home'], ports: [6443] })
+    apiserverEndpoints: async (id?: string) => ({
+      ips: [id ?? 'home'],
+      ports: [6443],
+      backendPorts: [6443]
+    })
   };
   const namespaces: any = {
     createNamespace: async (...args: any[]) => {

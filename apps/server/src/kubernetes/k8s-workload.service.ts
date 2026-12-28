@@ -56,7 +56,12 @@ import {
 } from './devices';
 import { hardenedSecurityContext, tenantPodAnnotations } from './trusted-images';
 import { TAILSCALE_EGRESS_EXCEPT, tailscaleImage, tailscaleSecurityContext } from './tailscale-pod';
-import { tenantBlockedEgressPorts } from './security-policies';
+import { applyCiliumPolicy } from './cilium-policies';
+import {
+  allowsEveryPort,
+  tailscaleApiserverPolicy,
+  tenantBlockedEgressPorts
+} from './security-policies';
 import {
   buildEnvReplacePatch,
   ENV_HASH_ANNOTATION,
@@ -4147,7 +4152,8 @@ export class K8sWorkloadService {
     // kube-proxy DNAT, so allow the real endpoint IPs behind kubernetes.default,
     // not the service ClusterIP.
     let apiServerPeers: k8s.V1NetworkPolicyPeer[] = [];
-    let apiServerPorts: k8s.V1NetworkPolicyPort[] = [{ port: 6443 as any, protocol: 'TCP' as any }];
+    let apiServerPortNumbers = [6443];
+    let apiServerPortsKnown = false;
     try {
       const eps = await coreApi.readNamespacedEndpoints('kubernetes', 'default');
       const subsets = eps.body.subsets ?? [];
@@ -4157,10 +4163,8 @@ export class K8sWorkloadService {
         apiServerPeers = ips.map((ip) => ({
           ipBlock: { cidr: ip.includes(':') ? `${ip}/128` : `${ip}/32` }
         }));
-        apiServerPorts = [...new Set(ports)].map((port) => ({
-          port: port as any,
-          protocol: 'TCP' as any
-        }));
+        apiServerPortNumbers = [...new Set(ports)];
+        apiServerPortsKnown = true;
       }
     } catch {
       // Fall back to allowing 6443 to any peer.
@@ -4222,7 +4226,7 @@ export class K8sWorkloadService {
           // Allow the kube apiserver (state Secret reads/writes)
           {
             to: apiServerPeers,
-            ports: apiServerPorts
+            ports: apiServerPortNumbers.map((port) => ({ port, protocol: 'TCP' }))
           }
         ]
       }
@@ -4242,38 +4246,11 @@ export class K8sWorkloadService {
     //    reserved kube-apiserver identity), so the egress rule above is inert
     //    there: mirror it as a CiliumNetworkPolicy, same as allow-cnpg-apiserver.
     const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
-    const tsApiServerPolicy = {
-      apiVersion: 'cilium.io/v2',
-      kind: 'CiliumNetworkPolicy',
-      metadata: {
-        name: names.ciliumPolicy,
-        namespace,
-        labels: orchardLabels
-      },
-      spec: {
-        endpointSelector: {
-          matchLabels: { 'app.kubernetes.io/name': tsDeployName, 'orchard.my/tailscale': 'true' }
-        },
-        egress: [{ toEntities: ['kube-apiserver'] }]
-      }
-    };
-    try {
-      await customApi.createNamespacedCustomObject(
-        'cilium.io',
-        'v2',
-        namespace,
-        'ciliumnetworkpolicies',
-        tsApiServerPolicy
-      );
-    } catch (e: any) {
-      const code = e.response?.statusCode;
-      if (code === 404 || code === 403) {
-        // Cilium CRD absent, or present with no cilium.io rbac granted
-        // (cilium.enabled=false): the vanilla NetworkPolicy rule covers it.
-      } else if (code !== 409) {
-        throw e;
-      }
-    }
+    await applyCiliumPolicy(
+      customApi,
+      tailscaleApiserverPolicy(namespace, deploymentName, apiServerPortNumbers),
+      { optional: true, keep: (live) => !apiServerPortsKnown && !allowsEveryPort(live) }
+    );
   }
 
   private async upsertTailscaleSecret(
