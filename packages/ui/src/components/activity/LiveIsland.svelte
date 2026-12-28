@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tip } from '../overlays/tip.svelte';
   import { onMount, untrack } from 'svelte';
+  import { cubicOut } from 'svelte/easing';
+  import type { TransitionConfig } from 'svelte/transition';
   import { press } from '../../motion/index';
   import { EASE, FADE, tempo, type SpringName } from '../../tokens/springs';
   import { Spring, motionLevel, shake, springTiming } from '../overlays/motion.svelte';
@@ -45,6 +47,7 @@
   const SHEET_LEAD = 70;
   const ROW_H = 44;
   const ROW_GAP = 8;
+  const ROW_START = 0.94;
   const PEEK = 5;
   const PEEKS = 2;
 
@@ -93,9 +96,7 @@
   const openH = $derived(sheetH + others.length * (STACK_H + STACK_GAP));
   const shownFocused = $derived.by(() => (heldFocused = focused ?? heldFocused));
 
-  const others = $derived(
-    activities.filter(({ id }) => id !== (open ? focused?.id : primary?.id)).slice(0, 4)
-  );
+  const others = $derived(activities.filter(({ id }) => id !== (open ? focused?.id : primary?.id)));
   const fanH = $derived(open ? others.length * (ROW_H + ROW_GAP) : 0);
 
   const budOut = $derived(!!secondary && !open);
@@ -365,9 +366,18 @@
     };
   }
 
-  function rowMotion(el: HTMLElement) {
-    if (ready && open && motionLevel() !== 'off')
-      el.animate({ opacity: [0, 1] }, { ...springTiming('glide'), fill: 'backwards' });
+  function rowMotion(el: HTMLElement): TransitionConfig {
+    const level = motionLevel();
+    const rest = Number(getComputedStyle(el).opacity);
+    if (!ready || level === 'off' || rest === 0) return { duration: 0 };
+    return {
+      duration: springTiming('settle').duration,
+      easing: cubicOut,
+      css: (t) =>
+        level === 'full'
+          ? `opacity: ${t * rest}; scale: ${ROW_START + (1 - ROW_START) * t}`
+          : `opacity: ${t * rest}`
+    };
   }
 
   function swapIn(el: HTMLElement) {
@@ -458,19 +468,21 @@
               style:transform={rowPose(i)}
               style:--i={i}
               onclick={() => show(other.id)}
-              {@attach rowMotion}
+              transition:rowMotion
             >
-              <span class="stack-in">
-                {@render face(other, 'sm')}
-                <span class="face-text">
-                  <span class="stack-title" title={headline(other, labels)}
-                    >{headline(other, labels)}</span
-                  >
-                  {#if other.status === 'running' && other.phase}
-                    <span class="stack-phase">{other.phase}</span>
-                  {/if}
+              <span class="stack-card" {@attach press('control')}>
+                <span class="stack-in">
+                  {@render face(other, 'sm')}
+                  <span class="face-text">
+                    <span class="stack-title" title={headline(other, labels)}
+                      >{headline(other, labels)}</span
+                    >
+                    {#if other.status === 'running' && other.phase}
+                      <span class="stack-phase">{other.phase}</span>
+                    {/if}
+                  </span>
+                  <StatusIcon status={other.status} value={other.progress} tone={other.tone} />
                 </span>
-                <StatusIcon status={other.status} value={other.progress} tone={other.tone} />
               </span>
             </button>
           {/each}
@@ -873,13 +885,10 @@
   .stack-row {
     position: absolute;
     top: 0;
-    padding: 0 0.875rem 0 0.625rem;
+    padding: 0;
     border: none;
     border-radius: calc(var(--radius-control-lg) * 1.4);
-    background: color-mix(in oklab, var(--island-fill) 74%, var(--neutral-7));
-    box-shadow:
-      0 0 0 0.5px var(--island-edge),
-      0 8px 18px -6px var(--island-shadow);
+    background: none;
     color: var(--island-fg);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
@@ -889,7 +898,6 @@
     transition:
       transform calc(var(--spring-morph-duration) * var(--motion-move)) var(--spring-morph)
         calc(var(--i) * 30ms * var(--motion-move)),
-      background-color var(--fade-long) var(--curve-out),
       opacity var(--fade-in) var(--curve-out);
   }
   .stack-row[data-peek],
@@ -897,11 +905,26 @@
     opacity: 1;
   }
   .stack-row--open {
-    background: var(--island-fill);
     cursor: pointer;
     pointer-events: auto;
   }
-  .stack-row--open:hover {
+  .stack-card {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0 0.875rem 0 0.625rem;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--island-fill) 74%, var(--neutral-7));
+    box-shadow:
+      0 0 0 0.5px var(--island-edge),
+      0 8px 18px -6px var(--island-shadow);
+    --motion-also: background-color var(--fade-long) var(--curve-out);
+  }
+  .stack-row--open .stack-card {
+    background: var(--island-fill);
+  }
+  .stack-row--open:hover .stack-card {
     background: color-mix(in oklab, var(--island-fill) 90%, var(--neutral-7));
   }
   .stack-in {

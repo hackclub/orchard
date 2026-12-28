@@ -20,19 +20,26 @@
   } = $props();
 
   function morph(
-    _node: Element,
+    node: Element,
     _params?: undefined,
-    { direction }: { direction?: 'in' | 'out' | 'both' } = {}
+    { direction }: { direction?: 'in' | 'out' } = {}
   ): TransitionConfig {
     const level = motionLevel();
     if (level === 'off') return { duration: 0 };
-    if (level === 'reduced') return { duration: FADE.in * tempo(), css: (t) => `opacity: ${t}` };
     const leaves = direction === 'out';
-    const curve = springProgress(leaves ? 'settle' : 'bouncy');
+    const from = leaves ? Number(getComputedStyle(node).opacity) : 1;
+    if (level === 'reduced')
+      return {
+        duration: (leaves ? FADE.out : FADE.in) * tempo(),
+        css: (t) => `opacity: ${t * from}`
+      };
+    const curve = springProgress(leaves ? 'settle' : 'bouncy', { exit: leaves });
     return {
       duration: curve.duration,
       css: (t) => {
-        const at = leaves ? 1 - curve.at((1 - t) * curve.duration) : curve.at(t * curve.duration);
+        const at = leaves
+          ? from * (1 - curve.at((1 - t) * curve.duration))
+          : curve.at(t * curve.duration);
         const seen = Math.min(1, Math.max(0, at));
         return `opacity: ${seen}; transform: scale(${0.4 + 0.6 * at}); filter: blur(${(1 - seen) * 4}px)`;
       }
@@ -42,11 +49,11 @@
 
 <span class="status status--{status}" style:--size="{size}px" aria-hidden="true">
   {#if status === 'running'}
-    <span class="layer" transition:morph><ActivityMeter {value} {tone} /></span>
+    <span class="layer" in:morph out:morph><ActivityMeter {value} {tone} /></span>
   {:else if status === 'success'}
-    <span class="layer" transition:morph><Check {size} strokeWidth={2.5} /></span>
+    <span class="layer" in:morph out:morph><Check {size} strokeWidth={2.5} /></span>
   {:else}
-    <span class="layer" transition:morph><CircleAlert {size} strokeWidth={2.25} /></span>
+    <span class="layer" in:morph out:morph><CircleAlert {size} strokeWidth={2.25} /></span>
   {/if}
 </span>
 
