@@ -63,8 +63,8 @@ async function record(target: Locator, read: 'size' | 'top' | 'scale') {
         .map(Number);
       return Number.isFinite(a) ? a : 1;
     };
-    const tick = (at: number) => {
-      samples.push({ at, value: value() });
+    const tick = () => {
+      samples.push({ at: performance.now(), value: value() });
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -103,11 +103,11 @@ async function watch(page: Page, slot: string, selector: string, read: Watched, 
         if (read === 'opacity') return Number(style.opacity);
         return style.scale === 'none' ? 1 : parseFloat(style.scale);
       };
-      const tick = (at: number) => {
+      const tick = () => {
         const el = sticky
           ? (kept ??= document.querySelector(selector))
           : document.querySelector(selector);
-        if (el?.isConnected) samples.push({ at, value: value(el) });
+        if (el?.isConnected) samples.push({ at: performance.now(), value: value(el) });
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
@@ -942,6 +942,57 @@ test('a removed row never cuts off the last row', async ({ warmPage: page }) => 
   expect((await list.boundingBox())!.height).toBeLessThan(height - 40);
   expect(gap.length).toBeGreaterThan(5);
   expect(Math.max(...gap.map(({ value }) => value))).toBeLessThanOrEqual(1);
+});
+
+test('removing a row only ever moves the ones below it, and only up', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
+  const list = page.locator('#lists .vars');
+  await list.scrollIntoViewIfNeeded();
+  const row = (id: number) => `#lists .vars > li[data-row="${id}"]`;
+  const at = async (id: number) => (await page.locator(row(id)).boundingBox())!.y;
+  const from = { above: await at(2), gone: await at(3), below: await at(4) };
+  await watch(page, 'above', row(2), 'top');
+  await watch(page, 'below', row(4), 'top');
+  await page.locator(row(3)).getByRole('button').click();
+  await expect(page.locator('#lists .vars > li')).toHaveCount(3);
+  await expect
+    .poll(() => list.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  const above = await watched(page, 'above');
+  const below = await watched(page, 'below');
+  expect(Math.max(...above.map(({ value }) => Math.abs(value - from.above)))).toBeLessThan(1);
+  expect(Math.max(...below.map(({ value }) => value))).toBeLessThan(from.below + 1);
+  expect(below.at(-1)!.value).toBeCloseTo(from.gone, 0);
+});
+
+test('putting a row back at once leaves every row where it was', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
+  await page.locator('#lists .vars').scrollIntoViewIfNeeded();
+  const furthest = await page.evaluate(async () => {
+    const kept = [1, 2, 4].map((id) =>
+      document.querySelector<HTMLElement>(`#lists .vars > li[data-row="${id}"]`)!
+    );
+    const tops = () => kept.map((row) => row.getBoundingClientRect().top);
+    const frame = () => new Promise(requestAnimationFrame);
+    const press = (target: string) => document.querySelector<HTMLElement>(target)!.click();
+    const from = tops();
+    let off = 0;
+    press('#lists .vars > li[data-row="3"] button');
+    await frame();
+    await frame();
+    press('#lists [data-actions] button:nth-of-type(3)');
+    for (let i = 0; i < 40; i++) {
+      await frame();
+      off = Math.max(off, ...tops().map((top, j) => Math.abs(top - from[j])));
+    }
+    return off;
+  });
+  await expect(rows(page)).toHaveCount(4);
+  expect(furthest).toBeLessThan(30);
 });
 
 test('removing several rows at once leaves each where it was', async ({ slowPage: page }) => {

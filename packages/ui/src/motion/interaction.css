@@ -456,6 +456,10 @@
   overflow: clip;
 }
 
+:where([data-resizing='grid']) {
+  align-content: start;
+}
+
 :root[data-shared-nav] {
   view-transition-name: none;
 }
