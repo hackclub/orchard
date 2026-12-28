@@ -235,7 +235,7 @@
   }
   .button--tinted {
     background-color: color-mix(in oklab, var(--accent-solid) 13%, transparent);
-    color: var(--accent-9);
+    color: var(--tinted-text);
   }
   .button--ghost {
     background-color: transparent;
@@ -243,7 +243,7 @@
   }
   .button--danger {
     background-color: color-mix(in oklab, var(--red-solid) 12%, transparent);
-    color: var(--red-9);
+    color: var(--danger-text);
   }
   .button--media {
     background-color: var(--on-media-solid);
@@ -257,10 +257,10 @@
       0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
   }
   .button--tinted:active:not(:disabled) {
-    color: color-mix(in oklab, var(--accent-9), var(--accent-10) 60%);
+    color: color-mix(in oklab, var(--tinted-text), var(--accent-10) 60%);
   }
   .button--danger:active:not(:disabled) {
-    color: color-mix(in oklab, var(--red-9), var(--red-10) 60%);
+    color: color-mix(in oklab, var(--danger-text), var(--red-10) 60%);
   }
   .button:disabled:not(.button--loading) {
     background-color: var(--neutral-2);
@@ -284,7 +284,7 @@
     }
     .button--tinted:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--accent-solid) 19%, transparent);
-      color: color-mix(in oklab, var(--accent-9), var(--accent-10) 60%);
+      color: color-mix(in oklab, var(--tinted-text), var(--accent-10) 60%);
     }
     .button--ghost:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
@@ -292,7 +292,7 @@
     }
     .button--danger:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
-      color: color-mix(in oklab, var(--red-9), var(--red-10) 60%);
+      color: color-mix(in oklab, var(--danger-text), var(--red-10) 60%);
     }
     .button--media:hover:not(:disabled) {
       background-color: var(--on-media-solid-hover);

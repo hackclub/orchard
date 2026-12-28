@@ -282,6 +282,38 @@ test.describe('contrast', () => {
     });
   }
 
+  test('every kind of button is readable on every material', async ({ page }) => {
+    test.setTimeout(180_000);
+    const cdp = await openAudit(page);
+    const found: Finding[] = [];
+    await page.setViewportSize({ width: WIDTH, height: HEIGHT });
+    await show(page, '/components/forms/button', false);
+    await freeze(page);
+    for (const theme of THEMES) {
+      await paint(page, theme);
+      expect(await spread(page, 'main div:has(> figure .button--danger)')).toBe(true);
+      await fit(page, WIDTH, SHEET);
+      await still(page);
+      expect(await unreached(page, SHEET)).toEqual([]);
+      const component = 'components/forms/button, on materials';
+      const seen: Finding[] = [];
+      await eachSlice(page, async () => {
+        seen.push(
+          ...(await scanEach(page, cdp, {
+            component,
+            scope: SHEET,
+            themes: [theme],
+            states: STATES
+          }))
+        );
+      });
+      expect(seen.length).toBeGreaterThan(100);
+      found.push(...seen);
+      await gather(page);
+    }
+    check('components/forms/button, on materials', found);
+  });
+
   for (const path of pages) {
     const component = titled(path);
 

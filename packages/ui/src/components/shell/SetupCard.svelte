@@ -77,6 +77,7 @@
 
   .setup-card {
     position: relative;
+    isolation: isolate;
     color: var(--text-default);
     overflow: hidden;
     text-align: center;
@@ -98,7 +99,7 @@
     mix-blend-mode: multiply;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    z-index: 3;
+    z-index: -1;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23g)' opacity='.46'/%3E%3C/svg%3E");
   }
 

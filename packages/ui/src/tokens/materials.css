@@ -133,6 +133,11 @@ html:root.contrast-high [data-scheme] {
   }
 }
 
+[data-material] {
+  --tinted-text: var(--material-soft-link);
+  --danger-text: var(--material-soft-error);
+}
+
 [data-material='thin'] {
   --material-filter: var(--material-thin-filter);
   --material-tint: var(--material-thin-tint);
