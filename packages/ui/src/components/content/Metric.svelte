@@ -36,7 +36,7 @@
   </span>
   {#if detail}<span
       class="detail detail--{tone}"
-      {@attach tip(() => full(detail))}
+      {@attach !tooltip && fullText}
       {@attach swap(() => detail)}>{detail}</span
     >{/if}
   {#if chart}<div class="chart">{@render chart()}</div>{/if}

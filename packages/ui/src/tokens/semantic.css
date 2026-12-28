@@ -535,7 +535,7 @@ html.reduce-transparency *::after {
 [data-scheme='dark'] {
   --status-deploy-solid: oklch(0.68 0.17 293);
 
-  --progress-accent: color-mix(in oklab, var(--accent-solid) 70%, var(--ink));
+  --progress-accent: color-mix(in oklab, var(--accent-solid) 66%, var(--ink));
   --progress-info: color-mix(in oklab, var(--blue-7) 80%, var(--ink));
   --progress-success: color-mix(in oklab, var(--green-7) 97%, var(--ink));
   --progress-warning: color-mix(in oklab, var(--amber-7) 97%, var(--ink));

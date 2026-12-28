@@ -7,6 +7,7 @@
     MenuSeparator,
     Metric,
     StatusBadge,
+    tip,
     type IslandTone
   } from '@orchardlabs/ui';
   import { Copy, Ellipsis, FileText, Minimize2, SquareTerminal, Trash2 } from 'lucide-svelte';
@@ -23,7 +24,9 @@
 
 <div class="flex flex-col gap-3" data-resource-card>
   <div class="flex items-center gap-2">
-    <span class="min-w-0 truncate text-body font-medium text-fg" title={name}>{name}</span>
+    <span class="min-w-0 truncate text-body font-medium text-fg" {@attach tip(() => name)}
+      >{name}</span
+    >
     <StatusBadge meta={META[tone]} />
     <span
       class="ml-auto flex shrink-0 gap-1"

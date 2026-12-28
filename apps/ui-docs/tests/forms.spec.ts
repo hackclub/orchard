@@ -650,7 +650,7 @@ test('Field clears the invalid mark on an input that sets its own', async ({ war
 
 test('Cut text shows in full on hover', bothWidths, async ({ warmPage: page }) => {
   for (const [name, text, full] of [
-    ['segmented-control', 'Production deployments', 'Production deployments'],
+    ['segmented-control', 'Production deployments', 'Production deployments from main'],
     [
       'button',
       'Deploy feature/',

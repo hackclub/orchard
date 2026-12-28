@@ -23,7 +23,8 @@
 		Widget,
 		Stepper,
 		IslandPill,
-		IslandSheet
+		IslandSheet,
+		tip
 	} from '@orchardlabs/ui';
 	import { toasts } from '$lib/stores';
 	import { formatCpu, formatMemory, humanizeWarning } from '$lib/utils/format';
@@ -407,7 +408,7 @@
 					{#if r.exit}
 						<div class="exit">
 							<span>Last exit</span>
-							<span class="exit-reason" title={r.exit}>{r.exit}</span>
+							<span class="exit-reason" {@attach tip(() => r.exit)}>{r.exit}</span>
 						</div>
 					{/if}
 					<div class="acts">

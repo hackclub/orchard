@@ -90,7 +90,7 @@ for (const path of framed) {
     const box = preview(page);
     const frame = await measure(box);
     const control = await measure(box.locator('.switch'));
-    const panel = await measure(box.locator('.view'));
+    const panel = await measure(box.locator('> .view'));
     const copy = await measure(box.getByRole('button', { name: /^Copy code/ }));
 
     expect(frame.pad).toBe(isNarrow(page) ? 0 : 8);
@@ -109,7 +109,7 @@ for (const path of framed) {
 
 test('preview content sits in the middle', everyMode, async ({ warmPage: page }) => {
   await gotoDocs(page, topBar);
-  const panel = await measure(preview(page).locator('.view'));
+  const panel = await measure(preview(page).locator('> .view'));
   const bar = await measure(preview(page).locator('.topbar'));
   expect(Math.abs(bar.middle - panel.middle)).toBeLessThanOrEqual(0.5);
   expect(bar.left - panel.left).toBeCloseTo(panel.right - bar.right, 1);
@@ -147,7 +147,7 @@ test('switching to code moves nothing above the panel', everyMode, async ({ warm
   };
   const before = await read();
   await box.getByRole('button', { name: /^Show code/ }).click();
-  await expect(box.locator('.source')).toBeVisible();
+  await expect(box.locator('.layer.source')).toBeVisible();
   expect(await read()).toEqual(before);
 });
 

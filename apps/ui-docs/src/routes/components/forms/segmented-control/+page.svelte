@@ -46,7 +46,7 @@
     { value: 'month', label: 'Month', disabled: true, tip: 'Needs a month of data' }
   ];
   const long = [
-    { value: 'a', label: 'Production deployments' },
+    { value: 'a', label: 'Production deployments from main' },
     { value: 'b', label: 'Pull request previews' }
   ];
 

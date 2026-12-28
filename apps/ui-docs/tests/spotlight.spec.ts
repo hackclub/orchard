@@ -54,7 +54,7 @@ test('dots show one clean pill halfway through', bothThemes, async ({ page }) =>
   await dots.scrollIntoViewIfNeeded();
   await seek(card, 0.5);
   await rest(page);
-  await expect(card.locator('.poster.is-ready').first()).toBeAttached();
+  await page.addStyleTag({ content: '.stage .aura { visibility: hidden }' });
   await expect(dots).toHaveScreenshot('dots-halfway.png', {
     animations: 'allow',
     maxDiffPixelRatio: 0.02

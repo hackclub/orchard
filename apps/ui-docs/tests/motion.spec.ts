@@ -513,7 +513,7 @@ test('a sheet starts at its button, and at its own centre from the keyboard', as
   await expect(sheet).toBeHidden();
 });
 
-test('leaving a tile in the middle of its lift does not jump', async ({ slowPage: page }) => {
+test('leaving a tile in the middle of its lift does not jump', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
   const tile = tiles(page).nth(2);
   await tile.scrollIntoViewIfNeeded();
