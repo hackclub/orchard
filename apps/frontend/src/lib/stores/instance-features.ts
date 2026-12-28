@@ -4,6 +4,7 @@ import { apiFetch } from './api';
 
 export interface InstanceFeatures {
 	mcp: boolean;
+	iconColor: string | null;
 	sandboxes: boolean;
 	earlyAccessOpen: boolean;
 	fastBuilder: boolean;
@@ -35,6 +36,7 @@ const PUBLIC_PORT_RANGE_DEFAULT = { min: 30000, max: 32767 };
 
 const features = writable<InstanceFeatures>({
 	mcp: true,
+	iconColor: null,
 	sandboxes: false,
 	earlyAccessOpen: false,
 	fastBuilder: false,
@@ -60,6 +62,7 @@ export const instanceFeatures = {
 		loaded = true;
 		const next = {
 			mcp: true,
+			iconColor: null,
 			sandboxes: false,
 			earlyAccessOpen: false,
 			fastBuilder: false,

@@ -11,6 +11,7 @@
 		organizations,
 		apiFetch,
 		initApiBase,
+		instanceFeatures,
 		pendingInvitations,
 		themeStore,
 		toasts
@@ -29,6 +30,7 @@
 	import { captureUrlSecrets, rememberReturnTo, secretRoute } from '$lib/utils/url-secrets';
 	import { loadLatestUpdate, unseenUpdate } from '$lib/stores/updates';
 	import { registerShortcut } from '$lib/utils/shortcuts';
+	import { applyInstanceIcon } from '$lib/instance-icon';
 	import { whenIdle } from '$lib/utils/idle';
 	import { Lazy } from '$lib/utils/lazy.svelte';
 	import GraftConfirmHost from '$lib/grafts/GraftConfirmHost.svelte';
@@ -256,6 +258,14 @@
 
 	$effect(() => {
 		if ($isSignedIn) void graftHost.load();
+	});
+
+	$effect(() => {
+		if ($isSignedIn) instanceFeatures.load().catch(() => undefined);
+	});
+
+	$effect(() => {
+		if ($instanceFeatures.iconColor) applyInstanceIcon($instanceFeatures.iconColor);
 	});
 </script>
 
