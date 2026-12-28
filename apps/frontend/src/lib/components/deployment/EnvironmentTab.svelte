@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { tick, untrack } from 'svelte';
 	import { Boxes, ChevronDown, Database, KeyRound, Link2, Pencil, Plus } from 'lucide-svelte';
 	import {
@@ -336,16 +337,19 @@
 		</Swap>
 
 		{#if !empty}
-			<FormActions hint="Saving restarts your app.">
-				<Button variant="ghost" disabled={!isEditing || savingEnv} onclick={discard}>Discard</Button
-				>
-				<Button
-					variant="primary"
-					loading={savingEnv}
-					disabled={!isEditing || blocking > 0}
-					onclick={save}>Save</Button
-				>
-			</FormActions>
+			<Reveal>
+				<FormActions hint="Saving restarts your app.">
+					<Button variant="ghost" disabled={!isEditing || savingEnv} onclick={discard}
+						>Discard</Button
+					>
+					<Button
+						variant="primary"
+						loading={savingEnv}
+						disabled={!isEditing || blocking > 0}
+						onclick={save}>Save</Button
+					>
+				</FormActions>
+			</Reveal>
 		{/if}
 	</div>
 </Card>

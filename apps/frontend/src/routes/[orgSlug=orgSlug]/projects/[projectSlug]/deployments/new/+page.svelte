@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		Alert,
 		Badge,
@@ -1498,21 +1499,25 @@
 								</Dropdown>
 							</Field>
 							{#if buildType === 'railpack' && detectedApps.length > 1}
-								<Field label="App in this repository">
-									<Dropdown
-										size="lg"
-										mono
-										ariaLabel="App in this repository"
-										value={rootDirectory}
-										options={rootDirectoryOptions}
-										onchange={(dir) => {
-											const app = detectedApps.find((a) => a.dir === dir);
-											if (app) selectRootDirectory(app);
-										}}
-									>
-										{#snippet icon(dir)}<FrameworkIcon framework={frameworkOfDir(dir)} />{/snippet}
-									</Dropdown>
-								</Field>
+								<Reveal>
+									<Field label="App in this repository">
+										<Dropdown
+											size="lg"
+											mono
+											ariaLabel="App in this repository"
+											value={rootDirectory}
+											options={rootDirectoryOptions}
+											onchange={(dir) => {
+												const app = detectedApps.find((a) => a.dir === dir);
+												if (app) selectRootDirectory(app);
+											}}
+										>
+											{#snippet icon(dir)}<FrameworkIcon
+													framework={frameworkOfDir(dir)}
+												/>{/snippet}
+										</Dropdown>
+									</Field>
+								</Reveal>
 							{/if}
 						{/if}
 
@@ -1521,99 +1526,103 @@
 						{#if isRepoSource}
 							<Disclosure title="Build and output settings" note={buildNote}>
 								{#if buildType === 'dockerfile'}
-									<FieldGrid ratio="golden">
-										<Field label="Dockerfile">
-											{#if dockerfiles.length > 1}
-												<SearchPicker
+									<Reveal>
+										<FieldGrid ratio="golden">
+											<Field label="Dockerfile">
+												{#if dockerfiles.length > 1}
+													<SearchPicker
+														size="lg"
+														block
+														mono
+														value={dockerfilePath}
+														options={dockerfileOptions}
+														searchPlaceholder="Search or type a path"
+														creatable
+														createLabel={(q) => `Use ${q}`}
+														onchange={selectDockerfile}
+													/>
+												{:else}
+													<Input
+														size="lg"
+														value={dockerfilePath}
+														oninput={(e: Event) =>
+															handleDockerfileInput((e.currentTarget as HTMLInputElement).value)}
+														placeholder="Dockerfile"
+														mono
+													/>
+												{/if}
+											</Field>
+											<Field label="Stage">
+												<Dropdown
 													size="lg"
-													block
-													mono
-													value={dockerfilePath}
-													options={dockerfileOptions}
-													searchPlaceholder="Search or type a path"
-													creatable
-													createLabel={(q) => `Use ${q}`}
-													onchange={selectDockerfile}
+													bind:value={selectedStage}
+													options={stageOptions}
+													loading={loadingStages}
+													ariaLabel="Stage"
 												/>
-											{:else}
+											</Field>
+										</FieldGrid>
+										<ToggleRow
+											bind:checked={buildFromRoot}
+											onchange={() => (buildFromRootTouched = true)}
+											label="Build from the repository root"
+											hint="For a Dockerfile that copies files from outside its own folder."
+										/>
+									</Reveal>
+								{:else}
+									<Reveal>
+										<FieldGrid ratio="golden">
+											<Field label="Install command">
 												<Input
 													size="lg"
-													value={dockerfilePath}
-													oninput={(e: Event) =>
-														handleDockerfileInput((e.currentTarget as HTMLInputElement).value)}
-													placeholder="Dockerfile"
+													value={installCommand}
+													oninput={(e: Event) => {
+														installCommand = (e.currentTarget as HTMLInputElement).value;
+														buildSettingsTouched = true;
+													}}
+													placeholder="Detected"
 													mono
 												/>
-											{/if}
-										</Field>
-										<Field label="Stage">
-											<Dropdown
-												size="lg"
-												bind:value={selectedStage}
-												options={stageOptions}
-												loading={loadingStages}
-												ariaLabel="Stage"
-											/>
-										</Field>
-									</FieldGrid>
-									<ToggleRow
-										bind:checked={buildFromRoot}
-										onchange={() => (buildFromRootTouched = true)}
-										label="Build from the repository root"
-										hint="For a Dockerfile that copies files from outside its own folder."
-									/>
-								{:else}
-									<FieldGrid ratio="golden">
-										<Field label="Install command">
-											<Input
-												size="lg"
-												value={installCommand}
-												oninput={(e: Event) => {
-													installCommand = (e.currentTarget as HTMLInputElement).value;
-													buildSettingsTouched = true;
-												}}
-												placeholder="Detected"
-												mono
-											/>
-										</Field>
-										<Field label="Build command">
-											<Input
-												size="lg"
-												value={buildCommand}
-												oninput={(e: Event) => {
-													buildCommand = (e.currentTarget as HTMLInputElement).value;
-													buildSettingsTouched = true;
-												}}
-												placeholder="Detected"
-												mono
-											/>
-										</Field>
-										<Field label="Start command">
-											<Input
-												size="lg"
-												value={startCommand}
-												oninput={(e: Event) => {
-													startCommand = (e.currentTarget as HTMLInputElement).value;
-													buildSettingsTouched = true;
-												}}
-												placeholder={outputDirectory ? 'Not used for a static site' : 'Detected'}
-												disabled={Boolean(outputDirectory)}
-												mono
-											/>
-										</Field>
-										<Field label="Output directory" hint="Serves the files as a static site.">
-											<Input
-												size="lg"
-												value={outputDirectory}
-												oninput={(e: Event) => {
-													outputDirectory = (e.currentTarget as HTMLInputElement).value;
-													buildSettingsTouched = true;
-												}}
-												placeholder="Detected"
-												mono
-											/>
-										</Field>
-									</FieldGrid>
+											</Field>
+											<Field label="Build command">
+												<Input
+													size="lg"
+													value={buildCommand}
+													oninput={(e: Event) => {
+														buildCommand = (e.currentTarget as HTMLInputElement).value;
+														buildSettingsTouched = true;
+													}}
+													placeholder="Detected"
+													mono
+												/>
+											</Field>
+											<Field label="Start command">
+												<Input
+													size="lg"
+													value={startCommand}
+													oninput={(e: Event) => {
+														startCommand = (e.currentTarget as HTMLInputElement).value;
+														buildSettingsTouched = true;
+													}}
+													placeholder={outputDirectory ? 'Not used for a static site' : 'Detected'}
+													disabled={Boolean(outputDirectory)}
+													mono
+												/>
+											</Field>
+											<Field label="Output directory" hint="Serves the files as a static site.">
+												<Input
+													size="lg"
+													value={outputDirectory}
+													oninput={(e: Event) => {
+														outputDirectory = (e.currentTarget as HTMLInputElement).value;
+														buildSettingsTouched = true;
+													}}
+													placeholder="Detected"
+													mono
+												/>
+											</Field>
+										</FieldGrid>
+									</Reveal>
 								{/if}
 							</Disclosure>
 						{:else}
@@ -1650,9 +1659,11 @@
 									/>
 								</Field>
 								{#if imagePullPolicy === 'IfNotPresent' && isMutableTag(image)}
-									<Alert tone="warning" title="This tag can move">
-										A new push to this tag doesn't appear on restart. Automatic handles this.
-									</Alert>
+									<Reveal>
+										<Alert tone="warning" title="This tag can move">
+											A new push to this tag doesn't appear on restart. Automatic handles this.
+										</Alert>
+									</Reveal>
 								{/if}
 							</Disclosure>
 						{/if}

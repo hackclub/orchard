@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Dialog, Button, Input, Badge } from '@orchardlabs/ui';
@@ -158,7 +159,7 @@
 			<div in:moves.arrive out:moves.depart class="env-row">
 				<span class="env-dot" style:background={envDotColor(env.slug)}></span>
 				{#if editingId === env.id}
-					<span class="env-rename-input">
+					<span in:swap class="env-rename-input">
 						<Input
 							size="sm"
 							bind:value={editName}
@@ -169,7 +170,7 @@
 							}}
 						/>
 					</span>
-					<span class="env-row-actions">
+					<span in:swap class="env-row-actions">
 						<Button
 							variant="ghost"
 							size="sm"
@@ -188,10 +189,10 @@
 						/>
 					</span>
 				{:else}
-					<span class="env-row-name" title={env.name}>{env.name}</span>
+					<span in:swap class="env-row-name" title={env.name}>{env.name}</span>
 					{#if env.isDefault}<Badge>Default</Badge>{/if}
 					<code class="env-row-ns" title={env.namespace}>{env.namespace}</code>
-					<span class="env-row-actions">
+					<span in:swap class="env-row-actions">
 						<Button
 							variant="ghost"
 							size="sm"

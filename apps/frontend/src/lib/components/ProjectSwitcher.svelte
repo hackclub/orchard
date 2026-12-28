@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { apiFetch, selectedOrganization } from '$lib/stores';
@@ -166,31 +167,37 @@
 	{#if canCreateProject}
 		<MenuSeparator />
 		{#if creating}
-			<div class="ps-create" bind:this={createEl}>
-				<div class="ps-create-row">
-					<Input
-						size="sm"
-						bind:value={newName}
-						placeholder="Project name"
-						aria-label="New project name"
-						error={!!createError}
-						onkeydown={handleCreateKey}
-					/>
-					<Button
-						variant="tinted"
-						size="sm"
-						icon={Check}
-						label="Use this name"
-						disabled={!newName.trim()}
-						onclick={stagePendingProject}
-					/>
+			<Reveal>
+				<div class="ps-create" bind:this={createEl}>
+					<div class="ps-create-row">
+						<Input
+							size="sm"
+							bind:value={newName}
+							placeholder="Project name"
+							aria-label="New project name"
+							error={!!createError}
+							onkeydown={handleCreateKey}
+						/>
+						<Button
+							variant="tinted"
+							size="sm"
+							icon={Check}
+							label="Use this name"
+							disabled={!newName.trim()}
+							onclick={stagePendingProject}
+						/>
+					</div>
+					{#if createError}
+						<Reveal><p class="ps-create-error" role="alert">{createError}</p></Reveal>
+					{/if}
 				</div>
-				{#if createError}<p class="ps-create-error" role="alert">{createError}</p>{/if}
-			</div>
+			</Reveal>
 		{:else}
-			<MenuItem icon={Plus} keepOpen onclick={beginCreate}>
-				{pendingProjectName ? 'Rename new project' : 'New project'}
-			</MenuItem>
+			<Reveal>
+				<MenuItem icon={Plus} keepOpen onclick={beginCreate}>
+					{pendingProjectName ? 'Rename new project' : 'New project'}
+				</MenuItem>
+			</Reveal>
 		{/if}
 	{/if}
 </Menu>

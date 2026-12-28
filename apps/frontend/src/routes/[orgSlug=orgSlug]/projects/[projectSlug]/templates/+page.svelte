@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Button, Input, Badge, EmptyState, Skeleton } from '@orchardlabs/ui';
@@ -263,57 +264,63 @@
 		</div>
 
 		{#if filteredTemplates.length === 0}
-			<EmptyState title="No templates found">
-				{#snippet icon()}<LayoutTemplate size={28} />{/snippet}
-			</EmptyState>
+			<Reveal still={moves.still}>
+				<EmptyState title="No templates found">
+					{#snippet icon()}<LayoutTemplate size={28} />{/snippet}
+				</EmptyState>
+			</Reveal>
 		{:else}
-			<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
-				{#each filteredTemplates as template (template.id)}
-					{@const Icon = getIconForTemplate(template.icon)}
-					<a
-						in:moves.arrive
-						out:moves.depart
-						{@attach lift('card')}
-						href="/{orgSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
-						class="tpl-card"
-					>
-						<div class="tpl-card-top">
-							<div class="tpl-card-icon">
-								<Icon class="h-5 w-5" />
+			<Reveal still={moves.still}>
+				<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each filteredTemplates as template (template.id)}
+						{@const Icon = getIconForTemplate(template.icon)}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							href="/{orgSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
+							class="tpl-card"
+						>
+							<div class="tpl-card-top">
+								<div class="tpl-card-icon">
+									<Icon class="h-5 w-5" />
+								</div>
+								<div class="tpl-card-top-right">
+									{#if template.category}
+										<Badge tone={getCategoryTone(template.category)}
+											>{formatCategory(template.category)}</Badge
+										>
+									{/if}
+									{#if !template.isBuiltIn}
+										<button
+											class="tpl-card-delete"
+											onclick={(e) => confirmDelete(template, e)}
+											title="Delete template"
+										>
+											<Trash2 class="h-3.5 w-3.5" />
+										</button>
+									{/if}
+								</div>
 							</div>
-							<div class="tpl-card-top-right">
-								{#if template.category}
-									<Badge tone={getCategoryTone(template.category)}
-										>{formatCategory(template.category)}</Badge
-									>
-								{/if}
-								{#if !template.isBuiltIn}
-									<button
-										class="tpl-card-delete"
-										onclick={(e) => confirmDelete(template, e)}
-										title="Delete template"
-									>
-										<Trash2 class="h-3.5 w-3.5" />
-									</button>
+							<div class="tpl-card-body">
+								<span class="tpl-card-name" title={template.displayName}
+									>{template.displayName}</span
+								>
+								{#if template.description}
+									<p class="tpl-card-desc">{template.description}</p>
 								{/if}
 							</div>
-						</div>
-						<div class="tpl-card-body">
-							<span class="tpl-card-name" title={template.displayName}>{template.displayName}</span>
-							{#if template.description}
-								<p class="tpl-card-desc">{template.description}</p>
+							{#if template.tags.length}
+								<div class="tpl-card-tags">
+									{#each template.tags.slice(0, 4) as tag (tag)}
+										<span class="tpl-card-tag" title={tag}>{tag}</span>
+									{/each}
+								</div>
 							{/if}
-						</div>
-						{#if template.tags.length}
-							<div class="tpl-card-tags">
-								{#each template.tags.slice(0, 4) as tag (tag)}
-									<span class="tpl-card-tag" title={tag}>{tag}</span>
-								{/each}
-							</div>
-						{/if}
-					</a>
-				{/each}
-			</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{/if}
 	{/if}
 </div>

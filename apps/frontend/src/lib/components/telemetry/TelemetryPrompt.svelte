@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import { isSignedIn, isSuperAdmin, showOnboarding, telemetry, toasts, user } from '$lib/stores';
@@ -90,7 +91,9 @@
 			{showPayload ? 'Hide the report' : 'See the exact report'}
 		</button>
 		{#if showPayload}
-			<TelemetryPayload class="tp-payload" />
+			<Reveal>
+				<TelemetryPayload class="tp-payload" />
+			</Reveal>
 		{/if}
 
 		<p class="tp-admin">

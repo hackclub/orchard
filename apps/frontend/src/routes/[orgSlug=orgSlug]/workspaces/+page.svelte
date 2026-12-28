@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
@@ -219,48 +221,60 @@
 				</div>
 			{/each}
 		</div>
-	{:else if workspaces.length === 0}
-		<EmptyState title="No workspaces yet" description="Create one to get started.">
-			{#snippet icon()}<Boxes size={28} />{/snippet}
-		</EmptyState>
 	{:else}
-		<div class="ws-grid" {@attach moves.reflow} {@attach group('dim')}>
-			{#each workspaces as ws (ws.id)}
-				<a
-					in:moves.arrive
-					out:moves.depart
-					{@attach lift('card')}
-					href="/{orgSlug}/workspaces/{ws.slug}"
-					class="ws-card"
-				>
-					<div class="ws-card-top">
-						<div class="ws-card-icon"><Boxes size={16} /></div>
-						<div class="ws-card-info">
-							<span class="ws-card-name">{ws.name}</span>
-							{#if ws.description}
-								<span class="ws-card-desc">{ws.description}</span>
-							{/if}
-						</div>
-						<button
-							class="ws-card-del"
-							onclick={(e) => {
-								e.preventDefault();
-								e.stopPropagation();
-								deleteTarget = ws;
-							}}
-							aria-label="Delete"
+		{#if workspaces.length === 0}
+			<Reveal>
+				<EmptyState title="No workspaces yet" description="Create one to get started.">
+					{#snippet icon()}<Boxes size={28} />{/snippet}
+				</EmptyState>
+			</Reveal>
+		{:else}
+			<Reveal>
+				<div class="ws-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each workspaces as ws (ws.id)}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							href="/{orgSlug}/workspaces/{ws.slug}"
+							class="ws-card"
 						>
-							<Trash2 size={13} />
-						</button>
-					</div>
-					<div class="ws-card-foot">
-						<span class="ws-card-stat"><Users size={11} /> {ws.members?.length ?? 0} members</span>
-						<span class="ws-card-stat">{ws.projects?.length ?? 0} projects</span>
-						<ArrowRight size={13} class="ws-card-arrow" />
-					</div>
-				</a>
-			{/each}
-		</div>
+							<div class="ws-card-top">
+								<div class="ws-card-icon"><Boxes size={16} /></div>
+								<div class="ws-card-info">
+									<span
+										class="ws-card-name"
+										{@attach sharedPart('name', `/${orgSlug}/workspaces/${ws.slug}`)}
+										>{ws.name}</span
+									>
+									{#if ws.description}
+										<span class="ws-card-desc">{ws.description}</span>
+									{/if}
+								</div>
+								<button
+									class="ws-card-del"
+									onclick={(e) => {
+										e.preventDefault();
+										e.stopPropagation();
+										deleteTarget = ws;
+									}}
+									aria-label="Delete"
+								>
+									<Trash2 size={13} />
+								</button>
+							</div>
+							<div class="ws-card-foot">
+								<span class="ws-card-stat"
+									><Users size={11} /> {ws.members?.length ?? 0} members</span
+								>
+								<span class="ws-card-stat">{ws.projects?.length ?? 0} projects</span>
+								<ArrowRight size={13} class="ws-card-arrow" />
+							</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
+		{/if}
 	{/if}
 </div>
 
@@ -369,6 +383,8 @@
 		min-width: 0;
 	}
 	.ws-card-name {
+		width: fit-content;
+		max-width: 100%;
 		display: block;
 		font-size: var(--text-callout);
 		line-height: var(--lh-callout);

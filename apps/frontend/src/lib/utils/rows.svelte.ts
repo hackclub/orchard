@@ -16,6 +16,7 @@ export function rowMotion(filter: () => string = () => '') {
 	});
 	const still = () => !!untrack(filter) || performance.now() - last < FILTER_QUIET;
 	return {
+		still,
 		arrive: (node: HTMLElement) => (still() ? STILL : arrive(node)),
 		depart: (node: HTMLElement) => (still() ? STILL : depart(node)()),
 		reflow: (list: HTMLElement) => {

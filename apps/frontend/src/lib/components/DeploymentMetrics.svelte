@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fade, fromTrigger, presence } from '$lib/utils/transitions';
+	import { backdrop, fromTrigger, presence } from '$lib/utils/transitions';
 	import { onDestroy, untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
@@ -995,7 +995,9 @@
 					>
 				{/if}
 			</div>
-			{#if customError}<div class="metrics-custompanel-error">{customError}</div>{/if}
+			{#if customError}<div in:presence out:presence class="metrics-custompanel-error">
+					{customError}
+				</div>{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -1242,13 +1244,15 @@
 	<div
 		class="metrics-modal-backdrop"
 		role="presentation"
-		transition:fade
+		in:backdrop
+		out:backdrop
 		onclick={() => (expandedCardId = null)}
 	>
 		<div
 			class="metrics-modal"
 			data-material="thick"
-			transition:fromTrigger
+			in:fromTrigger
+			out:fromTrigger
 			role="dialog"
 			aria-modal="true"
 			aria-label="{expandedCard.label} expanded"

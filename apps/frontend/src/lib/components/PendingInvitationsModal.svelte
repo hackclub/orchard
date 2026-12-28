@@ -11,7 +11,7 @@
 		type PendingInvitation
 	} from '$lib/stores';
 	import { Building2, UserPlus, LogOut } from 'lucide-svelte';
-	import { Dialog, Button, Badge } from '@orchardlabs/ui';
+	import { Dialog, Button, Badge, Swap } from '@orchardlabs/ui';
 
 	let accepting = $state<string | null>(null);
 	let declining = $state<string | null>(null);
@@ -126,103 +126,105 @@
 </script>
 
 <Dialog open={isOpen} {closable} size="lg" onclose={handleClose}>
-	{#if showLogoutWarning}
-		<div class="p-2 text-center">
-			<div
-				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
-				style="background-color: var(--status-warning-bg);"
-			>
-				<LogOut class="h-6 w-6" style="color: var(--status-warning);" />
-			</div>
-			<h2 class="text-xl font-semibold" style="color: var(--text-default);">
-				No organization access
-			</h2>
-			<p class="mt-2" style="color: var(--text-muted);">
-				You need an organization to use Orchard. You declined all invitations, so Orchard will sign
-				you out.
-			</p>
-			<Button variant="primary" class="mt-6 w-full" onclick={handleLogout}>
-				<LogOut class="h-4 w-4" />
-				Sign out
-			</Button>
-		</div>
-	{:else}
-		<div
-			class="mb-4 flex items-center gap-3 border-b pb-4"
-			style="border-color: var(--border-default);"
-		>
-			<div
-				class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"
-			>
-				<UserPlus class="h-5 w-5 text-primary-600" />
-			</div>
-			<div>
-				<h2 class="font-semibold" style="color: var(--text-default);">Pending invitations</h2>
-				<p class="text-sm" style="color: var(--text-muted);">
-					{invitations.length} organization{invitations.length === 1 ? '' : 's'} want you to join
-				</p>
-			</div>
-		</div>
-
-		<div class="-m-0.5 max-h-96 space-y-3 overflow-y-auto p-0.5" {@attach moves.reflow}>
-			{#each invitations as invitation (invitation.id)}
+	<Swap key={showLogoutWarning}
+		>{#if showLogoutWarning}
+			<div class="p-2 text-center">
 				<div
-					in:moves.arrive
-					out:moves.depart
-					class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
+					class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
+					style="background-color: var(--status-warning-bg);"
 				>
-					<div class="flex items-start gap-3">
-						<div
-							class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"
-						>
-							{#if invitation.organization.avatarUrl}
-								<img
-									src={invitation.organization.avatarUrl}
-									alt={invitation.organization.name}
-									class="h-12 w-12 rounded-xl object-cover"
-								/>
-							{:else}
-								<Building2 class="h-6 w-6 text-primary-600" />
-							{/if}
-						</div>
-						<div class="min-w-0 flex-1">
-							<div class="flex items-start justify-between gap-2">
-								<h3 class="font-semibold" style="color: var(--text-default);">
-									{invitation.organization.name}
-								</h3>
-								<span class="shrink-0 capitalize">
-									<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
-								</span>
+					<LogOut class="h-6 w-6" style="color: var(--status-warning);" />
+				</div>
+				<h2 class="text-xl font-semibold" style="color: var(--text-default);">
+					No organization access
+				</h2>
+				<p class="mt-2" style="color: var(--text-muted);">
+					You need an organization to use Orchard. You declined all invitations, so Orchard will
+					sign you out.
+				</p>
+				<Button variant="primary" class="mt-6 w-full" onclick={handleLogout}>
+					<LogOut class="h-4 w-4" />
+					Sign out
+				</Button>
+			</div>
+		{:else}
+			<div
+				class="mb-4 flex items-center gap-3 border-b pb-4"
+				style="border-color: var(--border-default);"
+			>
+				<div
+					class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"
+				>
+					<UserPlus class="h-5 w-5 text-primary-600" />
+				</div>
+				<div>
+					<h2 class="font-semibold" style="color: var(--text-default);">Pending invitations</h2>
+					<p class="text-sm" style="color: var(--text-muted);">
+						{invitations.length} organization{invitations.length === 1 ? '' : 's'} want you to join
+					</p>
+				</div>
+			</div>
+
+			<div class="-m-0.5 max-h-96 space-y-3 overflow-y-auto p-0.5" {@attach moves.reflow}>
+				{#each invitations as invitation (invitation.id)}
+					<div
+						in:moves.arrive
+						out:moves.depart
+						class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
+					>
+						<div class="flex items-start gap-3">
+							<div
+								class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/30"
+							>
+								{#if invitation.organization.avatarUrl}
+									<img
+										src={invitation.organization.avatarUrl}
+										alt={invitation.organization.name}
+										class="h-12 w-12 rounded-xl object-cover"
+									/>
+								{:else}
+									<Building2 class="h-6 w-6 text-primary-600" />
+								{/if}
 							</div>
-							<p class="mt-1 text-sm" style="color: var(--text-muted);">
-								Invited by {pendingInvitations.getInviterName(invitation.inviter)}
-							</p>
-							<div class="mt-3 flex gap-2">
-								<Button
-									variant="secondary"
-									size="sm"
-									class="flex-1"
-									onclick={() => handleDecline(invitation)}
-									loading={declining === invitation.id}
-									disabled={accepting !== null || declining !== null}
-								>
-									Decline
-								</Button>
-								<Button
-									variant="primary"
-									size="sm"
-									class="flex-1"
-									onclick={() => handleAccept(invitation)}
-									loading={accepting === invitation.id}
-									disabled={accepting !== null || declining !== null}
-								>
-									Accept
-								</Button>
+							<div class="min-w-0 flex-1">
+								<div class="flex items-start justify-between gap-2">
+									<h3 class="font-semibold" style="color: var(--text-default);">
+										{invitation.organization.name}
+									</h3>
+									<span class="shrink-0 capitalize">
+										<Badge tone={getRoleTone(invitation.role)}>{invitation.role}</Badge>
+									</span>
+								</div>
+								<p class="mt-1 text-sm" style="color: var(--text-muted);">
+									Invited by {pendingInvitations.getInviterName(invitation.inviter)}
+								</p>
+								<div class="mt-3 flex gap-2">
+									<Button
+										variant="secondary"
+										size="sm"
+										class="flex-1"
+										onclick={() => handleDecline(invitation)}
+										loading={declining === invitation.id}
+										disabled={accepting !== null || declining !== null}
+									>
+										Decline
+									</Button>
+									<Button
+										variant="primary"
+										size="sm"
+										class="flex-1"
+										onclick={() => handleAccept(invitation)}
+										loading={accepting === invitation.id}
+										disabled={accepting !== null || declining !== null}
+									>
+										Accept
+									</Button>
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-			{/each}
-		</div>
-	{/if}
+				{/each}
+			</div>
+		{/if}
+	</Swap>
 </Dialog>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { tick } from 'svelte';
 	import { ChevronRight } from 'lucide-svelte';
 	import { Button, StatusDot, type StatusMeta, statusMeta, formatStepDuration, type RailStep } from '@orchardlabs/ui';
@@ -249,12 +250,14 @@
 			</span>
 		</button>
 		{#if isOpen}
+<Reveal>
 			<div class="output">
 				{#each stepLines(step) as line, i (i)}<p class="line line--out">{line || ' '}</p>{/each}
 				{#if step.error}<p class="line line--error">ERROR: {step.error}</p>{/if}
 			</div>
 			{#if item.key === failedStepKey}{@render fix()}{/if}
-		{/if}
+</Reveal>
+{/if}
 	</div>
 {/snippet}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { browser } from '$app/environment';
 	import { env } from '$env/dynamic/public';
 	import { page } from '$app/stores';
@@ -385,36 +386,42 @@
 										required
 									/>
 									{#if otpStep === 'code'}
-										<div class="consent-otp-row">
-											<Input
-												type="text"
-												class="consent-code"
-												inputmode="numeric"
-												maxlength="6"
-												placeholder="000000"
-												id="otp-code"
-												bind:value={otpCode}
-												autocomplete="one-time-code"
-												error={!!otpError}
-											/>
-											<Button
-												variant="ghost"
-												type="button"
-												onclick={() => {
-													otpStep = 'email';
-													otpCode = '';
-													otpMessage = null;
-												}}
-											>
-												Back
-											</Button>
-										</div>
+										<Reveal>
+											<div class="consent-otp-row">
+												<Input
+													type="text"
+													class="consent-code"
+													inputmode="numeric"
+													maxlength="6"
+													placeholder="000000"
+													id="otp-code"
+													bind:value={otpCode}
+													autocomplete="one-time-code"
+													error={!!otpError}
+												/>
+												<Button
+													variant="ghost"
+													type="button"
+													onclick={() => {
+														otpStep = 'email';
+														otpCode = '';
+														otpMessage = null;
+													}}
+												>
+													Back
+												</Button>
+											</div>
+										</Reveal>
 									{/if}
 									{#if otpError}
-										<p class="consent-error">{otpError}</p>
+										<Reveal>
+											<p class="consent-error">{otpError}</p>
+										</Reveal>
 									{/if}
 									{#if otpMessage}
-										<p class="consent-success">{otpMessage}</p>
+										<Reveal>
+											<p class="consent-success">{otpMessage}</p>
+										</Reveal>
 									{/if}
 									{#if siteKey}
 										<Turnstile bind:this={widget} {siteKey} action="signin" />

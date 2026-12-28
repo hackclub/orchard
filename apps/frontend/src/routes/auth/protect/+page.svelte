@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
@@ -194,7 +195,9 @@
 							autocomplete="current-password"
 						/>
 						{#if passwordError}
-							<p class="protect-error">{passwordError}</p>
+							<Reveal>
+								<p class="protect-error">{passwordError}</p>
+							</Reveal>
 						{/if}
 						{#if siteKey}
 							<Turnstile bind:this={widget} {siteKey} action="protection" />

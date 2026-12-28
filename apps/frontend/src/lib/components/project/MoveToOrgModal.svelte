@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		Alert,
 		Button,
@@ -206,52 +207,56 @@
 			</FieldGrid>
 
 			{#if loadingPreview && !preview}
-				<p class="flex items-center gap-2 text-callout text-muted">
-					<Spinner size={14} />
-					Checking what changes
-				</p>
+				<Reveal>
+					<p class="flex items-center gap-2 text-callout text-muted">
+						<Spinner size={14} />
+						Checking what changes
+					</p>
+				</Reveal>
 			{:else if preview}
-				<Stack gap="xs">
-					{#each preview.blockers as blocker (blocker)}
-						<Alert tone="error">{blocker}</Alert>
-					{/each}
+				<Reveal>
+					<Stack gap="xs">
+						{#each preview.blockers as blocker (blocker)}
+							<Alert tone="error">{blocker}</Alert>
+						{/each}
 
-					{#if preview.membersLosingAccess.length > 0}
-						<Alert
-							tone="warning"
-							title="{plural(preview.membersLosingAccess.length, 'member')} lose access"
-						>
-							{preview.membersLosingAccess.map((m) => m.username).join(', ')}
-							{preview.membersLosingAccess.length === 1 ? 'is' : 'are'} not in {destName}.
-							{plural(preview.membersKept, 'member')} keep access.
-						</Alert>
-					{/if}
+						{#if preview.membersLosingAccess.length > 0}
+							<Alert
+								tone="warning"
+								title="{plural(preview.membersLosingAccess.length, 'member')} lose access"
+							>
+								{preview.membersLosingAccess.map((m) => m.username).join(', ')}
+								{preview.membersLosingAccess.length === 1 ? 'is' : 'are'} not in {destName}.
+								{plural(preview.membersKept, 'member')} keep access.
+							</Alert>
+						{/if}
 
-					{#if preview.ownerReassignedToMover}
-						<Alert tone="info" title="You become the owner">
-							The current owner isn't in {destName}, so everything here counts against your
-							allowance.
-						</Alert>
-					{/if}
+						{#if preview.ownerReassignedToMover}
+							<Alert tone="info" title="You become the owner">
+								The current owner isn't in {destName}, so everything here counts against your
+								allowance.
+							</Alert>
+						{/if}
 
-					{#if preview.quota?.willExceed}
-						<Alert tone="warning" title="Over {destName}'s quota">
-							The project moves, but new deploys may be blocked until there is room.
-						</Alert>
-					{/if}
+						{#if preview.quota?.willExceed}
+							<Alert tone="warning" title="Over {destName}'s quota">
+								The project moves, but new deploys may be blocked until there is room.
+							</Alert>
+						{/if}
 
-					{#if pausing}
-						<Alert tone="error" title="New database backups stop">
-							{destName} has no backup storage. Databases keep running but take no new backups until you
-							set up backup storage there. Existing backups stay restorable.
-						</Alert>
-					{:else if preview.backups.willContinue}
-						<Alert tone="info" title="Backups keep running">
-							{plural(preview.backups.databaseCount, 'database')} start archiving to {destName}'s
-							storage. Existing backups stay restorable.
-						</Alert>
-					{/if}
-				</Stack>
+						{#if pausing}
+							<Alert tone="error" title="New database backups stop">
+								{destName} has no backup storage. Databases keep running but take no new backups until
+								you set up backup storage there. Existing backups stay restorable.
+							</Alert>
+						{:else if preview.backups.willContinue}
+							<Alert tone="info" title="Backups keep running">
+								{plural(preview.backups.databaseCount, 'database')} start archiving to {destName}'s
+								storage. Existing backups stay restorable.
+							</Alert>
+						{/if}
+					</Stack>
+				</Reveal>
 			{/if}
 
 			{#if error}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Breadcrumbs } from '@orchardlabs/ui';
@@ -399,7 +401,15 @@
 		<div class="pj-header">
 			<div class="pj-header-top">
 				<div class="pj-header-info">
-					<h1 class="pj-title">{project.name}</h1>
+					<h1
+						class="pj-title"
+						{@attach sharedPart(
+							'name',
+							`/${orgSlug}/workspaces/${$page.params.wsSlug}/projects/${projectSlug}`
+						)}
+					>
+						{project.name}
+					</h1>
 					{#if project.description}
 						<p class="pj-description">{project.description}</p>
 					{/if}
@@ -472,133 +482,149 @@
 		</div>
 
 		{#if !project.deployments?.length}
-			<div class="pj-empty-card">
-				<span style:color="var(--surface-muted)"><Server class="h-10 w-10" /></span>
-				<p>No apps yet</p>
-				<button
-					class="pj-btn pj-btn-primary pj-btn-mt"
-					onclick={() => (showNewResourceModal = true)}
-				>
-					<Plus class="h-4 w-4" />
-					Create resource
-				</button>
-			</div>
-		{:else if filteredDeployments.length}
-			<div class="pj-deployment-grid" {@attach moves.reflow} {@attach group('dim')}>
-				{#each filteredDeployments as deployment (deployment.id)}
-					{@const href = `/${orgSlug}/deployments/${deployment.id}`}
-					{@const item = deploymentMenu.getItem(deployment, {
-						onSelect: () => openDeployment(deployment.id)
-					})}
-					<a
-						in:moves.arrive
-						out:moves.depart
-						{@attach lift('card')}
-						class="pj-deployment-card"
-						class:is-highlighted={item.highlighted}
-						{...mergeAttrs(item.attrs, {
-							href,
-							onclick: (event: Event) => handleDeploymentClick(event as MouseEvent, deployment.id)
-						})}
+			<Reveal still={moves.still}>
+				<div class="pj-empty-card">
+					<span style:color="var(--surface-muted)"><Server class="h-10 w-10" /></span>
+					<p>No apps yet</p>
+					<button
+						class="pj-btn pj-btn-primary pj-btn-mt"
+						onclick={() => (showNewResourceModal = true)}
 					>
-						<div class="pj-deployment-card-top">
-							<div class="pj-deployment-indicator {getStatusColor(deployment.status)}">
-								<div class="pj-deployment-status-dot {getStatusColor(deployment.status)}"></div>
-							</div>
-							<span class="pj-deployment-status-badge {getStatusColor(deployment.status)}">
-								{getStatusLabel(deployment.status)}
-							</span>
-							{#if deployment.buildStatus && deployment.buildStatus !== 'none' && deployment.buildStatus !== 'succeeded'}
-								<span class="pj-deployment-build-badge pj-build-{deployment.buildStatus}">
-									Deploy: {deployment.buildStatus === 'building'
-										? 'Building'
-										: deployment.buildStatus === 'failed'
-											? 'Failed'
-											: deployment.buildStatus}
+						<Plus class="h-4 w-4" />
+						Create resource
+					</button>
+				</div>
+			</Reveal>
+		{:else if filteredDeployments.length}
+			<Reveal still={moves.still}>
+				<div class="pj-deployment-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each filteredDeployments as deployment (deployment.id)}
+						{@const href = `/${orgSlug}/deployments/${deployment.id}`}
+						{@const item = deploymentMenu.getItem(deployment, {
+							onSelect: () => openDeployment(deployment.id)
+						})}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							class="pj-deployment-card"
+							class:is-highlighted={item.highlighted}
+							{...mergeAttrs(item.attrs, {
+								href,
+								onclick: (event: Event) => handleDeploymentClick(event as MouseEvent, deployment.id)
+							})}
+						>
+							<div class="pj-deployment-card-top">
+								<div
+									class="pj-deployment-indicator {getStatusColor(deployment.status)}"
+									{@attach sharedPart('icon', href)}
+								>
+									<div class="pj-deployment-status-dot {getStatusColor(deployment.status)}"></div>
+								</div>
+								<span class="pj-deployment-status-badge {getStatusColor(deployment.status)}">
+									{getStatusLabel(deployment.status)}
 								</span>
-							{/if}
-						</div>
-						<div class="pj-deployment-card-body">
-							<span class="pj-deployment-name">{deployment.name}</span>
-							{#if deployment.githubRepo}
-								<span class="pj-deployment-detail">{deployment.githubRepo}</span>
-								{#if deployment.githubBranch}
-									<span class="pj-deployment-branch">
-										<GitBranch class="h-3.5 w-3.5" />
-										{deployment.githubBranch}
+								{#if deployment.buildStatus && deployment.buildStatus !== 'none' && deployment.buildStatus !== 'succeeded'}
+									<span class="pj-deployment-build-badge pj-build-{deployment.buildStatus}">
+										Deploy: {deployment.buildStatus === 'building'
+											? 'Building'
+											: deployment.buildStatus === 'failed'
+												? 'Failed'
+												: deployment.buildStatus}
 									</span>
 								{/if}
-							{:else if deployment.image}
-								<span class="pj-deployment-detail">{deployment.image}</span>
-							{/if}
-						</div>
-						<div class="pj-deployment-card-footer">
-							<span class="pj-deployment-replicas">
-								{deployment.replicas} replica{deployment.replicas !== 1 ? 's' : ''}
-							</span>
-						</div>
-					</a>
-				{/each}
-			</div>
+							</div>
+							<div class="pj-deployment-card-body">
+								<span class="pj-deployment-name" {@attach sharedPart('name', href)}
+									>{deployment.name}</span
+								>
+								{#if deployment.githubRepo}
+									<span class="pj-deployment-detail">{deployment.githubRepo}</span>
+									{#if deployment.githubBranch}
+										<span class="pj-deployment-branch">
+											<GitBranch class="h-3.5 w-3.5" />
+											{deployment.githubBranch}
+										</span>
+									{/if}
+								{:else if deployment.image}
+									<span class="pj-deployment-detail">{deployment.image}</span>
+								{/if}
+							</div>
+							<div class="pj-deployment-card-footer">
+								<span class="pj-deployment-replicas">
+									{deployment.replicas} replica{deployment.replicas !== 1 ? 's' : ''}
+								</span>
+							</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{:else}
-			<div class="pj-empty-card">
-				<p>No apps match "{deploymentSearch}"</p>
-			</div>
+			<Reveal still={moves.still}>
+				<div class="pj-empty-card">
+					<p>No apps match "{deploymentSearch}"</p>
+				</div>
+			</Reveal>
 		{/if}
 
 		{#if templateInstances.length}
-			<div class="pj-deployments-header" style="margin-top: var(--space-4);">
-				<h2 class="pj-section-title">
-					<LayoutTemplate
-						class="h-4 w-4"
-						style="color: var(--sidebar-text-active-border); display: inline;"
-					/>
-					Template instances
-				</h2>
-			</div>
-			<div class="pj-deployment-grid" {@attach moves.reflow} {@attach group('dim')}>
-				{#each templateInstances as ti (ti.id)}
-					<a
-						in:moves.arrive
-						out:moves.depart
-						{@attach lift('card')}
-						href="/{orgSlug}/template-instances/{ti.id}"
-						class="pj-deployment-card"
-					>
-						<div class="pj-deployment-card-top">
-							<div
-								class="pj-deployment-indicator"
-								style="background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent)"
-							>
-								<LayoutTemplate class="h-5 w-5" style="color: var(--sidebar-text-active-border)" />
+			<Reveal>
+				<div class="pj-deployments-header" style="margin-top: var(--space-4);">
+					<h2 class="pj-section-title">
+						<LayoutTemplate
+							class="h-4 w-4"
+							style="color: var(--sidebar-text-active-border); display: inline;"
+						/>
+						Template instances
+					</h2>
+				</div>
+				<div class="pj-deployment-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each templateInstances as ti (ti.id)}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							href="/{orgSlug}/template-instances/{ti.id}"
+							class="pj-deployment-card"
+						>
+							<div class="pj-deployment-card-top">
+								<div
+									class="pj-deployment-indicator"
+									style="background-color: color-mix(in srgb, var(--sidebar-text-active-border) 12%, transparent)"
+								>
+									<LayoutTemplate
+										class="h-5 w-5"
+										style="color: var(--sidebar-text-active-border)"
+									/>
+								</div>
+								<span
+									class="pj-deployment-status-badge"
+									style="background-color: color-mix(in srgb, {ti.status === 'active'
+										? 'var(--pj-color-green)'
+										: ti.status === 'failed'
+											? 'var(--pj-color-red)'
+											: 'var(--pj-color-amber)'} 15%, transparent); color: {ti.status === 'active'
+										? 'var(--pj-color-green)'
+										: ti.status === 'failed'
+											? 'var(--pj-color-red)'
+											: 'var(--pj-color-amber)'}"
+								>
+									{ti.status}
+								</span>
 							</div>
-							<span
-								class="pj-deployment-status-badge"
-								style="background-color: color-mix(in srgb, {ti.status === 'active'
-									? 'var(--pj-color-green)'
-									: ti.status === 'failed'
-										? 'var(--pj-color-red)'
-										: 'var(--pj-color-amber)'} 15%, transparent); color: {ti.status === 'active'
-									? 'var(--pj-color-green)'
-									: ti.status === 'failed'
-										? 'var(--pj-color-red)'
-										: 'var(--pj-color-amber)'}"
-							>
-								{ti.status}
-							</span>
-						</div>
-						<div class="pj-deployment-card-body">
-							<span class="pj-deployment-name">{ti.name}</span>
-							<span class="pj-deployment-detail">{ti.template.displayName}</span>
-						</div>
-						<div class="pj-deployment-card-footer">
-							<span class="pj-deployment-replicas">
-								{ti.deployments.length + ti.databases.length + ti.ingresses.length} resources
-							</span>
-						</div>
-					</a>
-				{/each}
-			</div>
+							<div class="pj-deployment-card-body">
+								<span class="pj-deployment-name">{ti.name}</span>
+								<span class="pj-deployment-detail">{ti.template.displayName}</span>
+							</div>
+							<div class="pj-deployment-card-footer">
+								<span class="pj-deployment-replicas">
+									{ti.deployments.length + ti.databases.length + ti.ingresses.length} resources
+								</span>
+							</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{/if}
 
 		{#if wsMembers.length > 0}
@@ -712,6 +738,8 @@
 	}
 
 	.pj-title {
+		width: fit-content;
+		max-width: 100%;
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
 		font-weight: 700;
@@ -915,6 +943,8 @@
 	}
 
 	.pj-deployment-name {
+		width: fit-content;
+		max-width: 100%;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: 600;

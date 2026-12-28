@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { ListPlus } from 'lucide-svelte';
 	import { Button, Dialog, Field, Input, SegmentedControl, SearchPicker } from '@orchardlabs/ui';
 	import { ModalIntro, Stack, type DropdownOption } from '$lib/components/ui';
@@ -82,35 +83,41 @@
 				grow
 			/>
 			{#if action === 'block'}
-				<SegmentedControl
-					label="What to block"
-					options={TARGETS}
-					bind:value={() => target, (v) => (target = v as 'country' | 'ip')}
-					grow
-				/>
+				<Reveal>
+					<SegmentedControl
+						label="What to block"
+						options={TARGETS}
+						bind:value={() => target, (v) => (target = v as 'country' | 'ip')}
+						grow
+					/>
+				</Reveal>
 			{/if}
 			{#if byCountry}
-				<Field label="Country" error={touched ? problem : null}>
-					<SearchPicker
-						block
-						bind:value={country}
-						options={countryOptions}
-						placeholder="Pick a country"
-						searchPlaceholder="Search countries"
-					/>
-				</Field>
+				<Reveal>
+					<Field label="Country" error={touched ? problem : null}>
+						<SearchPicker
+							block
+							bind:value={country}
+							options={countryOptions}
+							placeholder="Pick a country"
+							searchPlaceholder="Search countries"
+						/>
+					</Field>
+				</Reveal>
 			{:else}
-				<Field label="IP or range" for="{uid}-ip" error={touched && ip ? problem : null}>
-					<Input
-						id="{uid}-ip"
-						bind:value={ip}
-						mono
-						autocomplete="off"
-						spellcheck={false}
-						error={touched && !!ip && !!problem}
-						oninput={() => (touched = true)}
-					/>
-				</Field>
+				<Reveal>
+					<Field label="IP or range" for="{uid}-ip" error={touched && ip ? problem : null}>
+						<Input
+							id="{uid}-ip"
+							bind:value={ip}
+							mono
+							autocomplete="off"
+							spellcheck={false}
+							error={touched && !!ip && !!problem}
+							oninput={() => (touched = true)}
+						/>
+					</Field>
+				</Reveal>
 			{/if}
 		</Stack>
 	</form>

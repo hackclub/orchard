@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		Alert,
 		Button,
@@ -109,37 +110,41 @@
 		<Dropdown id="{uid}-provider" size="lg" options={providerOptions} bind:value={providerId} />
 	</Field>
 	{#if provider.placeLabel}
-		<Field label={provider.placeLabel} for="{uid}-place">
-			<Input
-				id="{uid}-place"
-				size="lg"
-				placeholder={provider.placeDefault}
-				autocomplete="off"
-				spellcheck="false"
-				bind:value={place}
-			/>
-		</Field>
+		<Reveal>
+			<Field label={provider.placeLabel} for="{uid}-place">
+				<Input
+					id="{uid}-place"
+					size="lg"
+					placeholder={provider.placeDefault}
+					autocomplete="off"
+					spellcheck="false"
+					bind:value={place}
+				/>
+			</Field>
+		</Reveal>
 	{:else}
-		<Field label="Endpoint" for="{uid}-endpoint">
-			<Input
-				id="{uid}-endpoint"
-				size="lg"
-				placeholder="https://s3.example.com"
-				autocomplete="off"
-				spellcheck="false"
-				bind:value={endpoint}
-			/>
-		</Field>
-		<Field label="Region" for="{uid}-region">
-			<Input
-				id="{uid}-region"
-				size="lg"
-				placeholder="us-east-1"
-				autocomplete="off"
-				spellcheck="false"
-				bind:value={region}
-			/>
-		</Field>
+		<Reveal>
+			<Field label="Endpoint" for="{uid}-endpoint">
+				<Input
+					id="{uid}-endpoint"
+					size="lg"
+					placeholder="https://s3.example.com"
+					autocomplete="off"
+					spellcheck="false"
+					bind:value={endpoint}
+				/>
+			</Field>
+			<Field label="Region" for="{uid}-region">
+				<Input
+					id="{uid}-region"
+					size="lg"
+					placeholder="us-east-1"
+					autocomplete="off"
+					spellcheck="false"
+					bind:value={region}
+				/>
+			</Field>
+		</Reveal>
 	{/if}
 	<Field label="Bucket" for="{uid}-bucket">
 		<Input id="{uid}-bucket" size="lg" autocomplete="off" spellcheck="false" bind:value={bucket} />
@@ -166,9 +171,13 @@
 
 	{#snippet result()}
 		{#if failure}
-			<Alert tone="error">{failure}</Alert>
+			<Reveal>
+				<Alert tone="error">{failure}</Alert>
+			</Reveal>
 		{:else if passed}
-			<Alert tone="success">Connection works.</Alert>
+			<Reveal>
+				<Alert tone="success">Connection works.</Alert>
+			</Reveal>
 		{/if}
 	{/snippet}
 

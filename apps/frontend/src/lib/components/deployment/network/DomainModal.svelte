@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { swap } from '$lib/utils/transitions';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { tick, untrack } from 'svelte';
@@ -238,22 +239,24 @@
 				</div>
 
 				{#if routeMap.length > 0}
-					<div class="routes" aria-label="Paths on {normalizedHost}" {@attach moves.reflow}>
-						{#each routeMap as route (route.path + route.name)}
-							<div
-								in:moves.arrive
-								out:moves.depart
-								class="route"
-								class:route--fresh={route.fresh}
-								class:route--taken={taken && route.path === normalizedPath}
-							>
-								<span class="route-path">{route.path}</span>
-								<span class="route-app"
-									>{routeLabel(route)}{#if route.fresh}<Badge>New</Badge>{/if}</span
+					<Reveal>
+						<div class="routes" aria-label="Paths on {normalizedHost}" {@attach moves.reflow}>
+							{#each routeMap as route (route.path + route.name)}
+								<div
+									in:moves.arrive
+									out:moves.depart
+									class="route"
+									class:route--fresh={route.fresh}
+									class:route--taken={taken && route.path === normalizedPath}
 								>
-							</div>
-						{/each}
-					</div>
+									<span class="route-path">{route.path}</span>
+									<span class="route-app"
+										>{routeLabel(route)}{#if route.fresh}<Badge>New</Badge>{/if}</span
+									>
+								</div>
+							{/each}
+						</div>
+					</Reveal>
 				{/if}
 
 				<SegmentedControl

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { ExternalLink, Eye } from 'lucide-svelte';
 	import {
@@ -254,27 +255,29 @@
 				</SettingRow>
 			{/if}
 			{#if githubDeployments.length > 0}
-				<Disclosure title="Recent deployments" note={String(githubDeployments.length)}>
-					<ul class="ad-runs" {@attach moves.reflow}>
-						{#each githubDeployments.slice(0, 5) as run (run.id)}
-							<li in:moves.arrive out:moves.depart class="ad-run">
-								<StatusDot meta={ghDot(run.status)} size={8} />
-								<code class="ad-sha">{run.commitSha.substring(0, 7)}</code>
-								<span class="ad-ref" title={run.ref}>{run.ref}</span>
-								<span class="ad-date">{new Date(run.createdAt).toLocaleDateString()}</span>
-								{#if run.logUrl}
-									<a
-										class="ad-link"
-										href={run.logUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label="Open on GitHub"><ExternalLink size={14} /></a
-									>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				</Disclosure>
+				<Reveal>
+					<Disclosure title="Recent deployments" note={String(githubDeployments.length)}>
+						<ul class="ad-runs" {@attach moves.reflow}>
+							{#each githubDeployments.slice(0, 5) as run (run.id)}
+								<li in:moves.arrive out:moves.depart class="ad-run">
+									<StatusDot meta={ghDot(run.status)} size={8} />
+									<code class="ad-sha">{run.commitSha.substring(0, 7)}</code>
+									<span class="ad-ref" title={run.ref}>{run.ref}</span>
+									<span class="ad-date">{new Date(run.createdAt).toLocaleDateString()}</span>
+									{#if run.logUrl}
+										<a
+											class="ad-link"
+											href={run.logUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label="Open on GitHub"><ExternalLink size={14} /></a
+										>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</Disclosure>
+				</Reveal>
 			{/if}
 		</SettingsList>
 

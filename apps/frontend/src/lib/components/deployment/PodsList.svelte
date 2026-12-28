@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import {
 		Copy,
@@ -298,23 +299,27 @@
 
 <Widget title="Pods" meta={controls} fill class="pods">
 	{#if rows.length}
-		<ul class="islands" aria-label="Pods" {@attach moves.reflow}>
-			{#each rows as r (r.pod.name)}
-				<li in:moves.arrive out:moves.depart>
-					<IslandPill
-						bind:element={pills[r.pod.name]}
-						tone={toneOf(r.state.meta.kind)}
-						label="{r.name}, {r.state.label}"
-						expanded={openName === r.pod.name}
-						onclick={() => (openName = r.pod.name)}
-					>
-						{@render podFace(r, toneOf(r.state.meta.kind))}
-					</IslandPill>
-				</li>
-			{/each}
-		</ul>
+		<Reveal>
+			<ul class="islands" aria-label="Pods" {@attach moves.reflow}>
+				{#each rows as r (r.pod.name)}
+					<li in:moves.arrive out:moves.depart>
+						<IslandPill
+							bind:element={pills[r.pod.name]}
+							tone={toneOf(r.state.meta.kind)}
+							label="{r.name}, {r.state.label}"
+							expanded={openName === r.pod.name}
+							onclick={() => (openName = r.pod.name)}
+						>
+							{@render podFace(r, toneOf(r.state.meta.kind))}
+						</IslandPill>
+					</li>
+				{/each}
+			</ul>
+		</Reveal>
 	{:else}
-		<p class="empty">Pods show up here once the first one is scheduled.</p>
+		<Reveal>
+			<p class="empty">Pods show up here once the first one is scheduled.</p>
+		</Reveal>
 	{/if}
 	{#if openRow}
 		{@const r = openRow}

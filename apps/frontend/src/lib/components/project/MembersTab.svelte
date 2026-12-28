@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Crown, Eye, Pencil, ShieldCheck, Trash2, UserPlus, X } from 'lucide-svelte';
 	import {
 		Badge,
@@ -373,33 +374,35 @@
 						{/snippet}
 					</Combobox>
 					{#if picks.length > 0}
-						<List label="People to add">
-							{#each picks as p (p.email)}
-								{#snippet unpickAction()}
-									<Button
-										variant="ghost"
-										size="sm"
-										icon={X}
-										label="Remove {p.name ?? p.email}"
-										onclick={() => unpick(p.email)}
-									/>
-								{/snippet}
-								<ListRow
-									title={p.name ?? p.email}
-									subtitle={p.name ? p.email : undefined}
-									presence
-									pinned
-									actions={unpickAction}
-								>
-									{#snippet leading()}
-										<Avatar user={p.user ?? undefined} seed={p.email} size={28} />
+						<Reveal>
+							<List label="People to add">
+								{#each picks as p (p.email)}
+									{#snippet unpickAction()}
+										<Button
+											variant="ghost"
+											size="sm"
+											icon={X}
+											label="Remove {p.name ?? p.email}"
+											onclick={() => unpick(p.email)}
+										/>
 									{/snippet}
-									{#snippet titleSuffix()}
-										{#if p.guest}<Badge>Guest</Badge>{/if}
-									{/snippet}
-								</ListRow>
-							{/each}
-						</List>
+									<ListRow
+										title={p.name ?? p.email}
+										subtitle={p.name ? p.email : undefined}
+										presence
+										pinned
+										actions={unpickAction}
+									>
+										{#snippet leading()}
+											<Avatar user={p.user ?? undefined} seed={p.email} size={28} />
+										{/snippet}
+										{#snippet titleSuffix()}
+											{#if p.guest}<Badge>Guest</Badge>{/if}
+										{/snippet}
+									</ListRow>
+								{/each}
+							</List>
+						</Reveal>
 					{/if}
 				</Stack>
 			{:else}

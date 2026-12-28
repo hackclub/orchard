@@ -30,7 +30,7 @@
 		Spinner,
 		Tooltip
 	} from '@orchardlabs/ui';
-	import { scale } from '$lib/utils/transitions';
+	import { fade, scale } from '$lib/utils/transitions';
 
 	let {
 		lines,
@@ -794,7 +794,13 @@
 			</div>
 		{/if}
 		{#if newWhileScrolled}
-			<button type="button" class="lv-newlogs" data-material="regular" onclick={jumpToLatest}>
+			<button
+				type="button"
+				class="lv-newlogs"
+				data-material="regular"
+				out:fade
+				onclick={jumpToLatest}
+			>
 				<ArrowDown size={12} /><span class="lv-newlogs-label">New logs</span>
 			</button>
 		{/if}

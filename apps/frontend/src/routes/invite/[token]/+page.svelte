@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -279,28 +281,29 @@
 					<Button variant="primary" href="/">Back to dashboard</Button>
 				</div></Card
 			>
-		{:else if showLogoutWarning}
-			<Card padding="lg"
-				><div class="text-center">
-					<div
-						class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
-						style="background-color: var(--warning-bg);"
-					>
-						<LogOut class="h-6 w-6" style="color: var(--warning-text);" />
-					</div>
-					<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
-						No organization access
-					</h1>
-					<p class="mb-6" style="color: var(--surface-muted);">
-						You need an organization to use Orchard. You declined this invitation, so Orchard will
-						sign you out.
-					</p>
-					<Button variant="primary" class="w-full" onclick={handleLogout}>
-						<LogOut class="h-4 w-4" />
-						Sign out
-					</Button>
-				</div></Card
-			>
+		{:else if showLogoutWarning}<div in:swap>
+				<Card padding="lg"
+					><div class="text-center">
+						<div
+							class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
+							style="background-color: var(--warning-bg);"
+						>
+							<LogOut class="h-6 w-6" style="color: var(--warning-text);" />
+						</div>
+						<h1 class="mb-2 text-xl font-semibold" style="color: var(--text-default);">
+							No organization access
+						</h1>
+						<p class="mb-6" style="color: var(--surface-muted);">
+							You need an organization to use Orchard. You declined this invitation, so Orchard will
+							sign you out.
+						</p>
+						<Button variant="primary" class="w-full" onclick={handleLogout}>
+							<LogOut class="h-4 w-4" />
+							Sign out
+						</Button>
+					</div></Card
+				>
+			</div>
 		{:else if invitation}
 			<Card padding="none">
 				<div class="border-b p-6 text-center" style="border-color: var(--surface-border);">
@@ -360,107 +363,119 @@
 					</div>
 
 					{#if needsPassword || (!$isSignedIn && invitation.next === 'sign_up')}
-						<form
-							class="space-y-3"
-							onsubmit={(e) => {
-								e.preventDefault();
-								signUpWithPassword();
-							}}
-						>
-							{#if signUpError}
-								<Alert tone="error">{signUpError}</Alert>
-							{/if}
-							<Field label="Password" for="invite-password" hint="At least 12 characters.">
-								<Input
-									id="invite-password"
-									type="password"
-									autocomplete="new-password"
-									bind:value={password}
-								/>
-							</Field>
-							<Field label="Confirm password" for="invite-password-confirm">
-								<Input
-									id="invite-password-confirm"
-									type="password"
-									autocomplete="new-password"
-									bind:value={confirm}
-								/>
-							</Field>
-							<Button
-								type="submit"
-								variant="primary"
-								class="w-full"
-								loading={signingUp === 'password'}
-								disabled={signingUp !== null}
+						<Reveal>
+							<form
+								class="space-y-3"
+								onsubmit={(e) => {
+									e.preventDefault();
+									signUpWithPassword();
+								}}
 							>
-								{needsPassword ? 'Set password' : 'Join with a password'}
-							</Button>
-							{#if passkeyAvailable && !needsPassword}
+								{#if signUpError}
+									<Alert tone="error">{signUpError}</Alert>
+								{/if}
+								<Field label="Password" for="invite-password" hint="At least 12 characters.">
+									<Input
+										id="invite-password"
+										type="password"
+										autocomplete="new-password"
+										bind:value={password}
+									/>
+								</Field>
+								<Field label="Confirm password" for="invite-password-confirm">
+									<Input
+										id="invite-password-confirm"
+										type="password"
+										autocomplete="new-password"
+										bind:value={confirm}
+									/>
+								</Field>
 								<Button
-									variant="secondary"
+									type="submit"
+									variant="primary"
 									class="w-full"
-									onclick={signUpWithPasskey}
-									loading={signingUp === 'passkey'}
+									loading={signingUp === 'password'}
 									disabled={signingUp !== null}
 								>
-									Join with a passkey
+									{needsPassword ? 'Set password' : 'Join with a password'}
 								</Button>
-							{/if}
-						</form>
-					{:else if !$isSignedIn && invitation.next === 'sso'}
-						<Alert tone="info"
-							>This organization requires single sign-on. Sign in with it to join.</Alert
-						>
-						<Button variant="primary" class="w-full" onclick={handleSignIn}>Go to sign in</Button>
-					{:else if !$isSignedIn && invitation.next === 'closed'}
-						<Alert tone="warning">
-							This instance doesn't allow new accounts. Ask an admin to change the signup mode.
-						</Alert>
-					{:else if !$isSignedIn}
-						<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
-							<UserPlus class="mx-auto h-8 w-8 text-primary-600" />
-							<p class="mt-2 text-sm wrap-anywhere" style="color: var(--surface-muted);">
-								{#if invitation.email}
-									Sign in with <strong>{invitation.email}</strong> to accept this invitation.
-								{:else}
-									Sign in with the invited email address to accept this invitation.
+								{#if passkeyAvailable && !needsPassword}
+									<Button
+										variant="secondary"
+										class="w-full"
+										onclick={signUpWithPasskey}
+										loading={signingUp === 'passkey'}
+										disabled={signingUp !== null}
+									>
+										Join with a passkey
+									</Button>
 								{/if}
-							</p>
-						</div>
-						<Button variant="primary" class="w-full" onclick={handleSignIn}>
-							Sign in to accept
-						</Button>
+							</form>
+						</Reveal>
+					{:else if !$isSignedIn && invitation.next === 'sso'}
+						<Reveal>
+							<Alert tone="info"
+								>This organization requires single sign-on. Sign in with it to join.</Alert
+							>
+							<Button variant="primary" class="w-full" onclick={handleSignIn}>Go to sign in</Button>
+						</Reveal>
+					{:else if !$isSignedIn && invitation.next === 'closed'}
+						<Reveal>
+							<Alert tone="warning">
+								This instance doesn't allow new accounts. Ask an admin to change the signup mode.
+							</Alert>
+						</Reveal>
+					{:else if !$isSignedIn}
+						<Reveal>
+							<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
+								<UserPlus class="mx-auto h-8 w-8 text-primary-600" />
+								<p class="mt-2 text-sm wrap-anywhere" style="color: var(--surface-muted);">
+									{#if invitation.email}
+										Sign in with <strong>{invitation.email}</strong> to accept this invitation.
+									{:else}
+										Sign in with the invited email address to accept this invitation.
+									{/if}
+								</p>
+							</div>
+							<Button variant="primary" class="w-full" onclick={handleSignIn}>
+								Sign in to accept
+							</Button>
+						</Reveal>
 					{:else if emailMismatch}
-						<Alert tone="warning">
-							This invitation was sent to <strong>{invitation.email}</strong>, but you're signed in
-							as
-							<strong>{$user?.email}</strong>. Sign in with the correct email to accept it.
-						</Alert>
-						<Button variant="secondary" class="w-full" onclick={() => user.signOut()}>
-							Sign out and use a different account
-						</Button>
+						<Reveal>
+							<Alert tone="warning">
+								This invitation was sent to <strong>{invitation.email}</strong>, but you're signed
+								in as
+								<strong>{$user?.email}</strong>. Sign in with the correct email to accept it.
+							</Alert>
+							<Button variant="secondary" class="w-full" onclick={() => user.signOut()}>
+								Sign out and use a different account
+							</Button>
+						</Reveal>
 					{:else}
-						<!-- Can accept -->
-						<div class="flex gap-3">
-							<Button
-								variant="secondary"
-								class="flex-1"
-								onclick={handleDecline}
-								loading={declining}
-								disabled={accepting}
-							>
-								Decline
-							</Button>
-							<Button
-								variant="primary"
-								class="flex-1"
-								onclick={handleAccept}
-								loading={accepting}
-								disabled={declining}
-							>
-								Accept invitation
-							</Button>
-						</div>
+						<Reveal>
+							<!-- Can accept -->
+							<div class="flex gap-3">
+								<Button
+									variant="secondary"
+									class="flex-1"
+									onclick={handleDecline}
+									loading={declining}
+									disabled={accepting}
+								>
+									Decline
+								</Button>
+								<Button
+									variant="primary"
+									class="flex-1"
+									onclick={handleAccept}
+									loading={accepting}
+									disabled={declining}
+								>
+									Accept invitation
+								</Button>
+							</div>
+						</Reveal>
 					{/if}
 				</div>
 			</Card>

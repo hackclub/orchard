@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onDestroy } from 'svelte';
 	import { fromStore } from 'svelte/store';
 	import { goto, invalidate } from '$app/navigation';
@@ -1135,14 +1136,16 @@
 					}
 				/>
 				{#if !defaultCpuUnlim}
-					<Input
-						id="usage-default-cpu"
-						type="number"
-						min="0"
-						placeholder="1000"
-						suffix="millicores"
-						bind:value={defaultCpuInput}
-					/>
+					<Reveal>
+						<Input
+							id="usage-default-cpu"
+							type="number"
+							min="0"
+							placeholder="1000"
+							suffix="millicores"
+							bind:value={defaultCpuInput}
+						/>
+					</Reveal>
 				{/if}
 			</div>
 		</Field>
@@ -1158,14 +1161,16 @@
 					}
 				/>
 				{#if !defaultMemUnlim}
-					<Input
-						id="usage-default-mem"
-						type="number"
-						min="0"
-						placeholder="1024"
-						suffix="MiB"
-						bind:value={defaultMemInput}
-					/>
+					<Reveal>
+						<Input
+							id="usage-default-mem"
+							type="number"
+							min="0"
+							placeholder="1024"
+							suffix="MiB"
+							bind:value={defaultMemInput}
+						/>
+					</Reveal>
 				{/if}
 			</div>
 		</Field>
@@ -1203,14 +1208,16 @@
 					}
 				/>
 				{#if !memCpuUnlim && !memCpuUseDefault}
-					<Input
-						id="usage-member-cpu"
-						type="number"
-						min="0"
-						placeholder="1000"
-						suffix="millicores"
-						bind:value={memCpuInput}
-					/>
+					<Reveal>
+						<Input
+							id="usage-member-cpu"
+							type="number"
+							min="0"
+							placeholder="1000"
+							suffix="millicores"
+							bind:value={memCpuInput}
+						/>
+					</Reveal>
 				{/if}
 			</div>
 		</Field>
@@ -1229,14 +1236,16 @@
 					}
 				/>
 				{#if !memMemUnlim && !memMemUseDefault}
-					<Input
-						id="usage-member-mem"
-						type="number"
-						min="0"
-						placeholder="1024"
-						suffix="MiB"
-						bind:value={memMemInput}
-					/>
+					<Reveal>
+						<Input
+							id="usage-member-mem"
+							type="number"
+							min="0"
+							placeholder="1024"
+							suffix="MiB"
+							bind:value={memMemInput}
+						/>
+					</Reveal>
 				{/if}
 			</div>
 		</Field>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { swap } from '$lib/utils/transitions';
 	import { Button, Dropdown, Field, Input, Breadcrumbs } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
@@ -687,7 +688,9 @@ resources:
 				{/each}
 
 				{#if parameters.length === 0}
-					<div class="nt-empty-inline">No parameters yet</div>
+					<Reveal>
+						<div class="nt-empty-inline">No parameters yet</div>
+					</Reveal>
 				{/if}
 			</section>
 
@@ -924,7 +927,9 @@ resources:
 				{/each}
 
 				{#if resources.length === 0}
-					<div class="nt-empty-inline">No resources yet. Add at least one resource.</div>
+					<Reveal>
+						<div class="nt-empty-inline">No resources yet. Add at least one resource.</div>
+					</Reveal>
 				{/if}
 			</section>
 		</div>

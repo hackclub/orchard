@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import { KeyRound, Plus, Trash2 } from 'lucide-svelte';
 	import {
@@ -190,17 +191,19 @@
 					<Dropdown id="{formId}-preset" size="lg" bind:value={preset} options={PRESET_OPTIONS} />
 				</Field>
 				{#if preset === 'custom'}
-					<Field label="Host" for="{formId}-host">
-						<Input
-							id="{formId}-host"
-							size="lg"
-							mono
-							bind:value={customHost}
-							placeholder="registry.example.com"
-							autocomplete="off"
-							spellcheck="false"
-						/>
-					</Field>
+					<Reveal>
+						<Field label="Host" for="{formId}-host">
+							<Input
+								id="{formId}-host"
+								size="lg"
+								mono
+								bind:value={customHost}
+								placeholder="registry.example.com"
+								autocomplete="off"
+								spellcheck="false"
+							/>
+						</Field>
+					</Reveal>
 				{/if}
 				<FieldGrid>
 					<Field label="Username" for="{formId}-username">

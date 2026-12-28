@@ -31,10 +31,25 @@ export function scale(node: Element, params?: ScaleParams) {
 	return scaleBase(node, params);
 }
 
+type Direction = { direction?: 'in' | 'out' | 'both' };
+
 const DIALOG_START = 0.9;
 const dialogTriggers = new WeakMap<Element, Element>();
 
-export function fromTrigger(node: HTMLElement): TransitionConfig {
+export function backdrop(node: Element, _: undefined, { direction }: Direction): TransitionConfig {
+	if (direction !== 'out' || effectiveAnimationLevel() !== 'full') return fade(node);
+	const opacity = parseFloat(getComputedStyle(node).opacity);
+	return {
+		duration: springProgress('settle', { exit: true }).duration,
+		css: (t) => `opacity: ${opacity * t}`
+	};
+}
+
+export function fromTrigger(
+	node: HTMLElement,
+	_: undefined,
+	{ direction }: Direction
+): TransitionConfig {
 	const level = effectiveAnimationLevel();
 	if (level === 'off') return { duration: 0 };
 	if (level === 'reduced') return { duration: REDUCED_DURATION, css: (t) => `opacity: ${t}` };
@@ -47,6 +62,19 @@ export function fromTrigger(node: HTMLElement): TransitionConfig {
 		const box = node.getBoundingClientRect();
 		const from = centerOf(trigger);
 		node.style.transformOrigin = `${from.x - box.left}px ${from.y - box.top}px`;
+	}
+	if (direction === 'out') {
+		const settle = springProgress('settle', { exit: true });
+		const { opacity, scale } = getComputedStyle(node);
+		const shown = parseFloat(opacity);
+		const size = scale === 'none' ? 1 : parseFloat(scale);
+		return {
+			duration: settle.duration,
+			css: (t) => {
+				const p = settle.at((1 - t) * settle.duration);
+				return `opacity: ${shown * Math.max(0, 1 - p)}; scale: ${size + (DIALOG_START - size) * p}`;
+			}
+		};
 	}
 	const sheet = springProgress('sheet');
 	return {
@@ -62,8 +90,6 @@ const PRESENCE_LAG = 50;
 const PRESENCE_RISE = 4;
 const PRESENCE_SHRINK = 0.98;
 const SWAP_RISE = 6;
-
-type Direction = { direction?: 'in' | 'out' | 'both' };
 
 function stackGap(el: HTMLElement) {
 	const parent = el.parentElement;

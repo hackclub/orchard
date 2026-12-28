@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		Ellipsis,
 		History,
@@ -352,38 +353,42 @@
 					/>
 				</Field>
 				{#if formType === 'email'}
-					<Field
-						label="Recipients"
-						for="{formId}-recipients"
-						hint="Comma separated. Recipients must be members of this organization."
-					>
-						<Input
-							id="{formId}-recipients"
-							size="lg"
-							bind:value={formRecipients}
-							placeholder={CHANNEL_TYPE_META.email.placeholder}
-						/>
-					</Field>
+					<Reveal>
+						<Field
+							label="Recipients"
+							for="{formId}-recipients"
+							hint="Comma separated. Recipients must be members of this organization."
+						>
+							<Input
+								id="{formId}-recipients"
+								size="lg"
+								bind:value={formRecipients}
+								placeholder={CHANNEL_TYPE_META.email.placeholder}
+							/>
+						</Field>
+					</Reveal>
 				{:else}
-					<Field
-						label="Webhook URL"
-						for="{formId}-url"
-						hint={editingId && editingChannel?.config.urlConfigured
-							? 'Leave it empty to keep the current one.'
-							: undefined}
-					>
-						<Input
-							id="{formId}-url"
-							size="lg"
-							mono
-							bind:value={formUrl}
-							placeholder={editingId && editingChannel?.config.urlConfigured
-								? (editingChannel.config.urlPreview ?? CHANNEL_TYPE_META[formType].placeholder)
-								: CHANNEL_TYPE_META[formType].placeholder}
-							autocomplete="off"
-							spellcheck="false"
-						/>
-					</Field>
+					<Reveal>
+						<Field
+							label="Webhook URL"
+							for="{formId}-url"
+							hint={editingId && editingChannel?.config.urlConfigured
+								? 'Leave it empty to keep the current one.'
+								: undefined}
+						>
+							<Input
+								id="{formId}-url"
+								size="lg"
+								mono
+								bind:value={formUrl}
+								placeholder={editingId && editingChannel?.config.urlConfigured
+									? (editingChannel.config.urlPreview ?? CHANNEL_TYPE_META[formType].placeholder)
+									: CHANNEL_TYPE_META[formType].placeholder}
+								autocomplete="off"
+								spellcheck="false"
+							/>
+						</Field>
+					</Reveal>
 				{/if}
 			</Stack>
 		</form>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { HardDrive, Plus } from 'lucide-svelte';
 	import { Button, Card, EmptyState, Input, Switch, FormActions, Swap } from '@orchardlabs/ui';
@@ -153,14 +154,16 @@
 					{/snippet}
 				</RowList>
 				{#if notes.length > 0}
-					<ul class="vt-notes" {@attach moves.reflow}>
-						{#each notes as note (keyOf(note.volume))}
-							<li in:moves.arrive out:moves.depart class="vt-note vt-note--{note.seen?.tone}">
-								<code>{note.volume.pvcName || note.volume.name}</code>
-								{note.seen?.text}
-							</li>
-						{/each}
-					</ul>
+					<Reveal>
+						<ul class="vt-notes" {@attach moves.reflow}>
+							{#each notes as note (keyOf(note.volume))}
+								<li in:moves.arrive out:moves.depart class="vt-note vt-note--{note.seen?.tone}">
+									<code>{note.volume.pvcName || note.volume.name}</code>
+									{note.seen?.text}
+								</li>
+							{/each}
+						</ul>
+					</Reveal>
 				{/if}
 			{/if}
 		</Swap>

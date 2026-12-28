@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Button, SetupStep } from '@orchardlabs/ui';
 	import { telemetry, toasts } from '$lib/stores';
 	import {
@@ -50,7 +51,9 @@
 		</Button>
 	</div>
 	{#if showPayload}
-		<TelemetryPayload class="tele-payload" />
+		<Reveal>
+			<TelemetryPayload class="tele-payload" />
+		</Reveal>
 	{/if}
 
 	{#snippet actions()}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
@@ -464,64 +466,74 @@
 				</div>
 
 				{#if !organizationWorkspaces.length}
-					<div class="hp-empty hp-empty--dashed">
-						<div class="hp-empty-icon">
-							<Sparkles size={24} />
+					<Reveal still={moves.still}>
+						<div class="hp-empty hp-empty--dashed">
+							<div class="hp-empty-icon">
+								<Sparkles size={24} />
+							</div>
+							{#if $selectedOrganization}
+								<h3 class="hp-empty-title">Deploy your first app</h3>
+								<p class="hp-empty-desc">Projects keep your apps, databases and team together.</p>
+								<a href={`/${$selectedOrganization.slug}/new`} class="hp-new-btn">
+									<Plus size={16} />
+									New app
+								</a>
+							{:else}
+								<h3 class="hp-empty-title">You aren't in an organization yet</h3>
+								<p class="hp-empty-desc">Ask an administrator to invite you to one.</p>
+							{/if}
 						</div>
-						{#if $selectedOrganization}
-							<h3 class="hp-empty-title">Deploy your first app</h3>
-							<p class="hp-empty-desc">Projects keep your apps, databases and team together.</p>
-							<a href={`/${$selectedOrganization.slug}/new`} class="hp-new-btn">
-								<Plus size={16} />
-								New app
-							</a>
-						{:else}
-							<h3 class="hp-empty-title">You aren't in an organization yet</h3>
-							<p class="hp-empty-desc">Ask an administrator to invite you to one.</p>
-						{/if}
-					</div>
+					</Reveal>
 				{:else if filteredWorkspaces.length}
-					<div class="hp-grid" {@attach moves.reflow} {@attach group('dim')}>
-						{#each filteredWorkspaces as workspace (workspace.id)}
-							<a
-								in:moves.arrive
-								out:moves.depart
-								{@attach lift('card')}
-								href={projectPath(workspace)}
-								onclick={(event) => handleWorkspaceClick(event, workspace)}
-								class="hp-card"
-							>
-								<div class="hp-card-top">
-									<div class="hp-card-icon">
-										<FolderKanban size={18} />
+					<Reveal still={moves.still}>
+						<div class="hp-grid" {@attach moves.reflow} {@attach group('dim')}>
+							{#each filteredWorkspaces as workspace (workspace.id)}
+								<a
+									in:moves.arrive
+									out:moves.depart
+									{@attach lift('card')}
+									href={projectPath(workspace)}
+									onclick={(event) => handleWorkspaceClick(event, workspace)}
+									class="hp-card"
+								>
+									<div class="hp-card-top">
+										<div class="hp-card-icon" {@attach sharedPart('icon', projectPath(workspace))}>
+											<FolderKanban size={18} />
+										</div>
+										<div class="hp-card-arrow">
+											<ArrowRight size={14} />
+										</div>
 									</div>
-									<div class="hp-card-arrow">
-										<ArrowRight size={14} />
+									<div class="hp-card-body">
+										<span
+											class="hp-card-name"
+											title={workspace.name}
+											{@attach sharedPart('name', projectPath(workspace))}>{workspace.name}</span
+										>
+										{#if workspace.description}
+											<span class="hp-card-desc">{workspace.description}</span>
+										{/if}
 									</div>
-								</div>
-								<div class="hp-card-body">
-									<span class="hp-card-name" title={workspace.name}>{workspace.name}</span>
-									{#if workspace.description}
-										<span class="hp-card-desc">{workspace.description}</span>
-									{/if}
-								</div>
-								<div class="hp-card-footer">
-									<span class="hp-card-count">
-										<FolderKanban size={11} />
-										{workspace._count?.projects ?? workspace.projects?.length ?? 0}
-									</span>
-									<span class="hp-card-count">
-										<Users size={11} />
-										{workspace._count?.members ?? workspace.members?.length ?? 0}
-									</span>
-								</div>
-							</a>
-						{/each}
-					</div>
+									<div class="hp-card-footer">
+										<span class="hp-card-count">
+											<FolderKanban size={11} />
+											{workspace._count?.projects ?? workspace.projects?.length ?? 0}
+										</span>
+										<span class="hp-card-count">
+											<Users size={11} />
+											{workspace._count?.members ?? workspace.members?.length ?? 0}
+										</span>
+									</div>
+								</a>
+							{/each}
+						</div>
+					</Reveal>
 				{:else}
-					<div class="hp-empty">
-						<p>No projects match "{searchQuery}"</p>
-					</div>
+					<Reveal still={moves.still}>
+						<div class="hp-empty">
+							<p>No projects match "{searchQuery}"</p>
+						</div>
+					</Reveal>
 				{/if}
 			</div>
 		{/if}

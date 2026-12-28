@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import {
@@ -456,24 +457,26 @@
 							{/each}
 						</SettingsList>
 						{#if dirty}
-							<FormActions>
-								<Button
-									variant="ghost"
-									disabled={savingGroup === group.id}
-									onclick={() => discard(group)}
-								>
-									Discard
-								</Button>
-								<Button
-									variant="primary"
-									loading={savingGroup === group.id}
-									disabled={!groupValid(group, draft) ||
-										group.fields.some((f) => !!listErrors[f.key])}
-									onclick={() => save(group)}
-								>
-									Save
-								</Button>
-							</FormActions>
+							<Reveal>
+								<FormActions>
+									<Button
+										variant="ghost"
+										disabled={savingGroup === group.id}
+										onclick={() => discard(group)}
+									>
+										Discard
+									</Button>
+									<Button
+										variant="primary"
+										loading={savingGroup === group.id}
+										disabled={!groupValid(group, draft) ||
+											group.fields.some((f) => !!listErrors[f.key])}
+										onclick={() => save(group)}
+									>
+										Save
+									</Button>
+								</FormActions>
+							</Reveal>
 						{/if}
 					</div>
 				</Card>
@@ -495,9 +498,11 @@
 	<div class="form">
 		<KubeconfigField id="replace-kubeconfig" bind:value={kubeconfig} error={!!replaceFailure} />
 		{#if replaceFailure}
-			<Alert tone="error" title="Couldn't use this kubeconfig">
-				<MessageLines lines={replaceFailure} />
-			</Alert>
+			<Reveal>
+				<Alert tone="error" title="Couldn't use this kubeconfig">
+					<MessageLines lines={replaceFailure} />
+				</Alert>
+			</Reveal>
 		{/if}
 	</div>
 	{#snippet footer()}

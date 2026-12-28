@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { group, lift } from '@orchardlabs/ui/motion';
-	import { fade, fromTrigger } from '$lib/utils/transitions';
+	import { backdrop, fromTrigger } from '$lib/utils/transitions';
 	import { goto } from '$app/navigation';
 	import {
 		X,
@@ -183,11 +183,12 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div class="nr-overlay" transition:fade onclick={() => (open = false)}>
+	<div class="nr-overlay" in:backdrop out:backdrop onclick={() => (open = false)}>
 		<div
 			class="nr-modal"
 			data-material="thick"
-			transition:fromTrigger
+			in:fromTrigger
+			out:fromTrigger
 			onclick={(e) => e.stopPropagation()}
 		>
 			<div class="nr-header">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { Shield } from 'lucide-svelte';
 	import {
@@ -141,13 +142,15 @@
 				{#if mode !== 'none'}
 					<div in:presence out:presence class="stack">
 						{#if openPaths.length > 0}
-							<Alert tone="warning">
-								{openPaths.join(', ')}
-								{openPaths.length === 1 ? 'is' : 'are'} still public on this domain. Protect {openPaths.length ===
-								1
-									? 'it'
-									: 'each one'} separately.
-							</Alert>
+							<Reveal>
+								<Alert tone="warning">
+									{openPaths.join(', ')}
+									{openPaths.length === 1 ? 'is' : 'are'} still public on this domain. Protect {openPaths.length ===
+									1
+										? 'it'
+										: 'each one'} separately.
+								</Alert>
+							</Reveal>
 						{/if}
 						{#if mode === 'password'}
 							<Field

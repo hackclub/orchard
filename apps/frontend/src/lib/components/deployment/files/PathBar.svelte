@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
 	import { tick, type Snippet } from 'svelte';
 	import { HardDrive, Pencil } from 'lucide-svelte';
 	import { Input, Breadcrumbs } from '@orchardlabs/ui';
@@ -64,7 +65,7 @@
 </script>
 
 {#if editing}
-	<div class="bar bar--editing">
+	<div in:swap class="bar bar--editing">
 		<Input
 			bind:element={inputEl}
 			bind:value={draft}
@@ -81,7 +82,7 @@
 		/>
 	</div>
 {:else}
-	<div class="bar">
+	<div in:swap class="bar">
 		<div
 			class="trail"
 			bind:this={trailEl}

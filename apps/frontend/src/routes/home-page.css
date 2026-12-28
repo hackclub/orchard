@@ -321,6 +321,8 @@
 	min-width: 0;
 }
 .hp-card-name {
+	width: fit-content;
+	max-width: 100%;
 	overflow-x: clip;
 	text-overflow: ellipsis;
 	white-space: nowrap;

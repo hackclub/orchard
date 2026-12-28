@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Activity, ArrowDown, ArrowUp, ArrowUpRight, Plus, Trash2 } from 'lucide-svelte';
 	import {
 		Badge,
@@ -332,41 +333,43 @@
 				<Field label="Components">
 					<Stack gap="sm">
 						{#if components.length}
-							<RowList
-								items={components}
-								key={(c) => c.id}
-								label="Components"
-								columns={[
-									{ label: 'Name' },
-									{ label: 'Kind', width: '5rem' },
-									{ label: 'Order', width: '3.75rem' }
-								]}
-								onremove={removeComponent}
-								removeLabel={(c) => `Remove ${c.name}`}
-							>
-								{#snippet row(c, i)}
-									<Input bind:value={c.name} aria-label="Component name" />
-									<span class="kind">{c.kind === 'database' ? 'Database' : 'App'}</span>
-									<span class="order">
-										<Button
-											variant="ghost"
-											size="sm"
-											icon={ArrowUp}
-											label="Move {c.name} up"
-											disabled={i === 0}
-											onclick={() => move(c.id, -1)}
-										/>
-										<Button
-											variant="ghost"
-											size="sm"
-											icon={ArrowDown}
-											label="Move {c.name} down"
-											disabled={i === components.length - 1}
-											onclick={() => move(c.id, 1)}
-										/>
-									</span>
-								{/snippet}
-							</RowList>
+							<Reveal>
+								<RowList
+									items={components}
+									key={(c) => c.id}
+									label="Components"
+									columns={[
+										{ label: 'Name' },
+										{ label: 'Kind', width: '5rem' },
+										{ label: 'Order', width: '3.75rem' }
+									]}
+									onremove={removeComponent}
+									removeLabel={(c) => `Remove ${c.name}`}
+								>
+									{#snippet row(c, i)}
+										<Input bind:value={c.name} aria-label="Component name" />
+										<span class="kind">{c.kind === 'database' ? 'Database' : 'App'}</span>
+										<span class="order">
+											<Button
+												variant="ghost"
+												size="sm"
+												icon={ArrowUp}
+												label="Move {c.name} up"
+												disabled={i === 0}
+												onclick={() => move(c.id, -1)}
+											/>
+											<Button
+												variant="ghost"
+												size="sm"
+												icon={ArrowDown}
+												label="Move {c.name} down"
+												disabled={i === components.length - 1}
+												onclick={() => move(c.id, 1)}
+											/>
+										</span>
+									{/snippet}
+								</RowList>
+							</Reveal>
 						{/if}
 						{#if available.length}
 							<Dropdown

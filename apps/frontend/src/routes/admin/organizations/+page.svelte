@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import {
 		Building2,
@@ -865,9 +866,11 @@
 				/>
 			</Field>
 			{#if editFailure}
-				<Alert tone="error" title="Couldn't move {editingOrg?.name ?? 'this organization'}">
-					<MessageLines lines={editFailure} />
-				</Alert>
+				<Reveal>
+					<Alert tone="error" title="Couldn't move {editingOrg?.name ?? 'this organization'}">
+						<MessageLines lines={editFailure} />
+					</Alert>
+				</Reveal>
 			{/if}
 		{/if}
 	</div>

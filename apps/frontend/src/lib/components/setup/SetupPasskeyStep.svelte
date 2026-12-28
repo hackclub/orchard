@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Field, SecretInput, SetupStep } from '@orchardlabs/ui';
+	import { Button, Field, SecretInput, SetupStep, Swap } from '@orchardlabs/ui';
 	import { toasts, user } from '$lib/stores';
 	import { setOwnPassword } from '$lib/utils/set-password';
 	import { StepUpError } from '$lib/utils/step-up';
@@ -101,82 +101,89 @@
 	If you get locked out, run <code>sudo orchardctl login</code> on the server to get a one-time link.
 {/snippet}
 
-{#if mode === 'passkey'}
-	<SetupStep
-		title="Create your passkey"
-		text={error ?? 'It stays on this device, and you have no password to remember.'}
-		children={needsCurrent ? currentField : undefined}
-		fields
-	>
-		{#snippet actions()}
-			{#if stale}
-				{@render signInAgain()}
-			{:else}
-				<Button variant="primary" size="lg" shape="capsule" loading={working} onclick={add}>
-					{working ? 'Waiting for your device' : 'Create passkey'}
-				</Button>
-			{/if}
-			<Button
-				variant="ghost"
-				size="lg"
-				shape="capsule"
-				disabled={working}
-				onclick={() => ((choice = 'password'), (error = null))}
-			>
-				Set a password instead
-			</Button>
-		{/snippet}
-	</SetupStep>
-{:else}
-	<SetupStep
-		title="Set a password"
-		text={error ??
-			(passkeyAvailable
-				? 'Lets you sign in without this device. Use at least 12 characters.'
-				: `${warning ?? "This browser can't create a passkey."} Use a password for now. You can add a passkey later if this instance gets TLS.`)}
-		fields
-		note={passkeyAvailable ? undefined : lockedOut}
-	>
-		{#if needsCurrent}
-			{@render currentField()}
-		{/if}
-		<Field label="New password" for="{uid}-password">
-			<SecretInput
-				id="{uid}-password"
-				size="lg"
-				bind:value={password}
-				autocomplete="new-password"
-			/>
-		</Field>
-		<Field label="Confirm password" for="{uid}-confirm">
-			<SecretInput id="{uid}-confirm" size="lg" bind:value={confirm} autocomplete="new-password" />
-		</Field>
-
-		{#snippet actions()}
-			{#if stale}
-				{@render signInAgain()}
-			{:else}
-				<Button
-					variant="primary"
-					size="lg"
-					shape="capsule"
-					loading={working}
-					onclick={savePassword}
-				>
-					Set password
-				</Button>
-			{/if}
-			{#if passkeyAvailable}
+<Swap key={mode}>
+	{#if mode === 'passkey'}
+		<SetupStep
+			title="Create your passkey"
+			text={error ?? 'It stays on this device, and you have no password to remember.'}
+			children={needsCurrent ? currentField : undefined}
+			fields
+		>
+			{#snippet actions()}
+				{#if stale}
+					{@render signInAgain()}
+				{:else}
+					<Button variant="primary" size="lg" shape="capsule" loading={working} onclick={add}>
+						{working ? 'Waiting for your device' : 'Create passkey'}
+					</Button>
+				{/if}
 				<Button
 					variant="ghost"
 					size="lg"
 					shape="capsule"
 					disabled={working}
-					onclick={() => ((choice = 'passkey'), (error = null))}
+					onclick={() => ((choice = 'password'), (error = null))}
 				>
-					Use a passkey instead
+					Set a password instead
 				</Button>
+			{/snippet}
+		</SetupStep>
+	{:else}
+		<SetupStep
+			title="Set a password"
+			text={error ??
+				(passkeyAvailable
+					? 'Lets you sign in without this device. Use at least 12 characters.'
+					: `${warning ?? "This browser can't create a passkey."} Use a password for now. You can add a passkey later if this instance gets TLS.`)}
+			fields
+			note={passkeyAvailable ? undefined : lockedOut}
+		>
+			{#if needsCurrent}
+				{@render currentField()}
 			{/if}
-		{/snippet}
-	</SetupStep>
-{/if}
+			<Field label="New password" for="{uid}-password">
+				<SecretInput
+					id="{uid}-password"
+					size="lg"
+					bind:value={password}
+					autocomplete="new-password"
+				/>
+			</Field>
+			<Field label="Confirm password" for="{uid}-confirm">
+				<SecretInput
+					id="{uid}-confirm"
+					size="lg"
+					bind:value={confirm}
+					autocomplete="new-password"
+				/>
+			</Field>
+
+			{#snippet actions()}
+				{#if stale}
+					{@render signInAgain()}
+				{:else}
+					<Button
+						variant="primary"
+						size="lg"
+						shape="capsule"
+						loading={working}
+						onclick={savePassword}
+					>
+						Set password
+					</Button>
+				{/if}
+				{#if passkeyAvailable}
+					<Button
+						variant="ghost"
+						size="lg"
+						shape="capsule"
+						disabled={working}
+						onclick={() => ((choice = 'passkey'), (error = null))}
+					>
+						Use a passkey instead
+					</Button>
+				{/if}
+			{/snippet}
+		</SetupStep>
+	{/if}
+</Swap>

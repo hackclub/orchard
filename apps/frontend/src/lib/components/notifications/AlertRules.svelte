@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { untrack } from 'svelte';
 	import { BellRing, Pause, Play, Plus, Trash2 } from 'lucide-svelte';
 	import {
@@ -294,13 +295,17 @@
 				/>
 			</Field>
 			{#if metric?.requestRateGuard}
-				<Field label="Min req/s" hint="Skipped below this traffic">
-					<Input type="number" min="0" step="any" placeholder="0.2" bind:value={formMinRate} />
-				</Field>
+				<Reveal>
+					<Field label="Min req/s" hint="Skipped below this traffic">
+						<Input type="number" min="0" step="any" placeholder="0.2" bind:value={formMinRate} />
+					</Field>
+				</Reveal>
 			{/if}
 		</div>
 		{#if metric?.needsIngress}
-			<p class="quiet">Needs a domain on the app. Apps without one are skipped.</p>
+			<Reveal>
+				<p class="quiet">Needs a domain on the app. Apps without one are skipped.</p>
+			</Reveal>
 		{/if}
 	</form>
 	{#snippet footer()}

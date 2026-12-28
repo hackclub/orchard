@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		ArrowDown,
 		Box,
@@ -436,9 +437,11 @@
 										{#snippet time()}<RelativeTime date={entry.at} />{/snippet}
 									</ActivityRow>
 									{#if open}
-										<div class="tl-fold-body" role="list">
-											{#each entry.folded as inner (inner.id)}{@render row(inner)}{/each}
-										</div>
+										<Reveal>
+											<div class="tl-fold-body" role="list">
+												{#each entry.folded as inner (inner.id)}{@render row(inner)}{/each}
+											</div>
+										</Reveal>
 									{/if}
 								{:else}
 									{@render row(entry)}

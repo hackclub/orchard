@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { sharedPart } from '$lib/utils/shared-parts';
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { fade, fromTrigger } from '$lib/utils/transitions';
+	import { backdrop, fromTrigger } from '$lib/utils/transitions';
 	import { Dropdown, Combobox, Breadcrumbs } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -462,7 +464,9 @@
 		<div class="ws-header">
 			<div class="ws-header-top">
 				<div class="ws-header-info">
-					<h1 class="ws-title">{workspace.name}</h1>
+					<h1 class="ws-title" {@attach sharedPart('name', `/${orgSlug}/workspaces/${wsSlug}`)}>
+						{workspace.name}
+					</h1>
 					{#if workspace.description}
 						<p class="ws-description">{workspace.description}</p>
 					{/if}
@@ -536,59 +540,67 @@
 		</div>
 
 		{#if !workspace.projects?.length}
-			<div class="ws-empty-card">
-				<span style:color="var(--surface-muted)"><FolderKanban class="h-10 w-10" /></span>
-				<p>No projects yet</p>
-				<a
-					href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
-					class="ws-btn ws-btn-primary ws-btn-mt"
-				>
-					<Plus class="h-4 w-4" />
-					Create project
-				</a>
-			</div>
-		{:else if filteredProjects.length}
-			<div class="ws-project-grid" {@attach moves.reflow} {@attach group('dim')}>
-				{#each filteredProjects as project (project.id)}
-					{@const href = `/${orgSlug}/workspaces/${wsSlug}/projects/${project.slug}`}
-					{@const item = projectMenu.getItem(project, {
-						onSelect: () => openProject(project.slug)
-					})}
+			<Reveal still={moves.still}>
+				<div class="ws-empty-card">
+					<span style:color="var(--surface-muted)"><FolderKanban class="h-10 w-10" /></span>
+					<p>No projects yet</p>
 					<a
-						in:moves.arrive
-						out:moves.depart
-						{@attach lift('card')}
-						class="ws-project-card"
-						class:is-highlighted={item.highlighted}
-						{...mergeAttrs(item.attrs, {
-							href,
-							onclick: (event: Event) => handleProjectClick(event as MouseEvent, project.slug)
-						})}
+						href="/{orgSlug}/workspaces/{wsSlug}/projects/new"
+						class="ws-btn ws-btn-primary ws-btn-mt"
 					>
-						<div class="ws-project-card-top">
-							<div class="ws-project-icon">
-								<FolderKanban class="h-6 w-6" />
-							</div>
-							<div class="ws-project-deploy-badge">
-								<span class="ws-project-deploy-count">
-									{project._count?.deployments ?? 0}
-								</span>
-								<span>apps</span>
-							</div>
-						</div>
-						<div class="ws-project-card-body">
-							<span class="ws-project-name">{project.name}</span>
-							{#if project.description}
-								<span class="ws-project-desc">{project.description}</span>
-							{/if}
-						</div>
+						<Plus class="h-4 w-4" />
+						Create project
 					</a>
-				{/each}
-			</div>
+				</div>
+			</Reveal>
+		{:else if filteredProjects.length}
+			<Reveal still={moves.still}>
+				<div class="ws-project-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each filteredProjects as project (project.id)}
+						{@const href = `/${orgSlug}/workspaces/${wsSlug}/projects/${project.slug}`}
+						{@const item = projectMenu.getItem(project, {
+							onSelect: () => openProject(project.slug)
+						})}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							class="ws-project-card"
+							class:is-highlighted={item.highlighted}
+							{...mergeAttrs(item.attrs, {
+								href,
+								onclick: (event: Event) => handleProjectClick(event as MouseEvent, project.slug)
+							})}
+						>
+							<div class="ws-project-card-top">
+								<div class="ws-project-icon">
+									<FolderKanban class="h-6 w-6" />
+								</div>
+								<div class="ws-project-deploy-badge">
+									<span class="ws-project-deploy-count">
+										{project._count?.deployments ?? 0}
+									</span>
+									<span>apps</span>
+								</div>
+							</div>
+							<div class="ws-project-card-body">
+								<span class="ws-project-name" {@attach sharedPart('name', href)}
+									>{project.name}</span
+								>
+								{#if project.description}
+									<span class="ws-project-desc">{project.description}</span>
+								{/if}
+							</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{:else}
-			<div class="ws-empty-card">
-				<p>No projects match "{projectSearch}"</p>
-			</div>
+			<Reveal still={moves.still}>
+				<div class="ws-empty-card">
+					<p>No projects match "{projectSearch}"</p>
+				</div>
+			</Reveal>
 		{/if}
 
 		<div class="ws-team">
@@ -680,14 +692,15 @@
 {#if showInviteDialog}
 	<div
 		class="ws-dialog-overlay"
-		transition:fade
+		in:backdrop
+		out:backdrop
 		onclick={(e) => {
 			if (e.target === e.currentTarget) showInviteDialog = false;
 		}}
 		role="dialog"
 		aria-modal="true"
 	>
-		<div class="ws-dialog" data-material="thick" transition:fromTrigger>
+		<div class="ws-dialog" data-material="thick" in:fromTrigger out:fromTrigger>
 			<div class="ws-dialog-header">
 				<h2>Add member</h2>
 				<button
@@ -846,6 +859,8 @@
 	}
 
 	.ws-title {
+		width: fit-content;
+		max-width: 100%;
 		font-size: var(--text-title-3);
 		line-height: var(--lh-title-3);
 		font-weight: 700;
@@ -1006,6 +1021,8 @@
 	}
 
 	.ws-project-name {
+		width: fit-content;
+		max-width: 100%;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: 600;
@@ -1280,6 +1297,9 @@
 	}
 
 	.ws-field-hint {
+		display: flex;
+		align-items: center;
+		min-height: var(--control-md);
 		font-size: var(--text-footnote);
 		line-height: var(--lh-footnote);
 		color: var(--surface-muted);

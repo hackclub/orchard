@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -662,20 +663,36 @@
 						</p>
 					</div>
 					{#if taintRows.length > 0}
-						<RowList
-							label="Taints"
-							items={taintRows}
-							key={(taint) => taint.id}
-							columns={[{ label: 'Key' }, { label: 'Value' }, { label: 'Effect', width: '11rem' }]}
-							onremove={removeTaintRow}
-							removeLabel={(taint) => `Remove ${taint.key || 'taint'}`}
-						>
-							{#snippet row(taint)}
-								<Input bind:value={taint.key} mono placeholder="orchard.io/pool" aria-label="Key" />
-								<Input bind:value={taint.value} mono placeholder="background" aria-label="Value" />
-								<Dropdown bind:value={taint.effect} options={TAINT_EFFECTS} ariaLabel="Effect" />
-							{/snippet}
-						</RowList>
+						<Reveal>
+							<RowList
+								label="Taints"
+								items={taintRows}
+								key={(taint) => taint.id}
+								columns={[
+									{ label: 'Key' },
+									{ label: 'Value' },
+									{ label: 'Effect', width: '11rem' }
+								]}
+								onremove={removeTaintRow}
+								removeLabel={(taint) => `Remove ${taint.key || 'taint'}`}
+							>
+								{#snippet row(taint)}
+									<Input
+										bind:value={taint.key}
+										mono
+										placeholder="orchard.io/pool"
+										aria-label="Key"
+									/>
+									<Input
+										bind:value={taint.value}
+										mono
+										placeholder="background"
+										aria-label="Value"
+									/>
+									<Dropdown bind:value={taint.effect} options={TAINT_EFFECTS} ariaLabel="Effect" />
+								{/snippet}
+							</RowList>
+						</Reveal>
 					{/if}
 					<FormActions>
 						{#snippet hint()}

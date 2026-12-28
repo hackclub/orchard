@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
@@ -201,76 +202,92 @@
 		</SettingsList>
 
 		{#if rows.length}
-			<ul class="rules" aria-label="Group rules" {@attach moves.reflow} {@attach resize()}>
-				{#each rows as row (row.key)}
-					<li
-						in:moves.arrive
-						out:moves.depart
-						class="rule"
-						class:rule--org={fixedOrganizationId === null}
-					>
-						<Input
-							bind:value={row.value}
-							placeholder="Group name"
-							aria-label="Group name"
-							autocomplete="off"
-							spellcheck={false}
-							disabled={readonly}
-						/>
-						<Select bind:value={row.role} aria-label="Role" disabled={readonly}>
-							{#each ROLE_OPTIONS as option (option.value)}
-								<option value={option.value}>{option.label}</option>
-							{/each}
-						</Select>
-						{#if fixedOrganizationId === null}
-							<Select bind:value={row.organizationId} aria-label="Organization" disabled={readonly}>
-								<option value="" disabled>Choose an organization</option>
-								{#each organizations as org (org.id)}
-									<option value={org.id}>{org.name}</option>
+			<Reveal>
+				<ul class="rules" aria-label="Group rules" {@attach moves.reflow} {@attach resize()}>
+					{#each rows as row (row.key)}
+						<li
+							in:moves.arrive
+							out:moves.depart
+							class="rule"
+							class:rule--org={fixedOrganizationId === null}
+						>
+							<Input
+								bind:value={row.value}
+								placeholder="Group name"
+								aria-label="Group name"
+								autocomplete="off"
+								spellcheck={false}
+								disabled={readonly}
+							/>
+							<Select bind:value={row.role} aria-label="Role" disabled={readonly}>
+								{#each ROLE_OPTIONS as option (option.value)}
+									<option value={option.value}>{option.label}</option>
 								{/each}
 							</Select>
-						{/if}
-						{#if !readonly}
-							<Button
-								variant="ghost"
-								size="sm"
-								icon={Trash2}
-								label="Remove rule for {row.value || 'this group'}"
-								onclick={() => removeRow(row.key)}
-							/>
-						{/if}
-					</li>
-				{/each}
-			</ul>
+							{#if fixedOrganizationId === null}
+								<Select
+									bind:value={row.organizationId}
+									aria-label="Organization"
+									disabled={readonly}
+								>
+									<option value="" disabled>Choose an organization</option>
+									{#each organizations as org (org.id)}
+										<option value={org.id}>{org.name}</option>
+									{/each}
+								</Select>
+							{/if}
+							{#if !readonly}
+								<Button
+									variant="ghost"
+									size="sm"
+									icon={Trash2}
+									label="Remove rule for {row.value || 'this group'}"
+									onclick={() => removeRow(row.key)}
+								/>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</Reveal>
 		{:else}
-			<p class="quiet">
-				No rules. Everyone who signs in gets the connection's default role. Once there is one rule,
-				people who match none are refused with <code>sso_not_mapped</code>.
-			</p>
+			<Reveal>
+				<p class="quiet">
+					No rules. Everyone who signs in gets the connection's default role. Once there is one
+					rule, people who match none are refused with <code>sso_not_mapped</code>.
+				</p>
+			</Reveal>
 		{/if}
 
 		{#if hasRules}
-			<div class="notice">
-				<Alert tone="info">
-					People who match no rule are refused with <code>sso_not_mapped</code>. Roles are
-					re-evaluated at every sign-in, and owners are never changed by rules.
-				</Alert>
-			</div>
+			<Reveal>
+				<div class="notice">
+					<Alert tone="info">
+						People who match no rule are refused with <code>sso_not_mapped</code>. Roles are
+						re-evaluated at every sign-in, and owners are never changed by rules.
+					</Alert>
+				</div>
+			</Reveal>
 		{/if}
 		{#if duplicate}
-			<div class="notice">
-				<Alert tone="error">“{duplicate}” appears twice for the same organization.</Alert>
-			</div>
+			<Reveal>
+				<div class="notice">
+					<Alert tone="error">“{duplicate}” appears twice for the same organization.</Alert>
+				</div>
+			</Reveal>
 		{/if}
 		{#if needsOrganization}
-			<div class="notice">
-				<Alert tone="error">Choose an organization for every rule.</Alert>
-			</div>
+			<Reveal>
+				<div class="notice">
+					<Alert tone="error">Choose an organization for every rule.</Alert>
+				</div>
+			</Reveal>
 		{/if}
 		{#if saveError}
-			<div class="notice">
-				<Alert tone="error">{saveError}</Alert>
-			</div>
+			<Reveal>
+				<div class="notice">
+					<Alert tone="error">{saveError}</Alert>
+				</div>
+			</Reveal>
 		{/if}
 
 		{#if !readonly}
@@ -311,18 +328,24 @@
 			</FormActions>
 		</div>
 		{#if dirty}
-			<p class="quiet">Save your changes first. The preview uses the saved rules.</p>
+			<Reveal>
+				<p class="quiet">Save your changes first. The preview uses the saved rules.</p>
+			</Reveal>
 		{/if}
 		{#if previewError}
-			<div class="notice">
-				<Alert tone="error">{previewError}</Alert>
-			</div>
+			<Reveal>
+				<div class="notice">
+					<Alert tone="error">{previewError}</Alert>
+				</div>
+			</Reveal>
 		{:else if previewLine}
-			<div class="notice">
-				<Alert tone={previewLine.tone} title={previewLine.title}>
-					{#if previewLine.detail}{previewLine.detail}{/if}
-				</Alert>
-			</div>
+			<Reveal>
+				<div class="notice">
+					<Alert tone={previewLine.tone} title={previewLine.title}>
+						{#if previewLine.detail}{previewLine.detail}{/if}
+					</Alert>
+				</div>
+			</Reveal>
 		{/if}
 	</Card>
 {/if}

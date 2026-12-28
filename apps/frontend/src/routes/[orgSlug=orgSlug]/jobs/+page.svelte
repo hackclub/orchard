@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { carries } from '$lib/utils/shared-parts';
 	import { group, stagger } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
@@ -164,38 +165,46 @@
 				<Skeleton height="86px" rounded="1rem" />
 			{/each}
 		</div>
-	{:else if visibleJobs.length === 0}
-		<div class="jobs-empty">
-			<PipelineArt />
-			<h3 class="jobs-empty-title">No jobs yet</h3>
-			<p class="jobs-empty-desc">Scripts, commands and containers on a schedule or on demand.</p>
-			<Button variant="primary" href="/{orgSlug}/jobs/new">New job</Button>
-		</div>
 	{:else}
-		<div class="jobs-list" {@attach stagger()} {@attach moves.reflow} {@attach group('dim')}>
-			{#each visibleJobs as job (job.id)}
-				<div
-					in:moves.arrive
-					out:moves.depart
-					{@attach carries(`/${orgSlug}/jobs/${job.id}`, { name: '.title > .name' })}
-				>
-					<JobCard
-						{job}
-						href="/{orgSlug}/jobs/{job.id}"
-						editHref="/{orgSlug}/jobs/{job.id}?tab=settings"
-						runHref={(run) => `/${orgSlug}/jobs/${job.id}/runs/${run.id}`}
-						next={job.nextRunAt ? formatRelativeTime(new Date(job.nextRunAt)) : undefined}
-						starting={runningNowId === job.id}
-						onrun={() => runNow(job)}
-						ontogglepause={() => togglePause(job)}
-						ondelete={() => {
-							deleteTarget = job;
-							deleteModalOpen = true;
-						}}
-					/>
+		{#if visibleJobs.length === 0}
+			<Reveal>
+				<div class="jobs-empty">
+					<PipelineArt />
+					<h3 class="jobs-empty-title">No jobs yet</h3>
+					<p class="jobs-empty-desc">
+						Scripts, commands and containers on a schedule or on demand.
+					</p>
+					<Button variant="primary" href="/{orgSlug}/jobs/new">New job</Button>
 				</div>
-			{/each}
-		</div>
+			</Reveal>
+		{:else}
+			<Reveal>
+				<div class="jobs-list" {@attach stagger()} {@attach moves.reflow} {@attach group('dim')}>
+					{#each visibleJobs as job (job.id)}
+						<div
+							in:moves.arrive
+							out:moves.depart
+							{@attach carries(`/${orgSlug}/jobs/${job.id}`, { name: '.title > .name' })}
+						>
+							<JobCard
+								{job}
+								href="/{orgSlug}/jobs/{job.id}"
+								editHref="/{orgSlug}/jobs/{job.id}?tab=settings"
+								runHref={(run) => `/${orgSlug}/jobs/${job.id}/runs/${run.id}`}
+								next={job.nextRunAt ? formatRelativeTime(new Date(job.nextRunAt)) : undefined}
+								starting={runningNowId === job.id}
+								onrun={() => runNow(job)}
+								ontogglepause={() => togglePause(job)}
+								ondelete={() => {
+									deleteTarget = job;
+									deleteModalOpen = true;
+								}}
+							/>
+						</div>
+					{/each}
+				</div>
+			</Reveal>
+		{/if}
 	{/if}
 </div>
 

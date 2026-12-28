@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { page } from '$app/stores';
@@ -309,68 +310,72 @@
 		</div>
 
 		{#if filteredTemplates.length === 0}
-			<div class="tpl-empty">
-				<LayoutTemplate class="h-10 w-10" style="color: var(--surface-muted)" />
-				<p>No templates found</p>
-			</div>
+			<Reveal still={moves.still}>
+				<div class="tpl-empty">
+					<LayoutTemplate class="h-10 w-10" style="color: var(--surface-muted)" />
+					<p>No templates found</p>
+				</div>
+			</Reveal>
 		{:else}
-			<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
-				{#each filteredTemplates as template (template.id)}
-					{@const Icon = getIconForTemplate(template.icon)}
-					<a
-						in:moves.arrive
-						out:moves.depart
-						{@attach lift('card')}
-						href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
-						class="tpl-card"
-					>
-						<div class="tpl-card-top">
-							<div
-								class="tpl-card-icon"
-								style="background-color: color-mix(in srgb, {getCategoryColor(
-									template.category
-								)} 12%, transparent)"
-							>
-								<Icon class="h-5 w-5" style="color: {getCategoryColor(template.category)}" />
+			<Reveal still={moves.still}>
+				<div class="tpl-grid" {@attach moves.reflow} {@attach group('dim')}>
+					{#each filteredTemplates as template (template.id)}
+						{@const Icon = getIconForTemplate(template.icon)}
+						<a
+							in:moves.arrive
+							out:moves.depart
+							{@attach lift('card')}
+							href="/{orgSlug}/workspaces/{wsSlug}/projects/{projectSlug}/templates/deploy/{template.id}"
+							class="tpl-card"
+						>
+							<div class="tpl-card-top">
+								<div
+									class="tpl-card-icon"
+									style="background-color: color-mix(in srgb, {getCategoryColor(
+										template.category
+									)} 12%, transparent)"
+								>
+									<Icon class="h-5 w-5" style="color: {getCategoryColor(template.category)}" />
+								</div>
+								<div class="tpl-card-top-right">
+									{#if template.category}
+										<span
+											class="tpl-card-badge"
+											style="background-color: color-mix(in srgb, {getCategoryColor(
+												template.category
+											)} 15%, transparent); color: {getCategoryColor(template.category)}"
+										>
+											{template.category}
+										</span>
+									{/if}
+									{#if !template.isBuiltIn}
+										<button
+											class="tpl-card-delete"
+											onclick={(e) => confirmDelete(template, e)}
+											title="Delete template"
+										>
+											<Trash2 class="h-3.5 w-3.5" />
+										</button>
+									{/if}
+								</div>
 							</div>
-							<div class="tpl-card-top-right">
-								{#if template.category}
-									<span
-										class="tpl-card-badge"
-										style="background-color: color-mix(in srgb, {getCategoryColor(
-											template.category
-										)} 15%, transparent); color: {getCategoryColor(template.category)}"
-									>
-										{template.category}
-									</span>
-								{/if}
-								{#if !template.isBuiltIn}
-									<button
-										class="tpl-card-delete"
-										onclick={(e) => confirmDelete(template, e)}
-										title="Delete template"
-									>
-										<Trash2 class="h-3.5 w-3.5" />
-									</button>
+							<div class="tpl-card-body">
+								<span class="tpl-card-name">{template.displayName}</span>
+								{#if template.description}
+									<p class="tpl-card-desc">{template.description}</p>
 								{/if}
 							</div>
-						</div>
-						<div class="tpl-card-body">
-							<span class="tpl-card-name">{template.displayName}</span>
-							{#if template.description}
-								<p class="tpl-card-desc">{template.description}</p>
+							{#if template.tags.length}
+								<div class="tpl-card-tags">
+									{#each template.tags.slice(0, 4) as tag (tag)}
+										<span class="tpl-card-tag">{tag}</span>
+									{/each}
+								</div>
 							{/if}
-						</div>
-						{#if template.tags.length}
-							<div class="tpl-card-tags">
-								{#each template.tags.slice(0, 4) as tag (tag)}
-									<span class="tpl-card-tag">{tag}</span>
-								{/each}
-							</div>
-						{/if}
-					</a>
-				{/each}
-			</div>
+						</a>
+					{/each}
+				</div>
+			</Reveal>
 		{/if}
 	{/if}
 </div>

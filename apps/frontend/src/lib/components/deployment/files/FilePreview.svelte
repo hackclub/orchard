@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { swap } from '$lib/utils/transitions';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { AlertTriangle, Download, FileQuestion, PenLine, RefreshCw, X } from 'lucide-svelte';
 	import {
@@ -169,7 +171,7 @@
 			{#if !image && file && !file.binary}<span>{languageName(language)}</span>{/if}
 		</div>
 		{#if !editing}
-			<div class="actions">
+			<div in:swap class="actions">
 				{#if !image && file && canEdit}
 					<span title={canWrite ? undefined : readOnlyReason}>
 						<Button
@@ -240,7 +242,7 @@
 				<Button size="sm" icon={Download} {href} download={entry.name}>Download</Button>
 			</EmptyState>
 		{:else if editing}
-			<div class="editor">
+			<div in:swap class="editor">
 				<CodeEditor
 					bind:value={draft}
 					syntax={language}
@@ -250,7 +252,9 @@
 					onsave={() => save()}
 				/>
 				{#if saveError}
-					<Alert tone="error">{saveError}</Alert>
+					<Reveal>
+						<Alert tone="error">{saveError}</Alert>
+					</Reveal>
 				{/if}
 				<FormActions hint={saveHint}>
 					<Button variant="ghost" shape="capsule" disabled={saving} onclick={cancelEdit}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Flame, RotateCcw, ShieldAlert, TriangleAlert, Activity, Database } from 'lucide-svelte';
 	import { anomalyAge, type Anomaly, type AnomalyScope } from './anomalies';
@@ -48,35 +49,42 @@
 	const moves = rowMotion();
 </script>
 
-{#if loaded && shown.length > 0}
-	<section class="anom anom--{worst}" aria-label="Alerts">
-		<ul class="anom-list" {@attach moves.reflow}>
-			{#each shown as a (a.id)}
-				{@const Icon = icons[a.kind] ?? (a.resource.kind === 'database' ? Database : TriangleAlert)}
-				<li in:moves.arrive out:moves.depart class="anom-row anom-row--{a.severity}">
-					<span class="anom-icon"><Icon size={15} /></span>
-					<div class="anom-body">
-						<p class="anom-title">
-							{#if !hideResource}
-								<a class="anom-resource" href={a.href}>{a.resource.name}</a>
-								<span class="anom-title-rest">{a.kind === 'alert' ? `· ${a.title}` : a.title}</span>
-							{:else}
-								{a.title.replace(/^[a-z]/, (c) => c.toUpperCase())}
+{#if loaded}
+	{#if shown.length > 0}
+		<Reveal>
+			<section class="anom anom--{worst}" aria-label="Alerts">
+				<ul class="anom-list" {@attach moves.reflow}>
+					{#each shown as a (a.id)}
+						{@const Icon =
+							icons[a.kind] ?? (a.resource.kind === 'database' ? Database : TriangleAlert)}
+						<li in:moves.arrive out:moves.depart class="anom-row anom-row--{a.severity}">
+							<span class="anom-icon"><Icon size={15} /></span>
+							<div class="anom-body">
+								<p class="anom-title">
+									{#if !hideResource}
+										<a class="anom-resource" href={a.href}>{a.resource.name}</a>
+										<span class="anom-title-rest"
+											>{a.kind === 'alert' ? `· ${a.title}` : a.title}</span
+										>
+									{:else}
+										{a.title.replace(/^[a-z]/, (c) => c.toUpperCase())}
+									{/if}
+								</p>
+								<p class="anom-detail">
+									{a.detail}{#if anomalyAge(a.since)}<span class="anom-age">
+											· {anomalyAge(a.since)}</span
+										>{/if}
+								</p>
+							</div>
+							{#if a.action}
+								<a class="anom-action" href={a.action.href}>{a.action.label}</a>
 							{/if}
-						</p>
-						<p class="anom-detail">
-							{a.detail}{#if anomalyAge(a.since)}<span class="anom-age">
-									· {anomalyAge(a.since)}</span
-								>{/if}
-						</p>
-					</div>
-					{#if a.action}
-						<a class="anom-action" href={a.action.href}>{a.action.label}</a>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	</section>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		</Reveal>
+	{/if}
 {/if}
 
 <style>

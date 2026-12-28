@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import { apiFetch, instanceFeatures, toasts } from '$lib/stores';
 	import {
@@ -205,59 +206,64 @@
 					/>
 				{/if}
 				{#if state.choice.enabled}
-					{#if state.range.pinned}
-						<SettingRow label="Allowed range">
-							{#snippet hint()}
-								Pinned to <code>{state?.range.value.min}-{state?.range.value.max}</code> by the
-								<code>PUBLIC_PORT_RANGE</code> environment variable.
-							{/snippet}
-							<Badge>env override</Badge>
-						</SettingRow>
-					{:else}
-						<SettingRow label="Allowed range" for="public-port-min">
-							{#snippet hint()}
-								{#if rangeError}
-									<span class="error">{rangeError}</span>
-								{:else}
-									<span class:warn={outsideDefault}>
-										Ports outside {state?.range.default.min}-{state?.range.default.max} can collide with
-										services on the server. Well-known ones such as SSH and the Kubernetes API are refused.
-									</span>
-								{/if}
-							{/snippet}
-							<div class="range">
-								<Input
-									id="public-port-min"
-									inputmode="numeric"
-									size="sm"
-									mono
-									aria-label="Lowest port"
-									error={!!rangeError}
-									bind:value={minText}
-								/>
-								<span class="to">to</span>
-								<Input
-									inputmode="numeric"
-									size="sm"
-									mono
-									aria-label="Highest port"
-									error={!!rangeError}
-									bind:value={maxText}
-								/>
-							</div>
-						</SettingRow>
-					{/if}
+					<Reveal row>
+						{#if state.range.pinned}
+							<SettingRow label="Allowed range">
+								{#snippet hint()}
+									Pinned to <code>{state?.range.value.min}-{state?.range.value.max}</code> by the
+									<code>PUBLIC_PORT_RANGE</code> environment variable.
+								{/snippet}
+								<Badge>env override</Badge>
+							</SettingRow>
+						{:else}
+							<SettingRow label="Allowed range" for="public-port-min">
+								{#snippet hint()}
+									{#if rangeError}
+										<span class="error">{rangeError}</span>
+									{:else}
+										<span class:warn={outsideDefault}>
+											Ports outside {state?.range.default.min}-{state?.range.default.max} can collide
+											with services on the server. Well-known ones such as SSH and the Kubernetes API
+											are refused.
+										</span>
+									{/if}
+								{/snippet}
+								<div class="range">
+									<Input
+										id="public-port-min"
+										inputmode="numeric"
+										size="sm"
+										mono
+										aria-label="Lowest port"
+										error={!!rangeError}
+										bind:value={minText}
+									/>
+									<span class="to">to</span>
+									<Input
+										inputmode="numeric"
+										size="sm"
+										mono
+										aria-label="Highest port"
+										error={!!rangeError}
+										bind:value={maxText}
+									/>
+								</div>
+							</SettingRow>
+						{/if}
+					</Reveal>
 				{/if}
 			</SettingsList>
 			{#if dirty && !state.range.pinned && state.choice.enabled}
-				<FormActions>
-					<Button variant="ghost" disabled={saving} onclick={() => state && seed(state)}>
-						Discard
-					</Button>
-					<Button variant="primary" loading={saving} disabled={!!rangeError} onclick={saveRange}>
-						Save
-					</Button>
-				</FormActions>
+				<Reveal>
+					<FormActions>
+						<Button variant="ghost" disabled={saving} onclick={() => state && seed(state)}>
+							Discard
+						</Button>
+						<Button variant="primary" loading={saving} disabled={!!rangeError} onclick={saveRange}>
+							Save
+						</Button>
+					</FormActions>
+				</Reveal>
 			{/if}
 		</div>
 	</Card>

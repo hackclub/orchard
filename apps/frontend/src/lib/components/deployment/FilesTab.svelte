@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
 	import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
 	import { browser } from '$app/environment';
 	import { beforeNavigate, goto } from '$app/navigation';
@@ -855,7 +856,12 @@
 				{/if}
 			</div>
 			{#if split && previewEntry}
-				<aside class="pane side" data-guide="preview" aria-label="Preview of {previewEntry.name}">
+				<aside
+					in:swap
+					class="pane side"
+					data-guide="preview"
+					aria-label="Preview of {previewEntry.name}"
+				>
 					{@render preview(false)}
 				</aside>
 			{/if}

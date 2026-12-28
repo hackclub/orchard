@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { telemetry, toasts } from '$lib/stores';
 	import { Badge, Card, ToggleRow, Disclosure, SettingRow, SettingsList } from '@orchardlabs/ui';
@@ -71,7 +72,7 @@
 
 			<Disclosure title="See the exact report" bind:open={showPayload}>
 				{#if showPayload}
-					<div class="payload">
+					<div class="payload" out:swap>
 						<TelemetryPayload />
 					</div>
 				{/if}
