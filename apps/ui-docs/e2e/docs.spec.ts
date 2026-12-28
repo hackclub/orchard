@@ -383,8 +383,8 @@ test('pasting names into tags keeps the draft whole', async ({ warmPage: page })
       new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
     );
   });
-  await expect(tags.getByTitle('Alice Park')).toBeVisible();
-  await expect(tags.getByTitle('Bo Lind')).toBeVisible();
+  await expect(tags.getByText('Alice Park', { exact: true })).toBeVisible();
+  await expect(tags.getByText('Bo Lind', { exact: true })).toBeVisible();
 });
 
 test('a nested corner follows its parent with no gap, no unit or no radius', async ({

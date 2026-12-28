@@ -249,6 +249,16 @@
     { value: 'cursor', label: 'Cursor' },
     { value: 'token', label: 'Token' }
   ];
+  const PAIRS: Record<string, { with: string; role: 'background' | 'text' }> = {
+    accent: { with: 'onAccent', role: 'text' },
+    onAccent: { with: 'accent', role: 'background' },
+    background: { with: 'text', role: 'text' },
+    card: { with: 'text', role: 'text' },
+    text: { with: 'background', role: 'background' },
+    muted: { with: 'background', role: 'background' },
+    sidebar: { with: 'sidebarText', role: 'text' },
+    sidebarText: { with: 'sidebar', role: 'background' }
+  };
   const COLORS = [
     {
       name: 'Brand',
@@ -1633,6 +1643,8 @@
                         {label}
                         {description}
                         value={pins[id] ?? BASE[id]}
+                        against={PAIRS[id] && (pins[PAIRS[id].with] ?? BASE[PAIRS[id].with])}
+                        againstRole={PAIRS[id]?.role}
                         onchange={(value) => pin(id, value)}
                       />
                     </div>

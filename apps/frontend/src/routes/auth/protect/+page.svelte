@@ -169,12 +169,12 @@
 			<h1 class="protect-title" {@attach motionStagger({ index: 1 })}>This app is protected</h1>
 			<p class="protect-subtitle" {@attach motionStagger({ index: 2 })}>
 				{#if mode === 'password'}
-					Enter the password to view <span class="protect-host" {@attach tip(() => info.host)}
+					Enter the password to view <span class="protect-host" {@attach tip(() => info?.host)}
 						>{info.host}</span
 					>
 				{:else}
 					Sign in with an Orchard account that has access to
-					<span class="protect-host" {@attach tip(() => info.host)}>{info.host}</span>
+					<span class="protect-host" {@attach tip(() => info?.host)}>{info.host}</span>
 				{/if}
 			</p>
 

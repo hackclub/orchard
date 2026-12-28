@@ -10,6 +10,7 @@ import {
 import type { ColorFormat } from './types';
 
 export type Hsva = { h: number; s: number; v: number; a: number };
+export type Held = { format: ColorFormat; values: Record<string, number> };
 
 export type Channel = {
   id: string;
@@ -79,7 +80,13 @@ function hsl({ h, s, v }: Hsva) {
   return { h, s: edge === 0 ? 0 : (v - l) / edge, l };
 }
 
-export function channelsOf(color: Hsva, format: ColorFormat): Channel[] {
+export function channelsOf(color: Hsva, format: ColorFormat, held?: Held | null): Channel[] {
+  const found = measure(color, format);
+  if (held?.format !== format) return found;
+  return found.map((one) => ({ ...one, value: held.values[one.id] ?? one.value }));
+}
+
+function measure(color: Hsva, format: ColorFormat): Channel[] {
   const channel = (
     id: string,
     label: string,
@@ -114,13 +121,23 @@ export function channelsOf(color: Hsva, format: ColorFormat): Channel[] {
   ];
 }
 
-export function withChannel(color: Hsva, format: ColorFormat, id: string, value: number): Hsva {
-  const parts = Object.fromEntries(
-    channelsOf(color, format).map((part) => [
+export function withChannel(
+  color: Hsva,
+  format: ColorFormat,
+  id: string,
+  value: number,
+  held?: Held | null
+): { color: Hsva; held: Held } {
+  const values = Object.fromEntries(
+    channelsOf(color, format, held).map((part) => [
       part.id,
       part.id === id ? clamp(value, 0, part.max) : part.value
     ])
   );
+  return { color: mix(color, format, values), held: { format, values } };
+}
+
+function mix(color: Hsva, format: ColorFormat, parts: Record<string, number>): Hsva {
   if (format === 'rgb') {
     return keepHue({ r: parts.r / 255, g: parts.g / 255, b: parts.b / 255 }, color.a, color);
   }
@@ -137,6 +154,14 @@ export function withChannel(color: Hsva, format: ColorFormat, id: string, value:
   }
   const mapped = gamutMap({ l: parts.l / 100, c: parts.c, h: parts.h });
   return keepHue(oklchToRgb(mapped), color.a, color);
+}
+
+export function flatten(color: Hsva, ground: string): string {
+  const over = hsvToRgb(color);
+  const under = hexToRgb(ground);
+  const a = clamp01(color.a);
+  const at = (key: keyof Rgb) => over[key] * a + under[key] * (1 - a);
+  return rgbToHex({ r: at('r'), g: at('g'), b: at('b') });
 }
 
 let probe: CanvasRenderingContext2D | null | undefined;

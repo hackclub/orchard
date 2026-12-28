@@ -360,7 +360,7 @@
 						</span>
 					{/if}
 					{#if data.importPod?.name}
-						<span class="prov-panel-sub" {@attach tip(() => data.importPod.name)}
+						<span class="prov-panel-sub" {@attach tip(() => data?.importPod?.name)}
 							>{data.importPod.name}</span
 						>
 					{/if}

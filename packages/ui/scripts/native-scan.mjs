@@ -64,7 +64,20 @@ const TEXT_INPUT_ONLY = [
   'radio'
 ];
 const DIALOGS = ['alert', 'confirm', 'prompt'];
-const PASSES_TITLE = ['Button', 'IconButton', 'Input', 'Textarea', 'Switch', 'Checkbox', 'Select'];
+const PASSES_TITLE = [
+  'Button',
+  'FilePicker',
+  'IconButton',
+  'Input',
+  'MenuItem',
+  'NavItem',
+  'Popover',
+  'SearchField',
+  'SecretInput',
+  'Select',
+  'SelectTrigger',
+  'Textarea'
+];
 
 function* nodes(node) {
   if (!node || typeof node !== 'object') return;

@@ -80,6 +80,7 @@
     {swatches}
     {recentKey}
     {disabled}
+    shown={inline || open}
     onpick={pick}
   />
 {/snippet}

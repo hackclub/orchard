@@ -449,7 +449,7 @@
 			{#if overview.loginUrl}
 				<SettingRow label="Sign-in page" hint="Shows your connections and branding">
 					<span class="address">
-						<code class="mono" {@attach tip(() => overview.loginUrl)}>{overview.loginUrl}</code>
+						<code class="mono" {@attach tip(() => overview?.loginUrl)}>{overview.loginUrl}</code>
 						<CopyButton value={overview.loginUrl} label="Copy sign-in URL" />
 						<Button
 							variant="ghost"
@@ -746,6 +746,7 @@
 						<ColorField
 							label="Accent"
 							value={primaryColor || DEFAULT_LOGIN_ACCENT}
+							against={bgColor || DEFAULT_LOGIN_BG}
 							onchange={(v) => (primaryColor = v)}
 						/>
 					</div>
@@ -755,6 +756,8 @@
 						<ColorField
 							label="Background"
 							value={bgColor || DEFAULT_LOGIN_BG}
+							against={primaryColor || DEFAULT_LOGIN_ACCENT}
+							againstRole="text"
 							onchange={(v) => (bgColor = v)}
 						/>
 					</div>

@@ -355,7 +355,7 @@
 								<p
 									class="font-medium truncate"
 									style="color: var(--text-default);"
-									{@attach tip(() => invitation.email)}
+									{@attach tip(() => invitation?.email)}
 								>
 									{invitation.email}
 								</p>

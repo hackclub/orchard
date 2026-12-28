@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   channelsOf,
+  flatten,
   formatColor,
   normalizeHex,
   parseColor,
@@ -46,7 +47,7 @@ describe('ColorPicker values', () => {
       expect(formatColor(color)).toBe(hex);
       for (const format of FORMATS) {
         const [first] = channelsOf(color, format);
-        const same = formatColor(withChannel(color, format, first.id, first.value));
+        const same = formatColor(withChannel(color, format, first.id, first.value).color);
         for (const at of [1, 3, 5])
           expect(
             Math.abs(parseInt(same.slice(at, at + 2), 16) - parseInt(hex.slice(at, at + 2), 16)),
@@ -74,9 +75,50 @@ describe('ColorPicker values', () => {
 
   it('keeps a typed number inside its range', () => {
     const color = parseColor('#4f6bed');
-    expect(formatColor(withChannel(color, 'rgb', 'r', 900))).toBe('#ff6bed');
-    expect(formatColor(withChannel(color, 'hsl', 'l', -5))).toBe('#000000');
-    expect(formatColor(withChannel(color, 'oklch', 'c', 9))).toMatch(/^#[0-9a-f]{6}$/);
+    expect(formatColor(withChannel(color, 'rgb', 'r', 900).color)).toBe('#ff6bed');
+    expect(formatColor(withChannel(color, 'hsl', 'l', -5).color)).toBe('#000000');
+    expect(formatColor(withChannel(color, 'oklch', 'c', 9).color)).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('ColorPicker fields', () => {
+  const type = (hex: string, format: (typeof FORMATS)[number], ...edits: [string, number][]) => {
+    let state: { color: ReturnType<typeof parseColor>; held?: Parameters<typeof channelsOf>[2] } = {
+      color: parseColor(hex)
+    };
+    for (const [id, value] of edits)
+      state = withChannel(state.color, format, id, value, state.held);
+    const values = channelsOf(state.color, format, state.held).map((one) => one.value);
+    return { ...state, hex: formatColor(state.color), values };
+  };
+
+  it('keeps an OKLCH hue typed on grey, and uses it once there is chroma', () => {
+    const hue = type('#808080', 'oklch', ['h', 200]);
+    expect(hue.hex).toBe('#808080');
+    expect(hue.values[2]).toBe(200);
+    const tinted = type('#808080', 'oklch', ['h', 200], ['c', 0.08]);
+    expect(tinted.values.slice(1)).toEqual([0.08, 200]);
+    expect(channelsOf(parseColor(tinted.hex), 'oklch')[2].value).toBeCloseTo(200, -1);
+  });
+
+  it('keeps an HSL saturation typed on black, and uses it once there is light', () => {
+    const black = type('#000000', 'hsl', ['s', 80]);
+    expect(black.hex).toBe('#000000');
+    expect(black.values).toEqual([0, 80, 0]);
+    const lit = type('#000000', 'hsl', ['s', 80], ['l', 50]);
+    expect(lit.values).toEqual([0, 80, 50]);
+    expect(lit.hex).toBe('#e61a1a');
+  });
+
+  it('forgets typed numbers in another format', () => {
+    const { color, held } = type('#808080', 'oklch', ['h', 200]);
+    expect(channelsOf(color, 'hsl', held)[0].value).toBe(0);
+  });
+
+  it('lays a see-through color over what is behind it', () => {
+    expect(flatten(parseColor('#00000080'), '#ffffff')).toBe('#7f7f7f');
+    expect(flatten(parseColor('#4f6bed'), '#ffffff')).toBe('#4f6bed');
+    expect(flatten(parseColor('#4f6bed00'), '#123456')).toBe('#123456');
   });
 });
 
@@ -87,7 +129,9 @@ describe('recent colors', () => {
     store.clear();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => void store.set(key, value)
+      setItem: (key: string, value: string) => {
+        store.set(key, value);
+      }
     });
   });
   afterEach(() => vi.unstubAllGlobals());

@@ -29,7 +29,20 @@ describe('browser controls outside the library', () => {
     ['title', '<span title="Full name">Name</span>'],
     ['title', '<span {title}>Name</span>'],
     ['title', '<span {...{ title: "Full name" }}>Name</span>'],
-    ['title', '<Button title="Save">Save</Button>'],
+    ...[
+      'Button',
+      'FilePicker',
+      'IconButton',
+      'Input',
+      'MenuItem',
+      'NavItem',
+      'Popover',
+      'SearchField',
+      'SecretInput',
+      'Select',
+      'SelectTrigger',
+      'Textarea'
+    ].map((name) => ['title', `<${name} title="Save" />`]),
     ['alert', '<script>alert("Saved")</script>'],
     ['confirm', '<button onclick={() => confirm("Sure?") && go()}>Go</button>'],
     ['prompt', '<script lang="ts">const name: string = window.prompt("Name")!;</script>'],
@@ -44,7 +57,7 @@ describe('browser controls outside the library', () => {
 
   it.each([
     '<input type="text" /><input /><input type="search" /><input type="hidden" />',
-    '<Input type="date" /><Input type="number" /><Checkbox label="Keep" /><Card title="Apps" />',
+    '<Input type="date" /><Input type="number" /><Checkbox label="Keep" /><Card title="Apps" /><ActivityRow title="Build" />',
     '<iframe title="Preview"></iframe><svg><title>Orchard</title></svg>',
     '<script>function confirm() {}</script><button onclick={() => confirm()}>Go</button>',
     '<script>let { alert } = $props(); alert();</script>',

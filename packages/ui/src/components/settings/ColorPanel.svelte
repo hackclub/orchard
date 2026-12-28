@@ -10,16 +10,19 @@
   import ColorChannel from './ColorChannel.svelte';
   import {
     channelsOf,
+    flatten,
     formatColor,
     normalizeHex,
     parseColor,
     resolveColor,
     withChannel,
+    type Held,
     type Hsva
   } from './color-space';
   import { loadRecent, recentColors } from './recent-colors.svelte';
   import Slider from './Slider.svelte';
   import SwatchPicker from './SwatchPicker.svelte';
+  import { onThemeChange } from './theme-watch';
   import type { ColorFormat, ColorPickerProps } from './types';
 
   type EyeDropper = new () => { open: () => Promise<{ sRGBHex: string }> };
@@ -35,8 +38,10 @@
     swatches = [],
     recentKey = null,
     disabled = false,
+    shown = true,
     onpick
   }: Omit<ColorPickerProps, 'value' | 'onchange'> & {
+    shown?: boolean;
     value: string;
     onpick: (value: string) => void;
   } = $props();
@@ -49,37 +54,50 @@
 
   let root = $state<HTMLElement>();
   let color = $state.raw<Hsva>(untrack(() => parseColor(value)));
+  let held = $state.raw<Held | null>(null);
   let draft = $state<string | null>(null);
   let dropper = $state.raw<EyeDropper>();
   let palette = $state.raw<{ value: string; label: string; fill: string }[]>([]);
   let ground = $state<string | null>(null);
+  let page = $state('#ffffff');
 
   const hex = $derived(formatColor(color, alpha));
   const solid = $derived(formatColor(color));
-  const channels = $derived(channelsOf(color, format));
+  const channels = $derived(channelsOf(color, format, held));
   const recents = $derived(recentColors(recentKey).filter((one) => alpha || one.length === 7));
-  const ratio = $derived(ground ? contrastRatio(solid, ground) : null);
+  const seen = $derived(
+    alpha && ground ? flatten(color, againstRole === 'text' ? page : ground) : solid
+  );
+  const ratio = $derived(ground ? contrastRatio(seen, ground) : null);
   const passes = $derived(ratio !== null && ratio >= contrastTarget);
   const invalid = $derived(draft !== null && normalizeHex(draft, alpha) === null);
 
   $effect.pre(() => {
     const next = normalizeHex(value, true);
     untrack(() => {
-      if (next && next !== formatColor(color, true)) color = parseColor(next, color);
+      if (!next || next === formatColor(color, true)) return;
+      color = parseColor(next, color);
+      held = null;
     });
   });
 
-  $effect(() => {
-    const near = root;
-    if (!near) return;
-    const seen = new Set<string>();
+  function resolveTokens(near: Element) {
+    const taken = new Set<string>();
     palette = swatches.flatMap(({ value: css, label: name }) => {
       const found = resolveColor(css, near);
-      if (!found || seen.has(found)) return [];
-      seen.add(found);
+      if (!found || taken.has(found)) return [];
+      taken.add(found);
       return [{ value: found, label: name, fill: found }];
     });
     ground = against ? resolveColor(against, near) : null;
+    page = resolveColor('var(--bg-app)', near) ?? '#ffffff';
+  }
+
+  $effect(() => {
+    const near = root;
+    if (!near || !shown) return;
+    resolveTokens(near);
+    return onThemeChange(near, () => resolveTokens(near));
   });
 
   onMount(() => {
@@ -87,8 +105,9 @@
     dropper = (window as { EyeDropper?: EyeDropper }).EyeDropper;
   });
 
-  function pick(next: Hsva) {
+  function pick(next: Hsva, typed: Held | null = null) {
     if (disabled) return;
+    held = typed;
     const before = hex;
     color = next;
     const after = formatColor(next, alpha);
@@ -208,7 +227,10 @@
         <ColorChannel
           {channel}
           {disabled}
-          onpick={(next) => pick(withChannel(color, format, channel.id, next))}
+          onpick={(value) => {
+            const next = withChannel(color, format, channel.id, value, held);
+            pick(next.color, next.held);
+          }}
         />
       {/each}
     </div>
@@ -244,8 +266,8 @@
       <span
         class="sample"
         aria-hidden="true"
-        style:color={againstRole === 'text' ? ground : solid}
-        style:background={againstRole === 'text' ? solid : ground}>Aa</span
+        style:color={againstRole === 'text' ? ground : seen}
+        style:background={againstRole === 'text' ? seen : ground}>Aa</span
       >
       <span class="ratio"
         ><span class="sr-only">Contrast </span>{(Math.floor(ratio * 100) / 100).toFixed(2)}:1</span

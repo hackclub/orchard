@@ -220,8 +220,9 @@
 					</h1>
 					{#if deployment.githubRepo}
 						<div class="mt-2 flex items-center justify-center gap-2 text-sm text-muted">
-							<span class="type-ident min-w-0 truncate" {@attach tip(() => deployment.githubBranch)}
-								>{deployment.githubBranch}</span
+							<span
+								class="type-ident min-w-0 truncate"
+								{@attach tip(() => deployment?.githubBranch)}>{deployment.githubBranch}</span
 							>
 							{#if deployment.buildType}
 								<span class="progress-meta-sep">&middot;</span>

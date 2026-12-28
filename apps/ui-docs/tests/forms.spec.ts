@@ -18,6 +18,7 @@ const pages = [
   ['switch', 'Switch'],
   ['radio', 'Radio'],
   ['field', 'Field'],
+  ['file-picker', 'File picker'],
   ['segmented-control', 'Segmented control'],
   ['toggle-row', 'Toggle row'],
   ['kbd', 'Kbd']
@@ -648,11 +649,14 @@ test('Cut text shows in full on hover', bothWidths, async ({ warmPage: page }) =
     await gotoDocs(page, `/components/forms/${name}`);
     const cut = state(page, 'Long text').getByText(text);
     await cut.hover();
-    await expect(cut).toHaveAttribute('title', full);
+    await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveText(full);
+    await expect(cut).not.toHaveAttribute('title');
+    await page.keyboard.press('Escape');
   }
   const whole = state(page, 'Primary').getByText('Deploy');
   await whole.hover();
-  await expect(whole).not.toHaveAttribute('title');
+  await page.waitForTimeout(900);
+  await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveCount(0);
 });
 
 test('IconButton shows its label on keyboard focus', async ({ warmPage: page }) => {

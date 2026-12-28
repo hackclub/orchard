@@ -132,6 +132,8 @@ function keepToday(source) {
         const path = `components/ui/${RENAMED[imported] ?? imported}.svelte`;
         const own = isFile(join(kept, path)) || reexports.has(join(lib, path));
         if (own) lines.push(`import ${local} from '$lib/${path}';`);
+        else if (isFile(join(kept, `components/ui/${imported}.ts`)))
+          lines.push(`import { ${name} } from '$lib/components/ui/${imported}';`);
         else rest.push(name);
       }
       if (rest.length) lines.push(`import { ${rest.join(', ')} } from '${LIBRARY}';`);

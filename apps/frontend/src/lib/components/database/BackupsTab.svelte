@@ -755,7 +755,7 @@
 									<span>{stepLabel(op)}</span>
 									{#if op.result?.progress}
 										<span class="sep" aria-hidden="true">·</span>
-										<span class="error" {@attach tip(() => op.result.progress)}
+										<span class="error" {@attach tip(() => op.result?.progress)}
 											>{op.result.progress}</span
 										>
 									{/if}

@@ -24,10 +24,6 @@ const KEPT_RAW: Kept = {
 		count: 1,
 		reason: 'the resource reference token, which sits inside a variable value field'
 	},
-	'FilesTab.svelte': {
-		count: 2,
-		reason: 'hidden file and folder pickers, which nobody sees and only the browser can provide'
-	},
 	'HistoryTab.svelte': {
 		count: 1,
 		reason: 'the title of a folded run of deploys, set as timeline text'

@@ -1431,8 +1431,17 @@
             placeholder: 'Use your work account'
           })}
         </SettingRow>
-        <div class="py-2"><ColorField label="Accent" bind:value={brand.accent} /></div>
-        <div class="py-2"><ColorField label="Background" bind:value={brand.background} /></div>
+        <div class="py-2">
+          <ColorField label="Accent" bind:value={brand.accent} against={brand.background} />
+        </div>
+        <div class="py-2">
+          <ColorField
+            label="Background"
+            bind:value={brand.background}
+            against={brand.accent}
+            againstRole="text"
+          />
+        </div>
       </SettingsList>
       <FormActions>
         <Button

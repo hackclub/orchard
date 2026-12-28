@@ -201,7 +201,11 @@
 				<span>{pod.metadata.namespace}</span>
 				{#if pod.status.startTime}
 					<span class="meta-sep">&middot;</span>
-					<span {@attach tip(() => new Date(pod.status.startTime).toLocaleString())}>
+					<span
+						{@attach tip(
+							() => pod?.status.startTime && new Date(pod.status.startTime).toLocaleString()
+						)}
+					>
 						started {formatRelativeTime(new Date(pod.status.startTime))}
 					</span>
 				{/if}

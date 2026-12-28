@@ -210,11 +210,7 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
         style.outlineStyle !== 'hidden';
       const shadow =
         style.boxShadow !== 'none' && style.boxShadow !== el.getAttribute('data-e2e-shadow');
-      const label =
-        el.getAttribute('aria-label') ||
-        el.getAttribute('title') ||
-        el.textContent?.trim().slice(0, 40) ||
-        '';
+      const label = el.getAttribute('aria-label') || el.textContent?.trim().slice(0, 40) || '';
       seen[tag] =
         outline || shadow || window.e2eOutside!(el) !== el.getAttribute('data-e2e-outside')
           ? ''
@@ -243,11 +239,7 @@ export async function expectAllFocusable(page: Page, scope?: Scope) {
   const offenders: string[] = [];
   const names = await target.evaluate(() =>
     [...document.querySelectorAll('[data-e2e-focus]')].map((el) => {
-      const label =
-        el.getAttribute('aria-label') ||
-        el.getAttribute('title') ||
-        el.textContent?.trim().slice(0, 40) ||
-        '';
+      const label = el.getAttribute('aria-label') || el.textContent?.trim().slice(0, 40) || '';
       return `<${el.tagName.toLowerCase()}> ${label}`;
     })
   );
@@ -370,4 +362,42 @@ export async function expectNoOverflow(page: Page, scope?: Scope) {
     ''
   );
   expect(offenders, `overflow problems:\n${offenders.join('\n')}`).toEqual([]);
+}
+
+export function nativeControls(page: Page) {
+  return page.evaluate(() => {
+    const seen = (el: Element) => {
+      const { width, height } = el.getBoundingClientRect();
+      return (
+        width > 2 &&
+        height > 2 &&
+        el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      );
+    };
+    const name = (el: Element) => el.outerHTML.slice(0, 120);
+    const drawn = [
+      ...document.querySelectorAll('button, input, select, textarea, progress, meter')
+    ].filter((el) => {
+      const { appearance } = getComputedStyle(el);
+      return seen(el) && appearance !== 'none' && appearance !== 'textfield';
+    });
+    const popups = [...document.querySelectorAll('input[type=color], details')].filter(seen);
+    const titles = [...document.querySelectorAll('[title]:not(iframe)')];
+    const bars = [...document.querySelectorAll<HTMLElement>('*')].filter((el) => {
+      const { overflowY, borderLeftWidth, borderRightWidth } = getComputedStyle(el);
+      if (!['auto', 'scroll'].includes(overflowY) || el.matches('html, body')) return false;
+      const bar =
+        el.offsetWidth -
+        el.clientWidth -
+        parseFloat(borderLeftWidth) -
+        parseFloat(borderRightWidth);
+      return bar > 11;
+    });
+    return [
+      ...drawn.map((el) => `drawn by the browser: ${name(el)}`),
+      ...popups.map((el) => `native popup: ${name(el)}`),
+      ...titles.map((el) => `title tooltip: ${name(el)}`),
+      ...bars.map((el) => `wide scrollbar: ${name(el)}`)
+    ];
+  });
 }

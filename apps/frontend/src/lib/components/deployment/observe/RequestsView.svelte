@@ -335,12 +335,12 @@
 		<div in:presence out:presence class="request">
 			<div class="request-head">
 				<StatusBadge meta={httpStatus(picked.status)} />
-				<span class="mono url" {@attach tip(() => `${picked.host}${picked.path}`)}
+				<span class="mono url" {@attach tip(() => picked && `${picked.host}${picked.path}`)}
 					>{picked.host}{picked.path}</span
 				>
 			</div>
 			<MetaList items={pickedFacts} />
-			{#if picked.userAgent}<p class="ua" {@attach tip(() => picked.userAgent)}>
+			{#if picked.userAgent}<p class="ua" {@attach tip(() => picked?.userAgent)}>
 					{picked.userAgent}
 				</p>{/if}
 		</div>

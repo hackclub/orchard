@@ -8,13 +8,27 @@
 		type SimpleThemeColors
 	} from '$lib/stores/theme';
 
+	type ColorKey = keyof SimpleThemeColors;
+	type Pair = { with: ColorKey; role: 'background' | 'text' };
+
+	const PAIRS: Partial<Record<ColorKey, Pair>> = {
+		accent: { with: 'accentForeground', role: 'text' },
+		accentForeground: { with: 'accent', role: 'background' },
+		background: { with: 'foreground', role: 'text' },
+		card: { with: 'foreground', role: 'text' },
+		foreground: { with: 'background', role: 'background' },
+		muted: { with: 'background', role: 'background' },
+		sidebarBackground: { with: 'sidebarForeground', role: 'text' },
+		sidebarForeground: { with: 'sidebarBackground', role: 'background' }
+	};
+
 	const activeScheme = themeStore.scheme;
 
 	const state = $derived($themeStore);
 	const generated = $derived(composeColors(state.spec, $activeScheme, {}).simple);
 	const overrideCount = $derived(Object.keys(state.overrides).length);
 
-	function currentValue(key: keyof SimpleThemeColors) {
+	function currentValue(key: ColorKey) {
 		return state.overrides[key] ?? generated[key];
 	}
 </script>
@@ -36,7 +50,8 @@
 			<h4 class="adv-group-title">{category.name}</h4>
 			<div class="adv-grid">
 				{#each category.colors as entry (entry.key)}
-					{@const key = entry.key as keyof SimpleThemeColors}
+					{@const key = entry.key as ColorKey}
+					{@const pair = PAIRS[key]}
 					{@const pinned = state.overrides[key] !== undefined}
 					<div class="adv-cell">
 						<div class="adv-field">
@@ -44,6 +59,8 @@
 								label={entry.label}
 								description={entry.description}
 								value={currentValue(key)}
+								against={pair && currentValue(pair.with)}
+								againstRole={pair?.role}
 								onchange={(value) => themeStore.setOverride(key, value)}
 							/>
 						</div>

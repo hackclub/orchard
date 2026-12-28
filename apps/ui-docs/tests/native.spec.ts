@@ -1,0 +1,135 @@
+import { globSync } from 'node:fs';
+import { dirname, join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, type Page } from '@playwright/test';
+import { bothWidths, gotoDocs, nativeControls, test } from '../e2e/helpers';
+
+const routes = join(dirname(fileURLToPath(import.meta.url)), '../src/routes');
+const paths = globSync('**/+page.svelte', { cwd: routes })
+  .map((file) => `/${dirname(file).split(sep).join('/')}`.replace(/^\/\.$/, '/'))
+  .filter((path) => !path.includes('['))
+  .sort();
+const GROUPS = 12;
+
+for (let group = 0; group < GROUPS; group++)
+  test(`No page shows a control the browser draws, part ${group + 1}`, async ({
+    warmPage: page
+  }) => {
+    for (const path of paths.filter((_, at) => at % GROUPS === group)) {
+      await gotoDocs(page, path);
+      expect(await nativeControls(page), path).toEqual([]);
+    }
+  });
+
+test('The check sees what the browser draws', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/button');
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    host.innerHTML = `
+      <input type="checkbox" style="appearance: auto" />
+      <select style="appearance: auto"><option>One</option></select>
+      <input type="color" />
+      <details><summary>More</summary></details>
+      <span title="Full name">Name</span>`;
+    document.querySelector('main')!.prepend(host);
+  });
+  const found = (await nativeControls(page)).map((one) => one.split(':')[0]);
+  expect(found.filter((one) => one === 'drawn by the browser').length).toBeGreaterThanOrEqual(2);
+  expect(found.filter((one) => one === 'native popup')).toHaveLength(2);
+  expect(found.filter((one) => one === 'title tooltip')).toHaveLength(1);
+});
+
+const state = (page: Page, label: string) =>
+  page
+    .getByRole('figure')
+    .filter({ has: page.locator('figcaption', { hasText: new RegExp(`^${label}$`) }) });
+
+const tooltip = (page: Page) => page.getByRole('tooltip').filter({ visible: true });
+
+test('The calendar works by mouse and by keyboard', bothWidths, async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/input');
+  const day = state(page, 'Date').locator('input');
+  const calendar = page.getByRole('dialog', { name: 'Calendar' });
+  await state(page, 'Date').getByRole('button', { name: 'Open calendar' }).click();
+  await expect(calendar).toBeVisible();
+  await calendar.getByRole('button', { name: /December 10, 2026/ }).click();
+  await expect(day).toHaveValue('2026-12-10');
+  await expect(calendar).toBeHidden();
+  await expect(state(page, 'Date').getByRole('button', { name: 'Open calendar' })).toBeFocused();
+
+  await day.focus();
+  await page.keyboard.press('F4');
+  await expect(calendar.getByRole('button', { name: /December 10, 2026/ })).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(calendar.getByRole('button', { name: /January 17, 2027/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(day).toHaveValue('2026-12-10');
+  await expect(day).toBeFocused();
+  await page.keyboard.press('F4');
+  await expect(calendar.getByRole('button', { name: /December 10, 2026/ })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(day).toHaveValue('2026-12-11');
+  await expect(day).toBeFocused();
+});
+
+test('The calendar follows its field and keeps the time', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/input');
+  const box = state(page, 'Date and time');
+  const field = box.locator('input').first();
+  await box.getByRole('button', { name: 'Open calendar' }).click();
+  const calendar = page.getByRole('dialog', { name: 'Calendar' });
+  await calendar.getByRole('button', { name: /December 3, 2026/ }).click();
+  await expect(field).toHaveValue('2026-12-03T09:30');
+  await field.evaluate((el: HTMLInputElement) => {
+    el.value = '2027-03-04T18:05';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(calendar.getByText('March 2027')).toBeVisible();
+  await expect(calendar.getByLabel('Time')).toHaveValue('18:05');
+  await calendar.getByLabel('Time').fill('07:15');
+  await expect(field).toHaveValue('2027-03-04T07:15');
+  await calendar.getByRole('button', { name: 'Clear' }).click();
+  await expect(field).toHaveValue('');
+});
+
+test('The number arrows step inside the limits', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/input');
+  const box = state(page, 'Number');
+  const field = box.getByRole('spinbutton');
+  await field.hover();
+  await expect(box.locator('.steps')).toHaveCSS('opacity', '1');
+  await box.locator('[data-step=up]').click();
+  await expect(field).toHaveValue('4');
+  await expect(field).toBeFocused();
+  await field.fill('0');
+  await box.locator('[data-step=down]').click();
+  await expect(field).toHaveValue('0');
+});
+
+test('A file picker opens the file window and gives its files', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/file-picker');
+  const file = { name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from('x') };
+  const box = state(page, 'One file');
+  const asked = page.waitForEvent('filechooser');
+  await box.getByRole('button', { name: 'Choose picture' }).click();
+  const chooser = await asked;
+  expect(chooser.isMultiple()).toBe(false);
+  await chooser.setFiles(file);
+  await expect(box.getByRole('button', { name: 'logo.png' })).toBeVisible();
+});
+
+test('Our tooltip shows on hover and focus, and hides on Escape', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/button');
+  const cut = state(page, 'Long text').getByText('Deploy feature/');
+  await cut.hover();
+  await expect(tooltip(page)).toHaveText(
+    'Deploy feature/customer-invoices-export-with-timezones to production'
+  );
+  await page.keyboard.press('Escape');
+  await expect(tooltip(page)).toHaveCount(0);
+  await state(page, 'Primary').getByText('Deploy').hover();
+  await page.waitForTimeout(900);
+  await expect(tooltip(page)).toHaveCount(0);
+});
