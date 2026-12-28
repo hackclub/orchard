@@ -65,7 +65,7 @@ const curves = new Map<string, { easing: string; durationMs: number }>();
 export function springTiming(
   name: SpringName,
   opts: { exit?: boolean; distance?: number } = {}
-): KeyframeAnimationOptions {
+): { duration: number; easing?: string } {
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
   if (level === 'reduced') return { duration: REDUCED.spring, easing: EASE.inOut };
