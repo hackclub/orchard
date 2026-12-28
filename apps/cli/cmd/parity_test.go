@@ -126,6 +126,7 @@ var routeCoverage = map[string]string{
 	// deployments: introspection
 	"GET /deployments/:id/logs":                               "deploy logs --build",
 	"GET /deployments/:id/pods":                               "deploy pods",
+	"POST /deployments/:id/request":                           "deploy curl",
 	"GET /deployments/:id/pods-live":                          "deploy pods --live",
 	"GET /deployments/:id/metrics":                            "deploy metrics",
 	"GET /deployments/:id/image-history":                      "deploy history",

@@ -12,6 +12,7 @@ import {
   tenantIngressPorts
 } from '../kubernetes/security-policies';
 import { hardenedSecurityContext } from '../kubernetes/trusted-images';
+import { probeImage } from '../kubernetes/probe-image';
 import { readPodLog } from '../kubernetes/pod-log-text';
 import { ABUSE_QUOTA_NAME, DENY_POLICY_NAME, ORG_QUOTA_NAME } from './doctor.checks';
 import { SELFTEST_LABEL } from './cluster-reader';
@@ -31,8 +32,6 @@ import {
   type SelfTestPodInput
 } from './selftest.types';
 
-const DEFAULT_PROBE_IMAGE =
-  'docker.io/library/debian:12.15-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc';
 const DEFAULT_LISTENER_IMAGE =
   'docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4';
 const MAX_PLATFORM_PORTS_PER_SERVICE = 6;
@@ -59,9 +58,7 @@ export function externalTarget(raw = process.env.DOCTOR_EXTERNAL_TARGET): {
 
 export function selfTestPod(input: SelfTestPodInput, env = process.env): k8s.V1Pod {
   const listener = input.role === 'listener';
-  const image = listener
-    ? env.DOCTOR_LISTENER_IMAGE || DEFAULT_LISTENER_IMAGE
-    : env.DOCTOR_PROBE_IMAGE || DEFAULT_PROBE_IMAGE;
+  const image = listener ? env.DOCTOR_LISTENER_IMAGE || DEFAULT_LISTENER_IMAGE : probeImage(env);
   const runtimeClassName = env.TENANT_RUNTIME_CLASS || undefined;
   return {
     apiVersion: 'v1',

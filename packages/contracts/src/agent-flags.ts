@@ -9,6 +9,7 @@ export const SENSITIVE_OPERATIONS = new Set<string>([
   'POST /auth/tokens',
   'POST /organizations/:id/scim/tokens',
   'POST /pods/:podName/exec',
+  'POST /deployments/:id/request',
   'GET /pods/:podName/files/download',
   'GET /pods/:podName/files/content',
   'PUT /pods/:podName/files/content',

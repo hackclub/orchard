@@ -104,6 +104,7 @@ orchard open                          # open the app in your browser
 orchard deploy logs <deploymentId> --follow
 orchard env pull                      # write vars to .env.orchard
 orchard pod shell <podName>           # interactive shell (exec-scope token)
+orchard deploy curl <deploymentId> /up   # request the app from inside the cluster
 ```
 
 Deployments created with a port get a generated `https://` URL on the platform
@@ -148,7 +149,7 @@ orchard project     list | get | create | update | delete | sync |
 orchard env         list | get | create | delete | set-default |
                     vars get|set|unset | pull
 orchard deploy      list | get | create | delete | scale | restart | rebuild |
-                    cancel | rollback | logs | pods | metrics |
+                    cancel | rollback | logs | pods | curl | metrics |
                     image set | history | killed list|logs |
                     auto-deploy status|enable|disable |
                     webhook-token list|create|delete | github-deployments |
@@ -207,8 +208,14 @@ With `-o json`, every command that changes something prints one JSON document
 on stdout with the resource `id`, and `status` when the resource has one.
 Destructive ones require `--yes` when piped; the CLI never blocks waiting for
 input in a pipe. Cursor-paginated lists (`audit list`, `job runs`) take
-`--limit/--cursor/--all`. Interactive terminals (`pod exec`, `pod shell`,
-`db psql`) run over a websocket and need an exec-scope token.
+`--limit/--cursor/--all`. Interactive terminals (`pod shell`, `db psql`) run
+over a websocket and need an exec-scope token. `pod exec` and `deploy curl`
+need one too.
+
+`pod exec --deployment <id> -- <cmd>` runs in a ready pod of the current
+release. `pod exec` exits with the command's own code, or 125 when there is
+none. `deploy curl <id> <path>` exits 0 for any HTTP answer, including 4xx and
+5xx.
 
 `db connection` masks the password. `--reveal` prints it, and
 `--write-url <file>` saves the URL to a mode 600 file without printing it.

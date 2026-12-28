@@ -62,6 +62,8 @@ import { PostgresSecurityService } from './postgres-security.service';
 import { DatabaseRecoveryController } from './database-recovery.controller';
 import { DatabaseShellService } from './database-shell.service';
 import { DatabaseShellController } from './database-shell.controller';
+import { DeploymentRequestService } from './deployment-request.service';
+import { DeploymentRequestController } from './deployment-request.controller';
 import { DatabaseAdminController } from './database-admin.controller';
 @Module({
   imports: [
@@ -110,6 +112,7 @@ import { DatabaseAdminController } from './database-admin.controller';
     FaviconService,
     NamespaceTeardownService,
     RolloutStatusService,
+    DeploymentRequestService,
     RolloutPinInterceptor,
     ImageUpdatesService,
     EnvTransferService
@@ -130,7 +133,8 @@ import { DatabaseAdminController } from './database-admin.controller';
     ImagePortsController,
     ImageUpdatesController,
     EnvTransferController,
-    RolloutController
+    RolloutController,
+    DeploymentRequestController
   ],
   exports: [
     RegistryCredentialsModule,
