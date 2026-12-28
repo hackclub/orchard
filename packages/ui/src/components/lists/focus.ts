@@ -1,90 +1,166 @@
 const CONTROL =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]';
+const LAYER = 'dialog, [popover], [role="dialog"], [role="alertdialog"], [role="menu"]';
 
-const stays = (row: HTMLElement) => row.isConnected && !row.closest('[inert]');
+const usable = (el: HTMLElement) =>
+  el.isConnected &&
+  !el.matches(':disabled') &&
+  !el.closest('[inert]') &&
+  el.checkVisibility({ visibilityProperty: true });
 
-function controlIn(row: HTMLElement) {
-  return [...row.querySelectorAll<HTMLElement>(CONTROL)].find(
-    (control) => control.tabIndex >= 0 && control.checkVisibility({ visibilityProperty: true })
+const stays = (item: HTMLElement) => item.isConnected && !item.closest('[inert]');
+
+const showing = (layer: HTMLElement) => layer.isConnected && layer.checkVisibility();
+
+function controlIn(item: HTMLElement) {
+  const controls = [...item.querySelectorAll<HTMLElement>(CONTROL)];
+  if (item.matches(CONTROL)) controls.unshift(item);
+  return controls.find((control) => control.tabIndex >= 0 && usable(control));
+}
+
+function itemsOf(list: HTMLElement) {
+  return [...list.children].flatMap((child) => {
+    if (!(child instanceof HTMLElement) || child.matches('[aria-hidden="true"]')) return [];
+    if (child.matches('[role="listitem"]')) return [child];
+    const rows = [...child.querySelectorAll<HTMLElement>('[role="listitem"]')].filter(
+      (row) => row.parentElement?.closest('[data-flow]') === list
+    );
+    return rows.length ? rows : [child];
+  });
+}
+
+function waitForRelease() {
+  const release = new AbortController();
+  const listening = { capture: true, signal: release.signal };
+  window.addEventListener('keyup', () => release.abort(), listening);
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.repeat) event.preventDefault();
+      else release.abort();
+    },
+    listening
   );
 }
 
-function ignoreHeldKey(event: KeyboardEvent) {
-  if (event.repeat) event.preventDefault();
-}
-
-export function keepFocus() {
+export function keepFocus(rest?: () => HTMLElement | undefined) {
   return (list: HTMLElement) => {
     let held: HTMLElement | undefined;
+    let control: HTMLElement | undefined;
     let order: HTMLElement[] = [];
-    let release: ReturnType<typeof setTimeout> | undefined;
+    let layer: HTMLElement | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const rows = () =>
-      [...list.querySelectorAll<HTMLElement>('[role="listitem"]')].filter(
-        (row) => row.parentElement?.closest('[role="list"]') === list
-      );
-    const rowOf = (target: EventTarget | null) =>
-      target instanceof Node ? rows().find((row) => row.contains(target)) : undefined;
+    const closing = new MutationObserver(() => closed());
 
-    const focused = ({ target }: FocusEvent) => {
-      clearTimeout(release);
-      held = rowOf(target);
-      order = held ? rows() : [];
-    };
-    const blurred = () => {
-      const row = held;
-      clearTimeout(release);
-      release = setTimeout(() => {
-        const { activeElement } = document;
-        if (held === row && document.hasFocus() && !row?.contains(activeElement)) held = undefined;
-      });
+    const forget = () => {
+      held = control = layer = undefined;
+      order = [];
+      closing.disconnect();
     };
 
-    const land = (row: HTMLElement) => {
-      const at = order.indexOf(row);
-      const now = rows().filter(stays);
+    const land = (gone: HTMLElement) => {
+      const at = order.indexOf(gone);
+      const now = itemsOf(list).filter(stays);
       const near = [
         ...order.slice(at + 1).filter(stays),
         ...order.slice(0, at).filter(stays).reverse(),
         ...now.slice(at),
         ...now.slice(0, at).reverse()
       ];
-      for (const next of near) {
-        const control = controlIn(next);
-        if (control) return control;
+      for (const item of near) {
+        const next = controlIn(item);
+        if (next) return next;
       }
+      const other = rest?.();
+      if (other && usable(other)) return other;
       list.tabIndex = -1;
       list.addEventListener('blur', () => list.removeAttribute('tabindex'), { once: true });
       return list;
     };
 
-    const freed = () => list.removeEventListener('keydown', ignoreHeldKey, true);
-    const changed = new MutationObserver(() => {
+    const settle = () => {
       if (!held) return;
       if (stays(held)) {
-        order = rows();
+        order = itemsOf(list);
         return;
       }
+      if (layer && showing(layer)) return;
       const gone = held;
-      held = undefined;
       const { activeElement } = document;
       const elsewhere =
-        activeElement && activeElement !== document.body && !gone.contains(activeElement);
-      if (elsewhere || !list.isConnected || list.closest('[inert]')) return;
-      land(gone).focus();
-      list.addEventListener('keydown', ignoreHeldKey, true);
-      window.addEventListener('keyup', freed, { capture: true, once: true });
-    });
+        activeElement &&
+        activeElement !== document.body &&
+        !gone.contains(activeElement) &&
+        !layer?.contains(activeElement);
+      if (!elsewhere && list.isConnected && !list.closest('[inert]')) {
+        const target = land(gone);
+        forget();
+        target.focus();
+        waitForRelease();
+      } else forget();
+    };
+
+    function closed() {
+      if (!layer || showing(layer)) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!layer || showing(layer)) return;
+        closing.disconnect();
+        settle();
+        layer = undefined;
+      });
+    }
+
+    const focused = ({ target }: FocusEvent) => {
+      if (!(target instanceof HTMLElement)) return;
+      const item = itemsOf(list).find((each) => each.contains(target));
+      if (item) {
+        forget();
+        held = item;
+        control = target;
+        order = itemsOf(list);
+        return;
+      }
+      const over = target.closest<HTMLElement>(LAYER);
+      if (!held || !over || over.contains(list)) {
+        forget();
+        return;
+      }
+      layer = over;
+      closing.disconnect();
+      closing.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ['open', 'data-open', 'style']
+      });
+    };
+
+    const blurred = () => {
+      const left = control;
+      setTimeout(() => {
+        if (!held || control !== left || layer || !document.hasFocus()) return;
+        if (document.activeElement === document.body && stays(held) && left && usable(left))
+          forget();
+      });
+    };
+
+    const pressed = ({ target }: PointerEvent) => {
+      if (held && !layer && target instanceof Node && !held.contains(target)) forget();
+    };
+
+    const changed = new MutationObserver(settle);
 
     document.addEventListener('focusin', focused);
+    document.addEventListener('pointerdown', pressed, true);
     list.addEventListener('focusout', blurred);
     changed.observe(list, { childList: true, subtree: true, attributeFilter: ['inert'] });
     return () => {
-      clearTimeout(release);
+      clearTimeout(timer);
+      forget();
       changed.disconnect();
-      freed();
-      window.removeEventListener('keyup', freed, true);
       document.removeEventListener('focusin', focused);
+      document.removeEventListener('pointerdown', pressed, true);
       list.removeEventListener('focusout', blurred);
     };
   };

@@ -1,5 +1,14 @@
 <script lang="ts">
-  import { Button, Card, Input, ItemTile, List, ListRow, SectionTitle } from '@orchardlabs/ui';
+  import {
+    Button,
+    Card,
+    ConfirmDialog,
+    Input,
+    ItemTile,
+    List,
+    ListRow,
+    SectionTitle
+  } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { Globe, HardDrive, MapPin } from 'lucide-svelte';
 
@@ -39,6 +48,30 @@
     { id: 2, name: 'Failed builds to #on-call' },
     { id: 3, name: 'Database backups to #storage' }
   ]);
+
+  const wait = () => new Promise((done) => setTimeout(done, 400));
+
+  let invites = $state(['ines@example.com', 'theodora@example.com', 'marlowe@example.com']);
+  let revoking = $state('');
+
+  async function revoke(email: string) {
+    revoking = email;
+    await wait();
+    invites = invites.filter((invite) => invite !== email);
+    revoking = '';
+  }
+
+  let domains = $state(['shop.example.com', 'www.shop.example.com', 'old-shop.example.com']);
+  let asking = $state('');
+  let confirming = $state(false);
+  let deleting = $state('');
+
+  async function deleteDomain() {
+    deleting = asking;
+    await wait();
+    domains = domains.filter((domain) => domain !== deleting);
+    deleting = '';
+  }
 
   function add(event: SubmitEvent) {
     event.preventDefault();
@@ -97,6 +130,43 @@
         </form>
       </div>
     </State>
+    <State label="Removed after a request" align="fill">
+      <List label="Invitations">
+        {#each invites as invite (invite)}
+          <ListRow title={invite}>
+            {#snippet actions()}
+              <Button
+                size="sm"
+                variant="ghost"
+                label="Revoke {invite}"
+                loading={revoking === invite}
+                onclick={() => revoke(invite)}>Revoke</Button
+              >
+            {/snippet}
+          </ListRow>
+        {/each}
+      </List>
+    </State>
+    <State label="Removed after a confirmation" align="fill">
+      <List label="Domains to delete">
+        {#each domains as domain (domain)}
+          <ListRow title={domain}>
+            {#snippet actions()}
+              <Button
+                size="sm"
+                variant="ghost"
+                label="Delete {domain}"
+                loading={deleting === domain}
+                onclick={() => {
+                  asking = domain;
+                  confirming = true;
+                }}>Delete</Button
+              >
+            {/snippet}
+          </ListRow>
+        {/each}
+      </List>
+    </State>
     <State label="Filtered as you type" align="fill">
       <div class="grid gap-3">
         <Input type="search" label="Search members" placeholder="Name" bind:value={query} />
@@ -148,3 +218,5 @@
     </div>
   {/snippet}
 </ComponentDoc>
+
+<ConfirmDialog bind:open={confirming} title="Delete {asking}?" onconfirm={deleteDomain} />

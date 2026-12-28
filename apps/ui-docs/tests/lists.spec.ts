@@ -334,4 +334,71 @@ test.describe('list components', () => {
     await field.press('Backspace');
     expect(await settled()).toEqual({ rows: 3, moving: 0 });
   });
+
+  test('focus survives a button that loads before its row goes', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const list = page.getByRole('list', { name: 'Invitations' });
+    const revoke = (name: string) => list.getByRole('button', { name: `Revoke ${name}` });
+    await revoke('theodora@example.com').focus();
+    await page.keyboard.press('Enter');
+    await expect(revoke('theodora@example.com')).toBeDisabled();
+    await expect(revoke('marlowe@example.com')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(revoke('ines@example.com')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(list).toBeFocused();
+  });
+
+  test('focus the person moved while a row was going stays put', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const list = page.getByRole('list', { name: 'Invitations' });
+    const field = page.getByRole('searchbox', { name: 'Search members' });
+    await list.getByRole('button').first().focus();
+    await page.keyboard.press('Enter');
+    await field.focus();
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    await expect(field).toBeFocused();
+  });
+
+  test('focus survives a confirmation before the row goes', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const list = page.getByRole('list', { name: 'Domains to delete' });
+    const remove = (name: string) =>
+      list.getByRole('button', { name: `Delete ${name}`, exact: true });
+    const dialog = page.getByRole('dialog');
+    await remove('www.shop.example.com').focus();
+    for (const next of ['old-shop.example.com', 'shop.example.com', undefined]) {
+      await page.keyboard.press('Enter');
+      const confirm = dialog.getByRole('button', { name: 'Delete', exact: true });
+      await confirm.focus();
+      await page.keyboard.press('Enter');
+      await expect(dialog).toHaveCount(0);
+      await expect(next ? remove(next) : list).toBeFocused();
+    }
+  });
+
+  for (const layout of ['cards', 'rows'] as const)
+    test(`removing the focused item of a group in ${layout} moves focus on`, async ({
+      warmPage: page
+    }) => {
+      await gotoDocs(page, route('item-group'));
+      const group = page.getByRole('region', { name: new RegExp(`^${layout} to clear`, 'i') });
+      const actions = (name: string) =>
+        group.getByRole('group', { name: `Actions for ${name}` }).getByRole('button');
+      const dialog = page.getByRole('dialog');
+      const remove = async () => {
+        await page.keyboard.press('Enter');
+        if (layout === 'rows') return;
+        await dialog.getByRole('button', { name: 'Remove', exact: true }).focus();
+        await page.keyboard.press('Enter');
+        await expect(dialog).toHaveCount(0);
+      };
+      await actions('checkout-api').focus();
+      await remove();
+      await expect(actions('orders-primary')).toBeFocused();
+      await remove();
+      await expect(actions('storefront')).toBeFocused();
+      await remove();
+      await expect(group.locator('.toggle')).toBeFocused();
+    });
 });

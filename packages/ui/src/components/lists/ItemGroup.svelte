@@ -8,6 +8,7 @@
   import { group } from '../../motion/index';
   import { flow } from '../content/flow';
   import { swap } from '../content/swap.svelte';
+  import { keepFocus } from './focus';
   import { fold } from './motion.svelte';
   import type { ItemGroupProps } from './types';
 
@@ -34,6 +35,7 @@
   const startsClosed = untrack(() => !expanded);
   const carded = $derived(layout === 'cards' || layout === 'dense');
   let tile = $state<HTMLElement>();
+  let toggle = $state<HTMLElement>();
 </script>
 
 {#snippet state(meta: StatusMeta, narrow: boolean)}
@@ -62,6 +64,7 @@
     <button
       type="button"
       class="toggle"
+      bind:this={toggle}
       aria-label={name}
       aria-expanded={expanded}
       aria-controls="{uid}-body"
@@ -99,6 +102,7 @@
       data-flow
       {@attach carded ? group('dim') : group('plate', { rows: '[data-row-face="target"]' })}
       {@attach flow()}
+      {@attach keepFocus(() => toggle)}
     >
       {@render children()}
     </div>

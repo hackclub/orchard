@@ -775,7 +775,7 @@
 												: undefined}
 											seed={a.organization.id}
 											size={32}
-											class="org-logo"
+											shape="organization"
 										/>
 									{/snippet}
 									{#snippet titleSuffix()}
@@ -859,10 +859,6 @@
 />
 
 <style>
-	:global(.org-logo) {
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
-	}
 	.inset {
 		padding: 0 var(--space-4) var(--space-4);
 	}

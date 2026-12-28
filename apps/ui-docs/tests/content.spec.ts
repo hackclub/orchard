@@ -558,4 +558,24 @@ test.describe('content components', () => {
     await bone.evaluate((node) => node.classList.add('tall-bone'));
     expect(await read()).toEqual({ height: 80, edges: [true, true] });
   });
+
+  test('people are circles and organizations are rounded squares', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('avatar'));
+    const radii = (label: string) =>
+      page
+        .locator('figure', { hasText: label })
+        .locator('.ui-avatar')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const style = getComputedStyle(node);
+            const scale = parseFloat(style.getPropertyValue('--corner-scale'));
+            return style.borderRadius.endsWith('%')
+              ? style.borderRadius
+              : parseFloat(style.borderRadius) / scale;
+          })
+        );
+    expect(new Set(await radii('Image at'))).toEqual(new Set(['50%']));
+    for (const label of ['Organization logo at', 'Organization initials at'])
+      expect(await radii(label), label).toEqual([6, 6, 10, 12, 14]);
+  });
 });

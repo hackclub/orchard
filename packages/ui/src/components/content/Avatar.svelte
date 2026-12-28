@@ -3,7 +3,7 @@
   import { UserRound } from 'lucide-svelte';
   import type { AvatarProps } from '../../contracts';
   import RemoteImg from '../shell/RemoteImg.svelte';
-  import { avatarInitials } from './avatar';
+  import { avatarInitials, logoSize } from './avatar';
   import { fade } from './flow';
 
   let {
@@ -14,8 +14,12 @@
     class: className = '',
     style = undefined,
     loading = undefined,
+    shape = 'person',
     fallback = undefined
-  }: Omit<AvatarProps, 'mood' | 'alive' | 'eyes'> & { fallback?: Snippet } = $props();
+  }: Omit<AvatarProps, 'mood' | 'alive' | 'eyes'> & {
+    shape?: 'person' | 'organization';
+    fallback?: Snippet<[string]>;
+  } = $props();
 
   const src = $derived(user?.imageUrl || null);
   let failed = $state<string | null>(null);
@@ -23,7 +27,15 @@
   const initials = $derived(avatarInitials(user, seed));
   const first = $derived([...initials][0] ?? '');
   const rest = $derived(initials.slice(first.length));
-  const cls = $derived(className ? `ui-avatar ${className}` : 'ui-avatar');
+  const cls = $derived(
+    [
+      'ui-avatar',
+      shape === 'organization' && `ui-avatar--logo ui-avatar--logo-${logoSize(size)}`,
+      className
+    ]
+      .filter(Boolean)
+      .join(' ')
+  );
   const box = $derived(size ? `width:${size}px;height:${size}px;${style ?? ''}` : style);
 </script>
 
@@ -37,7 +49,7 @@
     onerror={() => (failed = src)}
   />
 {:else if fallback}
-  {@render fallback()}
+  {@render fallback(cls)}
 {:else}
   <span
     in:fade
@@ -79,6 +91,23 @@
     object-fit: cover;
     outline: 1px solid color-mix(in oklab, var(--neutral-10) 12%, transparent);
     outline-offset: -1px;
+  }
+  :global(:where(.ui-avatar--logo)) {
+    --logo-r: var(--radius-control);
+    border-radius: calc(var(--logo-r) * var(--corner-scale));
+    corner-shape: var(--corner);
+  }
+  :global(:where(.ui-avatar--logo-mark)) {
+    --logo-r: var(--radius-mark);
+  }
+  :global(:where(.ui-avatar--logo-sm)) {
+    --logo-r: var(--radius-control-sm);
+  }
+  :global(:where(.ui-avatar--logo-lg)) {
+    --logo-r: var(--radius-control-lg);
+  }
+  :global(:where(.ui-avatar--logo-xl)) {
+    --logo-r: var(--radius-card);
   }
   :global(:where(.ui-avatar--initials)) {
     display: inline-block;

@@ -15,6 +15,7 @@
 		alive = false,
 		eyes = undefined,
 		size = undefined,
+		shape = 'person',
 		alt = '',
 		class: klass = '',
 		style = undefined,
@@ -26,6 +27,7 @@
 		alive?: boolean | 'always';
 		eyes?: GazeAttachment;
 		size?: number;
+		shape?: 'person' | 'organization';
 		alt?: string;
 		class?: string;
 		style?: string;
@@ -35,11 +37,10 @@
 	const name = $derived(seed || avatarSeed(user));
 	const expression = $derived(moodPose(mood));
 	const animate = $derived(alive === 'always' ? 'always' : alive ? 'hover' : false);
-	const cls = $derived(klass ? `ui-avatar ${klass}` : 'ui-avatar');
 </script>
 
-<Avatar {user} {seed} {size} {alt} class={klass} {style} {loading}>
-	{#snippet fallback()}
+<Avatar {user} {seed} {size} {shape} {alt} class={klass} {style} {loading}>
+	{#snippet fallback(cls)}
 		{#if animate}
 			<Blobatar
 				{name}
