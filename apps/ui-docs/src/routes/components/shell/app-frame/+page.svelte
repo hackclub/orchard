@@ -57,7 +57,6 @@
   ];
 
   let collapsed = $state(false);
-  let open = $state(false);
   let barCollapsed = $state(false);
   let barOpen = $state(false);
   const path = $derived(browser ? page.url.hash : '');
@@ -96,14 +95,8 @@
   <StateGrid columns={1}>
     <State label="With a sidebar" align="fill">
       <Stage
-        ><AppFrame {collapsed} {path} bind:open
-          >{#snippet sidebar()}{@render nav('Frame example')}{/snippet}{#snippet topbar(
-            scrolled
-          )}<TopBar
-              {org}
-              {scrolled}
-              onMenu={() => (open = true)}
-            />{/snippet}{@render body()}</AppFrame
+        ><AppFrame {collapsed} {path}
+          >{#snippet sidebar()}{@render nav('Frame example')}{/snippet}{@render body()}</AppFrame
         ></Stage
       >
     </State>

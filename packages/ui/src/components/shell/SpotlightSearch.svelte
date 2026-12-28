@@ -299,7 +299,7 @@
     const rows = list ? [...list.querySelectorAll<HTMLElement>('[data-row]')] : [];
     exits = rows.map((el) =>
       el.animate(
-        { opacity: [getComputedStyle(el).opacity, 0] },
+        { opacity: [Number(getComputedStyle(el).opacity), 0] },
         { ...fade('out'), fill: 'forwards' }
       )
     );

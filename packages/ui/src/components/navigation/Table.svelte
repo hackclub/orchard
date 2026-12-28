@@ -653,25 +653,23 @@
   }
   .hit {
     position: absolute;
-    inset: 0;
+    inset: 0.125rem var(--hover-inset);
     z-index: 0;
     padding: 0;
     border: none;
-    border-radius: 0;
-    background: none;
-    cursor: pointer;
-  }
-  .hit:focus-visible {
-    outline: none;
-  }
-  .hit:focus-visible::after {
-    content: '';
-    position: absolute;
-    inset: 0.125rem var(--hover-inset);
     border-radius: calc(
       (var(--section-r, var(--radius-card)) - var(--hover-inset)) * var(--corner-scale)
     );
     corner-shape: var(--corner);
+    background: none;
+    cursor: pointer;
+  }
+  .hit::before {
+    content: '';
+    position: absolute;
+    inset: -0.125rem calc(var(--hover-inset) * -1);
+  }
+  .hit:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: -2px;
   }

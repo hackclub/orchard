@@ -454,7 +454,8 @@ async function follow(page: Page, moving: string, pick: string, within: string, 
       const el = root.querySelector(mover as string)!;
       const read = () => {
         const box = el.getBoundingClientRect();
-        return [box.left, box.top, box.width].map(Math.round).join(' ');
+        const from = root.getBoundingClientRect();
+        return [box.left - from.left, box.top - from.top, box.width].map(Math.round).join(' ');
       };
       const seen = [read()];
       root.querySelector<HTMLElement>(target as string)!.click();
