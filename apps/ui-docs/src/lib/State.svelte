@@ -31,7 +31,7 @@
     box-sizing: border-box;
     min-width: 0;
     margin: 0;
-    padding: var(--space-4);
+    padding: var(--space-6);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
@@ -46,6 +46,8 @@
     line-height: var(--lh-callout);
   }
   .sample {
+    --bar-inset: 0px;
+    --bar-top: 0px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;

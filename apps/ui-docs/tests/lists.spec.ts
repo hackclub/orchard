@@ -62,30 +62,30 @@ test.describe('list components', () => {
     );
   }
 
-  test('separators start where the text starts', everyMode, async ({ warmPage: page }) => {
+  test('separators run edge to edge', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, route('list'));
     for (const name of ['App', 'Domains by use']) {
       const lines = await page.getByRole('list', { name, exact: true }).evaluate((list) =>
         [...list.querySelectorAll('.row')].map((row) => {
-          const content = row.querySelector('.content')!;
-          const line = getComputedStyle(content, '::before');
-          const box = content.getBoundingClientRect();
+          const line = getComputedStyle(row, '::before');
+          const box = row.getBoundingClientRect();
+          const edge = list.getBoundingClientRect();
           return {
             shown: line.opacity,
             height: line.height,
             left: box.left + parseFloat(line.left),
             right: box.right - parseFloat(line.right),
-            text: row.querySelector('.title')!.getBoundingClientRect().left,
-            edge: list.getBoundingClientRect().right
+            start: edge.left,
+            end: edge.right
           };
         })
       );
       expect(lines.length).toBeGreaterThan(1);
-      lines.forEach(({ shown, height, left, right, text, edge }, index) => {
+      lines.forEach(({ shown, height, left, right, start, end }, index) => {
         expect(shown, name).toBe(index ? '1' : '0');
         expect(height, name).toBe('1px');
-        expect(left, name).toBeCloseTo(text, 1);
-        expect(right, name).toBeCloseTo(edge, 1);
+        expect(left, name).toBeCloseTo(start, 1);
+        expect(right, name).toBeCloseTo(end, 1);
       });
     }
   });
@@ -110,7 +110,7 @@ test.describe('list components', () => {
     }
   });
 
-  test('one highlight glides from row to row', async ({ warmPage: page }) => {
+  test('one highlight sits on the row in use and never travels', async ({ warmPage: page }) => {
     await gotoDocs(page, route('list'));
     const list = page.getByRole('list', { name: 'App', exact: true });
     const plate = list.locator('[data-group-plate]');
@@ -142,11 +142,13 @@ test.describe('list components', () => {
     });
     const to = seen.at(-1)!;
     expect(to - from).toBeCloseTo(96, 0);
-    expect(new Set(seen.filter((at) => at > from + 1 && at < to - 1)).size).toBeGreaterThan(3);
+    expect(seen.filter((at) => at > from + 1 && at < to - 1)).toEqual([]);
     const fills = await list
       .locator('[data-row-face]')
       .evaluateAll((faces) => faces.map((face) => getComputedStyle(face).backgroundColor));
     expect(new Set(fills)).toEqual(new Set(['rgba(0, 0, 0, 0)']));
+    await page.mouse.move(0, 0);
+    await expect(plate).toHaveCSS('opacity', '0', { timeout: 1000 });
   });
 
   test('tabbing to a row shows a ring and lifts it', async ({ warmPage: page }) => {

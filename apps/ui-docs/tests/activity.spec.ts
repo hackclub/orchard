@@ -544,7 +544,7 @@ test('corners inside an alert follow its own', async ({ page }) => {
   expect(corners.dismiss).toHaveLength(2);
   for (const inner of [corners.counts, ...corners.actions, ...corners.dismiss])
     expect(inner).toBeCloseTo(corners.outer - corners.padding, 1);
-  await stack.evaluate((el) => el.style.setProperty('--radius-card', '10px'));
+  await stack.evaluate((el) => el.style.setProperty('--radius-strip', '10px'));
   const small = await read();
   for (const inner of [small.counts, ...small.actions, ...small.dismiss])
     expect(inner).toBeCloseTo(4, 1);

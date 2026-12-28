@@ -39,6 +39,7 @@
 
 <ComponentDoc
   title="Metric"
+  truncates
   {props}
   guide={['Say what the change is compared with.', 'Show a number nobody can judge.']}
 >
@@ -62,7 +63,7 @@
     <State align="start" label="rolling digits">
       <div class="flex w-full items-start justify-between gap-3" data-allow-clip>
         <Metric label="Replicas" value={replicas} roll />
-        <Button size="sm" onclick={() => (replicas += 1)}>Add one</Button>
+        <Button size="sm" onclick={() => (replicas += 1)}>Add</Button>
       </div>
     </State>
     <State align="start" label="rolling, with a decimal">
@@ -73,7 +74,7 @@
           unit="USD"
           roll
         />
-        <Button size="sm" onclick={() => (spend += 12.75)}>Add 12.75</Button>
+        <Button size="sm" onclick={() => (spend += 12.75)}>Add</Button>
       </div>
     </State>
     <State align="start" label="changing value">

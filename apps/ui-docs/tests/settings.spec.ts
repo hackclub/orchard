@@ -824,7 +824,7 @@ test('A variable warning fades out and comes back when retyped', async ({ page }
   await expect(editor.locator('.flag').first()).toHaveCSS('opacity', '1');
 });
 
-test('Lines in a settings card run from the label to the card edge', async ({ page }) => {
+test('Lines in a settings card run from edge to edge', async ({ page }) => {
   await open(page, 'settings-list');
   const list = state(page, 'Long labels').locator('[data-settings-list]');
   const row = list.locator(':scope > :not([data-group-plate])').nth(1);
@@ -841,9 +841,8 @@ test('Lines in a settings card run from the label to the card edge', async ({ pa
       };
     });
   const drawn = await line();
-  const label = await box(row.getByText('Comment with the address').first());
   const card = await box(list.locator('xpath=ancestor::section[1]'));
-  expect(drawn.left).toBeCloseTo(label.left, 0);
+  expect(drawn.left).toBeCloseTo(card.left, 0);
   expect(drawn.right).toBeCloseTo(card.right, 0);
   expect(drawn).toMatchObject({ height: '1px', radius: '0px', opacity: '1' });
   await row.hover();

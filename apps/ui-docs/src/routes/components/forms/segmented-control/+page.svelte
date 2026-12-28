@@ -109,7 +109,7 @@
   guide={['Keep labels to one short word.', 'Fit whole sentences into the segments.']}
   {keys}
 >
-  <StateGrid>
+  <StateGrid columns={2}>
     <State label="Default">
       <SegmentedControl focusRing="slide" label="Range" options={ranges} bind:value={range} />
     </State>

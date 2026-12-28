@@ -1,9 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { MediaQuery } from 'svelte/reactivity';
   import { page } from '$app/state';
   import { Breadcrumbs, Button, IconButton } from '@orchardlabs/ui';
-  import { Menu, Moon, Search as SearchIcon, Sun } from 'lucide-svelte';
+  import { Menu, Moon, Ruler, Search as SearchIcon, Sun } from 'lucide-svelte';
   import AccentPicker from './AccentPicker.svelte';
   import MotionPicker from './MotionPicker.svelte';
   import { trailOf } from './nav';
@@ -13,43 +12,58 @@
   let {
     sheet,
     navOpen,
+    measuring = $bindable(false),
     onnav,
     onsearch
-  }: { sheet: boolean; navOpen: boolean; onnav: () => void; onsearch: () => void } = $props();
+  }: {
+    sheet: boolean;
+    navOpen: boolean;
+    measuring?: boolean;
+    onnav: () => void;
+    onsearch: () => void;
+  } = $props();
 
-  const compact = new MediaQuery('width < 48rem');
-  let keys = $state('⌘K');
+  let keys = $state('');
+  let ruler = $state('');
 
   const path = $derived(page.url.pathname);
   const trail = $derived(trailOf(path));
-  const crumbs = $derived(compact.current ? trail.slice(-1) : trail);
 
   onMount(() => {
     keys = capsOf('mod+k');
+    ruler = capsOf('alt+shift+g');
   });
 </script>
 
-<header class="touch-hit" data-material="chrome" data-material-edge="bottom">
+<header class="touch-hit" data-material="chrome">
   <span class="menu" class:menu--always={sheet} data-nav-trigger>
     <IconButton icon={Menu} label="Open navigation" aria-expanded={navOpen} onclick={onnav} />
   </span>
   <div class="place">
-    {#key path}<div class="crumbs"><Breadcrumbs {crumbs} /></div>{/key}
+    {#key path}<div class="crumbs"><Breadcrumbs crumbs={trail} /></div>{/key}
   </div>
   <div class="tools">
-    {#if compact.current}
+    <span class="search-icon">
       <IconButton icon={SearchIcon} label="Search components" onclick={onsearch} />
-    {:else}
-      <span class="search">
-        <Button
-          icon={SearchIcon}
-          shortcut={keys}
-          aria-label="Search components"
-          style="width: 100%"
-          onclick={onsearch}>Search</Button
-        >
-      </span>
-    {/if}
+    </span>
+    <span class="search" class:search--ready={keys}>
+      <Button
+        icon={SearchIcon}
+        shortcut={keys || '⌘K'}
+        aria-label="Search components"
+        style="width: 100%"
+        onclick={onsearch}>Search</Button
+      >
+    </span>
+    <span class="ruler">
+      <IconButton
+        icon={Ruler}
+        label="Show alignment"
+        tooltip="Show alignment {ruler}"
+        aria-pressed={measuring}
+        onclick={() => (measuring = !measuring)}
+      />
+    </span>
     <MotionPicker />
     <IconButton
       icon={theme.dark ? Sun : Moon}
@@ -72,6 +86,11 @@
     gap: var(--space-3);
     height: var(--bar-height);
     padding-inline: var(--page-gutter);
+    border: 0;
+    border-radius: 0 0 calc(var(--radius-panel) * var(--corner-scale))
+      calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+    box-shadow: var(--shadow-raised);
   }
   .menu {
     display: flex;
@@ -105,16 +124,34 @@
     font-weight: var(--weight-regular);
     text-align: left;
   }
-  .accent {
+  .accent,
+  .ruler {
+    display: none;
+  }
+  .search:not(.search--ready) :global(.kbds) {
+    visibility: hidden;
+  }
+  .search-icon {
     display: none;
   }
   @media (width < 48rem) {
     .search {
       display: none;
     }
+    .search-icon {
+      display: contents;
+    }
+    .crumbs :global(.item:not(.item--last)),
+    .crumbs :global(.sep) {
+      display: none;
+    }
+    .crumbs :global(.item--last) {
+      margin-left: calc(var(--space-1) * -1);
+    }
   }
   @media (width >= 48rem) {
-    .accent {
+    .accent,
+    .ruler {
       display: contents;
     }
   }

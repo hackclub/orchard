@@ -103,7 +103,7 @@
     align-items: center;
     gap: var(--space-3);
     margin-top: var(--gap-row);
-    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    padding: var(--space-3);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
@@ -145,8 +145,13 @@
     background: var(--accent);
     transition: transform var(--spring-glide-duration) var(--spring-glide);
   }
-  :global(.tile:is(:hover, :focus-within)) .puck {
+  :global(.tile:is(:focus-within)) .puck {
     transform: translateX(calc((100cqi - 2rem) * var(--motion-move)));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.tile:is(:hover)) .puck {
+      transform: translateX(calc((100cqi - 2rem) * var(--motion-move)));
+    }
   }
   .row {
     display: flex;

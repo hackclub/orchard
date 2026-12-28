@@ -42,7 +42,7 @@
   <StateGrid columns={2}>
     <State label="Fields" align="fill">
       <div
-        class="grid justify-items-center overflow-hidden rounded-widget bg-app p-6"
+        class="grid justify-items-center overflow-hidden rounded-card bg-app p-6"
         data-allow-clip
       >
         <SetupCard total={4} index={1}>
@@ -62,7 +62,7 @@
     </State>
     <State label="Address and result" align="fill">
       <div
-        class="grid justify-items-center overflow-hidden rounded-widget bg-app p-6"
+        class="grid justify-items-center overflow-hidden rounded-card bg-app p-6"
         data-allow-clip
       >
         <SetupCard total={4} index={2}>
@@ -81,7 +81,7 @@
     </State>
     <State label="Busy" align="fill">
       <div
-        class="grid justify-items-center overflow-hidden rounded-widget bg-app p-6"
+        class="grid justify-items-center overflow-hidden rounded-card bg-app p-6"
         data-allow-clip
       >
         <SetupCard total={4} index={3}>
@@ -102,7 +102,7 @@
     </State>
     <State label="Note" align="fill">
       <div
-        class="grid justify-items-center overflow-hidden rounded-widget bg-app p-6"
+        class="grid justify-items-center overflow-hidden rounded-card bg-app p-6"
         data-allow-clip
       >
         <SetupCard total={4} index={0}>

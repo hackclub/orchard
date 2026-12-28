@@ -594,7 +594,7 @@
 {/snippet}
 
 <Shell active="usage">
-  <div class="mx-auto flex max-w-[100rem] flex-col gap-5 p-6 [--section-r:var(--radius-widget)]">
+  <div class="mx-auto flex max-w-[100rem] flex-col gap-5 p-6 [--section-r:var(--radius-card)]">
     <Breadcrumbs crumbs={[{ label: 'Home', href: '/screens/your-apps' }, { label: 'Usage' }]} />
 
     <ResourceHeader title="Usage">

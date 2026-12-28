@@ -413,7 +413,9 @@ test('a nested corner follows its parent with no gap, no unit or no radius', asy
       child.className = 'rounded-inner';
       surface.append(child);
       parent.append(surface);
-      return parseFloat(getComputedStyle(child).borderTopLeftRadius) / scale;
+      return (
+        Math.round((parseFloat(getComputedStyle(child).borderTopLeftRadius) / scale) * 100) / 100
+      );
     };
     const found = Object.fromEntries(
       Object.entries(styles).map(([name, style]) => [name, corner(document.body, style)])
@@ -424,8 +426,8 @@ test('a nested corner follows its parent with no gap, no unit or no radius', asy
     gap: 12,
     zero: 18,
     unset: 18,
-    noRadius: 8,
-    neither: 14,
+    noRadius: 18,
+    neither: 24,
     square: 0,
     nested: 12
   });

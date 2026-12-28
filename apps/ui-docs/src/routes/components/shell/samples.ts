@@ -81,7 +81,9 @@ export const recents: ShelfItem[] = [
     kind: 'database',
     status: 'Running',
     tone: 'success',
-    at: ago(12)
+    get at() {
+      return ago(12);
+    }
   },
   {
     id: 'worker',
@@ -90,7 +92,9 @@ export const recents: ShelfItem[] = [
     href: '#worker',
     status: 'Failed',
     tone: 'error',
-    at: ago(190)
+    get at() {
+      return ago(190);
+    }
   },
   {
     id: 'report',
@@ -100,7 +104,9 @@ export const recents: ShelfItem[] = [
     kind: 'job',
     status: 'Stopped',
     tone: 'neutral',
-    at: ago(2900)
+    get at() {
+      return ago(2900);
+    }
   }
 ];
 

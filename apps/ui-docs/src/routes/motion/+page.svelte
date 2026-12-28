@@ -164,7 +164,7 @@
     display: block;
     width: 2rem;
     height: 2rem;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--accent);
   }

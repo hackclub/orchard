@@ -122,7 +122,7 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark') {
 
 export async function gotoDocs(page: Page, path = '/') {
   await page.goto(path);
-  await page.locator('html[data-ready]').waitFor({ state: 'attached' });
+  await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
 }
 

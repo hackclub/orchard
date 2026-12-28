@@ -8,7 +8,13 @@ import {
 } from '@orchardlabs/ui';
 
 const MINUTE = 60_000;
-const opened = Date.now();
+let opened = 0;
+
+function start() {
+  const now = Date.now();
+  if (now - opened > 5000) opened = now;
+  return opened;
+}
 
 export const LONG = 'reconcile-every-storefront-order-with-the-payment-provider';
 
@@ -19,7 +25,7 @@ export const DEPLOYMENTS = [
   { id: 'storefront', name: 'storefront' }
 ];
 
-export const at = (minutesAgo: number) => new Date(opened - minutesAgo * MINUTE).toISOString();
+export const at = (minutesAgo: number) => new Date(start() - minutesAgo * MINUTE).toISOString();
 
 export const marks = (statuses: JobRunStatus[], last = 43): JobRunMark[] =>
   statuses.map((status, i) => ({ id: `run-${last - i}`, number: last - i, status }));

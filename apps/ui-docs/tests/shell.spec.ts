@@ -96,7 +96,7 @@ test(
 );
 
 const bars = (page: Page) =>
-  page.locator('.frame:has(> .side nav[aria-label="Bar frame example"])');
+  page.locator('.frame:has(> .side nav[aria-label="Bar frame example"])').last();
 
 function ground(el: Element) {
   const style = getComputedStyle(el);

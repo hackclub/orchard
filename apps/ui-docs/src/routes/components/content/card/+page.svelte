@@ -174,7 +174,7 @@
         {#each ['none', 'sm', 'md', 'lg'] as const as padding (padding)}
           <Card {padding}>
             <span
-              class="block h-full bg-active p-2 text-body text-fg {padding === 'none'
+              class="block h-full min-h-16 bg-active p-2 text-body text-fg {padding === 'none'
                 ? 'rounded-[inherit] [corner-shape:inherit]'
                 : 'rounded-floor'}">{padding}</span
             >

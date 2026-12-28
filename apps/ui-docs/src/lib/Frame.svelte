@@ -47,7 +47,13 @@
 <div class="frame-box">
   {#if code}
     <div class="bar touch-hit">
-      <div class="switch" role="group" aria-label="View{suffix}" data-code={open || undefined}>
+      <div
+        class="switch"
+        data-switcher
+        role="group"
+        aria-label="View{suffix}"
+        data-code={open || undefined}
+      >
         <span class="thumb" aria-hidden="true"></span>
         <button
           type="button"
@@ -103,18 +109,20 @@
   .frame-box {
     box-sizing: border-box;
     min-width: 0;
-    padding: var(--space-1);
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    --frame-pad: 0px;
+    --sheet-pad: var(--space-2);
+    --panel-radius: calc(var(--radius-card) + var(--sheet-pad));
+    --frame-radius: calc(var(--panel-radius) + var(--frame-pad));
+    --frame-inner: calc((var(--frame-radius) - var(--frame-pad)) * var(--corner-scale));
+    padding: var(--frame-pad);
+    border-radius: calc(var(--frame-radius) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: var(--elev-1);
   }
   .bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 2.5rem;
-    padding: 0 var(--space-1) var(--space-1);
+    margin-bottom: var(--space-2);
   }
   .tools {
     display: flex;
@@ -125,12 +133,13 @@
     position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    height: 2rem;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    height: var(--control-md);
+    border-radius: calc(var(--radius-switch) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
     background: var(--bg-active);
   }
   .switch button {
+    --rond: var(--rond-selected);
     z-index: 1;
     padding: 0 var(--space-3);
     border: 0;
@@ -142,15 +151,19 @@
     font-weight: var(--weight-medium);
     cursor: pointer;
   }
-  .switch button:hover,
   .switch button[aria-pressed='true'] {
     color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .switch button:hover {
+      color: var(--text-default);
+    }
   }
   .thumb {
     position: absolute;
     inset: 2px 50% 2px 2px;
-    border-radius: calc((var(--radius-control) - 2px) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc((var(--radius-switch) - 2px) * var(--corner-scale));
+    corner-shape: var(--corner-switch);
     background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
     box-shadow: var(--elev-1);
     will-change: translate;
@@ -162,19 +175,26 @@
   }
   .view {
     position: relative;
-    border-radius: calc((var(--radius-panel) - var(--space-1)) * var(--corner-scale));
+    background: var(--bg-surface);
+    box-shadow: var(--elev-1);
+    border-radius: var(--frame-inner);
     corner-shape: var(--corner);
+  }
+  .sheet:not(.sheet--stage) {
+    min-height: 5rem;
   }
   .view--ground {
     background: var(--bg-app);
   }
   .sheet {
+    --bar-inset: 0px;
+    --bar-top: 0px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
     align-content: center;
     box-sizing: border-box;
-    padding: var(--space-4);
+    padding: var(--sheet-pad);
   }
   .sheet--centred {
     justify-items: center;
@@ -216,8 +236,18 @@
     }
   }
   @media (width >= 48rem) {
+    .frame-box {
+      --frame-pad: var(--space-2);
+      background: var(--bg-surface);
+      box-shadow: var(--elev-1);
+      --sheet-pad: var(--space-6);
+      --panel-radius: var(--radius-card);
+    }
+    .view {
+      box-shadow: none;
+    }
     .sheet--centred {
-      padding: var(--space-8);
+      --sheet-pad: var(--space-8);
     }
     .sheet--stage {
       min-height: 20rem;

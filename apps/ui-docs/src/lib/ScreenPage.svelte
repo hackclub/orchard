@@ -30,7 +30,6 @@
   let codeOpen = $state(false);
   let full = $state(false);
   let file = $state('page');
-  let height = $state(0);
 
   const path = $derived(page.url.pathname);
   const title = $derived(screens.find(({ href }) => href === path)?.title ?? 'Screen');
@@ -114,14 +113,7 @@
       {/await}
     </section>
   {:else}
-    <div
-      class="stage"
-      data-screen
-      bind:clientHeight={height}
-      data-truncates
-      data-scheme={scheme}
-      style="{colors};--screen-h:{height}px"
-    >
+    <div class="stage" data-screen data-truncates data-scheme={scheme} style={colors}>
       {#key view}{@render children(view, retry)}{/key}
     </div>
   {/if}
@@ -158,6 +150,8 @@
     flex: 1;
     min-height: 0;
     overflow: hidden auto;
+    container-type: size;
+    --screen-h: 100cqh;
     contain: layout;
     background: var(--bg-app);
     color: var(--text-default);
@@ -179,7 +173,7 @@
   @media (width >= 64rem) {
     .page:not(.page--full) > :is(.stage, .code) {
       margin: 0 var(--page-gutter) var(--page-gutter);
-      border-radius: calc(var(--radius-panel) * var(--corner-scale));
+      border-radius: calc(var(--radius-card) * var(--corner-scale));
       corner-shape: var(--corner);
       box-shadow: var(--elev-1);
     }

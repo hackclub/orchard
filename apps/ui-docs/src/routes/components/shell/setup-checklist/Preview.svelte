@@ -9,4 +9,4 @@
   ];
 </script>
 
-<Stage width={420} height={238}><div class="p-4"><SetupChecklist {items} /></div></Stage>
+<Stage width={420} height={270}><div class="p-8"><SetupChecklist {items} /></div></Stage>

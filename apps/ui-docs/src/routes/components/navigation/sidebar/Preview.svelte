@@ -5,7 +5,7 @@
   let collapsed = $state(false);
 </script>
 
-<div class="flex h-[28rem] w-full gap-2 overflow-hidden rounded-widget bg-app p-2.5">
+<div class="flex h-[28rem] w-full gap-2 overflow-hidden rounded-card bg-app p-1.5">
   <Sidebar
     label="Preview sidebar"
     org={{ name: 'North Pier', plan: 'Team' }}

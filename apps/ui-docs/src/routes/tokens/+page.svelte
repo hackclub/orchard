@@ -66,15 +66,10 @@
     'control-sm',
     'control',
     'control-lg',
-    'card',
+    'strip',
     'panel',
-    'widget',
+    'card',
     'sheet'
-  ];
-  const nested = [
-    { name: 'Menu', outer: 'var(--radius-panel)', gap: 'var(--float-pad)' },
-    { name: 'Sheet', outer: 'var(--radius-sheet)', gap: 'var(--space-2)' },
-    { name: 'Grouped list', outer: 'var(--radius-card)', gap: 'var(--space-1)' }
   ];
   const elevations = [0, 1, 2, 3, 4];
   const durations = ['dur-fast', 'dur-base'];
@@ -214,30 +209,17 @@
       </li>
     {/each}
   </ul>
-  <ul class="mt-8 grid gap-x-4 gap-y-6 sm:grid-cols-3">
-    {#each nested as item (item.name)}
-      <li class="grid gap-2">
-        <span
-          class="concentric block h-24 border border-edge bg-surface"
-          style:--concentric-radius={item.outer}
-          style:--concentric-gap={item.gap}
-          style:padding={item.gap}
-          style:border-radius="calc({item.outer} * var(--corner-scale))"
-          style:corner-shape="var(--corner)"
-        >
-          <span class="block h-full rounded-inner bg-active"></span>
-        </span>
-        <span class="text-caption text-muted">{item.name}</span>
-      </li>
-    {/each}
-  </ul>
 {/snippet}
 
 {#snippet elevationRows()}
   <ul class="grid grid-cols-2 gap-x-6 gap-y-7 pb-3">
     {#each elevations as n (n)}
       <li class="grid gap-3">
-        <span class="block h-20 rounded-card bg-raised" style:box-shadow="var(--elev-{n})"></span>
+        <span
+          class="block h-20 rounded-card"
+          style:background={n ? `var(--elev-bg-${n})` : 'var(--bg-app)'}
+          style:box-shadow="var(--elev-{n})"
+        ></span>
         <code class="font-mono text-caption text-muted">elev-{n}</code>
       </li>
     {/each}
@@ -253,7 +235,7 @@
     {#each durations as name (name)}
       <li class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-6">
         <code class="font-mono text-caption text-muted">{name}</code>
-        <span class="track rounded-control border border-edge bg-surface p-1">
+        <span class="track rounded-control-lg border border-edge bg-surface p-1">
           <span
             class="puck"
             class:moved
@@ -293,7 +275,7 @@
     display: block;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--accent);
     transition: transform var(--ease-out);

@@ -492,19 +492,23 @@
             </Card>
             <div class="grid gap-4 @xl:grid-cols-2">
               <Card title="Latest run">
+                {#snippet actions()}
+                  {#if latest}
+                    <Button size="sm" variant="ghost" onclick={() => openRun(latest)}>
+                      View run
+                    </Button>
+                  {/if}
+                {/snippet}
                 {#if latest}
-                  <div class="flex items-center gap-2.5 text-caption text-muted">
+                  <div class="flex items-center gap-2 text-caption text-muted tabular-nums">
+                    <span>#{latest.number}</span>
                     {@render runBadge(latest.status)}
-                    <span>#{latest.number} · {timeAgo(latest.startedAt)}</span>
-                    {#if active}<LiveDuration startedAt={latest.startedAt} />{/if}
+                    {#if active}
+                      <LiveDuration startedAt={latest.startedAt} />
+                    {:else}
+                      <span>{timeAgo(latest.startedAt)}</span>
+                    {/if}
                   </div>
-                  <button
-                    type="button"
-                    class="mt-2 min-h-6 text-callout font-semibold text-fg hover:underline"
-                    onclick={() => openRun(latest)}
-                  >
-                    View run →
-                  </button>
                 {:else}
                   <p class="text-callout text-muted">No runs yet</p>
                 {/if}

@@ -2,10 +2,11 @@
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
   import { Button, CodeBlock, IconButton, Kbd } from '@orchardlabs/ui';
-  import { ArrowLeft, ArrowRight, CircleCheck, CircleX } from 'lucide-svelte';
+  import { ArrowLeft, ArrowRight, Check, X } from 'lucide-svelte';
   import Block from './Block.svelte';
   import Example from './Example.svelte';
   import type { Example as ExampleData } from './examples';
+  import './previewStyles';
   import Page from './Page.svelte';
   import { placeOf } from './nav';
   import { inSheet } from './sheet';
@@ -48,17 +49,18 @@
 
 {#snippet verdict(kind: 'Do' | "Don't", text: string, demo: Snippet)}
   <div class="verdict">
-    <div class="demo" inert>{@render demo()}</div>
-    <p>
-      <span class="mark {kind === 'Do' ? 'text-success' : 'text-error'}">
+    <p class="why">
+      <strong class="mark" data-kind={kind === 'Do' ? 'do' : 'dont'}>
         {#if kind === 'Do'}
-          <CircleCheck size={16} aria-hidden="true" />
+          <Check size={16} strokeWidth={2.5} aria-hidden="true" />
         {:else}
-          <CircleX size={16} aria-hidden="true" />
+          <X size={16} strokeWidth={2.5} aria-hidden="true" />
         {/if}
-      </span>
-      <span><strong>{kind}.</strong> {text}</span>
+        {kind}
+      </strong>
+      <span>{text}</span>
     </p>
+    <div class="demo" inert>{@render demo()}</div>
   </div>
 {/snippet}
 
@@ -169,6 +171,9 @@
     background: var(--bg-surface);
     box-shadow: var(--elev-1);
   }
+  .card:has(.keys):not(:has(tbody tr:nth-child(2))) {
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+  }
   table {
     width: 100%;
     border-collapse: collapse;
@@ -275,41 +280,58 @@
   }
   .verdict {
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--gap-row);
     min-width: 0;
   }
   .demo {
+    --bar-inset: 0px;
+    --bar-top: 0px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     place-content: center;
     place-items: center;
     box-sizing: border-box;
     min-height: 11rem;
-    padding: var(--space-4);
+    padding: var(--space-6);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--elev-1);
   }
-  .verdict p {
+  .why {
     display: flex;
+    align-items: flex-start;
     gap: var(--gap-related);
     margin: 0;
-    color: var(--text-muted);
+    color: var(--text-default);
     font-size: var(--text-body);
     line-height: var(--lh-body);
   }
-  .verdict strong {
-    color: var(--text-default);
-    font-weight: var(--weight-semibold);
+  .why > span {
+    padding-block: calc((var(--space-6) - var(--lh-body)) / 2);
   }
   .mark {
-    display: flex;
+    display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    height: var(--lh-body);
+    gap: var(--gap-hint);
+    box-sizing: border-box;
+    height: var(--space-6);
+    padding-inline: var(--space-1) var(--space-2);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
+    font-size: var(--text-callout);
+    font-weight: var(--weight-semibold);
+  }
+  .mark[data-kind='do'] {
+    background: var(--status-success-bg);
+    color: var(--status-success);
+  }
+  .mark[data-kind='dont'] {
+    background: var(--status-error-bg);
+    color: var(--status-error);
   }
   @media (width >= 48rem) {
     .pair {

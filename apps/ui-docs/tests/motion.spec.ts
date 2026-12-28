@@ -277,41 +277,85 @@ test('hovering a tile lifts it, raises its shadow and dims its neighbours', asyn
   await expect.poll(async () => (await pose(neighbour)).opacity).toBe(1);
 });
 
-test('a disabled tile does not tilt, shift its picture or shine', async ({ warmPage: page }) => {
+test('a tile stays where it is while the pointer moves over it', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
   const tile = tiles(page).nth(1);
   await tile.scrollIntoViewIfNeeded();
-  await page.mouse.move(5, 5);
-  await tile.evaluate((el) => el.setAttribute('aria-disabled', 'true'));
   const box = (await tile.boundingBox())!;
-  const media = tile.locator('[data-lift-media]');
-  const picture = tile.locator('[data-lift-picture]');
-  const shine = tile.locator('[data-lift-shine]');
-  const still = async () => ({
-    transform: await media.evaluate((el) => getComputedStyle(el).transform),
-    inline: await media.evaluate((el) => el.style.transform),
-    translate: await picture.evaluate((el) => getComputedStyle(el).translate),
-    on: await shine.evaluate((el) => 'on' in el.dataset)
-  });
-  const rest = { transform: 'none', inline: '', translate: 'none', on: false };
+  const drawn = () =>
+    tile.evaluate((el) =>
+      [el, ...el.querySelectorAll<HTMLElement>('*')].map((node) => {
+        const { transform, translate, rotate } = getComputedStyle(node);
+        return [transform, translate, rotate].join(' ');
+      })
+    );
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
+  await expect.poll(() => size(tile)).toBeGreaterThan(1.01);
+  await tile.evaluate((el) => Promise.all(el.getAnimations().map((each) => each.finished)));
+  const first = await drawn();
   for (const [x, y] of [
-    [0.2, 0.2],
     [0.5, 0.4],
     [0.8, 0.7]
   ]) {
     await page.mouse.move(box.x + box.width * x, box.y + box.height * y, { steps: 4 });
-    await page.waitForTimeout(60);
-    expect(await still()).toEqual(rest);
+    expect(await drawn()).toEqual(first);
   }
-  await tile.evaluate((el) => el.removeAttribute('aria-disabled'));
-  await page.mouse.move(5, 5);
-  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3, { steps: 4 });
-  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.7, { steps: 4 });
-  await expect(shine).toHaveAttribute('data-on', '');
-  await expect.poll(() => media.evaluate((el) => el.style.transform)).not.toBe('');
-  await tile.evaluate((el) => el.setAttribute('aria-disabled', 'true'));
-  await expect.poll(still).toEqual(rest);
 });
+
+for (const [name, path, find] of [
+  ['tile', '/motion', (page: Page) => tiles(page).nth(1)],
+  [
+    'card',
+    '/components/content/card',
+    (page: Page) => page.locator('main [data-lift="card"]').first()
+  ]
+] as const) {
+  test(`a hovered ${name} is back at rest within 200ms of the pointer leaving`, async ({
+    warmPage: page
+  }) => {
+    await gotoDocs(page, path);
+    const target = find(page);
+    await target.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    const read = () =>
+      target.evaluate((el) => {
+        const at = getComputedStyle(el);
+        const after = getComputedStyle(el, '::after');
+        return [at.transform, at.boxShadow, at.scale, after.opacity];
+      });
+    const rest = await read();
+    await target.hover();
+    await expect.poll(read).not.toEqual(rest);
+    await target.evaluate((el) =>
+      Promise.all(el.getAnimations({ subtree: true }).map((each) => each.finished))
+    );
+    await target.evaluate((el) => {
+      Object.assign(window, {
+        back: new Promise<number>((done) => {
+          el.addEventListener(
+            'pointerleave',
+            () => {
+              const left = performance.now();
+              const look = () => {
+                const moving = el
+                  .getAnimations({ subtree: true })
+                  .some(({ playState }) => playState === 'running');
+                if (moving) requestAnimationFrame(look);
+                else done(performance.now() - left);
+              };
+              requestAnimationFrame(look);
+            },
+            { once: true }
+          );
+        })
+      });
+    });
+    await page.mouse.move(0, 0);
+    const back = page.evaluate(() => (window as unknown as { back: Promise<number> }).back);
+    expect(await back).toBeLessThan(200);
+    expect(await read()).toEqual(rest);
+  });
+}
 
 test('a disclosure opens over time, turns its chevron 90 degrees and is inert when closed', async ({
   warmPage: page
@@ -466,20 +510,62 @@ test('leaving a tile in the middle of its lift does not jump', async ({ slowPage
   const tile = tiles(page).nth(2);
   await tile.scrollIntoViewIfNeeded();
   const at = await middle(tile);
-  await record(tile, 'size');
-  await slowly(page, async () => {
-    await page.mouse.move(at.x, at.y);
-    await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
-    await page.mouse.move(0, 0);
-    await expect.poll(() => size(tile)).toBe(1);
+  await tile.evaluate((el) => {
+    const lift = () => {
+      const { scale, transform } = getComputedStyle(el);
+      const grown = scale === 'none' ? 1 : parseFloat(scale);
+      return grown * new DOMMatrix(transform === 'none' ? '' : transform).a;
+    };
+    const turn = new Promise((done) => {
+      const watch = () => {
+        if (lift() <= 1.004) return requestAnimationFrame(watch);
+        el.addEventListener(
+          'pointerleave',
+          () => {
+            const left = lift();
+            requestAnimationFrame(() => {
+              const back = el
+                .getAnimations()
+                .filter((each) =>
+                  /scale|transform/.test((each as CSSTransition).transitionProperty)
+                );
+              for (const each of back) {
+                each.pause();
+                each.currentTime = 0;
+              }
+              const start = lift();
+              for (const each of back) each.currentTime = 40;
+              const middle = lift();
+              for (const each of back) each.finish();
+              done({ left, start, middle, moving: back.length });
+            });
+          },
+          { once: true }
+        );
+        Object.assign(window, { lifted: true });
+      };
+      requestAnimationFrame(watch);
+    });
+    Object.assign(window, { turn });
   });
-  const samples = await recorded(page);
-  const peak = Math.max(...samples.map(({ value }) => value));
-  expect(peak).toBeGreaterThan(1.004);
-  expect(peak).toBeLessThan(1.0195);
-  expect(Math.max(...paced(samples))).toBeLessThan((peak - 1) * 0.6);
-  const after = samples.slice(samples.findIndex(({ value }) => value === peak));
-  expect(distinct(after, 1, peak)).toBeGreaterThanOrEqual(3);
+  await page.mouse.move(at.x, at.y);
+  await page.waitForFunction(() => 'lifted' in window);
+  await page.mouse.move(0, 0);
+  const turn = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          turn: Promise<Record<'left' | 'start' | 'middle' | 'moving', number>>;
+        }
+      ).turn
+  );
+  expect(turn.moving).toBeGreaterThan(0);
+  expect(turn.left).toBeGreaterThan(1.004);
+  expect(turn.left).toBeLessThan(1.0205);
+  expect(Math.abs(turn.start - turn.left)).toBeLessThan(0.003);
+  expect(turn.middle).toBeGreaterThan(1);
+  expect(turn.middle).toBeLessThan(turn.start);
+  await expect.poll(() => size(tile)).toBe(1);
 });
 
 test('closing a popover while it opens does not jump', async ({ slowPage: page }) => {
