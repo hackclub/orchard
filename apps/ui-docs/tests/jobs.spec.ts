@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
+import { everyMode, expectNoOverflow, gotoDocs, slowly, slowMotion, test } from '../e2e/helpers';
 
 const PAGES = [
   'job-card',
@@ -120,6 +120,7 @@ const shown = (target: Locator) =>
 test('removing a step glides the next one up', async ({ page }) => {
   await gotoDocs(page, at('job-form'));
   const next = page.locator('main [data-step-row]:visible').nth(1);
+  await slowMotion(page);
   const path = await film(next, 'top', () =>
     page.getByRole('button', { name: 'Remove step' }).first().click()
   );
@@ -129,6 +130,7 @@ test('removing a step glides the next one up', async ({ page }) => {
 test('moving a step glides both and keeps the button focused', async ({ page }) => {
   await gotoDocs(page, at('job-form'));
   const first = page.locator('main [data-step-row]:visible').first();
+  await slowMotion(page);
   const path = await film(first, 'top', async () => {
     await first.getByRole('button', { name: 'Move down' }).focus();
     await page.keyboard.press('Enter');
@@ -144,6 +146,7 @@ test('an opened step grows and pushes the next one down', async ({ page }) => {
     .filter({ hasText: /render|resize|send/ });
   await steps.nth(1).click();
   await page.waitForTimeout(700);
+  await slowMotion(page);
   const path = await film(steps.nth(2), 'top', () => steps.nth(1).click());
   expect(path.length).toBeGreaterThan(5);
 });

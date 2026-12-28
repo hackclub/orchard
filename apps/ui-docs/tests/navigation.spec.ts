@@ -7,6 +7,7 @@ import {
   gotoDocs,
   isNarrow,
   slowly,
+  slowMotion,
   test
 } from '../e2e/helpers';
 import { cutTitles, small } from './measure';
@@ -497,7 +498,7 @@ async function follow(page: Page, moving: string, pick: string, within: string, 
       }
       const seen = [read()];
       root.querySelector<HTMLElement>(target as string)!.click();
-      for (let i = 0; i < (count as number); i++) {
+      for (let i = 0; i < (count as number) || el.getAnimations().length; i++) {
         await new Promise(requestAnimationFrame);
         seen.push(read());
       }
@@ -511,6 +512,7 @@ test.describe('movement', () => {
   test('the tab highlight travels and stretches on the way', async ({ warmPage: page }) => {
     await open(page, 'tabs');
     const list = '[role=tablist][aria-label="People"]';
+    await slowMotion(page);
     const seen = await follow(page, '.ink', '[role=tab]:last-of-type', list);
     expect(new Set(seen).size).toBeGreaterThan(5);
     const widths = seen.map((one) => Number(one.split(' ')[2]));

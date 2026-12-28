@@ -194,9 +194,10 @@ test('on a phone the sidebar slides in from the edge and gives focus back', asyn
   const lefts = await bars(page).evaluate(async (frame) => {
     frame.querySelector<HTMLElement>('.topbar-menu')!.click();
     const seen: number[] = [];
-    for (let i = 0; i < 150; i++) {
+    const side = frame.querySelector('.side')!;
+    for (let i = 0; i < 150 || side.getAnimations().length; i++) {
       await new Promise(requestAnimationFrame);
-      const box = frame.querySelector('.side')!.getBoundingClientRect();
+      const box = side.getBoundingClientRect();
       seen.push(Math.round(box.left - frame.getBoundingClientRect().left));
     }
     return seen;

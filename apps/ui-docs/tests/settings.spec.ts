@@ -503,10 +503,11 @@ test('Settings rail highlight glides to the section and can turn back', async ({
   await open(page, 'settings-rail');
   const rail = state(page, 'Switches in the page');
   const here = rail.locator('[data-rail-here]');
+  await slowMotion(page);
   const path = await film(here, 'top', () => rail.getByRole('link', { name: 'Audit log' }).click());
   expect(path.length).toBeGreaterThan(5);
   const end = await box(rail.getByRole('link', { name: 'Audit log' }));
-  expect((await box(here)).top).toBeCloseTo(end.top, 0);
+  await expect.poll(async () => Math.abs((await box(here)).top - end.top)).toBeLessThan(0.5);
   await rail.getByRole('link', { name: 'Sign-in' }).click();
   await rail.getByRole('link', { name: 'General' }).click();
   const general = rail.getByRole('link', { name: 'General' });
@@ -665,7 +666,8 @@ test('The ring glides from one color to the next', async ({ page }) => {
   const first = picker.getByRole('radio').first();
   await first.click();
   await page.waitForTimeout(800);
-  const path = await film(ring, 'left', () => last.click());
+  await slowMotion(page);
+  const path = await film(ring, 'left', () => last.click(), 6000);
   const [from, to] = [path[0], path.at(-1)!].map(Number);
   expect(path.map(Number).filter((at) => at > from + 2 && at < to - 2).length).toBeGreaterThan(3);
   const [mark, swatch] = await Promise.all([ring.boundingBox(), last.boundingBox()]);

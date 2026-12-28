@@ -4,7 +4,6 @@ import {
   everyMode,
   expectNoOverflow,
   gotoDocs,
-  slowly,
   slowMotion,
   test
 } from '../e2e/helpers';
