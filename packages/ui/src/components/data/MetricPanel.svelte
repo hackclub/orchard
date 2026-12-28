@@ -6,43 +6,113 @@
     ChartColumn,
     ChartColumnStacked,
     ChartLine,
+    Check,
+    Ellipsis,
+    FileSpreadsheet,
+    ImageDown,
     Layers,
+    Link,
+    Maximize2,
+    MessageSquarePlus,
+    Percent,
+    Table2,
     TriangleAlert
   } from 'lucide-svelte';
   import Card from '../content/Card.svelte';
+  import Skeleton from '../content/Skeleton.svelte';
+  import { swap } from '../content/swap.svelte';
+  import Button from '../forms/Button.svelte';
+  import IconButton from '../forms/IconButton.svelte';
+  import Input from '../forms/Input.svelte';
   import SegmentedControl from '../forms/SegmentedControl.svelte';
+  import Dropdown from '../overlays/Dropdown.svelte';
+  import Menu from '../overlays/Menu.svelte';
+  import MenuItem from '../overlays/MenuItem.svelte';
   import { chartTime, isDaily, seriesColor, seriesStats, stepOf, valueAt } from './chart';
+  import {
+    aggregate as aggregated,
+    AGGREGATES,
+    aggregateLabel,
+    compareName,
+    compareOffset,
+    shareOf,
+    shifted,
+    splitBy,
+    tagsOf,
+    topSeries,
+    toCsv,
+    totalled,
+    within
+  } from './chart-data';
+  import { chartImage } from './chart-image';
+  import { chartLink, provideChartLink } from './chart-link.svelte';
   import { appear, onLost, vanish } from './chart-motion.svelte';
   import { resize } from '../../motion/index';
+  import ChartBar from './ChartBar.svelte';
+  import ChartData from './ChartData.svelte';
+  import { copyText, saveBlob, saveText } from './clipboard';
+  import DeltaChip from './DeltaChip.svelte';
   import { settleDown, swapIn, swapOut } from './list-motion';
-  import SeriesTable, { type SeriesRow } from './SeriesTable.svelte';
+  import MetricExplore from './MetricExplore.svelte';
+  import SeriesTable from './SeriesTable.svelte';
+  import Sparkline from './Sparkline.svelte';
   import TimeChart from './TimeChart.svelte';
   import TopList from './TopList.svelte';
-  import type { MetricPanelMode, MetricPanelProps } from './types';
+  import type {
+    ChartAggregate,
+    ChartPoint,
+    ChartSeries,
+    MetricExport,
+    MetricPanelMode,
+    MetricPanelProps,
+    SeriesRow
+  } from './types';
 
   let {
     title,
     description = undefined,
-    series,
-    from,
-    to,
-    format,
+    series: given,
+    from: start = undefined,
+    to: end = undefined,
+    format: write,
     mode = $bindable('lines'),
     modes = ['lines', 'areas', 'bars', 'top'],
     headline = undefined,
+    aggregate = $bindable(undefined),
+    aggregates = ['avg', 'p50', 'p95', 'p99', 'max', 'sum', 'rate'],
+    better = 'neither',
+    combine = undefined,
+    split = $bindable(null),
+    most = undefined,
+    share = $bindable(false),
     hover = $bindable(null),
     height = 160,
     table = true,
     sum = false,
     zeroIsData = false,
+    seriesCount = 0,
     empty = 'No data in this range',
     events = [],
     findings = [],
     thresholds = [],
     bands = [],
+    expected = [],
+    notes = [],
+    onnote = undefined,
+    compare: against = undefined,
     peaks = 0,
     sparse = false,
+    zoomable = undefined,
     onzoom = undefined,
+    live = false,
+    paused = $bindable(false),
+    status = 'ready',
+    onretry = undefined,
+    explore = true,
+    exports = ['csv', 'png'],
+    link: linkTo = undefined,
+    onexport = undefined,
+    renderer = 'auto',
     note = undefined,
     class: className = ''
   }: MetricPanelProps = $props();
@@ -53,33 +123,142 @@
     { value: 'stackedAreas', label: 'Stacked areas', icon: Layers },
     { value: 'bars', label: 'Bars', icon: ChartColumn },
     { value: 'stacked', label: 'Stacked bars', icon: ChartColumnStacked },
-    { value: 'top', label: 'Top list', icon: ChartBarDecreasing }
+    { value: 'top', label: 'Top list', icon: ChartBarDecreasing },
+    { value: 'data', label: 'Table', icon: Table2 }
   ];
+  const SPLIT_MOST = 5;
+  const ROOM = { head: 32, row: 33 };
+  const SPARKS = 48;
 
   let emphasis = $state<string | null>(null);
-  let pinned = $state<string | null>(null);
+  let isolated = $state<string | null>(null);
+  let hidden = $state.raw<readonly string[]>([]);
+  let comparing = $state<string | null>(null);
+  let exploring = $state(false);
+  let room = $state(360);
+  let anchor = $state<HTMLElement | null>(null);
+  let copied = $state(false);
+  let draft = $state<{ t: number; text: string } | null>(null);
+  let copying = 0;
+
+  let kept: { series: typeof given; from: number; to: number } | null = null;
+  const source = $derived.by(() => {
+    const now = { series: given, ...rangeOf() };
+    if (!paused) {
+      kept = null;
+      return now;
+    }
+    return (kept ??= now);
+  });
+
+  const outer = chartLink();
+  const link =
+    outer ??
+    provideChartLink({
+      range: () => ({ from: source.from, to: source.to }),
+      hover: () => hover,
+      onhover: (t) => (hover = t),
+      compare: () => comparing,
+      oncompare: (id) => (comparing = id),
+      live: () => live,
+      paused: () => paused,
+      onpause: (next) => (paused = next),
+      onzoom: (a, b) => onzoom?.(a, b)
+    });
+
+  function rangeOf() {
+    if (start !== undefined && end !== undefined) return { from: start, to: end };
+    let low = Infinity;
+    let high = -Infinity;
+    for (const { points } of given) {
+      if (!points.length) continue;
+      low = Math.min(low, points[0].x);
+      high = Math.max(high, points[points.length - 1].x);
+    }
+    return { from: start ?? (low < high ? low : 0), to: end ?? (low < high ? high : 1) };
+  }
+
+  const at = $derived(link.hover);
+  const zooms = $derived(zoomable ?? (!!outer || !onzoom));
+  const whole = $derived(link.whole ?? { from: source.from, to: source.to });
+  const from = $derived(zooms ? (link.zoom?.from ?? whole.from) : whole.from);
+  const to = $derived(zooms ? (link.zoom?.to ?? whole.to) : whole.to);
+  const adds = $derived(
+    combine ?? (sum || mode === 'stacked' || mode === 'stackedAreas' ? 'sum' : 'avg')
+  );
+
+  const splits = $derived(tagsOf(source.series));
+  const tag = $derived(split && splits.includes(split) ? split : null);
+  const limit = $derived(most ?? (tag ? SPLIT_MOST : undefined));
+  const ranked = $derived.by(() => {
+    const parts = tag ? splitBy(source.series, tag, adds) : source.series;
+    return limit ? topSeries(parts, limit, { how: adds }) : parts;
+  });
+  const shares = $derived(share && ranked.length > 1);
+  const series = $derived(shares ? shareOf(ranked) : ranked);
+  const format = $derived(shares ? (value: number) => `${Math.round(value)}%` : write);
+  const as = $derived<MetricPanelMode>(
+    !shares || mode === 'top' || mode === 'data'
+      ? mode
+      : mode === 'bars' || mode === 'stacked'
+        ? 'stacked'
+        : 'stackedAreas'
+  );
 
   onLost(
     () => (series.length > 1 ? series.map((item) => item.id) : []),
     (lost) => {
-      if (lost(pinned)) pinned = null;
-      if (lost(emphasis)) emphasis = pinned;
+      if (lost(isolated)) isolated = null;
+      if (lost(emphasis)) emphasis = isolated;
     }
   );
 
   const options = $derived(MODES.filter((item) => modes.includes(item.value as MetricPanelMode)));
   const step = $derived(stepOf(series, to - from, sparse));
   const filled = $derived(
-    series.some((item) =>
+    source.series.some((item) =>
       item.points.some((point) => point.y !== null && (zeroIsData || point.y !== 0))
     )
   );
-  const listed = $derived(table && filled && mode !== 'top');
+  const listed = $derived(table && filled && mode !== 'top' && mode !== 'data');
 
   $effect.pre(() => {
     void mode;
     void listed;
-    untrack(() => (emphasis = pinned = null));
+    void tag;
+    untrack(() => {
+      emphasis = isolated = null;
+      hidden = [];
+    });
+  });
+
+  const compared = $derived(
+    against === undefined
+      ? link.compare
+        ? {
+            label: compareName(link.compare),
+            offset: compareOffset(link.compare, whole.to - whole.from)
+          }
+        : null
+      : against
+  );
+  const earlier = $derived.by(() => {
+    if (!compared) return null;
+    const { offset, series: other } = compared;
+    if (!other && !tag && !limit && !shares) return compared;
+    const room = { from: from - offset - step, to: to - offset + step };
+    const parts = (other ?? source.series).map((item) => ({
+      ...item,
+      points: within(item.points, room.from, room.to)
+    }));
+    const split = tag ? splitBy(parts, tag, adds) : parts;
+    const names = new Set(ranked.map((item) => item.id));
+    const rest = split.filter((item) => !names.has(item.id));
+    const folded = [
+      ...split.filter((item) => names.has(item.id)),
+      ...(rest.length && names.has('other') ? [{ id: 'other', points: totalled(rest, adds) }] : [])
+    ];
+    return { ...compared, series: shares ? shareOf(folded) : folded };
   });
 
   const painted = $derived(
@@ -89,111 +268,477 @@
       dashed: !!item.dashed
     }))
   );
-  const rows = $derived<SeriesRow[]>(
-    painted
+  const real = $derived(source.series.filter((item) => !item.projected));
+  const total = $derived(totalled(real, adds));
+  const how = $derived(aggregate ?? (sum ? 'sum' : 'avg'));
+  const inside = $derived(within(total, from, to));
+  const pools = $derived(adds === 'avg' && how !== 'avg' && how !== 'last');
+
+  function figureOf(
+    all: readonly ChartSeries[],
+    line: readonly ChartPoint[],
+    a: number,
+    b: number,
+    t: number | null
+  ) {
+    if (t === null)
+      return aggregated(
+        pools ? all.flatMap((item) => within(item.points, a, b)) : within(line, a, b),
+        how,
+        b - a
+      );
+    if (how !== 'max' && how !== 'min') return valueAt(line, t, step * 0.75);
+    const values = all.flatMap((item) => {
+      const y = pools ? valueAt(item.points, t, step * 0.75) : null;
+      return y === null ? [] : [{ x: t, y }];
+    });
+    return pools ? aggregated(values, how) : valueAt(line, t, step * 0.75);
+  }
+
+  const main = $derived(figureOf(real, total, from, to, at));
+  const past = $derived.by(() => {
+    if (!compared) return null;
+    const { offset, series: other } = compared;
+    const line = other ? totalled(other, adds) : total;
+    return figureOf(
+      other ?? real,
+      line,
+      from - offset,
+      to - offset,
+      at === null ? null : at - offset
+    );
+  });
+  const shape = $derived.by(() => {
+    if (mode !== 'top' && mode !== 'data') return [];
+    const size = Math.max(1, Math.ceil(inside.length / SPARKS));
+    return Array.from({ length: Math.ceil(inside.length / size) }, (_, i) =>
+      aggregated(inside.slice(i * size, (i + 1) * size), 'avg')
+    );
+  });
+
+  const rows = $derived.by<SeriesRow[]>(() => {
+    const shown = painted
       .filter((item) => !item.projected)
       .map((item) => {
-        const stats = seriesStats(item.points);
+        const points = within(item.points, from, to);
+        const stats = seriesStats(points);
         return {
           id: item.id,
           label: item.label ?? item.id,
           color: item.color,
           dashed: item.dashed,
-          avg: (sum ? stats?.sum : stats?.avg) ?? null,
+          avg: aggregate
+            ? aggregated(points, how, to - from)
+            : ((sum ? stats?.sum : stats?.avg) ?? null),
           min: stats?.min ?? null,
           max: stats?.max ?? null,
-          value: hover === null ? (stats?.last ?? null) : valueAt(item.points, hover, step * 0.75),
+          value: at === null ? (stats?.last ?? null) : valueAt(item.points, at, step * 0.75),
+          share: stats?.sum ?? null,
           finding: findings.find((finding) => finding.seriesId === item.id)?.label ?? null
         };
-      })
-  );
+      });
+    const all = shown.reduce((sum, row) => sum + (row.share ?? 0), 0);
+    return shown.map((row) => ({
+      ...row,
+      share: all && row.share !== null ? row.share / all : null
+    }));
+  });
   const valueLabel = $derived(
-    hover === null ? 'Latest' : chartTime(hover, to - from, false, isDaily(series))
+    at === null ? 'Latest' : chartTime(at, to - from, false, isDaily(series))
   );
-  const avgLabel = $derived(sum ? 'Total' : 'Average');
+  const avgLabel = $derived(aggregate ? aggregateLabel(aggregate) : sum ? 'Total' : 'Average');
+  const written = $derived(
+    draft ? [...notes, { id: 'draft', t: draft.t, text: draft.text || 'New note' }] : notes
+  );
+  const file = $derived(
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+  );
+  const menued = $derived(!!onnote || exports.length > 0 || !!linkTo);
+
+  function openExplore() {
+    room = Math.round(Math.min(440, Math.max(240, window.innerHeight * 0.42)));
+    exploring = true;
+  }
+
+  function noteAt(t: number) {
+    draft = { t, text: draft?.text ?? '' };
+  }
+
+  function keep(event: SubmitEvent) {
+    event.preventDefault();
+    if (!draft?.text.trim()) return;
+    onnote?.(draft.t, draft.text.trim());
+    draft = null;
+  }
+
+  async function take(kind: MetricExport) {
+    if (kind === 'csv') {
+      const csv = toCsv(series, from, to);
+      if (onexport) return onexport(kind, csv);
+      return saveText(csv, `${file}.csv`, 'text/csv');
+    }
+    if (kind === 'png') {
+      if (!anchor) return;
+      const blob = await chartImage({
+        title,
+        series: painted.filter((item) =>
+          isolated ? item.id === isolated : !hidden.includes(item.id)
+        ),
+        from,
+        to,
+        format,
+        display: as === 'top' || as === 'data' ? 'lines' : as,
+        thresholds: shares ? [] : thresholds,
+        integer: sum,
+        host: anchor
+      });
+      if (!blob) return;
+      if (onexport) return onexport(kind, blob);
+      return saveBlob(blob, `${file}.png`);
+    }
+    const url = linkTo?.(from, to);
+    if (!url) return;
+    if (onexport) return onexport(kind, url);
+    if (!(await copyText(url))) return;
+    copied = true;
+    clearTimeout(copying);
+    copying = window.setTimeout(() => (copied = false), 1600);
+  }
+
+  $effect(() => () => clearTimeout(copying));
 </script>
 
-<Card {title} {description} class={className}>
-  {#snippet actions()}
-    {#if headline}
-      <span class="headline headline--{headline.tone ?? 'neutral'}"
-        >{#if headline.tone && headline.tone !== 'neutral'}<TriangleAlert
-            size={14}
-            aria-label={headline.tone === 'error' ? 'Too high' : 'High'}
-          />{/if}{headline.value}</span
-      >
-    {/if}
-    {#if options.length > 1}
-      <SegmentedControl
-        label="{title} chart"
+{#snippet modeSwitch()}
+  {#if options.length > 1}
+    <SegmentedControl
+      label="{title} chart"
+      size="sm"
+      iconOnly
+      {options}
+      value={mode}
+      onchange={(next) => (mode = next as MetricPanelMode)}
+    />
+  {/if}
+{/snippet}
+
+{#snippet more()}
+  {#if menued}
+    <Menu placement="bottom-end" label="{title} actions">
+      {#snippet trigger(attrs)}
+        <IconButton
+          {...attrs}
+          size="sm"
+          icon={copied ? Check : Ellipsis}
+          label={copied ? 'Link copied' : 'More'}
+        />
+      {/snippet}
+      {#if onnote}
+        <MenuItem icon={MessageSquarePlus} onclick={() => noteAt(link.measured?.from ?? to)}
+          >Add note</MenuItem
+        >
+      {/if}
+      {#if exports.includes('csv')}
+        <MenuItem icon={FileSpreadsheet} onclick={() => take('csv')}>Save as CSV</MenuItem>
+      {/if}
+      {#if exports.includes('png')}
+        <MenuItem icon={ImageDown} onclick={() => take('png')}>Save as image</MenuItem>
+      {/if}
+      {#if linkTo}
+        <MenuItem icon={Link} onclick={() => take('link')}>Copy link</MenuItem>
+      {/if}
+    </Menu>
+  {/if}
+{/snippet}
+
+{#snippet sums()}
+  {#if aggregate && aggregates.length > 1}
+    <span class="picker">
+      <Dropdown
         size="sm"
-        iconOnly
-        {options}
-        value={mode}
-        onchange={(next) => (mode = next as MetricPanelMode)}
+        ariaLabel="Sum up {title}"
+        value={aggregate}
+        options={AGGREGATES.filter((item) => aggregates.includes(item.value)).map((item) => ({
+          ...item
+        }))}
+        onchange={(next) => (aggregate = next as ChartAggregate)}
       />
-    {/if}
-  {/snippet}
-  <div class="stack" {@attach resize()}>
-    <div class="view" style:min-height="{height}px">
-      {#if mode === 'top'}
-        <div class="ranked" style:height="{height}px" in:swapIn out:swapOut>
-          <TopList
-            label="{title}, {avgLabel.toLowerCase()}"
-            items={rows.map((row) => ({
-              id: row.id,
-              label: row.label,
-              color: row.color,
-              value: row.avg
-            }))}
-            {format}
-            bind:emphasis
-          />
-        </div>
+    </span>
+  {/if}
+{/snippet}
+
+{#snippet divide()}
+  {#if splits.length}
+    <span class="picker">
+      <Dropdown
+        size="sm"
+        ariaLabel="Split {title}"
+        value={tag ?? 'none'}
+        options={[
+          { value: 'none', label: 'Every series' },
+          ...splits.map((name) => ({ value: name, label: `By ${name}` }))
+        ]}
+        onchange={(next) => (split = next === 'none' ? null : next)}
+      />
+    </span>
+  {/if}
+{/snippet}
+
+{#snippet drawing(tall: number, legend: boolean)}
+  <TimeChart
+    series={painted}
+    {from}
+    {to}
+    {format}
+    height={tall}
+    label={title}
+    display={as === 'top' || as === 'data' ? 'lines' : as}
+    {legend}
+    bind:hover={() => link.hover, (next) => (hover = next)}
+    bind:emphasis={() => emphasis, (next) => (emphasis = next ?? isolated)}
+    bind:isolated
+    bind:hidden
+    {events}
+    {findings}
+    thresholds={shares ? [] : thresholds}
+    {bands}
+    expected={shares || tag ? [] : expected}
+    notes={written}
+    onnote={onnote ? noteAt : undefined}
+    placing={!!draft}
+    compare={earlier}
+    {peaks}
+    integer={sum}
+    {sparse}
+    zoomable={zooms}
+    onzoom={outer || !zooms ? onzoom : undefined}
+    {status}
+    {onretry}
+    {renderer}
+    {seriesCount}
+  />
+{/snippet}
+
+{#snippet value()}
+  {#if aggregate}
+    <div class="figure">
+      {#if status === 'loading'}
+        <Skeleton height="1.75rem" width="6rem" />
       {:else}
-        <div class="drawn" in:swapIn out:swapOut>
-          <TimeChart
-            series={painted}
-            {from}
-            {to}
-            {format}
-            {height}
-            label={title}
-            display={mode}
-            legend={!table && series.length > 1}
-            bind:hover
-            bind:emphasis={() => emphasis, (next) => (emphasis = next ?? pinned)}
-            {events}
-            {findings}
-            {thresholds}
-            {bands}
-            {peaks}
-            integer={sum}
-            {sparse}
-            {onzoom}
-          />
-          {#if !filled}<p class="empty" in:appear out:vanish>{empty}</p>{/if}
-        </div>
+        <span class="amount" {@attach swap(() => (main === null ? '–' : write(main)))}
+          >{main === null ? '–' : write(main)}</span
+        >
+        <DeltaChip value={main} previous={past} format={write} {better} label={compared?.label} />
+        {#if shape.length > 2}
+          <span class="spark"
+            ><Sparkline values={shape} height={28} tone="accent" label="{title} over time" /></span
+          >
+        {/if}
       {/if}
     </div>
-    {#if listed}
-      <div in:swapIn out:swapOut>
-        <SeriesTable
-          {rows}
-          {format}
-          {valueLabel}
-          {avgLabel}
-          label="{title} by series"
-          bind:emphasis
-          bind:pinned
-        />
+  {/if}
+{/snippet}
+
+{#snippet writing()}
+  {#if draft}
+    <form class="write" onsubmit={keep} in:appear out:vanish>
+      <span class="when">{chartTime(draft.t, to - from)}</span>
+      <Input size="sm" label="Note" placeholder="What happened?" bind:value={draft.text} />
+      <Button size="sm" type="button" onclick={() => (draft = null)}>Cancel</Button>
+      <Button size="sm" type="submit" variant="primary" disabled={!draft.text.trim()}>Add</Button>
+    </form>
+  {/if}
+{/snippet}
+
+{#snippet list(label: string)}
+  <SeriesTable
+    {rows}
+    {format}
+    {valueLabel}
+    {avgLabel}
+    {label}
+    shares={exploring && rows.length > 1}
+    bind:emphasis
+    bind:isolated
+    bind:hidden
+  />
+{/snippet}
+
+<div class="panel {className}" bind:this={anchor}>
+  <Card {title} {description}>
+    {#snippet actions()}
+      {#if headline}
+        <span class="headline headline--{headline.tone ?? 'neutral'}"
+          >{#if headline.tone && headline.tone !== 'neutral'}<TriangleAlert
+              size={14}
+              aria-label={headline.tone === 'error' ? 'Too high' : 'High'}
+            />{/if}{headline.value}</span
+        >
+      {/if}
+      {@render modeSwitch()}
+      {#if explore}
+        <IconButton size="sm" icon={Maximize2} label="Open {title}" onclick={openExplore} />
+      {/if}
+      {@render more()}
+    {/snippet}
+    <div class="stack" {@attach resize()}>
+      {#if aggregate || splits.length}
+        <div class="summing">
+          {@render value()}
+          <div class="tools">{@render sums()}{@render divide()}</div>
+        </div>
+      {/if}
+      <div class="view" style:min-height="{height}px">
+        {#if mode === 'top'}
+          <div class="ranked" style:height="{height}px" in:swapIn out:swapOut>
+            <TopList
+              label="{title}, {avgLabel.toLowerCase()}"
+              items={rows.map((row) => ({
+                id: row.id,
+                label: row.label,
+                color: row.color,
+                value: row.avg
+              }))}
+              {format}
+              bind:emphasis
+            />
+          </div>
+        {:else if mode === 'data'}
+          <div class="numbers" in:swapIn out:swapOut>
+            <ChartData {series} {from} {to} {format} {height} label={title} />
+          </div>
+        {:else}
+          <div class="drawn" in:swapIn out:swapOut>
+            {@render drawing(height, !table && (series.length || seriesCount) > 1)}
+            {#if !filled && status !== 'loading' && status !== 'error'}<p
+                class="empty"
+                in:appear
+                out:vanish
+              >
+                {empty}
+              </p>{/if}
+          </div>
+        {/if}
       </div>
+      {#if !exploring}{@render writing()}{/if}
+      {#if listed}
+        <div in:swapIn out:swapOut>{@render list(`${title} by series`)}</div>
+      {/if}
+      {#if table && !series.length && seriesCount && mode !== 'top' && mode !== 'data'}
+        <div style:height="{ROOM.head + seriesCount * ROOM.row}px"></div>
+      {/if}
+      {#if note}<div class="note" {@attach settleDown}>{@render note()}</div>{/if}
+    </div>
+  </Card>
+</div>
+
+{#if explore}
+  <MetricExplore bind:open={exploring} {title} card={() => anchor}>
+    {#snippet actions()}{@render modeSwitch()}{@render more()}{/snippet}
+    {@render value()}
+    <ChartBar
+      {link}
+      label={title}
+      ranges={[]}
+      from={whole.from}
+      to={whole.to}
+      comparable={against === undefined}
+      zoomable={zooms}
+      live={link.live}
+      bind:paused={() => link.paused, (next) => (link.paused = next)}
+      bind:compare={() => link.compare, (next) => (link.compare = next)}
+    >
+      {#snippet tools()}
+        {@render sums()}
+        {@render divide()}
+        {#if ranked.length > 1}
+          <Button size="sm" icon={Percent} aria-pressed={share} onclick={() => (share = !share)}
+            >Share of total</Button
+          >
+        {/if}
+      {/snippet}
+    </ChartBar>
+    {#if mode === 'top'}
+      <TopList
+        label="{title}, {avgLabel.toLowerCase()}"
+        items={rows.map((row) => ({
+          id: row.id,
+          label: row.label,
+          color: row.color,
+          value: row.avg
+        }))}
+        {format}
+        bind:emphasis
+      />
+    {:else if mode === 'data'}
+      <ChartData {series} {from} {to} {format} height={room * 1.5} label={title} />
+    {:else}
+      {@render drawing(room, false)}
+      {@render writing()}
+      {@render list(`${title}, every series`)}
     {/if}
-    {#if note}<div class="note" {@attach settleDown}>{@render note()}</div>{/if}
-  </div>
-</Card>
+  </MetricExplore>
+{/if}
 
 <style>
+  .stack {
+    container-type: inline-size;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .picker {
+    display: flex;
+    min-width: 0;
+  }
+  .summing,
+  .figure,
+  .tools,
+  .write {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-control);
+    min-width: 0;
+  }
+  .summing {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--gap-control) var(--gap-card);
+    min-height: var(--control-sm);
+  }
+  .figure {
+    min-height: 2rem;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  @container (max-width: 26rem) {
+    .tools {
+      flex: 1 0 100%;
+    }
+  }
+  .amount {
+    color: var(--text-default);
+    font-size: var(--text-title-2);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-title-2);
+    white-space: nowrap;
+    --rond: var(--rond-data);
+  }
+  .spark {
+    width: 7rem;
+  }
+  .when {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: var(--text-callout);
+    font-variant-numeric: tabular-nums;
+  }
   .stack {
     position: relative;
     display: flex;

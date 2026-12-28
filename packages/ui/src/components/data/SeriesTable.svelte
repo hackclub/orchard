@@ -1,70 +1,109 @@
-<script lang="ts" module>
-  export type SeriesRow = {
-    id: string;
-    label: string;
-    color: string;
-    dashed: boolean;
-    avg: number | null;
-    min: number | null;
-    max: number | null;
-    value: number | null;
-    finding: string | null;
-  };
-</script>
-
 <script lang="ts">
-  import { Search, TriangleAlert } from 'lucide-svelte';
+  import { ArrowDown, ArrowUp, Eye, EyeOff, Search, TriangleAlert } from 'lucide-svelte';
   import { lift, reflow } from '../../motion/index';
   import { appear, onLost, vanish } from './chart-motion.svelte';
   import { arriveCells, departCells } from './list-motion';
   import Input from '../forms/Input.svelte';
   import { tip } from '../overlays/tip.svelte';
+  import type { SeriesRow, SeriesTableProps } from './types';
 
   let {
     rows,
     format,
     label,
-    valueLabel,
-    avgLabel,
+    valueLabel = 'Latest',
+    avgLabel = 'Average',
+    shares = false,
+    hideable = true,
     emphasis = $bindable(null),
-    pinned = $bindable(null)
-  }: {
-    rows: SeriesRow[];
-    format: (value: number) => string;
-    label: string;
-    valueLabel: string;
-    avgLabel: string;
-    emphasis?: string | null;
-    pinned?: string | null;
-  } = $props();
+    isolated = $bindable(null),
+    hidden = $bindable([]),
+    class: className = ''
+  }: SeriesTableProps = $props();
+
+  type Column = 'label' | 'avg' | 'min' | 'max' | 'value' | 'share';
 
   const FILTER_AT = 6;
 
   let query = $state('');
+  let sorted = $state<{ by: Column; down: boolean } | null>(null);
 
   const filters = $derived(rows.length > FILTER_AT);
   const needle = $derived(filters ? query.trim().toLowerCase() : '');
-  const shown = $derived(rows.filter((row) => row.label.toLowerCase().includes(needle)));
+  const shown = $derived.by(() => {
+    const found = rows.filter((row) => row.label.toLowerCase().includes(needle));
+    if (!sorted) return found;
+    const { by, down } = sorted;
+    return found.sort((a, b) => {
+      const way = down ? -1 : 1;
+      if (by === 'label') return a.label.localeCompare(b.label, 'en', { numeric: true }) * way;
+      const [x, y] = [a[by] ?? null, b[by] ?? null];
+      if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+      return (x - y) * way;
+    });
+  });
+  const columns = $derived<{ by: Column; name: string }[]>([
+    ...(avgLabel === valueLabel ? [] : [{ by: 'avg' as const, name: avgLabel }]),
+    ...(avgLabel === 'Min' ? [] : [{ by: 'min' as const, name: 'Min' }]),
+    ...(avgLabel === 'Max' ? [] : [{ by: 'max' as const, name: 'Max' }]),
+    { by: 'value', name: valueLabel },
+    ...(shares ? [{ by: 'share' as const, name: 'Share' }] : [])
+  ]);
+  const switches = $derived(hideable && rows.length > 1);
   const front = $derived(rows.some((row) => row.id === emphasis) ? emphasis : null);
-  const back = () => (emphasis = shown.some((row) => row.id === pinned) ? pinned : null);
+  const back = () => (emphasis = shown.some((row) => row.id === isolated) ? isolated : null);
 
   onLost(
     () => rows.map((row) => row.id),
     (lost) => {
-      if (lost(pinned)) pinned = null;
-      if (lost(emphasis)) emphasis = pinned;
+      if (lost(isolated)) isolated = null;
+      if (lost(emphasis)) emphasis = isolated;
     }
   );
 
   function pin(id: string) {
-    pinned = pinned === id ? null : id;
-    emphasis = pinned ?? id;
+    isolated = isolated === id ? null : id;
+    emphasis = isolated ?? id;
   }
+
+  function sort(by: Column) {
+    const first = by !== 'label';
+    sorted =
+      sorted?.by !== by ? { by, down: first } : sorted.down === first ? { by, down: !first } : null;
+  }
+
+  function show(id: string) {
+    isolated = null;
+    hidden = hidden.includes(id) ? hidden.filter((other) => other !== id) : [...hidden, id];
+    emphasis = null;
+  }
+
+  const away = (id: string) => (isolated ? isolated !== id : hidden.includes(id));
+
+  const cellOf = (row: SeriesRow, by: Column) => {
+    if (by === 'share') return row.share == null ? '–' : `${(row.share * 100).toFixed(1)}%`;
+    return by === 'label' ? row.label : cell(row[by]);
+  };
 
   const cell = (value: number | null) => (value === null ? '–' : format(value));
 </script>
 
-<div class="series">
+{#snippet head(by: Column, name: string)}
+  <th
+    scope="col"
+    class={by === 'label' ? 'name' : `num num--${by}`}
+    aria-sort={sorted?.by !== by ? undefined : sorted.down ? 'descending' : 'ascending'}
+  >
+    <button type="button" class="sort" onclick={() => sort(by)}
+      >{#if sorted?.by === by}{@const Arrow = sorted.down ? ArrowDown : ArrowUp}<Arrow
+          size={12}
+          aria-hidden="true"
+        />{/if}<span>{name}</span></button
+    >
+  </th>
+{/snippet}
+
+<div class="series {className}">
   {#if filters}
     <div in:appear out:vanish>
       <Input
@@ -80,11 +119,8 @@
     <table class="grid-table" aria-label={label}>
       <thead>
         <tr>
-          <th scope="col" class="name">Series</th>
-          <th scope="col" class="num num--avg">{avgLabel}</th>
-          <th scope="col" class="num num--min">Min</th>
-          <th scope="col" class="num">Max</th>
-          <th scope="col" class="num">{valueLabel}</th>
+          {@render head('label', 'Series')}
+          {#each columns as column (column.by)}{@render head(column.by, column.name)}{/each}
         </tr>
       </thead>
       {#key needle}
@@ -93,6 +129,7 @@
             <tr
               class="row"
               class:row--dim={front !== null && front !== row.id}
+              class:row--away={away(row.id)}
               data-series={row.id}
               onpointerenter={() => (emphasis = row.id)}
               onpointerleave={back}
@@ -100,32 +137,53 @@
               out:departCells
             >
               <th scope="row" class="name">
-                <button
-                  type="button"
-                  class="who"
-                  {@attach tip(() => row.label)}
-                  aria-pressed={pinned === row.id}
-                  onfocus={(event) => {
-                    if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;
-                  }}
-                  onblur={back}
-                  onclick={() => pin(row.id)}
-                  {@attach lift('control')}
-                >
-                  <span class="swatch" class:swatch--dashed={row.dashed} style:--series={row.color}
-                  ></span>
-                  <span class="text" data-allow-clip>{row.label}</span>
-                </button>
+                <span class="lead">
+                  <button
+                    type="button"
+                    class="who"
+                    {@attach tip(() => row.label)}
+                    aria-pressed={isolated === row.id}
+                    onfocus={(event) => {
+                      if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;
+                    }}
+                    onblur={back}
+                    onclick={(event) => (switches && event.altKey ? show(row.id) : pin(row.id))}
+                    {@attach lift('control')}
+                  >
+                    <span
+                      class="swatch"
+                      class:swatch--dashed={row.dashed}
+                      style:--series={row.color}
+                    ></span>
+                    <span class="text" data-allow-clip>{row.label}</span>
+                  </button>
+                  {#if switches}
+                    <label
+                      class="eye"
+                      {@attach tip(() => (hidden.includes(row.id) ? 'Show' : 'Hide'))}
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label="Show {row.label}"
+                        checked={!hidden.includes(row.id)}
+                        onchange={() => show(row.id)}
+                      />
+                      {#if hidden.includes(row.id)}<EyeOff
+                          size={14}
+                          aria-hidden="true"
+                        />{:else}<Eye size={14} aria-hidden="true" />{/if}
+                    </label>
+                  {/if}
+                </span>
                 {#if row.finding}
                   <span class="finding"
                     ><TriangleAlert size={12} aria-hidden="true" />{row.finding}</span
                   >
                 {/if}
               </th>
-              <td class="num num--avg">{cell(row.avg)}</td>
-              <td class="num num--min">{cell(row.min)}</td>
-              <td class="num">{cell(row.max)}</td>
-              <td class="num num--value">{cell(row.value)}</td>
+              {#each columns as column (column.by)}
+                <td class="num num--{column.by}">{cellOf(row, column.by)}</td>
+              {/each}
             </tr>
           {/each}
         </tbody>
@@ -182,6 +240,61 @@
   .row--dim {
     opacity: var(--dim);
   }
+  .row--away:not(.row--dim) {
+    opacity: 0.6;
+  }
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    max-width: 100%;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .sort:hover,
+  [aria-sort] .sort {
+    color: var(--text-default);
+  }
+  .lead {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-hint);
+    min-width: 0;
+  }
+  .eye {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    corner-shape: var(--corner);
+    color: var(--text-faint);
+    cursor: pointer;
+  }
+  .eye:hover {
+    background: var(--float-hover);
+    color: var(--text-default);
+  }
+  .eye input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .eye:has(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
   .name {
     width: 100%;
     max-width: 0;
@@ -195,7 +308,7 @@
     display: flex;
     align-items: center;
     gap: var(--gap-control);
-    max-width: calc(100% + 0.375rem);
+    min-width: 0;
     height: 1.5rem;
     margin-left: -0.375rem;
     padding: 0 0.375rem;
