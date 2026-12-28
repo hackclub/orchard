@@ -76,6 +76,7 @@
     { keys: ['Escape'], action: 'Stops picking' }
   ];
   const cells = latencyCells();
+  let asked = $state(0);
   let picked = $state<import('@orchardlabs/ui/components/data/types.ts').HeatmapSelection | null>(
     null
   );
@@ -130,7 +131,9 @@
         from={NOW - HOUR}
         to={NOW}
         empty="No requests in this range"
+        onselect={() => (asked += 1)}
       />
+      <p class="text-callout text-muted">{asked ? `Picked ${asked} times` : 'Nothing picked'}</p>
     </State>
   </StateGrid>
   {#snippet good()}

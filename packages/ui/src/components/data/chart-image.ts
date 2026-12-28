@@ -12,7 +12,7 @@ import {
   runsOf,
   type Spot
 } from './chart';
-import { layersOf, prepared, totalled } from './chart-data';
+import { layersOf, prepared } from './chart-data';
 import { inkOf } from './chart-paint.svelte';
 import type { ChartSeries, ChartThreshold, TimeChartProps } from './types';
 
@@ -92,7 +92,11 @@ export async function chartImage(picture: Picture): Promise<Blob | null> {
         : series,
       stacked
     ).map((points) => points.filter((point) => inside(point.x)));
-    const peak = (stacked ? totalled(series) : series.flatMap((item) => [...item.points])).reduce(
+    const peak = (
+      stacked
+        ? layers.flat().map(({ x, high }) => ({ x, y: high }))
+        : series.flatMap((item) => [...item.points])
+    ).reduce(
       (most, point) => (point.y !== null && inside(point.x) ? Math.max(most, point.y) : most),
       0
     );

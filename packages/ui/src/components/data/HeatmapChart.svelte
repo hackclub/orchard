@@ -87,12 +87,13 @@
       least = Math.min(least, columns[i].x - columns[i - 1].x);
     return Number.isFinite(least) ? least : 60_000;
   });
-  const whole = $derived(
-    link?.whole ?? {
-      from: start ?? columns[0]?.x ?? 0,
-      to: end ?? (columns.length ? columns[columns.length - 1].x + step : 1)
-    }
-  );
+  const spans = $derived.by(() => {
+    const from = start ?? columns[0]?.x;
+    const to = end ?? (columns.length ? columns[columns.length - 1].x + step : undefined);
+    return from === undefined || to === undefined ? null : { from, to };
+  });
+  $effect.pre(() => link?.join(() => ({ range: spans, step: columns.length > 1 ? step : 0 })));
+  const whole = $derived(link?.whole ?? spans ?? { from: start ?? 0, to: end ?? 1 });
   const from = $derived(link?.zoom?.from ?? whole.from);
   const to = $derived(link?.zoom?.to ?? whole.to);
   const span = $derived(Math.max(1, to - from));
@@ -103,6 +104,7 @@
   const rows = $derived(Math.max(1, bounds.length - 1));
   const bottom = $derived(Math.max(TOP + 1, height - AXIS));
   const filled = $derived(cells.some((cell) => cell.count > 0));
+  const selects = $derived(!!onselect && filled && bounds.length > 1);
   const most = $derived(cells.reduce((top, cell) => Math.max(top, cell.count), 1));
 
   const labels = $derived.by(() => {
@@ -301,7 +303,7 @@
     if (touches.has(event.pointerId)) touches.set(event.pointerId, spot);
     if (touches.size === 2 && touches.has(event.pointerId)) {
       const [a, b] = [...touches.values()];
-      if (!spread) selecting = !!onselect;
+      if (!spread) selecting = selects;
       spread = true;
       origin = a;
       return reach(b);
@@ -331,11 +333,11 @@
         spread = false;
         if (link) link.measured = null;
       }
-      if (onselect || link) touches.set(event.pointerId, place(event));
+      if (selects || link) touches.set(event.pointerId, place(event));
       return move(event);
     }
-    if (event.button !== 0 || (!onselect && !link)) return;
-    selecting = !!onselect && !(event.shiftKey && link);
+    if (event.button !== 0 || (!selects && !link)) return;
+    selecting = selects && !(event.shiftKey && link);
     origin = corner = place(event);
     if (link) link.measured = null;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);

@@ -45,6 +45,7 @@
     spanText,
     thin,
     totalled,
+    extentOf,
     unusual,
     within
   } from './chart-data';
@@ -125,6 +126,7 @@
   const own = new ChartLink({
     range: () => whole,
     onzoom: (a, b) => onzoom?.(a, b),
+    live: () => live,
     drag: () => drag,
     ondrag: (next) => (drag = next)
   });
@@ -137,14 +139,24 @@
   const outside = chartsHeld();
   const source = new Hold(
     () => held && !outside,
-    () => ({ series: given, range: rangeOf(given) })
+    () => ({ series: given, range: extentOf(given, start, end) })
+  );
+  $effect.pre(() =>
+    outside
+      ? undefined
+      : link.join(() => {
+          const { series, range } = source.current;
+          return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
+        })
   );
   const colors = new Map<string, string>();
   const stacked = $derived(display === 'stacked' || display === 'stackedAreas');
   const series = $derived(
     colored(stacked ? aligned(source.current.series) : source.current.series, colors)
   );
-  const whole = $derived(source.current.range);
+  const whole = $derived(
+    group?.whole ?? source.current.range ?? { from: start ?? 0, to: end ?? 1 }
+  );
   const keeps = $derived(zoomable ?? (!!group || !!ranges));
   const zooms = $derived(keeps || !!onzoom);
   const shownRange = $derived(keeps ? (link.zoom ?? whole) : whole);
@@ -152,20 +164,6 @@
   const to = $derived(shownRange.to);
   const at = $derived(group ? group.hover : hover);
   const measured = $derived(link.measured);
-
-  function rangeOf(items: readonly ChartSeries[]): ChartRange {
-    const shared = group?.whole;
-    if (shared) return shared;
-    if (start !== undefined && end !== undefined) return { from: start, to: end };
-    let low = Infinity;
-    let high = -Infinity;
-    for (const { points } of items) {
-      if (!points.length) continue;
-      low = Math.min(low, points[0].x);
-      high = Math.max(high, points[points.length - 1].x);
-    }
-    return { from: start ?? (low < high ? low : 0), to: end ?? (low < high ? high : 1) };
-  }
 
   function pickRange(a: number, b: number, id: string | null) {
     paused = false;
@@ -240,8 +238,10 @@
   });
 
   const layers = $derived.by(() => {
-    const base = new Map<number, number>();
+    const measured = new Map<number, number>();
+    const ahead = new Map<number, number>();
     return series.map((item, index) => {
+      const base = item.projected ? ahead : measured;
       const stacks = stacked && !away.has(item.id);
       return settled[index].map(({ x, y }) => {
         const low = stacks ? (base.get(x) ?? 0) : 0;
@@ -255,7 +255,9 @@
     if (!compare) return [];
     const { offset, series: other } = compare;
     const room = { from: from - offset, to: to - offset };
-    const taken = (other ?? series).filter((item) => !away.has(item.id));
+    const taken = (other ?? series).filter(
+      (item) => !away.has(item.id) && !(stacked && item.projected)
+    );
     const picked = stacked
       ? [{ id: 'total', points: totalled(taken), color: 'var(--text-muted)' }]
       : taken.map((item) => {
@@ -615,6 +617,13 @@
     }));
   });
 
+  const summed = $derived.by(() => {
+    const measured = readings.filter(
+      ({ id }) => !series.some((item) => item.id === id && item.projected)
+    );
+    return measured.length ? measured : readings;
+  });
+
   const tip = $derived.by((): TipRow[] => {
     if (cross === null || measuring || (group && !pointer && !keyed)) return [];
     const near = (x: number, reach: number) => Math.abs(x - (pointer?.x ?? cross)) <= reach;
@@ -639,12 +648,12 @@
             }
           ]
         : []),
-      ...(stacked && readings.length > 1
+      ...(stacked && summed.length > 1
         ? [
             {
               kind: 'total' as const,
               name: 'Total',
-              value: format(readings.reduce((sum, reading) => sum + reading.value, 0)),
+              value: format(summed.reduce((sum, reading) => sum + reading.value, 0)),
               color: 'transparent'
             }
           ]

@@ -6,7 +6,7 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const day = { from: 0, to: 24 * HOUR };
 
-function hosted(range: ChartRange, { live = false, writes = false } = {}) {
+function hosted(range: ChartRange, { live = false, writes = false, step = 60_000 } = {}) {
   const host = { range, told: 0 };
   const link = new ChartLink({
     range: () => host.range,
@@ -16,6 +16,7 @@ function hosted(range: ChartRange, { live = false, writes = false } = {}) {
       if (writes) host.range = { from, to };
     }
   });
+  link.join(() => ({ range: null, step }));
   const settle = link.settle;
   const pick = (next: ChartRange) => {
     host.range = next;
@@ -53,18 +54,50 @@ describe('chart link', () => {
   });
 
   it('keeps the zoom while a live window slides or grows', () => {
-    for (const live of [true, false]) {
-      const slid = hosted({ from: 0, to: HOUR }, { live });
-      const grown = hosted({ from: 0, to: HOUR }, { live });
-      slid.link.zoomTo(10 * MINUTE, 20 * MINUTE);
-      grown.link.zoomTo(10 * MINUTE, 20 * MINUTE);
-      for (let t = 5000; t <= HOUR; t += 5000) {
-        slid.pick({ from: t, to: HOUR + t });
-        grown.pick({ from: 0, to: HOUR + t });
-      }
-      expect(slid.link.zoom).toEqual({ from: 10 * MINUTE, to: 20 * MINUTE });
-      expect(grown.link.zoom).toEqual({ from: 10 * MINUTE, to: 20 * MINUTE });
+    const slid = hosted({ from: 0, to: HOUR }, { live: true });
+    const grown = hosted({ from: 0, to: HOUR }, { live: true });
+    slid.link.zoomTo(10 * MINUTE, 20 * MINUTE);
+    grown.link.zoomTo(10 * MINUTE, 20 * MINUTE);
+    for (let t = 5000; t <= HOUR; t += 5000) {
+      slid.pick({ from: t, to: HOUR + t });
+      grown.pick({ from: 0, to: HOUR + t });
     }
+    expect(slid.link.zoom).toEqual({ from: 10 * MINUTE, to: 20 * MINUTE });
+    expect(grown.link.zoom).toEqual({ from: 10 * MINUTE, to: 20 * MINUTE });
+  });
+
+  it('keeps the zoom over small refreshes when not live', () => {
+    for (const by of [5000, MINUTE]) {
+      const { link, pick } = hosted(day);
+      link.zoomTo(2 * HOUR, 8 * HOUR);
+      for (let i = 1; i <= 60; i += 1) pick({ from: i * by, to: 24 * HOUR + i * by });
+      expect(link.zoom).toEqual({ from: 2 * HOUR, to: 8 * HOUR });
+    }
+  });
+
+  it('ends the zoom on a later range when not live', () => {
+    for (const step of [MINUTE, HOUR])
+      for (const next of [
+        { from: 2 * HOUR, to: 26 * HOUR },
+        { from: 0, to: 24 * HOUR + MINUTE },
+        { from: -5 * MINUTE, to: 24 * HOUR - 5 * MINUTE }
+      ]) {
+        const { link, pick } = hosted(day, { step });
+        link.zoomTo(3 * HOUR, 8 * HOUR);
+        pick(next);
+        expect(link.zoom).toBeNull();
+      }
+  });
+
+  it('knows the time its charts cover together', () => {
+    const link = new ChartLink({});
+    expect(link.extent).toBeNull();
+    const leave = link.join(() => ({ range: { from: 0, to: 5 * MINUTE }, step: MINUTE }));
+    link.join(() => ({ range: null, step: 0 }));
+    link.join(() => ({ range: { from: 2 * MINUTE, to: 9 * MINUTE }, step: MINUTE }));
+    expect(link.extent).toEqual({ from: 0, to: 9 * MINUTE });
+    leave();
+    expect(link.extent).toEqual({ from: 2 * MINUTE, to: 9 * MINUTE });
   });
 
   it('ends the zoom when a shorter live window is picked', () => {

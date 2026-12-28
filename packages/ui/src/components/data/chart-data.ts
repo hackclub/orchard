@@ -11,6 +11,7 @@ import type {
   ChartAggregate,
   ChartExpected,
   ChartPoint,
+  ChartRange,
   ChartRangeOption,
   ChartSeries,
   HeatmapCell
@@ -70,6 +71,28 @@ export function within(
   end = Math.min(points.length, end + beside);
   return start === 0 && end === points.length ? points : points.slice(start, end);
 }
+
+export function extentOf(
+  series: readonly { points: readonly ChartPoint[] }[],
+  from?: number,
+  to?: number
+): ChartRange | null {
+  if (from !== undefined && to !== undefined) return { from, to };
+  let low = Infinity;
+  let high = -Infinity;
+  for (const { points } of series) {
+    if (!points.length) continue;
+    low = Math.min(low, points[0].x);
+    high = Math.max(high, points[points.length - 1].x);
+  }
+  if (low > high) return null;
+  const room = low === high ? 30_000 : 0;
+  const range = { from: from ?? low - room, to: to ?? high + room };
+  return range.from < range.to ? range : null;
+}
+
+export const covered = (points: readonly ChartPoint[], step: number) =>
+  points.length ? points[points.length - 1].x - points[0].x + step : 0;
 
 export function lttb(points: readonly ChartPoint[], target: number): readonly ChartPoint[] {
   const n = points.length;
@@ -229,16 +252,27 @@ type Figure = {
   to: number;
   at: number | null;
   step: number;
+  span?: number;
 };
 
-export function figureOf({ series, line, how, adds, from, to, at, step }: Figure): number | null {
+export function figureOf({
+  series,
+  line,
+  how,
+  adds,
+  from,
+  to,
+  at,
+  step,
+  span = to - from
+}: Figure): number | null {
   const pools = adds === 'avg' && how !== 'avg' && how !== 'last';
   const lines = pools ? series.map((item) => item.points) : [line];
   if (at === null)
     return aggregate(
       lines.flatMap((points) => within(points, from, to)),
       how,
-      to - from
+      span
     );
   return aggregate(
     lines.map((points) => ({ x: at, y: valueAt(points, at, step * 0.75) })),
@@ -303,15 +337,17 @@ export function aligned<T extends ChartSeries>(series: readonly T[]): readonly T
 }
 
 export function layersOf(given: readonly ChartSeries[], stacked: boolean) {
-  const base = new Map<number, number>();
-  return (stacked ? aligned(given) : given).map((item) =>
-    item.points.map(({ x, y }) => {
+  const measured = new Map<number, number>();
+  const ahead = new Map<number, number>();
+  return (stacked ? aligned(given) : given).map((item) => {
+    const base = item.projected ? ahead : measured;
+    return item.points.map(({ x, y }) => {
       const low = stacked ? (base.get(x) ?? 0) : 0;
       const high = low + (y ?? 0);
       if (stacked) base.set(x, high);
       return { x, y, low, high };
-    })
-  );
+    });
+  });
 }
 
 export function totalled(given: readonly ChartSeries[], how: 'sum' | 'avg' = 'sum'): ChartPoint[] {
@@ -399,11 +435,12 @@ export function topSeries(
     to = Infinity
   }: { how?: 'sum' | 'avg'; name?: string; from?: number; to?: number } = {}
 ): readonly ChartSeries[] {
-  if (series.length <= most) return series;
+  const measured = series.filter((item) => !item.projected);
+  if (measured.length <= most) return series;
   const size = new Map(
-    series.map((item) => [item, aggregate(within(item.points, from, to), how) ?? 0])
+    measured.map((item) => [item, aggregate(within(item.points, from, to), how) ?? 0])
   );
-  const ranked = [...series].sort((a, b) => size.get(b)! - size.get(a)!);
+  const ranked = [...measured].sort((a, b) => size.get(b)! - size.get(a)!);
   const rest = ranked.slice(most);
   return [
     ...ranked.slice(0, most),
@@ -412,7 +449,8 @@ export function topSeries(
       label: `${name} (${rest.length})`,
       color: OTHER_COLOR,
       points: totalled(rest, how)
-    }
+    },
+    ...series.filter((item) => item.projected)
   ];
 }
 
@@ -438,13 +476,14 @@ export function splitBy(
   how: 'sum' | 'avg' = 'sum'
 ): readonly ChartSeries[] {
   const groups = new Map<string, ChartSeries[]>();
-  for (const item of series) {
-    const value = item.tags?.[tag] ?? 'none';
-    groups.set(value, [...(groups.get(value) ?? []), item]);
-  }
-  return [...groups].map(([value, items]) => ({
-    id: `${tag}:${value}`,
-    label: value,
+  const id = (item: ChartSeries) =>
+    `${item.projected ? 'projected:' : ''}${tag}:${item.tags?.[tag] ?? 'none'}`;
+  for (const item of series) groups.set(id(item), [...(groups.get(id(item)) ?? []), item]);
+  return [...groups].map(([id, items]) => ({
+    id,
+    label: `${items[0].tags?.[tag] ?? 'none'}${items[0].projected ? ' (projected)' : ''}`,
+    ...(items[0].projected ? { projected: true } : {}),
+    ...(items.every((item) => item.dashed) ? { dashed: true } : {}),
     ...(items.length === 1 && items[0].color ? { color: items[0].color } : {}),
     ...(items.length === 1 && items[0].tone ? { tone: items[0].tone } : {}),
     points: totalled(items, how)
@@ -453,11 +492,14 @@ export function splitBy(
 
 export function shareOf(given: readonly ChartSeries[]): readonly ChartSeries[] {
   const series = aligned(given);
-  const totals = new Map(totalled(series).map(({ x, y }) => [x, y]));
+  const totalsOf = (items: readonly ChartSeries[]) =>
+    new Map(totalled(items).map(({ x, y }) => [x, y]));
+  const measured = totalsOf(series.filter((item) => !item.projected));
+  const ahead = totalsOf(series.filter((item) => item.projected));
   return series.map((item) => ({
     ...item,
     points: item.points.map(({ x, y }) => {
-      const total = totals.get(x);
+      const total = (item.projected ? ahead : measured).get(x);
       return { x, y: y === null || !total ? null : (y / total) * 100 };
     })
   }));

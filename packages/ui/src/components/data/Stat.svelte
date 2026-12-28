@@ -1,7 +1,13 @@
 <script lang="ts">
   import Metric from '../content/Metric.svelte';
   import Skeleton from '../content/Skeleton.svelte';
-  import { AGGREGATES, aggregate as aggregated, aggregateLabel } from './chart-data';
+  import {
+    AGGREGATES,
+    aggregate as aggregated,
+    aggregateLabel,
+    covered,
+    within
+  } from './chart-data';
   import { SERIES_COLORS, stepOf, valueAt } from './chart';
   import { chartLink, Hold } from './chart-link.svelte';
   import DeltaChip from './DeltaChip.svelte';
@@ -32,20 +38,32 @@
     () => link?.paused ?? false,
     () => ({ points: given, previous: earlier })
   );
-  const points = $derived(source.current.points);
-  const previous = $derived(source.current.previous);
+  const zoom = $derived(link?.zoom);
+  const all = $derived(source.current.points);
+  const earlierAll = $derived(source.current.previous);
+  const offset = $derived(all.length && earlierAll?.length ? all[0].x - earlierAll[0].x : 0);
+  const points = $derived(zoom ? within(all, zoom.from, zoom.to) : all);
+  const previous = $derived(
+    zoom && earlierAll ? within(earlierAll, zoom.from - offset, zoom.to - offset) : earlierAll
+  );
   const at = $derived(link ? link.hover : hover);
-  const span = $derived(points.length > 1 ? points[points.length - 1].x - points[0].x : 0);
-  const step = $derived(stepOf([{ id: 'stat', points }], span, false));
+  const step = $derived(
+    stepOf(
+      [all, earlierAll ?? []].map((points, i) => ({ id: `${i}`, points })),
+      covered(all, 0),
+      false
+    )
+  );
+  const spanOf = (each: typeof points) => (zoom ? zoom.to - zoom.from : covered(each, step));
   const nearAt = (all: typeof points, t: number) =>
     aggregated([{ x: t, y: valueAt(all, t, step * 0.75) }], aggregate, step);
   const picked = $derived(at === null ? null : nearAt(points, at));
-  const value = $derived(at === null ? aggregated(points, aggregate, span) : picked);
+  const value = $derived(at === null ? aggregated(points, aggregate, spanOf(points)) : picked);
   const before = $derived.by(() => {
     if (!previous?.length) return null;
-    if (at === null) return aggregated(previous, aggregate, span);
+    if (at === null) return aggregated(previous, aggregate, spanOf(previous));
     if (picked === null) return null;
-    return nearAt(previous, at - (points[0].x - previous[0].x));
+    return nearAt(previous, at - offset);
   });
   const tone = $derived.by(() => {
     if (value === null) return 'neutral' as const;

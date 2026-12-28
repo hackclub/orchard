@@ -390,6 +390,61 @@ test('a stat over a gap says there is no value', async ({ page }) => {
   await expect(stat.locator('.delta')).toHaveCount(1);
 });
 
+test('zooming a group zooms its stat too', everyMode, async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="Checkout service"]');
+  const stat = group.locator('.stat');
+  const plot = group.getByRole('slider', { name: 'Time on CPU' });
+  const line = () => stat.locator('.chart path[d]').first().getAttribute('d');
+  await expect(stat).toContainText('%');
+  const before = await stat.innerText();
+  const drawn = await line();
+  await drag(page, plot, 0.1, 0.3);
+  await page.mouse.move(0, 0);
+  await expect(undo(group)).toHaveCount(2);
+  await expect.poll(() => stat.innerText()).not.toBe(before);
+  await expect(stat.locator('.delta')).toHaveCount(1);
+  expect(await line()).not.toBe(drawn);
+  await undo(group).first().click();
+  await page.mouse.move(0, 0);
+  await expect.poll(() => stat.innerText()).toBe(before);
+  await expect.poll(line).toBe(drawn);
+});
+
+test('a group without a range shows what its charts cover', everyMode, async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="From the data"]');
+  const all = group.locator('.panels .plot').getByRole('slider');
+  const ends = () =>
+    all.evaluateAll((hits) =>
+      hits.map((hit) => ['min', 'max'].map((end) => Number(hit.getAttribute(`aria-value${end}`))))
+    );
+  await expect(all).toHaveCount(3);
+  await expect.poll(async () => new Set((await ends()).map(String)).size).toBe(1);
+  const [whole] = await ends();
+  expect(whole[0]).toBeGreaterThan(Date.UTC(2020, 0));
+  expect(whole[1] - whole[0]).toBeGreaterThanOrEqual(3 * 3_600_000);
+  await drag(page, all.first());
+  await expect
+    .poll(async () => (await ends()).every(([a, b]) => b - a < (whole[1] - whole[0]) / 2))
+    .toBe(true);
+  await undo(group).click();
+  await expect.poll(async () => (await ends()).every((end) => `${end}` === `${whole}`)).toBe(true);
+  await group.getByRole('radio', { name: '1h', exact: true }).click();
+  await expect.poll(async () => (await ends()).every(([a, b]) => b - a === 3_600_000)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('an empty heatmap has nothing to pick', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/heatmap-chart');
+  const demo = state(page, 'Empty');
+  await drag(page, demo.locator('.plot'));
+  await expect(demo.locator('.picked')).toHaveCount(0);
+  await expect(demo.getByText('Nothing picked')).toBeVisible();
+});
+
 test('a paused group holds every chart and number in it', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/metric-group');
   const group = page.locator('section.group[aria-label="Live"]');

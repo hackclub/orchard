@@ -3,11 +3,13 @@ import {
   aggregate,
   aligned,
   colored,
+  covered,
   changeText,
   deltaOf,
   deltaText,
   describe as told,
   expectedRange,
+  extentOf,
   figureOf,
   fileName,
   heatCells,
@@ -139,6 +141,52 @@ describe('breakdown', () => {
     expect(topSeries(routes, 3)).toBe(routes);
   });
 
+  it('keeps projected series apart when splitting', () => {
+    const series = [
+      { id: 'web', points: line([4, 6]), tags: { app: 'web' } },
+      { id: 'web2', points: line([1, 1]), tags: { app: 'web' } },
+      {
+        id: 'web-next',
+        points: line([null, 6, 20]),
+        tags: { app: 'web' },
+        projected: true,
+        dashed: true
+      }
+    ];
+    const parts = splitBy(series, 'app');
+    expect(parts.map(({ id, projected, dashed }) => [id, projected, dashed])).toEqual([
+      ['app:web', undefined, undefined],
+      ['projected:app:web', true, true]
+    ]);
+    expect(parts.map(({ points }) => points.map(({ y }) => y))).toEqual([
+      [5, 7],
+      [null, 6, 20]
+    ]);
+    expect(shareOf(parts)[0].points.map(({ y }) => y)).toEqual([100, 100]);
+  });
+
+  it('leaves projected series out of the ranking and out of other', () => {
+    const next = { id: 'next', points: line([90, 90]), projected: true, dashed: true };
+    const top = topSeries([next, ...routes], 1);
+    expect(top.map(({ id }) => id)).toEqual(['a', 'chart:other', 'next']);
+    expect(top[1].label).toBe('Other (2)');
+    expect(top[1].points.map(({ y }) => y)).toEqual([3, 1]);
+    expect(top[2]).toBe(next);
+    const all = [...routes, next];
+    expect(topSeries(all, 3)).toBe(all);
+  });
+
+  it('does not stack projected values on measured ones', () => {
+    const [now, next] = layersOf(
+      [
+        { id: 'now', points: line([5, 5]) },
+        { id: 'next', points: line([null, 5]), projected: true }
+      ],
+      true
+    );
+    expect([now[1].high, next[1].low, next[1].high]).toEqual([5, 0, 5]);
+  });
+
   it('ranks by what is in range', () => {
     const series = [
       { id: 'before', points: line([900, 1, 1]) },
@@ -264,6 +312,22 @@ describe('the big number', () => {
   it('sums up the whole range when nothing is pointed at', () => {
     expect(read('sum', 'sum', null)).toBe(120);
     expect(read('max', 'avg', null)).toBe(60);
+  });
+
+  it('counts the time of the last bucket', () => {
+    const points = line([60, 60]);
+    expect(covered(points, 60_000)).toBe(120_000);
+    expect(aggregate(points, 'rate', covered(points, 60_000))).toBe(1);
+    expect(covered([], 60_000)).toBe(0);
+  });
+
+  it('finds the time the data covers', () => {
+    const series = [{ points: line([1, 2, 3]) }, { points: [] }];
+    expect(extentOf(series)).toEqual({ from: 0, to: 120_000 });
+    expect(extentOf(series, 60_000)).toEqual({ from: 60_000, to: 120_000 });
+    expect(extentOf([], 5, 9)).toEqual({ from: 5, to: 9 });
+    expect(extentOf([{ points: [] }])).toBeNull();
+    expect(extentOf([{ points: line([1]) }])).toEqual({ from: -30_000, to: 30_000 });
   });
 
   it('needs the earlier period to be there from its start', () => {

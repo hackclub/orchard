@@ -5,25 +5,34 @@ const KEY = Symbol('chart-link');
 const HELD = Symbol('chart-held');
 const LEAST_SPAN = 2000;
 const SAME = 0.01;
-const TICK = 0.1;
+const TICK = 0.05;
 
 const near = (a: ChartRange, b: ChartRange) => {
   const slack = Math.max(1000, (b.to - b.from) * SAME);
   return Math.abs(a.from - b.from) <= slack && Math.abs(a.to - b.to) <= slack;
 };
 
-const slides = (was: ChartRange, next: ChartRange, live: boolean) => {
+const slides = (was: ChartRange, next: ChartRange, live: boolean, step: number) => {
   const span = was.to - was.from;
+  const by = next.to - was.to;
+  if (!live)
+    return (
+      by >= 0 &&
+      by <= Math.max(step, Math.min(step * 2, span * TICK)) &&
+      Math.abs(next.from - was.from - by) <= 1000
+    );
   return (
     next.from >= was.from &&
     next.to >= was.to &&
     next.to - next.from >= span * (1 - SAME) &&
-    next.to - was.to <= span * (live ? 1 : TICK)
+    by <= span
   );
 };
 
+type Chart = () => { range: ChartRange | null; step: number };
+
 type Base = {
-  range?: () => ChartRange;
+  range?: () => ChartRange | undefined;
   events?: () => readonly ChartEvent[];
   compare?: () => string | null;
   oncompare?: (id: string | null) => void;
@@ -46,6 +55,7 @@ export class ChartLink {
   measurer = $state<string | null>(null);
   #drag = $state<ChartDrag>('zoom');
   #bars = $state(0);
+  #charts = $state.raw<readonly Chart[]>([]);
   #base: Base;
   #last = $state.raw<ChartRange | null>(null);
   #home = $state.raw<ChartRange | null>(null);
@@ -64,8 +74,29 @@ export class ChartLink {
     if (!was || !next || next.to - next.from <= 1) return 'none';
     if (was.from === next.from && was.to === next.to) return 'none';
     if ([this.#zoom, ...this.#past].some((zoom) => zoom && near(next, zoom))) return 'zoomed';
-    return !this.#home && slides(was, next, this.live) ? 'moved' : 'new';
+    return !this.#home && slides(was, next, this.live, this.#step) ? 'moved' : 'new';
   }
+
+  get #step() {
+    const steps = this.#charts.map((chart) => chart().step).filter((step) => step > 0);
+    return steps.length ? Math.min(...steps) : 0;
+  }
+
+  get extent(): ChartRange | null {
+    const ranges = this.#charts.flatMap((chart) => chart().range ?? []);
+    if (!ranges.length) return null;
+    return {
+      from: Math.min(...ranges.map(({ from }) => from)),
+      to: Math.max(...ranges.map(({ to }) => to))
+    };
+  }
+
+  join = (chart: Chart) => {
+    untrack(() => (this.#charts = [...this.#charts, chart]));
+    return () => {
+      this.#charts = this.#charts.filter((item) => item !== chart);
+    };
+  };
 
   settle = () => {
     const next = this.#base.range?.();

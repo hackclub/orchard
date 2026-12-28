@@ -1,12 +1,32 @@
 <script lang="ts">
-  import { CHART_RANGES, MetricGroup, MetricPanel, TimeChart } from '@orchardlabs/ui';
+  import {
+    CHART_RANGES,
+    HeatmapChart,
+    MetricGroup,
+    MetricPanel,
+    Stat,
+    TimeChart
+  } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { bytes, count, cpu, errorRate, HOUR, memory, NOW, percent, requests } from '../samples';
+  import {
+    bytes,
+    count,
+    cpu,
+    errorRate,
+    HOUR,
+    latencyCells,
+    memory,
+    ms,
+    NOW,
+    percent,
+    requests
+  } from '../samples';
 
   const props = [
     {
       name: 'from, to',
       type: 'number',
+      default: 'the time the charts inside cover',
       description: 'The range every chart inside shows. Can be bound.'
     },
     {
@@ -127,6 +147,27 @@
         {zooms.group}
         {zooms.group === 1 ? 'zoom' : 'zooms'}, {zooms.memory} from Memory
       </p>
+    </State>
+    <State align="fill" label="Range from the data">
+      <MetricGroup label="From the data" comparable={false} columns={1}>
+        <TimeChart
+          label="CPU"
+          series={cpu({ span: 3 * HOUR })}
+          format={percent}
+          height={100}
+          legend={false}
+        />
+        <MetricPanel
+          title="Errors"
+          series={errorRate()}
+          format={percent}
+          table={false}
+          modes={[]}
+          height={100}
+        />
+        <HeatmapChart cells={latencyCells()} label="Latency" format={ms} height={100} />
+        <Stat label="Average CPU" points={cpu({ span: 3 * HOUR })[0].points} format={percent} />
+      </MetricGroup>
     </State>
     <State align="fill" label="Reconnecting">
       <MetricGroup label="Checkout" {...range} toolbar={false} columns={1} live reconnecting>

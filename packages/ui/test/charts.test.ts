@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { render } from 'svelte/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import Stat from '../src/components/data/Stat.svelte';
 import { capacityText, capacityWord } from '../src/components/data/capacity';
 import {
   OTHER_COLOR,
@@ -189,5 +191,23 @@ describe('capacity', () => {
     expect(capacityWord(0.84, 'warning')).toBe('Filling up');
     expect(capacityWord(0.96, 'error')).toBe('Almost full');
     expect(capacityWord(1.2, 'error')).toBe('Over the limit');
+  });
+});
+
+describe('stat', () => {
+  it('spreads a rate over the last bucket too', () => {
+    const minutes = (from: number, each: number) =>
+      [0, 60_000].map((x) => ({ x: from + x, y: each }));
+    const { body } = render(Stat, {
+      props: {
+        label: 'Requests',
+        points: minutes(600_000, 60),
+        previous: minutes(0, 120),
+        aggregate: 'rate',
+        format: (value: number) => `${value} a second`
+      }
+    });
+    expect(body).toContain('1 a second');
+    expect(body).toContain('50.0%');
   });
 });

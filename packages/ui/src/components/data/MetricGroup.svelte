@@ -2,7 +2,8 @@
   import ChartBar from './ChartBar.svelte';
   import { CHART_RANGES } from './chart-data';
   import { provideChartAxis } from './chart-axis.svelte';
-  import { provideChartLink } from './chart-link.svelte';
+  import { Hold, provideChartLink } from './chart-link.svelte';
+  import type { ChartLink } from './chart-link.svelte';
   import type { MetricGroupProps } from './types';
 
   let {
@@ -26,19 +27,18 @@
     class: className = ''
   }: MetricGroupProps = $props();
 
-  const start = $derived(from ?? 0);
-  const end = $derived(to ?? 1);
-
-  let kept: { from: number; to: number } | null = null;
+  const given = new Hold(
+    () => paused,
+    () => ({ from, to })
+  );
   const whole = $derived.by(() => {
-    if (!paused) {
-      kept = null;
-      return { from: start, to: end };
-    }
-    return (kept ??= { from: start, to: end });
+    const extent = link.extent;
+    const start = given.current.from ?? extent?.from;
+    const end = given.current.to ?? extent?.to;
+    return start === undefined || end === undefined ? undefined : { from: start, to: end };
   });
 
-  const link = provideChartLink({
+  const link: ChartLink = provideChartLink({
     range: () => whole,
     events: () => events,
     compare: () => compare,
@@ -71,8 +71,8 @@
       bind:range
       bind:paused
       bind:compare
-      from={whole.from}
-      to={whole.to}
+      from={whole?.from}
+      to={whole?.to}
       onrange={pick}
     />
   {/if}

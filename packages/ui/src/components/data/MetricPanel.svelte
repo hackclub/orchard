@@ -48,6 +48,8 @@
     tagsOf,
     topSeries,
     toCsv,
+    covered,
+    extentOf,
     totalled,
     unseen,
     within
@@ -150,14 +152,14 @@
   const outer = chartLink();
   const hold = new Hold(
     () => outer?.paused ?? paused,
-    () => ({ series: given, ...rangeOf() })
+    () => ({ series: given, range: extentOf(given, start, end) })
   );
   const source = $derived(hold.current);
   holdCharts();
   const link =
     outer ??
     provideChartLink({
-      range: () => ({ from: source.from, to: source.to }),
+      range: () => source.range ?? undefined,
       hover: () => hover,
       onhover: (t) => (hover = t),
       compare: () => comparing,
@@ -168,21 +170,16 @@
       onzoom: (a, b) => onzoom?.(a, b)
     });
 
-  function rangeOf() {
-    if (start !== undefined && end !== undefined) return { from: start, to: end };
-    let low = Infinity;
-    let high = -Infinity;
-    for (const { points } of given) {
-      if (!points.length) continue;
-      low = Math.min(low, points[0].x);
-      high = Math.max(high, points[points.length - 1].x);
-    }
-    return { from: start ?? (low < high ? low : 0), to: end ?? (low < high ? high : 1) };
-  }
+  $effect.pre(() =>
+    link.join(() => {
+      const { series, range } = source;
+      return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
+    })
+  );
 
   const at = $derived(link.hover);
   const zooms = $derived(zoomable ?? (!!outer || !onzoom));
-  const whole = $derived(link.whole ?? { from: source.from, to: source.to });
+  const whole = $derived(link.whole ?? source.range ?? { from: start ?? 0, to: end ?? 1 });
   const from = $derived(zooms ? (link.zoom?.from ?? whole.from) : whole.from);
   const to = $derived(zooms ? (link.zoom?.to ?? whole.to) : whole.to);
   const adds = $derived(
@@ -196,7 +193,7 @@
     const parts = tag ? splitBy(source.series, tag, adds) : source.series;
     return limit ? topSeries(parts, limit, { how: adds, from, to }) : parts;
   });
-  const shares = $derived(share && ranked.length > 1);
+  const shares = $derived(share && ranked.filter((item) => !item.projected).length > 1);
   const series = $derived(shares ? shareOf(ranked) : ranked);
   const format = $derived(shares ? (value: number) => `${Math.round(value)}%` : write);
   const as = $derived<MetricPanelMode>(
@@ -255,7 +252,7 @@
     }));
     const split = tag ? splitBy(parts, tag, adds) : parts;
     const names = new Set(ranked.map((item) => item.id));
-    const rest = split.filter((item) => !names.has(item.id));
+    const rest = split.filter((item) => !names.has(item.id) && !item.projected);
     const folded = [
       ...split.filter((item) => names.has(item.id)),
       ...(rest.length && names.has(OTHER_ID)
@@ -280,22 +277,29 @@
   const how = $derived(aggregate ?? (sum ? 'sum' : 'avg'));
   const each = $derived(shares && (how === 'sum' || how === 'rate') ? 'avg' : how);
   const inside = $derived(within(total, from, to));
-  const main = $derived(figureOf({ series: real, line: total, how, adds, from, to, at, step }));
+  const length = $derived(
+    zooms && link.zoom ? to - from : Math.max(to - from, covered(inside, step))
+  );
+  const main = $derived(
+    figureOf({ series: real, line: total, how, adds, from, to, at, step, span: length })
+  );
   const past = $derived.by(() => {
     if (!compared) return null;
     const { offset, series: other } = compared;
-    const line = other ? totalled(other, adds) : total;
+    const measured = other ? other.filter((item) => !item.projected) : real;
+    const line = other ? totalled(measured, adds) : total;
     const before = { from: from - offset, to: to - offset };
     const slack = sparse ? (to - from) / 4 : step * 1.5;
     if (at === null && !reaches(line, before.from, before.to, slack)) return null;
     return figureOf({
-      series: other ?? real,
+      series: measured,
       line,
       how,
       adds,
       ...before,
       at: at === null ? null : at - offset,
-      step
+      step,
+      span: length
     });
   });
   const shape = $derived.by(() => {
@@ -320,7 +324,7 @@
           label: item.label ?? item.id,
           color: item.color,
           dashed: item.dashed,
-          avg: aggregated(points, each, to - from),
+          avg: aggregated(points, each, length),
           min: stats?.min ?? null,
           max: stats?.max ?? null,
           value: at === null ? (stats?.last ?? null) : valueAt(item.points, at, step * 0.75),

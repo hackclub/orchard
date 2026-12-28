@@ -29,8 +29,8 @@
     label: string;
     ranges: readonly ChartRangeOption[];
     range?: string | null;
-    from: number;
-    to: number;
+    from?: number;
+    to?: number;
     live?: boolean;
     paused?: boolean;
     compare?: string | null;
