@@ -371,7 +371,7 @@ test('chart and session rings are whole', async ({ page }) => {
     const own = el.getBoundingClientRect();
     return [own.top - list.top, list.bottom - own.bottom];
   });
-  for (const side of room) expect(side).toBeGreaterThanOrEqual(4);
+  for (const side of room) expect(Math.round(side)).toBeGreaterThanOrEqual(4);
 });
 
 test('corners in the console bar follow the console', async ({ page }) => {

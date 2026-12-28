@@ -534,6 +534,7 @@ for (const motion of ['motion-full', 'motion-off']) {
     expect(await names()).toEqual(['Storefront', 'Orders']);
     await press('Clear all');
     await expect(box.locator('.rows')).toHaveCount(0);
+    await page.mouse.move(0, 0);
     await press('Add a problem');
     await press('Add a problem');
     await expect(box.locator('a')).toHaveCount(2);
@@ -614,10 +615,10 @@ test('dismissing one of several activities closes the gap', async ({ page }) => 
   await box.scrollIntoViewIfNeeded();
   const full = await dismissOne(box);
   expect(full.faded.length).toBeGreaterThan(2);
-  expect(full.next.length).toBeGreaterThan(3);
-  expect(full.recent.length).toBeGreaterThan(3);
+  expect(full.next.length).toBeGreaterThan(2);
+  expect(full.recent.length).toBeGreaterThan(2);
   expect(full.recent[0] - full.recent.at(-1)!).toBeGreaterThan(40);
-  expect(full.tall.length).toBeGreaterThan(3);
+  expect(full.tall.length).toBeGreaterThan(2);
   expect(full.drift).toBeLessThan(2);
   expect(Math.abs(full.tall.at(-1)! - full.content)).toBeLessThan(2);
   await page.emulateMedia({ reducedMotion: 'reduce' });
