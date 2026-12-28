@@ -196,6 +196,7 @@ test('removing the last step while the kinds are open lands on the first kind', 
 }) => {
   await gotoDocs(page, at('job-form'));
   await page.getByRole('button', { name: 'Add step' }).first().click();
+  await expect(page.locator('.kind').first()).toBeFocused();
   const list = page
     .locator('.list')
     .filter({ has: page.locator('.kind') })

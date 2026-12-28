@@ -295,7 +295,7 @@ test.describe('list components', () => {
     test(`a row added with ${how} right after typing arrives over several frames`, async ({
       warmPage: page
     }) => {
-      await gotoDocs(page, route('list'));
+      await gotoDocs(page, route('list?tempo=2'));
       const list = page.getByRole('list', { name: 'Notifications' });
       await list.scrollIntoViewIfNeeded();
       const poses = list.evaluate(async (node) => {

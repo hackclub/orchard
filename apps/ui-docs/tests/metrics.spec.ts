@@ -85,7 +85,7 @@ test('comparing draws the earlier period and says the change', async ({ page }) 
 });
 
 test('a panel grows into the window and back into its place', async ({ page }) => {
-  await gotoDocs(page, at);
+  await gotoDocs(page, `${at}?tempo=2`);
   const open = board(page).getByRole('button', { name: 'Open CPU' });
   await open.scrollIntoViewIfNeeded();
   await open.focus();

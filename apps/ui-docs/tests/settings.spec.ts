@@ -433,7 +433,7 @@ const shown = (target: Locator) =>
   });
 
 test('Removing and adding a variable glides its neighbours', async ({ page }) => {
-  await open(page, 'env-var-editor');
+  await open(page, 'env-var-editor?tempo=2');
   const editor = state(page, 'Secrets masked');
   const second = editor.locator('[data-env-row]').nth(1);
   await second.hover();

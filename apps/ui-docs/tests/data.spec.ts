@@ -516,7 +516,7 @@ for (const [where, id, name] of [
   ['last', 'pod-2', 'Remove a pod']
 ] as const) {
   test(`the ${where} table row leaves on its columns and the panel follows`, async ({ page }) => {
-    await gotoDocs(page, '/components/metrics/metric-panel');
+    await gotoDocs(page, '/components/metrics/metric-panel?tempo=2');
     const panel = example(page, 'Series come and go');
     await expect(panel.locator('.plot > svg')).toBeVisible();
     await panel.scrollIntoViewIfNeeded();

@@ -323,7 +323,7 @@ test.describe('frame', () => {
 
   test('a gallery preview travels into its page', async ({ page }) => {
     const open = async () => {
-      await gotoDocs(page, '/components');
+      await gotoDocs(page, '/components?tempo=2');
       const tile = page.locator('.tiles > li').filter({ hasText: 'Checkbox' }).first();
       const from = (await tile.locator('.art > *').first().boundingBox())!;
       const link = tile.getByRole('link', { name: 'Checkbox' });
