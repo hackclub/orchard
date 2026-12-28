@@ -29,6 +29,7 @@
   });
 </script>
 
+<div class="soften" aria-hidden="true"></div>
 <header class="touch-hit" data-material="chrome" data-material-edge="bottom">
   <span class="menu" class:menu--always={sheet} data-nav-trigger>
     <IconButton icon={Menu} label="Open navigation" aria-expanded={navOpen} onclick={onnav} />
@@ -63,6 +64,21 @@
 </header>
 
 <style>
+  .soften {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-nav);
+    height: 0;
+    pointer-events: none;
+  }
+  .soften::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--bar-height) * 2);
+    backdrop-filter: var(--material-thin-filter);
+    clip-path: inset(0 0 var(--bar-height));
+    content: '';
+  }
   header {
     position: sticky;
     top: 0;

@@ -75,13 +75,14 @@
   }
   .docs-nav > :global(nav > .top::before) {
     position: absolute;
-    inset: 0;
+    inset: 0 calc(var(--nav-pad) * -1) calc(var(--bar-height) * -1);
     z-index: -1;
+    clip-path: inset(0 0 var(--bar-height));
     content: '';
   }
   .docs-nav:has(> :global(nav > .list[data-more-start])) > :global(nav > .top::before) {
     background: var(--material-tint);
-    backdrop-filter: var(--material-filter);
+    backdrop-filter: var(--material-thin-filter);
   }
   .docs-nav > :global(nav > .top .avatar) {
     width: 1.5rem;
