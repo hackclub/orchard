@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.50.0](https://github.com/hackclub/orchard/compare/cli/v0.49.0...cli/v0.50.0) (2026-12-28)
+
+
+### Features
+
+* **cli:** create apps with secrets, check pod env ([#105](https://github.com/hackclub/orchard/issues/105)) ([30e1c80](https://github.com/hackclub/orchard/commit/30e1c8030a615985ec47620d8a4e0aa970466a7f))
+* **cli:** trustworthy JSON output and waits ([#106](https://github.com/hackclub/orchard/issues/106)) ([05768ef](https://github.com/hackclub/orchard/commit/05768efafe5abd84b2e5a432ff9e2ad57c87f761))
+* keep database passwords and env secrets hidden ([#102](https://github.com/hackclub/orchard/issues/102)) ([2f6089a](https://github.com/hackclub/orchard/commit/2f6089a54e2e7e2658afc3be49ce27eda00e3f9e))
+* **server:** set up an app with one deploy create ([#103](https://github.com/hackclub/orchard/issues/103)) ([9df7918](https://github.com/hackclub/orchard/commit/9df7918c7b8adf00f43a8e66e3b6c74ed66e65a9))
+
+
+### Bug Fixes
+
+* domain errors, service edits and project delete ([#107](https://github.com/hackclub/orchard/issues/107)) ([27f1ce4](https://github.com/hackclub/orchard/commit/27f1ce41660f2541e0b347689ee8bf79d7a80a68))
+* **server:** keep env secrets write-only ([6daaba0](https://github.com/hackclub/orchard/commit/6daaba0659d226bfb1eb294551f5bc32d307b7b8))
+
 ## [0.49.0](https://github.com/hackclub/orchard/compare/cli/v0.48.0...cli/v0.49.0) (2026-12-26)
 
 

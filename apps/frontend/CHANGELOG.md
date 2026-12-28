@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.100.0](https://github.com/hackclub/orchard/compare/frontend/v1.99.2...frontend/v1.100.0) (2026-12-28)
+
+
+### Features
+
+* keep database passwords and env secrets hidden ([#102](https://github.com/hackclub/orchard/issues/102)) ([2f6089a](https://github.com/hackclub/orchard/commit/2f6089a54e2e7e2658afc3be49ce27eda00e3f9e))
+* **server:** set up an app with one deploy create ([#103](https://github.com/hackclub/orchard/issues/103)) ([9df7918](https://github.com/hackclub/orchard/commit/9df7918c7b8adf00f43a8e66e3b6c74ed66e65a9))
+
 ## [1.99.2](https://github.com/hackclub/orchard/compare/frontend/v1.99.1...frontend/v1.99.2) (2026-12-28)
 
 
