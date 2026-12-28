@@ -11,6 +11,7 @@
  *
  * Built on `motion` (motion.dev).
  */
+import { freezePage } from '@orchardlabs/ui/motion';
 import { untrack } from 'svelte';
 import { animate, motionValue } from 'motion';
 import { effectiveAnimationLevel } from '$lib/stores/preferences';
@@ -1159,6 +1160,7 @@ export function holdBackground(on: boolean) {
 	if (typeof document === 'undefined') return;
 	overlays = Math.max(0, overlays + (on ? 1 : -1));
 	document.documentElement.toggleAttribute('data-overlay', overlays > 0);
+	freezePage(overlays > 0);
 }
 
 export const backgroundHeld = () =>

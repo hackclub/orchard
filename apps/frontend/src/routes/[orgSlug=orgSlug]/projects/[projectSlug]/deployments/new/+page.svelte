@@ -1019,11 +1019,18 @@
 	onMount(() => {
 		deploymentSource = initialSource;
 		checkGitHubStatus();
-		fetchGitConnections().then(
-			(connections) => (knownConnections ??= connections),
-			() => {}
-		);
 	});
+
+	let preloading: Promise<void> | undefined;
+	function preloadConnections() {
+		if (knownConnections || git) return;
+		preloading ??= fetchGitConnections()
+			.then((connections) => {
+				knownConnections ??= connections;
+			})
+			.catch(() => {})
+			.finally(() => (preloading = undefined));
+	}
 
 	$effect(() => {
 		orgSlug;
@@ -1499,14 +1506,20 @@
 			<Stack gap="lg">
 				<Card title="Source">
 					{#snippet actions()}
-						<SegmentedControl
-							label="Source"
-							size="sm"
-							options={SOURCE_OPTIONS}
-							bind:value={
-								() => deploymentSource, (v) => (deploymentSource = v as typeof deploymentSource)
-							}
-						/>
+						<div
+							class="contents"
+							onpointerenter={preloadConnections}
+							onfocusin={preloadConnections}
+						>
+							<SegmentedControl
+								label="Source"
+								size="sm"
+								options={SOURCE_OPTIONS}
+								bind:value={
+									() => deploymentSource, (v) => (deploymentSource = v as typeof deploymentSource)
+								}
+							/>
+						</div>
 					{/snippet}
 
 					<Stack gap="md">

@@ -49,6 +49,8 @@ export class GitSource {
 			: null
 	);
 
+	#repoRun = 0;
+	#branchRun = 0;
 	#detectRun = 0;
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#onSelect: (selection: GitSelection | null) => void;
@@ -80,8 +82,8 @@ export class GitSource {
 	}
 
 	stop() {
-		clearTimeout(this.#timer);
-		this.#detectRun++;
+		this.#forget();
+		this.#repoRun++;
 		this.#onSelect = () => {};
 		this.#onDetect = () => {};
 	}
@@ -91,15 +93,13 @@ export class GitSource {
 		this.repos = [];
 		this.clear();
 		const c = this.connections.find((x) => x.id === id);
+		const run = ++this.#repoRun;
+		this.loadingRepos = !!c?.canList;
 		if (!c?.canList) return;
-		this.loadingRepos = true;
-		try {
-			this.repos = await fetchGitRepos(id);
-		} catch {
-			this.repos = [];
-		} finally {
-			this.loadingRepos = false;
-		}
+		const repos = await fetchGitRepos(id).catch(() => []);
+		if (run !== this.#repoRun) return;
+		this.repos = repos;
+		this.loadingRepos = false;
 	}
 
 	async pickRepo(id: string) {
@@ -118,9 +118,9 @@ export class GitSource {
 	}
 
 	typeUrl(text: string) {
+		this.#forget();
 		this.url = text;
 		this.selected = null;
-		clearTimeout(this.#timer);
 		this.#timer = setTimeout(() => {
 			const path = this.connection && repoPathOn(this.connection, this.url);
 			if (path) this.#loadBranches(path, null);
@@ -129,7 +129,7 @@ export class GitSource {
 	}
 
 	clear() {
-		clearTimeout(this.#timer);
+		this.#forget();
 		this.selected = null;
 		this.url = '';
 		this.query = '';
@@ -138,19 +138,26 @@ export class GitSource {
 		this.#onSelect(null);
 	}
 
+	#forget() {
+		clearTimeout(this.#timer);
+		this.#branchRun++;
+		this.#detectRun++;
+		this.loadingBranches = false;
+		this.detecting = false;
+	}
+
 	async #loadBranches(path: string, preferred: string | null) {
 		if (!this.connection) return;
-		this.loadingBranches = true;
+		this.#forget();
+		const run = this.#branchRun;
+		this.loadingBranches = this.connection.canList;
 		this.branches = [];
-		try {
-			this.branches = this.connection.canList
-				? await fetchGitBranches(this.connection.id, path)
-				: [];
-		} catch {
-			this.branches = [];
-		} finally {
-			this.loadingBranches = false;
-		}
+		const branches = this.connection.canList
+			? await fetchGitBranches(this.connection.id, path).catch(() => [])
+			: [];
+		if (run !== this.#branchRun) return;
+		this.branches = branches;
+		this.loadingBranches = false;
 		const named = (name: string | null) => this.branches.find((b) => b.name === name)?.name;
 		this.setBranch(
 			named(preferred) ||

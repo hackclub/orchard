@@ -73,9 +73,6 @@
 	"apps/frontend/src/lib/components/deployment/HistoryTab.svelte": {
 		"rawControls": 1
 	},
-	"apps/frontend/src/lib/components/deployment/UsageCard.svelte": {
-		"unknownTokens": 1
-	},
 	"apps/frontend/src/lib/components/deployment/build/BuildTerminal.svelte": {
 		"rawControls": 3,
 		"unknownTokens": 1
@@ -123,9 +120,6 @@
 		"rawControls": 1
 	},
 	"apps/frontend/src/lib/components/ui/EdgeProviderMark.svelte": {
-		"unknownTokens": 2
-	},
-	"apps/frontend/src/lib/components/ui/NumberRoll.svelte": {
 		"unknownTokens": 2
 	},
 	"apps/frontend/src/lib/components/ui/RowList.svelte": {

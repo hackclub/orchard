@@ -29,7 +29,8 @@
 		sheet: 'Sheets and dialogs',
 		glide: 'Highlights and moves',
 		press: 'Press feedback',
-		morph: 'Shape morphs',
+		morph: 'Content that changes in place',
+		bounce: 'Shape and layout changes',
 		bouncy: 'Rare celebrations',
 		cinematic: 'Seen-once choreography'
 	};
