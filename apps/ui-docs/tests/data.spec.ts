@@ -422,10 +422,11 @@ test('corners in the console bar follow the console', async ({ page }) => {
   expect(corners.gap).toBe(8);
   expect(corners.buttons.length).toBeGreaterThan(1);
   expect(corners.tabs).toHaveLength(2);
-  for (const inner of [...corners.buttons, ...corners.tabs])
-    expect(inner).toBeCloseTo(corners.outer - corners.gap, 1);
-  for (const inner of corners.close) expect(inner).toBeCloseTo(corners.outer - corners.gap - 4, 1);
-  await live(page).evaluate((el) => el.style.setProperty('--radius-panel', '10px'));
+  expect(corners.outer).toBeCloseTo(24, 1);
+  const most = Math.min(10, corners.outer - corners.gap);
+  for (const inner of [...corners.buttons, ...corners.tabs]) expect(inner).toBeCloseTo(most, 1);
+  for (const inner of corners.close) expect(inner).toBeCloseTo(most - 4, 1);
+  await live(page).evaluate((el) => el.style.setProperty('--radius-card', '10px'));
   const small = await read();
   for (const inner of [...small.buttons, ...small.tabs, ...small.close])
     expect(inner).toBeCloseTo(4, 1);

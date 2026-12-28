@@ -168,7 +168,9 @@ test('step output nests its corners in its frame', async ({ page }) => {
   const inner = outer.getByRole('button', { name: 'Expand output' });
   const inset = (await box(inner)).top - (await box(outer)).top;
   expect(inset).toBe(8);
-  expect(await radius(inner)).toBeCloseTo((await radius(outer)) - inset, 1);
+  const frame = await radius(outer);
+  expect(frame).toBeCloseTo(24, 1);
+  expect(await radius(inner)).toBeCloseTo(Math.min(10, frame - inset), 1);
 });
 
 test('with reduced motion steps change without travelling', async ({ page }) => {
