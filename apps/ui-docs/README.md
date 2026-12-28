@@ -40,7 +40,7 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 ## Layout helpers (`$lib`)
 
 - `Page`: `title`, `actions?` beside it, and the column. A `Block` with a `title` inside it joins the On this page list.
-- `Frame`: a card around a live example. With `code` it gets the Preview and Code switch and a copy button.
+- `Frame`: a card around a live example. With `code` it gets the Preview and Code switch and a copy button. The switch is built here because the library's `SegmentedControl` is a radio group, and this needs plain buttons that tests find by name (Show code, Sizes) and that point at the code they open.
 - `Tiles`: the gallery's tiles.
 - `ComponentDoc`: `title`, `props` (`{ name, type, default?, description }[]`), `keys?` (`{ keys, action }[]`), `guide` (what to do, what not to do) with `good` and `bad` snippets, and the states as children. It draws the examples itself.
 - `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label`, `align` (`center`, `start`, `fill`) and `ground` (`surface`, `app`).

@@ -131,7 +131,8 @@
     background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
     box-shadow: var(--elev-1);
     will-change: translate;
-    transition: translate var(--spring-glide-duration) var(--spring-glide);
+    transition: translate calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
   }
   .switch[data-code] .thumb {
     translate: 100%;

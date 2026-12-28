@@ -137,6 +137,8 @@ test.describe('frame', () => {
   test('going straight back shows the page in the address', async ({ warmPage: page }) => {
     await gotoDocs(page, '/components/content/card');
     await page.evaluate(async () => {
+      scrollTo({ top: 400, behavior: 'instant' });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       document.querySelector<HTMLElement>('main a[href="/components/content/progress"]')!.click();
       while (location.pathname.endsWith('card')) await new Promise((r) => setTimeout(r));
       history.back();
@@ -145,6 +147,7 @@ test.describe('frame', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Card');
     await page.waitForTimeout(500);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Card');
+    expect(await page.evaluate(() => scrollY)).toBe(400);
   });
 
   test('the page scrolls under the top bar', everyMode, async ({ warmPage: page }) => {
@@ -250,6 +253,83 @@ test.describe('frame', () => {
     await expect(list).toBeHidden();
   });
 
+  test('On this page follows a scroll with no wheel, touch or key', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/tokens');
+    const list = page.getByRole('navigation', { name: 'On this page' });
+    const current = list.locator('[aria-current]');
+    const jump = (top: number) =>
+      page.evaluate((to) => scrollTo({ top: to, behavior: 'instant' }), top);
+    const pick = async (name: string) => {
+      const settled = page.evaluate(
+        () =>
+          new Promise<void>((done) => addEventListener('scrollend', () => done(), { once: true }))
+      );
+      await list.getByRole('link', { name }).click();
+      await settled;
+      await page.waitForTimeout(100);
+      await expect(current).toHaveText(name);
+    };
+    await pick('Corners');
+    await jump(0);
+    await expect(current).toHaveText('Colour scales');
+
+    await list.getByRole('link', { name: 'Colour scales' }).click();
+    await jump(0);
+    await pick('Corners');
+    const there = await page.evaluate(() => scrollY);
+    await list.getByRole('link', { name: 'Corners' }).click();
+    expect(await page.evaluate(() => scrollY)).toBe(there);
+    await jump(0);
+    await expect(current).toHaveText('Colour scales');
+
+    await list.getByRole('link', { name: 'Focus ring' }).click();
+    await page.waitForFunction(() => scrollY > 50);
+    await jump(0);
+    await expect(current).toHaveText('Colour scales');
+  });
+
+  test('a short last section stays marked after its click', async ({ warmPage: page }) => {
+    await gotoDocs(page, '/tokens');
+    const list = page.getByRole('navigation', { name: 'On this page' });
+    const current = list.locator('[aria-current]');
+    const names = await list.getByRole('link').allTextContents();
+    for (const name of names.slice(-2).reverse()) {
+      await list.getByRole('link', { name }).click();
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)
+        )
+        .toBeLessThan(2);
+      await page.waitForTimeout(200);
+      await expect(current).toHaveText(name);
+    }
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(current).toHaveText(names[0]);
+  });
+
+  test('a gallery preview travels into its page', async ({ page }) => {
+    const open = async () => {
+      await gotoDocs(page, '/components');
+      const tile = page.locator('.tiles > li').filter({ hasText: 'Checkbox' }).first();
+      const from = (await tile.locator('.art > *').first().boundingBox())!;
+      const link = tile.getByRole('link', { name: 'Checkbox' });
+      const frames = await record(page, 'main .sheet--stage > *', () => link.click(), 1800);
+      return { from, first: frames[0], last: frames.at(-1)!, frames };
+    };
+    const full = await open();
+    const away = Math.hypot(full.last.left - full.from.x, full.last.top - full.from.y);
+    expect(away).toBeGreaterThan(60);
+    expect(Math.hypot(full.first.left - full.from.x, full.first.top - full.from.y)).toBeLessThan(
+      away / 3
+    );
+    expect(poses(full.frames)).toBeGreaterThan(4);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const still = await open();
+    expect(poses(still.frames)).toBe(1);
+    expect(new Set(still.frames.map(({ left, top }) => `${left} ${top}`)).size).toBe(1);
+  });
+
   test('a gallery title travels into its page', async ({ warmPage: page }) => {
     await gotoDocs(page, '/components');
     const tile = page.locator('.tiles').getByRole('link', { name: 'Checkbox' });
@@ -271,6 +351,23 @@ test.describe('frame', () => {
     await example.getByRole('button', { name: /^Show preview/ }).click();
     await expect(example.getByRole('button', { name: 'Deploy app' })).toBeVisible();
     await expect(example.getByRole('region', { name: 'Preview code' })).toBeHidden();
+  });
+
+  test('the code switch jumps in the reduced motion setting', async ({ page }) => {
+    await gotoDocs(page, '/components/forms/button');
+    const flip = async (name: RegExp) => {
+      const frames = await record(page, 'main .frame-box .thumb', () =>
+        page
+          .getByRole('region', { name: 'Preview', exact: true })
+          .getByRole('button', { name })
+          .click()
+      );
+      return new Set(frames.map(({ left }) => left)).size;
+    };
+    expect(await flip(/^Show code/)).toBeGreaterThan(3);
+    await page.evaluate(() => document.documentElement.classList.add('motion-reduce'));
+    expect(await flip(/^Show preview/)).toBe(2);
+    expect(await flip(/^Show code/)).toBe(2);
   });
 
   test('nothing travels with reduced motion', everyMode, async ({ page }) => {

@@ -14,6 +14,18 @@
   let link = $state<HTMLElement>();
   let pinned = '';
 
+  function restOf(el: HTMLElement) {
+    const { scrollHeight } = document.documentElement;
+    const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const top = el.getBoundingClientRect().top + scrollY - inset;
+    return Math.max(0, Math.min(top, scrollHeight - innerHeight));
+  }
+
+  function resting(id: string) {
+    const el = document.getElementById(id);
+    return !!el && Math.abs(restOf(el) - scrollY) < 2;
+  }
+
   $effect(() => {
     const count = toc.entries.length;
     if (count) untrack(() => toc.sort());
@@ -34,23 +46,33 @@
       current = (ended ? ids.at(-1) : passed.at(-1)) ?? ids[0] ?? '';
     };
     const later = () => {
-      frame ||= requestAnimationFrame(read);
+      if (!pinned) frame ||= requestAnimationFrame(read);
+    };
+    const settle = () => {
+      if (!pinned) return;
+      const landed = resting(pinned);
+      pinned = '';
+      if (!landed) read();
     };
     const release = () => {
       pinned = '';
     };
     read();
     addEventListener('scroll', later, { passive: true });
+    addEventListener('scrollend', settle, { passive: true });
     addEventListener('resize', later, { passive: true });
     addEventListener('wheel', release, { passive: true });
     addEventListener('touchmove', release, { passive: true });
+    addEventListener('pointerdown', release, { passive: true });
     addEventListener('keydown', release);
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener('scroll', later);
+      removeEventListener('scrollend', settle);
       removeEventListener('resize', later);
       removeEventListener('wheel', release);
       removeEventListener('touchmove', release);
+      removeEventListener('pointerdown', release);
       removeEventListener('keydown', release);
     };
   });
@@ -61,9 +83,9 @@
     if (!target) return;
     event.preventDefault();
     current = id;
-    pinned = id;
+    pinned = 'onscrollend' in window && !resting(id) ? id : '';
     replaceState(`#${id}`, page.state);
-    target.scrollIntoView({ behavior: motionLevel() === 'full' ? 'smooth' : 'instant' });
+    scrollTo({ top: restOf(target), behavior: motionLevel() === 'full' ? 'smooth' : 'instant' });
   }
 
   const follow = (id: string) => (el: HTMLElement) => {

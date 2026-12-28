@@ -44,11 +44,15 @@
 
   let correcting = false;
 
-  async function matchAddress() {
+  async function matchAddress(left: URL | undefined, top: number) {
     const { pathname, search } = page.url;
     if (location.pathname === pathname && location.search === search) return;
     correcting = true;
-    await goto(location.href, { replaceState: true }).finally(() => (correcting = false));
+    const back = location.pathname === left?.pathname && location.search === left.search;
+    await goto(location.href, { replaceState: true, noScroll: back }).finally(
+      () => (correcting = false)
+    );
+    if (back) scrollTo({ top, behavior: 'instant' });
   }
 
   onNavigate((navigation) => {
@@ -60,7 +64,8 @@
       complete.then(fadeIn);
       return;
     }
-    complete.then(matchAddress);
+    const { scrollY: top } = window;
+    complete.then(() => matchAddress(navigation.from?.url, top));
     return carryShared({ complete }, { page: () => document.querySelector('[data-page]') });
   });
 
