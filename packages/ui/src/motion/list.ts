@@ -127,28 +127,48 @@ export function arrive(node: HTMLElement): TransitionConfig {
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
   if (level === 'reduced')
-    return { duration: FADE.in, easing: cubicOut, css: (t) => presenceCss(t, level, from) };
+    return {
+      duration: FADE.in * tempo(),
+      easing: cubicOut,
+      css: (t) => presenceCss(t, level, from)
+    };
   const { duration, easing } = springEasing(SPRINGS.pop);
   const lags = !back && !!node.parentElement && flows.has(node.parentElement);
   return {
     delay: lags ? ARRIVE.lag * tempo() : 0,
-    duration,
+    duration: duration * tempo(),
     easing,
     css: (t) => presenceCss(t, level, from)
   };
 }
 
-export function depart(node: HTMLElement): TransitionConfig {
+type Leave = { level: MotionLevel; to: Presence };
+
+function leave(node: HTMLElement): Leave {
   const level = motionLevel();
-  if (level === 'off') return { duration: 0 };
   const to = presenceOf(node);
+  if (level === 'off') return { level, to };
   hold(node);
   pin(node);
   if (node.parentElement) flows.get(node.parentElement)?.changed(true);
-  if (level === 'reduced')
-    return { duration: FADE.out, easing: cubicOut, css: (t) => presenceCss(t, level, ABSENT, to) };
-  const { duration, easing } = springEasing(exitSpec(SPRINGS.pop));
-  return { duration, easing, css: (t) => presenceCss(t, level, ABSENT, to) };
+  return { level, to };
+}
+
+export function depart(node: HTMLElement): () => TransitionConfig {
+  let first: Leave | null = leave(node);
+  return () => {
+    const { level, to } = first ?? leave(node);
+    first = null;
+    if (level === 'off') return { duration: 0 };
+    if (level === 'reduced')
+      return {
+        duration: FADE.out * tempo(),
+        easing: cubicOut,
+        css: (t) => presenceCss(t, level, ABSENT, to)
+      };
+    const { duration, easing } = springEasing(exitSpec(SPRINGS.pop));
+    return { duration: duration * tempo(), easing, css: (t) => presenceCss(t, level, ABSENT, to) };
+  };
 }
 
 export function flipOffset(was: Point, now: Point, current: Point, level: MotionLevel) {

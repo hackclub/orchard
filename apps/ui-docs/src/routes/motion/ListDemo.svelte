@@ -1,8 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { arrive, depart, reflow, resize } from '@orchardlabs/ui';
-  import { Button, IconButton, SearchField } from '@orchardlabs/ui';
-  import { ArrowDownAZ, Plus, Trash2 } from 'lucide-svelte';
+  import { Button, IconButton } from '@orchardlabs/ui';
+  import { ArrowDownAZ, Plus, Trash2, Undo2 } from 'lucide-svelte';
 
   const pool = [
     ['SENTRY_DSN', 'https://o41.ingest.sentry.io/77'],
@@ -20,10 +20,7 @@
     { id: 3, key: 'PORT', value: '3000' },
     { id: 4, key: 'NODE_ENV', value: 'production' }
   ]);
-  let query = $state('');
-  const shown = $derived(
-    rows.filter((row) => row.key.toLowerCase().includes(query.trim().toLowerCase()))
-  );
+  let removed = $state<{ row: (typeof rows)[number]; at: number } | null>(null);
   let list = $state<HTMLElement>();
   let adder = $state<HTMLElement>();
 
@@ -35,17 +32,25 @@
   }
 
   async function remove(id: number) {
-    const at = shown.findIndex((row) => row.id === id);
-    const after = shown[at + 1] ?? shown[at - 1];
-    rows.splice(
-      rows.findIndex((row) => row.id === id),
-      1
-    );
+    const at = rows.findIndex((row) => row.id === id);
+    if (at < 0) return;
+    const after = rows[at + 1] ?? rows[at - 1];
+    const [row] = rows.splice(at, 1);
+    removed = { row, at };
     await tick();
     const target = after
       ? list?.querySelector<HTMLElement>(`[data-row="${after.id}"] button`)
       : adder?.querySelector<HTMLElement>('button');
     target?.focus();
+  }
+
+  async function undo() {
+    if (!removed) return;
+    const { row, at } = removed;
+    removed = null;
+    rows.splice(Math.min(at, rows.length), 0, row);
+    await tick();
+    list?.querySelector<HTMLElement>(`[data-row="${row.id}"] button`)?.focus();
   }
 
   function sort() {
@@ -54,10 +59,10 @@
 </script>
 
 <div class="grid gap-4">
-  <div class="flex flex-wrap gap-2" bind:this={adder}>
+  <div class="flex flex-wrap gap-2" data-actions bind:this={adder}>
     <Button icon={Plus} onclick={add}>Add variable</Button>
     <Button icon={ArrowDownAZ} onclick={sort} disabled={rows.length < 2}>Sort by name</Button>
-    <SearchField bind:value={query} label="Filter variables" placeholder="Filter variables" />
+    <Button icon={Undo2} onclick={undo} disabled={!removed}>Undo</Button>
   </div>
   <ul
     class="vars"
@@ -66,7 +71,7 @@
     {@attach reflow()}
     {@attach resize()}
   >
-    {#each shown as row (row.id)}
+    {#each rows as row (row.id)}
       <li class="var" data-row={row.id} data-truncates in:arrive out:depart>
         <span class="key">{row.key}</span>
         <span class="value" title={row.value}>{row.value}</span>
@@ -80,11 +85,7 @@
     {/each}
   </ul>
   <p class="count tabular-nums" aria-live="polite">
-    {#if query.trim()}
-      {shown.length} of {rows.length} variables
-    {:else}
-      {rows.length === 1 ? '1 variable' : `${rows.length} variables`}
-    {/if}
+    {rows.length === 1 ? '1 variable' : `${rows.length} variables`}
   </p>
 </div>
 

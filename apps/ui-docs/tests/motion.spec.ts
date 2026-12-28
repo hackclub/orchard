@@ -73,7 +73,7 @@ const recorded = (page: Page) =>
     return samples;
   });
 
-type Watched = 'opacity' | 'scale' | 'top' | 'width' | 'gap';
+type Watched = 'opacity' | 'scale' | 'top' | 'width' | 'height' | 'gap';
 
 async function watch(page: Page, slot: string, selector: string, read: Watched, sticky = true) {
   await page.evaluate(
@@ -85,6 +85,7 @@ async function watch(page: Page, slot: string, selector: string, read: Watched, 
         const rect = el.getBoundingClientRect();
         if (read === 'top') return rect.top;
         if (read === 'width') return rect.width;
+        if (read === 'height') return rect.height;
         if (read === 'gap') {
           const last = [...el.children]
             .filter((child) => !child.hasAttribute('data-leaving'))
@@ -273,6 +274,70 @@ test('hovering a tile lifts it, raises its shadow and dims its neighbours', asyn
   await expect.poll(async () => (await pose(neighbour)).opacity).toBe(1);
 });
 
+test('a disabled tile does not tilt, shift its picture or shine', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const tile = tiles(page).nth(1);
+  await tile.scrollIntoViewIfNeeded();
+  await page.mouse.move(5, 5);
+  await tile.evaluate((el) => el.setAttribute('aria-disabled', 'true'));
+  const box = (await tile.boundingBox())!;
+  const media = tile.locator('[data-lift-media]');
+  const picture = tile.locator('[data-lift-picture]');
+  const shine = tile.locator('[data-lift-shine]');
+  const still = async () => ({
+    transform: await media.evaluate((el) => getComputedStyle(el).transform),
+    inline: await media.evaluate((el) => el.style.transform),
+    translate: await picture.evaluate((el) => getComputedStyle(el).translate),
+    on: await shine.evaluate((el) => 'on' in el.dataset)
+  });
+  const rest = { transform: 'none', inline: '', translate: 'none', on: false };
+  for (const [x, y] of [
+    [0.2, 0.2],
+    [0.5, 0.4],
+    [0.8, 0.7]
+  ]) {
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * y, { steps: 4 });
+    await page.waitForTimeout(60);
+    expect(await still()).toEqual(rest);
+  }
+  await tile.evaluate((el) => el.removeAttribute('aria-disabled'));
+  await page.mouse.move(5, 5);
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3, { steps: 4 });
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.7, { steps: 4 });
+  await expect(shine).toHaveAttribute('data-on', '');
+  await expect.poll(() => media.evaluate((el) => el.style.transform)).not.toBe('');
+  await tile.evaluate((el) => el.setAttribute('aria-disabled', 'true'));
+  await expect.poll(still).toEqual(rest);
+});
+
+test('a disclosure opens over time, turns its chevron 90 degrees and is inert when closed', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/motion');
+  const summary = page.getByRole('button', { name: 'Build settings' });
+  const fold = page.locator('#press .fold');
+  await summary.scrollIntoViewIfNeeded();
+  await expect(fold).toHaveJSProperty('inert', true);
+  expect((await fold.boundingBox())!.height).toBe(0);
+  await watch(page, 'height', '#press .fold', 'height');
+  await summary.click();
+  await expect(summary).toHaveAttribute('aria-expanded', 'true');
+  await expect(fold).toHaveJSProperty('inert', false);
+  await expect
+    .poll(() => page.locator('#press').evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  const height = await watched(page, 'height');
+  const full = (await fold.boundingBox())!.height;
+  expect(full).toBeGreaterThan(30);
+  expect(distinct(height, 0, full)).toBeGreaterThanOrEqual(3);
+  expect(
+    await page.locator('#press .chevron[data-open]').evaluate((el) => getComputedStyle(el).rotate)
+  ).toBe('90deg');
+  await summary.click();
+  await expect(fold).toHaveJSProperty('inert', true);
+  await expect.poll(async () => (await fold.boundingBox())!.height).toBe(0);
+});
+
 test('a lifted tile takes no room from what is outside its group', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
   const tile = tiles(page).first();
@@ -374,7 +439,7 @@ test('a sheet starts at its button, and at its own centre from the keyboard', as
   warmPage: page
 }) => {
   await gotoDocs(page, '/motion');
-  const trigger = page.getByRole('button', { name: /Deployment details/ });
+  const trigger = page.getByRole('button', { name: /deployment details/i });
   const sheet = page.getByRole('dialog', { name: 'Deployment details' });
   await trigger.scrollIntoViewIfNeeded();
   const at = await middle(trigger);
@@ -672,7 +737,7 @@ test('turning back halfway through opening an app does not jump', async ({ warmP
 });
 
 test('removing a row while it arrives does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const fresh = '#lists .vars > li[data-row="101"]';
@@ -687,13 +752,13 @@ test('removing a row while it arrives does not jump', async ({ warmPage: page })
   const top = peakAt(opacity);
   expect(opacity[top].value).toBeGreaterThan(0.3);
   expect(opacity[top].value).toBeLessThan(0.97);
-  expect(Math.max(...paced(opacity))).toBeLessThan(0.34);
+  expect(Math.max(...paced(opacity))).toBeLessThan(0.12);
   expect(
     opacity.slice(top).every(({ value }, i, rest) => i === 0 || value <= rest[i - 1].value + 0.01)
   ).toBe(true);
   const largest = peakAt(scale);
   expect(scale[largest].value).toBeLessThan(0.9995);
-  expect(Math.max(...paced(scale))).toBeLessThan(0.016);
+  expect(Math.max(...paced(scale))).toBeLessThan(0.006);
   expect(
     scale
       .slice(largest)
@@ -702,19 +767,20 @@ test('removing a row while it arrives does not jump', async ({ warmPage: page })
 });
 
 test('bringing a row back while it leaves does not restart it', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const list = page.locator('#lists .vars');
-  const filter = page.getByRole('searchbox', { name: 'Filter variables' });
   await list.scrollIntoViewIfNeeded();
   const port = '#lists .vars > li[data-row="3"]';
   await page.locator(port).evaluate((el) => el.setAttribute('data-e2e-same', ''));
   await watch(page, 'opacity', port, 'opacity');
   await watch(page, 'scale', port, 'scale');
-  await whenOpacity(page, port, -0.75, '#lists input');
-  await filter.fill('url');
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  await whenOpacity(page, port, -0.75, '#lists [data-actions] button:nth-of-type(3)');
+  await page.locator(`${port} button`).evaluate((el: HTMLElement) => el.click());
   await expect.poll(() => acted(page)).toBe(true);
-  await expect(filter).toHaveValue('');
   await expect(rows(page)).toHaveCount(4);
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  expect(await rows(page).nth(2).getAttribute('data-row')).toBe('3');
   await expect
     .poll(() => page.locator(port).evaluate((el) => Number(getComputedStyle(el).opacity)))
     .toBe(1);
@@ -727,11 +793,11 @@ test('bringing a row back while it leaves does not restart it', async ({ warmPag
   const low = troughAt(opacity);
   expect(opacity[low].value).toBeLessThan(0.75);
   expect(opacity[low].value).toBeGreaterThan(0.02);
-  expect(Math.max(...paced(opacity))).toBeLessThan(0.34);
+  expect(Math.max(...paced(opacity))).toBeLessThan(0.12);
   expect(
     opacity.slice(low).every(({ value }, i, rest) => i === 0 || value >= rest[i - 1].value - 0.01)
   ).toBe(true);
-  expect(Math.max(...paced(scale))).toBeLessThan(0.016);
+  expect(Math.max(...paced(scale))).toBeLessThan(0.006);
 });
 
 test('a removed row never cuts off the last row', async ({ warmPage: page }) => {
@@ -754,7 +820,6 @@ test('a removed row never cuts off the last row', async ({ warmPage: page }) => 
 test('removing several rows at once leaves each where it was', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');
-  const filter = page.getByRole('searchbox', { name: 'Filter variables' });
   await list.scrollIntoViewIfNeeded();
   const row = (id: number) => `#lists .vars > li[data-row="${id}"]`;
   const at = async (id: number) => (await page.locator(row(id)).boundingBox())!.y;
@@ -762,7 +827,15 @@ test('removing several rows at once leaves each where it was', async ({ warmPage
   await watch(page, 'first', row(1), 'top');
   await watch(page, 'second', row(2), 'top');
   await watch(page, 'third', row(3), 'top');
-  await filter.fill('o');
+  await page.evaluate(
+    (targets) => {
+      for (const target of targets) document.querySelector<HTMLElement>(target)!.click();
+    },
+    [`${row(1)} button`, `${row(2)} button`]
+  );
+  await expect
+    .poll(() => page.locator('#lists .vars > li[data-leaving]').count())
+    .toBeGreaterThanOrEqual(1);
   await expect(rows(page)).toHaveCount(2);
   await expect(page.locator('#lists .vars > li')).toHaveCount(2);
   await expect.poll(() => at(3)).toBeCloseTo(from.first, 0);
@@ -782,8 +855,74 @@ test('removing several rows at once leaves each where it was', async ({ warmPage
   );
   expect(distinct(third, from.third, from.first)).toBeGreaterThanOrEqual(3);
   expect(Math.max(...steps(third))).toBeLessThan((from.third - from.first) * 0.6);
-  await filter.fill('');
-  await expect(rows(page)).toHaveCount(4);
+});
+
+test('a row removed, put back and removed again leaves the same way', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/motion?tempo=4');
+  const list = page.locator('#lists .vars');
+  await list.scrollIntoViewIfNeeded();
+  const port = '#lists .vars > li[data-row="3"]';
+  const last = '#lists .vars > li[data-row="4"]';
+  const from = (await page.locator(port).boundingBox())!.y;
+  const below = (await page.locator(last).boundingBox())!.y;
+  await watch(page, 'opacity', port, 'opacity', true);
+  await watch(page, 'top', port, 'top', true);
+  await watch(page, 'below', last, 'top');
+  await page.evaluate(
+    ({ port, undo }) => {
+      const row = document.querySelector<HTMLElement>(port)!;
+      const seen: { stage: number; leaving: boolean[]; position: string[]; rose: number } = {
+        stage: 0,
+        leaving: [],
+        position: [],
+        rose: 0
+      };
+      (window as unknown as { e2eAgain: typeof seen }).e2eAgain = seen;
+      const opacity = () => Number(getComputedStyle(row).opacity);
+      let low = 1;
+      const tick = () => {
+        const now = opacity();
+        if (seen.stage === 0 && now < 0.75) {
+          document.querySelector<HTMLElement>(undo)!.click();
+          low = now;
+          seen.stage = 1;
+        } else if (seen.stage === 1 && now > low + 0.05 && !('leaving' in row.dataset)) {
+          seen.rose = now;
+          row.querySelector<HTMLElement>('button')!.click();
+          seen.stage = 2;
+        } else if (seen.stage >= 2 && seen.stage < 5) {
+          seen.leaving.push('leaving' in row.dataset);
+          seen.position.push(row.style.position);
+          seen.stage += 1;
+        }
+        if (seen.stage < 5) requestAnimationFrame(tick);
+      };
+      row.querySelector<HTMLElement>('button')!.click();
+      requestAnimationFrame(tick);
+    },
+    { port, undo: '#lists [data-actions] button:nth-of-type(3)' }
+  );
+  type Again = { stage: number; leaving: boolean[]; position: string[]; rose: number };
+  const again = () => page.evaluate(() => (window as unknown as { e2eAgain: Again }).e2eAgain);
+  await expect.poll(async () => (await again()).stage).toBe(5);
+  await expect(page.locator(port)).toHaveCount(0);
+  await expect
+    .poll(() => list.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  const seen = await again();
+  expect(seen.rose).toBeLessThan(1);
+  expect(seen.leaving).toEqual([true, true, true]);
+  expect(seen.position).toEqual(['absolute', 'absolute', 'absolute']);
+  const opacity = await watched(page, 'opacity');
+  const top = await watched(page, 'top');
+  const moved = await watched(page, 'below');
+  expect(Math.max(...paced(opacity))).toBeLessThan(0.12);
+  expect(Math.max(...top.map(({ value }) => Math.abs(value - from)))).toBeLessThanOrEqual(1);
+  expect(distinct(moved, below, from)).toBeGreaterThanOrEqual(3);
+  await expect.poll(async () => (await page.locator(last).boundingBox())!.y).toBeCloseTo(from, 0);
+  await expect(rows(page)).toHaveCount(3);
 });
 
 test('a highlight placed while its menu opens fits its row', async ({ warmPage: page }) => {
@@ -810,12 +949,21 @@ test('a highlight placed while its menu opens fits its row', async ({ warmPage: 
       );
     })
     .toBeLessThanOrEqual(1);
-  await page.keyboard.press('ArrowDown');
   const next = menu.getByRole('menuitem').nth(1);
+  const jumped = await next.evaluate(async (el: HTMLElement) => {
+    el.focus();
+    await new Promise((done) => requestAnimationFrame(done));
+    const mark = el.parentElement!.querySelector('[data-group-plate]')!;
+    return Math.abs(mark.getBoundingClientRect().top - el.getBoundingClientRect().top);
+  });
+  expect(jumped).toBeLessThanOrEqual(1);
   await expect(next).toBeFocused();
-  await expect
-    .poll(async () => Math.abs((await plate.boundingBox())!.y - (await next.boundingBox())!.y))
-    .toBeLessThanOrEqual(1);
+  await menu.getByRole('menuitem').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(menu).toBeHidden();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(item).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
 });

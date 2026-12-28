@@ -91,6 +91,7 @@ export function resize(options: ResizeOptions = {}) {
     const sized = new ResizeObserver(check);
     const watch = () => {
       sized.disconnect();
+      sized.observe(el);
       for (const child of el.children) sized.observe(child);
     };
     const changed = new MutationObserver((records) => {

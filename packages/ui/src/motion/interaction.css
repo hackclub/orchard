@@ -385,6 +385,10 @@
   transition: opacity var(--fade-in) var(--curve-out);
 }
 
+:where([data-group-plate='instant']) {
+  transition: none;
+}
+
 :where([data-group='plate']:has(> :active:not([data-group-plate]), > * :active))
   > :where([data-group-plate][data-on]) {
   opacity: 1;

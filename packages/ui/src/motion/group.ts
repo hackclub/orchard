@@ -5,7 +5,7 @@ import { drive } from './spring';
 
 export type GroupMode = 'dim' | 'plate' | 'part';
 
-export type GroupOptions = { media?: boolean; rows?: string };
+export type GroupOptions = { media?: boolean; rows?: string; glide?: boolean };
 
 const SKIP =
   '[data-group-plate], [aria-hidden="true"], [aria-disabled="true"], :disabled, hr, [role="separator"], [role="presentation"], [role="none"]';
@@ -30,7 +30,7 @@ export function plateTransform(shown: Box, target: Box) {
 function plate(el: HTMLElement, options: GroupOptions) {
   const list = el.tagName === 'UL' || el.tagName === 'OL';
   const mark = document.createElement(list ? 'li' : 'span');
-  mark.dataset.groupPlate = '';
+  mark.dataset.groupPlate = options.glide === false ? 'instant' : '';
   mark.setAttribute('aria-hidden', 'true');
   if (list) mark.setAttribute('role', 'presentation');
   el.prepend(mark);
@@ -75,7 +75,8 @@ function plate(el: HTMLElement, options: GroupOptions) {
     mark.style.setProperty('corner-shape', style.getPropertyValue('corner-shape'));
     mark.style.width = `${to.width}px`;
     mark.style.height = `${to.height}px`;
-    const move = plateMove(shown ? { ...motion.values } : null, to, motionLevel());
+    const glides = shown && options.glide !== false;
+    const move = plateMove(glides ? { ...motion.values } : null, to, motionLevel());
     target = to;
     if (move.glide) {
       motion.to(to, 'glide', Math.hypot(to.left - move.from.left, to.top - move.from.top));

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { press } from '@orchardlabs/ui';
-  import { ChevronDown, Minus, Plus } from 'lucide-svelte';
+  import { press, resize } from '@orchardlabs/ui';
+  import { ChevronRight, Minus, Plus } from 'lucide-svelte';
 
   let replicas = $state(3);
   let sleeps = $state(true);
@@ -55,19 +55,21 @@
     >
       <span>Build settings</span>
       <span class="chevron" data-open={open || undefined}>
-        <ChevronDown size={16} aria-hidden="true" />
+        <ChevronRight size={16} aria-hidden="true" />
       </span>
     </button>
-    <dl id={uid} class="settings" hidden={!open}>
-      <div>
-        <dt>Builder</dt>
-        <dd>Dockerfile</dd>
-      </div>
-      <div>
-        <dt>Context</dt>
-        <dd class="font-mono">apps/storefront</dd>
-      </div>
-    </dl>
+    <div class="fold" data-open={open || undefined} inert={!open} {@attach resize()}>
+      <dl id={uid} class="settings">
+        <div>
+          <dt>Builder</dt>
+          <dd>Dockerfile</dd>
+        </div>
+        <div>
+          <dt>Context</dt>
+          <dd class="font-mono">apps/storefront</dd>
+        </div>
+      </dl>
+    </div>
   </div>
 </div>
 
@@ -134,20 +136,27 @@
     transition: rotate var(--spring-snap-duration) var(--spring-snap);
   }
   .chevron[data-open] {
-    rotate: calc(180deg * var(--motion-move));
+    rotate: 90deg;
   }
   .more {
     display: grid;
-    gap: var(--space-2);
+  }
+  .fold {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: opacity var(--fade-out) var(--curve-in);
+  }
+  .fold[data-open] {
+    height: auto;
+    opacity: 1;
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .settings {
     display: grid;
     gap: var(--space-1);
-    padding: 0 var(--space-3);
+    padding: var(--space-2) var(--space-3) 0;
     font-size: var(--text-footnote);
-  }
-  .settings[hidden] {
-    display: none;
   }
   .settings > div {
     display: flex;

@@ -66,6 +66,7 @@ export function uncovered(page: Element): string | null {
   const b = Math.max(...across.map((x) => inset(bottom - 1, middle.y, (y) => shows(x, y)))) + 1;
   const l = Math.min(...down.map((y) => inset(left + 1, middle.x, (x) => shows(x, y)))) - 1;
   const r = Math.max(...down.map((y) => inset(right - 1, middle.x, (x) => shows(x, y)))) + 1;
+  if (r - l < 8 || b - t < 8) return null;
   const at = (x: number, y: number) =>
     `${(x - rect.left).toFixed(1)}px ${(y - rect.top).toFixed(1)}px`;
   return `polygon(${at(l, t)}, ${at(r, t)}, ${at(r, b)}, ${at(l, b)})`;
@@ -130,12 +131,19 @@ function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
   return true;
 }
 
+const LAYERS = 24;
+
 function capture(run: number, layer: boolean) {
   const taken = new Map<string, Snapshot>();
+  const screen = viewport();
+  let layers = 0;
   for (const entry of mounted) {
     if (taken.has(entry.key) || !entry.el.isConnected) continue;
     const rect = entry.el.getBoundingClientRect();
-    if (layer) mark(entry.el, entry.key, run);
+    if (layer && layers < LAYERS && onScreen(rect, screen)) {
+      mark(entry.el, entry.key, run);
+      layers += 1;
+    }
     const speed = entry.travel?.moving() ? entry.travel.velocities() : { x: 0, y: 0 };
     taken.set(entry.key, {
       box: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
@@ -148,13 +156,24 @@ function capture(run: number, layer: boolean) {
 function land(level: MotionLevel, run: number, layer: boolean) {
   const waiting = arrivals ?? [];
   arrivals = null;
+  const fresh = new Set(waiting);
+  const landed = new Set<string>();
   let moving = 0;
-  for (const entry of waiting) {
+  for (const entry of [...waiting, ...mounted]) {
     if (moving >= SHARED_MAX) break;
+    if (landed.has(entry.key) || !entry.el.isConnected) continue;
     const from = snapshots.get(entry.key);
-    if (!from || !entry.el.isConnected || !travel(entry, from, level)) continue;
+    if (!from) continue;
+    const paired = layer && names.has(entry.key);
+    if (!travel(entry, from, level)) {
+      if (fresh.has(entry)) continue;
+      landed.add(entry.key);
+      if (paired) mark(entry.el, entry.key, run);
+      continue;
+    }
+    landed.add(entry.key);
     moving += 1;
-    if (layer) mark(entry.el, entry.key, run);
+    if (paired) mark(entry.el, entry.key, run);
   }
   snapshots = new Map();
 }

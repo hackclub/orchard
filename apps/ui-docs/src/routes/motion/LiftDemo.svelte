@@ -18,6 +18,7 @@
   let region = $state('fra');
   let following = $state(false);
   let pinned = $state(false);
+  const uid = $props.id();
 </script>
 
 <ul class="tiles" aria-label="Templates" {@attach group('dim')}>
@@ -92,13 +93,38 @@
       onclick={() => (following = !following)}
       {@attach lift('control')}
     >
-      {following ? 'Following logs' : 'Follow logs'}
+      <span class="swap">
+        <span aria-hidden={following} data-shown={!following || undefined}>Follow logs</span>
+        <span aria-hidden={!following} data-shown={following || undefined}>Following logs</span>
+      </span>
     </button>
-    <button type="button" class="control" disabled {@attach lift('control')}>Roll back</button>
+    <button
+      type="button"
+      class="control"
+      disabled
+      aria-describedby="{uid}-why"
+      {@attach lift('control')}>Roll back</button
+    >
+    <p id="{uid}-why" class="why">No earlier deployment to roll back to</p>
   </div>
 </div>
 
 <style>
+  .swap {
+    display: grid;
+  }
+  .swap > span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .swap > span[data-shown] {
+    visibility: visible;
+  }
+  .why {
+    flex-basis: 100%;
+    color: var(--text-muted);
+    font-size: var(--text-footnote);
+  }
   .tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

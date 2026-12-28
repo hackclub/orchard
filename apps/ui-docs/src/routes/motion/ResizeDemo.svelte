@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, resize } from '@orchardlabs/ui';
+  import { Button, arrive, depart, resize } from '@orchardlabs/ui';
   import { Check } from 'lucide-svelte';
 
   const steps = [
@@ -20,7 +20,7 @@
   <div class="panel" {@attach resize()}>
     <ol id={uid} class="steps" aria-label="Build steps">
       {#each shown as [name, time] (name)}
-        <li>
+        <li in:arrive out:depart>
           <Check size={16} aria-hidden="true" />
           <span class="min-w-0 truncate">{name}</span>
           <span class="time tabular-nums">{time}</span>
@@ -44,6 +44,7 @@
     box-shadow: var(--shadow-raised);
   }
   .steps {
+    position: relative;
     display: grid;
     padding: var(--space-2) var(--card-pad);
   }

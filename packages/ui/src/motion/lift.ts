@@ -75,8 +75,15 @@ function follow(el: HTMLElement, options: LiftOptions) {
   const allowed = (event: PointerEvent) =>
     event.pointerType !== 'touch' && matchMedia(FINE).matches && motionLevel() === 'full';
 
+  const off = () => el.matches(':disabled, [aria-disabled="true"]');
+  const rest = () => {
+    if (shine) delete shine.dataset.on;
+    tilting = false;
+    motion.to({ tx: 0, ty: 0 }, 'lift');
+  };
+
   const enter = (event: PointerEvent) => {
-    if (!allowed(event)) return;
+    if (off() || !allowed(event)) return;
     rect = frame.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     tilting = !!options.tilt && !!media && rect.width >= TILT.minWidth;
@@ -86,7 +93,7 @@ function follow(el: HTMLElement, options: LiftOptions) {
     if (tilting) motion.to({ tx: x, ty: y }, 'track');
   };
   const move = (event: PointerEvent) => {
-    if (!rect || !allowed(event)) return;
+    if (off() || !rect || !allowed(event)) return;
     const now = frame.getBoundingClientRect();
     if (now.width && now.height) rect = now;
     const { x, y } = at(event);
@@ -99,7 +106,7 @@ function follow(el: HTMLElement, options: LiftOptions) {
     motion.to({ tx: 0, ty: 0 }, 'lift');
   };
   const focus = () => {
-    if (!shine || !el.matches(':focus-visible') || motionLevel() !== 'full') return;
+    if (off() || !shine || !el.matches(':focus-visible') || motionLevel() !== 'full') return;
     rect = frame.getBoundingClientRect();
     motion.jump({ sx: 0, sy: -1 });
     shine.dataset.on = '';
@@ -107,6 +114,11 @@ function follow(el: HTMLElement, options: LiftOptions) {
   const blur = () => {
     if (shine && !el.matches(':hover')) delete shine.dataset.on;
   };
+
+  const able = new MutationObserver(() => {
+    if (off()) rest();
+  });
+  able.observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] });
 
   el.addEventListener('pointerenter', enter);
   el.addEventListener('pointermove', move, { passive: true });
@@ -119,6 +131,7 @@ function follow(el: HTMLElement, options: LiftOptions) {
     el.removeEventListener('pointerleave', leave);
     el.removeEventListener('focus', focus);
     el.removeEventListener('blur', blur);
+    able.disconnect();
     motion.stop();
     shine?.remove();
     if (media) media.style.transform = '';

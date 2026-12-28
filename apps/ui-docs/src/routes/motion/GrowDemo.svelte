@@ -64,6 +64,12 @@
     if (menuOpen) placeMenu();
   }
 
+  const labels = [
+    ['ready', 'Copy link'],
+    ['done', 'Copied'],
+    ['failed', 'Could not copy']
+  ] as const;
+
   const items = () => [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
 
   async function toggleMenu(event: MouseEvent) {
@@ -133,6 +139,11 @@
     openSheet(null);
   }
 
+  function left(event: FocusEvent, panel?: HTMLElement, trigger?: HTMLElement) {
+    const to = event.relatedTarget;
+    return to instanceof Node && !panel?.contains(to) && !trigger?.contains(to);
+  }
+
   function onpointerdown(event: PointerEvent) {
     const target = event.target as Node;
     if (popoverOpen && !popover?.contains(target) && !popoverTrigger?.contains(target))
@@ -149,14 +160,14 @@
     <ChevronDown size={16} aria-hidden="true" />
   </Button>
   <Button icon={Link} aria-expanded={popoverOpen} aria-haspopup="dialog" onclick={togglePopover}
-    >Preview link</Button
+    >Share preview link</Button
   >
   <Button
     icon={PanelRight}
     shortcut="D"
     aria-haspopup="dialog"
     onclick={(event: MouseEvent) => openSheet(event.currentTarget as HTMLElement)}
-    >Deployment details</Button
+    >View deployment details</Button
   >
 </div>
 
@@ -171,7 +182,10 @@
   tabindex="-1"
   inert={!menuOpen}
   onkeydown={onmenukey}
-  {@attach group('plate')}
+  onfocusout={(event) => {
+    if (left(event, menu, menuTrigger)) menuOpen = false;
+  }}
+  {@attach group('plate', { glide: false })}
   {@attach grow({
     open: () => menuOpen,
     trigger: () => menuTrigger,
@@ -202,6 +216,9 @@
   role="dialog"
   aria-label="Preview link"
   inert={!popoverOpen}
+  onfocusout={(event) => {
+    if (left(event, popover, popoverTrigger)) popoverOpen = false;
+  }}
   {@attach grow({
     open: () => popoverOpen,
     trigger: () => popoverTrigger,
@@ -212,9 +229,13 @@
 >
   <p class="url" title={url} data-truncates>{url}</p>
   <div class="flex gap-2">
-    <Button size="sm" variant="primary" onclick={copyLink}
-      >{copy === 'done' ? 'Copied' : copy === 'failed' ? 'Could not copy' : 'Copy link'}</Button
-    >
+    <Button size="sm" variant="primary" onclick={copyLink}>
+      <span class="swap">
+        {#each labels as [state, label] (state)}
+          <span aria-hidden={copy !== state} data-shown={copy === state || undefined}>{label}</span>
+        {/each}
+      </span>
+    </Button>
     <Button size="sm" onclick={closePopover}>Close</Button>
   </div>
 </div>
@@ -255,6 +276,17 @@
 </dialog>
 
 <style>
+  .swap {
+    display: grid;
+    justify-items: center;
+  }
+  .swap > span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .swap > span[data-shown] {
+    visibility: visible;
+  }
   .popover {
     position: fixed;
     inset: auto;
