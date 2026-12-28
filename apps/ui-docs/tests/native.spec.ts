@@ -209,3 +209,67 @@ test('Text cut off by its parent shows in full, then the parent tip', async ({
     .hover({ position: { x: 2, y: 8 } });
   await expect(tooltip(page)).toHaveText('Branch');
 });
+
+test('A held number arrow stops when its field is turned off', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/input');
+  const box = state(page, 'Number');
+  const field = box.getByRole('spinbutton');
+  await field.fill('0');
+  await box.locator('[data-step=up]').hover();
+  for (const lock of ['disabled', 'readOnly'] as const) {
+    await page.mouse.down();
+    await field.evaluate((el: HTMLInputElement, lock) => (el[lock] = true), lock);
+    await page.waitForTimeout(700);
+    const before = await field.inputValue();
+    await field.evaluate((el: HTMLInputElement, lock) => (el[lock] = false), lock);
+    await page.waitForTimeout(400);
+    await expect(field).toHaveValue(before);
+    await page.mouse.up();
+  }
+});
+
+test('The calendar stays inside its limits', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/input');
+  const box = state(page, 'Date and time with limits');
+  const field = box.locator('input').first();
+  const calendar = page.getByRole('dialog', { name: 'Calendar' });
+  const stop = calendar.locator('[role=grid] button[tabindex="0"]');
+  const time = calendar.getByLabel('Time');
+  const set = (value: string) =>
+    field.evaluate((el: HTMLInputElement, value) => {
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+
+  await set('2026-11-02T10:00');
+  await box.getByRole('button', { name: 'Open calendar' }).click();
+  await expect(calendar.getByRole('button', { name: /December 10, 2026/ })).toBeFocused();
+  await expect(calendar.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+  await calendar.getByRole('button', { name: 'Next month' }).click();
+  await expect(calendar.getByText('January 2027')).toBeVisible();
+  await expect(calendar.getByRole('button', { name: 'Next month' })).toBeDisabled();
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeEnabled();
+  await expect(stop).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveValue('2027-01-10T10:00');
+
+  await set('2027-03-05T10:00');
+  await expect(stop).toHaveAccessibleName(/January 20, 2027/);
+
+  await set('2026-12-10T12:00');
+  await time.fill('07:15');
+  await expect(field).toHaveValue('2026-12-10T07:15');
+  await calendar.getByRole('button', { name: 'Next month' }).focus();
+  await expect(field).toHaveValue('2026-12-10T09:00');
+  await time.fill('07:30');
+  await page.keyboard.press('Escape');
+  await expect(calendar).toBeHidden();
+  await expect(field).toHaveValue('2026-12-10T09:00');
+
+  await set('');
+  await box.getByRole('button', { name: 'Open calendar' }).click();
+  await time.fill('12:00');
+  const day = (await field.inputValue()).slice(0, 10);
+  expect(day >= '2026-12-10' && day <= '2027-01-20').toBe(true);
+});

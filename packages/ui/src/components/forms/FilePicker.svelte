@@ -25,6 +25,7 @@
   }
 </script>
 
+{@render trigger?.(open)}
 <input
   {...rest}
   bind:this={element}
@@ -37,4 +38,3 @@
   tabindex="-1"
   onchange={change}
 />
-{@render trigger?.(open)}

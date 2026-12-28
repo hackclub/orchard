@@ -7,10 +7,15 @@
 
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  $effect(() => stop);
+  $effect(() => {
+    if (disabled) stop();
+    return stop;
+  });
+
+  const live = () => !!field && !field.matches(':disabled') && !field.readOnly;
 
   function step(dir: 1 | -1) {
-    if (!field || field.disabled || field.readOnly) return;
+    if (!field || !live()) return;
     const before = field.value;
     if (field.step === 'any') field.value = stepFree(field, dir);
     else if (dir === 1) field.stepUp();
@@ -24,6 +29,7 @@
     field?.focus();
     step(dir);
     const again = () => {
+      if (!live()) return;
       step(dir);
       timer = setTimeout(again, 70);
     };

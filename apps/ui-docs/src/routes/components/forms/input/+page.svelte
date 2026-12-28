@@ -85,6 +85,15 @@
     <State label="Date and time">
       <Input type="datetime-local" label="Restore to" bind:value={moment} class="w-full" />
     </State>
+    <State label="Date and time with limits">
+      <Input
+        type="datetime-local"
+        label="Maintenance starts"
+        value="2026-12-24T09:30"
+        min="2026-12-10T09:00"
+        max="2027-01-20T18:00"
+      />
+    </State>
     <State label="Number"><Input type="number" label="Retries" value={3} min={0} max={10} /></State>
     <State label="Any number"
       ><Input type="number" label="Threshold" value={1.5} min={0} max={3} step="any" /></State

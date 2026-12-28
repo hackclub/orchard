@@ -23,14 +23,6 @@
 </script>
 
 {#if editable}
-  <FilePicker
-    bind:element={input}
-    {accept}
-    onchange={(e) => {
-      onchange(e);
-      e.currentTarget.value = '';
-    }}
-  />
   <Menu placement="bottom-start">
     {#snippet trigger(props)}
       <button
@@ -54,6 +46,14 @@
       <MenuItem icon={Trash2} danger onclick={onremove}>Remove photo</MenuItem>
     {/if}
   </Menu>
+  <FilePicker
+    bind:element={input}
+    {accept}
+    onchange={(e) => {
+      onchange(e);
+      e.currentTarget.value = '';
+    }}
+  />
 {:else}
   <span class="avatar" style:--avatar-size="{size}px"
     ><span class="photo">{@render children()}</span></span

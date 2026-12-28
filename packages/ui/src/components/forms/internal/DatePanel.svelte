@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight } from 'lucide-svelte';
-  import { onMount, tick, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import Button from '../Button.svelte';
   import IconButton from '../IconButton.svelte';
   import {
@@ -29,8 +29,9 @@
   const firstDay = weekStart(undefined);
 
   let value = $state(untrack(() => field.value));
-  let shown = $state<Day>(untrack(() => readDay(field.value) ?? nearest(now)));
+  let shown = $state<Day>(untrack(() => nearest(readDay(field.value) ?? now)));
   let grid = $state<HTMLElement>();
+  let typed = false;
 
   const picked = $derived(readDay(value));
   const time = $derived(readTime(value));
@@ -47,7 +48,7 @@
       if (field.value === value) return;
       value = field.value;
       const day = readDay(value);
-      if (day) shown = day;
+      if (day) shown = nearest(day);
     };
     field.addEventListener('input', read);
     return () => field.removeEventListener('input', read);
@@ -84,7 +85,31 @@
   }
 
   function setTime(next: string) {
-    if (next) write(`${dayKey(picked ?? shown)}T${next}`);
+    if (!next) return;
+    shown = nearest(picked ?? shown);
+    typed = true;
+    write(`${dayKey(shown)}T${next}`);
+  }
+
+  function settle() {
+    if (!typed || !value || !field.isConnected) return;
+    typed = false;
+    const next = within(value, field.min, field.max);
+    if (next !== value) write(next);
+  }
+
+  onDestroy(settle);
+
+  function opens(by: 1 | -1) {
+    const first = addMonths({ ...shown, d: 1 }, by);
+    const day = nearest(first);
+    return day.y === first.y && day.m === first.m;
+  }
+
+  async function turn(by: 1 | -1) {
+    shown = nearest(addMonths(shown, by));
+    await tick();
+    if (!opens(by)) focusDay();
   }
 
   function focusDay() {
@@ -124,13 +149,15 @@
       icon={ChevronLeft}
       size="sm"
       label="Previous month"
-      onclick={() => (shown = addMonths(shown, -1))}
+      disabled={!opens(-1)}
+      onclick={() => turn(-1)}
     />
     <IconButton
       icon={ChevronRight}
       size="sm"
       label="Next month"
-      onclick={() => (shown = addMonths(shown, 1))}
+      disabled={!opens(1)}
+      onclick={() => turn(1)}
     />
   </div>
   <div
@@ -180,6 +207,7 @@
         step={field.step || undefined}
         value={time ?? ''}
         oninput={(event) => setTime(event.currentTarget.value)}
+        onblur={settle}
         onkeydown={(event) => {
           if (event.key !== 'Enter') return;
           event.preventDefault();
