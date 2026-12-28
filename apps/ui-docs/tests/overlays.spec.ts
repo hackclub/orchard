@@ -341,6 +341,7 @@ test('palette says what failed to load and tries again', async ({ warmPage: page
   await button(page, 'Open after it fails').click();
   const palette = page.getByRole('dialog', { name: 'Command palette' });
   await expect(palette.getByText("Couldn't load your apps.")).toBeVisible();
+  await expect(page.locator('input:focus')).toHaveCount(1);
   await page.keyboard.type('web');
   await expect(palette.getByText('No matches')).toHaveCount(0);
   await palette.getByRole('button', { name: 'Try again' }).click();

@@ -55,6 +55,7 @@ test('spotlight search takes typing when Tab reaches it', async ({ warmPage: pag
   await page.locator('main button').first().focus();
   for (let i = 0; i < 5 && !(await floating.count()); i++) await page.keyboard.press('Tab');
   await expect(floating).toHaveCount(1);
+  await expect(page.locator('input:focus')).toHaveCount(1);
   await page.keyboard.type('store');
   await expect(page.getByRole('option').first()).toBeVisible();
 });
@@ -62,6 +63,7 @@ test('spotlight search takes typing when Tab reaches it', async ({ warmPage: pag
 test('spotlight search finds and clears by keyboard', async ({ warmPage: page }) => {
   await open(page, 'spotlight-search');
   await page.keyboard.press('/');
+  await expect(page.locator('input:focus')).toHaveCount(1);
   await page.keyboard.type('store');
   await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Escape');
@@ -240,6 +242,7 @@ test('search results do not move while someone types', async ({ warmPage: page }
   await open(page, 'spotlight-search');
   await page.keyboard.press('/');
   await expect(page.locator('[data-floating]')).toHaveCount(1);
+  await expect(page.locator('input:focus')).toHaveCount(1);
   await page.keyboard.type('s');
   await expect(page.getByRole('option').first()).toBeVisible();
   await page.waitForTimeout(700);

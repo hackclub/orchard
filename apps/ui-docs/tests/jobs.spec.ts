@@ -271,6 +271,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const)
       .locator('.state')
       .first();
     await next.scrollIntoViewIfNeeded();
+    await slowMotion(page);
     const seen = await ring.evaluate(async (el) => {
       const button = [...document.querySelectorAll('button')].find(
         (one) => one.textContent?.trim() === 'Next status'
@@ -283,7 +284,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const)
         }));
       const frames: ReturnType<typeof read>[] = [];
       button.click();
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 40 || el.querySelectorAll('.mark').length > 1; i++) {
         await new Promise(requestAnimationFrame);
         frames.push(read());
       }

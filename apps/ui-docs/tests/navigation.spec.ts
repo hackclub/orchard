@@ -7,6 +7,7 @@ import {
   gotoDocs,
   isNarrow,
   slowly,
+  slowMotion,
   test
 } from '../e2e/helpers';
 import { cutTitles, small } from './measure';
@@ -625,6 +626,7 @@ test.describe('movement', () => {
   test('a status fades to its new color and word', async ({ slowPage: page }) => {
     await open(page, 'sidebar');
     const root = page.getByTestId('changing');
+    await slowMotion(page);
     const seen = await root
       .getByRole('button', { name: 'Take mercury down' })
       .evaluate(async (button) => {
