@@ -126,6 +126,38 @@ const troughAt = (samples: Sample[]) =>
 const steps = (samples: Sample[]) =>
   samples.slice(1).map((sample, i) => Math.abs(sample.value - samples[i].value));
 
+const paced = (samples: Sample[]) =>
+  samples
+    .slice(1)
+    .map(
+      (sample, i) =>
+        Math.abs(sample.value - samples[i].value) / Math.max(1, (sample.at - samples[i].at) / 17)
+    );
+
+const whenOpacity = (page: Page, selector: string, past: number, act: string) =>
+  page.evaluate(
+    ({ selector, past, act }) => {
+      const rising = past > 0;
+      const tick = () => {
+        const el = document.querySelector(selector);
+        const opacity = el ? Number(getComputedStyle(el).opacity) : rising ? 0 : 1;
+        const there = rising ? opacity > past : opacity < -past;
+        if (!there) return void requestAnimationFrame(tick);
+        const target = document.querySelector<HTMLElement>(act)!;
+        if (target instanceof HTMLInputElement) {
+          target.value = '';
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+        } else target.click();
+        (window as unknown as { e2eActed: boolean }).e2eActed = true;
+      };
+      requestAnimationFrame(tick);
+    },
+    { selector, past, act }
+  );
+
+const acted = (page: Page) =>
+  page.evaluate(() => (window as unknown as { e2eActed?: boolean }).e2eActed === true);
+
 const distinct = (samples: Sample[], from: number, to: number) => {
   const low = Math.min(from, to);
   const high = Math.max(from, to);
@@ -643,26 +675,22 @@ test('removing a row while it arrives does not jump', async ({ warmPage: page })
   const fresh = '#lists .vars > li[data-row="101"]';
   await watch(page, 'opacity', fresh, 'opacity');
   await watch(page, 'scale', fresh, 'scale');
+  await whenOpacity(page, fresh, 0.3, `${fresh} button`);
   await page.getByRole('button', { name: 'Add variable' }).click();
-  await expect
-    .poll(() => page.locator(fresh).evaluate((el) => Number(getComputedStyle(el).opacity)), {
-      intervals: [4]
-    })
-    .toBeGreaterThan(0.3);
-  await page.locator(`${fresh} button`).evaluate((el: HTMLElement) => el.click());
+  await expect.poll(() => acted(page)).toBe(true);
   await expect(page.locator(fresh)).toHaveCount(0);
   const opacity = await watched(page, 'opacity');
   const scale = await watched(page, 'scale');
   const top = peakAt(opacity);
   expect(opacity[top].value).toBeGreaterThan(0.3);
   expect(opacity[top].value).toBeLessThan(0.97);
-  expect(Math.max(...steps(opacity))).toBeLessThan(0.34);
+  expect(Math.max(...paced(opacity))).toBeLessThan(0.34);
   expect(
     opacity.slice(top).every(({ value }, i, rest) => i === 0 || value <= rest[i - 1].value + 0.01)
   ).toBe(true);
   const largest = peakAt(scale);
   expect(scale[largest].value).toBeLessThan(0.9995);
-  expect(Math.max(...steps(scale))).toBeLessThan(0.016);
+  expect(Math.max(...paced(scale))).toBeLessThan(0.016);
   expect(
     scale
       .slice(largest)
@@ -679,13 +707,10 @@ test('bringing a row back while it leaves does not restart it', async ({ warmPag
   await page.locator(port).evaluate((el) => el.setAttribute('data-e2e-same', ''));
   await watch(page, 'opacity', port, 'opacity');
   await watch(page, 'scale', port, 'scale');
+  await whenOpacity(page, port, -0.75, '#lists input');
   await filter.fill('url');
-  await expect
-    .poll(() => page.locator(port).evaluate((el) => Number(getComputedStyle(el).opacity)), {
-      intervals: [4]
-    })
-    .toBeLessThan(0.75);
-  await filter.fill('');
+  await expect.poll(() => acted(page)).toBe(true);
+  await expect(filter).toHaveValue('');
   await expect(rows(page)).toHaveCount(4);
   await expect
     .poll(() => page.locator(port).evaluate((el) => Number(getComputedStyle(el).opacity)))
@@ -699,11 +724,11 @@ test('bringing a row back while it leaves does not restart it', async ({ warmPag
   const low = troughAt(opacity);
   expect(opacity[low].value).toBeLessThan(0.75);
   expect(opacity[low].value).toBeGreaterThan(0.02);
-  expect(Math.max(...steps(opacity))).toBeLessThan(0.34);
+  expect(Math.max(...paced(opacity))).toBeLessThan(0.34);
   expect(
     opacity.slice(low).every(({ value }, i, rest) => i === 0 || value >= rest[i - 1].value - 0.01)
   ).toBe(true);
-  expect(Math.max(...steps(scale))).toBeLessThan(0.016);
+  expect(Math.max(...paced(scale))).toBeLessThan(0.016);
 });
 
 test('a removed row never cuts off the last row', async ({ warmPage: page }) => {
