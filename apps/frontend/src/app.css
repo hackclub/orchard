@@ -270,14 +270,6 @@ html {
 	transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
 }
 
-.btn-primary:active,
-.btn-danger:active {
-	transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
-	transition-duration: var(--spring-press-duration);
-	transition-timing-function: var(--spring-press);
-	box-shadow: var(--elev-1);
-}
-
 /* Secondary: outline / low-contrast, clear but not prominent */
 .btn-secondary {
 	@apply focus-visible:ring-gray-500;
@@ -321,6 +313,14 @@ html {
 	background-color: var(--error-text-color);
 	box-shadow: var(--elev-2);
 	transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+}
+
+.btn-primary:active,
+.btn-danger:active {
+	transform: scale(calc(1 + (var(--press-scale-control) - 1) * var(--motion-move)));
+	transition-duration: var(--spring-press-duration);
+	transition-timing-function: var(--spring-press);
+	box-shadow: var(--elev-1);
 }
 
 .btn-sm {
@@ -600,7 +600,7 @@ html {
 	);
 	background-size: 200% 100%;
 	animation:
-		ui-skeleton-appear 150ms ease-out 200ms both,
+		ui-skeleton-appear var(--fade-color) var(--curve-out) var(--fade-long) both,
 		ui-skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
