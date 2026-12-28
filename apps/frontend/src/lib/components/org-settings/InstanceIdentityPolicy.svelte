@@ -311,9 +311,11 @@
 				</Reveal>
 			{/if}
 			{#if autoError}
-				<div class="notice">
-					<Alert tone="error">{autoError}</Alert>
-				</div>
+				<Reveal>
+					<div class="notice">
+						<Alert tone="error">{autoError}</Alert>
+					</div>
+				</Reveal>
 			{/if}
 			<div class="save">
 				<FormActions>
@@ -358,9 +360,11 @@
 				</SettingRow>
 			</SettingsList>
 			{#if ruleError}
-				<div class="notice">
-					<Alert tone="error">{ruleError}</Alert>
-				</div>
+				<Reveal>
+					<div class="notice">
+						<Alert tone="error">{ruleError}</Alert>
+					</div>
+				</Reveal>
 			{/if}
 			<div class="save">
 				<FormActions>

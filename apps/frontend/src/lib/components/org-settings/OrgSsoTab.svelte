@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { ExternalLink, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-svelte';
 	import {
@@ -647,9 +648,11 @@
 				<p class="quiet">No domains</p>
 			{/if}
 			{#if domainError}
-				<div class="notice-row">
-					<Alert tone="error">{domainError}</Alert>
-				</div>
+				<Reveal>
+					<div class="notice-row">
+						<Alert tone="error">{domainError}</Alert>
+					</div>
+				</Reveal>
 			{/if}
 			{#each domains as domain (domain.id)}
 				<div class="domain" in:presence out:presence>

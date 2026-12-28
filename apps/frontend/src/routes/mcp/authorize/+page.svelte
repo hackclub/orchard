@@ -459,7 +459,9 @@
 										Sign in with passkey
 									</Button>
 									{#if passkeyError}
-										<p class="consent-error">{passkeyError}</p>
+										<Reveal>
+											<p class="consent-error">{passkeyError}</p>
+										</Reveal>
 									{/if}
 								</div>
 							{/if}

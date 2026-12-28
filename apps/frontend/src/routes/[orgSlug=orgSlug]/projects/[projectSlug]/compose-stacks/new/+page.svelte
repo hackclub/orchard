@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { Alert, Button, Field, Input, Badge, Breadcrumbs, SearchPicker } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -404,9 +405,11 @@
 				{/if}
 
 				{#if formError}
-					<div class="cs-warning">
-						<p class="cs-warning-desc">{formError}</p>
-					</div>
+					<Reveal>
+						<div class="cs-warning">
+							<p class="cs-warning-desc">{formError}</p>
+						</div>
+					</Reveal>
 				{/if}
 
 				<div class="cs-actions">

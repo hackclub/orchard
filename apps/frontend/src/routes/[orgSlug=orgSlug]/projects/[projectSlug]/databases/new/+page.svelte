@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import {
 		Radio,
@@ -356,9 +357,11 @@
 	{/snippet}
 
 	{#if error}
-		<div class="nd-alert">
-			<Alert tone="error">{error}</Alert>
-		</div>
+		<Reveal>
+			<div class="nd-alert">
+				<Alert tone="error">{error}</Alert>
+			</div>
+		</Reveal>
 	{/if}
 
 	{#if project || !error}

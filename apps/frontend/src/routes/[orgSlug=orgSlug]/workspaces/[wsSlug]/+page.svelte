@@ -489,7 +489,9 @@
 				{/if}
 			</div>
 			{#if deleteError}
-				<div class="ws-error" style="margin-top: var(--space-3);">{deleteError}</div>
+				<Reveal>
+					<div class="ws-error" style="margin-top: var(--space-3);">{deleteError}</div>
+				</Reveal>
 			{/if}
 		</div>
 

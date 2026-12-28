@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -101,7 +102,9 @@
 
 	<Card padding="lg">
 		{#if error}
-			<div class="nw-error">{error}</div>
+			<Reveal>
+				<div class="nw-error">{error}</div>
+			</Reveal>
 		{/if}
 
 		<div class="nw-form">
