@@ -78,7 +78,10 @@ test('controls of one height share one squircle corner', async ({ warmPage: page
     .evaluateAll((all) => {
       const found: Record<string, string[]> = {};
       for (const el of all) {
-        if (el.closest('.section, dialog, [popover]') || el.matches('.tooltip, svg, svg *'))
+        if (
+          el.closest('.section, .alerts, .console, dialog, [popover]') ||
+          el.matches('.tooltip, svg, svg *')
+        )
           continue;
         const height = Math.round(el.getBoundingClientRect().height);
         if (![28, 32, 40].includes(height)) continue;

@@ -175,7 +175,7 @@
     gap: var(--gap-row);
     min-height: 2.75rem;
     padding: var(--console-gap);
-    --radius-control-sm: calc(var(--radius-panel) - var(--console-gap));
+    --radius-control-sm: max(var(--radius-floor), var(--radius-panel) - var(--console-gap));
     border-bottom: 1px solid var(--console-edge);
   }
   .tools {
@@ -208,7 +208,7 @@
     max-width: calc(100% - var(--space-12));
     margin-inline: auto;
     padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-    --radius-control-sm: calc(var(--radius-control-lg) - var(--space-1));
+    --radius-control-sm: max(var(--radius-floor), var(--radius-control-lg) - var(--space-1));
     border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
