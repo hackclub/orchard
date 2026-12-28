@@ -11,6 +11,7 @@ import {
 	paint,
 	pale,
 	scan,
+	scanEach,
 	still,
 	THEMES,
 	told,
@@ -92,12 +93,12 @@ test.describe('contrast', () => {
 				await show(page, path, dark);
 				await fitHeight(page);
 				await still(page);
-				const found: Finding[] = [];
-				for (const theme of themes) {
-					await paint(page, theme);
-					for (const state of STATES)
-						found.push(...(await scan(page, cdp, { component, scope: 'body', theme, state })));
-				}
+				const found = await scanEach(page, cdp, {
+					component,
+					scope: 'body',
+					themes,
+					states: [...STATES]
+				});
 				expect(found.length).toBeGreaterThan(10);
 				check(title, found);
 			});

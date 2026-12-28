@@ -15,6 +15,7 @@ import {
   paint,
   pale,
   scan,
+  scanEach,
   spread,
   still,
   told,
@@ -216,54 +217,60 @@ test.describe('contrast', () => {
   }
 
   for (const path of pages) {
-    for (const dark of [false, true]) {
-      const name = `${titled(path)} in ${dark ? 'dark' : 'light'}`;
-      const themes = THEMES.filter((theme) => theme.dark === dark);
-      const component = titled(path);
+    const component = titled(path);
 
-      test(name, async ({ page }) => {
-        const found: Finding[] = [];
-        const cdp = await openAudit(page);
-        await show(page, path, dark);
-        await freeze(page);
-        if (!path.startsWith('/screens/')) await fit(page, WIDTH);
-        await still(page);
-        for (const theme of themes) {
-          await paint(page, theme);
-          for (const state of STATES)
-            found.push(...(await scan(page, cdp, { component, scope: 'main', theme, state })));
-        }
-        if (path.startsWith('/components/') && path !== OWN_GROUND) {
-          await paint(page, themes[0]);
-          if (await spread(page, 'main .sheet--stage')) {
-            await still(page);
-            const scope = '[data-audit-sheet]';
-            found.push(...(await scan(page, cdp, { component, scope, theme: themes[0] })));
-            await gather(page);
-          }
-        }
-        check(name, found);
+    test(component, async ({ page }) => {
+      test.slow();
+      const cdp = await openAudit(page);
+      await show(page, path, false);
+      await freeze(page);
+      if (!path.startsWith('/screens/')) await fit(page, WIDTH);
+      await still(page);
+      const found = await scanEach(page, cdp, {
+        component,
+        scope: 'main',
+        themes: THEMES,
+        states: STATES
       });
+      if (path.startsWith('/components/') && path !== OWN_GROUND)
+        for (const theme of THEMES.filter(({ high }) => !high)) {
+          await paint(page, theme);
+          if (!(await spread(page, 'main .sheet--stage'))) break;
+          await still(page);
+          found.push(...(await scan(page, cdp, { component, scope: '[data-audit-sheet]', theme })));
+          await gather(page);
+        }
+      check(component, found);
+    });
 
-      if (/^\/(components|screens)\//.test(path)) {
-        test(`${name}, opened`, async ({ page }) => {
+    if (!/^\/(components|screens)\//.test(path)) continue;
+    test(`${component}, opened`, async ({ page }) => {
+      test.slow();
+      await page.setViewportSize({ width: WIDTH, height: HEIGHT });
+      const cdp = await openAudit(page);
+      const found: Finding[] = [];
+      const stuck: string[] = [];
+      for (const dark of [false, true]) {
+        await show(page, path, dark);
+        const opened = await overlays(page, cdp, path, dark);
+        found.push(...opened.found);
+        stuck.push(...opened.stuck);
+        if (!opened.tried) break;
+      }
+      check(`${component} opened`, found, stuck);
+    });
+    if (/^\/components\/(overlays|pickers)\//.test(path))
+      for (const dark of [false, true])
+        test(`${component} in ${dark ? 'dark' : 'light'}, opened in an area of the other theme`, async ({
+          page
+        }) => {
           await page.setViewportSize({ width: WIDTH, height: HEIGHT });
           const cdp = await openAudit(page);
-          await show(page, path, dark);
-          const { found, stuck } = await overlays(page, cdp, path, dark);
-          check(`${name} opened`, found, stuck);
+          await show(page, path, !dark);
+          const { found, stuck } = await overlays(page, cdp, path, !dark, () =>
+            flip(page, dark ? 'dark' : 'light')
+          );
+          check(`${component} in ${dark ? 'dark' : 'light'} opened in other`, found, stuck);
         });
-        if (/^\/components\/(overlays|pickers)\//.test(path))
-          test(`${name}, opened in an area of the other theme`, async ({ page }) => {
-            await page.setViewportSize({ width: WIDTH, height: HEIGHT });
-            const cdp = await openAudit(page);
-            await show(page, path, !dark);
-            const { found, stuck } = await overlays(page, cdp, path, !dark, () =>
-              flip(page, dark ? 'dark' : 'light')
-            );
-            check(`${name} opened in other`, found, stuck);
-          });
-      }
-    }
   }
 });

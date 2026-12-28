@@ -17,6 +17,7 @@ verify = [
   "pnpm --filter @orchardlabs/ui test",
   "pnpm --filter @orchardlabs/graft-ui test",
   "UI_DOCS_PORT=${TESSEL_PORT:-5180} PW_CHROMIUM_PATH=${PW_CHROMIUM_PATH:-$(command -v chromium || true)} pnpm --filter ui-docs test:e2e",
+  "UI_DOCS_PORT=${TESSEL_PORT:-5180} PW_CHROMIUM_PATH=${PW_CHROMIUM_PATH:-$(command -v chromium || true)} pnpm --filter ui-docs test:contrast",
   "pnpm --filter frontend check:types",
   "LOOK_DRIFT=off pnpm --filter frontend test",
   "LOOK_DRIFT=off LOOK_PORT=${TESSEL_PORT:-3100} PW_CHROMIUM_PATH=${PW_CHROMIUM_PATH:-$(command -v chromium || true)} pnpm --filter frontend test:look"

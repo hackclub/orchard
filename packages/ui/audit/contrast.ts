@@ -65,7 +65,7 @@ const CONTROLS = [
   '[role=treeitem]'
 ].join(',');
 
-const STATES = {
+const STATES: Record<'rest' | 'hover' | 'pressed' | 'focused', string[]> = {
   rest: [],
   hover: ['hover'],
   pressed: ['hover', 'active'],
@@ -197,8 +197,26 @@ async function collect(page: Page, scope: string, state: string) {
         seen.set(el, box);
         return box;
       };
+      const edgeFades = [...document.querySelectorAll<HTMLElement>('[data-edge-fade]')]
+        .filter((fade) => Number(getComputedStyle(fade).opacity) > 0)
+        .map((fade) => ({
+          side: fade.dataset.edgeFade!,
+          over: fade.parentElement!.parentElement!,
+          rect: fade.getBoundingClientRect()
+        }));
+      const unfaded = (el: Element, box: typeof everything) => {
+        const clear = { ...box };
+        for (const { side, over, rect } of edgeFades) {
+          if (!over.contains(el)) continue;
+          if (side === 'left') clear.left = Math.max(clear.left, rect.right);
+          if (side === 'right') clear.right = Math.min(clear.right, rect.left);
+          if (side === 'top') clear.top = Math.max(clear.top, rect.bottom);
+          if (side === 'bottom') clear.bottom = Math.min(clear.bottom, rect.top);
+        }
+        return clear;
+      };
       const clip = (el: Element, rects: Iterable<DOMRect>) => {
-        const box = windowOf(el);
+        const box = unfaded(el, windowOf(el));
         return [...rects]
           .map((rect) => [
             Math.max(box.left, rect.left),
@@ -586,9 +604,15 @@ function around(shapes: Shape[], view: { width: number; height: number }): Clip 
   };
 }
 
-async function shoot(cdp: CDPSession, page: Page, mode: 'ground' | 'marks' | 'rest', clip: Clip) {
+async function shoot(
+  cdp: CDPSession,
+  page: Page,
+  mode: 'ground' | 'marks',
+  clip: Clip,
+  name: string = mode
+) {
   const [left, top] = await page.evaluate((mode) => {
-    document.documentElement.dataset.audit = mode === 'rest' ? 'ground' : mode;
+    document.documentElement.dataset.audit = mode;
     return [scrollX, scrollY];
   }, mode);
   const { data } = await cdp.send('Page.captureScreenshot', {
@@ -597,7 +621,7 @@ async function shoot(cdp: CDPSession, page: Page, mode: 'ground' | 'marks' | 're
     clip: { ...clip, x: clip.x + left, y: clip.y + top, scale: 1 }
   });
   await page.evaluate(
-    async ({ data, mode }) => {
+    async ({ data, name }) => {
       const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
       const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }), {
         colorSpaceConversion: 'none'
@@ -607,15 +631,16 @@ async function shoot(cdp: CDPSession, page: Page, mode: 'ground' | 'marks' | 're
       })!;
       context.drawImage(image, 0, 0);
       const store = ((window as any).auditShots ??= {});
-      store[mode] = context.getImageData(0, 0, image.width, image.height);
+      store[name] = context.getImageData(0, 0, image.width, image.height);
     },
-    { data, mode }
+    { data, name }
   );
 }
 
+type Before = { name: string; clip: Clip };
 type Measured = { ratio: number; color: string; ground: string } | null;
 
-async function measure(page: Page, shapes: Shape[], clip: Clip) {
+async function measure(page: Page, shapes: Shape[], clip: Clip, before?: Before) {
   const moved = shapes.map((shape) => ({
     ...shape,
     rects: shape.rects.map(([l, t, r, b]) => [l - clip.x, t - clip.y, r - clip.x, b - clip.y]),
@@ -623,155 +648,170 @@ async function measure(page: Page, shapes: Shape[], clip: Clip) {
       list.map(([x, y, ...rest]) => [x - clip.x, y - clip.y, ...rest])
     )
   }));
-  return page.evaluate((shapes) => {
-    const { ground, marks, rest } = (window as any).auditShots as Record<string, ImageData>;
-    const width = ground.width;
-    const height = ground.height;
-    const linear = Array.from({ length: 256 }, (_, v) =>
-      v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4
-    );
-    type Rgb = [number, number, number];
-    const light = ([r, g, b]: Rgb) => 0.2126 * linear[r] + 0.7152 * linear[g] + 0.0722 * linear[b];
-    const ratio = (a: Rgb, b: Rgb) => {
-      const [x, y] = [light(a), light(b)];
-      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-    };
-    const hex = (color: Rgb) => `#${color.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-    const at = (shot: ImageData, x: number, y: number): Rgb => {
-      const i = (y * width + x) * 4;
-      return [shot.data[i], shot.data[i + 1], shot.data[i + 2]];
-    };
-    const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height;
-    const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
-    const low = <T extends { ratio: number }>(values: T[], share: number) =>
-      values.sort((a, b) => a.ratio - b.ratio)[Math.floor(values.length * share)];
-
-    const drawn = (shape: Shape): Measured => {
-      const pixels: { under: Rgb; over: Rgb; far: number }[] = [];
-      let seen: Rgb | null = null;
-      for (const [left, top, right, bottom] of shape.rects)
-        for (let y = Math.max(0, Math.floor(top)); y < Math.min(height, bottom); y++)
-          for (let x = Math.max(0, Math.floor(left)); x < Math.min(width, right); x++) {
-            const under = at(ground, x, y);
-            seen ??= under;
-            const over = at(marks, x, y);
-            const far = Math.hypot(over[0] - under[0], over[1] - under[1], over[2] - under[2]);
-            if (far > 6) pixels.push({ under, over, far });
-          }
-      if (!seen) return null;
-      if (pixels.length < 4) return { ratio: 1, color: 'the same', ground: hex(seen) };
-      const fars = pixels.map(({ far }) => far).sort((a, b) => a - b);
-      const full = fars[Math.floor(fars.length * 0.95)] * 0.85;
-      const solid = pixels.filter(({ far }) => far >= full);
-      const color = [0, 1, 2].map((i) => middle(solid.map(({ over }) => over[i]))) as Rgb;
-      const worst = low(
-        pixels
-          .filter(({ far }) => far >= full * 0.5)
-          .map(({ under }) => ({ ratio: ratio(color, under), under })),
-        0.05
+  const restAt = before && {
+    name: before.name,
+    left: clip.x - before.clip.x,
+    top: clip.y - before.clip.y
+  };
+  return page.evaluate(
+    ({ shapes, restAt }) => {
+      const shots = (window as any).auditShots as Record<string, ImageData>;
+      const { ground, marks } = shots;
+      const rest = restAt && shots[restAt.name];
+      const width = ground.width;
+      const height = ground.height;
+      const linear = Array.from({ length: 256 }, (_, v) =>
+        v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4
       );
-      return { ratio: worst.ratio, color: hex(color), ground: hex(worst.under) };
-    };
-
-    const edged = ([left, top, right, bottom]: number[]): Measured => {
-      const sides: { ratio: number; edge: Rgb; outside: Rgb }[] = [];
-      const probe = (x: number, y: number, dx: number, dy: number) => {
-        const from = [Math.round(x - 0.5 + dx * 3), Math.round(y - 0.5 + dy * 3)];
-        if (!inside(from[0], from[1])) return;
-        const outside = at(ground, from[0], from[1]);
-        let best = { ratio: 0, edge: outside, outside };
-        for (let step = 2; step >= -4; step--) {
-          const [px, py] = [Math.round(x - 0.5 + dx * step), Math.round(y - 0.5 + dy * step)];
-          if (!inside(px, py)) continue;
-          const edge = at(ground, px, py);
-          const found = ratio(edge, outside);
-          if (found > best.ratio) best = { ratio: found, edge, outside };
-        }
-        sides.push(best);
+      type Rgb = [number, number, number];
+      const light = ([r, g, b]: Rgb) =>
+        0.2126 * linear[r] + 0.7152 * linear[g] + 0.0722 * linear[b];
+      const ratio = (a: Rgb, b: Rgb) => {
+        const [x, y] = [light(a), light(b)];
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
       };
-      for (const part of [0.35, 0.5, 0.65]) {
-        const x = left + (right - left) * part;
-        const y = top + (bottom - top) * part;
-        probe(x, top, 0, -1);
-        probe(x, bottom, 0, 1);
-        probe(left, y, -1, 0);
-        probe(right, y, 1, 0);
-      }
-      if (!sides.length) return null;
-      const found = low(sides, 0.5);
-      return { ratio: found.ratio, color: hex(found.edge), ground: hex(found.outside) };
-    };
+      const hex = (color: Rgb) => `#${color.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+      const at = (shot: ImageData, x: number, y: number): Rgb => {
+        const i = (y * width + x) * 4;
+        return [shot.data[i], shot.data[i + 1], shot.data[i + 2]];
+      };
+      const calm = (x: number, y: number): Rgb => {
+        const i = ((y + restAt!.top) * rest!.width + x + restAt!.left) * 4;
+        return [rest!.data[i], rest!.data[i + 1], rest!.data[i + 2]];
+      };
+      const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height;
+      const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
+      const low = <T extends { ratio: number }>(values: T[], share: number) =>
+        values.sort((a, b) => a.ratio - b.ratio)[Math.floor(values.length * share)];
 
-    const traced = (points: number[][]): Measured => {
-      const found = points.flatMap(([x, y]) => {
-        let best: { ratio: number; over: Rgb; under: Rgb } | null = null;
-        for (let dy = -1; dy <= 1; dy++)
-          for (let dx = -1; dx <= 1; dx++) {
-            const [px, py] = [Math.floor(x) + dx, Math.floor(y) + dy];
+      const drawn = (shape: Shape): Measured => {
+        const pixels: { under: Rgb; over: Rgb; far: number }[] = [];
+        let seen: Rgb | null = null;
+        for (const [left, top, right, bottom] of shape.rects)
+          for (let y = Math.max(0, Math.floor(top)); y < Math.min(height, bottom); y++)
+            for (let x = Math.max(0, Math.floor(left)); x < Math.min(width, right); x++) {
+              const under = at(ground, x, y);
+              seen ??= under;
+              const over = at(marks, x, y);
+              const far = Math.hypot(over[0] - under[0], over[1] - under[1], over[2] - under[2]);
+              if (far > 6) pixels.push({ under, over, far });
+            }
+        if (!seen) return null;
+        if (pixels.length < 4) return { ratio: 1, color: 'the same', ground: hex(seen) };
+        const fars = pixels.map(({ far }) => far).sort((a, b) => a - b);
+        const full = fars[Math.floor(fars.length * 0.95)] * 0.85;
+        const solid = pixels.filter(({ far }) => far >= full);
+        const color = [0, 1, 2].map((i) => middle(solid.map(({ over }) => over[i]))) as Rgb;
+        const worst = low(
+          pixels
+            .filter(({ far }) => far >= full * 0.5)
+            .map(({ under }) => ({ ratio: ratio(color, under), under })),
+          0.05
+        );
+        return { ratio: worst.ratio, color: hex(color), ground: hex(worst.under) };
+      };
+
+      const edged = ([left, top, right, bottom]: number[]): Measured => {
+        const sides: { ratio: number; edge: Rgb; outside: Rgb }[] = [];
+        const probe = (x: number, y: number, dx: number, dy: number) => {
+          const from = [Math.round(x - 0.5 + dx * 3), Math.round(y - 0.5 + dy * 3)];
+          if (!inside(from[0], from[1])) return;
+          const outside = at(ground, from[0], from[1]);
+          let best = { ratio: 0, edge: outside, outside };
+          for (let step = 2; step >= -4; step--) {
+            const [px, py] = [Math.round(x - 0.5 + dx * step), Math.round(y - 0.5 + dy * step)];
             if (!inside(px, py)) continue;
-            const [over, under] = [at(marks, px, py), at(ground, px, py)];
-            const now = ratio(over, under);
-            if (!best || now > best.ratio) best = { ratio: now, over, under };
+            const edge = at(ground, px, py);
+            const found = ratio(edge, outside);
+            if (found > best.ratio) best = { ratio: found, edge, outside };
           }
-        return best ? [best] : [];
-      });
-      if (!found.length) return null;
-      const worst = low(found, 0.5);
-      return { ratio: worst.ratio, color: hex(worst.over), ground: hex(worst.under) };
-    };
+          sides.push(best);
+        };
+        for (const part of [0.35, 0.5, 0.65]) {
+          const x = left + (right - left) * part;
+          const y = top + (bottom - top) * part;
+          probe(x, top, 0, -1);
+          probe(x, bottom, 0, 1);
+          probe(left, y, -1, 0);
+          probe(right, y, 1, 0);
+        }
+        if (!sides.length) return null;
+        const found = low(sides, 0.5);
+        return { ratio: found.ratio, color: hex(found.edge), ground: hex(found.outside) };
+      };
 
-    const ringed = (points: number[][]): Measured => {
-      const found = points.flatMap(([x, y, dx, dy]) => {
-        if (!rest) return [];
-        let best: { ratio: number; over: Rgb; under: Rgb } | null = null;
-        const away = [Math.floor(x + dx * 3), Math.floor(y + dy * 3)];
-        for (let step = -1; step <= 1; step++) {
-          const [px, py] = [Math.floor(x + dx * step), Math.floor(y + dy * step)];
-          if (!inside(px, py)) continue;
-          const over = at(ground, px, py);
-          const grounds = [at(rest, px, py)];
-          if (inside(away[0], away[1])) grounds.push(at(rest, away[0], away[1]));
-          for (const under of grounds) {
-            const now = ratio(over, under);
-            if (!best || now > best.ratio) best = { ratio: now, over, under };
+      const traced = (points: number[][]): Measured => {
+        const found = points.flatMap(([x, y]) => {
+          let best: { ratio: number; over: Rgb; under: Rgb } | null = null;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const [px, py] = [Math.floor(x) + dx, Math.floor(y) + dy];
+              if (!inside(px, py)) continue;
+              const [over, under] = [at(marks, px, py), at(ground, px, py)];
+              const now = ratio(over, under);
+              if (!best || now > best.ratio) best = { ratio: now, over, under };
+            }
+          return best ? [best] : [];
+        });
+        if (!found.length) return null;
+        const worst = low(found, 0.5);
+        return { ratio: worst.ratio, color: hex(worst.over), ground: hex(worst.under) };
+      };
+
+      const ringed = (points: number[][]): Measured => {
+        const found = points.flatMap(([x, y, dx, dy]) => {
+          if (!rest) return [];
+          let best: { ratio: number; over: Rgb; under: Rgb } | null = null;
+          const away = [Math.floor(x + dx * 3), Math.floor(y + dy * 3)];
+          for (let step = -1; step <= 1; step++) {
+            const [px, py] = [Math.floor(x + dx * step), Math.floor(y + dy * step)];
+            if (!inside(px, py)) continue;
+            const over = at(ground, px, py);
+            const grounds = [calm(px, py)];
+            if (inside(away[0], away[1])) grounds.push(calm(away[0], away[1]));
+            for (const under of grounds) {
+              const now = ratio(over, under);
+              if (!best || now > best.ratio) best = { ratio: now, over, under };
+            }
           }
-        }
-        return best ? [best] : [];
+          return best ? [best] : [];
+        });
+        if (!found.length) return null;
+        const worst = low(found, 0.5);
+        return { ratio: worst.ratio, color: hex(worst.over), ground: hex(worst.under) };
+      };
+
+      const chosen = ([box, other]: number[][]): Measured => {
+        const wide = Math.min(box[2] - box[0], other[2] - other[0]);
+        const tall = Math.min(box[3] - box[1], other[3] - other[1]);
+        const found: { ratio: number; over: Rgb; under: Rgb }[] = [];
+        for (let dy = 0; dy < tall; dy++)
+          for (let dx = 0; dx < wide; dx++) {
+            const [x, y] = [Math.floor(box[0] + dx), Math.floor(box[1] + dy)];
+            const [ox, oy] = [Math.floor(other[0] + dx), Math.floor(other[1] + dy)];
+            if (!inside(x, y) || !inside(ox, oy)) continue;
+            const [over, under] = [at(ground, x, y), at(ground, ox, oy)];
+            found.push({ ratio: ratio(over, under), over, under });
+          }
+        if (found.length < 48) return null;
+        found.sort((a, b) => b.ratio - a.ratio);
+        const best = found[24];
+        return { ratio: best.ratio, color: hex(best.over), ground: hex(best.under) };
+      };
+
+      return shapes.map((shape) => {
+        if (shape.kind === 'selected') return chosen(shape.rects);
+        if (shape.kind === 'focus ring') return ringed(shape.points![0]);
+        if (shape.kind === 'edge') return edged(shape.rects[0]);
+        if (shape.kind === 'line') return traced(shape.points![0]);
+        return drawn(shape);
       });
-      if (!found.length) return null;
-      const worst = low(found, 0.5);
-      return { ratio: worst.ratio, color: hex(worst.over), ground: hex(worst.under) };
-    };
-
-    const chosen = ([box, other]: number[][]): Measured => {
-      const wide = Math.min(box[2] - box[0], other[2] - other[0]);
-      const tall = Math.min(box[3] - box[1], other[3] - other[1]);
-      const found: { ratio: number; over: Rgb; under: Rgb }[] = [];
-      for (let dy = 0; dy < tall; dy++)
-        for (let dx = 0; dx < wide; dx++) {
-          const [x, y] = [Math.floor(box[0] + dx), Math.floor(box[1] + dy)];
-          const [ox, oy] = [Math.floor(other[0] + dx), Math.floor(other[1] + dy)];
-          if (!inside(x, y) || !inside(ox, oy)) continue;
-          const [over, under] = [at(ground, x, y), at(ground, ox, oy)];
-          found.push({ ratio: ratio(over, under), over, under });
-        }
-      if (found.length < 48) return null;
-      found.sort((a, b) => b.ratio - a.ratio);
-      const best = found[24];
-      return { ratio: best.ratio, color: hex(best.over), ground: hex(best.under) };
-    };
-
-    return shapes.map((shape) => {
-      if (shape.kind === 'selected') return chosen(shape.rects);
-      if (shape.kind === 'focus ring') return ringed(shape.points![0]);
-      if (shape.kind === 'edge') return edged(shape.rects[0]);
-      if (shape.kind === 'line') return traced(shape.points![0]);
-      return drawn(shape);
-    });
-  }, moved);
+    },
+    { shapes: moved, restAt }
+  );
 }
 
-async function force(cdp: CDPSession, scope: string, classes: string[]) {
+async function forcer(cdp: CDPSession, scope: string) {
   const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
   const selector = scope
     .split(',')
@@ -780,14 +820,12 @@ async function force(cdp: CDPSession, scope: string, classes: string[]) {
     )
     .join(',');
   const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
-  const set = (forcedPseudoClasses: string[]) =>
+  return (forcedPseudoClasses: string[]) =>
     Promise.all(
       nodeIds.map((nodeId) =>
         cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses }).catch(() => {})
       )
     );
-  await set(classes);
-  return () => set([]);
 }
 
 export async function openAudit(page: Page) {
@@ -797,36 +835,44 @@ export async function openAudit(page: Page) {
   return cdp;
 }
 
-export async function scan(
+type Force = Awaited<ReturnType<typeof forcer>>;
+type Look = { component: string; scope: string; theme: Theme; state: State | string };
+
+const holds = (outer: Clip, inner: Clip) =>
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.width <= outer.x + outer.width &&
+  inner.y + inner.height <= outer.y + outer.height;
+
+async function look(
   page: Page,
   cdp: CDPSession,
-  {
-    component,
-    scope,
-    theme,
-    state = 'rest'
-  }: {
-    component: string;
-    scope: string;
-    theme: Theme;
-    state?: State | string;
-  }
+  { component, scope, theme, state }: Look,
+  force: Force | null,
+  kept: Map<string, Before>
 ): Promise<Finding[]> {
-  const forced = STATES[state as State] ?? [];
   const focused = state === 'focused';
-  if (focused) await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  const release = forced.length ? await force(cdp, scope, forced) : null;
   const shapes = await collect(page, scope, state);
-  if (!shapes.length) {
-    await release?.();
-    return [];
-  }
+  if (!shapes.length) return [];
   const clip = around(shapes, page.viewportSize()!);
   await shoot(cdp, page, 'ground', clip);
   if (!focused) await shoot(cdp, page, 'marks', clip);
-  await release?.();
-  if (focused) await shoot(cdp, page, 'rest', clip);
-  const measured = await measure(page, shapes, clip);
+  let before = kept.get(theme.name);
+  if (focused && !(before && holds(before.clip, clip))) {
+    await force?.([]);
+    before = { name: 'rest', clip };
+    await shoot(cdp, page, 'ground', clip, 'rest');
+    await force?.(STATES.focused);
+  }
+  const measured = await measure(page, shapes, clip, focused ? before : undefined);
+  if (state === 'rest') {
+    const name = `rest, ${theme.name}`;
+    kept.set(theme.name, { name, clip });
+    await page.evaluate((name) => {
+      const shots = (window as any).auditShots;
+      shots[name] = shots.ground;
+    }, name);
+  }
   await page.evaluate(() => delete document.documentElement.dataset.audit);
   return shapes.flatMap((shape, i) => {
     const found = measured[i];
@@ -850,6 +896,38 @@ export async function scan(
     ];
   });
 }
+
+export async function scanEach(
+  page: Page,
+  cdp: CDPSession,
+  {
+    component,
+    scope,
+    themes,
+    states
+  }: { component: string; scope: string; themes: Theme[]; states: State[] }
+): Promise<Finding[]> {
+  const found: Finding[] = [];
+  const kept = new Map<string, Before>();
+  const force = states.some((state) => STATES[state].length) ? await forcer(cdp, scope) : null;
+  for (const state of states) {
+    if (state === 'focused')
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await force?.(STATES[state]);
+    for (const theme of themes) {
+      await paint(page, theme);
+      found.push(...(await look(page, cdp, { component, scope, theme, state }, force, kept)));
+    }
+  }
+  await force?.([]);
+  return found;
+}
+
+export const scan = (
+  page: Page,
+  cdp: CDPSession,
+  { state = 'rest', ...rest }: Omit<Look, 'state'> & { state?: string }
+) => look(page, cdp, { ...rest, state }, null, new Map());
 
 export const fails = ({ short, kind, disabled }: Finding) =>
   !(disabled && /edge|icon|selected/.test(kind)) && short;
@@ -1008,6 +1086,7 @@ export async function openEach(
   const open = page.locator(OVERLAYS);
   await ready();
   let openers = await tagOpeners(page, within, every, previewed);
+  const tried = openers.length;
   for (let i = 0; i < openers.length; i++) {
     const { name, due, tip } = openers[i];
     const opener = page.locator(`[data-audit-opener="${i}"]`);
@@ -1067,5 +1146,5 @@ export async function openEach(
     await ready();
     openers = await tagOpeners(page, within, every, previewed);
   }
-  return { found, stuck };
+  return { found, stuck, tried };
 }

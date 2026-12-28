@@ -5,6 +5,8 @@ const port = Number(process.env.UI_DOCS_PORT ?? 5180);
 const channel = process.env.PW_CHROMIUM_CHANNEL;
 const executablePath = process.env.PW_CHROMIUM_PATH;
 
+const contrast = process.argv.some((arg) => arg.includes('contrast'));
+
 const viewports = {
   narrow: { width: 375, height: 812 },
   wide: { width: 1440, height: 900 }
@@ -40,6 +42,7 @@ const modes = (['narrow', 'wide'] as const).flatMap((size) =>
 export default defineConfig({
   testDir: '.',
   testMatch: /(e2e|tests)\/.*\.spec\.ts/,
+  testIgnore: contrast ? [] : 'tests/contrast-audit.spec.ts',
   timeout: 60_000,
   expect: { timeout: 20_000 },
   fullyParallel: true,
