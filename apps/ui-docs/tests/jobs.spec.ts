@@ -116,7 +116,7 @@ const shown = (target: Locator) =>
   });
 
 test('removing a step glides the next one up', async ({ page }) => {
-  await gotoDocs(page, at('job-form'));
+  await gotoDocs(page, `${at('job-form')}?tempo=1.5`);
   const next = page.locator('main [data-step-row]:visible').nth(1);
   const path = await film(next, 'top', () =>
     page.getByRole('button', { name: 'Remove step' }).first().click()
@@ -125,7 +125,7 @@ test('removing a step glides the next one up', async ({ page }) => {
 });
 
 test('moving a step glides both and keeps the button focused', async ({ page }) => {
-  await gotoDocs(page, at('job-form'));
+  await gotoDocs(page, `${at('job-form')}?tempo=1.5`);
   const first = page.locator('main [data-step-row]:visible').first();
   const path = await film(first, 'top', async () => {
     await first.getByRole('button', { name: 'Move down' }).focus();
@@ -136,7 +136,7 @@ test('moving a step glides both and keeps the button focused', async ({ page }) 
 });
 
 test('an opened step grows and pushes the next one down', async ({ page }) => {
-  await gotoDocs(page, at('step-pipeline'));
+  await gotoDocs(page, `${at('step-pipeline')}?tempo=1.5`);
   const steps = page
     .locator('button[aria-expanded]:visible')
     .filter({ hasText: /render|resize|send/ });

@@ -365,7 +365,7 @@ for (const [name, opener] of [
   });
 
 test('a removed tag leaves and the next one slides into its place', async ({ warmPage: page }) => {
-  await gotoDocs(page, at('tag-input'));
+  await gotoDocs(page, `${at('tag-input')}?tempo=1.5`);
   const spots = await page
     .getByRole('main')
     .locator('.ui-tags')

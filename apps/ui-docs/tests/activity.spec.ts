@@ -453,7 +453,7 @@ test('the island sheet grows out of its pill and goes back', async ({ page }) =>
 });
 
 test('dismissing an alert closes the gap over several frames', async ({ page }) => {
-  await gotoDocs(page, at('alert-stack'));
+  await gotoDocs(page, `${at('alert-stack')}?tempo=1.5`);
   const stack = example(page, 'Twenty, dismiss one');
   const second = stack.locator('.note').nth(1);
   const third = await stack.locator('.note').nth(2).elementHandle();

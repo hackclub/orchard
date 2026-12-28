@@ -101,12 +101,12 @@ test('pointing at a table row dims the other rows and their lines', async ({ pag
 });
 
 test('new numbers move the line and the bars over several frames', async ({ page }) => {
-  await gotoDocs(page, '/components/metrics/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart?tempo=1.5');
   const chart = example(page, 'New numbers');
   const line = chart.locator('g[data-series="web"] path').first();
   const load = chart.getByRole('button', { name: 'Load new numbers' });
   expect((await framesOf(line, 'd', load)).length).toBeGreaterThan(3);
-  await gotoDocs(page, '/components/metrics/capacity-list');
+  await gotoDocs(page, '/components/metrics/capacity-list?tempo=1.5');
   const volumes = example(page, 'Fills up');
   const add = volumes.getByRole('button', { name: 'Add 4 GB' });
   const fill = volumes.locator('.fill').first();

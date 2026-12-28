@@ -212,7 +212,7 @@ test.describe('frame', () => {
   });
 
   test('the highlight glides to the page you pick', async ({ warmPage: page }) => {
-    await gotoDocs(page, '/');
+    await gotoDocs(page, '/?tempo=1.5');
     const nav = page.getByRole('navigation', { name: 'Documentation' });
     const link = nav.getByRole('link', { name: 'Switch', exact: true });
     const frames = await record(page, 'aside nav .plate', () => link.click(), 2000);
@@ -355,7 +355,7 @@ test.describe('frame', () => {
   });
 
   test('code takes the place of the preview and the panel follows', async ({ warmPage: page }) => {
-    await gotoDocs(page, '/components/forms/button');
+    await gotoDocs(page, '/components/forms/button?tempo=1.5');
     const example = page.getByRole('region', { name: 'Preview', exact: true });
     const frames = await record(page, 'main .frame-box', () =>
       example.getByRole('button', { name: /^Show code/ }).click()

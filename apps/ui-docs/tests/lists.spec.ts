@@ -104,7 +104,7 @@ test.describe('list components', () => {
   });
 
   test('one highlight glides from row to row', async ({ warmPage: page }) => {
-    await gotoDocs(page, route('list'));
+    await gotoDocs(page, `${route('list')}?tempo=1.5`);
     const list = page.getByRole('list', { name: 'App', exact: true });
     const plate = list.locator('[data-group-plate]');
     await expect(plate).toHaveCount(1);
