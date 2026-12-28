@@ -116,6 +116,9 @@
     width: var(--dot-box);
     height: var(--dot-box);
   }
+  .dot:not([title]) {
+    pointer-events: none;
+  }
   .dot::before {
     content: '';
     position: absolute;

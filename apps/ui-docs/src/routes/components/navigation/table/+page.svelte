@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { Button, IconButton, Table, type TableColumn, type TableSort } from '@orchardlabs/ui';
+  import {
+    Button,
+    IconButton,
+    StatusDot,
+    Table,
+    resourceStatus,
+    type TableColumn,
+    type TableSort
+  } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { ArrowUpToLine, Trash2 } from 'lucide-svelte';
 
@@ -227,6 +235,7 @@
             {#if column.id === 'note'}
               <span class="py-2">{run.note}</span>
             {:else}
+              {#if column.id === 'run'}<StatusDot meta={resourceStatus('running')} />{/if}
               <span>{run[column.id as 'run' | 'seconds']}</span>
             {/if}
           {/snippet}

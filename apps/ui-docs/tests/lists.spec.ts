@@ -424,3 +424,49 @@ test.describe('list components', () => {
       await expect(group.locator('.toggle')).toBeFocused();
     });
 });
+
+test('a clickable row or card can be pressed anywhere on it', async ({ warmPage: page }) => {
+  test.setTimeout(90_000);
+  const paths = [
+    ...PAGES.map(([name]) => route(name)),
+    '/components/navigation/table',
+    '/components/content/card',
+    '/components/content/status-dot',
+    '/screens/jobs',
+    '/screens/your-apps'
+  ];
+  let pressed = 0;
+  const covered: string[] = [];
+  for (const path of paths) {
+    await gotoDocs(page, path);
+    if (path.endsWith('/table')) await page.getByRole('button', { name: 'Let rows open' }).click();
+    const { tried, blocked } = await page.evaluate(() => {
+      const blocked = new Set<string>();
+      let tried = 0;
+      const own =
+        'a[href], button, input, select, label, .actions, .item, [role=button], [role=switch], [title], [tabindex]';
+      for (const hit of document.querySelectorAll<HTMLElement>('main .hit')) {
+        if (!hit.checkVisibility() || hit.closest('[inert]')) continue;
+        hit.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const box = hit.getBoundingClientRect();
+        const host = hit.parentElement!.closest('tr, li') ?? hit.parentElement!;
+        for (let y = box.top + 4; y < box.bottom - 2; y += 4)
+          for (let x = Math.max(4, box.left + 4); x < Math.min(innerWidth, box.right) - 4; x += 4) {
+            const top = document.elementFromPoint(x, y);
+            if (!top || !host.contains(top)) continue;
+            tried++;
+            const control = top.closest(own);
+            if (hit.contains(top) || (control && control !== host && host.contains(control)))
+              continue;
+            if (top.contains(hit) || top.closest('.row--clickable, .chart')) continue;
+            blocked.add(`${host.textContent!.trim().slice(0, 30)}: ${top.className}`);
+          }
+      }
+      return { tried, blocked: [...blocked] };
+    });
+    pressed += tried;
+    covered.push(...blocked.map((what) => `${path} ${what}`));
+  }
+  expect(covered).toEqual([]);
+  expect(pressed).toBeGreaterThan(1000);
+});
