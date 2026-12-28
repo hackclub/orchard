@@ -113,7 +113,13 @@
       {/await}
     </section>
   {:else}
-    <div class="stage" data-screen data-truncates data-scheme={scheme} style={colors}>
+    <div
+      class="stage"
+      data-screen
+      data-truncates
+      data-scheme={scheme}
+      style={full ? colors : `${colors};--radius-sheet:var(--radius-card)`}
+    >
       {#key view}{@render children(view, retry)}{/key}
     </div>
   {/if}

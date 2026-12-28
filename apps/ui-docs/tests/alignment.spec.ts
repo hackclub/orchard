@@ -18,6 +18,14 @@ declare global {
 
 const measured = async (page: Page, path: string) => {
   await open(page, path);
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        ({ effect, playState }) =>
+          playState !== 'running' || effect?.getComputedTiming().endTime === Infinity
+      )
+  );
   await page.evaluate(RETICLE);
 };
 

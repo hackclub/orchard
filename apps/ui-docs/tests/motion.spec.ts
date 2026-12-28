@@ -335,15 +335,16 @@ for (const [name, path, find] of [
           el.addEventListener(
             'pointerleave',
             () => {
-              const left = performance.now();
-              const look = () => {
-                const moving = el
-                  .getAnimations({ subtree: true })
-                  .some(({ playState }) => playState === 'running');
-                if (moving) requestAnimationFrame(look);
-                else done(performance.now() - left);
-              };
-              requestAnimationFrame(look);
+              requestAnimationFrame(() =>
+                done(
+                  Math.max(
+                    0,
+                    ...el
+                      .getAnimations({ subtree: true })
+                      .map(({ effect }) => Number(effect!.getComputedTiming().endTime))
+                  )
+                )
+              );
             },
             { once: true }
           );
@@ -353,7 +354,7 @@ for (const [name, path, find] of [
     await page.mouse.move(0, 0);
     const back = page.evaluate(() => (window as unknown as { back: Promise<number> }).back);
     expect(await back).toBeLessThan(200);
-    expect(await read()).toEqual(rest);
+    await expect.poll(read).toEqual(rest);
   });
 }
 

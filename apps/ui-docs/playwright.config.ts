@@ -17,6 +17,8 @@ const groups = {
   'narrow-dark': new RegExp(everyMode.tag)
 };
 
+const sweeps = /tests\/(alignment|cards|contrast|layout)\.spec\.ts/;
+
 const modes = (['narrow', 'wide'] as const).flatMap((size) =>
   (['dark', 'light'] as const).map((scheme) => ({
     name: `${size}-${scheme}`,
@@ -49,7 +51,14 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure'
   },
-  projects: modes,
+  projects: modes.flatMap((mode) =>
+    mode.name === 'wide-light'
+      ? [
+          { ...mode, testIgnore: sweeps },
+          { ...mode, name: 'wide-light-sweeps', testMatch: sweeps, dependencies: ['wide-light'] }
+        ]
+      : [mode]
+  ),
   webServer: {
     command: `vite build && vite preview --port ${port} --strictPort`,
     url: `http://localhost:${port}/`,

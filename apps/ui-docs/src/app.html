@@ -7,7 +7,7 @@
     <title>Orchard UI</title>
     <style>
       .font-wait body {
-        visibility: hidden;
+        opacity: 0;
       }
       html.font-late {
         --font-sans: 'Allo Fallback', ui-sans-serif, system-ui, sans-serif !important;
@@ -67,7 +67,7 @@
             return document.fonts.ready;
           })
           .then(show, late);
-        setTimeout(late, 1500);
+        setTimeout(late, 3000);
       })();
     </script>
   </body>
