@@ -353,6 +353,25 @@ test('new log lines wait behind a button while someone reads', async ({ page }) 
   await expect(latest).toHaveCount(0);
 });
 
+test('a ring keeps its number in the middle', async ({ page }) => {
+  await gotoDocs(page, '/components/data/ring');
+  const off = await page.locator('[role="meter"]:has(> .center)').evaluateAll((dials) =>
+    dials.map((dial) => {
+      const middle = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        return [box.left + box.width / 2, box.top + box.height / 2];
+      };
+      const [dialX, dialY] = middle(dial);
+      return [...dial.children].map((child) => {
+        const [x, y] = middle(child);
+        return Math.max(Math.abs(x - dialX), Math.abs(y - dialY));
+      });
+    })
+  );
+  expect(off.length).toBeGreaterThan(5);
+  expect(Math.max(...off.flat())).toBeLessThan(1);
+});
+
 test('chart and session rings are whole', async ({ page }) => {
   await gotoDocs(page, '/components/data/time-chart');
   const time = example(page, /^Lines$/).getByRole('slider');

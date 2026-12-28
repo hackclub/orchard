@@ -927,6 +927,22 @@ test(
   }
 );
 
+test('the clock starts on time after a quiet spell, and keeps up with fast updates', async ({
+  page
+}) => {
+  await page.clock.install();
+  await gotoDocs(page, at('live-island'));
+  await page.clock.pauseAt(Date.now() + 600_000);
+  await button(page, 'Play one under way').click();
+  await page.clock.runFor(100);
+  const island = page.locator('.island:not(.island--inline)');
+  await island.locator('.hit--main').click();
+  const time = island.locator('.sheet-clock .text');
+  await expect(time).toHaveText('5:00');
+  await page.clock.runFor(3000);
+  await expect(time).toHaveText('5:03');
+});
+
 test('sixteen deploys fan out within 150 ms of each other', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => {

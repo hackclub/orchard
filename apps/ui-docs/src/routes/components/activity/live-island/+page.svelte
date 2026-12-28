@@ -87,6 +87,7 @@
         <Button onclick={() => play.start('success')}>Play a deploy</Button>
         <Button onclick={() => play.start('error')}>Play a failure</Button>
         <Button onclick={play.retry}>Play a retry</Button>
+        <Button onclick={play.underway}>Play one under way</Button>
         <Button onclick={() => play.several('success')}>Play three deploys</Button>
         <Button onclick={() => play.several('error')}>Play three failures</Button>
         <Button onclick={play.many}>Play sixteen deploys</Button>

@@ -226,8 +226,11 @@
     if (!activities.length) untrack(() => (open = false));
   });
 
-  $effect(() => {
-    if (!activities.some((activity) => activity.status === 'running')) return;
+  const running = $derived(activities.some((activity) => activity.status === 'running'));
+
+  $effect.pre(() => {
+    if (!running) return;
+    now = Date.now();
     const id = setInterval(() => (now = Date.now()), 1000);
     return () => clearInterval(id);
   });

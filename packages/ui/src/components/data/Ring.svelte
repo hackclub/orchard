@@ -18,7 +18,9 @@
     class: className = ''
   }: RingProps = $props();
 
-  const share = $derived(value === null || max <= 0 ? null : Math.max(0, value / max));
+  const share = $derived(
+    value === null || max <= 0 || !Number.isFinite(value / max) ? null : Math.max(0, value / max)
+  );
   const ratio = $derived(Math.min(1, share ?? 0));
   const percent = $derived(share === null ? null : Math.round(share * 100));
   const shown = $derived(tone === 'auto' ? capacityTone(share ?? 0) : tone);
@@ -78,7 +80,7 @@
     flex-shrink: 0;
     place-items: center;
   }
-  .dial > * {
+  .dial > :global(*) {
     grid-area: 1 / 1;
   }
   .dial > :global(.track--missing) {
