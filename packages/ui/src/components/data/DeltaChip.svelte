@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-svelte';
   import { swap } from '../content/swap.svelte';
-  import { deltaOf, shareText } from './chart-data';
+  import { changeText, deltaOf } from './chart-data';
   import type { DeltaChipProps } from './types';
 
   let {
@@ -24,15 +24,7 @@
         ? 'success'
         : 'error'
   );
-  const text = $derived(
-    !delta
-      ? ''
-      : delta.direction === 'flat'
-        ? '0%'
-        : delta.share === null
-          ? format(Math.abs(delta.change))
-          : shareText(delta.share)
-  );
+  const text = $derived(delta ? changeText(delta, format) : '');
   const spoken = $derived(
     delta
       ? `${delta.direction === 'flat' ? 'No change' : `${delta.direction === 'up' ? 'Up' : 'Down'} ${text}`}${label ? ` from ${label}` : ''}`

@@ -3,7 +3,9 @@ import {
   aggregate,
   aligned,
   colored,
+  changeText,
   deltaOf,
+  deltaText,
   describe as told,
   expectedRange,
   figureOf,
@@ -84,6 +86,33 @@ describe('figures', () => {
   it('gives no percent of a change from zero', () => {
     expect(deltaOf(5, 0)).toMatchObject({ change: 5, share: null });
     expect(deltaOf(5, null)).toBeNull();
+  });
+
+  it('writes a percent up to ten times more, then how many times it is', () => {
+    const say = (now: number, before: number) => {
+      const delta = deltaOf(now, before)!;
+      return [changeText(delta, String), deltaText(delta, String)];
+    };
+    expect(say(12, 10)).toEqual(['20.0%', '+20.0%']);
+    expect(say(109, 10)).toEqual(['990%', '+990%']);
+    expect(say(110, 10)).toEqual(['11×', '11×']);
+    expect(say(250, 10)).toEqual(['25×', '25×']);
+    expect(say(0, 10)).toEqual(['100%', '−100%']);
+  });
+
+  it('writes the change itself when no multiple is true', () => {
+    const say = (now: number, before: number) => deltaText(deltaOf(now, before)!, String);
+    expect(say(5, 0)).toBe('+5');
+    expect(say(-5, 0)).toBe('−5');
+    expect(say(110, -10)).toBe('+120');
+    expect(say(-110, 10)).toBe('−120');
+    expect(say(-110, -10)).toBe('−100');
+    expect(say(5, -10)).toBe('+150%');
+  });
+
+  it('says the same multiple in the summary', () => {
+    const series = [{ id: 'a', points: line([10, 10, 10, 10, 60, 110, 110, 110]) }];
+    expect(told(series, 0, 480_000, String)).toContain('rising 11×');
   });
 });
 

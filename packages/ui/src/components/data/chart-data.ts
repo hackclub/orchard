@@ -470,6 +470,7 @@ export function shifted(points: readonly ChartPoint[], by: number): ChartPoint[]
 export type Delta = {
   change: number;
   share: number | null;
+  times: number | null;
   direction: 'up' | 'down' | 'flat';
 };
 
@@ -478,19 +479,22 @@ export function deltaOf(now: number | null, before: number | null): Delta | null
   const change = now - before;
   const share = before === 0 ? null : change / Math.abs(before);
   const flat = share === null ? change === 0 : Math.abs(share) < 0.0005;
-  return { change, share, direction: flat ? 'flat' : change > 0 ? 'up' : 'down' };
+  const times = before > 0 && change / before >= 10 ? now / before : null;
+  return { change, share, times, direction: flat ? 'flat' : change > 0 ? 'up' : 'down' };
 }
 
-export function shareText(share: number): string {
-  const percent = Math.abs(share * 100);
-  if (percent >= 1000) return `${Math.round(percent / 100)}×`;
+export function changeText(delta: Delta, format: (value: number) => string): string {
+  if (delta.direction === 'flat') return '0%';
+  if (delta.times !== null) return `${Math.round(delta.times)}×`;
+  const percent = Math.abs((delta.share ?? Infinity) * 100);
+  if (percent >= 1000) return format(Math.abs(delta.change));
   return `${percent >= 100 ? Math.round(percent) : percent.toFixed(1)}%`;
 }
 
 export function deltaText(delta: Delta, format: (value: number) => string): string {
-  if (delta.direction === 'flat') return '0%';
-  const sign = delta.direction === 'up' ? '+' : '−';
-  return `${sign}${delta.share === null ? format(Math.abs(delta.change)) : shareText(delta.share)}`;
+  const text = changeText(delta, format);
+  if (delta.direction === 'flat' || delta.times !== null) return text;
+  return `${delta.direction === 'up' ? '+' : '−'}${text}`;
 }
 
 export function spanText(ms: number): string {
@@ -646,7 +650,7 @@ export function describe(
     const way =
       !trend || trend.direction === 'flat' || (trend.share !== null && Math.abs(trend.share) < 0.02)
         ? 'steady'
-        : `${trend.direction === 'up' ? 'rising' : 'falling'}${trend.share === null ? '' : ` ${shareText(trend.share)}`}`;
+        : `${trend.direction === 'up' ? 'rising' : 'falling'}${trend.share === null ? '' : ` ${changeText(trend, format)}`}`;
     return [
       `${item.label ?? item.id}: ${way}, latest ${format(points[points.length - 1].y!)}, lowest ${format(low.y!)} at ${time(low.x)}, highest ${format(high.y!)} at ${time(high.x)}`
     ];
