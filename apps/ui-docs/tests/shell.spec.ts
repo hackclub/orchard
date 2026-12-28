@@ -397,3 +397,31 @@ test.describe('on touch', () => {
     }
   });
 });
+
+test('the open page sits on one line with the links before it', async ({ warmPage: page }) => {
+  await open(page, 'breadcrumbs');
+  const lines = await page.locator('main nav.crumbs').evaluateAll((all) =>
+    all.map((nav) => {
+      const baseline = (el: Element) => {
+        const mark = document.createElement('span');
+        mark.style.cssText = 'display:inline-block;width:0;height:0';
+        el.append(mark);
+        const { bottom } = mark.getBoundingClientRect();
+        mark.remove();
+        return bottom;
+      };
+      const link = baseline(nav.querySelector('.crumb--link .text')!);
+      return {
+        mono: nav.classList.contains('crumbs--mono'),
+        off: [...nav.querySelectorAll('.crumb--current :is(.head, .end)')].map((el) =>
+          Math.abs(baseline(el) - link)
+        )
+      };
+    })
+  );
+  expect(new Set(lines.map((one) => one.mono)).size).toBe(2);
+  for (const { off } of lines) {
+    expect(off.length).toBeGreaterThan(0);
+    expect(Math.max(...off)).toBeLessThan(0.1);
+  }
+});

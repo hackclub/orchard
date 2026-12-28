@@ -694,6 +694,26 @@ test.describe('a long table', () => {
     expect(after.seen.length).toBeGreaterThanOrEqual(3);
   });
 
+  test('measures its rows again when it gets wider', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await open(page, 'table');
+    const height = async () => (await place(page)).height;
+    const single = 1000 * 40;
+    const long = page.getByTestId('long');
+    await expect.poll(async () => Math.abs((await height()) - single)).toBeLessThan(100);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(height).toBeGreaterThan(single + 100);
+    for (const top of [400, 800, 1200])
+      await long.locator('.frame').evaluate(async (el, to) => {
+        el.scrollTo(0, to);
+        await new Promise((next) => setTimeout(next, 80));
+      }, top);
+    await long.locator('.frame').evaluate((el) => el.scrollTo(0, 0));
+    expect(await height()).toBeGreaterThan(single + 200);
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await expect.poll(height).toBeLessThan(single + 100);
+  });
+
   test('keeps the focused row through scrolling and loading again', async ({ warmPage: page }) => {
     await open(page, 'table');
     const long = page.getByTestId('long');
