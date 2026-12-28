@@ -1,6 +1,11 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { depart, lift, reflow } from '../../motion/index';
+  import { Calm } from '../data/chart-motion.svelte';
   import NumberRoll from '../content/NumberRoll.svelte';
   import { Widget } from '../lists';
+  import { motionLevel } from '../overlays/motion.svelte';
+  import { EASE, FADE, tempo } from '../../tokens/springs';
   import ActivityMark from './ActivityMark.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { arrivals, glideX, sweepIn } from './motion.svelte';
@@ -17,6 +22,7 @@
 
   const featured = $derived(builds[0]);
   const rest = $derived(builds.slice(1, limit));
+  const calm = new Calm(() => rest);
   const live = $derived(featured?.status.kind === 'progress');
 
   const featuredId = $derived(featured?.id);
@@ -66,6 +72,21 @@
     hovered = best;
   }
 
+  function swap(el: HTMLElement) {
+    let known = untrack(() => featuredId);
+    $effect(() => {
+      const id = featuredId;
+      if (id === known) return;
+      known = id;
+      if (motionLevel() === 'off') return;
+      for (const child of el.children)
+        child.animate(
+          { opacity: [0, 1] },
+          { duration: FADE.long * tempo(), easing: EASE.out, fill: 'backwards' }
+        );
+    });
+  }
+
   function hoverTrack(el: HTMLElement) {
     const leave = () => (hovered = null);
     el.addEventListener('pointermove', pick);
@@ -99,7 +120,12 @@
 
 <Widget {title} {meta}>
   {#if featured}
-    <a class="live live--{featured.status.kind}" href={featured.href}>
+    <a
+      class="live live--{featured.status.kind}"
+      href={featured.href}
+      {@attach lift('row')}
+      {@attach swap}
+    >
       <span class="live-top">
         {@render face(featured, 'md')}
         <span class="live-text">
@@ -140,9 +166,9 @@
     </a>
   {/if}
   {#if rest.length}
-    <div class="list">
-      {#each rest as b (b.id)}
-        <a class="row" href={b.href} {@attach rise()}>
+    <div class="list" {@attach reflow()} {@attach calm.watch}>
+      {#each calm.shown as b (b.id)}
+        <a class="row" href={b.href} out:depart {@attach lift('row')} {@attach rise()}>
           <span class="row-icon">{@render face(b, 'sm')}</span>
           <span class="row-app" title={b.title}>{b.title}</span>
           <span
@@ -166,21 +192,24 @@
   .live {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: var(--space-3);
+    margin: calc(var(--space-2) * -1);
+    padding: var(--space-2);
     color: inherit;
     text-decoration: none;
   }
-  .live:focus-visible,
-  .row:focus-visible {
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+  .live,
+  .row {
+    border-radius: calc(
+      max(var(--radius-floor), var(--widget-r) - var(--widget-pad) + var(--space-2)) *
+        var(--corner-scale)
+    );
     corner-shape: var(--corner);
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
   }
   .live-top {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
   }
   .live-text {
     display: flex;
@@ -262,9 +291,10 @@
   }
   .live-foot {
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    min-height: var(--lh-caption);
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     margin-top: -0.25rem;
   }
   .live-msg {
@@ -282,16 +312,18 @@
   .list {
     display: flex;
     flex-direction: column;
-    margin-bottom: -0.25rem;
-    padding-top: 0.625rem;
-    box-shadow: inset 0 0.5px 0 var(--border-strong);
+    margin: 0 calc(var(--space-2) * -1) calc(var(--space-2) * -1);
+    padding-top: var(--space-2);
+    background: linear-gradient(var(--border-strong), var(--border-strong)) center top /
+      calc(100% - var(--space-4)) 1px no-repeat;
   }
   .row {
     display: grid;
     grid-template-columns: 2.25rem fit-content(45%) minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.5rem;
-    height: 2rem;
+    gap: var(--gap-related);
+    height: 2.25rem;
+    padding-inline: var(--space-2);
     color: inherit;
     font-size: var(--text-callout);
     text-decoration: none;

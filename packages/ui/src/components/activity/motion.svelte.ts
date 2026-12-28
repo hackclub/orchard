@@ -1,9 +1,10 @@
 import { untrack } from 'svelte';
-import { EASE, tempo } from '../../tokens/springs';
+import type { TransitionConfig } from 'svelte/transition';
+import { springProgress } from '../../motion/index';
+import { ARRIVE, EASE, STAGGER, tempo } from '../../tokens/springs';
 import { motionLevel, springTiming } from '../overlays/motion.svelte';
 
-const SWEEP = 600;
-const SWEEP_STRIDE = 40;
+const SWEEP = 340;
 const GLIDE = 'glide';
 const LEAVE = 'leave';
 
@@ -22,7 +23,7 @@ export function sweepIn(bar: HTMLElement) {
         {
           duration: SWEEP * tempo(),
           easing: EASE.out,
-          delay: i * SWEEP_STRIDE * tempo(),
+          delay: Math.min(i, STAGGER.cap) * STAGGER.step * tempo(),
           fill: 'backwards'
         }
       );
@@ -37,8 +38,7 @@ function riseIn(el: HTMLElement) {
   el.animate(
     {
       opacity: [0, 1],
-      filter: ['blur(3px)', 'blur(0)'],
-      transform: ['translateY(45%) scale(.86)', 'none']
+      scale: [String(ARRIVE.start), '1']
     },
     springTiming('pop')
   );
@@ -60,6 +60,32 @@ export function arrivals() {
         waiting = next;
       });
     };
+}
+
+export function fold(
+  node: HTMLElement,
+  _params?: undefined,
+  options: { direction?: 'in' | 'out' | 'both' } = {}
+): TransitionConfig {
+  const level = motionLevel();
+  if (level === 'off') return { duration: 0 };
+  const leaves = options.direction === 'out';
+  const { height, marginBottom } = getComputedStyle(node);
+  const gap = node.parentElement ? parseFloat(getComputedStyle(node.parentElement).rowGap) : 0;
+  const tall = parseFloat(height) || 0;
+  const below = parseFloat(marginBottom) || 0;
+  const pull = Number.isFinite(gap) ? gap : 0;
+  const curve = springProgress(leaves ? 'settle' : 'glide');
+  return {
+    duration: curve.duration,
+    css: (t) => {
+      const opacity = `opacity: ${t.toFixed(4)}`;
+      if (level === 'reduced') return opacity;
+      const moved = curve.at((leaves ? 1 - t : t) * curve.duration);
+      const share = Math.max(0, leaves ? 1 - moved : moved);
+      return `${opacity}; height: ${(tall * share).toFixed(2)}px; margin-bottom: ${(below * share - pull * (1 - share)).toFixed(2)}px`;
+    }
+  };
 }
 
 const leaving = (el: HTMLElement) => el.getAnimations().find(({ id }) => id === LEAVE);

@@ -29,7 +29,7 @@
     overflow: hidden;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--neutral-9);
     color: var(--neutral-app);
@@ -40,7 +40,7 @@
   .mark--md {
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: calc(0.5625rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
     font-size: var(--text-headline);
   }
   img {

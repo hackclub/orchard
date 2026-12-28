@@ -15,9 +15,17 @@
     }, 400);
     return () => clearInterval(timer);
   });
+
+  function flood() {
+    const start = lines.length;
+    lines = [...lines, ...makeLogs(5_000).map((line, i) => ({ ...line, id: start + i }))];
+  }
 </script>
 
 <div class="grid grid-cols-1 gap-4">
   <LogViewer {lines} height="16rem" />
-  <div><Button onclick={() => (live = !live)}>{live ? 'Stop' : 'Start logging'}</Button></div>
+  <div class="flex flex-wrap gap-2">
+    <Button onclick={() => (live = !live)}>{live ? 'Stop' : 'Start logging'}</Button>
+    <Button onclick={flood}>Add 5,000 lines</Button>
+  </div>
 </div>

@@ -51,7 +51,7 @@
   .ui-loadbar {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-label);
     width: 100%;
     min-width: 0;
     opacity: 0;
@@ -64,7 +64,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     min-width: 0;
     font-size: var(--text-callout);
     line-height: var(--lh-callout);

@@ -18,7 +18,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1rem;
+    gap: var(--space-3) var(--space-4);
   }
   .info {
     display: flex;
@@ -42,6 +42,6 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
   }
 </style>

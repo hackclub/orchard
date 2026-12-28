@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { appear } from '../data/chart-motion.svelte';
   import { phaseColor } from './phase';
   import type { PhaseTone } from './types';
 
@@ -6,7 +7,7 @@
 </script>
 
 {#if value == null}
-  <span class="pulse" style:--phase={phaseColor(tone)} data-motion="progress"></span>
+  <span class="pulse" style:--phase={phaseColor(tone)} data-motion="progress" in:appear></span>
 {:else}
   <svg
     class="meter"
@@ -15,6 +16,7 @@
     width="16"
     height="16"
     aria-hidden="true"
+    in:appear
   >
     <circle class="track" cx="8" cy="8" r="6" />
     <circle
@@ -45,6 +47,9 @@
   .fill {
     stroke: var(--phase);
     stroke-linecap: round;
+    transition:
+      stroke-dashoffset var(--spring-glide-duration) var(--spring-glide),
+      stroke var(--fade-color) var(--curve-out);
   }
   .pulse {
     flex-shrink: 0;

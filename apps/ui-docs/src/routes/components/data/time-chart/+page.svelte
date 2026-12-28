@@ -85,7 +85,8 @@
   const keys = [
     { keys: ['←', '→'], action: 'Picks the previous or next time' },
     { keys: ['Home', 'End'], action: 'Picks the first or last time' },
-    { keys: ['Escape'], action: 'Stops picking' }
+    { keys: ['Escape'], action: 'Stops picking' },
+    { keys: ['Enter'], action: 'On a name in the legend, keeps that series in front' }
   ];
 
   const MINUTE = 60_000;
@@ -123,6 +124,22 @@
     label: `storefront-7f9c-${i}`,
     points: wave(61, 60 + i * 45, 12, i + 1)
   }));
+
+  const crowded = Array.from({ length: 12 }, (_, i) => ({
+    id: `job-${i}`,
+    label: `storefront-production-eu-west-1-${i}`,
+    points: wave(61, 60 + i * 30, 12, i + 1).map((p, at) =>
+      (at + i * 5) % 23 < 4 ? { ...p, y: null } : p
+    )
+  }));
+  const single = [{ id: 'web', label: 'web', points: [{ x: NOW - 30 * MINUTE, y: 212 }] }];
+
+  let seed = $state(1);
+  const live = $derived([
+    { id: 'web', label: 'web', points: wave(31, 300 + seed * 60, 60, seed) },
+    { id: 'worker', label: 'worker', points: wave(31, 200, 40, seed + 3) },
+    { id: 'cron', label: 'cron', points: wave(31, 90, 30, seed + 6) }
+  ]);
 
   let zoom = $state.raw(range);
 </script>
@@ -196,6 +213,18 @@
     </State>
     <State align="fill" label="Six series">
       <TimeChart series={many} {...range} label="Memory by pod" format={bytes} />
+    </State>
+    <State align="fill" label="Twelve series with gaps">
+      <TimeChart series={crowded} {...range} label="Memory by job" format={bytes} />
+    </State>
+    <State align="fill" label="New numbers">
+      <TimeChart series={live} {...range} label="Memory" format={bytes} />
+      <div>
+        <Button size="sm" onclick={() => (seed = (seed % 4) + 1)}>Load new numbers</Button>
+      </div>
+    </State>
+    <State align="fill" label="One point">
+      <TimeChart series={single} {...range} label="Memory" format={bytes} />
     </State>
     <State align="fill" label="No points">
       <TimeChart series={[]} {...range} label="Memory" format={bytes} />

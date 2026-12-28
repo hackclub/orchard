@@ -8,6 +8,7 @@
     type SpringName,
     type SpringSpec
   } from '../../tokens/springs';
+  import { press } from '../../motion/index';
   import { Spinner } from '../content';
   import { motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
@@ -692,7 +693,7 @@
 {#snippet toneGlyph(tone: RecentNote['tone'], small = false)}
   {@const Icon = ICONS[tone]}
   <span class="glyph" class:glyph--small={small} data-tone={tone}>
-    <Icon size={small ? 12 : 14} strokeWidth={2.5} aria-hidden="true" />
+    <Icon size={small ? 14 : 16} strokeWidth={2.25} aria-hidden="true" />
   </span>
 {/snippet}
 
@@ -808,6 +809,7 @@
                         <button
                           type="button"
                           class="act"
+                          {@attach press('control')}
                           aria-label="{labels.open} {live.title}"
                           title={labels.open}
                           onclick={() => onopen(live.id)}><ArrowUpRight size={14} /></button
@@ -817,6 +819,7 @@
                         <button
                           type="button"
                           class="act"
+                          {@attach press('control')}
                           aria-label="{labels.dismiss} {live.title}"
                           title={labels.dismiss}
                           onclick={() => ondismiss(live.id)}><X size={14} /></button
@@ -863,6 +866,7 @@
 <style>
   .notifier {
     --nf-fill: var(--bg-raised);
+    --live-r: max(var(--radius-floor), var(--radius-panel) - var(--space-2));
     --nf-edge: color-mix(in oklab, var(--neutral-10) 17%, transparent);
     --nf-shade: color-mix(in oklab, var(--neutral-10) 9%, transparent);
     --nf-shade-far: color-mix(in oklab, var(--neutral-10) 10%, transparent);
@@ -928,7 +932,7 @@
   .corner {
     width: calc(2.25rem * var(--corner-scale));
     height: calc(2.25rem * var(--corner-scale));
-    border-radius: calc(1.125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .neck {
@@ -966,12 +970,12 @@
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     cursor: pointer;
-    border-radius: calc(1.125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   button.face:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .line {
@@ -991,9 +995,7 @@
     flex-shrink: 0;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: 50%;
     color: var(--tone-ink);
-    background: color-mix(in oklab, var(--tone) 17%, transparent);
   }
   .glyph--small {
     width: 1.25rem;
@@ -1033,6 +1035,7 @@
   .meter-fill {
     stroke: var(--tone-ink);
     stroke-linecap: round;
+    transition: stroke-dashoffset var(--spring-glide-duration) var(--spring-glide);
   }
 
   .head-face {
@@ -1049,7 +1052,7 @@
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     width: max-content;
     max-width: var(--head-max);
     height: 2.25rem;
@@ -1106,18 +1109,18 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
     transform: translateX(calc(var(--card-w) / -2));
-    border-radius: calc(1.125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .sheet:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .sheet-in {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: 0.75rem;
+    gap: var(--space-4);
+    padding: var(--space-2);
   }
   .lives,
   .notes {
@@ -1128,16 +1131,16 @@
     list-style: none;
   }
   .lives {
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
   .live {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
-    padding: 0.5rem;
-    border-radius: calc(0.625rem * var(--corner-scale));
+    gap: var(--gap-related);
+    padding: var(--space-2);
+    border-radius: calc(var(--live-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    transition: background-color var(--dur-fast) ease;
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .live:hover,
   .live:focus-within {
@@ -1147,7 +1150,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     min-height: 1.5rem;
   }
   .who {
@@ -1194,10 +1197,10 @@
     top: 50%;
     right: -0.25rem;
     display: flex;
-    gap: 0.125rem;
+    gap: 2px;
     translate: 0 -50%;
     opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .live:hover .acts,
   .live:focus-within .acts {
@@ -1205,7 +1208,7 @@
   }
   .state,
   .live-clock {
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .live:hover :is(.state, .live-clock),
   .live:focus-within :is(.state, .live-clock) {
@@ -1218,28 +1221,29 @@
     height: 1.5rem;
     padding: 0;
     border: none;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(
+      max(var(--radius-floor), var(--live-r) - var(--space-1)) * var(--corner-scale)
+    );
     corner-shape: var(--corner);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
   }
   .act:hover {
     background: var(--nf-wash-strong);
     color: var(--text-default);
   }
   .act:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .phases {
-    margin-inline-start: 2.125rem;
+    margin-inline-start: 2rem;
   }
   .message {
-    margin: 0 0 0 2.125rem;
+    margin: 0 0 0 2rem;
     color: var(--text-default);
   }
   .detail {
@@ -1248,9 +1252,9 @@
   .recent {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding-inline: 0.5rem;
-    padding-block-end: 0.25rem;
+    gap: var(--space-3);
+    padding-inline: var(--space-2);
+    padding-block-end: var(--space-2);
   }
   .caption {
     color: var(--text-faint);
@@ -1258,12 +1262,12 @@
     font-weight: var(--weight-medium);
   }
   .notes {
-    gap: 0.625rem;
+    gap: var(--gap-related);
   }
   .note {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     min-width: 0;
   }
   .note-title {

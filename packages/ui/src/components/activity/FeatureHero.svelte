@@ -1,8 +1,8 @@
 <script lang="ts">
   import { ArrowRight } from 'lucide-svelte';
-  import { FADE, EASE, tempo } from '../../tokens/springs';
+  import { arrive, depart, reflow } from '../../motion/index';
   import { Button } from '../forms';
-  import { motionLevel, springTiming } from '../overlays/motion.svelte';
+  import { motionLevel } from '../overlays/motion.svelte';
   import type { FeatureHeroProps } from './types';
 
   let {
@@ -18,7 +18,6 @@
   let hovered = $state(false);
   let focused = $state(false);
   let failed = $state<string | null>(null);
-  let turned = false;
 
   const at = $derived(Math.max(0, Math.min(index, items.length - 1)));
   const current = $derived(items[at]);
@@ -33,15 +32,7 @@
   });
 
   function go(i: number) {
-    turned = true;
     index = (i + items.length) % items.length;
-  }
-
-  function enter(el: HTMLElement) {
-    if (!turned || motionLevel() === 'off') return;
-    el.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
-    if (motionLevel() !== 'full') return;
-    el.animate({ transform: ['translateY(0.375rem)', 'none'] }, springTiming('glide'));
   }
 
   function choose(e: MouseEvent) {
@@ -66,9 +57,9 @@
         if (e.key === 'ArrowLeft') go(at - 1);
       }}
     >
-      <div class="copy">
+      <div class="copy" {@attach reflow()}>
         {#key current.id}
-          <div class="words" {@attach enter}>
+          <div class="words" in:arrive out:depart>
             {#if current.eyebrow}<p class="eyebrow">{current.eyebrow}</p>{/if}
             <h2 class="title">{current.title}</h2>
             {#if current.description}<p class="description">{current.description}</p>{/if}
@@ -82,7 +73,7 @@
       </div>
       <div class="poster" aria-hidden="true">
         {#key current.id}
-          <span class="poster-tile" {@attach enter}>
+          <span class="poster-tile" in:arrive out:depart>
             {#if current.image && failed !== current.image}
               <img src={current.image} alt="" onerror={() => (failed = current.image ?? null)} />
             {:else}<span class="poster-letter">{[...current.title][0]}</span>{/if}
@@ -113,14 +104,14 @@
     container-type: inline-size;
   }
   .hero {
-    --gap: 1rem;
+    --gap: var(--gap-card);
     --col: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols));
     --inset: calc(var(--col) * 0.191);
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--col);
     min-height: max(15rem, var(--col));
-    border-radius: calc(var(--radius-panel) * 1.25 * var(--corner-scale));
+    border-radius: calc(var(--radius-widget) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
@@ -129,14 +120,14 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 1.5rem;
+    gap: var(--gap-group);
     max-width: 34rem;
-    padding: 1.5rem 0 1.5rem var(--inset);
+    padding: var(--space-6) 0 var(--space-6) var(--inset);
   }
   .words {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-related);
   }
   .eyebrow {
     margin: 0;
@@ -181,7 +172,7 @@
     place-items: center;
     overflow: hidden;
     background: var(--bg-raised);
-    border-radius: calc(var(--col) * 0.618 * 0.225);
+    border-radius: calc(var(--col) * 0.618 * 0.225 * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow:
       0 0 0 0.5px var(--rule),
@@ -196,38 +187,41 @@
   .dots {
     position: absolute;
     right: 0;
-    bottom: calc(var(--inset) / 2 - 0.21875rem);
+    bottom: calc(var(--inset) / 2 - 0.25rem);
     display: flex;
     justify-content: center;
-    gap: 0.375rem;
+    gap: var(--gap-related);
     width: var(--col);
   }
   .dot {
     position: relative;
-    width: 0.4375rem;
-    height: 0.4375rem;
+    width: 0.5rem;
+    height: 0.5rem;
     padding: 0;
     border: none;
     border-radius: var(--radius-pill);
     background: var(--neutral-5);
     cursor: pointer;
-    transition: background-color var(--fade-in) var(--curve-out);
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      transform var(--spring-lift-duration) var(--spring-lift);
   }
   .dot::after {
     content: '';
     position: absolute;
-    inset: -0.53125rem -0.1875rem;
+    inset: -0.5rem -0.25rem;
   }
   .dot--on {
     background: var(--text-default);
   }
   .dot:focus-visible {
-    outline: 2px solid var(--accent-solid);
-    outline-offset: 2px;
+    transform: scale(calc(1 + 0.25 * var(--motion-move)));
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   @media (pointer: coarse) {
     .dot::after {
-      inset: -1.15rem -0.1875rem;
+      inset: -1.125rem -0.25rem;
     }
   }
   @container (max-width: 40rem) {

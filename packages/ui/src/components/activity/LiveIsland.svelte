@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { Check, CircleAlert } from 'lucide-svelte';
-  import { tempo, type SpringName } from '../../tokens/springs';
+  import { press } from '../../motion/index';
+  import { EASE, FADE, tempo, type SpringName } from '../../tokens/springs';
   import { Spring, motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
@@ -259,13 +260,19 @@
 
   function flash(kind: 'success' | 'error') {
     tone = kind;
-    tint?.animate({ opacity: [0.55, 0] }, springTiming('cinematic'));
+    tint?.animate(
+      { opacity: [0.55, 0] },
+      {
+        duration: FADE.long * tempo(),
+        easing: EASE.out
+      }
+    );
   }
 
   function celebrate() {
     flash('success');
     if (motionLevel() !== 'full' || !popper) return;
-    popper.animate({ transform: ['scale(1.07)', 'scale(1)'] }, springTiming('bouncy'));
+    popper.animate({ transform: ['scale(1.04)', 'scale(1)'] }, springTiming('bouncy'));
   }
 
   function refuse() {
@@ -487,9 +494,9 @@
                   {:else}
                     <span class="glyph glyph--{a.status}">
                       {#if a.status === 'success'}
-                        <Check size={14} strokeWidth={2.75} />
+                        <Check size={16} strokeWidth={2.25} />
                       {:else}
-                        <CircleAlert size={14} strokeWidth={2.5} />
+                        <CircleAlert size={16} strokeWidth={2.25} />
                       {/if}
                     </span>
                     <span class="face-text">
@@ -530,9 +537,9 @@
                     {#if f.status === 'running'}
                       <ActivityMeter tone={f.tone} />
                     {:else if f.status === 'success'}
-                      <Check size={13} strokeWidth={2.75} />
+                      <Check size={14} strokeWidth={2.25} />
                     {:else}
-                      <CircleAlert size={13} strokeWidth={2.5} />
+                      <CircleAlert size={14} strokeWidth={2.25} />
                     {/if}
                     <span class="line">{stateOf(f, labels)}</span>
                     {#if total}<span class="line sheet-clock">{clock(total)}</span>{/if}
@@ -551,14 +558,18 @@
                 {#if onopen || ondismiss}
                   <div class="sheet-actions">
                     {#if onopen}
-                      <button type="button" class="act act--open" onclick={() => onopen(f.id)}
-                        >{labels.open}</button
+                      <button
+                        type="button"
+                        class="act act--open"
+                        {@attach press('control')}
+                        onclick={() => onopen(f.id)}>{labels.open}</button
                       >
                     {/if}
                     {#if ondismiss}
                       <button
                         type="button"
                         class="act"
+                        {@attach press('control')}
                         onclick={() => {
                           close(true);
                           ondismiss(f.id);
@@ -596,6 +607,8 @@
               aria-label="{headline(primary, labels)}, show details"
               onpointerenter={() => (hovered = true)}
               onpointerleave={() => (hovered = false)}
+              onfocus={(e) => (hovered = e.currentTarget.matches(':focus-visible'))}
+              onblur={() => (hovered = false)}
               onclick={() => show(primary?.id)}
             ></button>
           {/if}
@@ -609,6 +622,8 @@
               aria-label="{headline(secondary, labels)}, show details"
               onpointerenter={() => (hovered = true)}
               onpointerleave={() => (hovered = false)}
+              onfocus={(e) => (hovered = e.currentTarget.matches(':focus-visible'))}
+              onblur={() => (hovered = false)}
               onclick={() => show(secondary?.id)}
             ></button>
           {/if}
@@ -627,6 +642,7 @@
     --island-bad: color-mix(in oklab, var(--red-7) 72%, var(--island-fg));
     --island-shadow: color-mix(in oklab, var(--neutral-10) 26%, transparent);
     --island-edge: transparent;
+    --island-pad: var(--space-3);
     position: fixed;
     top: 0.75rem;
     z-index: var(--z-toast);
@@ -659,10 +675,10 @@
   }
   .swell {
     transform-origin: 50% 18px;
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition: transform var(--spring-lift-duration) var(--spring-lift);
   }
   .swell[data-hover] {
-    transform: scale(1.04);
+    transform: translateY(1px) scale(1.02);
   }
   .canvas {
     position: absolute;
@@ -703,7 +719,7 @@
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     min-width: var(--pill-min);
     max-width: var(--pill-max);
     height: 2.25rem;
@@ -757,15 +773,12 @@
     flex-shrink: 0;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: 50%;
   }
   .glyph--success {
     color: var(--island-ok);
-    background: color-mix(in oklab, var(--island-ok) 22%, transparent);
   }
   .glyph--error {
     color: var(--island-bad);
-    background: color-mix(in oklab, var(--island-bad) 22%, transparent);
   }
 
   .sheet {
@@ -773,16 +786,16 @@
     top: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
-    padding: 0.875rem;
+    gap: var(--space-3);
+    padding: var(--island-pad);
     pointer-events: none;
     outline: none;
   }
   .sheet:focus-visible {
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-widget) * var(--corner-scale));
     corner-shape: var(--corner);
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -3px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .sheet--live {
     pointer-events: auto;
@@ -790,13 +803,13 @@
   .sheet-head {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
   }
   .sheet-who {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     min-width: 0;
   }
   .sheet-app,
@@ -846,7 +859,7 @@
   }
   .sheet-actions {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--gap-related);
   }
   .act {
     position: relative;
@@ -855,9 +868,9 @@
     align-items: center;
     justify-content: center;
     height: 2rem;
-    padding: 0 0.75rem;
+    padding: 0 var(--space-3);
     border: none;
-    border-radius: calc(0.5rem * var(--corner-scale));
+    border-radius: calc((var(--radius-widget) - var(--island-pad)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--island-fg) 14%, transparent);
     color: var(--island-fg);
@@ -866,7 +879,7 @@
     font-size: var(--text-callout);
     font-weight: var(--weight-medium);
     cursor: pointer;
-    transition: background-color var(--dur-fast) ease;
+    --motion-also: background-color var(--fade-color) var(--curve-out);
   }
   .act:hover {
     background: color-mix(in oklab, var(--island-fg) 22%, transparent);
@@ -880,8 +893,8 @@
   }
   .act:focus-visible,
   .hit:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .bud-face {

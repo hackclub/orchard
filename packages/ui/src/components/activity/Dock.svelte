@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { group } from '../../motion/index';
   import { Badge, Spinner } from '../content';
+  import { appear, vanish } from '../data/chart-motion.svelte';
   import type { DockItem, DockProps } from './types';
 
   let {
@@ -19,7 +21,13 @@
   }
 </script>
 
-<nav class="dock" class:dock--wrap-hints={wrapHints} aria-label={label} style:--cols={columns}>
+<nav
+  class="dock"
+  class:dock--wrap-hints={wrapHints}
+  aria-label={label}
+  style:--cols={columns}
+  {@attach group('dim')}
+>
   {#each items as item (item.id)}
     {@const Glyph = item.icon}
     <svelte:element
@@ -34,11 +42,11 @@
       <span class="art">
         <span class="glyph glyph--{item.tone ?? 'paper'}">
           {#if busy === item.id}
-            <Spinner size={22} />
+            <span class="shown" in:appear out:vanish><Spinner size={22} /></span>
           {:else if item.image}
-            <img src={item.image} alt="" />
+            <span class="shown" in:appear out:vanish><img src={item.image} alt="" /></span>
           {:else if Glyph}
-            <Glyph size={26} strokeWidth={1.75} />
+            <span class="shown" in:appear out:vanish><Glyph size={26} strokeWidth={1.75} /></span>
           {/if}
         </span>
         {#if item.badge}<span class="tag"><Badge tone="accent">{item.badge}</Badge></span>{/if}
@@ -55,7 +63,7 @@
 
 <style>
   .dock {
-    --gap: 1rem;
+    --gap: var(--gap-card);
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     gap: var(--gap);
@@ -76,7 +84,7 @@
     text-align: start;
     cursor: pointer;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: var(--space-3);
     color: inherit;
     text-decoration: none;
     outline: none;
@@ -97,7 +105,7 @@
     box-shadow:
       inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent),
       0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent);
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition: transform var(--spring-lift-duration) var(--spring-lift);
   }
   .art::before {
     content: '';
@@ -106,39 +114,52 @@
     z-index: -1;
     border-radius: inherit;
     corner-shape: inherit;
-    box-shadow: var(--shadow-floating);
+    box-shadow: var(--lift-shadow-tile);
     opacity: 0;
-    transition: opacity var(--dur-base) ease;
+    transition: opacity var(--spring-lift-duration) var(--spring-lift);
   }
-  .tile:hover .art,
+  .tile {
+    --raised: translateY(calc(var(--lift-rise-tile) * var(--motion-move) * -1))
+      scale(calc(1 + (var(--lift-scale-tile) - 1) * var(--motion-move)));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tile:hover .art {
+      transform: var(--raised);
+    }
+    .tile:hover .art::before {
+      opacity: 1;
+    }
+  }
   .tile:focus-visible .art {
-    transform: scale(1.03);
+    transform: var(--raised);
   }
-  .tile:hover .art::before,
   .tile:focus-visible .art::before {
     opacity: 1;
   }
   .tile:active .art {
-    transform: scale(1.01);
+    transform: scale(calc(1 + (var(--press-scale-tile) - 1) * var(--motion-move)));
     transition-duration: var(--spring-press-duration);
     transition-timing-function: var(--spring-press);
   }
   .tile:focus-visible .art {
-    box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent),
-      0 0 0 2px var(--bg-app),
-      0 0 0 4px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .glyph {
     display: grid;
     place-items: center;
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: calc(0.875rem * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow:
       0 6px 14px -6px color-mix(in oklab, var(--neutral-10) 30%, transparent),
       inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 10%, transparent);
+  }
+  .shown {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
   }
   .glyph img {
     width: 2.25rem;
@@ -175,8 +196,8 @@
   }
   .tag {
     position: absolute;
-    top: 0.875rem;
-    right: 0.875rem;
+    top: var(--space-3);
+    right: var(--space-3);
     display: flex;
   }
   @container (width < 12rem) {
@@ -186,10 +207,11 @@
     .glyph {
       width: 2.75rem;
       height: 2.75rem;
+      border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     }
     .tag {
-      top: 0.5rem;
-      right: 0.5rem;
+      top: var(--space-2);
+      right: var(--space-2);
     }
   }
   .text {

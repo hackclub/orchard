@@ -34,7 +34,7 @@
       default: 'null',
       description: 'The time picked. Bind it in several panels to move them together.'
     },
-    { name: 'height', type: 'number', default: '168', description: 'Of the chart, in pixels.' },
+    { name: 'height', type: 'number', default: '160', description: 'Of the chart, in pixels.' },
     {
       name: 'table',
       type: 'boolean',

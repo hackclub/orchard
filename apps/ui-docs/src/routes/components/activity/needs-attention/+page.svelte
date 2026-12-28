@@ -5,12 +5,8 @@
   import { LONG, attention } from '../demo';
 
   let count = $state(1);
-  let arriving = $state<string[]>([]);
 
-  function add() {
-    count = (count % attention.length) + 1;
-    arriving = [attention[count - 1].id];
-  }
+  const add = () => (count = (count % attention.length) + 1);
 
   const props = [
     {
@@ -28,7 +24,8 @@
       name: 'arriving',
       type: 'string[]',
       default: '[]',
-      description: 'Ids that flash because they were just added.'
+      description:
+        'Ids kept hidden until they leave this list, while something flies into their place.'
     }
   ];
 </script>
@@ -62,7 +59,7 @@
     <State label="Live" align="fill">
       <div class="grid content-start gap-3">
         <div><Button size="sm" onclick={add}>Add a problem</Button></div>
-        <NeedsAttention items={attention.slice(0, count)} {arriving} />
+        <NeedsAttention items={attention.slice(0, count)} />
       </div>
     </State>
   </StateGrid>

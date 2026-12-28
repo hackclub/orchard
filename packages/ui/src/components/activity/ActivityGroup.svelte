@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { reflow } from '../../motion/index';
   import type { ActivityGroupProps } from './types';
 
   let { label = undefined, class: className = '', children }: ActivityGroupProps = $props();
@@ -6,14 +7,14 @@
 
 <section class="ui-agroup {className}" aria-label={label}>
   {#if label}<h3 class="ui-agroup-label">{label}</h3>{/if}
-  <div class="ui-agroup-list" role="list">{@render children()}</div>
+  <div class="ui-agroup-list" role="list" {@attach reflow()}>{@render children()}</div>
 </section>
 
 <style>
   .ui-agroup {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-label);
   }
   .ui-agroup-label {
     font-size: var(--text-callout);

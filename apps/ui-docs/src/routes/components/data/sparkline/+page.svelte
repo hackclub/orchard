@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Metric, Sparkline } from '@orchardlabs/ui';
+  import { Button, Metric, Sparkline } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -14,7 +14,7 @@
       default: "'neutral'",
       description: 'Colour of the line.'
     },
-    { name: 'height', type: 'number', default: '32', description: 'In pixels.' },
+    { name: 'height', type: 'number', default: '24', description: 'In pixels.' },
     {
       name: 'label',
       type: 'string',
@@ -46,6 +46,7 @@
   ];
 
   const values = [32, 44, 38, 56, 62, 48, 70, 82, 76, 94];
+  let shown = $state.raw(values);
   const errors = [0, 0, 0, 2, 0, 0, 14, 9, 3, 0];
   const gap = [40, 44, 38, 42, null, null, 51, 48, 53, 50];
 </script>
@@ -68,6 +69,15 @@
       <Sparkline {values} interactive label="Requests by day" />
     </State>
     <State align="fill" label="Taller"><Sparkline {values} height={56} /></State>
+    <State align="fill" label="One value"><Sparkline values={[40]} /></State>
+    <State align="fill" label="Changes">
+      <div class="grid gap-3">
+        <Sparkline values={shown} height={40} tone="accent" label="Requests by day" />
+        <div>
+          <Button size="sm" onclick={() => (shown = [...shown].reverse())}>New values</Button>
+        </div>
+      </div>
+    </State>
   </StateGrid>
 
   {#snippet good()}
