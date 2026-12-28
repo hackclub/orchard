@@ -32,6 +32,8 @@ export class Cycle {
       this.#sync();
     });
     watch.observe(box);
+    const listening = new AbortController();
+    const { signal } = listening;
     const enter = () => {
       this.#hovered = true;
       this.#sync();
@@ -51,16 +53,16 @@ export class Cycle {
     };
     const replay = () => this.replay();
     const hidden = () => this.#sync();
-    box.addEventListener('pointerenter', enter);
-    box.addEventListener('pointerleave', leave);
-    box.addEventListener('focusin', focus);
-    box.addEventListener('focusout', blur);
-    box.addEventListener('replay', replay);
-    document.addEventListener('visibilitychange', hidden);
+    box.addEventListener('pointerenter', enter, { signal });
+    box.addEventListener('pointerleave', leave, { signal });
+    box.addEventListener('focusin', focus, { signal });
+    box.addEventListener('focusout', blur, { signal });
+    box.addEventListener('replay', replay, { signal });
+    document.addEventListener('visibilitychange', hidden, { signal });
     return () => {
       watch.disconnect();
       clearTimeout(this.#timer);
-      document.removeEventListener('visibilitychange', hidden);
+      listening.abort();
     };
   }
 
