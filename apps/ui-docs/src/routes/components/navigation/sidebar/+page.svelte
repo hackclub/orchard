@@ -199,7 +199,7 @@
     </State>
     <State label="Collapsed to icons">
       <div
-        class="flex h-[38rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
+        class="flex h-[42rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
         data-testid="collapsed"
         {@attach catching((label) => (folded = label))}
       >

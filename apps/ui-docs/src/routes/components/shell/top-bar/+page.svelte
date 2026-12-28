@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { NavItem, TopBar } from '@orchardlabs/ui';
+  import { Breadcrumbs, Button, NavItem, TopBar } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { LayoutGrid } from 'lucide-svelte';
 
@@ -15,8 +15,14 @@
       name: 'scrolled',
       type: 'boolean',
       default: 'false',
-      description: 'Shows the name and a blurred bar once the page has scrolled.'
-    }
+      description: 'Draws the line under the bar once the page has scrolled.'
+    },
+    {
+      name: 'children',
+      type: 'Snippet',
+      description: 'Where people are, often breadcrumbs. Takes the place of the name.'
+    },
+    { name: 'actions', type: 'Snippet', description: 'Buttons on the right, before search.' }
   ];
 
   const keys = [
@@ -32,7 +38,7 @@
   title="Top bar"
   {props}
   {keys}
-  guide={['Put it in the topbar of an app frame.', 'Show it next to an open sidebar.']}
+  guide={['Put it in the topbar of an app frame.', 'Squeeze it in beside a loose list of links.']}
 >
   <StateGrid columns={2}>
     <State label="At the top" align="fill">
@@ -51,6 +57,14 @@
         onMenu={nothing}
         onSearch={nothing}
       />
+    </State>
+    <State label="With breadcrumbs and a button" align="fill">
+      <TopBar {org} scrolled onMenu={nothing} onSearch={nothing}
+        ><Breadcrumbs
+          label="Top bar example"
+          crumbs={[{ label: 'North Pier', href: '#pier' }, { label: 'storefront' }]}
+        />{#snippet actions()}<Button variant="ghost">Share</Button>{/snippet}</TopBar
+      >
     </State>
   </StateGrid>
 

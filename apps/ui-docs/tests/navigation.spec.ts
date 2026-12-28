@@ -447,3 +447,124 @@ test.describe('sidebar', () => {
     await expect(org).toBeFocused();
   });
 });
+
+async function follow(page: Page, moving: string, pick: string, within: string, frames = 40) {
+  return page.locator(within).evaluate(
+    async (root, [mover, target, count]) => {
+      const el = root.querySelector(mover as string)!;
+      const read = () => {
+        const box = el.getBoundingClientRect();
+        return [box.left, box.top, box.width].map(Math.round).join(' ');
+      };
+      const seen = [read()];
+      root.querySelector<HTMLElement>(target as string)!.click();
+      for (let i = 0; i < (count as number); i++) {
+        await new Promise(requestAnimationFrame);
+        seen.push(read());
+      }
+      return seen;
+    },
+    [moving, pick, frames] as const
+  );
+}
+
+test.describe('movement', () => {
+  test('the tab highlight travels and stretches on the way', async ({ warmPage: page }) => {
+    await open(page, 'tabs');
+    const list = '[role=tablist][aria-label="People"]';
+    const seen = await follow(page, '.ink', '[role=tab]:last-of-type', list);
+    expect(new Set(seen).size).toBeGreaterThan(5);
+    const widths = seen.map((one) => Number(one.split(' ')[2]));
+    expect(Math.max(...widths)).toBeGreaterThan(Math.max(widths[0], widths.at(-1)!));
+  });
+
+  test('one marker travels between the places in a sidebar', async ({ warmPage: page }) => {
+    await open(page, 'sidebar');
+    const seen = await follow(
+      page,
+      '.list > .plate',
+      'a[href="#open-settings"]',
+      '[data-testid=open]'
+    );
+    expect(new Set(seen).size).toBeGreaterThan(5);
+    await expect(page.getByTestId('open').locator('.list > .plate')).toHaveCount(1);
+  });
+
+  test('sorting moves rows to their new place', async ({ warmPage: page }) => {
+    await open(page, 'table');
+    const tops = await page.getByTestId('sorted').evaluate(async (root) => {
+      const row = root.querySelector('tbody tr')!;
+      const seen = [Math.round(row.getBoundingClientRect().top)];
+      const buttons = root.querySelectorAll<HTMLElement>('th button');
+      buttons[0].click();
+      for (let i = 0; i < 40; i++) {
+        await new Promise(requestAnimationFrame);
+        seen.push(Math.round(row.getBoundingClientRect().top));
+      }
+      return seen;
+    });
+    expect(new Set(tops).size).toBeGreaterThan(5);
+  });
+
+  test('nothing travels with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, 'tabs');
+    const list = '[role=tablist][aria-label="People"]';
+    const tabs = await follow(page, '.ink', '[role=tab]:last-of-type', list, 12);
+    expect(new Set(tabs).size).toBeLessThanOrEqual(2);
+    await open(page, 'sidebar');
+    const nav = await follow(
+      page,
+      '.list > .plate',
+      'a[href="#open-settings"]',
+      '[data-testid=open]',
+      12
+    );
+    expect(new Set(nav).size).toBeLessThanOrEqual(2);
+  });
+});
+
+test('every icon in a folded sidebar is whole', bothWidths, async ({ warmPage: page }) => {
+  await open(page, 'sidebar');
+  const cut = await page.getByRole('navigation', { name: 'Collapsed example' }).evaluate((rail) => {
+    const edge = rail.getBoundingClientRect();
+    const icons = [...rail.querySelectorAll('svg, .avatar, .item .tile, .pip')].filter(
+      (el) => el.getBoundingClientRect().width > 0
+    );
+    return {
+      width: edge.width,
+      count: icons.length,
+      cut: icons.filter((el) => {
+        const box = el.getBoundingClientRect();
+        return (
+          box.left < edge.left ||
+          box.right > edge.right ||
+          box.top < edge.top ||
+          box.bottom > edge.bottom
+        );
+      }).length,
+      hidden: rail.querySelector('.list')!.scrollHeight - rail.querySelector('.list')!.clientHeight
+    };
+  });
+  expect(cut).toEqual({ width: 52, count: cut.count, cut: 0, hidden: 0 });
+  expect(cut.count).toBeGreaterThan(10);
+});
+
+test('a focused row in a sidebar gets the ring and the highlight', async ({ warmPage: page }) => {
+  await open(page, 'sidebar');
+  const nav = page.getByRole('navigation', { name: 'Open example' });
+  await nav.getByRole('link', { name: 'Projects' }).focus();
+  await page.keyboard.press('ArrowDown');
+  const row = nav.getByRole('link', { name: 'Jobs' });
+  await expect(row).toBeFocused();
+  await expect(row).toHaveCSS('outline-width', '2px');
+  await expect(row).toHaveCSS('outline-style', 'solid');
+  await expect(nav.locator('.list > [data-group-plate]')).toHaveAttribute('data-on', '');
+});
+
+test('a sticky table header lets the rows through', everyMode, async ({ warmPage: page }) => {
+  await open(page, 'table');
+  const head = page.getByTestId('scrolling').locator('.tr--head');
+  await expect(head).toHaveAttribute('data-material', 'chrome');
+  expect(await head.evaluate((el) => getComputedStyle(el).backdropFilter)).not.toBe('none');
+});
