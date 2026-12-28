@@ -136,6 +136,10 @@ test('the island cycles by itself, and pauses', async ({ page }) => {
   const stage = page.locator('.frame-box').first();
   for (const text of ['Queued', 'Building', 'Blog is ready', 'Blog failed'])
     await expect(stage.locator('.face-row').last()).toContainText(text, { timeout: 15_000 });
+  const open = stage.getByRole('dialog');
+  await expect(open).toContainText('Blog');
+  await expect(open.locator('.sheet-clock')).toBeVisible();
+  await expect(open.locator('.track')).toBeVisible();
   await stage.getByRole('button', { name: 'Pause the demo' }).click();
   await expect(stage.getByRole('button', { name: 'Play the demo' })).toBeVisible();
 });

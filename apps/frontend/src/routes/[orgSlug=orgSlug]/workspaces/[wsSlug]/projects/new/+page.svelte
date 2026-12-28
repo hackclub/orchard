@@ -1,13 +1,12 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { fade, presence } from '$lib/utils/transitions';
-	import { Button, Card, Field, Input } from '@orchardlabs/ui';
+	import { Button, Card, Field, Input, Progress } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { ArrowLeft } from 'lucide-svelte';
-	import { Progress } from 'melt/builders';
 	import { cubicOut } from 'svelte/easing';
 	import NumberFlow from '@number-flow/svelte';
 
@@ -30,7 +29,6 @@
 	const PROGRESS_DURATION = 3000;
 	let progressValue = $state(0);
 	let progressAnimationFrame: number | null = null;
-	const progress = new Progress();
 	const value = $derived(Math.round(progressValue));
 
 	function scaleConvert(value: number, from: [number, number], to: [number, number]) {
@@ -83,10 +81,6 @@
 		return () => {
 			cancelProgressAnimation();
 		};
-	});
-
-	$effect(() => {
-		progress.value = progressValue;
 	});
 
 	const dark = {
@@ -368,18 +362,12 @@
 									>
 										<NumberFlow {value} suffix="%" animated={false} />
 									</span>
-									<div
-										{...progress.root}
-										class="relative w-[300px] max-w-full overflow-hidden rounded-full"
-										style="background-color: var(--surface-border);"
-										style:height={`${scaleConvert(value, [0, 100], [8, 24])}px`}
-									>
-										<div
-											{...progress.progress}
-											class="h-full rounded-full"
-											style={`width: ${progressValue}%; background-color: var(--link-color);`}
-										></div>
-									</div>
+									<Progress
+										class="w-[300px] max-w-full [--motion-move:0]"
+										label="Creating project"
+										labelHidden
+										value={progressValue}
+									/>
 								</div>
 							</div>
 						{/if}

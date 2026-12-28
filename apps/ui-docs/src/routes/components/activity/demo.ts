@@ -78,6 +78,15 @@ export const failed: LiveActivity = {
   phases: steps(3)
 };
 
+export const untimed: LiveActivity = {
+  id: 'import',
+  title: 'Import',
+  context: 'Shop',
+  status: 'running',
+  progress: 0.4,
+  message: 'Copy the product photos'
+};
+
 export const long: LiveActivity = {
   ...building,
   id: 'long',

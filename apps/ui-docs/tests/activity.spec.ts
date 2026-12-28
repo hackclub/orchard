@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
+import { bothWidths, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 const PAGES = [
   'notifier',
@@ -346,6 +346,33 @@ for (const [play, result, flashes] of [
     await expect(island).toContainText(result);
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => (window as any).flashes)).toBe(flashes);
+  });
+
+for (const [motion, shakes] of [
+  ['no-preference', 1],
+  ['reduce', 0]
+] as const)
+  test(`a failed island shakes ${shakes ? 'once' : 'never'} with ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.addInitScript(() => {
+      const { animate } = Element.prototype;
+      Object.assign(window, { shakes: 0 });
+      Element.prototype.animate = function (frames, options) {
+        const shaking = Array.isArray(frames) && frames.some((frame) => 'translate' in frame);
+        if (shaking && this.closest('.island:not(.island--inline)')) (window as any).shakes++;
+        return animate.call(this, frames, options);
+      };
+    });
+    await gotoDocs(page, at('live-island'));
+    const seen = () => page.evaluate(() => (window as any).shakes);
+    const island = page.locator('.island:not(.island--inline)');
+    await button(page, 'Play a deploy').click();
+    await expect(island).toContainText('Storefront deployed');
+    expect(await seen()).toBe(0);
+    await button(page, 'Play a failure').click();
+    await expect(island).toContainText('Storefront failed');
+    await page.waitForTimeout(600);
+    expect(await seen()).toBe(shakes);
   });
 
 test('an error toast shakes once', async ({ page }) => {
@@ -742,4 +769,235 @@ test('a loading bar stops looking busy once it has failed', async ({ page }) => 
     await expect(bar(label)).toHaveAttribute('aria-busy', 'false');
     await expect(bar(label).locator(moving)).toHaveCount(0);
   }
+});
+
+async function openMany(page: Page) {
+  await gotoDocs(page, at('live-island'));
+  await button(page, 'Play sixteen deploys').click();
+  const island = page.locator('.island:not(.island--inline)');
+  await island.getByRole('button', { name: /^Site 1, show/ }).click();
+  await expect(island.locator('.cards > li')).toHaveCount(15);
+  return island;
+}
+
+test('a card leaving an open island lets the rest glide up, and passes on focus', async ({
+  slowPage: page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const island = await openMany(page);
+  await page.waitForTimeout(800);
+  await island.getByRole('button', { name: /^Site 2/ }).focus();
+  const tops = await island.locator('[data-id="site-5"]').evaluate(
+    (el) =>
+      new Promise<number[]>((done) => {
+        const seen: number[] = [];
+        const until = performance.now() + 7000;
+        const read = () => {
+          seen.push(el.getBoundingClientRect().top);
+          if (performance.now() < until) requestAnimationFrame(read);
+          else done(seen);
+        };
+        read();
+      })
+  );
+  await expect(island.locator('.cards > li')).toHaveCount(14);
+  const last = tops.at(-1)!;
+  const start = tops.findLastIndex((top) => top - last > 59);
+  expect(start).toBeGreaterThan(0);
+  const steps = tops.slice(start).map((top, i, all) => (i ? all[i - 1] - top : 0));
+  expect(Math.max(...steps)).toBeLessThan(30);
+  await expect(island.getByRole('button', { name: /^Site 3/ })).toBeFocused();
+});
+
+test(
+  'sixteen deploys stay within the window and can all be reached',
+  everyMode,
+  async ({ page }) => {
+    const island = await openMany(page);
+    await page.waitForTimeout(1200);
+    const stack = island.locator('.stack');
+    const { bottom, right } = await stack.evaluate((el) => el.getBoundingClientRect());
+    const { width, height } = page.viewportSize()!;
+    expect(bottom).toBeLessThanOrEqual(height);
+    expect(right).toBeLessThanOrEqual(width);
+    const cut = await island.locator('.cards > li').evaluateAll(
+      (cards, bottom) =>
+        cards.some((card) => {
+          const box = card.getBoundingClientRect();
+          return box.top < bottom - 8 && box.bottom > bottom + 8;
+        }),
+      bottom
+    );
+    expect(cut).toBe(true);
+    const last = island.getByRole('button', { name: /^Site 16/ });
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click();
+    await expect(island.getByRole('dialog', { name: 'Site 16' })).toBeFocused();
+  }
+);
+
+test('turning an opening island back halfway never flashes its details', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await gotoDocs(page, at('live-island'));
+  await button(page, 'Play three deploys').click();
+  const island = page.locator('.island:not(.island--inline)');
+  const pill = island.locator('.hit--main');
+  await expect(pill).toBeVisible();
+  const jumps = await pill.evaluate(
+    (pill) =>
+      new Promise<number[]>((done) => {
+        const root = pill.closest('.island')!;
+        const found: number[] = [];
+        const seen = () => Number(getComputedStyle(root.querySelector('.sheet')!).opacity);
+        const frame = () => new Promise((next) => requestAnimationFrame(next));
+        const until = async (test: () => boolean) => {
+          while (!root.querySelector('.sheet') || !test()) await frame();
+        };
+        const turn = async (act: () => void) => {
+          const before = seen();
+          act();
+          await Promise.resolve();
+          await Promise.resolve();
+          found.push(Math.abs(seen() - before));
+        };
+        const run = async () => {
+          (pill as HTMLElement).click();
+          await until(() => seen() > 0.15 && seen() < 0.9);
+          await turn(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+          await until(() => seen() < 0.8 && seen() > 0.05);
+          await turn(() => root.querySelector<HTMLElement>('.hit--main')!.click());
+          done(found);
+        };
+        void run();
+      })
+  );
+  expect(jumps).toHaveLength(2);
+  for (const jump of jumps) expect(jump).toBeLessThan(0.05);
+});
+
+test(
+  'an open island keeps its state centred on the ring, from the first second',
+  bothWidths,
+  async ({ page }) => {
+    await page.clock.install();
+    await gotoDocs(page, at('live-island'));
+    await page.clock.pauseAt(Date.now() + 60_000);
+    const sheet = page.locator('.sheet--live');
+    const measure = async (sheet: Locator) => {
+      await page.waitForTimeout(600);
+      return sheet.locator('.sheet-state').evaluate((state) => {
+        const line = state.querySelector('.line:not([inert])')!;
+        const words = line.getBoundingClientRect();
+        const ring = state.querySelector('.meter')!.getBoundingClientRect();
+        return {
+          text: line.textContent,
+          clock: state.querySelector('.sheet-clock .text')?.textContent,
+          top: words.top,
+          off: Math.abs(words.top + words.height / 2 - (ring.top + ring.height / 2))
+        };
+      });
+    };
+
+    const blog = sheet.filter({ hasText: 'Blog' });
+    await button(page, 'Replay motion').first().click();
+    await page.clock.runFor(100);
+    const first = await measure(blog);
+    expect(first).toMatchObject({ text: 'Queued', clock: '0s' });
+    expect(first.off).toBeLessThan(1);
+    await page.clock.runFor(1000);
+    const second = await measure(blog);
+    expect(second).toMatchObject({ text: 'Queued', clock: '1s' });
+    expect(second.off).toBeLessThan(1);
+    expect(second.top).toBeCloseTo(first.top, 1);
+
+    for (const text of ['Building', 'Done', 'Failed']) {
+      for (let i = 0; i < 40; i++) {
+        if ((await blog.locator('.sheet-state .line:not([inert])').textContent()) === text) break;
+        await page.clock.runFor(400);
+      }
+      const seen = await measure(blog);
+      expect(seen.text).toBe(text);
+      expect(seen.off, text).toBeLessThan(1);
+    }
+
+    const untimed = await measure(sheet.filter({ hasText: 'Import' }));
+    expect(untimed.clock).toBeUndefined();
+    expect(untimed.off).toBeLessThan(1);
+  }
+);
+
+test('the clock starts on time after a quiet spell, and keeps up with fast updates', async ({
+  page
+}) => {
+  await page.clock.install();
+  await gotoDocs(page, at('live-island'));
+  await page.clock.pauseAt(Date.now() + 600_000);
+  await button(page, 'Play one under way').click();
+  await page.clock.runFor(100);
+  const island = page.locator('.island:not(.island--inline)');
+  await island.locator('.hit--main').click();
+  const time = island.locator('.sheet-clock .text');
+  await expect(time).toHaveText('5:00');
+  await page.clock.runFor(3000);
+  await expect(time).toHaveText('5:03');
+});
+
+test('sixteen deploys fan out within 150 ms of each other', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const waits = new Map<Element, number>();
+    Object.assign(window, { waits });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      if (
+        this.matches('.island:not(.island--inline) .cards > li') &&
+        typeof options === 'object' &&
+        !waits.has(this)
+      )
+        waits.set(this, Number(options.duration));
+      return animate.call(this, frames, options);
+    };
+  });
+  await openMany(page);
+  const waits = await page.evaluate(() => [
+    ...((window as any).waits as Map<Element, number>).values()
+  ]);
+  expect(waits).toEqual([0, 30, 60, 90, 120, ...Array(10).fill(150)]);
+});
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('the second island is 44px to the finger, clear of the first', async ({ page }) => {
+    await gotoDocs(page, at('live-island'));
+    await button(page, 'Play three deploys').click();
+    const island = page.locator('.island:not(.island--inline)');
+    await expect(island.locator('.hit--bud')).toBeVisible();
+    await page.waitForTimeout(600);
+    const { bud, main, hits } = await island.evaluate((island) => {
+      const area = (selector: string) => {
+        const el = island.querySelector(selector)!;
+        const box = el.getBoundingClientRect();
+        const grown = getComputedStyle(el, '::after');
+        return {
+          left: box.left + parseFloat(grown.left),
+          right: box.right - parseFloat(grown.right),
+          top: box.top + parseFloat(grown.top),
+          bottom: box.bottom - parseFloat(grown.bottom)
+        };
+      };
+      const bud = area('.hit--bud');
+      const main = area('.hit--main');
+      const y = (bud.top + bud.bottom) / 2;
+      const hits = [bud.left + 1, bud.right - 1].map((x) =>
+        document.elementFromPoint(x, y)?.classList.contains('hit--bud')
+      );
+      return { bud, main, hits };
+    });
+    expect(bud.right - bud.left).toBeGreaterThanOrEqual(44);
+    expect(bud.bottom - bud.top).toBeGreaterThanOrEqual(44);
+    expect(bud.left).toBeGreaterThanOrEqual(main.right);
+    expect(hits).toEqual([true, true]);
+  });
 });

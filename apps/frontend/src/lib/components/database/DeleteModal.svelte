@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { AlertTriangle, Trash2 } from 'lucide-svelte';
-	import { Button, Dialog } from '@orchardlabs/ui';
+	import { Button, Dialog, Progress } from '@orchardlabs/ui';
 
 	let {
 		databaseName,
@@ -41,9 +41,12 @@
 
 	{#if deleteCountdownActive}
 		<div class="modal-progress-wrapper">
-			<div class="modal-progress-track">
-				<div class="modal-progress-fill" style="width: {deleteProgress}%"></div>
-			</div>
+			<Progress
+				class="modal-progress"
+				label="Countdown to deletion"
+				labelHidden
+				value={deleteProgress}
+			/>
 			<span class="modal-countdown">
 				{#if deleteCountdown > 0}
 					Deleting in {deleteCountdown}s

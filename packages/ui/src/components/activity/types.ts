@@ -78,6 +78,7 @@ interface LiveActivityBase {
 
 export interface LiveIslandProps extends LiveActivityBase {
   hold?: number;
+  announce?: boolean;
 }
 
 export interface RecentNote {

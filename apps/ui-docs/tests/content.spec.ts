@@ -105,6 +105,83 @@ test.describe('content components', () => {
     expect(new Set(names)).toEqual(new Set(['none']));
   });
 
+  for (const [label, segments] of [
+    ['starting and finishing', 0],
+    ['steps, then done', 4]
+  ] as const) {
+    for (const motion of ['no-preference', 'reduce'] as const) {
+      test(`status dot, ${label}: the same ring fades out with ${motion}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: motion });
+        await gotoDocs(page, route('status-dot'));
+        const row = page.locator('figure', { hasText: label });
+        await row.getByRole('button', { name: 'Start' }).click();
+        await expect(row.locator('.gauge')).toHaveCSS('opacity', '1');
+        const seen = await row.evaluate(async (figure) => {
+          const ring = figure.querySelector('.gauge')!;
+          const button = figure.querySelector('button')!;
+          const frame = () => new Promise(requestAnimationFrame);
+          const look = () => ({
+            opacity: Number(getComputedStyle(ring).opacity),
+            segments: ring.querySelectorAll('.seg').length,
+            gauge: Number(getComputedStyle(ring.querySelector('.gauge-layer')!).opacity),
+            alone: figure.querySelectorAll('.gauge').length === 1,
+            moving: ring
+              .getAnimations({ subtree: true })
+              .filter((it) => it instanceof CSSAnimation && it.playState === 'running').length
+          });
+          const frames: ReturnType<typeof look>[] = [];
+          button.click();
+          await Promise.resolve();
+          const kept = ring.isConnected;
+          const until = performance.now() + 3000;
+          while (ring.isConnected && performance.now() < until) {
+            frames.push(look());
+            await frame();
+          }
+          return { kept, frames, left: figure.querySelectorAll('.gauge').length };
+        });
+        expect(seen.kept).toBe(true);
+        expect(seen.left).toBe(0);
+        const opacities = seen.frames.map((frame) => frame.opacity);
+        expect(opacities[0]).toBeGreaterThan(0.9);
+        expect(opacities.some((opacity) => opacity > 0.05 && opacity < 0.95)).toBe(true);
+        expect(opacities).toEqual([...opacities].sort((a, b) => b - a));
+        expect(opacities.at(-1)).toBe(0);
+        for (const frame of seen.frames) {
+          expect(frame.alone).toBe(true);
+          expect(frame.segments).toBe(segments);
+          expect(frame.gauge).toBe(segments ? 1 : 0);
+          if (motion === 'reduce') expect(frame.moving).toBe(0);
+        }
+      });
+    }
+
+    test(`status dot, ${label}: starting again brings the fading ring back`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await gotoDocs(page, route('status-dot'));
+      const row = page.locator('figure', { hasText: label });
+      await row.getByRole('button', { name: 'Start' }).click();
+      await expect(row.locator('.gauge')).toHaveCSS('opacity', '1');
+      const { before, after, same } = await row.evaluate(async (figure) => {
+        const ring = figure.querySelector('.gauge')!;
+        const button = figure.querySelector('button')!;
+        const seen = () => Number(getComputedStyle(ring).opacity);
+        button.click();
+        await Promise.resolve();
+        while (ring.isConnected && seen() > 0.6) await new Promise(requestAnimationFrame);
+        const before = seen();
+        button.click();
+        await Promise.resolve();
+        return { before, after: seen(), same: figure.querySelector('.gauge') === ring };
+      });
+      expect(same).toBe(true);
+      expect(before).toBeGreaterThan(0);
+      expect(Math.abs(after - before)).toBeLessThan(0.05);
+      await page.waitForTimeout(700);
+      await expect(row.locator('.gauge')).toHaveCSS('opacity', '1');
+    });
+  }
+
   test('full motion overrides the system, but not a reduced choice', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await gotoDocs(page, route('status-dot'));

@@ -28,6 +28,7 @@
   const steps: DotStep[] = ['done', 'done', 'active', 'pending'];
   const failed: DotStep[] = ['done', 'failed', 'pending', 'pending'];
   let running = $state(false);
+  let stepping = $state(false);
   const meta = $derived(
     running ? statusMeta('progress', 'Building', true) : statusMeta('success', 'Ready')
   );
@@ -85,6 +86,19 @@
         <span class="text-body text-fg" aria-live="polite">{meta.label}</span>
         <Button size="sm" class="ml-auto" onclick={() => (running = !running)}>
           {running ? 'Finish' : 'Start'}
+        </Button>
+      </div>
+    </State>
+    <State label="Steps, then done">
+      <div class="flex w-full items-center gap-3 pl-2">
+        <StatusDot
+          meta={stepping ? statusMeta('progress', 'Building') : statusMeta('success', 'Ready')}
+          size={12}
+          steps={stepping ? steps : undefined}
+        />
+        <span class="text-body text-fg" aria-live="polite">{stepping ? 'Building' : 'Ready'}</span>
+        <Button size="sm" class="ml-auto" onclick={() => (stepping = !stepping)}>
+          {stepping ? 'Finish' : 'Start'}
         </Button>
       </div>
     </State>

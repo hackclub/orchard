@@ -152,8 +152,11 @@
     });
   });
 
-  $effect(() => {
-    if (!open && !activities.some((activity) => activity.status === 'running')) return;
+  const ticking = $derived(open || activities.some((activity) => activity.status === 'running'));
+
+  $effect.pre(() => {
+    if (!ticking) return;
+    now = Date.now();
     const id = setInterval(() => (now = Date.now()), 1000);
     return () => clearInterval(id);
   });
