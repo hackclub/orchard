@@ -232,12 +232,12 @@
     transition: opacity var(--fade-color) var(--curve-out);
   }
   .revoke:focus {
-    color: var(--red-9);
+    color: var(--material-soft-error);
     background: color-mix(in oklab, var(--red-7) 12%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
     .revoke:hover {
-      color: var(--red-9);
+      color: var(--material-soft-error);
       background: color-mix(in oklab, var(--red-7) 12%, transparent);
     }
   }

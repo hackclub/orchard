@@ -1,3 +1,11 @@
+[data-scheme='light'] {
+  color-scheme: light;
+}
+
+[data-scheme='dark'] {
+  color-scheme: dark;
+}
+
 @property --setup-band {
   syntax: '<length>';
   inherits: true;
@@ -125,6 +133,31 @@
 
   --border-default: var(--neutral-border);
   --border-strong: var(--neutral-5);
+  --control-edge: color-mix(in oklab, var(--ink) 60%, transparent);
+  --control-edge-strong: color-mix(in oklab, var(--ink) 72%, transparent);
+  --bone-sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
+  --island-fill: var(--neutral-10);
+  --island-fg: var(--neutral-app);
+  --island-shadow: color-mix(in oklab, var(--neutral-10) 26%, transparent);
+  --island-edge: transparent;
+  --nf-fill: var(--bg-raised);
+  --nf-edge: color-mix(in oklab, var(--neutral-10) 17%, transparent);
+  --nf-shade: color-mix(in oklab, var(--neutral-10) 9%, transparent);
+  --nf-shade-far: color-mix(in oklab, var(--neutral-10) 10%, transparent);
+  --nf-wash: color-mix(in oklab, var(--neutral-10) 6%, transparent);
+  --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 11%, transparent);
+  --status-deploy-fill: color-mix(in oklab, var(--status-deploy-solid) 76%, black);
+  --backdrop-veil: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--bg-app) 50%, transparent) 0%,
+    color-mix(in oklab, var(--bg-app) 72%, transparent) 22%,
+    color-mix(in oklab, var(--bg-app) 90%, transparent) 42%,
+    var(--bg-app) 70%
+  );
+  --line-strength: 100%;
+  --mark-edge: inset 0 0 0 1px var(--control-edge);
+  --scrim: rgb(0 0 0 / 0.4);
+  --opacity-disabled: 0.6;
 
   --accent: var(--accent-7);
   --accent-hover: var(--accent-8);
@@ -141,12 +174,22 @@
   --status-neutral: var(--neutral-9);
   --status-progress: var(--amber-9);
 
+  --tinted-text: var(--accent-9);
+  --danger-text: var(--red-9);
+
+  --status-success-mark: var(--status-success);
+  --status-warning-mark: var(--status-warning);
+  --status-error-mark: var(--status-error);
+  --status-info-mark: var(--status-info);
+  --status-neutral-mark: var(--status-neutral);
+  --status-progress-mark: var(--status-progress);
+
   --status-success-solid: var(--green-7);
-  --status-warning-solid: var(--amber-7);
+  --status-warning-solid: color-mix(in oklab, var(--amber-9) 74%, var(--amber-7));
   --status-error-solid: var(--red-7);
   --status-info-solid: var(--blue-7);
   --status-neutral-solid: var(--neutral-solid);
-  --status-progress-solid: var(--amber-7);
+  --status-progress-solid: var(--status-warning-solid);
   --status-deploy-solid: oklch(0.62 0.19 293);
 
   --progress-height: 0.375rem;
@@ -247,7 +290,7 @@
   --nav-active-bg: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
-  --nav-active-shadow: inset 0 0 0 0 var(--border-default);
+  --nav-active-shadow: var(--mark-edge);
   --material-chrome-bg: color-mix(
     in oklab,
     var(--neutral-chrome) var(--neutral-chrome-mix),
@@ -258,9 +301,10 @@
   --solid-sheen: linear-gradient(oklch(1 0 0 / 0.16), oklch(1 0 0 / 0));
   --solid-edge: oklch(1 0 0 / 0.28);
   --on-media: oklch(1 0 0);
-  --on-media-muted: oklch(1 0 0 / 0.74);
-  --on-media-fill: oklch(1 0 0 / 0.16);
-  --on-media-fill-hover: oklch(1 0 0 / 0.26);
+  --on-media-muted: oklch(1 0 0 / 0.88);
+  --on-media-warning: color-mix(in oklab, var(--amber-7) 70%, var(--on-media));
+  --on-media-fill: oklch(0 0 0 / 0.42);
+  --on-media-fill-hover: oklch(0 0 0 / 0.54);
   --on-media-solid: oklch(0.26 0 0 / 0.84);
   --on-media-solid-hover: oklch(0.32 0 0 / 0.88);
   --on-media-edge: oklch(1 0 0 / 0.22);
@@ -268,11 +312,12 @@
   --media-veil:
     linear-gradient(
       90deg,
-      oklch(0 0 0 / 0.58) 0%,
-      oklch(0 0 0 / 0.34) 46%,
-      oklch(0 0 0 / 0.2) 100%
+      oklch(0 0 0 / 0.66) 0%,
+      oklch(0 0 0 / 0.52) 46%,
+      oklch(0 0 0 / 0.24) 100%
     ),
     linear-gradient(180deg, oklch(0 0 0 / 0.06) 0%, oklch(0 0 0 / 0.22) 100%);
+  --on-media-ring: oklch(0 0 0 / 0.55);
   --on-media-pill: oklch(0 0 0 / 0.26);
   --on-media-track: color-mix(in oklab, oklch(0 0 0) 62%, transparent);
   --on-media-track-edge: color-mix(in oklab, oklch(1 0 0) 80%, transparent);
@@ -313,7 +358,7 @@
   --setup-paper-deep: #f8f2e7;
   --setup-ink: #2a2320;
   --setup-ink-soft: #6b6159;
-  --setup-ink-faint: #b5aba2;
+  --setup-ink-faint: #756a62;
   --setup-line: rgba(42, 35, 32, 0.13);
   --setup-crimson: #bf3747;
   --setup-crimson-deep: #96222f;
@@ -420,9 +465,6 @@
     0 32px 72px rgb(0 0 0 / 0.14);
 
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
-  --dur-fast: 140ms;
-  --dur-base: 220ms;
-
   --console-bg: color-mix(in srgb, var(--bg-surface) 96%, var(--ink));
   --console-text: var(--text-default);
   --console-dim: var(--text-muted);
@@ -470,6 +512,12 @@
   --level-error: color-mix(in oklab, var(--status-error) 11%, transparent);
 }
 
+:root {
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --font-wave-stride: 40ms;
+}
+
 html.contrast-high,
 html.contrast-high [data-scheme] {
   --text-muted: color-mix(in oklab, var(--neutral-9) 70%, var(--neutral-10));
@@ -509,7 +557,8 @@ html.contrast-high .btn {
   outline-offset: -1px;
 }
 
-html:root.reduce-transparency {
+html:root.reduce-transparency,
+html:root.reduce-transparency [data-scheme] {
   --material-chrome-bg: var(--neutral-chrome);
   --material-glass-bg: var(--bg-raised);
   --material-glass-filter: none;
@@ -551,7 +600,21 @@ html.reduce-transparency *::after {
   --nav-active-bg: color-mix(in oklab, var(--neutral-10) 12%, transparent);
   --nav-active-fg: var(--text-default);
   --nav-active-icon: var(--accent-9);
-  --nav-active-shadow: inset 0 0 0 0.5px var(--border-default);
+  --scrim: rgb(0 0 0 / 0.6);
+  --bone-sheen: color-mix(in oklab, var(--ink) 6%, transparent);
+  --island-fill: color-mix(in oklab, var(--neutral-app) 45%, black);
+  --island-fg: var(--neutral-10);
+  --island-shadow: color-mix(in oklab, black 55%, transparent);
+  --island-edge: color-mix(in oklab, var(--neutral-10) 30%, transparent);
+  --nf-fill: color-mix(in oklab, var(--neutral-1) 72%, black);
+  --nf-edge: color-mix(in oklab, var(--neutral-10) 16%, transparent);
+  --nf-shade: color-mix(in oklab, black 34%, transparent);
+  --nf-shade-far: color-mix(in oklab, black 42%, transparent);
+  --nf-wash: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+  --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 14%, transparent);
+  --status-warning-solid: var(--amber-7);
+  --job-live: #c084fc;
+  --job-done-ink: #4ade80;
   --border-strong: var(--neutral-5);
   --brand-field: color-mix(in oklab, var(--accent-solid) 82%, black);
 
@@ -605,7 +668,12 @@ html.reduce-transparency *::after {
   --rond-caps: 40;
   --rond-ident: 10;
   --font-opsz-display: 32;
-  --font-wave-stride: 40ms;
+}
+
+[data-scheme='light'] {
+  --font-weight-normal: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
 }
 
 :root.dark,

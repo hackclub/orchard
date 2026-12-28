@@ -80,6 +80,7 @@
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--nav-active-bg);
+    box-shadow: var(--nav-active-shadow);
     opacity: 0;
     transform-origin: 0 0;
     pointer-events: none;

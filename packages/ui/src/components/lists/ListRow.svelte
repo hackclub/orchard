@@ -180,9 +180,11 @@
   }
   .row--selected > .face {
     background: var(--bg-active);
+    box-shadow: var(--mark-edge);
   }
   :global([data-marked]) > .row--selected > .face {
     background: none;
+    box-shadow: none;
   }
   .content {
     position: relative;

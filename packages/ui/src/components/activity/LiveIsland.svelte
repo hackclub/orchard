@@ -698,13 +698,9 @@
 
 <style>
   .island {
-    --island-fill: var(--neutral-10);
-    --island-fg: var(--neutral-app);
     --island-muted: color-mix(in oklab, var(--island-fg) 62%, transparent);
     --island-ok: color-mix(in oklab, var(--green-7) 78%, var(--island-fg));
     --island-bad: color-mix(in oklab, var(--red-7) 72%, var(--island-fg));
-    --island-shadow: color-mix(in oklab, var(--neutral-10) 26%, transparent);
-    --island-edge: transparent;
     --island-pad: var(--space-3);
     --status-success: var(--island-ok);
     --status-error: var(--island-bad);
@@ -725,12 +721,6 @@
     top: 0.75rem;
     z-index: var(--z-toast);
     pointer-events: none;
-  }
-  :global(:root.dark) .island {
-    --island-fill: color-mix(in oklab, var(--neutral-app) 45%, black);
-    --island-fg: var(--neutral-10);
-    --island-shadow: color-mix(in oklab, black 55%, transparent);
-    --island-edge: color-mix(in oklab, var(--neutral-10) 30%, transparent);
   }
   .island--inline {
     position: relative;

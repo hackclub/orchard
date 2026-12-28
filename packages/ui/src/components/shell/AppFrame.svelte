@@ -184,12 +184,9 @@
     position: absolute;
     inset: 0;
     z-index: var(--z-nav);
-    background: color-mix(in oklab, black 40%, transparent);
+    background: var(--scrim);
     opacity: 0;
     transition: opacity var(--fade-out) var(--curve-in);
-  }
-  :global(.dark) .scrim {
-    background: color-mix(in oklab, black 60%, transparent);
   }
   .scrim--on {
     opacity: 1;

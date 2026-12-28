@@ -57,7 +57,12 @@
   class:group--media={!!background}
   aria-label={name}
 >
-  <header class="head" class:head--open={expanded} data-hover-host>
+  <header
+    class="head"
+    class:head--open={expanded}
+    data-hover-host
+    data-on-media={background ? '' : undefined}
+  >
     {#if background}
       <div class="backdrop" aria-hidden="true" data-allow-clip>
         <img src={background} alt="" loading="lazy" decoding="async" />
@@ -201,6 +206,7 @@
   }
   .toggle:focus-visible {
     outline: none;
+    box-shadow: none;
   }
   .chevron {
     display: grid;
@@ -243,7 +249,9 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
   }
   .group--media .toggle:focus-visible + .halo {
-    outline-color: var(--on-media);
+    box-shadow:
+      0 0 0 var(--focus-ring-offset) var(--on-media-ring),
+      inset 0 0 0 var(--focus-ring-width) var(--on-media-ring);
   }
   .tile {
     display: flex;

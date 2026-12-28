@@ -122,11 +122,32 @@ const block = (selector: string, vars: Record<string, string>) =>
 
 export function themeCss(theme: UiTheme): string {
   return [
-    block(':root', themeVars(theme, 'light')),
+    block(":root,\n[data-scheme='light']", themeVars(theme, 'light')),
     '',
-    block(':root.dark', themeVars(theme, 'dark')),
+    block(":root.dark,\n[data-scheme='dark']", themeVars(theme, 'dark')),
     ''
   ].join('\n');
+}
+
+const areas = new WeakMap<Document, CSSStyleSheet>();
+
+function applyToAreas(page: Document, theme: UiTheme | null) {
+  const Sheet = page.defaultView?.CSSStyleSheet;
+  if (!Sheet || !page.adoptedStyleSheets) return;
+  let sheet = areas.get(page);
+  if (!sheet) {
+    if (!theme) return;
+    sheet = new Sheet();
+    areas.set(page, sheet);
+    page.adoptedStyleSheets = [...page.adoptedStyleSheets, sheet];
+  }
+  sheet.replaceSync(
+    theme
+      ? (['light', 'dark'] as const)
+          .map((scheme) => block(`html:root [data-scheme='${scheme}']`, themeVars(theme, scheme)))
+          .join('\n')
+      : ''
+  );
 }
 
 export function applyTheme(
@@ -139,8 +160,10 @@ export function applyTheme(
     ...Object.keys(themeVars(DEFAULT_THEME, 'dark'))
   ]);
   for (const name of names) root.style.removeProperty(name);
-  if (!overrides) return;
-  for (const [name, value] of Object.entries(themeVars(resolveTheme(overrides), scheme))) {
+  const theme = overrides && resolveTheme(overrides);
+  if (root === root.ownerDocument.documentElement) applyToAreas(root.ownerDocument, theme);
+  if (!theme) return;
+  for (const [name, value] of Object.entries(themeVars(theme, scheme))) {
     root.style.setProperty(name, value);
   }
 }

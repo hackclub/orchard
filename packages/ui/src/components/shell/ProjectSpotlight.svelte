@@ -464,7 +464,7 @@
   .veil--banner {
     opacity: 0;
     background:
-      linear-gradient(90deg, oklch(0 0 0 / 0.5) 0%, oklch(0 0 0 / 0.22) 40%, transparent 66%),
+      linear-gradient(90deg, oklch(0 0 0 / 0.5) 0%, oklch(0 0 0 / 0.28) 40%, transparent 66%),
       linear-gradient(270deg, oklch(0 0 0 / 0.32) 0%, transparent 38%);
   }
   .shelf--banner .veil--spotlight {
@@ -613,6 +613,8 @@
     text-shadow: var(--on-media-shadow);
   }
   .status {
+    --status-warning-solid: var(--on-media-warning);
+    --status-progress-solid: var(--on-media-warning);
     display: flex;
     gap: var(--space-2);
     color: var(--on-media-muted);

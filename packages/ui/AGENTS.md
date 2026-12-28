@@ -131,7 +131,7 @@ applyTheme(
 );
 ```
 
-Call it again when the scheme changes. `applyTheme(root, null, scheme)` goes back to the default.
+Areas with `data-scheme` get the same theme in their own scheme. Call it again when the scheme changes. `applyTheme(root, null, scheme)` goes back to the default.
 
 ## Skills to read
 

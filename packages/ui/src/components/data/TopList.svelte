@@ -92,6 +92,10 @@
     column-gap: var(--gap-row);
     align-items: center;
   }
+  .value,
+  .name {
+    transition: color var(--fade-color) var(--curve-out);
+  }
   .item--dim :is(.name, .value) {
     color: var(--text-muted);
   }
@@ -148,11 +152,11 @@
     white-space: nowrap;
   }
   :global(html.motion-reduce) .fill {
-    transition-property: background-color;
+    transition-property: background-color, opacity;
   }
   @media (prefers-reduced-motion: reduce) {
     :global(html:not(.motion-full)) .fill {
-      transition-property: background-color;
+      transition-property: background-color, opacity;
     }
   }
 </style>

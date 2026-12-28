@@ -247,7 +247,7 @@
     color: var(--status-error);
   }
   .faint {
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
   .project {
     min-width: 0;
@@ -349,7 +349,7 @@
     color: var(--status-error);
   }
   .row-when {
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);

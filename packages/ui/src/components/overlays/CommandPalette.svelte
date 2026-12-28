@@ -707,6 +707,7 @@
     border-radius: var(--inner);
     corner-shape: var(--corner);
     background: var(--float-hover);
+    box-shadow: var(--mark-edge);
     pointer-events: none;
   }
 

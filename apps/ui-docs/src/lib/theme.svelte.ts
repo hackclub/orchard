@@ -11,7 +11,9 @@ const ACCENT_KEY = 'ui-docs:accent';
 
 const TINT = 0;
 
-export const chromeCss = themeCss(resolveTheme({ tint: TINT })).replaceAll(':root', 'html:root');
+export const chromeCss = themeCss(resolveTheme({ tint: TINT }))
+  .replaceAll(':root', 'html:root')
+  .replaceAll('[data-scheme', 'html:root [data-scheme');
 
 export const PRESETS = [
   { name: 'Orchard', hue: DEFAULT_THEME.accent.hue },

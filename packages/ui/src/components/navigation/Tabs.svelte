@@ -383,7 +383,7 @@
   .ink--pill,
   .ink--toolbar {
     background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--mark-edge), var(--shadow-raised);
   }
   .ink--underline::after {
     content: '';
@@ -414,7 +414,7 @@
     border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--fill-medium);
-    color: var(--text-muted);
+    color: var(--text-default);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     line-height: 1;

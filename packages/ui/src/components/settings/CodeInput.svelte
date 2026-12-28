@@ -82,6 +82,7 @@
     {#each digits as d, i (i)}
       <span
         class="cell"
+        data-disabled={disabled ? '' : undefined}
         class:cell--filled={d !== ''}
         class:cell--caret={i === caret && value.length < length}
         class:cell--active={i === caret}

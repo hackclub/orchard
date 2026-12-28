@@ -37,7 +37,7 @@
 
 <div class="setup-card-wrap" {@attach arrive}>
   <div class="setup-halo" data-reticle-skip></div>
-  <div class="setup-card" data-surface="card" bind:this={shell}>
+  <div class="setup-card" data-surface="card" data-scheme="light" bind:this={shell}>
     <div class="setup-dots">
       {#each { length: total } as _, i (i)}
         <i class:on={i < index} class:now={i === index}></i>
@@ -68,12 +68,16 @@
       radial-gradient(54% 52% at 60% 92%, rgba(191, 55, 71, 0.24), transparent 72%);
   }
 
-  .setup-card {
+  .setup-card[data-scheme] {
     --text-default: var(--setup-ink);
     --text-muted: var(--setup-ink-soft);
     --text-faint: var(--setup-ink-faint);
     --focus-ring-color: var(--setup-crimson);
+  }
+
+  .setup-card {
     position: relative;
+    isolation: isolate;
     color: var(--text-default);
     overflow: hidden;
     text-align: center;
@@ -95,7 +99,7 @@
     mix-blend-mode: multiply;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    z-index: 3;
+    z-index: -1;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23g)' opacity='.46'/%3E%3C/svg%3E");
   }
 

@@ -212,10 +212,8 @@ describe('color rules', () => {
     ).toEqual([]);
   });
 
-  it('R-COLOR-3: status fills have 3:1 on the resting grounds, except amber', () => {
-    const names = STATUSES.filter((kind) => kind !== 'warning').map(
-      (kind) => `--status-${kind}-solid`
-    );
+  it('R-COLOR-3: status fills have 3:1 on the resting grounds', () => {
+    const names = STATUSES.map((kind) => `--status-${kind}-solid`);
     expect(SCHEMES.flatMap((scheme) => low(names, RESTING, 3, vars(scheme), scheme))).toEqual([]);
   });
 
@@ -241,6 +239,13 @@ describe('color rules', () => {
         )
       )
     ).toEqual([]);
+  });
+
+  it('R-COLOR-12: control edges and selected rings have 3:1 on every ground', () => {
+    expect(
+      SCHEMES.flatMap((scheme) => low(['--control-edge'], GROUNDS, 3, vars(scheme), scheme))
+    ).toEqual([]);
+    expect(root['--mark-edge']).toBe('inset 0 0 0 1px var(--control-edge)');
   });
 
   it('R-COLOR-7: neutral text steps get stronger in order', () => {

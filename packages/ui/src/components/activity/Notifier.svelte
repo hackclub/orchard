@@ -838,13 +838,7 @@
 
 <style>
   .notifier {
-    --nf-fill: var(--bg-raised);
     --live-r: max(var(--radius-floor), var(--radius-panel) - var(--space-2));
-    --nf-edge: color-mix(in oklab, var(--neutral-10) 17%, transparent);
-    --nf-shade: color-mix(in oklab, var(--neutral-10) 9%, transparent);
-    --nf-shade-far: color-mix(in oklab, var(--neutral-10) 10%, transparent);
-    --nf-wash: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 11%, transparent);
     position: fixed;
     top: 1rem;
     z-index: var(--z-toast);
@@ -853,14 +847,6 @@
     pointer-events: none;
     color: var(--text-default);
     font-size: var(--text-callout);
-  }
-  :global(:root.dark) .notifier {
-    --nf-fill: color-mix(in oklab, var(--neutral-1) 72%, black);
-    --nf-edge: color-mix(in oklab, var(--neutral-10) 16%, transparent);
-    --nf-shade: color-mix(in oklab, black 34%, transparent);
-    --nf-shade-far: color-mix(in oklab, black 42%, transparent);
-    --nf-wash: color-mix(in oklab, var(--neutral-10) 8%, transparent);
-    --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
   .notifier--inline {
     position: relative;

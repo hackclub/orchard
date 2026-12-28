@@ -108,6 +108,11 @@ function springs(): string {
   return [
     ...rule(':root', lines),
     '',
+    ...rule(
+      '[data-scheme]',
+      Object.entries(LIFT).map(([kind, { shadow }]) => `--lift-shadow-${kind}: ${shadow};`)
+    ),
+    '',
     ...rule('html.motion-reduce', calm),
     '',
     ...rule('html.motion-off', STILL),
@@ -125,7 +130,12 @@ function scales(theme: UiTheme): string {
       selector,
       Object.entries(accentVars(theme, scheme)).map(([name, value]) => `${name}: ${value};`)
     );
-  return [...block(':root', 'light'), '', ...block(':root.dark', 'dark'), ''].join('\n');
+  return [
+    ...block(":root,\n[data-scheme='light']", 'light'),
+    '',
+    ...block(":root.dark,\n[data-scheme='dark']", 'dark'),
+    ''
+  ].join('\n');
 }
 
 const { values } = parseArgs({

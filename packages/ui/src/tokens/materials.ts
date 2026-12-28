@@ -1,4 +1,5 @@
 import { contrastRatio, hexToOklch, mixHex, oklch } from './color';
+import { PRESS_WASH } from './scales';
 import type { Scheme } from './spec';
 
 export type Material = 'thin' | 'regular' | 'thick' | 'chrome';
@@ -9,7 +10,6 @@ export const MATERIAL_STRENGTH: Record<Scheme, Record<Material, number>> = {
 };
 
 const STEP = 2;
-const PRESS = 0.11;
 const TEXT = 4.5;
 const MARK = 3;
 const DEPLOY: Record<Scheme, string> = {
@@ -47,11 +47,11 @@ export function materialVars(
       return tones.every((tone) => contrastRatio(tone, ground) >= need);
     });
   const passes = (material: Material, strength: number) => {
-    if (material === 'thin') return holds([ink], strength, TEXT, PRESS);
+    if (material === 'thin') return holds([ink], strength, TEXT, PRESS_WASH);
     const resting = material === 'thick' ? [ink, ...soft] : mixed;
     return (
       holds(resting, strength, TEXT) &&
-      holds(mixed, strength, TEXT, PRESS) &&
+      holds(mixed, strength, TEXT, PRESS_WASH) &&
       holds(soft, strength, MARK)
     );
   };

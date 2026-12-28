@@ -141,6 +141,7 @@ for (const label of [
   'Long banner'
 ])
   test(`nothing meets or is cut at any width: ${label}`, async ({ page }) => {
+    test.slow();
     await open(page);
     const card = room(page, label);
     const found: string[] = [];

@@ -143,8 +143,11 @@
     color: var(--console-dim);
     user-select: none;
   }
-  .line:is([data-level='warn'], [data-level='error'], .line--selected) :is(.number, .time) {
+  .line:is([data-level='warn'], [data-level='error']) :is(.number, .time) {
     color: var(--console-dim);
+  }
+  .line--selected :is(.number, .time, .source) {
+    color: var(--console-text);
   }
   .number {
     text-align: right;
@@ -180,6 +183,9 @@
   .line[data-level='error'] .badge {
     background: var(--level-error);
     color: var(--on-level-error);
+  }
+  .line--selected .level {
+    color: var(--console-strong);
   }
   .source {
     overflow: clip;

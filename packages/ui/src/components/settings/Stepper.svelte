@@ -103,6 +103,7 @@
 <div
   class="stepper stepper--{size} "
   class:stepper--disabled={disabled}
+  data-disabled={disabled || undefined}
   role="group"
   aria-label={label}
 >

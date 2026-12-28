@@ -87,7 +87,7 @@
 			<div class="veil"></div>
 		</div>{/if}
 
-	<header class="head">
+	<header class="head" data-on-media={background ? '' : undefined}>
 		<button
 			type="button"
 			class="toggle"
@@ -95,7 +95,7 @@
 			aria-expanded={expanded}
 			onclick={() => (expanded = !expanded)}
 		>
-			<span class="chev" class:chev--open={expanded} aria-hidden="true"
+			<span class="chev" class:chev--open={expanded} data-focus-ring aria-hidden="true"
 				><ChevronRight size={16} /></span
 			>
 			<span class="icon" bind:this={iconEl} {@attach sharedPart('icon', href)}
@@ -338,12 +338,6 @@
 		font-variation-settings: 'ROND' var(--rond);
 		text-align: left;
 		cursor: pointer;
-	}
-	.toggle:focus-visible {
-		outline: none;
-	}
-	.toggle:focus-visible .chev {
-		box-shadow: 0 0 0 2px var(--accent-solid);
 	}
 	.icon {
 		display: flex;

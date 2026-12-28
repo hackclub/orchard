@@ -50,6 +50,7 @@
     "svelte": "^5.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "svelte": "^5.57.0",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",

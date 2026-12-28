@@ -213,6 +213,7 @@
   }
   .who[aria-pressed='true'] {
     background: var(--float-hover);
+    box-shadow: var(--mark-edge);
   }
   .text {
     min-width: 0;

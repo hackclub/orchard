@@ -4,6 +4,7 @@ import type { Scheme } from '../src/tokens/spec';
 import {
   DEFAULT_THEME,
   accentVars,
+  applyTheme,
   resolveTheme,
   themeCss,
   themeVars,
@@ -232,6 +233,7 @@ describe('theme contract', () => {
       const derived: string[] = [];
       for (const rule of rules) {
         for (const [name, value] of Object.entries(rule.decls)) {
+          if (before[name] !== value) continue;
           const was = resolve(`var(${name})`, before);
           const now = resolve(`var(${name})`, after);
           if (accentRefs(value, before)) {
@@ -302,7 +304,7 @@ describe('theme contract', () => {
     const css = themeCss(resolveTheme({ radiusScale: 1.5, fonts: { sans: 'Inter, sans-serif' } }));
     expect(css).toContain('--radius-scale: 1.5;');
     expect(css).toContain('--font-sans: Inter, sans-serif;');
-    expect(css).toContain(':root.dark {');
+    expect(css).toContain(":root.dark,\n[data-scheme='dark'] {");
   });
 });
 
@@ -668,5 +670,57 @@ describe('contrast modes', () => {
     for (const [name, value] of Object.entries(vars)) {
       expect(value, name).toMatch(/^(Canvas|CanvasText|LinkText|Highlight|HighlightText)$/);
     }
+  });
+});
+
+describe('applyTheme', () => {
+  class Sheet {
+    css = '';
+    replaceSync(css: string) {
+      this.css = css;
+    }
+  }
+  const element = (page: object) => {
+    const set: Record<string, string> = {};
+    const style = {
+      setProperty: (name: string, value: string) => {
+        set[name] = value;
+      },
+      removeProperty: (name: string) => {
+        delete set[name];
+      }
+    };
+    return { set, root: { ownerDocument: page, style } as unknown as HTMLElement };
+  };
+  const makePage = () => {
+    const page = {
+      adoptedStyleSheets: [] as Sheet[],
+      defaultView: { CSSStyleSheet: Sheet },
+      documentElement: undefined as unknown
+    };
+    const { set, root } = element(page);
+    page.documentElement = root;
+    return { page, set, root };
+  };
+  const pink = { accent: { hue: 340 } };
+
+  it("themes a page's areas with that page's own style sheet", () => {
+    const { page, set, root } = makePage();
+    applyTheme(root, pink, 'dark');
+    expect(set).toEqual(themeVars(resolveTheme(pink), 'dark'));
+    expect(page.adoptedStyleSheets).toHaveLength(1);
+    expect(page.adoptedStyleSheets[0]).toBeInstanceOf(Sheet);
+    expect(page.adoptedStyleSheets[0].css).toContain("html:root [data-scheme='light']");
+    applyTheme(root, null, 'dark');
+    expect(set).toEqual({});
+    expect(page.adoptedStyleSheets[0].css).toBe('');
+  });
+
+  it('leaves the rest of the page alone when it themes one element', () => {
+    const { page } = makePage();
+    const part = element(page);
+    applyTheme(part.root, pink, 'light');
+    expect(part.set).toEqual(themeVars(resolveTheme(pink), 'light'));
+    expect(page.adoptedStyleSheets).toEqual([]);
   });
 });

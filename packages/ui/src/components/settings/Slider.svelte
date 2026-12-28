@@ -235,7 +235,7 @@
   }
   .slider--disabled .hit {
     cursor: not-allowed;
-    opacity: 0.45;
+    opacity: var(--opacity-disabled);
   }
   .groove {
     position: absolute;

@@ -153,7 +153,7 @@
     outline-offset: var(--focus-ring-offset);
   }
   .native:disabled {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
   .glyph {
     position: relative;
@@ -161,7 +161,7 @@
     grid-area: 1 / 1;
     width: var(--space-4);
     height: var(--space-4);
-    color: var(--text-on-accent);
+    color: var(--on-solid);
     pointer-events: none;
   }
   .tick,
@@ -186,7 +186,7 @@
       transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
   }
   .native:disabled + .glyph {
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
   }
   .label {
     display: block;

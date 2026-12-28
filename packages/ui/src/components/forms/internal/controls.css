@@ -8,8 +8,8 @@
   --ctl-gap: var(--gap-control);
   --ctl-text: var(--text-body);
   --ctl-lh: var(--lh-body);
-  --ctl-edge: var(--border-default);
-  --ctl-edge-strong: var(--border-strong);
+  --ctl-edge: var(--control-edge);
+  --ctl-edge-strong: var(--control-edge-strong);
 }
 
 :where(.ui-control--sm) {

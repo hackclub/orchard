@@ -109,7 +109,7 @@
 >
   {#if icon}
     {@const Lead = icon}
-    <span class="lead" aria-hidden="true"
+    <span class="lead" aria-hidden="true" data-disabled={disabled || undefined}
       ><Lead size={size === 'lg' ? 20 : 16} strokeWidth={1.75} /></span
     >
   {/if}

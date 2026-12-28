@@ -28,7 +28,6 @@
 
 <style>
   .bone {
-    --sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
     max-width: 100%;
     position: relative;
     background: var(--skeleton-base);
@@ -51,7 +50,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent 0%, var(--sheen) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, var(--bone-sheen) 50%, transparent 100%);
     transform: translateX(-100%);
     animation: bone-sheen 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.4s infinite;
   }
@@ -62,9 +61,6 @@
   :global([data-handoff]) .bone::after {
     animation-delay: calc(0.4s - var(--bone-age, 0ms));
     animation-play-state: paused;
-  }
-  :global(.dark) .bone {
-    --sheen: color-mix(in oklab, var(--ink) 6%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
     :global(:where(html:not(.motion-full):not(.motion-reduce))) .bone,

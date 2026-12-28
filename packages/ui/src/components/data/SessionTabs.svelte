@@ -172,7 +172,7 @@
     border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
-    box-shadow: var(--elev-1);
+    box-shadow: var(--mark-edge), var(--elev-1);
   }
   @media (hover: hover) and (pointer: fine) {
     .session:not(.session--active):has(.hit:hover) {

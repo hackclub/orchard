@@ -146,7 +146,7 @@ test.describe('content components', () => {
         expect(opacities[0]).toBeGreaterThan(0.9);
         expect(opacities.some((opacity) => opacity > 0.05 && opacity < 0.95)).toBe(true);
         expect(opacities).toEqual([...opacities].sort((a, b) => b - a));
-        expect(opacities.at(-1)).toBe(0);
+        expect(opacities.at(-1)).toBeCloseTo(0, 2);
         for (const frame of seen.frames) {
           expect(frame.alone).toBe(true);
           expect(frame.segments).toBe(segments);

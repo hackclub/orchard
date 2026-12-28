@@ -377,13 +377,13 @@
     --rond: var(--rond-data);
   }
   .count--error {
-    color: var(--status-error);
+    color: var(--material-soft-error);
   }
   .count--warning {
-    color: var(--status-warning);
+    color: var(--material-soft-warning);
   }
   .count--info {
-    color: var(--status-info);
+    color: var(--material-soft-info);
   }
   @media (pointer: coarse) {
     .counts {

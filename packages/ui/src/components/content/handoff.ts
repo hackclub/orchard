@@ -1,5 +1,6 @@
 import { motionLevel } from '../../motion';
 import { EASE, FADE, tempo } from '../../tokens/springs';
+import { wearTheme } from '../overlays/scope';
 import { typing } from './typing';
 
 const BONE = '[data-bone]';
@@ -50,6 +51,7 @@ function leaveBehind(skeleton: HTMLElement, content: HTMLElement) {
     clipPath: `inset(${top - rect.top}px ${rect.right - right}px ${rect.bottom - bottom}px ${left - rect.left}px)`,
     pointerEvents: 'none'
   });
+  wearTheme(content, layer);
   freeze(skeleton);
   layer.append(skeleton);
   document.body.append(layer);
