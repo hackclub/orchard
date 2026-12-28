@@ -35,6 +35,15 @@ test(
         );
       })
       .toBe(true);
+    await expect
+      .poll(() =>
+        panel
+          .locator('.area')
+          .evaluate((el: HTMLElement) =>
+            Math.abs(el.getBoundingClientRect().width / el.offsetWidth - 1)
+          )
+      )
+      .toBeLessThan(0.001);
     await expectNoOverflow(page);
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
