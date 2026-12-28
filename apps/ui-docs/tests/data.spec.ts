@@ -82,7 +82,7 @@ async function framesOf(target: Locator, read: 'd' | 'clipPath' | 'transform', a
 }
 
 test('pointing at a legend entry dims the other series', async ({ page }) => {
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const chart = example(page, /^Lines$/);
   await chart.getByRole('button', { name: 'web', exact: true }).hover();
   await expect.poll(() => opacityOf(chart.locator('g[data-series="worker"]'))).toBeLessThan(0.4);
@@ -92,7 +92,7 @@ test('pointing at a legend entry dims the other series', async ({ page }) => {
 });
 
 test('pointing at a table row dims the other rows and their lines', async ({ page }) => {
-  await gotoDocs(page, '/components/data/metric-panel');
+  await gotoDocs(page, '/components/metrics/metric-panel');
   const panel = example(page, 'Move together, memory');
   await panel.getByRole('button', { name: 'web', exact: true }).hover();
   await expect.poll(() => opacityOf(panel.locator('g[data-series="worker"]'))).toBeLessThan(0.4);
@@ -101,12 +101,12 @@ test('pointing at a table row dims the other rows and their lines', async ({ pag
 });
 
 test('new numbers move the line and the bars over several frames', async ({ page }) => {
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const chart = example(page, 'New numbers');
   const line = chart.locator('g[data-series="web"] path').first();
   const load = chart.getByRole('button', { name: 'Load new numbers' });
   expect((await framesOf(line, 'd', load)).length).toBeGreaterThan(3);
-  await gotoDocs(page, '/components/data/capacity-list');
+  await gotoDocs(page, '/components/metrics/capacity-list');
   const volumes = example(page, 'Fills up');
   const add = volumes.getByRole('button', { name: 'Add 4 GB' });
   const fill = volumes.locator('.fill').first();
@@ -156,7 +156,7 @@ test('5,000 new log lines draw at once without moving a row', async ({ page }) =
 });
 
 test('a focused legend entry gets a ring and rises', async ({ page }) => {
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const entry = example(page, /^Lines$/).getByRole('button', { name: 'web', exact: true });
   await entry.focus();
   await page.keyboard.press('Shift+Tab');
@@ -168,7 +168,7 @@ test('a focused legend entry gets a ring and rises', async ({ page }) => {
 
 test('with reduced motion new numbers show at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const chart = example(page, 'New numbers');
   const line = chart.locator('g[data-series="web"] path').first();
   const load = chart.getByRole('button', { name: 'Load new numbers' });
@@ -179,7 +179,7 @@ test('with reduced motion new numbers show at once', async ({ page }) => {
 });
 
 test('a chart hidden and shown again keeps its drawing', async ({ page }) => {
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const plot = page.locator('.plot').first();
   await expect(plot.locator(':scope > svg')).toBeVisible();
   const kept = await plot.evaluate(async (el) => {
@@ -199,7 +199,7 @@ const press = (scope: Locator, name: string) =>
   scope.getByRole('button', { name, exact: true }).evaluate((el: HTMLElement) => el.click());
 
 test('removing a pinned series brings the others back', async ({ page }) => {
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const chart = example(page, 'Series come and go');
   const web = chart.locator('g[data-series="web"]');
   for (const name of ['cron', 'worker']) {
@@ -219,7 +219,7 @@ test('removing a pinned series brings the others back', async ({ page }) => {
 
 for (const motion of ['motion-full', 'motion-off']) {
   test(`removing a hovered row brings the others back with ${motion}`, async ({ page }) => {
-    await gotoDocs(page, '/components/data/top-list');
+    await gotoDocs(page, '/components/metrics/top-list');
     await page.evaluate((name) => document.documentElement.classList.add(name), motion);
     const list = example(page, 'Rows come and go');
     const menu = list.locator('li[data-series="menu"]');
@@ -232,7 +232,7 @@ for (const motion of ['motion-full', 'motion-off']) {
 }
 
 test('a panel forgets its pin with the series or the chart type', async ({ page }) => {
-  await gotoDocs(page, '/components/data/metric-panel');
+  await gotoDocs(page, '/components/metrics/metric-panel');
   const panel = example(page, 'Series come and go');
   const row = (at: number) => panel.locator(`tr[data-series="pod-${at}"]`);
   const line = panel.locator('g[data-series="pod-0"]');
@@ -249,8 +249,8 @@ test('a panel forgets its pin with the series or the chart type', async ({ page 
 });
 
 for (const [path, label, target, remove, add] of [
-  ['data/top-list', 'Rows come and go', 'li[data-series="cart"]', 'Remove /cart', 'Add /cart'],
-  ['data/capacity-list', 'Rows come and go', 'li:first-child', 'Remove uploads', 'Add uploads'],
+  ['metrics/top-list', 'Rows come and go', 'li[data-series="cart"]', 'Remove /cart', 'Add /cart'],
+  ['metrics/capacity-list', 'Rows come and go', 'li:first-child', 'Remove uploads', 'Add uploads'],
   ['activity/activity-group', 'Live', '.ui-arow', 'Remove the newest', 'Add a release']
 ] as const) {
   test(`a row that returns while it leaves keeps its columns in ${path}`, async ({ page }) => {
@@ -274,7 +274,7 @@ for (const [path, label, target, remove, add] of [
 
 test('a stacked amount stays under its bar while it leaves', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await gotoDocs(page, '/components/data/capacity-list');
+  await gotoDocs(page, '/components/metrics/capacity-list');
   const list = example(page, 'Rows come and go');
   const seen = await list.evaluate(async (box) => {
     const row = box.querySelector('li')!;
@@ -319,13 +319,13 @@ function legendMotion(chart: Locator) {
 }
 
 test('a legend entry fades away with its series', async ({ page }) => {
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const chart = example(page, 'Series come and go');
   const full = await legendMotion(chart);
   expect(full.faded).toBeGreaterThan(2);
   expect(full.scaled).toBeGreaterThan(2);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const reduced = await legendMotion(chart);
   expect(reduced.faded).toBeGreaterThan(2);
   expect(reduced.scaled).toBe(1);
@@ -354,7 +354,7 @@ test('new log lines wait behind a button while someone reads', async ({ page }) 
 });
 
 test('chart and session rings are whole', async ({ page }) => {
-  await gotoDocs(page, '/components/data/time-chart');
+  await gotoDocs(page, '/components/metrics/time-chart');
   const time = example(page, /^Lines$/).getByRole('slider');
   await time.focus();
   await page.keyboard.press('ArrowLeft');
@@ -413,7 +413,7 @@ test('corners in the console bar follow the console', async ({ page }) => {
 test('a picked point goes when its value does', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await gotoDocs(page, '/components/data/sparkline');
+  await gotoDocs(page, '/components/metrics/sparkline');
   const box = example(page, 'Interactive, fewer values');
   const spark = box.getByRole('slider');
   await spark.focus();
@@ -428,7 +428,7 @@ test('a picked point goes when its value does', async ({ page }) => {
 });
 
 test('a panel forgets its pin when its numbers stop', async ({ page }) => {
-  await gotoDocs(page, '/components/data/metric-panel');
+  await gotoDocs(page, '/components/metrics/metric-panel');
   const panel = example(page, 'Numbers stop and return');
   const line = panel.locator('g[data-series="ok"]');
   await panel.locator('tr[data-series="missing"]').getByRole('button').click();
@@ -439,7 +439,7 @@ test('a panel forgets its pin when its numbers stop', async ({ page }) => {
 });
 
 test('a search ends when its field goes', async ({ page }) => {
-  await gotoDocs(page, '/components/data/metric-panel');
+  await gotoDocs(page, '/components/metrics/metric-panel');
   const panel = example(page, 'Many series');
   const rows = panel.locator('tbody tr');
   const left = await rows.first().evaluate((el) => {
@@ -516,7 +516,7 @@ for (const [where, id, name] of [
   ['last', 'pod-2', 'Remove a pod']
 ] as const) {
   test(`the ${where} table row leaves on its columns and the panel follows`, async ({ page }) => {
-    await gotoDocs(page, '/components/data/metric-panel');
+    await gotoDocs(page, '/components/metrics/metric-panel');
     const panel = example(page, 'Series come and go');
     await expect(panel.locator('.plot > svg')).toBeVisible();
     await panel.scrollIntoViewIfNeeded();
@@ -528,7 +528,7 @@ for (const [where, id, name] of [
     for (const cells of full.cells)
       cells.forEach((left, at) => expect(Math.abs(left - full.cells[0][at])).toBeLessThan(1));
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await gotoDocs(page, '/components/data/metric-panel');
+    await gotoDocs(page, '/components/metrics/metric-panel');
     await expect(panel.locator('.plot > svg')).toBeVisible();
     await panel.scrollIntoViewIfNeeded();
     const reduced = await rowLeaves(panel, id, name);
@@ -540,7 +540,7 @@ for (const [where, id, name] of [
 }
 
 test('a table row that returns while it leaves is a table row again', async ({ page }) => {
-  await gotoDocs(page, '/components/data/metric-panel');
+  await gotoDocs(page, '/components/metrics/metric-panel');
   const panel = example(page, 'Series come and go');
   const row = (await panel.locator('tr[data-series="pod-2"]').elementHandle())!;
   const read = () =>
@@ -618,7 +618,7 @@ function switchesTo(panel: Locator, names: string[]) {
 test('the chart and the top list fade into each other', async ({ page }) => {
   for (const reduced of [false, true]) {
     await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
-    await gotoDocs(page, '/components/data/metric-panel');
+    await gotoDocs(page, '/components/metrics/metric-panel');
     const panel = example(page, 'Series come and go');
     await expect(panel.locator('.plot > svg')).toBeVisible();
     const there = await switchesTo(panel, ['Top list']);
@@ -652,9 +652,9 @@ test('the chart and the top list fade into each other', async ({ page }) => {
 
 test('bars jump to new numbers with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of ['data/top-list', 'data/capacity-list', 'data/ring']) {
+  for (const path of ['metrics/top-list', 'metrics/capacity-list', 'metrics/ring']) {
     await gotoDocs(page, `/components/${path}`);
-    const moving = page.locator(path === 'data/ring' ? '.arc' : '.fill').first();
+    const moving = page.locator(path === 'metrics/ring' ? '.arc' : '.fill').first();
     await expect(moving).not.toHaveCSS('transition-property', /clip-path|dashoffset|transform/);
   }
 });

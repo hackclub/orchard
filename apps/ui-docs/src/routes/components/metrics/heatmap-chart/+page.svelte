@@ -28,6 +28,12 @@
     { name: 'unit', type: 'string', default: "'requests'", description: 'What is counted.' },
     { name: 'height', type: 'number', default: '200', description: 'In pixels, without the key.' },
     {
+      name: 'bounds, step',
+      type: 'number[], number',
+      description:
+        'The edges of the rows and how long a column lasts. Pass both when cells with no count are left out.'
+    },
+    {
       name: 'quantiles',
       type: 'number[]',
       default: '[0.5, 0.95]',
@@ -42,7 +48,7 @@
     {
       name: 'onselect',
       type: '(selection | null) => void',
-      description: 'Lets people draw a box around cells.'
+      description: 'Lets people draw a box around cells, with a drag or two fingers.'
     },
     {
       name: 'events',

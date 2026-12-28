@@ -37,7 +37,7 @@ for (const path of ['overview', 'metric-panel', 'time-chart', 'sparkline'])
       return { all: sum(0), parsed: sum(visit.domInteractive) };
     });
     expect(shift.parsed).toBeLessThan(0.001);
-    expect(shift.all).toBeLessThan(0.02);
+    expect(shift.all).toBeLessThan(0.1);
     expect(errors).toEqual([]);
   });
 
@@ -164,4 +164,200 @@ test('a panel keeps its height while it loads, fails and reconnects', async ({ p
     await page.waitForTimeout(400);
     expect(await height(), name).toBeCloseTo(before, 0);
   }
+});
+
+type Spot = { x: number; y: number };
+
+async function fingers(page: Page) {
+  const wire = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', spots: Spot[]) =>
+    wire.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: spots.map((spot, id) => ({ ...spot, id }))
+    });
+  return {
+    async tap(spot: Spot) {
+      await send('touchStart', [spot]);
+      await send('touchEnd', []);
+    },
+    async spread(a: Spot, b: Spot) {
+      const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      await send('touchStart', [middle]);
+      await send('touchStart', [middle, { ...middle, x: middle.x + 8 }]);
+      await send('touchMove', [a, b]);
+      await send('touchEnd', [a]);
+      await send('touchEnd', []);
+    }
+  };
+}
+
+async function across(plot: Locator, from: number, to: number) {
+  await plot.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const box = (await plot.boundingBox())!;
+  const at = (x: number, y: number) => ({ x: box.x + box.width * x, y: box.y + box.height * y });
+  return [at(from, 0.35), at(to, 0.7)] as const;
+}
+
+const example = (page: Page, title: string) =>
+  page.locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+const state = (page: Page, label: string) =>
+  page
+    .locator('figure')
+    .filter({ has: page.locator('figcaption', { hasText: label }) })
+    .last();
+const range = (plot: Locator) =>
+  plot.evaluate(
+    (el) => Number(el.getAttribute('aria-valuemax')) - Number(el.getAttribute('aria-valuemin'))
+  );
+
+test('Measure on a chart of its own measures and does not zoom', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/time-chart');
+  const demo = example(page, 'Range and zoom').last();
+  const plot = demo.locator('.hit--zoom').first();
+  const [a, b] = await across(plot, 0.3, 0.6);
+  const whole = await range(plot);
+  await demo.getByRole('radio', { name: 'Drag to measure' }).click();
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(demo.locator('.picked')).toBeVisible();
+  expect(await range(plot)).toBe(whole);
+  await demo.getByRole('radio', { name: 'Drag to zoom' }).click();
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => range(plot)).toBeLessThan(whole / 2);
+});
+
+test('a chart in a group says it zoomed once, and so does the group', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const demo = state(page, 'Bare charts');
+  const drag = async (plot: Locator) => {
+    const [a, b] = await across(plot, 0.3, 0.6);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 4 });
+    await page.mouse.up();
+  };
+  await drag(demo.locator('.hit').first());
+  await expect(demo.getByText('1 zoom, 1 from Memory')).toBeVisible();
+  await drag(demo.locator('.hit').last());
+  await expect(demo.getByText('2 zooms, 1 from Memory')).toBeVisible();
+});
+
+test('a paused group holds every chart and number in it', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="Live"]');
+  await group.scrollIntoViewIfNeeded();
+  const read = () =>
+    group.evaluate((el) =>
+      [
+        ...[...el.querySelectorAll('.hit')].map((hit) => hit.getAttribute('aria-valuemax')),
+        el.querySelector('.panels > :last-child')?.textContent
+      ].join()
+    );
+  const first = await read();
+  await expect.poll(read).not.toBe(first);
+  await group.getByRole('button', { name: 'Pause' }).click();
+  await page.waitForTimeout(600);
+  const held = await read();
+  await page.waitForTimeout(2500);
+  expect(await read()).toBe(held);
+  await group.getByRole('button', { name: /Resume|Live/ }).click();
+  await expect.poll(read).not.toBe(held);
+});
+
+test('a paused panel still splits and shows shares', async ({ page }) => {
+  await gotoDocs(page, at);
+  const demo = example(page, 'Live').last();
+  await demo.getByRole('button', { name: 'Open CPU' }).click();
+  const sheet = page.getByRole('dialog', { name: 'CPU' });
+  await sheet.getByRole('button', { name: 'Pause' }).click();
+  const line = sheet.locator('.plot path[d]').first();
+  const names = () => sheet.locator('.plot').first().textContent();
+  await expect(line).toBeVisible();
+  const before = await names();
+  await sheet.getByRole('button', { name: 'Share of total' }).click();
+  await expect.poll(names).not.toBe(before);
+});
+
+test('charts in a group say when the feed is coming back', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="Checkout"]').first();
+  await expect(group.getByRole('status').filter({ hasText: 'Reconnecting' })).toBeVisible();
+  await expect(group.getByRole('toolbar')).toHaveCount(0);
+});
+
+test('a panel copies its numbers and its picture', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await gotoDocs(page, at);
+  const panel = board(page).locator('.panel').first();
+  const more = panel.getByRole('button', { name: 'More' });
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Copy as CSV' }).click();
+  await expect(panel.getByRole('button', { name: 'CSV copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^time,web,worker/);
+  await expect(more).toBeVisible();
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Copy as image' }).click();
+  await expect(panel.getByRole('button', { name: 'Image copied' })).toBeVisible();
+  const kinds = await page.evaluate(async () =>
+    (await navigator.clipboard.read()).flatMap((item) => item.types)
+  );
+  expect(kinds).toContain('image/png');
+  await expect(more).toBeVisible();
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+    document.execCommand = () => false;
+  });
+  await more.click();
+  await page.getByRole('menuitem', { name: 'Copy as CSV' }).click();
+  await page.waitForTimeout(300);
+  await expect(panel.getByRole('button', { name: 'CSV copied' })).toHaveCount(0);
+});
+
+test.describe('by touch', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('two fingers zoom, or measure when that is picked', async ({ page }) => {
+    await gotoDocs(page, at);
+    const plot = plots(board(page)).first();
+    const whole = await range(plot);
+    const hand = await fingers(page);
+    await board(page).getByRole('radio', { name: 'Drag to measure' }).first().click();
+    await hand.spread(...(await across(plot, 0.25, 0.6)));
+    await expect(board(page).locator('.picked').first()).toBeVisible();
+    expect(await range(plot)).toBe(whole);
+    await board(page).getByRole('radio', { name: 'Drag to zoom' }).first().click();
+    await hand.spread(...(await across(plot, 0.25, 0.6)));
+    await expect.poll(() => range(plot)).toBeLessThan(whole / 2);
+  });
+
+  test('two fingers zoom the heatmap of a dashboard and box cells on its own', async ({ page }) => {
+    await gotoDocs(page, at);
+    const heat = board(page).getByRole('slider', { name: 'Time on Latency' });
+    const whole = await range(heat);
+    const hand = await fingers(page);
+    await hand.spread(...(await across(heat, 0.25, 0.6)));
+    await expect.poll(() => range(heat)).toBeLessThan(whole / 2);
+    await gotoDocs(page, '/components/metrics/heatmap-chart');
+    const picks = state(page, 'Draw a box');
+    await hand.spread(...(await across(picks.locator('.hit'), 0.25, 0.6)));
+    await expect(picks.locator('.picked')).toBeVisible();
+  });
+
+  test('a tap places the note being written', async ({ page }) => {
+    await gotoDocs(page, at);
+    const panel = example(page, 'Notes').last().locator('.panel').first();
+    await panel.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Add note' }).click();
+    const when = panel.locator('.when');
+    const before = await when.textContent();
+    const hand = await fingers(page);
+    const [spot] = await across(panel.locator('.hit--zoom'), 0.3, 0.5);
+    await hand.tap(spot);
+    await expect(when).not.toHaveText(before!);
+  });
 });

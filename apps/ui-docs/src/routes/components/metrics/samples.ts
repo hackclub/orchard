@@ -165,20 +165,20 @@ export const usualLatency = (points: readonly ChartPoint[]): ChartExpected => ({
 
 export const LATENCY_BOUNDS = [5, 10, 20, 40, 80, 160, 320, 640, 1280, 2560];
 
-export function latencySamples(span = 3 * HOUR, most = 9000) {
+export function latencySamples(span = 3 * HOUR, most = 9000, end = NOW) {
   const next = random(77);
   return Array.from({ length: most }, () => {
-    const x = NOW - next() * span;
+    const x = end - next() * span;
     const slow = next() < 0.12 + 0.45 * bad(x);
     const spread = Math.exp((next() + next() + next() - 1.5) * 1.1);
     return { x, y: Math.max(6, (slow ? 260 + 480 * bad(x) : 34) * spread) };
   });
 }
 
-export const latencyCells = (span = 3 * HOUR, columns = 45, most = 9000) =>
-  heatCells(latencySamples(span, most), {
-    from: NOW - span,
-    to: NOW,
+export const latencyCells = (span = 3 * HOUR, end = NOW, columns = 45, most = 9000) =>
+  heatCells(latencySamples(span, most, end), {
+    from: end - span,
+    to: end,
     columns,
     bounds: LATENCY_BOUNDS
   });

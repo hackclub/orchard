@@ -96,7 +96,8 @@
       name: 'exports',
       type: "('csv' | 'png')[]",
       default: "['csv', 'png']",
-      description: 'What people can save.'
+      description:
+        'What people can save or copy. Copying an image shows only where the browser can.'
     },
     {
       name: 'link',
@@ -106,7 +107,7 @@
     {
       name: 'onexport',
       type: '(kind, content) => void',
-      description: 'Takes the file or link in place of saving it.'
+      description: 'Takes the saved file or link. Copy as CSV and Copy as image still copy.'
     },
     {
       name: 'headline',

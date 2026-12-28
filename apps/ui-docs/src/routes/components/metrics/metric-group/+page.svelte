@@ -65,7 +65,7 @@
       name: 'reconnecting',
       type: 'boolean',
       default: 'false',
-      description: 'Says the live feed is coming back.'
+      description: 'Each chart inside says Reconnecting.'
     },
     {
       name: 'columns',
@@ -77,6 +77,7 @@
     { name: 'tools', type: 'Snippet', description: 'Your own controls, after the comparison.' }
   ];
   const range = { from: NOW - 6 * HOUR, to: NOW };
+  let zooms = $state({ group: 0, memory: 0 });
 </script>
 
 <ComponentDoc
@@ -106,9 +107,30 @@
       </MetricGroup>
     </State>
     <State align="fill" label="Bare charts">
-      <MetricGroup label="Storefront" {...range} toolbar={false} columns={1}>
-        <TimeChart label="Memory" series={memory()} format={bytes} height={120} />
+      <MetricGroup
+        label="Bare"
+        {...range}
+        toolbar={false}
+        columns={1}
+        onzoom={() => (zooms.group += 1)}
+      >
+        <TimeChart
+          label="Memory"
+          series={memory()}
+          format={bytes}
+          height={120}
+          onzoom={() => (zooms.memory += 1)}
+        />
         <TimeChart label="Requests" series={requests().slice(0, 2)} format={count} height={120} />
+      </MetricGroup>
+      <p class="text-callout text-muted">
+        {zooms.group}
+        {zooms.group === 1 ? 'zoom' : 'zooms'}, {zooms.memory} from Memory
+      </p>
+    </State>
+    <State align="fill" label="Reconnecting">
+      <MetricGroup label="Checkout" {...range} toolbar={false} columns={1} live reconnecting>
+        <TimeChart label="Memory" series={memory()} format={bytes} height={120} />
       </MetricGroup>
     </State>
   </StateGrid>

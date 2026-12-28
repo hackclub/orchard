@@ -79,7 +79,7 @@
     zeroIsData
   />
   <Card title="Latency">
-    <HeatmapChart cells={latencyCells(span)} label="Latency" format={ms} height={206} />
+    <HeatmapChart cells={latencyCells(span, window.to)} label="Latency" format={ms} height={206} />
   </Card>
   <MetricPanel
     title="Slowest 5%"

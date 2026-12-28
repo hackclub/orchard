@@ -120,7 +120,7 @@
       name: 'drag',
       type: "'zoom' | 'measure'",
       default: "'zoom'",
-      description: 'What a drag does. Shift does the other.'
+      description: 'What a drag or two fingers do. Shift does the other. Can be bound.'
     },
     {
       name: 'onzoom',

@@ -17,6 +17,7 @@
   } from '@orchardlabs/ui';
   import Block from '$lib/Block.svelte';
   import Page from '$lib/Page.svelte';
+  import { inSheet } from '$lib/sheet';
   import Dashboard from '../metric-panel/Dashboard.svelte';
   import {
     bytes,
@@ -32,6 +33,7 @@
     requests
   } from '../samples';
 
+  const sheet = inSheet();
   const START = NOW - 6 * HOUR;
   const halves = (points: ReturnType<typeof cpu>[number]['points']) => ({
     points: points.filter(({ x }) => x >= START),
@@ -114,7 +116,9 @@
   ];
 </script>
 
-<svelte:head><title>Metrics & charts - Orchard Design System</title></svelte:head>
+<svelte:head>
+  {#if !sheet}<title>Metrics & charts - Orchard Design System</title>{/if}
+</svelte:head>
 
 {#snippet stat()}<Stat
     label="Requests"
@@ -193,66 +197,74 @@
   >{/snippet}
 {#snippet delta()}<DeltaChip value={940} previous={760} better="up" label={against} />{/snippet}
 
-<Page title="Metrics & charts">
-  <Block title="Dashboard">
-    <div class="board">
-      <div class="stats">
-        <Card>
-          <Stat
-            label="Requests"
-            {...visits}
-            compareLabel={against}
-            format={count}
-            aggregate="sum"
-            better="up"
-          />
-        </Card>
-        <Card>
-          <Stat
-            label="Slowest 5%"
-            {...slow}
-            compareLabel={against}
-            format={ms}
-            aggregate="p95"
-            better="down"
-          />
-        </Card>
-        <Card>
-          <Stat
-            label="Error rate"
-            {...failed}
-            compareLabel={against}
-            format={percent}
-            aggregate="avg"
-            better="down"
-          />
-        </Card>
+{#snippet totals()}
+  <section class="stats" aria-label="Totals">
+    <Card>
+      <Stat
+        label="Requests"
+        {...visits}
+        compareLabel={against}
+        format={count}
+        aggregate="sum"
+        better="up"
+      />
+    </Card>
+    <Card>
+      <Stat
+        label="Slowest 5%"
+        {...slow}
+        compareLabel={against}
+        format={ms}
+        aggregate="p95"
+        better="down"
+      />
+    </Card>
+    <Card>
+      <Stat
+        label="Error rate"
+        {...failed}
+        compareLabel={against}
+        format={percent}
+        aggregate="avg"
+        better="down"
+      />
+    </Card>
+  </section>
+{/snippet}
+
+{#if sheet}
+  {@render totals()}
+{:else}
+  <Page title="Metrics & charts">
+    <Block title="Dashboard">
+      <div class="board">
+        {@render totals()}
+        <Dashboard />
+        <div class="lists">
+          <Card title="Busiest paths">
+            <TopList items={paths.slice(0, 5)} format={count} label="Requests by path" />
+          </Card>
+          <Card title="Memory by service">
+            <CapacityList items={services} format={bytes} label="Memory by service" />
+          </Card>
+        </div>
       </div>
-      <Dashboard />
-      <div class="lists">
-        <Card title="Busiest paths">
-          <TopList items={paths.slice(0, 5)} format={count} label="Requests by path" />
-        </Card>
-        <Card title="Memory by service">
-          <CapacityList items={services} format={bytes} label="Memory by service" />
-        </Card>
-      </div>
-    </div>
-  </Block>
-  <Block title="Choosing a chart">
-    <ul class="picks">
-      {#each choices as { when, use, href, demo } (use)}
-        <li>
-          <div>
-            <p class="text-body font-medium text-fg">{when}</p>
-            <p class="text-callout"><a {href}>{use}</a></p>
-          </div>
-          {#if demo}<div class="demo">{@render demo()}</div>{/if}
-        </li>
-      {/each}
-    </ul>
-  </Block>
-</Page>
+    </Block>
+    <Block title="Choosing a chart">
+      <ul class="picks">
+        {#each choices as { when, use, href, demo } (use)}
+          <li>
+            <div>
+              <p class="text-body font-medium text-fg">{when}</p>
+              <p class="text-callout"><a {href}>{use}</a></p>
+            </div>
+            {#if demo}<div class="demo">{@render demo()}</div>{/if}
+          </li>
+        {/each}
+      </ul>
+    </Block>
+  </Page>
+{/if}
 
 <style>
   .board,
