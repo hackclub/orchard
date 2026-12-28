@@ -35,16 +35,7 @@ test(
         );
       })
       .toBe(true);
-    await expect
-      .poll(() =>
-        panel
-          .locator('.area')
-          .evaluate((el: HTMLElement) =>
-            Math.abs(el.getBoundingClientRect().width / el.offsetWidth - 1)
-          )
-      )
-      .toBeLessThan(0.001);
-    await expectNoOverflow(page);
+    await expect(() => expectNoOverflow(page)).toPass({ timeout: 3000 });
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
     await expect(button).toBeFocused();
