@@ -34,6 +34,53 @@ describe('diffs', () => {
   });
 });
 
+describe('cut diffs', () => {
+  it('starts a new hunk even when the last one promised more lines', () => {
+    const lines = parseDiff('@@ -1,9 +1,9 @@\n a\n@@ -40 +40 @@\n b');
+    expect(lines.map(({ kind, number }) => [kind, number])).toEqual([
+      ['meta', null],
+      ['same', 1],
+      ['meta', null],
+      ['same', 40]
+    ]);
+  });
+});
+
+describe('keys', () => {
+  const keys = (code: string, language: 'yaml' | 'css') =>
+    tokenize(code, language)
+      .flat()
+      .filter(({ kind }) => kind === 'key')
+      .map(({ text }) => text);
+
+  it('finds a key behind spaces, a dash and quotes', () => {
+    expect(keys('a: 1\n  - my key : 2\n\t"b c": 3\n- http://x', 'yaml')).toEqual([
+      'a',
+      'my key',
+      '"b c"'
+    ]);
+    expect(keys('  color: red', 'css')).toEqual(['color']);
+  });
+
+  it.each([
+    ['spaces', ' '.repeat(20_000)],
+    ['spaces before a word', `${' '.repeat(20_000)}x`],
+    ['spaces after a word', `x${' '.repeat(20_000)}x`],
+    ['spaces after a dash', `- ${' '.repeat(20_000)}x`],
+    ['words', 'a  '.repeat(20_000)]
+  ])('reads a long line of %s quickly', (_, line) => {
+    const started = performance.now();
+    const tokens = tokenize(line, 'yaml');
+    expect(performance.now() - started).toBeLessThan(500);
+    expect(
+      tokens
+        .flat()
+        .map(({ text }) => text)
+        .join('')
+    ).toBe(line);
+  });
+});
+
 describe('diff colors', () => {
   const kinds = (code: string) =>
     tokenizeDiff(parseDiff(code), 'typescript').map((line) => line.map(({ kind }) => kind));

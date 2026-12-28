@@ -19,7 +19,7 @@ export function parseDiff(code: string): DiffLine[] {
   let oldLeft = whole ? Infinity : 0;
   let newLeft = whole ? Infinity : 0;
   return lines.map((text): DiffLine => {
-    const hunk = oldLeft <= 0 && newLeft <= 0 ? HUNK.exec(text) : null;
+    const hunk = HUNK.exec(text);
     if (hunk) {
       before = Number(hunk[1]);
       after = Number(hunk[3]);

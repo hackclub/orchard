@@ -158,6 +158,7 @@ export interface SyntaxState {
 
 const IDENT = /[A-Za-z_$][\w$]*/y;
 const CSS_IDENT = /[@!]?[A-Za-z_-][\w-]*/y;
+const SPACE = /\s+/y;
 const NUMBER = /(?:0x[\da-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)n?/y;
 
 function push(out: Token[], kind: TokenKind | null, text: string) {
@@ -313,8 +314,8 @@ export function tokenizeLine(line: string, language: SyntaxLanguage, state: Synt
     }
     if (lineStart && (g.keyBeforeColon || g.keyBeforeEquals)) {
       const keyRe = g.keyBeforeEquals
-        ? /\s*(?:export\s+)?[\w.\-[\]"']+(?=\s*=)/y
-        : /\s*-?\s*[\w.\-/@$"' ]+?(?=\s*:(?:\s|$))/y;
+        ? /\s*(?!\s)(?:export\s+)?[\w.\-[\]"']+(?=\s*=)/y
+        : /\s*(?!\s)(?:-\s*)?[\w.\-/@$"'](?: *[\w.\-/@$"'])*(?=\s*:(?:\s|$))/y;
       keyRe.lastIndex = i;
       const k = keyRe.exec(line);
       if (k) {
@@ -327,8 +328,10 @@ export function tokenizeLine(line: string, language: SyntaxLanguage, state: Synt
       }
     }
     if (/\s/.test(c)) {
-      push(out, null, c);
-      i += 1;
+      SPACE.lastIndex = i;
+      const space = SPACE.exec(line)?.[0] ?? c;
+      push(out, null, space);
+      i += space.length;
       continue;
     }
     lineStart = false;

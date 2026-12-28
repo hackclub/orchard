@@ -75,6 +75,18 @@
     };
   }
 
+  function restingHeight(el: HTMLElement) {
+    const { height: was, maxHeight: limit } = el.style;
+    el.classList.remove('surface--full');
+    el.style.height = height ?? '';
+    el.style.maxHeight = maxHeight ?? '';
+    const resting = el.offsetHeight;
+    el.style.height = was;
+    el.style.maxHeight = limit;
+    el.classList.add('surface--full');
+    return resting;
+  }
+
   function run(el: HTMLElement, frames: Keyframe[], exit: boolean) {
     const mine = el.animate(frames, { ...springTiming('bounce', { exit }), fill: 'both' });
     running?.cancel();
@@ -106,6 +118,11 @@
       await tick();
       if (wanted === next && !running) animating = false;
       return;
+    }
+    if (!next && !home) {
+      home = restingHeight(el);
+      await tick();
+      if (wanted) return;
     }
     const live = getComputedStyle(el);
     const now = running && { transform: live.transform, clipPath: live.clipPath };
