@@ -39,7 +39,7 @@
     liquid
     {sections}
   />
-  {#if tools}<div class="tools touch-hit">{@render tools()}</div>{/if}
+  {#if tools}<div class="tools toolbar touch-hit">{@render tools()}</div>{/if}
 </div>
 
 <style>
@@ -66,6 +66,7 @@
     pointer-events: none;
   }
   .docs-nav > :global(nav > .top > .head) {
+    position: relative;
     gap: var(--space-2);
     padding: 0 var(--space-2);
   }

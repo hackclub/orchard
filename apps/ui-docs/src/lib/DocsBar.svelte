@@ -37,6 +37,7 @@
     {#key path}<div class="crumbs"><Breadcrumbs {crumbs} /></div>{/key}
   </div>
   <div class="tools">
+    <span class="system">{compact.current ? 'System' : 'Following system'}</span>
     {#if compact.current}
       <IconButton icon={SearchIcon} label="Search components" onclick={onsearch} />
     {:else}
@@ -95,6 +96,15 @@
     align-items: center;
     gap: var(--space-2);
     margin-right: calc(var(--space-2) * -1);
+  }
+  .system {
+    display: none;
+    color: var(--material-text-muted);
+    font-size: var(--text-callout);
+    white-space: nowrap;
+  }
+  :global(html[data-motion-system]) .system {
+    display: inline;
   }
   .search {
     width: 13rem;

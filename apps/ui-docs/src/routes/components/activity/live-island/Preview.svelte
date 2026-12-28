@@ -1,12 +1,16 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { untrack } from 'svelte';
   import { LiveIsland } from '@orchardlabs/ui';
+  import { motion } from '$lib/motion.svelte';
   import { Cycle } from '../cycle.svelte';
 
   const cycle = new Cycle();
   let box: HTMLElement;
 
-  onMount(() => cycle.attach(box));
+  $effect(() => {
+    void motion.level;
+    return untrack(() => cycle.attach(box));
+  });
 </script>
 
 <div class="h-56 w-full" bind:this={box} data-replay-self>

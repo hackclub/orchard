@@ -1,4 +1,5 @@
 import type { LiveActivity } from '@orchardlabs/ui';
+import { motion } from '$lib/motion.svelte';
 import { pushing, queued, steps } from './demo';
 
 const BEAT = 1700;
@@ -14,7 +15,9 @@ export class Cycle {
   #scenes: Scene[] = [];
   #next = 0;
   #seen = false;
-  #held = false;
+  #hovered = false;
+  #focused = false;
+  #lap = false;
   #marks: Record<string, number> = {};
 
   constructor() {
@@ -29,17 +32,29 @@ export class Cycle {
       this.#sync();
     });
     watch.observe(box);
-    const hold = (held: boolean) => () => {
-      this.#held = held;
+    const enter = () => {
+      this.#hovered = true;
       this.#sync();
     };
-    const [enter, leave] = [hold(true), hold(false)];
+    const leave = () => {
+      this.#hovered = false;
+      this.#sync();
+    };
+    const focus = () => {
+      this.#focused = true;
+      this.#sync();
+    };
+    const blur = ({ relatedTarget }: FocusEvent) => {
+      if (box.contains(relatedTarget as Node | null)) return;
+      this.#focused = false;
+      this.#sync();
+    };
     const replay = () => this.replay();
     const hidden = () => this.#sync();
     box.addEventListener('pointerenter', enter);
     box.addEventListener('pointerleave', leave);
-    box.addEventListener('focusin', enter);
-    box.addEventListener('focusout', leave);
+    box.addEventListener('focusin', focus);
+    box.addEventListener('focusout', blur);
     box.addEventListener('replay', replay);
     document.addEventListener('visibilitychange', hidden);
     return () => {
@@ -52,23 +67,30 @@ export class Cycle {
   replay() {
     clearTimeout(this.#timer);
     this.#timer = undefined;
-    this.#held = false;
+    this.#hovered = false;
+    this.#focused = false;
+    this.#lap = true;
     this.#next = 0;
     this.#step(SOON);
+  }
+
+  get #plays() {
+    const free = !this.#hovered && !this.#focused && !document.hidden;
+    return free && (this.#lap || motion.level === 'full');
   }
 
   #sync() {
     clearTimeout(this.#timer);
     this.#timer = undefined;
-    if (this.#seen && !this.#held && !document.hidden)
-      this.#timer = setTimeout(() => this.#step(), BEAT);
+    if (this.#seen && this.#plays) this.#timer = setTimeout(() => this.#step(), BEAT);
   }
 
   #step(after?: number) {
     this.#scenes[this.#next].run();
     this.#next = (this.#next + 1) % this.#scenes.length;
     const wait = after ?? this.#scenes[this.#next].at;
-    if (this.#held || document.hidden) return;
+    if (this.#next === 0) this.#lap = false;
+    if (!this.#plays) return;
     this.#timer = setTimeout(() => this.#step(), wait);
   }
 
