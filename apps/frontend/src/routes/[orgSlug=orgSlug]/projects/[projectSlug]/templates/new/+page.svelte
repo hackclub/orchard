@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
 	import { Button, Dropdown, Field, Input, Breadcrumbs } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -448,7 +449,7 @@ resources:
 	{/if}
 
 	{#if mode === 'yaml'}
-		<div class="nt-yaml-section">
+		<div in:swap class="nt-yaml-section">
 			<p class="nt-yaml-hint">
 				Write your template YAML directly. See the
 				<button

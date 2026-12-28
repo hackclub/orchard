@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { browser } from '$app/environment';
 	import { Button, Alert } from '@orchardlabs/ui';
 	import { selectedOrganization, user } from '$lib/stores';
@@ -19,7 +20,7 @@
 </script>
 
 {#if orgId && isIdentity && !dismissed}
-	<div class="sso-banner">
+	<div in:presence out:presence class="sso-banner">
 		<Alert
 			tone="info"
 			title="Signed in with {$selectedOrganization?.name ?? 'your organization'} single sign-on"

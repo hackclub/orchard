@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
@@ -266,7 +267,7 @@
 				</SettingsList>
 			{/if}
 			{#if policy && !policy.autoCreateOrgs.enabled}
-				<div class="notice">
+				<div in:presence out:presence class="notice">
 					<Alert tone="info">Turned off above, so these groups create nothing yet.</Alert>
 				</div>
 			{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { Shield } from 'lucide-svelte';
 	import {
 		Alert,
@@ -138,7 +139,7 @@
 			<Radio label="Protection type" options={OPTIONS} bind:value={mode} />
 			<Swap key={mode}>
 				{#if mode !== 'none'}
-					<div class="stack">
+					<div in:presence out:presence class="stack">
 						{#if openPaths.length > 0}
 							<Alert tone="warning">
 								{openPaths.join(', ')}

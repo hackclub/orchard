@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { Github } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import {
@@ -315,7 +316,7 @@
 				</div>
 			</SettingsList>
 			{#if justSaved}
-				<div class="src-alert">
+				<div in:presence out:presence class="src-alert">
 					<Alert tone="info" title="Still running the previous build">
 						Rebuild to deploy from the new source.
 						{#snippet actions()}

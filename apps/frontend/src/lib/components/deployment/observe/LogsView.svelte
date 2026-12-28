@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { untrack } from 'svelte';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -143,7 +144,7 @@
 		{/snippet}
 	</LogViewer>
 	{#if logs.paused || stream === 'down'}
-		<div class="notice" role="status">
+		<div in:presence out:presence class="notice" role="status">
 			{#if logs.paused}
 				<StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
 				<span>Paused</span>

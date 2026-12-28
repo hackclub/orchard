@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount, onDestroy } from 'svelte';
 	import { Check, X, Loader2, Database, ChevronDown } from 'lucide-svelte';
 	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
@@ -363,7 +364,7 @@
 					{/if}
 				</button>
 				{#if logsOpen}
-					<pre class="prov-logs" bind:this={logsRef}>{data.importLogs ||
+					<pre in:presence out:presence class="prov-logs" bind:this={logsRef}>{data.importLogs ||
 							'Waiting for migration job to start…'}</pre>
 				{/if}
 			</div>
@@ -388,7 +389,7 @@
 					</span>
 				</button>
 				{#if warningsOpen}
-					<div class="prov-warnings">
+					<div in:presence out:presence class="prov-warnings">
 						{#each warnings.slice(0, 25) as w (`${w.reason}::${w.message}`)}
 							{@const wid = `${w.reason}::${w.message}`}
 							{@const human = humanizeWarning(w.reason, w.message)}

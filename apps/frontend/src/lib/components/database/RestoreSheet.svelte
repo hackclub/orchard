@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { Copy, RotateCcw } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
 	import {
@@ -258,7 +259,7 @@
 				bind:value={() => mode, (v) => (mode = v as Mode)}
 			/>
 			{#if mode === 'fork'}
-				<div class="fork-fields">
+				<div in:presence out:presence class="fork-fields">
 					<FieldGrid>
 						<Field label="Name" for="{uid}-name">
 							<Input id="{uid}-name" bind:value={name} autocomplete="off" spellcheck={false} />

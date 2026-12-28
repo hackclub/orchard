@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import { env } from '$env/dynamic/public';
@@ -296,7 +297,7 @@
 	labelledby="{uid}-title"
 >
 	{#if createdToken}
-		<div class="form">
+		<div in:presence out:presence class="form">
 			<ModalIntro
 				id="{uid}-title"
 				icon={KeyRound}

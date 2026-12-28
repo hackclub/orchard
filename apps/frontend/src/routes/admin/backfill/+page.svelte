@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { apiFetch, toasts } from '$lib/stores';
 	import { formatCpu, formatMemory, RESOURCE_PRESETS } from '$lib/presets';
@@ -274,7 +275,7 @@
 									options={sizeOptions(r)}
 								/>
 								{#if choices[key] === 'custom'}
-									<div class="custom">
+									<div in:presence out:presence class="custom">
 										<Input
 											size="sm"
 											type="number"

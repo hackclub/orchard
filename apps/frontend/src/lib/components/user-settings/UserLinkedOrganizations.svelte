@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { Building2, ExternalLink, Unlink } from 'lucide-svelte';
@@ -77,6 +78,8 @@
 		<div class="body">
 			{#if adding}
 				<form
+					in:presence
+					out:presence
 					class="add"
 					onsubmit={(e) => {
 						e.preventDefault();

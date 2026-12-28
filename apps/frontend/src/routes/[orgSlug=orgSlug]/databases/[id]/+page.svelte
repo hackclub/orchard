@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence, swap } from '$lib/utils/transitions';
 	import '$lib/components/database/database.css';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -1720,7 +1721,7 @@
 			{/if}
 
 			{#if activeTab === 'backups'}
-				<section class="db-panel">
+				<section in:swap class="db-panel">
 					<BackupsTab
 						{database}
 						{orgSlug}
@@ -1745,7 +1746,7 @@
 					/>
 				</section>
 			{:else if activeTab === 'observe'}
-				<section class="db-panel db-stack">
+				<section in:swap class="db-panel db-stack">
 					<DatabaseObserve
 						{database}
 						bind:view={observeView}
@@ -1765,7 +1766,7 @@
 					/>
 				</section>
 			{:else if activeTab === 'security'}
-				<section class="db-panel db-stack">
+				<section in:swap class="db-panel db-stack">
 					{#if database.mode === 'cnpg'}
 						<VersionCard
 							{database}
@@ -1780,7 +1781,7 @@
 					{/if}
 				</section>
 			{:else if activeTab === 'settings'}
-				<section class="db-panel db-settings">
+				<section in:swap class="db-panel db-settings">
 					<SettingsRail
 						groups={SETTINGS_RAIL}
 						activeId={settingsSection}
@@ -1929,7 +1930,7 @@
 									</ActionRow>
 								</SettingsList>
 								{#if database.publicEnabled && (database.publicStatus?.state === 'pending' || database.publicStatus?.state === 'failed')}
-									<div class="public-address">
+									<div in:presence out:presence class="public-address">
 										<PublicAddressLine address={null} status={database.publicStatus} />
 									</div>
 								{:else if database.publicEnabled && database.publicConnectionString}

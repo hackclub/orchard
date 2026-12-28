@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { selectedOrganization, apiFetch, toasts } from '$lib/stores';
@@ -137,7 +138,7 @@
 			</div>
 
 			{#if $selectedOrganization && slug}
-				<div class="nw-preview">
+				<div in:presence out:presence class="nw-preview">
 					<span class="nw-preview-label">Namespace</span>
 					<code class="nw-preview-value">{$selectedOrganization.slug}-{slug}</code>
 				</div>

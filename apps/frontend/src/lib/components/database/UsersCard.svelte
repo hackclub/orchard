@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { onMount, tick } from 'svelte';
 	import { Trash2, UserPlus, UserRound } from 'lucide-svelte';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -178,7 +179,7 @@
 	labelledby="{uid}-title"
 >
 	{#if created}
-		<div class="form">
+		<div in:presence out:presence class="form">
 			<DialogIntro
 				id="{uid}-title"
 				title={`${created.name} can log in`}

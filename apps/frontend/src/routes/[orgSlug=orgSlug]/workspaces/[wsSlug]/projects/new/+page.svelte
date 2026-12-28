@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { Button, Card, Field, Input } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -321,7 +322,11 @@
 							</Field>
 
 							{#if slug && workspace.organization}
-								<div class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]">
+								<div
+									in:presence
+									out:presence
+									class="rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
+								>
 									<p class="text-sm font-medium" style="color: var(--center-channel-color);">
 										Namespace preview
 									</p>

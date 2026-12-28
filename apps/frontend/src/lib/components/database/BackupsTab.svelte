@@ -688,6 +688,7 @@
 							<form
 								class="cron"
 								in:presence
+								out:presence
 								onsubmit={(e) => {
 									e.preventDefault();
 									applyCustom();

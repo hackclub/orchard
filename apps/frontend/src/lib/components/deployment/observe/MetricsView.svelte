@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { page } from '$app/stores';
@@ -1235,7 +1236,7 @@
 	size="xl"
 >
 	{#if picked}
-		<div class="detail">
+		<div in:presence out:presence class="detail">
 			<MetaList
 				items={[
 					...(picked.metadata?.pod

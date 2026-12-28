@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { Button, Input, EmptyState, Skeleton } from '@orchardlabs/ui';
@@ -171,7 +172,7 @@
 	</div>
 
 	{#if showCreate}
-		<div class="create-bar">
+		<div in:presence out:presence class="create-bar">
 			<div class="create-input-wrap">
 				<Input
 					type="text"

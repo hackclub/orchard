@@ -3232,7 +3232,7 @@
 			/>
 
 			{#if deployment?.queuedCommitSha}
-				<div class="deploy-queue-banner">
+				<div in:presence out:presence class="deploy-queue-banner">
 					<Clock size={15} class="deploy-queue-icon" />
 					<div class="deploy-queue-text">
 						<span class="deploy-queue-title">Next deploy queued</span>

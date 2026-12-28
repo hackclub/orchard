@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presence } from '$lib/utils/transitions';
 	import { untrack } from 'svelte';
 	import { Globe, Search, X } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
@@ -330,7 +331,7 @@
 	size="lg"
 >
 	{#if picked}
-		<div class="request">
+		<div in:presence out:presence class="request">
 			<div class="request-head">
 				<StatusBadge meta={httpStatus(picked.status)} />
 				<span class="mono url" title="{picked.host}{picked.path}">{picked.host}{picked.path}</span>

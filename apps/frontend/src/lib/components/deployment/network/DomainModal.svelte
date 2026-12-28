@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { tick, untrack } from 'svelte';
 	import { Globe, Link, Shuffle } from 'lucide-svelte';
@@ -193,7 +194,7 @@
 <Dialog bind:open size="md" closable={false} dismissable labelledby="{uid}-title" onclose={onReset}>
 	<Swap key={step}>
 		{#if step === 'dns'}
-			<div class="form">
+			<div in:swap class="form">
 				<ModalIntro
 					id="{uid}-title"
 					icon={Globe}

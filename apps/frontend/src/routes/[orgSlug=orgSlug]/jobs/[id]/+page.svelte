@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { swap } from '$lib/utils/transitions';
 	import { sharedPart } from '$lib/utils/shared-parts';
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -366,7 +367,7 @@
 		</div>
 
 		{#if activeTab === 'overview'}
-			<div class="job-overview">
+			<div in:swap class="job-overview">
 				<Card title="Pipeline">
 					<StepPipeline
 						steps={(job.steps ?? []).map((s) => ({
@@ -472,7 +473,7 @@
 				{/if}
 			</Card>
 		{:else if activeTab === 'settings'}
-			<div class="job-settings">
+			<div in:swap class="job-settings">
 				<JobForm
 					bind:name={editName}
 					bind:description={editDescription}
