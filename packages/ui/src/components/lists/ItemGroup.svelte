@@ -203,7 +203,7 @@
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out),
-      transform var(--spring-snap-duration) var(--spring-snap);
+      transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   .toggle[aria-expanded='true'] .chevron {
     transform: rotate(90deg);

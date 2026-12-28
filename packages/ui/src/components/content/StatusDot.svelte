@@ -231,6 +231,10 @@
       opacity: 0.45;
     }
   }
+  :global(:where(html.motion-reduce)) .orbit,
+  :global(:where(html.motion-reduce)) .seg {
+    animation-name: none;
+  }
   @media (prefers-reduced-motion: reduce) {
     :global(:where(html:not(.motion-full):not(.motion-reduce))) .orbit,
     :global(:where(html:not(.motion-full):not(.motion-reduce))) .seg {

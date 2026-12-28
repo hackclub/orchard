@@ -11,6 +11,7 @@
   import DocsNav from '$lib/DocsNav.svelte';
   import NavSheet from '$lib/NavSheet.svelte';
   import Search from '$lib/Search.svelte';
+  import { motion } from '$lib/motion.svelte';
   import { chromeCss, theme } from '$lib/theme.svelte';
 
   let { children } = $props();
@@ -34,7 +35,9 @@
 
   onMount(() => {
     theme.init();
+    const stop = motion.init();
     document.documentElement.dataset.ready = '';
+    return stop;
   });
 
   function settle() {

@@ -39,10 +39,10 @@ code,
 }
 
 @media (pointer: coarse) {
-  .touch-hit button:not(.button) {
+  .touch-hit button:not(.button, [role='radio']) {
     position: relative;
   }
-  .touch-hit button:not(.button)::after {
+  .touch-hit button:not(.button, [role='radio'])::after {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -50,16 +50,5 @@ code,
     height: max(100%, 2.75rem);
     transform: translate(-50%, -50%);
     content: '';
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html:not(.motion-full),
-  html:not(.motion-full) *,
-  html:not(.motion-full) *::before,
-  html:not(.motion-full) *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

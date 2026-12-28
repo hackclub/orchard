@@ -601,15 +601,19 @@ export interface MetricProps {
   class?: string;
 }
 
+export type ProgressTone = 'accent' | 'neutral' | 'success' | 'warning' | 'error';
+
 export interface ProgressProps {
   value?: number | null;
   max?: number;
   size?: Size;
-  tone?: 'accent' | 'neutral' | 'success' | 'warning' | 'error';
+  tone?: ProgressTone;
   label?: string;
   labelHidden?: boolean;
   showValue?: boolean;
   detail?: string;
+  working?: boolean;
+  marker?: number;
   delay?: number;
   class?: string;
 }

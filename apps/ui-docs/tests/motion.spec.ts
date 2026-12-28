@@ -478,7 +478,7 @@ test('leaving a tile in the middle of its lift does not jump', async ({ warmPage
 });
 
 test('closing a popover while it opens does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const trigger = page.getByRole('button', { name: 'Preview link' });
   const panel = page.locator('#grow [data-grow="popover"]');
   await trigger.scrollIntoViewIfNeeded();

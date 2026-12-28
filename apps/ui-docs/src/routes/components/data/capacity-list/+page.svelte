@@ -15,6 +15,11 @@
     { name: 'warning', type: 'number', default: '0.8', description: 'Share that turns amber.' },
     { name: 'error', type: 'number', default: '0.9', description: 'Share that turns red.' },
     {
+      name: 'marker',
+      type: 'number',
+      description: 'Share to mark with a tick, such as 0.8.'
+    },
+    {
       name: 'missing',
       type: 'string',
       default: "'Not measured'",
@@ -53,6 +58,9 @@
   <StateGrid columns={1}>
     <State align="fill" label="Volumes">
       <CapacityList items={volumes} format={bytes} label="Volumes" />
+    </State>
+    <State align="fill" label="Tick at 80%">
+      <CapacityList items={volumes.slice(0, 3)} format={bytes} label="Volumes" marker={0.8} />
     </State>
     <State align="fill" label="Long name">
       <CapacityList items={long} format={bytes} label="Volumes" />

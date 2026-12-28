@@ -717,7 +717,8 @@
     background: none;
     cursor: pointer;
     transform: translateX(var(--x));
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
   }
   .pip::before {
     content: '';
@@ -750,14 +751,16 @@
   .cap {
     width: var(--dot);
     border-radius: 50%;
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
   }
   .bar {
     left: calc(var(--dot) / 2);
     width: var(--stretch);
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
   }
   .pip--on .cap--end {
     transform: translateX(var(--stretch));

@@ -110,7 +110,7 @@ test('new numbers move the line and the bars over several frames', async ({ page
   const volumes = example(page, 'Fills up');
   const add = volumes.getByRole('button', { name: 'Add 4 GB' });
   const fill = volumes.locator('.fill').first();
-  expect((await framesOf(fill, 'clipPath', add)).length).toBeGreaterThan(3);
+  expect((await framesOf(fill, 'transform', add)).length).toBeGreaterThan(3);
 });
 
 test('5,000 new log lines draw at once without moving a row', async ({ page }) => {
@@ -655,7 +655,7 @@ test('bars jump to new numbers with reduced motion', async ({ page }) => {
   for (const path of ['data/top-list', 'data/capacity-list', 'data/ring']) {
     await gotoDocs(page, `/components/${path}`);
     const moving = page.locator(path === 'data/ring' ? '.arc' : '.fill').first();
-    await expect(moving).not.toHaveCSS('transition-property', /clip-path|dashoffset/);
+    await expect(moving).not.toHaveCSS('transition-property', /clip-path|dashoffset|transform/);
   }
 });
 

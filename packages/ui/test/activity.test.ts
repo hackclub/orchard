@@ -22,7 +22,9 @@ import {
   clock,
   elapsed,
   headline,
+  phaseAt,
   phaseMiddle,
+  phaseShares,
   stateOf
 } from '../src/components/activity/phase';
 
@@ -186,6 +188,21 @@ describe('feature hero', () => {
 });
 
 describe('phase bar', () => {
+  it('fills only as far as the work has come', () => {
+    expect(phaseShares([1000, 3000])).toEqual([0.25, 0.75]);
+    expect(phaseShares([1000, 3000], 0.4)).toEqual([0.1, expect.closeTo(0.3)]);
+    expect(phaseShares([0, 0], 0.5)).toEqual([0.25, 0.25]);
+    const [short] = phaseShares([1, 100_000]);
+    expect(short).toBeGreaterThan(0.02);
+  });
+
+  it('finds the phase under the pointer', () => {
+    expect(phaseAt([0.5, 0.5], 10, 102)).toBe(0);
+    expect(phaseAt([0.5, 0.5], 90, 102)).toBe(1);
+    expect(phaseAt([0.2, 0.2], 100, 102)).toBe(1);
+    expect(phaseAt([], 10, 102)).toBe(-1);
+  });
+
   it('finds the middle of a phase between its gaps', () => {
     expect(phaseMiddle([1, 1], 0, 102)).toBe(25);
     expect(phaseMiddle([1, 1], 1, 102)).toBe(77);

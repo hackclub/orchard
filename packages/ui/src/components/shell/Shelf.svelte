@@ -2,6 +2,7 @@
   import { ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { arrive, depart, lift, reflow, shared } from '../../motion/index';
   import { partKey } from '../navigation/part';
+  import Track from '../content/Track.svelte';
   import Button from '../forms/Button.svelte';
   import SectionTitle from '../lists/SectionTitle.svelte';
   import { motionLevel } from '../overlays/motion.svelte';
@@ -191,8 +192,7 @@
                 >
                 {#if live}
                   <span class="bar" aria-hidden="true"
-                    ><span class="bar-fill" style:--p={percent(item.progress ?? 0) / 100}
-                    ></span></span
+                    ><Track value={item.progress ?? 0} size="sm" working /></span
                   >
                 {/if}
               </span>
@@ -423,29 +423,16 @@
   }
 
   .bar {
-    --bar-track: color-mix(in oklab, var(--neutral-10) 14%, transparent);
-    --bar-fill: var(--text-default);
     position: absolute;
     right: var(--space-3);
     bottom: var(--space-3);
     left: var(--space-3);
-    height: 0.25rem;
-    overflow: hidden;
-    border-radius: var(--radius-pill);
-    background: var(--bar-track);
   }
   .art--media .bar {
-    --bar-track: var(--on-media-fill);
-    --bar-fill: var(--on-media);
-  }
-  .bar-fill {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--bar-fill);
-    transform: translateX(calc((var(--p) - 1) * 100%));
-    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
-      var(--spring-glide);
+    --progress-track: var(--on-media-track);
+    --progress-edge: var(--on-media-track-edge);
+    --progress-fill: var(--on-media);
+    --progress-sheen: var(--on-media-track-edge);
   }
 
   .caption {

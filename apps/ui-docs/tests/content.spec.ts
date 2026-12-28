@@ -104,7 +104,7 @@ test.describe('content components', () => {
     const orbit = page.locator('.orbit').first();
     const root = page.locator('html');
     await expect(orbit).toHaveCSS('animation-name', 'none');
-    await root.evaluate((html) => html.classList.add('motion-full'));
+    await root.evaluate((html) => html.classList.replace('motion-reduce', 'motion-full'));
     await expect(orbit).not.toHaveCSS('animation-name', 'none');
     await expect(orbit).toHaveCSS('animation-duration', '0.95s');
     await expect(orbit).toHaveCSS('animation-iteration-count', 'infinite');
@@ -528,18 +528,55 @@ test.describe('content components', () => {
     expect((await read()).reaches).toBe(0);
   });
 
-  test('only digits fade at their edges when a number rolls', async ({ warmPage: page }) => {
-    await gotoDocs(page, route('metric'));
-    const masks = await page
-      .locator('.roll .slot')
-      .evaluateAll((slots) =>
-        slots.map((slot) => [
-          !!slot.querySelector('.strip'),
-          getComputedStyle(slot).maskImage !== 'none'
-        ])
-      );
-    expect(masks.some(([digit]) => !digit)).toBe(true);
-    for (const [digit, masked] of masks) expect(masked).toBe(digit);
+  test('a rolling number reads, copies and lines up like plain text', async ({
+    warmPage: page
+  }) => {
+    for (const [path, group] of [
+      [route('metric'), '.value-line'],
+      [route('progress'), '.head'],
+      ['/components/data/capacity-list', '.item'],
+      ['/components/activity/live-island', '.sheet-title, .sheet-head']
+    ]) {
+      await gotoDocs(page, path);
+      await expect(page.locator('.roll').first()).toBeVisible();
+      const rolls = await page.locator('.roll:not(.roll--plain)').evaluateAll((all, row) => {
+        const baseline = (el: Element) => {
+          const mark = document.createElement('span');
+          mark.style.cssText = 'display:inline-block;width:0;height:0';
+          el.append(mark);
+          const { bottom } = mark.getBoundingClientRect();
+          mark.remove();
+          return bottom;
+        };
+        return all.map((roll) => {
+          const text = roll.querySelector('.text')!;
+          const slots = [...roll.querySelectorAll<HTMLElement>('.slot')];
+          const beside = roll
+            .closest(row)
+            ?.querySelector('.label, .name, .unit, .sheet-state > .line');
+          return {
+            read: roll.textContent!.trim(),
+            shown: slots
+              .reverse()
+              .map(({ dataset }) => dataset.ch)
+              .join(''),
+            off: Math.max(...slots.map((slot) => Math.abs(baseline(slot) - baseline(text)))),
+            wide: Math.abs(
+              roll.querySelector('.slots')!.getBoundingClientRect().width -
+                text.getBoundingClientRect().width
+            ),
+            beside: beside ? Math.abs(baseline(beside) - baseline(text)) : null
+          };
+        });
+      }, group);
+      expect(rolls.length, path).toBeGreaterThan(0);
+      for (const { read, shown, off, wide, beside } of rolls) {
+        expect(shown, path).toBe(read);
+        expect(off, path).toBeLessThan(0.1);
+        expect(wide, path).toBeLessThan(1);
+        if (beside !== null) expect(beside, path).toBeLessThan(0.1);
+      }
+    }
   });
 
   test('a skeleton takes the height its class gives it', async ({ warmPage: page }) => {

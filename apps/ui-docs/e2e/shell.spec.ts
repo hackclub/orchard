@@ -169,16 +169,18 @@ test.describe('frame', () => {
     const names = await page
       .getByRole('banner')
       .locator('button:visible')
-      .evaluateAll((all) => all.map((el) => el.getAttribute('aria-label') ?? ''));
+      .evaluateAll((all) =>
+        all.map((el) => el.getAttribute('aria-label') ?? el.textContent!.trim())
+      );
     const theme = expect.stringMatching(/^Switch to (light|dark) theme$/);
     expect(names).toEqual(
       isNarrow(page)
-        ? ['Open navigation', 'Search components', theme]
-        : ['Search components', theme, 'Accent colour']
+        ? ['Open navigation', 'Search components', 'Motion', theme]
+        : ['Search components', 'Full', 'Reduced', 'Off', theme, 'Accent colour']
     );
     const sizes = await page
       .getByRole('banner')
-      .locator('button:visible')
+      .locator('button:visible:not([role=radio]), [role=radiogroup]:visible')
       .evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().height)));
     expect(new Set(sizes)).toEqual(new Set([32]));
   });

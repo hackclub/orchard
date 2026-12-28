@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { shareOf } from '../content/share.svelte';
+  import Track from '../content/Track.svelte';
+  import TrackHead from '../content/TrackHead.svelte';
   import type { LoadingBarProps } from './types';
 
   let {
@@ -6,6 +9,7 @@
     label = undefined,
     labelHidden = false,
     detail = undefined,
+    tone = 'neutral',
     delay = 300,
     class: className = ''
   }: LoadingBarProps = $props();
@@ -17,9 +21,9 @@
     return () => clearTimeout(timer);
   });
 
-  const percent = $derived(
-    value == null ? null : Math.round(Math.min(1, Math.max(0, value)) * 100)
-  );
+  const share = $derived(value == null ? null : shareOf(value));
+  const failed = $derived(tone === 'error');
+  const busy = $derived(!failed && (share === null || share < 1));
 </script>
 
 <div
@@ -29,29 +33,19 @@
   aria-label={label ?? 'Loading'}
   aria-valuemin={0}
   aria-valuemax={100}
-  aria-valuenow={percent ?? undefined}
-  aria-busy="true"
+  aria-valuenow={share === null ? undefined : Math.round(share * 100)}
+  aria-valuetext={share === null ? undefined : detail}
+  aria-busy={busy}
 >
-  {#if (label && !labelHidden) || detail}
-    <div class="text">
-      {#if label && !labelHidden}<span class="label">{label}</span>{/if}
-      {#if detail}<span class="detail">{detail}</span>{/if}
-    </div>
-  {/if}
-  <div class="track">
-    {#if percent == null}
-      <div class="fill fill--sweep" data-motion="progress"></div>
-    {:else}
-      <div class="fill" style:transform="translateX({percent - 100}%)"></div>
-    {/if}
-  </div>
+  <TrackHead label={labelHidden ? undefined : label} detail={share === null ? undefined : detail} />
+  <Track value={failed ? (share ?? 0) : share} {tone} working={busy} />
 </div>
 
 <style>
   .ui-loadbar {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-label);
+    gap: var(--gap-hint);
     width: 100%;
     min-width: 0;
     opacity: 0;
@@ -59,63 +53,5 @@
   }
   .ui-loadbar--shown {
     opacity: 1;
-  }
-  .text {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--gap-row);
-    min-width: 0;
-    font-size: var(--text-callout);
-    line-height: var(--lh-callout);
-  }
-  .label {
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--text-muted);
-  }
-  .detail {
-    flex-shrink: 0;
-    color: var(--text-faint);
-    font-variant-numeric: tabular-nums;
-    --rond: var(--rond-data);
-  }
-  .track {
-    position: relative;
-    height: 0.25rem;
-    overflow: hidden;
-    border-radius: var(--radius-pill);
-    background: var(--fill-quiet);
-  }
-  .fill {
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--accent-solid);
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
-  }
-  .fill--sweep {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 35%;
-    animation: sweep 1.3s ease-in-out infinite;
-  }
-  @keyframes sweep {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(290%);
-    }
-  }
-  :global(html.motion-reduce) .fill {
-    transition: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .fill {
-      transition: none;
-    }
   }
 </style>

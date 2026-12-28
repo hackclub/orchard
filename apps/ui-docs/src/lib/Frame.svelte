@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { press, resize } from '@orchardlabs/ui';
+  import { Button, press, resize } from '@orchardlabs/ui';
+  import { RotateCcw } from 'lucide-svelte';
   import { carryFirst } from './carry';
   import Code from './Code.svelte';
   import CopyButton from './CopyButton.svelte';
@@ -11,6 +12,7 @@
     stage = false,
     centred = false,
     carry,
+    onreplay,
     children
   }: {
     code?: string;
@@ -18,6 +20,7 @@
     stage?: boolean;
     centred?: boolean;
     carry?: string;
+    onreplay?: (stage: HTMLElement) => void;
     children: Snippet;
   } = $props();
 
@@ -25,10 +28,17 @@
   const suffix = $derived(label ? `, ${label}` : '');
   let open = $state(false);
   let used = $state(false);
+  let sheet = $state<HTMLElement>();
 
   function show(next: boolean) {
     open = next;
     used = true;
+  }
+
+  async function replay() {
+    if (open) show(false);
+    await new Promise(requestAnimationFrame);
+    if (sheet) onreplay?.(sheet);
   }
 </script>
 
@@ -53,12 +63,18 @@
           {@attach press('control')}>Code</button
         >
       </div>
-      <CopyButton text={code} label="Copy code" size="md" />
+      <div class="acts">
+        {#if onreplay}
+          <Button variant="ghost" size="sm" icon={RotateCcw} onclick={replay}>Replay</Button>
+        {/if}
+        <CopyButton text={code} label="Copy code" size="md" />
+      </div>
     </div>
   {/if}
   <div class="view" class:view--ground={centred} {@attach resize()}>
     <div
       class="sheet"
+      bind:this={sheet}
       class:sheet--stage={stage}
       class:sheet--centred={centred}
       hidden={open}
@@ -97,6 +113,11 @@
     justify-content: space-between;
     height: 2.5rem;
     padding: 0 var(--space-1) var(--space-1);
+  }
+  .acts {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
   }
   .switch {
     position: relative;

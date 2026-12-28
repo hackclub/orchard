@@ -5,6 +5,7 @@
   import { Breadcrumbs, Button, IconButton } from '@orchardlabs/ui';
   import { Menu, Moon, Search as SearchIcon, Sun } from 'lucide-svelte';
   import AccentPicker from './AccentPicker.svelte';
+  import MotionPicker from './MotionPicker.svelte';
   import { trailOf } from './nav';
   import { capsOf } from './shortcut';
   import { theme } from './theme.svelte';
@@ -17,6 +18,7 @@
   }: { sheet: boolean; navOpen: boolean; onnav: () => void; onsearch: () => void } = $props();
 
   const compact = new MediaQuery('width < 48rem');
+  const cramped = new MediaQuery('width < 80rem');
   let keys = $state('⌘K');
 
   const path = $derived(page.url.pathname);
@@ -49,6 +51,7 @@
         >
       </span>
     {/if}
+    <MotionPicker compact={cramped.current} />
     <IconButton
       icon={theme.dark ? Sun : Moon}
       label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}

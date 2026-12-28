@@ -20,7 +20,8 @@
 <div
   data-allow-clip
   class="relative w-full min-w-0 overflow-hidden rounded-widget border border-edge"
-  style:height="{height * scale}px"
+  style:height={room ? `${height * scale}px` : undefined}
+  style:aspect-ratio={room ? undefined : `${width} / ${wideHeight}`}
   bind:clientWidth={room}
 >
   <div

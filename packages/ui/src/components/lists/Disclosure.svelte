@@ -68,7 +68,7 @@
     display: inline-flex;
     flex-shrink: 0;
     color: var(--text-muted);
-    transition: transform var(--spring-snap-duration) var(--spring-snap);
+    transition: transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   .summary[aria-expanded='true'] .chevron {
     transform: rotate(90deg);

@@ -9,7 +9,7 @@
   import ActivityMark from './ActivityMark.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { arrivals, glideX, sweepIn } from './motion.svelte';
-  import { ago, clock, phaseColor, phaseMiddle, phaseTime, phaseWeight } from './phase';
+  import { ago, clock, phaseAt, phaseColor, phaseMiddle, phaseShares, phaseTime } from './phase';
   import type { ActivityPhase, RecentBuild, RecentBuildsProps } from './types';
 
   let {
@@ -49,7 +49,6 @@
   const current = $derived(phases.find((phase) => phase.live) ?? phases.at(-1));
 
   const rise = arrivals();
-  let segments = $state<Record<string, HTMLElement>>({});
   let caret = $state<HTMLElement>();
   let hovered = $state<string | null>(null);
   let caretShown = false;
@@ -58,18 +57,11 @@
   const full = (at: RecentBuild['at']) =>
     new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
+  const shares = $derived(phaseShares(phases.map((phase) => phaseTime(phase, now))));
+
   function pick(e: PointerEvent) {
-    let best: string | null = null;
-    let gap = Infinity;
-    for (const { id } of phases) {
-      const box = segments[id]?.getBoundingClientRect();
-      if (!box) continue;
-      const distance = Math.max(0, box.left - e.clientX, e.clientX - box.right);
-      if (distance >= gap) continue;
-      gap = distance;
-      best = id;
-    }
-    hovered = best;
+    const { left, width } = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    hovered = phases[phaseAt(shares, e.clientX - left, width)]?.id ?? null;
   }
 
   function swap(el: HTMLElement) {
@@ -99,13 +91,12 @@
 
   $effect(() => {
     if (!caret) return;
-    if (!focused || !segments[focused.id]) {
+    if (!focused) {
       caret.style.opacity = '0';
       caretShown = false;
       return;
     }
-    const weights = phases.map((phase) => phaseWeight(phaseTime(phase, now), total));
-    const middle = phaseMiddle(weights, phases.indexOf(focused), caret.parentElement!.clientWidth);
+    const middle = phaseMiddle(shares, phases.indexOf(focused), caret.parentElement!.clientWidth);
     glideX(caret, middle, !caretShown);
     caret.style.opacity = '1';
     caretShown = true;
@@ -150,7 +141,7 @@
       </span>
       {#if phases.length > 1 && total > 0}
         <span class="phase-track" {@attach hoverTrack}>
-          <PhaseBar {phases} {now} running={live} chosen={hovered} enter={sweepIn} bind:segments />
+          <PhaseBar {phases} {now} running={live} chosen={hovered} enter={sweepIn} />
           <span class="caret" aria-hidden="true" bind:this={caret}></span>
         </span>
       {/if}
@@ -272,7 +263,7 @@
   }
   .caret {
     position: absolute;
-    top: calc(0.5rem + 0.375rem + 3px);
+    top: calc(0.5rem + var(--progress-height) + 3px);
     left: -3px;
     width: 6px;
     height: 3px;

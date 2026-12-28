@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
+import { capacityText, capacityWord } from '../src/components/data/capacity';
 import {
   OTHER_COLOR,
   SERIES_COLORS,
@@ -173,5 +174,20 @@ describe('charts that change', () => {
     const colors = Array.from({ length: 12 }, (_, i) => seriesColor({ id: `${i}`, points: [] }, i));
     expect(colors.slice(0, 6)).toEqual(SERIES_COLORS);
     expect(new Set(colors.slice(6))).toEqual(new Set([OTHER_COLOR]));
+  });
+});
+
+describe('capacity', () => {
+  it('names the unit once when both amounts share it', () => {
+    expect(capacityText('430 MB', '512 MB')).toBe('430 / 512 MB');
+    expect(capacityText('900 MB', '2 GB')).toBe('900 MB / 2 GB');
+    expect(capacityText('3', '10')).toBe('3 / 10');
+  });
+
+  it('says why a row is amber or red', () => {
+    expect(capacityWord(0.5, 'neutral')).toBe('');
+    expect(capacityWord(0.84, 'warning')).toBe('Filling up');
+    expect(capacityWord(0.96, 'error')).toBe('Almost full');
+    expect(capacityWord(1.2, 'error')).toBe('Over the limit');
   });
 });

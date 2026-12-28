@@ -104,7 +104,8 @@
       0 1px 2px rgb(0 0 0 / 0.2),
       0 2px 6px rgb(0 0 0 / 0.1);
     transform-origin: left center;
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
     pointer-events: none;
   }
   .switch[aria-checked='true'] .thumb {

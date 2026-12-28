@@ -20,6 +20,11 @@ const PAGES = [
 
 const at = (name: string) => `/components/activity/${name}`;
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const SHEET = 'section:not([aria-label="Preview"]) [aria-expanded] ~ [role="dialog"]';
+const sheetPill = (page: Page) =>
+  page
+    .getByRole('region', { name: 'Variants' })
+    .getByRole('button', { name: 'web-1, ready', exact: true });
 
 for (const name of PAGES) {
   test(`${name} page fits`, everyMode, async ({ warmPage: page }) => {
@@ -196,14 +201,14 @@ test('notifier shows a clock only when it knows the time', async ({ page }) => {
   await page.clock.install();
   await button(page, 'Play a deploy').click();
   const live = page.locator('.notifier:not(.notifier--inline)');
-  await expect(live.locator('.head-clock')).toHaveText('0s');
+  await expect(live.locator('.head-clock').last().getByText('0s', { exact: true })).toBeVisible();
 });
 
 test('island sheet takes focus and Escape gives it back', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, at('island-sheet'));
   const sheets = page.getByRole('dialog');
-  const pill = button(page, 'web-1, ready');
+  const pill = sheetPill(page);
   const before = await sheets.count();
   await pill.focus();
   await page.keyboard.press('Enter');
@@ -227,7 +232,9 @@ test('with reduced motion toasts and the notifier do not travel', async ({ page 
             .map(({ transform }) => String(transform ?? 'none'))
         )
         .filter(
-          (frames) => new Set(frames).size > 1 && !frames.some((frame) => /rotate/.test(frame))
+          (frames) =>
+            new Set(frames.map((frame) => String(new DOMMatrix(frame)))).size > 1 &&
+            !frames.some((frame) => /rotate/.test(frame))
         )
     );
   await gotoDocs(page, '/components/overlays/toast');
@@ -403,18 +410,16 @@ function boxesOf(watch: string, act: Locator) {
 
 test('the island sheet grows out of its pill and goes back', async ({ page }) => {
   await gotoDocs(page, at('island-sheet'));
-  const pill = button(page, 'web-1, ready');
+  const pill = sheetPill(page);
   await pill.scrollIntoViewIfNeeded();
   const from = (await pill.boundingBox())!;
-  const live = '[aria-expanded] ~ [role="dialog"] .shell';
+  const live = `${SHEET} .shell`;
   const grown = await boxesOf(live, pill);
   for (const side of ['x', 'y', 'width', 'height'] as const)
     expect(Math.abs(grown[0][side] - from[side])).toBeLessThan(2);
   expect(grown.length).toBeGreaterThan(3);
   expect(grown.at(-1)!.height).toBeGreaterThan(from.height * 3);
-  const close = page
-    .locator('[aria-expanded] ~ [role="dialog"]')
-    .getByRole('button', { name: /close/i });
+  const close = page.locator(SHEET).getByRole('button', { name: /close/i });
   const shrunk = await boxesOf(live, close);
   expect(shrunk.at(-1)!.height).toBeLessThan(from.height * 2);
   await expect(page.locator(live)).toHaveCount(0);
@@ -505,8 +510,8 @@ test('a focused problem gets a ring and rises', async ({ page }) => {
 test('with reduced motion the sheet and alerts stay in place', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, at('island-sheet'));
-  const live = '[aria-expanded] ~ [role="dialog"] .shell';
-  expect(await boxesOf(live, button(page, 'web-1, ready'))).toHaveLength(1);
+  const live = `${SHEET} .shell`;
+  expect(await boxesOf(live, sheetPill(page))).toHaveLength(1);
   await gotoDocs(page, at('alert-stack'));
   const stack = example(page, 'Twenty, dismiss one');
   const third = stack.locator('.note').nth(2);
@@ -693,4 +698,21 @@ test('a list waits for the person on it, then ignores one stray press', async ({
   await page.mouse.down();
   await page.mouse.up();
   expect(await clicks()).toEqual(['Storefront', 'Orders']);
+});
+
+test('a loading bar stops looking busy once it has failed', async ({ page }) => {
+  await gotoDocs(page, at('loading-bar'));
+  const bar = (label: string) =>
+    page
+      .locator('figure', { has: page.getByText(label, { exact: true }) })
+      .getByRole('progressbar')
+      .first();
+  const moving = '.sheen, .slider, .shimmer';
+  await expect(bar('Known length')).toHaveAttribute('aria-busy', 'true');
+  await expect(bar('Known length').locator(moving)).toHaveCount(1);
+  await expect(bar('Unknown length').locator(moving)).toHaveCount(1);
+  for (const label of ['Failed', 'Failed before it started']) {
+    await expect(bar(label)).toHaveAttribute('aria-busy', 'false');
+    await expect(bar(label).locator(moving)).toHaveCount(0);
+  }
 });

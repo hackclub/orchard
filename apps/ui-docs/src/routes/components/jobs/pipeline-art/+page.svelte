@@ -6,6 +6,7 @@
 
 <ComponentDoc
   title="Pipeline art"
+  truncates
   props={[]}
   guide={[
     'Use it as the icon of the empty jobs list.',

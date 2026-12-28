@@ -190,6 +190,7 @@ export interface CapacityListProps {
   label: string;
   warning?: number;
   error?: number;
+  marker?: number;
   missing?: string;
   class?: string;
 }
