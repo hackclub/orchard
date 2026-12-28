@@ -143,6 +143,9 @@
     color: var(--console-dim);
     user-select: none;
   }
+  .line:is([data-level='warn'], [data-level='error'], .line--selected) :is(.number, .time) {
+    color: var(--console-dim);
+  }
   .number {
     text-align: right;
   }

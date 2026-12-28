@@ -112,6 +112,7 @@
   {#if featured}
     <a
       class="live live--{featured.status.kind}"
+      data-surface="card"
       href={featured.href}
       {@attach lift('row')}
       {@attach swap}
@@ -295,6 +296,7 @@
     margin-top: -0.25rem;
   }
   .live-msg {
+    flex: 1;
     min-width: 0;
     color: var(--text-muted);
     font-size: var(--text-caption);

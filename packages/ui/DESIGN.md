@@ -78,7 +78,7 @@ Ask one question before animating a change: does the layout change?
 | ------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R-INTERRUPT-1 | Everything a person can start, they can reverse mid-way         | Hover, press, focus, open, close, select, expand, reorder, drag. Test at 30% and at 70%, and toggle 5 times in 1 s                                                                                                                              |
 | R-INTERRUPT-2 | Two-state changes use CSS transitions with a `linear()` spring  | They start again from the current value. Entry values come from `@starting-style`                                                                                                                                                               |
-| R-INTERRUPT-3 | Moves that must keep their speed use a JavaScript spring        | Drag release, parallax and shared elements start with the current velocity                                                                                                                                                                      |
+| R-INTERRUPT-3 | Moves that must keep their speed use a JavaScript spring        | Drag release and shared elements start with the current velocity                                                                                                                                                                                |
 | R-INTERRUPT-4 | No `@keyframes` on interactive state                            | Keyframes are for the 3 loops only: spinner, live progress, skeleton                                                                                                                                                                            |
 | R-INTERRUPT-5 | State and focus change on the input, never when a move ends     | A menu takes arrow keys on its first frame. A closing overlay has `pointer-events: none` on its first frame                                                                                                                                     |
 | R-INTERRUPT-6 | A surface opened from the keyboard still moves, and never waits | Ctrl+K opens on `snap`, seen in 136 ms, and the first letter typed at 0 ms lands in the field                                                                                                                                                   |
@@ -155,12 +155,12 @@ Hover and keyboard focus answer the same way. Focus adds the ring.
 
 ### Press
 
-| Id        | Rule                                                  | Number or example                                                                     |
-| --------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| R-PRESS-1 | Press replaces the lift                               | A lifted card goes from 1.02 and 2 px to 0.99 and 0 px on `press`, and back on `lift` |
-| R-PRESS-2 | Press shows on pointer down, the action runs on click | Seen in 91 ms. Sliding off before release cancels both                                |
-| R-PRESS-3 | What opens an overlay answers with tint only          | 11% wash. The overlay is placed from its box, so the box must not change              |
-| R-PRESS-4 | A trigger stays pressed while its overlay is open     | 7% wash until the overlay has closed                                                  |
+| Id        | Rule                                                  | Number or example                                                                                                                      |
+| --------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| R-PRESS-1 | Press replaces the lift                               | A lifted card goes from 1.02 and 2 px to 0.99 and 0 px on `press`, and back when it ends. A hover returns on `--curve-out` (R-LIFT-15) |
+| R-PRESS-2 | Press shows on pointer down, the action runs on click | Seen in 91 ms. Sliding off before release cancels both                                                                                 |
+| R-PRESS-3 | What opens an overlay answers with tint only          | 11% wash. The overlay is placed from its box, so the box must not change                                                               |
+| R-PRESS-4 | A trigger stays pressed while its overlay is open     | 7% wash until the overlay has closed                                                                                                   |
 
 ### Neighbors
 
@@ -226,20 +226,20 @@ Hover and keyboard focus answer the same way. Focus adds the ring.
 
 One curve gives every radius: 0.3 x the height, rounded, and never more than 24 (`cornerRadius` in `src/tokens/corner.ts`). A mark, a button and an icon tile then look equally round. A surface too large for the curve has one of three fixed radii: panel 18, card 24, sheet 28. The [Corners](/corners) page in the docs draws the curve.
 
-| Id         | Thing                                                       | Size          | Radius     | Token                                                         |
-| ---------- | ----------------------------------------------------------- | ------------- | ---------- | ------------------------------------------------------------- |
-| R-CURVE-1  | Mark, key cap, checkbox                                     | 16 px         | 5          | `--radius-mark-sm`                                            |
-| R-CURVE-2  | Mark, badge, tag                                            | 20 to 24 px   | 6          | `--radius-mark`                                               |
-| R-CURVE-3  | Small control                                               | 28 px         | 8          | `--radius-control-sm`                                         |
-| R-CURVE-4  | Control, nav row                                            | 32 to 36 px   | 10         | `--radius-control`                                            |
-| R-CURVE-5  | Large control, any control on touch                         | 40 to 44 px   | 12         | `--radius-control-lg`                                         |
-| R-CURVE-6  | Every card: grouped list, table, chart, alert, code, widget | Any           | 24         | `--radius-card`                                               |
-| R-CURVE-7  | Menu, popover, palette                                      | Any           | 18         | `--radius-panel`                                              |
-| R-CURVE-8  | Icon tile                                                   | 20, 28, 44 px | 6, 8, 12   | `--radius-tile-sm`, `-md`, `-lg`                              |
-| R-CURVE-9  | Dialog, sheet                                               | Any           | 28         | `--radius-sheet`                                              |
-| R-CURVE-19 | Switcher: segmented control, tabs, their thumb              | 28, 32, 40 px | 13, 14, 18 | `--radius-switch-sm`, `--radius-switch`, `--radius-switch-lg` |
-| R-CURVE-20 | Strip: closed live island, one-line alert, shelf            | 44 to 48 px   | 14         | `--radius-strip`                                              |
-| R-CURVE-17 | Tooltip, not the panel radius of 18                         | Any           | 8          | `--radius-control-sm`                                         |
+| Id         | Thing                                                                             | Size          | Radius     | Token                                                         |
+| ---------- | --------------------------------------------------------------------------------- | ------------- | ---------- | ------------------------------------------------------------- |
+| R-CURVE-1  | Mark, key cap, checkbox                                                           | 16 px         | 5          | `--radius-mark-sm`                                            |
+| R-CURVE-2  | Mark, badge, tag                                                                  | 20 to 24 px   | 6          | `--radius-mark`                                               |
+| R-CURVE-3  | Small control                                                                     | 28 px         | 8          | `--radius-control-sm`                                         |
+| R-CURVE-4  | Control, nav row                                                                  | 32 to 36 px   | 10         | `--radius-control`                                            |
+| R-CURVE-5  | Large control, any control on touch                                               | 40 to 44 px   | 12         | `--radius-control-lg`                                         |
+| R-CURVE-6  | Every card: grouped list, table, chart, alert with a title and text, code, widget | Any           | 24         | `--radius-card`                                               |
+| R-CURVE-7  | Menu, popover, palette, choice card                                               | Any           | 18         | `--radius-panel`                                              |
+| R-CURVE-8  | Icon tile                                                                         | 20, 28, 44 px | 6, 8, 12   | `--radius-tile-sm`, `-md`, `-lg`                              |
+| R-CURVE-9  | Dialog, sheet                                                                     | Any           | 28         | `--radius-sheet`                                              |
+| R-CURVE-19 | Switcher: segmented control, tabs, their thumb                                    | 28, 32, 40 px | 13, 14, 18 | `--radius-switch-sm`, `--radius-switch`, `--radius-switch-lg` |
+| R-CURVE-20 | Strip: closed live island, one-line alert or command, shelf                       | 44 to 48 px   | 14         | `--radius-strip`                                              |
+| R-CURVE-17 | Tooltip, not the panel radius of 18                                               | Any           | 8          | `--radius-control-sm`                                         |
 
 ### Concentric corners
 
@@ -259,14 +259,14 @@ Worked examples for R-CURVE-10 and R-CURVE-11:
 | Parent                | Inset | Child              | Radius                            |
 | --------------------- | ----- | ------------------ | --------------------------------- |
 | Menu, 18              | 6 px  | Row, 36 px         | 18 - 6 = 12                       |
-| Segmented control, 10 | 2 px  | Thumb, 28 px       | 10 - 2 = 8                        |
+| Segmented control, 13 | 2 px  | Thumb, 28 px       | 13 - 2 = 11                       |
 | Card, 24              | 12 px | Icon tile, 44 px   | 24 - 12 = 12                      |
 | Card, 24              | 12 px | Button, 32 px      | Its own 10, which is less than 12 |
 | Card, 24              | 8 px  | Card inside a tray | 24 - 8 = 16                       |
 | Card, 24              | 4 px  | Row highlight      | 24 - 4 = 20                       |
 | Sheet, 28             | 24 px | Code block         | max(10, 4) = 10                   |
 | Field, 10             | 8 px  | Key cap, 16 px     | max(4, 2) = 4                     |
-| Preview panel, 24     | 24 px | Card               | Its own 24                        |
+| Preview frame, 32     | 8 px  | Stage, 24          | 32 - 8 = 24                       |
 
 ## 4. Spacing
 
@@ -313,7 +313,7 @@ Worked examples for R-CURVE-10 and R-CURVE-11:
 | R-MEASURE-14 | Icon tile                    | 20, 28 or 44, nothing between                                                                                                                                                                         |
 | R-MEASURE-15 | Divider inside a card        | Edge to edge. Never inset, so a header, a row and a footer all end at the same line                                                                                                                   |
 | R-MEASURE-16 | Resource card                | 12 px padding and 12 px between sections, one StatusBadge 8 px after the name. Metrics use `repeat(auto-fill, 64px)`, 12 px gaps, on one baseline. Destructive actions live only in the overflow menu |
-| R-MEASURE-17 | Nothing meets or is cut      | Two texts, or a text and a control, never overlap or touch, and no text is clipped without an ellipsis, at 1440 and 390                                                                               |
+| R-MEASURE-17 | Nothing meets or is cut      | Two texts, or a text and a control, never overlap or touch, and no text is clipped without an ellipsis, at 1440, 1024, 768 and 390                                                                    |
 
 ### Optical alignment
 
@@ -372,12 +372,12 @@ An edge is one hairline, never a glow: 1 px, or 0.5 px on a 2x screen, black at 
 | R-ELEV-4 | 3, floating | 0 2px 4px at 4% (16%), 0 8px 16px at 6% (20%), 0 16px 40px at 8% (28%)   | `--elev-bg-3`, or regular material | Menus, popovers, tooltips, toasts     |
 | R-ELEV-5 | 4, modal    | 0 4px 8px at 4% (20%), 0 16px 32px at 8% (28%), 0 32px 72px at 14% (40%) | `--elev-bg-4`, or thick material   | Dialogs, sheets, command palette      |
 
-| Id       | Rule                            | Number or example                                                                                      |
-| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| R-ELEV-6 | In dark, higher is also lighter | Page `#180c0d`, card `#1c1111`, raised `#241919`                                                       |
-| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                     |
-| R-ELEV-8 | One edge, no inner glow         | An inset shadow with a blur is never an edge. The ring and the shadow follow the radius of the element |
-| R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 0 with a scale of 0.98. Neither adds light                 |
+| Id       | Rule                            | Number or example                                                                                                                          |
+| -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| R-ELEV-6 | In dark, higher is also lighter | Page `#180c0d`, card `#1c1111`, raised `#241919`                                                                                           |
+| R-ELEV-7 | One step at a time              | A hovered card goes from 1 to 2, never to 3. No card inside a card                                                                         |
+| R-ELEV-8 | One edge, no inner glow         | An inset shadow with a blur is never an edge. The ring and the shadow follow the radius of the element                                     |
+| R-ELEV-9 | A press lowers it               | Hover goes from level 1 to 2, press back to 0 with the scale of its kind: a card 0.99, a row 0.98 (R-LIFT-1, R-LIFT-4). Neither adds light |
 
 ## Materials
 
@@ -453,16 +453,16 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-TONE-5 | Control edges                                    | Not needed beside a label          | 3:1 with `--border-strong` |
 | R-TONE-6 | White text on a solid fill                       | 4.5:1 on `--{hue}-solid`           | 4.5:1                      |
 
-| Id        | Rule                                                       | Number or example                                                                                                                                                                             |
-| --------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-TONE-7  | The targets hold on every ground and material              | `--bg-app`, `--bg-surface`, `--bg-raised`, `--bg-sunken`, and the 4 materials with the text each allows: 8 grounds x 2 modes                                                                  |
-| R-TONE-8  | Color has one meaning                                      | Red broken, amber in progress, green healthy, blue information, accent the main action and current place                                                                                      |
-| R-TONE-9  | Color is never alone                                       | A red dot has "Failed" beside it                                                                                                                                                              |
-| R-TONE-10 | Color goes on fills and icons before text                  | A failed row has 1 red icon and default text, not a red row                                                                                                                                   |
-| R-TONE-11 | Dark is chosen, not flipped                                | Error text is `#b1282b` in light and `#eaaca6` in dark                                                                                                                                        |
-| R-TONE-12 | Test high contrast, reduced transparency and dark together | 2 x 2 x 2 = 8 combinations                                                                                                                                                                    |
-| R-TONE-13 | Amber marks lean on what is beside them                    | `--status-warning-solid` is 1.8:1 on a light card, since a darker one stops being amber. Next to it there is always text at 4.5:1, or a `--status-warning` icon at 3:1: a dot with "Building" |
-| R-TONE-14 | Contrast is measured on what is drawn                      | Each letter and icon against the pixels behind it, in every variant and state, light and dark: 4.5:1 for text, 3:1 for icons. No `opacity` on text to dim it: disabled text is `--text-faint` |
+| Id        | Rule                                                       | Number or example                                                                                                                                                                                                                                                                                                        |
+| --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R-TONE-7  | The targets hold on every ground and material              | `--bg-app`, `--bg-surface`, `--bg-raised`, `--bg-sunken`, and the 4 materials with the text each allows: 8 grounds x 2 modes                                                                                                                                                                                             |
+| R-TONE-8  | Color has one meaning                                      | Red broken, amber in progress, green healthy, blue information, accent the main action and current place                                                                                                                                                                                                                 |
+| R-TONE-9  | Color is never alone                                       | A red dot has "Failed" beside it                                                                                                                                                                                                                                                                                         |
+| R-TONE-10 | Color goes on fills and icons before text                  | A failed row has 1 red icon and default text, not a red row                                                                                                                                                                                                                                                              |
+| R-TONE-11 | Dark is chosen, not flipped                                | Error text is `#b1282b` in light and `#eaaca6` in dark                                                                                                                                                                                                                                                                   |
+| R-TONE-12 | Test high contrast, reduced transparency and dark together | 2 x 2 x 2 = 8 combinations                                                                                                                                                                                                                                                                                               |
+| R-TONE-13 | Amber marks lean on what is beside them                    | `--status-warning-solid` is 1.8:1 on a light card, since a darker one stops being amber. Next to it there is always text at 4.5:1, or a `--status-warning` icon at 3:1: a dot with "Building"                                                                                                                            |
+| R-TONE-14 | Contrast is measured on what is drawn                      | Each letter, icon, status dot, focus ring and field edge against the pixels around it, at its worst point, in every variant and state, light and dark: 4.5:1 for text, 3:1 for the rest. A status dot on a picture sits on a black disc, `--dot-ground`. No `opacity` on text to dim it: disabled text is `--text-faint` |
 
 ## Grouped lists and inset cards
 
@@ -472,7 +472,7 @@ The tint is `--neutral-raised`. Tint strengths are the lowest that keep 4.5:1 ov
 | R-GROUPED-2  | The page shows around it                           | Inset by the page gutter: 16, 24 or 32                                                              |
 | R-GROUPED-3  | Lines between rows run edge to edge                | 1 px, the full width of the card (R-MEASURE-15). None after the last row                            |
 | R-GROUPED-4  | Row contents                                       | 28 px icon tile with radius 8, 12 gap, label, then value in muted, then a switch or a 16 px chevron |
-| R-GROUPED-5  | The hover wash is inset, so two never touch        | 4 px from each edge of the row, radius 10. Lines beside it fade out in 90 ms                        |
+| R-GROUPED-5  | The hover wash is inset, so two never touch        | 4 px from each edge of the row, radius 24 - 4 = 20 in a card. Lines beside it fade out in 90 ms     |
 | R-GROUPED-6  | Header above, footer below                         | Footnote style, muted, 8 px from the card, in line with the row text                                |
 | R-GROUPED-7  | A chevron goes somewhere, a check mark is a choice | Domain row: chevron. Region choice: check mark on 1 row, no chevrons                                |
 | R-GROUPED-8  | 1 to 8 rows in a group                             | More than 8 becomes its own page or a table                                                         |
@@ -538,18 +538,18 @@ Both color sets pass the palette check for lightness, chroma, color blindness an
 
 ## Docs layout
 
-| Id        | Rule                                    | Number or example                                                                                                                                 |
-| --------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-PAGE-1  | Three columns                           | Sidebar 256, content 768, contents list 208, 48 between them. The contents list shows from 1440, the sidebar becomes a sheet below 1024           |
-| R-PAGE-2  | The component comes first               | Title, then the live stage, all within the first 720 px. One line goes between them only when it says something the name doesn't, as in R-COPY-12 |
-| R-PAGE-3  | The stage                               | At least 320 high, 32 padding, radius 18, on `--bg-app`. 240 high and 16 padding on phones                                                        |
-| R-PAGE-4  | The stage can be changed                | One control for each prop, up to 6, plus light and dark, width and replay in its bar                                                              |
-| R-PAGE-5  | Sections in one order                   | Stage, use, variants, states, keys, good fit and poor fit, props, related: 8 in all, and empty ones are left out                                  |
-| R-PAGE-6  | Good fit and poor fit are short lists   | 2 to 4 lines each. A poor fit names what to use instead                                                                                           |
-| R-PAGE-7  | Snippets are ready to paste             | Real import, real values, at most 20 lines, and the props now set on the stage                                                                    |
-| R-PAGE-8  | Overlays are open in their example      | A tooltip page shows one open tooltip at rest                                                                                                     |
-| R-PAGE-9  | The docs follow every rule in this file | Its chrome is R-MATERIAL-4, its gallery cards lift as in R-LIFT-1                                                                                 |
-| R-PAGE-10 | Loops stop off screen                   | At most 1 moving preview in view in the gallery, and it plays on hover or focus                                                                   |
+| Id        | Rule                                    | Number or example                                                                                                                                                                         |
+| --------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-PAGE-1  | Three columns                           | Sidebar 256, content 768, contents list 208, 48 between them. The contents list shows from 1440, the sidebar becomes a sheet below 1024                                                   |
+| R-PAGE-2  | The component comes first               | Title, then the live stage, all within the first 720 px. One line goes between them only when it says something the name doesn't, as in R-COPY-12                                         |
+| R-PAGE-3  | The stage                               | At least 320 high, 32 padding, on `--bg-app`. The frame is concentric with the cards in it: 32 outside, 8 padding, 24 for the stage. On phones 240 high, no frame, 8 padding, 24 + 8 = 32 |
+| R-PAGE-4  | The stage can be changed                | One control for each prop, up to 6, plus light and dark, width and replay in its bar                                                                                                      |
+| R-PAGE-5  | Sections in one order                   | Stage, use, variants, states, keys, good fit and poor fit, props, related: 8 in all, and empty ones are left out                                                                          |
+| R-PAGE-6  | Good fit and poor fit are short lists   | 2 to 4 lines each. A poor fit names what to use instead                                                                                                                                   |
+| R-PAGE-7  | Snippets are ready to paste             | Real import, real values, at most 20 lines, and the props now set on the stage                                                                                                            |
+| R-PAGE-8  | Overlays are open in their example      | A tooltip page shows one open tooltip at rest                                                                                                                                             |
+| R-PAGE-9  | The docs follow every rule in this file | Its chrome is R-MATERIAL-4, its gallery cards lift as in R-LIFT-1                                                                                                                         |
+| R-PAGE-10 | Loops stop off screen                   | At most 1 moving preview in view in the gallery, and it plays on hover or focus                                                                                                           |
 
 ## Writing
 

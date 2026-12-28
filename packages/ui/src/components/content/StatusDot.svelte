@@ -106,14 +106,23 @@
 
 <style>
   .dot {
-    --dot-color: var(--neutral-6);
+    --dot-color: var(--status-neutral-solid);
     position: relative;
     display: inline-grid;
     flex-shrink: 0;
     place-items: center;
+    isolation: isolate;
     --dot-box: calc(var(--dot-size) * 1.5);
     width: var(--dot-box);
     height: var(--dot-box);
+  }
+  .dot::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--space-1) / -2);
+    border-radius: 50%;
+    background: var(--dot-ground, transparent);
   }
   .dot--fixed {
     --dot-box: var(--dot-size);

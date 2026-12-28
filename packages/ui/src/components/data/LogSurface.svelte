@@ -198,6 +198,7 @@
   role={region ? 'region' : 'group'}
   aria-label={label}
   class="surface {className}"
+  data-surface={framed ? 'card' : undefined}
   class:surface--framed={framed}
   class:surface--full={full}
   style:height={full ? undefined : height}

@@ -36,6 +36,7 @@
 
 <article
   class="card"
+  data-surface="card"
   class:card--interactive={!!href || !!onclick}
   class:card--acts={count > 0}
   style:--count={count}

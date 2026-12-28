@@ -73,6 +73,7 @@
     border-radius: calc(var(--track-r) * var(--corner-scale));
     corner-shape: var(--corner);
     background-color: var(--neutral-5);
+    box-shadow: inset 0 0 0 1px var(--neutral-7);
     cursor: pointer;
     vertical-align: middle;
   }
@@ -82,9 +83,10 @@
   }
   .switch[aria-checked='true'] {
     background-color: var(--green-7);
+    box-shadow: none;
   }
   .switch[aria-invalid='true'] {
-    box-shadow: 0 0 0 1.5px var(--red-solid);
+    box-shadow: 0 0 0 1.5px var(--status-error);
   }
   .switch:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -92,6 +94,7 @@
   }
   .switch:disabled {
     background-color: var(--neutral-3);
+    box-shadow: none;
     cursor: not-allowed;
   }
   .switch[aria-checked='true']:disabled {

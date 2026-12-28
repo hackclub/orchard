@@ -12,6 +12,7 @@
 
 <div
   class="dns"
+  data-surface="card"
   class:dns--proxy={proxy}
   role="table"
   aria-label={label}

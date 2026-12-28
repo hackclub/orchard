@@ -58,7 +58,7 @@
   }
 </script>
 
-<div class="secret ph-no-capture" {@attach resize()}>
+<div class="secret ph-no-capture" data-field {@attach resize()}>
   <code class="value" aria-label={label} {@attach swap(() => shown)}
     >{shown && full ? full : masked}</code
   >

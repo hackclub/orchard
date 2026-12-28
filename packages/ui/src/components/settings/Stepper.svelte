@@ -255,10 +255,10 @@
     outline-offset: var(--focus-ring-offset);
   }
   .stepper:has(:global([aria-invalid='true'])) {
-    box-shadow: inset 0 0 0 1px var(--red-6);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .stepper:has(:global([aria-invalid='true']:focus-visible)) {
-    box-shadow: inset 0 0 0 1px var(--red-solid);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .suffix {
     font-size: var(--text-callout);

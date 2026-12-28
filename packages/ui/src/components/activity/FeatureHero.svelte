@@ -47,6 +47,7 @@
   <div class="frame" style:--cols={columns}>
     <section
       class="hero"
+      data-surface="card"
       aria-roledescription="carousel"
       aria-label={label}
       onpointerenter={() => (hovered = true)}

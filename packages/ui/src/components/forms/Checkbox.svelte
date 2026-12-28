@@ -143,10 +143,10 @@
   .native:checked,
   .native--mixed {
     background-color: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-10) 20%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
-    box-shadow: inset 0 0 0 1px var(--red-solid);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .native:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

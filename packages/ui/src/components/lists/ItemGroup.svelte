@@ -53,6 +53,7 @@
 
 <section
   class="group group--{size} group--{layout}"
+  data-surface="card"
   class:group--media={!!background}
   aria-label={name}
 >
@@ -147,6 +148,7 @@
     --hover-action-bg: var(--on-media-fill);
     --hover-action-bg-hover: var(--on-media-fill-hover);
     --hover-action-fg: var(--on-media);
+    --dot-ground: oklch(from var(--on-media-pill) l c h / 1);
   }
   .head {
     position: relative;
@@ -278,6 +280,7 @@
     justify-content: flex-end;
     gap: var(--space-1);
     min-width: 6rem;
+    margin-inline-end: var(--space-2);
     color: var(--quiet);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
@@ -296,6 +299,7 @@
   }
   .status--narrow {
     display: none;
+    margin-inline-end: 0;
   }
   .status--loud {
     color: var(--fg);
@@ -303,12 +307,6 @@
   }
   .group--sm .head {
     gap: var(--gap-related);
-  }
-  .group--sm .status {
-    margin-inline-end: var(--space-2);
-  }
-  .group--sm .status--narrow {
-    margin-inline-end: 0;
   }
   .group--sm .text {
     flex-direction: row;

@@ -193,6 +193,7 @@
 
 <div
   class="frame"
+  data-field
   class:frame--grid={mode !== 'raw'}
   {@attach mode === 'raw' ? undefined : resize()}
   {@attach swap(() => mode)}

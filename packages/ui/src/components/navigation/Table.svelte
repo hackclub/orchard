@@ -273,6 +273,7 @@
 <div
   class={['frame', className]}
   class:frame--inset={inset}
+  data-surface={inset ? 'card' : undefined}
   class:frame--dense={dense}
   class:frame--compact={compact}
   class:frame--scroll={!!maxHeight}

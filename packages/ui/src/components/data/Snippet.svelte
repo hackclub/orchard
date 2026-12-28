@@ -15,7 +15,7 @@
   const edges = new Edges();
 </script>
 
-<div class="snippet {className}" class:snippet--wrap={wrap}>
+<div class="snippet {className}" data-field class:snippet--wrap={wrap}>
   <div
     class="scroll"
     class:scroll--more={edges.right}

@@ -13,6 +13,7 @@
 
 <section
   class="widget {className}"
+  data-surface="card"
   class:widget--fill={fill}
   aria-label={title}
   in:flowIn

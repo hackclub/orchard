@@ -250,6 +250,18 @@
     color: var(--on-media);
     box-shadow: inset 0 0 0 var(--hairline) var(--on-media-edge);
   }
+  .button--media:focus-visible {
+    outline-color: var(--on-media);
+    box-shadow:
+      inset 0 0 0 var(--hairline) var(--on-media-edge),
+      0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
+  }
+  .button--tinted:active:not(:disabled) {
+    color: color-mix(in oklab, var(--accent-9), var(--accent-10) 60%);
+  }
+  .button--danger:active:not(:disabled) {
+    color: color-mix(in oklab, var(--red-9), var(--red-10) 60%);
+  }
   .button:disabled:not(.button--loading) {
     background-color: var(--neutral-2);
     color: var(--text-faint);
@@ -267,6 +279,7 @@
     }
     .button--tinted:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--accent-solid) 19%, transparent);
+      color: color-mix(in oklab, var(--accent-9), var(--accent-10) 60%);
     }
     .button--ghost:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
@@ -274,6 +287,7 @@
     }
     .button--danger:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
+      color: color-mix(in oklab, var(--red-9), var(--red-10) 60%);
     }
     .button--media:hover:not(:disabled) {
       background-color: var(--on-media-solid-hover);

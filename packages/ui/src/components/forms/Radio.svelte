@@ -227,7 +227,7 @@
   }
   .opt--on .dot {
     background-color: var(--accent-solid);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-10) 20%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-solid), var(--accent-10) 35%);
   }
   .opt--on .dot::after {
     opacity: 1;
@@ -314,7 +314,7 @@
   }
 
   .choices--cards .opt {
-    --card-r: calc(var(--radius-strip) * var(--corner-scale));
+    --card-r: calc(var(--radius-panel) * var(--corner-scale));
     --lift-wash: var(--wash-hover);
     --motion-also: background-color var(--fade-color) var(--curve-out);
     display: flex;
@@ -343,7 +343,7 @@
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
     pointer-events: none;
     transform-origin: 0 0;
@@ -440,7 +440,7 @@
     margin-top: var(--space-1);
   }
   .choices--error .opt:not(.opt--on) .dot {
-    box-shadow: inset 0 0 0 1px var(--red-solid);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   @media (pointer: coarse) {
     .choices--list {

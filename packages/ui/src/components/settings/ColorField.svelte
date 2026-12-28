@@ -167,7 +167,7 @@
       color var(--fade-color) var(--curve-out);
   }
   @media (hover: hover) and (pointer: fine) {
-    .hex:hover:not(:disabled) {
+    .hex:not(.hex--invalid):hover:not(:disabled) {
       border-color: var(--border-default);
     }
   }
@@ -176,9 +176,8 @@
     outline-offset: var(--focus-ring-offset);
     background-color: var(--bg-surface);
     color: var(--text-default);
-    text-align: left;
   }
-  .hex--invalid:focus {
+  .hex--invalid {
     border-color: var(--status-error);
     color: var(--status-error);
   }

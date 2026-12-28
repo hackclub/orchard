@@ -38,6 +38,7 @@
 {#snippet section()}
   <section
     class="section section--{tone} section--{size ?? 'md'} {className}"
+    data-surface="card"
     class:section--fill={fill}
     class:section--interactive={interactive}
     class:section--scrolls={interactive && fill && !(title || description || actions)}
@@ -76,6 +77,7 @@
     {href}
     {onclick}
     class="panel panel--interactive panel--pad-{padding} {className}"
+    data-surface="card"
     in:flowIn
     out:flowOut
     {@attach lift('card')}
@@ -88,6 +90,7 @@
     type="button"
     {onclick}
     class="panel panel--interactive panel--pad-{padding} {className}"
+    data-surface="card"
     in:flowIn
     out:flowOut
     {@attach lift('card')}
@@ -96,7 +99,13 @@
 {/snippet}
 
 {#snippet plain()}
-  <div class="panel panel--pad-{padding} {className}" in:flowIn out:flowOut {@attach sized()}>
+  <div
+    class="panel panel--pad-{padding} {className}"
+    data-surface="card"
+    in:flowIn
+    out:flowOut
+    {@attach sized()}
+  >
     {@render children?.()}
   </div>
 {/snippet}

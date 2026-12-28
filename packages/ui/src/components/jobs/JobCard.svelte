@@ -31,6 +31,7 @@
 <div class="fit">
   <article
     class="card"
+    data-surface="card"
     class:card--linked={!!runHref && !!job.recentRuns?.length}
     aria-label={job.name}
     {@attach lift('card')}

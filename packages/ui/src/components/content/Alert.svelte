@@ -47,6 +47,8 @@
 {#snippet notice()}
   <div
     class="notice notice--{tone} {className}"
+    class:notice--tall={!!title && !!children}
+    data-surface={title && children ? 'card' : 'strip'}
     role={tone === 'error' ? 'alert' : 'status'}
     in:enter
     out:leave
@@ -85,13 +87,14 @@
 
 <style>
   .notice {
+    --notice-r: var(--radius-strip);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: var(--gap-row) var(--gap-related);
     padding: var(--space-3);
-    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+    border-radius: calc(var(--notice-r) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow: inset 0 0 0 1px var(--tone-border);
     background: var(--tone-bg);
@@ -99,6 +102,9 @@
     transition:
       background-color var(--fade-color) var(--curve-out),
       box-shadow var(--fade-color) var(--curve-out);
+  }
+  .notice--tall {
+    --notice-r: var(--radius-card);
   }
   .notice--info {
     --tone-bg: var(--blue-2);

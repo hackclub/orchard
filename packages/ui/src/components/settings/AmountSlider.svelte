@@ -29,6 +29,7 @@
 
   let dragging = $state(false);
   let editing = $state(false);
+  let room = $state(0);
   let draft = $state('');
 
   const shown = $derived(value ?? fallback);
@@ -264,6 +265,7 @@
         class="value"
         class:value--default={isDefault}
         class:value--over={over}
+        style:min-width={editing ? `${room}px` : undefined}
         value={editing ? draft : display}
         disabled={disabled || exhausted}
         aria-invalid={over || undefined}
@@ -272,6 +274,7 @@
         aria-describedby="{uid}-note"
         onfocus={(e) => {
           const input = e.currentTarget as HTMLInputElement;
+          room = input.offsetWidth;
           startEdit();
           requestAnimationFrame(() => {
             if (document.activeElement === input) input.select();
@@ -427,6 +430,7 @@
     color: var(--text-muted);
   }
   .value--over {
+    box-shadow: inset 0 0 0 1px var(--status-error);
     color: var(--status-error);
   }
   .track {

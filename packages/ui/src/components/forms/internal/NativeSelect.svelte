@@ -224,7 +224,7 @@
     background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
   }
   .select.select--error {
-    box-shadow: 0 0 0 1px var(--red-solid);
+    box-shadow: 0 0 0 1px var(--status-error);
   }
   .select:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

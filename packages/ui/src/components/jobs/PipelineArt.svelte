@@ -5,7 +5,7 @@
 <div class="art" aria-hidden="true">
   {#each lines as width (width)}
     <div class="node">
-      <div class="card">
+      <div class="card" data-surface="strip">
         <span class="spot"></span>
         <span class="line" style:width></span>
       </div>
@@ -34,7 +34,7 @@
     gap: var(--gap-row);
     height: var(--row-list-lg);
     padding: 0 var(--card-pad);
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);

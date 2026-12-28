@@ -23,7 +23,7 @@ Terms used below:
 - **R-LAYOUT-7** A fact sits on the thing it describes, never as a loose caption under a toolbar. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-8** In a one-column form every label sits above a full-width control. Label and control share a row only in a settings list. ([Orchard](https://github.com/hackclub/orchard/blob/main/apps/frontend/DESIGN.md))
 - **R-LAYOUT-9** A group title in a menu or sidebar sits 8px above its first row, twice the 4px between rows, and 24px below the group before it. Example: "Foundations" over "Introduction". ([R-GAP-11](../DESIGN.md))
-- **R-LAYOUT-10** Nothing meets or is cut. Two texts, or a text and a control, never overlap or touch, and cut text ends in an ellipsis. `layout.spec.ts` in the docs app checks every component page at 1440 and 390. ([R-MEASURE-17](../DESIGN.md))
+- **R-LAYOUT-10** Nothing meets or is cut. Two texts, or a text and a control, never overlap or touch, and cut text ends in an ellipsis. `layout.spec.ts` in the docs app checks every component page at 1440, 1024, 768 and 390. ([R-MEASURE-17](../DESIGN.md))
 - **R-LAYOUT-11** Nothing moves while a page loads. The layout shift is exactly 0 on a slow line, fonts included. `layout.spec.ts` checks it at 1440 and 390. ([R-STATE-1](../DESIGN.md), [R-STATE-8](../DESIGN.md))
 
 ## Emphasis
@@ -55,7 +55,7 @@ Terms used below:
 - **R-COLOR-7** [tested] Neutral text steps get stronger in order: 8 faint, 9 muted, 10 default. ([Geist](research/vercel-geist.md))
 - **R-COLOR-8** Use a token for its named purpose only. Example: a border token is never a text color. ([Apple](research/apple-hig.md))
 - **R-COLOR-9** [tested] With high contrast on, faint text has at least 4.5:1 on every ground and is never weaker than with it off, in themes with pinned colors too. Muted text has 7:1 in the default theme. ([R-TONE-2](../DESIGN.md), [R-TONE-3](../DESIGN.md), [Apple](research/apple-hig.md))
-- **R-COLOR-10** Text has at least 4.5:1 and icons 3:1 on what is drawn behind them, in every variant and state, light and dark. Disabled text is `--text-faint`, never `opacity`. `contrast.spec.ts` in the docs app measures it. ([R-TONE-14](../DESIGN.md))
+- **R-COLOR-10** Text has at least 4.5:1, and icons, status dots, focus rings and field edges 3:1, on what is drawn around them, in every variant and state, light and dark. Only amber beside text is excused (R-TONE-13). Disabled text is `--text-faint`, never `opacity`. `contrast.spec.ts` in the docs app measures it. ([R-TONE-14](../DESIGN.md))
 
 ## Focus
 

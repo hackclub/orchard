@@ -11,6 +11,7 @@
 <div
   class="list {className}"
   class:list--inset={inset}
+  data-surface={inset ? 'card' : undefined}
   role="list"
   aria-label={label}
   data-flow

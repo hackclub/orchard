@@ -9,6 +9,8 @@ export const NESTED = 10;
 export const FAR = 0.9;
 export const ALLOWED_TILES: Record<number, number[]> = { 20: [6, 4], 28: [8], 44: [12, 10] };
 export const SURFACES = [18, 24, 28];
+export const STRIP = 14;
+const LARGE = 96;
 const PADS = [2, 6, 10, 14];
 const EASE = 0.75;
 
@@ -233,6 +235,36 @@ export function drawnBox(svg: SVGSVGElement): Rect {
   };
 }
 
+export function trayRadius(el: Element) {
+  const parent = roundedParent(el);
+  if (!parent) return null;
+  const box = el.getBoundingClientRect();
+  const outer = parent.getBoundingClientRect();
+  const inset = Math.min(
+    box.left - outer.left,
+    box.top - outer.top,
+    outer.right - box.right,
+    outer.bottom - box.bottom
+  );
+  return limitFor(radiusOf(parent), Math.max(0, inset));
+}
+
+const FIELD = '.ui-control, .ui-textbox, textarea, [data-field]';
+
+function fitsSurface(el: Element, radius: number, nest: Nesting | null) {
+  if (el.closest('[aria-hidden="true"], [data-decorative]') || el.matches(FIELD)) return true;
+  const box = el.getBoundingClientRect();
+  const scale = el instanceof HTMLElement ? box.width / el.offsetWidth : 1;
+  const near = (value: number) => Math.abs(radius - value) <= EASE;
+  if (SURFACES.some((value) => near(value * scale))) return true;
+  if (el.matches('[data-surface="strip"]') && near(STRIP * scale)) return true;
+  if (nest && (near(nest.limit) || near(trayRadius(el)!))) return true;
+  return [el, ...el.children].some((at) => {
+    const { left } = paddingOf(at);
+    return left > 0 && left <= STEP * 2 && SURFACES.some((value) => near(value + left));
+  });
+}
+
 export function radiusIssues(root: Element): Issue[] {
   const issues: Issue[] = [];
   const add = (rule: string, el: Element, detail: string) =>
@@ -250,6 +282,8 @@ export function radiusIssues(root: Element): Issue[] {
         el,
         `${radius.toFixed(1)} inside ${nest.outer.toFixed(1)} at ${nest.inset.toFixed(1)}: at most ${nest.limit.toFixed(1)}`
       );
+    if (short > LARGE && whole(el) && !fitsSurface(el, radius, nest))
+      add('surface', el, `${radius.toFixed(1)}: ${SURFACES.join(', ')} or concentric`);
     if (fullyRound(el)) add('pill', el, `round ends on ${width.toFixed(0)}x${height.toFixed(0)}`);
     else if (short <= 44 && whole(el) && radius / short > (el.matches(SWITCHER) ? 0.5 : 0.42))
       add(

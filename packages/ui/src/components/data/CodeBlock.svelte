@@ -65,6 +65,7 @@
 <svelte:element
   this={heading ? 'figure' : 'div'}
   class="code {className}"
+  data-surface={!heading && lines.length === 1 ? 'strip' : 'card'}
   class:code--line={!heading && lines.length === 1}
   class:code--fill={fill}
   class:code--wrap={wrap}

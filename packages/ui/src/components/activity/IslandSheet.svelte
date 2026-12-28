@@ -88,6 +88,7 @@
 <div
   bind:this={sheet}
   class="sheet sheet--{tone}"
+  data-surface="card"
   class:sheet--closing={closing}
   role="dialog"
   aria-label={label}
