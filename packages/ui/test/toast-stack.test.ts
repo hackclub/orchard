@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   TOAST_GAP,
@@ -41,6 +42,31 @@ describe('toast stack', () => {
     expect(places.get('d')?.offset).toBe(0);
     expect(places.get('c')?.offset).toBe(0);
     expect(places.get('a')).toEqual({ offset: step * 2, tucked: false });
+  });
+
+  it('moves a toast to its place on a spring, and quicker when it leaves', () => {
+    const source = readFileSync(
+      new URL('../src/components/overlays/ToastItem.svelte', import.meta.url),
+      'utf8'
+    );
+    const style = source.slice(source.indexOf('<style>')).replace(/\s+/g, ' ');
+    const rule = (selector: string) => {
+      const from = style.indexOf(`${selector} {`);
+      expect(from, selector).toBeGreaterThan(-1);
+      return style.slice(from, style.indexOf('}', from));
+    };
+    expect(rule(' .toast')).toContain('--place: calc(var(--offset) * var(--away));');
+    expect(rule(' .toast')).toContain(
+      'translate: 0 calc(var(--place) - var(--space-4) * var(--away) * var(--motion-move));'
+    );
+    expect(style).toContain(
+      'translate calc(var(--spring-morph-duration) * var(--motion-move)) var(--spring-morph)'
+    );
+    expect(style).toContain(
+      'translate calc(var(--spring-morph-exit-duration) * var(--motion-move)) var(--spring-morph-exit)'
+    );
+    expect(source).toContain('class="plate ui-plate"');
+    expect(source).toContain('data-material="regular"');
   });
 
   it('brings a tucked toast back when its text changes', () => {

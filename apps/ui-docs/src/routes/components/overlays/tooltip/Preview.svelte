@@ -3,6 +3,8 @@
   import { GitBranch } from 'lucide-svelte';
 </script>
 
-<Tooltip text="Switch branch" shortcut="mod+b">
-  <Button icon={GitBranch}>main</Button>
-</Tooltip>
+<div class="flex pb-8">
+  <Tooltip text="Switch branch" shortcut="mod+b" placement="bottom-start" pinned>
+    <Button icon={GitBranch}>main</Button>
+  </Tooltip>
+</div>

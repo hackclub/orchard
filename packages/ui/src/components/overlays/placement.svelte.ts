@@ -13,8 +13,8 @@ export class PlacementLock {
 
   config = () => ({
     computePosition: { placement: this.locked ?? this.#base() },
-    offset: { mainAxis: 6 },
-    shift: { padding: 12 },
+    offset: { mainAxis: 8 },
+    shift: { padding: 8 },
     flip: this.locked ? { mainAxis: false, crossAxis: false } : {}
   });
 
@@ -36,14 +36,4 @@ export class PlacementLock {
     observer.observe(el, { attributes: true, attributeFilter: ['data-side'] });
     return () => observer.disconnect();
   };
-}
-
-export function originOf(placement: Placement) {
-  const [side, align] = placement.split('-');
-  if (side === 'left' || side === 'right') {
-    const x = side === 'left' ? 'right' : 'left';
-    return `${x} ${align === 'start' ? 'top' : align === 'end' ? 'bottom' : 'center'}`;
-  }
-  const y = side === 'top' ? 'bottom' : 'top';
-  return `${align === 'start' ? 'left' : align === 'end' ? 'right' : 'center'} ${y}`;
 }

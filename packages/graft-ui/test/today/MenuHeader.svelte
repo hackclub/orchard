@@ -20,9 +20,9 @@
 	.header {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--gap-row);
 		min-width: 0;
-		padding: 0.5rem 0.5rem 0.625rem;
+		padding: var(--space-2) var(--float-item-px);
 	}
 	.media {
 		display: inline-flex;
@@ -52,11 +52,11 @@
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
 		font-weight: var(--weight-medium);
-		color: var(--text-default);
+		color: inherit;
 	}
 	.subtitle {
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
-		color: var(--text-muted);
+		color: var(--material-text-muted, var(--text-muted));
 	}
 </style>

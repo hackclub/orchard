@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import type { SheetProps } from '../../contracts';
   import './overlays.css';
   import Glyph from './Glyph.svelte';
+  import { dragToClose } from './drag';
   import { modalKeys, modalLayer } from './modal.svelte';
-  import { motionLevel, type Pose } from './motion.svelte';
   import { scrollStop } from './scroll';
 
   let {
@@ -20,14 +22,24 @@
     class: className = ''
   }: SheetProps = $props();
 
-  const GAP = 40;
   const uid = $props.id();
+  const narrow = new MediaQuery('width < 48rem');
 
   let dialogEl = $state<HTMLDialogElement | null>(null);
   let rendered = $state(false);
 
+  const docked = $derived(side === 'bottom' || narrow.current);
+
+  const drag = dragToClose({
+    panel: () => dialogEl,
+    enabled: () => docked && dismissable && open,
+    close: requestClose
+  });
+
   $effect(() => {
-    if (open) rendered = true;
+    if (!open) return;
+    rendered = true;
+    untrack(drag.reopen);
   });
 
   function focusField(el: HTMLElement) {
@@ -35,13 +47,6 @@
       '[data-sheet-body] :is(input, textarea, select, [contenteditable]):not(:disabled)'
     );
     (field ?? el)?.focus({ preventScroll: true });
-  }
-
-  function away(el: HTMLElement): Pose {
-    const opacity = motionLevel() === 'reduced' ? 0 : 1;
-    if (side === 'bottom') return { opacity, y: el.offsetHeight + GAP };
-    const x = el.offsetWidth + GAP;
-    return { opacity, x: side === 'left' ? -x : x };
   }
 
   function requestClose() {
@@ -59,8 +64,10 @@
   <dialog
     bind:this={dialogEl}
     tabindex="-1"
-    class="sheet sheet--{size} sheet--{side} {className}"
+    class="sheet ui-layer ui-grow sheet--{size} sheet--{side} {className}"
     class:sheet--closing={!open}
+    class:sheet--docked={docked}
+    data-material="thick"
     aria-labelledby={title ? `${uid}-title` : undefined}
     aria-describedby={description ? `${uid}-desc` : undefined}
     onclick={(e) => {
@@ -75,21 +82,20 @@
       dismiss();
     }}
     onclose={(e) => {
-      if (e.target !== dialogEl) return;
+      if (e.target !== dialogEl || dialogEl?.open) return;
       requestClose();
-      rendered = false;
     }}
     {@attach modalLayer({
-      closing: () => !open,
+      open: () => open,
       onClosed: () => (rendered = false),
       land: focusField,
-      from: away,
-      enter: 'snap',
-      leave: 'settle'
+      kind: 'sheet',
+      edge: () => (docked ? 'bottom' : undefined)
     })}
   >
     <div class="panel">
-      <header class="head">
+      <header class="head" {@attach drag.attach}>
+        {#if docked && dismissable}<span class="grip" aria-hidden="true"></span>{/if}
         <div class="title-row">
           {#if header}
             <div class="custom">{@render header()}</div>
@@ -120,60 +126,82 @@
 
 <style>
   .sheet {
+    --sheet-pad: var(--space-6);
+    --sheet-edge: var(--space-2);
+    --sheet-r: calc(var(--radius-sheet) * var(--corner-scale));
     position: fixed;
-    inset: 0.5rem 0.5rem 0.5rem auto;
-    width: min(calc(100vw - 1rem), 28rem);
+    inset: var(--sheet-edge) var(--sheet-edge) var(--sheet-edge) auto;
+    width: min(calc(100vw - var(--sheet-edge) * 2), 30rem);
     height: auto;
     max-width: none;
     max-height: none;
     margin: 0;
     padding: 0;
-    border: none;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: var(--sheet-r);
     corner-shape: var(--corner);
-    background: var(--bg-raised);
-    color: var(--text-default);
     box-shadow: var(--shadow-overlay);
     overflow: hidden;
   }
+  .sheet:not([open], [data-open]) {
+    display: none;
+  }
+  .sheet:global([data-dragged]) {
+    translate: 0 0 !important;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sheet[data-over] {
+    background-color: var(--bg-raised);
+    backdrop-filter: none;
+  }
   .sheet--sm {
-    width: min(calc(100vw - 1rem), 24rem);
+    width: min(calc(100vw - var(--sheet-edge) * 2), 24rem);
   }
   .sheet--lg {
-    width: min(calc(100vw - 1rem), 36rem);
+    width: min(calc(100vw - var(--sheet-edge) * 2), 36rem);
   }
   .sheet--left {
-    inset: 0.5rem auto 0.5rem 0.5rem;
+    inset: var(--sheet-edge) auto var(--sheet-edge) var(--sheet-edge);
   }
   .sheet--bottom {
-    inset: auto 0.5rem 0.5rem;
+    inset: auto var(--sheet-edge) var(--sheet-edge);
     width: auto;
     max-width: 40rem;
-    max-height: min(85dvh, 48rem);
+    max-height: min(calc(var(--vv-height, 100dvh) - var(--space-12)), 48rem);
     margin-inline: auto;
   }
-  .sheet--bottom .panel {
+  .sheet--docked .panel {
     max-height: inherit;
   }
-  .sheet::backdrop {
-    background: color-mix(in oklab, black 22%, transparent);
-    opacity: 1;
-    transition: opacity var(--fade-long) var(--curve-out);
-  }
-  :global(:root.dark) .sheet::backdrop {
-    background: color-mix(in oklab, black 45%, transparent);
-  }
-  @starting-style {
-    .sheet[open]::backdrop {
-      opacity: 0;
+  @media (width < 48rem) {
+    .sheet {
+      --sheet-pad: var(--space-4);
+      inset: auto 0 var(--vv-bottom, 0px);
+      width: auto;
+      max-width: none;
+      max-height: calc(var(--vv-height, 100dvh) - var(--space-12));
+      margin: 0;
+      border-bottom: 0;
+      border-radius: var(--sheet-r) var(--sheet-r) 0 0;
     }
-  }
-  .sheet--closing::backdrop {
-    opacity: 0;
-    transition: opacity var(--fade-long) var(--curve-in);
+    .panel {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
   }
   .sheet:focus {
     outline: none;
+  }
+  .sheet[data-cramped] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sheet[data-cramped] .panel {
+    height: auto;
+    max-height: none;
+  }
+  .sheet[data-cramped] .body {
+    flex: none;
+    overflow: visible;
   }
   .panel {
     display: flex;
@@ -182,14 +210,30 @@
     min-height: 0;
   }
   .head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     flex-shrink: 0;
-    padding: 0.5rem 0.5rem 1rem 1.25rem;
+    gap: var(--gap-hint);
+    padding: var(--sheet-pad) var(--sheet-pad) 0;
+  }
+  .sheet--docked .head {
+    touch-action: none;
+  }
+  .grip {
+    position: absolute;
+    inset: var(--space-2) 0 auto;
+    width: var(--space-10);
+    height: var(--space-1);
+    margin-inline: auto;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--ink) 22%, transparent);
   }
   .title-row {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2rem;
+    align-items: flex-start;
+    gap: var(--gap-row);
+    min-width: 0;
   }
   .custom {
     flex: 1;
@@ -198,19 +242,21 @@
   .title {
     flex: 1;
     min-width: 0;
-    font-size: var(--text-title-3);
-    line-height: var(--lh-title-3);
+    margin: 0;
+    font-size: var(--text-title-2);
+    line-height: var(--lh-title-2);
     font-weight: var(--weight-semibold);
-    letter-spacing: var(--track-title);
-    color: var(--text-default);
-    text-box: trim-both cap alphabetic;
+    letter-spacing: var(--track-title-2);
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
   .desc {
-    margin-top: 0.375rem;
-    padding-right: 0.75rem;
+    margin: 0;
     font-size: var(--text-callout);
-    line-height: 1.25rem;
-    color: var(--text-muted);
+    line-height: var(--lh-callout);
+    color: var(--material-text-muted);
+    overflow-wrap: anywhere;
     text-wrap: pretty;
   }
   .close {
@@ -218,45 +264,57 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
-    margin-left: auto;
+    width: var(--control-md);
+    height: var(--control-md);
+    margin: calc(var(--space-1) * -0.5) calc(var(--space-2) * -1) calc(var(--space-1) * -0.5) auto;
     border: none;
-    border-radius: calc((var(--radius-panel) - 0.5rem) * var(--corner-scale));
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
     background: transparent;
-    color: var(--text-muted);
+    color: var(--material-text-muted);
     cursor: pointer;
     transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease,
-      transform var(--spring-press-duration) var(--spring-press);
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out),
+      scale var(--spring-press-duration) var(--spring-press);
   }
-  .close:hover {
-    background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
-    color: var(--text-default);
+  @media (hover: hover) {
+    .close:hover {
+      background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
+      color: inherit;
+    }
   }
   .close:active {
-    transform: scale(0.94);
+    background: color-mix(in oklab, var(--ink) calc(var(--wash-press) * 100%), transparent);
+    scale: calc(1 - 0.04 * var(--motion-move));
   }
   .close:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 0;
   }
   .body {
     flex: 1 1 auto;
     min-height: 0;
-    padding: 0.25rem 1.25rem 1.5rem;
+    padding: var(--gap-field) var(--sheet-pad) var(--sheet-pad);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  .body:has(+ .foot) {
+    padding-bottom: var(--gap-group);
   }
   .foot {
     display: flex;
     flex-shrink: 0;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
-    padding: 0.75rem 1.25rem;
-    box-shadow: inset 0 1px 0 var(--border-default);
+    gap: var(--gap-related);
+    padding: 0 var(--sheet-pad) var(--sheet-pad);
+  }
+  @media (width < 48rem) {
+    .foot > :global(:is(button, a)) {
+      flex: 1 1 0;
+      min-width: max-content;
+    }
   }
 </style>

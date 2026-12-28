@@ -41,17 +41,17 @@
 {#snippet body()}
   {#if structured}
     {#if checked !== undefined}
-      <span class="check" aria-hidden="true">
+      <span class="ui-menu-check check" aria-hidden="true">
         {#if checked}<Glyph name="check" weight={2.25} />{/if}
       </span>
     {/if}
     {#if leading}
-      <span class="leading" class:leading--plain={plain} aria-hidden="true"
+      <span class="ui-menu-lead leading" class:leading--plain={plain} aria-hidden="true"
         >{@render leading()}</span
       >
     {:else if icon}
       {@const Icon = icon}
-      <span class="icon" aria-hidden="true"><Icon size={16} /></span>
+      <span class="ui-menu-icon icon" aria-hidden="true"><Icon size={16} /></span>
     {/if}
     {#if description}
       <span class="label label--stack">
@@ -63,7 +63,7 @@
     {/if}
     {#if trailing}<span class="trailing">{@render trailing()}</span>{/if}
     {#if shortcut}
-      <span class="keys"><Keys keys={shortcutCaps(shortcut)} /></span>
+      <span class="ui-menu-keys keys"><Keys keys={shortcutCaps(shortcut)} /></span>
     {/if}
   {:else}
     {@render children?.()}
@@ -109,9 +109,10 @@
     flex-shrink: 0;
     width: 1.5rem;
     height: 1.5rem;
-    margin-left: -0.125rem;
     overflow: hidden;
-    border-radius: calc((var(--radius-panel) - var(--float-pad) - 0.375rem) * var(--corner-scale));
+    border-radius: calc(
+      max(var(--radius-floor), var(--radius-panel) - var(--float-pad) * 2) * var(--corner-scale)
+    );
     corner-shape: var(--corner);
     box-shadow: inset 0 0 0 0.5px var(--rule);
   }
@@ -146,7 +147,7 @@
     color: currentColor;
   }
   .icon {
-    color: var(--text-muted);
+    color: var(--material-text-muted, var(--text-muted));
   }
   :global(.ui-menu-item--danger) .icon {
     color: currentColor;
@@ -165,7 +166,7 @@
   .label--stack {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: var(--gap-hint);
     text-box: normal;
     padding-block: 0;
     margin-block: 0;
@@ -176,7 +177,7 @@
   }
   .desc {
     overflow: hidden;
-    color: var(--text-muted);
+    color: var(--material-text-muted, var(--text-muted));
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     text-overflow: ellipsis;
@@ -195,13 +196,12 @@
     flex-shrink: 0;
     align-items: center;
     margin-left: auto;
-    padding-left: 0.75rem;
+    padding-left: var(--space-3);
   }
   .keys {
     display: inline-flex;
     flex-shrink: 0;
-    margin-block: -0.125rem;
     margin-left: auto;
-    padding-left: 1.5rem;
+    padding-left: var(--space-6);
   }
 </style>

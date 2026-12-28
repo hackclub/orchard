@@ -100,23 +100,23 @@
   .type {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--gap-field);
   }
   .type {
-    gap: 0.5rem;
+    gap: var(--gap-label);
   }
   .type-label {
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
-    color: var(--text-muted);
+    color: var(--material-text-muted, var(--text-muted));
     overflow-wrap: anywhere;
   }
   .type-code {
-    padding: 0.0625rem 0.3125rem;
-    border-radius: calc(0.3125rem * var(--corner-scale));
+    padding: 0 var(--space-1);
+    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-active);
-    color: var(--text-default);
+    background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
+    color: var(--material-text, var(--text-default));
     font-family: inherit;
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);

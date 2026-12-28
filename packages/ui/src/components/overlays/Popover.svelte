@@ -3,7 +3,8 @@
   import { Popover } from 'melt/builders';
   import type { PopoverProps } from '../../contracts';
   import { floatMotion } from './motion.svelte';
-  import { PlacementLock, originOf } from './placement.svelte';
+  import { MediaQuery } from 'svelte/reactivity';
+  import { PlacementLock } from './placement.svelte';
   import { scrollKeys, scrollStop } from './scroll';
 
   let {
@@ -18,6 +19,37 @@
   }: PopoverProps = $props();
 
   let body = $state<HTMLElement>();
+  let panel = $state<HTMLElement>();
+  let nested = $state(false);
+
+  const narrow = new MediaQuery('width < 48rem');
+  const list = $derived(rest.role === 'listbox' || rest.role === 'menu');
+  const docked = $derived(!list && narrow.current && !nested);
+
+  $effect(() => {
+    if (open) nested = !!panel?.parentElement?.closest('dialog, [popover]');
+  });
+
+  let fit = $state('');
+
+  $effect(() => {
+    const screen = window.visualViewport;
+    if (!docked || !open || !screen) {
+      fit = '';
+      return;
+    }
+    const read = () => {
+      const below = window.innerHeight - screen.offsetTop - screen.height;
+      fit = `--vv-height: ${screen.height}px; --vv-bottom: ${Math.max(0, below)}px`;
+    };
+    read();
+    screen.addEventListener('resize', read);
+    screen.addEventListener('scroll', read);
+    return () => {
+      screen.removeEventListener('resize', read);
+      screen.removeEventListener('scroll', read);
+    };
+  });
 
   const isOpen = $derived(open);
 
@@ -46,18 +78,16 @@
     open = false;
   };
 
-  const style = $derived(
-    [popover.content.style, `transform-origin: ${originOf(placement)}`, rest.style]
-      .filter(Boolean)
-      .join('; ')
-  );
+  const style = $derived([popover.content.style, rest.style, fit].filter(Boolean).join('; '));
 </script>
 
 {@render trigger(
   { ...popover.trigger, 'aria-haspopup': rest.role ?? 'dialog', 'aria-expanded': open },
   open
 )}
+<div class="ui-popover-scrim" data-open={open && docked ? '' : undefined}></div>
 <div
+  bind:this={panel}
   {...popover.content}
   {@attach lock.attach}
   role={label ? 'dialog' : undefined}
@@ -65,8 +95,15 @@
   {...rest}
   {onkeydown}
   {style}
-  class="ui-popover{sameWidth ? ' ui-popover--match' : ''}{className ? ` ${className}` : ''}"
-  {@attach floatMotion(() => open)}
+  class="ui-popover ui-grow{sameWidth ? ' ui-popover--match' : ''}{docked
+    ? ' ui-popover--docked'
+    : ''}{className ? ` ${className}` : ''}"
+  data-material="regular"
+  {@attach floatMotion(() => open, {
+    kind: list ? 'menu' : 'popover',
+    trigger: () => popover.triggerEl,
+    edge: () => (docked ? 'bottom' : undefined)
+  })}
 >
   <div
     bind:this={body}

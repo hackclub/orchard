@@ -1,10 +1,12 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import {
+  bothThemes,
   everyMode,
   expectAllFocusable,
   expectFocusTrap,
   expectNoOverflow,
   gotoDocs,
+  isNarrow,
   test
 } from '../e2e/helpers';
 
@@ -21,6 +23,8 @@ const PAGES = [
 
 const at = (name: string) => `/components/overlays/${name}`;
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+const moving = (panel: Locator) => panel.evaluate((el) => el.getAnimations().length);
 
 for (const name of PAGES) {
   test(`${name} page fits and every control takes focus`, everyMode, async ({ warmPage: page }) => {
@@ -227,7 +231,18 @@ test('side panel fits beside a visible scrollbar', everyMode, async ({ warmPage:
   await button(page, 'Open details').click();
   const sheet = page.locator('dialog[open]');
   await expect(sheet.getByRole('button', { name: 'Redeploy' })).toBeVisible();
-  await expect.poll(async () => (await sheet.boundingBox())?.x).toBeGreaterThanOrEqual(7);
+  await expect.poll(() => moving(sheet)).toBe(0);
+  expect(await sheet.boundingBox()).toMatchObject({ x: 0, width: 390 });
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+
+  await page.setViewportSize({ width: 768, height: 844 });
+  await button(page, 'Open details').click();
+  await expect(sheet.getByRole('button', { name: 'Redeploy' })).toBeVisible();
+  await expect.poll(() => moving(sheet)).toBe(0);
+  const box = (await sheet.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(8);
+  expect(box.x + box.width).toBe(768 - 8);
 });
 
 test('tooltip shows on focus and Escape hides it', async ({ warmPage: page }) => {
@@ -357,8 +372,10 @@ for (const [opener, indented] of [
       await page.getByRole('button', { name: opener, exact: true }).click();
       const row = page.getByRole('dialog', { name: opener }).getByRole('option').first();
       await expect(row).toHaveText('Amsterdam');
-      const [box, name] = [await row.boundingBox(), await row.locator('.name').boundingBox()];
-      const inset = name!.x - box!.x;
+      const inset = await row.evaluate(
+        (el) =>
+          el.querySelector('.name')!.getBoundingClientRect().left - el.getBoundingClientRect().left
+      );
       if (indented) expect(inset).toBeGreaterThan(24);
       else expect(inset).toBeLessThan(12);
     }
@@ -472,4 +489,1692 @@ test('an open navigation keeps focus off the page under it', async ({ warmPage: 
   expect(hidden).toBe(false);
   await page.keyboard.press('Escape');
   await expect(button(page, 'Open navigation')).toBeFocused();
+});
+
+type Pose = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  scale: number;
+  opacity: number;
+  shift: number;
+};
+
+type Recorded = { on: string; frames: Keyframe[]; duration: number };
+
+type Held = Window & {
+  e2eRelease?: () => void;
+  e2eSeek?: (part: number) => void;
+  e2ePin?: () => void;
+  e2eAnimated?: Recorded[];
+};
+
+const pose = (panel: Locator) =>
+  panel.evaluate((el): Pose => {
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const [, y = '0'] = style.translate === 'none' ? [] : style.translate.split(' ');
+    return {
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+      scale: style.scale === 'none' ? 1 : parseFloat(style.scale),
+      opacity: Number(style.opacity),
+      shift: parseFloat(y) || 0
+    };
+  });
+
+async function hold(page: Page, at: 'start' | 'end', scope = '[data-grow]') {
+  await page.evaluate(
+    ({ point, scope }) => {
+      const held = window as Held;
+      held.e2eRelease?.();
+      const pinned = new Set<Animation>();
+      const end = (animation: Animation) => Number(animation.effect?.getComputedTiming().endTime);
+      const pin = () => {
+        for (const animation of document.getAnimations()) {
+          const target = (animation.effect as KeyframeEffect | null)?.target;
+          if (!target?.closest(scope) || pinned.has(animation)) continue;
+          if (!Number.isFinite(end(animation))) continue;
+          pinned.add(animation);
+          animation.pause();
+          animation.currentTime = point === 'start' ? 0 : end(animation) - 1;
+        }
+      };
+      document.addEventListener('transitionrun', pin, true);
+      held.e2ePin = pin;
+      held.e2eSeek = (part) => {
+        pin();
+        for (const animation of pinned) animation.currentTime = end(animation) * part;
+      };
+      held.e2eRelease = () => {
+        document.removeEventListener('transitionrun', pin, true);
+        for (const animation of pinned) if (animation.effect) animation.finish();
+        held.e2eRelease = undefined;
+        held.e2eSeek = undefined;
+        held.e2ePin = undefined;
+      };
+    },
+    { point: at, scope }
+  );
+}
+
+const seek = (page: Page, part: number) =>
+  page.evaluate((part) => (window as Held).e2eSeek?.(part), part);
+
+const record = (page: Page) =>
+  page.evaluate(() => {
+    const seen: Recorded[] = [];
+    (window as Held).e2eAnimated = seen;
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function (frames, options) {
+      seen.push({
+        on: this.getAttribute('class') ?? '',
+        frames: (frames ?? []) as Keyframe[],
+        duration: Number(typeof options === 'object' ? options.duration : options)
+      });
+      return animate.call(this, frames, options);
+    };
+  });
+
+const recorded = (page: Page, name: string) =>
+  page.evaluate(
+    (name) =>
+      ((window as Held).e2eAnimated ?? []).filter((entry) => entry.on.split(/\s+/).includes(name)),
+    name
+  );
+
+const lasts = (panel: Locator, property: string) =>
+  panel.evaluate((el, property) => {
+    const found = el
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSTransition && animation.transitionProperty === property
+      );
+    return found ? Number(found.effect?.getComputedTiming().endTime) : 0;
+  }, property);
+
+const caught = async (page: Page, panel: Locator) => {
+  await page.evaluate(() => (window as Held).e2ePin?.());
+  return panel.evaluate(
+    (el) => el.getAnimations().filter((animation) => animation.playState === 'paused').length
+  );
+};
+
+const release = (page: Page) => page.evaluate(() => (window as Held).e2eRelease?.());
+
+const originOf = (small: Pose, full: Pose) => {
+  const k = small.width / full.width;
+  return {
+    x: (small.left - k * full.left) / (1 - k),
+    y: (small.top - k * full.top) / (1 - k)
+  };
+};
+
+const centreOf = async (target: Locator) => {
+  const box = (await target.boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+type Grown = {
+  name: string;
+  path: string;
+  trigger: (page: Page) => Locator;
+  panel: (page: Page) => Locator;
+  from: 'centre' | 'nearest';
+  material: 'regular' | 'thick';
+  open?: (page: Page) => Promise<void>;
+  close?: (page: Page) => Promise<void>;
+  refocus?: boolean;
+};
+
+const GROWN: Grown[] = [
+  {
+    name: 'dialog',
+    path: 'dialog',
+    trigger: (page) => button(page, 'Rename project'),
+    panel: (page) => page.locator('dialog.ui-modal'),
+    from: 'centre',
+    material: 'thick'
+  },
+  {
+    name: 'confirm dialog',
+    path: 'dialog',
+    trigger: (page) => button(page, 'Restart service'),
+    panel: (page) => page.locator('dialog.ui-modal'),
+    from: 'centre',
+    material: 'thick'
+  },
+  {
+    name: 'sheet',
+    path: 'sheet',
+    trigger: (page) => button(page, 'Open details'),
+    panel: (page) => page.locator('dialog.sheet'),
+    from: 'centre',
+    material: 'thick'
+  },
+  {
+    name: 'popover',
+    path: 'popover',
+    trigger: (page) => button(page, 'Share'),
+    panel: (page) => page.locator('.ui-popover[aria-label="Share"]'),
+    from: 'centre',
+    material: 'regular'
+  },
+  {
+    name: 'menu',
+    path: 'menu',
+    trigger: (page) => button(page, 'Actions'),
+    panel: (page) => page.locator('.ui-menu[aria-label="Deployment actions"]'),
+    from: 'nearest',
+    material: 'regular'
+  },
+  {
+    name: 'dropdown',
+    path: 'dropdown',
+    trigger: (page) => page.getByRole('button', { name: /^Type:/ }),
+    panel: (page) => page.locator('.ui-popover[aria-label="Type"]'),
+    from: 'nearest',
+    material: 'regular'
+  },
+  {
+    name: 'command palette',
+    path: 'command-palette',
+    trigger: (page) => button(page, 'Search').last(),
+    panel: (page) => page.locator('dialog.palette'),
+    from: 'centre',
+    material: 'regular'
+  },
+  {
+    name: 'tooltip',
+    path: 'tooltip',
+    trigger: (page) => button(page, 'Restart'),
+    panel: (page) => page.getByRole('tooltip', { name: 'Restart', includeHidden: true }),
+    from: 'nearest',
+    material: 'regular',
+    open: (page) => button(page, 'Restart').hover(),
+    close: (page) => page.mouse.move(2, 2),
+    refocus: false
+  }
+];
+
+for (const grown of GROWN) {
+  test(`${grown.name} grows out of what opened it and goes back there`, async ({
+    warmPage: page
+  }) => {
+    await gotoDocs(page, at(grown.path));
+    const trigger = grown.trigger(page);
+    const panel = grown.panel(page);
+    await trigger.scrollIntoViewIfNeeded();
+    const centre = await centreOf(trigger);
+
+    await hold(page, 'start');
+    await (grown.open ? grown.open(page) : trigger.click());
+    await expect(panel).toHaveAttribute('data-open', '');
+    await expect.poll(() => caught(page, panel)).toBeGreaterThan(0);
+    const first = await pose(panel);
+    const entrance = await lasts(panel, 'scale');
+    await release(page);
+    await expect.poll(() => moving(panel)).toBe(0);
+    const full = await pose(panel);
+
+    const expected =
+      grown.from === 'centre'
+        ? centre
+        : {
+            x: within(centre.x, full.left, full.left + full.width),
+            y: within(centre.y, full.top, full.top + full.height)
+          };
+
+    expect(first.opacity).toBe(0);
+    expect(first.scale).toBeCloseTo(0.9, 2);
+    expect(full.scale).toBe(1);
+    expect(full.opacity).toBe(1);
+    const start = originOf(first, full);
+    expect(Math.abs(start.x - expected.x)).toBeLessThan(2);
+    expect(Math.abs(start.y - expected.y)).toBeLessThan(2);
+
+    await hold(page, 'end');
+    await (grown.close ? grown.close(page) : page.keyboard.press('Escape'));
+    await expect(panel).not.toHaveAttribute('data-open', '');
+    await expect.poll(() => caught(page, panel)).toBeGreaterThan(0);
+    const last = await pose(panel);
+    const exit = await lasts(panel, 'scale');
+    expect(entrance).toBeGreaterThan(150);
+    expect(exit).toBeGreaterThan(100);
+    expect(exit).toBeLessThan(entrance);
+    expect(last.scale).toBeCloseTo(0.9, 2);
+    expect(last.opacity).toBeLessThan(0.05);
+    const end = originOf(last, full);
+    expect(Math.abs(end.x - expected.x)).toBeLessThan(2);
+    expect(Math.abs(end.y - expected.y)).toBeLessThan(2);
+    expect(await panel.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+    if (grown.refocus !== false) await expect(trigger).toBeFocused();
+    await release(page);
+    await expect(panel).toBeHidden();
+  });
+}
+
+test('a palette opened by its shortcut grows from its own centre', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('command-palette'));
+  const panel = page.locator('dialog.palette');
+  await hold(page, 'start');
+  await page.keyboard.press('Control+j');
+  await expect(panel).toHaveAttribute('data-open', '');
+  await expect.poll(() => caught(page, panel)).toBeGreaterThan(0);
+  const first = await pose(panel);
+  await release(page);
+  await expect.poll(() => moving(panel)).toBe(0);
+  const full = await pose(panel);
+  const start = originOf(first, full);
+  expect(first.scale).toBeCloseTo(0.9, 2);
+  expect(Math.abs(start.x - (full.left + full.width / 2))).toBeLessThan(2);
+  expect(Math.abs(start.y - (full.top + full.height / 2))).toBeLessThan(2);
+});
+
+for (const [name, path, opener, selector] of [
+  ['sheet', 'sheet', 'Open details', 'dialog.sheet'],
+  ['popover', 'popover', 'Share', '.ui-popover[aria-label="Share"]']
+] as const) {
+  test(`on a phone a ${name} comes up from the bottom edge and leaves by it`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoDocs(page, at(path));
+    const panel = page.locator(selector);
+    await hold(page, 'start');
+    await button(page, opener).click();
+    await expect(panel).toHaveAttribute('data-open', '');
+    await expect.poll(() => caught(page, panel)).toBeGreaterThan(0);
+    const first = await pose(panel);
+    await release(page);
+    await expect.poll(() => moving(panel)).toBe(0);
+    const full = await pose(panel);
+    const screen = page.viewportSize()!;
+    expect(first.scale).toBe(1);
+    expect(first.opacity).toBe(1);
+    expect(first.top).toBeCloseTo(screen.height, 0);
+    expect(full.scale).toBe(1);
+    expect(full.left).toBe(0);
+    expect(full.width).toBe(screen.width);
+    expect(full.top + full.height).toBeCloseTo(screen.height, 0);
+    expect(full.height).toBeLessThanOrEqual(screen.height - 48);
+
+    await hold(page, 'end');
+    await page.keyboard.press('Escape');
+    await expect(panel).not.toHaveAttribute('data-open', '');
+    await expect.poll(() => caught(page, panel)).toBeGreaterThan(0);
+    const last = await pose(panel);
+    expect(last.scale).toBe(1);
+    expect(last.top).toBeGreaterThan(screen.height - full.height * 0.02);
+    await release(page);
+    await expect(panel).toBeHidden();
+  });
+}
+
+const TOGGLED = [
+  ['dialog', 'dialog', 'Rename project', 'dialog.ui-modal', 'escape'],
+  ['sheet', 'sheet', 'Open details', 'dialog.sheet', 'escape'],
+  ['command palette', 'command-palette', 'Browse everything', 'dialog.palette', 'escape'],
+  ['popover', 'popover', 'Share', '.ui-popover[aria-label="Share"]', 'trigger'],
+  ['menu', 'menu', 'Actions', '.ui-menu[aria-label="Deployment actions"]', 'trigger']
+] as const;
+
+for (const [name, path, opener, selector, closes] of TOGGLED) {
+  test(`toggling a ${name} five times quickly never jumps or sticks`, async ({
+    warmPage: page
+  }) => {
+    await gotoDocs(page, at(path));
+    const trigger = button(page, opener);
+    const panel = page.locator(selector);
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.evaluate((el) => el.setAttribute('data-e2e-trigger', ''));
+
+    const toggle = (open: boolean) =>
+      page.evaluate(
+        async ({ selector, escape }) => {
+          const read = () => {
+            const el = document.querySelector(selector);
+            if (!el) return null;
+            const style = getComputedStyle(el);
+            if (style.display === 'none') return null;
+            return {
+              scale: style.scale === 'none' ? 1 : parseFloat(style.scale),
+              opacity: Number(style.opacity)
+            };
+          };
+          const before = read();
+          if (escape)
+            document.activeElement?.dispatchEvent(
+              new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+            );
+          else {
+            const trigger = document.querySelector<HTMLElement>('[data-e2e-trigger]')!;
+            trigger.focus();
+            trigger.click();
+          }
+          for (let turn = 0; turn < 20; turn++) await Promise.resolve();
+          return { before, after: read() };
+        },
+        { selector, escape: !open && closes === 'escape' }
+      );
+
+    const seen: Awaited<ReturnType<typeof toggle>>[] = [];
+    for (let i = 0; i < 5; i++) {
+      const opening = i % 2 === 0;
+      const { before, after } = await toggle(opening);
+      seen.push({ before, after });
+      await page.waitForFunction(
+        ({ selector, opening, from }) => {
+          const el = document.querySelector(selector);
+          if (!el || getComputedStyle(el).display === 'none') return true;
+          const scale = parseFloat(getComputedStyle(el).scale) || 1;
+          return opening ? scale > 0.91 : scale < from - 0.004;
+        },
+        { selector, opening, from: after?.scale ?? 1 },
+        { polling: 'raf' }
+      );
+    }
+    let midway = 0;
+    for (const [i, { before, after }] of seen.entries()) {
+      expect(after, `toggle ${i + 1} left it on screen`).not.toBeNull();
+      if (!before) {
+        expect(after!.opacity, `toggle ${i + 1} started faded`).toBe(0);
+        expect(after!.scale, `toggle ${i + 1} started small`).toBeCloseTo(0.9, 2);
+        continue;
+      }
+      if (before.scale > 0.9 && before.scale < 1) midway += 1;
+      expect(Math.abs(after!.scale - before.scale), `toggle ${i + 1} jumped`).toBeLessThan(0.005);
+      expect(Math.abs(after!.opacity - before.opacity), `toggle ${i + 1} flashed`).toBeLessThan(
+        0.02
+      );
+    }
+    expect(midway).toBeGreaterThan(1);
+
+    await expect(panel).toHaveAttribute('data-open', '');
+    await expect.poll(() => moving(panel)).toBe(0);
+    const open = await pose(panel);
+    expect(open.scale).toBe(1);
+    expect(open.opacity).toBe(1);
+    await expect.poll(() => panel.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+
+    await toggle(false);
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    if (closes === 'escape') await expect(panel).toHaveCount(0);
+    else expect(await panel.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  });
+}
+
+const alpha = (color: string) => {
+  const parts = color.match(/[\d.]+%?/g) ?? [];
+  if (color.startsWith('rgb(') || parts.length < 4) return 1;
+  const last = parts[parts.length - 1];
+  return last.endsWith('%') ? parseFloat(last) / 100 : parseFloat(last);
+};
+
+const ground = (panel: Locator) =>
+  panel.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { filter: style.backdropFilter, fill: style.backgroundColor };
+  });
+
+const BLUR = { regular: 'blur(20px)', thick: 'blur(32px)' };
+
+for (const grown of [
+  ...GROWN,
+  {
+    name: 'toast',
+    path: 'toast',
+    trigger: (page: Page) => button(page, 'Show error'),
+    panel: (page: Page) => page.getByRole('region', { name: 'Notifications' }).locator('.plate'),
+    from: 'centre',
+    material: 'regular'
+  } satisfies Grown
+]) {
+  test(
+    `${grown.name} is a blurred material, and solid when asked`,
+    bothThemes,
+    async ({ page }) => {
+      await gotoDocs(page, at(grown.path));
+      const panel = grown.panel(page).first();
+      const show = async () => {
+        await (grown.open ? grown.open(page) : grown.trigger(page).click());
+        await expect(panel).toBeVisible();
+      };
+      const hide = async () => {
+        if (grown.name === 'toast') return;
+        await (grown.close ? grown.close(page) : page.keyboard.press('Escape'));
+        await expect(panel).toBeHidden();
+      };
+
+      await show();
+      const glass = await ground(panel);
+      expect(glass.filter).toContain(BLUR[grown.material]);
+      expect(glass.filter).toContain('saturate(1.8)');
+      expect(alpha(glass.fill)).toBeLessThan(1);
+      expect(alpha(glass.fill)).toBeGreaterThan(0.7);
+      await hide();
+
+      const session = await page.context().newCDPSession(page);
+      await session.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
+      });
+      await show();
+      const plain = await ground(panel);
+      expect(plain.filter).toBe('none');
+      expect(alpha(plain.fill)).toBe(1);
+      await hide();
+      await session.send('Emulation.setEmulatedMedia', { features: [] });
+
+      await page.emulateMedia({ contrast: 'more' });
+      await show();
+      const strong = await ground(panel);
+      expect(strong.filter).toBe('none');
+      expect(alpha(strong.fill)).toBe(1);
+      await page.emulateMedia({ contrast: null });
+    }
+  );
+}
+
+test('what opens from a dialog is solid', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Invite member').click();
+  const dialog = page.locator('dialog.ui-modal');
+  await dialog.getByRole('button', { name: /^Role:/ }).click();
+  const list = dialog.locator('.ui-popover[aria-label="Role"]');
+  await expect(list).toBeVisible();
+  const fill = await ground(list);
+  expect(fill.filter).toBe('none');
+  expect(alpha(fill.fill)).toBe(1);
+});
+
+const radius = (target: Locator) =>
+  target.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const scale = parseFloat(style.getPropertyValue('--corner-scale')) || 1;
+    return {
+      radius: parseFloat(style.borderTopLeftRadius) / scale,
+      pad: parseFloat(style.paddingTop),
+      shape: style.getPropertyValue('corner-shape') || style.getPropertyValue('--corner')
+    };
+  });
+
+test('a menu, a popover and a tooltip sit 8 from their trigger and from the window', async ({
+  warmPage: page
+}) => {
+  const gapBelow = async (trigger: Locator, panel: Locator) => {
+    await expect(panel).toBeVisible();
+    await expect.poll(() => moving(panel)).toBe(0);
+    const from = (await trigger.boundingBox())!;
+    const to = (await panel.boundingBox())!;
+    const gap = to.y > from.y ? to.y - (from.y + from.height) : from.y - (to.y + to.height);
+    return { gap, left: to.x, right: to.x + to.width };
+  };
+  await gotoDocs(page, at('menu'));
+  await button(page, 'Actions').click();
+  expect(
+    (
+      await gapBelow(
+        button(page, 'Actions'),
+        page.getByRole('menu', { name: 'Deployment actions' })
+      )
+    ).gap
+  ).toBe(8);
+  await page.keyboard.press('Escape');
+
+  await gotoDocs(page, at('popover'));
+  await button(page, 'Share').click();
+  expect(
+    (await gapBelow(button(page, 'Share'), page.locator('.ui-popover[aria-label="Share"]'))).gap
+  ).toBe(8);
+  await page.keyboard.press('Escape');
+
+  await gotoDocs(page, at('tooltip'));
+  await button(page, 'Restart').hover();
+  expect(
+    (await gapBelow(button(page, 'Restart'), page.getByRole('tooltip', { name: 'Restart' }))).gap
+  ).toBe(8);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await gotoDocs(page, at('menu'));
+  await button(page, 'Account').click();
+  const edge = await gapBelow(button(page, 'Account'), page.getByRole('menu', { name: 'Account' }));
+  expect(edge.left).toBeGreaterThanOrEqual(8);
+  expect(edge.right).toBeLessThanOrEqual(320 - 8);
+});
+
+test(
+  'menu, dropdown and palette rows are concentric with their panel',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, at('menu'));
+    await button(page, 'Actions').click();
+    const menu = page.getByRole('menu', { name: 'Deployment actions' });
+    await expect(menu).toBeVisible();
+    const outer = await radius(menu);
+    const inner = await radius(menu.getByRole('menuitem').first());
+    expect(outer.radius).toBeCloseTo(18, 1);
+    expect(outer.pad).toBe(6);
+    expect(inner.radius).toBeCloseTo(outer.radius - outer.pad, 1);
+    expect(await radius(menu.locator('.ui-kbd').first())).toMatchObject({ radius: 5 });
+    await page.keyboard.press('Escape');
+
+    await gotoDocs(page, at('dropdown'));
+    await page.getByRole('button', { name: /^Type:/ }).click();
+    const list = page.getByRole('listbox', { name: 'Type' });
+
+    await expect(list).toBeVisible();
+    const box = await radius(list);
+    const row = await radius(list.getByRole('option').first());
+    expect(row.radius).toBeCloseTo(box.radius - box.pad, 1);
+    await page.keyboard.press('Escape');
+
+    await gotoDocs(page, at('command-palette'));
+    await button(page, 'Browse everything').click();
+    const palette = page.locator('dialog.palette');
+    await expect(palette).toBeVisible();
+    const panel = await radius(palette);
+    const scroller = await radius(palette.getByRole('listbox'));
+    const option = await radius(palette.getByRole('option').first());
+    expect(panel.radius).toBeCloseTo(18, 1);
+    expect(scroller.pad).toBe(6);
+    expect(option.radius).toBeCloseTo(panel.radius - scroller.pad, 1);
+  }
+);
+
+test('dialogs and sheets have the sheet radius, a tooltip the small control one', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Rename project').click();
+  const dialog = page.locator('dialog.ui-modal');
+  await expect(dialog).toBeVisible();
+  expect((await radius(dialog)).radius).toBeCloseTo(28, 1);
+  expect((await radius(dialog.getByRole('button', { name: 'Close' }))).radius).toBeCloseTo(10, 1);
+
+  await gotoDocs(page, at('sheet'));
+  await button(page, 'Open details').click();
+  await expect(page.locator('dialog.sheet')).toBeVisible();
+  expect((await radius(page.locator('dialog.sheet'))).radius).toBeCloseTo(28, 1);
+
+  await gotoDocs(page, at('tooltip'));
+  await button(page, 'Restart').hover();
+  const tip = page.getByRole('tooltip', { name: 'Restart' });
+  await expect(tip).toBeVisible();
+  expect((await radius(tip)).radius).toBeCloseTo(8, 1);
+});
+
+test('a tooltip leaves the page running, a menu holds it', async ({ warmPage: page }) => {
+  const held = () => page.evaluate(() => document.documentElement.hasAttribute('data-overlay'));
+  await gotoDocs(page, at('tooltip'));
+  await button(page, 'Restart').hover();
+  await expect(page.getByRole('tooltip', { name: 'Restart' })).toBeVisible();
+  expect(await held()).toBe(false);
+
+  await gotoDocs(page, at('menu'));
+  await button(page, 'Actions').click();
+  await expect(page.getByRole('menu', { name: 'Deployment actions' })).toBeVisible();
+  expect(await held()).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect.poll(held).toBe(false);
+});
+
+test('menu rows share a height and their columns', everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, at('menu'));
+  await button(page, 'Actions').click();
+  const menu = page.getByRole('menu', { name: 'Deployment actions' });
+  await expect(menu).toBeVisible();
+  await expect.poll(() => moving(menu)).toBe(0);
+  const rows = await menu.getByRole('menuitem').evaluateAll((items) =>
+    items.map((item) => {
+      const left = (selector: string) => item.querySelector(selector)?.getBoundingClientRect();
+      const row = item.getBoundingClientRect();
+      return {
+        height: row.height,
+        icon: left('.ui-menu-icon')?.left,
+        label: left('.label')?.left,
+        keys: left('.ui-menu-keys')?.right,
+        end: row.right
+      };
+    })
+  );
+  expect(rows.length).toBeGreaterThan(3);
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  expect(new Set(rows.map((row) => row.height))).toEqual(new Set([coarse ? 44 : 36]));
+  expect(new Set(rows.map((row) => row.icon)).size).toBe(1);
+  expect(new Set(rows.map((row) => row.label)).size).toBe(1);
+  const keyed = rows.filter((row) => row.keys !== undefined);
+  expect(keyed.length).toBeGreaterThan(1);
+  expect(new Set(keyed.map((row) => row.keys)).size).toBe(1);
+  expect(keyed[0].end - keyed[0].keys!).toBe(8);
+});
+
+test('rows without an icon line up with the ones that have one', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('menu'));
+  await button(page, 'Mixed').click();
+  const menu = page.getByRole('menu', { name: 'Project' });
+  await expect(menu).toBeVisible();
+  const lefts = await menu.getByRole('menuitem').evaluateAll((items) =>
+    items.map((item) => {
+      const range = document.createRange();
+      const label = item.querySelector('.label') ?? item;
+      range.selectNodeContents(label);
+      return Math.round(range.getBoundingClientRect().left);
+    })
+  );
+  expect(lefts.length).toBeGreaterThan(2);
+  expect(new Set(lefts).size).toBe(1);
+});
+
+test('one highlight follows the pointer and the keys in a menu', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('menu'));
+  await button(page, 'Actions').click();
+  const menu = page.getByRole('menu', { name: 'Deployment actions' });
+  const items = menu.getByRole('menuitem');
+  await expect(menu).toBeVisible();
+  await expect.poll(() => moving(menu)).toBe(0);
+  const lit = () =>
+    items.evaluateAll((rows) =>
+      rows
+        .filter((row) => {
+          const fill = getComputedStyle(row).backgroundColor;
+          const parts = fill.match(/[\d.e-]+/g) ?? [];
+          return fill.includes('/') || fill.startsWith('rgba')
+            ? parseFloat(parts[parts.length - 1]) > 0
+            : fill !== 'transparent';
+        })
+        .map((row) => row.textContent?.trim().split(/\s+/)[0])
+    );
+  await items.nth(1).hover();
+  await expect.poll(lit).toEqual(['Duplicate']);
+  expect(await items.nth(1).evaluate((row) => getComputedStyle(row).transitionDuration)).toBe('0s');
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(lit).toEqual(['Restart']);
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(lit).toEqual(['Edit']);
+  await items.nth(2).hover();
+  await expect.poll(lit).toEqual(['Restart']);
+});
+
+test(
+  'a dialog keeps one rhythm and its actions on one edge',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, at('dialog'));
+    await button(page, 'Rename project').click();
+    const dialog = page.locator('dialog.ui-modal');
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => moving(dialog)).toBe(0);
+    const narrow = isNarrow(page);
+    const pad = narrow ? 16 : 24;
+    const layout = await dialog.evaluate((el) => {
+      const box = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
+      const panel = el.getBoundingClientRect();
+      const actions = [...el.querySelectorAll('.ui-modal-footer > *')].map((node) =>
+        node.getBoundingClientRect()
+      );
+      const title = el.querySelector('.ui-modal-title')!;
+      return {
+        width: panel.width,
+        titleLeft: box('.ui-modal-title').left - panel.left,
+        titleTop: box('.ui-modal-title').top - panel.top,
+        titleSize: getComputedStyle(title).fontSize,
+        titleLine: getComputedStyle(title).lineHeight,
+        toSubtitle: box('.ui-modal-description').top - box('.ui-modal-title').bottom,
+        toBody: box('.ui-modal-content').top - box('.ui-modal-description').bottom,
+        toActions: actions[0].top - box('.ui-modal-content').bottom,
+        heights: actions.map((action) => action.height),
+        widths: actions.map((action) => Math.round(action.width)),
+        gap: actions[1].left - actions[0].right,
+        end: panel.right - actions[actions.length - 1].right,
+        bottom: panel.bottom - actions[0].bottom,
+        start: actions[0].left - panel.left
+      };
+    });
+    expect(layout.width).toBe(narrow ? page.viewportSize()!.width - 32 : 400);
+    expect(layout.titleLeft).toBe(pad);
+    expect(layout.titleTop).toBe(pad);
+    expect(layout.titleSize).toBe('20px');
+    expect(layout.titleLine).toBe('28px');
+    expect(layout.toSubtitle).toBe(4);
+    expect(layout.toBody).toBe(16);
+    expect(layout.toActions).toBe(24);
+    expect(new Set(layout.heights).size).toBe(1);
+    expect(layout.gap).toBe(8);
+    expect(layout.end).toBe(pad);
+    expect(layout.bottom).toBe(pad);
+    if (narrow) {
+      expect(layout.start).toBe(pad);
+      expect(new Set(layout.widths).size).toBe(1);
+    }
+  }
+);
+
+test('a dialog with a form is 560 wide and a sheet 480, 8 from the edges', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Edit settings').click();
+  const dialog = page.locator('dialog.ui-modal');
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => moving(dialog)).toBe(0);
+  expect((await pose(dialog)).width).toBe(560);
+
+  await gotoDocs(page, at('sheet'));
+  await button(page, 'Open details').click();
+  const sheet = page.locator('dialog.sheet');
+  await expect(sheet).toBeVisible();
+  await expect.poll(() => moving(sheet)).toBe(0);
+  const box = await pose(sheet);
+  const screen = page.viewportSize()!;
+  expect(box.width).toBe(480);
+  expect(box.top).toBe(8);
+  expect(screen.width - box.left - box.width).toBe(8);
+  expect(screen.height - box.top - box.height).toBe(8);
+});
+
+test('a dialog resizes smoothly between steps and still returns to its trigger', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Add domain').click();
+  const dialog = page.locator('dialog.ui-modal');
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => moving(dialog)).toBe(0);
+  const morph = dialog.locator('.ui-modal-morph');
+  const before = await morph.evaluate((el) => el.getBoundingClientRect().height);
+  await record(page);
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByRole('button', { name: 'Check records' })).toBeVisible();
+  await expect.poll(async () => (await recorded(page, 'ui-modal-morph')).length).toBe(1);
+  const [resize] = await recorded(page, 'ui-modal-morph');
+  await expect.poll(() => morph.evaluate((el) => el.getAnimations().length)).toBe(0);
+  const after = await morph.evaluate((el) => el.getBoundingClientRect().height);
+  expect(after - before).toBeGreaterThan(40);
+  expect(resize.frames.map((frame) => parseFloat(String(frame.height)))).toEqual([before, after]);
+  expect(resize.duration).toBeGreaterThan(150);
+  await expect(dialog.getByRole('button', { name: 'Check records' })).toBeInViewport({ ratio: 1 });
+
+  const full = await pose(dialog);
+  const centre = await centreOf(button(page, 'Add domain'));
+  await hold(page, 'end');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toHaveAttribute('data-open', '');
+  await expect.poll(() => caught(page, dialog)).toBeGreaterThan(0);
+  const last = await pose(dialog);
+  const end = originOf(last, full);
+  expect(last.scale).toBeCloseTo(0.9, 2);
+  expect(Math.abs(end.x - centre.x)).toBeLessThan(2);
+  expect(Math.abs(end.y - centre.y)).toBeLessThan(2);
+  await release(page);
+  await expect(dialog).toBeHidden();
+});
+
+test('the palette resizes at once while typing and smoothly when results load', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('command-palette'));
+  await button(page, 'Browse everything').click();
+  const palette = page.locator('dialog.palette');
+  const morph = palette.locator('.morph');
+  const options = palette.getByRole('option');
+  const height = () => morph.evaluate((el) => el.getBoundingClientRect().height);
+  await expect(palette).toBeVisible();
+  await expect.poll(() => moving(palette)).toBe(0);
+  const tall = await height();
+  await record(page);
+  await page.keyboard.type('billing');
+  await expect(options).toHaveCount(1);
+  await expect.poll(height).toBeLessThan(tall - 40);
+  expect(await morph.evaluate((el) => el.getAnimations().length)).toBe(0);
+  expect(await recorded(page, 'morph')).toEqual([]);
+  expect(await recorded(page, 'option')).toEqual([]);
+  expect(await options.first().evaluate((row) => row.getAnimations().length)).toBe(0);
+
+  await gotoDocs(page, at('command-palette'));
+  await button(page, 'Open after it fails').click();
+  await expect(palette).toBeVisible();
+  await expect.poll(() => moving(palette)).toBe(0);
+  const short = await height();
+  await record(page);
+  await palette.getByRole('button', { name: 'Try again' }).click();
+  await expect.poll(() => options.count()).toBeGreaterThan(3);
+  await expect.poll(async () => (await recorded(page, 'morph')).length).toBeGreaterThan(0);
+  const resizes = await recorded(page, 'morph');
+  const grew = resizes.at(-1)!;
+  const [from, to] = grew.frames.map((frame) => parseFloat(String(frame.height)));
+  expect(to - from).toBeGreaterThan(40);
+  expect(grew.duration).toBeGreaterThan(150);
+  expect(to).toBeGreaterThan(short + 40);
+});
+
+test('the palette highlight moves at once', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('command-palette'));
+  await button(page, 'Browse everything').click();
+  const palette = page.locator('dialog.palette');
+  await expect(palette.getByRole('option').first()).toBeVisible();
+  const pill = palette.locator('.pill');
+  const top = () => pill.evaluate((el) => el.getBoundingClientRect().top);
+  const first = await top();
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(top).toBeGreaterThan(first);
+  expect(await pill.evaluate((el) => el.getAnimations().length)).toBe(0);
+  expect(await palette.locator('.pill').count()).toBe(1);
+});
+
+const toastsOf = (page: Page) =>
+  page.getByRole('region', { name: 'Notifications' }).locator('.toast:not([data-exiting])');
+
+const tops = (items: Locator) =>
+  items.evaluateAll((all) => all.map((item) => item.getBoundingClientRect().top));
+
+const still = (items: Locator) =>
+  items.evaluateAll((all) =>
+    all.every((item) => item.hasAttribute('data-ready') && item.getAnimations().length === 0)
+  );
+
+const rising = (values: number[]) =>
+  values.every((value, i) => i === 0 || Math.abs(value) > Math.abs(values[i - 1]));
+
+test('a toast arrives from its screen edge on a spring and leaves quicker', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('toast'));
+  const toast = toastsOf(page).first();
+  await hold(page, 'start', '.toast');
+  await button(page, 'Show error').click();
+  await expect(toast).toHaveAttribute('data-ready');
+  await expect.poll(() => caught(page, toast)).toBeGreaterThan(0);
+  const first = await pose(toast);
+  const entrance = await lasts(toast, 'scale');
+  const curve = await toast.evaluate((el) => getComputedStyle(el).transitionTimingFunction);
+  const path: number[] = [];
+  for (const part of [0.05, 0.1, 0.15, 0.2, 0.25]) {
+    await seek(page, part);
+    path.push((await pose(toast)).scale - first.scale);
+  }
+  await release(page);
+  await expect.poll(() => still(toastsOf(page))).toBe(true);
+  const full = await pose(toast);
+  expect(first.scale).toBeCloseTo(0.9, 2);
+  expect(first.opacity).toBe(0);
+  expect(Math.abs(first.shift - full.shift)).toBe(16);
+  expect(full.scale).toBe(1);
+  expect(full.opacity).toBe(1);
+  expect(curve).toContain('linear(');
+  expect(path.every((step) => step > 0 && step < 0.1)).toBe(true);
+  expect(rising(path)).toBe(true);
+
+  await hold(page, 'end', '.toast');
+  await toast.getByRole('button', { name: 'Dismiss' }).click();
+  const leaving = page.locator('.toast[data-exiting]');
+  await expect.poll(() => caught(page, leaving)).toBeGreaterThan(0);
+  const exit = await lasts(leaving, 'scale');
+  const last = await pose(leaving);
+  expect(exit).toBeLessThan(entrance);
+  expect(last.scale).toBeCloseTo(0.9, 2);
+  expect(last.opacity).toBeLessThan(0.05);
+  await release(page);
+  await expect(page.getByRole('region', { name: 'Notifications' }).locator('.toast')).toHaveCount(
+    0
+  );
+});
+
+test('dismissing the middle of three toasts lets the others close the gap', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('toast'));
+  const live = toastsOf(page);
+  for (let i = 0; i < 3; i++) {
+    await button(page, 'Show error').click();
+    await expect(live).toHaveCount(i + 1);
+  }
+  await expect.poll(() => still(live)).toBe(true);
+  const before = await tops(live);
+  expect(before[1] - before[0]).toBe(52);
+  expect(before[2] - before[1]).toBe(52);
+
+  await hold(page, 'start', '.toast');
+  await live.nth(1).getByRole('button', { name: 'Dismiss' }).click();
+  await expect(live).toHaveCount(2);
+  await expect.poll(() => caught(page, live.first())).toBeGreaterThan(0);
+  expect(await tops(live)).toEqual([before[0], before[2]]);
+  expect(await lasts(live.first(), 'translate')).toBeGreaterThan(150);
+  expect(await lasts(live.first(), 'transform')).toBe(0);
+  const path: number[] = [];
+  for (const part of [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]) {
+    await seek(page, part);
+    const now = await tops(live);
+    expect(now[1]).toBe(before[2]);
+    path.push(now[0] - before[0]);
+  }
+  await release(page);
+  await expect.poll(() => still(live)).toBe(true);
+  const after = await tops(live);
+
+  expect(after).toEqual([before[1], before[2]]);
+  expect(path.every((step) => step > 0 && step < 52)).toBe(true);
+  expect(rising(path)).toBe(true);
+  expect(new Set(path.map((step) => step.toFixed(1))).size).toBe(path.length);
+});
+
+test('a new toast pushes the others along', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('toast'));
+  const live = toastsOf(page);
+  await button(page, 'Show error').click();
+  await expect(live).toHaveCount(1);
+  await expect.poll(() => still(live)).toBe(true);
+  const [start] = await tops(live);
+
+  await hold(page, 'start', '.toast');
+  await button(page, 'Show error').click();
+  await expect(live).toHaveCount(2);
+  await expect.poll(() => caught(page, live.first())).toBeGreaterThan(0);
+  expect((await tops(live))[0]).toBe(start);
+  expect(await lasts(live.first(), 'translate')).toBeGreaterThan(150);
+  expect(await lasts(live.first(), 'transform')).toBe(0);
+  const path: number[] = [];
+  for (const part of [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]) {
+    await seek(page, part);
+    path.push(start - (await tops(live))[0]);
+  }
+  await expect(live.nth(1)).toHaveAttribute('data-ready');
+  await expect.poll(() => caught(page, live.nth(1))).toBeGreaterThan(0);
+  await release(page);
+  await expect.poll(() => still(live)).toBe(true);
+  const after = await tops(live);
+
+  expect(start - after[0]).toBe(52);
+  expect(after[1]).toBe(start);
+  expect(path.every((step) => step > 0 && step < 52)).toBe(true);
+  expect(rising(path)).toBe(true);
+});
+
+test('a tooltip works out its wait again on every hover', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('tooltip'));
+  await button(page, 'Redeploy').scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const times: Record<string, number> = {};
+    (window as Window & { e2eWaits?: typeof times }).e2eWaits = times;
+    for (const name of ['Redeploy', 'Roll back']) {
+      const host = document.querySelector(`button[aria-label="${name}"]`)!.parentElement!;
+      host.addEventListener('pointerenter', () => {
+        times[`${name} in`] = performance.now();
+        delete times[`${name} open`];
+      });
+      const tip = [...document.querySelectorAll('[role="tooltip"]')].find(
+        (el) => el.textContent?.trim() === name
+      )!;
+      new MutationObserver(() => {
+        if (!tip.hasAttribute('data-open') || times[`${name} open`]) return;
+        times[`${name} open`] = performance.now();
+      }).observe(tip, { attributes: true, attributeFilter: ['data-open'] });
+    }
+  });
+  const tip = (name: string) => page.getByRole('tooltip', { name, includeHidden: true });
+  const waited = (name: string) =>
+    page.evaluate((name) => {
+      const times = (window as Window & { e2eWaits?: Record<string, number> }).e2eWaits!;
+      return times[`${name} open`] - times[`${name} in`];
+    }, name);
+  const rest = async () => {
+    await page.mouse.move(4, 4);
+    await expect(tip('Redeploy')).not.toHaveAttribute('data-open', '');
+    await expect(tip('Roll back')).not.toHaveAttribute('data-open', '');
+    await page.waitForTimeout(450);
+  };
+
+  await button(page, 'Redeploy').hover();
+  await expect(tip('Redeploy')).toHaveAttribute('data-open', '');
+  expect(await waited('Redeploy')).toBeGreaterThanOrEqual(480);
+  await button(page, 'Roll back').hover();
+  await expect(tip('Roll back')).toHaveAttribute('data-open', '');
+  expect(await waited('Roll back')).toBeLessThan(150);
+
+  await rest();
+  await button(page, 'Roll back').hover();
+  await expect(tip('Roll back')).toHaveAttribute('data-open', '');
+  expect(await waited('Roll back')).toBeGreaterThanOrEqual(480);
+  await button(page, 'Redeploy').hover();
+  await expect(tip('Redeploy')).toHaveAttribute('data-open', '');
+  expect(await waited('Redeploy')).toBeLessThan(150);
+  await rest();
+});
+
+test('the first tooltip waits and the next one in the group shows at once', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('tooltip'));
+  const first = page.getByRole('tooltip', { name: 'Redeploy', includeHidden: true });
+  const second = page.getByRole('tooltip', { name: 'Roll back', includeHidden: true });
+  await button(page, 'Redeploy').scrollIntoViewIfNeeded();
+  await record(page);
+  await page.evaluate(() => {
+    const times: Record<string, number> = {};
+    (window as Window & { e2eTips?: typeof times }).e2eTips = times;
+    for (const name of ['Redeploy', 'Roll back']) {
+      const host = document.querySelector(`button[aria-label="${name}"]`)!.parentElement!;
+      host.addEventListener('pointerenter', () => (times[`${name} in`] = performance.now()));
+      const tip = [...document.querySelectorAll('[role="tooltip"]')].find(
+        (el) => el.textContent?.trim() === name
+      )!;
+      new MutationObserver(() => {
+        if (!tip.hasAttribute('data-open') || times[`${name} open`]) return;
+        times[`${name} open`] = performance.now();
+        const style = getComputedStyle(tip);
+        times[`${name} opacity`] = Number(style.opacity);
+        times[`${name} scale`] = style.scale === 'none' ? 1 : parseFloat(style.scale);
+      }).observe(tip, { attributes: true, attributeFilter: ['data-open'] });
+    }
+  });
+  await button(page, 'Redeploy').hover();
+  await expect(first).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(first)).toBe(0);
+  const from = await pose(first);
+  expect(await recorded(page, 'tip')).toEqual([]);
+
+  await button(page, 'Roll back').hover();
+  await expect(second).toHaveAttribute('data-open', '');
+  await expect.poll(async () => (await recorded(page, 'tip')).length).toBe(1);
+  await expect(first).not.toHaveAttribute('data-open', '');
+  expect(await first.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  await expect.poll(() => second.evaluate((el) => el.getAnimations().length)).toBe(0);
+  const to = await pose(second);
+
+  const times = await page.evaluate(
+    () => (window as Window & { e2eTips?: Record<string, number> }).e2eTips!
+  );
+  expect(times['Redeploy open'] - times['Redeploy in']).toBeGreaterThanOrEqual(480);
+  expect(times['Redeploy opacity']).toBe(0);
+  expect(times['Roll back open'] - times['Roll back in']).toBeLessThan(150);
+  expect(times['Roll back opacity']).toBe(1);
+  expect(times['Roll back scale']).toBe(1);
+  const [glide] = await recorded(page, 'tip');
+  const [dx, dy = 0] = String(glide.frames[0].translate).split(' ').map(parseFloat);
+  expect(dx).toBeCloseTo(from.left - to.left, 0);
+  expect(dy).toBeCloseTo(from.top - to.top, 0);
+  expect(String(glide.frames[1].translate)).toBe('0 0');
+});
+
+for (const tier of ['media', 'motion-reduce'] as const) {
+  for (const grown of GROWN) {
+    test(`with reduced motion (${tier}) a ${grown.name} only fades`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: tier === 'media' ? 'reduce' : 'no-preference' });
+      await gotoDocs(page, at(grown.path));
+      if (tier !== 'media')
+        await page.evaluate(() => document.documentElement.classList.add('motion-reduce'));
+      const panel = grown.panel(page);
+      await grown.trigger(page).scrollIntoViewIfNeeded();
+      await page.evaluate(() => {
+        const seen: string[] = [];
+        (window as Window & { e2eCalm?: string[] }).e2eCalm = seen;
+        const tick = () => {
+          for (const el of document.querySelectorAll('[data-grow]')) {
+            const style = getComputedStyle(el);
+            if (style.display === 'none') continue;
+            seen.push(`${style.scale} ${style.translate} ${style.transform}`);
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await hold(page, 'start');
+      await (grown.open ? grown.open(page) : grown.trigger(page).click());
+      await expect(panel).toHaveAttribute('data-open', '');
+      await expect.poll(() => caught(page, panel)).toBeGreaterThan(0);
+      const first = await pose(panel);
+      expect(first.opacity).toBe(0);
+      expect(first.scale).toBe(1);
+      expect(first.shift).toBe(0);
+      await release(page);
+      await expect.poll(() => moving(panel)).toBe(0);
+      const full = await pose(panel);
+      expect(first.left).toBe(full.left);
+      expect(first.top).toBe(full.top);
+      expect(first.width).toBe(full.width);
+      await (grown.close ? grown.close(page) : page.keyboard.press('Escape'));
+      await expect(panel).toBeHidden();
+      const seen = await page.evaluate(
+        () => (window as Window & { e2eCalm?: string[] }).e2eCalm ?? []
+      );
+      expect(seen.length).toBeGreaterThan(0);
+      expect([...new Set(seen)]).toEqual([seen[0]]);
+    });
+  }
+}
+
+test('with reduced motion toasts fade in place and the stack jumps', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, at('toast'));
+  const live = toastsOf(page);
+  await hold(page, 'start', '.toast');
+  await button(page, 'Show error').click();
+  await expect(live.first()).toHaveAttribute('data-ready');
+  await expect.poll(() => moving(live.first())).toBeGreaterThan(0);
+  const first = await pose(live.first());
+  const running = await live
+    .first()
+    .evaluate((el) =>
+      el.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty)
+    );
+  await release(page);
+  await expect.poll(() => still(live)).toBe(true);
+  const full = await pose(live.first());
+  expect(running).toEqual(['opacity']);
+  expect(first.opacity).toBe(0);
+  expect(
+    await live.first().evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.getPropertyValue('--motion-move').trim(), style.translate, style.scale];
+    })
+  ).toEqual(['0', expect.stringMatching(/^0px/), '1']);
+  expect({ ...first, opacity: 1 }).toEqual(full);
+
+  await hold(page, 'start', '.toast');
+  await button(page, 'Show error').click();
+  await expect(live).toHaveCount(2);
+  await expect(live.nth(1)).toHaveAttribute('data-ready');
+  await page.evaluate(() => (window as Held).e2ePin?.());
+  expect(await lasts(live.first(), 'translate')).toBeLessThan(1);
+  await release(page);
+  await expect.poll(async () => full.top - (await pose(live.first())).top).toBe(52);
+});
+
+test('focus goes back to the trigger the moment a dialog starts to close', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('dialog'));
+  const trigger = button(page, 'Rename project');
+  await trigger.click();
+  const dialog = page.locator('dialog.ui-modal');
+  await expect(dialog).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(dialog)).toBe(0);
+  const state = await page.evaluate(async () => {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    );
+    await new Promise((done) => requestAnimationFrame(done));
+    const el = document.querySelector('dialog.ui-modal');
+    return {
+      present: !!el,
+      modal: !!el?.matches(':modal'),
+      inert: (el as HTMLElement | null)?.inert,
+      pointer: el ? getComputedStyle(el).pointerEvents : '',
+      focus: document.activeElement?.textContent?.trim()
+    };
+  });
+  expect(state).toEqual({
+    present: true,
+    modal: false,
+    inert: true,
+    pointer: 'none',
+    focus: 'Rename project'
+  });
+  await expect(dialog).toHaveCount(0);
+});
+
+test('the page takes clicks again the moment a dialog starts to close', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Rename project').click();
+  const closing = page.locator('dialog.ui-modal', { hasText: 'The address stays the same.' });
+  await expect(closing).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(closing)).toBe(0);
+  await hold(page, 'start');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => caught(page, closing)).toBeGreaterThan(0);
+  expect((await pose(closing)).opacity).toBe(1);
+  await button(page, 'Restart service').click();
+  const next = page.getByRole('dialog', { name: 'Restart worker' });
+  await expect(next).toBeVisible();
+  await expect(closing).toHaveCount(1);
+  await release(page);
+  await expect(closing).toHaveCount(0);
+  await expect(next).toBeVisible();
+  await expect(next).toHaveAttribute('data-open', '');
+});
+
+test('the second click of a double click never lands behind a closing dialog', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Rename project').click();
+  const dialog = page.locator('dialog.ui-modal');
+  await expect(dialog).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(dialog)).toBe(0);
+  await page.evaluate(() => {
+    const seen: number[] = [];
+    (window as { e2eClicks?: number[] }).e2eClicks = seen;
+    document.addEventListener('click', (event) => seen.push(event.detail));
+  });
+  await dialog.getByRole('button', { name: 'Cancel' }).dblclick();
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => (window as { e2eClicks?: number[] }).e2eClicks)).toEqual([1]);
+  await button(page, 'Restart service').click();
+  await expect(page.getByRole('dialog', { name: 'Restart worker' })).toBeVisible();
+});
+
+test('a click outside closes a dialog, a sheet and a popover', async ({ warmPage: page }) => {
+  for (const [path, opener, selector] of [
+    ['dialog', 'Rename project', 'dialog.ui-modal'],
+    ['sheet', 'Open details', 'dialog.sheet'],
+    ['popover', 'Share', '.ui-popover[aria-label="Share"]']
+  ] as const) {
+    await gotoDocs(page, at(path));
+    await button(page, opener).click();
+    const panel = page.locator(selector);
+    await expect(panel).toBeVisible();
+    await expect.poll(() => moving(panel)).toBe(0);
+    await page.mouse.click(8, page.viewportSize()!.height - 8);
+    await expect(panel).toBeHidden();
+  }
+});
+
+test('an open dialog keeps the page behind it from scrolling', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('dialog'));
+  await button(page, 'Edit settings').click();
+  const dialog = page.locator('dialog.ui-modal');
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => moving(dialog)).toBe(0);
+  const before = await page.evaluate(() => scrollY);
+  await dialog.locator('.ui-modal-body').hover();
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(150);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  expect(await dialog.locator('.ui-modal-body').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});
+
+type Stroke = { y: number; at: number };
+
+async function phoneSheet(page: Page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoDocs(page, at('sheet'));
+  const sheet = page.locator('dialog.sheet');
+  const top = () => sheet.evaluate((el) => el.getBoundingClientRect().top);
+  const open = async () => {
+    await button(page, 'Open details').click();
+    await expect(sheet).toHaveAttribute('data-open', '');
+    await expect.poll(() => moving(sheet)).toBe(0);
+    const box = (await sheet.boundingBox())!;
+    return { rest: box.y, height: box.height, x: box.x + box.width / 2, y: box.y + 12 };
+  };
+  const input = await page.context().newCDPSession(page);
+  let clock = Date.now() / 1000;
+  const send = (type: string, x: number, y: number, held: boolean) =>
+    input.send('Input.dispatchMouseEvent', {
+      type: type as 'mouseMoved',
+      x,
+      y,
+      button: type === 'mouseMoved' && !held ? 'none' : 'left',
+      buttons: type === 'mouseReleased' || !held ? 0 : 1,
+      clickCount: type === 'mouseMoved' ? 0 : 1,
+      timestamp: clock
+    });
+  const press = async (x: number, y: number) => {
+    clock += 1;
+    await send('mouseMoved', x, y, false);
+    await send('mousePressed', x, y, true);
+  };
+  const drag = async (x: number, from: number, strokes: Stroke[]) => {
+    const start = clock;
+    for (const stroke of strokes) {
+      clock = start + stroke.at / 1000;
+      await send('mouseMoved', x, from + stroke.y, true);
+    }
+    return { start, last: from + strokes[strokes.length - 1]!.y };
+  };
+  const lift = async (x: number, y: number, after: number) => {
+    clock += after / 1000;
+    await send('mouseReleased', x, y, false);
+  };
+  const steady = (to: number, speed: number, from = 0, step = 10): Stroke[] => {
+    const strokes: Stroke[] = [];
+    const count = Math.max(1, Math.round(Math.abs(to - from) / ((Math.abs(speed) * step) / 1000)));
+    for (let i = 1; i <= count; i++)
+      strokes.push({ y: from + ((to - from) * i) / count, at: i * step });
+    return strokes;
+  };
+  const watch = () =>
+    sheet.evaluate((el) => {
+      const seen: number[] = [];
+      (window as { e2eDragged?: number[] }).e2eDragged = seen;
+      new MutationObserver(() => {
+        const set = (el as HTMLElement).style.transform;
+        seen.push(set ? new DOMMatrix(set).m42 : 0);
+      }).observe(el, { attributes: true, attributeFilter: ['style'] });
+    });
+  const watched = () => page.evaluate(() => (window as { e2eDragged?: number[] }).e2eDragged ?? []);
+  const shut = async () => {
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+  };
+  return { sheet, top, open, press, drag, lift, steady, watch, watched, shut };
+}
+
+test('a dragged sheet starts after 10 px, follows 1:1 and resists past its edge', async ({
+  page
+}) => {
+  const { sheet, top, open, press, drag, lift, shut } = await phoneSheet(page);
+  const { rest, x, y } = await open();
+  await press(x, y);
+  await drag(x, y, [{ y: 8, at: 20 }]);
+  expect(await top()).toBe(rest);
+  await drag(x, y, [{ y: 40, at: 200 }]);
+  expect(await top()).toBeCloseTo(rest + 30, 1);
+  await drag(x, y, [{ y: 100, at: 400 }]);
+  expect(await top()).toBeCloseTo(rest + 90, 1);
+  await drag(x, y, [{ y: -30, at: 800 }]);
+  expect(await top()).toBeCloseTo(rest - 20 * 0.55, 1);
+  await lift(x, y - 30, 200);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+  await expect.poll(() => sheet.evaluate((el) => el.style.transform)).toBe('');
+  await shut();
+});
+
+test('a slow drag closes a sheet from 40% of its height, and a cancelled one never does', async ({
+  page
+}) => {
+  const { sheet, top, open, press, drag, lift, steady, shut } = await phoneSheet(page);
+  let { rest, height, x, y } = await open();
+
+  await press(x, y);
+  let at = Math.floor(height * 0.35) + 10;
+  await drag(x, y, steady(at, 200, 0, 40));
+  await lift(x, y + at, 200);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+
+  await press(x, y);
+  at = Math.ceil(height * 0.45) + 10;
+  await drag(x, y, steady(at, 200, 0, 40));
+  await sheet.evaluate((el) => {
+    for (const each of [el, ...el.querySelectorAll('*')])
+      each.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 }));
+  });
+  await lift(x, y + at, 200);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+  await shut();
+
+  ({ rest, height, x, y } = await open());
+  await press(x, y);
+  await drag(x, y, steady(at, 200, 0, 40));
+  await lift(x, y + at, 200);
+  await expect(sheet).not.toHaveAttribute('data-open', '');
+  await expect(sheet).toBeHidden();
+});
+
+test('a short quick flick down closes a sheet, a quick flick up keeps it open', async ({
+  page
+}) => {
+  const { sheet, top, open, press, drag, lift, steady } = await phoneSheet(page);
+  let { rest, height, x, y } = await open();
+
+  await press(x, y);
+  let at = Math.ceil(height * 0.7);
+  await drag(x, y, steady(at, 200, 0, 40));
+  await drag(x, y, steady(at - 30, -1000, at));
+  expect(await top()).toBeGreaterThan(rest + height * 0.4);
+  await lift(x, y + at - 30, 5);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+
+  await press(x, y);
+  at = 60;
+  expect(at).toBeLessThan(height * 0.4);
+  await drag(x, y, steady(at, 1000));
+  await lift(x, y + at, 5);
+  await expect(sheet).not.toHaveAttribute('data-open', '');
+  expect(await lasts(sheet, 'translate')).toBe(0);
+  expect(await lasts(sheet, 'display')).toBeGreaterThan(0);
+  await expect(sheet).toBeHidden();
+
+  ({ rest, height, x, y } = await open());
+  await press(x, y);
+  await drag(x, y, steady(at, 1000));
+  await lift(x, y + at, 80);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+});
+
+test('a released sheet keeps the speed it was let go at', async ({ page }) => {
+  const { sheet, top, open, press, drag, lift, steady, watch, watched } = await phoneSheet(page);
+  const { rest, x, y } = await open();
+  await watch();
+
+  await press(x, y);
+  await drag(x, y, steady(40, 450));
+  const let_go = (await top()) - rest;
+  expect(let_go).toBeCloseTo(30, 1);
+  await lift(x, y + 40, 5);
+  await expect.poll(top).toBe(rest);
+  const back = await watched();
+  expect(Math.max(...back)).toBeGreaterThan(let_go + 2);
+  expect(back[back.length - 1]).toBe(0);
+  await expect(sheet).toHaveAttribute('data-open', '');
+
+  await press(x, y);
+  await drag(x, y, steady(40, 450));
+  await lift(x, y + 40, 80);
+  await expect.poll(top).toBe(rest);
+  const paused = (await watched()).slice(back.length);
+  expect(Math.max(...paused)).toBeCloseTo(30, 1);
+});
+
+test('a sheet grabbed while it opens stays under the finger', async ({ page }) => {
+  const { sheet, top, open, press, drag, lift, shut } = await phoneSheet(page);
+  const { rest, height } = await open();
+  await shut();
+
+  await button(page, 'Open details').click();
+  await expect
+    .poll(() =>
+      sheet.evaluate((el) => {
+        const slide = el
+          .getAnimations()
+          .find((each) => each instanceof CSSTransition && each.transitionProperty === 'translate');
+        if (!slide) return false;
+        slide.pause();
+        slide.currentTime = Number(slide.effect?.getComputedTiming().endTime) * 0.4;
+        return true;
+      })
+    )
+    .toBe(true);
+  const caughtAt = await top();
+  expect(caughtAt).toBeGreaterThan(rest + 10);
+  expect(caughtAt).toBeLessThan(rest + height * 0.25);
+  const x = 195;
+  const y = caughtAt + 12;
+  await press(x, y);
+  expect(await top()).toBeCloseTo(caughtAt, 1);
+  expect(await lasts(sheet, 'translate')).toBe(0);
+  await drag(x, y, [{ y: 30, at: 100 }]);
+  expect(await top()).toBeCloseTo(caughtAt + 20, 1);
+  await lift(x, y + 30, 200);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+});
+
+test('with reduced motion a dragged sheet follows, then fades instead of being thrown', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { sheet, top, open, press, drag, lift, steady, watch, watched } = await phoneSheet(page);
+  const { rest, x, y } = await open();
+  await record(page);
+  await watch();
+
+  await press(x, y);
+  await drag(x, y, steady(40, 450));
+  expect(await top()).toBeCloseTo(rest + 30, 1);
+  const before = (await watched()).length;
+  await lift(x, y + 40, 5);
+  await expect.poll(top).toBe(rest);
+  expect((await watched()).slice(before)).toEqual([0]);
+  const fades = await recorded(page, 'sheet');
+  expect(fades).toHaveLength(1);
+  expect(fades[0]!.duration).toBe(110);
+  expect(fades[0]!.frames.map((frame) => Number(frame.opacity))).toEqual([1, 0, 0, 1]);
+
+  await press(x, y);
+  await drag(x, y, steady(60, 1000));
+  const thrown = (await watched()).length;
+  await lift(x, y + 60, 5);
+  await expect(sheet).toBeHidden();
+  expect((await watched()).slice(thrown)).toEqual([]);
+  expect(await recorded(page, 'sheet')).toHaveLength(1);
+});
+
+test('a combobox list is the regular material too', async ({ page }) => {
+  await gotoDocs(page, '/components/pickers/combobox');
+  const field = page.getByRole('combobox', { name: 'Repository' }).first();
+  await field.click();
+  const list = page.locator('.ui-popover--menu[data-open]').first();
+  await expect(list).toBeVisible();
+  await expect(list).toHaveAttribute('data-material', 'regular');
+  const glass = await ground(list);
+  expect(glass.filter).toContain(BLUR.regular);
+  expect(alpha(glass.fill)).toBeLessThan(1);
+  expect(await list.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
+});
+
+test('a tooltip shown at once still leaves with its exit, and waits again later', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('tooltip'));
+  const first = page.getByRole('tooltip', { name: 'Redeploy', includeHidden: true });
+  const second = page.getByRole('tooltip', { name: 'Roll back', includeHidden: true });
+  await button(page, 'Redeploy').scrollIntoViewIfNeeded();
+  await button(page, 'Redeploy').hover();
+  await expect(first).toHaveAttribute('data-open', '');
+  await button(page, 'Roll back').hover();
+  await expect(second).toHaveAttribute('data-open', '');
+  await expect(second).not.toHaveAttribute('data-warm', '');
+  await expect.poll(() => moving(second)).toBe(0);
+
+  await hold(page, 'end');
+  await page.mouse.move(2, 400);
+  await expect(second).not.toHaveAttribute('data-open', '');
+  await expect.poll(() => caught(page, second)).toBeGreaterThan(0);
+  expect(await lasts(second, 'opacity')).toBeGreaterThan(50);
+  expect(await second.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+  await release(page);
+  await expect(second).toBeHidden();
+});
+
+test('the tooltip page shows one tooltip open at rest', everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, at('tooltip'));
+  const open = page.locator('[role="tooltip"][data-open]');
+  await expect(open).toHaveCount(1);
+  await expect(open).toHaveText(/Switch branch/);
+  await expect(open).toBeVisible();
+  await expect.poll(() => moving(open)).toBe(0);
+  const tip = (await open.boundingBox())!;
+  const host = (await page.getByRole('button', { name: 'main' }).first().boundingBox())!;
+  expect(tip.y - (host.y + host.height)).toBeCloseTo(8, 0);
+  expect(tip.x).toBeCloseTo(host.x, 0);
+  const code = (await page
+    .getByRole('button', { name: /^Show code/ })
+    .first()
+    .boundingBox())!;
+  expect(tip.y + tip.height).toBeLessThan(code.y);
+  await page.mouse.move(host.x + 4, host.y + 4);
+  await page.mouse.move(2, 400);
+  await expect(open).toHaveCount(1);
+});
+
+test('on a phone the popover content fills the sheet, 16 from each edge', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [path, opener, label] of [
+    ['popover', 'Share', 'Share'],
+    ['popover', 'Invite someone', 'Invite someone']
+  ] as const) {
+    await gotoDocs(page, at(path));
+    await button(page, opener).click();
+    const panel = page.locator(`.ui-popover[aria-label="${label}"]`);
+    await expect(panel).toHaveAttribute('data-open', '');
+    await expect.poll(() => moving(panel)).toBe(0);
+    const field = (await panel.getByRole('textbox').boundingBox())!;
+    expect(field.x).toBe(16);
+    expect(field.x + field.width).toBe(390 - 16);
+    const last = (await panel.getByRole('button').last().boundingBox())!;
+    expect(last.x + last.width).toBe(390 - 16);
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+  }
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoDocs(page, at('popover'));
+  await button(page, 'Share').click();
+  const panel = page.locator('.ui-popover[aria-label="Share"]');
+  await expect(panel).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(panel)).toBe(0);
+  const box = (await panel.boundingBox())!;
+  const field = (await panel.getByRole('textbox').boundingBox())!;
+  expect(field.width).toBe(256);
+  expect(field.x - box.x).toBe(12);
+  expect(box.width).toBe(256 + 24);
+});
+
+test('a docked popover stays above the on-screen keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const screen = new EventTarget() as EventTarget & Record<string, number>;
+    Object.assign(screen, { width: 390, height: 844, offsetTop: 0, offsetLeft: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: screen, configurable: true });
+  });
+  await gotoDocs(page, at('popover'));
+  await button(page, 'Share').click();
+  const panel = page.locator('.ui-popover[aria-label="Share"]');
+  await expect(panel).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(panel)).toBe(0);
+  const bottom = () => panel.evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(await bottom()).toBe(844);
+  await page.evaluate(() => {
+    const screen = window.visualViewport as unknown as EventTarget & { height: number };
+    screen.height = 500;
+    screen.dispatchEvent(new Event('resize'));
+  });
+  await expect.poll(bottom).toBe(500);
+  expect(await panel.evaluate((el) => parseFloat(getComputedStyle(el).maxHeight))).toBe(500 - 48);
+});
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  for (const name of ['Small branch', 'Medium branch', 'Large branch']) {
+    test(`dropdown rows are 44 or more: ${name}`, async ({ page }) => {
+      await gotoDocs(page, at('dropdown'));
+      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+      await page
+        .getByRole('button', { name: new RegExp(`^${name}: `) })
+        .first()
+        .tap();
+      const rows = page.getByRole('option');
+      await expect(rows.first()).toBeVisible();
+      await expect.poll(() => moving(page.locator('.ui-popover[data-open]').first())).toBe(0);
+      for (const row of await rows.all())
+        expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  test('select rows are 44 or more', async ({ page }) => {
+    await gotoDocs(page, '/components/forms/select');
+    await page
+      .getByRole('button', { name: /^Region: / })
+      .first()
+      .tap();
+    const rows = page.getByRole('option');
+    await expect(rows.first()).toBeVisible();
+    await expect.poll(() => moving(page.locator('.ui-popover[data-open]').first())).toBe(0);
+    for (const row of await rows.all())
+      expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  });
 });

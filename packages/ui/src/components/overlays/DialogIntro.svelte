@@ -35,82 +35,64 @@
   .intro {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--gap-field);
   }
   .media {
     display: flex;
   }
   .icon {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: calc(var(--radius-md) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--accent-solid) 12%, transparent);
-    color: var(--accent-9);
+    color: var(--text-link);
   }
   .icon[data-tone='error'] {
-    background: var(--status-error-bg);
     color: var(--status-error);
   }
   .icon[data-tone='warning'] {
-    background: var(--status-warning-bg);
     color: var(--status-warning);
   }
   .icon[data-tone='success'] {
-    background: var(--status-success-bg);
     color: var(--status-success);
   }
   .icon[data-tone='info'] {
-    background: var(--status-info-bg);
     color: var(--status-info);
   }
   .icon[data-tone='progress'] {
-    background: var(--status-progress-bg);
     color: var(--status-progress);
   }
   .icon[data-tone='neutral'] {
-    background: var(--fill-quiet);
-    color: var(--text-muted);
-  }
-  .icon.icon[data-tone] {
-    width: auto;
-    height: auto;
-    background: none;
-  }
-  .icon.icon[data-tone='error'] {
-    color: var(--red-9);
+    color: var(--material-text-muted, var(--text-muted));
   }
   .copy {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-hint);
     min-width: 0;
   }
   .title {
-    font-size: calc(var(--text-headline) * 1.125);
-    line-height: var(--lh-headline);
+    margin: 0;
+    font-size: var(--text-title-2);
+    line-height: var(--lh-title-2);
     font-weight: var(--weight-semibold);
-    letter-spacing: var(--track-headline);
-    color: var(--text-default);
+    letter-spacing: var(--track-title-2);
+    color: inherit;
     overflow-wrap: anywhere;
+    text-wrap: balance;
   }
   .desc {
+    margin: 0;
     overflow-wrap: anywhere;
     font-size: var(--text-callout);
-    line-height: 1.25rem;
-    color: var(--text-muted);
+    line-height: var(--lh-callout);
+    color: var(--material-text-muted, var(--text-muted));
     text-wrap: pretty;
   }
   .desc :global(strong) {
-    color: var(--text-default);
+    color: var(--material-text, var(--text-default));
     font-weight: var(--weight-semibold);
   }
   .desc :global(code) {
     font-family: var(--font-mono);
     font-size: 0.92em;
-    color: var(--text-default);
+    color: var(--material-text, var(--text-default));
   }
 </style>

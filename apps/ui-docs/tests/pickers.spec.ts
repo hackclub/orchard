@@ -141,7 +141,7 @@ test.describe('on touch', () => {
     const search = sheet.getByRole('combobox', { name: 'Search' });
     await opener.tap();
     await expect(search).toBeFocused();
-    await expect.poll(async () => bottomOf(sheet)).toBe(836);
+    await expect.poll(async () => bottomOf(sheet)).toBe(844);
     await options.nth(0).tap();
     await options.nth(2).tap();
     await expect(sheet.getByRole('option', { selected: true })).toHaveCount(2);

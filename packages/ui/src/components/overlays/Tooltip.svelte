@@ -1,40 +1,92 @@
 <script lang="ts">
   import { Tooltip } from 'melt/builders';
+  import { untrack } from 'svelte';
   import type { TooltipProps } from '../../contracts';
   import { shortcutCaps } from './keys';
+  import { floatMotion, motionLevel, springTiming } from './motion.svelte';
+  import { TIP_DELAY, nextDelay, tipClosed, tipOpened } from './tips';
 
   let {
     text,
     placement = 'top',
     shortcut = undefined,
-    delay = 450,
+    delay = TIP_DELAY,
+    pinned = false,
     children
-  }: TooltipProps = $props();
+  }: TooltipProps & { pinned?: boolean } = $props();
+
+  let opened = $state(false);
+  let asked = $state(0);
 
   const tip = new Tooltip({
-    openDelay: () => delay,
+    open: () => opened || pinned,
+    onOpenChange: (next) => (opened = next),
+    openDelay: () => nextDelay(asked < 0 ? 0 : delay),
     closeDelay: 0,
     disableHoverableContent: true,
     floatingConfig: () => ({
       computePosition: { placement },
-      offset: { mainAxis: 6 },
+      offset: { mainAxis: 8 },
       shift: { padding: 8 }
     })
   });
 
   let host = $state<HTMLElement>();
+  let bubble = $state<HTMLElement>();
+  let warm = $state(false);
 
   function handleFocusIn(event: FocusEvent) {
     const target = event.target as HTMLElement;
     const inside = target.closest('[popover], dialog') === host?.closest('[popover], dialog');
     tip.open = inside && target.matches(':focus-visible');
   }
+
+  function glide(el: HTMLElement, from: { left: number; top: number }) {
+    requestAnimationFrame(() => {
+      const to = el.getBoundingClientRect();
+      if (!to.width || !tip.open) return;
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
+      if (!dx && !dy) return;
+      el.animate(
+        [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
+        springTiming('glide', { distance: Math.hypot(dx, dy) })
+      );
+    });
+  }
+
+  $effect(() => {
+    const el = bubble;
+    if (!tip.open || !el || pinned) return;
+    untrack(() => {
+      const opened = tipOpened(el);
+      warm = opened.warm;
+      if (opened.from && motionLevel() === 'full') glide(el, opened.from);
+      if (warm) requestAnimationFrame(() => requestAnimationFrame(() => (warm = false)));
+    });
+    return () => {
+      warm = false;
+      const box = el.getBoundingClientRect();
+      tipClosed(el, box);
+    };
+  });
 </script>
 
-<span class="trigger" {...tip.trigger} bind:this={host} onfocusin={handleFocusIn}
-  >{@render children()}</span
+<span
+  class="trigger"
+  {...tip.trigger}
+  bind:this={host}
+  onfocusin={handleFocusIn}
+  onpointerentercapture={() => asked++}>{@render children()}</span
 >
-<div class="tip" {...tip.content}>
+<div
+  class="tip ui-grow"
+  {...tip.content}
+  bind:this={bubble}
+  data-material="regular"
+  data-warm={warm ? '' : undefined}
+  {@attach floatMotion(() => tip.open, { kind: 'tooltip', trigger: () => host })}
+>
   {text}
   {#if shortcut}
     <span class="keys">
@@ -50,56 +102,42 @@
     max-width: 100%;
   }
   .tip {
-    display: flex;
+    z-index: var(--z-tooltip);
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
     max-width: 18rem;
     overflow-wrap: anywhere;
     white-space: normal;
     text-align: start;
     margin: 0;
-    padding: 0.3125rem 0.5rem;
-    border: none;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    padding: var(--space-1) var(--space-2);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--neutral-10);
-    color: var(--neutral-app);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     font-weight: var(--weight-medium);
     box-shadow: var(--shadow-floating);
     pointer-events: none;
-    opacity: 0;
-    transform: scale(0.96);
-    transition:
-      opacity var(--fade-out) var(--curve-in),
-      transform var(--spring-settle-duration) var(--spring-settle),
-      display var(--fade-out) allow-discrete,
-      overlay var(--fade-out) allow-discrete;
   }
-  .tip:popover-open {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity var(--fade-in) var(--curve-out),
-      transform var(--spring-snap-duration) var(--spring-snap),
-      display var(--fade-in) allow-discrete,
-      overlay var(--fade-in) allow-discrete;
+  .tip[data-open] {
+    display: flex;
+    pointer-events: none;
   }
-  .tip:not(:popover-open) {
+  .tip:not([data-open]) {
     display: none;
   }
-  @starting-style {
-    .tip:popover-open {
-      opacity: 0;
-      transform: scale(0.96);
-    }
+  .tip[data-warm],
+  .tip[data-handoff] {
+    transition: none;
+  }
+  :global(:is(dialog, [popover])) .tip {
+    background-color: var(--bg-raised);
+    backdrop-filter: none;
   }
   .keys {
     display: inline-flex;
     flex-shrink: 0;
-    gap: 0.125rem;
-    margin-right: -0.125rem;
+    gap: var(--space-1);
   }
   .cap {
     display: inline-flex;
@@ -108,10 +146,10 @@
     min-width: 1rem;
     height: 1rem;
     padding: 0 0.1875rem;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-app) 16%, transparent);
-    color: color-mix(in oklab, var(--neutral-app) 78%, transparent);
+    background: color-mix(in oklab, var(--ink) calc(var(--wash-press) * 100%), transparent);
+    color: var(--material-text-muted);
     font-family: inherit;
     line-height: 1;
   }
