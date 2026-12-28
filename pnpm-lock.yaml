@@ -830,6 +830,9 @@ importers:
 
   packages/ui:
     dependencies:
+      esm-env:
+        specifier: ^1.2.2
+        version: 1.2.2
       lucide-svelte:
         specifier: ^0.510.0
         version: 0.510.0(svelte@5.57.0)

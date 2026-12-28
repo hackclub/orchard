@@ -313,7 +313,7 @@ test('a disabled tile does not tilt, shift its picture or shine', async ({ warmP
 test('a disclosure opens over time, turns its chevron 90 degrees and is inert when closed', async ({
   warmPage: page
 }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const summary = page.getByRole('button', { name: 'Build settings' });
   const fold = page.locator('#press .fold');
   await summary.scrollIntoViewIfNeeded();
@@ -371,7 +371,7 @@ test('tabbing to a tile gives it the ring and the lift', async ({ warmPage: page
 });
 
 test('removing a row moves the rows below over time', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const below = page.locator(
     `#lists [data-row="${await rows(page).nth(1).getAttribute('data-row')}"]`
   );
@@ -389,7 +389,7 @@ test('removing a row moves the rows below over time', async ({ warmPage: page })
 });
 
 test('removing a row closes the list once, without a step back', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const list = page.locator('#lists .vars');
   const count = page.locator('#lists .count');
   await list.scrollIntoViewIfNeeded();
@@ -406,7 +406,7 @@ test('removing a row closes the list once, without a step back', async ({ warmPa
 });
 
 test('adding a row makes room for it over time', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const list = page.locator('#lists .vars');
   const count = page.locator('#lists .count');
   await list.scrollIntoViewIfNeeded();
@@ -459,7 +459,7 @@ test('a sheet starts at its button, and at its own centre from the keyboard', as
 });
 
 test('leaving a tile in the middle of its lift does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const tile = tiles(page).nth(2);
   await tile.scrollIntoViewIfNeeded();
   const at = await middle(tile);
@@ -709,7 +709,7 @@ test(
 );
 
 test('turning back halfway through opening an app does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const row = page.locator('#shared .app').nth(2);
   await row.scrollIntoViewIfNeeded();
   const part = '#shared [data-shared="app-icon-mailer"]';
@@ -720,7 +720,7 @@ test('turning back halfway through opening an app does not jump', async ({ warmP
   await expect(page.locator('#shared .detail')).toBeVisible();
   await expect
     .poll(async () => (await page.locator(part).boundingBox())!.width, { intervals: [5] })
-    .toBeGreaterThan(40);
+    .toBeGreaterThan(48);
   await page.evaluate(() => history.back());
   await expect(page.locator('#shared .app')).toHaveCount(3);
   await expect.poll(async () => (await page.locator(part).boundingBox())!.width).toBeCloseTo(32, 0);
@@ -818,7 +818,7 @@ test('a removed row never cuts off the last row', async ({ warmPage: page }) => 
 });
 
 test('removing several rows at once leaves each where it was', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const row = (id: number) => `#lists .vars > li[data-row="${id}"]`;

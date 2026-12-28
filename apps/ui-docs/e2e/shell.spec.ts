@@ -266,6 +266,13 @@ test.describe('frame', () => {
       );
       await list.getByRole('link', { name }).click();
       await settled;
+      await page.waitForFunction(() => {
+        const at = document.querySelector('nav [aria-current=location]')?.getAttribute('href');
+        const target = at && document.getElementById(at.slice(1));
+        if (!target) return false;
+        const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        return Math.abs(target.getBoundingClientRect().top - inset) < 2;
+      });
       await page.waitForTimeout(100);
       await expect(current).toHaveText(name);
     };

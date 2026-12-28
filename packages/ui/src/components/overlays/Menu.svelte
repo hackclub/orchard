@@ -26,6 +26,7 @@
   let nav = $state<'keys' | 'pointer'>('pointer');
   let panel = $state<HTMLElement | null>(null);
   let byKeyboard = $state(false);
+  let moved = $state.raw<HTMLElement | null>(null);
 
   const isOpen = $derived(open);
 
@@ -41,7 +42,7 @@
     closeOnOutsideClick: (target: Element | Window | Document) => !inside?.(target),
     floatingConfig: () => lock.config(),
     focus: {
-      onOpen: () => (open && byKeyboard && panel ? (items(panel)[0] ?? panel) : panel)
+      onOpen: () => moved ?? (open && byKeyboard && panel ? (items(panel)[0] ?? panel) : panel)
     }
   });
 
@@ -65,7 +66,10 @@
 
   $effect.pre(() => {
     if (open) opened = true;
-    else byKeyboard = false;
+    else {
+      byKeyboard = false;
+      moved = null;
+    }
   });
 
   setContext('ui-menu', {
@@ -121,6 +125,10 @@
     list[next].focus({ preventScroll: false });
   }
 
+  function onfocusin(e: FocusEvent) {
+    if (open && e.target !== panel) moved = e.target as HTMLElement;
+  }
+
   function onpointermove(e: PointerEvent) {
     nav = 'pointer';
     const item = (e.target as Element).closest<HTMLElement>(ITEM);
@@ -155,6 +163,7 @@
   data-nav={nav}
   onclick={(e: MouseEvent) => e.stopPropagation()}
   {onkeydown}
+  {onfocusin}
   {onpointermove}
   {onpointerleave}
   data-material="regular"

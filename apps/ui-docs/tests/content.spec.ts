@@ -309,7 +309,7 @@ test.describe('content components', () => {
       .locator('section', { hasText: 'The header link stays separate' });
     for (const card of [page.getByTestId('card-group').getByRole('link').first(), section]) {
       const hit =
-        (await card.evaluate((node) => node.tagName)) === 'A' ? card : card.locator('.hit');
+        (await card.evaluate((node) => node.tagName)) === 'A' ? card : card.locator('> .hit');
       await hit.focus();
       await page.keyboard.press('Shift+Tab');
       await expect(card).toHaveCSS('outline-style', 'none');
@@ -347,7 +347,7 @@ test.describe('content components', () => {
   });
 
   test('removing a card closes the gap over several frames', async ({ warmPage: page }) => {
-    await gotoDocs(page, route('card'));
+    await gotoDocs(page, `${route('card')}?tempo=4`);
     const group = page.getByTestId('card-group');
     await group.scrollIntoViewIfNeeded();
     const places = await group.evaluate(async (node) => {
@@ -360,7 +360,7 @@ test.describe('content components', () => {
       const seen = [card.getBoundingClientRect().left];
       button.click();
       const started = performance.now();
-      while (performance.now() - started < 1200) {
+      while (performance.now() - started < 1200 || card.getAnimations().length) {
         await new Promise(requestAnimationFrame);
         seen.push(card.getBoundingClientRect().left);
       }
@@ -381,7 +381,7 @@ test.describe('content components', () => {
           shifts.push((entry as PerformanceEntry & { value: number }).value);
       }).observe({ type: 'layout-shift', buffered: true });
     });
-    await gotoDocs(page, route('skeleton'));
+    await gotoDocs(page, `${route('skeleton')}?tempo=4`);
     const swap = page.getByTestId('skeleton-swap');
     await swap.scrollIntoViewIfNeeded();
     const before = await swap.boundingBox();

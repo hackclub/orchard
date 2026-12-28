@@ -2,7 +2,7 @@
   import { Button, IconButton, ProjectSpotlight } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { ExternalLink } from 'lucide-svelte';
-  import { projects } from '../samples';
+  import { pictured, projects } from '../samples';
   import Stage from '../Stage.svelte';
 
   const props = [
@@ -45,6 +45,9 @@
     </State>
     <State label="One project, medium" align="fill">
       <ProjectSpotlight items={projects.slice(1, 2)} size="md" label="One project" />
+    </State>
+    <State label="With a picture" align="fill">
+      <ProjectSpotlight items={[pictured]} size="md" label="With a picture" />
     </State>
     <State label="Own button and tools" align="fill">
       <ProjectSpotlight

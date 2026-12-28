@@ -21,7 +21,7 @@ const modes = (['narrow', 'wide'] as const).flatMap((size) =>
   (['dark', 'light'] as const).map((scheme) => ({
     name: `${size}-${scheme}`,
     grep: groups[`${size}-${scheme}`],
-    workers: size === 'wide' && scheme === 'light' ? '100%' : '25%',
+    workers: size === 'wide' && scheme === 'light' ? '50%' : '25%',
     use: {
       ...devices['Desktop Chrome'],
       viewport: viewports[size],
@@ -41,7 +41,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
-  workers: '100%',
+  workers: '50%',
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {

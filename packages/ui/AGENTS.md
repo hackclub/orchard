@@ -341,7 +341,7 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `GitHostMark`                         | **`host`** github, gitlab, codeberg, gitea, bitbucket, generic; `size`. Goes beside the name; `gitHostOf` picks it                                                   |
 | `Monogram`, `ToneTile`, `IconTile`    | **`name`**; `tone`, `solid` and an icon inside; `src` with a `fallback` snippet                                                                                      |
 | `RemoteImg`                           | **`src`**, `alt`, `eager`, `onerror`. Fades in, and goes away when it fails.                                                                                         |
-| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page.                                                                                                           |
+| `Aura`, `AsciiVine`                   | `src` or `name`; `seed`, `bloom`. Art only, one to a page. A picture from another site needs `configureImages({ proxy })`.                                           |
 | `Swap`                                | **`key`**. Changes its content with the height following.                                                                                                            |
 | `RelativeTime`, `MiddleTruncate`      | **`date`**; **`text`** and `tail`                                                                                                                                    |
 

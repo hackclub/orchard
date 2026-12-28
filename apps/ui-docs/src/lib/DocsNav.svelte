@@ -60,7 +60,10 @@
     background: none;
     box-shadow: none;
   }
-  .docs-nav > :global(nav > .head) {
+  .docs-nav > :global(nav > .top::after) {
+    content: none;
+  }
+  .docs-nav > :global(nav > .top > .head) {
     position: relative;
     z-index: 1;
     pointer-events: none;
@@ -68,24 +71,24 @@
     height: var(--bar-height);
     padding: 0 var(--space-2);
   }
-  .docs-nav > :global(nav > .head::before) {
+  .docs-nav > :global(nav > .top > .head::before) {
     position: absolute;
     inset: 0 calc(var(--nav-pad) * -1);
     z-index: -1;
     content: '';
   }
-  .docs-nav:has(> :global(nav > .list[data-more-start])) > :global(nav > .head::before) {
+  .docs-nav:has(> :global(nav > .list[data-more-start])) > :global(nav > .top > .head::before) {
     background: var(--material-tint);
     backdrop-filter: var(--material-filter);
   }
-  .docs-nav > :global(nav > .head::after) {
+  .docs-nav > :global(nav > .top > .head::after) {
     position: absolute;
     inset: auto calc(var(--nav-pad) * -1) 0;
     height: 1px;
     background: var(--material-border);
     content: '';
   }
-  .docs-nav > :global(nav > .head .avatar) {
+  .docs-nav > :global(nav > .top > .head .avatar) {
     width: 1.5rem;
     height: 1.5rem;
     background: none;
@@ -124,7 +127,7 @@
   .tools {
     position: absolute;
     top: 0;
-    right: var(--space-2);
+    right: var(--space-4);
     z-index: 2;
     display: flex;
     align-items: center;

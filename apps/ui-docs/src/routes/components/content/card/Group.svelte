@@ -10,7 +10,7 @@
   let shown = $state(all);
 </script>
 
-<div class="grid gap-4">
+<div class="grid w-full gap-4">
   <div
     class="grid grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-4"
     data-testid="card-group"

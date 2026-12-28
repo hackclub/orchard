@@ -27,95 +27,119 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { untrack } from 'svelte';
+  import { FADE } from '../../tokens/springs';
   import { motionLevel } from '../overlays/motion.svelte';
-  import { colorsImage, createRenderer, loadTexture } from './aura';
-  import { ambientHeld } from './motion';
+  import { colorsImage, loadImage } from './aura';
+  import { createAura, type AuraScene } from './aura-renderer';
   import type { AuraProps } from './types';
 
   let { src = undefined, name = 'orchard', class: className = '' }: AuraProps = $props();
 
   let host = $state<HTMLElement>();
   let canvas = $state<HTMLCanvasElement>();
+  let scene = $state.raw<AuraScene | null>(null);
   let ready = $state(false);
+  let seeded: string | null = null;
+  const PATIENCE = 1500;
 
-  onMount(() => {
+  function show(image: CanvasImageSource) {
+    if (!scene) return;
+    const level = motionLevel();
+    const fade = level === 'off' ? 0 : level === 'reduced' ? FADE.in : FADE.long;
+    scene.show(image, fade);
+    ready = true;
+  }
+
+  function seed(seedName: string) {
+    if (!host) return;
+    const colors = resolveColors(host, auraColors(seedName));
+    const key = colors.join();
+    if (key === seeded) return;
+    const image = colorsImage(colors);
+    if (!image) return;
+    seeded = key;
+    show(image);
+  }
+
+  $effect(() => {
     if (!host || !canvas) return;
     const el = host;
-    const renderer = createRenderer(canvas);
-    if (!renderer) return;
+    const made = createAura(canvas);
+    if (!made) return;
+    scene = made;
 
-    let raf = 0;
-    let last = 0;
-    let frame = 0;
-    let visible = true;
-    let moving = motionLevel() === 'full';
-    let alive = true;
-
-    const size = () => {
-      const r = el.getBoundingClientRect();
-      renderer.resize(Math.max(1, Math.round(r.width / 2)), Math.max(1, Math.round(r.height / 2)));
-      renderer.render(frame);
+    let visible = false;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => made.play(visible && motionLevel() === 'full');
+    let width = 0;
+    let height = 0;
+    const fit = () => {
+      width = el.clientWidth;
+      height = el.clientHeight;
+      if (width && height) made.resize(width, height);
     };
-
-    const tick = (now: number) => {
-      raf = 0;
-      if (!alive) return;
-      const dt = last ? Math.min(now - last, 100) : 0;
-      if (!ambientHeld() && (dt >= 33 || !last)) {
-        frame += (dt / 1000) * 60;
-        last = now;
-        renderer.render(frame);
-      }
-      if (visible && moving && !document.hidden) raf = requestAnimationFrame(tick);
-    };
-
-    const play = () => {
-      if (!raf && ready && visible && moving && !document.hidden) {
-        last = 0;
-        raf = requestAnimationFrame(tick);
-      }
-    };
-
-    const source = src || colorsImage(resolveColors(el, auraColors(name)));
-    if (source) {
-      loadTexture(source).then((img) => {
-        if (!alive || !img) return;
-        renderer.setImage(img);
-        size();
-        ready = true;
-        play();
-      });
-    }
+    fit();
 
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     const ro = new ResizeObserver(() => {
+      if (el.clientWidth === width && el.clientHeight === height) return;
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(size, 140);
+      if (width && height) resizeTimer = setTimeout(fit, 140);
+      else fit();
     });
     ro.observe(el);
     const io = new IntersectionObserver((entries) => {
-      visible = entries.some((e) => e.isIntersecting);
-      play();
+      visible = entries[entries.length - 1].isIntersecting;
+      sync();
     });
     io.observe(el);
-    const onVisibility = () => play();
-    document.addEventListener('visibilitychange', onVisibility);
-    const level = new MutationObserver(() => {
-      moving = motionLevel() === 'full';
-      play();
+    const page = new MutationObserver(() => {
+      sync();
+      if (seeded !== null) seed(untrack(() => name));
     });
-    level.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    page.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    });
+    calm.addEventListener('change', sync);
 
     return () => {
-      alive = false;
-      cancelAnimationFrame(raf);
       clearTimeout(resizeTimer);
       ro.disconnect();
       io.disconnect();
-      level.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
-      renderer.destroy();
+      page.disconnect();
+      calm.removeEventListener('change', sync);
+      made.destroy();
+      scene = null;
+    };
+  });
+
+  $effect(() => {
+    if (!scene) return;
+    const picture = src;
+    const seedName = name;
+    if (!picture) {
+      untrack(() => seed(seedName));
+      return;
+    }
+    let current = true;
+    const late = setTimeout(() => {
+      if (!untrack(() => ready)) seed(seedName);
+    }, PATIENCE);
+    loadImage(picture).then((image) => {
+      clearTimeout(late);
+      if (!current) return;
+      if (!image) {
+        seed(seedName);
+        return;
+      }
+      seeded = null;
+      show(image);
+    });
+    return () => {
+      current = false;
+      clearTimeout(late);
     };
   });
 </script>

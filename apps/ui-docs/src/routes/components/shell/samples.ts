@@ -112,7 +112,6 @@ export const projects: ProjectSpotlightItem[] = [
     href: '#north-pier',
     url: '#visit-north-pier',
     image: logo,
-    background: cover,
     owner: 'Harbour Trust',
     status: 'mail-worker stopped 4 minutes ago',
     tone: 'error',
@@ -126,7 +125,6 @@ export const projects: ProjectSpotlightItem[] = [
     id: 'riverside',
     name: 'Riverside',
     href: '#riverside',
-    background: reef,
     owner: 'Harbour Trust',
     status: 'All 6 apps running',
     tone: 'success',
@@ -136,13 +134,24 @@ export const projects: ProjectSpotlightItem[] = [
     id: 'lantern',
     name: 'Lantern',
     href: '#lantern',
-    background: dusk,
     owner: 'Night Market',
     status: 'api is building',
     tone: 'progress',
     apps: [{ name: 'api' }]
   }
 ];
+
+export const pictured: ProjectSpotlightItem = {
+  id: 'terra',
+  name: 'Terra',
+  href: '#terra',
+  image: '/screens/terra.webp',
+  background: '/screens/terra-banner.webp',
+  owner: 'Night Market',
+  status: 'All 3 apps running',
+  tone: 'success',
+  apps: [{ name: 'web' }, { name: 'worker' }, { name: 'orders', kind: 'database' }]
+};
 
 export const things: PaletteItem[] = [
   {

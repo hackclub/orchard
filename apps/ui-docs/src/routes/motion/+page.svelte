@@ -1,10 +1,8 @@
 <script lang="ts">
   import source from '../../../../../packages/ui/docs/motion.md?raw';
-  import { onMount } from 'svelte';
   import { onNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import { Button, carryShared } from '@orchardlabs/ui';
-  import { TEMPO, setTempo } from '@orchardlabs/ui/tokens/springs';
   import { Play } from 'lucide-svelte';
   import Block from '$lib/Block.svelte';
   import CopyText from '$lib/CopyText.svelte';
@@ -58,13 +56,6 @@
   onNavigate((navigation) => {
     if (navigation.to?.url.pathname !== page.url.pathname) return;
     return carryShared(navigation, { page: () => document.querySelector('#shared .views') });
-  });
-
-  onMount(() => {
-    const slow = Number(page.url.searchParams.get('tempo'));
-    if (!(slow > 0)) return;
-    setTempo(slow);
-    return () => setTempo(TEMPO);
   });
 
   let out = $state<Record<string, boolean>>({});
