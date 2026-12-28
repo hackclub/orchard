@@ -4,7 +4,7 @@
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { Loader2, Lock, ShieldX } from 'lucide-svelte';
-	import { Button, Input } from '@orchardlabs/ui';
+	import { Button, Input, tip } from '@orchardlabs/ui';
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import ConsentSignIn from '$lib/components/login/ConsentSignIn.svelte';
 	import { motionStagger } from '$lib/utils/motion.svelte';
@@ -169,10 +169,12 @@
 			<h1 class="protect-title" {@attach motionStagger({ index: 1 })}>This app is protected</h1>
 			<p class="protect-subtitle" {@attach motionStagger({ index: 2 })}>
 				{#if mode === 'password'}
-					Enter the password to view <span class="protect-host" title={info.host}>{info.host}</span>
+					Enter the password to view <span class="protect-host" {@attach tip(() => info.host)}
+						>{info.host}</span
+					>
 				{:else}
 					Sign in with an Orchard account that has access to
-					<span class="protect-host" title={info.host}>{info.host}</span>
+					<span class="protect-host" {@attach tip(() => info.host)}>{info.host}</span>
 				{/if}
 			</p>
 
@@ -225,7 +227,7 @@
 				{:else if !$isSignedIn}
 					<ConsentSignIn returnTo={$page.url.pathname + $page.url.search} />
 				{:else}
-					<Button variant="primary" class="w-full" title={$user?.email} onclick={attemptExchange}>
+					<Button variant="primary" class="w-full" tooltip={$user?.email} onclick={attemptExchange}>
 						Continue as {$user?.email}
 					</Button>
 				{/if}

@@ -17,7 +17,8 @@
 		SectionTitle,
 		SettingsList,
 		RelativeTime,
-		ActionRow
+		ActionRow,
+		tip
 	} from '@orchardlabs/ui';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import UpgradeSheet from './UpgradeSheet.svelte';
@@ -264,7 +265,7 @@
 						<a class="cve" href={safeHttpUrl(v.url)} target="_blank" rel="noopener noreferrer"
 							>{v.cve}<ArrowUpRight size={12} aria-hidden="true" /></a
 						>
-						<span class="desc" title={v.description}>{v.description}</span>
+						<span class="desc" {@attach tip(() => v.description)}>{v.description}</span>
 					</div>
 				{:else if col.id === 'component'}
 					<span class="muted">{v.component}</span>

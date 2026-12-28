@@ -2151,7 +2151,6 @@
 		margin: -2px;
 		padding: 2px;
 		overflow-y: auto;
-		scrollbar-width: thin;
 	}
 	.db-panel {
 		min-width: 0;

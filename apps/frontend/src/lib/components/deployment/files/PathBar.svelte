@@ -2,7 +2,7 @@
 	import { swap } from '$lib/utils/transitions';
 	import { tick, type Snippet } from 'svelte';
 	import { HardDrive, Pencil } from 'lucide-svelte';
-	import { Input, Breadcrumbs } from '@orchardlabs/ui';
+	import { Input, Breadcrumbs, tip } from '@orchardlabs/ui';
 	import { pathSegments, resolvePath } from '$lib/utils/pod-files';
 
 	let {
@@ -94,7 +94,13 @@
 			<Breadcrumbs {crumbs} label="Folder" mono />
 		</div>
 		{#if children}<span class="end">{@render children()}</span>{/if}
-		<button type="button" class="edit" aria-label="Type a path" title="Type a path" onclick={edit}>
+		<button
+			type="button"
+			class="edit"
+			aria-label="Type a path"
+			{@attach tip('Type a path')}
+			onclick={edit}
+		>
 			<Pencil size={13} aria-hidden="true" />
 		</button>
 	</div>

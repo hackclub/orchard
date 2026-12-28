@@ -30,7 +30,8 @@
 		type TableColumn,
 		type TableSort,
 		CodeBlock,
-		SectionTitle
+		SectionTitle,
+		tip
 	} from '@orchardlabs/ui';
 	import ObserveQueryControls from './ObserveQueryControls.svelte';
 	import type { DatabaseDetail } from './types';
@@ -130,7 +131,7 @@
 
 {#snippet cell(q: QueryStat, col: TableColumn<QueryStat>)}
 	{#if col.id === 'query'}
-		<span class="sql" title={q.query}>{q.query}</span>
+		<span class="sql" {@attach tip(() => q.query)}>{q.query}</span>
 	{:else if col.id === 'calls'}
 		{compact.format(Number(q.calls) || 0)}
 	{:else if col.id === 'total_ms'}

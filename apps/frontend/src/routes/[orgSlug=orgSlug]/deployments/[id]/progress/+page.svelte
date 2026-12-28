@@ -6,7 +6,7 @@
 	import { ArrowLeft, Loader2, ExternalLink, X } from 'lucide-svelte';
 	import DeploymentProgress from '$lib/components/DeploymentProgress.svelte';
 	import { ingressUrl } from '$lib/ingress-url';
-	import { Alert, Button, Card, StatusDot, resourceStatus } from '@orchardlabs/ui';
+	import { Alert, Button, Card, StatusDot, resourceStatus, tip } from '@orchardlabs/ui';
 
 	interface Deployment {
 		id: string;
@@ -220,7 +220,7 @@
 					</h1>
 					{#if deployment.githubRepo}
 						<div class="mt-2 flex items-center justify-center gap-2 text-sm text-muted">
-							<span class="type-ident min-w-0 truncate" title={deployment.githubBranch}
+							<span class="type-ident min-w-0 truncate" {@attach tip(() => deployment.githubBranch)}
 								>{deployment.githubBranch}</span
 							>
 							{#if deployment.buildType}
@@ -247,7 +247,7 @@
 								target="_blank"
 								rel="noopener noreferrer"
 								class="progress-url inline-flex min-w-0 max-w-full items-center gap-2 type-ident text-sm"
-								title={liveUrl.replace('https://', '')}
+								{@attach tip(() => liveUrl.replace('https://', ''))}
 							>
 								<span class="min-w-0 truncate">{liveUrl.replace('https://', '')}</span>
 								<ExternalLink class="h-3.5 w-3.5 shrink-0" />

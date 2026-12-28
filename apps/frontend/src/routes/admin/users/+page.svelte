@@ -19,7 +19,8 @@
 		SearchField,
 		FieldGrid,
 		RelativeTime,
-		Swap
+		Swap,
+		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -287,7 +288,7 @@
 							{#snippet leading()}<Avatar {user} size={32} />{/snippet}
 						</ItemLabel>
 					{:else if col.id === 'username'}
-						<span class="username" title={user.username}>{user.username}</span>
+						<span class="username" {@attach tip(() => user.username)}>{user.username}</span>
 					{:else if col.id === 'role'}
 						{#if user.disabledAt}
 							<Badge tone="warning">Turned off</Badge>

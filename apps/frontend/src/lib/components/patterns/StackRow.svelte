@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { ListRow, RelativeTime } from '@orchardlabs/ui';
+	import { ListRow, RelativeTime, tip } from '@orchardlabs/ui';
 	import type { StatusMeta } from '@orchardlabs/ui';
 
 	export type StackService = { id: string; name: string; status: StatusMeta };
@@ -58,12 +58,12 @@
 	{/snippet}
 	{#snippet subtitle()}
 		{#if error}
-			<span class="error" title={error}>{error}</span>
+			<span class="error" {@attach tip(() => error)}>{error}</span>
 		{:else}
 			<span class="services">
 				{#each visible as s, i (s.id)}
 					{@const loud = s.status.kind !== 'success' && s.status.kind !== 'neutral'}
-					<span class="service" title={s.name}
+					<span class="service" {@attach tip(() => s.name)}
 						>{s.name}{#if loud}&nbsp;<span class="state state--{s.status.kind}"
 								>{s.status.label.toLowerCase()}</span
 							>{/if}{#if i < visible.length - 1 || hidden > 0},{/if}</span
@@ -75,7 +75,7 @@
 			</span>
 			{#if source}
 				<span aria-hidden="true">·</span>
-				<span class="source" title={source}>{source}</span>
+				<span class="source" {@attach tip(() => source)}>{source}</span>
 			{/if}
 		{/if}
 	{/snippet}

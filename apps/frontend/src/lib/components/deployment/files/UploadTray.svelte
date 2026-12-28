@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Check, CircleAlert, RotateCcw, Upload, X } from 'lucide-svelte';
-	import { Button, Progress, Spinner } from '@orchardlabs/ui';
+	import { Button, Progress, Spinner, tip } from '@orchardlabs/ui';
 	import { formatFileSize } from '$lib/utils/pod-files';
 	import { presence } from '$lib/utils/transitions';
 	import type { UploadQueue } from './upload-queue.svelte';
@@ -41,7 +41,7 @@
 				/>{/if}
 		</span>
 		<div class="summary">
-			<p class="title" {title}>{title}</p>
+			<p class="title" {@attach tip(() => title)}>{title}</p>
 			{#if queue.active}
 				<Progress value={percent} size="sm" label="Upload progress" labelHidden />
 			{/if}
@@ -78,9 +78,9 @@
 						<span class="dot"></span>
 					{/if}
 				</span>
-				<span class="file" title={item.target}>{item.name}</span>
+				<span class="file" {@attach tip(() => item.target)}>{item.name}</span>
 				{#if item.status === 'failed'}
-					<span class="err" title={item.error ?? ''}>{item.error}</span>
+					<span class="err" {@attach tip(() => item.error ?? '')}>{item.error}</span>
 					<button
 						type="button"
 						class="icon-btn"

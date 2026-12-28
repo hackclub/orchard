@@ -3,7 +3,7 @@
 	import { user, showOnboarding, lastAcceptedOrganization, apiFetch, toasts } from '$lib/stores';
 	import { Loader2, User, Github, PartyPopper, ArrowRight, Check, Link2 } from 'lucide-svelte';
 	import { Avatar } from '$lib/components/ui';
-	import { Dialog, Button, Field, Input } from '@orchardlabs/ui';
+	import { Dialog, Button, Field, Input, tip } from '@orchardlabs/ui';
 
 	type Step = 'profile' | 'github' | 'welcome';
 
@@ -211,7 +211,7 @@
 									<p
 										class="truncate text-sm"
 										style="color: var(--text-muted);"
-										title={currentUser.email}
+										{@attach tip(() => currentUser.email)}
 									>
 										{currentUser.email}
 									</p>

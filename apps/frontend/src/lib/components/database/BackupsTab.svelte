@@ -40,7 +40,8 @@
 		SectionTitle,
 		SettingRow,
 		SettingsList,
-		RelativeTime
+		RelativeTime,
+		tip
 	} from '@orchardlabs/ui';
 	import { presence } from '$lib/utils/transitions';
 	import { backupKind, backupSize, describeCron, formatWhen } from './BackupFormat';
@@ -636,7 +637,7 @@
 							</span>
 						</p>
 						{#if protection.detail}
-							<p class="detail" title={protection.detail}>{protection.detail}</p>
+							<p class="detail" {@attach tip(() => protection.detail)}>{protection.detail}</p>
 						{/if}
 						{#if recoveryLoaded && completed.length > 0}
 							{@render testedLine()}
@@ -754,7 +755,9 @@
 									<span>{stepLabel(op)}</span>
 									{#if op.result?.progress}
 										<span class="sep" aria-hidden="true">·</span>
-										<span class="error" title={op.result.progress}>{op.result.progress}</span>
+										<span class="error" {@attach tip(() => op.result.progress)}
+											>{op.result.progress}</span
+										>
 									{/if}
 									<span class="sep" aria-hidden="true">·</span>
 									<span>started <RelativeTime date={op.startedAt ?? op.createdAt} /></span>
@@ -762,7 +765,7 @@
 									<span class:failed={op.error !== 'Canceled'}>{meta.label}</span>
 									{#if op.error && op.error !== 'Canceled'}
 										<span class="sep" aria-hidden="true">·</span>
-										<span class="error" title={op.error}>{op.error}</span>
+										<span class="error" {@attach tip(() => op.error)}>{op.error}</span>
 									{/if}
 									<span class="sep" aria-hidden="true">·</span>
 									<RelativeTime date={op.finishedAt ?? op.createdAt} />
@@ -864,11 +867,11 @@
 									<span class="when">{formatWhen(c.createdAt)}</span>
 									{#if checkpointDetail(c)}
 										<span class="sep" aria-hidden="true">·</span>
-										<span class="slug" title={c.detail}>{checkpointDetail(c)}</span>
+										<span class="slug" {@attach tip(() => c.detail)}>{checkpointDetail(c)}</span>
 									{/if}
 									{#if c.status === 'failed' && c.error}
 										<span class="sep" aria-hidden="true">·</span>
-										<span class="error" title={c.error}>{c.error}</span>
+										<span class="error" {@attach tip(() => c.error)}>{c.error}</span>
 									{/if}
 								{/snippet}
 								{#snippet trailing()}
@@ -922,7 +925,9 @@
 										<span class="failed">Failed</span>
 										{#if backup.errorMessage}
 											<span class="sep" aria-hidden="true">·</span>
-											<span class="error" title={backup.errorMessage}>{backup.errorMessage}</span>
+											<span class="error" {@attach tip(() => backup.errorMessage)}
+												>{backup.errorMessage}</span
+											>
 										{/if}
 									{:else}
 										{#if backup.status !== 'completed'}
@@ -1040,7 +1045,7 @@
 										<span class="failed">Failed</span>
 										{#if reason}
 											<span class="sep" aria-hidden="true">·</span>
-											<span class="error" title={reason}>{reason}</span>
+											<span class="error" {@attach tip(() => reason)}>{reason}</span>
 										{/if}
 									{/if}
 								{/snippet}
@@ -1071,7 +1076,7 @@
 		{:else if lastTest}
 			<StatusDot meta={statusMeta('error', 'Restore test failed')} />
 			<span class="failed">Restore test failed</span>
-			<span class="error" title={lastTest.error ?? ''}
+			<span class="error" {@attach tip(() => lastTest.error ?? '')}
 				><RelativeTime date={lastTest.finishedAt ?? lastTest.createdAt} />{lastTest.error
 					? `, ${lastTest.error.charAt(0).toLowerCase()}${lastTest.error.slice(1)}`
 					: ''}</span

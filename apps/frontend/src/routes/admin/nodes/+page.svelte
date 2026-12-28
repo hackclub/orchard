@@ -33,7 +33,8 @@
 		Combobox,
 		FieldGrid,
 		FormActions,
-		Swap
+		Swap,
+		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, RowList, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -516,7 +517,7 @@
 )}
 	{@const of = cap ? format(cap).replace(/ cores?$/, '') : raw}
 	<span class="meter">
-		<span class="meter-text" title={of ? `${format(used)} of ${of}` : format(used)}>
+		<span class="meter-text" {@attach tip(() => (of ? `${format(used)} of ${of}` : format(used)))}>
 			{format(used)}
 			{#if of}<span class="meter-of">of {of}</span>{/if}
 		</span>
@@ -592,7 +593,7 @@
 						<ItemLabel title={node.name} detail={nodeDetailLine(node)} />
 					{:else if col.id === 'cluster'}
 						{@const name = clusterName(clusters, node.clusterId)}
-						<span class="cluster-cell" title={name}>{name}</span>
+						<span class="cluster-cell" {@attach tip(() => name)}>{name}</span>
 					{:else if col.id === 'status'}
 						<StatusBadge meta={nodeStatus(node)} variant="plain" />
 					{:else if col.id === 'cpu'}
@@ -729,9 +730,9 @@
 							>
 								{#snippet cell(entry, col)}
 									{#if col.id === 'key'}
-										<span class="mono" title={entry[0]}>{entry[0]}</span>
+										<span class="mono" {@attach tip(() => entry[0])}>{entry[0]}</span>
 									{:else if col.id === 'value'}
-										<span class="mono mono--muted" title={entry[1]}>{entry[1]}</span>
+										<span class="mono mono--muted" {@attach tip(() => entry[1])}>{entry[1]}</span>
 									{:else}
 										<Button
 											variant="ghost"

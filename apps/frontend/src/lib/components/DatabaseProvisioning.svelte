@@ -4,7 +4,7 @@
 	import { Check, X, Loader2, Database, ChevronDown } from 'lucide-svelte';
 	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta, tip } from '@orchardlabs/ui';
 
 	type StepStatus = 'pending' | 'running' | 'done' | 'error';
 	interface Step {
@@ -282,7 +282,7 @@
 				{/if}
 			</div>
 			<div class="prov-title-text">
-				<h1 class="prov-title" title={dbName}>{dbName}</h1>
+				<h1 class="prov-title" {@attach tip(() => dbName)}>{dbName}</h1>
 				<div class="prov-subtitle">
 					{#if overallStatus === 'ready'}
 						Database is ready
@@ -360,7 +360,9 @@
 						</span>
 					{/if}
 					{#if data.importPod?.name}
-						<span class="prov-panel-sub" title={data.importPod.name}>{data.importPod.name}</span>
+						<span class="prov-panel-sub" {@attach tip(() => data.importPod.name)}
+							>{data.importPod.name}</span
+						>
 					{/if}
 				</button>
 				{#if logsOpen}

@@ -18,7 +18,8 @@
 		EmptyState,
 		LiveDuration,
 		Skeleton,
-		StepPipeline
+		StepPipeline,
+		tip
 	} from '@orchardlabs/ui';
 	import { JobStatusBadge, RunStepLogs } from '$lib/components/jobs';
 	import { formatRelativeTime } from '$lib/utils/format';
@@ -119,7 +120,7 @@
 				<a
 					href="/{orgSlug}/jobs/{jobId}?tab=runs"
 					class="jobs-back-link"
-					title={run.jobName ?? undefined}
+					{@attach tip(() => run.jobName ?? undefined)}
 				>
 					<ArrowLeft size={14} />
 					<span class="jobs-back-label">{run.jobName ?? 'Job'}</span>

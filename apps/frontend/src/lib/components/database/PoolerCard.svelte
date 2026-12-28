@@ -13,7 +13,8 @@
 		SettingRow,
 		SettingsList,
 		Stepper,
-		ActionRow
+		ActionRow,
+		tip
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { presence } from '$lib/utils/transitions';
@@ -153,7 +154,7 @@
 					<SettingRow label="Address" hint={live.label}>
 						<span class="address">
 							<StatusDot meta={live} label={live.label} />
-							<code class="host" title={address}>{address}</code>
+							<code class="host" {@attach tip(() => address)}>{address}</code>
 							<CopyButton value={address} label="Copy address" />
 						</span>
 					</SettingRow>

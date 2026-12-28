@@ -30,7 +30,8 @@
 		List,
 		ListRow,
 		SecretString,
-		ToneTile
+		ToneTile,
+		tip
 	} from '@orchardlabs/ui';
 	import { ModalIntro, Stack } from '$lib/components/ui';
 	import {
@@ -240,12 +241,12 @@
 							<span>· {channel.ruleCount} {channel.ruleCount === 1 ? 'rule' : 'rules'}</span>
 						{/if}
 						{#if channel.config.urlPreview}
-							<span class="preview" title={channel.config.urlPreview}
+							<span class="preview" {@attach tip(() => channel.config.urlPreview)}
 								>· <span class="mono">{channel.config.urlPreview}</span></span
 							>
 						{/if}
 						{#if summary}
-							<span class="health" title={channel.lastDelivery?.error || undefined}
+							<span class="health" {@attach tip(() => channel.lastDelivery?.error || undefined)}
 								>· <StatusDot meta={statusMeta(HEALTH_KIND[tone], summary)} /><span
 									class="health-text">{summary}</span
 								></span

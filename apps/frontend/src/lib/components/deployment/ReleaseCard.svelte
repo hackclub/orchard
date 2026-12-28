@@ -18,7 +18,8 @@
 		Widget,
 		ToneTile,
 		RelativeTime,
-		ActivityRow
+		ActivityRow,
+		tip
 	} from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
@@ -135,7 +136,7 @@
 					{/snippet}
 					{#snippet meta()}
 						{#if failed}
-							<span class="error" title={deployment.buildError ?? undefined}
+							<span class="error" {@attach tip(() => deployment.buildError ?? undefined)}
 								>{buildError ?? 'The build stopped without output'}</span
 							>
 						{:else}
@@ -166,7 +167,9 @@
 						{/if}
 					{/snippet}
 					{#snippet title()}
-						<span class="name" class:name--mono={!titled} title={live.title}>{live.title}</span>
+						<span class="name" class:name--mono={!titled} {@attach tip(() => live.title)}
+							>{live.title}</span
+						>
 						<StatusBadge meta={statusMeta('success', 'Live')} />
 						{#if badge}<StatusBadge meta={badge} />{/if}
 					{/snippet}
@@ -175,12 +178,12 @@
 							<span
 								class="verdict"
 								class:verdict--worse={verdict.status === 'regressed'}
-								title={verdictText(verdict)}>{verdictText(verdict)}</span
+								{@attach tip(() => verdictText(verdict))}>{verdictText(verdict)}</span
 							>
 						{:else}
 							<MetaList items={liveFacts} />
 						{/if}
-						<span class="who" title={originLabel(live)}
+						<span class="who" {@attach tip(() => originLabel(live))}
 							>{originLabel(live)} · <RelativeTime date={live.at} /></span
 						>
 					{/snippet}

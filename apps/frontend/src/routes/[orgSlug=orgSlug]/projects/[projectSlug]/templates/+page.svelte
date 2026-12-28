@@ -2,7 +2,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Button, Input, Badge, EmptyState, Skeleton } from '@orchardlabs/ui';
+	import { Button, Input, Badge, EmptyState, Skeleton, tip } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -295,7 +295,7 @@
 										<button
 											class="tpl-card-delete"
 											onclick={(e) => confirmDelete(template, e)}
-											title="Delete template"
+											{@attach tip('Delete template')}
 										>
 											<Trash2 class="h-3.5 w-3.5" />
 										</button>
@@ -303,7 +303,7 @@
 								</div>
 							</div>
 							<div class="tpl-card-body">
-								<span class="tpl-card-name" title={template.displayName}
+								<span class="tpl-card-name" {@attach tip(() => template.displayName)}
 									>{template.displayName}</span
 								>
 								{#if template.description}
@@ -313,7 +313,7 @@
 							{#if template.tags.length}
 								<div class="tpl-card-tags">
 									{#each template.tags.slice(0, 4) as tag (tag)}
-										<span class="tpl-card-tag" title={tag}>{tag}</span>
+										<span class="tpl-card-tag" {@attach tip(() => tag)}>{tag}</span>
 									{/each}
 								</div>
 							{/if}

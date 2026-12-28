@@ -26,7 +26,8 @@
 		Disclosure,
 		SettingRow,
 		SettingsList,
-		SwatchPicker
+		SwatchPicker,
+		FilePicker
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 
@@ -131,13 +132,7 @@
 	}
 </script>
 
-<input
-	type="file"
-	accept=".json,application/json"
-	class="file-input"
-	bind:this={fileInput}
-	onchange={readFile}
-/>
+<FilePicker accept=".json,application/json" bind:element={fileInput} onchange={readFile} />
 
 <Card title="Theme" description="Drag the wheel to move every color at once.">
 	{#snippet actions()}
@@ -303,9 +298,6 @@
 {/if}
 
 <style>
-	.file-input {
-		display: none;
-	}
 	.advanced {
 		margin-top: var(--space-3);
 		padding-top: var(--space-3);

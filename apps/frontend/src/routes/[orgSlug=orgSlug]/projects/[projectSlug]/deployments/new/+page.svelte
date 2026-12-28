@@ -24,7 +24,8 @@
 		type DropdownOption,
 		Breadcrumbs,
 		Page,
-		Swap
+		Swap,
+		FilePicker
 	} from '@orchardlabs/ui';
 	import { DisclosureGroup, RowList, Stack } from '$lib/components/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
@@ -1452,10 +1453,8 @@
 									mono
 								/>
 							</Field>
-							<input
-								class="sr-only"
-								bind:this={appIconInput}
-								type="file"
+							<FilePicker
+								bind:element={appIconInput}
 								accept="image/jpeg,image/png,image/gif,image/webp"
 								onchange={(event) => {
 									const file = (event.currentTarget as HTMLInputElement).files?.[0];

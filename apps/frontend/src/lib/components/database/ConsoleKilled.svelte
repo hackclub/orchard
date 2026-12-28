@@ -9,7 +9,8 @@
 		List,
 		ListRow,
 		ToneTile,
-		RelativeTime
+		RelativeTime,
+		tip
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import { explainExitCode } from '$lib/utils/format';
@@ -106,7 +107,8 @@
 						<ToneTile tone={d.tone} size={32}><OctagonX size={16} /></ToneTile>
 					{/snippet}
 					{#snippet subtitle()}
-						<span class="parts" title={d.parts.join(' · ')}>{d.parts.join(' · ')}</span>
+						<span class="parts" {@attach tip(() => d.parts.join(' · '))}>{d.parts.join(' · ')}</span
+						>
 					{/snippet}
 					{#snippet trailing()}
 						<span class="when"
@@ -143,7 +145,6 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		scrollbar-width: thin;
 	}
 	.parts {
 		min-width: 0;

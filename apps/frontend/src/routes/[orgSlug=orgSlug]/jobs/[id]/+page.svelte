@@ -40,7 +40,8 @@
 		StepDots,
 		StepPipeline,
 		Tabs,
-		draftError
+		draftError,
+		tip
 	} from '@orchardlabs/ui';
 	import MoveResourceModal from '$lib/components/MoveResourceModal.svelte';
 	import { JobStatusBadge, draftToPayload, stepToDraft } from '$lib/components/jobs';
@@ -329,7 +330,7 @@
 				<div class="job-page-title-row">
 					<h1
 						class="job-page-title"
-						title={job.name}
+						{@attach tip(() => job.name)}
 						{@attach sharedPart('name', `/${orgSlug}/jobs/${jobId}`)}
 					>
 						{job.name}
@@ -439,7 +440,7 @@
 									<td class="job-runs-muted">
 										{run.trigger === 'cron' ? 'Schedule' : (run.triggeredBy?.name ?? 'Manual')}
 									</td>
-									<td class="job-runs-muted" title={run.startedAt ?? ''}>
+									<td class="job-runs-muted" {@attach tip(() => run.startedAt ?? '')}>
 										{relTime(run.startedAt ?? run.createdAt)}
 									</td>
 									<td><LiveDuration startedAt={run.startedAt} finishedAt={run.finishedAt} /></td>

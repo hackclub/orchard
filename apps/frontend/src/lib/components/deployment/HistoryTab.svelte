@@ -30,7 +30,8 @@
 		ToneTile,
 		RelativeTime,
 		ActivityGroup,
-		ActivityRow
+		ActivityRow,
+		tip
 	} from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
 	import type { Deployment } from '$lib/types/deployment';
@@ -270,7 +271,7 @@
 			<span
 				class="tl-title"
 				class:tl-title--mono={entry.kind === 'release' && headline(entry) === shortRef(entry)}
-				title={str(entry.meta.commitMessage) ?? entry.title}>{headline(entry)}</span
+				{@attach tip(() => str(entry.meta.commitMessage) ?? entry.title)}>{headline(entry)}</span
 			>
 			{#if entry.kind === 'release' && entry.meta.isActive}
 				<StatusBadge meta={statusMeta('success', 'Live')} />
@@ -286,7 +287,7 @@
 				<span
 					class="tl-clip"
 					class:tl-worse={verdict.status === 'regressed'}
-					title={verdictText(verdict)}>{verdictText(verdict)}</span
+					{@attach tip(() => verdictText(verdict))}>{verdictText(verdict)}</span
 				>
 			{:else if entry.kind === 'release' || entry.kind === 'build'}
 				{#if branch}<span>{branch}</span>{/if}
@@ -316,13 +317,15 @@
 					<span>{podDetail(entry)}</span>
 				{/if}
 			{:else if entry.kind === 'audit'}
-				{#if entry.detail}<span class="tl-clip" title={entry.detail}>{entry.detail}</span>{/if}
+				{#if entry.detail}<span class="tl-clip" {@attach tip(() => entry.detail)}
+						>{entry.detail}</span
+					>{/if}
 				{#if who}
 					{#if entry.detail}<span aria-hidden="true">·</span>{/if}
 					<span>{who}</span>
 				{/if}
 			{:else if entry.detail}
-				<span class="tl-err" title={entry.detail}>{entry.detail}</span>
+				<span class="tl-err" {@attach tip(() => entry.detail)}>{entry.detail}</span>
 			{/if}
 		{/snippet}
 		{#snippet time()}<RelativeTime date={entry.at} />{/snippet}

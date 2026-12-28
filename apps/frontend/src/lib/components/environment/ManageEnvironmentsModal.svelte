@@ -2,7 +2,7 @@
 	import { swap } from '$lib/utils/transitions';
 	import { resize } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
-	import { Dialog, Button, Input, Badge } from '@orchardlabs/ui';
+	import { Dialog, Button, Input, Badge, tip } from '@orchardlabs/ui';
 	import { escapeHtml } from '$lib/utils/html';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Star, Trash2, Plus, Pencil, Check, X } from 'lucide-svelte';
@@ -189,9 +189,9 @@
 						/>
 					</span>
 				{:else}
-					<span in:swap class="env-row-name" title={env.name}>{env.name}</span>
+					<span in:swap class="env-row-name" {@attach tip(() => env.name)}>{env.name}</span>
 					{#if env.isDefault}<Badge>Default</Badge>{/if}
-					<code class="env-row-ns" title={env.namespace}>{env.namespace}</code>
+					<code class="env-row-ns" {@attach tip(() => env.namespace)}>{env.namespace}</code>
 					<span in:swap class="env-row-actions">
 						<Button
 							variant="ghost"

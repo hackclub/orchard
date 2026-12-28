@@ -13,7 +13,7 @@
 </script>
 
 <script lang="ts">
-	import { SearchField } from '@orchardlabs/ui';
+	import { SearchField, tip } from '@orchardlabs/ui';
 
 	let {
 		rows,
@@ -71,7 +71,9 @@
 					<span class="text">{r.label}</span>
 				</span>
 				{#if hasFindings}
-					<span role="cell" class="finding" title={r.finding ?? undefined}>{r.finding ?? ''}</span>
+					<span role="cell" class="finding" {@attach tip(() => r.finding ?? undefined)}
+						>{r.finding ?? ''}</span
+					>
 				{/if}
 				<span role="cell" class="num">{cell(r.avg)}</span>
 				<span role="cell" class="num num--min">{cell(r.min)}</span>

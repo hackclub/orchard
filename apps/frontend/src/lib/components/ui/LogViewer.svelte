@@ -28,7 +28,8 @@
 		Popover,
 		SegmentedControl,
 		Spinner,
-		Tooltip
+		Tooltip,
+		tip
 	} from '@orchardlabs/ui';
 	import { fade, scale } from '$lib/utils/transitions';
 
@@ -752,7 +753,7 @@
 							class="lv-tick lv-tick--{t.level}"
 							style:top="calc({t.at} * (100% - 3px))"
 							aria-label="{t.level === 'error' ? 'Error' : 'Warning'} on line {t.i + 1}"
-							title={lineText(visible[t.i]).slice(0, 120)}
+							{@attach tip(() => lineText(visible[t.i]).slice(0, 120))}
 							onclick={() => jumpTo(t.i)}
 						></button>
 					{/each}
@@ -787,7 +788,7 @@
 					class:lv-tool--on={wrap}
 					aria-pressed={wrap}
 					aria-label="Wrap lines"
-					title="Wrap lines"
+					{@attach tip('Wrap lines')}
 					onclick={() => (wrap = !wrap)}
 				>
 					<WrapText size={14} />
@@ -845,8 +846,7 @@
 		min-height: 0;
 		overflow: auto;
 		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		scrollbar-color: color-mix(in srgb, var(--console-strong) 18%, transparent) transparent;
+		--scroll-thumb: color-mix(in srgb, var(--console-strong) 18%, transparent);
 	}
 	.lv-body {
 		display: flex;

@@ -22,7 +22,8 @@
 		SettingRow,
 		SettingsList,
 		Swap,
-		ToneTile
+		ToneTile,
+		tip
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -473,12 +474,14 @@
 										class="line"
 										class:ok={result.success}
 										class:bad={!result.success}
-										title={result.success ? undefined : `Test failed: ${result.error}`}
+										{@attach tip(() =>
+											result.success ? undefined : `Test failed: ${result.error}`
+										)}
 									>
 										{result.success ? 'Reached the provider' : `Test failed: ${result.error}`}
 									</span>
 								{:else}
-									<span class="line" title={providerDetail(provider)}>
+									<span class="line" {@attach tip(() => providerDetail(provider))}>
 										{providerDetail(provider)}
 									</span>
 								{/if}

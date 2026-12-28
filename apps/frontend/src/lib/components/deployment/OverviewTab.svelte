@@ -511,7 +511,6 @@
 		margin: -2px;
 		padding: 2px;
 		overflow-y: auto;
-		scrollbar-width: thin;
 	}
 	.side > :global(.pods) {
 		flex: 0 1 auto;

@@ -14,7 +14,8 @@
 		StatusBadge,
 		Table,
 		type TableColumn,
-		httpStatus
+		httpStatus,
+		tip
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import MetaList from '$lib/components/ui/MetaList.svelte';
@@ -225,7 +226,7 @@
 	{:else if col.id === 'method'}
 		<span class="mono">{r.method}</span>
 	{:else if col.id === 'path'}
-		<span class="mono path" title="{r.host}{r.path}">{r.path}</span>
+		<span class="mono path" {@attach tip(() => `${r.host}${r.path}`)}>{r.path}</span>
 	{:else if col.id === 'status'}
 		<StatusBadge meta={httpStatus(r.status)} />
 	{:else if col.id === 'duration'}
@@ -234,7 +235,7 @@
 		<button
 			type="button"
 			class="mono faint client"
-			title="Only requests from {r.clientIp}"
+			{@attach tip(() => `Only requests from ${r.clientIp}`)}
 			onclick={(e) => {
 				e.stopPropagation();
 				client = r.clientIp;
@@ -334,10 +335,14 @@
 		<div in:presence out:presence class="request">
 			<div class="request-head">
 				<StatusBadge meta={httpStatus(picked.status)} />
-				<span class="mono url" title="{picked.host}{picked.path}">{picked.host}{picked.path}</span>
+				<span class="mono url" {@attach tip(() => `${picked.host}${picked.path}`)}
+					>{picked.host}{picked.path}</span
+				>
 			</div>
 			<MetaList items={pickedFacts} />
-			{#if picked.userAgent}<p class="ua" title={picked.userAgent}>{picked.userAgent}</p>{/if}
+			{#if picked.userAgent}<p class="ua" {@attach tip(() => picked.userAgent)}>
+					{picked.userAgent}
+				</p>{/if}
 		</div>
 	{/if}
 	<p class="context-label">App logs 30 seconds either side</p>

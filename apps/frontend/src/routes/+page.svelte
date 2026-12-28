@@ -5,7 +5,7 @@
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import './home-page.css';
-	import { Button, AuthShell } from '@orchardlabs/ui';
+	import { Button, AuthShell, tip } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import type { LoginProvider, DiscoveredOrg } from '$lib/components/login';
 	import { page } from '$app/stores';
@@ -507,7 +507,7 @@
 									<div class="hp-card-body">
 										<span
 											class="hp-card-name"
-											title={workspace.name}
+											{@attach tip(() => workspace.name)}
 											{@attach sharedPart('name', projectPath(workspace))}>{workspace.name}</span
 										>
 										{#if workspace.description}

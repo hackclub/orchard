@@ -14,7 +14,8 @@
 		Skeleton,
 		Table,
 		type TableColumn,
-		Swap
+		Swap,
+		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, Stack } from '$lib/components/ui';
 
@@ -178,7 +179,7 @@
 							{row.org.byNode.length}
 						{/if}
 					{:else if col.id === 'name'}
-						<span class="node" title={row.node.nodeName}>{row.node.nodeName}</span>
+						<span class="node" {@attach tip(() => row.node.nodeName)}>{row.node.nodeName}</span>
 					{:else if col.id === 'cpu'}
 						<span class="muted">{formatCpuMilli(row.node.cpuMilli)}</span>
 					{:else if col.id === 'memory'}

@@ -4,7 +4,7 @@
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { Lock } from 'lucide-svelte';
-	import { Badge, IconTile, Monogram, AuthShell } from '@orchardlabs/ui';
+	import { Badge, IconTile, Monogram, AuthShell, tip } from '@orchardlabs/ui';
 	import { SignInFlow } from '$lib/components/login';
 	import {
 		user,
@@ -83,7 +83,7 @@
 		<IconTile src={branding.logoUrl || context.avatarUrl} alt="" class="org-mark">
 			{#snippet fallback()}<Monogram name={context.name} size="lg" />{/snippet}
 		</IconTile>
-		<span class="org-name" title={context.name}>{context.name}</span>
+		<span class="org-name" {@attach tip(() => context.name)}>{context.name}</span>
 	{/snippet}
 	{#snippet headline()}
 		{#if branding.welcomeText}{branding.welcomeText}{:else}sign in to <em>{context.name}</em>.{/if}

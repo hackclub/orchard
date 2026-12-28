@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Settings2, Plus } from 'lucide-svelte';
-	import { Badge, Menu, MenuItem, SelectTrigger, MenuSeparator } from '@orchardlabs/ui';
+	import { Badge, Menu, MenuItem, SelectTrigger, MenuSeparator, tip } from '@orchardlabs/ui';
 	import { environmentsQueryOptions } from '$lib/queries/environments';
 	import { envDotColor } from '$lib/utils/format';
 	import type { Environment } from '$lib/types/environments';
@@ -66,7 +66,7 @@
 				>
 			{/snippet}
 			<span class="env-name">
-				<span class="env-label" title={env.name}>{env.name}</span>
+				<span class="env-label" {@attach tip(() => env.name)}>{env.name}</span>
 				{#if env.isDefault}<Badge>Default</Badge>{/if}
 			</span>
 		</MenuItem>

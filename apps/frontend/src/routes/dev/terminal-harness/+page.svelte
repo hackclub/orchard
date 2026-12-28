@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Checkbox, Input } from '@orchardlabs/ui';
 	import PodTerminal from '$lib/components/PodTerminal.svelte';
 	import type { TerminalHandle } from '$lib/terminal';
 	import type { CellData } from '@wterm/dom';
@@ -52,9 +53,9 @@
 
 <div class="harness">
 	<div class="harness-controls">
-		<label>width <input type="number" bind:value={width} step="40" /></label>
-		<label>height <input type="number" bind:value={height} step="40" /></label>
-		<label><input type="checkbox" bind:checked={visible} /> visible</label>
+		<label>width <Input type="number" bind:value={width} step="40" /></label>
+		<label>height <Input type="number" bind:value={height} step="40" /></label>
+		<Checkbox label="visible" bind:checked={visible} />
 	</div>
 	<div class="harness-frame" style="width:{width}px;height:{height}px">
 		<PodTerminal endpoint={data.endpoint} {visible} onReady={expose} />
