@@ -18,6 +18,7 @@
 	"--island-tone": "Status color of the live island",
 	"--melt-invoker-width": "Width of the control that opened a popover, set by melt",
 	"--melt-popover-available-height": "Room left for a popover, set by melt",
+	"--pods-sheet": "Height of an open pod card, measured by PodsList and set by OverviewTab so the Pods card always fits it",
 	"--progress-h": "Height of the build progress view, set by BuildProgressModal",
 	"--rail-dot-col": "Width of the step rail's dot column, set by DeploymentProgress",
 	"--rail-gap": "Gap beside the step rail's dots, set by DeploymentProgress",

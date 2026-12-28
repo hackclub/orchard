@@ -43,15 +43,25 @@ const UPTIMES = [
 	{ text: 'just now', age: 0 }
 ];
 
-async function agePods(page: Page, age: number) {
+async function agePods(page: Page, age: number, crashed?: boolean) {
 	await page.route(/\/apiv1\/deployments\/[^/]+(\/pods-live)?$/, async (route) => {
 		const { pathname } = new URL(route.request().url());
 		const response = await route.fetch({ url: `http://localhost:${PORT}${pathname}` });
 		const body = await response.json();
 		if (!body.pods) return route.fulfill({ response });
 		const now = await page.evaluate(() => Date.now());
-		const pods = body.pods.map((pod: object) => ({
+		const listed = crashed === undefined ? body.pods : body.pods.slice(0, 1);
+		const pods = listed.map((pod: { containers?: object[] }) => ({
 			...pod,
+			...(crashed !== undefined && {
+				status: 'ready',
+				containers: pod.containers?.map((container) => ({
+					...container,
+					lastTermination: crashed
+						? { reason: 'OOMKilled', exitCode: 137, finishedAt: new Date(now).toISOString() }
+						: undefined
+				}))
+			}),
 			startTime: new Date(now - age).toISOString(),
 			cpuUsage: 1500,
 			memoryUsage: 1023 * 1024 * 1024
@@ -89,6 +99,16 @@ const readStats = (card: Locator) =>
 		return { edge, cells };
 	});
 
+const POD_SIZES = [
+	{ width: 360, height: 900 },
+	{ width: 375, height: 900 },
+	{ width: 390, height: 900 },
+	{ width: 1100, height: 900 },
+	{ width: 1440, height: 900 },
+	{ width: 1280, height: 760 },
+	{ width: 1440, height: 780 }
+];
+
 async function invite(page: Page, changes: object) {
 	await answer(page, '/invitations/northwind', { ...INVITE, ...changes });
 	await visit(page, '/invite/northwind');
@@ -103,6 +123,81 @@ async function expectGap(above: Locator, below: Locator, gap: number) {
 			return Math.round(bottom.y - top.y - top.height);
 		})
 		.toBe(gap);
+}
+
+for (const { width, height } of POD_SIZES) {
+	for (const crashed of [true, false]) {
+		test(`an open pod card shows everything at ${width} by ${height} ${crashed ? 'after a crash' : 'with no exit'}`, async ({
+			page
+		}, info) => {
+			await signIn();
+			await prepare(page, 'light', width);
+			await page.setViewportSize({ width, height });
+			await agePods(page, 12.75 * HOUR, crashed);
+			await visit(page, await deploymentPath('api'));
+			const pill = page.locator('.pods .islands button');
+			await expect(pill).toHaveCount(1);
+			await pill.scrollIntoViewIfNeeded();
+			await quiet(page);
+			const cards = () =>
+				page
+					.locator('.side > *')
+					.evaluateAll((all) =>
+						all.map((el) => el.getBoundingClientRect()).map(({ top, height }) => [top, height])
+					);
+			const before = await cards();
+			await pill.click();
+			const card = page.locator('.pods [role="dialog"]');
+			await expect(card).toBeVisible();
+			await quiet(page);
+			expect(await cards()).toEqual(before);
+			if (width === 1100)
+				expect((await page.locator('.side > .pods').boundingBox())!.width).toBeCloseTo(336, 0);
+			const names = crashed ? ['Logs', 'Before crash', 'Shell'] : ['Logs', 'Shell'];
+			await expect(card.locator('.acts button')).toHaveText(names);
+			await expect(card.locator('.exit')).toHaveCount(crashed ? 1 : 0);
+			await card.screenshot({ path: info.outputPath('pod-card.png') });
+			const { cut, gaps, outside } = await card.evaluate((sheet) => {
+				const content = sheet.querySelector('.content')!;
+				const box = sheet.getBoundingClientRect();
+				const parts = [...sheet.querySelector('.acts')!.parentElement!.children].map((el) =>
+					el.getBoundingClientRect()
+				);
+				return {
+					cut: content.scrollHeight - content.clientHeight,
+					gaps: parts.slice(1).map((part, i) => Math.round(part.top - parts[i].bottom)),
+					outside: [...sheet.querySelectorAll('button')]
+						.filter((button) => {
+							const at = button.getBoundingClientRect();
+							return (
+								at.top < box.top ||
+								at.bottom > box.bottom ||
+								at.left < box.left ||
+								at.right > box.right ||
+								button.scrollWidth > button.clientWidth + 1
+							);
+						})
+						.map((button) => button.textContent)
+				};
+			});
+			expect(cut).toBeLessThanOrEqual(0);
+			expect(outside).toEqual([]);
+			expect(gaps).toEqual(Array(crashed ? 3 : 2).fill(12));
+			if (width > 1024)
+				await expect(card.locator('.acts button').last()).toBeInViewport({ ratio: 1 });
+			const { edge, cells } = await readStats(card);
+			expect(cells.map((cell) => cell.text).slice(0, 3)).toEqual([
+				'12h 45m',
+				'1.5 cores',
+				'1023 MB'
+			]);
+			for (const [i, cell] of cells.entries()) {
+				expect(cell.top).toBeCloseTo(cells[0].top, 0);
+				expect(cell.right).toBeLessThanOrEqual(cells[i + 1]?.left ?? edge);
+				expect(cell.clipped).toBe(false);
+			}
+		});
+	}
 }
 
 for (const width of WIDTHS) {

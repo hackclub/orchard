@@ -52,7 +52,8 @@
 		onShell,
 		onDelete,
 		onSimulated,
-		versions = []
+		versions = [],
+		sheetHeight = $bindable(0)
 	}: {
 		deploymentId: string;
 		pods: Pod[];
@@ -72,6 +73,7 @@
 		onDelete: (name: string) => void;
 		onSimulated: () => void;
 		versions?: ClassifiedPod[];
+		sheetHeight?: number;
 	} = $props();
 
 	type PodState = { label: string; hint: string | null; meta: StatusMeta };
@@ -215,6 +217,18 @@
 	);
 
 	type Row = (typeof rows)[number];
+	const tallest = $derived(rows.find((r) => r.exit) ?? rows[0]);
+	let reserve = $state<ResizeObserverSize[]>();
+	$effect(() => {
+		if (reserve) sheetHeight = reserve[0].blockSize;
+	});
+
+	const statsOf = (r?: Row) => [
+		{ label: 'Uptime', ...reading(uptime(r?.pod.startTime) ?? '-') },
+		{ label: 'CPU', ...reading(r?.pod.cpuUsage ? formatCpu(r.pod.cpuUsage) : '-') },
+		{ label: 'Memory', ...reading(r?.pod.cpuUsage ? formatMemory(r.pod.memoryUsage) : '-') },
+		{ label: 'Restarts', value: r?.restarts ?? 0 }
+	];
 	const versionMap = $derived(new Map(versions.map((v) => [v.name, v])));
 	const versionOf = (name: string) => versionMap.get(name) ?? null;
 	let scaleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -287,6 +301,38 @@
 	{#if r.pod.name === selectedPod}<span class="logs-tag">Logs</span>{/if}
 {/snippet}
 
+{#snippet details(r?: Row)}
+	<div class="stats">
+		{#each statsOf(r) as stat (stat.label)}
+			<Metric size="sm" nowrap {...stat} />
+		{/each}
+	</div>
+	{#if r?.exit}
+		<div class="exit">
+			<span>Last exit</span>
+			<span class="exit-reason" {@attach tip(() => r.exit)}>{r.exit}</span>
+		</div>
+	{/if}
+	{@const container = r?.pod.containers?.[0]?.name ?? ''}
+	<div class="acts">
+		<Button variant="secondary" size="sm" icon={FileText} onclick={() => r && onSelect(r.pod)}
+			>Logs</Button
+		>
+		{#if r?.exit}
+			<Button variant="secondary" size="sm" icon={RotateCcw} onclick={() => onCrashLogs(r.pod)}
+				>Before crash</Button
+			>
+		{/if}
+		<Button
+			variant="secondary"
+			size="sm"
+			icon={SquareTerminal}
+			disabled={r?.pod.status?.toLowerCase() !== 'ready' || !container}
+			onclick={() => r && onShell(r.pod.name, container)}>Shell</Button
+		>
+	</div>
+{/snippet}
+
 {#snippet controls()}
 	<Stepper
 		bind:value={scaleReplicas}
@@ -303,12 +349,7 @@
 	{/if}
 {/snippet}
 
-<Widget
-	title="Pods"
-	meta={controls}
-	fill
-	class={rows.some((r) => r.exit) ? 'pods pods--exits' : 'pods'}
->
+<Widget title="Pods" meta={controls} fill class="pods">
 	{#if rows.length}
 		<Reveal>
 			<ul class="islands" aria-label="Pods" {@attach moves.reflow}>
@@ -339,10 +380,15 @@
 			<p class="empty">Pods show up here once the first one is scheduled.</p>
 		</Reveal>
 	{/if}
+	<div class="reserve" aria-hidden="true" inert bind:borderBoxSize={reserve}>
+		<div class="sheet">
+			<div class="sheet-head"></div>
+			{@render details(tallest)}
+		</div>
+	</div>
 	{#if openRow}
 		{@const r = openRow}
 		{@const tone = toneOf(r.state.meta.kind)}
-		{@const container = r.pod.containers?.[0]?.name ?? ''}
 		{#key r.pod.name}
 			<IslandSheet
 				bind:this={sheet}
@@ -391,48 +437,7 @@
 							/>
 						</span>
 					</div>
-					<div class="stats">
-						<Metric size="sm" nowrap label="Uptime" {...reading(uptime(r.pod.startTime) ?? '-')} />
-						<Metric
-							size="sm"
-							nowrap
-							label="CPU"
-							{...reading(r.pod.cpuUsage ? formatCpu(r.pod.cpuUsage) : '-')}
-						/>
-						<Metric
-							size="sm"
-							nowrap
-							label="Memory"
-							{...reading(r.pod.cpuUsage ? formatMemory(r.pod.memoryUsage) : '-')}
-						/>
-						<Metric size="sm" nowrap label="Restarts" value={r.restarts} />
-					</div>
-					{#if r.exit}
-						<div class="exit">
-							<span>Last exit</span>
-							<span class="exit-reason" {@attach tip(() => r.exit)}>{r.exit}</span>
-						</div>
-					{/if}
-					<div class="acts">
-						<Button variant="secondary" size="sm" icon={FileText} onclick={() => onSelect(r.pod)}
-							>Logs</Button
-						>
-						{#if r.pod.containers?.some((c) => c.lastTermination)}
-							<Button
-								variant="secondary"
-								size="sm"
-								icon={RotateCcw}
-								onclick={() => onCrashLogs(r.pod)}>Before crash</Button
-							>
-						{/if}
-						<Button
-							variant="secondary"
-							size="sm"
-							icon={SquareTerminal}
-							disabled={r.pod.status?.toLowerCase() !== 'ready' || !container}
-							onclick={() => onShell(r.pod.name, container)}>Shell</Button
-						>
-					</div>
+					{@render details(r)}
 				</div>
 			</IslandSheet>
 		{/key}
@@ -511,7 +516,14 @@
 		font-weight: var(--weight-medium);
 		color: var(--island-tone);
 	}
+	.reserve {
+		position: absolute;
+		inset: 0 0 auto;
+		padding: var(--card-pad);
+		visibility: hidden;
+	}
 	.sheet {
+		container: pod / inline-size;
 		display: flex;
 		flex: 1 0 auto;
 		flex-direction: column;
@@ -534,8 +546,13 @@
 	}
 	.stats {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
-		gap: var(--gap-row);
+		grid-template-columns: repeat(4, minmax(max-content, 1fr));
+		gap: var(--gap-row) var(--gap-related);
+	}
+	@container pod (max-width: 18rem) {
+		.stats {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 	.exit {
 		display: flex;
@@ -556,6 +573,7 @@
 	}
 	.acts {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--gap-related);
 	}
 	.acts > :global(*) {
