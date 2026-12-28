@@ -61,6 +61,9 @@
     background: none;
     box-shadow: none;
   }
+  .docs-nav:not(.touch) > :global(nav.bar) {
+    backdrop-filter: none;
+  }
   .docs-nav > :global(nav > .top) {
     z-index: 1;
     pointer-events: none;
