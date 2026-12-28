@@ -260,7 +260,9 @@
 			{/if}
 
 			{#if error}
-				<Alert tone="error">{error}</Alert>
+				<Reveal>
+					<Alert tone="error">{error}</Alert>
+				</Reveal>
 			{/if}
 		</Stack>
 	{/if}

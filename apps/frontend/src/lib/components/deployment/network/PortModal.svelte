@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { tick } from 'svelte';
 	import { EthernetPort } from 'lucide-svelte';
 	import { Alert, Button, Dialog, Field, Input, SegmentedControl } from '@orchardlabs/ui';
@@ -90,7 +91,11 @@
 				/>
 			</div>
 		{/each}
-		{#if error}<Alert tone="error">{error}</Alert>{/if}
+		{#if error}
+			<Reveal>
+				<Alert tone="error">{error}</Alert>
+			</Reveal>
+		{/if}
 	</form>
 	{#snippet footer()}
 		<Button variant="ghost" disabled={saving} onclick={onCancel}>Cancel</Button>

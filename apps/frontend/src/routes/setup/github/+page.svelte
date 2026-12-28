@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Stack } from '$lib/components/ui';
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -115,58 +117,68 @@
 				title="Connect GitHub"
 				description="Orchard deploys from GitHub through its own GitHub App. Create it here."
 			>
-				{#if error}
-					<Alert tone="error" title="Couldn't connect GitHub">{error}</Alert>
-				{/if}
-
-				{#if status?.configured}
-					<Alert tone="success" title={status.slug ? `Connected as ${status.slug}` : 'Connected'}>
-						App ID {status.appId}. Install it on the accounts whose repositories you want to deploy.
-					</Alert>
-
-					{#if locked}
-						<div class="github-locked">
-							<Lock size={13} />
-							<span>Set by environment variables, so you can't change it here.</span>
-						</div>
+				<Stack gap="md">
+					{#if error}
+						<Reveal>
+							<Alert tone="error" title="Couldn't connect GitHub">{error}</Alert>
+						</Reveal>
 					{/if}
 
-					<div class="github-actions">
-						{#if !locked}
-							<Button variant="danger" onclick={disconnect}>Disconnect</Button>
+					{#if status?.configured}
+						<Alert tone="success" title={status.slug ? `Connected as ${status.slug}` : 'Connected'}>
+							App ID {status.appId}. Install it on the accounts whose repositories you want to
+							deploy.
+						</Alert>
+
+						{#if locked}
+							<div class="github-locked">
+								<Lock size={13} />
+								<span>Set by environment variables, so you can't change it here.</span>
+							</div>
 						{/if}
-						{#if status.installUrl}
-							<Button variant="secondary" href={status.installUrl} target="_blank" rel="noreferrer">
-								<Github size={15} />
-								Install the App
-								<ExternalLink size={13} />
-							</Button>
-						{/if}
-						<Button variant="primary" onclick={() => goto('/setup')}>Continue</Button>
-					</div>
-				{:else}
-					<div class="github-form">
-						<Field
-							label="GitHub organization"
-							hint="Leave blank to create the App on your personal account."
-							for="github-org"
-						>
-							<Input
-								id="github-org"
-								bind:value={organization}
-								placeholder="my-org"
-								autocomplete="off"
-								spellcheck="false"
-							/>
-						</Field>
+
 						<div class="github-actions">
-							<Button variant="primary" loading={creating} onclick={createApp}>
-								<Github size={15} />
-								Create GitHub App
-							</Button>
+							{#if !locked}
+								<Button variant="danger" onclick={disconnect}>Disconnect</Button>
+							{/if}
+							{#if status.installUrl}
+								<Button
+									variant="secondary"
+									href={status.installUrl}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<Github size={15} />
+									Install the App
+									<ExternalLink size={13} />
+								</Button>
+							{/if}
+							<Button variant="primary" onclick={() => goto('/setup')}>Continue</Button>
 						</div>
-					</div>
-				{/if}
+					{:else}
+						<div class="github-form">
+							<Field
+								label="GitHub organization"
+								hint="Leave blank to create the App on your personal account."
+								for="github-org"
+							>
+								<Input
+									id="github-org"
+									bind:value={organization}
+									placeholder="my-org"
+									autocomplete="off"
+									spellcheck="false"
+								/>
+							</Field>
+							<div class="github-actions">
+								<Button variant="primary" loading={creating} onclick={createApp}>
+									<Github size={15} />
+									Create GitHub App
+								</Button>
+							</div>
+						</div>
+					{/if}
+				</Stack>
 			</Card>
 		</div>
 	{/if}
@@ -204,6 +216,9 @@
 		display: flex;
 		justify-content: flex-end;
 		gap: var(--gap-related);
+	}
+
+	.github-form > .github-actions {
 		margin-top: var(--space-4);
 	}
 
@@ -211,7 +226,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--gap-related);
-		margin-top: var(--space-3);
 		font-size: 0.8125rem;
 		color: var(--text-faint);
 	}

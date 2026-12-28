@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		Alert,
 		Button,
@@ -85,7 +86,9 @@
 >
 	<Stack gap="lg">
 		{#if state?.error}
-			<Alert tone="error" title="Cloudflare rejected the request">{state.error}</Alert>
+			<Reveal>
+				<Alert tone="error" title="Cloudflare rejected the request">{state.error}</Alert>
+			</Reveal>
 		{/if}
 
 		{#if connected && state}

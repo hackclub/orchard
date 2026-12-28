@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { swap } from '$lib/utils/transitions';
 	import { sharedPart } from '$lib/utils/shared-parts';
 	import { onDestroy } from 'svelte';
@@ -483,7 +484,9 @@
 					deployments={projectDeployments}
 				/>
 				{#if settingsError}
-					<Alert tone="error">{settingsError}</Alert>
+					<Reveal>
+						<Alert tone="error">{settingsError}</Alert>
+					</Reveal>
 				{/if}
 				<div class="jobs-form-actions">
 					<Button variant="primary" loading={saving} onclick={saveSettings}>Save changes</Button>

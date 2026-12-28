@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { ArrowRightLeft } from 'lucide-svelte';
 	import {
 		Alert,
@@ -218,7 +219,9 @@
 		{/if}
 
 		{#if error}
-			<Alert tone="error">{error}</Alert>
+			<Reveal>
+				<Alert tone="error">{error}</Alert>
+			</Reveal>
 		{/if}
 	</Stack>
 

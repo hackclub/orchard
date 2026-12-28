@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Stack } from '$lib/components/ui';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { swap } from '$lib/utils/transitions';
 	import { rowMotion } from '$lib/utils/rows.svelte';
@@ -310,12 +311,18 @@
 				{/if}
 
 				{#if error?.startsWith('Prove you own') && normalizedHost}
-					<Alert tone="warning"
-						>Add these records to prove you own {normalizedHost}, then add the domain again.</Alert
-					>
-					<DnsSetup host={normalizedHost} {onCheckDns} />
+					<Reveal>
+						<Stack gap="md">
+							<Alert tone="warning"
+								>Add these records to prove you own {normalizedHost}, then add the domain again.</Alert
+							>
+							<DnsSetup host={normalizedHost} {onCheckDns} />
+						</Stack>
+					</Reveal>
 				{:else if error}
-					<Alert tone="error">{error}</Alert>
+					<Reveal>
+						<Alert tone="error">{error}</Alert>
+					</Reveal>
 				{/if}
 			</form>
 		{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { presence } from '$lib/utils/transitions';
 	import { Copy, RotateCcw } from 'lucide-svelte';
 	import { apiFetch } from '$lib/stores';
@@ -278,7 +279,11 @@
 			{/if}
 		</div>
 
-		{#if error}<Alert tone="error">{error}</Alert>{/if}
+		{#if error}
+			<Reveal>
+				<Alert tone="error">{error}</Alert>
+			</Reveal>
+		{/if}
 
 		<p class="consequence">
 			{#if mode === 'fork'}

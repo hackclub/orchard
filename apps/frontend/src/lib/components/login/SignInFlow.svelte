@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { browser } from '$app/environment';
 	import { onDestroy, onMount, untrack, type Snippet } from 'svelte';
 	import { ChevronLeft, ChevronRight, KeyRound, Lock, Mail, Check, Sprout } from 'lucide-svelte';
@@ -410,7 +411,11 @@
 		<div class="step" {@attach enter} out:fade={{ duration: FADE.out }}>
 			{#if step === 'start'}
 				{@render head(title, subtitle, false)}
-				{#if error}<Alert tone="error">{error}</Alert>{/if}
+				{#if error}
+					<Reveal>
+						<Alert tone="error">{error}</Alert>
+					</Reveal>
+				{/if}
 				{#if providers.length}
 					<div class="stack">
 						{#each providers as provider, i (provider.id)}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Reveal from '$lib/components/Reveal.svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { ArrowLeft } from 'lucide-svelte';
@@ -127,7 +128,9 @@
 		</JobForm>
 
 		{#if formError}
-			<Alert tone="error">{formError}</Alert>
+			<Reveal>
+				<Alert tone="error">{formError}</Alert>
+			</Reveal>
 		{/if}
 
 		<div class="jobs-form-actions">

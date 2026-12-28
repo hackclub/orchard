@@ -205,7 +205,9 @@
 		{:else}
 			<Stack gap="lg">
 				{#if error}
-					<Alert tone="error">{error}</Alert>
+					<Reveal>
+						<Alert tone="error">{error}</Alert>
+					</Reveal>
 				{/if}
 
 				<div class="head">
@@ -328,8 +330,8 @@
 					{/if}
 
 					{#if draft.protocol === 'saml'}
-						<Reveal
-							><Stack gap="md">
+						<Reveal>
+							<Stack gap="md">
 								<Field label="IdP metadata URL" for="{uid}-saml-metadata">
 									<Input
 										id="{uid}-saml-metadata"
@@ -364,8 +366,8 @@
 											: 'Paste the X.509 certificate, or leave blank to read it from metadata'}
 									/>
 								</Field>
-							</Stack></Reveal
-						>
+							</Stack>
+						</Reveal>
 					{/if}
 				</Stack>
 
