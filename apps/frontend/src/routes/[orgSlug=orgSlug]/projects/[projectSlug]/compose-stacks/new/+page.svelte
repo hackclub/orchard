@@ -475,7 +475,16 @@
 	}
 
 	.cs-page-subtitle code,
-	.cs-hint code,
+	.cs-hint code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: var(--text-micro);
+		line-height: var(--lh-micro);
+		padding: 1px var(--space-1);
+		border-radius: calc(var(--radius-mark) * var(--corner-scale));
+		corner-shape: var(--corner);
+		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
+	}
+
 	.cs-main-card {
 		display: flex;
 		flex-direction: column;
