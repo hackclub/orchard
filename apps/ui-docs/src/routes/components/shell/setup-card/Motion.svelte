@@ -4,7 +4,7 @@
 
   let { turn }: { turn: number } = $props();
 
-  const STEPS = ['Name your organization', 'Invite your team', 'Connect GitHub'];
+  const STEPS = ['Connect GitHub', 'Name your organization', 'Invite your team'];
   const index = $derived((turn + 1) % STEPS.length);
 </script>
 

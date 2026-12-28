@@ -4,9 +4,9 @@
   let { turn }: { turn: number } = $props();
 
   const STATES = [
-    { value: '42 of 100 GB', ratio: 0.42, meta: statusMeta('success', 'Fine') },
-    { value: '86 of 100 GB', ratio: 0.86, meta: statusMeta('warning', 'Filling up') },
-    { value: '98 of 100 GB', ratio: 0.98, meta: statusMeta('error', 'Almost full') }
+    { value: 'Ready', meta: statusMeta('success', 'Ready') },
+    { value: '3 s behind', meta: statusMeta('warning', 'Behind') },
+    { value: 'Failed', meta: statusMeta('error', 'Failed') }
   ];
   const checks = $derived(
     ['Primary', 'Standby', 'Backup'].map((label, i) => ({
@@ -17,4 +17,4 @@
   );
 </script>
 
-<div class="w-full max-w-72"><CheckList label="Storage" items={checks} /></div>
+<div class="w-full max-w-72"><CheckList label="Health" items={checks} /></div>

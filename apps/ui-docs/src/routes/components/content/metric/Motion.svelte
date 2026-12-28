@@ -9,5 +9,5 @@
 
 <div class="flex flex-wrap justify-center gap-x-14 gap-y-6">
   <Metric label="Visitors" value={visitors} detail="+12% this week" tone="success" roll />
-  <Metric label="Response time" value={ms} unit="ms" roll />
+  <Metric label="Response time" value={ms} unit="ms" detail="-6 ms this week" tone="success" roll />
 </div>

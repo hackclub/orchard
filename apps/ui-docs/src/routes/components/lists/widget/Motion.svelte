@@ -13,6 +13,12 @@
       <Metric label="CPU" value={cpu} unit="cores" roll />
       <Metric label="Memory" value={memory} unit="MB" roll />
     </div>
-    <Progress value={memory} max={512} label="Memory limit" detail="{memory} of 512 MB" />
+    <Progress
+      value={memory}
+      max={512}
+      label="Memory limit"
+      detail="{memory} of 512 MB"
+      tone="neutral"
+    />
   </Widget>
 </div>

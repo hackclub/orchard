@@ -23,16 +23,18 @@
 </script>
 
 <div class="relative h-44 w-full max-w-72">
-  <IslandPill
-    bind:element={pill}
-    expanded={open}
-    label="web-1, ready"
-    onclick={() => ((born = true), (open = true))}
-  >
-    <StatusDot meta={META.ok} size={8} />
-    <span class="text-callout text-fg">web-1</span>
-    <span class="ml-auto text-caption text-muted">318 MB</span>
-  </IslandPill>
+  {#if born || !open}
+    <IslandPill
+      bind:element={pill}
+      expanded={open}
+      label="web-1, ready"
+      onclick={() => ((born = true), (open = true))}
+    >
+      <StatusDot meta={META.ok} size={8} />
+      <span class="text-callout text-fg">web-1</span>
+      <span class="ml-auto text-caption text-muted">318 MB</span>
+    </IslandPill>
+  {/if}
   {#if open}
     <IslandSheet
       bind:this={sheet}
