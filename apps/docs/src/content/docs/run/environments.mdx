@@ -30,10 +30,28 @@ orchard deploy env set <id> LOG_LEVEL=info
 
 To store a value as a secret, add `--secret`. To read pairs from a file, use `--file`.
 
+To create an app with its variables already set, pass the files to `deploy create`. The first pod starts with all of them:
+
+```sh
+orchard deploy create --github owner/repo --name web --env-file .env --secret-env-file .env.secrets
+```
+
+If a key is in both files, Orchard uses the value from `--secret-env-file` and stores it as a secret.
+
 </TabItem>
 </Tabs>
 
 An app can have up to 1,000 variables, and each value can be up to 64 KB. For files, use [storage](/deploy/storage/). For data, use a [database](/data/databases/).
+
+### Check what the pods have
+
+To confirm that the running pods have every variable you configured, run:
+
+```sh
+orchard deploy env check <id>
+```
+
+The command compares names and never reads values, so it does not detect an outdated value. It exits with code 11 if a name is missing, if a pod has a name that is not configured, or if no pod has started. Variables that Orchard adds, such as `HOST`, are listed separately. To read from the cluster instead of Orchard's copy of its state, add `--live`.
 
 ## Shared variables
 

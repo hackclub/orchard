@@ -786,6 +786,30 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     }),
     response: deploymentWithRelations
   },
+  'GET /deployments/:id/env/check': {
+    summary: 'Compare configured environment variable names with those in the running pods',
+    scope: 'read',
+    query: z.object({ live: z.string().optional() }),
+    response: z.object({
+      state: z.enum(['match', 'differs', 'not_running']),
+      live: z.boolean(),
+      configured: z.array(z.string()),
+      missing: z.array(z.string()),
+      unexpected: z.array(z.string()),
+      injected: z.array(z.string()),
+      buildOnly: z.array(z.string()),
+      otherSources: z.array(z.string()),
+      pods: z.array(
+        z.object({
+          name: z.string(),
+          revision: z.string().nullable(),
+          missing: z.array(z.string()),
+          unexpected: z.array(z.string())
+        })
+      ),
+      notStarted: z.array(z.object({ name: z.string(), reason: z.string().nullable() }))
+    })
+  },
   'PUT /deployments/:id/env': {
     summary: 'Replace the environment variables of a deployment',
     scope: 'deploy',
