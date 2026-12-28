@@ -9,8 +9,7 @@
     type SpringSpec
   } from '../../tokens/springs';
   import { arrive, depart, press, reflow } from '../../motion/index';
-  import NumberRoll from '../content/NumberRoll.svelte';
-  import { motionLevel, springTiming } from '../overlays/motion.svelte';
+  import { motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import { settleDown } from '../data/list-motion';
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
@@ -645,9 +644,17 @@
 {/snippet}
 
 {#snippet glyph(live: LiveActivity)}
-  <span class="glyph"
-    ><ActivityMeter value={live.progress} tone={live.tone} status={live.status} /></span
-  >
+  {#if live.status !== 'running'}
+    {@render toneGlyph(live.status)}
+  {:else}
+    <span
+      class="glyph"
+      data-tone="phase"
+      style:--phase={live.tone ? phaseColor(live.tone) : undefined}
+    >
+      <ActivityMeter value={live.progress} tone={live.tone} />
+    </span>
+  {/if}
 {/snippet}
 
 {#snippet toneGlyph(tone: RecentNote['tone'], small = false)}
@@ -798,9 +805,7 @@
                     phases={live.phases}
                     {now}
                     running={live.status === 'running'}
-                    failed={live.status === 'error'}
-                    progress={live.status === 'success' ? 1 : live.progress}
-                    unknown={live.progress == null}
+                    unknown={live.progress === undefined}
                   />
                 </div>
               {/if}
@@ -983,6 +988,10 @@
   [data-tone='info'] {
     --tone: var(--status-info-solid);
     --tone-ink: var(--status-info);
+  }
+  .glyph[data-tone='phase'] {
+    --tone: var(--phase, var(--neutral-7));
+    --tone-ink: color-mix(in oklab, var(--tone) 72%, var(--text-default));
   }
   .head-face {
     display: grid;

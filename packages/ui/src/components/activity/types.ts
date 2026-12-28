@@ -78,6 +78,7 @@ interface LiveActivityBase {
 
 export interface LiveIslandProps extends LiveActivityBase {
   hold?: number;
+  announce?: boolean;
 }
 
 export interface RecentNote {
@@ -247,7 +248,7 @@ export interface LoadingBarProps {
   label?: string;
   labelHidden?: boolean;
   detail?: string;
-  tone?: ProgressTone;
+  tone?: 'neutral' | 'accent' | 'error';
   delay?: number;
   class?: string;
 }

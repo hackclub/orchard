@@ -7,6 +7,7 @@ import {
   FeatureHero,
   IslandSheet,
   LiveIsland,
+  LoadingBar,
   Notifier,
   RecentBuilds,
   type LiveActivity,
@@ -37,6 +38,47 @@ const activity = (patch: Partial<LiveActivity> = {}): LiveActivity => ({
   title: 'Storefront',
   status: 'running',
   ...patch
+});
+
+describe('LoadingBar', () => {
+  it('says how far along it is', () => {
+    const out = html(LoadingBar, { label: 'Usage this week', detail: '3 of 7 days', value: 3 / 7 });
+    expect(out).toContain('aria-valuenow="43"');
+    expect(out).toContain('aria-valuetext="3 of 7 days"');
+    expect(out).toContain('>3 of 7 days<');
+    expect(out).toContain('data-meter="sheen"');
+  });
+
+  it('shows no value while that is unknown', () => {
+    const out = html(LoadingBar, { label: 'Loading usage', detail: '0 of 0' });
+    expect(out).not.toContain('0 of 0');
+    expect(out).not.toContain('aria-valuenow');
+    expect(out).toContain('data-meter="sweep"');
+  });
+
+  it('rests once it is done or has failed', () => {
+    const done = html(LoadingBar, { value: 1 });
+    expect(done).toContain('aria-busy="false"');
+    expect(done).not.toContain('data-meter="sheen"');
+    expect(html(LoadingBar, { value: 0.4, tone: 'error' })).not.toContain('data-meter="sheen"');
+  });
+});
+
+describe('LiveIsland', () => {
+  const several = ['web', 'worker', 'docs'].map((id) => activity({ id, title: id }));
+
+  it('lists the other activities below the open one', () => {
+    const out = html(LiveIsland, { activities: several, open: true });
+    expect(out.match(/class="stack-row/g)).toHaveLength(2);
+    expect(out).toContain('aria-label="docs, show details"');
+  });
+
+  it('can stay quiet for screen readers', () => {
+    expect(html(LiveIsland, { activities: several })).toContain('role="status"');
+    expect(html(LiveIsland, { activities: several, announce: false })).not.toContain(
+      'role="status"'
+    );
+  });
 });
 
 describe('activity text', () => {
