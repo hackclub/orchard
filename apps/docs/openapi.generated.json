@@ -11582,6 +11582,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -11589,6 +11596,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -13136,6 +13150,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -13143,6 +13164,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -14660,6 +14688,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -14667,6 +14702,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -16142,6 +16184,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -16149,6 +16198,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -17662,6 +17718,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -17669,6 +17732,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -19161,6 +19231,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -19168,6 +19245,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -20946,6 +21030,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -20953,6 +21044,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environment": {
                       "additionalProperties": {},
@@ -22734,6 +22832,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -22741,6 +22846,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -24232,6 +24344,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -24239,6 +24358,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -25974,6 +26100,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -25981,6 +26114,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environment": {
                       "additionalProperties": {},
@@ -27880,6 +28020,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -27887,6 +28034,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -28639,6 +28793,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -28646,6 +28807,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -30506,6 +30674,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -30513,6 +30688,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environment": {
                       "additionalProperties": {},
@@ -32185,6 +32367,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -32192,6 +32381,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -32620,6 +32816,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -32627,6 +32830,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -33935,6 +34145,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -33942,6 +34159,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -36894,6 +37118,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -36901,6 +37132,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -37323,6 +37561,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -37330,6 +37575,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -38912,6 +39164,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -38919,6 +39178,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -39569,6 +39835,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -39576,6 +39849,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -42118,6 +42398,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -42125,6 +42412,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -42589,6 +42883,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -42596,6 +42897,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -52855,6 +53163,13 @@
                             "null"
                           ]
                         },
+                        "effectiveCpuRequestMilli": {
+                          "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
                         "effectiveImagePullPolicy": {
                           "description": "What the cluster is actually doing, after deriving. Render this.",
                           "enum": [
@@ -52862,6 +53177,13 @@
                             "IfNotPresent"
                           ],
                           "type": "string"
+                        },
+                        "effectiveMemoryRequestBytes": {
+                          "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
                         },
                         "environmentId": {
                           "type": [
@@ -64339,6 +64661,13 @@
                           "null"
                         ]
                       },
+                      "effectiveCpuRequestMilli": {
+                        "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
                       "effectiveImagePullPolicy": {
                         "description": "What the cluster is actually doing, after deriving. Render this.",
                         "enum": [
@@ -64346,6 +64675,13 @@
                           "IfNotPresent"
                         ],
                         "type": "string"
+                      },
+                      "effectiveMemoryRequestBytes": {
+                        "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                        "type": [
+                          "number",
+                          "null"
+                        ]
                       },
                       "environmentId": {
                         "type": [
@@ -65691,6 +66027,22 @@
                   "exposePublic": {
                     "type": "boolean"
                   },
+                  "healthCheckPath": {
+                    "description": "HTTP path to check, such as /healthz. Turns on the readiness and liveness probes and replaces the Dockerfile's HEALTHCHECK.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "healthCheckPort": {
+                    "description": "Port for healthCheckPath. Omit to use the port the app listens on.",
+                    "maximum": 65535,
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "image": {
                     "type": "string"
                   },
@@ -65970,6 +66322,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -65977,6 +66336,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [
@@ -67279,6 +67645,10 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "autoDeployEnabled": {
+                    "description": "Rebuild on every push to the branch. Omit to turn it on when the GitHub App covers the repository. true is refused when it does not.",
+                    "type": "boolean"
+                  },
                   "branch": {
                     "type": "string"
                   },
@@ -67344,6 +67714,22 @@
                   },
                   "githubRepo": {
                     "type": "string"
+                  },
+                  "healthCheckPath": {
+                    "description": "HTTP path to check, such as /healthz. Turns on the readiness and liveness probes and replaces the Dockerfile's HEALTHCHECK.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "healthCheckPort": {
+                    "description": "Port for healthCheckPath. Omit to use the port the app listens on.",
+                    "maximum": 65535,
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   },
                   "installCommand": {
                     "type": [
@@ -67635,6 +68021,13 @@
                         "null"
                       ]
                     },
+                    "effectiveCpuRequestMilli": {
+                      "description": "What each pod gets when cpuRequestMilli is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "effectiveImagePullPolicy": {
                       "description": "What the cluster is actually doing, after deriving. Render this.",
                       "enum": [
@@ -67642,6 +68035,13 @@
                         "IfNotPresent"
                       ],
                       "type": "string"
+                    },
+                    "effectiveMemoryRequestBytes": {
+                      "description": "What each pod gets when memoryRequestBytes is null. null means no limit. Only on GET /deployments/:id.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "environmentId": {
                       "type": [

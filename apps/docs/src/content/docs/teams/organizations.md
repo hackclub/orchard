@@ -86,6 +86,22 @@ To leave, go to **Organization settings** > **Members** and select **Leave organ
 
 Leaving removes your memberships in the organization and its projects. Your account and your other organizations do not change. Owners must transfer ownership first, and you cannot leave an organization whose identity provider manages your membership on its verified domain.
 
+## Set the size of new apps
+
+Owners and admins can set the CPU and memory that new apps start with. Without this, a new app gets 100 millicores and 128 MiB unless the instance sets other defaults, which is too little for many frameworks.
+
+```sh
+orchard org app-defaults set --memory 1Gi --cpu 500
+orchard org app-defaults get
+```
+
+- An app that sets its own CPU or memory keeps that value.
+- Existing apps do not change.
+- Databases, compose stacks, and templates set their own sizes and ignore this setting.
+- Neither value can be more than the organization's cap. New apps still count against every [quota](/teams/quotas/).
+
+A value of `0` clears the setting.
+
 ## Add registry credentials
 
 Use organization registry credentials to let every project in the organization pull private images and build from them. Owners and admins can manage these credentials. The instance must have [`SECRETS_ENCRYPTION_KEY`](/operate/production/#1-check-your-secrets) set.
@@ -95,6 +111,8 @@ Use organization registry credentials to let every project in the organization p
 3. In **Registry**, select a registry. To share a Docker Hardened Images credential, select **Docker Hardened Images (dhi.io)**.
 4. Enter the **Username** and token. For a custom registry, also enter the **Host**.
 5. Select **Add credential**.
+
+From the CLI, run `orchard org registry set dhi.io --username <username> --password-stdin < token.txt`. Projects you create later inherit the credential too.
 
 Orchard encrypts registry tokens at rest. The API never returns them.
 

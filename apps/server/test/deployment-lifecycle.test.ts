@@ -28,7 +28,8 @@ describe('deployment lifecycle', () => {
           memoryRequestBytes: null,
           deployStrategy: 'rollingUpdate',
           imagePullPolicy: null,
-          buildStatus: 'succeeded'
+          buildStatus: 'succeeded',
+          project: { organization: { defaultPodCpuMilli: null, defaultPodMemoryBytes: null } }
         }),
         update: async (args: any) => {
           update = args;

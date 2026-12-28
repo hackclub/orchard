@@ -83,6 +83,8 @@ orchard deploy resources set <id> --cpu 500 --memory 512Mi
 </TabItem>
 </Tabs>
 
+An app that does not set its own size gets the [organization's size for new apps](/teams/organizations/#set-the-size-of-new-apps) when it is created.
+
 The value you select is the container's limit. If a superadmin has [turned resource limits off](/operate/resource-limits/), the resource picker shows that limits are off and these sizes do not apply. To size an app from its measured usage, [apply resource suggestions](/deploy/resource-suggestions/).
 
 - **Memory:** The request equals the limit. The app gets that amount, and Kubernetes kills it if it uses more.
@@ -138,8 +140,10 @@ Health checks decide whether a pod counts as ready. An app that runs but fails i
 <TabItem label="CLI">
 
 ```sh
-orchard deploy health-check set <id> --path /healthz --port 3000
+orchard deploy health-check set <id> --enabled --path /healthz --port 3000
 ```
+
+To set the check when you create the app, pass `--health-path` to `orchard deploy create`. It turns on the readiness and liveness checks, leaves the startup check off, and replaces a `HEALTHCHECK` in the Dockerfile. `--health-port` defaults to the port the app listens on.
 
 </TabItem>
 </Tabs>

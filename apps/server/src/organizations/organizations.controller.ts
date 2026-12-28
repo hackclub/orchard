@@ -147,6 +147,8 @@ export class OrganizationsController {
       backupR2SecretKey?: string | null;
       databasePublicIp?: string | null;
       postgresAutoUpdate?: boolean;
+      newAppCpuMilli?: number | null;
+      newAppMemoryBytes?: number | null;
     },
     @Request() req
   ) {

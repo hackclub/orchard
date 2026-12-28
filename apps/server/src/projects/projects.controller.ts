@@ -781,6 +781,8 @@ export class ProjectsController {
       }[];
       cpuRequestMilli?: number | null;
       memoryRequestBytes?: number | null;
+      healthCheckPath?: string | null;
+      healthCheckPort?: number | null;
       autoUrl?: boolean;
       nodePoolId?: string | null;
       placementOverride?: unknown;
@@ -802,6 +804,8 @@ export class ProjectsController {
       volumes,
       cpuRequestMilli,
       memoryRequestBytes,
+      healthCheckPath,
+      healthCheckPort,
       nodePoolId,
       placementOverride,
       imagePullPolicy,
@@ -822,6 +826,8 @@ export class ProjectsController {
         volumes,
         cpuRequestMilli,
         memoryRequestBytes,
+        healthCheckPath,
+        healthCheckPort,
         nodePoolId,
         placementOverride,
         imagePullPolicy,
@@ -966,6 +972,9 @@ export class ProjectsController {
       }[];
       cpuRequestMilli?: number | null;
       memoryRequestBytes?: number | null;
+      healthCheckPath?: string | null;
+      healthCheckPort?: number | null;
+      autoDeployEnabled?: boolean;
       autoUrl?: boolean;
       environmentId?: string;
     },

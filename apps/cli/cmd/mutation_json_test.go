@@ -100,6 +100,7 @@ var mutationCases = map[string]mutationCase{
 	"deploy restart":              {args: "a1", id: "a1", status: true},
 	"deploy rollback":             {args: "a1", id: "a1", status: true},
 	"deploy scale":                {args: "a1 2", id: "a1", status: true},
+	"deploy source set":           {args: "a1 --branch main", id: "a1", status: true},
 	"deploy start":                {args: "a1", id: "a1", status: true},
 	"deploy stop":                 {args: "a1", id: "a1", status: true},
 	"deploy strategy set":         {args: "a1 --type recreate", id: "a1", status: true},
@@ -143,6 +144,7 @@ var mutationCases = map[string]mutationCase{
 	"notify channel delete":       {args: "n1 --org o1", id: "n1"},
 	"notify channel test":         {args: "n1 --org o1", id: "n1"},
 	"notify channel update":       {args: "n1 --org o1 --name ops", id: "n1"},
+	"org app-defaults set":        {args: "--org o1 --cpu 500", id: "o1"},
 	"org avatar delete":           {args: "o1", id: "o1"},
 	"org avatar set":              {args: "o1 FILE.png", id: "o1"},
 	"org backup-settings set":     {args: "--org o1 --endpoint https://s3.example.com", id: "o1"},
@@ -230,7 +232,7 @@ git_webhook github_branches github_contents github_dockerfile-info github_docker
 github_installations github_link github_repos github_status invitation_list job_get job_list job_notes_get job_runs
 job-run_get job-run_logs licenses link logs member_invites_list member_list notify_channel_list
 notify_deliveries observe_activity observe_capabilities observe_errors observe_http observe_logs
-observe_overview observe_runtime open org_backup-settings_get org_get org_list org_registry_list overview
+observe_overview observe_runtime open org_app-defaults_get org_backup-settings_get org_get org_list org_registry_list overview
 pod_exec pod_get pod_list pod_logs pod_shell project_get project_list project_member_list
 project_registry_list project_sync project_transfer_list quota_me quota_members quota_projects quota_show
 sandbox_agentd sandbox_bridge sandbox_chat sandbox_conversations sandbox_credentials_status sandbox_diff

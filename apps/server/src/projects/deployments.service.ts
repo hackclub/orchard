@@ -45,6 +45,8 @@ import {
 import { snapshotPublicPortState, publicPortKey } from '../kubernetes/port-utils';
 import { UNKNOWN_PUBLIC_ENDPOINT, isPortCollision } from '../kubernetes/public-endpoint';
 import { resolvePullPolicy } from '../kubernetes/trusted-images';
+import { podResourcesFor, type OrgPodDefaults } from '../kubernetes/presets';
+import { isUnlimitedRow } from '../kubernetes/resource-spec';
 import {
   deviceClasses,
   storedDevices,
@@ -103,9 +105,11 @@ import { applyEnvKeepRules, defaultSecretFlag, EnvVarWrite } from './env-write-r
 import { assertEnvSetStorable } from './environment-shared-vars.service';
 import {
   coerceDockerfileHealthCheck,
+  healthCheckForCreate,
   resolveHealthCheck,
   ResolvedHealthCheck
 } from './health-check-resolve';
+import { newAppResources } from './new-app-resources';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
 import { NodesService } from '../nodes/nodes.service';
 import { StorageService } from '../organizations/storage.service';
@@ -1934,9 +1938,30 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       // `imagePullPolicy` is the override (null = automatic); this is what the
       // cluster is actually doing. Clients render this and only send the
       // override back, so nobody has to reimplement the tag rules.
-      effectiveImagePullPolicy: resolvePullPolicy(deployment.imagePullPolicy, deployment.image)
+      effectiveImagePullPolicy: resolvePullPolicy(deployment.imagePullPolicy, deployment.image),
+      ...(await this.effectiveResources(deployment))
     };
     return canEdit ? result : this.scrubDeploymentForViewer(result);
+  }
+
+  private async effectiveResources(deployment: {
+    image: string | null;
+    cpuRequestMilli: number | null;
+    memoryRequestBytes: bigint | null;
+    project: { organization: OrgPodDefaults };
+  }) {
+    if (isUnlimitedRow(deployment) || (await this.quotasService.limitsOff())) {
+      return { effectiveCpuRequestMilli: null, effectiveMemoryRequestBytes: null };
+    }
+    const size = podResourcesFor(deployment.image, deployment.project.organization, {
+      cpuRequestMilli: deployment.cpuRequestMilli,
+      memoryRequestBytes:
+        deployment.memoryRequestBytes != null ? Number(deployment.memoryRequestBytes) : null
+    });
+    return {
+      effectiveCpuRequestMilli: size.cpuMilli,
+      effectiveMemoryRequestBytes: size.memoryBytes
+    };
   }
 
   async mirroredRollout(deployment: { id: string; name: string | null; namespace: string | null }) {
@@ -3441,13 +3466,9 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     if (repoUrl && !repoUrl.startsWith('http')) {
       repoUrl = `https://github.com/${repoUrl}`;
     }
-    repoUrl = repoUrl.replace(/\.git$/, '');
+    repoUrl = repoUrl.replace(/\.git$/, '') || deployment.githubRepo;
     const branch = String(data.branch || '').trim();
     const dockerfilePath = String(data.dockerfilePath ?? deployment.dockerfilePath ?? '').trim();
-
-    if (!repoUrl) {
-      throw new BadRequestException('Repository URL is required');
-    }
 
     if (!branch) {
       throw new BadRequestException('Branch is required');
@@ -3583,7 +3604,9 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     // Auto-deploy webhooks are matched on githubInstallationId, so it must be
     // re-pinned to the new repo's installation. If the app has no access to
     // the new repo, auto-deploy can't fire and gets disabled.
-    const keepAutoDeploy = deployment.autoDeployEnabled && !!repoInstallation;
+    const installationId =
+      repoInstallation?.installationId ?? (repoChanged ? null : deployment.githubInstallationId);
+    const keepAutoDeploy = deployment.autoDeployEnabled && (!repoChanged || !!repoInstallation);
     let autoDeployBranch: string | null = null;
     if (keepAutoDeploy) {
       autoDeployBranch = repoChanged ? branch : deployment.autoDeployBranch;
@@ -3595,7 +3618,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         githubRepo: repoUrl,
         githubBranch: branch,
         dockerfilePath: dockerfilePath || null,
-        githubInstallationId: repoInstallation?.installationId ?? null,
+        githubInstallationId: installationId,
         autoDeployEnabled: keepAutoDeploy,
         autoDeployBranch,
         ...(repoChanged || canAccess ? { repoLinkedBy: user.id } : {}),
@@ -7228,6 +7251,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       composeServiceName?: string;
       cpuRequestMilli?: number | null;
       memoryRequestBytes?: number | null;
+      healthCheckPath?: string | null;
+      healthCheckPort?: number | null;
       environmentId?: string;
       nodePoolId?: string | null;
       placementOverride?: unknown;
@@ -7268,6 +7293,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(project.id, user.id, 'create deployments');
     await this.assertResourceRequest(data, user.id);
+    const size = newAppResources(data, project.organization);
     await assertOrgCanCreate(this.prisma, project.organizationId, 'deployments');
 
     // Resolve the target environment (explicit id or the project default).
@@ -7354,18 +7380,13 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             }
           ];
 
+    const healthCheck = healthCheckForCreate(data, rawPorts[0]?.containerPort);
+
     const volumes = Array.isArray(data.volumes) ? data.volumes : [];
     await this.assertVolumesUnclaimed(environment.namespace, volumes);
 
     // Resolve per-pod resources (explicit override → org default → fallback).
-    const podResources = await this.quotasService.podSizing(
-      project.id,
-      {
-        cpuRequestMilli: data.cpuRequestMilli ?? null,
-        memoryRequestBytes: data.memoryRequestBytes ?? null
-      },
-      image
-    );
+    const podResources = await this.quotasService.podSizing(project.id, size, image);
 
     await this.quotasService.enforceOrgCapForNewPod(project.organizationId, {
       cpuMilli: podResources.cpuMilli * replicas,
@@ -7443,7 +7464,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       imagePullSecrets: await this.registryCredentials.pullSecretsFor(project.id, image),
       pdbMinAvailable: initialPdbMinAvailable,
       devices: initialDevices,
-      args: startArgs
+      args: startArgs,
+      healthCheck: healthCheck ? resolveHealthCheck(healthCheck) : undefined
     });
 
     let createdDeployment;
@@ -7472,9 +7494,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             placementOverride: (placementOverride ?? undefined) as
               | Prisma.InputJsonValue
               | undefined,
-            cpuRequestMilli: data.cpuRequestMilli ?? null,
+            ...healthCheck,
+            cpuRequestMilli: size.cpuRequestMilli,
             memoryRequestBytes:
-              data.memoryRequestBytes != null ? BigInt(data.memoryRequestBytes) : null
+              size.memoryRequestBytes != null ? BigInt(size.memoryRequestBytes) : null
           }
         });
 
@@ -7679,6 +7702,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       }[];
       cpuRequestMilli?: number | null;
       memoryRequestBytes?: number | null;
+      healthCheckPath?: string | null;
+      healthCheckPort?: number | null;
       composeStackId?: string;
       composeServiceName?: string;
       environmentId?: string;
@@ -7714,6 +7739,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(project.id, user.id, 'create deployments');
     await this.assertResourceRequest(data, user.id);
+    const size = newAppResources(data, project.organization);
     await assertOrgCanCreate(this.prisma, project.organizationId, 'deployments');
 
     const environment = await this.environments.resolveEnvironment(project.id, data.environmentId);
@@ -7959,6 +7985,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             }
           ];
 
+    const healthCheck = healthCheckForCreate(data, rawPorts[0]?.containerPort);
+
     // Create deployment record with buildStatus='building' and status='pending'
     const buildMethodLabel = buildType === 'railpack' ? 'Railpack' : 'Dockerfile';
     const deployment = await this.prisma.deployment.create({
@@ -7995,9 +8023,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         createdBy: user.id,
         buildLogs: `[INFO] Starting ${buildMethodLabel} build for ${repoUrl}@${branch}\n`,
         buildStepTimestamps: { __start: Date.now() },
-        cpuRequestMilli: data.cpuRequestMilli ?? null,
+        ...healthCheck,
+        cpuRequestMilli: size.cpuRequestMilli,
         memoryRequestBytes:
-          data.memoryRequestBytes != null ? BigInt(data.memoryRequestBytes) : null,
+          size.memoryRequestBytes != null ? BigInt(size.memoryRequestBytes) : null,
         composeStackId: data.composeStackId ?? null,
         composeServiceName: data.composeServiceName ?? null,
         templateInstanceId: data.templateInstanceId ?? null,
@@ -8067,6 +8096,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           nodePort: null
         }))
       });
+    }
+
+    if (gitConnection && data.autoDeployEnabled) {
+      void this.gitConnections.registerWebhook(gitConnection.id, repoUrl).catch(() => undefined);
     }
 
     console.log(`[Projects] Created deployment record ${deployment.id}, starting async build`);
@@ -8223,6 +8256,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
     await this.authz.requireProjectEdit(project.id, user.id, 'create deployments');
     await this.assertResourceRequest(data, user.id);
+    const size = newAppResources(data, project.organization);
     await assertOrgCanCreate(this.prisma, project.organizationId, 'deployments');
     const environment = await this.environments.resolveEnvironment(project.id, data.environmentId);
 
@@ -8323,8 +8357,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         outputDirectory: data.outputDirectory?.trim() || null,
         createdBy: user.id,
         buildLogs: `[INFO] Created local deployment ${name}; waiting for a build context upload (orchard up)\n`,
-        cpuRequestMilli: data.cpuRequestMilli ?? null,
-        memoryRequestBytes: data.memoryRequestBytes != null ? BigInt(data.memoryRequestBytes) : null
+        cpuRequestMilli: size.cpuRequestMilli,
+        memoryRequestBytes: size.memoryRequestBytes != null ? BigInt(size.memoryRequestBytes) : null
       }
     });
 
