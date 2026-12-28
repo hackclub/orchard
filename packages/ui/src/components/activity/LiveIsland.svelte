@@ -605,43 +605,51 @@
           {#if hidden}<span class="bud-more" aria-hidden="true">+{hidden}</span>{/if}
         </div>
       {/if}
-      <div
-        class="stack"
-        class:stack--scrolls={stackH > stackRoom}
-        style:left="{CX - CARD_W / 2 - PAD}px"
-        style:width="{CARD_W + PAD + Math.min(BAR, (CW - CARD_W) / 2)}px"
-        style:max-height={inline ? undefined : `${stackRoom}px`}
-        style:transform="translateY({cardH.current}px)"
-        style:--stack-pad="{PAD}px"
-        style:--stack-gap="{STACK_GAP}px"
-      >
-        <ul class="cards" role="list" bind:this={list} style:width="{CARD_W}px" {@attach reflow()}>
-          {#each others as other, i (other.id)}
-            <li data-id={other.id} in:join|global={{ index: i }} out:part|global={{ index: i }}>
-              <button
-                type="button"
-                class="stacked"
-                style:height="{STACK_H}px"
-                aria-label="{headline(other, labels)}, show details"
-                onclick={() => show(other.id)}
-                {@attach press('card')}
-              >
-                {@render face(other, 'sm')}
-                <span
-                  class="face-text"
-                  {@attach morph(() => `${other.id}:${stateOf(other, labels)}`)}
+      {#if others.length}
+        <div
+          class="stack"
+          class:stack--scrolls={stackH > stackRoom}
+          style:left="{CX - CARD_W / 2 - PAD}px"
+          style:width="{CARD_W + PAD + Math.min(BAR, (CW - CARD_W) / 2)}px"
+          style:max-height={inline ? undefined : `${stackRoom}px`}
+          style:transform="translateY({cardH.current.toFixed(1)}px)"
+          style:--stack-pad="{PAD}px"
+          style:--stack-gap="{STACK_GAP}px"
+        >
+          <ul
+            class="cards"
+            role="list"
+            bind:this={list}
+            style:width="{CARD_W}px"
+            {@attach reflow()}
+          >
+            {#each others as other, i (other.id)}
+              <li data-id={other.id} in:join|global={{ index: i }} out:part|global={{ index: i }}>
+                <button
+                  type="button"
+                  class="stacked"
+                  style:height="{STACK_H}px"
+                  aria-label="{headline(other, labels)}, show details"
+                  onclick={() => show(other.id)}
+                  {@attach press('card')}
                 >
-                  <span class="face-app face-app--{other.status}">{headline(other, labels)}</span>
-                  {#if other.status === 'running' && other.phase}
-                    <span class="face-phase">{other.phase}</span>
-                  {/if}
-                </span>
-                <ActivityMeter value={other.progress} tone={other.tone} status={other.status} />
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </div>
+                  {@render face(other, 'sm')}
+                  <span
+                    class="face-text"
+                    {@attach morph(() => `${other.id}:${stateOf(other, labels)}`)}
+                  >
+                    <span class="face-app face-app--{other.status}">{headline(other, labels)}</span>
+                    {#if other.status === 'running' && other.phase}
+                      <span class="face-phase">{other.phase}</span>
+                    {/if}
+                  </span>
+                  <ActivityMeter value={other.progress} tone={other.tone} status={other.status} />
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
 
       {#if primary && !open}
         <button
