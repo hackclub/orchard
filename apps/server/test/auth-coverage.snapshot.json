@@ -196,6 +196,7 @@
   "GET /deployments/:id/diagnosis": "authenticated",
   "GET /deployments/:id/edge": "authenticated",
   "GET /deployments/:id/env/check": "authenticated",
+  "GET /deployments/:id/env/export": "authenticated",
   "GET /deployments/:id/github-deployments": "authenticated",
   "GET /deployments/:id/image-history": "authenticated",
   "GET /deployments/:id/image-history/:imageHistoryId/logs": "authenticated",
