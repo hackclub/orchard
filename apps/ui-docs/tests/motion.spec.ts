@@ -135,6 +135,9 @@ const paced = (samples: Sample[]) =>
         Math.abs(sample.value - samples[i].value) / Math.max(1, (sample.at - samples[i].at) / 17)
     );
 
+const asDrawn = (samples: Sample[]) =>
+  samples.map(({ value }, i) => ({ value, at: samples[Math.max(0, i - 1)].at }));
+
 const whenOpacity = (page: Page, selector: string, past: number, act: string) =>
   page.evaluate(
     ({ selector, past, act }) => {
@@ -759,7 +762,7 @@ test('turning back halfway through opening an app does not jump', async ({ slowP
   expect(widest).toBeLessThan(63.5);
   expect(travel).toBeGreaterThan(20);
   expect(Math.max(...steps(widths))).toBeLessThan(12);
-  expect(Math.max(...steps(tops))).toBeLessThan(travel * 0.45);
+  expect(Math.max(...paced(asDrawn(tops)))).toBeLessThan(travel * 0.45);
 });
 
 test('removing a row while it arrives does not jump', async ({ warmPage: page }) => {

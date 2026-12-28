@@ -1,7 +1,7 @@
 import type { TransitionConfig } from 'svelte/transition';
 import { reveal } from '../../../motion/index';
 
-type Direction = { direction?: 'in' | 'out' | 'both' };
+export type Direction = { direction?: 'in' | 'out' | 'both' };
 
 export function collapse(
   node: HTMLElement,
