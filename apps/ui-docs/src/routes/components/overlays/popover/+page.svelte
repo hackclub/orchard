@@ -48,7 +48,7 @@
           <Button {...attrs}>Share</Button>
         {/snippet}
         {#snippet children({ close })}
-          <div class="grid w-64 gap-3 p-3">
+          <div class="grid gap-3 md:w-64">
             <Field label="Email"><Input type="email" /></Field>
             <div class="flex justify-end gap-2">
               <Button onclick={close}>Cancel</Button>
@@ -64,7 +64,7 @@
           <Button {...attrs}>Usage</Button>
         {/snippet}
         {#snippet children()}
-          <p class="m-0 w-56 p-3 text-body text-fg">
+          <p class="m-0 text-body md:w-56 text-fg">
             This month used 41 of 100 GB. It starts again on the first.
           </p>
         {/snippet}
@@ -76,7 +76,7 @@
           <Button {...attrs}>Release notes</Button>
         {/snippet}
         {#snippet children()}
-          <ul class="m-0 grid w-64 list-none gap-3 p-3 text-body text-fg">
+          <ul class="m-0 grid list-none gap-3 p-0 text-body md:w-64 text-fg">
             {#each notes as note (note)}<li>{note}</li>{/each}
           </ul>
         {/snippet}

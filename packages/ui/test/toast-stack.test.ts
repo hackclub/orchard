@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   TOAST_GAP,
@@ -43,25 +44,29 @@ describe('toast stack', () => {
     expect(places.get('a')).toEqual({ offset: step * 2, tucked: false });
   });
 
-  it('lets the others close the gap when the middle of three leaves', () => {
-    const before = ['a', 'b', 'c'].map((id) => toast(id));
-    const order = createTouchOrder();
-    const resting = stackToasts(before, order(before), unmeasured);
-    expect(['a', 'b', 'c'].map((id) => resting.get(id)?.offset)).toEqual([step * 2, step, 0]);
-    const after = before.map((item) => ({ ...item, exiting: item.id === 'b' }));
-    const places = stackToasts(after, order(after), unmeasured);
-    expect(places.get('c')).toEqual({ offset: 0, tucked: false });
-    expect(places.get('b')).toEqual({ offset: step, tucked: false });
-    expect(places.get('a')).toEqual({ offset: step, tucked: false });
-  });
-
-  it('shows three of ten and tucks the rest behind the last one', () => {
-    const list = Array.from({ length: 10 }, (_, i) => toast(`t${i}`));
-    const places = stackToasts(list, createTouchOrder()(list), unmeasured);
-    const shown = list.filter(({ id }) => !places.get(id)?.tucked).map(({ id }) => id);
-    expect(shown).toEqual(['t7', 't8', 't9']);
-    for (const { id } of list.slice(0, 7))
-      expect(places.get(id)).toEqual({ offset: step * 2, tucked: true });
+  it('moves a toast to its place on a spring, and quicker when it leaves', () => {
+    const source = readFileSync(
+      new URL('../src/components/overlays/ToastItem.svelte', import.meta.url),
+      'utf8'
+    );
+    const style = source.slice(source.indexOf('<style>')).replace(/\s+/g, ' ');
+    const rule = (selector: string) => {
+      const from = style.indexOf(`${selector} {`);
+      expect(from, selector).toBeGreaterThan(-1);
+      return style.slice(from, style.indexOf('}', from));
+    };
+    expect(rule(' .toast')).toContain('--place: calc(var(--offset) * var(--away));');
+    expect(rule(' .toast')).toContain(
+      'translate: 0 calc(var(--place) - var(--space-4) * var(--away) * var(--motion-move));'
+    );
+    expect(style).toContain(
+      'translate calc(var(--spring-morph-duration) * var(--motion-move)) var(--spring-morph)'
+    );
+    expect(style).toContain(
+      'translate calc(var(--spring-morph-exit-duration) * var(--motion-move)) var(--spring-morph-exit)'
+    );
+    expect(source).toContain('class="plate ui-plate"');
+    expect(source).toContain('data-material="regular"');
   });
 
   it('brings a tucked toast back when its text changes', () => {

@@ -15,7 +15,16 @@ import {
   createToastStore
 } from '../src/components/overlays/toast';
 import { createTouchOrder, stackToasts } from '../src/components/overlays/stack';
-import { THROW_SHARE, THROW_SPEED, dragCloses } from '../src/components/overlays/drag';
+import {
+  DRAG_FADE,
+  DRAG_RESIST,
+  DRAG_START,
+  THROW_SHARE,
+  THROW_SPEED,
+  dragCloses,
+  dragOffset,
+  dragTravel
+} from '../src/components/overlays/drag';
 import { recentOpener, sameOrigin } from '../src/components/overlays/motion.svelte';
 import { TIP_DELAY, TIP_WARM, tipDelay } from '../src/components/overlays/tips';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -464,6 +473,14 @@ describe('overlay styles', () => {
     expect(rule).toContain('border-radius: var(--float-r);');
     expect(rule).toContain('padding: var(--float-pad);');
     expect(rule).toContain('corner-shape: var(--corner);');
+    const row = readFileSync(
+      new URL('../src/components/overlays/MenuItem.svelte', import.meta.url),
+      'utf8'
+    );
+    const leading = row.slice(row.indexOf('  .leading {'));
+    expect(leading.slice(0, leading.indexOf('}')).replace(/\s+/g, ' ')).toContain(
+      'border-radius: calc( max(var(--radius-floor), var(--radius-panel) - var(--float-pad) * 2) * var(--corner-scale) );'
+    );
   });
 
   it('spaces everything from the named gaps', () => {
@@ -506,5 +523,34 @@ describe('sameOrigin', () => {
     expect(sameOrigin('31.2px 0px', '31.5px 0px')).toBe(false);
     expect(sameOrigin('31.2px 0px', '31.2px 12px')).toBe(false);
     expect(sameOrigin('', '31.2px 0px')).toBe(false);
+  });
+});
+
+describe('dragTravel', () => {
+  it('waits for 10 px, then follows without a jump', () => {
+    expect(dragTravel(0)).toBe(0);
+    expect(dragTravel(10)).toBe(0);
+    expect(dragTravel(-10)).toBe(0);
+    expect(dragTravel(11)).toBe(1);
+    expect(dragTravel(40)).toBe(30);
+    expect(dragTravel(-40)).toBe(-30);
+    expect(dragTravel(40, 0)).toBe(40);
+  });
+});
+
+describe('dragOffset', () => {
+  it('follows 1:1 toward the closing edge', () => {
+    expect(dragOffset(0, 30)).toBe(30);
+    expect(dragOffset(100, 20)).toBe(120);
+    expect(dragOffset(100, -40)).toBe(60);
+  });
+
+  it('resists at 0.55 past the open edge', () => {
+    expect(dragOffset(0, -20)).toBeCloseTo(-11);
+    expect(dragOffset(10, -30)).toBeCloseTo(-11);
+    expect(dragOffset(0, -20, 1)).toBe(-20);
+    expect(DRAG_RESIST).toBe(0.55);
+    expect(DRAG_START).toBe(10);
+    expect(DRAG_FADE).toBe(110);
   });
 });

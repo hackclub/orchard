@@ -11,10 +11,15 @@
     placement = 'top',
     shortcut = undefined,
     delay = TIP_DELAY,
+    pinned = false,
     children
-  }: TooltipProps = $props();
+  }: TooltipProps & { pinned?: boolean } = $props();
+
+  let opened = $state(false);
 
   const tip = new Tooltip({
+    open: () => opened || pinned,
+    onOpenChange: (next) => (opened = next),
     openDelay: () => nextDelay(delay),
     closeDelay: 0,
     disableHoverableContent: true,
@@ -51,13 +56,15 @@
 
   $effect(() => {
     const el = bubble;
-    if (!tip.open || !el) return;
+    if (!tip.open || !el || pinned) return;
     untrack(() => {
       const opened = tipOpened(el);
       warm = opened.warm;
       if (opened.from && motionLevel() === 'full') glide(el, opened.from);
+      if (warm) requestAnimationFrame(() => requestAnimationFrame(() => (warm = false)));
     });
     return () => {
+      warm = false;
       const box = el.getBoundingClientRect();
       tipClosed(el, box);
     };

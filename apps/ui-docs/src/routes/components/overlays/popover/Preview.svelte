@@ -8,7 +8,7 @@
     <Button {...attrs} icon={UserPlus}>Invite someone</Button>
   {/snippet}
   {#snippet children({ close })}
-    <div class="grid w-64 gap-3 p-3">
+    <div class="grid gap-3 md:w-64">
       <Field label="Email"><Input type="email" placeholder="ada@example.com" /></Field>
       <div class="flex justify-end gap-2">
         <Button onclick={close}>Cancel</Button>

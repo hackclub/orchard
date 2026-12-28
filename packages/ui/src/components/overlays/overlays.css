@@ -112,11 +112,11 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-plate)[data-mater
 @media (width < 48rem) {
   .ui-popover--docked {
     position: fixed !important;
-    inset: auto 0 0 !important;
+    inset: auto 0 var(--vv-bottom, 0px) !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none;
-    max-height: calc(100dvh - var(--space-12));
+    max-height: calc(var(--vv-height, 100dvh) - var(--space-12));
     padding: var(--space-4);
     padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
     border-radius: calc(var(--radius-sheet) * var(--corner-scale))
@@ -485,6 +485,14 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-plate)[data-mater
   --float-item-h: calc(var(--space-1) * 9);
   --float-item-px: 0.625rem;
   width: max(14rem, var(--melt-invoker-width, 0px));
+}
+
+@media (pointer: coarse) {
+  .ui-popover--control,
+  .ui-popover--control.ui-popover--sm,
+  .ui-popover--control.ui-popover--lg {
+    --float-item-h: var(--row-menu);
+  }
 }
 
 .ui-dropdown-text {

@@ -22,16 +22,8 @@ export interface OverlaySettings {
   triggerWindow?: number;
 }
 
-export interface Pose {
-  opacity: number;
-  scale?: number;
-  x?: number;
-  y?: number;
-}
-
 const DRIFT = 6;
 const REDUCED_CURVE = [0.33, 0, 0.2, 1] as const;
-const REDUCED_FADE = `cubic-bezier(${REDUCED_CURVE.join(', ')})`;
 
 function easeReduced(progress: number) {
   const [x1, y1, x2, y2] = REDUCED_CURVE;
@@ -83,46 +75,6 @@ export function springTiming(
     curves.set(key, curve);
   }
   return { duration: curve.durationMs, easing: curve.easing };
-}
-
-function poseTiming(name: SpringName, opts: { exit?: boolean; distance?: number }) {
-  const timing = springTiming(name, opts);
-  return motionLevel() === 'reduced' ? { ...timing, easing: REDUCED_FADE } : timing;
-}
-
-const running = new WeakMap<Element, Animation>();
-
-function transformOf(pose: Pose) {
-  if (motionLevel() === 'reduced') return 'none';
-  return `translate(${pose.x ?? 0}px, ${pose.y ?? 0}px) scale(${pose.scale ?? 1})`;
-}
-
-export function moveTo(
-  el: HTMLElement,
-  to: Pose,
-  curve: SpringName,
-  opts: { from?: Pose; exit?: boolean; distance?: number } = {}
-): Animation {
-  const previous = running.get(el);
-  const live = getComputedStyle(el);
-  const start =
-    opts.from && !previous
-      ? { opacity: String(opts.from.opacity), transform: transformOf(opts.from) }
-      : { opacity: live.opacity, transform: live.transform };
-  const animation = el.animate(
-    [start, { opacity: String(to.opacity), transform: transformOf(to) }],
-    { ...poseTiming(curve, opts), fill: 'both' }
-  );
-  previous?.cancel();
-  running.set(el, animation);
-  return animation;
-}
-
-export function settle(el: Element, animation: Animation) {
-  if (running.get(el) !== animation) return false;
-  running.delete(el);
-  animation.cancel();
-  return true;
 }
 
 const INTERACTIVE = 'a[href], button, summary, [role="button"], [role="menuitem"], [role="option"]';
@@ -223,10 +175,13 @@ export function floatMotion(
     kind?: GrowKind;
     trigger?: () => Element | null | undefined;
     edge?: () => GrowEdge | undefined;
+    material?: 'regular' | 'thick' | false;
   } = {}
 ) {
   return (el: HTMLElement) => {
     el.classList.add('ui-grow');
+    const material = opts.material ?? 'regular';
+    if (material && !el.dataset.material) el.dataset.material = material;
     const invoker = () =>
       opts.trigger?.() ??
       (el.id ? document.querySelector(`[popovertarget="${CSS.escape(el.id)}"]`) : null) ??

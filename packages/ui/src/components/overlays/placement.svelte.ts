@@ -37,13 +37,3 @@ export class PlacementLock {
     return () => observer.disconnect();
   };
 }
-
-export function originOf(placement: Placement) {
-  const [side, align] = placement.split('-');
-  if (side === 'left' || side === 'right') {
-    const x = side === 'left' ? 'right' : 'left';
-    return `${x} ${align === 'start' ? 'top' : align === 'end' ? 'bottom' : 'center'}`;
-  }
-  const y = side === 'top' ? 'bottom' : 'top';
-  return `${align === 'start' ? 'left' : align === 'end' ? 'right' : 'center'} ${y}`;
-}

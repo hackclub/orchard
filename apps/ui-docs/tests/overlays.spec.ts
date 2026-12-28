@@ -1047,40 +1047,44 @@ test('a menu, a popover and a tooltip sit 8 from their trigger and from the wind
   expect(edge.right).toBeLessThanOrEqual(320 - 8);
 });
 
-test('a menu row is concentric with its menu', everyMode, async ({ warmPage: page }) => {
-  await gotoDocs(page, at('menu'));
-  await button(page, 'Actions').click();
-  const menu = page.getByRole('menu', { name: 'Deployment actions' });
-  await expect(menu).toBeVisible();
-  const outer = await radius(menu);
-  const inner = await radius(menu.getByRole('menuitem').first());
-  expect(outer.radius).toBeCloseTo(18, 1);
-  expect(outer.pad).toBe(6);
-  expect(inner.radius).toBeCloseTo(outer.radius - outer.pad, 1);
-  expect(await radius(menu.locator('.ui-kbd').first())).toMatchObject({ radius: 5 });
-});
+test(
+  'menu, dropdown and palette rows are concentric with their panel',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, at('menu'));
+    await button(page, 'Actions').click();
+    const menu = page.getByRole('menu', { name: 'Deployment actions' });
+    await expect(menu).toBeVisible();
+    const outer = await radius(menu);
+    const inner = await radius(menu.getByRole('menuitem').first());
+    expect(outer.radius).toBeCloseTo(18, 1);
+    expect(outer.pad).toBe(6);
+    expect(inner.radius).toBeCloseTo(outer.radius - outer.pad, 1);
+    expect(await radius(menu.locator('.ui-kbd').first())).toMatchObject({ radius: 5 });
+    await page.keyboard.press('Escape');
 
-test('rows in a dropdown and the palette are concentric too', async ({ warmPage: page }) => {
-  await gotoDocs(page, at('dropdown'));
-  await page.getByRole('button', { name: /^Type:/ }).click();
-  const list = page.getByRole('listbox', { name: 'Type' });
-  await expect(list).toBeVisible();
-  const outer = await radius(list);
-  const inner = await radius(list.getByRole('option').first());
-  expect(inner.radius).toBeCloseTo(outer.radius - outer.pad, 1);
-  await page.keyboard.press('Escape');
+    await gotoDocs(page, at('dropdown'));
+    await page.getByRole('button', { name: /^Type:/ }).click();
+    const list = page.getByRole('listbox', { name: 'Type' });
 
-  await gotoDocs(page, at('command-palette'));
-  await button(page, 'Browse everything').click();
-  const palette = page.locator('dialog.palette');
-  await expect(palette).toBeVisible();
-  const panel = await radius(palette);
-  const scroller = await radius(palette.getByRole('listbox'));
-  const option = await radius(palette.getByRole('option').first());
-  expect(panel.radius).toBeCloseTo(18, 1);
-  expect(scroller.pad).toBe(6);
-  expect(option.radius).toBeCloseTo(panel.radius - scroller.pad, 1);
-});
+    await expect(list).toBeVisible();
+    const box = await radius(list);
+    const row = await radius(list.getByRole('option').first());
+    expect(row.radius).toBeCloseTo(box.radius - box.pad, 1);
+    await page.keyboard.press('Escape');
+
+    await gotoDocs(page, at('command-palette'));
+    await button(page, 'Browse everything').click();
+    const palette = page.locator('dialog.palette');
+    await expect(palette).toBeVisible();
+    const panel = await radius(palette);
+    const scroller = await radius(palette.getByRole('listbox'));
+    const option = await radius(palette.getByRole('option').first());
+    expect(panel.radius).toBeCloseTo(18, 1);
+    expect(scroller.pad).toBe(6);
+    expect(option.radius).toBeCloseTo(panel.radius - scroller.pad, 1);
+  }
+);
 
 test('dialogs and sheets have the sheet radius, a tooltip the small control one', async ({
   warmPage: page
@@ -1274,7 +1278,9 @@ test('a dialog with a form is 560 wide and a sheet 480, 8 from the edges', async
   expect(screen.height - box.top - box.height).toBe(8);
 });
 
-test('a dialog resizes smoothly when its content changes step', async ({ warmPage: page }) => {
+test('a dialog resizes smoothly between steps and still returns to its trigger', async ({
+  warmPage: page
+}) => {
   await gotoDocs(page, at('dialog'));
   await button(page, 'Add domain').click();
   const dialog = page.locator('dialog.ui-modal');
@@ -1293,6 +1299,20 @@ test('a dialog resizes smoothly when its content changes step', async ({ warmPag
   expect(resize.frames.map((frame) => parseFloat(String(frame.height)))).toEqual([before, after]);
   expect(resize.duration).toBeGreaterThan(150);
   await expect(dialog.getByRole('button', { name: 'Check records' })).toBeInViewport({ ratio: 1 });
+
+  const full = await pose(dialog);
+  const centre = await centreOf(button(page, 'Add domain'));
+  await hold(page, 'end');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toHaveAttribute('data-open', '');
+  await expect.poll(() => caught(page, dialog)).toBeGreaterThan(0);
+  const last = await pose(dialog);
+  const end = originOf(last, full);
+  expect(last.scale).toBeCloseTo(0.9, 2);
+  expect(Math.abs(end.x - centre.x)).toBeLessThan(2);
+  expect(Math.abs(end.y - centre.y)).toBeLessThan(2);
+  await release(page);
+  await expect(dialog).toBeHidden();
 });
 
 test('the palette resizes at once while typing and smoothly when results load', async ({
@@ -1424,6 +1444,8 @@ test('dismissing the middle of three toasts lets the others close the gap', asyn
   await expect(live).toHaveCount(2);
   await expect.poll(() => caught(page, live.first())).toBeGreaterThan(0);
   expect(await tops(live)).toEqual([before[0], before[2]]);
+  expect(await lasts(live.first(), 'translate')).toBeGreaterThan(150);
+  expect(await lasts(live.first(), 'transform')).toBe(0);
   const path: number[] = [];
   for (const part of [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]) {
     await seek(page, part);
@@ -1454,6 +1476,8 @@ test('a new toast pushes the others along', async ({ warmPage: page }) => {
   await expect(live).toHaveCount(2);
   await expect.poll(() => caught(page, live.first())).toBeGreaterThan(0);
   expect((await tops(live))[0]).toBe(start);
+  expect(await lasts(live.first(), 'translate')).toBeGreaterThan(150);
+  expect(await lasts(live.first(), 'transform')).toBe(0);
   const path: number[] = [];
   for (const part of [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]) {
     await seek(page, part);
@@ -1592,6 +1616,12 @@ test('with reduced motion toasts fade in place and the stack jumps', async ({ pa
   const full = await pose(live.first());
   expect(running).toEqual(['opacity']);
   expect(first.opacity).toBe(0);
+  expect(
+    await live.first().evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.getPropertyValue('--motion-move').trim(), style.translate, style.scale];
+    })
+  ).toEqual(['0', expect.stringMatching(/^0px/), '1']);
   expect({ ...first, opacity: 1 }).toEqual(full);
 
   await hold(page, 'start', '.toast');
@@ -1689,55 +1719,391 @@ test('an open dialog keeps the page behind it from scrolling', async ({ warmPage
   expect(await dialog.locator('.ui-modal-body').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 });
 
-test('a dragged sheet follows the finger and closes past 40% or on a flick', async ({ page }) => {
+type Stroke = { y: number; at: number };
+
+async function phoneSheet(page: Page) {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoDocs(page, at('sheet'));
   const sheet = page.locator('dialog.sheet');
-  const drag = async (travel: number, steps: number, pause: number) => {
+  const top = () => sheet.evaluate((el) => el.getBoundingClientRect().top);
+  const open = async () => {
     await button(page, 'Open details').click();
     await expect(sheet).toHaveAttribute('data-open', '');
     await expect.poll(() => moving(sheet)).toBe(0);
-    const head = (await sheet.locator('.head').boundingBox())!;
-    const x = head.x + head.width / 2;
-    const y = head.y + 12;
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x, y + travel, { steps });
-    const during = await pose(sheet);
-    if (pause) await page.waitForTimeout(pause);
-    await page.mouse.up();
-    return during;
+    const box = (await sheet.boundingBox())!;
+    return { rest: box.y, height: box.height, x: box.x + box.width / 2, y: box.y + 12 };
   };
+  const input = await page.context().newCDPSession(page);
+  let clock = Date.now() / 1000;
+  const send = (type: string, x: number, y: number, held: boolean) =>
+    input.send('Input.dispatchMouseEvent', {
+      type: type as 'mouseMoved',
+      x,
+      y,
+      button: type === 'mouseMoved' && !held ? 'none' : 'left',
+      buttons: type === 'mouseReleased' || !held ? 0 : 1,
+      clickCount: type === 'mouseMoved' ? 0 : 1,
+      timestamp: clock
+    });
+  const press = async (x: number, y: number) => {
+    clock += 1;
+    await send('mouseMoved', x, y, false);
+    await send('mousePressed', x, y, true);
+  };
+  const drag = async (x: number, from: number, strokes: Stroke[]) => {
+    const start = clock;
+    for (const stroke of strokes) {
+      clock = start + stroke.at / 1000;
+      await send('mouseMoved', x, from + stroke.y, true);
+    }
+    return { start, last: from + strokes[strokes.length - 1]!.y };
+  };
+  const lift = async (x: number, y: number, after: number) => {
+    clock += after / 1000;
+    await send('mouseReleased', x, y, false);
+  };
+  const steady = (to: number, speed: number, from = 0, step = 10): Stroke[] => {
+    const strokes: Stroke[] = [];
+    const count = Math.max(1, Math.round(Math.abs(to - from) / ((Math.abs(speed) * step) / 1000)));
+    for (let i = 1; i <= count; i++)
+      strokes.push({ y: from + ((to - from) * i) / count, at: i * step });
+    return strokes;
+  };
+  const watch = () =>
+    sheet.evaluate((el) => {
+      const seen: number[] = [];
+      (window as { e2eDragged?: number[] }).e2eDragged = seen;
+      new MutationObserver(() => {
+        const set = (el as HTMLElement).style.transform;
+        seen.push(set ? new DOMMatrix(set).m42 : 0);
+      }).observe(el, { attributes: true, attributeFilter: ['style'] });
+    });
+  const watched = () => page.evaluate(() => (window as { e2eDragged?: number[] }).e2eDragged ?? []);
+  const shut = async () => {
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+  };
+  return { sheet, top, open, press, drag, lift, steady, watch, watched, shut };
+}
 
-  const short = await drag(40, 8, 120);
-  expect(short.shift).toBe(40);
+test('a dragged sheet starts after 10 px, follows 1:1 and resists past its edge', async ({
+  page
+}) => {
+  const { sheet, top, open, press, drag, lift, shut } = await phoneSheet(page);
+  const { rest, x, y } = await open();
+  await press(x, y);
+  await drag(x, y, [{ y: 8, at: 20 }]);
+  expect(await top()).toBe(rest);
+  await drag(x, y, [{ y: 40, at: 200 }]);
+  expect(await top()).toBeCloseTo(rest + 30, 1);
+  await drag(x, y, [{ y: 100, at: 400 }]);
+  expect(await top()).toBeCloseTo(rest + 90, 1);
+  await drag(x, y, [{ y: -30, at: 800 }]);
+  expect(await top()).toBeCloseTo(rest - 20 * 0.55, 1);
+  await lift(x, y - 30, 200);
   await expect(sheet).toHaveAttribute('data-open', '');
-  await expect.poll(async () => (await pose(sheet)).shift).toBe(0);
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
+  await expect.poll(top).toBe(rest);
+  await expect.poll(() => sheet.evaluate((el) => el.style.transform)).toBe('');
+  await shut();
+});
 
-  const height = (await drag(1, 1, 0)).height;
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
+test('a slow drag closes a sheet from 40% of its height, and a cancelled one never does', async ({
+  page
+}) => {
+  const { sheet, top, open, press, drag, lift, steady, shut } = await phoneSheet(page);
+  let { rest, height, x, y } = await open();
 
-  await button(page, 'Open details').click();
+  await press(x, y);
+  let at = Math.floor(height * 0.35) + 10;
+  await drag(x, y, steady(at, 200, 0, 40));
+  await lift(x, y + at, 200);
   await expect(sheet).toHaveAttribute('data-open', '');
-  await expect.poll(() => moving(sheet)).toBe(0);
-  const head = (await sheet.locator('.head').boundingBox())!;
-  const x = head.x + head.width / 2;
-  await page.mouse.move(x, head.y + 12);
-  await page.mouse.down();
-  await page.mouse.move(x, head.y + 12 + Math.ceil(height * 0.45), { steps: 10 });
+  await expect.poll(top).toBe(rest);
+
+  await press(x, y);
+  at = Math.ceil(height * 0.45) + 10;
+  await drag(x, y, steady(at, 200, 0, 40));
   await sheet.evaluate((el) => {
     for (const each of [el, ...el.querySelectorAll('*')])
       each.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 }));
   });
-  await page.mouse.up();
+  await lift(x, y + at, 200);
   await expect(sheet).toHaveAttribute('data-open', '');
-  await expect.poll(async () => (await pose(sheet)).shift).toBe(0);
-  await page.keyboard.press('Escape');
+  await expect.poll(top).toBe(rest);
+  await shut();
+
+  ({ rest, height, x, y } = await open());
+  await press(x, y);
+  await drag(x, y, steady(at, 200, 0, 40));
+  await lift(x, y + at, 200);
+  await expect(sheet).not.toHaveAttribute('data-open', '');
+  await expect(sheet).toBeHidden();
+});
+
+test('a short quick flick down closes a sheet, a quick flick up keeps it open', async ({
+  page
+}) => {
+  const { sheet, top, open, press, drag, lift, steady } = await phoneSheet(page);
+  let { rest, height, x, y } = await open();
+
+  await press(x, y);
+  let at = Math.ceil(height * 0.7);
+  await drag(x, y, steady(at, 200, 0, 40));
+  await drag(x, y, steady(at - 30, -1000, at));
+  expect(await top()).toBeGreaterThan(rest + height * 0.4);
+  await lift(x, y + at - 30, 5);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+
+  await press(x, y);
+  at = 60;
+  expect(at).toBeLessThan(height * 0.4);
+  await drag(x, y, steady(at, 1000));
+  await lift(x, y + at, 5);
+  await expect(sheet).not.toHaveAttribute('data-open', '');
+  expect(await lasts(sheet, 'translate')).toBe(0);
+  expect(await lasts(sheet, 'display')).toBeGreaterThan(0);
   await expect(sheet).toBeHidden();
 
-  await drag(Math.ceil(height * 0.45), 10, 120);
+  ({ rest, height, x, y } = await open());
+  await press(x, y);
+  await drag(x, y, steady(at, 1000));
+  await lift(x, y + at, 80);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+});
+
+test('a released sheet keeps the speed it was let go at', async ({ page }) => {
+  const { sheet, top, open, press, drag, lift, steady, watch, watched } = await phoneSheet(page);
+  const { rest, x, y } = await open();
+  await watch();
+
+  await press(x, y);
+  await drag(x, y, steady(40, 450));
+  const let_go = (await top()) - rest;
+  expect(let_go).toBeCloseTo(30, 1);
+  await lift(x, y + 40, 5);
+  await expect.poll(top).toBe(rest);
+  const back = await watched();
+  expect(Math.max(...back)).toBeGreaterThan(let_go + 2);
+  expect(back[back.length - 1]).toBe(0);
+  await expect(sheet).toHaveAttribute('data-open', '');
+
+  await press(x, y);
+  await drag(x, y, steady(40, 450));
+  await lift(x, y + 40, 80);
+  await expect.poll(top).toBe(rest);
+  const paused = (await watched()).slice(back.length);
+  expect(Math.max(...paused)).toBeCloseTo(30, 1);
+});
+
+test('a sheet grabbed while it opens stays under the finger', async ({ page }) => {
+  const { sheet, top, open, press, drag, lift, shut } = await phoneSheet(page);
+  const { rest, height } = await open();
+  await shut();
+
+  await button(page, 'Open details').click();
+  await expect
+    .poll(() =>
+      sheet.evaluate((el) => {
+        const slide = el
+          .getAnimations()
+          .find((each) => each instanceof CSSTransition && each.transitionProperty === 'translate');
+        if (!slide) return false;
+        slide.pause();
+        slide.currentTime = Number(slide.effect?.getComputedTiming().endTime) * 0.4;
+        return true;
+      })
+    )
+    .toBe(true);
+  const caughtAt = await top();
+  expect(caughtAt).toBeGreaterThan(rest + 10);
+  expect(caughtAt).toBeLessThan(rest + height * 0.25);
+  const x = 195;
+  const y = caughtAt + 12;
+  await press(x, y);
+  expect(await top()).toBeCloseTo(caughtAt, 1);
+  expect(await lasts(sheet, 'translate')).toBe(0);
+  await drag(x, y, [{ y: 30, at: 100 }]);
+  expect(await top()).toBeCloseTo(caughtAt + 20, 1);
+  await lift(x, y + 30, 200);
+  await expect(sheet).toHaveAttribute('data-open', '');
+  await expect.poll(top).toBe(rest);
+});
+
+test('with reduced motion a dragged sheet follows, then fades instead of being thrown', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { sheet, top, open, press, drag, lift, steady, watch, watched } = await phoneSheet(page);
+  const { rest, x, y } = await open();
+  await record(page);
+  await watch();
+
+  await press(x, y);
+  await drag(x, y, steady(40, 450));
+  expect(await top()).toBeCloseTo(rest + 30, 1);
+  const before = (await watched()).length;
+  await lift(x, y + 40, 5);
+  await expect.poll(top).toBe(rest);
+  expect((await watched()).slice(before)).toEqual([0]);
+  const fades = await recorded(page, 'sheet');
+  expect(fades).toHaveLength(1);
+  expect(fades[0]!.duration).toBe(110);
+  expect(fades[0]!.frames.map((frame) => Number(frame.opacity))).toEqual([1, 0, 0, 1]);
+
+  await press(x, y);
+  await drag(x, y, steady(60, 1000));
+  const thrown = (await watched()).length;
+  await lift(x, y + 60, 5);
   await expect(sheet).toBeHidden();
+  expect((await watched()).slice(thrown)).toEqual([]);
+  expect(await recorded(page, 'sheet')).toHaveLength(1);
+});
+
+test('a combobox list is the regular material too', async ({ page }) => {
+  await gotoDocs(page, '/components/pickers/combobox');
+  const field = page.getByRole('combobox', { name: 'Repository' }).first();
+  await field.click();
+  const list = page.locator('.ui-popover--menu[data-open]').first();
+  await expect(list).toBeVisible();
+  await expect(list).toHaveAttribute('data-material', 'regular');
+  const glass = await ground(list);
+  expect(glass.filter).toContain(BLUR.regular);
+  expect(alpha(glass.fill)).toBeLessThan(1);
+  expect(await list.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
+});
+
+test('a tooltip shown at once still leaves with its exit, and waits again later', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, at('tooltip'));
+  const first = page.getByRole('tooltip', { name: 'Redeploy', includeHidden: true });
+  const second = page.getByRole('tooltip', { name: 'Roll back', includeHidden: true });
+  await button(page, 'Redeploy').scrollIntoViewIfNeeded();
+  await button(page, 'Redeploy').hover();
+  await expect(first).toHaveAttribute('data-open', '');
+  await button(page, 'Roll back').hover();
+  await expect(second).toHaveAttribute('data-open', '');
+  await expect(second).not.toHaveAttribute('data-warm', '');
+  await expect.poll(() => moving(second)).toBe(0);
+
+  await hold(page, 'end');
+  await page.mouse.move(2, 400);
+  await expect(second).not.toHaveAttribute('data-open', '');
+  await expect.poll(() => caught(page, second)).toBeGreaterThan(0);
+  expect(await lasts(second, 'opacity')).toBeGreaterThan(50);
+  expect(await second.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+  await release(page);
+  await expect(second).toBeHidden();
+});
+
+test('the tooltip page shows one tooltip open at rest', everyMode, async ({ warmPage: page }) => {
+  await gotoDocs(page, at('tooltip'));
+  const open = page.locator('[role="tooltip"][data-open]');
+  await expect(open).toHaveCount(1);
+  await expect(open).toHaveText(/Switch branch/);
+  await expect(open).toBeVisible();
+  await expect.poll(() => moving(open)).toBe(0);
+  const tip = (await open.boundingBox())!;
+  const host = (await page.getByRole('button', { name: 'main' }).first().boundingBox())!;
+  expect(tip.y - (host.y + host.height)).toBeCloseTo(8, 0);
+  expect(tip.x).toBeCloseTo(host.x, 0);
+  const code = (await page
+    .getByRole('button', { name: /^Show code/ })
+    .first()
+    .boundingBox())!;
+  expect(tip.y + tip.height).toBeLessThan(code.y);
+  await page.mouse.move(host.x + 4, host.y + 4);
+  await page.mouse.move(2, 400);
+  await expect(open).toHaveCount(1);
+});
+
+test('on a phone the popover content fills the sheet, 16 from each edge', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [path, opener, label] of [
+    ['popover', 'Share', 'Share'],
+    ['popover', 'Invite someone', 'Invite someone']
+  ] as const) {
+    await gotoDocs(page, at(path));
+    await button(page, opener).click();
+    const panel = page.locator(`.ui-popover[aria-label="${label}"]`);
+    await expect(panel).toHaveAttribute('data-open', '');
+    await expect.poll(() => moving(panel)).toBe(0);
+    const field = (await panel.getByRole('textbox').boundingBox())!;
+    expect(field.x).toBe(16);
+    expect(field.x + field.width).toBe(390 - 16);
+    const last = (await panel.getByRole('button').last().boundingBox())!;
+    expect(last.x + last.width).toBe(390 - 16);
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+  }
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoDocs(page, at('popover'));
+  await button(page, 'Share').click();
+  const panel = page.locator('.ui-popover[aria-label="Share"]');
+  await expect(panel).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(panel)).toBe(0);
+  const box = (await panel.boundingBox())!;
+  const field = (await panel.getByRole('textbox').boundingBox())!;
+  expect(field.width).toBe(256);
+  expect(field.x - box.x).toBe(12);
+  expect(box.width).toBe(256 + 24);
+});
+
+test('a docked popover stays above the on-screen keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const screen = new EventTarget() as EventTarget & Record<string, number>;
+    Object.assign(screen, { width: 390, height: 844, offsetTop: 0, offsetLeft: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: screen, configurable: true });
+  });
+  await gotoDocs(page, at('popover'));
+  await button(page, 'Share').click();
+  const panel = page.locator('.ui-popover[aria-label="Share"]');
+  await expect(panel).toHaveAttribute('data-open', '');
+  await expect.poll(() => moving(panel)).toBe(0);
+  const bottom = () => panel.evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(await bottom()).toBe(844);
+  await page.evaluate(() => {
+    const screen = window.visualViewport as unknown as EventTarget & { height: number };
+    screen.height = 500;
+    screen.dispatchEvent(new Event('resize'));
+  });
+  await expect.poll(bottom).toBe(500);
+  expect(await panel.evaluate((el) => parseFloat(getComputedStyle(el).maxHeight))).toBe(500 - 48);
+});
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  for (const name of ['Small branch', 'Medium branch', 'Large branch']) {
+    test(`dropdown rows are 44 or more: ${name}`, async ({ page }) => {
+      await gotoDocs(page, at('dropdown'));
+      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+      await page
+        .getByRole('button', { name: new RegExp(`^${name}: `) })
+        .first()
+        .tap();
+      const rows = page.getByRole('option');
+      await expect(rows.first()).toBeVisible();
+      await expect.poll(() => moving(page.locator('.ui-popover[data-open]').first())).toBe(0);
+      for (const row of await rows.all())
+        expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  test('select rows are 44 or more', async ({ page }) => {
+    await gotoDocs(page, '/components/forms/select');
+    await page
+      .getByRole('button', { name: /^Region: / })
+      .first()
+      .tap();
+    const rows = page.getByRole('option');
+    await expect(rows.first()).toBeVisible();
+    await expect.poll(() => moving(page.locator('.ui-popover[data-open]').first())).toBe(0);
+    for (const row of await rows.all())
+      expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  });
 });

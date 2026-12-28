@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import type { SheetProps } from '../../contracts';
   import './overlays.css';
@@ -29,8 +30,16 @@
 
   const docked = $derived(side === 'bottom' || narrow.current);
 
+  const drag = dragToClose({
+    panel: () => dialogEl,
+    enabled: () => docked && dismissable && open,
+    close: requestClose
+  });
+
   $effect(() => {
-    if (open) rendered = true;
+    if (!open) return;
+    rendered = true;
+    untrack(drag.reopen);
   });
 
   function focusField(el: HTMLElement) {
@@ -85,14 +94,7 @@
     })}
   >
     <div class="panel">
-      <header
-        class="head"
-        {@attach dragToClose({
-          panel: () => dialogEl,
-          enabled: () => docked && dismissable && open,
-          close: requestClose
-        })}
-      >
+      <header class="head" {@attach drag.attach}>
         {#if docked && dismissable}<span class="grip" aria-hidden="true"></span>{/if}
         <div class="title-row">
           {#if header}
@@ -142,6 +144,11 @@
   }
   .sheet:not([open], [data-open]) {
     display: none;
+  }
+  .sheet:global([data-dragged]) {
+    translate: 0 0 !important;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .sheet[data-over] {
     background-color: var(--bg-raised);

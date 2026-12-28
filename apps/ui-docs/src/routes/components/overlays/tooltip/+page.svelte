@@ -23,6 +23,13 @@
       description:
         'Milliseconds of hover before it shows. Focus shows it at once, and so does moving on from another tooltip.'
     },
+    {
+      name: 'pinned',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Keeps it shown without hover or focus, for a tour or an example like the one above.'
+    },
     { name: 'children', type: 'Snippet', description: 'The control it describes.' }
   ];
 

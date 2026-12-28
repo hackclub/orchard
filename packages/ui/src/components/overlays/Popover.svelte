@@ -30,6 +30,27 @@
     if (open) nested = !!panel?.parentElement?.closest('dialog, [popover]');
   });
 
+  let fit = $state('');
+
+  $effect(() => {
+    const screen = window.visualViewport;
+    if (!docked || !open || !screen) {
+      fit = '';
+      return;
+    }
+    const read = () => {
+      const below = window.innerHeight - screen.offsetTop - screen.height;
+      fit = `--vv-height: ${screen.height}px; --vv-bottom: ${Math.max(0, below)}px`;
+    };
+    read();
+    screen.addEventListener('resize', read);
+    screen.addEventListener('scroll', read);
+    return () => {
+      screen.removeEventListener('resize', read);
+      screen.removeEventListener('scroll', read);
+    };
+  });
+
   const isOpen = $derived(open);
 
   const lock = new PlacementLock(
@@ -57,7 +78,7 @@
     open = false;
   };
 
-  const style = $derived([popover.content.style, rest.style].filter(Boolean).join('; '));
+  const style = $derived([popover.content.style, rest.style, fit].filter(Boolean).join('; '));
 </script>
 
 {@render trigger(
