@@ -162,6 +162,27 @@ describe('row keys', () => {
     expect(own.map(stateOf)).toEqual(planned);
   });
 
+  it('forget a row object once it is gone, so bringing it back starts over', () => {
+    type Row = { key: string; value: string };
+    const { keysOf, stateOf } = rowKeys<Row>(
+      (row, before) => row.key === before.key && row.value === before.value
+    );
+    const staging = [{ key: 'API_TOKEN', value: 'a' }];
+    const production = [{ key: 'DATABASE_PASSWORD', value: 'b' }];
+    keysOf(staging);
+    const first = stateOf(staging[0]);
+    keysOf(production);
+    const second = stateOf(production[0]);
+    keysOf(staging);
+    expect([first, second]).not.toContain(stateOf(staging[0]));
+    const both = keysOf([staging[0], production[0]]);
+    expect(new Set(both).size).toBe(2);
+    const third = stateOf(staging[0]);
+    keysOf([]);
+    keysOf(staging);
+    expect(stateOf(staging[0])).not.toBe(third);
+  });
+
   it('follow a row when it moves, and stay when a row is replaced in place', () => {
     const { keysOf, plan } = rowKeys<{ key: string }>();
     const rows = ['a', 'b', 'c'].map((key) => ({ key }));

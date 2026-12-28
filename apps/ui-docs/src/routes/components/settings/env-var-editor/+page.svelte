@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { Button, EnvVarEditor, type EnvVarEditorRow, type EnvVarIssue } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
@@ -113,21 +114,21 @@
       secret: false
     }
   ]);
-  const staging = () => [
+  const staging = $state<EnvVarEditorRow[]>([
     { key: 'API_TOKEN', value: 'demo-token', secret: true },
     { key: 'SMTP_PASSWORD', value: 'demo-password', secret: true },
     { key: 'REGION', value: 'eu-west-1', secret: false }
-  ];
-  const production = () => [
+  ]);
+  const production = $state<EnvVarEditorRow[]>([
     { key: 'API_TOKEN', value: 'live-token', secret: true },
     { key: 'DATABASE_PASSWORD', value: 'demo-password', secret: true },
     { key: 'LOG_LEVEL', value: 'info', secret: false }
-  ];
-  let loaded = $state<EnvVarEditorRow[]>(staging());
+  ]);
   let live = $state(false);
+  let loaded = $state<EnvVarEditorRow[]>(untrack(() => staging));
   function load() {
     live = !live;
-    loaded = live ? production() : staging();
+    loaded = live ? production : staging;
   }
   let rebuilt = $state<EnvVarEditorRow[]>([
     { key: 'API_TOKEN', value: 'demo-token', secret: true },

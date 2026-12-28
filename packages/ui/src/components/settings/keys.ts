@@ -24,6 +24,8 @@ export function rowKeys<T extends object>(same: (row: T, before: T) => boolean =
       ids.set(row, id);
       return id;
     });
+    const now = new Set(rows);
+    for (const row of shown) if (!now.has(row)) ids.delete(row);
     shown = [...rows];
     planned = false;
     return last;

@@ -609,6 +609,24 @@ test('A shown secret is masked on the first frame another set reuses its name', 
   }
 });
 
+test('A saved set comes back masked after a secret of another set was shown', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Loads another set, masked again');
+  const row = editor.locator('[data-env-row]').first();
+  const value = row.getByLabel(/^Value/);
+  await editor.getByRole('button', { name: 'Load production' }).click();
+  await expect(value).toHaveValue('live-token');
+  await row.hover();
+  await row.getByRole('button', { name: 'Show value' }).click();
+  await expect(value).toHaveAttribute('type', 'text');
+  await editor.getByRole('button', { name: 'Load staging' }).click();
+  await expect(value).toHaveValue('demo-token');
+  await expect(value).toHaveAttribute('type', 'password');
+  await editor.getByRole('button', { name: 'Load production' }).click();
+  await expect(value).toHaveValue('live-token');
+  await expect(value).toHaveAttribute('type', 'password');
+});
+
 test('Typing stays shown and focused while the page rebuilds the rows', async ({ page }) => {
   await open(page, 'env-var-editor');
   const editor = state(page, 'Rows rebuilt by the page on each change');
