@@ -346,8 +346,8 @@ test.describe('content components', () => {
     }
   });
 
-  test('removing a card closes the gap over several frames', async ({ warmPage: page }) => {
-    await gotoDocs(page, `${route('card')}?tempo=4`);
+  test('removing a card closes the gap over several frames', async ({ slowPage: page }) => {
+    await gotoDocs(page, route('card'));
     const group = page.getByTestId('card-group');
     await group.scrollIntoViewIfNeeded();
     const places = await group.evaluate(async (node) => {
@@ -357,18 +357,23 @@ test.describe('content components', () => {
       const button = [...node.parentElement!.querySelectorAll('button')].find(
         ({ textContent }) => textContent!.trim() === 'Remove first'
       )!;
-      const seen = [card.getBoundingClientRect().left];
+      const home = card.getBoundingClientRect();
+      const away = () => {
+        const { left, top } = card.getBoundingClientRect();
+        return Math.hypot(left - home.left, top - home.top);
+      };
+      const seen = [away()];
       button.click();
       const started = performance.now();
-      while (performance.now() - started < 1200 || card.getAnimations().length) {
+      while (performance.now() - started < 2600) {
         await new Promise(requestAnimationFrame);
-        seen.push(card.getBoundingClientRect().left);
+        seen.push(away());
       }
       return seen;
     });
     const [from, to] = [places[0], places.at(-1)!];
-    expect(from - to).toBeGreaterThan(100);
-    const between = new Set(places.filter((at) => at < from - 1 && at > to + 1).map(Math.round));
+    expect(to - from).toBeGreaterThan(100);
+    const between = new Set(places.filter((at) => at > from + 1 && at < to - 1).map(Math.round));
     expect(between.size).toBeGreaterThan(3);
   });
 

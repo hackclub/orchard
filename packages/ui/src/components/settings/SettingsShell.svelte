@@ -24,7 +24,7 @@
       <SettingsRail {groups} {activeId} {label} {onselect} />
     </div>
     <div class="stack" {@attach scrollFade()}>
-      <div class="sections" {@attach swap(() => activeId, { rise: true })}>
+      <div class="sections" {@attach swap(() => activeId)}>
         {@render children()}
       </div>
       {#if footer}<div class="foot">{@render footer()}</div>{/if}

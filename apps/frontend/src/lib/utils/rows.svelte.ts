@@ -19,7 +19,7 @@ export function rowMotion(filter: () => string = () => '') {
 	return {
 		still,
 		arrive: (node: HTMLElement) => (still() ? STILL : arrive(node)),
-		depart: (node: HTMLElement) => (still() ? STILL : depart(node)()),
+		depart: (node: HTMLElement) => (still() ? STILL : depart(node)),
 		reflow: (list: HTMLElement) => {
 			$effect(() => {
 				if (filter()) return;

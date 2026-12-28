@@ -1,5 +1,5 @@
 <script lang="ts">
-	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
+	import { NumberRoll } from '@orchardlabs/ui';
 	let n = $state(1734);
 	const fmt = (v: number) => (v > 999 ? `${(v / 1000).toFixed(1)}k/h` : `${v}/h`);
 </script>

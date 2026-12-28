@@ -45,6 +45,7 @@
 <style>
   .docs-nav {
     --sidebar-w: 100%;
+    --sidebar-line: 1;
     --nav-row-h: var(--row-menu);
     position: relative;
     height: 100%;
@@ -60,35 +61,25 @@
     background: none;
     box-shadow: none;
   }
-  .docs-nav > :global(nav > .top::after) {
-    content: none;
-  }
-  .docs-nav > :global(nav > .top > .head) {
-    position: relative;
+  .docs-nav > :global(nav > .top) {
     z-index: 1;
     pointer-events: none;
+  }
+  .docs-nav > :global(nav > .top > .head) {
     gap: var(--space-2);
-    height: var(--bar-height);
     padding: 0 var(--space-2);
   }
-  .docs-nav > :global(nav > .top > .head::before) {
+  .docs-nav > :global(nav > .top::before) {
     position: absolute;
-    inset: 0 calc(var(--nav-pad) * -1);
+    inset: 0;
     z-index: -1;
     content: '';
   }
-  .docs-nav:has(> :global(nav > .list[data-more-start])) > :global(nav > .top > .head::before) {
+  .docs-nav:has(> :global(nav > .list[data-more-start])) > :global(nav > .top::before) {
     background: var(--material-tint);
     backdrop-filter: var(--material-filter);
   }
-  .docs-nav > :global(nav > .top > .head::after) {
-    position: absolute;
-    inset: auto calc(var(--nav-pad) * -1) 0;
-    height: 1px;
-    background: var(--material-border);
-    content: '';
-  }
-  .docs-nav > :global(nav > .top > .head .avatar) {
+  .docs-nav > :global(nav > .top .avatar) {
     width: 1.5rem;
     height: 1.5rem;
     background: none;
@@ -133,5 +124,8 @@
     align-items: center;
     gap: var(--space-3);
     height: var(--bar-height);
+  }
+  .touch .tools {
+    right: var(--space-4);
   }
 </style>

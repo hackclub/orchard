@@ -321,6 +321,33 @@ function countShakes() {
   };
 }
 
+for (const [play, result, flashes] of [
+  ['Play a deploy', 'Storefront deployed', 1],
+  ['Play a failure', 'Storefront failed', 0]
+] as const)
+  test(`${play}: the phase bar flashes ${flashes ? 'once' : 'never'}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const { animate } = Element.prototype;
+      Object.assign(window, { flashes: 0 });
+      Element.prototype.animate = function (frames, options) {
+        if (this.matches('.track .flash')) (window as any).flashes++;
+        return animate.call(this, frames, options);
+      };
+    });
+    await gotoDocs(page, at('live-island'));
+    await button(page, play).click();
+    const island = page.locator('.island:not(.island--inline)');
+    await expect(island).toContainText('Queued');
+    await island
+      .getByRole('button', { name: /show details/ })
+      .first()
+      .click();
+    await expect(island.locator('.track')).toBeVisible();
+    await expect(island).toContainText(result);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as any).flashes)).toBe(flashes);
+  });
+
 test('an error toast shakes once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(countShakes);
@@ -707,7 +734,7 @@ test('a loading bar stops looking busy once it has failed', async ({ page }) => 
       .locator('figure', { has: page.getByText(label, { exact: true }) })
       .getByRole('progressbar')
       .first();
-  const moving = '.sheen, .slider, .shimmer';
+  const moving = '.sheen, .slide';
   await expect(bar('Known length')).toHaveAttribute('aria-busy', 'true');
   await expect(bar('Known length').locator(moving)).toHaveCount(1);
   await expect(bar('Unknown length').locator(moving)).toHaveCount(1);

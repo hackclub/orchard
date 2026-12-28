@@ -36,13 +36,15 @@
 
 {#snippet busy()}
   {#if loading}
-    <span class="spin" in:arrive out:depart><Spinner size={iconSize} /></span>
+    <span class="spin" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
+      ><Spinner size={iconSize} /></span
+    >
   {/if}
 {/snippet}
 
 {#snippet mark(Icon: NonNullable<ButtonProps['icon']>)}
   {#key Icon}
-    <span class="glyph" in:arrive out:depart
+    <span class="glyph" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
       ><Icon size={iconSize} strokeWidth={1.75} aria-hidden="true" /></span
     >
   {/key}

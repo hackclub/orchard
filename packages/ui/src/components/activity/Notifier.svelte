@@ -9,25 +9,15 @@
     type SpringSpec
   } from '../../tokens/springs';
   import { arrive, depart, press, reflow } from '../../motion/index';
-  import { Spinner } from '../content';
-  import { motionLevel, shake, springTiming } from '../overlays/motion.svelte';
+  import NumberRoll from '../content/NumberRoll.svelte';
+  import { motionLevel, springTiming } from '../overlays/motion.svelte';
   import { settleDown } from '../data/list-motion';
   import ActivityMark from './ActivityMark.svelte';
+  import ActivityMeter from './ActivityMeter.svelte';
   import Announcer from './Announcer.svelte';
-  import NumberRoll from '../content/NumberRoll.svelte';
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom, leave, stay } from './motion.svelte';
-  import {
-    LABELS,
-    ago,
-    announcements,
-    timed,
-    clock,
-    elapsed,
-    headline,
-    phaseColor,
-    stateOf
-  } from './phase';
+  import { LABELS, ago, announcements, timed, clock, elapsed, headline, stateOf } from './phase';
   import type { LiveActivity, NotifierProps, RecentNote } from './types';
   import { tip } from '../overlays/tip.svelte';
 
@@ -50,6 +40,7 @@
   type HeadFace = { key: string; live: LiveActivity };
   type Target = {
     rect: Rect;
+    size?: Rect;
     face: boolean;
     attached: boolean;
     anchor?: Rect;
@@ -64,6 +55,7 @@
     faceIn?: HTMLElement;
     from: Rect;
     to: Rect;
+    size?: Rect;
     anim?: Animation;
     spec?: SpringSpec;
     applied: boolean;
@@ -84,7 +76,6 @@
   const CARD = 368;
   const MAX_BUDS = 2;
   const NOTES = 4;
-  const SHAKE = 5;
   const STEP = 1000 / 120;
   const FACE_LEAD = 60;
   const FACE_LEAD_ALONE = 90;
@@ -109,8 +100,6 @@
   let sheetEl = $state<HTMLElement>();
 
   const blobs = new Map<string, Blob>();
-  const seenStatus = new Map<string, LiveActivity['status']>();
-  let lastHeadId: string | undefined;
 
   const labels = $derived({ ...LABELS, ...words });
   const room = $derived((inline ? ownWidth : windowWidth) - SIDE * 2);
@@ -160,20 +149,6 @@
         if (!next.some((bud) => bud.id === live.id))
           next.push({ id: live.id, live, leaving: false });
       budShown = next;
-    });
-  });
-
-  $effect(() => {
-    const list = activities.map(({ id, status }) => ({ id, status }));
-    untrack(() => {
-      for (const { id, status } of list) {
-        const before = seenStatus.get(id);
-        seenStatus.set(id, status);
-        if (status === 'error' && before && before !== 'error')
-          queueMicrotask(() => shakeBlob(lastHeadId === id ? 'head' : `bud:${id}`));
-      }
-      for (const id of seenStatus.keys())
-        if (!list.some((activity) => activity.id === id)) seenStatus.delete(id);
     });
   });
 
@@ -229,7 +204,7 @@
     const closed: Rect = { x: center - headW / 2, y: 0, w: headW, h: PILL, r: PILL / 2 };
     const card: Rect = { x: -cardW / 2, y: 0, w: cardW, h: sheetH, r: rmax };
     const head = !on ? dot : open ? card : closed;
-    out.set('head', { rect: head, face: on && !open, attached: false });
+    out.set('head', { rect: head, size: closed, face: on && !open, attached: false });
     out.set('sheet', { rect: head, face: on && open, attached: false });
     let place = 0;
     for (const bud of budShown) {
@@ -358,7 +333,8 @@
     ];
   }
 
-  const placeOf = (rc: Rect) => `translate(${px(rc.x)}, ${px(rc.y)})`;
+  const placeOf = (rc: Rect, size: Rect) =>
+    `translate(${px(rc.x + (rc.w - size.w) / 2)}, ${px(rc.y + (rc.h - size.h) / 2)})`;
 
   function stop(el: Element, id: string) {
     for (const a of el.getAnimations()) if (a.id === id) a.cancel();
@@ -375,9 +351,10 @@
     });
     if (b.face) {
       stop(b.face, 'shape');
-      b.face.style.transform = placeOf(rc);
-      b.face.style.width = px(rc.w);
-      b.face.style.height = px(rc.h);
+      const size = b.size ?? rc;
+      b.face.style.transform = placeOf(rc, size);
+      b.face.style.width = px(size.w);
+      b.face.style.height = px(size.h);
     }
   }
 
@@ -454,9 +431,9 @@
 
   function springFor(from: Rect, to: Rect, t: Target): SpringName {
     if (t.leaving) return 'settle';
-    if (isDot(from) || isDot(to) || to.h > from.h + 4) return 'morph';
+    if (isDot(from) || isDot(to) || to.h > from.h + 4) return 'bounce';
     if (to.h < from.h - 4) return 'glide';
-    return t.anchor && overlaps(from, t.anchor) && !t.attached ? 'morph' : 'glide';
+    return t.anchor && overlaps(from, t.anchor) && !t.attached ? 'bounce' : 'glide';
   }
 
   function settleLeave(id: string, b: Blob, an?: Animation) {
@@ -511,11 +488,12 @@
     });
     if (b.face) {
       stop(b.face, 'shape');
-      b.face.style.width = px(to.w);
-      b.face.style.height = px(to.h);
-      b.face.style.transform = placeOf(to);
-      b.face.animate([{ transform: placeOf(from) }, { transform: placeOf(to) }], timing).id =
-        'shape';
+      const size = b.size ?? to;
+      const [start, end] = [placeOf(from, size), placeOf(to, size)];
+      b.face.style.width = px(size.w);
+      b.face.style.height = px(size.h);
+      b.face.style.transform = end;
+      b.face.animate([{ transform: start }, { transform: end }], timing).id = 'shape';
     }
     if (id === 'head' && sheetEl) {
       stop(sheetEl, 'height');
@@ -529,6 +507,7 @@
   }
 
   function applyShape(id: string, b: Blob, t: Target) {
+    b.size = t.size;
     if (!b.applied) {
       b.applied = true;
       const birth = inline && !ready ? t.rect : (t.birth ?? (ready ? t.rect : dot));
@@ -563,12 +542,6 @@
       if (blob.group) applyShape(id, blob, target);
       if (blob.face) applyFace(blob, target);
     }
-    lastHeadId = primary?.id ?? lastHeadId;
-  }
-
-  function shakeBlob(id: string) {
-    const blob = blobs.get(id);
-    shake(SHAKE, blob?.group, blob?.face);
   }
 
   function measure(set: (el: HTMLElement) => void) {
@@ -672,30 +645,9 @@
 {/snippet}
 
 {#snippet glyph(live: LiveActivity)}
-  {#if live.status !== 'running'}
-    {@render toneGlyph(live.status)}
-  {:else}
-    <span
-      class="glyph"
-      data-tone="phase"
-      style:--phase={live.tone ? phaseColor(live.tone) : undefined}
-    >
-      {#if live.progress == null}<Spinner size={14} />{:else}
-        <svg class="meter" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <circle class="meter-track" cx="8" cy="8" r="6" />
-          <circle
-            class="meter-fill"
-            cx="8"
-            cy="8"
-            r="6"
-            pathLength="100"
-            stroke-dasharray="100"
-            stroke-dashoffset={100 - Math.min(1, Math.max(0, live.progress)) * 100}
-          />
-        </svg>
-      {/if}
-    </span>
-  {/if}
+  <span class="glyph"
+    ><ActivityMeter value={live.progress} tone={live.tone} status={live.status} /></span
+  >
 {/snippet}
 
 {#snippet toneGlyph(tone: RecentNote['tone'], small = false)}
@@ -779,7 +731,7 @@
               {/if}
             </span>
             {#if timed(live)}
-              <span class="head-clock line"><NumberRoll value={clock(elapsed(live, now))} /></span>
+              <span class="head-clock"><NumberRoll value={clock(elapsed(live, now))} /></span>
             {/if}
             {@render face(live)}
           </span>
@@ -813,9 +765,7 @@
                 </span>
                 <span class="state line" data-tone={live.status}>{stateOf(live, labels)}</span>
                 {#if timed(live)}
-                  <span class="live-clock line"
-                    ><NumberRoll value={clock(elapsed(live, now))} /></span
-                  >
+                  <span class="live-clock"><NumberRoll value={clock(elapsed(live, now))} /></span>
                 {/if}
                 {#if onopen || ondismiss}
                   <span class="acts">
@@ -849,7 +799,8 @@
                     {now}
                     running={live.status === 'running'}
                     failed={live.status === 'error'}
-                    progress={live.status === 'success' ? 1 : (live.progress ?? null)}
+                    progress={live.status === 'success' ? 1 : live.progress}
+                    unknown={live.progress == null}
                   />
                 </div>
               {/if}
@@ -907,9 +858,6 @@
     --nf-shade-far: color-mix(in oklab, black 42%, transparent);
     --nf-wash: color-mix(in oklab, var(--neutral-10) 8%, transparent);
     --nf-wash-strong: color-mix(in oklab, var(--neutral-10) 14%, transparent);
-    --phase-neutral: var(--neutral-8);
-    --phase-amber-soft: var(--amber-8);
-    --phase-green-soft: var(--green-9);
   }
   .notifier--inline {
     position: relative;
@@ -1036,27 +984,6 @@
     --tone: var(--status-info-solid);
     --tone-ink: var(--status-info);
   }
-  .glyph[data-tone='phase'] {
-    --tone: var(--phase, var(--neutral-7));
-    --tone-ink: color-mix(in oklab, var(--tone) 72%, var(--text-default));
-  }
-  .meter {
-    transform: rotate(-90deg);
-  }
-  .meter-track,
-  .meter-fill {
-    fill: none;
-    stroke-width: 2.25;
-  }
-  .meter-track {
-    stroke: color-mix(in oklab, var(--tone) 26%, transparent);
-  }
-  .meter-fill {
-    stroke: var(--tone-ink);
-    stroke-linecap: round;
-    transition: stroke-dashoffset var(--spring-glide-duration) var(--spring-glide);
-  }
-
   .head-face {
     display: grid;
     place-items: center;
@@ -1336,14 +1263,6 @@
     }
     button.face::after {
       inset: -0.25rem 0;
-    }
-  }
-  :global(html.motion-reduce) .meter-fill {
-    transition: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .meter-fill {
-      transition: none;
     }
   }
 </style>

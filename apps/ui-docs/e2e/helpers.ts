@@ -9,7 +9,7 @@ export const bothWidths = { tag: '@both-widths' };
 
 export type Scope = Page | Locator;
 
-export const test = base.extend<{ warmPage: Page }, { keptPage: Page }>({
+export const test = base.extend<{ warmPage: Page; slowPage: Page }, { keptPage: Page }>({
   keptPage: [
     async ({ browser }, use, { project }) => {
       const { baseURL, colorScheme, viewport } = project.use;
@@ -32,6 +32,14 @@ export const test = base.extend<{ warmPage: Page }, { keptPage: Page }>({
         localStorage.clear();
         sessionStorage.clear();
       });
+  },
+  slowPage: async ({ warmPage }, use) => {
+    const session = await warmPage.context().newCDPSession(warmPage);
+    await session.send('Animation.enable');
+    await session.send('Animation.setPlaybackRate', { playbackRate: 0.25 });
+    await use(warmPage);
+    await session.send('Animation.setPlaybackRate', { playbackRate: 1 });
+    await session.detach();
   }
 });
 

@@ -2,7 +2,10 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 import { ENTRANCE, STATIC } from '../src/lib/still';
-import { bothWidths, gotoDocs, isNarrow, test } from '../e2e/helpers';
+import { bothWidths, gotoDocs, test } from '../e2e/helpers';
+
+const replayOf = (page: Page) => page.getByRole('button', { name: 'Replay motion' }).first();
+const stageOf = (page: Page) => page.locator('.sheet--stage').first();
 
 const root = fileURLToPath(new URL('../src/routes/components/', import.meta.url));
 const folders = (path: string) =>
@@ -37,7 +40,7 @@ async function replay(page: Page, long: boolean) {
       });
       observer.observe({ type: 'layout-shift' });
       const button = [...document.querySelectorAll('button')].find(
-        (el) => el.textContent?.trim() === 'Replay'
+        (el) => el.getAttribute('aria-label') === 'Replay motion'
       );
       const bar = document.querySelector('header');
       const box = button!.closest('.frame-box')!;
@@ -63,6 +66,8 @@ async function replay(page: Page, long: boolean) {
             }
             if (!effect.target || elsewhere(effect.target)) continue;
             if (button?.contains(effect.target) || bar?.contains(effect.target)) continue;
+            if (effect.target.closest('[role="tooltip"]')?.textContent?.includes('Replay motion'))
+              continue;
             if (Number(effect.getTiming().duration) < 1) continue;
             if (animation instanceof CSSAnimation && animation.animationName.endsWith('spin'))
               continue;
@@ -87,7 +92,7 @@ async function replay(page: Page, long: boolean) {
     },
     { ms: long ? 1500 : 450, entrance: ENTRANCE }
   );
-  await page.getByRole('button', { name: 'Replay', exact: true }).click();
+  await replayOf(page).click();
   return page.evaluate(() => window.e2eReplay!);
 }
 
@@ -129,18 +134,18 @@ for (const { group, names } of groups) {
 test('the island cycles by itself, and pauses', async ({ page }) => {
   await gotoDocs(page, '/components/activity/live-island');
   const stage = page.locator('.frame-box').first();
-  for (const text of ['Queued', 'Building', 'Storefront deployed', 'Storefront failed'])
+  for (const text of ['Queued', 'Building', 'Blog is ready', 'Blog failed'])
     await expect(stage.locator('.face-row').last()).toContainText(text, { timeout: 15_000 });
-  await stage.getByRole('button', { name: 'Pause' }).click();
-  await expect(stage.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await stage.getByRole('button', { name: 'Pause the demo' }).click();
+  await expect(stage.getByRole('button', { name: 'Play the demo' })).toBeVisible();
 });
 
-test('the tooltip example starts and ends open however often Replay is pressed', async ({
+test('the tooltip example starts and ends open however often replay is pressed', async ({
   page
 }) => {
   await gotoDocs(page, '/components/overlays/tooltip');
   const tip = page.getByRole('tooltip', { name: 'Switch branch', includeHidden: true });
-  const again = page.getByRole('button', { name: 'Replay', exact: true });
+  const again = replayOf(page);
   await expect(tip).toHaveAttribute('data-open', '');
   await again.click();
   await expect(tip).not.toHaveAttribute('data-open', '');
@@ -156,22 +161,25 @@ test('the motion control sets the same classes as Orchard', bothWidths, async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoDocs(page, '/components/content/progress');
   const html = page.locator('html');
-  const narrow = isNarrow(page);
+  const control = page.getByTestId('motion-level');
+  const option = (name: string | RegExp) =>
+    page.getByRole('menuitemcheckbox', { name, exact: true });
+  const pick = async (name: string) => {
+    await control.click();
+    await option(name).click();
+  };
   await expect(html).toHaveClass(/motion-reduce/);
-  if (narrow) await page.getByRole('button', { name: 'Motion' }).click();
-  await expect(
-    page.getByText(narrow ? /Your system asks for reduced motion/ : 'Set by your system')
-  ).toBeVisible();
-  const pick = (name: string) => page.getByRole('radio', { name, exact: true }).click();
-  await expect(page.getByRole('radio', { name: 'Reduced' })).toBeChecked();
-  await pick('Full');
+  await expect(control).toHaveAccessibleName('Motion: reduced to match your system');
+  await control.click();
+  await expect(option(/^Match system/)).toBeChecked();
+  await expect(page.getByText('Your system asks for reduced motion')).toBeVisible();
+  await option('Full').click();
   await expect(html).toHaveClass(/motion-full/);
   await expect(html).not.toHaveClass(/motion-reduce/);
   await pick('Off');
   await expect(html).toHaveClass(/motion-off/);
   await page.reload();
   await expect(html).toHaveClass(/motion-off/);
-  if (narrow) await page.getByRole('button', { name: 'Motion' }).click();
   await pick('Reduced');
   await expect(html).not.toHaveClass(/motion-off/);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -182,24 +190,69 @@ test('the motion control sets the same classes as Orchard', bothWidths, async ({
   await expect(html).not.toHaveClass(/motion-reduce/);
 });
 
-test.describe('on touch', () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+test('replay puts a switch back by itself', async ({ page }) => {
+  await gotoDocs(page, '/components/forms/switch');
+  const field = stageOf(page).getByRole('switch');
+  await replayOf(page).click();
+  await expect(field).toHaveAttribute('aria-checked', 'false');
+  await expect(field).toHaveAttribute('aria-checked', 'true');
+});
 
-  test('the motion control centres each label in its segment', async ({ page }) => {
-    await gotoDocs(page, '/components/activity/loading-bar');
-    await page.getByRole('banner').getByRole('button', { name: 'Motion' }).click();
-    const segments = page.getByRole('radiogroup', { name: 'Motion' }).getByRole('radio');
-    await expect(segments).toHaveText(['Full', 'Reduced', 'Off']);
-    for (const segment of await segments.all()) {
-      const off = () =>
-        segment.evaluate((el) => {
-          const words = document.createRange();
-          words.selectNodeContents(el);
-          const text = words.getBoundingClientRect();
-          const box = el.getBoundingClientRect();
-          return Math.abs(text.left + text.width / 2 - (box.left + box.width / 2));
-        });
-      await expect.poll(off, { timeout: 3000 }).toBeLessThanOrEqual(0.5);
-    }
+for (const [how, touch] of [
+  ['a click', (page: Page) => stageOf(page).getByRole('switch').click()],
+  ['a key', (page: Page) => stageOf(page).getByRole('switch').press('Space')]
+] as const)
+  test(`replay leaves a switch alone after ${how}`, async ({ page }) => {
+    await gotoDocs(page, '/components/forms/switch');
+    const field = stageOf(page).getByRole('switch');
+    await replayOf(page).click();
+    await expect(field).toHaveAttribute('aria-checked', 'false');
+    await touch(page);
+    await expect(field).toHaveAttribute('aria-checked', 'true');
+    await page.waitForTimeout(1200);
+    await expect(field).toHaveAttribute('aria-checked', 'true');
   });
+
+test('motion can be turned off where storage is blocked', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    for (const name of ['getItem', 'setItem', 'removeItem'] as const)
+      Storage.prototype[name] = () => {
+        throw new DOMException('blocked', 'SecurityError');
+      };
+  });
+  await gotoDocs(page, '/');
+  const html = page.locator('html');
+  await page.getByTestId('motion-level').click();
+  await page.getByRole('menuitemcheckbox', { name: 'Off' }).click();
+  await expect(html).toHaveClass(/motion-off/);
+  await page.getByTestId('motion-level').click();
+  await page.getByRole('menuitemcheckbox', { name: /^Match system/ }).click();
+  await expect(html).not.toHaveClass(/motion-off/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(html).toHaveClass(/motion-reduce/);
+  expect(errors).toEqual([]);
+});
+
+test('loops on the page rest while something is open over it', async ({ page }) => {
+  await gotoDocs(page, '/components/content/status-dot');
+  const looping = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (one) =>
+              one instanceof CSSAnimation &&
+              one.playState === 'running' &&
+              (one.effect as KeyframeEffect).target?.closest('main')
+          ).length
+    );
+  await expect.poll(looping).toBeGreaterThan(0);
+  await page.getByTestId('motion-level').click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expect.poll(looping).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect.poll(looping).toBeGreaterThan(0);
 });

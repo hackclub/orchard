@@ -548,5 +548,11 @@
 			flex: none;
 			height: 32rem !important;
 		}
+		.side {
+			overflow: visible;
+		}
+		.side > :global(.pods) {
+			min-height: 0;
+		}
 	}
 </style>

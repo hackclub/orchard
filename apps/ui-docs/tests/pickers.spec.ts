@@ -192,6 +192,7 @@ test('multi select keeps the highlight and names when a server answers', async (
   const options = page.getByRole('listbox', { name: 'Approvers' }).getByRole('option');
   const active = page.locator('[role="option"][data-highlighted]').filter({ visible: true });
   await expect(options).toHaveCount(3);
+  await expect(page.getByRole('combobox', { name: 'Search people' })).toBeFocused();
   await page.keyboard.type('n');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');

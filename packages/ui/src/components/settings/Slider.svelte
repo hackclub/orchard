@@ -293,7 +293,7 @@
       0 0 0 0.5px color-mix(in oklab, black 14%, transparent),
       0 1px 2px color-mix(in oklab, black 14%, transparent),
       0 3px 8px color-mix(in oklab, black 10%, transparent);
-    transition: transform var(--spring-lift-duration) var(--spring-lift);
+    transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   .hit--track {
     --knob: 1.5rem;

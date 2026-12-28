@@ -41,7 +41,7 @@
     border-radius: 50%;
     transition:
       background-color var(--fade-color) var(--curve-out),
-      scale var(--spring-pop-duration) var(--spring-pop);
+      scale calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
   }
   .dot--succeeded {
     background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));

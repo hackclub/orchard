@@ -4,7 +4,7 @@
   let loaded = $state(false);
 </script>
 
-<div class="grid w-full gap-4" data-testid="skeleton-swap">
+<div class="grid w-full max-w-xs gap-4" data-testid="skeleton-swap">
   {#if loaded}
     <div class="flex items-center gap-3" data-loaded>
       <Avatar user={{ name: 'Marlowe Reyes' }} size={40} />

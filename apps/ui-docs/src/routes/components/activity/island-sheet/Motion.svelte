@@ -10,6 +10,7 @@
   let pill = $state<HTMLButtonElement>();
   let sheet = $state<IslandSheet>();
   let born = $state(false);
+  let opened = $state(0);
 
   $effect(() => {
     if (!turn) return;
@@ -20,15 +21,20 @@
       open = true;
     });
   });
+
+  function close() {
+    if (born) open = false;
+    else opened += 1;
+  }
 </script>
 
 <div class="relative h-44 w-full max-w-72">
-  {#if born || !open}
+  {#if born}
     <IslandPill
       bind:element={pill}
       expanded={open}
       label="web-1, ready"
-      onclick={() => ((born = true), (open = true))}
+      onclick={() => (open = true)}
     >
       <StatusDot meta={META.ok} size={8} />
       <span class="text-callout text-fg">web-1</span>
@@ -36,18 +42,10 @@
     </IslandPill>
   {/if}
   {#if open}
-    <IslandSheet
-      bind:this={sheet}
-      origin={born ? pill : null}
-      label="web-1"
-      onclose={() => (open = false)}
-    >
-      <SheetFace
-        onclose={() => {
-          if (born) sheet?.close();
-          else open = false;
-        }}
-      />
-    </IslandSheet>
+    {#key opened}
+      <IslandSheet bind:this={sheet} origin={born ? pill : null} label="web-1" onclose={close}>
+        <SheetFace onclose={() => (born ? sheet?.close() : close())} />
+      </IslandSheet>
+    {/key}
   {/if}
 </div>

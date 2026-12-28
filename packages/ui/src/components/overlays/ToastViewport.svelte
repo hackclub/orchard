@@ -200,7 +200,8 @@
   .viewport[data-position^='top'] {
     top: var(--edge);
     transform: translateY(min(var(--island-room, 0px), 100dvh - 6rem));
-    transition: transform var(--spring-morph-duration) var(--spring-morph);
+    transition: transform calc(var(--spring-bounce-duration) * var(--motion-move))
+      var(--spring-bounce);
   }
   .viewport[data-position^='bottom'] {
     bottom: var(--edge);

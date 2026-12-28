@@ -104,7 +104,7 @@ Terms used below:
 ## Motion
 
 - **R-MOTION-1** [tested] Press, hover and fades take at most 160ms. Tokens: `press`, `--dur-fast`, `--fade-in`, `--fade-out`. ([Carbon](research/ibm-carbon.md), [beUI](research/beui.md))
-- **R-MOTION-2** [tested] Menus, popovers, tooltips and small moves take 120 to 250ms. Tokens: `settle`, `pop`, `snap`, `morph`, `glide`, `--dur-base`. ([beUI](research/beui.md), [Geist](research/vercel-geist.md))
+- **R-MOTION-2** [tested] Menus, popovers, tooltips and small moves take 120 to 250ms. Tokens: `settle`, `pop`, `snap`, `bounce`, `morph`, `glide`, `--dur-base`. ([beUI](research/beui.md), [Geist](research/vercel-geist.md))
 - **R-MOTION-3** [tested] Panels and dialogs take 180 to 320ms. Tokens: `glide`, scaled by the distance it travels, and `--fade-long`. ([Geist](research/vercel-geist.md), [Transitions.dev](research/transitions-dev.md))
 - **R-MOTION-4** [tested] Nothing takes more than 500ms, a full-screen move included. Token: `cinematic`. ([Primer](research/github-primer.md))
 - **R-MOTION-5** [tested] Leaving is faster than entering. ([Material](research/material-3.md), [UI Arc](research/uiarc.md))

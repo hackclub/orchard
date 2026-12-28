@@ -70,7 +70,7 @@
     transform: scaleY(calc(1 - var(--motion-move)));
     transform-origin: bottom;
     transition:
-      transform var(--spring-pop-duration) var(--spring-pop),
+      transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop),
       opacity var(--fade-in) var(--curve-out),
       background-color var(--fade-color) var(--curve-out);
     transition-delay: calc(var(--i) * var(--stagger-step));

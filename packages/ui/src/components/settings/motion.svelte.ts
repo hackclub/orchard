@@ -1,6 +1,14 @@
 import { untrack } from 'svelte';
 import type { TransitionConfig } from 'svelte/transition';
-import { arrive, depart, drive, motionLevel, reveal, springTiming } from '../../motion/index';
+import {
+  arrive,
+  depart,
+  drive,
+  morph,
+  motionLevel,
+  reveal,
+  springTiming
+} from '../../motion/index';
 import { layoutSize, localBox, type Box } from '../../motion/geometry';
 import { plateTransform } from '../../motion/group';
 import { EASE, FADE, tempo } from '../../tokens/springs';
@@ -60,31 +68,26 @@ export function follow(active: () => HTMLElement | null | undefined) {
   };
 }
 
-export function swap(key: () => unknown, options: { rise?: boolean; text?: string } = {}) {
+export function swap(key: () => unknown, options: { text?: string } = {}) {
+  const { text } = options;
+  if (!text) return morph(key);
   return (el: HTMLElement) => {
     let last = untrack(key);
-    let running: Animation[] = [];
+    let running: Animation | undefined;
     $effect(() => {
       const next = key();
       if (next === last) return;
       last = next;
-      const level = motionLevel();
-      if (level === 'off') return;
-      for (const animation of running) animation.cancel();
-      const target = options.text ? el.querySelector<HTMLElement>(options.text) : el;
+      if (motionLevel() === 'off') return;
+      running?.cancel();
+      const target = el.querySelector<HTMLElement>(text);
       if (!target) return;
-      const shown = options.text
-        ? { color: ['transparent', getComputedStyle(target).color] }
-        : { opacity: [0, 1] };
-      running = [target.animate(shown, fading())];
-      if (options.rise && level === 'full')
-        running.push(
-          target.animate({ translate: [`0px ${RISE}px`, '0px 0px'] }, springTiming('glide'))
-        );
+      running = target.animate(
+        { color: ['transparent', getComputedStyle(target).color] },
+        fading()
+      );
     });
-    return () => {
-      for (const animation of running) animation.cancel();
-    };
+    return () => running?.cancel();
   };
 }
 

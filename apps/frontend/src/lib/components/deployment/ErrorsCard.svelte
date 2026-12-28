@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Button, Widget, Sparkline, LoadingBar } from '@orchardlabs/ui';
-	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
+	import { Button, Widget, Sparkline, LoadingBar, NumberRoll } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
 
 	let {

@@ -1,7 +1,7 @@
 import type { Component } from 'svelte';
 import { sentenceCase } from './nav';
 
-export type Moving = Component<{ turn: number }>;
+export type Moving = Component<{ turn: number }, { replay?: () => void }>;
 
 export type Example = { title: string; component: Component; code: string; moving?: Moving };
 

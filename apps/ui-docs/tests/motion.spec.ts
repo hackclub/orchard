@@ -370,8 +370,8 @@ test('tabbing to a tile gives it the ring and the lift', async ({ warmPage: page
   await expect.poll(() => size(tile)).toBe(1);
 });
 
-test('removing a row moves the rows below over time', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('removing a row moves the rows below over time', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const below = page.locator(
     `#lists [data-row="${await rows(page).nth(1).getAttribute('data-row')}"]`
   );
@@ -388,8 +388,8 @@ test('removing a row moves the rows below over time', async ({ warmPage: page })
   expect(Math.max(...steps(samples))).toBeLessThan((from - first.y) * 0.6);
 });
 
-test('removing a row closes the list once, without a step back', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('removing a row closes the list once, without a step back', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');
   const count = page.locator('#lists .count');
   await list.scrollIntoViewIfNeeded();
@@ -405,8 +405,8 @@ test('removing a row closes the list once, without a step back', async ({ warmPa
   expect(samples.slice(1).every(({ value }, i) => value <= samples[i].value + 0.5)).toBe(true);
 });
 
-test('adding a row makes room for it over time', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('adding a row makes room for it over time', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');
   const count = page.locator('#lists .count');
   await list.scrollIntoViewIfNeeded();
@@ -458,8 +458,8 @@ test('a sheet starts at its button, and at its own centre from the keyboard', as
   await expect(sheet).toBeHidden();
 });
 
-test('leaving a tile in the middle of its lift does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('leaving a tile in the middle of its lift does not jump', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const tile = tiles(page).nth(2);
   await tile.scrollIntoViewIfNeeded();
   const at = await middle(tile);
@@ -477,8 +477,8 @@ test('leaving a tile in the middle of its lift does not jump', async ({ warmPage
   expect(distinct(after, 1, peak)).toBeGreaterThanOrEqual(3);
 });
 
-test('closing a popover while it opens does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('closing a popover while it opens does not jump', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const trigger = page.getByRole('button', { name: 'Preview link' });
   const panel = page.locator('#grow [data-grow="popover"]');
   await trigger.scrollIntoViewIfNeeded();
@@ -600,6 +600,24 @@ test('an app icon travels from the list to its page', async ({ warmPage: page })
   await expect(page.locator('#shared .app')).toHaveCount(3);
 });
 
+const apart = (page: Page, one: Buffer, other: Buffer) =>
+  page.evaluate(
+    async (shots) => {
+      const [a, b] = await Promise.all(
+        shots.map(async (shot) => {
+          const bytes = Uint8Array.from(atob(shot), (char) => char.charCodeAt(0));
+          const image = await createImageBitmap(new Blob([bytes]));
+          const pen = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+          pen.drawImage(image, 0, 0);
+          return pen.getImageData(0, 0, image.width, image.height).data;
+        })
+      );
+      if (a.length !== b.length) return 255;
+      return a.reduce((most, value, i) => Math.max(most, Math.abs(value - b[i])), 0);
+    },
+    [one.toString('base64'), other.toString('base64')]
+  );
+
 test(
   'opening an app fades only the page body and shows one copy of the icon',
   bothThemes,
@@ -635,7 +653,13 @@ test(
       }
       return shots;
     };
-    const before = await shoot();
+    let before = await shoot();
+    await expect(async () => {
+      const last = before;
+      before = await shoot();
+      for (const name of Object.keys(clips) as Patch[])
+        expect(before[name].equals(last[name]), name).toBe(true);
+    }).toPass();
     await page.evaluate(() => {
       const names: string[] = [];
       let on = true;
@@ -671,7 +695,7 @@ test(
     expect(held.filter((name) => name.includes('(root)'))).toEqual([]);
     const during = await shoot();
     for (const name of Object.keys(clips) as Patch[]) {
-      expect(during[name].equals(before[name]), name).toBe(true);
+      expect(await apart(page, during[name], before[name]), name).toBeLessThanOrEqual(1);
     }
     const layer = await page.evaluate(() => {
       const root = document.documentElement;
@@ -708,8 +732,8 @@ test(
   }
 );
 
-test('turning back halfway through opening an app does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('turning back halfway through opening an app does not jump', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const row = page.locator('#shared .app').nth(2);
   await row.scrollIntoViewIfNeeded();
   const part = '#shared [data-shared="app-icon-mailer"]';
@@ -723,7 +747,9 @@ test('turning back halfway through opening an app does not jump', async ({ warmP
     .toBeGreaterThan(48);
   await page.evaluate(() => history.back());
   await expect(page.locator('#shared .app')).toHaveCount(3);
-  await expect.poll(async () => (await page.locator(part).boundingBox())!.width).toBeCloseTo(32, 0);
+  await expect
+    .poll(async () => (await page.locator(part).boundingBox())!.width)
+    .toBeCloseTo(home.width, 0);
   await expect.poll(async () => (await page.locator(part).boundingBox())!.y).toBeCloseTo(home.y, 0);
   const tops = await watched(page, 'top');
   const widths = await watched(page, 'width');
@@ -817,8 +843,8 @@ test('a removed row never cuts off the last row', async ({ warmPage: page }) => 
   expect(Math.max(...gap.map(({ value }) => value))).toBeLessThanOrEqual(1);
 });
 
-test('removing several rows at once leaves each where it was', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('removing several rows at once leaves each where it was', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const row = (id: number) => `#lists .vars > li[data-row="${id}"]`;

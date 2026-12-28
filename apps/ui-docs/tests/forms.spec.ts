@@ -431,33 +431,39 @@ test('A list opens out of its trigger and goes back into it', async ({ warmPage:
   }
 });
 
-test('An error opens like a row where the hint was', async ({ warmPage: page }) => {
+test('An error fades in where the hint was, without moving', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/field');
   const field = state(page, 'Error');
   await field.getByRole('textbox').fill('storefront');
   await expect(field.locator('.msg')).toHaveCount(1);
   await expect(field.getByRole('alert')).toHaveCount(0);
-  const frames = await field.locator('.ui-field').evaluate(async (root) => {
+  const frames = await field.locator('.ui-field').evaluate(async (root: HTMLElement) => {
+    root.style.minWidth = '26rem';
     const input = root.querySelector('input')!;
     root.scrollIntoView({ block: 'center' });
     input.value = 'Not Valid';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    const seen: { error: number; field: number }[] = [];
+    const top = root.querySelector('.msg')!.getBoundingClientRect().top;
+    const seen: { shown: number; moved: number; scaled: boolean; field: number }[] = [];
     for (let i = 0; i < 50; i++) {
       await new Promise(requestAnimationFrame);
+      const alert = root.querySelector('[role=alert]')!;
+      const style = getComputedStyle(alert);
       seen.push({
-        error: root.querySelector('[role=alert]')!.getBoundingClientRect().height,
+        shown: Number(style.opacity),
+        moved: Math.abs(alert.getBoundingClientRect().top - top),
+        scaled: style.transform !== 'none' || style.scale !== 'none' || style.translate !== 'none',
         field: root.getBoundingClientRect().height
       });
     }
     return seen;
   });
   const end = frames.at(-1)!;
-  expect(end.error).toBeGreaterThan(12);
-  expect(frames[0].error).toBeLessThan(end.error / 2);
-  expect(frames.filter(({ error }) => error > 1 && error < end.error - 1).length).toBeGreaterThan(
-    2
-  );
+  expect(end.shown).toBe(1);
+  expect(frames[0].shown).toBeLessThan(0.5);
+  expect(frames.filter(({ shown }) => shown > 0.05 && shown < 0.95).length).toBeGreaterThan(2);
+  for (const { moved } of frames) expect(moved).toBeLessThan(0.5);
+  expect(frames.filter(({ scaled }) => scaled)).toEqual([]);
   for (const { field } of frames) expect(Math.abs(field - end.field)).toBeLessThan(2);
 });
 

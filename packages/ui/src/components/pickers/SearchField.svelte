@@ -58,9 +58,11 @@
     {...rest}
   />
   {#if loading}
-    <span class="end busy" in:arrive out:depart><Spinner size={16} /></span>
+    <span class="end busy" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
+      ><Spinner size={16} /></span
+    >
   {:else if value && !disabled}
-    <span class="end" in:arrive out:depart>
+    <span class="end" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}>
       <button
         type="button"
         class="ui-inset"
@@ -73,7 +75,9 @@
       </button>
     </span>
   {:else if shortcut}
-    <kbd class="end kbd" in:arrive out:depart>{shortcut}</kbd>
+    <kbd class="end kbd" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}
+      >{shortcut}</kbd
+    >
   {/if}
 </label>
 

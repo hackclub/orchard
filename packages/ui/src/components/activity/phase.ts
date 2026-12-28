@@ -1,3 +1,4 @@
+import type { ProgressTone } from '../../contracts';
 import type {
   ActivityLabels,
   ActivityPhase,
@@ -8,17 +9,19 @@ import type {
   StackAlert
 } from './types';
 
-const PHASE_COLOR: Record<PhaseTone, string> = {
-  neutral: 'var(--phase-neutral, var(--neutral-7))',
-  'amber-soft': 'var(--phase-amber-soft, var(--amber-5))',
-  amber: 'var(--phase-amber, var(--progress-warning))',
-  violet: 'var(--hue-violet)',
-  blue: 'var(--blue-7)',
-  green: 'var(--green-7)',
-  'green-soft': 'var(--phase-green-soft, var(--green-5))'
+const PHASE_TONE: Record<PhaseTone, ProgressTone> = {
+  neutral: 'idle',
+  'amber-soft': 'warning-soft',
+  amber: 'warning',
+  violet: 'violet',
+  blue: 'info',
+  green: 'success',
+  'green-soft': 'success-soft'
 };
 
-export const phaseColor = (tone: PhaseTone = 'blue') => PHASE_COLOR[tone];
+export const phaseTone = (tone: PhaseTone = 'blue') => PHASE_TONE[tone];
+
+export const phaseColor = (tone: PhaseTone = 'blue') => `var(--progress-${phaseTone(tone)})`;
 
 export const LABELS: ActivityLabels = {
   success: 'Done',

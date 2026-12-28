@@ -483,7 +483,7 @@
       0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 18%, transparent),
       0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
     transform: translate(-50%, -50%);
-    transition: scale var(--spring-lift-duration) var(--spring-lift);
+    transition: scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
     pointer-events: none;
   }
   .thumb--default {

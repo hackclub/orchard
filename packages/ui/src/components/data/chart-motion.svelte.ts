@@ -1,7 +1,7 @@
 import { tick, untrack } from 'svelte';
 import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
-import { motionLevel, stepSpring, type SpringState } from '../../motion/index';
+import { motionLevel, renewed, stepSpring, type SpringState } from '../../motion/index';
 import { FADE, SPRINGS, physics, tempo, type SpringName } from '../../tokens/springs';
 
 export type Plotted = { x: number; y: number | null; low: number; high: number };
@@ -278,13 +278,13 @@ export function appear(_node: Element): TransitionConfig {
   return { duration: FADE.in * tempo(), easing: cubicOut, css: (t) => `opacity: ${t}` };
 }
 
-export function vanish(node: Element): () => TransitionConfig {
-  return () => {
+export function vanish(node: Element): TransitionConfig {
+  return renewed(() => {
     if (motionLevel() === 'off') return { duration: 0 };
     const opacity = parseFloat(getComputedStyle(node).opacity);
     const from = Number.isFinite(opacity) ? opacity : 1;
     return { duration: FADE.out * tempo(), easing: cubicOut, css: (t) => `opacity: ${t * from}` };
-  };
+  });
 }
 
 export function onLost(

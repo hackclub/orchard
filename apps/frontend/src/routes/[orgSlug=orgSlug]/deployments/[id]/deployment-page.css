@@ -1791,13 +1791,13 @@ a.dep-meta-lead-link:hover {
 }
 
 html.vt-console::view-transition-group(console) {
-	animation-duration: var(--spring-morph-duration);
-	animation-timing-function: var(--spring-morph);
+	animation-duration: var(--spring-bounce-duration);
+	animation-timing-function: var(--spring-bounce);
 }
 html.vt-console::view-transition-image-pair(console) {
 	overflow: clip;
 	background: var(--console-bg);
-	animation: var(--spring-morph-duration) var(--spring-morph) both;
+	animation: var(--spring-bounce-duration) var(--spring-bounce) both;
 }
 html.vt-console-open::view-transition-image-pair(console) {
 	animation-name: console-vt-square;
@@ -1821,11 +1821,11 @@ html.vt-console-open::view-transition-new(console) {
 }
 html.vt-console-close::view-transition-old(console) {
 	animation: console-vt-out var(--fade-out) var(--curve-in)
-		calc(var(--spring-morph-duration) * 0.34) both;
+		calc(var(--spring-bounce-duration) * 0.34) both;
 }
 html.vt-console-close::view-transition-new(console) {
-	animation: console-vt-in var(--fade-in) var(--curve-out) calc(var(--spring-morph-duration) * 0.52)
-		both;
+	animation: console-vt-in var(--fade-in) var(--curve-out)
+		calc(var(--spring-bounce-duration) * 0.52) both;
 }
 html.vt-console::view-transition-old(root),
 html.vt-console::view-transition-new(root) {

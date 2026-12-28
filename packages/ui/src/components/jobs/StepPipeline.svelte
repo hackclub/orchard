@@ -116,7 +116,7 @@
     --motion-also:
       background-color var(--fade-color) var(--curve-out),
       box-shadow var(--spring-lift-duration) var(--spring-lift),
-      scale var(--spring-lift-duration) var(--spring-lift);
+      scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
     position: relative;
     display: flex;
     align-items: center;

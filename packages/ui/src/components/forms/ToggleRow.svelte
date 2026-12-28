@@ -52,6 +52,7 @@
     cursor: not-allowed;
   }
   .info {
+    user-select: none;
     display: flex;
     flex-direction: column;
     gap: var(--gap-hint);

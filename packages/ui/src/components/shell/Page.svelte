@@ -37,14 +37,10 @@
       {#if actions}<div class="actions">{@render actions()}</div>{/if}
     </header>
   {/if}
-  {#if aside}
-    <div class="split">
-      <div class="main">{@render children()}</div>
-      <aside class="aside">{@render aside()}</aside>
-    </div>
-  {:else}
+  <div class:split={!!aside}>
     <div class="main">{@render children()}</div>
-  {/if}
+    {#if aside}<aside class="aside">{@render aside()}</aside>{/if}
+  </div>
   {#if footer}
     <footer class="footer"><div class="footer-bar">{@render footer()}</div></footer>
   {/if}

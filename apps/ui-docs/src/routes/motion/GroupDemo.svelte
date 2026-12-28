@@ -48,7 +48,11 @@
             <span class="note">{item.note}</span>
           </span>
           <span class="tick">
-            {#if environment === item.id}<Check size={16} class="mark" aria-hidden="true" />{/if}
+            {#if environment === item.id}<Check
+                size={16}
+                class="chosen-mark"
+                aria-hidden="true"
+              />{/if}
           </span>
         </button>
       </li>
@@ -137,7 +141,7 @@
     flex: none;
     width: 1rem;
   }
-  :global(.mark) {
+  :global(.chosen-mark) {
     flex: none;
     color: var(--accent);
   }

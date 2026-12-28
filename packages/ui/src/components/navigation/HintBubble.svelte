@@ -64,7 +64,7 @@
     scale: 1;
     transition:
       opacity var(--fade-in) var(--curve-out),
-      scale var(--spring-snap-duration) var(--spring-snap);
+      scale calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }
   @starting-style {
     .hint:popover-open {

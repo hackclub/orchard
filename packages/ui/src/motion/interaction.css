@@ -30,7 +30,7 @@
 
 :where([data-lift], [data-press], [data-group='dim'] > *, [data-group='part'] > *) {
   transition:
-    transform var(--_time, 0s) var(--_curve, linear),
+    transform calc(var(--_time, 0s) * var(--motion-move)) var(--_curve, linear),
     scale var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
     translate var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
     opacity var(--_near-time, 0s) var(--spring-lift) var(--_near-delay, 0s),
@@ -99,7 +99,7 @@
     translateY(calc(var(--_rise) * var(--motion-move)));
   transition:
     opacity var(--fade-color) var(--curve-out),
-    transform var(--_time) var(--_curve);
+    transform calc(var(--_time) * var(--motion-move)) var(--_curve);
 }
 
 :where([data-lift])::after {
@@ -515,6 +515,14 @@
   animation-duration: var(--fade-in);
   animation-timing-function: var(--curve-out);
   animation-delay: 0s;
+}
+
+:root[data-shared-nav]::view-transition-old(shared-page) {
+  animation-duration: var(--fade-out);
+}
+
+:root[data-shared-nav]::view-transition-new(shared-page) {
+  animation-delay: calc(var(--fade-out) * 0.6);
 }
 
 :root[data-shared-nav]::view-transition-group(*.shared-part) {

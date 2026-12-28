@@ -4,7 +4,7 @@
   import Block from './Block.svelte';
   import Frame from './Frame.svelte';
   import type { Moving } from './examples';
-  import { act, enter } from './replay';
+  import { replay } from './replay';
 
   let {
     title,
@@ -14,21 +14,36 @@
   }: { title: string; component: Component; code: string; moving?: Moving } = $props();
 
   const preview = $derived(title === 'Preview');
-  let turn = $state(0);
-  let copy = $state(0);
+  const key = untrack(() => (preview ? `preview:${page.url.pathname}` : undefined));
 
-  async function replay(stage: HTMLElement) {
+  let sheet = $state<HTMLElement>();
+  let demo = $state<{ replay?: () => void }>();
+  let turn = $state(0);
+  let run = $state(0);
+
+  const HOLD = 1500;
+  let held: ReturnType<typeof setTimeout> | undefined;
+
+  function hold(box: HTMLElement) {
+    clearTimeout(held);
+    box.style.minHeight = `${box.offsetHeight}px`;
+    held = setTimeout(() => (box.style.minHeight = ''), HOLD);
+  }
+
+  function again() {
+    if (demo?.replay) return demo.replay();
     if (Motion) {
       turn += 1;
       return;
     }
-    if (act(stage, page.url.pathname)) return;
-    copy += 1;
-    await tick();
-    enter(stage, page.url.pathname);
+    if (!sheet) return;
+    const box = sheet;
+    replay(box, page.url.pathname, async () => {
+      hold(box);
+      run += 1;
+      await tick();
+    });
   }
-
-  const key = untrack(() => (preview ? `preview:${page.url.pathname}` : undefined));
 </script>
 
 <Block title={preview ? undefined : title} label={title}>
@@ -38,8 +53,9 @@
     stage={preview}
     centred
     carry={key}
-    onreplay={preview ? replay : undefined}
+    bind:sheet
+    onreplay={preview ? again : undefined}
   >
-    {#if Motion}<Motion {turn} />{:else}{#key copy}<Demo />{/key}{/if}
+    {#if Motion}<Motion bind:this={demo} {turn} />{:else}{#key run}<Demo />{/key}{/if}
   </Frame>
 </Block>

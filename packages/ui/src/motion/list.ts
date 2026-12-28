@@ -13,6 +13,12 @@ import {
   type SpringName
 } from '../tokens/springs';
 import type { Point } from './geometry';
+import { morphLook, morphTime } from './morph.svelte';
+import { renewed } from './renewed';
+
+export type Change = 'content' | 'layout';
+
+export type ChangeOptions = { change?: Change };
 
 export type Presence = { opacity: number; scale: number };
 
@@ -120,12 +126,22 @@ function unpin(node: HTMLElement) {
   return true;
 }
 
-export function arrive(node: HTMLElement): TransitionConfig {
+function dissolveCss(t: number, level: MotionLevel) {
+  const { opacity, blur } = morphLook(t, level);
+  return `opacity: ${opacity.toFixed(4)}${blur ? `; filter: blur(${blur.toFixed(2)}px)` : ''}`;
+}
+
+export function arrive(node: HTMLElement, { change }: ChangeOptions = {}): TransitionConfig {
   const back = pins.has(node);
   const from = back ? presenceOf(node) : ABSENT;
   if (unpin(node) && node.parentElement) flows.get(node.parentElement)?.changed(false);
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
+  if (change === 'content')
+    return {
+      duration: morphTime(level),
+      css: (t) => dissolveCss(from.opacity + (1 - from.opacity) * t, level)
+    };
   if (level === 'reduced')
     return {
       duration: FADE.in * tempo(),
@@ -142,33 +158,30 @@ export function arrive(node: HTMLElement): TransitionConfig {
   };
 }
 
-type Leave = { level: MotionLevel; to: Presence };
-
-function leave(node: HTMLElement): Leave {
+function departure(node: HTMLElement, change: Change | undefined): TransitionConfig {
   const level = motionLevel();
   const to = presenceOf(node);
-  if (level === 'off') return { level, to };
+  if (level === 'off') return { duration: 0 };
   hold(node);
   pin(node);
   if (node.parentElement) flows.get(node.parentElement)?.changed(true);
-  return { level, to };
+  if (change === 'content')
+    return {
+      duration: morphTime(level),
+      css: (t) => dissolveCss(t * to.opacity, level)
+    };
+  if (level === 'reduced')
+    return {
+      duration: FADE.out * tempo(),
+      easing: cubicOut,
+      css: (t) => presenceCss(t, level, ABSENT, to)
+    };
+  const { duration, easing } = springEasing(exitSpec(SPRINGS.pop));
+  return { duration: duration * tempo(), easing, css: (t) => presenceCss(t, level, ABSENT, to) };
 }
 
-export function depart(node: HTMLElement): () => TransitionConfig {
-  let first: Leave | null = leave(node);
-  return () => {
-    const { level, to } = first ?? leave(node);
-    first = null;
-    if (level === 'off') return { duration: 0 };
-    if (level === 'reduced')
-      return {
-        duration: FADE.out * tempo(),
-        easing: cubicOut,
-        css: (t) => presenceCss(t, level, ABSENT, to)
-      };
-    const { duration, easing } = springEasing(exitSpec(SPRINGS.pop));
-    return { duration: duration * tempo(), easing, css: (t) => presenceCss(t, level, ABSENT, to) };
-  };
+export function depart(node: HTMLElement, { change }: ChangeOptions = {}): TransitionConfig {
+  return renewed(() => departure(node, change));
 }
 
 export function flipOffset(was: Point, now: Point, current: Point, level: MotionLevel) {

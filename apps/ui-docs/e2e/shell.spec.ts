@@ -23,6 +23,7 @@ type Frame = {
 declare global {
   interface Window {
     e2eFrames?: Promise<Frame[]>;
+    e2eActed?: number;
   }
 }
 
@@ -53,7 +54,7 @@ async function record(page: Page, selector: string, act: () => Promise<unknown>,
   await page.evaluate(
     ([target, time]) => {
       const frames: Frame[] = [];
-      const started = performance.now();
+      window.e2eActed = undefined;
       window.e2eFrames = new Promise((resolve) => {
         const tick = () => {
           const el = [...document.querySelectorAll(target)].find(
@@ -71,7 +72,8 @@ async function record(page: Page, selector: string, act: () => Promise<unknown>,
               height: rect.height
             });
           }
-          if (performance.now() - started < Number(time)) requestAnimationFrame(tick);
+          if (performance.now() - (window.e2eActed ?? Infinity) < Number(time))
+            requestAnimationFrame(tick);
           else resolve(frames);
         };
         requestAnimationFrame(tick);
@@ -80,7 +82,10 @@ async function record(page: Page, selector: string, act: () => Promise<unknown>,
     [selector, String(ms)] as const
   );
   await act();
-  return page.evaluate(() => window.e2eFrames!);
+  return page.evaluate(() => {
+    window.e2eActed = performance.now();
+    return window.e2eFrames!;
+  });
 }
 
 const poses = (frames: Frame[]) => new Set(frames.map(({ pose }) => pose)).size;
@@ -94,7 +99,7 @@ test.describe('frame', () => {
       await gotoDocs(page, '/');
       const parts: Part[] = isNarrow(page)
         ? [['header[data-material]']]
-        : [['header[data-material]'], ['aside .head', '::before']];
+        : [['header[data-material]'], ['aside .top', '::before']];
       if (!isNarrow(page))
         await page.locator('aside .list').evaluate((el) => {
           el.scrollTop = 120;
@@ -175,8 +180,8 @@ test.describe('frame', () => {
     const theme = expect.stringMatching(/^Switch to (light|dark) theme$/);
     expect(names).toEqual(
       isNarrow(page)
-        ? ['Open navigation', 'Search components', 'Motion', theme]
-        : ['Search components', 'Full', 'Reduced', 'Off', theme, 'Accent colour']
+        ? ['Open navigation', 'Search components', 'Motion: full', theme]
+        : ['Search components', 'Motion: full', theme, 'Accent colour']
     );
     const sizes = await page
       .getByRole('banner')

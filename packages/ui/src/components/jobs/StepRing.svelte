@@ -24,7 +24,7 @@
   {#if kind === 'pending' || kind === 'running'}
     <span class="mark number" transition:appear>{number}</span>
   {/if}
-  {#if kind === 'running'}<span class="spin" transition:appear></span>{/if}
+  {#if kind === 'running'}<span class="spin" data-motion="progress" transition:appear></span>{/if}
   {#if kind === 'succeeded'}
     <span class="mark" transition:appear><Check size={MARK} strokeWidth={3} /></span>
   {/if}

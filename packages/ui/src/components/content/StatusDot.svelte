@@ -20,12 +20,10 @@
   const GAP = 26;
   const CAP = 1.4;
   const SETTLE_MS = 520;
-  const LAND_MS = 110;
 
   const live = $derived(!!meta.pulse || !!steps?.length);
   const mode = $derived(steps?.length ? 'gauge' : 'spin');
   let settling = $state(false);
-  let landing = $state(false);
   let wasLive = false;
 
   $effect(() => {
@@ -33,14 +31,9 @@
     wasLive = live;
     const settle = landed && movementAllowed();
     settling = settle;
-    landing = settle;
     if (!settle) return;
-    const land = setTimeout(() => (landing = false), LAND_MS);
     const timer = setTimeout(() => (settling = false), SETTLE_MS);
-    return () => {
-      clearTimeout(land);
-      clearTimeout(timer);
-    };
+    return () => clearTimeout(timer);
   });
 
   const ring = $derived(live || settling);
@@ -63,7 +56,6 @@
   class="dot dot--{kind} {className}"
   class:dot--live={live}
   class:dot--settle={settling}
-  class:dot--land={landing}
   style:--dot-size="{size}px"
   style:--ring-size={orbit ? `${orbit}px` : undefined}
   data-motion={live ? 'progress' : undefined}
@@ -132,17 +124,11 @@
     height: 100%;
     border-radius: 50%;
     background: var(--dot-color);
-    transition:
-      transform var(--spring-pop-duration) var(--spring-pop),
-      background-color var(--fade-in) var(--curve-out);
-  }
-  .dot--land .core {
-    transform: scale(calc(1 + 0.22 * var(--motion-move)));
+    transition: background-color var(--fade-long) var(--curve-out);
   }
   @starting-style {
     .gauge {
       opacity: 0;
-      scale: calc(1 - 0.04 * var(--motion-move));
     }
   }
   .gauge {
@@ -154,29 +140,18 @@
     overflow: visible;
     pointer-events: none;
     translate: -50% -50%;
-    transition:
-      opacity var(--fade-out) var(--curve-in),
-      scale var(--spring-settle-duration) var(--spring-settle);
+    transition: opacity var(--fade-long) var(--curve-out);
   }
   .dot--settle .gauge {
     opacity: 0;
-    scale: 0.5;
   }
   .spin-layer,
   .gauge-layer {
     transform-origin: 12px 12px;
-    transition:
-      opacity var(--fade-in) var(--curve-out),
-      transform var(--spring-glide-duration) var(--spring-glide);
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .layer--off {
     opacity: 0;
-  }
-  .spin-layer.layer--off {
-    transform: rotate(-90deg) scale(0.8);
-  }
-  .gauge-layer.layer--off {
-    transform: rotate(90deg);
   }
   .track,
   .arc,
@@ -237,8 +212,8 @@
     animation-name: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full):not(.motion-reduce))) .orbit,
-    :global(:where(html:not(.motion-full):not(.motion-reduce))) .seg {
+    :global(:where(html:not(.motion-full))) .orbit,
+    :global(:where(html:not(.motion-full))) .seg {
       animation: none;
     }
   }

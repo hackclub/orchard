@@ -1,13 +1,25 @@
 <script lang="ts">
   import { Ring } from '@orchardlabs/ui';
+  import { Steps } from '$lib/steps.svelte';
 
-  let { turn }: { turn: number } = $props();
+  const steps = new Steps([1, 2, 0]);
 
-  const memory = $derived([3.1, 6.4, 1.2][turn % 3]);
-  const storage = $derived([46, 18, 40][turn % 3]);
+  export const replay = steps.replay;
+
+  const frames = [
+    [3.1, 46],
+    [6.4, 21],
+    [1.2, 34]
+  ];
 </script>
 
 <div class="flex flex-wrap justify-center gap-8">
-  <Ring value={memory} max={8} label="Memory" detail="{memory} of 8 GB" />
-  <Ring value={storage} max={50} tone="auto" label="Storage" detail="{storage} of 50 GB" />
+  <Ring value={frames[steps.at][0]} max={8} label="Memory" detail="{frames[steps.at][0]} of 8 GB" />
+  <Ring
+    value={frames[steps.at][1]}
+    max={50}
+    tone="auto"
+    label="Storage"
+    detail="{frames[steps.at][1]} of 50 GB"
+  />
 </div>

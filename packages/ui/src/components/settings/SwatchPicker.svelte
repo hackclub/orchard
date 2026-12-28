@@ -79,7 +79,7 @@
   }
   .swatch {
     --size: 1;
-    --motion-also: scale var(--spring-lift-duration) var(--spring-lift);
+    --motion-also: scale calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
     display: grid;
     place-items: center;
     width: var(--swatch);

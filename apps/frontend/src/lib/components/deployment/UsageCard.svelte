@@ -1,6 +1,14 @@
 <script lang="ts">
-	import { Button, Widget, Sparkline, LoadingBar } from '@orchardlabs/ui';
-	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
+	import {
+		Button,
+		Widget,
+		Sparkline,
+		LoadingBar,
+		NumberRoll,
+		ProgressTrack,
+		morphing
+	} from '@orchardlabs/ui';
+	import { CircleAlert, TriangleAlert } from 'lucide-svelte';
 	import { formatCpu, formatMemory } from '$lib/utils/format';
 
 	const MIB = 1024 * 1024;
@@ -73,7 +81,7 @@
 	<ul class="rows">
 		{#each rows as row (row.id)}
 			{@const point = scrub?.id === row.id ? row.values[scrub.index] : undefined}
-			<li class="row row--{row.tone}">
+			<li class="row">
 				<span class="label">{row.label}</span>
 				<span class="reading">
 					<span class="value"
@@ -81,6 +89,12 @@
 								value={row.value}
 							/>{/if}</span
 					>
+					{#if row.tone !== 'neutral'}
+						{@const Mark = row.tone === 'error' ? CircleAlert : TriangleAlert}
+						<span class="mark mark--{row.tone}" transition:morphing
+							><Mark size={14} strokeWidth={2} aria-hidden="true" /></span
+						>
+					{/if}
 					<span class="share">
 						{#if point !== undefined && row.limitRaw}
 							{Math.round(((point * row.scale) / row.limitRaw) * 100)}% of {row.limit}
@@ -109,13 +123,13 @@
 				</span>
 				{#if row.ratio != null}
 					<span
-						class="bar"
+						class="meter"
 						role="meter"
 						aria-label="{row.label} used"
 						aria-valuemin={0}
 						aria-valuemax={100}
 						aria-valuenow={Math.round(Math.min(row.ratio, 1) * 100)}
-						><span class="fill" style:width="{Math.min(row.ratio, 1) * 100}%"></span></span
+						><ProgressTrack value={row.ratio} tone={row.tone} /></span
 					>
 				{/if}
 			</li>
@@ -130,13 +144,12 @@
 		list-style: none;
 	}
 	.row {
-		--tone: var(--neutral-7);
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 7rem;
 		grid-template-areas:
 			'label label'
 			'reading trend'
-			'bar bar';
+			'meter meter';
 		align-items: center;
 		column-gap: var(--gap-card);
 		padding: 0;
@@ -145,12 +158,6 @@
 		margin-top: var(--space-3);
 		padding-top: var(--space-3);
 		box-shadow: inset 0 1px 0 var(--border-default);
-	}
-	.row--warning {
-		--tone: var(--status-warning-solid);
-	}
-	.row--error {
-		--tone: var(--status-error-solid);
 	}
 	.label {
 		grid-area: label;
@@ -182,10 +189,16 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.row--warning .share {
+	.mark {
+		display: flex;
+		flex-shrink: 0;
+		align-self: center;
+		margin-inline-end: calc(var(--gap-hint) - var(--gap-related));
+	}
+	.mark--warning {
 		color: var(--status-warning);
 	}
-	.row--error .share {
+	.mark--error {
 		color: var(--status-error);
 	}
 	.trend-wait {
@@ -203,27 +216,17 @@
 	.trend > :global(*) {
 		flex: 1 1 auto;
 	}
-	.bar {
-		grid-area: bar;
-		margin-top: var(--space-2);
-		height: 0.25rem;
-		overflow: hidden;
-		border-radius: var(--radius-pill);
-		background: var(--bg-active);
-	}
-	.fill {
+	.meter {
 		display: block;
-		height: 100%;
-		border-radius: inherit;
-		background: var(--tone);
-		transition: width var(--spring-glide-duration) var(--spring-glide);
+		grid-area: meter;
+		margin-top: var(--space-2);
 	}
-	@media (max-height: 54rem) {
+	@media (max-height: 54rem) and (min-width: 40rem) {
 		.row {
 			grid-template-columns: 3.75rem minmax(0, 1fr) 6rem;
 			grid-template-areas:
 				'label reading trend'
-				'bar bar bar';
+				'meter meter meter';
 		}
 		.label {
 			margin: 0;
@@ -232,7 +235,7 @@
 			margin-top: var(--space-2);
 			padding-top: var(--space-2);
 		}
-		.bar {
+		.meter {
 			margin-top: var(--space-1);
 		}
 	}

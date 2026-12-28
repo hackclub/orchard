@@ -6,19 +6,20 @@ The rules are in [DESIGN.md](../DESIGN.md#1-animation) and [rules.md](rules.md#m
 
 Each curve is a spring: its response in seconds, and its damping, where 1 has no overshoot. In CSS a curve is `var(--spring-snap)` with `var(--spring-snap-duration)`, and its exit is `var(--spring-snap-exit)` with `var(--spring-snap-exit-duration)`. An exit has 0.65 of the response and no bounce. Fades use `--fade-in`, `--fade-out`, `--fade-long` and `--fade-color` with `--curve-out` or `--curve-in`.
 
-| Name        | Response | Damping | Use for                                                      |
-| ----------- | -------- | ------- | ------------------------------------------------------------ |
-| `press`     | 0.12     | 1       | Press down and release                                       |
-| `settle`    | 0.17     | 1       | Collapsing, removing, closing a gap                          |
-| `track`     | 0.18     | 1       | Parallax and highlights that follow the pointer              |
-| `snap`      | 0.22     | 0.88    | Menus, popovers, selects, tooltips, the command palette      |
-| `pop`       | 0.24     | 0.78    | Small things that appear: rows, badges, check marks          |
-| `glide`     | 0.28     | 0.92    | Position and size: indicators, reorder, height, shared parts |
-| `lift`      | 0.3      | 0.86    | Hover and focus lift, and the neighbors' answer              |
-| `morph`     | 0.3      | 0.8     | One shape becoming another: toasts, a button into a field    |
-| `sheet`     | 0.36     | 0.9     | Dialogs and sheets                                           |
-| `bouncy`    | 0.32     | 0.6     | A one-off celebration, never state                           |
-| `cinematic` | 0.7      | 0.86    | A full-screen move seen once                                 |
+| Name        | Response | Damping | Use for                                                       |
+| ----------- | -------- | ------- | ------------------------------------------------------------- |
+| `press`     | 0.12     | 1       | Press down and release                                        |
+| `settle`    | 0.17     | 1       | Collapsing, removing, closing a gap                           |
+| `track`     | 0.18     | 1       | Parallax and highlights that follow the pointer               |
+| `snap`      | 0.22     | 0.88    | Menus, popovers, selects, tooltips, the command palette       |
+| `pop`       | 0.24     | 0.78    | Small things that appear: rows, badges, check marks           |
+| `glide`     | 0.28     | 0.92    | Position and size: indicators, reorder, height, shared parts  |
+| `lift`      | 0.3      | 0.86    | Hover and focus lift, and the neighbors' answer               |
+| `morph`     | 0.3      | 1       | Content that changes while the layout stays. Never overshoots |
+| `bounce`    | 0.3      | 0.8     | Layout that changes: toasts, a button into a field            |
+| `sheet`     | 0.36     | 0.9     | Dialogs and sheets                                            |
+| `bouncy`    | 0.32     | 0.6     | A one-off celebration, never state                            |
+| `cinematic` | 0.7      | 0.86    | A full-screen move seen once                                  |
 
 ## The kit
 
@@ -63,33 +64,33 @@ The interaction tokens are generated with the curves, from `src/tokens/springs.t
 
 ## What moves
 
-| Interaction                                                | Motion                                                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Menu, dropdown, popover, search picker, combobox           | `grow` on `snap`, from 0.9 at its trigger, and back to it                                   |
-| Dialog, sheet                                              | `grow` on `sheet`, from 0.9 at what opened it. Below 768 px a sheet rises from the bottom   |
-| Highlight inside an open menu or listbox                   | instant, it follows pointer and keys and a spring would trail them                          |
-| Selection moving (segmented control, tabs)                 | the indicator moves on `glide` to the new item, labels recolour                             |
-| Content swap (tab panel, segmented content, source switch) | old content leaves at once, new rises in on `glide`, the container morphs height on `glide` |
-| Hover or keyboard focus on a card, tile, row or control    | `lift` on `lift`: scale, rise and shadow by kind, and the ring on focus                     |
-| Other cards in a small group                               | `group('dim')` steps them back to 0.99 and 92% on `lift`, after 80ms                        |
-| Hover highlight in a sidebar, tab bar or toolbar           | `group('plate')` moves one highlight on `glide`                                             |
-| Row the user adds (env var, port, volume, member)          | space opens on `glide`, content arrives on `pop` 50ms behind it                             |
-| Row the user removes                                       | content leaves on `pop`'s exit, space closes on `settle` 50ms behind it                     |
-| Rows change order                                          | each row moves from its old place on `glide`                                                |
-| The same thing on two pages                                | `shared` carries it on `glide`, the page cross-fades                                        |
-| Disclosure, collapsible section                            | height on `glide`, chevron rotates on `snap`, collapsed body is inert                       |
-| Card or panel resizing after a user action                 | `resize`: height on `glide`, clipped                                                        |
-| Validation error                                           | text instant; its line opens and closes like a row; hint to error swaps in place            |
-| Press on buttons, segments, steppers, checkboxes, cards    | `press` scale: 0.96 controls, 0.98 rows, 0.99 cards                                         |
-| Press on popover triggers, disclosure summary, menu rows   | tint only. The popover measures its trigger, and menu rows close on release                 |
-| Switch, checkbox, radio                                    | the thumb moves on `glide`, the mark appears on `pop`                                       |
-| Toast, `Notifier`, `LiveIsland`                            | `morph`                                                                                     |
-| Progress, capacity and phase bars                          | the fill grows on `glide`; with no value yet, a dimmed segment travels                      |
-| Counts, percentages and elapsed time that update           | `NumberRoll`: a digit that changed turns once, on `pop`                                     |
-| Status, build steps, pods, rows arriving from the cluster  | instant, then a short fading trail                                                          |
-| Typing: filtering a list, search results, live validation  | instant. Rows never stagger per keystroke and the panel resizes without a spring            |
-| Focus ring                                                 | instant                                                                                     |
-| Repeated input (stepper clicks, arrow keys through tabs)   | the value is instant, only the indicator moves                                              |
-| Spinner in a trigger or button                             | instant swap with the chevron or label                                                      |
-| Skeleton to content                                        | the skeleton fades in late so fast loads never show it; content replaces it instantly       |
-| First render of anything                                   | still; only a group that arrives as a scene uses `stagger`                                  |
+| Interaction                                                | Motion                                                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Menu, dropdown, popover, search picker, combobox           | `grow` on `snap`, from 0.9 at its trigger, and back to it                                 |
+| Dialog, sheet                                              | `grow` on `sheet`, from 0.9 at what opened it. Below 768 px a sheet rises from the bottom |
+| Highlight inside an open menu or listbox                   | instant, it follows pointer and keys and a spring would trail them                        |
+| Selection moving (segmented control, tabs)                 | the indicator moves on `glide` to the new item, labels recolour                           |
+| Content swap (tab panel, segmented content, source switch) | old and new crossfade in place with a 3 px blur, a changed size settles on `morph`        |
+| Hover or keyboard focus on a card, tile, row or control    | `lift` on `lift`: scale, rise and shadow by kind, and the ring on focus                   |
+| Other cards in a small group                               | `group('dim')` steps them back to 0.99 and 92% on `lift`, after 80ms                      |
+| Hover highlight in a sidebar, tab bar or toolbar           | `group('plate')` moves one highlight on `glide`                                           |
+| Row the user adds (env var, port, volume, member)          | space opens on `glide`, content arrives on `pop` 50ms behind it                           |
+| Row the user removes                                       | content leaves on `pop`'s exit, space closes on `settle` 50ms behind it                   |
+| Rows change order                                          | each row moves from its old place on `glide`                                              |
+| The same thing on two pages                                | `shared` carries it on `glide`, the page cross-fades                                      |
+| Disclosure, collapsible section                            | height on `glide`, chevron rotates on `snap`, collapsed body is inert                     |
+| Card or panel resizing after a user action                 | `resize`: height on `glide`, clipped                                                      |
+| Validation error                                           | text instant; its line opens and closes like a row; hint to error swaps in place          |
+| Press on buttons, segments, steppers, checkboxes, cards    | `press` scale: 0.96 controls, 0.98 rows, 0.99 cards                                       |
+| Press on popover triggers, disclosure summary, menu rows   | tint only. The popover measures its trigger, and menu rows close on release               |
+| Switch, checkbox, radio                                    | the thumb moves on `glide`, the mark appears on `pop`                                     |
+| Toast, `Notifier`, `LiveIsland`                            | `bounce` for the shape, `morph` for the content inside it                                 |
+| Progress, capacity and phase bars                          | the fill grows on `glide`; with no value yet, a dimmed segment travels                    |
+| Counts, percentages and elapsed time that update           | `NumberRoll`: only the digits that changed cross-fade in place                            |
+| Status, build steps, pods, rows arriving from the cluster  | instant, then a short fading trail                                                        |
+| Typing: filtering a list, search results, live validation  | instant. Rows never stagger per keystroke and the panel resizes without a spring          |
+| Focus ring                                                 | instant                                                                                   |
+| Repeated input (stepper clicks, arrow keys through tabs)   | the value is instant, only the indicator moves                                            |
+| Spinner in a trigger or button                             | instant swap with the chevron or label                                                    |
+| Skeleton to content                                        | the skeleton fades in late so fast loads never show it; content replaces it instantly     |
+| First render of anything                                   | still; only a group that arrives as a scene uses `stagger`                                |

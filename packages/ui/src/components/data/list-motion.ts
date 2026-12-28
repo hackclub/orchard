@@ -1,6 +1,6 @@
 import type { TransitionConfig } from 'svelte/transition';
 import { cubicOut } from 'svelte/easing';
-import { arrive, depart, motionLevel, springTiming } from '../../motion/index';
+import { arrive, depart, motionLevel, renewed, springTiming } from '../../motion/index';
 import { ARRIVE, FADE, tempo } from '../../tokens/springs';
 
 const frozen = new WeakMap<HTMLElement, string>();
@@ -91,17 +91,12 @@ export function departCells(node: HTMLElement) {
     node.style.display = 'grid';
     node.style.gridTemplateColumns = widths.map((width) => `${width}px`).join(' ');
   };
-  const widths = size();
-  const leave = depart(node);
-  freeze(widths);
-  let first = true;
-  return () => {
-    const again = first ? null : size();
-    first = false;
-    const timing = leave();
-    if (again) freeze(again);
-    return timing;
-  };
+  return renewed(() => {
+    const widths = size();
+    const leaving = depart(node);
+    freeze(widths);
+    return leaving;
+  });
 }
 
 const placed = new WeakMap<HTMLElement, Record<string, string>>();
@@ -126,7 +121,7 @@ export function swapIn(node: HTMLElement): TransitionConfig {
   };
 }
 
-export function swapOut(node: HTMLElement): () => TransitionConfig {
+export function swapOut(node: HTMLElement): TransitionConfig {
   const lay = () => {
     const from = shownAt(node);
     if (!placed.has(node)) {
@@ -142,15 +137,13 @@ export function swapOut(node: HTMLElement): () => TransitionConfig {
     }
     return from;
   };
-  let first: number | null = lay();
-  return () => {
-    const from = first ?? lay();
-    first = null;
+  return renewed(() => {
+    const from = lay();
     if (motionLevel() === 'off') return { duration: 0 };
     return {
       duration: FADE.out * tempo(),
       easing: cubicOut,
       css: (t) => `opacity: ${from * t}`
     };
-  };
+  });
 }

@@ -40,7 +40,7 @@
             <span class="name">{item.name}</span>
             <span class="note">{item.note}</span>
           </span>
-          {#if template === item.id}<Check size={16} class="mark" aria-hidden="true" />{/if}
+          {#if template === item.id}<Check size={16} class="chosen-mark" aria-hidden="true" />{/if}
         </span>
       </button>
     </li>
@@ -78,7 +78,7 @@
           <span class="name">{item.name}</span>
           <span class="note tabular-nums">{item.note}</span>
           <span class="tick">
-            {#if region === item.id}<Check size={16} class="mark" aria-hidden="true" />{/if}
+            {#if region === item.id}<Check size={16} class="chosen-mark" aria-hidden="true" />{/if}
           </span>
         </button>
       </li>
@@ -199,7 +199,7 @@
     font-size: var(--text-footnote);
     line-height: 1rem;
   }
-  :global(.mark) {
+  :global(.chosen-mark) {
     flex: none;
     color: var(--accent);
   }

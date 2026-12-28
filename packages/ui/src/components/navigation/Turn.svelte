@@ -1,8 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { TransitionConfig } from 'svelte/transition';
-  import { motionLevel } from '../../motion/index';
-  import { FADE, tempo } from '../../tokens/springs';
+  import { morphing } from '../../motion/index';
 
   let { value, pace = 0 }: { value: string | number; pace?: number } = $props();
 
@@ -21,23 +19,10 @@
     const timer = setTimeout(turn, wait);
     return () => clearTimeout(timer);
   });
-
-  function come(_node: HTMLElement): TransitionConfig {
-    if (motionLevel() === 'off') return { duration: 0 };
-    return { duration: FADE.in * tempo(), css: (t) => `opacity: ${t}` };
-  }
-
-  function go(node: HTMLElement): TransitionConfig {
-    if (motionLevel() === 'off') return { duration: 0 };
-    const opacity = Number(getComputedStyle(node).opacity);
-    node.dataset.leaving = '';
-    node.ariaHidden = 'true';
-    return { duration: FADE.out * tempo(), css: (t) => `opacity: ${t * opacity}` };
-  }
 </script>
 
 <span class="turn"
-  >{#key shown}<span class="face" in:come out:go>{shown}</span>{/key}</span
+  >{#key shown}<span class="face" in:morphing out:morphing>{shown}</span>{/key}</span
 >
 
 <style>

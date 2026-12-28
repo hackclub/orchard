@@ -104,7 +104,7 @@
     align-self: start;
     width: var(--space-4);
     height: var(--space-4);
-    transition: transform var(--spring-lift-duration) var(--spring-lift);
+    transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   .control::before {
     content: '';
@@ -175,7 +175,7 @@
     transform: scale(calc(1 - 0.4 * var(--motion-move)));
     transition:
       opacity var(--fade-out) var(--curve-in),
-      transform var(--spring-pop-exit-duration) var(--spring-pop-exit);
+      transform calc(var(--spring-pop-exit-duration) * var(--motion-move)) var(--spring-pop-exit);
   }
   .native:checked:not(.native--mixed) + .glyph .tick,
   .native--mixed + .glyph .dash {
@@ -183,7 +183,7 @@
     transform: none;
     transition:
       opacity var(--fade-in) var(--curve-out),
-      transform var(--spring-pop-duration) var(--spring-pop);
+      transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
   }
   .native:disabled + .glyph {
     opacity: 0.6;
@@ -236,7 +236,8 @@
   }
   .choice:active:not(.choice--disabled) .control {
     transform: scale(calc(1 - (1 - var(--press-scale-control)) * var(--motion-move)));
-    transition: transform var(--spring-press-duration) var(--spring-press);
+    transition: transform calc(var(--spring-press-duration) * var(--motion-move))
+      var(--spring-press);
   }
   .choice:active:not(.choice--disabled) .control::before {
     opacity: 0;

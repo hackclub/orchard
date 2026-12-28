@@ -1154,11 +1154,15 @@ export class SpringValue {
 }
 
 let overlays = 0;
+let freeze: (held: boolean) => void = () => {};
+
+export const freezeWith = (hold: typeof freeze) => (freeze = hold);
 
 export function holdBackground(on: boolean) {
 	if (typeof document === 'undefined') return;
 	overlays = Math.max(0, overlays + (on ? 1 : -1));
 	document.documentElement.toggleAttribute('data-overlay', overlays > 0);
+	freeze(overlays > 0);
 }
 
 export const backgroundHeld = () =>

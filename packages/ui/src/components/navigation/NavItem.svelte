@@ -197,12 +197,12 @@
     opacity: 0;
     transition:
       opacity var(--fade-out) var(--curve-in),
-      position 0s var(--fade-out) allow-discrete,
-      width 0s var(--fade-out) allow-discrete,
-      height 0s var(--fade-out) allow-discrete,
-      overflow 0s var(--fade-out) allow-discrete,
-      min-width 0s var(--fade-out) allow-discrete,
-      padding 0s var(--fade-out) allow-discrete;
+      position 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete,
+      width 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete,
+      height 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete,
+      overflow 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete,
+      min-width 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete,
+      padding 0s calc(var(--fade-out) * var(--motion-move)) allow-discrete;
   }
   .item--danger:not(.item--active) {
     color: var(--status-error);

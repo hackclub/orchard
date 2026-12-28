@@ -423,6 +423,48 @@ describe('high contrast', () => {
   }
 });
 
+const GROUNDS = ['--bg-app', '--bg-surface', '--bg-raised', '--bg-sunken'];
+const FILLS = [
+  'neutral',
+  'accent',
+  'success',
+  'warning',
+  'error',
+  'info',
+  'violet',
+  'idle',
+  'success-soft',
+  'warning-soft'
+];
+
+function ratioOf(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+function progressFailures(label: string, vars: Vars): string[] {
+  return GROUNDS.flatMap((name) => {
+    const ground = token(name, vars).hex;
+    const track = over(token('--progress-track', vars), ground);
+    const pairs: [string, string, string][] = [
+      ['edge on the page', over(token('--progress-edge', vars), ground), ground],
+      ['threshold on the page', token('--progress-mark', vars).hex, ground],
+      ['threshold on the track', token('--progress-mark', vars).hex, track],
+      ...FILLS.flatMap((tone): [string, string, string][] => {
+        const fill = token(`--progress-${tone}`, vars).hex;
+        return [
+          [`${tone} on the page`, fill, ground],
+          [`${tone} on the track`, fill, track]
+        ];
+      })
+    ];
+    return pairs
+      .map(([pair, a, b]) => ({ pair, ratio: ratioOf(a, b) }))
+      .filter(({ ratio }) => ratio < 3)
+      .map(({ pair, ratio }) => `${label}, ${pair}, ${ratio.toFixed(2)}:1 over ${name}`);
+  });
+}
+
 describe('progress', () => {
   it('keeps the bar over a picture at 3:1 on its track', () => {
     const low: string[] = [];
@@ -440,30 +482,43 @@ describe('progress', () => {
     expect(low).toEqual([]);
   });
 
-  const FILLS = ['fill', 'success', 'warning', 'error'].map((name) => `--progress-${name}`);
-  const PAGES = ['--bg-app', '--bg-surface', '--bg-raised'];
+  it('keeps the bar shape and every state color at 3:1 on the page and the track', () => {
+    expect(
+      cases.flatMap(([theme, scheme]) =>
+        progressFailures(`${theme.name}, ${scheme}`, baseVars(scheme, theme))
+      )
+    ).toEqual([]);
+  });
 
-  it('keeps every state at 3:1 on the track and the page', () => {
-    const low: string[] = [];
-    for (const [theme, scheme] of cases) {
-      const vars = baseVars(scheme, theme);
-      for (const name of PAGES) {
-        const page = token(name, vars).hex;
-        const track = over(token('--progress-track', vars), page);
-        const check = (what: string, tone: string, ground: string) => {
-          const ratio = contrastRatio(token(tone, vars).hex, ground);
-          if (ratio < 3)
-            low.push(`${theme.name}, ${scheme}, ${tone} on ${what} ${name}: ${ratio.toFixed(2)}`);
-        };
-        for (const fill of FILLS) {
-          check('page', fill, page);
-          check('track', fill, track);
-        }
-        check('page', '--progress-edge', page);
-        check('page', '--text-muted', page);
-        check('track', '--text-muted', track);
-      }
-    }
-    expect(low).toEqual([]);
+  it('keeps them at 3:1 for every accent hue', () => {
+    expect(
+      sweep(DEFAULT_THEME.accent.vividness, 0).flatMap((theme) =>
+        SCHEMES.flatMap((scheme) =>
+          progressFailures(`${theme.name}, ${scheme}`, baseVars(scheme, theme))
+        )
+      )
+    ).toEqual([]);
+  });
+
+  it('keeps them at 3:1 in high contrast', () => {
+    expect(
+      HIGH_CONTRAST.flatMap((when) =>
+        cases.flatMap(([theme, scheme]) =>
+          progressFailures(`${when}, ${theme.name}, ${scheme}`, {
+            ...baseVars(scheme, theme),
+            ...FALLBACKS[when](scheme)
+          })
+        )
+      )
+    ).toEqual([]);
+  });
+
+  it('catches a fill as weak as the one it replaced', () => {
+    const vars = baseVars('dark');
+    const weak = {
+      ...vars,
+      '--progress-warning': 'color-mix(in oklab, var(--status-warning-solid) 30%, var(--bg-app))'
+    };
+    expect(progressFailures('dark', weak)).not.toEqual([]);
   });
 });

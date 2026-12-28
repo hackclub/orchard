@@ -21,7 +21,7 @@ export const PRESETS = [
   { name: 'Violet', hue: 300 }
 ];
 
-function read(key: string): string | null {
+export function read(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch {
@@ -29,7 +29,7 @@ function read(key: string): string | null {
   }
 }
 
-function write(key: string, value: string | null) {
+export function write(key: string, value: string | null) {
   try {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);

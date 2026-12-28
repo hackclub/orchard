@@ -130,11 +130,14 @@
     spellcheck={false}
   />
   {#if loading}
-    <span class="end end--static" aria-hidden="true" in:arrive out:depart
-      ><Spinner size={16} /></span
+    <span
+      class="end end--static"
+      aria-hidden="true"
+      in:arrive={{ change: 'content' }}
+      out:depart={{ change: 'content' }}><Spinner size={16} /></span
     >
   {:else if clearable}
-    <span class="end" in:arrive out:depart>
+    <span class="end" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}>
       <button
         type="button"
         class="ui-inset"
@@ -147,7 +150,7 @@
       </button>
     </span>
   {:else}
-    <span class="end" in:arrive out:depart>
+    <span class="end" in:arrive={{ change: 'content' }} out:depart={{ change: 'content' }}>
       <button
         {...combo.trigger}
         type="button"

@@ -287,7 +287,7 @@
 		transform-origin: 50% 50%;
 		transition:
 			opacity var(--fade-long) var(--curve-out),
-			transform var(--spring-morph-duration) var(--spring-morph);
+			transform var(--spring-bounce-duration) var(--spring-bounce);
 		contain: layout style paint;
 	}
 	@starting-style {

@@ -202,7 +202,7 @@
       background-color var(--fade-color) var(--curve-out),
       box-shadow var(--fade-color) var(--curve-out),
       opacity var(--fade-color) var(--curve-out),
-      transform var(--spring-lift-duration) var(--spring-lift);
+      transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   .dot::before {
     content: '';
@@ -223,7 +223,7 @@
     transform: scale(calc(1 - 0.6 * var(--motion-move)));
     transition:
       opacity var(--fade-out) var(--curve-in),
-      transform var(--spring-pop-exit-duration) var(--spring-pop-exit);
+      transform calc(var(--spring-pop-exit-duration) * var(--motion-move)) var(--spring-pop-exit);
   }
   .opt--on .dot {
     background-color: var(--accent-solid);
@@ -234,7 +234,7 @@
     transform: none;
     transition:
       opacity var(--fade-in) var(--curve-out),
-      transform var(--spring-pop-duration) var(--spring-pop);
+      transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
   }
   .choices--list .native:focus-visible ~ .dot {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -260,7 +260,8 @@
   }
   .choices--list .opt:active:not(.opt--off) .dot {
     transform: scale(calc(1 - (1 - var(--press-scale-control)) * var(--motion-move)));
-    transition: transform var(--spring-press-duration) var(--spring-press);
+    transition: transform calc(var(--spring-press-duration) * var(--motion-move))
+      var(--spring-press);
   }
   .choices--list .opt:active:not(.opt--off, .opt--on) .dot {
     background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
@@ -346,7 +347,7 @@
     corner-shape: var(--corner);
     pointer-events: none;
     transform-origin: 0 0;
-    transition: translate var(--spring-lift-duration) var(--spring-lift);
+    transition: translate calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
   .picked {
     box-shadow: inset 0 0 0 2px var(--accent);

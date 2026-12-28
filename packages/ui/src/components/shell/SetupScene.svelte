@@ -265,6 +265,12 @@
       timer = setTimeout(drawCrest, 180);
     };
     window.addEventListener('resize', onResize);
+    let level = motionLevel();
+    const watch = new MutationObserver(() => {
+      if (level === (level = motionLevel())) return;
+      drawCrest();
+    });
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     for (const grain of all('.setup-grain'))
       grain.animate([{ opacity: 0 }, { opacity: 0.62 }], { duration: 1200 });
     overture().catch((error) => {
@@ -275,6 +281,7 @@
     return () => {
       done = true;
       window.removeEventListener('resize', onResize);
+      watch.disconnect();
       drift?.cancel();
       clearTimeout(timer);
     };

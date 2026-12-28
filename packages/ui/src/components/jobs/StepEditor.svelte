@@ -36,7 +36,7 @@
 
   <div><Tabs variant="toolbar" label="Step type" tabs={kinds} bind:value={step.type} /></div>
 
-  <div {@attach swap(() => step.type, { rise: true })}>
+  <div {@attach swap(() => step.type)}>
     {#if step.type === 'script'}
       <ScriptEditor bind:script={step.script} bind:runtime={step.scriptRuntime} />
     {:else}

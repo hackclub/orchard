@@ -6,7 +6,10 @@
 		Button,
 		Dropdown,
 		Field,
+		GitHostMark,
 		Input,
+		MenuItem,
+		MenuSeparator,
 		Card,
 		SegmentedControl,
 		Skeleton,
@@ -20,6 +23,7 @@
 		FormActions,
 		FrameworkIcon,
 		Stepper,
+		gitHostOf,
 		rawToEnvVars,
 		type DropdownOption,
 		Breadcrumbs,
@@ -27,11 +31,11 @@
 		Swap,
 		FilePicker
 	} from '@orchardlabs/ui';
-	import { DisclosureGroup, RowList, Stack } from '$lib/components/ui';
+	import { Avatar, DisclosureGroup, RowList, Stack } from '$lib/components/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import {
 		apiFetch,
 		toasts,
@@ -50,14 +54,25 @@
 		Globe,
 		Lock,
 		Network,
+		Plus,
 		Radio,
 		ShieldCheck,
 		ImagePlus
 	} from 'lucide-svelte';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
-	import RepoAccountPicker from '$lib/components/deployment/RepoAccountPicker.svelte';
-	import GitSourcePane from '$lib/components/deployment/GitSourcePane.svelte';
+	import RepositoryFields, {
+		type RepositorySource
+	} from '$lib/components/deployment/RepositoryFields.svelte';
+	import { GitSource, type GitSelection } from '$lib/components/deployment/git-source.svelte';
+	import {
+		fetchGitConnections,
+		type GitConnection
+	} from '$lib/components/user-settings/git-connections';
+	import {
+		RepositoryBuild,
+		type Detection
+	} from '$lib/components/deployment/repository-build.svelte';
 	import { findProjectByName } from '$lib/components/deployment/project-match';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryClient } from '$lib/query';
@@ -76,14 +91,12 @@
 	} from '$lib/components/ResourcePicker.svelte';
 	import { isDatabaseImage } from '$lib/presets';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
-	import SourcePath from '$lib/components/patterns/SourcePath.svelte';
 	import {
 		frameworkLabel,
 		appDirLabel,
 		FRAMEWORK_CHOICES,
 		FRAMEWORK_PRESETS,
-		isMutableTag,
-		type DetectedApp
+		isMutableTag
 	} from '$lib/components/deployment/deployment-helpers';
 
 	const DOCKERFILE_OPTION = '__dockerfile';
@@ -196,32 +209,26 @@
 				: ('image' as const)
 	);
 	let deploymentSource = $state<'image' | 'github' | 'git'>('image');
-	let gitSelection = $state<{
-		connectionId: string;
-		repoUrl: string;
-		repoPath: string;
-		branch: string;
-		externalRepoId: string | null;
-	} | null>(null);
+	let gitSelection = $state<GitSelection | null>(null);
+	let git = $state.raw<GitSource | null>(null);
+	let knownConnections = $state.raw<GitConnection[] | null>(null);
 	let selectedEnvId = $state($page.url.searchParams.get('env') ?? '');
 	let githubLinked = $state<boolean | null>(null);
 	let installations = $state<GitHubInstallationSummary[]>([]);
 	let githubAppInstallUrl = $state<string | null>(null);
 	let branches = $state<Branch[]>([]);
-	let dockerfiles = $state<string[]>([]);
 	let loadingBranches = $state(false);
-	let loadingDockerfiles = $state(false);
 	let detectRun = 0;
+	let branchRun = 0;
+	const githubBuild = new RepositoryBuild();
+	const gitBuild = new RepositoryBuild();
+	const build = $derived(deploymentSource === 'git' ? gitBuild : githubBuild);
 
 	let selectedRepo = $state<Repository | null>(null);
 	let selectedBranch = $state<Branch | null>(null);
 	let repoSearch = $state('');
 	let repoQuery = $state('');
 	let branchSearch = $state('');
-	let dockerfileSearch = $state('Dockerfile');
-	let dockerfileStages = $state<string[]>([]);
-	let loadingStages = $state(false);
-	let selectedStage = $state<string>('');
 	let dockerfileInputTimeout: ReturnType<typeof setTimeout> | null = null;
 
 	let name = $state('');
@@ -233,28 +240,6 @@
 	let imageStartCommand = $state('');
 	let repoUrl = $state('');
 	let branch = $state('');
-	let buildType = $state<'dockerfile' | 'railpack'>('dockerfile');
-	let buildTypeTouched = false;
-	let detectedFramework = $state<string | null>(null);
-	let detectedApps = $state<DetectedApp[]>([]);
-	let isWorkspace = $state(false);
-	let detectedScore = $state<{
-		file: string;
-		name: string;
-		ports: number[];
-		resources: { name: string; type: string }[];
-		domain: string | null;
-		warnings: string[];
-	} | null>(null);
-	let rootDirectory = $state('');
-	let rootDirectoryTouched = false;
-	let installCommand = $state('');
-	let buildCommand = $state('');
-	let startCommand = $state('');
-	let outputDirectory = $state('');
-	let buildSettingsTouched = false;
-	let dockerfilePath = $state('Dockerfile');
-	let buildFromRoot = $state(false);
 	let replicas = $state(1);
 	let resourceCpuMilli = $state<number | null>(null);
 	let resourceMemoryBytes = $state<number | null>(null);
@@ -281,18 +266,6 @@
 			readOnly: boolean;
 		}>
 	>([]);
-
-	let buildFromRootTouched = false;
-	const dockerfileInSubdir = $derived(
-		dockerfilePath
-			.trim()
-			.replace(/^\.?\//, '')
-			.includes('/')
-	);
-	$effect(() => {
-		const sub = dockerfileInSubdir;
-		if (!buildFromRootTouched) buildFromRoot = sub;
-	});
 
 	const projectSlug = $derived($page.params.projectSlug ?? '');
 	const orgSlug = $derived($page.params.orgSlug ?? '');
@@ -335,13 +308,15 @@
 	}
 
 	async function fetchBranches(repo: Repository) {
+		const run = ++branchRun;
+		detectRun++;
+		githubBuild.loadingDockerfiles = false;
 		loadingBranches = true;
 		branches = [];
 		selectedBranch = null;
-		dockerfiles = [];
-		dockerfilePath = 'Dockerfile';
-		dockerfileSearch = 'Dockerfile';
-		buildFromRoot = false;
+		branch = repo.default_branch ?? '';
+		branchSearch = branch;
+		githubBuild.forgetDockerfile();
 
 		if (repo.default_branch) fetchDockerfiles(repo, repo.default_branch);
 
@@ -349,7 +324,9 @@
 			const [owner, repoName] = repo.full_name.split('/');
 			const response = await apiFetch(`/apiv1/github/repositories/${owner}/${repoName}/branches`);
 			if (response.ok) {
-				branches = await response.json();
+				const listed: Branch[] = await response.json();
+				if (run !== branchRun) return;
+				branches = listed;
 				const defaultBranch = branches.find((b) => b.name === repo.default_branch);
 				if (defaultBranch) {
 					selectedBranch = defaultBranch;
@@ -361,18 +338,18 @@
 		} catch (e) {
 			console.error('Failed to fetch branches:', e);
 		} finally {
-			loadingBranches = false;
+			if (run === branchRun) loadingBranches = false;
 		}
 	}
 
 	const frameworkValue = $derived.by(() => {
-		if (buildType === 'dockerfile') return DOCKERFILE_OPTION;
-		const fw = detectedFramework ?? 'node';
+		if (build.buildType === 'dockerfile') return DOCKERFILE_OPTION;
+		const fw = build.detectedFramework ?? 'node';
 		return FRAMEWORK_OPTIONS.some((o) => o.value === fw) ? fw : 'node';
 	});
 
 	const rootDirectoryOptions = $derived(
-		detectedApps.map((app) => ({
+		build.detectedApps.map((app) => ({
 			value: app.dir,
 			label: appDirLabel(app.dir),
 			description: frameworkLabel(app.framework) ?? undefined
@@ -380,98 +357,69 @@
 	);
 
 	function frameworkOfDir(dir: string): string | null {
-		return detectedApps.find((a) => a.dir === dir)?.framework ?? null;
+		return build.detectedApps.find((a) => a.dir === dir)?.framework ?? null;
 	}
 
 	function onFrameworkPicked(value: string) {
-		buildTypeTouched = true;
+		build.buildTypeTouched = true;
 		if (value === DOCKERFILE_OPTION) {
-			buildType = 'dockerfile';
-			if (!dockerfilePath.trim()) {
-				dockerfilePath = dockerfiles[0] ?? 'Dockerfile';
-				dockerfileSearch = dockerfilePath;
+			build.buildType = 'dockerfile';
+			if (!build.dockerfilePath.trim()) {
+				build.dockerfilePath = build.dockerfiles[0] ?? 'Dockerfile';
 			}
 			return;
 		}
-		buildType = 'railpack';
-		detectedFramework = value;
+		build.buildType = 'railpack';
+		build.detectedFramework = value;
 		const preset = FRAMEWORK_PRESETS[value];
-		if (preset && !buildSettingsTouched) {
-			outputDirectory = preset.outputDirectory ?? '';
-			if (!portsManuallyEdited) {
-				ports = [portRow(preset.port, 0)];
-			}
+		if (preset && !build.buildSettingsTouched) {
+			build.outputDirectory = preset.outputDirectory ?? '';
+			build.ports = [preset.port];
+			showFound(build);
 		}
 	}
 
-	function applyDetectedApp(app: DetectedApp | undefined) {
-		detectedFramework = app?.framework ?? detectedFramework;
-		installCommand = app?.installCommand ?? '';
-		buildCommand = app?.buildCommand ?? '';
-		startCommand = app?.startCommand ?? '';
-		outputDirectory = app?.outputDirectory ?? '';
+	function showFound(from: RepositoryBuild) {
+		if (from !== build || !isRepoSource) return;
+		if (from.ports.length > 0 && !portsManuallyEdited) {
+			ports = from.ports.map((p, i) => portRow(p, i));
+		}
+		if (from.env.length > 0 && !envsManuallyEdited) {
+			envVars = from.env.map((e) => ({ key: e.key, value: e.value }));
+		}
 	}
 
-	function selectRootDirectory(app: DetectedApp) {
-		rootDirectory = app.dir;
-		rootDirectoryTouched = true;
-		if (!buildSettingsTouched) applyDetectedApp(app);
+	function clearFound() {
+		if (!portsManuallyEdited) ports = [portRow(DEFAULT_PORT, 0)];
+		if (!envsManuallyEdited) envVars = [{ key: '', value: '' }];
 	}
 
-	type DetectionResult = {
-		buildType: 'dockerfile' | 'railpack';
-		dockerfilePath: string | null;
-		dockerfiles: string[];
-		stages: string[];
-		ports: number[];
-		env: { key: string; value: string }[];
-		framework: string | null;
-		apps?: DetectedApp[];
-		workspace?: { isWorkspace: boolean; packageManager: string };
-		score?: {
-			file: string;
-			name: string;
-			ports: number[];
-			resources: { name: string; type: string }[];
-			domain: string | null;
-			warnings: string[];
-		} | null;
-		rootDirectory?: string | null;
-	};
+	function switchSource(next: typeof deploymentSource) {
+		if (next === deploymentSource) return;
+		deploymentSource = next;
+		appliedImagePort = null;
+		clearFound();
+		showFound(build);
+	}
 
-	function applyDetection(det: DetectionResult) {
-		dockerfiles = det.dockerfiles;
-		detectedFramework = det.framework;
-		detectedApps = det.apps ?? [];
-		isWorkspace = det.workspace?.isWorkspace ?? false;
-		detectedScore = det.score ?? null;
-		if (!buildTypeTouched) {
-			buildType = det.buildType;
+	function applyDetection(to: RepositoryBuild, found: Detection) {
+		to.detected(found);
+		showFound(to);
+	}
+
+	function selectGit(selection: GitSelection | null) {
+		gitSelection = selection;
+		if (selection) {
+			if (!nameTouched && !name.trim()) name = selection.repoPath.split('/').pop() ?? '';
+			return;
 		}
-		if (!rootDirectoryTouched) {
-			rootDirectory = det.rootDirectory ?? '';
-		}
-		if (!buildSettingsTouched) {
-			applyDetectedApp(detectedApps.find((a) => a.dir === rootDirectory));
-		}
-		if (det.buildType === 'dockerfile' && det.dockerfilePath) {
-			dockerfilePath = det.dockerfilePath;
-			dockerfileSearch = det.dockerfilePath;
-			dockerfileStages = det.stages;
-			selectedStage = '';
-		}
-		if (det.ports.length > 0 && !portsManuallyEdited) {
-			ports = det.ports.map((p, i) => portRow(p, i));
-		}
-		if (det.env.length > 0 && !envsManuallyEdited) {
-			envVars = det.env.map((e) => ({ key: e.key, value: e.value }));
-		}
+		if (gitBuild.forget()) clearFound();
 	}
 
 	async function fetchDockerfiles(repo: Pick<Repository, 'full_name'>, branchName: string) {
 		const run = ++detectRun;
-		loadingDockerfiles = true;
-		dockerfiles = [];
+		githubBuild.loadingDockerfiles = true;
+		githubBuild.dockerfiles = [];
 
 		try {
 			const [owner, repoName] = repo.full_name.split('/');
@@ -479,15 +427,17 @@
 				`/apiv1/github/repositories/${owner}/${repoName}/detect?branch=${encodeURIComponent(branchName)}`
 			);
 			if (!response.ok || run !== detectRun) return;
-			applyDetection(await response.json());
+			const found: Detection = await response.json();
+			if (run === detectRun) applyDetection(githubBuild, found);
 		} catch (e) {
 			console.error('Failed to detect repo config:', e);
 		} finally {
-			if (run === detectRun) loadingDockerfiles = false;
+			if (run === detectRun) githubBuild.loadingDockerfiles = false;
 		}
 	}
 
 	function getOwnerRepo(): { owner: string; repo: string } | null {
+		if (deploymentSource !== 'github') return null;
 		if (selectedRepo) {
 			const [owner, repo] = selectedRepo.full_name.split('/');
 			return { owner, repo };
@@ -498,8 +448,7 @@
 	}
 
 	function handleDockerfileInput(value: string) {
-		dockerfileSearch = value;
-		dockerfilePath = value;
+		build.dockerfilePath = value;
 
 		if (dockerfileInputTimeout) {
 			clearTimeout(dockerfileInputTimeout);
@@ -511,17 +460,19 @@
 				fetchDockerfileInfo(ownerRepo.owner, ownerRepo.repo, branch, value);
 			}, 500);
 		} else {
-			dockerfileStages = [];
-			selectedStage = '';
+			build.dockerfileStages = [];
+			build.selectedStage = '';
 		}
 	}
 
 	function selectDockerfile(df: string) {
-		dockerfileSearch = df;
-		dockerfilePath = df;
+		build.dockerfilePath = df;
 		const ownerRepo = getOwnerRepo();
 		if (ownerRepo && branch) {
 			fetchDockerfileInfo(ownerRepo.owner, ownerRepo.repo, branch, df);
+		} else {
+			build.dockerfileStages = [];
+			build.selectedStage = '';
 		}
 	}
 
@@ -533,7 +484,8 @@
 	) {
 		if (!dockerfile) return;
 
-		loadingStages = true;
+		const run = detectRun;
+		githubBuild.loadingStages = true;
 
 		try {
 			const response = await apiFetch(
@@ -546,21 +498,17 @@
 					stages: string[];
 				} = await response.json();
 
-				dockerfileStages = info.stages;
-				selectedStage = '';
-
-				if (info.exposedPorts.length > 0 && !portsManuallyEdited) {
-					ports = info.exposedPorts.map((p, i) => portRow(p, i));
-				}
-
-				if (info.envVars.length > 0 && !envsManuallyEdited) {
-					envVars = info.envVars.map((e) => ({ key: e.key, value: e.value }));
-				}
+				if (run !== detectRun || githubBuild.dockerfilePath !== dockerfile) return;
+				githubBuild.dockerfileStages = info.stages;
+				githubBuild.selectedStage = '';
+				if (info.exposedPorts.length > 0) githubBuild.ports = info.exposedPorts;
+				if (info.envVars.length > 0) githubBuild.env = info.envVars;
+				showFound(githubBuild);
 			}
 		} catch (e) {
 			console.error('Failed to fetch Dockerfile info:', e);
 		} finally {
-			loadingStages = false;
+			githubBuild.loadingStages = false;
 		}
 	}
 
@@ -694,27 +642,30 @@
 		selectedBranch = null;
 		branch = '';
 		branchSearch = '';
-		dockerfiles = [];
-		dockerfilePath = 'Dockerfile';
-		dockerfileSearch = 'Dockerfile';
-		dockerfileStages = [];
-		selectedStage = '';
-		buildFromRoot = false;
+		branchRun++;
+		detectRun++;
+		loadingBranches = false;
+		githubBuild.loadingDockerfiles = false;
+		githubBuild.forgetDockerfile();
 	}
 
 	async function fetchBranchesManual(owner: string, repoName: string) {
+		const run = ++branchRun;
+		detectRun++;
+		githubBuild.loadingDockerfiles = false;
 		loadingBranches = true;
 		branches = [];
 		selectedBranch = null;
-		dockerfiles = [];
-		dockerfilePath = 'Dockerfile';
-		dockerfileSearch = 'Dockerfile';
-		buildFromRoot = false;
+		branch = '';
+		branchSearch = branch;
+		githubBuild.forgetDockerfile();
 
 		try {
 			const response = await apiFetch(`/apiv1/github/repositories/${owner}/${repoName}/branches`);
 			if (response.ok) {
-				branches = await response.json();
+				const listed: Branch[] = await response.json();
+				if (run !== branchRun) return;
+				branches = listed;
 				if (branches.length > 0) {
 					const defaultBranch =
 						branches.find((b) => b.default) ??
@@ -730,15 +681,13 @@
 		} catch (e) {
 			console.error('Failed to fetch branches:', e);
 		} finally {
-			loadingBranches = false;
+			if (run === branchRun) loadingBranches = false;
 		}
 	}
 
 	function detectForBranch(branchName: string) {
-		const ownerRepo = getOwnerRepo();
-		if (ownerRepo) {
-			fetchDockerfiles({ full_name: `${ownerRepo.owner}/${ownerRepo.repo}` }, branchName);
-		}
+		const fullName = selectedRepo?.full_name ?? repoSearch;
+		if (fullName) fetchDockerfiles({ full_name: fullName }, branchName);
 	}
 
 	function selectBranch(b: Branch) {
@@ -840,16 +789,16 @@
 			formError = 'Choose a repository and branch';
 			return;
 		}
+		if (deploymentSource === 'github' && !repoUrl.trim()) {
+			formError = 'Choose a repository';
+			return;
+		}
+		if (deploymentSource === 'github' && !branch.trim()) {
+			formError = 'Choose a branch';
+			return;
+		}
 		if (deploymentSource === 'github' || deploymentSource === 'git') {
-			if (!repoUrl.trim()) {
-				formError = 'Choose a repository';
-				return;
-			}
-			if (!branch.trim()) {
-				formError = 'Choose a branch';
-				return;
-			}
-			if (buildType === 'dockerfile' && !dockerfilePath.trim()) {
+			if (build.buildType === 'dockerfile' && !build.dockerfilePath.trim()) {
 				formError = 'Enter the Dockerfile path';
 				return;
 			}
@@ -942,23 +891,23 @@
 			if (deploymentSource === 'github' || deploymentSource === 'git') {
 				body.repoUrl = deploymentSource === 'git' ? gitSelection!.repoUrl : repoUrl;
 				body.branch = deploymentSource === 'git' ? gitSelection!.branch : branch;
-				body.buildType = buildType;
+				body.buildType = build.buildType;
 				body.buildWithDepot = buildWithDepot;
-				if (buildType === 'railpack') {
-					if (rootDirectory) body.rootDirectory = rootDirectory;
-					if (detectedFramework) body.framework = detectedFramework;
-					if (installCommand.trim()) body.installCommand = installCommand.trim();
-					if (buildCommand.trim()) body.buildCommand = buildCommand.trim();
-					if (outputDirectory.trim()) body.outputDirectory = outputDirectory.trim();
-					if (startCommand.trim() && !outputDirectory.trim()) {
-						body.startCommand = startCommand.trim();
+				if (build.buildType === 'railpack') {
+					if (build.rootDirectory) body.rootDirectory = build.rootDirectory;
+					if (build.detectedFramework) body.framework = build.detectedFramework;
+					if (build.installCommand.trim()) body.installCommand = build.installCommand.trim();
+					if (build.buildCommand.trim()) body.buildCommand = build.buildCommand.trim();
+					if (build.outputDirectory.trim()) body.outputDirectory = build.outputDirectory.trim();
+					if (build.startCommand.trim() && !build.outputDirectory.trim()) {
+						body.startCommand = build.startCommand.trim();
 					}
 				}
-				if (buildType === 'dockerfile') {
-					body.dockerfilePath = dockerfilePath;
-					body.buildFromRoot = buildFromRoot;
-					if (selectedStage) {
-						body.target = selectedStage;
+				if (build.buildType === 'dockerfile') {
+					body.dockerfilePath = build.dockerfilePath;
+					body.buildFromRoot = build.buildFromRoot;
+					if (build.selectedStage) {
+						body.target = build.selectedStage;
 					}
 				}
 			} else {
@@ -1014,6 +963,17 @@
 		deploymentSource = initialSource;
 		checkGitHubStatus();
 	});
+
+	let preloading: Promise<void> | undefined;
+	function preloadConnections() {
+		if (knownConnections || git) return;
+		preloading ??= fetchGitConnections()
+			.then((connections) => {
+				knownConnections ??= connections;
+			})
+			.catch(() => {})
+			.finally(() => (preloading = undefined));
+	}
 
 	$effect(() => {
 		orgSlug;
@@ -1166,18 +1126,18 @@
 	const appName = $derived(name.trim() || 'app');
 	const stageOptions = $derived<DropdownOption[]>([
 		{ value: '', label: 'Final stage' },
-		...dockerfileStages.map((st) => ({ value: st, label: st, mono: true }))
+		...build.dockerfileStages.map((st) => ({ value: st, label: st, mono: true }))
 	]);
 	const dockerfileOptions = $derived<DropdownOption[]>(
-		dockerfiles.map((df) => ({ value: df, label: df }))
+		build.dockerfiles.map((df) => ({ value: df, label: df }))
 	);
 	const envCount = $derived(
 		(envViewMode === 'raw' ? rawToEnvVars(envRawText) : envVars).filter((e) => e.key.trim()).length
 	);
 	const buildNote = $derived(
-		buildType === 'dockerfile'
-			? `${dockerfilePath || 'Dockerfile'}${selectedStage ? `, ${selectedStage}` : ''}`
-			: buildSettingsTouched
+		build.buildType === 'dockerfile'
+			? `${build.dockerfilePath || 'Dockerfile'}${build.selectedStage ? `, ${build.selectedStage}` : ''}`
+			: build.buildSettingsTouched
 				? 'Custom commands'
 				: 'Detected'
 	);
@@ -1194,6 +1154,122 @@
 					quotaMe.data?.podDefaults?.[podKind]
 				)
 	);
+	$effect(() => {
+		if (deploymentSource !== 'git') return;
+		const source = new GitSource(
+			selectGit,
+			(detected) => applyDetection(gitBuild, detected as Detection),
+			untrack(() => knownConnections)
+		);
+		git = source;
+		untrack(() => source.load());
+		return () => {
+			if (source.loaded) knownConnections = source.connections;
+			source.stop();
+			git = null;
+			gitSelection = null;
+			gitBuild.forget();
+		};
+	});
+
+	const picture = (login: string) => ({
+		username: login,
+		imageUrl: `https://github.com/${login}.png?size=40`
+	});
+
+	const githubRepository = $derived<RepositorySource>({
+		owner: {
+			name: 'GitHub account',
+			value: selectedAccount,
+			placeholder: 'Account',
+			leading: selectedAccount ? accountMark : undefined,
+			menu: accountMenu
+		},
+		query: repoQuery,
+		onquery: (query) => (repoQuery = query),
+		repository: {
+			value: repoValue,
+			options: repoOptions,
+			filter: false,
+			loading: reposLoading,
+			searching: repoSearching,
+			searchPlaceholder: 'Search, or paste owner/repo',
+			creatable: !!parsedRepoInput && !parsedRepoIsListed,
+			createLabel: () =>
+				parsedRepoInput ? `Use ${parsedRepoInput.owner}/${parsedRepoInput.repo}` : '',
+			onchange: pickRepoByName,
+			onclear: clearRepoSelection,
+			trailing: lock,
+			optionLeading: repoGlyph,
+			empty: repoEmpty
+		},
+		branch: {
+			value: branch,
+			options: branchOptions,
+			loading: loadingBranches,
+			disabled: !hasRepo,
+			onchange: pickBranchByName,
+			onclear: () => {
+				selectedBranch = null;
+				branch = '';
+			},
+			trailing: defaultTag
+		}
+	});
+
+	function gitRepository(source: GitSource | null): RepositorySource {
+		const connection = source?.connection;
+		const typed = source?.query.trim() ?? '';
+		return {
+			owner: {
+				name: 'Git provider',
+				value: connection?.name,
+				placeholder: 'Provider',
+				loading: !source?.loaded,
+				leading: connection ? hostMark : undefined,
+				menu: providerMenu
+			},
+			query: source?.query ?? '',
+			onquery: (query) => source && (source.query = query),
+			repository: {
+				value: source?.selected?.id ?? source?.path ?? '',
+				options: source?.repoOptions ?? [],
+				loading: source?.loadingRepos,
+				disabled: !connection,
+				searchPlaceholder: 'Search or paste a URL',
+				creatable: /^https?:\/\//.test(typed),
+				createLabel: () => 'Use this URL',
+				oncreate: (url) => source?.typeUrl(url),
+				onchange: (id) => source?.pickRepo(id),
+				onclear: () => source?.clear(),
+				trailing: gitLock,
+				optionLeading: repoGlyph
+			},
+			url:
+				connection && !connection.canList
+					? {
+							value: source!.url,
+							placeholder: `https://${connection.host}/team/app`,
+							oninput: (url) => source!.typeUrl(url)
+						}
+					: undefined,
+			branch: {
+				value: source?.branch ?? '',
+				options: source?.branchOptions ?? [],
+				loading: source?.loadingBranches || source?.detecting,
+				disabled: !source?.path,
+				onchange: (name) => source?.setBranch(name)
+			}
+		};
+	}
+
+	const repositorySource = $derived(
+		deploymentSource === 'git' ? gitRepository(git) : githubRepository
+	);
+	const unlinked = $derived(
+		deploymentSource === 'git' && !!git?.loaded && git.connections.length === 0
+	);
+
 	const created = $derived([
 		{
 			name: appName,
@@ -1201,9 +1277,9 @@
 			note:
 				deploymentSource === 'image'
 					? 'Image'
-					: buildType === 'dockerfile'
+					: build.buildType === 'dockerfile'
 						? 'Dockerfile'
-						: (frameworkLabel(detectedFramework) ?? 'App')
+						: (frameworkLabel(build.detectedFramework) ?? 'App')
 		},
 		...ports
 			.filter((p) => p.containerPort > 0 && p.reach !== 'internal')
@@ -1222,6 +1298,58 @@
 	{#if listedRepos.find((r) => r.full_name === option.value)?.private}
 		<Lock size={13} class="text-faint" aria-label="Private" />
 	{/if}
+{/snippet}
+
+{#snippet gitLock(option: DropdownOption)}
+	{#if git?.repos.find((r) => r.id === option.value)?.private}
+		<Lock size={13} class="text-faint" aria-label="Private" />
+	{/if}
+{/snippet}
+
+{#snippet accountMark()}
+	{#if selectedAccount}<Avatar user={picture(selectedAccount)} size={20} />{/if}
+{/snippet}
+
+{#snippet accountMenu()}
+	{#each accounts as { login } (login)}
+		<MenuItem
+			onclick={() => selectAccount(login)}
+			aria-current={login === selectedAccount ? 'true' : undefined}
+		>
+			{#snippet leading()}<Avatar user={picture(login)} />{/snippet}
+			{login}
+		</MenuItem>
+	{:else}
+		<MenuItem disabled>No connected accounts yet</MenuItem>
+	{/each}
+	{#if githubAppInstallUrl}
+		<MenuSeparator />
+		<MenuItem icon={Plus} href={githubAppInstallUrl} target="_blank" rel="noopener noreferrer">
+			Add GitHub account
+		</MenuItem>
+	{/if}
+{/snippet}
+
+{#snippet hostMark()}
+	{#if git?.connection}
+		<GitHostMark host={gitHostOf(git.connection.provider, git.connection.host)} />
+	{/if}
+{/snippet}
+
+{#snippet providerMenu()}
+	{#each git?.connections ?? [] as c (c.id)}
+		<MenuItem
+			plain
+			checked={c.id === git?.connectionId}
+			description={c.host}
+			onclick={() => git?.pickConnection(c.id)}
+		>
+			{#snippet leading()}<GitHostMark host={gitHostOf(c.provider, c.host)} />{/snippet}
+			{c.name}
+		</MenuItem>
+	{/each}
+	<MenuSeparator />
+	<MenuItem icon={Plus} href="/user/settings?section=git">Link a provider</MenuItem>
 {/snippet}
 
 {#snippet repoGlyph()}
@@ -1317,18 +1445,32 @@
 			<Stack gap="lg">
 				<Card title="Source">
 					{#snippet actions()}
-						<SegmentedControl
-							label="Source"
-							size="sm"
-							options={SOURCE_OPTIONS}
-							bind:value={
-								() => deploymentSource, (v) => (deploymentSource = v as typeof deploymentSource)
-							}
-						/>
+						<div
+							class="contents"
+							onpointerenter={preloadConnections}
+							onfocusin={preloadConnections}
+						>
+							<SegmentedControl
+								label="Source"
+								size="sm"
+								options={SOURCE_OPTIONS}
+								bind:value={
+									() => deploymentSource, (v) => switchSource(v as typeof deploymentSource)
+								}
+							/>
+						</div>
 					{/snippet}
 
 					<Stack gap="md">
-						<Swap key={deploymentSource}>
+						<Swap
+							key={deploymentSource === 'image'
+								? 'image'
+								: git?.failed
+									? 'failed'
+									: unlinked
+										? 'unlinked'
+										: 'repository'}
+						>
 							<Stack gap="md">
 								{#if deploymentSource === 'image'}
 									<Field label="Image" hint={imagePortHint}>
@@ -1340,21 +1482,21 @@
 											icon={Container}
 										/>
 									</Field>
-								{:else if deploymentSource === 'git'}
-									<GitSourcePane
-										onSelect={(sel) => {
-											gitSelection = sel;
-											if (sel) {
-												repoUrl = sel.repoUrl;
-												branch = sel.branch;
-												if (!nameTouched && !name.trim())
-													name = sel.repoPath.split('/').pop() ?? '';
-											}
-										}}
-										onDetect={(det) => applyDetection(det as DetectionResult)}
-									/>
+								{:else if git?.failed}
+									<Alert tone="warning" title="Couldn't load your git providers">
+										{#snippet actions()}
+											<Button variant="secondary" size="sm" onclick={() => git?.load()}
+												>Try again</Button
+											>
+										{/snippet}
+									</Alert>
+								{:else if unlinked}
+									<Alert tone="info" title="No git providers linked">
+										Link GitLab, Gitea, Codeberg, Bitbucket or any git host in
+										<a href="/user/settings?section=git">your settings</a>.
+									</Alert>
 								{:else}
-									{#if githubLinked === false}
+									{#if deploymentSource === 'github' && githubLinked === false}
 										<Alert tone="warning" title="GitHub not connected">
 											Paste owner/repo into the repository search to deploy a public repo.
 											{#snippet actions()}
@@ -1363,7 +1505,7 @@
 												>
 											{/snippet}
 										</Alert>
-									{:else if githubLinked && installations.length === 0}
+									{:else if deploymentSource === 'github' && githubLinked && installations.length === 0}
 										<Alert tone="warning" title="Install the GitHub App to list your repositories">
 											{#snippet actions()}
 												{#if githubAppInstallUrl}
@@ -1377,67 +1519,7 @@
 											{/snippet}
 										</Alert>
 									{/if}
-									<Field label="Repository">
-										<SourcePath>
-											{#snippet owner()}
-												<RepoAccountPicker
-													size="lg"
-													block={false}
-													{accounts}
-													selected={selectedAccount}
-													onSelect={selectAccount}
-													installUrl={githubAppInstallUrl}
-												/>
-											{/snippet}
-											{#snippet repo()}
-												<SearchPicker
-													block
-													size="lg"
-													value={repoValue}
-													bind:query={repoQuery}
-													options={repoOptions}
-													filter={false}
-													loading={reposLoading}
-													searching={repoSearching}
-													placeholder="Choose a repository"
-													searchPlaceholder="Search, or paste owner/repo"
-													creatable={!!parsedRepoInput && !parsedRepoIsListed}
-													createLabel={() =>
-														parsedRepoInput
-															? `Use ${parsedRepoInput.owner}/${parsedRepoInput.repo}`
-															: ''}
-													onchange={pickRepoByName}
-													onclear={clearRepoSelection}
-													trailing={lock}
-													optionLeading={repoGlyph}
-													empty={repoEmpty}
-												/>
-											{/snippet}
-										</SourcePath>
-									</Field>
-									<Field label="Branch">
-										<SearchPicker
-											block
-											size="lg"
-											mono
-											value={branch}
-											options={branchOptions}
-											loading={loadingBranches}
-											disabled={!hasRepo}
-											placeholder="main"
-											searchPlaceholder="Search or type a branch"
-											creatable
-											createLabel={(q) => `Use ${q}`}
-											onchange={pickBranchByName}
-											onclear={() => {
-												selectedBranch = null;
-												branch = '';
-											}}
-											trailing={defaultTag}
-										>
-											{#snippet leading()}<GitBranch size={15} class="text-muted" />{/snippet}
-										</SearchPicker>
-									</Field>
+									<RepositoryFields source={repositorySource} />
 								{/if}
 							</Stack>
 						</Swap>
@@ -1489,7 +1571,7 @@
 									value={frameworkValue}
 									options={FRAMEWORK_OPTIONS}
 									onchange={onFrameworkPicked}
-									loading={loadingDockerfiles}
+									loading={build.loadingDockerfiles}
 									ariaLabel="Build with"
 								>
 									{#snippet icon(value)}
@@ -1497,18 +1579,18 @@
 									{/snippet}
 								</Dropdown>
 							</Field>
-							{#if buildType === 'railpack' && detectedApps.length > 1}
+							{#if build.buildType === 'railpack' && build.detectedApps.length > 1}
 								<Reveal>
 									<Field label="App in this repository">
 										<Dropdown
 											size="lg"
 											mono
 											ariaLabel="App in this repository"
-											value={rootDirectory}
+											value={build.rootDirectory}
 											options={rootDirectoryOptions}
 											onchange={(dir) => {
-												const app = detectedApps.find((a) => a.dir === dir);
-												if (app) selectRootDirectory(app);
+												const app = build.detectedApps.find((a) => a.dir === dir);
+												if (app) build.pickApp(app);
 											}}
 										>
 											{#snippet icon(dir)}<FrameworkIcon
@@ -1524,17 +1606,17 @@
 
 						{#if isRepoSource}
 							<Disclosure title="Build and output settings" note={buildNote}>
-								{#if buildType === 'dockerfile'}
+								{#if build.buildType === 'dockerfile'}
 									<Reveal>
 										<Stack gap="md">
 											<FieldGrid ratio="golden">
 												<Field label="Dockerfile">
-													{#if dockerfiles.length > 1}
+													{#if build.dockerfiles.length > 1}
 														<SearchPicker
 															size="lg"
 															block
 															mono
-															value={dockerfilePath}
+															value={build.dockerfilePath}
 															options={dockerfileOptions}
 															searchPlaceholder="Search or type a path"
 															creatable
@@ -1544,7 +1626,7 @@
 													{:else}
 														<Input
 															size="lg"
-															value={dockerfilePath}
+															value={build.dockerfilePath}
 															oninput={(e: Event) =>
 																handleDockerfileInput((e.currentTarget as HTMLInputElement).value)}
 															placeholder="Dockerfile"
@@ -1555,16 +1637,15 @@
 												<Field label="Stage">
 													<Dropdown
 														size="lg"
-														bind:value={selectedStage}
+														bind:value={build.selectedStage}
 														options={stageOptions}
-														loading={loadingStages}
+														loading={build.loadingStages}
 														ariaLabel="Stage"
 													/>
 												</Field>
 											</FieldGrid>
 											<ToggleRow
-												bind:checked={buildFromRoot}
-												onchange={() => (buildFromRootTouched = true)}
+												bind:checked={build.buildFromRoot}
 												label="Build from the repository root"
 												hint="For a Dockerfile that copies files from outside its own folder."
 											/>
@@ -1576,10 +1657,10 @@
 											<Field label="Install command">
 												<Input
 													size="lg"
-													value={installCommand}
+													value={build.installCommand}
 													oninput={(e: Event) => {
-														installCommand = (e.currentTarget as HTMLInputElement).value;
-														buildSettingsTouched = true;
+														build.installCommand = (e.currentTarget as HTMLInputElement).value;
+														build.buildSettingsTouched = true;
 													}}
 													placeholder="Detected"
 													mono
@@ -1588,10 +1669,10 @@
 											<Field label="Build command">
 												<Input
 													size="lg"
-													value={buildCommand}
+													value={build.buildCommand}
 													oninput={(e: Event) => {
-														buildCommand = (e.currentTarget as HTMLInputElement).value;
-														buildSettingsTouched = true;
+														build.buildCommand = (e.currentTarget as HTMLInputElement).value;
+														build.buildSettingsTouched = true;
 													}}
 													placeholder="Detected"
 													mono
@@ -1600,23 +1681,25 @@
 											<Field label="Start command">
 												<Input
 													size="lg"
-													value={startCommand}
+													value={build.startCommand}
 													oninput={(e: Event) => {
-														startCommand = (e.currentTarget as HTMLInputElement).value;
-														buildSettingsTouched = true;
+														build.startCommand = (e.currentTarget as HTMLInputElement).value;
+														build.buildSettingsTouched = true;
 													}}
-													placeholder={outputDirectory ? 'Not used for a static site' : 'Detected'}
-													disabled={Boolean(outputDirectory)}
+													placeholder={build.outputDirectory
+														? 'Not used for a static site'
+														: 'Detected'}
+													disabled={Boolean(build.outputDirectory)}
 													mono
 												/>
 											</Field>
 											<Field label="Output directory" hint="Serves the files as a static site.">
 												<Input
 													size="lg"
-													value={outputDirectory}
+													value={build.outputDirectory}
 													oninput={(e: Event) => {
-														outputDirectory = (e.currentTarget as HTMLInputElement).value;
-														buildSettingsTouched = true;
+														build.outputDirectory = (e.currentTarget as HTMLInputElement).value;
+														build.buildSettingsTouched = true;
 													}}
 													placeholder="Detected"
 													mono
@@ -1669,22 +1752,22 @@
 							</Disclosure>
 						{/if}
 
-						{#if detectedScore && isRepoSource}
-							<Alert tone="info" title="Configured by {detectedScore.file}">
-								{#if detectedScore.resources.filter((r) => r.type === 'postgres').length > 0}
-									Provisions {detectedScore.resources
+						{#if build.detectedScore && isRepoSource}
+							<Alert tone="info" title="Configured by {build.detectedScore.file}">
+								{#if build.detectedScore.resources.filter((r) => r.type === 'postgres').length > 0}
+									Provisions {build.detectedScore.resources
 										.filter((r) => r.type === 'postgres')
 										.map((r) => `Postgres “${r.name}”`)
 										.join(', ')} and connects it.
 								{/if}
-								{#if detectedScore.ports.length > 0}
-									Ports {detectedScore.ports.join(', ')}.
+								{#if build.detectedScore.ports.length > 0}
+									Ports {build.detectedScore.ports.join(', ')}.
 								{/if}
-								{#if detectedScore.domain}
-									Routes {detectedScore.domain}.
+								{#if build.detectedScore.domain}
+									Routes {build.detectedScore.domain}.
 								{/if}
-								{#if detectedScore.warnings.length > 0}
-									<p class="text-warning">{detectedScore.warnings[0]}</p>
+								{#if build.detectedScore.warnings.length > 0}
+									<p class="text-warning">{build.detectedScore.warnings[0]}</p>
 								{/if}
 							</Alert>
 						{/if}

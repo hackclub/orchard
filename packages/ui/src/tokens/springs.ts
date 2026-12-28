@@ -9,6 +9,7 @@ export type CurveName =
   | 'sheet'
   | 'bouncy'
   | 'morph'
+  | 'bounce'
   | 'cinematic';
 
 export type SpringName = CurveName | 'smooth' | 'snappy' | 'interactive';
@@ -27,7 +28,8 @@ export const CURVES: Record<CurveName, SpringSpec> = {
   lift: { response: 0.3, damping: 0.86 },
   sheet: { response: 0.36, damping: 0.9 },
   bouncy: { response: 0.32, damping: 0.6 },
-  morph: { response: 0.3, damping: 0.8 },
+  morph: { response: 0.3, damping: 1 },
+  bounce: { response: 0.3, damping: 0.8 },
   cinematic: { response: 0.7, damping: 0.86 }
 };
 
@@ -45,6 +47,8 @@ export const EASE = {
 } as const;
 
 export const FADE = { in: 110, out: 90, long: 260, color: 140 } as const;
+
+export const MORPH_BLUR = 3;
 
 export const REDUCED = { spring: 150, fade: 90 } as const;
 

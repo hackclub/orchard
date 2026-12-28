@@ -37,7 +37,7 @@
     transform: scale(calc(1 - 0.2 * var(--motion-move)));
     transition:
       opacity var(--fade-in) var(--curve-out),
-      transform var(--spring-pop-duration) var(--spring-pop);
+      transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop);
   }
   .face--on {
     opacity: 1;
