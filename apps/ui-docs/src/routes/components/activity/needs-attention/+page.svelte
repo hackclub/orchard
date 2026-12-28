@@ -5,8 +5,13 @@
   import { LONG, attention } from '../demo';
 
   let count = $state(1);
+  let reversed = $state(false);
+  const live = $derived.by(() => {
+    const items = attention.slice(0, count);
+    return reversed ? items.reverse() : items;
+  });
 
-  const add = () => (count = (count % attention.length) + 1);
+  const add = () => (count = Math.min(attention.length, count + 1));
 
   const props = [
     {
@@ -58,8 +63,16 @@
     </State>
     <State label="Live" align="fill">
       <div class="grid content-start gap-3">
-        <div><Button size="sm" onclick={add}>Add a problem</Button></div>
-        <NeedsAttention items={attention.slice(0, count)} />
+        <div class="flex flex-wrap gap-2">
+          <Button size="sm" disabled={count === attention.length} onclick={add}
+            >Add a problem</Button
+          >
+          <Button size="sm" disabled={count < 2} onclick={() => (reversed = !reversed)}
+            >Reverse the order</Button
+          >
+          <Button size="sm" disabled={count === 0} onclick={() => (count = 0)}>Clear all</Button>
+        </div>
+        <NeedsAttention items={live} />
       </div>
     </State>
   </StateGrid>

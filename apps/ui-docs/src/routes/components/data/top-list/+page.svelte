@@ -36,6 +36,7 @@
   const moving = $derived(
     paths.slice(0, 4).map((path, i) => ({ ...path, value: 4_000 + ((i + turn) % 4) * 3_100 }))
   );
+  let shorter = $state(false);
   const long = [
     {
       id: 'long',
@@ -60,6 +61,16 @@
     </State>
     <State align="fill" label="Long names">
       <TopList items={long} format={count} label="Requests by path" />
+    </State>
+    <State align="fill" label="Rows come and go">
+      <div class="grid gap-3">
+        <TopList items={paths.slice(0, shorter ? 2 : 3)} format={count} label="Requests by path" />
+        <div>
+          <Button size="sm" onclick={() => (shorter = !shorter)}
+            >{shorter ? 'Add /cart' : 'Remove /cart'}</Button
+          >
+        </div>
+      </div>
     </State>
     <State align="fill" label="New numbers">
       <div class="grid gap-3">

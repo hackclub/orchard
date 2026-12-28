@@ -79,7 +79,9 @@ test('controls of one height share one squircle corner', async ({ warmPage: page
       const found: Record<string, string[]> = {};
       for (const el of all) {
         if (
-          el.closest('.section, .alerts, .console, dialog, [popover]') ||
+          el.closest(
+            '.section, .alerts :is(.acts, .end), .console > .bar, .console .notice, dialog, [popover]'
+          ) ||
           el.matches('.tooltip, svg, svg *')
         )
           continue;

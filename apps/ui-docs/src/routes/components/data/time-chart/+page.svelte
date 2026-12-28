@@ -141,6 +141,8 @@
     { id: 'cron', label: 'cron', points: wave(31, 90, 30, seed + 6) }
   ]);
 
+  let running = $state(3);
+
   let zoom = $state.raw(range);
 </script>
 
@@ -221,6 +223,17 @@
       <TimeChart series={live} {...range} label="Memory" format={bytes} />
       <div>
         <Button size="sm" onclick={() => (seed = (seed % 4) + 1)}>Load new numbers</Button>
+      </div>
+    </State>
+    <State align="fill" label="Series come and go">
+      <TimeChart series={memory.slice(0, running)} {...range} label="Memory" format={bytes} />
+      <div class="flex gap-2">
+        <Button size="sm" disabled={running === 1} onclick={() => (running -= 1)}
+          >Remove a series</Button
+        >
+        <Button size="sm" disabled={running === 3} onclick={() => (running += 1)}
+          >Add a series</Button
+        >
       </div>
     </State>
     <State align="fill" label="One point">

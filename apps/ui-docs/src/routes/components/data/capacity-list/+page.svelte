@@ -29,6 +29,7 @@
     { id: 'logs', label: 'logs', value: 0, max: 2_048 },
     { id: 'backup', label: 'backups', value: null, max: 20_480 }
   ];
+  let fewer = $state(false);
   let used = $state(4_000);
   const filling = $derived([
     { id: 'uploads', label: 'uploads', value: used, max: 20_480 },
@@ -55,6 +56,16 @@
     </State>
     <State align="fill" label="Long name">
       <CapacityList items={long} format={bytes} label="Volumes" />
+    </State>
+    <State align="fill" label="Rows come and go">
+      <div class="grid gap-3">
+        <CapacityList items={volumes.slice(fewer ? 1 : 0, 3)} format={bytes} label="Volumes" />
+        <div>
+          <Button size="sm" onclick={() => (fewer = !fewer)}
+            >{fewer ? 'Add uploads' : 'Remove uploads'}</Button
+          >
+        </div>
+      </div>
     </State>
     <State align="fill" label="Fills up">
       <div class="grid gap-3">

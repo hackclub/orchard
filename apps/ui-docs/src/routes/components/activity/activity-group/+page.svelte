@@ -57,7 +57,12 @@
     </State>
     <State label="Live" align="fill">
       <div class="grid content-start gap-3">
-        <div><Button size="sm" onclick={add}>Add a release</Button></div>
+        <div class="flex gap-2">
+          <Button size="sm" onclick={add}>Add a release</Button>
+          <Button size="sm" disabled={rows.length === 1} onclick={() => (rows = rows.slice(1))}
+            >Remove the newest</Button
+          >
+        </div>
         <ActivityGroup label="Releases">{@render list(rows)}</ActivityGroup>
       </div>
     </State>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MetricPanel } from '@orchardlabs/ui';
+  import { Button, MetricPanel } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { bytes, HOUR_AGO, NOW, wave } from '../samples';
 
@@ -86,6 +86,8 @@
     points: wave(61, 60 + i * 45, 12, i + 1)
   }));
 
+  let running = $state(3);
+
   let hover = $state<number | null>(null);
 </script>
 
@@ -127,6 +129,24 @@
     </State>
     <State align="fill" label="Many series">
       <MetricPanel title="Memory by pod" series={pods} {...range} format={bytes} />
+    </State>
+    <State align="fill" label="Series come and go">
+      <div class="grid gap-3">
+        <MetricPanel
+          title="Memory by pod"
+          series={pods.slice(0, running)}
+          {...range}
+          format={bytes}
+        />
+        <div class="flex gap-2">
+          <Button size="sm" disabled={running === 1} onclick={() => (running -= 1)}
+            >Remove a pod</Button
+          >
+          <Button size="sm" disabled={running === 3} onclick={() => (running += 1)}
+            >Add a pod</Button
+          >
+        </div>
+      </div>
     </State>
     <State align="fill" label="Zero is data">
       <MetricPanel title="Error rate" series={zeros} {...range} format={percent} zeroIsData />
