@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './internal/controls.css';
   import type { InputProps } from '../../contracts';
   import { ids, useField } from './internal/field.svelte';
   import Tip from './internal/Tip.svelte';
@@ -29,17 +30,19 @@
 
 {#snippet input(tipId: string | undefined, extra: string)}
   <input
-    class="control control--{size} {extra}"
+    class="control ui-textbox ui-control ui-control--{size} control--{size} {extra}"
     class:control--short={width === 'short' && !icon && !suffix}
     class:control--lead={!!icon}
     class:control--suffix={!!suffix}
     class:control--mono={mono}
-    class:control--error={error || field.invalid}
+    class:control--error={invalid}
+    data-error={invalid || undefined}
+    data-text-edge={icon ? `${size}-lead` : size}
     aria-label={label}
     aria-invalid={invalid || undefined}
     aria-required={field.required}
     style:padding-right={suffix && suffixWidth
-      ? `max(var(--space-12), calc(${suffixWidth}px + var(--space-4)))`
+      ? `calc(${suffixWidth}px + var(--ctl-pad) + var(--ctl-gap))`
       : undefined}
     bind:value
     bind:this={element}
@@ -52,8 +55,13 @@
 {#snippet control(tipId?: string)}
   {#if icon || suffix}
     {@const Leading = icon}
-    <span class="wrap {className}" class:wrap--short={width === 'short'}>
-      {#if Leading}<span class="lead" aria-hidden="true"><Leading size={15} /></span>{/if}
+    <span
+      class="wrap ui-control ui-control--{size} {className}"
+      class:wrap--short={width === 'short'}
+    >
+      {#if Leading}<span class="lead" aria-hidden="true"
+          ><Leading size={size === 'lg' ? 20 : 16} strokeWidth={1.75} /></span
+        >{/if}
       {@render input(tipId, '')}
       {#if suffix}
         <span class="suffix" bind:offsetWidth={suffixWidth}>
@@ -81,7 +89,8 @@
   .lead {
     position: absolute;
     top: 50%;
-    left: var(--space-3);
+    left: var(--ctl-pad-icon);
+    z-index: 1;
     display: flex;
     color: var(--text-muted);
     transform: translateY(-50%);
@@ -91,29 +100,12 @@
     display: block;
     width: 100%;
     min-width: 0;
-    height: var(--space-8);
-    padding: 0 calc(var(--space-1) * 2.75);
-    border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    color: var(--text-default);
-    font-size: var(--text-body);
-    transition:
-      box-shadow var(--dur-fast) ease,
-      background-color var(--dur-fast) ease;
-  }
-  .control--sm {
-    height: calc(var(--space-1) * 7);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    font-size: var(--text-callout);
-  }
-  .control--lg {
-    height: var(--space-10);
-    padding: 0 var(--space-3);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    font-size: var(--text-headline);
+    height: var(--ctl-h);
+    padding: 0 var(--ctl-pad);
+    font: inherit;
+    font-variation-settings: 'ROND' var(--rond);
+    font-size: var(--ctl-text);
+    line-height: var(--ctl-lh);
   }
   .wrap--short,
   .control--short {
@@ -126,7 +118,7 @@
   .suffix {
     position: absolute;
     top: 50%;
-    right: calc(var(--space-1) * 2.5);
+    right: var(--ctl-pad);
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -138,34 +130,10 @@
     padding-right: var(--space-12);
   }
   .control--lead {
-    padding-left: calc(var(--space-1) * 8.5);
+    padding-left: calc(var(--ctl-pad-icon) + var(--ctl-icon) + var(--ctl-gap));
   }
   .control::placeholder {
     color: var(--text-muted);
-  }
-  .control:hover:not(:disabled):not(:focus) {
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
-  }
-  .control:focus {
-    outline: var(--focus-ring-width) solid transparent;
-    background: var(--bg-surface);
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
-  }
-  .control--error,
-  .control--error:hover:not(:focus) {
-    background: color-mix(in oklab, var(--red-solid) 7%, transparent);
-    box-shadow: inset 0 0 0 1px var(--red-6);
-  }
-  .control--error:focus {
-    box-shadow:
-      inset 0 0 0 1px var(--red-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--red-solid) 22%, transparent);
-  }
-  .control:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
   }
   @media (pointer: coarse) {
     .control {

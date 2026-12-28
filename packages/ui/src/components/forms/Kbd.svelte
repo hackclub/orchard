@@ -12,7 +12,7 @@
 <style>
   .kbds {
     display: inline-flex;
-    gap: calc(var(--space-1) / 2);
+    gap: var(--space-1);
     flex-shrink: 0;
     white-space: nowrap;
   }

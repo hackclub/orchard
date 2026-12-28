@@ -1,9 +1,11 @@
 <script lang="ts">
+  import '../forms/internal/controls.css';
   import { tick, untrack } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import { tempo } from '../../tokens/springs';
   import Spinner from '../content/Spinner.svelte';
   import { Spring, motionLevel, springTiming } from '../overlays/motion.svelte';
+  import { lift as raise } from '../../motion/index';
   import type { LiquidNewButtonProps } from './types';
 
   let {
@@ -17,15 +19,12 @@
 
   const BLUR = 8;
   const NECK = 8;
-  const GAP = 6;
+  const GAP = 8;
   const DROP = 0.7;
   const SWALLOW_AT = 0.05;
   const BULGE = 'scale(1.03, 1.06)';
   const BURST_SCALE = 0.4;
   const BURST_TRAVEL = 0.6;
-  const STRIDE = 0.02;
-  const LEAD = 0.05;
-  const MAX_STAGGER = 0.2;
   const RETRACT_LAG = 50;
 
   const uid = $props.id();
@@ -131,7 +130,6 @@
     const t = trigger.getBoundingClientRect();
     const ox = t.left + t.width / 2;
     const oy = t.top + t.height / 2;
-    const n = els.length;
     rows = els.map((el, i) => {
       const r = el.getBoundingClientRect();
       el.style.transformOrigin = `${ox - r.left}px 50%`;
@@ -149,11 +147,8 @@
             { opacity: start?.opacity ?? 1, offset: 0.15 },
             { transform: away, opacity: 0 }
           ];
-      const step = opening ? LEAD + i * STRIDE : (n - 1 - i) * STRIDE;
-      const delay = start || tier !== 'full' ? 0 : Math.min(step * tempo(), MAX_STAGGER) * 1000;
       const anim = el.animate(frames, {
         ...springTiming(opening ? 'pop' : 'settle'),
-        delay,
         fill: 'both'
       });
       anim.onfinish = () => {
@@ -339,7 +334,7 @@
 </script>
 
 {#snippet face()}
-  <Plus size={16} aria-hidden="true" />
+  <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
   <span class="label">{label}</span>
 {/snippet}
 
@@ -364,7 +359,7 @@
   {/if}
 {/snippet}
 
-<div class="new-menu" bind:this={root} data-drawn={drawn || undefined} {@attach guard}>
+<div class="new-menu ui-control" bind:this={root} data-drawn={drawn || undefined} {@attach guard}>
   <button
     bind:this={trigger}
     type="button"
@@ -378,6 +373,7 @@
     onkeydown={onTriggerKey}
     onpointerenter={() => onIntent?.()}
     onfocus={() => onIntent?.()}
+    {@attach raise('control')}
   >
     <span class="skin skin--surface" aria-hidden="true" style:opacity={drawn ? 1 : 0}></span>
     <span class="skin skin--accent" aria-hidden="true" style:opacity={tint}></span>
@@ -448,7 +444,7 @@
           tabindex="-1"
           onclick={() => select(item.id)}
         >
-          <span class="tile" aria-hidden="true"><Glyph size={16} /></span>
+          <span class="tile" aria-hidden="true"><Glyph size={16} strokeWidth={1.75} /></span>
           <span class="text">
             <span class="title">{item.label}</span>
             {#if item.description}<span class="hint">{item.description}</span>{/if}
@@ -456,7 +452,7 @@
         </button>
       {:else}
         <p class="note" role="presentation">
-          {#if loading}<Spinner size={14} /> Loading{:else}{empty}{/if}
+          {#if loading}<Spinner size={16} /> Loading{:else}{empty}{/if}
         </p>
       {/each}
     </div>
@@ -465,9 +461,15 @@
 
 <style>
   .new-menu {
+    --float-pad: var(--space-1);
+    --float-r: var(--ctl-r);
+    --float-item-r: calc(
+      max(var(--radius-floor), var(--ctl-radius) - var(--float-pad)) * var(--corner-scale)
+    );
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
+    max-width: 100%;
   }
   .new-menu[data-drawn] {
     z-index: var(--z-dropdown);
@@ -477,11 +479,13 @@
     position: relative;
     z-index: 2;
     display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
-    height: 2rem;
-    padding: 0 0.8125rem;
+    max-width: 100%;
+    height: var(--ctl-h);
+    padding: 0 var(--ctl-pad) 0 var(--ctl-pad-icon);
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    border-radius: var(--ctl-r);
     corner-shape: var(--corner);
     background: none;
     color: var(--on-solid);
@@ -494,10 +498,10 @@
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
-    transition: transform var(--spring-press-duration) var(--spring-press);
   }
-  .trigger:active {
-    transform: scale(0.96);
+  .trigger:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .skin {
@@ -513,13 +517,15 @@
   .skin--accent {
     background: var(--accent-solid);
     box-shadow: 0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
-    transition: background-color var(--dur-fast) ease;
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .new-menu[data-drawn] .skin--accent {
     box-shadow: none;
   }
-  .trigger[aria-expanded='false']:hover .skin--accent {
-    background: var(--accent-solid-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .trigger[aria-expanded='false']:hover .skin--accent {
+      background: var(--accent-solid-hover);
+    }
   }
 
   .face {
@@ -527,7 +533,9 @@
     grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--ctl-gap);
+    min-width: 0;
+    max-width: 100%;
   }
   .face--open {
     color: var(--text-default);
@@ -544,6 +552,9 @@
   }
   .label {
     display: block;
+    min-width: 0;
+    overflow: clip;
+    text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
     padding-block: 0.3em;
     margin-block: -0.3em;
@@ -588,7 +599,7 @@
     left: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 0;
     width: 100%;
     padding: var(--float-pad);
     border-radius: var(--float-r);
@@ -602,8 +613,9 @@
   .option {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-3);
     width: 100%;
+    min-height: 2.75rem;
     padding: 0.375rem;
     border: none;
     border-radius: var(--float-item-r);
@@ -615,7 +627,6 @@
     text-align: left;
     cursor: pointer;
     outline: none;
-    transition: background-color var(--dur-fast) ease;
   }
   .option:hover,
   .option:focus {
@@ -643,7 +654,7 @@
     flex-shrink: 0;
     width: 2rem;
     height: 2rem;
-    border-radius: calc((var(--radius-panel) - var(--float-pad) - 0.375rem) * var(--corner-scale));
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
     color: var(--text-default);

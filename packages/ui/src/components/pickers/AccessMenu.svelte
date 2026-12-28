@@ -1,12 +1,13 @@
 <script lang="ts">
   import '../overlays/overlays.css';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { ChevronDown, Search } from 'lucide-svelte';
   import Spinner from '../content/Spinner.svelte';
   import Button from '../forms/Button.svelte';
   import Input from '../forms/Input.svelte';
   import Menu from '../overlays/Menu.svelte';
   import MenuItem from '../overlays/MenuItem.svelte';
+  import { collapse } from '../forms/internal/swap';
   import type { AccessItem, AccessMenuProps } from './types';
 
   const SEARCH_FROM = 8;
@@ -35,6 +36,9 @@
   let held = $state(false);
   let seen: string[] = [];
 
+  let filtering = false;
+
+  const instant = () => filtering;
   const isOpen = $derived(open);
   const typed = $derived(query.trim());
   const searchable = $derived(held || (search ?? items.length >= SEARCH_FROM));
@@ -43,6 +47,12 @@
       ? items.filter(({ name }) => name.toLowerCase().includes(typed.toLowerCase()))
       : items
   );
+
+  $effect.pre(() => {
+    void typed;
+    filtering = true;
+    tick().then(() => (filtering = false));
+  });
 
   $effect.pre(() => {
     if (!isOpen) return;
@@ -99,7 +109,7 @@
   }
 </script>
 
-<Menu bind:open {placement} {label} inside={removed} class="ui-access">
+<Menu bind:open {placement} {label} inside={removed} class="ui-access ui-access--{size}">
   {#snippet trigger(props, expanded)}
     <Button
       {...props}
@@ -130,11 +140,17 @@
     {/if}
     <div class="list" bind:this={list} role="none">
       {#if loading}
-        <p class="ui-dropdown-note" role="presentation"><Spinner size={14} /> Loading</p>
+        <p class="ui-dropdown-note" role="presentation"><Spinner size={16} /> Loading</p>
       {:else}
         {#each shown as item (item.id)}
           {#snippet role()}<span class="role">{item.role}</span>{/snippet}
-          <div class="row" role="none" data-id={item.id}>
+          <div
+            class="row"
+            role="none"
+            data-id={item.id}
+            in:collapse={instant}
+            out:collapse={instant}
+          >
             <MenuItem
               href={item.href}
               tooltip={item.name}
@@ -169,11 +185,24 @@
 
 <style>
   :global(.ui-menu.ui-access) {
-    width: 20rem;
+    --access-radius: var(--radius-control);
+    --float-pad: var(--space-1);
+    --float-r: calc(var(--access-radius) * var(--corner-scale));
+    --float-item-r: calc(
+      max(var(--radius-floor), var(--access-radius) - var(--float-pad)) * var(--corner-scale)
+    );
+    width: min(20rem, calc(100vw - var(--space-4)));
+  }
+  :global(.ui-menu.ui-access--sm) {
+    --access-radius: var(--radius-control-sm);
   }
   .search {
     flex-shrink: 0;
-    padding: 0.125rem 0.125rem var(--float-pad);
+    padding-bottom: var(--space-1);
+  }
+  .search :global(.control) {
+    border-radius: var(--float-item-r);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .list {
     display: flex;
@@ -182,7 +211,7 @@
   }
   .row {
     display: flex;
-    gap: 0.25rem;
+    gap: var(--space-1);
     min-width: 0;
   }
   .row > :global(.ui-menu-item:first-child) {
@@ -200,6 +229,7 @@
     width: auto;
     color: var(--text-muted);
     font-size: var(--text-callout);
+    transition: opacity var(--fade-color) var(--curve-out);
   }
   .revoke:hover,
   .revoke:focus {
@@ -209,8 +239,11 @@
   .revoke[data-off] {
     opacity: 0.4;
   }
+  .word {
+    transition: opacity var(--fade-color) var(--curve-out);
+  }
   .word--busy {
-    visibility: hidden;
+    opacity: 0;
   }
   .busy {
     position: absolute;

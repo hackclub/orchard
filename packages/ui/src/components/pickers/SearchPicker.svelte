@@ -1,6 +1,6 @@
 <script lang="ts">
   import SelectTrigger from '../forms/SelectTrigger.svelte';
-  import Popover from '../overlays/Popover.svelte';
+  import ListPanel from '../forms/internal/ListPanel.svelte';
   import SearchList from './internal/SearchList.svelte';
   import type { SearchPickerProps } from './types';
 
@@ -56,14 +56,7 @@
   }
 </script>
 
-<Popover
-  bind:open
-  {placement}
-  sameWidth={!width}
-  class="ui-popover--menu ui-picker"
-  label={label ?? placeholder}
-  style={width ? `width: ${width}` : undefined}
->
+<ListPanel bind:open {placement} {size} {width} class="ui-picker" aria-label={label ?? placeholder}>
   {#snippet trigger(props, isOpen)}
     <SelectTrigger
       {...props}
@@ -85,6 +78,7 @@
     <SearchList
       bind:open
       bind:query
+      {size}
       {options}
       {label}
       {loading}
@@ -102,4 +96,4 @@
       oncreate={create}
     />
   {/snippet}
-</Popover>
+</ListPanel>

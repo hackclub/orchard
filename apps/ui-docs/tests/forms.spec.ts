@@ -180,8 +180,8 @@ for (const [slug, title] of [
 for (const [label, height, at] of [
   ['Small', 28, 'last'],
   ['Clearable', 32, 'last'],
-  ['Large', 36, 'last'],
-  ['Large', 36, 'first']
+  ['Large', 40, 'last'],
+  ['Large', 40, 'first']
 ] as const)
   test(`${label} ${at === 'first' ? 'Select' : 'SelectTrigger'} list has the size and corners of its button`, async ({
     warmPage: page
@@ -189,23 +189,315 @@ for (const [label, height, at] of [
     await gotoDocs(page, '/components/forms/select');
     const button = state(page, label)[at]().getByRole('button').first();
     const look = (el: Element) => {
-      const { borderTopLeftRadius, fontSize } = getComputedStyle(el);
-      const corner = getComputedStyle(el).getPropertyValue('corner-shape');
-      const radius = Math.min(parseFloat(borderTopLeftRadius), el.clientHeight / 2);
-      return { radius, corner, fontSize };
+      const { borderTopLeftRadius, borderTopWidth, paddingTop, fontSize } = getComputedStyle(el);
+      return {
+        radius: parseFloat(borderTopLeftRadius),
+        scale: parseFloat(getComputedStyle(el).getPropertyValue('--corner-scale')),
+        corner: getComputedStyle(el).getPropertyValue('corner-shape'),
+        pad: parseFloat(paddingTop) + parseFloat(borderTopWidth),
+        fontSize
+      };
     };
     const trigger = await button.evaluate(look);
     await button.click();
     const list = page.getByRole('listbox');
     await expect(list).toBeVisible();
-    const option = list.getByRole('option').first();
-    expect(await option.evaluate(look)).toEqual(trigger);
+    const option = await list.getByRole('option').first().evaluate(look);
     const outer = await list.evaluate(look);
+    expect(outer.radius).toBe(trigger.radius);
     expect(outer.corner).toBe(trigger.corner);
-    expect(outer.radius).toBeGreaterThan(trigger.radius);
-    await expect(option).toHaveCSS('font-size', trigger.fontSize);
-    await expect(option).toHaveCSS('min-height', `${height}px`);
+    expect(outer.pad).toBe(4);
+    expect(option.radius / outer.scale).toBeCloseTo(
+      Math.max(4, outer.radius / outer.scale - outer.pad),
+      1
+    );
+    expect(option.corner).toBe(trigger.corner);
+    expect(option.fontSize).toBe(trigger.fontSize);
+    await expect(list.getByRole('option').first()).toHaveCSS('min-height', `${height}px`);
   });
+
+for (const [label, height] of [
+  ['Small row', 28],
+  ['Medium row', 32],
+  ['Large row', 40]
+] as const)
+  test(`${label}: every control has one height and one baseline`, async ({ warmPage: page }) => {
+    await gotoDocs(page, '/components/forms/segmented-control');
+    const boxes = await state(page, label)
+      .locator(':is(.button, .control, .trigger, .seg)')
+      .evaluateAll((all) =>
+        all.map((el) => {
+          const box = el.getBoundingClientRect();
+          return { height: box.height, middle: box.top + box.height / 2 };
+        })
+      );
+    expect(boxes).toHaveLength(4);
+    for (const box of boxes) {
+      expect(box.height).toBeCloseTo(height, 1);
+      expect(box.middle).toBeCloseTo(boxes[0].middle, 1);
+    }
+    const lines = await state(page, label)
+      .locator(':is(.button, .trigger .word, .opt .text)')
+      .evaluateAll((all) =>
+        all.map((el) => {
+          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let node = walk.nextNode();
+          while (node && !node.textContent!.trim()) node = walk.nextNode();
+          const range = document.createRange();
+          range.selectNodeContents(node!);
+          const line = range.getBoundingClientRect();
+          return line.top + line.height / 2;
+        })
+      );
+    expect(lines.length).toBeGreaterThan(3);
+    expect(Math.max(...lines) - Math.min(...lines)).toBeLessThan(1);
+  });
+
+test('Hints and errors start under the text of their control', async ({ warmPage: page }) => {
+  for (const [slug, labels] of [
+    ['field', ['Hint', 'Error', 'Disabled', 'Long text']],
+    ['input', ['Invalid, in a Field with an error']],
+    ['textarea', ['Invalid, in a Field with an error']],
+    ['select', ['Invalid, in a Field with an error']]
+  ] as const) {
+    await gotoDocs(page, `/components/forms/${slug}`);
+    for (const label of labels) {
+      const gap = await state(page, label)
+        .locator('.ui-field')
+        .evaluate((field) => {
+          const control = field.querySelector(':is(.control, .area, .trigger)')!;
+          const text =
+            control.getBoundingClientRect().left +
+            parseFloat(getComputedStyle(control).paddingLeft);
+          return field.querySelector('.msg')!.getBoundingClientRect().left - text;
+        });
+      expect(Math.abs(gap), `${slug}: ${label}`).toBeLessThan(0.5);
+    }
+  }
+});
+
+test('Tabbing to a control rings it and lifts it', async ({ warmPage: page }) => {
+  for (const [slug, label, target, lifted] of [
+    ['button', 'Secondary', '.button', '.button'],
+    ['switch', 'Off', '.switch', '.switch'],
+    ['checkbox', 'Default', '.native', '.control'],
+    ['radio', 'Default', '.native:checked', '.opt--on .dot'],
+    ['input', 'Empty', '.control', undefined]
+  ] as const) {
+    await gotoDocs(page, `/components/forms/${slug}`);
+    const control = state(page, label).locator(target).first();
+    await control.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+    const ring = slug === 'radio' ? state(page, label).locator('.opt--on .dot') : control;
+    await expect(ring).toHaveCSS('outline-style', 'solid');
+    await expect(ring).toHaveCSS('outline-width', '2px');
+    if (lifted)
+      await expect(state(page, label).locator(lifted).first()).toHaveCSS(
+        'transform',
+        'matrix(1, 0, 0, 1, 0, -1)'
+      );
+    else {
+      await expect(control).toHaveCSS('transform', 'none');
+      await expect(control).toHaveCSS('scale', 'none');
+    }
+  }
+});
+
+const travel = (group: Locator, marks: string[], option: number) =>
+  group.evaluate(
+    async (root, [marks, option]) => {
+      const all = marks.map((mark) => root.querySelector(mark)!);
+      const target = root.querySelectorAll<HTMLElement>('[role=radio], input')[option];
+      const spots: number[][] = [];
+      const read = () => spots.push(all.map((mark) => mark.getBoundingClientRect().left));
+      read();
+      target.focus();
+      target.click();
+      for (let i = 0; i < 60; i++) {
+        await new Promise(requestAnimationFrame);
+        read();
+      }
+      return spots;
+    },
+    [marks, option] as const
+  );
+
+for (const [slug, label, marks] of [
+  ['segmented-control', 'Default', ['.thumb', '.focus-ring-slide']],
+  ['radio', 'Cards', ['.picked', '.focus-frame']]
+] as const) {
+  test(`${label} ${slug}: the selection and its ring travel together`, async ({
+    warmPage: page
+  }) => {
+    await gotoDocs(page, `/components/forms/${slug}`);
+    const group = state(page, label).getByRole('radiogroup');
+    const first = group.getByRole('radio').first();
+    await first.evaluate((el: HTMLElement) => el.click());
+    await expect(first).toBeChecked();
+    await page.waitForTimeout(700);
+    const spots = await travel(group, [...marks], 2);
+    const from = spots[0][0];
+    const to = spots.at(-1)![0];
+    expect(to - from).toBeGreaterThan(40);
+    const between = spots.filter(([x]) => x > from + 1 && x < to - 1);
+    expect(between.length).toBeGreaterThan(3);
+    for (const [mark, ring] of spots) expect(Math.abs(mark - ring)).toBeLessThan(2);
+  });
+
+  test(`${label} ${slug}: nothing travels with reduced motion`, async ({ warmPage: page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    try {
+      await gotoDocs(page, `/components/forms/${slug}`);
+      const group = state(page, label).getByRole('radiogroup');
+      const first = group.getByRole('radio').first();
+      await first.evaluate((el: HTMLElement) => el.click());
+      await page.waitForTimeout(300);
+      const spots = await travel(group, [...marks], 2);
+      expect(new Set(spots.map(([x]) => Math.round(x))).size).toBeLessThanOrEqual(2);
+    } finally {
+      await page.emulateMedia({ reducedMotion: null });
+    }
+  });
+}
+
+test('Reduced motion keeps controls still', async ({ warmPage: page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  try {
+    for (const [slug, label, target, moved] of [
+      ['button', 'Secondary', '.button', '.button'],
+      ['switch', 'Off', '.switch', '.switch'],
+      ['checkbox', 'Default', '.native', '.control']
+    ] as const) {
+      await gotoDocs(page, `/components/forms/${slug}`);
+      const control = state(page, label).locator(target).first();
+      await control.focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      await control.hover();
+      await page.mouse.down();
+      await expect(state(page, label).locator(moved).first()).toHaveCSS(
+        'transform',
+        'matrix(1, 0, 0, 1, 0, 0)'
+      );
+      await page.mouse.up();
+    }
+  } finally {
+    await page.emulateMedia({ reducedMotion: null });
+  }
+});
+
+test('A list opens out of its trigger and goes back into it', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  for (const label of ['With onchange', 'Option elements']) {
+    const frames = await state(page, label)
+      .locator(':is(.trigger, .select)')
+      .evaluate(async (trigger: HTMLElement) => {
+        const seen: { scale: number; opacity: number; gap: number }[] = [];
+        const read = () => {
+          const list = document.querySelector<HTMLElement>('[role=listbox]:popover-open');
+          if (!list) return;
+          const { scale, opacity } = getComputedStyle(list);
+          seen.push({
+            scale: scale === 'none' ? 1 : parseFloat(scale),
+            opacity: parseFloat(opacity),
+            gap: list.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom
+          });
+        };
+        const watch = async (count: number) => {
+          for (let i = 0; i < count; i++) {
+            await new Promise(requestAnimationFrame);
+            read();
+          }
+        };
+        trigger.scrollIntoView({ block: 'center' });
+        trigger.click();
+        await watch(50);
+        const opened = seen.splice(0);
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+        );
+        await watch(50);
+        return { opened, closing: seen };
+      });
+    expect(frames.opened[0].scale, label).toBeLessThan(0.97);
+    expect(Math.abs(frames.opened[0].gap - 8), label).toBeLessThan(2);
+    expect(frames.opened.at(-1)!.scale, label).toBeCloseTo(1, 2);
+    expect(frames.closing.length, label).toBeGreaterThan(2);
+    expect(frames.closing.at(-1)!.opacity, label).toBeLessThan(1);
+    await expect(page.getByRole('listbox')).toBeHidden();
+  }
+});
+
+test('An error opens like a row where the hint was', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/field');
+  const field = state(page, 'Error');
+  await field.getByRole('textbox').fill('storefront');
+  await expect(field.getByRole('alert')).toHaveCount(0);
+  const frames = await field.locator('.ui-field').evaluate(async (root) => {
+    const input = root.querySelector('input')!;
+    root.scrollIntoView({ block: 'center' });
+    input.value = 'Not Valid';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const seen: { error: number; field: number }[] = [];
+    for (let i = 0; i < 50; i++) {
+      await new Promise(requestAnimationFrame);
+      seen.push({
+        error: root.querySelector('[role=alert]')!.getBoundingClientRect().height,
+        field: root.getBoundingClientRect().height
+      });
+    }
+    return seen;
+  });
+  const end = frames.at(-1)!;
+  expect(end.error).toBeGreaterThan(12);
+  expect(frames[0].error).toBeLessThan(end.error / 2);
+  expect(frames.filter(({ error }) => error > 1 && error < end.error - 1).length).toBeGreaterThan(
+    2
+  );
+  for (const { field } of frames) expect(Math.abs(field - end.field)).toBeLessThan(4);
+});
+
+test('Pressing a button in a row leaves its neighbour in place', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/button');
+  const row = state(page, 'Row').getByRole('button');
+  await row.first().hover();
+  const before = await row.last().boundingBox();
+  await page.mouse.down();
+  await expect
+    .poll(() => row.first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a))
+    .toBeLessThan(0.97);
+  expect(await row.last().boundingBox()).toEqual(before);
+  await page.mouse.up();
+});
+
+test('Select with option elements opens the styled list and changes the value', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/forms/select');
+  const select = state(page, 'Option elements').locator('select');
+  await select.focus();
+  await page.keyboard.press('ArrowDown');
+  const list = page.getByRole('listbox', { name: 'Zone' });
+  await expect(list).toBeFocused();
+  await list.getByRole('option', { name: 'West wing' }).click();
+  await expect(list).toBeHidden();
+  await expect(select).toHaveValue('west');
+  await expect(select).toBeFocused();
+});
+
+test('Select says so when there is nothing to pick, and scrolls to a far choice', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/forms/select');
+  await state(page, 'Empty list').getByRole('button').click();
+  await expect(page.getByRole('listbox')).toContainText('No options');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await state(page, 'Two hundred options').getByRole('button').click();
+  await expect(page.getByRole('option', { name: 'Station 150', exact: true })).toBeInViewport();
+});
 
 test('SelectTrigger clears its value', async ({ warmPage: page }) => {
   await gotoDocs(page, '/components/forms/select');

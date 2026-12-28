@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { RadioProps } from '../../contracts';
+  import { lift, press } from '../../motion/index';
   import { ids, useField } from './internal/field.svelte';
+  import { glide } from './internal/glide.svelte';
   import Tip from './internal/Tip.svelte';
 
   let {
@@ -26,6 +28,9 @@
   const groupName = $derived(name ?? `radio-${uid}`);
   const cols = $derived(columns ?? Math.min(options.length, 3));
 
+  const cards: Record<string, HTMLElement | null> = $state({});
+  let focused = $state<string>();
+
   function select(next: string) {
     value = next;
     onchange?.(next);
@@ -47,6 +52,8 @@
     )}
     aria-labelledby="{id}-label"
     onchange={() => select(opt.value)}
+    onfocus={() => (focused = opt.value)}
+    onblur={() => (focused = undefined)}
   />
 {/snippet}
 
@@ -71,18 +78,27 @@
     {#each options as opt, index (opt.value)}
       {@const off = disabled || !!opt.disabled}
       {@const id = `${uid}-${index}`}
-      <label class="opt" class:opt--off={off} class:opt--on={value === opt.value} for={id}>
+      {@const card = variant === 'cards' && !off}
+      <label
+        bind:this={cards[opt.value]}
+        class="opt"
+        class:opt--off={off}
+        class:opt--on={value === opt.value}
+        for={id}
+        {@attach card ? lift('control') : undefined}
+        {@attach card ? press('tint') : undefined}
+      >
         {@render radio(opt, id)}
         {#if variant === 'cards'}
           {@const Glyph = opt.icon}
           {#if Glyph && opt.tone}
             <span class="tile tile--{opt.tone}" aria-hidden="true"
-              ><Glyph size={15} strokeWidth={2.25} /></span
+              ><Glyph size={16} strokeWidth={1.75} /></span
             >
           {/if}
           <span class="card-head">
             {#if Glyph && !opt.tone}
-              <span class="glyph"><Glyph size={16} aria-hidden="true" /></span>
+              <span class="glyph"><Glyph size={16} strokeWidth={1.75} aria-hidden="true" /></span>
             {/if}
             <span class="title" id="{id}-label">{opt.label}</span>
             <span class="dot" aria-hidden="true"></span>
@@ -96,6 +112,11 @@
         {/if}
       </label>
     {/each}
+    {#if variant === 'cards'}
+      <span class="picked" aria-hidden="true" {@attach glide(() => cards[value])}></span>
+      <span class="focus-frame" aria-hidden="true" {@attach glide(() => cards[focused ?? value])}
+      ></span>
+    {/if}
   </div>
 {/snippet}
 
@@ -106,15 +127,21 @@
 {/if}
 
 <style>
+  .choices {
+    position: relative;
+  }
   .choices--list {
     display: flex;
     flex-direction: column;
+    gap: var(--gap-row);
+  }
+  .choices--list:has(.desc) {
     gap: var(--space-4);
   }
   .choices--cards {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--gap-row);
   }
   @media (max-width: 48rem) {
     .choices--cards {
@@ -147,12 +174,17 @@
   .choices--list .opt {
     display: grid;
     grid-template-columns: var(--space-4) minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--space-2);
-    row-gap: calc(var(--space-1) * 1.25);
+    align-items: start;
+    column-gap: var(--gap-control);
+    row-gap: var(--gap-related);
   }
   .choices--list .desc {
     grid-column: 2 / -1;
+  }
+  .choices--list .opt::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--gap-row) / -2) 0;
   }
 
   .dot {
@@ -163,14 +195,22 @@
     width: var(--space-4);
     height: var(--space-4);
     border-radius: 50%;
-    background: var(--bg-raised);
-    box-shadow:
-      inset 0 0 0 1px var(--neutral-8),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
+    background-color: var(--bg-raised);
+    box-shadow: inset 0 0 0 1px var(--neutral-8);
     transition:
-      background-color var(--dur-fast) ease,
-      box-shadow var(--dur-fast) ease,
-      transform var(--spring-press-duration) var(--spring-press);
+      background-color var(--fade-color) var(--curve-out),
+      box-shadow var(--fade-color) var(--curve-out),
+      opacity var(--fade-color) var(--curve-out),
+      transform var(--spring-lift-duration) var(--spring-lift);
+  }
+  .dot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--lift-shadow-control);
+    opacity: 0;
+    transition: opacity var(--spring-lift-duration) var(--spring-lift);
   }
   .dot::after {
     content: '';
@@ -179,57 +219,73 @@
     border-radius: 50%;
     background: var(--on-solid);
     opacity: 0;
-    transform: scale(0.2);
+    transform: scale(calc(1 - 0.6 * var(--motion-move)));
     transition:
-      opacity var(--fade-in) var(--curve-out),
-      transform var(--spring-pop-duration) var(--spring-pop);
-  }
-  .opt:hover:not(.opt--off, .opt--on) .dot {
-    box-shadow:
-      inset 0 0 0 1px var(--neutral-9),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
-  }
-  .opt:active:not(.opt--off) .dot {
-    transform: scale(0.9);
+      opacity var(--fade-out) var(--curve-in),
+      transform var(--spring-pop-exit-duration) var(--spring-pop-exit);
   }
   .opt--on .dot {
-    background: var(--accent-solid);
-    box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--accent-10) 30%, transparent),
-      inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
-      0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent);
+    background-color: var(--accent-solid);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-10) 20%, transparent);
   }
   .opt--on .dot::after {
     opacity: 1;
     transform: none;
+    transition:
+      opacity var(--fade-in) var(--curve-out),
+      transform var(--spring-pop-duration) var(--spring-pop);
   }
-  .native:focus-visible ~ .dot,
-  .native:focus-visible ~ .card-head .dot {
-    box-shadow:
-      inset 0 0 0 1px var(--accent),
-      0 0 0 3px var(--focus-ring);
+  .choices--list .native:focus-visible ~ .dot {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+  }
+  .choices--list .native:focus-visible ~ .dot::before {
+    opacity: 1;
   }
   .opt--off .dot {
     opacity: 0.4;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .opt:hover:not(.opt--off, .opt--on) .dot {
+      box-shadow: inset 0 0 0 1px var(--neutral-9);
+    }
+    .choices--list .opt:hover:not(.opt--off) .dot {
+      transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+    }
+    .choices--list .opt:hover:not(.opt--off) .dot::before {
+      opacity: 1;
+    }
+  }
+  .choices--list .opt:active:not(.opt--off) .dot {
+    transform: scale(calc(1 - (1 - var(--press-scale-control)) * var(--motion-move)));
+    transition: transform var(--spring-press-duration) var(--spring-press);
+  }
+  .choices--list .opt:active:not(.opt--off, .opt--on) .dot {
+    background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
   }
 
   .title {
     display: block;
     min-width: 0;
-    overflow-x: visible;
-    padding-block: 0.3em;
-    margin-block: -0.3em;
+    margin-block: calc((var(--space-4) - 1cap) / 2);
     font-size: var(--text-body);
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);
     color: var(--text-default);
-    white-space: normal;
-    text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
     overflow-wrap: anywhere;
   }
   .choices--list .title {
     font-weight: var(--weight-regular);
+  }
+  .title,
+  .meta,
+  .desc {
+    transition: color var(--fade-color) var(--curve-out);
+  }
+  .choices--list .meta {
+    margin-block: calc((var(--space-4) - 1cap) / 2);
   }
   .meta {
     display: block;
@@ -247,6 +303,7 @@
     line-height: var(--lh-callout);
     color: var(--text-muted);
     text-box: trim-both cap alphabetic;
+    overflow-wrap: anywhere;
   }
   .opt--off .title,
   .opt--off .meta,
@@ -255,54 +312,56 @@
   }
 
   .choices--cards .opt {
+    --card-r: calc(var(--radius-card) * var(--corner-scale));
+    --lift-wash: var(--wash-hover);
+    --motion-also: background-color var(--fade-color) var(--curve-out);
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: calc(var(--space-1) * 3.5) var(--space-4) var(--space-4);
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    gap: var(--gap-related);
+    padding: var(--space-4);
+    border-radius: var(--card-r);
     corner-shape: var(--corner);
-    background: var(--bg-raised);
+    background-color: var(--bg-raised);
     box-shadow: var(--shadow-raised);
-    transition: transform var(--spring-press-duration) var(--spring-press);
   }
-  .choices--cards .opt::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    corner-shape: inherit;
-    background: var(--bg-hover);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--dur-fast) ease;
+  .choices--cards .opt:has(.native:focus-visible) {
+    transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
   }
-  .choices--cards .opt::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    corner-shape: inherit;
-    box-shadow:
-      inset 0 0 0 1.5px var(--accent),
-      0 0 0 3px color-mix(in oklab, var(--accent-7) 14%, transparent);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--dur-fast) ease;
-  }
-  .choices--cards .opt:hover:not(.opt--off, .opt--on)::before {
+  .choices--cards .opt:has(.native:focus-visible)::after {
     opacity: 1;
-  }
-  .choices--cards .opt--on::after {
-    opacity: 1;
-  }
-  .choices--cards .opt:active:not(.opt--off) {
-    transform: scale(0.985);
   }
   .choices--cards .opt--off {
-    background: var(--bg-sunken);
+    background-color: var(--bg-sunken);
   }
   .choices--cards .opt > :not(.native) {
     position: relative;
+  }
+  .picked,
+  .focus-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    corner-shape: var(--corner);
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition: translate var(--spring-lift-duration) var(--spring-lift);
+  }
+  .picked {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .choices:has(.native:focus-visible) .focus-frame {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .choices:has(.native:focus-visible) .focus-frame,
+  .choices:has(.opt--on .native:focus-visible) .picked {
+    translate: 0 calc(var(--lift-rise-control) * var(--motion-move) * -1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .choices:has(.opt--on:hover:not(.opt--off, :active)) .picked {
+      translate: 0 calc(var(--lift-rise-control) * var(--motion-move) * -1);
+    }
   }
   .tile {
     display: inline-flex;
@@ -345,8 +404,8 @@
   }
   .card-head {
     display: flex;
-    align-items: center;
-    gap: var(--space-2);
+    align-items: flex-start;
+    gap: var(--gap-control);
     min-width: 0;
     height: auto;
     min-height: var(--space-4);
@@ -358,6 +417,7 @@
     display: flex;
     flex-shrink: 0;
     color: var(--text-muted);
+    transition: color var(--fade-color) var(--curve-out);
   }
   .opt--on .glyph {
     color: var(--accent);
@@ -374,14 +434,19 @@
   .extra {
     display: flex;
     flex-wrap: wrap;
-    gap: calc(var(--space-1) * 1.5);
+    gap: var(--gap-related);
     margin-top: var(--space-1);
   }
   .choices--error .opt:not(.opt--on) .dot {
     box-shadow: inset 0 0 0 1px var(--red-solid);
   }
-  :global(html.motion-reduce) .opt:active:not(.opt--off),
-  :global(html.motion-reduce) .opt:active:not(.opt--off) .dot {
-    transform: none;
+  @media (pointer: coarse) {
+    .choices--list {
+      gap: 0;
+      margin-block: calc(var(--space-2) * -1);
+    }
+    .choices--list .opt {
+      padding-block: 0.875rem;
+    }
   }
 </style>

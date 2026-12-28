@@ -69,8 +69,8 @@
     {
       name: 'messageAlign',
       type: "'edge' | 'text'",
-      default: "'edge'",
-      description: 'Text lines the hint or error up with the text in an input. Stack only.'
+      description:
+        'Lines the hint or error up with the text in the control. Edge keeps it at the left. Stack only.'
     }
   ];
 </script>

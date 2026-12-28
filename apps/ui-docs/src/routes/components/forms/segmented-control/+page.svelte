@@ -1,6 +1,6 @@
 <script lang="ts">
   import { LayoutGrid, List, Monitor, Moon, Sun } from 'lucide-svelte';
-  import { SegmentedControl } from '@orchardlabs/ui';
+  import { Button, Input, SegmentedControl, Select } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
@@ -8,6 +8,7 @@
   let ringed = $state('week');
   let view = $state('grid');
   let small = $state('day');
+  let large = $state('day');
   let theme = $state('system');
   let grown = $state('week');
   let partial = $state('day');
@@ -41,6 +42,16 @@
     { value: 'b', label: 'Pull request previews' }
   ];
 
+  const rows = [
+    { size: 'sm', label: 'Small row' },
+    { size: 'md', label: 'Medium row' },
+    { size: 'lg', label: 'Large row' }
+  ] as const;
+  const regions = [
+    { value: 'hel', label: 'Helsinki' },
+    { value: 'fra', label: 'Frankfurt' }
+  ];
+
   const props = [
     {
       name: 'options',
@@ -49,7 +60,7 @@
     },
     { name: 'value', type: 'string', description: 'Required. Bindable.' },
     { name: 'label', type: 'string', description: 'Required. Accessible name of the group.' },
-    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Height.' },
+    { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height.' },
     { name: 'grow', type: 'boolean', default: 'false', description: 'Fills the width evenly.' },
     {
       name: 'iconOnly',
@@ -66,8 +77,8 @@
     {
       name: 'focusRing',
       type: "'jump' | 'slide'",
-      default: "'jump'",
-      description: 'Slide moves the focus ring the way the selection moves.'
+      default: "'slide'",
+      description: 'The focus ring glides either way. Jump stays so older code keeps working.'
     },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks every option.' },
     {
@@ -147,6 +158,9 @@
         bind:value={small}
       />
     </State>
+    <State label="Large">
+      <SegmentedControl label="Range, large" size="lg" options={ranges} bind:value={large} />
+    </State>
     <State label="Fills the width">
       <SegmentedControl
         focusRing="slide"
@@ -180,6 +194,21 @@
         />
       </div>
     </State>
+  </StateGrid>
+
+  <StateGrid columns={1}>
+    {#each rows as { size, label } (size)}
+      <State {label}>
+        <div class="flex w-full flex-wrap items-center gap-2">
+          <Button {size}>Export</Button>
+          <Input {size} width="short" value="storefront" aria-label="App, {size}" />
+          <div class="w-40">
+            <Select {size} value="hel" options={regions} label="Region, {size}" />
+          </div>
+          <SegmentedControl {size} label="Period, {size}" options={ranges} value="day" />
+        </div>
+      </State>
+    {/each}
   </StateGrid>
 
   {#snippet good()}

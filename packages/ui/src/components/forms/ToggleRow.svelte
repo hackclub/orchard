@@ -49,12 +49,12 @@
     width: 100%;
   }
   .row--disabled {
-    opacity: 0.6;
+    cursor: not-allowed;
   }
   .info {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-1) / 2);
+    gap: var(--gap-hint);
     min-width: 0;
     cursor: pointer;
   }
@@ -69,7 +69,15 @@
     line-height: var(--lh-callout);
     color: var(--text-muted);
   }
+  .label,
+  .hint {
+    transition: opacity var(--fade-color) var(--curve-out);
+    overflow-wrap: anywhere;
+  }
   .row--disabled .info {
     cursor: not-allowed;
+  }
+  .row--disabled :is(.label, .hint) {
+    opacity: 0.6;
   }
 </style>

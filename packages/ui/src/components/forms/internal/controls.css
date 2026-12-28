@@ -1,0 +1,199 @@
+:where(.ui-control) {
+  --ctl-h: var(--control-md);
+  --ctl-radius: var(--radius-control);
+  --ctl-r: calc(var(--ctl-radius) * var(--corner-scale));
+  --ctl-pad: var(--control-pad);
+  --ctl-pad-icon: var(--control-pad-sm);
+  --ctl-icon: 1rem;
+  --ctl-gap: var(--gap-control);
+  --ctl-text: var(--text-body);
+  --ctl-lh: var(--lh-body);
+  --ctl-edge: var(--border-default);
+  --ctl-edge-strong: var(--border-strong);
+}
+
+:where(.ui-control--sm) {
+  --ctl-h: var(--control-sm);
+  --ctl-radius: var(--radius-control-sm);
+  --ctl-pad: var(--control-pad-sm);
+  --ctl-pad-icon: var(--gap-control-sm);
+  --ctl-gap: var(--gap-control-sm);
+  --ctl-text: var(--text-callout);
+  --ctl-lh: var(--lh-callout);
+}
+
+:where(.ui-control--lg) {
+  --ctl-h: var(--control-lg);
+  --ctl-radius: var(--radius-control-lg);
+  --ctl-pad: var(--control-pad-lg);
+  --ctl-pad-icon: var(--control-pad);
+  --ctl-icon: 1.25rem;
+  --ctl-text: var(--text-headline);
+  --ctl-lh: var(--lh-headline);
+}
+
+:where(html.contrast-high .ui-control) {
+  --ctl-edge: var(--border-strong);
+  --ctl-edge-strong: var(--text-default);
+}
+
+@media (prefers-contrast: more) {
+  :where(.ui-control) {
+    --ctl-edge: var(--border-strong);
+    --ctl-edge-strong: var(--text-default);
+  }
+}
+
+.ui-textbox {
+  border: none;
+  border-radius: var(--ctl-r);
+  corner-shape: var(--corner);
+  background-color: color-mix(in oklab, var(--neutral-10) 4%, transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--ctl-edge),
+    0 0 0 0 transparent;
+  color: var(--text-default);
+  transition:
+    background-color var(--fade-color) var(--curve-out),
+    box-shadow var(--spring-lift-duration) var(--spring-lift),
+    opacity var(--fade-color) var(--curve-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-textbox:hover:not(:disabled, [data-disabled]) {
+    box-shadow:
+      inset 0 0 0 1px var(--ctl-edge-strong),
+      0 0 0 0 transparent;
+  }
+}
+
+.ui-textbox:focus-visible,
+.ui-textbox:has(> input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ui-textbox:focus-visible:not(:disabled),
+.ui-textbox:has(> input:focus-visible):not([data-disabled]) {
+  background-color: var(--bg-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--ctl-edge-strong),
+    var(--ctl-focus-shadow, 0 2px 6px rgb(0 0 0 / 0.08));
+}
+
+.ui-textbox[data-error],
+.ui-textbox[data-error]:hover:not(:disabled, [data-disabled]) {
+  background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--red-solid),
+    0 0 0 0 transparent;
+}
+
+.ui-textbox[data-error]:focus-visible:not(:disabled),
+.ui-textbox[data-error]:has(> input:focus-visible):not([data-disabled]) {
+  background-color: var(--bg-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--red-solid),
+    var(--ctl-focus-shadow, 0 2px 6px rgb(0 0 0 / 0.08));
+}
+
+.ui-textbox:disabled,
+.ui-textbox[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-inset {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--ctl-h) - var(--space-2));
+  height: calc(var(--ctl-h) - var(--space-2));
+  padding: 0;
+  border: none;
+  border-radius: calc(
+    max(var(--radius-floor), var(--ctl-radius) - var(--space-1)) * var(--corner-scale)
+  );
+  corner-shape: var(--corner);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  --motion-also: color var(--fade-color) var(--curve-out);
+  --lift-rise: 0px;
+  --lift-shadow: none;
+  --lift-wash: var(--wash-hover);
+}
+
+.ui-inset:hover:not(:disabled) {
+  color: var(--text-default);
+}
+
+.ui-inset:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.ui-inset:disabled {
+  cursor: not-allowed;
+}
+
+.ui-swap {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.ui-swap > * {
+  display: flex;
+  grid-area: 1 / 1;
+}
+
+@media (pointer: coarse) {
+  .ui-textbox {
+    --ctl-text: 1rem;
+  }
+}
+
+.ui-field-hint {
+  padding-inline-start: var(--field-edge, 0px);
+}
+
+.ui-field-hint--text {
+  --field-edge: var(--control-pad);
+}
+
+.ui-field:has([data-text-edge='sm'])
+  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
+  --field-edge: var(--control-pad-sm);
+}
+
+.ui-field:has([data-text-edge='md'])
+  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
+  --field-edge: var(--control-pad);
+}
+
+.ui-field:has([data-text-edge='lg'])
+  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
+  --field-edge: var(--control-pad-lg);
+}
+
+.ui-field:has([data-text-edge='sm-lead'])
+  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
+  --field-edge: calc(var(--gap-control-sm) * 2 + 1rem);
+}
+
+.ui-field:has([data-text-edge='md-lead'])
+  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
+  --field-edge: calc(var(--control-pad-sm) + 1rem + var(--gap-control));
+}
+
+.ui-field:has([data-text-edge='lg-lead'])
+  > .ui-field-hint:is(.ui-field-hint--auto, .ui-field-hint--text) {
+  --field-edge: calc(var(--control-pad) + 1.25rem + var(--gap-control));
+}
+
+.ui-field:has([data-text-edge='check']) > .ui-field-hint--auto {
+  --field-edge: calc(1rem + var(--gap-control));
+}

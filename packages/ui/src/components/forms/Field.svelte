@@ -1,7 +1,9 @@
 <script lang="ts">
+  import './internal/controls.css';
   import type { FieldProps } from '../../contracts';
   import { provideField } from './internal/field.svelte';
-  import { reveal } from '../../motion';
+  import { relay } from './internal/swap';
+  import { reveal } from '../../motion/index';
 
   let {
     label = undefined,
@@ -12,7 +14,7 @@
     layout = 'stack',
     split = false,
     group = false,
-    messageAlign = 'edge',
+    messageAlign = undefined,
     class: className = '',
     children
   }: FieldProps = $props();
@@ -47,19 +49,24 @@
 {#snippet message()}
   {#if error || hint}
     <div
-      class="slot"
-      class:slot--text={messageAlign === 'text' && layout === 'stack'}
+      class="slot ui-field-hint"
+      class:ui-field-hint--auto={!messageAlign && layout === 'stack' && !group}
+      class:ui-field-hint--text={messageAlign === 'text' && layout === 'stack'}
       id={field.messageId}
       in:reveal
       out:reveal
     >
-      {#if error}
-        <p class="msg msg--error" role="alert">{error}</p>
-      {:else if hint}
-        <p class="msg">
-          {#if typeof hint === 'string'}{hint}{:else}{@render hint()}{/if}
+      {#key error || undefined}
+        <p
+          class="msg"
+          class:msg--error={error}
+          role={error ? 'alert' : undefined}
+          in:relay
+          out:relay
+        >
+          {#if error}{error}{:else if typeof hint === 'string'}{hint}{:else}{@render hint?.()}{/if}
         </p>
-      {/if}
+      {/key}
     </div>
   {/if}
 {/snippet}
@@ -78,7 +85,7 @@
     <div class="row-control">{@render children()}</div>
   </div>
 {:else}
-  <div class="field {className}" {...grouping} {@attach field.wireNative}>
+  <div class="field ui-field {className}" {...grouping} {@attach field.wireNative}>
     {@render name()}
     {@render children()}
     {@render message()}
@@ -89,7 +96,7 @@
   .field {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-1) * 1.5);
+    gap: var(--gap-label);
     min-width: 0;
   }
   .label {
@@ -107,7 +114,7 @@
   .row-text {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-1) / 2);
+    gap: var(--gap-hint);
     min-width: 0;
   }
   .row-control {
@@ -129,8 +136,8 @@
   .slot {
     min-width: 0;
   }
-  .slot--text {
-    padding-inline-start: calc(var(--space-1) * 2.75);
+  .field:not(.field--row) > .slot {
+    margin-top: calc(var(--gap-hint) - var(--gap-label));
   }
   .msg {
     font-size: var(--text-caption);

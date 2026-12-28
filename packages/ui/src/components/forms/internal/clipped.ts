@@ -1,6 +1,8 @@
 export function fullText(el: HTMLElement) {
   const update = () => {
-    const clipped = el.scrollWidth > el.clientWidth && !el.parentElement?.closest('[title]');
+    const clipped =
+      [el, ...el.children].some((node) => node.scrollWidth > node.clientWidth) &&
+      !el.parentElement?.closest('[title]');
     if (clipped) el.title = el.textContent?.trim() ?? '';
     else el.removeAttribute('title');
   };

@@ -35,6 +35,7 @@
     class:choice--disabled={disabled}
     class:choice--bare={!label}
     class:choice--start={align === 'start'}
+    data-text-edge={label ? 'check' : undefined}
     for={inputId}
   >
     <span class="control">
@@ -42,6 +43,7 @@
         id={inputId}
         type="checkbox"
         class="native"
+        class:native--mixed={indeterminate}
         {name}
         {value}
         {disabled}
@@ -74,16 +76,13 @@
     display: inline-grid;
     grid-template-columns: var(--space-4) minmax(0, 1fr);
     align-items: start;
-    column-gap: var(--space-2);
-    row-gap: calc(var(--space-1) * 1.25);
+    column-gap: var(--gap-control);
+    row-gap: var(--gap-related);
     min-width: 0;
     cursor: pointer;
     user-select: none;
     isolation: isolate;
     position: relative;
-  }
-  .choice > .label {
-    margin-block: calc((var(--space-4) - 1cap) / 2);
   }
   .choice--bare {
     display: inline-flex;
@@ -91,70 +90,67 @@
   .choice--disabled {
     cursor: not-allowed;
   }
+  .choice::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--space-1) * -1);
+  }
   .control {
+    --box-r: min(var(--radius-mark-sm) * var(--corner-scale), 0.375rem);
     position: relative;
     display: grid;
     place-items: center;
+    align-self: start;
     width: var(--space-4);
     height: var(--space-4);
-    transition: transform var(--spring-press-duration) var(--spring-press);
-    align-self: start;
+    transition: transform var(--spring-lift-duration) var(--spring-lift);
   }
-  .choice:active:not(.choice--disabled) .control {
-    transform: scale(0.9);
+  .control::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--box-r);
+    corner-shape: var(--corner);
+    box-shadow: var(--lift-shadow-control);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--spring-lift-duration) var(--spring-lift);
   }
-  :global(html.motion-reduce) .choice:active:not(.choice--disabled) .control {
-    transform: none;
+  .control:has(.native:focus-visible) {
+    transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+  }
+  .control:has(.native:focus-visible)::before {
+    opacity: 1;
   }
   .native {
     grid-area: 1 / 1;
+    position: relative;
     width: var(--space-4);
     height: var(--space-4);
     margin: 0;
-    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
+    border-radius: var(--box-r);
     corner-shape: var(--corner);
-    background: var(--bg-raised);
-    box-shadow:
-      inset 0 0 0 1px var(--border-strong),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
+    background-color: var(--bg-raised);
+    box-shadow: inset 0 0 0 1px var(--neutral-8);
     appearance: none;
     cursor: inherit;
     transition:
-      background-color var(--dur-fast) ease,
-      box-shadow var(--dur-fast) ease;
-    --border-strong: var(--neutral-8);
-  }
-  .choice:hover:not(.choice--disabled) .native:not(:checked, :indeterminate) {
-    box-shadow:
-      inset 0 0 0 1px var(--neutral-6),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
+      background-color var(--fade-color) var(--curve-out),
+      box-shadow var(--fade-color) var(--curve-out),
+      opacity var(--fade-color) var(--curve-out);
   }
   .native:checked,
-  .native:indeterminate {
-    background: var(--accent-solid);
-    box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--accent-10) 30%, transparent),
-      inset 0 1px 0 color-mix(in oklab, var(--accent-contrast) 18%, transparent),
-      0 1px 2px color-mix(in oklab, var(--accent-10) 24%, transparent);
+  .native--mixed {
+    background-color: var(--accent-solid);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-10) 20%, transparent);
   }
-  .choice:hover:not(.choice--disabled) .native:checked,
-  .choice:hover:not(.choice--disabled) .native:indeterminate {
-    background: var(--accent-solid-hover);
-  }
-  .choice .native[aria-invalid='true']:not(:checked, :indeterminate),
-  .choice:hover:not(.choice--disabled) .native[aria-invalid='true']:not(:checked, :indeterminate) {
+  .choice .native[aria-invalid='true']:not(:checked, .native--mixed) {
     box-shadow: inset 0 0 0 1px var(--red-solid);
   }
   .native:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    box-shadow:
-      inset 0 0 0 1px var(--accent),
-      0 0 0 3px var(--focus-ring);
     outline-offset: var(--focus-ring-offset);
-  }
-  .native:checked:focus-visible,
-  .native:indeterminate:focus-visible {
-    box-shadow: 0 0 0 3px var(--focus-ring);
   }
   .native:disabled {
     opacity: 0.4;
@@ -176,15 +172,18 @@
     stroke-linejoin: round;
     transform-origin: 8px 8px;
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(calc(1 - 0.4 * var(--motion-move)));
+    transition:
+      opacity var(--fade-out) var(--curve-in),
+      transform var(--spring-pop-exit-duration) var(--spring-pop-exit);
+  }
+  .native:checked:not(.native--mixed) + .glyph .tick,
+  .native--mixed + .glyph .dash {
+    opacity: 1;
+    transform: none;
     transition:
       opacity var(--fade-in) var(--curve-out),
       transform var(--spring-pop-duration) var(--spring-pop);
-  }
-  .native:checked:not(:indeterminate) + .glyph .tick,
-  .native:indeterminate + .glyph .dash {
-    opacity: 1;
-    transform: none;
   }
   .native:disabled + .glyph {
     opacity: 0.6;
@@ -198,42 +197,60 @@
     color: var(--text-default);
     text-box: trim-both cap alphabetic;
     margin-block: calc((var(--space-4) - 1cap) / 2);
+    overflow-wrap: anywhere;
+    transition: color var(--fade-color) var(--curve-out);
   }
   .hint {
     grid-column: 2;
     display: block;
+    min-width: 0;
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
     text-box: trim-both cap alphabetic;
-  }
-  .choice--start {
-    row-gap: var(--space-2);
+    overflow-wrap: anywhere;
+    transition: color var(--fade-color) var(--curve-out);
   }
   .choice--start .label,
   .choice--start .hint {
     text-wrap: pretty;
   }
-  .choice--start .control {
-    align-self: start;
-  }
-  .choice--start .label {
-    margin-block: calc((var(--space-4) - 1cap) / 2);
-  }
   .choice--disabled .label,
   .choice--disabled .hint {
     color: var(--text-faint);
   }
-  .choice::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: calc(var(--space-1) * -1);
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover:not(.choice--disabled) .control {
+      transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+    }
+    .choice:hover:not(.choice--disabled) .control::before {
+      opacity: 1;
+    }
+    .choice:hover:not(.choice--disabled)
+      .native:not(:checked, .native--mixed, [aria-invalid='true']) {
+      box-shadow: inset 0 0 0 1px var(--neutral-9);
+    }
+    .choice:hover:not(.choice--disabled) .native:is(:checked, .native--mixed) {
+      background-color: var(--accent-solid-hover);
+    }
   }
-  .choice:hover:not(.choice--disabled)
-    .native:not(:checked, :indeterminate, [aria-invalid='true']) {
-    box-shadow:
-      inset 0 0 0 1px var(--neutral-9),
-      0 1px 1px color-mix(in oklab, var(--neutral-10) 4%, transparent);
+  .choice:active:not(.choice--disabled) .control {
+    transform: scale(calc(1 - (1 - var(--press-scale-control)) * var(--motion-move)));
+    transition: transform var(--spring-press-duration) var(--spring-press);
+  }
+  .choice:active:not(.choice--disabled) .control::before {
+    opacity: 0;
+  }
+  .choice:active:not(.choice--disabled)
+    .native:not(:checked, .native--mixed, [aria-invalid='true']) {
+    background-color: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
+  }
+  @media (pointer: coarse) {
+    .choice::before {
+      inset: calc(var(--space-2) * -1);
+    }
+    .choice--bare::before {
+      inset: -0.875rem;
+    }
   }
 </style>
