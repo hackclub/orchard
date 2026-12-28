@@ -63,6 +63,7 @@
           role={error ? 'alert' : undefined}
           in:relay
           out:relay
+          onoutrostart={(e) => e.currentTarget.removeAttribute('role')}
         >
           {#if error}{error}{:else if typeof hint === 'string'}{hint}{:else}{@render hint?.()}{/if}
         </p>
