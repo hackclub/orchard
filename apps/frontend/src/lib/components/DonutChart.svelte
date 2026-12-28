@@ -108,7 +108,6 @@
 							stroke-width={thickness}
 							stroke-linecap="butt"
 							class="donut-slice"
-							style="--i: {i};"
 						/>
 					{/each}
 				</g>
@@ -157,13 +156,7 @@
 		display: block;
 	}
 	.donut-slice {
-		transition: opacity var(--fade-long) var(--curve-out) calc(var(--stagger-step) * var(--i));
 		transform-origin: center;
-	}
-	@starting-style {
-		.donut-slice {
-			opacity: 0;
-		}
 	}
 	.donut-center {
 		position: absolute;
