@@ -1,9 +1,10 @@
 <script lang="ts">
   import type { SkeletonProps } from '../../contracts';
+  import { handoff } from './handoff';
 
   let {
     width = '100%',
-    height = '1rem',
+    height = undefined,
     rounded = 'calc(var(--radius-mark) * var(--corner-scale))',
     class: className = ''
   }: SkeletonProps = $props();
@@ -13,22 +14,31 @@
 
 <div
   class="bone{className ? ` ${className}` : ''}"
+  class:bone--line={!height}
+  style:--bone-r={rounded}
   style:width
   style:height
   style:border-radius={rounded}
   style:corner-shape={shape}
   data-allow-clip
+  data-bone
+  {@attach handoff}
   aria-hidden="true"
 ></div>
 
 <style>
   .bone {
     --sheen: color-mix(in oklab, var(--bg-surface) 55%, transparent);
+    max-width: 100%;
     position: relative;
     background: var(--skeleton-base);
     overflow: hidden;
     isolation: isolate;
     animation: bone-in var(--fade-long) var(--curve-out) calc(160ms * var(--tempo)) both;
+  }
+  .bone--line {
+    height: 1.25rem;
+    clip-path: inset(0.3125rem 0 round var(--bone-r));
   }
   .bone::after {
     content: '';

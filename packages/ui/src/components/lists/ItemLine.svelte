@@ -1,5 +1,7 @@
 <script lang="ts">
   import StatusDot from '../content/StatusDot.svelte';
+  import { swap } from '../content/swap.svelte';
+  import { rowIn, rowOut } from './motion.svelte';
   import { needsAttention } from './split';
   import type { ItemLineProps } from './types';
 
@@ -27,16 +29,22 @@
   type={tag === 'button' ? 'button' : undefined}
   {onclick}
   role={tag === 'div' ? 'group' : undefined}
+  data-row-face={tag === 'div' ? '' : 'target'}
+  data-lift={tag === 'div' ? undefined : 'row'}
+  in:rowIn
+  out:rowOut
 >
   <StatusDot meta={status} size={8} label={loud ? undefined : status.label} />
   <span class="icon"><Icon size={14} aria-hidden="true" /></span>
   <span class="name" data-allow-clip title={name}>{name}</span>
-  {#if loud}<span class="state status--{status.kind}">{status.label}</span>{/if}
+  {#if loud}<span class="state status--{status.kind}" {@attach swap(() => status.label)}
+      >{status.label}</span
+    >{/if}
   <span class="detail" data-allow-clip title={detail}>{detail ?? ''}</span>
   {#if chart || value}
     <span class="reading">
       {#if chart}<span class="chart">{@render chart()}</span>{/if}
-      {#if value}<span>{value}</span>{/if}
+      {#if value}<span {@attach swap(() => value)}>{value}</span>{/if}
     </span>
   {/if}
   {#if meta}
@@ -53,11 +61,13 @@
     container-type: inline-size;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-row);
     width: 100%;
-    height: 2rem;
-    padding: 0 0.5rem;
+    height: var(--row-menu);
+    padding: 0 var(--space-2);
     border: none;
+    border-radius: calc(var(--line-r, var(--radius-control)) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: none;
     color: var(--text-default);
     font: inherit;
@@ -70,29 +80,14 @@
   .line--interactive {
     cursor: pointer;
   }
-  .line::before {
-    content: '';
-    position: absolute;
-    inset: 0.125rem 0;
-    z-index: -1;
-    border-radius: calc(var(--line-r, var(--radius-control-sm)) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-hover);
-    opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+  :global([data-group='plate']) > .line {
+    --lift-wash: 0;
   }
-  .line--interactive:is(:hover, :focus-visible)::before {
-    opacity: 1;
-  }
-  .line--interactive:active::before {
-    background: var(--bg-active);
-  }
-  .line:focus-visible {
-    outline: none;
-  }
-  .line:focus-visible::before {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: calc(var(--focus-ring-width) * -1);
+  .name,
+  .detail,
+  .state,
+  .reading > span:not(.chart) {
+    text-box: trim-both cap alphabetic;
   }
   .icon {
     display: flex;
@@ -107,6 +102,8 @@
   }
   .state {
     flex-shrink: 0;
+    font-size: var(--text-footnote);
+    font-weight: var(--weight-medium);
   }
   .detail {
     flex: 1 10 0;
@@ -118,7 +115,7 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     color: var(--text-muted);
     font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;

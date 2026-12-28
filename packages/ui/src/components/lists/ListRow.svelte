@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { presence as enterExit } from './motion.svelte';
+  import { shared } from '../../motion/index';
+  import { rowIn, rowOut } from './motion.svelte';
   import { selectingIn } from './split';
   import type { ListRowProps } from './types';
 
@@ -19,6 +20,7 @@
   }: ListRowProps = $props();
 
   const clickable = $derived(!href && !!onclick);
+  const interactive = $derived(!!href || !!onclick);
 
   function pressable(row: HTMLElement) {
     if (!clickable) return;
@@ -34,127 +36,190 @@
 
 <div
   class="row"
-  class:row--interactive={!!href || !!onclick}
+  class:row--interactive={interactive}
   class:row--clickable={clickable}
   class:row--pinned={pinned}
   class:row--selected={selected}
   class:row--flush={flush}
+  class:row--tall={!!subtitle}
   role="listitem"
   aria-current={selected ? 'true' : undefined}
   data-hover-host={pinned ? 'pinned' : ''}
   {@attach pressable}
-  in:enterExit={{ enabled: presence }}
-  out:enterExit={{ enabled: presence }}
+  in:rowIn={{ fold: presence }}
+  out:rowOut={{ fold: presence }}
 >
-  {#if href}
-    <a class="hit" {href} {onclick} aria-label={title} {title}></a>
-  {:else if onclick}
-    <button type="button" class="hit" {onclick} aria-label={title}></button>
-  {/if}
-  {#if leading}<div class="leading">{@render leading()}</div>{/if}
-  <div class="text">
-    <div class="title-line">
-      <span class="title" data-allow-clip {title}>{title}</span>
-      {#if titleSuffix}{@render titleSuffix()}{/if}
-    </div>
-    {#if subtitle}
-      <div class="subtitle">
-        {#if typeof subtitle === 'string'}
-          <span class="subtitle-text" data-allow-clip title={subtitle}>{subtitle}</span>
-        {:else}
-          {@render subtitle()}
+  <div
+    class="face"
+    data-row-face={interactive ? 'target' : ''}
+    data-lift={interactive ? 'row' : undefined}
+  >
+    {#if href}
+      <a class="hit" {href} {onclick} aria-label={title} {title}></a>
+    {:else if onclick}
+      <button type="button" class="hit" {onclick} aria-label={title}></button>
+    {/if}
+    {#if leading}
+      <div class="leading" {@attach href && shared(`icon:${href}`)}>{@render leading()}</div>
+    {/if}
+    <div class="content">
+      <div class="text">
+        <div class="title-line">
+          <span class="title" data-allow-clip {title} {@attach href && shared(`title:${href}`)}
+            >{title}</span
+          >
+          {#if titleSuffix}{@render titleSuffix()}{/if}
+        </div>
+        {#if subtitle}
+          <div class="subtitle">
+            {#if typeof subtitle === 'string'}
+              <span class="subtitle-text" data-allow-clip title={subtitle}>{subtitle}</span>
+            {:else}
+              {@render subtitle()}
+            {/if}
+          </div>
         {/if}
       </div>
-    {/if}
-  </div>
-  {#if trailing || actions}
-    <div class="end">
-      {#if trailing}
-        <div class="trailing">
-          {#if typeof trailing === 'string'}{trailing}{:else}{@render trailing()}{/if}
+      {#if trailing || actions}
+        <div class="end">
+          {#if trailing}
+            <div class="trailing">
+              {#if typeof trailing === 'string'}
+                <span class="fact" data-allow-clip title={trailing}>{trailing}</span>
+              {:else}
+                {@render trailing()}
+              {/if}
+            </div>
+          {/if}
+          {#if actions}<div class="actions">{@render actions()}</div>{/if}
         </div>
       {/if}
-      {#if actions}<div class="actions">{@render actions()}</div>{/if}
     </div>
-  {/if}
+  </div>
 </div>
 
 <style>
+  @property --row-outer {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
   .row {
-    --row-pad: 1rem;
-    --row-inset: var(--list-gap, 0.375rem);
+    --row-pad: var(--card-pad);
+    --row-inset: var(--list-gap, var(--space-1));
+    --row-outer: var(--list-r, var(--section-r, var(--radius-card)));
     position: relative;
-    isolation: isolate;
     display: flex;
     flex-shrink: 0;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 3rem;
-    padding: 0.25rem var(--row-pad);
+    min-height: var(--row-list);
+    padding: var(--space-1) var(--row-inset);
+  }
+  .row--tall,
+  .row:has(.trailing :global(:is(button, input, select))) {
+    min-height: var(--row-list-lg);
   }
   .row--flush {
     --row-pad: 0rem;
-    --row-inset: -0.5rem;
+    --row-inset: calc(var(--space-2) * -1);
+    --row-outer: calc(var(--radius-control) + var(--space-1));
+    padding-inline: 0;
+    margin-inline: var(--row-inset);
   }
-  .row:not(:first-child)::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: var(--row-pad);
-    left: var(--row-pad);
-    height: 1px;
-    background: var(--border-default);
-    pointer-events: none;
-    transition: opacity var(--dur-fast) ease;
-  }
-  .row::after {
-    content: '';
-    position: absolute;
-    inset: 0.125rem var(--row-inset);
-    z-index: -1;
+  .face {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--gap-row);
+    min-width: 0;
+    padding-inline: calc(var(--row-pad) - var(--row-inset));
     border-radius: calc(
-      (var(--list-r, var(--radius-card)) - var(--list-gap, 0.375rem)) * var(--corner-scale)
+      max(var(--radius-floor), var(--row-outer) - var(--space-1)) * var(--corner-scale)
     );
     corner-shape: var(--corner);
-    background: var(--bg-hover);
+  }
+  .row--interactive > .face::after {
+    inset: calc(var(--space-1) * -1);
     opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--dur-fast) ease;
+    pointer-events: auto;
   }
-  .row--interactive:hover::after,
-  .row--interactive:has(.hit:focus-visible)::after,
-  .row--selected::after {
-    opacity: 1;
+  .face:has(> .hit:focus-visible) {
+    --_rise: var(--lift-rise);
+    --_wash: calc(var(--lift-wash) / var(--wash-press));
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
-  .row--selected::after,
-  .row--interactive:has(.hit:active)::after,
-  .row--clickable:active::after {
+  .row--clickable > .face:active:not(:has(.end :active)),
+  .face:has(> .hit:active) {
+    --_scale: var(--press-scale);
+    --_rise: 0px;
+    --_wash: 1;
+    --_time: var(--spring-press-duration);
+    --_curve: var(--spring-press);
+  }
+  :global([data-group='plate']) .face {
+    --lift-wash: 0;
+  }
+  :global([data-group='plate']) .row--clickable > .face:active:not(:has(.end :active)),
+  :global([data-group='plate']) .face:has(> .hit:active) {
+    --_wash: 0;
+  }
+  .row--selected > .face {
     background: var(--bg-active);
   }
-  .row--interactive:hover::before,
-  .row--interactive:hover + :global(.row)::before,
-  .row--interactive:has(.hit:focus-visible)::before,
-  .row--interactive:has(.hit:focus-visible) + :global(.row)::before,
-  .row--selected::before,
-  .row--selected + :global(.row)::before {
+  :global([data-marked]) > .row--selected > .face {
+    background: none;
+  }
+  .content {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--gap-row);
+    min-width: 0;
+  }
+  .content::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--space-1) * -1);
+    inset-inline: 0 calc(var(--row-pad) * -1);
+    height: 1px;
+    background: var(--border-default);
     opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fade-out) var(--curve-in);
+  }
+  .row:not(
+      :first-child,
+      :global([data-group-plate]) + :global(*),
+      :global([data-selection]) + :global(*)
+    )
+    .content::before {
+    opacity: 1;
+  }
+  .row--interactive:has(.hit:focus-visible) .content::before,
+  .row--interactive:has(.hit:focus-visible) + :global(.row .content::before),
+  .row.row--selected .content::before,
+  .row--selected + :global(.row .content::before) {
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .row--interactive:hover .content::before,
+    .row--interactive:hover + :global(.row .content::before) {
+      opacity: 0;
+    }
   }
   .hit {
     position: absolute;
-    inset: 0.125rem var(--row-inset);
+    inset: calc(var(--space-1) * -1);
     z-index: 0;
     padding: 0;
     border: none;
-    border-radius: calc(
-      (var(--list-r, var(--radius-card)) - var(--list-gap, 0.375rem)) * var(--corner-scale)
-    );
-    corner-shape: var(--corner);
     background: none;
+    outline: none;
     cursor: pointer;
-  }
-  .hit:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .row--clickable {
     cursor: pointer;
@@ -168,7 +233,7 @@
     position: relative;
     min-width: 0;
   }
-  .row--interactive:not(.row--clickable) :is(.leading, .text, .end) {
+  .row--interactive:not(.row--clickable) :is(.leading, .content) {
     pointer-events: none;
   }
   .leading,
@@ -177,7 +242,7 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
   }
   .text {
     display: flex;
@@ -187,7 +252,7 @@
   .title-line {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     min-width: 0;
   }
   .title,
@@ -206,7 +271,7 @@
   .subtitle {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-hint);
     min-width: 0;
     overflow-x: clip;
     color: var(--text-muted);
@@ -220,23 +285,34 @@
     align-items: center;
     justify-items: end;
   }
+  .end:has(.fact) {
+    grid-template-columns: minmax(0, auto);
+    flex-shrink: 1;
+    max-width: 60%;
+  }
+  .fact {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
   .end > * {
     grid-area: 1 / 1;
   }
   .trailing {
+    max-width: 100%;
     color: var(--text-muted);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-out) var(--curve-in);
   }
   .actions {
     z-index: 1;
-    margin-right: calc((var(--row-inset) + 0.5rem - var(--row-pad)));
+    margin-right: calc((var(--row-pad) - var(--space-3)) * -1);
     opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-out) var(--curve-in);
   }
   .row--flush .actions {
     margin-right: 0;
@@ -250,6 +326,7 @@
   .actions:has(:global([aria-expanded='true'])) {
     opacity: 1;
     pointer-events: auto;
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .row:not(.row--pinned):is(:hover, :has(:focus-visible), :has(:global([aria-expanded='true'])))
     .end:has(.actions)
@@ -258,12 +335,12 @@
   }
   .row--pinned .end {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--gap-related);
   }
   @media (hover: none) {
     .end {
       display: flex;
-      gap: 0.5rem;
+      gap: var(--gap-related);
     }
     .actions {
       opacity: 1;

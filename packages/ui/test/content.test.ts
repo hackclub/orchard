@@ -9,6 +9,7 @@ import {
   Card,
   EmptyState,
   Progress,
+  Skeleton,
   Spinner,
   StatusBadge,
   StatusDot,
@@ -261,6 +262,20 @@ describe('Card, Alert, EmptyState, Badge and Spinner', () => {
     expect(html(EmptyState, { title: 'No databases', children: text('Create') })).toContain(
       'Create'
     );
+  });
+
+  it('drops an empty state line that repeats its title', () => {
+    const out = html(EmptyState, { title: 'No databases', description: 'No databases.' });
+    expect(out.match(/No databases/g)).toHaveLength(1);
+    expect(
+      html(EmptyState, { title: 'No databases', description: 'Create one to start.' })
+    ).toContain('Create one to start.');
+  });
+
+  it('gives a skeleton line the height of a line of text', () => {
+    const out = html(Skeleton, {});
+    expect(out).toContain('data-bone');
+    expect(html(Skeleton, { height: '2rem' })).toContain('2rem');
   });
 
   it('labels a spinner, or hides it beside text', () => {

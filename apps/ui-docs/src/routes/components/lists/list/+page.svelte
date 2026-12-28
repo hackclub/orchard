@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { Button, Card, List, ListRow } from '@orchardlabs/ui';
+  import { Button, Card, ItemTile, List, ListRow, SectionTitle } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
+  import { Globe, HardDrive, MapPin } from 'lucide-svelte';
 
   const props = [
     {
@@ -18,6 +19,12 @@
     { name: 'Marlowe Reyes', role: 'Owner' },
     { name: 'Ines Okafor', role: 'Admin' },
     { name: 'Theodora Papadimitriou-Vandenberghe', role: 'Member' }
+  ];
+
+  const facts = [
+    { name: 'Region', value: 'Frankfurt', icon: MapPin },
+    { name: 'Domains', value: '2', icon: Globe },
+    { name: 'Storage', value: '4.2 GB', icon: HardDrive }
   ];
 
   let next = $state(4);
@@ -54,7 +61,7 @@
       <div class="grid gap-3">
         <List label="Notifications">
           {#each hooks as hook (hook.id)}
-            <ListRow title={hook.name} presence>
+            <ListRow title={hook.name}>
               {#snippet actions()}
                 <Button
                   size="sm"
@@ -76,6 +83,25 @@
           >
         </div>
       </div>
+    </State>
+    <State label="Under a title" align="fill">
+      <div class="grid gap-2">
+        <SectionTitle level={3} title="Domains" count={2} />
+        <List label="Domains by use">
+          <ListRow title="shop.example.com" trailing="Production" href="#shop" />
+          <ListRow title="preview.shop.example.com" trailing="Preview" href="#preview" />
+        </List>
+      </div>
+    </State>
+    <State label="With icons" align="fill">
+      <List label="App">
+        {#each facts as fact (fact.name)}
+          {@const Icon = fact.icon}
+          <ListRow title={fact.name} trailing={fact.value} href="#{fact.name}">
+            {#snippet leading()}<ItemTile icon={Icon} />{/snippet}
+          </ListRow>
+        {/each}
+      </List>
     </State>
     <State label="One row" align="fill">
       <List label="Domains">

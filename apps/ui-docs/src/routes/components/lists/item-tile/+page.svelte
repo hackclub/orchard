@@ -15,7 +15,7 @@
       type: 'StatusMeta',
       description: 'Dot on the corner, read aloud by its label.'
     },
-    { name: 'size', type: "'md' | 'lg'", default: "'md'", description: '32 or 44px.' }
+    { name: 'size', type: "'md' | 'lg'", default: "'md'", description: '28 or 44px.' }
   ];
   const running = resourceStatus('running');
 </script>

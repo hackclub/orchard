@@ -1,6 +1,9 @@
 <script lang="ts">
   import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-svelte';
+  import { press } from '../../motion/index';
   import type { AlertProps } from '../../contracts';
+  import { midway, presence } from '../lists/motion.svelte';
+  import { flowing, flowIn, flowOut } from './flow';
 
   let {
     tone = 'info',
@@ -28,10 +31,25 @@
     dismissed = identity;
     ondismiss?.();
   }
+
+  const alone = (node: HTMLElement) => flowing(node) || node.parentElement?.childElementCount === 1;
+  const enter = (node: HTMLElement) =>
+    alone(node) && !midway(node) ? flowIn(node) : presence(node, {}, { direction: 'in' });
+  const leave = (node: HTMLElement) =>
+    flowing(node) ? flowOut(node) : presence(node, {}, { direction: 'out' });
 </script>
 
-{#if dismissed !== identity}
-  <div class="notice notice--{tone} {className}" role={tone === 'error' ? 'alert' : 'status'}>
+{@render (dismissed === identity ? nothing : notice)()}
+
+{#snippet nothing()}{/snippet}
+
+{#snippet notice()}
+  <div
+    class="notice notice--{tone} {className}"
+    role={tone === 'error' ? 'alert' : 'status'}
+    in:enter
+    out:leave
+  >
     <div class="main">
       {@render message()}
       {#if dismissible && !actions}{@render close()}{/if}
@@ -39,7 +57,7 @@
     {#if actions}<div class="actions">{@render actions()}</div>{/if}
     {#if dismissible && actions}{@render close()}{/if}
   </div>
-{/if}
+{/snippet}
 
 {#snippet message()}
   <span class="icon" aria-hidden="true">
@@ -52,7 +70,14 @@
 {/snippet}
 
 {#snippet close()}
-  <button type="button" class="dismiss" aria-label="Dismiss" title="Dismiss" onclick={dismiss}>
+  <button
+    type="button"
+    class="dismiss"
+    aria-label="Dismiss"
+    title="Dismiss"
+    onclick={dismiss}
+    {@attach press('control')}
+  >
     <X size={16} />
   </button>
 {/snippet}
@@ -60,14 +85,19 @@
 <style>
   .notice {
     display: flex;
-    align-items: flex-start;
-    gap: 0.625rem;
-    padding: 0.875rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--gap-row) var(--gap-related);
+    padding: var(--space-3);
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow: inset 0 0 0 1px var(--tone-border);
     background: var(--tone-bg);
     color: var(--text-default);
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      box-shadow var(--fade-color) var(--curve-out);
   }
   .notice--info {
     --tone-bg: var(--blue-2);
@@ -94,30 +124,26 @@
     flex: 1 1 14rem;
     align-items: flex-start;
     align-self: flex-start;
-    gap: 0.625rem;
+    gap: var(--gap-related);
     min-width: 0;
   }
   .icon {
     display: flex;
     flex-shrink: 0;
     align-self: flex-start;
-    margin-top: calc(0.5cap - 8px);
+    height: var(--lh-body);
+    align-items: center;
     color: var(--tone-fg);
-    font-size: var(--text-body);
   }
   .content {
     display: flex;
     flex: 1 1 12rem;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-hint);
     min-width: 0;
     font-size: var(--text-body);
     line-height: var(--lh-body);
     overflow-wrap: anywhere;
-  }
-  .title,
-  .body {
-    text-box: trim-both cap alphabetic;
   }
   .title {
     font-weight: var(--weight-semibold);
@@ -127,18 +153,18 @@
   }
   .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    flex-shrink: 0;
-    align-self: center;
+    gap: var(--gap-related);
+    min-width: 0;
   }
   .dismiss {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    margin: -0.5rem;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    margin: calc(var(--space-1) * -1);
     padding: 0;
     border: 0;
     background: none;
@@ -146,7 +172,7 @@
     corner-shape: var(--corner);
     color: var(--text-muted);
     cursor: pointer;
-    transition: background-color var(--dur-fast) ease;
+    --motion-also: background-color var(--fade-color) var(--curve-out);
   }
   .actions + .dismiss {
     margin-left: 0;
@@ -157,18 +183,6 @@
   }
   .dismiss:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
-  }
-  .notice {
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.75rem 0.625rem;
-  }
-  .actions {
-    flex-shrink: 1;
-    flex-wrap: wrap;
-    align-self: auto;
-    min-width: 0;
+    outline-offset: var(--focus-ring-offset);
   }
 </style>

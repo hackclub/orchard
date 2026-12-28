@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { EmptyStateProps } from '../../contracts';
+  import { appear, vanish } from './flow';
 
   let {
     title,
@@ -8,12 +9,14 @@
     children = undefined,
     class: className = ''
   }: EmptyStateProps = $props();
+
+  const said = $derived(description?.trim().replace(/\.$/, '') === title.trim().replace(/\.$/, ''));
 </script>
 
-<div class="empty {className}">
+<div class="empty {className}" in:appear out:vanish>
   {#if icon}<div class="icon" aria-hidden="true">{@render icon()}</div>{/if}
   <h3 class="title">{title}</h3>
-  {#if description}<p class="desc">{description}</p>{/if}
+  {#if description && !said}<p class="desc">{description}</p>{/if}
   {#if children}<div class="action">{@render children()}</div>{/if}
 </div>
 
@@ -22,24 +25,28 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.25rem;
-    padding: 3rem 1.5rem;
+    gap: var(--gap-hint);
+    padding: var(--space-12) var(--space-6);
     text-align: center;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
   .icon {
     display: flex;
-    place-items: center;
-    width: auto;
-    height: auto;
-    margin-bottom: 0.5rem;
-    border-radius: 0;
-    corner-shape: var(--corner);
-    background: none;
-    color: var(--text-faint);
+    margin-bottom: var(--space-2);
+    color: var(--text-muted);
+  }
+  .icon > :global(svg) {
+    width: 1.5rem;
+    height: 1.5rem;
+    stroke-width: 1.75;
   }
   .title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     --rond: var(--rond-hero);
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
@@ -54,8 +61,8 @@
   }
   .action {
     display: flex;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    gap: var(--gap-related);
+    margin-top: var(--space-5);
     flex-wrap: wrap;
     justify-content: center;
   }

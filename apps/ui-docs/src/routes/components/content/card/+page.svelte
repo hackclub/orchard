@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge, Button, Card } from '@orchardlabs/ui';
+  import { Badge, Button, Card, group } from '@orchardlabs/ui';
   import { ComponentDoc } from '$lib';
   import { ChevronRight } from 'lucide-svelte';
 
@@ -115,7 +115,7 @@
 
     <section class="grid gap-3" aria-labelledby="card-interactive">
       <h3 id="card-interactive" class="text-callout font-medium text-muted">Interactive</h3>
-      <div class="grid gap-4 lg:grid-cols-2" data-testid="interactive-cards">
+      <div class="grid gap-4 lg:grid-cols-2" data-testid="interactive-cards" {@attach group('dim')}>
         <Card href="/components/content/badge">
           <span class="flex items-center justify-between gap-3">
             <span class="min-w-0">

@@ -20,13 +20,14 @@
   <button
     type="button"
     class="summary"
+    data-lift="row"
     aria-expanded={open}
     aria-controls="{uid}-body"
     onclick={() => (open = !open)}
   >
     <span class="chevron" aria-hidden="true"><ChevronRight size={16} /></span>
     <span class="title">{title}</span>
-    {#if note}<span class="note">{note}</span>{/if}
+    {#if note}<span class="note" data-allow-clip title={note}>{note}</span>{/if}
   </button>
   <div
     id="{uid}-body"
@@ -45,11 +46,11 @@
   .summary {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
-    width: calc(100% + 1rem);
+    gap: var(--gap-control);
+    width: calc(100% + var(--space-4));
     min-height: var(--control-md);
-    margin: 0 -0.5rem;
-    padding: 0.25rem 0.5rem;
+    margin: 0 calc(var(--space-2) * -1);
+    padding: var(--space-1) var(--space-2);
     border: none;
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -62,17 +63,6 @@
     font-weight: var(--weight-medium);
     text-align: start;
     cursor: pointer;
-    transition: background-color var(--dur-fast) ease;
-  }
-  .summary:hover {
-    background: color-mix(in oklab, var(--neutral-10) 5%, transparent);
-  }
-  .summary:active {
-    background: color-mix(in oklab, var(--neutral-10) 9%, transparent);
-  }
-  .summary:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .chevron {
     display: inline-flex;
@@ -88,9 +78,13 @@
     overflow-wrap: anywhere;
   }
   .note {
-    flex-shrink: 0;
+    min-width: 0;
+    max-width: 50%;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     margin-left: auto;
-    padding-left: 0.5rem;
+    padding-left: var(--gap-related);
     color: var(--text-muted);
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
@@ -99,7 +93,7 @@
     --rond: var(--rond-data);
   }
   .fold {
-    overflow-clip-margin: 0.375rem;
+    overflow-clip-margin: var(--space-2);
   }
   .fold--closed {
     height: 0;
@@ -108,8 +102,8 @@
   .body {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding-top: 0.75rem;
+    gap: var(--gap-field);
+    padding-top: var(--space-3);
   }
   .disclosure--lg .summary {
     min-height: var(--control-lg);

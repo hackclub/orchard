@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { StatusBadgeProps } from '../../contracts';
   import StatusDot from './StatusDot.svelte';
+  import { swap } from './swap.svelte';
 
   let {
     meta,
@@ -17,30 +18,36 @@
   title={tooltip ?? (meta.label.length > 32 ? meta.label : undefined)}
 >
   {#if variant !== 'solid'}<StatusDot {meta} {tone} {steps} size={8} />{/if}
-  <span class="sb-label">{meta.label}</span>
+  <span class="sb-label" {@attach swap(() => meta.label)}>{meta.label}</span>
 </span>
 
 <style>
   .sb {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
     flex-shrink: 0;
+    min-width: 0;
     max-width: 100%;
     height: 1.25rem;
-    font-size: var(--text-caption);
+    font-size: var(--text-micro);
     font-weight: var(--weight-medium);
-    line-height: 1;
+    line-height: var(--lh-micro);
+    letter-spacing: 0.01em;
     white-space: nowrap;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
   .sb-label {
+    text-box: trim-both cap alphabetic;
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;
   }
   .sb--subtle,
   .sb--solid {
-    padding: 0 0.5rem;
+    padding: 0 var(--gap-control-sm);
     border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
   }

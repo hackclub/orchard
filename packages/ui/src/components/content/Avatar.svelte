@@ -4,6 +4,7 @@
   import type { AvatarProps } from '../../contracts';
   import RemoteImg from '../shell/RemoteImg.svelte';
   import { avatarInitials } from './avatar';
+  import { fade } from './flow';
 
   let {
     user = undefined,
@@ -39,6 +40,7 @@
   {@render fallback()}
 {:else}
   <span
+    in:fade
     class="{cls} ui-avatar--initials"
     style={box}
     role={alt ? 'img' : undefined}
@@ -73,11 +75,10 @@
   }
   :global(:where(.ui-avatar)) {
     flex-shrink: 0;
-    border-radius: calc(26% * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: 50%;
     object-fit: cover;
-    outline: 0.5px solid color-mix(in oklab, var(--neutral-10) 12%, transparent);
-    outline-offset: -0.5px;
+    outline: 1px solid color-mix(in oklab, var(--neutral-10) 12%, transparent);
+    outline-offset: -1px;
   }
   :global(:where(.ui-avatar--initials)) {
     display: inline-block;

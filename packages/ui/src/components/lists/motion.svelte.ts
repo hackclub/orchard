@@ -3,11 +3,60 @@ import { cubicInOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 import { motionLevel, reveal, springProgress } from '../../motion';
 import { EASE, FADE, tempo, type SpringName } from '../../tokens/springs';
+import { flowIn, flowOut, flowing } from '../content/flow';
+import { typing } from '../content/typing';
 import { springTiming } from '../overlays/motion.svelte';
 
 const LAG = 50;
 const RISE = 4;
-const SHRINK = 0.98;
+const SHRINK = 0.96;
+const PRESENT = { opacity: 1, scale: 1 };
+const ABSENT = { opacity: 0, scale: SHRINK };
+
+const mix = (from: number, to: number, at: number) => from + (to - from) * at;
+
+function between(closed: string, open: string) {
+  const NUMBER = /-?\d+(?:\.\d+)?(?:e-?\d+)?(?=px)/g;
+  const to = [...open.matchAll(NUMBER)].map(([value]) => Number(value));
+  return (at: number) => {
+    let index = 0;
+    return closed.replace(NUMBER, (value) => `${mix(Number(value), to[index++], at)}`);
+  };
+}
+
+function moving(node: HTMLElement): KeyframeEffect[] {
+  return node
+    .getAnimations()
+    .map(({ effect }) => effect)
+    .filter(
+      (effect): effect is KeyframeEffect =>
+        effect instanceof KeyframeEffect && effect.target === node && !effect.pseudoElement
+    )
+    .filter((effect) =>
+      effect.getKeyframes().some((frame) => 'height' in frame || 'opacity' in frame)
+    );
+}
+
+export function midway(node: HTMLElement): boolean {
+  return moving(node).length > 0;
+}
+
+function poseOf(node: HTMLElement) {
+  const { height, opacity, transform } = getComputedStyle(node);
+  return {
+    height: parseFloat(height) || 0,
+    opacity: Number(opacity),
+    scale: transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a
+  };
+}
+
+function atRest<T>(node: HTMLElement, read: () => T): T {
+  const effects = moving(node);
+  for (const effect of effects) effect.target = null;
+  const result = read();
+  for (const effect of effects) effect.target = node;
+  return result;
+}
 
 export function presence(
   node: HTMLElement,
@@ -15,34 +64,129 @@ export function presence(
   options: { direction?: 'in' | 'out' | 'both' } = {}
 ): TransitionConfig {
   const level = motionLevel();
-  if (!enabled || level === 'off') return { duration: 0 };
-  const space = reveal(node, undefined, options);
-  const spaceAt = space.css!;
+  if (!enabled || level === 'off' || typing()) return { duration: 0 };
+  const entering = options.direction !== 'out';
+  const turned = midway(node);
+  const now = poseOf(node);
+  const from = turned ? now : entering ? { height: 0, opacity: 0, scale: SHRINK } : now;
   if (level === 'reduced')
     return {
-      duration: space.duration,
+      duration: (entering ? FADE.in : FADE.out) * tempo(),
       easing: cubicInOut,
-      css: (t, u) => `${spaceAt(t, u)}; opacity: ${t}`
+      css: (t) => `opacity: ${entering ? from.opacity + (1 - from.opacity) * t : from.opacity * t}`
     };
-  const entering = options.direction !== 'out';
+  const { space, full } = atRest(node, () => ({
+    space: reveal(node, undefined, options),
+    full: poseOf(node).height
+  }));
+  const start = full ? Math.min(1, from.height / full) : entering ? 0 : 1;
+  const spaceAt = between(space.css!(0, 1), space.css!(1, 0));
+  const room = entering
+    ? springProgress('glide', { distance: full * (1 - start) })
+    : springProgress('settle', { exit: true, distance: full * start });
   const content = entering ? springProgress('pop') : springProgress('settle', { exit: true });
-  const lag = LAG * tempo();
+  const lag = turned ? 0 : LAG * tempo();
   const spaceLag = entering ? 0 : lag;
   const contentLag = entering ? lag : 0;
-  const spaceTime = Number(space.duration);
-  const total = Math.max(spaceTime + spaceLag, content.duration + contentLag);
+  const total = Math.max(room.duration + spaceLag, content.duration + contentLag);
   return {
     duration: total,
     css: (t) => {
       const ms = (entering ? t : 1 - t) * total;
-      const along = Math.min(1, Math.max(0, (ms - spaceLag) / spaceTime));
-      const spaceT = entering ? along : 1 - along;
+      const along = room.at(ms - spaceLag);
+      const spaceT = Math.max(0, mix(start, entering ? 1 : 0, along));
       const arrived = content.at(ms - contentLag);
-      const shown = Math.min(1, Math.max(0, entering ? arrived : 1 - arrived));
-      const rise = entering ? (arrived - 1) * RISE : 0;
-      const scale = SHRINK + (1 - SHRINK) * (entering ? arrived : 1 - arrived);
-      return `${spaceAt(spaceT, 1 - spaceT)}; opacity: ${shown}; transform: translateY(${rise}px) scale(${scale})`;
+      const goal = entering ? PRESENT : ABSENT;
+      const shown = Math.min(1, Math.max(0, mix(from.opacity, goal.opacity, arrived)));
+      const rise = entering && !turned ? (arrived - 1) * RISE : 0;
+      const scale = mix(from.scale, goal.scale, arrived);
+      return `${spaceAt(spaceT)}; opacity: ${shown}; transform: translateY(${rise}px) scale(${scale})`;
     }
+  };
+}
+
+export function rowIn(
+  node: HTMLElement,
+  { fold: folds = false }: { fold?: boolean } = {}
+): TransitionConfig {
+  if (flowing(node) || !folds) return flowIn(node);
+  return presence(node, {}, { direction: 'in' });
+}
+
+export function rowOut(
+  node: HTMLElement,
+  { fold: folds = false }: { fold?: boolean } = {}
+): TransitionConfig | (() => TransitionConfig) {
+  if (flowing(node) || !folds) return flowOut(node);
+  return presence(node, {}, { direction: 'out' });
+}
+
+const CURRENT = '[aria-current="true"] > [data-row-face]';
+
+export function marker() {
+  return (list: HTMLElement) => {
+    let mark: HTMLElement | undefined;
+    let face: HTMLElement | null = null;
+
+    const place = () => {
+      if (!face || !mark) return;
+      let left = 0;
+      let top = 0;
+      for (
+        let el: Element | null = face;
+        el instanceof HTMLElement && el !== list;
+        el = el.offsetParent
+      ) {
+        left += el.offsetLeft;
+        top += el.offsetTop;
+      }
+      mark.style.width = `${face.offsetWidth}px`;
+      mark.style.height = `${face.offsetHeight}px`;
+      mark.style.transform = `translate(${left}px, ${top}px)`;
+    };
+    const follow = () => {
+      const all = list.querySelectorAll<HTMLElement>(CURRENT);
+      const found = all.length === 1 && all[0].closest('[data-marker]') === list ? all[0] : null;
+      if (!found) {
+        face = null;
+        if (mark) delete mark.dataset.on;
+        delete list.dataset.marked;
+        return;
+      }
+      if (!mark) {
+        mark = document.createElement('span');
+        mark.dataset.selection = '';
+        mark.setAttribute('aria-hidden', 'true');
+        list.prepend(mark);
+      }
+      const travels = 'on' in mark.dataset;
+      const { borderRadius } = getComputedStyle(found);
+      face = found;
+      mark.style.borderRadius = borderRadius;
+      if (!travels) mark.dataset.still = '';
+      place();
+      mark.dataset.on = '';
+      list.dataset.marked = '';
+      if (travels) return;
+      void mark.offsetWidth;
+      delete mark.dataset.still;
+    };
+
+    list.dataset.marker = '';
+    follow();
+    const changed = new MutationObserver((records) => {
+      if (records.some(({ target }) => target !== mark)) follow();
+    });
+    changed.observe(list, { childList: true, subtree: true, attributeFilter: ['aria-current'] });
+    const sizes = new ResizeObserver(place);
+    sizes.observe(list);
+    return () => {
+      changed.disconnect();
+      sizes.disconnect();
+      mark?.remove();
+      delete list.dataset.marked;
+      delete list.dataset.marker;
+    };
   };
 }
 
@@ -150,6 +294,15 @@ export function fold(isOpen: () => boolean, options: FoldOptions) {
       const distance = Math.abs(after - before);
       if (motionLevel() === 'off') {
         rest();
+        return;
+      }
+      if (motionLevel() === 'reduced') {
+        for (const tile of tiles) tile.cancel();
+        tiles = [];
+        height = undefined;
+        rest();
+        if (next)
+          body.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
         return;
       }
       moveTiles(next, distance);

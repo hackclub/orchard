@@ -27,9 +27,10 @@
   .item {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     min-width: 0;
-    padding-block: 0.625rem;
+    min-height: var(--row-table);
+    padding-block: var(--space-2);
   }
   .lead {
     display: inline-flex;
@@ -38,11 +39,11 @@
   .text {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
     min-width: 0;
   }
   .title,
   .detail {
+    min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -57,10 +58,14 @@
     line-height: var(--lh-body);
     font-weight: var(--weight-medium);
     color: var(--text-default);
+    text-decoration: line-through transparent;
+    transition:
+      color var(--fade-color) var(--curve-out),
+      text-decoration-color var(--fade-color) var(--curve-out);
   }
   .item--done .title {
     color: var(--text-muted);
-    text-decoration: line-through;
+    text-decoration-color: currentColor;
   }
   .title--mono {
     font-feature-settings: var(--font-features-ident);

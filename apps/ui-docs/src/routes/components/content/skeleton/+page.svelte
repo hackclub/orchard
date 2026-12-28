@@ -4,8 +4,8 @@
 
   const props = [
     { name: 'width', type: 'string', default: "'100%'", description: 'Any CSS width.' },
-    { name: 'height', type: 'string', default: "'1rem'", description: 'Any CSS height.' },
-    { name: 'rounded', type: 'string', default: "'0.5rem'", description: 'Any CSS radius.' }
+    { name: 'height', type: 'string', default: 'One text line', description: 'Any CSS height.' },
+    { name: 'rounded', type: 'string', default: "'6px'", description: 'Any CSS radius.' }
   ];
 </script>
 

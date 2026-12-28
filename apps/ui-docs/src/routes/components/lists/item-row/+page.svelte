@@ -2,7 +2,7 @@
   import { MenuItem, resourceStatus, ItemRow, List } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { Box, Database, Layers, LayoutTemplate, RotateCw, Timer } from 'lucide-svelte';
-  import { show } from '../../forms/pseudo';
+  import { hovered } from '../hovered';
 
   const props = [
     { name: 'name', type: 'string', description: 'Title of the row.' },
@@ -73,7 +73,7 @@
       </List>
     </State>
     <State label="Hover" align="fill">
-      <div {@attach show('hover', '.row')}>
+      <div {@attach hovered('[data-row-face]')}>
         <List>
           <ItemRow
             name="storefront"

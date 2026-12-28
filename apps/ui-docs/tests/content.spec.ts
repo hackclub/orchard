@@ -282,4 +282,155 @@ test.describe('content components', () => {
     });
     expect(low).toEqual([]);
   });
+
+  test('hovering a card lifts it and dims the others', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('card'));
+    const cards = page.getByTestId('card-group').getByRole('link');
+    await expect(cards).toHaveCount(3);
+    const shadow = () => cards.nth(1).evaluate((card) => getComputedStyle(card, '::after').opacity);
+    expect(await shadow()).toBe('0');
+    await cards.nth(1).hover();
+    await expect(cards.nth(1)).toHaveCSS('transform', 'matrix(1.02, 0, 0, 1.02, 0, -2)');
+    await expect.poll(shadow).toBe('1');
+    for (const at of [0, 2]) {
+      await expect(cards.nth(at)).toHaveCSS('opacity', '0.92');
+      await expect(cards.nth(at)).toHaveCSS('scale', '0.99');
+    }
+    await expect(cards.nth(1)).toHaveCSS('opacity', '1');
+    await page.mouse.move(0, 0);
+    for (const at of [0, 1, 2]) await expect(cards.nth(at)).toHaveCSS('opacity', '1');
+    await expect.poll(shadow).toBe('0');
+  });
+
+  test('tabbing to a card shows a ring and lifts it', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('card'));
+    const section = page
+      .getByTestId('interactive-cards')
+      .locator('section', { hasText: 'The header link stays separate' });
+    for (const card of [page.getByTestId('card-group').getByRole('link').first(), section]) {
+      const hit =
+        (await card.evaluate((node) => node.tagName)) === 'A' ? card : card.locator('.hit');
+      await hit.focus();
+      await page.keyboard.press('Shift+Tab');
+      await expect(card).toHaveCSS('outline-style', 'none');
+      await page.keyboard.press('Tab');
+      await expect(hit).toBeFocused();
+      await expect(card).toHaveCSS('outline-style', 'solid');
+      await expect(card).toHaveCSS('outline-width', '2px');
+      await expect
+        .poll(() => card.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).f))
+        .toBe(-2);
+    }
+  });
+
+  test('a picture in a card has the card corner minus the padding', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('card'));
+    const read = () =>
+      page.getByTestId('card-group').evaluate((group) => {
+        const card = group.querySelector<HTMLElement>('a')!;
+        const outer = getComputedStyle(card);
+        const picture = getComputedStyle(card.querySelector('[data-lift-media]')!);
+        return {
+          outer: parseFloat(outer.borderRadius),
+          padding: parseFloat(outer.paddingLeft),
+          inner: parseFloat(picture.borderRadius),
+          scale: parseFloat(outer.getPropertyValue('--corner-scale'))
+        };
+      });
+    const card = page.getByTestId('card-group').getByRole('link').first();
+    for (const radius of ['22px', '14px', '0']) {
+      await card.evaluate((node, value) => node.style.setProperty('--section-r', value), radius);
+      const { outer, padding, inner, scale } = await read();
+      expect(outer).toBeCloseTo(parseFloat(radius) * scale, 1);
+      expect(inner).toBeCloseTo(Math.max(4, outer / scale - padding) * scale, 1);
+    }
+  });
+
+  test('removing a card closes the gap over several frames', async ({ warmPage: page }) => {
+    await gotoDocs(page, route('card'));
+    const group = page.getByTestId('card-group');
+    await group.scrollIntoViewIfNeeded();
+    const places = await group.evaluate(async (node) => {
+      const card = [...node.querySelectorAll('a')].find((link) =>
+        link.textContent!.includes('Checkout API')
+      )!;
+      const button = [...node.parentElement!.querySelectorAll('button')].find(
+        ({ textContent }) => textContent!.trim() === 'Remove first'
+      )!;
+      const seen = [card.getBoundingClientRect().left];
+      button.click();
+      const started = performance.now();
+      while (performance.now() - started < 1200) {
+        await new Promise(requestAnimationFrame);
+        seen.push(card.getBoundingClientRect().left);
+      }
+      return seen;
+    });
+    const [from, to] = [places[0], places.at(-1)!];
+    expect(from - to).toBeGreaterThan(100);
+    const between = new Set(places.filter((at) => at < from - 1 && at > to + 1).map(Math.round));
+    expect(between.size).toBeGreaterThan(3);
+  });
+
+  test('a skeleton gives way to content with no layout shift', everyMode, async ({ page }) => {
+    await page.addInitScript(() => {
+      const shifts: number[] = [];
+      Object.assign(window, { shifts });
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries())
+          shifts.push((entry as PerformanceEntry & { value: number }).value);
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await gotoDocs(page, route('skeleton'));
+    const swap = page.getByTestId('skeleton-swap');
+    await swap.scrollIntoViewIfNeeded();
+    const before = await swap.boundingBox();
+    const faded = await swap.evaluate(async (node) => {
+      const { shifts } = window as unknown as { shifts: number[] };
+      shifts.length = 0;
+      node.querySelector('button')!.click();
+      const seen = new Set<string>();
+      const started = performance.now();
+      while (performance.now() - started < 800) {
+        await new Promise(requestAnimationFrame);
+        const content = node.querySelector('[data-loaded]');
+        if (content) seen.add(getComputedStyle(content).opacity);
+      }
+      return { steps: seen.size, shifts: [...shifts] };
+    });
+    expect(faded.shifts).toEqual([]);
+    expect(faded.steps).toBeGreaterThan(3);
+    expect(await swap.boundingBox()).toEqual(before);
+    await expect(page.locator('[data-handoff]')).toHaveCount(0);
+  });
+
+  test('cards never move with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoDocs(page, route('card'));
+    const cards = page.getByTestId('card-group').getByRole('link');
+    const moved = cards.first().evaluate(async (card) => {
+      const group = card.parentElement!;
+      const seen = new Set<string>();
+      const started = performance.now();
+      while (performance.now() - started < 1500) {
+        await new Promise(requestAnimationFrame);
+        for (const node of group.children) {
+          const { transform, scale, translate } = getComputedStyle(node);
+          seen.add(`${transform} ${scale} ${translate}`);
+        }
+      }
+      return [...seen];
+    });
+    await cards.nth(1).hover();
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.keyboard.press('Tab');
+    const poses = await moved;
+    for (const pose of poses)
+      expect(pose).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\)) (none|1) (none|0px)$/);
+    await cards.nth(1).hover();
+    await expect
+      .poll(() => cards.nth(1).evaluate((card) => getComputedStyle(card, '::after').opacity))
+      .toBe('1');
+  });
 });

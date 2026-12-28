@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { ProgressProps } from '../../contracts';
+  import { fade } from './flow';
+  import { swap } from './swap.svelte';
 
   let {
     value = null,
@@ -30,9 +32,9 @@
     <div class="head">
       <span class="label" title={label}>{label}</span>
       {#if detail}
-        <span class="value">{detail}</span>
+        <span class="value" title={detail} {@attach swap(() => detail)}>{detail}</span>
       {:else if showValue && !indeterminate}
-        <span class="value">{percent}%</span>
+        <span class="value value--percent" {@attach swap(() => percent)}>{percent}%</span>
       {/if}
     </div>
   {/if}
@@ -47,20 +49,20 @@
     aria-busy={indeterminate || undefined}
   >
     {#if indeterminate}
-      <span class="sweep" data-motion="progress"></span>
+      <span class="sweep" data-motion="progress" in:fade out:fade></span>
     {:else}
-      <span class="fill" style:--ratio={ratio}></span>
+      <span class="fill" style:--ratio={ratio} in:fade out:fade></span>
     {/if}
   </div>
 </div>
 
 <style>
   .progress {
-    --bar: 0.25rem;
+    --bar: var(--space-1);
     --tone: var(--accent);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-label);
     min-width: 0;
   }
   .progress--delayed {
@@ -71,7 +73,7 @@
     --bar: 0.125rem;
   }
   .progress--lg {
-    --bar: 0.375rem;
+    --bar: var(--space-2);
   }
   .progress--neutral {
     --tone: var(--neutral-8);
@@ -89,7 +91,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--gap-card);
     min-width: 0;
   }
   .label {
@@ -107,13 +109,22 @@
   }
   .value {
     display: block;
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow-x: clip;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     text-box: trim-both cap alphabetic;
+  }
+  .value--percent {
+    flex-shrink: 0;
   }
   .track {
     position: relative;
@@ -132,7 +143,9 @@
     border-radius: inherit;
     background: var(--tone);
     transform: translateX(calc((var(--ratio) - 1) * 50%));
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition:
+      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
+      background-color var(--fade-color) var(--curve-out);
   }
   .sweep {
     position: absolute;

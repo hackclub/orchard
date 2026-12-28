@@ -19,10 +19,12 @@
   const GAP = 26;
   const CAP = 1.4;
   const SETTLE_MS = 520;
+  const LAND_MS = 110;
 
   const live = $derived(!!meta.pulse || !!steps?.length);
   const mode = $derived(steps?.length ? 'gauge' : 'spin');
   let settling = $state(false);
+  let landing = $state(false);
   let wasLive = false;
 
   $effect(() => {
@@ -30,9 +32,14 @@
     wasLive = live;
     const settle = landed && movementAllowed();
     settling = settle;
+    landing = settle;
     if (!settle) return;
+    const land = setTimeout(() => (landing = false), LAND_MS);
     const timer = setTimeout(() => (settling = false), SETTLE_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(land);
+      clearTimeout(timer);
+    };
   });
 
   const ring = $derived(live || settling);
@@ -55,6 +62,7 @@
   class="dot dot--{kind} {className}"
   class:dot--live={live}
   class:dot--settle={settling}
+  class:dot--land={landing}
   style:--dot-size="{size}px"
   style:--ring-size={orbit ? `${orbit}px` : undefined}
   data-motion={live ? 'progress' : undefined}
@@ -127,8 +135,14 @@
       transform var(--spring-pop-duration) var(--spring-pop),
       background-color var(--fade-in) var(--curve-out);
   }
-  .dot--settle .core {
-    animation: core-land var(--spring-pop-duration) var(--spring-pop);
+  .dot--land .core {
+    transform: scale(calc(1 + 0.22 * var(--motion-move)));
+  }
+  @starting-style {
+    .gauge {
+      opacity: 0;
+      scale: calc(1 - 0.04 * var(--motion-move));
+    }
   }
   .gauge {
     position: absolute;
@@ -175,6 +189,7 @@
   }
   .arc {
     stroke: var(--dot-color);
+    transition: stroke var(--fade-color) var(--curve-out);
   }
   .orbit {
     transform-origin: 12px 12px;
@@ -183,7 +198,7 @@
   .seg {
     stroke-dashoffset: 0;
     animation: seg-in var(--spring-glide-duration) var(--spring-glide) both;
-    animation-delay: calc(var(--i) * 45ms);
+    animation-delay: calc(var(--i) * 30ms);
   }
   .seg--done {
     stroke: color-mix(in oklab, var(--neutral-9) 70%, transparent);
@@ -199,7 +214,7 @@
     animation:
       seg-in var(--spring-glide-duration) var(--spring-glide) both,
       seg-pulse 1.2s ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * 45ms), 0ms;
+    animation-delay: calc(var(--i) * 30ms), 0ms;
   }
   @keyframes orbit {
     to {
@@ -216,15 +231,9 @@
       opacity: 0.45;
     }
   }
-  @keyframes core-land {
-    45% {
-      transform: scale(1.22);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     :global(:where(html:not(.motion-full):not(.motion-reduce))) .orbit,
-    :global(:where(html:not(.motion-full):not(.motion-reduce))) .seg,
-    :global(:where(html:not(.motion-full):not(.motion-reduce))) .dot--settle .core {
+    :global(:where(html:not(.motion-full):not(.motion-reduce))) .seg {
       animation: none;
     }
   }

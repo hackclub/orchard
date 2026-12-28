@@ -28,6 +28,12 @@
   .spinner {
     flex-shrink: 0;
     animation: spin 0.7s linear infinite;
+    transition: opacity var(--fade-in) var(--curve-out);
+  }
+  @starting-style {
+    .spinner {
+      opacity: 0;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     :global(:where(html:not(.motion-full):not(.motion-reduce))) .spinner {

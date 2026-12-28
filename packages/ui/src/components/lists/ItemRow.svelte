@@ -77,7 +77,7 @@
     display: flex;
     flex: 1;
     flex-wrap: wrap;
-    gap: 0 0.375rem;
+    gap: 0 var(--gap-hint);
     min-width: 0;
     height: 1lh;
     overflow: clip;
@@ -90,13 +90,14 @@
   }
   .state {
     flex-shrink: 0;
+    transition: color var(--fade-color) var(--curve-out);
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
   }
   .tag {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     min-width: 1.75rem;
     max-width: 45%;
     height: 1.25rem;
@@ -105,7 +106,8 @@
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
     color: var(--text-muted);
-    font-size: var(--text-caption);
+    font-size: var(--text-micro);
+    line-height: var(--lh-micro);
     font-weight: var(--weight-medium);
     white-space: nowrap;
   }

@@ -6,7 +6,7 @@
 
 {#if label}
   <div class="divider divider--label" role="separator" aria-label={label}>
-    <span aria-hidden="true">{label}</span>
+    <span class="label" title={label} aria-hidden="true">{label}</span>
   </div>
 {:else}
   <hr class="divider" />
@@ -15,27 +15,33 @@
 <style>
   .divider {
     width: 100%;
-    height: 0.5px;
+    min-width: 0;
+    height: 1px;
     margin: 0;
     border: 0;
-    background: var(--rule-strong);
+    background: var(--border-default);
   }
   .divider--label {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     height: auto;
     background: none;
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    color: var(--text-faint);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+    color: var(--text-muted);
     white-space: nowrap;
+  }
+  .label {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
   }
   .divider--label::before,
   .divider--label::after {
     content: '';
-    flex: 1;
-    height: 0.5px;
-    background: var(--rule-strong);
+    flex: 1 0 var(--space-6);
+    height: 1px;
+    background: var(--border-default);
   }
 </style>
