@@ -340,6 +340,28 @@ test('a note can be written beside the full size top list and table', async ({ p
   await expect(sheet.getByRole('textbox', { name: 'Note' })).toBeVisible();
 });
 
+test('hiding the largest of a stack brings the axis down to the rest', async ({ page }) => {
+  await gotoDocs(page, at);
+  await board(page).getByRole('button', { name: 'Open Requests' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Requests' });
+  const top = () =>
+    sheet
+      .locator('.plot')
+      .first()
+      .evaluate((el) =>
+        Math.max(
+          ...[...el.querySelectorAll('text, span')]
+            .map((node) => node.textContent!.trim())
+            .filter((text) => /^[\d,]+$/.test(text))
+            .map((text) => Number(text.replace(',', '')))
+        )
+      );
+  await expect(sheet.getByRole('table')).toBeVisible();
+  const before = await top();
+  await sheet.locator('.eye').first().click();
+  await expect.poll(top).toBeLessThan(before);
+});
+
 test('names that cannot be picked are not buttons', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/series-table');
   const table = state(page, 'Only names').getByRole('table');
