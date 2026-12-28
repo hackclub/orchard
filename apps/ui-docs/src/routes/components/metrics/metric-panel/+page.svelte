@@ -13,15 +13,100 @@
     },
     {
       name: 'mode',
-      type: "'lines' | 'areas' | 'bars' | 'stacked' | 'stackedAreas' | 'top'",
+      type: "'lines' | 'areas' | 'bars' | 'stacked' | 'stackedAreas' | 'top' | 'data'",
       default: "'lines'",
-      description: 'What is drawn. top is a ranked list. Can be bound.'
+      description: 'What is drawn. top is a ranked list and data a table. Can be bound.'
     },
     {
       name: 'modes',
       type: 'MetricPanelMode[]',
       default: "['lines', 'areas', 'bars', 'top']",
       description: 'What people can switch between. One hides the switch.'
+    },
+    {
+      name: 'aggregate',
+      type: 'ChartAggregate',
+      description:
+        "Adds a big number: 'avg', 'p50', 'p95', 'p99', 'max', 'min', 'sum', 'rate' or 'last'. Can be bound."
+    },
+    {
+      name: 'aggregates',
+      type: 'ChartAggregate[]',
+      description: 'What people can switch the big number between.'
+    },
+    {
+      name: 'better',
+      type: "'up' | 'down' | 'neither'",
+      default: "'neither'",
+      description: 'Which way is good. Colours the change.'
+    },
+    {
+      name: 'compare',
+      type: 'ChartCompare | null',
+      description:
+        'An earlier period, as { label, offset, series? }. Without series the older points in series are used.'
+    },
+    {
+      name: 'split',
+      type: 'string | null',
+      default: 'null',
+      description:
+        'The tag to break the numbers down by, from the tags on each series. Can be bound.'
+    },
+    {
+      name: 'most',
+      type: 'number',
+      description: 'How many series to draw. The rest become one, named Other.'
+    },
+    {
+      name: 'combine',
+      type: "'sum' | 'avg'",
+      description: 'How series join into one. Adds when stacked, and averages otherwise.'
+    },
+    {
+      name: 'share',
+      type: 'boolean',
+      default: 'false',
+      description: 'Percent of the total. Can be bound.'
+    },
+    {
+      name: 'notes, onnote',
+      type: 'ChartNote[], (t, text) => void',
+      description: 'Notes on the chart. With onnote people can add their own.'
+    },
+    {
+      name: 'live, paused',
+      type: 'boolean',
+      default: 'false',
+      description: 'New points slide in, and paused holds the picture still.'
+    },
+    {
+      name: 'status, onretry',
+      type: "'ready' | 'loading' | 'error' | 'reconnecting'",
+      default: "'ready'",
+      description: 'Every state keeps the same size.'
+    },
+    {
+      name: 'explore',
+      type: 'boolean',
+      default: 'true',
+      description: 'A button that opens the panel full screen.'
+    },
+    {
+      name: 'exports',
+      type: "('csv' | 'png')[]",
+      default: "['csv', 'png']",
+      description: 'What people can save.'
+    },
+    {
+      name: 'link',
+      type: '(from: number, to: number) => string',
+      description: 'Adds Copy link, with the range shown.'
+    },
+    {
+      name: 'onexport',
+      type: '(kind, content) => void',
+      description: 'Takes the file or link in place of saving it.'
     },
     {
       name: 'headline',
@@ -54,17 +139,33 @@
       description: 'All zeros is a reading, as with an error rate, and not an empty range.'
     },
     {
+      name: 'seriesCount',
+      type: 'number',
+      default: '0',
+      description: 'How many series to keep room for while they load.'
+    },
+    {
       name: 'empty',
       type: 'string',
       default: "'No data in this range'",
       description: 'Shown over an empty chart.'
     },
     {
-      name: 'thresholds, events, bands, findings, peaks, sparse, onzoom',
+      name: 'thresholds, events, bands, findings, expected, peaks, sparse, zoomable, onzoom, renderer',
       type: 'as in Time chart',
       description: 'Passed to the chart. A finding also shows in the table.'
     },
     { name: 'note', type: 'Snippet', description: 'Quiet text at the end.' }
+  ];
+
+  const keys = [
+    { keys: ['←', '→'], action: 'Picks the previous or next time' },
+    { keys: ['Shift', '→'], action: 'Measures from the time picked' },
+    { keys: ['Enter'], action: 'Zooms to what is measured' },
+    { keys: ['+', '-'], action: 'Zooms in or out' },
+    { keys: ['Backspace'], action: 'Goes back one zoom' },
+    { keys: ['N'], action: 'Adds a note at the time picked' },
+    { keys: ['Escape'], action: 'Stops picking, or closes the full screen' }
   ];
 
   const range = { from: HOUR_AGO, to: NOW };
@@ -108,6 +209,7 @@
 <ComponentDoc
   title="Metric panel"
   {props}
+  {keys}
   guide={['Say when zero is good news.', 'Call a quiet hour missing data.']}
 >
   <StateGrid columns={2}>

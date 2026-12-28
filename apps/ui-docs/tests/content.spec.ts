@@ -51,12 +51,12 @@ test.describe('content components', () => {
     await expect(button).toContainText('Pressed 1 time');
 
     await cards.getByRole('link', { name: 'Progress' }).click();
-    await expect(page).toHaveURL(/\/content\/progress$/);
+    await expect(page).toHaveURL(/\/metrics\/progress$/);
     await page.goBack();
     await cards
       .getByText('The header link stays separate')
       .click({ force: true, position: { x: 8, y: 8 } });
-    await expect(page).toHaveURL(/\/content\/metric$/);
+    await expect(page).toHaveURL(/\/metrics\/metric$/);
     await page.goBack();
     await cards.getByRole('link', { name: 'Alert' }).click();
     await expect(page).toHaveURL(/\/content\/alert$/);

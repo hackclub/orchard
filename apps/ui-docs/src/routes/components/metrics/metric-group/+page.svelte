@@ -1,0 +1,137 @@
+<script lang="ts">
+  import { CHART_RANGES, MetricGroup, MetricPanel, TimeChart } from '@orchardlabs/ui';
+  import { ComponentDoc, State, StateGrid } from '$lib';
+  import { bytes, count, cpu, errorRate, HOUR, memory, NOW, percent, requests } from '../samples';
+
+  const props = [
+    {
+      name: 'from, to',
+      type: 'number',
+      description: 'The range every chart inside shows. Can be bound.'
+    },
+    {
+      name: 'range',
+      type: 'string | null',
+      default: 'null',
+      description: 'The preset picked, such as 6h. Can be bound.'
+    },
+    {
+      name: 'ranges',
+      type: 'ChartRangeOption[]',
+      default: 'CHART_RANGES',
+      description: 'What people can pick. Empty hides the picker.'
+    },
+    {
+      name: 'onrange',
+      type: '(from, to, range) => void',
+      description: 'Someone picked a range. Load data for it here.'
+    },
+    {
+      name: 'onzoom',
+      type: '(from, to) => void',
+      description: 'Someone zoomed in, went back or reset.'
+    },
+    {
+      name: 'compare',
+      type: 'string | null',
+      default: 'null',
+      description: "'previous', 'day', 'week' or 'month'. Can be bound."
+    },
+    {
+      name: 'comparable',
+      type: 'boolean',
+      default: 'true',
+      description: 'Shows the comparison picker.'
+    },
+    {
+      name: 'events',
+      type: 'ChartEvent[]',
+      default: '[]',
+      description: 'Drawn on every chart inside.'
+    },
+    {
+      name: 'live',
+      type: 'boolean',
+      default: 'false',
+      description: 'New points slide in, and people can pause.'
+    },
+    {
+      name: 'paused',
+      type: 'boolean',
+      default: 'false',
+      description: 'Holds the picture still. Can be bound.'
+    },
+    {
+      name: 'reconnecting',
+      type: 'boolean',
+      default: 'false',
+      description: 'Says the live feed is coming back.'
+    },
+    {
+      name: 'columns',
+      type: '1 | 2 | 3',
+      default: '2',
+      description: 'The most columns. Fewer when space is tight.'
+    },
+    { name: 'toolbar', type: 'boolean', default: 'true', description: 'The controls above.' },
+    { name: 'tools', type: 'Snippet', description: 'Your own controls, after the comparison.' }
+  ];
+  const range = { from: NOW - 6 * HOUR, to: NOW };
+</script>
+
+<ComponentDoc
+  title="Metric group"
+  {props}
+  guide={['Group charts that share a cause.', 'Repeat the range picker on each chart.']}
+>
+  <StateGrid columns={2}>
+    <State align="fill" label="Panels">
+      <MetricGroup label="Storefront" {...range} ranges={[]} comparable={false} columns={1}>
+        <MetricPanel
+          title="CPU"
+          series={cpu()}
+          format={percent}
+          table={false}
+          modes={[]}
+          height={100}
+        />
+        <MetricPanel
+          title="Errors"
+          series={errorRate()}
+          format={percent}
+          table={false}
+          modes={[]}
+          height={100}
+        />
+      </MetricGroup>
+    </State>
+    <State align="fill" label="Bare charts">
+      <MetricGroup label="Storefront" {...range} toolbar={false} columns={1}>
+        <TimeChart label="Memory" series={memory()} format={bytes} height={120} />
+        <TimeChart label="Requests" series={requests().slice(0, 2)} format={count} height={120} />
+      </MetricGroup>
+    </State>
+  </StateGrid>
+  {#snippet good()}
+    <MetricGroup label="Storefront" {...range} toolbar={false} columns={1} class="w-full">
+      <TimeChart label="CPU" series={cpu()} format={percent} height={72} legend={false} />
+      <TimeChart label="Errors" series={errorRate()} format={percent} height={72} legend={false} />
+    </MetricGroup>
+  {/snippet}
+  {#snippet bad()}
+    <div class="grid w-full gap-3">
+      {#each [cpu(), errorRate()] as series, i (i)}
+        <TimeChart
+          label="CPU"
+          {series}
+          {...range}
+          format={percent}
+          height={72}
+          legend={false}
+          ranges={CHART_RANGES}
+          range="6h"
+        />
+      {/each}
+    </div>
+  {/snippet}
+</ComponentDoc>

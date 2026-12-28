@@ -49,7 +49,7 @@
         </div>
       {:else}
         <div class="view parts">
-          {#each group.items as item (item.href)}
+          {#each group.items.filter(({ href }) => codeOf(href)) as item (item.href)}
             {@const Variations = pageOf(item.href)}
             {@const code = codeOf(item.href)}
             <article class="part" id={item.href.split('/').at(-1)}>

@@ -181,7 +181,7 @@ test('with reduced motion new numbers show at once', async ({ page }) => {
 test('a chart hidden and shown again keeps its drawing', async ({ page }) => {
   await gotoDocs(page, '/components/data/time-chart');
   const plot = page.locator('.plot').first();
-  await expect(plot.locator('svg')).toBeVisible();
+  await expect(plot.locator(':scope > svg')).toBeVisible();
   const kept = await plot.evaluate(async (el) => {
     const settle = () =>
       new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));

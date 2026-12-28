@@ -137,9 +137,9 @@
             <ChevronRight size={16} class="shrink-0 text-muted" aria-hidden="true" />
           </span>
         </Card>
-        <Card href="/components/content/metric" title="Metric" description="Opens the Metric page">
+        <Card href="/components/metrics/metric" title="Metric" description="Opens the Metric page">
           {#snippet actions()}
-            <Button size="sm" href="/components/content/progress">Progress</Button>
+            <Button size="sm" href="/components/metrics/progress">Progress</Button>
           {/snippet}
           <div class="flex items-center justify-between gap-3">
             <p class="text-body text-muted">

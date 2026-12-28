@@ -144,7 +144,7 @@ test.describe('frame', () => {
     await page.evaluate(async () => {
       scrollTo({ top: 400, behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      document.querySelector<HTMLElement>('main a[href="/components/content/progress"]')!.click();
+      document.querySelector<HTMLElement>('main a[href="/components/metrics/progress"]')!.click();
       while (location.pathname.endsWith('card')) await new Promise((r) => setTimeout(r));
       history.back();
     });
