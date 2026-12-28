@@ -820,6 +820,15 @@ test(
     const { width, height } = page.viewportSize()!;
     expect(bottom).toBeLessThanOrEqual(height);
     expect(right).toBeLessThanOrEqual(width);
+    const cut = await island.locator('.cards > li').evaluateAll(
+      (cards, bottom) =>
+        cards.some((card) => {
+          const box = card.getBoundingClientRect();
+          return box.top < bottom - 8 && box.bottom > bottom + 8;
+        }),
+      bottom
+    );
+    expect(cut).toBe(true);
     const last = island.getByRole('button', { name: /^Site 16/ });
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 1 });

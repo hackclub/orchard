@@ -48,6 +48,7 @@
   const SHEET_LEAD = 70;
   const TOP = 12;
   const PAD = 8;
+  const BAR = 10;
 
   const uid = $props.id();
 
@@ -93,9 +94,13 @@
   const shownSecondary = $derived.by(() => (heldSecondary = secondary ?? heldSecondary));
   const others = $derived(open ? activities.filter((a) => a.id !== focused?.id) : []);
   const stackH = $derived(others.length * (STACK_H + STACK_GAP));
-  const stackRoom = $derived(
-    inline ? Infinity : Math.max(STACK_H + STACK_GAP, windowHeight - TOP * 2 - sheetH)
-  );
+  const stackRoom = $derived.by(() => {
+    const room = inline ? Infinity : windowHeight - TOP * 2 - sheetH;
+    if (stackH <= room) return room;
+    const step = STACK_H + STACK_GAP;
+    const half = STACK_GAP + STACK_H / 2;
+    return Math.max(1, Math.floor((room - half) / step)) * step + half;
+  });
   const openH = $derived(sheetH + Math.min(stackH, stackRoom));
   const shownFocused = $derived.by(() => (heldFocused = focused ?? heldFocused));
 
@@ -604,7 +609,7 @@
         class="stack"
         class:stack--scrolls={stackH > stackRoom}
         style:left="{CX - CARD_W / 2 - PAD}px"
-        style:width="{CARD_W + PAD * 2}px"
+        style:width="{CARD_W + PAD + Math.min(BAR, (CW - CARD_W) / 2)}px"
         style:max-height={inline ? undefined : `${stackRoom}px`}
         style:transform="translateY({cardH.current}px)"
         style:--stack-pad="{PAD}px"
@@ -967,7 +972,6 @@
     overscroll-behavior: contain;
     padding-bottom: var(--stack-gap);
     pointer-events: auto;
-    scrollbar-width: thin;
   }
   .cards {
     position: relative;
