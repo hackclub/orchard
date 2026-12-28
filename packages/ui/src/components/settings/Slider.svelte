@@ -295,24 +295,6 @@
       0 3px 8px color-mix(in oklab, black 10%, transparent);
     transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
   }
-  .hit--track {
-    --knob: 1.5rem;
-    margin-block: 0;
-  }
-  .hit--track .groove {
-    height: 0.75rem;
-    margin-top: -0.375rem;
-    background: var(--track);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 14%, transparent);
-  }
-  .hit--track .fill {
-    display: none;
-  }
-  .hit--track .knob {
-    border: 3px solid white;
-    background: var(--thumb, white);
-    background-clip: padding-box;
-  }
   .hit:hover:not([aria-disabled='true']) .knob {
     transform: scale(calc(1 + 0.06 * var(--motion-move)));
   }

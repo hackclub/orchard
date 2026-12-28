@@ -40,7 +40,7 @@
   {@attach group('part')}
   {@attach reflow()}
 >
-  {#each slots as { person, key }, i (key)}
+  {#each shown as person, i (`${person.user?.id ?? person.seed}:${i}`)}
     <span class="slot" style:z-index={shown.length - i + 1} in:arrive out:depart>
       {#if avatar}{@render avatar(person, size)}{:else}
         <Avatar
@@ -53,7 +53,7 @@
     </span>
   {/each}
   {#if rest > 0}
-    <span class="slot more" in:arrive out:depart aria-label="{rest} more">
+    <span class="slot more" aria-label="{rest} more" in:arrive out:depart>
       <span class="more-label">+{rest}</span>
     </span>
   {/if}

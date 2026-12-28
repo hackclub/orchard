@@ -192,7 +192,7 @@
   .thumb--glides {
     transition:
       transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
-      width calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
+      width var(--spring-glide-duration) var(--spring-glide);
   }
   @media (hover: hover) and (pointer: fine) {
     .session:not(.session--active):has(.hit:hover) {
