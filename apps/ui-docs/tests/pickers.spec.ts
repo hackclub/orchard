@@ -209,6 +209,16 @@ test('multi select keeps the highlight and names when a server answers', async (
   await expect(opener).toHaveAccessibleName('Approvers: Priya Raman, Ansel Okafor');
 });
 
+test('a list takes focus in the same step it opens', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('multi-select'));
+  const landed = await page.getByRole('button', { name: /^Approvers: / }).evaluate(async (el) => {
+    (el as HTMLElement).click();
+    await Promise.resolve();
+    return document.activeElement?.getAttribute('placeholder');
+  });
+  expect(landed).toBe('Search people');
+});
+
 test('multi select ticks many without closing', async ({ warmPage: page }) => {
   await gotoDocs(page, at('multi-select'));
   const opener = page.getByRole('button', { name: /^Alerts for: / });

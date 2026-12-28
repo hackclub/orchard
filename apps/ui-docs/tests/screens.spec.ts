@@ -371,7 +371,6 @@ test('new app points at each missing field, then deploys', async ({ warmPage: pa
   await expect(page.getByText('Choose a repository', { exact: true }).last()).toBeVisible();
   await expect(page.getByText('Enter an app name')).toBeVisible();
   await stage(page).getByRole('radio', { name: 'Image' }).click();
-  await expect(stage(page).locator('[data-fault="true"]')).toHaveCount(0);
   await stage(page).getByRole('textbox', { name: 'Image' }).fill('ghcr.io/hackclub/web:1');
   const name = stage(page).getByRole('textbox', { name: 'Name', exact: true });
   await name.fill('No Spaces');
@@ -381,6 +380,25 @@ test('new app points at each missing field, then deploys', async ({ warmPage: pa
   await name.fill('seed-library');
   await deploy.click();
   await expect(page).toHaveURL(/\/screens\/app$/);
+});
+
+test('new app skips a missing field that is on its way out', async ({ warmPage: page }) => {
+  await open(page, 'new-app');
+  await stage(page).getByRole('button', { name: 'Deploy', exact: true }).click();
+  await expect(page.getByText('Enter an app name')).toBeVisible();
+  const leaving = await stage(page).evaluate(async (root) => {
+    const press = (selector: string, name: string) =>
+      [...root.querySelectorAll<HTMLElement>(selector)]
+        .find((el) => el.textContent?.trim() === name)!
+        .click();
+    press('[role="radio"]', 'Image');
+    await new Promise(requestAnimationFrame);
+    const faults = root.querySelectorAll('[data-leaving] [data-fault="true"]').length;
+    press('button', 'Deploy');
+    return faults;
+  });
+  expect(leaving).toBe(1);
+  await expect(stage(page).getByRole('textbox', { name: 'Image' })).toBeFocused();
 });
 
 test('sign in takes the code that was sent and no other', async ({ warmPage: page }) => {
