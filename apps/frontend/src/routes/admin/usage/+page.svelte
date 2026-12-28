@@ -163,6 +163,7 @@
 												imageUrl: row.org.organization.avatarUrl
 											}}
 											size={24}
+											shape="organization"
 										/>
 									</span>
 								{/snippet}

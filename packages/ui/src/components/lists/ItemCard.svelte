@@ -2,7 +2,9 @@
   import StatusDot from '../content/StatusDot.svelte';
   import HoverActions from './HoverActions.svelte';
   import ItemTile from './ItemTile.svelte';
-  import { echo } from './motion.svelte';
+  import { lift, shared } from '../../motion/index';
+  import { swap } from '../content/swap.svelte';
+  import { echo, rowIn, rowOut } from './motion.svelte';
   import { splitActions } from './split';
   import type { ItemCardProps } from './types';
 
@@ -37,6 +39,9 @@
   class:card--acts={count > 0}
   style:--count={count}
   aria-label={name}
+  {@attach href || onclick ? lift('card', { specular: true }) : undefined}
+  in:rowIn
+  out:rowOut
 >
   {#if href}
     <a class="hit" {href} {onclick} aria-label={name} bind:this={hit}></a>
@@ -44,9 +49,16 @@
     <button type="button" class="hit" {onclick} aria-label={name} bind:this={hit}></button>
   {/if}
   <div class="top">
-    <ItemTile {icon} {image} size="lg" />
+    <span class="icon" {@attach href ? shared(`icon:${href}`) : undefined}
+      ><ItemTile {icon} {image} size="lg" /></span
+    >
     <div class="text">
-      <span class="name" data-allow-clip title={name}>{name}</span>
+      <span
+        class="name"
+        data-allow-clip
+        title={name}
+        {@attach href ? shared(`title:${href}`) : undefined}>{name}</span
+      >
       {#if detail}<span class="detail" data-allow-clip title={detail}>{detail}</span>{/if}
     </div>
   </div>
@@ -54,12 +66,12 @@
   <div class="bottom">
     <span class="status" class:status--error={status.kind === 'error'}>
       <StatusDot meta={status} size={8} />
-      <span class="label">{status.label}</span>
+      <span class="label" {@attach swap(() => status.label)}>{status.label}</span>
     </span>
     {#if chart || value}
       <span class="reading">
         {#if chart}<span class="chart" {@attach openCard}>{@render chart()}</span>{/if}
-        {#if value}<span>{value}</span>{/if}
+        {#if value}<span {@attach swap(() => value)}>{value}</span>{/if}
       </span>
     {/if}
     {#if meta}
@@ -75,52 +87,35 @@
 <style>
   .card {
     --hover-actions-top: 1.5rem;
-    --hover-actions-right: 1rem;
+    --hover-actions-right: var(--card-pad);
     position: relative;
     container-type: inline-size;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     min-width: 0;
-    padding: 1rem;
+    padding: var(--card-pad);
     border-radius: calc(var(--item-r, var(--radius-card)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
   }
-  .card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    corner-shape: inherit;
-    box-shadow: var(--shadow-floating);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--dur-base) ease;
+  .card--interactive:is(:has(> .hit:focus-visible), :has(:global([aria-expanded='true']))) {
+    --_scale: min(var(--lift-scale), var(--lift-cap, 2));
+    --_rise: var(--lift-rise);
+    --_shadow: 1;
   }
-  .card--interactive:is(:hover, :has(:focus-visible), :has(:global([aria-expanded='true']))) {
-    transform: translateY(-1px);
+  .card--interactive:has(> .hit:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
-  .card--interactive:is(
-      :hover,
-      :has(:focus-visible),
-      :has(:global([aria-expanded='true']))
-    )::after {
-    opacity: 1;
-  }
-  .card--interactive:has(.hit:active) {
-    transform: scale(0.99);
-    transition: transform var(--spring-press-duration) var(--spring-press);
-  }
-  :global(html.motion-reduce) .card.card--interactive {
-    transform: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .card.card--interactive {
-      transform: none;
-    }
+  .card--interactive:has(> .hit:active) {
+    --_scale: var(--press-scale);
+    --_rise: 0px;
+    --_shadow: 0;
+    --_wash: calc(1 - var(--motion-move));
+    --_time: var(--spring-press-duration);
+    --_curve: var(--spring-press);
   }
   .hit {
     position: absolute;
@@ -130,11 +125,8 @@
     border-radius: inherit;
     corner-shape: inherit;
     background: none;
+    outline: none;
     cursor: pointer;
-  }
-  .hit:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
   }
   .top,
   .bottom {
@@ -147,7 +139,11 @@
     pointer-events: none;
   }
   .top {
-    gap: 0.75rem;
+    gap: var(--gap-row);
+  }
+  .icon {
+    display: flex;
+    flex-shrink: 0;
   }
   .text {
     display: flex;
@@ -155,14 +151,22 @@
     flex-direction: column;
     min-width: 0;
   }
+  @property --item-clear {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
   @media (hover: hover) {
-    .card--acts:is(:hover, :has(:focus-visible), :has(:global([aria-expanded='true']))) .text {
-      --clear: calc(var(--count) * 2rem);
+    .card--acts .text {
       mask-image: linear-gradient(
         90deg,
-        black calc(100% - var(--clear) - 1.5rem),
-        transparent calc(100% - var(--clear))
+        black calc(100% - var(--item-clear) * 1.5),
+        transparent calc(100% - var(--item-clear) + 1px)
       );
+      transition: --item-clear var(--fade-in) var(--curve-out);
+    }
+    .card--acts:is(:hover, :has(:focus-visible), :has(:global([aria-expanded='true']))) .text {
+      --item-clear: calc(var(--count) * 2rem);
     }
   }
   .name,
@@ -175,8 +179,8 @@
     color: var(--text-default);
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
-    font-weight: var(--weight-medium);
-    letter-spacing: -0.01em;
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.006em;
   }
   .detail {
     color: var(--text-muted);
@@ -184,8 +188,8 @@
     line-height: var(--lh-callout);
   }
   .bottom {
-    gap: 0.75rem;
-    padding-top: 0.75rem;
+    gap: var(--gap-row);
+    padding-top: var(--space-3);
     box-shadow: inset 0 1px 0 var(--border-default);
     color: var(--text-muted);
     font-size: var(--text-caption);
@@ -197,8 +201,11 @@
   .status {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     margin-right: auto;
+  }
+  .label {
+    text-box: trim-both cap alphabetic;
   }
   .status--error {
     color: var(--status-error);
@@ -207,7 +214,7 @@
   .reading {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
   }
   .chart {
     display: block;

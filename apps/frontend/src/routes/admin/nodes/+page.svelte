@@ -775,6 +775,7 @@
 												: undefined}
 											seed={a.organization.id}
 											size={32}
+											shape="organization"
 										/>
 									{/snippet}
 									{#snippet titleSuffix()}

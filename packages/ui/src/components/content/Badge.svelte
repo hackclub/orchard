@@ -18,27 +18,31 @@
   .ui-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     max-width: 100%;
     min-width: 0;
     height: 1.25rem;
-    padding: 0 0.375rem;
+    padding: 0 var(--gap-control-sm);
     border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
-    font-size: var(--text-caption);
+    font-size: var(--text-micro);
+    letter-spacing: 0.01em;
     font-weight: var(--weight-medium);
-    line-height: 1;
+    line-height: var(--lh-micro);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
-    text-box: trim-both cap alphabetic;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
   .ui-badge--sm {
     height: 1rem;
-    padding: 0 0.25rem;
+    padding: 0 var(--space-1);
     border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
   }
   .ui-badge-text {
+    text-box: trim-both cap alphabetic;
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;

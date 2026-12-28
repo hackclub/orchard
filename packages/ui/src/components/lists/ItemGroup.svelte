@@ -5,6 +5,10 @@
   import StatusDot from '../content/StatusDot.svelte';
   import HoverActions from './HoverActions.svelte';
   import ItemTile from './ItemTile.svelte';
+  import { group } from '../../motion/index';
+  import { flow } from '../content/flow';
+  import { swap } from '../content/swap.svelte';
+  import { keepFocus } from './focus';
   import { fold } from './motion.svelte';
   import type { ItemGroupProps } from './types';
 
@@ -29,7 +33,9 @@
     [details.length && `${uid}-details`, status && `${uid}-status`].filter(Boolean).join(' ')
   );
   const startsClosed = untrack(() => !expanded);
+  const carded = $derived(layout === 'cards' || layout === 'dense');
   let tile = $state<HTMLElement>();
+  let toggle = $state<HTMLElement>();
 </script>
 
 {#snippet state(meta: StatusMeta, narrow: boolean)}
@@ -40,7 +46,7 @@
     id={narrow ? undefined : `${uid}-status`}
   >
     <StatusDot {meta} size={8} />
-    {meta.label}
+    <span class="status-label" {@attach swap(() => meta.label)}>{meta.label}</span>
   </span>
 {/snippet}
 
@@ -58,6 +64,7 @@
     <button
       type="button"
       class="toggle"
+      bind:this={toggle}
       aria-label={name}
       aria-expanded={expanded}
       aria-controls="{uid}-body"
@@ -80,6 +87,7 @@
         {#if status}{@render state(status, true)}{/if}
       </span>
     </button>
+    <span class="halo" aria-hidden="true"></span>
     <HoverActions {actions} {menu} layout="inline" label="Actions for {name}" />
     {#if status}{@render state(status, false)}{/if}
   </header>
@@ -87,20 +95,30 @@
     id="{uid}-body"
     class="body"
     class:body--closed={startsClosed}
-    {@attach fold(() => expanded, { open: 'snap', close: 'settle', origin: () => tile })}
+    {@attach fold(() => expanded, { open: 'glide', close: 'settle', origin: () => tile })}
   >
-    <div class="items">{@render children()}</div>
+    <div
+      class="items"
+      data-flow
+      {@attach carded ? group('dim') : group('plate', { rows: '[data-row-face="target"]' })}
+      {@attach flow()}
+      {@attach keepFocus(() => toggle)}
+    >
+      {@render children()}
+    </div>
   </div>
 </section>
 
 <style>
   .group {
     --group-r: var(--radius-widget);
-    --group-pad: 0.5rem;
+    --group-pad: var(--space-2);
+    --tray-pad: var(--gap-card);
     --head-h: 5rem;
     --fg: var(--text-default);
     --quiet: var(--text-muted);
-    --tint: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+    --tint: var(--float-hover);
+    --tint-press: var(--float-press);
     container-type: inline-size;
     min-width: 0;
     border-radius: calc(var(--group-r) * var(--corner-scale));
@@ -116,6 +134,7 @@
     --fg: var(--on-media);
     --quiet: var(--on-media-muted);
     --tint: var(--on-media-fill);
+    --tint-press: var(--on-media-fill-hover);
     --hover-action-bg: var(--on-media-fill);
     --hover-action-bg-hover: var(--on-media-fill-hover);
     --hover-action-fg: var(--on-media);
@@ -125,9 +144,9 @@
     isolation: isolate;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     height: var(--head-h);
-    padding: 0 1.25rem 0 0.75rem;
+    padding: 0 var(--space-4);
     color: var(--fg);
   }
   .group:not(.group--media) .head--open {
@@ -158,7 +177,7 @@
     flex: 1;
     align-items: center;
     align-self: stretch;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     min-width: 0;
     padding: 0;
     border: none;
@@ -182,7 +201,8 @@
     corner-shape: var(--corner);
     color: var(--quiet);
     transition:
-      background-color var(--dur-fast) ease,
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out),
       transform var(--spring-snap-duration) var(--spring-snap);
   }
   .toggle[aria-expanded='true'] .chevron {
@@ -192,11 +212,24 @@
     background: var(--tint);
     color: var(--fg);
   }
+  .toggle:active .chevron {
+    background: var(--tint-press);
+  }
   .toggle:focus-visible .chevron {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    background: var(--tint);
     color: var(--fg);
   }
-  .group--media .toggle:focus-visible .chevron {
+  .halo {
+    position: absolute;
+    inset: var(--space-1);
+    border-radius: calc((var(--group-r) - var(--space-1)) * var(--corner-scale));
+    corner-shape: var(--corner);
+    pointer-events: none;
+  }
+  .toggle:focus-visible + .halo {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  }
+  .group--media .toggle:focus-visible + .halo {
     outline-color: var(--on-media);
   }
   .tile {
@@ -216,8 +249,8 @@
   .name {
     font-size: var(--text-title-3);
     line-height: var(--lh-title-3);
-    font-weight: var(--weight-medium);
-    letter-spacing: -0.012em;
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
   }
   .details {
     color: var(--quiet);
@@ -230,13 +263,17 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
+    justify-content: flex-end;
+    gap: var(--gap-related);
     min-width: 6rem;
     color: var(--quiet);
     font-size: var(--text-callout);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
     white-space: nowrap;
+  }
+  .status-label {
+    text-box: trim-both cap alphabetic;
   }
   .status--narrow {
     display: none;
@@ -246,16 +283,16 @@
     font-weight: var(--weight-semibold);
   }
   .group--sm .head {
-    gap: 0.5rem;
-    padding: 0 1rem 0 0.5rem;
+    gap: var(--gap-related);
+    padding: 0 var(--space-4) 0 var(--space-2);
   }
   .group--sm .toggle {
-    gap: 0.5rem;
+    gap: var(--gap-related);
   }
   .group--sm .text {
     flex-direction: row;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: var(--gap-row);
   }
   .group--sm .name {
     font-size: var(--text-body);
@@ -270,12 +307,15 @@
     overflow: clip;
   }
   .items {
-    --item-r: calc(var(--group-r) - var(--group-pad));
+    --item-r: var(--radius-card);
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
-    gap: var(--group-pad);
-    padding: var(--group-pad);
+    gap: var(--gap-card);
+    padding: var(--tray-pad);
     background: var(--bg-sunken);
+  }
+  .items:empty {
+    display: none;
   }
   .group--dense .items {
     grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
@@ -288,20 +328,20 @@
   }
   .group--rows .items {
     --list-r: var(--group-r);
-    --list-gap: 0.375rem;
-    padding: 0.25rem 0;
+    --list-gap: var(--space-1);
+    padding: 0;
   }
   .group--lines .items {
-    --line-r: var(--item-r);
-    padding: 0.375rem var(--group-pad);
+    --line-r: calc(var(--group-r) - var(--group-pad));
+    padding: var(--group-pad);
   }
   @container (max-width: 30rem) {
     .head {
-      gap: 0.5rem;
-      padding-right: 1rem;
+      gap: var(--gap-related);
+      padding-right: var(--space-4);
     }
     .toggle {
-      gap: 0.5rem;
+      gap: var(--gap-related);
     }
     .details,
     .status {
@@ -313,6 +353,7 @@
     }
     .status--narrow {
       display: inline-flex;
+      justify-content: flex-start;
       min-width: 0;
     }
   }

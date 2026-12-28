@@ -3,6 +3,7 @@
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { KeyRound, Webhook } from 'lucide-svelte';
   import { show } from '../../forms/pseudo';
+  import { hovered } from '../hovered';
 
   const props = [
     { name: 'title', type: 'string', description: 'One line. It also names the link or button.' },
@@ -48,7 +49,7 @@
       name: 'presence',
       type: 'boolean',
       default: 'false',
-      description: 'Opens and closes its space when the row is added or removed.'
+      description: 'Opens and closes its space outside a List. Inside one, rows always do.'
     }
   ];
 
@@ -72,12 +73,12 @@
       <List><ListRow title="Deploy hook" subtitle="Called 12 times today" href="#hook" /></List>
     </State>
     <State label="Hover" align="fill">
-      <div {@attach show('hover', '.row')}>
+      <div {@attach hovered('[data-row-face]')}>
         <List><ListRow title="Deploy hook" subtitle="Called 12 times today" href="#hook" /></List>
       </div>
     </State>
     <State label="Focus" align="fill">
-      <div {@attach show('focus', '.hit')}>
+      <div inert {@attach show('focus', '.hit')}>
         <List><ListRow title="Deploy hook" subtitle="Called 12 times today" href="#hook" /></List>
       </div>
     </State>

@@ -1,27 +1,62 @@
 <script lang="ts">
+  import { group } from '../../motion/index';
+  import { flow } from '../content/flow';
+  import { keepFocus } from './focus';
+  import { marker } from './motion.svelte';
   import type { ListProps } from './types';
 
   let { inset = true, label = undefined, class: className = '', children }: ListProps = $props();
 </script>
 
-<div class="list {className}" class:list--inset={inset} role="list" aria-label={label}>
+<div
+  class="list {className}"
+  class:list--inset={inset}
+  role="list"
+  aria-label={label}
+  data-flow
+  {@attach group('plate', { rows: '[data-row-face="target"]' })}
+  {@attach marker()}
+  {@attach flow()}
+  {@attach keepFocus()}
+>
   {@render children()}
 </div>
 
 <style>
   .list {
     --list-r: var(--section-r, var(--radius-card));
-    --list-gap: 0.375rem;
+    --list-gap: var(--space-1);
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding-bottom: 0.25rem;
   }
   .list--inset {
-    padding-top: 0.25rem;
     border-radius: calc(var(--list-r) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
+  }
+  .list > :global([data-selection]) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    corner-shape: var(--corner);
+    background: var(--bg-active);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
+      width calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
+      height calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide),
+      opacity var(--fade-out) var(--curve-in);
+  }
+  .list > :global([data-selection][data-on]) {
+    opacity: 1;
+  }
+  .list > :global([data-selection][data-still]) {
+    transition: none;
   }
 </style>

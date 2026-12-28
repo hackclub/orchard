@@ -4,8 +4,9 @@
 
   const props = [
     { name: 'width', type: 'string', default: "'100%'", description: 'Any CSS width.' },
-    { name: 'height', type: 'string', default: "'1rem'", description: 'Any CSS height.' },
-    { name: 'rounded', type: 'string', default: "'0.5rem'", description: 'Any CSS radius.' }
+    { name: 'height', type: 'string', default: 'One text line', description: 'Any CSS height.' },
+    { name: 'rounded', type: 'string', default: "'6px'", description: 'Any CSS radius.' },
+    { name: 'class', type: 'string', description: 'Sets the height when height is left out.' }
   ];
 </script>
 
@@ -23,9 +24,9 @@
     <State label="List row">
       <div class="flex w-full items-center gap-3" aria-busy="true">
         <Skeleton width="2.5rem" height="2.5rem" rounded="50%" class="shrink-0" />
-        <div class="grid min-w-0 flex-1 gap-2">
+        <div class="min-w-0 flex-1">
           <Skeleton width="40%" />
-          <Skeleton width="70%" height="0.75rem" />
+          <Skeleton width="70%" />
         </div>
       </div>
     </State>
@@ -34,8 +35,8 @@
   {#snippet good()}
     <div class="flex w-full max-w-60 items-center gap-3">
       <Skeleton width="2.25rem" height="2.25rem" rounded="50%" class="shrink-0" />
-      <div class="grid min-w-0 flex-1 gap-2">
-        <Skeleton width="50%" /><Skeleton width="85%" height="0.75rem" />
+      <div class="min-w-0 flex-1">
+        <Skeleton width="50%" /><Skeleton width="85%" />
       </div>
     </div>
   {/snippet}

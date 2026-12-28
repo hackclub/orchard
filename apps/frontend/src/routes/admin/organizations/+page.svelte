@@ -750,6 +750,7 @@
 									user={org.avatarUrl ? { id: org.id, imageUrl: org.avatarUrl } : undefined}
 									seed={org.id}
 									size={32}
+									shape="organization"
 								/>
 							{/snippet}
 						</ItemLabel>
@@ -1018,7 +1019,11 @@
 							<List inset={false} label="Connected organizations">
 								{#each qConnections as conn (conn.id)}
 									<ListRow flush pinned title={conn.name} subtitle={conn.slug}>
-										{#snippet leading()}<Avatar seed={conn.id} size={32} />{/snippet}
+										{#snippet leading()}<Avatar
+												seed={conn.id}
+												size={32}
+												shape="organization"
+											/>{/snippet}
 									</ListRow>
 								{/each}
 							</List>

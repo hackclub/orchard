@@ -19,3 +19,10 @@ export function avatarInitials(user?: AvatarUser | null, seed?: string): string 
   }
   return '';
 }
+
+export function logoSize(size = 32): 'mark' | 'sm' | 'md' | 'lg' | 'xl' {
+  if (size <= 24) return 'mark';
+  if (size <= 28) return 'sm';
+  if (size <= 36) return 'md';
+  return size <= 44 ? 'lg' : 'xl';
+}

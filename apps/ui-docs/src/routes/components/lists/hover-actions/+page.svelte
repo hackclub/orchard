@@ -30,7 +30,7 @@
       name: 'layout',
       type: "'corner' | 'inline'",
       default: "'corner'",
-      description: 'Corner fans out from the top right of a card. Inline sits in a row.'
+      description: 'Corner sits at the top right of a card. Inline sits in a row.'
     },
     {
       name: 'pinned',

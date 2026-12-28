@@ -18,22 +18,12 @@
     class: className = ''
   }: HoverActionsProps = $props();
 
-  const RADIUS = 48;
-  const CHORD = 2;
   const LEAVE_GRACE = 280;
 
   const touch = new MediaQuery('hover: none', false);
   const parts = $derived(splitActions(actions, menu, touch.current));
   const inMenu = $derived(touch.current ? actions : parts.folded);
   let open = $state(false);
-
-  function place(fromEnd: number) {
-    if (layout === 'inline') return '0rem, 0rem';
-    const angle = (fromEnd * CHORD) / RADIUS;
-    const x = -RADIUS * Math.sin(angle);
-    const y = -RADIUS * (1 - Math.cos(angle));
-    return `${x.toFixed(3)}rem, ${y.toFixed(3)}rem`;
-  }
 
   function closeOnLeave(root: HTMLElement) {
     const host = root.closest<HTMLElement>('[data-hover-host]') ?? root.parentElement;
@@ -67,14 +57,8 @@
     data-hover-actions
     {@attach closeOnLeave}
   >
-    {#each parts.shown as action, i (action.label)}
-      {@const fromEnd = parts.count - 1 - i}
-      <span
-        class="item item--quick"
-        style:--place={place(fromEnd)}
-        style:--k={fromEnd}
-        style:--back={i}
-      >
+    {#each parts.shown as action (action.label)}
+      <span class="item item--quick">
         <IconButton
           size="sm"
           icon={action.icon}
@@ -86,13 +70,7 @@
       </span>
     {/each}
     {#if parts.hasMenu}
-      <span
-        class="item"
-        style:--place={place(0)}
-        style:--k={0}
-        style:--back={parts.count - 1}
-        class:item--open={open}
-      >
+      <span class="item" class:item--open={open}>
         <Menu {label} bind:open>
           {#snippet trigger(props)}
             <IconButton size="sm" {...props} icon={Ellipsis} label={menuLabel} />
@@ -117,23 +95,20 @@
 
 <style>
   .fan {
-    --size: 1.75rem;
+    --size: var(--control-sm);
+    z-index: 1;
+    display: flex;
+    gap: var(--gap-hint);
     pointer-events: none;
   }
   .fan--corner {
     position: absolute;
     top: var(--hover-actions-top, 0.75rem);
     right: var(--hover-actions-right, 0.75rem);
-    z-index: 1;
-    width: var(--size);
-    height: var(--size);
   }
   .fan--inline {
     position: relative;
-    z-index: 1;
-    display: flex;
     flex-shrink: 0;
-    gap: 0.25rem;
   }
   .item {
     display: grid;
@@ -141,19 +116,15 @@
     width: var(--size);
     height: var(--size);
     opacity: 0;
-    transform: translate(0.5rem, -0.625rem) scale(0.82);
+    transform: translate(calc(0.25rem * var(--motion-move)), calc(-0.25rem * var(--motion-move)))
+      scale(calc(1 - 0.04 * var(--motion-move)));
     transition:
-      transform var(--spring-settle-duration) var(--spring-settle)
-        calc(var(--back) * var(--fade-out) / 3),
-      opacity var(--fade-out) var(--curve-in) calc(var(--back) * var(--fade-out) / 3);
-  }
-  .fan--corner .item {
-    position: absolute;
-    inset: 0;
-    z-index: calc(var(--back) + 1);
+      transform var(--spring-pop-exit-duration) var(--spring-pop-exit),
+      opacity var(--fade-out) var(--curve-in);
   }
   .fan--inline .item {
-    transform: translateX(0.5rem) scale(0.82);
+    transform: translateX(calc(0.25rem * var(--motion-move)))
+      scale(calc(1 - 0.04 * var(--motion-move)));
   }
   .fan--pinned .item,
   :global([data-hover-host='pinned']) .item,
@@ -164,10 +135,10 @@
   .fan:has(:global([aria-expanded='true'])) .item {
     opacity: 1;
     pointer-events: auto;
-    transform: translate(var(--place));
+    transform: none;
     transition:
-      transform var(--spring-pop-duration) var(--spring-pop) calc(var(--k) * var(--fade-in) / 3),
-      opacity var(--fade-in) var(--curve-out) calc(var(--k) * var(--fade-in) / 3);
+      transform var(--spring-pop-duration) var(--spring-pop),
+      opacity var(--fade-in) var(--curve-out);
   }
   .fan--corner .item :global(.button.button--ghost) {
     background: color-mix(in oklab, var(--neutral-10) 5%, var(--bg-raised));
@@ -190,21 +161,11 @@
     );
     color: var(--hover-action-fg, var(--text-default));
   }
-  :global(html.motion-reduce) .fan > .item {
-    transform: translate(var(--place));
-    transition: opacity var(--fade-in) ease;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .fan > .item {
-      transform: translate(var(--place));
-      transition: opacity var(--fade-in) ease;
-    }
-  }
   @media (hover: none) {
     .fan > .item {
       opacity: 1;
       pointer-events: auto;
-      transform: translate(var(--place));
+      transform: none;
     }
     .fan--menu > .item--quick {
       display: none;

@@ -86,7 +86,7 @@
       </div>
     </State>
     <State label="Focus" align="fill">
-      <div {@attach show('focus', '.hit')}>
+      <div inert {@attach show('focus', '.hit')}>
         <ItemCard
           name="orders-primary"
           icon={Database}

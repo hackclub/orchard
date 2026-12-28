@@ -12,6 +12,12 @@
     { name: 'seed', type: 'string', description: 'Text to take initials from without a user.' },
     { name: 'size', type: 'number', default: '32', description: 'Width and height in pixels.' },
     {
+      name: 'shape',
+      type: "'person' | 'organization'",
+      default: "'person'",
+      description: 'A circle for a person, a rounded square for an organization.'
+    },
+    {
       name: 'alt',
       type: 'string',
       default: "''",
@@ -26,12 +32,15 @@
     {
       name: 'fallback',
       type: 'Snippet',
-      description: 'Drawn in place of the initials.'
+      description: 'Drawn in place of the initials. Receives the classes that shape it.'
     }
   ];
 
   const picture = `data:image/svg+xml,${encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="teal"/><circle cx="32" cy="25" r="11" fill="white"/><path d="M10 64a22 22 0 0 1 44 0" fill="white"/></svg>'
+  )}`;
+  const logo = `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="indigo"/><path d="M16 28h32v20H16z" fill="white"/><path d="M12 28l6-12h28l6 12z" fill="gold"/></svg>'
   )}`;
   const sizes = [20, 24, 32, 40, 64];
   const sizeList = sizes.join(', ');
@@ -87,6 +96,20 @@
     <State label="Initials at {sizeList} px">
       <div class="flex flex-wrap items-center gap-2">
         {#each sizes as size (size)}<Avatar user={{ name: 'Ada Lovelace' }} {size} />{/each}
+      </div>
+    </State>
+    <State label="Organization logo at {sizeList} px">
+      <div class="flex flex-wrap items-center gap-2">
+        {#each sizes as size (size)}
+          <Avatar user={{ name: 'Corner Shop', imageUrl: logo }} {size} shape="organization" />
+        {/each}
+      </div>
+    </State>
+    <State label="Organization initials at {sizeList} px">
+      <div class="flex flex-wrap items-center gap-2">
+        {#each sizes as size (size)}
+          <Avatar user={{ name: 'Corner Shop' }} {size} shape="organization" />
+        {/each}
       </div>
     </State>
     <State label="Beside a long name">

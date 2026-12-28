@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    ConfirmDialog,
     MenuItem,
     resourceStatus,
     statusMeta,
@@ -9,7 +10,7 @@
     ItemRow
   } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
-  import { ArrowRight, Box, Database, Plus, RotateCw, Sprout, Timer } from 'lucide-svelte';
+  import { ArrowRight, Box, Database, Plus, RotateCw, Sprout, Timer, Trash2 } from 'lucide-svelte';
   import { cover } from '../art';
 
   const props = [
@@ -100,6 +101,16 @@
     { label: 'Open project', icon: ArrowRight, href: '#shop' }
   ];
   const quick = [{ label: 'Restart', icon: RotateCw }];
+  let kept = $state({ cards: items.slice(0, 3), rows: items.slice(0, 3) });
+  let asking = $state('');
+  let confirming = $state(false);
+
+  const removes = (onclick: () => void) => [{ label: 'Remove', icon: Trash2, onclick }];
+
+  function ask(name: string) {
+    asking = name;
+    confirming = true;
+  }
   const failing = statusMeta('error', '1 failing');
 </script>
 
@@ -158,6 +169,26 @@
         {#each items as item (item.name)}<ItemLine {...item} />{/each}
       </ItemGroup>
     </State>
+    <State label="Cards removed" align="fill">
+      <ItemGroup name="Cards to clear" icon={Sprout}>
+        {#each kept.cards as item (item.name)}
+          <ItemCard {...item} href={undefined} actions={removes(() => ask(item.name))} />
+        {/each}
+      </ItemGroup>
+    </State>
+    <State label="Rows removed" align="fill">
+      <ItemGroup name="Rows to clear" icon={Sprout} layout="rows">
+        {#each kept.rows as item (item.name)}
+          <ItemRow
+            {...item}
+            href={undefined}
+            actions={removes(
+              () => (kept.rows = kept.rows.filter(({ name }) => name !== item.name))
+            )}
+          />
+        {/each}
+      </ItemGroup>
+    </State>
     <State label="Closed" align="fill">
       <ItemGroup
         name="Corner Shop"
@@ -198,3 +229,10 @@
     </div>
   {/snippet}
 </ComponentDoc>
+
+<ConfirmDialog
+  bind:open={confirming}
+  title="Remove {asking}?"
+  confirmLabel="Remove"
+  onconfirm={() => (kept.cards = kept.cards.filter(({ name }) => name !== asking))}
+/>

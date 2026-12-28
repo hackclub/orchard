@@ -1,40 +1,48 @@
 <script lang="ts">
-  import { EASE, FADE, tempo } from '../../tokens/springs';
-  import { movementAllowed } from './motion';
+  import type { TransitionConfig } from 'svelte/transition';
+  import { motionLevel, springProgress } from '../../motion';
+  import { FADE, tempo } from '../../tokens/springs';
 
   let { value, label = undefined }: { value: string; label?: string } = $props();
 
   const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const isDigit = (ch: string) => ch >= '0' && ch <= '9';
   const chars = $derived([...value].reverse());
 
-  function blurOnChange(get: () => string) {
-    return (el: Element) => {
-      let last = get();
-      $effect(() => {
-        const next = get();
-        if (next === last) return;
-        last = next;
-        if (!movementAllowed()) return;
-        (el as HTMLElement).animate([{ filter: 'blur(2px)' }, { filter: 'blur(0)' }], {
-          duration: FADE.long * tempo(),
-          easing: EASE.out
-        });
-      });
+  function digit(node: HTMLElement): TransitionConfig {
+    const level = motionLevel();
+    if (level === 'off') return { duration: 0 };
+    if (level === 'reduced') return { duration: FADE.in * tempo(), css: (t) => `opacity: ${t}` };
+    const { width } = node.getBoundingClientRect();
+    const spring = springProgress('glide');
+    return {
+      duration: spring.duration,
+      css: (t) => {
+        const at = spring.at(t * spring.duration);
+        return `width: ${(width * at).toFixed(2)}px; opacity: ${Math.min(1, at).toFixed(3)}`;
+      }
     };
   }
 </script>
 
 <span class="roll" aria-label={label ?? value} role="img">
   {#each chars as ch, i (i)}
-    {#if ch >= '0' && ch <= '9'}
-      <span class="slot" aria-hidden="true" style:order={-i}>
-        <span class="strip" style:--n={+ch} style:--i={i} {@attach blurOnChange(() => ch)}>
+    <span
+      class="slot"
+      class:slot--digit={isDigit(ch)}
+      aria-hidden="true"
+      style:order={-i}
+      in:digit
+      out:digit
+    >
+      {#if isDigit(ch)}
+        <span class="strip" style:--n={+ch} style:--i={Math.min(i, 5)}>
           {#each DIGITS as d (d)}<span class="digit">{d}</span>{/each}
         </span>
-      </span>
-    {:else}
-      <span class="glyph" aria-hidden="true" style:order={-i}>{ch}</span>
-    {/if}
+      {:else}
+        <span class="glyph">{ch}</span>
+      {/if}
+    </span>
   {/each}
 </span>
 
@@ -52,14 +60,16 @@
     display: inline-block;
     height: 1.2em;
     overflow: hidden;
+  }
+  .slot--digit {
     mask-image: linear-gradient(transparent, black 22%, black 78%, transparent);
   }
   .strip {
     display: flex;
     flex-direction: column;
     transform: translateY(calc(var(--n) * -1.2em));
-    transition: transform var(--spring-pop-duration) var(--spring-pop);
-    transition-delay: calc(var(--i) * 35ms * var(--tempo));
+    transition: transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop)
+      calc(var(--i) * 30ms * var(--tempo) * var(--motion-move));
   }
   .digit {
     display: block;

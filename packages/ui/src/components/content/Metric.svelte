@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { MetricProps } from '../../contracts';
   import NumberRoll from './NumberRoll.svelte';
+  import { swap } from './swap.svelte';
 
   let {
     label,
@@ -22,12 +23,16 @@
 <div class="metric metric--{size} {className}" class:metric--stretch={stretch} title={tooltip}>
   <span class="label" title={full(label)}>{label}</span>
   <span class="value-line">
-    <span class="value"
-      >{#if roll}<NumberRoll value={String(value)} />{:else}{value}{/if}</span
-    >
+    {#if roll}
+      <span class="value"><NumberRoll value={String(value)} /></span>
+    {:else}
+      <span class="value" {@attach swap(() => value)}>{value}</span>
+    {/if}
     {#if unit}<span class="unit">{unit}</span>{/if}
   </span>
-  {#if detail}<span class="detail detail--{tone}" title={full(detail)}>{detail}</span>{/if}
+  {#if detail}<span class="detail detail--{tone}" title={full(detail)} {@attach swap(() => detail)}
+      >{detail}</span
+    >{/if}
   {#if chart}<div class="chart">{@render chart()}</div>{/if}
 </div>
 
@@ -35,7 +40,7 @@
   .metric {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -47,7 +52,7 @@
   .value-line {
     display: flex;
     align-items: baseline;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     flex-wrap: wrap;
     row-gap: 0;
   }
@@ -74,11 +79,12 @@
     color: var(--text-muted);
   }
   .detail {
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     --rond: var(--rond-data);
+    transition: color var(--fade-color) var(--curve-out);
   }
   .detail--success {
     color: var(--status-success);
@@ -90,14 +96,14 @@
     color: var(--status-error);
   }
   .chart {
-    margin-top: 0.5rem;
+    margin-top: var(--space-2);
   }
   .metric--stretch {
     height: 100%;
   }
   .metric--stretch .chart {
     margin-top: auto;
-    padding-top: 0.5rem;
+    padding-top: var(--space-2);
   }
   .label,
   .metric:not(.metric--sm) .detail {

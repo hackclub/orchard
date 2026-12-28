@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { flowIn, flowOut, sized } from '../content/flow';
   import type { WidgetProps } from './types';
 
   let {
@@ -10,7 +11,14 @@
   }: WidgetProps = $props();
 </script>
 
-<section class="widget {className}" class:widget--fill={fill} aria-label={title}>
+<section
+  class="widget {className}"
+  class:widget--fill={fill}
+  aria-label={title}
+  in:flowIn
+  out:flowOut
+  {@attach !fill && sized()}
+>
   {#if title || meta}
     <header class="head">
       {#if title}<h2 class="title">{title}</h2>{/if}
@@ -31,8 +39,8 @@
 <style>
   .widget {
     --widget-r: var(--radius-widget);
-    --widget-pad: 1rem;
-    --widget-title-gap: 0.75rem;
+    --widget-pad: var(--card-pad);
+    --widget-title-gap: var(--gap-row);
     --widget-control-shift: calc(var(--widget-r) - var(--radius-control-sm) - var(--widget-pad));
     position: relative;
     display: flex;
@@ -52,8 +60,8 @@
   .fill {
     flex: 1 1 auto;
     min-height: 0;
-    margin: -0.25rem calc(var(--widget-pad) * -1) calc(var(--widget-pad) * -1);
-    padding: 0.25rem var(--widget-pad) var(--widget-pad);
+    margin: calc(var(--space-1) * -1) calc(var(--widget-pad) * -1) calc(var(--widget-pad) * -1);
+    padding: var(--space-1) var(--widget-pad) var(--widget-pad);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -61,7 +69,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--gap-row);
   }
   .head:not(:has(:global(.button))) {
     align-items: baseline;
@@ -70,14 +78,14 @@
     min-width: 0;
     font-size: var(--text-headline);
     line-height: var(--lh-headline);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-semibold);
     overflow-wrap: anywhere;
   }
   .meta {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     margin-left: auto;
     color: var(--text-muted);
     font-size: var(--text-caption);
@@ -86,7 +94,7 @@
     --rond: var(--rond-data);
   }
   .meta:has(:global(.button)) {
-    margin-block: var(--widget-control-shift) -0.25rem;
+    margin-block: var(--widget-control-shift) calc(var(--space-1) * -1);
     margin-right: var(--widget-control-shift);
   }
 </style>
