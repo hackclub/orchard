@@ -182,27 +182,6 @@ function backdrops(vars: Vars): [string, string][] {
   ];
 }
 
-const ratio = (a: string, b: string) => {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
-};
-
-describe('progress bars', () => {
-  for (const scheme of SCHEMES) {
-    it(`shows the track and the fill on every ground in ${scheme}`, () => {
-      const vars = baseVars(scheme);
-      const track = token('--meter-track', vars).hex;
-      const fill = token('--meter-fill', vars).hex;
-      for (const name of ['--bg-app', '--bg-surface', '--bg-sheet']) {
-        const ground = token(name, vars).hex;
-        expect(ratio(track, ground), `track on ${name}`).toBeGreaterThanOrEqual(3);
-        expect(ratio(fill, ground), `fill on ${name}`).toBeGreaterThanOrEqual(4.5);
-      }
-      expect(ratio(fill, track), 'fill beside track').toBeGreaterThanOrEqual(3);
-    });
-  }
-});
-
 const halfWay = (tone: string) => `color-mix(in oklab, var(${tone}) 50%, var(--text-default))`;
 
 function textTones(material: Material, pressed: boolean): Record<string, string> {

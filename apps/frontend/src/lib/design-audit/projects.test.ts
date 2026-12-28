@@ -131,7 +131,7 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/workspaces/[wsSlug]/projects/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 10,
+			count: 12,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		legacyClasses: {

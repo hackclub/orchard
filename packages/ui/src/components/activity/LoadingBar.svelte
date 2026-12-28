@@ -1,5 +1,7 @@
 <script lang="ts">
-  import Meter from '../content/Meter.svelte';
+  import { tip } from '../overlays/tip.svelte';
+  import ProgressTrack from '../content/ProgressTrack.svelte';
+  import { swap } from '../content/swap.svelte';
   import type { LoadingBarProps } from './types';
 
   let {
@@ -19,10 +21,13 @@
     return () => clearTimeout(timer);
   });
 
-  const ratio = $derived(value == null ? null : Math.min(1, Math.max(0, value || 0)));
-  const done = $derived(ratio === 1);
-  const reading = $derived(ratio === null ? undefined : detail);
-  const showLabel = $derived(!!label && !labelHidden);
+  const percent = $derived(
+    value == null ? null : Math.round(Math.min(1, Math.max(0, value)) * 100)
+  );
+  const fact = $derived(percent == null ? undefined : detail);
+  const failed = $derived(tone === 'error');
+  const busy = $derived(!failed && percent !== 100);
+  const named = $derived(!!label && !labelHidden);
 </script>
 
 <div
@@ -30,19 +35,19 @@
   class:ui-loadbar--shown={shown}
   role="progressbar"
   aria-label={label ?? 'Loading'}
-  aria-valuemin={ratio === null ? undefined : 0}
-  aria-valuemax={ratio === null ? undefined : 100}
-  aria-valuenow={ratio === null ? undefined : Math.round(ratio * 100)}
-  aria-valuetext={reading}
-  aria-busy={!done}
+  aria-valuemin={0}
+  aria-valuemax={100}
+  aria-valuenow={percent ?? undefined}
+  aria-valuetext={fact}
+  aria-busy={busy}
 >
-  {#if showLabel || reading}
+  {#if named || fact}
     <div class="text">
-      {#if showLabel}<span class="label" title={label}>{label}</span>{/if}
-      {#if reading}<span class="detail">{reading}</span>{/if}
+      {#if named}<span class="label" {@attach tip(() => label)}>{label}</span>{/if}
+      {#if fact}<span class="detail" {@attach swap(() => fact)}>{fact}</span>{/if}
     </div>
   {/if}
-  <Meter value={ratio} {tone} working={!done && tone !== 'error'} settle />
+  <ProgressTrack value={failed ? (value ?? 0) : value} {tone} working={busy} />
 </div>
 
 <style>
@@ -59,8 +64,10 @@
     opacity: 1;
   }
   .text {
+    position: relative;
     display: flex;
     align-items: baseline;
+    justify-content: space-between;
     gap: var(--gap-row);
     min-width: 0;
     font-size: var(--text-callout);
@@ -68,15 +75,15 @@
   }
   .label,
   .detail {
+    overflow-x: clip;
     padding-block: 0.3em;
     margin-block: -0.3em;
+    text-overflow: ellipsis;
     white-space: nowrap;
     text-box: trim-both cap alphabetic;
   }
   .label {
     min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
     color: var(--text-default);
   }
   .detail {

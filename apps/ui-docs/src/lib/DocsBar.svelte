@@ -29,7 +29,6 @@
   });
 </script>
 
-<div class="soften" aria-hidden="true"></div>
 <header class="touch-hit" data-material="chrome" data-material-edge="bottom">
   <span class="menu" class:menu--always={sheet} data-nav-trigger>
     <IconButton icon={Menu} label="Open navigation" aria-expanded={navOpen} onclick={onnav} />
@@ -38,7 +37,6 @@
     {#key path}<div class="crumbs"><Breadcrumbs {crumbs} /></div>{/key}
   </div>
   <div class="tools">
-    <span class="system">{compact.current ? 'System' : 'Following system'}</span>
     {#if compact.current}
       <IconButton icon={SearchIcon} label="Search components" onclick={onsearch} />
     {:else}
@@ -52,7 +50,7 @@
         >
       </span>
     {/if}
-    <MotionPicker compact={compact.current} />
+    <MotionPicker />
     <IconButton
       icon={theme.dark ? Sun : Moon}
       label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -64,21 +62,6 @@
 </header>
 
 <style>
-  .soften {
-    position: sticky;
-    top: 0;
-    z-index: var(--z-nav);
-    height: 0;
-    pointer-events: none;
-  }
-  .soften::before {
-    position: absolute;
-    inset: 0 0 auto;
-    height: calc(var(--bar-height) * 2);
-    backdrop-filter: var(--material-thin-filter);
-    clip-path: inset(0 0 var(--bar-height));
-    content: '';
-  }
   header {
     position: sticky;
     top: 0;
@@ -112,15 +95,6 @@
     align-items: center;
     gap: var(--space-2);
     margin-right: calc(var(--space-2) * -1);
-  }
-  .system {
-    display: none;
-    color: var(--material-text-muted);
-    font-size: var(--text-callout);
-    white-space: nowrap;
-  }
-  :global(html[data-motion-system]) .system {
-    display: inline;
   }
   .search {
     width: 13rem;

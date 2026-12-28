@@ -17,13 +17,10 @@ const groups = {
   'narrow-dark': new RegExp(everyMode.tag)
 };
 
-const sweep = /tests\/replay\.spec\.ts/;
-
 const modes = (['narrow', 'wide'] as const).flatMap((size) =>
   (['dark', 'light'] as const).map((scheme) => ({
     name: `${size}-${scheme}`,
     grep: groups[`${size}-${scheme}`],
-    testIgnore: sweep,
     workers: size === 'wide' && scheme === 'light' ? '50%' : '25%',
     use: {
       ...devices['Desktop Chrome'],
@@ -37,13 +34,6 @@ const modes = (['narrow', 'wide'] as const).flatMap((size) =>
     }
   }))
 );
-
-const replay = {
-  name: 'replay',
-  testMatch: sweep,
-  dependencies: ['wide-light'],
-  use: modes.find(({ name }) => name === 'wide-light')!.use
-};
 
 export default defineConfig({
   testDir: '.',
@@ -59,7 +49,7 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure'
   },
-  projects: [...modes, replay],
+  projects: modes,
   webServer: {
     command: `vite build && vite preview --port ${port} --strictPort`,
     url: `http://localhost:${port}/`,

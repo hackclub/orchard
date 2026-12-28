@@ -531,8 +531,8 @@ test.describe('movement', () => {
     expect(nav[1]).toBe(nav.at(-1));
   });
 
-  test('sidebar rows come and go, and the marker rides along', async ({ warmPage: page }) => {
-    await open(page, 'sidebar?tempo=2');
+  test('sidebar rows come and go, and the marker rides along', async ({ slowPage: page }) => {
+    await open(page, 'sidebar');
     const root = page.getByTestId('changing');
     const watch = (name: string) =>
       root.getByRole('button', { name }).evaluate(async (button) => {
@@ -550,7 +550,7 @@ test.describe('movement', () => {
         };
         const seen = [read()];
         (button as HTMLElement).click();
-        for (let i = 0; i < 120; i++) {
+        for (let i = 0; i < 150; i++) {
           await new Promise(requestAnimationFrame);
           await new Promise((next) => setTimeout(next));
           seen.push(read());

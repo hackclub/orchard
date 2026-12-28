@@ -1,5 +1,12 @@
 import { expect, type Locator } from '@playwright/test';
-import { everyMode, expectAllFocusable, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import {
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  slowly,
+  test
+} from '../e2e/helpers';
 
 const PAGES = [
   ['disclosure', 'Disclosure'],
@@ -159,9 +166,9 @@ test.describe('list components', () => {
     await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
   });
 
-  test('removing a row moves the rows below over several frames', async ({ warmPage: page }) => {
-    await gotoDocs(page, `${route('list')}?tempo=2`);
-    const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }));
+  test('removing a row moves the rows below over several frames', async ({ slowPage: page }) => {
+    await gotoDocs(page, route('list'));
+    const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }), 2600);
     const [from, to] = [seen[0], seen.at(-1)!];
     expect(from - to).toBeCloseTo(48, 0);
     const between = seen.filter((at) => at < from - 1 && at > to + 1);
@@ -175,8 +182,8 @@ test.describe('list components', () => {
       row.evaluate((node) => {
         const { width, height } = node.getBoundingClientRect();
         const title = node.querySelector('.title')!.getBoundingClientRect();
-        const inset = title.left - node.getBoundingClientRect().left;
-        return [width, height, inset, title.height].map((size) => Math.round(size * 100) / 100);
+        const left = title.left - node.getBoundingClientRect().left;
+        return [width, height, left, title.height].map((n) => Math.round(n * 100) / 100);
       });
     const before = await place();
     await row.hover();

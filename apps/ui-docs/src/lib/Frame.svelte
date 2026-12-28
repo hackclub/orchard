@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
-  import { IconButton, press, resize } from '@orchardlabs/ui';
+  import { CodeBlock, IconButton, press, resize } from '@orchardlabs/ui';
   import { RotateCcw } from 'lucide-svelte';
   import { carryFirst } from './carry';
   import CopyButton from './CopyButton.svelte';
@@ -32,19 +32,10 @@
   let view: HTMLElement;
   let turns = 0;
 
-  let stageEl = $state<HTMLElement>();
-  let turns = $state(0);
-
-  async function again() {
-    turns += 1;
-    if (open) {
-      show(false);
-      await tick();
-    }
-    if (stageEl) onreplay?.(stageEl);
-  }
-
-  function show(next: boolean) {
+  async function show(next: boolean) {
+    if (open === next) return;
+    const turn = ++turns;
+    switching = true;
     open = next;
     await tick();
     const fades = [...view.children].flatMap((layer) => layer.getAnimations());
@@ -76,9 +67,7 @@
       </div>
       <div class="tools">
         {#if onreplay}
-          <span class="replay" style:--turns={turns}>
-            <IconButton icon={RotateCcw} label="Replay motion" onclick={again} />
-          </span>
+          <IconButton icon={RotateCcw} label="Replay motion" disabled={open} onclick={onreplay} />
         {/if}
         <CopyButton text={code} label="Copy code" size="md" />
       </div>
@@ -96,8 +85,8 @@
       class:layer--away={open}
       class:sheet--stage={stage}
       class:sheet--centred={centred}
-      hidden={open}
-      bind:this={stageEl}
+      inert={open}
+      bind:this={sheet}
       {@attach carryFirst(carry)}
     >
       {@render children()}
@@ -129,12 +118,8 @@
   }
   .tools {
     display: flex;
+    align-items: center;
     gap: var(--space-1);
-  }
-  .replay :global(svg) {
-    transform: rotate(calc(var(--turns) * -360deg * var(--motion-move)));
-    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
-      var(--spring-glide);
   }
   .switch {
     position: relative;

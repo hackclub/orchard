@@ -62,16 +62,6 @@
   const close = () => {
     open = false;
   };
-
-  function focusNow(node: HTMLElement) {
-    let was = untrack(() => isOpen);
-    $effect(() => {
-      const opened = isOpen && !was;
-      was = isOpen;
-      if (opened)
-        node.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
-    });
-  }
 </script>
 
 {@render trigger(
@@ -94,7 +84,7 @@
     kind: 'menu',
     onclosed: shown.closed
   })}
-  {@attach focusNow}
+  {@attach focusOnOpen}
 >
   <div class="ui-list-body">{@render children({ close })}</div>
 </div>

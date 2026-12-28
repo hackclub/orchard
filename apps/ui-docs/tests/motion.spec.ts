@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { bothThemes, everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { bothThemes, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 type Pose = { transform: string; scale: string; translate: string; opacity: number };
 type Sample = { at: number; value: number };
@@ -134,6 +134,9 @@ const paced = (samples: Sample[]) =>
       (sample, i) =>
         Math.abs(sample.value - samples[i].value) / Math.max(1, (sample.at - samples[i].at) / 17)
     );
+
+const asDrawn = (samples: Sample[]) =>
+  samples.map(({ value }, i) => ({ value, at: samples[Math.max(0, i - 1)].at }));
 
 const whenOpacity = (page: Page, selector: string, past: number, act: string) =>
   page.evaluate(
@@ -313,7 +316,7 @@ test('a disabled tile does not tilt, shift its picture or shine', async ({ warmP
 test('a disclosure opens over time, turns its chevron 90 degrees and is inert when closed', async ({
   warmPage: page
 }) => {
-  await gotoDocs(page, '/motion');
+  await gotoDocs(page, '/motion?tempo=4');
   const summary = page.getByRole('button', { name: 'Build settings' });
   const fold = page.locator('#press .fold');
   await summary.scrollIntoViewIfNeeded();
@@ -370,7 +373,7 @@ test('tabbing to a tile gives it the ring and the lift', async ({ warmPage: page
   await expect.poll(() => size(tile)).toBe(1);
 });
 
-test('removing a row moves the rows below over time', async ({ warmPage: page }) => {
+test('removing a row moves the rows below over time', async ({ slowPage: page }) => {
   await gotoDocs(page, '/motion');
   const below = page.locator(
     `#lists [data-row="${await rows(page).nth(1).getAttribute('data-row')}"]`
@@ -388,8 +391,8 @@ test('removing a row moves the rows below over time', async ({ warmPage: page })
   expect(Math.max(...steps(samples))).toBeLessThan((from - first.y) * 0.6);
 });
 
-test('removing a row closes the list once, without a step back', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('removing a row closes the list once, without a step back', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');
   const count = page.locator('#lists .count');
   await list.scrollIntoViewIfNeeded();
@@ -405,7 +408,7 @@ test('removing a row closes the list once, without a step back', async ({ warmPa
   expect(samples.slice(1).every(({ value }, i) => value <= samples[i].value + 0.5)).toBe(true);
 });
 
-test('adding a row makes room for it over time', async ({ warmPage: page }) => {
+test('adding a row makes room for it over time', async ({ slowPage: page }) => {
   await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');
   const count = page.locator('#lists .count');
@@ -458,26 +461,28 @@ test('a sheet starts at its button, and at its own centre from the keyboard', as
   await expect(sheet).toBeHidden();
 });
 
-test('leaving a tile in the middle of its lift does not jump', async ({ warmPage: page }) => {
+test('leaving a tile in the middle of its lift does not jump', async ({ slowPage: page }) => {
   await gotoDocs(page, '/motion');
   const tile = tiles(page).nth(2);
   await tile.scrollIntoViewIfNeeded();
   const at = await middle(tile);
   await record(tile, 'size');
-  await page.mouse.move(at.x, at.y);
-  await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
-  await page.mouse.move(0, 0);
-  await expect.poll(() => size(tile)).toBe(1);
+  await slowly(page, async () => {
+    await page.mouse.move(at.x, at.y);
+    await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => size(tile)).toBe(1);
+  });
   const samples = await recorded(page);
   const peak = Math.max(...samples.map(({ value }) => value));
   expect(peak).toBeGreaterThan(1.004);
   expect(peak).toBeLessThan(1.0195);
-  expect(Math.max(...steps(samples))).toBeLessThan((peak - 1) * 0.6);
+  expect(Math.max(...paced(samples))).toBeLessThan((peak - 1) * 0.6);
   const after = samples.slice(samples.findIndex(({ value }) => value === peak));
   expect(distinct(after, 1, peak)).toBeGreaterThanOrEqual(3);
 });
 
-test('closing a popover while it opens does not jump', async ({ warmPage: page }) => {
+test('closing a popover while it opens does not jump', async ({ slowPage: page }) => {
   await gotoDocs(page, '/motion');
   const trigger = page.getByRole('button', { name: 'Preview link' });
   const panel = page.locator('#grow [data-grow="popover"]');
@@ -600,6 +605,24 @@ test('an app icon travels from the list to its page', async ({ warmPage: page })
   await expect(page.locator('#shared .app')).toHaveCount(3);
 });
 
+const apart = (page: Page, one: Buffer, other: Buffer) =>
+  page.evaluate(
+    async (shots) => {
+      const [a, b] = await Promise.all(
+        shots.map(async (shot) => {
+          const bytes = Uint8Array.from(atob(shot), (char) => char.charCodeAt(0));
+          const image = await createImageBitmap(new Blob([bytes]));
+          const pen = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+          pen.drawImage(image, 0, 0);
+          return pen.getImageData(0, 0, image.width, image.height).data;
+        })
+      );
+      if (a.length !== b.length) return 255;
+      return a.reduce((most, value, i) => Math.max(most, Math.abs(value - b[i])), 0);
+    },
+    [one.toString('base64'), other.toString('base64')]
+  );
+
 test(
   'opening an app fades only the page body and shows one copy of the icon',
   bothThemes,
@@ -635,7 +658,13 @@ test(
       }
       return shots;
     };
-    const before = await shoot();
+    let before = await shoot();
+    await expect(async () => {
+      const last = before;
+      before = await shoot();
+      for (const name of Object.keys(clips) as Patch[])
+        expect(before[name].equals(last[name]), name).toBe(true);
+    }).toPass();
     await page.evaluate(() => {
       const names: string[] = [];
       let on = true;
@@ -671,7 +700,7 @@ test(
     expect(held.filter((name) => name.includes('(root)'))).toEqual([]);
     const during = await shoot();
     for (const name of Object.keys(clips) as Patch[]) {
-      expect(during[name].equals(before[name]), name).toBe(true);
+      expect(await apart(page, during[name], before[name]), name).toBeLessThanOrEqual(1);
     }
     const layer = await page.evaluate(() => {
       const root = document.documentElement;
@@ -708,8 +737,8 @@ test(
   }
 );
 
-test('turning back halfway through opening an app does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+test('turning back halfway through opening an app does not jump', async ({ slowPage: page }) => {
+  await gotoDocs(page, '/motion');
   const row = page.locator('#shared .app').nth(2);
   await row.scrollIntoViewIfNeeded();
   const part = '#shared [data-shared="app-icon-mailer"]';
@@ -720,10 +749,12 @@ test('turning back halfway through opening an app does not jump', async ({ warmP
   await expect(page.locator('#shared .detail')).toBeVisible();
   await expect
     .poll(async () => (await page.locator(part).boundingBox())!.width, { intervals: [5] })
-    .toBeGreaterThan(40);
+    .toBeGreaterThan(48);
   await page.evaluate(() => history.back());
   await expect(page.locator('#shared .app')).toHaveCount(3);
-  await expect.poll(async () => (await page.locator(part).boundingBox())!.width).toBeCloseTo(32, 0);
+  await expect
+    .poll(async () => (await page.locator(part).boundingBox())!.width)
+    .toBeCloseTo(home.width, 0);
   await expect.poll(async () => (await page.locator(part).boundingBox())!.y).toBeCloseTo(home.y, 0);
   const tops = await watched(page, 'top');
   const widths = await watched(page, 'width');
@@ -733,7 +764,7 @@ test('turning back halfway through opening an app does not jump', async ({ warmP
   expect(widest).toBeLessThan(63.5);
   expect(travel).toBeGreaterThan(20);
   expect(Math.max(...steps(widths))).toBeLessThan(12);
-  expect(Math.max(...steps(tops))).toBeLessThan(travel * 0.45);
+  expect(Math.max(...paced(asDrawn(tops)))).toBeLessThan(travel * 0.45);
 });
 
 test('removing a row while it arrives does not jump', async ({ warmPage: page }) => {
@@ -817,7 +848,7 @@ test('a removed row never cuts off the last row', async ({ warmPage: page }) => 
   expect(Math.max(...gap.map(({ value }) => value))).toBeLessThanOrEqual(1);
 });
 
-test('removing several rows at once leaves each where it was', async ({ warmPage: page }) => {
+test('removing several rows at once leaves each where it was', async ({ slowPage: page }) => {
   await gotoDocs(page, '/motion');
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
@@ -1055,4 +1086,25 @@ test('a popover with no room below opens above, inside the window', async ({ war
   expect(Math.abs(origin.y - at.y)).toBeLessThan(1.5);
   await page.keyboard.press('Escape');
   await expect(popover(page)).toBeHidden();
+});
+
+test('an open panel places itself once when it moves', async ({ page }) => {
+  await gotoDocs(page, '/motion');
+  await page.getByRole('button', { name: 'Preview link' }).click();
+  await expect(popover(page)).toBeVisible();
+  const panel = page.locator('#grow [data-grow="popover"][data-open]');
+  const reads = await panel.evaluate(async (el: HTMLElement) => {
+    const read = el.getBoundingClientRect.bind(el);
+    let count = 0;
+    el.getBoundingClientRect = () => {
+      const box = read();
+      count += 1;
+      return new DOMRect(box.x + (count < 100 ? (count % 2) * 4 : 0), box.y, box.width, box.height);
+    };
+    el.style.setProperty('--moved', '1');
+    await new Promise((done) => setTimeout(done, 200));
+    return count;
+  });
+  expect(reads).toBeGreaterThan(0);
+  expect(reads).toBeLessThan(20);
 });

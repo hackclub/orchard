@@ -39,7 +39,7 @@
     liquid
     {sections}
   />
-  {#if tools}<div class="tools toolbar touch-hit">{@render tools()}</div>{/if}
+  {#if tools}<div class="tools touch-hit">{@render tools()}</div>{/if}
 </div>
 
 <style>
@@ -61,28 +61,23 @@
     background: none;
     box-shadow: none;
   }
-  .docs-nav:not(.touch) > :global(nav.bar) {
-    backdrop-filter: none;
-  }
   .docs-nav > :global(nav > .top) {
     z-index: 1;
     pointer-events: none;
   }
   .docs-nav > :global(nav > .top > .head) {
-    position: relative;
     gap: var(--space-2);
     padding: 0 var(--space-2);
   }
   .docs-nav > :global(nav > .top::before) {
     position: absolute;
-    inset: 0 calc(var(--nav-pad) * -1) calc(var(--bar-height) * -1);
+    inset: 0;
     z-index: -1;
-    clip-path: inset(0 0 var(--bar-height));
     content: '';
   }
   .docs-nav:has(> :global(nav > .list[data-more-start])) > :global(nav > .top::before) {
     background: var(--material-tint);
-    backdrop-filter: var(--material-thin-filter);
+    backdrop-filter: var(--material-filter);
   }
   .docs-nav > :global(nav > .top .avatar) {
     width: 1.5rem;

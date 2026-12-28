@@ -166,9 +166,9 @@ async function widths(page: Page, frames: number) {
   }, frames);
 }
 
-test('folding the sidebar takes the page with it, frame by frame', async ({ warmPage: page }) => {
-  await open(page, 'app-frame?tempo=3');
-  const seen = await widths(page, 180);
+test('folding the sidebar takes the page with it, frame by frame', async ({ slowPage: page }) => {
+  await open(page, 'app-frame');
+  const seen = await widths(page, 150);
   expect(seen.at(-1)).toEqual([52, 52]);
   for (const [side, content] of seen) expect(Math.abs(side - content)).toBeLessThanOrEqual(1);
   expect(new Set(seen.map(([side]) => side)).size).toBeGreaterThan(6);
@@ -258,7 +258,7 @@ test('breadcrumbs line up with what is under them', bothWidths, async ({ warmPag
   const nav = page.getByRole('navigation', { name: 'Two levels' });
   const gap = await nav.evaluate(
     (el) =>
-      el.querySelector('.text, .mt')!.getBoundingClientRect().left - el.getBoundingClientRect().left
+      el.querySelector('.text')!.getBoundingClientRect().left - el.getBoundingClientRect().left
   );
   expect(Math.abs(gap)).toBeLessThan(1);
 });
@@ -362,8 +362,8 @@ test('a setup step only fades with reduced motion', async ({ page }) => {
   expect(new Set(seen.map((one) => one.height)).size).toBeLessThanOrEqual(3);
 });
 
-test('shelf tiles move to their new place', async ({ warmPage: page }) => {
-  await open(page, 'shelf?tempo=2');
+test('shelf tiles move to their new place', async ({ slowPage: page }) => {
+  await open(page, 'shelf');
   const lefts = await page
     .getByRole('button', { name: 'Move the first to the end' })
     .evaluate(async (button) => {

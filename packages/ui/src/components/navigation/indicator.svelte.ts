@@ -23,35 +23,18 @@ function offsetIn(track: HTMLElement, target: HTMLElement) {
   return { x, y };
 }
 
-type Ride = { source: Animation; copy: Animation };
-
-function shiftOf(el: HTMLElement) {
-  const [x = 0, y = 0] = getComputedStyle(el)
-    .translate.split(' ')
-    .map((v) => parseFloat(v) || 0);
-  return { x, y };
-}
-
-function travelOf(target: HTMLElement) {
+function rideOf(target: HTMLElement) {
   const row = target.closest<HTMLElement>('[data-reflow] > *');
-  return row?.getAnimations().find(({ playState, effect }) => {
+  if (!row) return { x: 0, y: 0, moving: false };
+  const moving = row.getAnimations().some(({ playState, effect }) => {
     if (playState !== 'running' || !(effect instanceof KeyframeEffect)) return false;
     return effect.target === row && effect.getKeyframes().some((frame) => 'translate' in frame);
   });
-}
-
-function copyOf(el: HTMLElement, source: Animation): Ride {
-  const effect = source.effect as KeyframeEffect;
-  const translate = effect.getKeyframes().map((frame) => String(frame.translate));
-  const copy = el.animate({ translate }, effect.getTiming());
-  const align = () => {
-    if (copy.playState !== 'idle' && source.startTime !== null) copy.startTime = source.startTime;
-  };
-  if (source.pending) {
-    copy.currentTime = source.currentTime;
-    source.ready.then(align, () => {});
-  } else align();
-  return { source, copy };
+  if (!moving) return { x: 0, y: 0, moving };
+  const [x = 0, y = 0] = getComputedStyle(row)
+    .translate.split(' ')
+    .map((v) => parseFloat(v) || 0);
+  return { x, y, moving };
 }
 
 export function indicator(
@@ -72,7 +55,6 @@ export function indicator(
     let placed = false;
     let frame = 0;
     let riding = 0;
-    let carried: Ride | null = null;
     let last = 0;
     let watched = new Set<Element>();
 
@@ -136,16 +118,6 @@ export function indicator(
       watched = now;
     }
 
-    function carry(source: Animation | undefined) {
-      if (source === carried?.source) return !!source;
-      const was = shiftOf(el);
-      carried?.copy.cancel();
-      carried = source ? copyOf(el, source) : null;
-      const now = shiftOf(el);
-      at += across ? was.x - now.x : was.y - now.y;
-      return !!source;
-    }
-
     function put(animated: boolean) {
       const target = getActive();
       if (!target || target.offsetWidth === 0) {
@@ -157,7 +129,10 @@ export function indicator(
       el.style.width = `${target.offsetWidth}px`;
       el.style.height = `${target.offsetHeight}px`;
       const spot = offsetIn(track!, target);
-      if (carry(travelOf(target))) ride();
+      const carried = rideOf(target);
+      spot.x += carried.x;
+      spot.y += carried.y;
+      if (carried.moving) ride();
       toAt = across ? spot.x : spot.y;
       toSize = across ? target.offsetWidth : target.offsetHeight;
       cross = across ? spot.y : spot.x;
@@ -184,7 +159,6 @@ export function indicator(
       content.disconnect();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(riding);
-      carried?.copy.cancel();
     };
   };
 }

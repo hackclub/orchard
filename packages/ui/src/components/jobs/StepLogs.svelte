@@ -37,28 +37,34 @@
   );
 </script>
 
-<div class="shell">
-  <div class="logs">
-    <div class="bar toolbar">
-      <span class="label">
-        {#if running}<span class="live" transition:appear></span>{/if}
-        Output
-      </span>
-      {#if truncated}<span class="note" transition:appear>Older output is cut off</span>{/if}
-      {#if onrefresh}
-        <IconButton size="sm" icon={RefreshCw} label="Refresh logs" {loading} onclick={onrefresh} />
-      {/if}
-    </div>
-    <pre
-      class="output"
-      {@attach focusable}
-      aria-label="Output"
-      bind:this={output}
-      {onscroll}>{#if text}{#if children}{@render children()}{:else}{text.trimEnd()}{/if}{:else}<span
-          class="empty">{text === null ? 'Loading…' : 'No output'}</span
-        >{/if}</pre>
-  </div>
-</div>
+<LogSurface
+  label="Step output"
+  noun="output"
+  maxHeight={height ? undefined : '26rem'}
+  {height}
+  {actions}
+  bind:expanded
+>
+  {#snippet lead()}
+    <span class="title"
+      >{#if running}<span class="live" transition:appear></span>{/if}Output</span
+    >
+  {/snippet}
+  {#if children && text}
+    <pre class="own">{@render children()}</pre>
+  {:else}
+    <LogView
+      {lines}
+      {filename}
+      {formatTime}
+      {formatText}
+      label="Output"
+      loading={text === null}
+      cut={truncated ? 'Older output is cut off' : undefined}
+      emptyTitle={running ? 'No output yet' : 'No output'}
+    />
+  {/if}
+</LogSurface>
 
 <style>
   .title {

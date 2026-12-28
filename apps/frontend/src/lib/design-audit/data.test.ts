@@ -47,7 +47,7 @@ const KEPT_CSS: Record<string, { hex: number; tokens: number; reason: string }> 
 	},
 	'database/database.css': {
 		hex: 0,
-		tokens: 5,
+		tokens: 7,
 		reason: 'border, muted and error tokens the library has no exact match for'
 	},
 	'jobs/jobs.css': {

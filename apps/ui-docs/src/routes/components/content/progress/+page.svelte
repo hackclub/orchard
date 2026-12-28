@@ -39,19 +39,13 @@
       name: 'tone',
       type: "'accent' | 'neutral' | 'success' | 'warning' | 'error'",
       default: "'neutral'",
-      description: 'Colour of the bar. Error is for something failed or over its limit.'
+      description: 'Colour of the bar. Red is for failed or over the limit.'
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
       description: 'Height of the bar.'
-    },
-    {
-      name: 'working',
-      type: 'boolean',
-      default: 'false',
-      description: 'Runs a light over the bar while work goes on.'
     },
     {
       name: 'delay',
@@ -82,7 +76,10 @@
       <div class="w-full" data-allow-clip><Progress label="Preparing" /></div>
     </State>
     <State label="Working">
-      <Progress class="w-full" label="Uploading" value={48} showValue working />
+      <Progress class="w-full" label="Uploading" value={42} working showValue />
+    </State>
+    <State label="Tick at 80%">
+      <Progress class="w-full" label="Storage" value={64} marker={80} showValue />
     </State>
     <State label="Empty"><Progress class="w-full" label="Uploading" value={0} showValue /></State>
     <State label="Complete">

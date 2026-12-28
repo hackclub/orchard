@@ -191,7 +191,7 @@
       </div>
     </State>
     <State label="Options that change">
-      <div class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
+      <div class="grid w-full min-w-0 grid-cols-1 gap-2">
         <SegmentedControl label="Period" options={periods} bind:value={period} grow />
         <div class="flex gap-2">
           <Button size="sm" onclick={() => (periods = [...periods.slice(1), periods[0]])}

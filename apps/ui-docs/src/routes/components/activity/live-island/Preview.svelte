@@ -1,25 +1,21 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
-  import { LiveIsland } from '@orchardlabs/ui';
-  import { motion } from '$lib/motion.svelte';
-  import { Cycle } from '../cycle.svelte';
+  import { LiveIsland, type LiveActivity } from '@orchardlabs/ui';
 
-  const cycle = new Cycle();
-  let box: HTMLElement;
-
-  $effect(() => {
-    void motion.level;
-    return untrack(() => cycle.attach(box));
-  });
+  const activities: LiveActivity[] = [
+    {
+      id: 'storefront',
+      title: 'Storefront',
+      context: 'Shop',
+      status: 'running',
+      phase: 'Queued',
+      tone: 'neutral',
+      message: 'Add gift cards to checkout',
+      phases: [{ id: 'queue', label: 'Queued', ms: 0, tone: 'neutral', live: true }]
+    }
+  ];
 </script>
 
-<div class="h-56 w-full" bind:this={box} data-replay-self>
-  <LiveIsland
-    inline
-    announce={false}
-    hold={60_000}
-    bind:open={cycle.open}
-    activities={cycle.activities}
-    labels={{ success: 'Deployed' }}
-  />
+<div class="grid w-full grid-cols-1 items-start gap-6 md:grid-cols-2">
+  <LiveIsland inline {activities} />
+  <LiveIsland inline open {activities} />
 </div>

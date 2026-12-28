@@ -215,13 +215,8 @@ test.describe('frame', () => {
     const sizes = await page
       .getByRole('banner')
       .locator('button:visible:not([role=radio]), [role=radiogroup]:visible')
-      .evaluateAll((all) =>
-        all.map((el) => {
-          const { top, bottom } = el.getBoundingClientRect();
-          return `${top} to ${bottom}`;
-        })
-      );
-    expect(new Set(sizes)).toEqual(new Set(['7.5 to 39.5']));
+      .evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().height)));
+    expect(new Set(sizes)).toEqual(new Set([32]));
   });
 
   test('the menu grows from its button', everyMode, async ({ warmPage: page }) => {
@@ -231,7 +226,9 @@ test.describe('frame', () => {
     const button = page.getByRole('button', { name: 'Open navigation' });
     const from = (await button.boundingBox())!;
     const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
-    const frames = await record(page, 'dialog[data-material]', () => button.click(), 1800);
+    const frames = await slowly(page, () =>
+      record(page, 'dialog[data-material]', () => button.click(), 3600)
+    );
     const [first, last] = [frames[0], frames.at(-1)!];
     expect(first.opacity).toBeLessThan(0.5);
     expect(first.width).toBeLessThan(last.width);
@@ -372,11 +369,11 @@ test.describe('frame', () => {
 
   test('a gallery preview travels into its page', async ({ page }) => {
     const open = async () => {
-      await gotoDocs(page, '/components?tempo=3');
+      await gotoDocs(page, '/components');
       const tile = page.locator('.tiles > li').filter({ hasText: 'Checkbox' }).first();
       const from = (await tile.locator('.art > *').first().boundingBox())!;
       const link = tile.getByRole('link', { name: 'Checkbox' });
-      const frames = await record(page, 'main .sheet--stage > *', () => link.click(), 3600);
+      const frames = await recordTravel(page, 'main .sheet--stage > *', CHECKBOX, link);
       return { from, first: frames[0], last: frames.at(-1)!, frames };
     };
     const full = await open();

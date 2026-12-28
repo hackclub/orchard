@@ -124,12 +124,7 @@
     height: 100%;
     border-radius: 50%;
     background: var(--dot-color);
-    transition:
-      transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop),
-      background-color var(--fade-in) var(--curve-out);
-  }
-  .dot--land .core {
-    transform: scale(calc(1 + 0.22 * var(--motion-move)));
+    transition: background-color var(--fade-long) var(--curve-out);
   }
   @starting-style {
     .gauge {
@@ -145,9 +140,7 @@
     overflow: visible;
     pointer-events: none;
     translate: -50% -50%;
-    transition:
-      opacity var(--fade-out) var(--curve-in),
-      scale calc(var(--spring-settle-duration) * var(--motion-move)) var(--spring-settle);
+    transition: opacity var(--fade-long) var(--curve-out);
   }
   .dot--settle .gauge {
     opacity: 0;
@@ -155,9 +148,7 @@
   .spin-layer,
   .gauge-layer {
     transform-origin: 12px 12px;
-    transition:
-      opacity var(--fade-in) var(--curve-out),
-      transform calc(var(--spring-glide-duration) * var(--motion-move)) var(--spring-glide);
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .layer--off {
     opacity: 0;
@@ -216,9 +207,9 @@
       opacity: 0.45;
     }
   }
-  :global(html.motion-reduce) .orbit,
-  :global(html.motion-reduce) .seg {
-    animation: none;
+  :global(:where(html.motion-reduce)) .orbit,
+  :global(:where(html.motion-reduce)) .seg {
+    animation-name: none;
   }
   @media (prefers-reduced-motion: reduce) {
     :global(:where(html:not(.motion-full))) .orbit,

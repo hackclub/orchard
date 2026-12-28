@@ -4,7 +4,7 @@
 	import { Check, X, Loader2, Database, ChevronDown } from 'lucide-svelte';
 	import TriangleAlertIcon from '$lib/components/icons/TriangleAlertIcon.svelte';
 	import { apiFetch, selectedOrganization, subscribeOrgEvents } from '$lib/stores';
-	import { Progress, StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta, tip } from '@orchardlabs/ui';
 
 	type StepStatus = 'pending' | 'running' | 'done' | 'error';
 	interface Step {
@@ -255,6 +255,7 @@
 	});
 	const completedCount = $derived(data?.steps.filter((s) => s.status === 'done').length ?? 0);
 	const totalCount = $derived(data?.steps.length ?? 0);
+	const percent = $derived(totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100));
 
 	function relTime(ts?: string | null): string {
 		if (!ts) return '';
@@ -299,13 +300,7 @@
 
 		<div class="prov-progress">
 			<div class="prov-bar">
-				<Progress
-					label="Steps done"
-					labelHidden
-					value={completedCount}
-					max={totalCount}
-					tone={data?.failed ? 'error' : 'neutral'}
-				/>
+				<div class="prov-bar-fill" data-failed={data?.failed} style="width: {percent}%"></div>
 			</div>
 			<span class="prov-count">{completedCount} / {totalCount}</span>
 		</div>
@@ -522,7 +517,19 @@
 
 	.prov-bar {
 		flex: 1;
-		min-width: 0;
+		height: 0.4rem;
+		border-radius: var(--radius-pill);
+		background-color: color-mix(in srgb, var(--border-default) 70%, transparent);
+		overflow: hidden;
+	}
+
+	.prov-bar-fill {
+		height: 100%;
+		background-color: var(--color-primary-600);
+		transition: width var(--spring-glide-duration) var(--spring-glide);
+	}
+	.prov-bar-fill[data-failed='true'] {
+		background-color: var(--error-text-color);
 	}
 
 	.prov-count {

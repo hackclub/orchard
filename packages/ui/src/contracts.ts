@@ -649,6 +649,7 @@ export interface ProgressProps {
   showValue?: boolean;
   detail?: string;
   working?: boolean;
+  marker?: number;
   delay?: number;
   class?: string;
 }

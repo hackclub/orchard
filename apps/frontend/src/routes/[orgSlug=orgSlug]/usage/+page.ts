@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { get } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 import { apiFetch, organizations } from '$lib/stores';
 import type { PageLoad } from './$types';
 
@@ -11,13 +11,16 @@ export const load: PageLoad = ({ params, depends, url }) => {
 	depends(`org:${orgSlug}:usage`);
 	depends(`org:${orgSlug}:usage:metrics:${range}`);
 
-	const json = (path: string) => apiFetch(path).then((r) => (r.ok ? r.json() : null));
+	const progress = writable({ done: 0, total: 7 });
+	const step = <T>(work: Promise<T>) =>
+		work.finally(() => progress.update((p) => ({ ...p, done: p.done + 1 })));
+	const json = (path: string) => step(apiFetch(path).then((r) => (r.ok ? r.json() : null)));
 
 	const known = get(organizations).find((o) => o.slug === orgSlug);
 
 	const resolveOrgId = async (): Promise<string> => {
 		if (known?.id) return known.id;
-		const orgRes = await apiFetch(`/apiv1/organizations/slug/${orgSlug}`);
+		const orgRes = await step(apiFetch(`/apiv1/organizations/slug/${orgSlug}`));
 		if (!orgRes.ok) {
 			if (orgRes.status === 404) throw error(404, 'Organization not found');
 			throw error(orgRes.status, "Couldn't load organization");
@@ -35,19 +38,24 @@ export const load: PageLoad = ({ params, depends, url }) => {
 
 	const usage = (async () => {
 		const orgId = await resolveOrgId();
+		if (known?.id) progress.update((p) => ({ ...p, done: p.done + 1 }));
 
 		const likelyAdmin = known?.myRole === 'owner' || known?.myRole === 'admin';
 		const early = likelyAdmin ? adminReads(orgId) : null;
 
 		const [me, myUsage] = await Promise.all([
-			apiFetch(`/apiv1/organizations/${orgId}/members/me`).then((r) => {
-				if (!r.ok) throw error(r.status, "Couldn't load membership");
-				return r.json();
-			}),
-			apiFetch(`/apiv1/organizations/${orgId}/quota/me`).then((r) => {
-				if (!r.ok) throw new Error("Couldn't load personal usage");
-				return r.json();
-			})
+			step(
+				apiFetch(`/apiv1/organizations/${orgId}/members/me`).then((r) => {
+					if (!r.ok) throw error(r.status, "Couldn't load membership");
+					return r.json();
+				})
+			),
+			step(
+				apiFetch(`/apiv1/organizations/${orgId}/quota/me`).then((r) => {
+					if (!r.ok) throw new Error("Couldn't load personal usage");
+					return r.json();
+				})
+			)
 		]);
 
 		const role: 'owner' | 'admin' | 'member' | 'guest' = me.role;
@@ -55,6 +63,7 @@ export const load: PageLoad = ({ params, depends, url }) => {
 
 		if (!isAdmin) {
 			early?.catch(() => null);
+			progress.set({ done: 3, total: 3 });
 			return {
 				orgId,
 				role,
@@ -72,5 +81,5 @@ export const load: PageLoad = ({ params, depends, url }) => {
 		return { orgId, role, isAdmin, myUsage, orgQuota, projectsData, membersData, provisioning };
 	})();
 
-	return { orgSlug, range, usagePromise: usage };
+	return { orgSlug, range, usagePromise: usage, usageProgress: progress };
 };
