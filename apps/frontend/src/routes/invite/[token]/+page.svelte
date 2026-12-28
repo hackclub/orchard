@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Stack } from '$lib/components/ui';
 	import { swap } from '$lib/utils/transitions';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { page } from '$app/stores';
@@ -328,7 +329,7 @@
 					</h2>
 				</div>
 
-				<div class="space-y-4 p-6">
+				<div class="flex flex-col gap-(--gap-card) p-6">
 					<div
 						class="flex items-center justify-between gap-4 rounded-card bg-sunken p-4 shadow-[var(--shadow-raised)]"
 					>
@@ -365,14 +366,16 @@
 					{#if needsPassword || (!$isSignedIn && invitation.next === 'sign_up')}
 						<Reveal>
 							<form
-								class="space-y-3"
+								class="flex flex-col gap-(--gap-row)"
 								onsubmit={(e) => {
 									e.preventDefault();
 									signUpWithPassword();
 								}}
 							>
 								{#if signUpError}
-									<Alert tone="error">{signUpError}</Alert>
+									<Reveal>
+										<Alert tone="error">{signUpError}</Alert>
+									</Reveal>
 								{/if}
 								<Field label="Password" for="invite-password" hint="At least 12 characters.">
 									<Input
@@ -414,10 +417,14 @@
 						</Reveal>
 					{:else if !$isSignedIn && invitation.next === 'sso'}
 						<Reveal>
-							<Alert tone="info"
-								>This organization requires single sign-on. Sign in with it to join.</Alert
-							>
-							<Button variant="primary" class="w-full" onclick={handleSignIn}>Go to sign in</Button>
+							<Stack gap="md">
+								<Alert tone="info"
+									>This organization requires single sign-on. Sign in with it to join.</Alert
+								>
+								<Button variant="primary" class="w-full" onclick={handleSignIn}
+									>Go to sign in</Button
+								>
+							</Stack>
 						</Reveal>
 					{:else if !$isSignedIn && invitation.next === 'closed'}
 						<Reveal>
@@ -427,30 +434,34 @@
 						</Reveal>
 					{:else if !$isSignedIn}
 						<Reveal>
-							<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
-								<UserPlus class="mx-auto h-8 w-8 text-primary-600" />
-								<p class="mt-2 text-sm wrap-anywhere" style="color: var(--surface-muted);">
-									{#if invitation.email}
-										Sign in with <strong>{invitation.email}</strong> to accept this invitation.
-									{:else}
-										Sign in with the invited email address to accept this invitation.
-									{/if}
-								</p>
-							</div>
-							<Button variant="primary" class="w-full" onclick={handleSignIn}>
-								Sign in to accept
-							</Button>
+							<Stack gap="md">
+								<div class="rounded-card border border-dashed border-edge-strong p-4 text-center">
+									<UserPlus class="mx-auto h-8 w-8 text-primary-600" />
+									<p class="mt-2 text-sm wrap-anywhere" style="color: var(--surface-muted);">
+										{#if invitation.email}
+											Sign in with <strong>{invitation.email}</strong> to accept this invitation.
+										{:else}
+											Sign in with the invited email address to accept this invitation.
+										{/if}
+									</p>
+								</div>
+								<Button variant="primary" class="w-full" onclick={handleSignIn}>
+									Sign in to accept
+								</Button>
+							</Stack>
 						</Reveal>
 					{:else if emailMismatch}
 						<Reveal>
-							<Alert tone="warning">
-								This invitation was sent to <strong>{invitation.email}</strong>, but you're signed
-								in as
-								<strong>{$user?.email}</strong>. Sign in with the correct email to accept it.
-							</Alert>
-							<Button variant="secondary" class="w-full" onclick={() => user.signOut()}>
-								Sign out and use a different account
-							</Button>
+							<Stack gap="md">
+								<Alert tone="warning">
+									This invitation was sent to <strong>{invitation.email}</strong>, but you're signed
+									in as
+									<strong>{$user?.email}</strong>. Sign in with the correct email to accept it.
+								</Alert>
+								<Button variant="secondary" class="w-full" onclick={() => user.signOut()}>
+									Sign out and use a different account
+								</Button>
+							</Stack>
 						</Reveal>
 					{:else}
 						<Reveal>

@@ -1527,47 +1527,49 @@
 							<Disclosure title="Build and output settings" note={buildNote}>
 								{#if buildType === 'dockerfile'}
 									<Reveal>
-										<FieldGrid ratio="golden">
-											<Field label="Dockerfile">
-												{#if dockerfiles.length > 1}
-													<SearchPicker
+										<Stack gap="md">
+											<FieldGrid ratio="golden">
+												<Field label="Dockerfile">
+													{#if dockerfiles.length > 1}
+														<SearchPicker
+															size="lg"
+															block
+															mono
+															value={dockerfilePath}
+															options={dockerfileOptions}
+															searchPlaceholder="Search or type a path"
+															creatable
+															createLabel={(q) => `Use ${q}`}
+															onchange={selectDockerfile}
+														/>
+													{:else}
+														<Input
+															size="lg"
+															value={dockerfilePath}
+															oninput={(e: Event) =>
+																handleDockerfileInput((e.currentTarget as HTMLInputElement).value)}
+															placeholder="Dockerfile"
+															mono
+														/>
+													{/if}
+												</Field>
+												<Field label="Stage">
+													<Dropdown
 														size="lg"
-														block
-														mono
-														value={dockerfilePath}
-														options={dockerfileOptions}
-														searchPlaceholder="Search or type a path"
-														creatable
-														createLabel={(q) => `Use ${q}`}
-														onchange={selectDockerfile}
+														bind:value={selectedStage}
+														options={stageOptions}
+														loading={loadingStages}
+														ariaLabel="Stage"
 													/>
-												{:else}
-													<Input
-														size="lg"
-														value={dockerfilePath}
-														oninput={(e: Event) =>
-															handleDockerfileInput((e.currentTarget as HTMLInputElement).value)}
-														placeholder="Dockerfile"
-														mono
-													/>
-												{/if}
-											</Field>
-											<Field label="Stage">
-												<Dropdown
-													size="lg"
-													bind:value={selectedStage}
-													options={stageOptions}
-													loading={loadingStages}
-													ariaLabel="Stage"
-												/>
-											</Field>
-										</FieldGrid>
-										<ToggleRow
-											bind:checked={buildFromRoot}
-											onchange={() => (buildFromRootTouched = true)}
-											label="Build from the repository root"
-											hint="For a Dockerfile that copies files from outside its own folder."
-										/>
+												</Field>
+											</FieldGrid>
+											<ToggleRow
+												bind:checked={buildFromRoot}
+												onchange={() => (buildFromRootTouched = true)}
+												label="Build from the repository root"
+												hint="For a Dockerfile that copies files from outside its own folder."
+											/>
+										</Stack>
 									</Reveal>
 								{:else}
 									<Reveal>
@@ -1810,7 +1812,9 @@
 				</Card>
 
 				{#if formError}
-					<Alert tone="error">{formError}</Alert>
+					<Reveal>
+						<Alert tone="error">{formError}</Alert>
+					</Reveal>
 				{/if}
 
 				<FormActions>

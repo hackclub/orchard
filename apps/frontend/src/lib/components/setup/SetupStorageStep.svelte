@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Stack } from '$lib/components/ui';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import {
 		Alert,
@@ -106,68 +107,78 @@
 	text="Optional. Without it, you lose your backups if you lose this server, and you can't deploy from a local directory."
 	fields
 >
-	<Field label="Provider" for="{uid}-provider">
-		<Dropdown id="{uid}-provider" size="lg" options={providerOptions} bind:value={providerId} />
-	</Field>
-	{#if provider.placeLabel}
-		<Reveal>
-			<Field label={provider.placeLabel} for="{uid}-place">
-				<Input
-					id="{uid}-place"
-					size="lg"
-					placeholder={provider.placeDefault}
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={place}
-				/>
-			</Field>
-		</Reveal>
-	{:else}
-		<Reveal>
-			<Field label="Endpoint" for="{uid}-endpoint">
-				<Input
-					id="{uid}-endpoint"
-					size="lg"
-					placeholder="https://s3.example.com"
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={endpoint}
-				/>
-			</Field>
-			<Field label="Region" for="{uid}-region">
-				<Input
-					id="{uid}-region"
-					size="lg"
-					placeholder="us-east-1"
-					autocomplete="off"
-					spellcheck="false"
-					bind:value={region}
-				/>
-			</Field>
-		</Reveal>
-	{/if}
-	<Field label="Bucket" for="{uid}-bucket">
-		<Input id="{uid}-bucket" size="lg" autocomplete="off" spellcheck="false" bind:value={bucket} />
-	</Field>
-	<FieldGrid>
-		<Field label="Access key" for="{uid}-access">
+	<Stack gap="sm">
+		<Field label="Provider" for="{uid}-provider">
+			<Dropdown id="{uid}-provider" size="lg" options={providerOptions} bind:value={providerId} />
+		</Field>
+		{#if provider.placeLabel}
+			<Reveal>
+				<Field label={provider.placeLabel} for="{uid}-place">
+					<Input
+						id="{uid}-place"
+						size="lg"
+						placeholder={provider.placeDefault}
+						autocomplete="off"
+						spellcheck="false"
+						bind:value={place}
+					/>
+				</Field>
+			</Reveal>
+		{:else}
+			<Reveal>
+				<Stack gap="sm">
+					<Field label="Endpoint" for="{uid}-endpoint">
+						<Input
+							id="{uid}-endpoint"
+							size="lg"
+							placeholder="https://s3.example.com"
+							autocomplete="off"
+							spellcheck="false"
+							bind:value={endpoint}
+						/>
+					</Field>
+					<Field label="Region" for="{uid}-region">
+						<Input
+							id="{uid}-region"
+							size="lg"
+							placeholder="us-east-1"
+							autocomplete="off"
+							spellcheck="false"
+							bind:value={region}
+						/>
+					</Field>
+				</Stack>
+			</Reveal>
+		{/if}
+		<Field label="Bucket" for="{uid}-bucket">
 			<Input
-				id="{uid}-access"
+				id="{uid}-bucket"
 				size="lg"
 				autocomplete="off"
 				spellcheck="false"
-				bind:value={accessKeyId}
+				bind:value={bucket}
 			/>
 		</Field>
-		<Field label="Secret key" for="{uid}-secret">
-			<SecretInput
-				id="{uid}-secret"
-				size="lg"
-				autocomplete="new-password"
-				bind:value={secretAccessKey}
-			/>
-		</Field>
-	</FieldGrid>
+		<FieldGrid>
+			<Field label="Access key" for="{uid}-access">
+				<Input
+					id="{uid}-access"
+					size="lg"
+					autocomplete="off"
+					spellcheck="false"
+					bind:value={accessKeyId}
+				/>
+			</Field>
+			<Field label="Secret key" for="{uid}-secret">
+				<SecretInput
+					id="{uid}-secret"
+					size="lg"
+					autocomplete="new-password"
+					bind:value={secretAccessKey}
+				/>
+			</Field>
+		</FieldGrid>
+	</Stack>
 
 	{#snippet result()}
 		{#if failure}
