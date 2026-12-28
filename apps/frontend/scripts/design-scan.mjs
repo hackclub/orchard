@@ -90,8 +90,13 @@ const isZero = (length) => Number.parseFloat(length) === 0;
 const literals = (value, pattern) =>
 	(value.match(pattern) ?? []).filter((literal) => !isZero(literal));
 const offGrid = (value) => literals(value, LENGTH).filter((literal) => !HAIRLINE.test(literal));
-const withoutUrls = (css) =>
-	css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g, 'url()');
+const QUOTED =
+	/\/\*[\s\S]*?\*\/|url\((?:"[^"]*"|'[^']*'|[^)]*)\)|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'/g;
+const plain = (css) =>
+	css.replace(QUOTED, (text) => {
+		if (text.startsWith('/*')) return '';
+		return text.startsWith('url(') ? 'url()' : '""';
+	});
 
 export function cssRules(css) {
 	const rules = [];
@@ -108,7 +113,7 @@ export function cssRules(css) {
 		}
 		text = '';
 	};
-	for (const char of withoutUrls(css)) {
+	for (const char of plain(css)) {
 		if (char === '(') depth++;
 		if (char === ')') depth--;
 		if (depth > 0 || !'{};'.includes(char)) {
@@ -152,8 +157,10 @@ function rawSize(value, rule) {
 }
 
 function rawDuration(prop, value) {
-	if (/\binfinite\b/.test(value)) return false;
-	return literals(value, TIME).length > 0 || EASING.test(value);
+	return value
+		.split(/,(?![^(]*\))/)
+		.filter((item) => !/\binfinite\b/.test(item))
+		.some((item) => literals(item, TIME).length > 0 || EASING.test(item));
 }
 
 export function rawDeclarations(css) {

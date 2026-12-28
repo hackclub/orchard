@@ -21,8 +21,7 @@
 		"unknownTokens": 7
 	},
 	"apps/frontend/src/lib/components/DonutChart.svelte": {
-		"hexColors": 10,
-		"unknownTokens": 1
+		"hexColors": 10
 	},
 	"apps/frontend/src/lib/components/ErrorPage.svelte": {
 		"hexColors": 1,

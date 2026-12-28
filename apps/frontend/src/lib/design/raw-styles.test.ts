@@ -30,6 +30,18 @@ test('raw values are found in styles, attributes, classes and transitions', () =
 	assert.equal(count('rawDurations', '<p transition:fade={{ duration: 150 }}>Hi</p>'), 1);
 });
 
+test('text in quotes does not hide later rules', () => {
+	const css = `.a::before { content: "("; } .b::after { content: '};\\''; } .c { border-radius: 9px; gap: 10px; }`;
+	assert.equal(count('rawRadii', css, 'a.css'), 1);
+	assert.equal(count('rawSpacing', css, 'a.css'), 1);
+});
+
+test('a live loop does not excuse the animations listed beside it', () => {
+	const css = '.a { animation: spin 1s linear infinite, enter 200ms ease; }';
+	assert.equal(count('rawDurations', css, 'a.css'), 1);
+	assert.equal(count('rawDurations', '.a { animation: spin 1s linear infinite; }', 'a.css'), 0);
+});
+
 test('tokens, hairlines and live loops pass', () => {
 	const source = `<style>
 		.a {
