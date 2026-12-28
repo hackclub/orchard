@@ -113,6 +113,61 @@ export function glideX(el: HTMLElement, x: number, jump: boolean) {
   el.animate({ transform: [from, to] }, springTiming('glide')).id = GLIDE;
 }
 
+type Place = { x: number; width: number };
+
+export function glideSegments() {
+  let places: Map<string, Place> | null = null;
+  const each = (bar: HTMLElement) =>
+    [...bar.querySelectorAll<HTMLElement>(':scope > [data-phase]')].map(
+      (el) => [el.dataset.phase!, el] as const
+    );
+  const measure = (bar: HTMLElement) => {
+    const box = bar.getBoundingClientRect();
+    const scale = box.width / bar.offsetWidth || 1;
+    return new Map(
+      each(bar).map(([id, el]) => {
+        const rect = el.getBoundingClientRect();
+        return [id, { x: (rect.left - box.left) / scale, width: rect.width / scale }];
+      })
+    );
+  };
+  return {
+    before(bar: HTMLElement | undefined) {
+      places = bar ? measure(bar) : null;
+    },
+    after(bar: HTMLElement | undefined) {
+      const from = places;
+      places = null;
+      const level = motionLevel();
+      if (!bar || !from || level === 'off') return;
+      for (const [, el] of each(bar))
+        for (const running of el.getAnimations()) if (running.id === GLIDE) running.cancel();
+      const to = measure(bar);
+      for (const [id, el] of each(bar)) {
+        const was = from.get(id);
+        const now = to.get(id)!;
+        if (!was) {
+          el.animate(
+            level === 'full'
+              ? { opacity: [0, 1], transform: ['scaleX(0)', 'none'] }
+              : { opacity: [0, 1] },
+            springTiming('glide')
+          ).id = GLIDE;
+          continue;
+        }
+        if (level !== 'full' || !now.width) continue;
+        if (Math.abs(was.x - now.x) < 0.5 && Math.abs(was.width - now.width) < 0.5) continue;
+        el.animate(
+          {
+            transform: [`translateX(${was.x - now.x}px) scaleX(${was.width / now.width})`, 'none']
+          },
+          springTiming('glide')
+        ).id = GLIDE;
+      }
+    }
+  };
+}
+
 const rooms = new Map<symbol, number>();
 
 export function shareRoom(owner: symbol, room: number) {

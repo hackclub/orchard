@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Meter from '../content/Meter.svelte';
   import Figure from './Figure.svelte';
   import ProgressTrack from '../content/ProgressTrack.svelte';
   import { capacityTone } from './capacity';
@@ -40,13 +41,14 @@
       ? 'Not measured'
       : [`${percent}%`, detail].filter(Boolean).join(', ')}
   >
-    <ProgressTrack
+    <Meter
       shape="ring"
-      value={ratio}
+      value={share === null ? null : ratio}
+      missing={share === null}
       tone={shown}
-      {size}
+      diameter={size}
       thickness={stroke}
-      class={share === null ? 'track--missing' : ''}
+      settle
     />
     {#if children}
       <span class="center">{@render children()}</span>
@@ -80,9 +82,6 @@
   }
   .dial > * {
     grid-area: 1 / 1;
-  }
-  .dial > :global(.track--missing) {
-    opacity: 0.6;
   }
   .center {
     display: flex;

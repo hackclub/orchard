@@ -126,6 +126,14 @@
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
+  --meter-height: 0.375rem;
+  --meter-height-sm: 0.25rem;
+  --meter-height-lg: 0.5rem;
+  --meter-track: var(--neutral-7);
+  --meter-fill: var(--neutral-10);
+  --meter-sheen: color-mix(in oklab, var(--on-solid) 42%, transparent);
+  --meter-flash: var(--on-solid);
+
   --status-success: var(--green-9);
   --status-warning: var(--amber-9);
   --status-error: var(--red-9);
@@ -514,6 +522,9 @@ html.reduce-transparency *::after {
   --progress-error: color-mix(in oklab, var(--red-7) 94%, var(--ink));
   --status-deploy: oklch(0.78 0.13 293);
   --status-deploy-bg: oklch(0.3 0.08 293);
+  --meter-track: color-mix(in oklab, var(--neutral-6) 55%, var(--neutral-7));
+  --meter-sheen: color-mix(in oklab, black 30%, transparent);
+  --meter-flash: color-mix(in oklab, black 45%, transparent);
   --bg-sheet: var(--neutral-raised);
   --bg-surface: var(--neutral-raised);
   --bg-raised: var(--neutral-3);
@@ -719,6 +730,8 @@ html.motion-reduce .lds-ellipsis div {
     --border-default: CanvasText;
     --border-strong: CanvasText;
     --elev-edge: CanvasText;
+    --meter-track: Canvas;
+    --meter-fill: CanvasText;
     --status-success: CanvasText;
     --status-warning: CanvasText;
     --status-error: CanvasText;

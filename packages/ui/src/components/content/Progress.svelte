@@ -1,8 +1,7 @@
 <script lang="ts">
   import { tip } from '../overlays/tip.svelte';
   import type { ProgressProps } from '../../contracts';
-  import NumberRoll from './NumberRoll.svelte';
-  import ProgressTrack from './ProgressTrack.svelte';
+  import Meter from './Meter.svelte';
   import { swap } from './swap.svelte';
 
   let {
@@ -16,6 +15,7 @@
     labelHidden = false,
     showValue = false,
     detail = undefined,
+    working = false,
     delay = 0,
     class: className = ''
   }: ProgressProps = $props();
@@ -51,12 +51,7 @@
     aria-valuetext={indeterminate ? undefined : detail}
     aria-busy={indeterminate || undefined}
   >
-    <ProgressTrack
-      value={indeterminate ? null : ratio}
-      {tone}
-      {working}
-      marker={marker === undefined ? undefined : marker / max}
-    />
+    <Meter value={indeterminate ? null : ratio} {size} {tone} {working} settle />
   </div>
 </div>
 
@@ -70,12 +65,6 @@
   .progress--delayed {
     animation: progress-appear 1ms linear both;
     animation-delay: var(--delay) !important;
-  }
-  .progress--sm {
-    --track-height: var(--space-1);
-  }
-  .progress--lg {
-    --track-height: var(--space-2);
   }
   .head {
     display: flex;
