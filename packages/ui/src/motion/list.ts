@@ -14,16 +14,46 @@ import {
 } from '../tokens/springs';
 import type { Point } from './geometry';
 
-export function presencePose(t: number, level: MotionLevel) {
-  const opacity = Math.min(1, Math.max(0, t));
+export type Presence = { opacity: number; scale: number };
+
+export const ABSENT: Presence = { opacity: 0, scale: ARRIVE.start };
+
+export const PRESENT: Presence = { opacity: 1, scale: 1 };
+
+export function presencePose(
+  t: number,
+  level: MotionLevel,
+  from: Presence = ABSENT,
+  to: Presence = PRESENT
+): Presence {
+  const at = Math.min(1, Math.max(0, t));
+  const opacity = from.opacity + (to.opacity - from.opacity) * at;
   if (level !== 'full') return { opacity, scale: 1 };
-  return { opacity, scale: ARRIVE.start + (1 - ARRIVE.start) * t };
+  return { opacity, scale: from.scale + (to.scale - from.scale) * t };
 }
 
-export function presenceCss(t: number, level: MotionLevel) {
-  const pose = presencePose(t, level);
+export function presenceCss(t: number, level: MotionLevel, from?: Presence, to?: Presence) {
+  const pose = presencePose(t, level, from, to);
   const opacity = `opacity: ${pose.opacity.toFixed(4)}`;
   return level === 'full' ? `${opacity}; scale: ${pose.scale.toFixed(4)}` : opacity;
+}
+
+function presenceOf(node: HTMLElement): Presence {
+  const style = getComputedStyle(node);
+  const opacity = parseFloat(style.opacity);
+  const scale = style.scale === 'none' ? 1 : parseFloat(style.scale);
+  return {
+    opacity: Number.isFinite(opacity) ? opacity : 1,
+    scale: Number.isFinite(scale) ? scale : 1
+  };
+}
+
+function hold(node: HTMLElement) {
+  for (const animation of node.getAnimations()) {
+    const effect = animation.effect;
+    if (!(effect instanceof KeyframeEffect) || effect.target !== node) continue;
+    if (effect.getKeyframes().some((frame) => 'opacity' in frame)) animation.pause();
+  }
 }
 
 type Pin = { position: string; left: string; top: string; width: string; height: string };
@@ -91,29 +121,34 @@ function unpin(node: HTMLElement) {
 }
 
 export function arrive(node: HTMLElement): TransitionConfig {
+  const back = pins.has(node);
+  const from = back ? presenceOf(node) : ABSENT;
   if (unpin(node) && node.parentElement) flows.get(node.parentElement)?.changed(false);
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
   if (level === 'reduced')
-    return { duration: FADE.in, easing: cubicOut, css: (t) => presenceCss(t, level) };
+    return { duration: FADE.in, easing: cubicOut, css: (t) => presenceCss(t, level, from) };
   const { duration, easing } = springEasing(SPRINGS.pop);
+  const lags = !back && !!node.parentElement && flows.has(node.parentElement);
   return {
-    delay: node.parentElement && flows.has(node.parentElement) ? ARRIVE.lag * tempo() : 0,
+    delay: lags ? ARRIVE.lag * tempo() : 0,
     duration,
     easing,
-    css: (t) => presenceCss(t, level)
+    css: (t) => presenceCss(t, level, from)
   };
 }
 
 export function depart(node: HTMLElement): TransitionConfig {
   const level = motionLevel();
   if (level === 'off') return { duration: 0 };
+  const to = presenceOf(node);
+  hold(node);
   pin(node);
   if (node.parentElement) flows.get(node.parentElement)?.changed(true);
   if (level === 'reduced')
-    return { duration: FADE.out, easing: cubicOut, css: (t) => presenceCss(t, level) };
+    return { duration: FADE.out, easing: cubicOut, css: (t) => presenceCss(t, level, ABSENT, to) };
   const { duration, easing } = springEasing(exitSpec(SPRINGS.pop));
-  return { duration, easing, css: (t) => presenceCss(t, level) };
+  return { duration, easing, css: (t) => presenceCss(t, level, ABSENT, to) };
 }
 
 export function flipOffset(was: Point, now: Point, current: Point, level: MotionLevel) {

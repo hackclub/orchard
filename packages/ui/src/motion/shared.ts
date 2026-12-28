@@ -1,6 +1,6 @@
 import { motionLevel, type MotionLevel } from '../motion';
 import { EASE, FADE, SHARED_MAX, tempo } from '../tokens/springs';
-import { onScreen, viewport, type Box, type Point, type Viewport } from './geometry';
+import { inset, onScreen, viewport, type Box, type Point, type Viewport } from './geometry';
 import { drive, type Drive } from './spring';
 
 type Travel = Drive<'x' | 'y' | 'sx' | 'sy'>;
@@ -19,6 +19,65 @@ const mounted = new Set<Entry>();
 let snapshots = new Map<string, Snapshot>();
 let arrivals: Entry[] | null = null;
 let latest = 0;
+let names = new Map<string, string>();
+const named = new Map<HTMLElement, number>();
+
+const PART = 'shared-part';
+
+function nameOf(key: string) {
+  const known = names.get(key);
+  if (known) return known;
+  const name = `${PART}-${names.size + 1}`;
+  names.set(key, name);
+  return name;
+}
+
+function mark(el: HTMLElement, key: string, run: number) {
+  el.style.setProperty('view-transition-name', nameOf(key));
+  el.style.setProperty('view-transition-class', PART);
+  named.set(el, run);
+}
+
+function unmark(run: number) {
+  for (const [el, owner] of named) {
+    if (owner !== run) continue;
+    named.delete(el);
+    el.style.removeProperty('view-transition-name');
+    el.style.removeProperty('view-transition-class');
+  }
+}
+
+export function uncovered(page: Element): string | null {
+  const rect = page.getBoundingClientRect();
+  const screen = viewport();
+  const left = Math.max(0, rect.left);
+  const top = Math.max(0, rect.top);
+  const right = Math.min(screen.width, rect.right);
+  const bottom = Math.min(screen.height, rect.bottom);
+  if (right - left < 2 || bottom - top < 2) return null;
+  const shows = (x: number, y: number) => {
+    const hit = document.elementFromPoint(x, y);
+    return !!hit && (page.contains(hit) || hit.contains(page));
+  };
+  const across = [0.25, 0.5, 0.75].map((part) => left + (right - left) * part);
+  const down = [0.25, 0.5, 0.75].map((part) => top + (bottom - top) * part);
+  const middle = { x: (left + right) / 2, y: (top + bottom) / 2 };
+  const t = Math.min(...across.map((x) => inset(top + 1, middle.y, (y) => shows(x, y)))) - 1;
+  const b = Math.max(...across.map((x) => inset(bottom - 1, middle.y, (y) => shows(x, y)))) + 1;
+  const l = Math.min(...down.map((y) => inset(left + 1, middle.x, (x) => shows(x, y)))) - 1;
+  const r = Math.max(...down.map((y) => inset(right - 1, middle.x, (x) => shows(x, y)))) + 1;
+  const at = (x: number, y: number) =>
+    `${(x - rect.left).toFixed(1)}px ${(y - rect.top).toFixed(1)}px`;
+  return `polygon(${at(l, t)}, ${at(r, t)}, ${at(r, b)}, ${at(l, b)})`;
+}
+
+function layered() {
+  return (
+    typeof (document as Transitions).startViewTransition === 'function' &&
+    typeof CSS !== 'undefined' &&
+    CSS.supports('view-transition-class', PART)
+  );
+}
 
 export function sharedStart(
   from: Box | null | undefined,
@@ -71,11 +130,12 @@ function travel(entry: Entry, from: Snapshot, level: MotionLevel) {
   return true;
 }
 
-function capture() {
+function capture(run: number, layer: boolean) {
   const taken = new Map<string, Snapshot>();
   for (const entry of mounted) {
     if (taken.has(entry.key) || !entry.el.isConnected) continue;
     const rect = entry.el.getBoundingClientRect();
+    if (layer) mark(entry.el, entry.key, run);
     const speed = entry.travel?.moving() ? entry.travel.velocities() : { x: 0, y: 0 };
     taken.set(entry.key, {
       box: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
@@ -85,14 +145,16 @@ function capture() {
   return taken;
 }
 
-function land(level: MotionLevel) {
+function land(level: MotionLevel, run: number, layer: boolean) {
   const waiting = arrivals ?? [];
   arrivals = null;
   let moving = 0;
   for (const entry of waiting) {
     if (moving >= SHARED_MAX) break;
     const from = snapshots.get(entry.key);
-    if (from && entry.el.isConnected && travel(entry, from, level)) moving += 1;
+    if (!from || !entry.el.isConnected || !travel(entry, from, level)) continue;
+    moving += 1;
+    if (layer) mark(entry.el, entry.key, run);
   }
   snapshots = new Map();
 }
@@ -107,37 +169,54 @@ export function carryShared(
 ): void | Promise<void> {
   const level = motionLevel();
   if (level === 'off') return;
-  snapshots = capture();
-  arrivals = [];
   const mine = (latest += 1);
+  const layer = level === 'full' && layered();
+  const pageOf = () =>
+    options.page ? options.page() : (document.querySelector('main') ?? document.body);
+  names = new Map();
+  snapshots = capture(mine, layer);
+  arrivals = [];
   const arrive = (at: MotionLevel) => {
-    if (mine === latest) land(at);
+    if (mine === latest) land(at, mine, layer);
   };
   const doc = document as Transitions;
   const root = document.documentElement;
-  if (typeof doc.startViewTransition === 'function') {
+  if (layered()) {
     return new Promise<void>((resolve) => {
+      const before = pageOf();
       root.dataset.sharedNav = '';
+      before?.setAttribute('data-shared-page', '');
+      const clip = before ? uncovered(before) : null;
+      if (clip) root.style.setProperty('--shared-page-clip', clip);
+      else root.style.removeProperty('--shared-page-clip');
       const transition = doc.startViewTransition!(async () => {
         resolve();
         try {
           await navigation.complete;
         } finally {
+          unmark(mine);
           arrive(level);
+          const after = pageOf();
+          if (after !== before) before?.removeAttribute('data-shared-page');
+          if (mine === latest) after?.setAttribute('data-shared-page', '');
         }
       });
       transition.finished
         .catch(() => {})
         .finally(() => {
-          if (mine === latest) delete root.dataset.sharedNav;
+          unmark(mine);
+          if (mine !== latest) return;
+          delete root.dataset.sharedNav;
+          root.style.removeProperty('--shared-page-clip');
+          for (const page of document.querySelectorAll('[data-shared-page]'))
+            page.removeAttribute('data-shared-page');
         });
     });
   }
   const arrived = () => {
     if (mine !== latest) return;
-    land(level);
-    const page = options.page ? options.page() : (document.querySelector('main') ?? document.body);
-    page?.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
+    land(level, mine, false);
+    pageOf()?.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
   };
   navigation.complete.then(arrived, () => arrive('off'));
 }

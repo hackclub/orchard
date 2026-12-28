@@ -269,10 +269,32 @@
 @media (hover: hover) and (pointer: fine) {
   :where(
       [data-group='dim']:not(:has(> :nth-child(13))):has(
-          > :hover:not(:disabled, [aria-disabled='true'])
+          > :hover:not(
+            :disabled,
+            [aria-disabled='true'],
+            :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+              [data-lift],
+              [data-press]
+            )
+          ),
+          > :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+              [data-lift],
+              [data-press]
+            )
+            > :hover:not(:disabled, [aria-disabled='true'])
         )
     )
-    > :where(:not(:hover, :disabled, [aria-disabled='true'])) {
+    > :where(
+      :not(
+        :hover,
+        :disabled,
+        [aria-disabled='true'],
+        :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+            [data-lift],
+            [data-press]
+          ):has(> :is(:disabled, [aria-disabled='true']))
+      )
+    ) {
     opacity: var(--_dim);
     scale: calc(1 - (1 - var(--neighbor-scale)) * var(--motion-move));
   }
@@ -300,12 +322,35 @@
 
 :where(
     [data-group='dim']:not(:has(> :nth-child(13))):has(
-        > :is(:focus-visible, :active):not(:disabled, [aria-disabled='true']),
-        > * :focus-visible
+        > :is(:focus-visible, :active):not(
+          :disabled,
+          [aria-disabled='true'],
+          :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+            [data-lift],
+            [data-press]
+          )
+        ),
+        > :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+            [data-lift],
+            [data-press]
+          )
+          > :active:not(:disabled, [aria-disabled='true']),
+        > * :focus-visible:not([aria-disabled='true'])
       )
   )
   > :where(
-    :not(:hover, :focus-visible, :has(:focus-visible), :active, :disabled, [aria-disabled='true'])
+    :not(
+      :hover,
+      :focus-visible,
+      :has(:focus-visible),
+      :active,
+      :disabled,
+      [aria-disabled='true'],
+      :is(li, [role='listitem'], [role='presentation'], [role='none']):not(
+          [data-lift],
+          [data-press]
+        ):has(> :is(:disabled, [aria-disabled='true']))
+    )
   ) {
   opacity: var(--_dim);
   scale: calc(1 - (1 - var(--neighbor-scale)) * var(--motion-move));
@@ -363,6 +408,8 @@
 }
 
 :where([data-grow][data-grow-edge]) {
+  --_grow-time: var(--spring-sheet-exit-duration);
+  --_grow-curve: var(--spring-sheet-exit);
   opacity: calc(1 - var(--motion-move));
   scale: 1;
 }
@@ -396,7 +443,11 @@
     translate var(--_grow-time) var(--_grow-curve);
 }
 
-:where([data-grow='dialog'][data-open], [data-grow='sheet'][data-open]) {
+:where(
+  [data-grow='dialog'][data-open],
+  [data-grow='sheet'][data-open],
+  [data-grow][data-grow-edge][data-open]
+) {
   --_grow-time: var(--spring-sheet-duration);
   --_grow-curve: var(--spring-sheet);
 }
@@ -437,12 +488,44 @@
   overflow: clip;
 }
 
-:root[data-shared-nav]::view-transition-old(root) {
-  animation-duration: var(--fade-out);
-  animation-timing-function: var(--curve-in);
+:root[data-shared-nav] {
+  view-transition-name: none;
 }
 
-:root[data-shared-nav]::view-transition-new(root) {
+:root[data-shared-nav]::view-transition {
+  pointer-events: none;
+}
+
+:where([data-shared-page]) {
+  view-transition-name: shared-page;
+}
+
+:root[data-shared-nav]::view-transition-group(shared-page) {
+  animation: none;
+  clip-path: var(--shared-page-clip, none);
+}
+
+:root[data-shared-nav]::view-transition-old(shared-page),
+:root[data-shared-nav]::view-transition-new(shared-page),
+:root[data-shared-nav]::view-transition-old(*.shared-part):only-child {
   animation-duration: var(--fade-in);
   animation-timing-function: var(--curve-out);
+  animation-delay: 0s;
+}
+
+:root[data-shared-nav]::view-transition-group(*.shared-part) {
+  animation: none;
+}
+
+:root[data-shared-nav]::view-transition-old(*.shared-part) {
+  display: none;
+}
+
+:root[data-shared-nav]::view-transition-old(*.shared-part):only-child {
+  display: block;
+}
+
+:root[data-shared-nav]::view-transition-new(*.shared-part) {
+  animation: none;
+  mix-blend-mode: normal;
 }

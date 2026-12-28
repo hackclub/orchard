@@ -52,7 +52,9 @@
       .filter((line, i, all) => all.indexOf(line) === i)
       .join('\n');
 
-  onNavigate(carryShared);
+  onNavigate((navigation) =>
+    carryShared(navigation, { page: () => document.querySelector('#shared .views') })
+  );
 
   let out = $state<Record<string, boolean>>({});
   let all = $state(false);

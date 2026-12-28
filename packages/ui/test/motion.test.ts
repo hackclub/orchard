@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pace, springTiming, type MotionLevel } from '../src/motion';
-import { onScreen, unscale } from '../src/motion/geometry';
+import { inset, localBox, onScreen, unscale } from '../src/motion/geometry';
 import { dims, plateMove, plateTransform } from '../src/motion/group';
-import { GROW_SPRING, growOrigin } from '../src/motion/grow.svelte';
+import { GROW_SPRING, growOrigin, growSpring } from '../src/motion/grow.svelte';
 import { liftScale, tiltPose, tiltTransform } from '../src/motion/lift';
 import {
   flipOffset,
@@ -287,6 +287,57 @@ describe('lists', () => {
     expect(presencePose(1, 'full')).toEqual({ opacity: 1, scale: 1 });
     expect(presencePose(1.02, 'full').opacity).toBe(1);
     expect(presenceCss(0.5, 'full')).toBe('opacity: 0.5000; scale: 0.9800');
+  });
+
+  it('turns a row around from the opacity and scale it has', () => {
+    const half = { opacity: 0.4, scale: 0.976 };
+    expect(presencePose(0, 'full', half)).toEqual(half);
+    expect(presencePose(1, 'full', half)).toEqual({ opacity: 1, scale: 1 });
+    expect(presencePose(1, 'full', undefined, half)).toEqual(half);
+    expect(presencePose(0, 'full', undefined, half)).toEqual({ opacity: 0, scale: ARRIVE.start });
+    expect(presenceCss(1, 'reduced', undefined, half)).toBe('opacity: 0.4000');
+  });
+
+  it("measures a row in its group's own pixels while the group is scaled", () => {
+    const outer = { left: 100, top: 50, width: 180, height: 90 };
+    const inner = { left: 109, top: 68, width: 162, height: 36 };
+    expect(localBox(outer, inner, { width: 200, height: 100 }, { x: 1, y: 1 })).toEqual({
+      left: 9,
+      top: 19,
+      width: 180,
+      height: 40
+    });
+    const still = { left: 100, top: 50, width: 200, height: 100 };
+    expect(localBox(still, inner, { width: 200, height: 100 }, { x: 0, y: 0 })).toEqual({
+      left: 9,
+      top: 18,
+      width: 162,
+      height: 36
+    });
+  });
+
+  it('finds where a page shows from under a bar that covers its edge', () => {
+    const under = (y: number) => y >= 56;
+    expect(inset(1, 400, under)).toBe(56);
+    expect(inset(60, 400, under)).toBe(60);
+    expect(inset(799, 400, (y: number) => y <= 740)).toBe(740);
+    expect(inset(1, 400, () => false)).toBe(400);
+  });
+
+  it('opens an edge panel on sheet whatever its kind', () => {
+    expect(growSpring('popover')).toBe('snap');
+    expect(growSpring('menu')).toBe('snap');
+    expect(growSpring('popover', 'bottom')).toBe('sheet');
+    expect(growSpring('sheet')).toBe('sheet');
+    const css = readFileSync(
+      join(import.meta.dirname, '..', 'src', 'motion', 'interaction.css'),
+      'utf8'
+    );
+    const rule = (selector: string) => css.slice(css.indexOf(selector)).split('}')[0];
+    expect(rule(':where([data-grow][data-grow-edge]) {')).toContain('--spring-sheet-exit)');
+    expect(css).toMatch(
+      /\[data-grow\]\[data-grow-edge\]\[data-open\]\s*\)\s*\{[^}]*--spring-sheet\)/
+    );
   });
 
   it('moves a sibling from where it is drawn, not from where it was laid out', () => {

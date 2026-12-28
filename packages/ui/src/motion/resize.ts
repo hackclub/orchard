@@ -1,4 +1,6 @@
 import { motionLevel, springTiming, type MotionLevel } from '../motion';
+import { tempo } from '../tokens/springs';
+import { reflowPlan } from './list';
 
 export type ResizeAxis = 'height' | 'width' | 'both';
 
@@ -30,6 +32,7 @@ export function resize(options: ResizeOptions = {}) {
     let running: Animation | undefined;
     let windowChanged = false;
     let clear = 0;
+    const cause = { added: false, removed: false, leaving: false };
 
     const read = (): Size | null => {
       const style = getComputedStyle(el);
@@ -51,6 +54,8 @@ export function resize(options: ResizeOptions = {}) {
     const check = () => {
       const shown = read();
       const next = natural();
+      const plan = reflowPlan(cause);
+      cause.added = cause.removed = cause.leaving = false;
       if (!next || !shown) return;
       if (
         last &&
@@ -68,10 +73,11 @@ export function resize(options: ResizeOptions = {}) {
       const frames = resizeFrames(from, next, axis, level);
       if (!frames) return;
       el.dataset.resizing = '';
-      const mine = el.animate(
-        frames.keyframes,
-        springTiming('glide', { distance: frames.distance, level })
-      );
+      const mine = el.animate(frames.keyframes, {
+        ...springTiming(plan.spring, { distance: frames.distance, level }),
+        delay: plan.delay * tempo(),
+        fill: 'backwards'
+      });
       running = mine;
       mine.finished
         .then(() => {
@@ -89,6 +95,13 @@ export function resize(options: ResizeOptions = {}) {
     };
     const changed = new MutationObserver((records) => {
       if (records.some((record) => record.type === 'childList' && record.target === el)) watch();
+      for (const record of records) {
+        if (record.type === 'childList' && record.addedNodes.length) cause.added = true;
+        if (record.type === 'childList' && record.removedNodes.length) cause.removed = true;
+        if (record.type !== 'attributes' || !(record.target instanceof HTMLElement)) continue;
+        if ('leaving' in record.target.dataset) cause.leaving = true;
+        else cause.added = true;
+      }
       check();
     });
     changed.observe(el, {

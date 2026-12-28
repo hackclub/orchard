@@ -30,6 +30,10 @@ export const GROW_SPRING: Record<GrowKind, SpringName> = {
   sheet: 'sheet'
 };
 
+export function growSpring(kind: GrowKind, edge?: GrowEdge): SpringName {
+  return edge ? 'sheet' : GROW_SPRING[kind];
+}
+
 const NEAREST: Record<GrowKind, boolean> = {
   menu: true,
   popover: false,

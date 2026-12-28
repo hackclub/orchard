@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { arrive, depart, reflow, resize } from '@orchardlabs/ui';
-  import { Button, IconButton } from '@orchardlabs/ui';
+  import { Button, IconButton, SearchField } from '@orchardlabs/ui';
   import { ArrowDownAZ, Plus, Trash2 } from 'lucide-svelte';
 
   const pool = [
@@ -20,6 +20,10 @@
     { id: 3, key: 'PORT', value: '3000' },
     { id: 4, key: 'NODE_ENV', value: 'production' }
   ]);
+  let query = $state('');
+  const shown = $derived(
+    rows.filter((row) => row.key.toLowerCase().includes(query.trim().toLowerCase()))
+  );
   let list = $state<HTMLElement>();
   let adder = $state<HTMLElement>();
 
@@ -31,9 +35,12 @@
   }
 
   async function remove(id: number) {
-    const at = rows.findIndex((row) => row.id === id);
-    const after = rows[at + 1] ?? rows[at - 1];
-    rows.splice(at, 1);
+    const at = shown.findIndex((row) => row.id === id);
+    const after = shown[at + 1] ?? shown[at - 1];
+    rows.splice(
+      rows.findIndex((row) => row.id === id),
+      1
+    );
     await tick();
     const target = after
       ? list?.querySelector<HTMLElement>(`[data-row="${after.id}"] button`)
@@ -50,6 +57,7 @@
   <div class="flex flex-wrap gap-2" bind:this={adder}>
     <Button icon={Plus} onclick={add}>Add variable</Button>
     <Button icon={ArrowDownAZ} onclick={sort} disabled={rows.length < 2}>Sort by name</Button>
+    <SearchField bind:value={query} label="Filter variables" placeholder="Filter variables" />
   </div>
   <ul
     class="vars"
@@ -58,7 +66,7 @@
     {@attach reflow()}
     {@attach resize()}
   >
-    {#each rows as row (row.id)}
+    {#each shown as row (row.id)}
       <li class="var" data-row={row.id} data-truncates in:arrive out:depart>
         <span class="key">{row.key}</span>
         <span class="value" title={row.value}>{row.value}</span>
@@ -72,7 +80,11 @@
     {/each}
   </ul>
   <p class="count tabular-nums" aria-live="polite">
-    {rows.length === 1 ? '1 variable' : `${rows.length} variables`}
+    {#if query.trim()}
+      {shown.length} of {rows.length} variables
+    {:else}
+      {rows.length === 1 ? '1 variable' : `${rows.length} variables`}
+    {/if}
   </p>
 </div>
 

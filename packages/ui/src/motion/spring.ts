@@ -5,6 +5,7 @@ export type SpringState = { value: number; velocity: number };
 
 const MAX_STEP = 0.004;
 const MAX_FRAME = 1 / 30;
+const FIRST_FRAME = 1 / 60;
 
 export function stepSpring(
   state: SpringState,
@@ -51,7 +52,7 @@ export function drive<K extends string>(
   let last = 0;
 
   const tick = (now: number) => {
-    const seconds = Math.min(MAX_FRAME, Math.max(0, (now - last) / 1000));
+    const seconds = last ? Math.min(MAX_FRAME, Math.max(0, (now - last) / 1000)) : FIRST_FRAME;
     last = now;
     let resting = true;
     for (const key of keys) {
@@ -83,7 +84,7 @@ export function drive<K extends string>(
       const spec = SPRINGS[name];
       spring = physics({ ...spec, response: spec.response * pace(distance) });
       if (frame) return;
-      last = performance.now();
+      last = 0;
       frame = requestAnimationFrame(tick);
     },
     jump(next) {

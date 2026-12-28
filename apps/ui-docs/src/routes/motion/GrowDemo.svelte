@@ -1,8 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { Button, grow } from '@orchardlabs/ui';
-  import { Link, PanelRight } from 'lucide-svelte';
+  import { Button, group, grow, press } from '@orchardlabs/ui';
+  import { ChevronDown, Link, PanelRight } from 'lucide-svelte';
 
   const narrow = new MediaQuery('width < 48rem');
   const url = 'https://storefront-pr-218.preview.example.com';
@@ -19,24 +19,76 @@
   let popoverOpen = $state(false);
   let copy = $state<'ready' | 'done' | 'failed'>('ready');
 
+  const actions = [
+    { name: 'Redeploy', done: 'Redeploy started' },
+    { name: 'Roll back', done: 'Rolling back to 9c07d15' },
+    { name: 'Restart', done: 'Restart started' },
+    { name: 'Open build logs', done: 'Build logs opened' }
+  ];
+
+  let menu = $state<HTMLElement>();
+  let menuTrigger = $state<HTMLElement>();
+  let menuOpen = $state(false);
+  let status = $state('Deployed 4 minutes ago');
+
   let sheet = $state<HTMLDialogElement>();
   let sheetTrigger = $state<HTMLElement | null>(null);
   let sheetOpen = $state(false);
 
   const edge = () => (narrow.current ? ('bottom' as const) : undefined);
 
-  function placePopover() {
-    if (!popover || !popoverTrigger) return;
-    if (narrow.current) {
-      popover.style.left = '';
-      popover.style.top = '';
+  function place(panel: HTMLElement | undefined, trigger: HTMLElement | undefined, docks = false) {
+    if (!panel || !trigger) return;
+    if (docks && narrow.current) {
+      panel.style.left = '';
+      panel.style.top = '';
       return;
     }
-    const at = popoverTrigger.getBoundingClientRect();
-    const width = popover.offsetWidth;
-    const left = Math.min(Math.max(8, at.left), window.innerWidth - width - 8);
-    popover.style.left = `${left}px`;
-    popover.style.top = `${at.bottom + 8}px`;
+    const gap = 8;
+    const at = trigger.getBoundingClientRect();
+    const width = panel.offsetWidth;
+    const height = panel.offsetHeight;
+    const below = at.bottom + gap;
+    const above = at.top - gap - height;
+    const top = below + height <= window.innerHeight - gap || above < gap ? below : above;
+    const within = (value: number, room: number) => Math.max(gap, Math.min(value, room - gap));
+    panel.style.left = `${within(at.left, window.innerWidth - width)}px`;
+    panel.style.top = `${within(top, window.innerHeight - height)}px`;
+  }
+
+  const placePopover = () => place(popover, popoverTrigger, true);
+  const placeMenu = () => place(menu, menuTrigger);
+
+  function placeAll() {
+    if (popoverOpen) placePopover();
+    if (menuOpen) placeMenu();
+  }
+
+  const items = () => [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+
+  async function toggleMenu(event: MouseEvent) {
+    menuTrigger = event.currentTarget as HTMLElement;
+    if (menuOpen) return closeMenu();
+    menu?.showPopover();
+    placeMenu();
+    menuOpen = true;
+    await tick();
+    items()[0]?.focus();
+  }
+
+  function closeMenu() {
+    if (!menuOpen) return;
+    menuOpen = false;
+    menuTrigger?.focus();
+  }
+
+  function onmenukey(event: KeyboardEvent) {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const all = items();
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    all[(at + step + all.length) % all.length]?.focus();
   }
 
   async function togglePopover(event: MouseEvent) {
@@ -73,6 +125,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && menuOpen) return closeMenu();
     if (event.key === 'Escape' && popoverOpen) return closePopover();
     if (event.key.toLowerCase() !== 'd' || event.metaKey || event.ctrlKey || event.altKey) return;
     const target = event.target as HTMLElement;
@@ -81,16 +134,20 @@
   }
 
   function onpointerdown(event: PointerEvent) {
-    if (!popoverOpen) return;
     const target = event.target as Node;
-    if (popover?.contains(target) || popoverTrigger?.contains(target)) return;
-    popoverOpen = false;
+    if (popoverOpen && !popover?.contains(target) && !popoverTrigger?.contains(target))
+      popoverOpen = false;
+    if (menuOpen && !menu?.contains(target) && !menuTrigger?.contains(target)) menuOpen = false;
   }
 </script>
 
-<svelte:window {onkeydown} {onpointerdown} onresize={placePopover} onscrollcapture={placePopover} />
+<svelte:window {onkeydown} {onpointerdown} onresize={placeAll} onscrollcapture={placeAll} />
 
 <div class="flex flex-wrap items-center gap-2">
+  <Button aria-expanded={menuOpen} aria-haspopup="menu" onclick={toggleMenu}>
+    Actions
+    <ChevronDown size={16} aria-hidden="true" />
+  </Button>
   <Button icon={Link} aria-expanded={popoverOpen} aria-haspopup="dialog" onclick={togglePopover}
     >Preview link</Button
   >
@@ -101,6 +158,41 @@
     onclick={(event: MouseEvent) => openSheet(event.currentTarget as HTMLElement)}
     >Deployment details</Button
   >
+</div>
+
+<p class="status" aria-live="polite">{status}</p>
+
+<div
+  bind:this={menu}
+  class="menu"
+  popover="manual"
+  role="menu"
+  aria-label="Actions"
+  tabindex="-1"
+  inert={!menuOpen}
+  onkeydown={onmenukey}
+  {@attach group('plate')}
+  {@attach grow({
+    open: () => menuOpen,
+    trigger: () => menuTrigger,
+    kind: 'menu',
+    onclosed: () => menu?.hidePopover()
+  })}
+>
+  {#each actions as action (action.name)}
+    <button
+      type="button"
+      class="action"
+      role="menuitem"
+      onclick={() => {
+        status = action.done;
+        closeMenu();
+      }}
+      {@attach press('tint')}
+    >
+      {action.name}
+    </button>
+  {/each}
 </div>
 
 <div
@@ -181,6 +273,39 @@
   }
   .popover:popover-open {
     display: grid;
+  }
+  .status {
+    margin-top: var(--space-3);
+    color: var(--text-muted);
+    font-size: var(--text-footnote);
+  }
+  .menu {
+    position: fixed;
+    inset: auto;
+    display: none;
+    width: 13rem;
+    margin: 0;
+    padding: var(--space-1);
+    border: 0;
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-floating);
+    color: var(--text-default);
+  }
+  .menu:popover-open {
+    display: grid;
+  }
+  .action {
+    display: flex;
+    align-items: center;
+    height: 2.25rem;
+    padding: 0 var(--space-3);
+    border-radius: calc((var(--radius-panel) - var(--space-1)) * var(--corner-scale));
+    corner-shape: var(--corner);
+    font-size: var(--text-callout);
+    text-align: left;
+    cursor: pointer;
   }
   .url {
     overflow: hidden;

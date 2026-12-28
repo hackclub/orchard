@@ -5,7 +5,7 @@
   const environments = [
     { id: 'production', name: 'Production', note: 'main, deployed 4 minutes ago' },
     { id: 'staging', name: 'Staging', note: 'release/2.8, deployed 1 hour ago' },
-    { id: 'preview', name: 'Preview', note: 'fix/checkout-tax, building' }
+    { id: 'preview', name: 'Preview', note: 'Building, not ready yet', disabled: true }
   ];
   const sections = [
     { id: 'overview', name: 'Overview', icon: LayoutDashboard },
@@ -39,6 +39,7 @@
           type="button"
           class="card"
           aria-pressed={environment === item.id}
+          disabled={item.disabled}
           onclick={() => (environment = item.id)}
           {@attach lift('card')}
         >
@@ -103,6 +104,12 @@
     box-shadow: var(--shadow-raised);
     text-align: left;
     cursor: pointer;
+  }
+  .card:disabled {
+    cursor: default;
+  }
+  .card:disabled .name {
+    color: var(--text-muted);
   }
   .card[aria-pressed='true'] {
     background: color-mix(in oklab, var(--accent) 8%, var(--bg-surface));

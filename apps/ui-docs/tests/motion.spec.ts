@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { bothThemes, everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
 
 type Pose = { transform: string; scale: string; translate: string; opacity: number };
 type Sample = { at: number; value: number };
@@ -7,6 +7,8 @@ type Sample = { at: number; value: number };
 declare global {
   interface Window {
     e2eMotion?: { samples: Sample[]; stop: () => void };
+    e2eWatch?: Record<string, { samples: Sample[]; stop: () => void }>;
+    e2eHold?: { names: string[]; release: () => void };
   }
 }
 
@@ -70,6 +72,56 @@ const recorded = (page: Page) =>
     delete window.e2eMotion;
     return samples;
   });
+
+type Watched = 'opacity' | 'scale' | 'top' | 'width' | 'gap';
+
+async function watch(page: Page, slot: string, selector: string, read: Watched, sticky = true) {
+  await page.evaluate(
+    ({ slot, selector, read, sticky }) => {
+      const samples: Sample[] = [];
+      let frame = 0;
+      let kept: Element | null = null;
+      const value = (el: Element) => {
+        const rect = el.getBoundingClientRect();
+        if (read === 'top') return rect.top;
+        if (read === 'width') return rect.width;
+        if (read === 'gap') {
+          const last = [...el.children]
+            .filter((child) => !child.hasAttribute('data-leaving'))
+            .at(-1);
+          return last ? last.getBoundingClientRect().bottom - rect.bottom : 0;
+        }
+        const style = getComputedStyle(el);
+        if (read === 'opacity') return Number(style.opacity);
+        return style.scale === 'none' ? 1 : parseFloat(style.scale);
+      };
+      const tick = (at: number) => {
+        const el = sticky
+          ? (kept ??= document.querySelector(selector))
+          : document.querySelector(selector);
+        if (el?.isConnected) samples.push({ at, value: value(el) });
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+      (window.e2eWatch ??= {})[slot] = { samples, stop: () => cancelAnimationFrame(frame) };
+    },
+    { slot, selector, read, sticky }
+  );
+}
+
+const watched = (page: Page, slot: string) =>
+  page.evaluate((name) => {
+    const entry = window.e2eWatch?.[name];
+    entry?.stop();
+    if (window.e2eWatch) delete window.e2eWatch[name];
+    return entry?.samples ?? [];
+  }, slot);
+
+const peakAt = (samples: Sample[]) =>
+  samples.reduce((best, sample, i) => (sample.value > samples[best].value ? i : best), 0);
+
+const troughAt = (samples: Sample[]) =>
+  samples.reduce((best, sample, i) => (sample.value < samples[best].value ? i : best), 0);
 
 const steps = (samples: Sample[]) =>
   samples.slice(1).map((sample, i) => Math.abs(sample.value - samples[i].value));
@@ -446,4 +498,385 @@ test('an app icon travels from the list to its page', async ({ warmPage: page })
   await expect.poll(async () => (await icon.boundingBox())!.width).toBeCloseTo(64, 0);
   await page.getByRole('link', { name: 'All apps' }).click();
   await expect(page.locator('#shared .app')).toHaveCount(3);
+});
+
+test(
+  'opening an app fades only the page body and shows one copy of the icon',
+  bothThemes,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, '/motion');
+    const row = page.locator('#shared .app').nth(1);
+    await row.scrollIntoViewIfNeeded();
+    await page.mouse.move(700, 20);
+    const frame = (await page.locator('#shared .frame-box').boundingBox())!;
+    const side = { x: 0, y: 80, width: 220, height: 400 };
+    const ground = { x: frame.x - 40, y: frame.y, width: 32, height: frame.height };
+    const edge = {
+      x: frame.x + frame.width - 220,
+      y: frame.y + frame.height - 30,
+      width: 200,
+      height: 40
+    };
+    const title = (await page.locator('#shared h2').first().boundingBox())!;
+    const views = (await page.locator('#shared .views').boundingBox())!;
+    const clips = {
+      side,
+      ground,
+      edge,
+      bar: { x: 260, y: 0, width: 600, height: 52 },
+      title: { x: title.x, y: title.y, width: title.width, height: title.height },
+      blank: { x: views.x + views.width / 2 - 60, y: views.y + 8, width: 120, height: 8 }
+    };
+    type Patch = keyof typeof clips;
+    const shoot = async () => {
+      const shots = {} as Record<Patch, Buffer>;
+      for (const name of Object.keys(clips) as Patch[]) {
+        shots[name] = await page.screenshot({ clip: clips[name] });
+      }
+      return shots;
+    };
+    const before = await shoot();
+    await page.evaluate(() => {
+      const names: string[] = [];
+      let on = true;
+      const hold = () => {
+        for (const animation of document.getAnimations()) {
+          const effect = animation.effect as KeyframeEffect | null;
+          const pseudo = effect?.pseudoElement ?? '';
+          if (!pseudo.startsWith('::view-transition') || animation.playState === 'paused') continue;
+          animation.pause();
+          animation.currentTime = Number(effect!.getComputedTiming().duration) / 2;
+          names.push(pseudo);
+        }
+        if (on) requestAnimationFrame(hold);
+      };
+      requestAnimationFrame(hold);
+      window.e2eHold = {
+        names,
+        release: () => {
+          on = false;
+          for (const animation of document.getAnimations()) {
+            const effect = animation.effect as KeyframeEffect | null;
+            if (effect?.pseudoElement?.startsWith('::view-transition')) animation.finish();
+          }
+        }
+      };
+    });
+    await row.evaluate((el: HTMLElement) => el.click());
+    await expect
+      .poll(() => page.evaluate(() => window.e2eHold!.names))
+      .toContain('::view-transition-old(shared-page)');
+    const held = await page.evaluate(() => window.e2eHold!.names);
+    expect(held).toContain('::view-transition-new(shared-page)');
+    expect(held.filter((name) => name.includes('(root)'))).toEqual([]);
+    const during = await shoot();
+    for (const name of Object.keys(clips) as Patch[]) {
+      expect(during[name].equals(before[name]), name).toBe(true);
+    }
+    const layer = await page.evaluate(() => {
+      const root = document.documentElement;
+      const box = document.querySelector('#shared .views')!.getBoundingClientRect();
+      const group = getComputedStyle(root, '::view-transition-group(shared-page)');
+      return {
+        width: parseFloat(group.width),
+        height: parseFloat(group.height),
+        box: { width: box.width, height: box.height },
+        tall: document.querySelector('main')!.getBoundingClientRect().height
+      };
+    });
+    expect(Math.abs(layer.width - layer.box.width)).toBeLessThanOrEqual(1);
+    expect(layer.height).toBeLessThan(layer.tall / 4);
+
+    const icon = page.locator('#shared .detail .icon');
+    const copies = await icon.evaluate((el: HTMLElement) => {
+      const name = el.style.getPropertyValue('view-transition-name');
+      const root = document.documentElement;
+      return {
+        name,
+        fresh: getComputedStyle(root, `::view-transition-new(${name})`).opacity
+      };
+    });
+    expect(copies.name).toMatch(/^shared-part-/);
+    expect(copies.fresh).toBe('1');
+    expect(held).not.toContain(`::view-transition-old(${copies.name})`);
+    expect(held.some((name) => /old\(shared-part-/.test(name))).toBe(true);
+
+    await page.evaluate(() => window.e2eHold!.release());
+    await expect.poll(async () => (await icon.boundingBox())!.width).toBeCloseTo(64, 0);
+    await page.getByRole('link', { name: 'All apps' }).click();
+    await expect(page.locator('#shared .app')).toHaveCount(3);
+  }
+);
+
+test('turning back halfway through opening an app does not jump', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const row = page.locator('#shared .app').nth(2);
+  await row.scrollIntoViewIfNeeded();
+  const part = '#shared [data-shared="app-icon-mailer"]';
+  const home = (await page.locator(part).boundingBox())!;
+  await watch(page, 'top', part, 'top', false);
+  await watch(page, 'width', part, 'width', false);
+  await row.evaluate((el: HTMLElement) => el.click());
+  await expect(page.locator('#shared .detail')).toBeVisible();
+  await expect
+    .poll(async () => (await page.locator(part).boundingBox())!.width, { intervals: [5] })
+    .toBeGreaterThan(40);
+  await page.evaluate(() => history.back());
+  await expect(page.locator('#shared .app')).toHaveCount(3);
+  await expect.poll(async () => (await page.locator(part).boundingBox())!.width).toBeCloseTo(32, 0);
+  await expect.poll(async () => (await page.locator(part).boundingBox())!.y).toBeCloseTo(home.y, 0);
+  const tops = await watched(page, 'top');
+  const widths = await watched(page, 'width');
+  const widest = Math.max(...widths.map(({ value }) => value));
+  const travel = Math.max(...tops.map(({ value }) => Math.abs(value - home.y)));
+  expect(widest).toBeGreaterThan(40);
+  expect(widest).toBeLessThan(63.5);
+  expect(travel).toBeGreaterThan(20);
+  expect(Math.max(...steps(widths))).toBeLessThan(12);
+  expect(Math.max(...steps(tops))).toBeLessThan(travel * 0.45);
+});
+
+test('removing a row while it arrives does not jump', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const list = page.locator('#lists .vars');
+  await list.scrollIntoViewIfNeeded();
+  const fresh = '#lists .vars > li[data-row="101"]';
+  await watch(page, 'opacity', fresh, 'opacity');
+  await watch(page, 'scale', fresh, 'scale');
+  await page.getByRole('button', { name: 'Add variable' }).click();
+  await expect
+    .poll(() => page.locator(fresh).evaluate((el) => Number(getComputedStyle(el).opacity)), {
+      intervals: [4]
+    })
+    .toBeGreaterThan(0.3);
+  await page.locator(`${fresh} button`).evaluate((el: HTMLElement) => el.click());
+  await expect(page.locator(fresh)).toHaveCount(0);
+  const opacity = await watched(page, 'opacity');
+  const scale = await watched(page, 'scale');
+  const top = peakAt(opacity);
+  expect(opacity[top].value).toBeGreaterThan(0.3);
+  expect(opacity[top].value).toBeLessThan(0.97);
+  expect(Math.max(...steps(opacity))).toBeLessThan(0.34);
+  expect(
+    opacity.slice(top).every(({ value }, i, rest) => i === 0 || value <= rest[i - 1].value + 0.01)
+  ).toBe(true);
+  const largest = peakAt(scale);
+  expect(scale[largest].value).toBeLessThan(0.9995);
+  expect(Math.max(...steps(scale))).toBeLessThan(0.016);
+  expect(
+    scale
+      .slice(largest)
+      .every(({ value }, i, rest) => i === 0 || value <= rest[i - 1].value + 0.001)
+  ).toBe(true);
+});
+
+test('bringing a row back while it leaves does not restart it', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const list = page.locator('#lists .vars');
+  const filter = page.getByRole('searchbox', { name: 'Filter variables' });
+  await list.scrollIntoViewIfNeeded();
+  const port = '#lists .vars > li[data-row="3"]';
+  await page.locator(port).evaluate((el) => el.setAttribute('data-e2e-same', ''));
+  await watch(page, 'opacity', port, 'opacity');
+  await watch(page, 'scale', port, 'scale');
+  await filter.fill('url');
+  await expect
+    .poll(() => page.locator(port).evaluate((el) => Number(getComputedStyle(el).opacity)), {
+      intervals: [4]
+    })
+    .toBeLessThan(0.75);
+  await filter.fill('');
+  await expect(rows(page)).toHaveCount(4);
+  await expect
+    .poll(() => page.locator(port).evaluate((el) => Number(getComputedStyle(el).opacity)))
+    .toBe(1);
+  await expect
+    .poll(() => list.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  await expect(page.locator(port)).toHaveAttribute('data-e2e-same', '');
+  const opacity = await watched(page, 'opacity');
+  const scale = await watched(page, 'scale');
+  const low = troughAt(opacity);
+  expect(opacity[low].value).toBeLessThan(0.75);
+  expect(opacity[low].value).toBeGreaterThan(0.02);
+  expect(Math.max(...steps(opacity))).toBeLessThan(0.34);
+  expect(
+    opacity.slice(low).every(({ value }, i, rest) => i === 0 || value >= rest[i - 1].value - 0.01)
+  ).toBe(true);
+  expect(Math.max(...steps(scale))).toBeLessThan(0.016);
+});
+
+test('a removed row never cuts off the last row', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const list = page.locator('#lists .vars');
+  await list.scrollIntoViewIfNeeded();
+  const height = (await list.boundingBox())!.height;
+  await watch(page, 'gap', '#lists .vars', 'gap');
+  await rows(page).first().getByRole('button').click();
+  await expect(page.locator('#lists .vars > li')).toHaveCount(3);
+  await expect
+    .poll(() => list.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  const gap = await watched(page, 'gap');
+  expect((await list.boundingBox())!.height).toBeLessThan(height - 40);
+  expect(gap.length).toBeGreaterThan(5);
+  expect(Math.max(...gap.map(({ value }) => value))).toBeLessThanOrEqual(1);
+});
+
+test('removing several rows at once leaves each where it was', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const list = page.locator('#lists .vars');
+  const filter = page.getByRole('searchbox', { name: 'Filter variables' });
+  await list.scrollIntoViewIfNeeded();
+  const row = (id: number) => `#lists .vars > li[data-row="${id}"]`;
+  const at = async (id: number) => (await page.locator(row(id)).boundingBox())!.y;
+  const from = { first: await at(1), second: await at(2), third: await at(3) };
+  await watch(page, 'first', row(1), 'top');
+  await watch(page, 'second', row(2), 'top');
+  await watch(page, 'third', row(3), 'top');
+  await filter.fill('o');
+  await expect(rows(page)).toHaveCount(2);
+  await expect(page.locator('#lists .vars > li')).toHaveCount(2);
+  await expect.poll(() => at(3)).toBeCloseTo(from.first, 0);
+  await expect
+    .poll(() => list.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  const first = await watched(page, 'first');
+  const second = await watched(page, 'second');
+  const third = await watched(page, 'third');
+  expect(first.length).toBeGreaterThan(3);
+  expect(second.length).toBeGreaterThan(3);
+  expect(Math.max(...first.map(({ value }) => Math.abs(value - from.first)))).toBeLessThanOrEqual(
+    1
+  );
+  expect(Math.max(...second.map(({ value }) => Math.abs(value - from.second)))).toBeLessThanOrEqual(
+    1
+  );
+  expect(distinct(third, from.third, from.first)).toBeGreaterThanOrEqual(3);
+  expect(Math.max(...steps(third))).toBeLessThan((from.third - from.first) * 0.6);
+  await filter.fill('');
+  await expect(rows(page)).toHaveCount(4);
+});
+
+test('a highlight placed while its menu opens fits its row', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const trigger = page.getByRole('button', { name: 'Actions' });
+  const menu = page.getByRole('menu', { name: 'Actions' });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const item = menu.getByRole('menuitem').first();
+  await expect(item).toBeFocused();
+  const plate = menu.locator('[data-group-plate]');
+  await expect(plate).toHaveAttribute('data-on', '');
+  await expect.poll(() => menu.evaluate((el) => el.getAnimations().length)).toBe(0);
+  await expect
+    .poll(async () => {
+      const a = (await plate.boundingBox())!;
+      const b = (await item.boundingBox())!;
+      return Math.max(
+        Math.abs(a.x - b.x),
+        Math.abs(a.y - b.y),
+        Math.abs(a.width - b.width),
+        Math.abs(a.height - b.height)
+      );
+    })
+    .toBeLessThanOrEqual(1);
+  await page.keyboard.press('ArrowDown');
+  const next = menu.getByRole('menuitem').nth(1);
+  await expect(next).toBeFocused();
+  await expect
+    .poll(async () => Math.abs((await plate.boundingBox())!.y - (await next.boundingBox())!.y))
+    .toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+});
+
+test('below 768 px a popover rises from the bottom on the sheet spring', async ({
+  warmPage: page
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoDocs(page, '/motion');
+  const trigger = page.getByRole('button', { name: 'Preview link' });
+  const panel = page.locator('#grow [data-grow="popover"]');
+  await trigger.scrollIntoViewIfNeeded();
+  const springs = () =>
+    panel.evaluate((el) => {
+      const root = getComputedStyle(document.documentElement);
+      const own = getComputedStyle(el);
+      const flat = (value: string) => value.replace(/\s+/g, '');
+      return {
+        curve: flat(own.getPropertyValue('--_grow-curve')),
+        time: flat(own.getPropertyValue('--_grow-time')),
+        sheet: flat(root.getPropertyValue('--spring-sheet')),
+        sheetTime: flat(root.getPropertyValue('--spring-sheet-duration')),
+        exit: flat(root.getPropertyValue('--spring-sheet-exit')),
+        exitTime: flat(root.getPropertyValue('--spring-sheet-exit-duration'))
+      };
+    });
+  const { first, last } = await firstFrame(page, () => trigger.click(), popover(page));
+  expect(first.scale).toBe(1);
+  expect(first.top).toBeGreaterThanOrEqual(844 - 1);
+  expect(Math.round(last.top + last.height)).toBe(844);
+  const open = await springs();
+  expect(open.curve).toBe(open.sheet);
+  expect(open.time).toBe(open.sheetTime);
+  await page.keyboard.press('Escape');
+  const closing = await springs();
+  expect(closing.curve).toBe(closing.exit);
+  expect(closing.time).toBe(closing.exitTime);
+  await expect(popover(page)).toBeHidden();
+});
+
+test('a disabled card inside a list item neither dims nor makes others dim', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/motion');
+  const cards = page.locator('#group .cards > li');
+  const off = cards.nth(2);
+  await expect(off.getByRole('button')).toBeDisabled();
+  await off.scrollIntoViewIfNeeded();
+  const at = await middle(off);
+  await page.mouse.move(at.x, at.y);
+  await page.waitForTimeout(300);
+  expect((await pose(cards.nth(0))).opacity).toBe(1);
+  expect((await pose(cards.nth(1))).opacity).toBe(1);
+  expect(await size(off.getByRole('button'))).toBe(1);
+  await page.mouse.down();
+  await page.waitForTimeout(200);
+  expect((await pose(cards.nth(0))).opacity).toBe(1);
+  expect(await size(off.getByRole('button'))).toBe(1);
+  await page.mouse.up();
+
+  await cards.nth(0).getByRole('button').hover();
+  await expect.poll(async () => (await pose(cards.nth(1))).opacity).toBeCloseTo(0.92, 2);
+  expect((await pose(off)).opacity).toBe(1);
+  expect((await pose(off)).scale).toBe('1');
+  await page.mouse.move(0, 0);
+  await expect.poll(async () => (await pose(cards.nth(1))).opacity).toBe(1);
+});
+
+test('a popover with no room below opens above, inside the window', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  const trigger = page.getByRole('button', { name: 'Preview link' });
+  await trigger.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    window.scrollBy(0, rect.bottom - (window.innerHeight - 20));
+  });
+  const view = page.viewportSize()!;
+  expect((await trigger.boundingBox())!.y + 32).toBeGreaterThan(view.height - 30);
+  const { first, last, origin } = await firstFrame(page, () => trigger.click(), popover(page));
+  const box = (await trigger.boundingBox())!;
+  const at = await middle(trigger);
+  expect(box.y + box.height).toBeGreaterThan(view.height - 60);
+  expect(first.scale).toBeCloseTo(0.9, 2);
+  expect(last.top).toBeGreaterThanOrEqual(8);
+  expect(last.left).toBeGreaterThanOrEqual(8);
+  expect(last.top + last.height).toBeLessThanOrEqual(view.height - 8);
+  expect(last.left + last.width).toBeLessThanOrEqual(view.width - 8);
+  expect(Math.round(box.y - (last.top + last.height))).toBe(8);
+  expect(Math.abs(origin.x - at.x)).toBeLessThan(1.5);
+  expect(Math.abs(origin.y - at.y)).toBeLessThan(1.5);
+  await page.keyboard.press('Escape');
+  await expect(popover(page)).toBeHidden();
 });

@@ -11,6 +11,7 @@ export { lift, liftScale, press, tiltPose, type LiftOptions } from './lift';
 export { dims, group, type GroupMode, type GroupOptions } from './group';
 export {
   GROW_SPRING,
+  growSpring,
   grow,
   growOrigin,
   type GrowEdge,

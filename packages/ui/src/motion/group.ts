@@ -1,6 +1,6 @@
 import { motionLevel, type MotionLevel } from '../motion';
 import { NEIGHBOR } from '../tokens/springs';
-import type { Box } from './geometry';
+import { layoutSize, localBox, type Box } from './geometry';
 import { drive } from './spring';
 
 export type GroupMode = 'dim' | 'plate' | 'part';
@@ -57,16 +57,11 @@ function plate(el: HTMLElement, options: GroupOptions) {
     return found.matches(SKIP) ? null : found;
   };
 
-  const boxOf = (item: HTMLElement): Box => {
-    const outer = el.getBoundingClientRect();
-    const inner = item.getBoundingClientRect();
-    return {
-      left: inner.left - outer.left - el.clientLeft + el.scrollLeft,
-      top: inner.top - outer.top - el.clientTop + el.scrollTop,
-      width: inner.width,
-      height: inner.height
-    };
-  };
+  const boxOf = (item: HTMLElement): Box =>
+    localBox(el.getBoundingClientRect(), item.getBoundingClientRect(), layoutSize(el), {
+      x: el.clientLeft - el.scrollLeft,
+      y: el.clientTop - el.scrollTop
+    });
 
   const show = (item: HTMLElement) => {
     clearTimeout(hide);
