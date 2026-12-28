@@ -1461,6 +1461,9 @@ resources:
 	}
 
 	@media (max-width: 640px) {
+		.nt-field-check {
+			min-height: 0;
+		}
 		.nt-grid-2,
 		.nt-grid-3 {
 			grid-template-columns: minmax(0, 1fr);
