@@ -30,6 +30,7 @@ const slides = (was: ChartRange, next: ChartRange, live: boolean, step: number) 
 };
 
 type Chart = () => { range: ChartRange | null; step: number };
+type Joined = { chart: Chart; key: () => string };
 
 type Base = {
   range?: () => ChartRange | undefined;
@@ -55,7 +56,19 @@ export class ChartLink {
   measurer = $state<string | null>(null);
   #drag = $state<ChartDrag>('zoom');
   #bars = $state(0);
-  #charts = $state.raw<readonly Chart[]>([]);
+  #charts = $state.raw<readonly Joined[]>([]);
+  #keys = new WeakMap<Joined, string>();
+  #turns = 0;
+  #turn = $derived.by(() => {
+    let turned = false;
+    for (const joined of this.#charts) {
+      const key = joined.key();
+      if ((this.#keys.get(joined) ?? key) !== key) turned = true;
+      this.#keys.set(joined, key);
+    }
+    if (turned) this.#turns += 1;
+    return this.#turns;
+  });
   #base: Base;
   #last = $state.raw<ChartRange | null>(null);
   #home = $state.raw<ChartRange | null>(null);
@@ -78,12 +91,12 @@ export class ChartLink {
   }
 
   get #step() {
-    const steps = this.#charts.map((chart) => chart().step).filter((step) => step > 0);
+    const steps = this.#charts.map(({ chart }) => chart().step).filter((step) => step > 0);
     return steps.length ? Math.min(...steps) : 0;
   }
 
   get extent(): ChartRange | null {
-    const ranges = this.#charts.flatMap((chart) => chart().range ?? []);
+    const ranges = this.#charts.flatMap(({ chart }) => chart().range ?? []);
     if (!ranges.length) return null;
     return {
       from: Math.min(...ranges.map(({ from }) => from)),
@@ -91,10 +104,15 @@ export class ChartLink {
     };
   }
 
-  join = (chart: Chart) => {
-    untrack(() => (this.#charts = [...this.#charts, chart]));
+  get turn() {
+    return this.#turn;
+  }
+
+  join = (chart: Chart, key = () => '') => {
+    const joined = { chart, key };
+    untrack(() => (this.#charts = [...this.#charts, joined]));
     return () => {
-      this.#charts = this.#charts.filter((item) => item !== chart);
+      this.#charts = this.#charts.filter((item) => item !== joined);
     };
   };
 
@@ -236,25 +254,59 @@ export function provideChartLink(base: Base = {}): ChartLink {
 export const holdCharts = () => setContext(HELD, true);
 export const chartsHeld = () => getContext<boolean | undefined>(HELD) ?? false;
 
+type Holding<T> = {
+  key: () => unknown;
+  data: (value: T) => unknown;
+  extend?: (kept: T, now: T) => T;
+  gather?: (seen: T, now: T) => T;
+};
+
 export class Hold<T> {
-  #paused: () => boolean;
+  #held: () => boolean;
   #now: () => T;
-  #extend?: (kept: T, now: T) => T;
+  #more?: Holding<T>;
   #kept: { value: T } | null = null;
+  #seen: { value: T } | null = null;
+  #last: { key: unknown; data: unknown } | null = null;
+  #late = false;
   current = $derived.by(() => {
-    if (!this.#paused()) {
+    const now = this.#now();
+    this.#follow(now);
+    if (!this.#held()) {
       this.#kept = null;
-      return this.#now();
+      return this.#release(now);
     }
-    if (!this.#kept) this.#kept = { value: this.#now() };
-    else if (this.#extend) this.#kept = { value: this.#extend(this.#kept.value, this.#now()) };
+    if (this.#late) return now;
+    const { extend, gather } = this.#more ?? {};
+    if (!this.#kept) this.#kept = { value: this.#release(now) };
+    else if (extend) this.#kept = { value: extend(this.#kept.value, now) };
+    if (gather) this.#seen = { value: this.#seen ? gather(this.#seen.value, now) : now };
     return this.#kept.value;
   });
 
-  constructor(paused: () => boolean, now: () => T, extend?: (kept: T, now: T) => T) {
-    this.#paused = paused;
+  constructor(held: () => boolean, now: () => T, more?: Holding<T>) {
+    this.#held = held;
     this.#now = now;
-    this.#extend = extend;
+    this.#more = more;
+  }
+
+  #follow(now: T) {
+    if (!this.#more) return;
+    const next = { key: this.#more.key(), data: this.#more.data(now) };
+    const fresh = next.data !== this.#last?.data;
+    if (this.#last && this.#last.key !== next.key) {
+      this.#kept = null;
+      this.#seen = null;
+      this.#late = !fresh;
+    } else if (fresh) this.#late = false;
+    this.#last = next;
+  }
+
+  #release(now: T) {
+    if (!this.#seen || !this.#more?.gather) return now;
+    const value = this.#more.gather(this.#seen.value, now);
+    this.#seen = value === now ? null : { value };
+    return value;
   }
 }
 

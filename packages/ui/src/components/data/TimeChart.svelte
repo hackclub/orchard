@@ -45,7 +45,9 @@
     spanText,
     thin,
     totalled,
+    gatheredDrawn,
     keptDrawn,
+    setOf,
     type Drawn,
     extentOf,
     unusual,
@@ -132,7 +134,7 @@
     drag: () => drag,
     ondrag: (next) => (drag = next)
   });
-  const link = group ?? own;
+  const link: ChartLink = group ?? own;
   const following = $derived(group ? group.live : live);
   const held = $derived(group ? group.paused : paused);
 
@@ -141,15 +143,19 @@
   const outside = chartsHeld();
   const source = new Hold(
     () => held && !outside,
-    () => ({ series: given, range: extentOf(given, start, end) })
+    () => ({ series: given, range: extentOf(given, start, end) }),
+    { key: () => link.turn, data: ({ series }) => series }
   );
   $effect.pre(() =>
     outside
       ? undefined
-      : link.join(() => {
-          const { series, range } = source.current;
-          return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
-        })
+      : link.join(
+          () => {
+            const { series, range } = source.current;
+            return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
+          },
+          () => setOf(given)
+        )
   );
   const drawing = new Hold<Drawn>(
     () => keeps && following && !!link.zoom && !outside,
@@ -159,7 +165,12 @@
       expected: usually,
       against: compared
     }),
-    keptDrawn
+    {
+      key: () => link.turn,
+      data: ({ series }) => series,
+      extend: keptDrawn,
+      gather: (seen, now) => gatheredDrawn(seen, now, whole)
+    }
   );
   const events = $derived(drawing.current.events);
   const expected = $derived(drawing.current.expected);

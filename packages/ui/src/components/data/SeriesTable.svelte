@@ -14,6 +14,7 @@
     valueLabel = 'Latest',
     avgLabel = 'Average',
     shares = false,
+    sortable = false,
     hideable = true,
     pickable = true,
     emphasis = $bindable(null),
@@ -33,7 +34,7 @@
   const needle = $derived(filters ? query.trim().toLowerCase() : '');
   const shown = $derived.by(() => {
     const found = rows.filter((row) => row.label.toLowerCase().includes(needle));
-    if (!sorted) return found;
+    if (!sortable || !sorted) return found;
     const { by, down } = sorted;
     return found.sort((a, b) => {
       const way = down ? -1 : 1;
@@ -98,14 +99,18 @@
   <th
     scope="col"
     class={by === 'label' ? 'name' : `num num--${by}`}
-    aria-sort={sorted?.by !== by ? undefined : sorted.down ? 'descending' : 'ascending'}
+    aria-sort={!sortable || sorted?.by !== by
+      ? undefined
+      : sorted.down
+        ? 'descending'
+        : 'ascending'}
   >
-    <button type="button" class="sort" onclick={() => sort(by)}
-      >{#if sorted?.by === by}{@const Arrow = sorted.down ? ArrowDown : ArrowUp}<Arrow
-          size={12}
-          aria-hidden="true"
-        />{/if}<span>{name}</span></button
-    >
+    {#if sortable}<button type="button" class="sort" onclick={() => sort(by)}
+        >{#if sorted?.by === by}{@const Arrow = sorted.down ? ArrowDown : ArrowUp}<Arrow
+            size={12}
+            aria-hidden="true"
+          />{/if}<span>{name}</span></button
+      >{:else}{name}{/if}
   </th>
 {/snippet}
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { chartTime, timeTicks } from './chart';
   import { chartAxis } from './chart-axis.svelte';
-  import { firstAt, keptEvents, named, quantileOf } from './chart-data';
+  import { firstAt, gatheredCells, keptEvents, named, quantileOf } from './chart-data';
   import { chartLink, Hold } from './chart-link.svelte';
   import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
   import { fitCanvas, inkOf, lookNow, watchLooks } from './chart-paint.svelte';
@@ -58,15 +58,24 @@
   const axis = chartAxis();
   const hold = new Hold(
     () => link?.paused ?? false,
-    () => given
+    () => given,
+    { key: () => link?.turn, data: (cells) => cells }
   );
   const drawing = new Hold(
     () => link?.reading ?? false,
     () => ({ cells: hold.current, events: marked }),
-    (kept, now) => ({
-      cells: kept.cells.length ? kept.cells : now.cells,
-      events: keptEvents(kept.events, now.events)
-    })
+    {
+      key: () => link?.turn,
+      data: ({ cells }) => cells,
+      extend: (kept, now) => ({
+        cells: kept.cells.length ? kept.cells : now.cells,
+        events: keptEvents(kept.events, now.events)
+      }),
+      gather: (seen, now) => {
+        const cells = gatheredCells(seen.cells, now.cells, whole, stepOf(latest));
+        return cells === now.cells ? now : { ...now, cells };
+      }
+    }
   );
   const cells = $derived(drawing.current.cells);
   const events = $derived(drawing.current.events);
@@ -103,7 +112,10 @@
     return from === undefined || to === undefined ? null : { from, to };
   });
   $effect.pre(() =>
-    link?.join(() => ({ range: spans, step: latest.length > 1 ? stepOf(latest) : 0 }))
+    link?.join(
+      () => ({ range: spans, step: latest.length > 1 ? stepOf(latest) : 0 }),
+      () => label
+    )
   );
   const whole = $derived(link?.whole ?? spans ?? { from: start ?? 0, to: end ?? 1 });
   const from = $derived(link?.zoom?.from ?? whole.from);

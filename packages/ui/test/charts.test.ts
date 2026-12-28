@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import SeriesTable from '../src/components/data/SeriesTable.svelte';
 import Stat from '../src/components/data/Stat.svelte';
 import { capacityText, capacityWord } from '../src/components/data/capacity';
 import {
@@ -191,6 +192,22 @@ describe('capacity', () => {
     expect(capacityWord(0.84, 'warning')).toBe('Filling up');
     expect(capacityWord(0.96, 'error')).toBe('Almost full');
     expect(capacityWord(1.2, 'error')).toBe('Over the limit');
+  });
+});
+
+describe('series table', () => {
+  const props = {
+    rows: [{ id: 'web', label: 'web', color: 'red', avg: 2, min: 1, max: 3, value: 2 }],
+    format: String,
+    label: 'Memory',
+    hideable: false,
+    pickable: false
+  };
+
+  it('sorts only when asked to', () => {
+    expect(render(SeriesTable, { props }).body).not.toContain('<button');
+    const { body } = render(SeriesTable, { props: { ...props, sortable: true } });
+    expect(body.match(/<button/g)).toHaveLength(5);
   });
 });
 

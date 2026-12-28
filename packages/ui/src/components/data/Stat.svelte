@@ -35,18 +35,24 @@
 
   const MOST = 60;
   const link = chartLink();
+  const key = () => `${link?.turn} ${label}`;
   const source = new Hold(
     () => link?.paused ?? false,
-    () => ({ points: given, previous: earlier })
+    () => ({ points: given, previous: earlier }),
+    { key, data: ({ points }) => points }
   );
   const zoom = $derived(link?.zoom);
   const drawing = new Hold(
     () => link?.reading ?? false,
     () => source.current,
-    (kept, now) => ({
-      points: withOlder(kept.points, now.points),
-      previous: now.previous && withOlder(kept.previous ?? [], now.previous)
-    })
+    {
+      key,
+      data: ({ points }) => points,
+      extend: (kept, now) => ({
+        points: withOlder(kept.points, now.points),
+        previous: now.previous && withOlder(kept.previous ?? [], now.previous)
+      })
+    }
   );
   const all = $derived(drawing.current.points);
   const earlierAll = $derived(drawing.current.previous);

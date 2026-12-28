@@ -53,7 +53,7 @@
   const marked = new Hold(
     () => link.reading,
     () => events,
-    keptEvents
+    { key: () => link.turn, data: (events) => events, extend: keptEvents }
   );
 
   function pick(a: number, b: number, id: string | null) {

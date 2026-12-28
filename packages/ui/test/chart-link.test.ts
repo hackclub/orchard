@@ -101,6 +101,22 @@ describe('chart link', () => {
     expect(still.link.reading).toBe(false);
   });
 
+  it('counts a turn when a chart shows another set, not when one joins or leaves', () => {
+    const link = new ChartLink({});
+    const chart = () => ({ range: null, step: 0 });
+    let key = 'web';
+    link.join(chart, () => key);
+    const start = link.turn;
+    const leave = link.join(chart, () => 'memory');
+    expect(link.turn).toBe(start);
+    leave();
+    expect(link.turn).toBe(start);
+    key = 'billing';
+    expect(link.turn).not.toBe(start);
+    const next = link.turn;
+    expect(link.turn).toBe(next);
+  });
+
   it('knows the time its charts cover together', () => {
     const link = new ChartLink({});
     expect(link.extent).toBeNull();

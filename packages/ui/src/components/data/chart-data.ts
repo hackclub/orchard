@@ -535,6 +535,63 @@ const pointed = <P extends { x: number }, T extends { points: readonly P[] }>(ke
   points: withOlder(kept.points, now.points)
 });
 
+export const setOf = (series: readonly ChartSeries[]) =>
+  series
+    .filter(({ projected }) => !projected)
+    .map(({ id, label, tags }) => JSON.stringify([id, label, Object.entries(tags ?? {}).sort()]))
+    .sort()
+    .join();
+
+function around<P extends { x: number }>(
+  seen: readonly P[],
+  now: readonly P[],
+  [first, last]: readonly [number, number],
+  range: ChartRange,
+  width = 0
+): readonly P[] {
+  if (seen === now) return now;
+  const inside = seen.filter(({ x }) => x >= range.from && x <= range.to);
+  if (!now.length) return inside.length ? inside : now;
+  const before = inside.filter(({ x }) => x < first && x + width <= first);
+  const after = inside.filter(({ x }) => x > last && x >= last + width);
+  return before.length || after.length ? [...before, ...now, ...after] : now;
+}
+
+export const gatheredPoints = <P extends { x: number }>(
+  seen: readonly P[],
+  now: readonly P[],
+  range: ChartRange
+) => around(seen, now, [now[0]?.x, now[now.length - 1]?.x], range);
+
+export function gatheredCells(
+  seen: readonly HeatmapCell[],
+  now: readonly HeatmapCell[],
+  range: ChartRange,
+  width: number
+) {
+  let [first, last] = [Infinity, -Infinity];
+  for (const { x } of now) {
+    first = Math.min(first, x);
+    last = Math.max(last, x);
+  }
+  return around(seen, now, [first, last], range, width);
+}
+
+function gathered<T extends { points: readonly { x: number }[] }>(
+  seen: readonly T[],
+  now: readonly T[],
+  name: (item: T) => string,
+  range: ChartRange
+): readonly T[] {
+  if (seen === now) return now;
+  const before = new Map(seen.map((item) => [name(item), item.points]));
+  const all = now.map((item) => {
+    const points = gatheredPoints(before.get(name(item)) ?? [], item.points, range);
+    return points === item.points ? item : { ...item, points };
+  });
+  return all.some((item, i) => item !== now[i]) ? all : now;
+}
+
 export type Drawn = {
   series: readonly ChartSeries[];
   events: readonly ChartEvent[];
@@ -555,10 +612,19 @@ export function keptDrawn(kept: Drawn, now: Drawn): Drawn {
     events: keptEvents(kept.events, now.events),
     expected: joined(kept.expected, now.expected, (item) => item.seriesId, pointed),
     against:
-      against?.series && kept.against?.series && kept.against.offset === against.offset
+      against?.series &&
+      kept.against?.series &&
+      kept.against.offset === against.offset &&
+      setOf(kept.against.series) === setOf(against.series)
         ? { ...against, series: keptSeries(kept.against.series, against.series) }
         : against
   };
+}
+
+export function gatheredDrawn(seen: Drawn, now: Drawn, range: ChartRange): Drawn {
+  const series = gathered(seen.series, now.series, (item) => item.id, range);
+  const expected = gathered(seen.expected, now.expected, (item) => item.seriesId, range);
+  return series === now.series && expected === now.expected ? now : { ...now, series, expected };
 }
 
 export function shifted(points: readonly ChartPoint[], by: number): ChartPoint[] {

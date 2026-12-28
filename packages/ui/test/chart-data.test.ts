@@ -12,6 +12,8 @@ import {
   extentOf,
   figureOf,
   fileName,
+  gatheredCells,
+  gatheredDrawn,
   heatCells,
   lttb,
   keptDrawn,
@@ -21,6 +23,7 @@ import {
   OTHER_ID,
   quantileOf,
   reaches,
+  setOf,
   shareOf,
   splitBy,
   thin,
@@ -29,8 +32,10 @@ import {
   unseen,
   totalled,
   unusual,
-  within
+  within,
+  type Drawn
 } from '../src/components/data/chart-data';
+import { Hold } from '../src/components/data/chart-link.svelte';
 import type { ChartAggregate, ChartSeries } from '../src/components/data/types';
 import { OTHER_COLOR, SERIES_COLORS, timeTicks } from '../src/components/data/chart';
 
@@ -237,6 +242,79 @@ describe('a view held while zoomed', () => {
     expect(next.series.map(({ id }) => id)).toEqual(['web', 'worker']);
     expect(next.events.map(({ label }) => label)).toEqual(['Deploy', 'Restart']);
     expect(keptDrawn(drawn([]), kept).series).toEqual(kept.series);
+  });
+});
+
+describe('zooming a live view', () => {
+  const minutes = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => ({ x: from + i, y: from + i }));
+  const web = (points: { x: number; y: number }[], id = 'web') => [{ id, points }];
+  const viewed = (first: ChartSeries[]) => {
+    const app = { series: first, zoomed: false, key: 'web', to: 20 };
+    const hold = new Hold<Drawn>(
+      () => app.zoomed,
+      () => ({ series: app.series, events: [], expected: [], against: null }),
+      {
+        key: () => app.key,
+        data: ({ series }) => series,
+        extend: keptDrawn,
+        gather: (seen, now) => gatheredDrawn(seen, now, { from: app.to - 20, to: app.to })
+      }
+    );
+    const show = (next: Partial<typeof app> = {}) => {
+      Object.assign(app, next);
+      return hold.current.series;
+    };
+    return show;
+  };
+
+  it('joins what was kept and everything that arrived', () => {
+    const show = viewed(web(minutes(0, 20)));
+    show();
+    expect(show({ zoomed: true })[0].points).toEqual(minutes(0, 20));
+    for (const to of [22, 24, 26])
+      expect(show({ series: web(minutes(to - 1, to)), to })[0].points).toEqual(minutes(0, 20));
+    expect(show({ zoomed: false })[0].points).toEqual(minutes(6, 26));
+    expect(show({ series: web(minutes(27, 28)), to: 28 })[0].points).toEqual(minutes(8, 28));
+  });
+
+  it('uses the points as they are when the app sends the whole range', () => {
+    const show = viewed(web(minutes(0, 20)));
+    show({ zoomed: true });
+    show({ series: web(minutes(4, 24)), to: 24 });
+    const series = web(minutes(6, 26));
+    expect(show({ series, to: 26, zoomed: false })).toBe(series);
+  });
+
+  it('drops the old set at once, also when the new one comes later', () => {
+    const show = viewed(web(minutes(0, 20)));
+    show({ zoomed: true });
+    const billing = web(minutes(2, 22), 'billing');
+    expect(show({ series: billing, key: 'billing', to: 22 })).toEqual(billing);
+    const later = show({ series: web(minutes(20, 40), 'billing'), to: 40 });
+    expect(later[0].points).toEqual(minutes(2, 22));
+    show({ key: 'cart' });
+    const cart = web(minutes(21, 41), 'cart');
+    expect(show({ series: cart, to: 41 })).toEqual(cart);
+    show({ series: web(minutes(42, 62), 'cart'), to: 62 });
+    expect(show()).toEqual(cart);
+  });
+
+  it('knows a set by its series and not by their points or order', () => {
+    const cart = { id: 'cart', points: minutes(0, 2) };
+    const [one] = web(minutes(0, 2));
+    expect(setOf([one, cart])).toBe(setOf([cart, { ...one, points: minutes(5, 9) }]));
+    expect(setOf([one])).not.toBe(setOf([cart]));
+    expect(setOf([one])).not.toBe(setOf([{ ...one, tags: { region: 'eu' } }]));
+    expect(setOf([one])).toBe(setOf([one, { ...cart, projected: true }]));
+  });
+
+  it('joins heatmap columns without drawing one over another', () => {
+    const column = (x: number) => ({ x, low: 0, high: 1, count: 1 });
+    const now = [column(25), column(35)];
+    const all = gatheredCells([0, 10, 20, 30].map(column), now, { from: 5, to: 45 }, 10);
+    expect(all.map(({ x }) => x)).toEqual([10, 25, 35]);
+    expect(gatheredCells(now, now, { from: 0, to: 45 }, 10)).toBe(now);
   });
 });
 

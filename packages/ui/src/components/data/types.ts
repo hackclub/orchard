@@ -419,6 +419,7 @@ export interface SeriesTableProps {
   valueLabel?: string;
   avgLabel?: string;
   shares?: boolean;
+  sortable?: boolean;
   hideable?: boolean;
   pickable?: boolean;
   emphasis?: string | null;

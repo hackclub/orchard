@@ -48,7 +48,9 @@
     tagsOf,
     topSeries,
     toCsv,
+    gatheredDrawn,
     keptDrawn,
+    setOf,
     type Drawn,
     covered,
     extentOf,
@@ -58,6 +60,7 @@
   } from './chart-data';
   import { chartImage } from './chart-image';
   import { chartLink, Hold, holdCharts, provideChartLink } from './chart-link.svelte';
+  import type { ChartLink } from './chart-link.svelte';
   import { appear, onLost, vanish } from './chart-motion.svelte';
   import { resize } from '../../motion/index';
   import ChartBar from './ChartBar.svelte';
@@ -154,11 +157,12 @@
   const outer = chartLink();
   const hold = new Hold(
     () => outer?.paused ?? paused,
-    () => ({ series: given, range: extentOf(given, start, end) })
+    () => ({ series: given, range: extentOf(given, start, end) }),
+    { key: () => link.turn, data: ({ series }) => series }
   );
   const source = $derived(hold.current);
   holdCharts();
-  const link =
+  const link: ChartLink =
     outer ??
     provideChartLink({
       range: () => source.range ?? undefined,
@@ -175,17 +179,25 @@
   const reading = new Hold<Drawn>(
     () => zooms && link.reading,
     () => ({ series: source.series, events: marked, expected: usually, against: comparison }),
-    keptDrawn
+    {
+      key: () => link.turn,
+      data: ({ series }) => series,
+      extend: keptDrawn,
+      gather: (seen, now) => gatheredDrawn(seen, now, whole)
+    }
   );
   const events = $derived(reading.current.events);
   const expected = $derived(reading.current.expected);
   const against = $derived(reading.current.against);
 
   $effect.pre(() =>
-    link.join(() => {
-      const { series, range } = source;
-      return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
-    })
+    link.join(
+      () => {
+        const { series, range } = source;
+        return { range, step: range ? stepOf(series, range.to - range.from, sparse) : 0 };
+      },
+      () => setOf(given)
+    )
   );
 
   const at = $derived(link.hover);
@@ -584,6 +596,7 @@
     {avgLabel}
     {label}
     shares={exploring && rows.length > 1}
+    sortable
     bind:emphasis
     bind:isolated
     bind:hidden
