@@ -2,6 +2,7 @@ import { ConflictException, Injectable, Logger, OnModuleInit } from '@nestjs/com
 import { PrismaService } from '../prisma/prisma.service';
 import { tenantBackupTarget } from '../instance-config/object-storage';
 import { signupMode } from '../auth/signup-mode';
+import { DEFAULT_ICON_COLOR, parseIconColor } from './instance-icon';
 import {
   envNewOrgDefaults,
   newOrgCapsData,
@@ -20,6 +21,14 @@ export const CUSTOM_DOMAIN_VERIFICATION_KEY = 'custom_domain_verification';
 export const CUSTOM_DOMAIN_VERIFICATION_ENV = 'CUSTOM_DOMAIN_VERIFICATION';
 export const SSO_ENFORCED_KEY = 'sso_enforced';
 export const SSO_ENFORCED_ENV = 'SSO_ENFORCED';
+
+export const ICON_COLOR_KEY = 'icon_color';
+
+export interface IconColorState {
+  value: string;
+  dbValue: string | null;
+  default: string;
+}
 
 export const PUBLIC_IP_SHARING_KEY = 'public_ip_sharing';
 export const PUBLIC_IP_SHARING_ENV = 'PUBLIC_IP_SHARING';
@@ -303,6 +312,16 @@ export class InstanceSettingsService implements OnModuleInit {
   async setMcp(value: boolean): Promise<void> {
     this.assertUnlocked(MCP_ENABLED_ENV);
     await this.setBool(MCP_ENABLED_KEY, value);
+  }
+
+  async getIconColorState(): Promise<IconColorState> {
+    const dbValue = parseIconColor(await this.getRaw(ICON_COLOR_KEY));
+    return { value: dbValue ?? DEFAULT_ICON_COLOR, dbValue, default: DEFAULT_ICON_COLOR };
+  }
+
+  async setIconColor(color: string | null): Promise<void> {
+    if (color === null) await this.delete(ICON_COLOR_KEY);
+    else await this.set(ICON_COLOR_KEY, color);
   }
 
   isCustomDomainVerificationRequired(): Promise<boolean> {

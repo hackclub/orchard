@@ -8,6 +8,7 @@ import {
   type DatabaseToggle,
   type PortRange
 } from './instance-settings.service';
+import { parseIconColor } from './instance-icon';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { FirecrackerClient } from '../docker/fc/fc-client';
 
@@ -40,6 +41,22 @@ export class InstanceSettingsController {
   async setMcp(@Body() body: { enabled?: boolean }) {
     await this.settings.setMcp(Boolean(body?.enabled));
     return this.settings.getMcpState();
+  }
+
+  @Get('icon')
+  async getIcon() {
+    return this.settings.getIconColorState();
+  }
+
+  @Patch('icon')
+  async setIcon(@Body() body: { color?: unknown }) {
+    const color = body?.color === null ? null : parseIconColor(body?.color);
+    if (color === null && body?.color !== null)
+      throw new BadRequestException(
+        'color must be a hex color such as #3b82f6, or null for the default'
+      );
+    await this.settings.setIconColor(color);
+    return this.settings.getIconColorState();
   }
 
   @Get('custom-domain-verification')
