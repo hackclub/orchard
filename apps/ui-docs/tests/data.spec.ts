@@ -217,16 +217,19 @@ test('removing a pinned series brings the others back', async ({ page }) => {
   );
 });
 
-test('removing a hovered row brings the others back', async ({ page }) => {
-  await gotoDocs(page, '/components/data/top-list');
-  const list = example(page, 'Rows come and go');
-  const menu = list.locator('li[data-series="menu"]');
-  await list.locator('li[data-series="cart"]').hover();
-  await expect.poll(() => opacityOf(menu)).toBeLessThan(0.4);
-  await press(list, 'Remove /cart');
-  await expect(list.locator('li')).toHaveCount(2);
-  await expect.poll(() => opacityOf(menu)).toBe(1);
-});
+for (const motion of ['motion-full', 'motion-off']) {
+  test(`removing a hovered row brings the others back with ${motion}`, async ({ page }) => {
+    await gotoDocs(page, '/components/data/top-list');
+    await page.evaluate((name) => document.documentElement.classList.add(name), motion);
+    const list = example(page, 'Rows come and go');
+    const menu = list.locator('li[data-series="menu"]');
+    await list.locator('li[data-series="cart"]').hover();
+    await expect.poll(() => opacityOf(menu)).toBeLessThan(0.4);
+    await press(list, 'Remove /cart');
+    await expect(list.locator('li')).toHaveCount(2);
+    await expect.poll(() => opacityOf(menu)).toBe(1);
+  });
+}
 
 test('a panel forgets its pin with the series or the chart type', async ({ page }) => {
   await gotoDocs(page, '/components/data/metric-panel');

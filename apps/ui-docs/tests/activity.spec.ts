@@ -518,23 +518,28 @@ test('with reduced motion the sheet and alerts stay in place', async ({ page }) 
   expect((await boxesOf('[data-watched]', dismiss)).length).toBeLessThanOrEqual(2);
 });
 
-test('a list emptied under the pointer comes back in its new order', async ({ page }) => {
-  await gotoDocs(page, at('needs-attention'));
-  const box = example(page, /^Live$/);
-  const press = (name: string) =>
-    box.getByRole('button', { name, exact: true }).evaluate((el: HTMLElement) => el.click());
-  const names = () => box.locator('a .name').allTextContents();
-  await press('Add a problem');
-  await box.locator('a').first().hover();
-  await press('Reverse the order');
-  expect(await names()).toEqual(['Storefront', 'Orders']);
-  await press('Clear all');
-  await expect(box.locator('.rows')).toHaveCount(0);
-  await press('Add a problem');
-  await press('Add a problem');
-  await expect(box.locator('a')).toHaveCount(2);
-  expect(await names()).toEqual(['Orders', 'Storefront']);
-});
+for (const motion of ['motion-full', 'motion-off']) {
+  test(`a list emptied under the pointer comes back in its new order with ${motion}`, async ({
+    page
+  }) => {
+    await gotoDocs(page, at('needs-attention'));
+    await page.evaluate((name) => document.documentElement.classList.add(name), motion);
+    const box = example(page, /^Live$/);
+    const press = (name: string) =>
+      box.getByRole('button', { name, exact: true }).evaluate((el: HTMLElement) => el.click());
+    const names = () => box.locator('a .name').allTextContents();
+    await press('Add a problem');
+    await box.locator('a').first().hover();
+    await press('Reverse the order');
+    expect(await names()).toEqual(['Storefront', 'Orders']);
+    await press('Clear all');
+    await expect(box.locator('.rows')).toHaveCount(0);
+    await press('Add a problem');
+    await press('Add a problem');
+    await expect(box.locator('a')).toHaveCount(2);
+    expect(await names()).toEqual(['Orders', 'Storefront']);
+  });
+}
 
 test('a long name leaves room for the phase on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
