@@ -516,7 +516,7 @@
 		position: fixed;
 		inset: 0;
 		z-index: 40;
-		background-color: color-mix(in oklab, var(--neutral-10) 40%, transparent);
+		background-color: color-mix(in oklab, black 40%, transparent);
 	}
 	.deck-host--drawer {
 		position: fixed;
