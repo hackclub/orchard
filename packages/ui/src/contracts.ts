@@ -67,6 +67,20 @@ export interface InputProps extends ControlBase {
   disabled?: boolean;
 }
 
+export interface FilePickerProps {
+  element?: HTMLInputElement | null;
+  accept?: string;
+  multiple?: boolean;
+  directory?: boolean;
+  disabled?: boolean;
+  id?: string;
+  name?: string;
+  'aria-label'?: string;
+  onfiles?: (files: File[]) => void;
+  onchange?: (event: Event & { currentTarget: HTMLInputElement }) => void;
+  trigger?: Snippet<[() => void]>;
+}
+
 export interface TextareaProps extends ControlBase {
   value?: string | null;
   rows?: number;
@@ -671,6 +685,7 @@ export interface ComponentContracts {
   Button: ButtonProps;
   IconButton: IconButtonProps;
   Input: InputProps;
+  FilePicker: FilePickerProps;
   Textarea: TextareaProps;
   Select: SelectProps;
   Checkbox: CheckboxProps;

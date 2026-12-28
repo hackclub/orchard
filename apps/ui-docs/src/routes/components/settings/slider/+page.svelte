@@ -15,18 +15,27 @@
       default: 'false',
       description: 'Shows the number at the end.'
     },
+    {
+      name: 'track',
+      type: 'string',
+      description: 'CSS background of the track, for a value the color explains.'
+    },
+    { name: 'thumb', type: 'string', description: 'CSS background of the thumb on such a track.' },
+    { name: 'valueText', type: 'string', description: 'The value as it is read aloud.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks changes.' },
     { name: 'onchange', type: '(value: number) => void', description: 'Called on every new stop.' }
   ];
   const keys = [
     { keys: ['→', '↑'], action: 'Moves one stop up.' },
     { keys: ['←', '↓'], action: 'Moves one stop down.' },
+    { keys: ['Shift', '→'], action: 'Moves ten stops, with any arrow key.' },
     { keys: ['PageUp', 'PageDown'], action: 'Moves five stops.' },
     { keys: ['Home', 'End'], action: 'Goes to either end.' }
   ];
 
   let blend = $state(60);
   let replicas = $state(3);
+  let warmth = $state(70);
 </script>
 
 <ComponentDoc
@@ -43,6 +52,15 @@
     >
     <State align="fill" label="Ticks and value"
       ><Slider label="Replicas" bind:value={replicas} min={1} max={7} ticks showValue /></State
+    >
+    <State align="fill" label="Colored track"
+      ><Slider
+        label="Warmth"
+        bind:value={warmth}
+        max={100}
+        track="linear-gradient(to right, #7db7ff, #ffffff, #ffb35c)"
+        valueText="{warmth}%"
+      /></State
     >
     <State align="fill" label="Lowest"><Slider label="Grain" value={0} max={100} /></State>
     <State align="fill" label="Highest"><Slider label="Grain" value={100} max={100} /></State>

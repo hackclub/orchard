@@ -28,7 +28,21 @@
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
 
-  const keys = [{ keys: ['Tab'], action: 'Moves to the field and selects its text' }];
+  const keys = [
+    { keys: ['Tab'], action: 'Moves to the field and selects its text' },
+    { keys: ['Space'], action: 'Opens the calendar from a date field. F4 does too.' },
+    { keys: ['Alt', '↓'], action: 'Opens the calendar from a date field.' },
+    { keys: ['←', '→'], action: 'Moves by a day in the calendar.' },
+    { keys: ['↑', '↓'], action: 'Moves by a week in the calendar.' },
+    { keys: ['Page Up', 'Page Down'], action: 'Moves by a month in the calendar.' },
+    { keys: ['Shift', 'Page Up'], action: 'Moves by a year, with Page Down too.' },
+    { keys: ['Home', 'End'], action: 'Goes to the start or end of the week.' },
+    { keys: ['Enter'], action: 'Picks the day.' },
+    { keys: ['Esc'], action: 'Closes the calendar.' }
+  ];
+
+  let day = $state('2026-12-24');
+  let moment = $state('2026-12-24T09:30');
 </script>
 
 <ComponentDoc
@@ -67,6 +81,23 @@
       />
     </State>
     <State label="Suffix"><Input label="Memory" value="512" suffix="MB" class="w-full" /></State>
+    <State label="Date"><Input type="date" label="Restore day" bind:value={day} /></State>
+    <State label="Date and time">
+      <Input type="datetime-local" label="Restore to" bind:value={moment} class="w-full" />
+    </State>
+    <State label="Date and time with limits">
+      <Input
+        type="datetime-local"
+        label="Maintenance starts"
+        value="2026-12-24T09:30"
+        min="2026-12-10T09:00"
+        max="2027-01-20T18:00"
+      />
+    </State>
+    <State label="Number"><Input type="number" label="Retries" value={3} min={0} max={10} /></State>
+    <State label="Any number"
+      ><Input type="number" label="Threshold" value={1.5} min={0} max={3} step="any" /></State
+    >
     <State label="Short"><Input label="Port" value="8080" width="short" /></State>
     <State label="Small"><Input size="sm" label="App name" value="storefront" /></State>
     <State label="Large"><Input size="lg" label="App name" value="storefront" /></State>

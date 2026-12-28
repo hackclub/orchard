@@ -12,7 +12,8 @@
 		ListRow,
 		SettingRow,
 		SettingsList,
-		ToneTile
+		ToneTile,
+		tip
 	} from '@orchardlabs/ui';
 	import { ModalIntro } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
@@ -112,7 +113,7 @@
 					<Skeleton width="16rem" height="0.875rem" />
 				{:else}
 					<span class="address">
-						<code class="mono" title={scimBaseUrl}>{scimBaseUrl}</code>
+						<code class="mono" {@attach tip(() => scimBaseUrl)}>{scimBaseUrl}</code>
 						<CopyButton value={scimBaseUrl} label="Copy SCIM endpoint" />
 					</span>
 				{/if}

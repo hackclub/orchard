@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ItemLabelProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     title,
@@ -14,11 +15,13 @@
 <span class="item" class:item--wrap={wrap} class:item--done={done}>
   {#if leading}<span class="lead">{@render leading()}</span>{/if}
   <span class="text">
-    <span class="title" class:title--mono={mono} title={wrap ? undefined : title}>{title}</span>
+    <span class="title" class:title--mono={mono} {@attach tip(() => (wrap ? undefined : title))}
+      >{title}</span
+    >
     {#if typeof detail === 'function'}
       <span class="detail">{@render detail()}</span>
     {:else if detail}
-      <span class="detail" title={wrap ? undefined : detail}>{detail}</span>
+      <span class="detail" {@attach tip(() => (wrap ? undefined : detail))}>{detail}</span>
     {/if}
   </span>
 </span>

@@ -18,7 +18,8 @@
 		Breadcrumbs,
 		IconTile,
 		RelativeTime,
-		ActionRow
+		ActionRow,
+		tip
 	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -440,7 +441,9 @@
 								{:else if p.value === ''}
 									<span class="empty-value">Not set</span>
 								{:else}
-									<span class="value" class:value--mono={p.mono} title={p.value}>{p.value}</span>
+									<span class="value" class:value--mono={p.mono} {@attach tip(() => p.value)}
+										>{p.value}</span
+									>
 								{/if}
 							</SettingRow>
 						{/each}

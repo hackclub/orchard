@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { env } from '$env/dynamic/public';
 	import { Loader2 } from 'lucide-svelte';
-	import { StatusBadge, StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { StatusBadge, StatusDot, statusMeta, tip } from '@orchardlabs/ui';
 	import { motionStagger, stateEcho } from '$lib/utils/motion.svelte';
 	import { formatRelativeTime } from '$lib/utils/format';
 	import {
@@ -112,7 +112,9 @@
 			>
 				{#each ongoing as inc (inc.componentId + inc.startedAt)}
 					<div class="sp-incident">
-						<span class="sp-incident-name" title={inc.componentName}>{inc.componentName}</span>
+						<span class="sp-incident-name" {@attach tip(() => inc.componentName)}
+							>{inc.componentName}</span
+						>
 						<span class="sp-incident-meta"
 							>Started {durationLabel(inc.startedAt, null, now)} ago</span
 						>
@@ -130,14 +132,14 @@
 					{@attach motionStagger({ index: 3 + i, from: { y: 6 } })}
 				>
 					<div class="sp-comp-row">
-						<span class="sp-comp-name" title={c.name}>{c.name}</span>
+						<span class="sp-comp-name" {@attach tip(() => c.name)}>{c.name}</span>
 						<span class="sp-comp-uptime">{uptimeLabel(c.uptime)}</span>
 						<StatusBadge meta={statusMeta(copy.tone, copy.label, c.status === 'down')} />
 					</div>
 					{#if c.days.length}
 						<div class="sp-bars" role="img" aria-label="Last {c.days.length} days">
 							{#each c.days as d (d.day)}
-								<span class="sp-bar sp-bar--{d.status}" title={d.day}></span>
+								<span class="sp-bar sp-bar--{d.status}" {@attach tip(() => d.day)}></span>
 							{/each}
 						</div>
 					{/if}
@@ -154,7 +156,9 @@
 				<h2 class="sp-h2">Past incidents</h2>
 				{#each past as inc (inc.componentId + inc.startedAt)}
 					<div class="sp-incident sp-incident--past">
-						<span class="sp-incident-name" title={inc.componentName}>{inc.componentName}</span>
+						<span class="sp-incident-name" {@attach tip(() => inc.componentName)}
+							>{inc.componentName}</span
+						>
 						<span class="sp-incident-meta"
 							>{new Date(inc.startedAt).toLocaleDateString(undefined, {
 								day: 'numeric',

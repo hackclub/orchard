@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { FlaskConical, X } from 'lucide-svelte';
-	import { SegmentedControl, Button } from '@orchardlabs/ui';
+	import { SegmentedControl, Button, Slider } from '@orchardlabs/ui';
 	import { TEMPO, setTempo } from '$lib/design/springs';
 	import {
 		ACTIONS,
@@ -61,14 +61,13 @@
 						<span class="hint">Scales every Orchard curve at once</span>
 					</span>
 					<span class="tempo">
-						<input
-							type="range"
-							min="0.5"
-							max="2"
-							step="0.05"
+						<Slider
+							label="Tempo"
+							min={0.5}
+							max={2}
+							step={0.05}
 							bind:value={speed}
-							oninput={() => setTempo(speed)}
-							aria-label="Tempo"
+							onchange={setTempo}
 						/>
 						<span class="tempo-value">{speed.toFixed(2)}×</span>
 					</span>
@@ -208,13 +207,10 @@
 		text-box: trim-both cap alphabetic;
 	}
 	.tempo {
+		width: 11.25rem;
 		display: flex;
 		align-items: center;
 		gap: var(--gap-related);
-	}
-	.tempo input {
-		width: 8rem;
-		accent-color: var(--accent-solid);
 	}
 	.tempo-value {
 		min-width: 2.75rem;

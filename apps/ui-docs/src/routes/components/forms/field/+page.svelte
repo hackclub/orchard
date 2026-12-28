@@ -4,9 +4,7 @@
   import Picker from '../Picker.svelte';
 
   let name = $state('Storefront');
-  const error = $derived(
-    /^[a-z0-9-]+$/.test(name) ? null : 'Use lowercase letters, numbers and dashes'
-  );
+  const error = $derived(/^[a-z0-9-]+$/.test(name) ? null : 'Use lowercase, numbers, dashes');
 
   let port = $state('80 80');
   const portInvalid = $derived(!/^\d+$/.test(port));
@@ -92,6 +90,11 @@
     <State label="Error">
       <Field label="App name" hint="Part of the address" {error} messageAlign="text" class="w-full">
         <Input bind:value={name} />
+      </Field>
+    </State>
+    <State label="Date and time">
+      <Field label="From" class="w-full">
+        <Input type="datetime-local" value="2026-12-24T09:30" />
       </Field>
     </State>
     <State label="Required">

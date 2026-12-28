@@ -6,7 +6,7 @@
 	import { onMount } from 'svelte';
 	import { user, isSignedIn, apiFetch, authConfig } from '$lib/stores';
 	import { KeyRound } from 'lucide-svelte';
-	import { Button, Input } from '@orchardlabs/ui';
+	import { Button, Input, Checkbox } from '@orchardlabs/ui';
 	import ConsentSignIn from '$lib/components/login/ConsentSignIn.svelte';
 	import Turnstile from '$lib/components/Turnstile.svelte';
 	import { motionStagger } from '$lib/utils/motion.svelte';
@@ -321,18 +321,14 @@
 					{/if}
 				</ul>
 				{#if requestedScope === 'exec'}
-					<label class="consent-exec">
-						<input type="checkbox" bind:checked={allowExec} />
-						<span>
-							<span class="consent-exec-label">
-								Also allow running commands inside containers
-							</span>
-							<span class="consent-exec-hint">
-								Lets {clientName} run shell commands in your apps. Leave this off to allow only reading
-								and deploying.
-							</span>
-						</span>
-					</label>
+					<div class="consent-exec">
+						<Checkbox
+							align="start"
+							label="Also allow running commands inside containers"
+							hint="Lets {clientName} run shell commands in your apps. Leave this off to allow only reading and deploying."
+							bind:checked={allowExec}
+						/>
+					</div>
 				{/if}
 			</div>
 
@@ -566,43 +562,10 @@
 	}
 
 	.consent-exec {
-		display: flex;
-		align-items: flex-start;
-		gap: var(--gap-row);
+		overflow-wrap: anywhere;
 		margin-top: var(--space-3);
 		padding-top: var(--space-3);
 		border-top: 1px solid var(--border-default);
-		cursor: pointer;
-	}
-
-	.consent-exec input {
-		flex-shrink: 0;
-		width: 1rem;
-		height: 1rem;
-		margin: 2px 0 0;
-		accent-color: var(--accent);
-		cursor: pointer;
-	}
-
-	.consent-exec > span {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-hint);
-		min-width: 0;
-	}
-
-	.consent-exec-label {
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		color: var(--text-default);
-	}
-
-	.consent-exec-hint {
-		overflow-wrap: anywhere;
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
-		color: var(--text-muted);
 	}
 
 	.consent-label {

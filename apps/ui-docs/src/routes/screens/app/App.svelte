@@ -69,7 +69,9 @@
     type IconComponent,
     type LogLine,
     type Severity,
-    type TableColumn
+    type TableColumn,
+    tip,
+    FilePicker
   } from '@orchardlabs/ui';
   import {
     ArrowRight,
@@ -2235,8 +2237,9 @@
 {#snippet hitCell(hit: Hit, column: { id: string })}
   {#if column.id === 'time'}<span class="text-callout text-muted tabular-nums">{time(hit.at)}</span>
   {:else if column.id === 'method'}<span class="text-callout">{hit.method}</span>
-  {:else if column.id === 'path'}<span class="block truncate text-callout" title={hit.path}
-      >{hit.path}</span
+  {:else if column.id === 'path'}<span
+      class="block truncate text-callout"
+      {@attach tip(() => hit.path)}>{hit.path}</span
     >
   {:else if column.id === 'status'}<StatusBadge
       meta={statusMeta(hit.status >= 500 ? 'error' : 'success', String(hit.status))}
@@ -2585,11 +2588,9 @@
       tooltip={writable ? undefined : 'Open /data or /tmp to add files'}
       onclick={() => uploadField?.click()}>Upload</Button
     >
-    <input
-      bind:this={uploadField}
-      type="file"
+    <FilePicker
+      bind:element={uploadField}
       multiple
-      class="hidden"
       aria-label="Files to upload"
       onchange={upload}
     />
@@ -2634,7 +2635,9 @@
           >
             <ToneTile tone="info" solid size={32}><Globe size={16} /></ToneTile>
             <div class="min-w-0 flex-1 basis-40">
-              <div class="truncate text-body font-medium" title={entry.host}>{entry.host}</div>
+              <div class="truncate text-body font-medium" {@attach tip(() => entry.host)}>
+                {entry.host}
+              </div>
               <StatusBadge
                 variant="plain"
                 meta={entry.status === 'Live'
@@ -3281,11 +3284,9 @@
   </div>
 </Shell>
 
-<input
-  bind:this={pictureField}
-  type="file"
+<FilePicker
+  bind:element={pictureField}
   accept="image/*"
-  class="hidden"
   aria-label="App picture"
   onchange={choosePicture}
 />

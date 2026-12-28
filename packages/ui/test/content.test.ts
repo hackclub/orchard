@@ -197,9 +197,9 @@ describe('Progress', () => {
   });
 
   it('keeps a long label readable on hover', () => {
-    expect(html(Progress, { label: 'Uploading storefront' })).toContain(
-      'title="Uploading storefront"'
-    );
+    const out = html(Progress, { label: 'Uploading storefront' });
+    expect(out).toContain('>Uploading storefront</span>');
+    expect(out).not.toMatch(/\stitle=/);
   });
 
   it('leaves the value out while it is unknown', () => {
@@ -286,9 +286,9 @@ describe('Card, Alert, EmptyState, Badge and Spinner', () => {
   });
 
   it('keeps the full text of a badge in its tooltip', () => {
-    expect(html(Badge, { children: text('main'), tooltip: 'refs/heads/main' })).toContain(
-      'title="refs/heads/main"'
-    );
+    const out = html(Badge, { children: text('main'), tooltip: 'refs/heads/main' });
+    expect(out).toContain('<span>main</span>');
+    expect(out).not.toMatch(/\stitle=/);
   });
 });
 

@@ -17,20 +17,11 @@ const OWNED = [
 	)
 ];
 
-const KEPT_RAW: Record<string, { tag: RegExp; reason: string }> = {
-	'org-settings/SsoProviderModal.svelte': {
-		tag: /<input\b[^>]*type="file"[^>]*\bhidden\b/g,
-		reason: 'a hidden file picker that the library Button beside it opens'
-	},
-	'user-settings/UserAppearance.svelte': {
-		tag: /<input\b[^>]*type="file"[^>]*class="file-input"/g,
-		reason: 'a hidden file picker that the Import theme item opens'
-	},
-	'admin/KubeconfigField.svelte': {
-		tag: /<input\b[^>]*type="file"[^>]*\bhidden\b/g,
-		reason: 'a hidden file picker that the library Button beside it opens'
-	}
-};
+const FILE_PICKERS = [
+	'org-settings/SsoProviderModal.svelte',
+	'user-settings/UserAppearance.svelte',
+	'admin/KubeconfigField.svelte'
+];
 
 const RENAMED = ['Modal', 'PageTabs', 'PopoverPanel', 'RadioGroup', 'SectionCard'];
 
@@ -67,14 +58,19 @@ for (const key of COUNT_KEYS) {
 		const found = Object.entries(scanned)
 			.filter(([, counts]) => counts[key] > 0)
 			.map(([file, counts]) => [short(file), counts[key]]);
-		const listed = key === 'rawControls' ? Object.keys(KEPT_RAW).map((file) => [file, 1]) : [];
-		assert.deepEqual(Object.fromEntries(found), Object.fromEntries(listed));
+		assert.deepEqual(Object.fromEntries(found), {});
 	});
 }
 
 test('each listed raw control is still the one described', () => {
-	for (const [file, { tag, reason }] of Object.entries(KEPT_RAW)) {
-		assert.equal(read(`${COMPONENTS}/${file}`).match(tag)?.length, 1, `${file}: ${reason}`);
+	for (const file of FILE_PICKERS) {
+		const source = read(`${COMPONENTS}/${file}`);
+		assert.equal(source.match(/<FilePicker\b/g)?.length, 1, `${file}: picks files with FilePicker`);
+		assert.doesNotMatch(
+			source,
+			/<input\b[^>]*type="file"/,
+			`${file}: has no file input of its own`
+		);
 	}
 });
 

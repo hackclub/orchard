@@ -16,7 +16,8 @@
 		SettingRow,
 		SettingsList,
 		ToneTile,
-		Swap
+		Swap,
+		FilePicker
 	} from '@orchardlabs/ui';
 	import { Stack } from '$lib/components/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
@@ -269,12 +270,10 @@
 									Remove
 								</Button>
 							{/if}
-							<input
-								bind:this={iconInput}
+							<FilePicker
+								bind:element={iconInput}
 								id="{uid}-icon"
-								type="file"
 								accept="image/png,image/jpeg,image/webp"
-								hidden
 								onchange={pickIcon}
 							/>
 						</div>

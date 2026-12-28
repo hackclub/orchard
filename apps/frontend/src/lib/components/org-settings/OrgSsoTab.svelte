@@ -23,7 +23,8 @@
 		SettingRow,
 		SettingsList,
 		DnsRecord,
-		ToneTile
+		ToneTile,
+		tip
 	} from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -448,7 +449,7 @@
 			{#if overview.loginUrl}
 				<SettingRow label="Sign-in page" hint="Shows your connections and branding">
 					<span class="address">
-						<code class="mono" title={overview.loginUrl}>{overview.loginUrl}</code>
+						<code class="mono" {@attach tip(() => overview?.loginUrl)}>{overview.loginUrl}</code>
 						<CopyButton value={overview.loginUrl} label="Copy sign-in URL" />
 						<Button
 							variant="ghost"
@@ -505,12 +506,14 @@
 						{:else if result}
 							<span
 								class="line {result.success ? 'ok' : 'bad'}"
-								title={result.success ? undefined : `Test failed: ${result.error}`}
+								{@attach tip(() => (result.success ? undefined : `Test failed: ${result.error}`))}
 							>
 								{result.success ? 'Reached the provider' : `Test failed: ${result.error}`}
 							</span>
 						{:else}
-							<span class="line" title={providerDetail(provider)}>{providerDetail(provider)}</span>
+							<span class="line" {@attach tip(() => providerDetail(provider))}
+								>{providerDetail(provider)}</span
+							>
 						{/if}
 					{/snippet}
 					{#snippet controls()}
@@ -743,6 +746,7 @@
 						<ColorField
 							label="Accent"
 							value={primaryColor || DEFAULT_LOGIN_ACCENT}
+							against={bgColor || DEFAULT_LOGIN_BG}
 							onchange={(v) => (primaryColor = v)}
 						/>
 					</div>
@@ -752,6 +756,8 @@
 						<ColorField
 							label="Background"
 							value={bgColor || DEFAULT_LOGIN_BG}
+							against={primaryColor || DEFAULT_LOGIN_ACCENT}
+							againstRole="text"
 							onchange={(v) => (bgColor = v)}
 						/>
 					</div>

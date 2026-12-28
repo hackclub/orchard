@@ -9,6 +9,7 @@
   import { TOAST_HEIGHT } from './stack';
   import { TOAST_DURATION } from './toast';
   import type { Toast, ToastLook, ToastSource } from './types';
+  import { tip } from './tip.svelte';
 
   let {
     toast,
@@ -419,7 +420,7 @@
         class:close--single={single}
         data-edge={expand}
         aria-label="Dismiss"
-        title="Dismiss"
+        {@attach tip('Dismiss')}
         style:left="{(single ? shapeX + shapeW : pillX + pillW) - CLOSE - 4}px"
         onclick={() => store.remove(toast.id)}
       >
@@ -468,7 +469,7 @@
       <Glyph name={ICONS[layer.color]} size={16} weight={2} />
     {/if}
   </span>
-  <span class="label" data-tone={layer.color} title={layer.title}>{layer.title}</span>
+  <span class="label" data-tone={layer.color} {@attach tip(() => layer.title)}>{layer.title}</span>
 {/snippet}
 
 <style>

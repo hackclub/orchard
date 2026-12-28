@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { Eye, EyeOff, Pencil } from 'lucide-svelte';
 	import CopyButton from './CopyButton.svelte';
@@ -27,7 +28,7 @@
 
 <div class="env" role="listitem">
 	<div class="key">
-		<code class="name" title={name}>{name}</code>
+		<code class="name" {@attach tip(() => name)}>{name}</code>
 		{#if badge}{@render badge()}{/if}
 	</div>
 	<div class="val" class:val--masked={masked}>
@@ -35,11 +36,13 @@
 			<span class="layer layer--empty">Empty</span>
 		{:else if secret}
 			<span class="layer layer--dots" aria-hidden={!masked}>••••••••••••••••</span>
-			<code class="layer layer--value" aria-hidden={masked} title={revealed ? value : undefined}
-				>{value}</code
+			<code
+				class="layer layer--value"
+				aria-hidden={masked}
+				{@attach tip(() => (revealed ? value : undefined))}>{value}</code
 			>
 		{:else}
-			<code class="layer layer--value" title={value}>{value}</code>
+			<code class="layer layer--value" {@attach tip(() => value)}>{value}</code>
 		{/if}
 	</div>
 	<div class="tools">

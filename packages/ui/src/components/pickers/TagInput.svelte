@@ -3,6 +3,7 @@
   import { X } from 'lucide-svelte';
   import { arrive, depart, press, reflow, resize } from '../../motion/index';
   import type { TagInputProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     values = $bindable([]),
@@ -106,7 +107,7 @@
 >
   {#each values as value (value)}
     <span class="tag" in:arrive out:depart>
-      <span class="tag-text" title={value}>{value}</span>
+      <span class="tag-text" {@attach tip(() => value)}>{value}</span>
       {#if !disabled}
         <button
           type="button"

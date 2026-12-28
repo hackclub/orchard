@@ -4,6 +4,7 @@
   import { Button } from '../forms';
   import { motionLevel } from '../overlays/motion.svelte';
   import type { FeatureHeroProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     items,
@@ -89,7 +90,7 @@
               class:dot--on={i === at}
               aria-current={i === at ? 'true' : undefined}
               aria-label={item.title}
-              title={item.title}
+              {@attach tip(() => item.title)}
               onclick={() => go(i)}
             ></button>
           {/each}

@@ -28,7 +28,8 @@
 		StatusBadge,
 		type StatusMeta,
 		Tooltip,
-		statusMeta
+		statusMeta,
+		tip
 	} from '@orchardlabs/ui';
 	import { headerVerdict } from './verdict';
 	import { releaseLink } from './observe/permalink';
@@ -158,14 +159,14 @@
 		<ResourceTile kind="deployment" image={deployment.icon} href={$page.url.pathname} />
 		<h1
 			class="dh-name"
-			title={deployment.displayName || deployment.name}
+			{@attach tip(() => deployment.displayName || deployment.name)}
 			{@attach sharedPart('name', $page.url.pathname)}
 		>
 			{deployment.displayName || deployment.name}
 		</h1>
 		<StatusBadge meta={deploymentStatusChip} />
 		{#if stopped && heldPushes}
-			<span class="dh-held-chip" title={heldPushTitle}>{heldPushes}</span>
+			<span class="dh-held-chip" {@attach tip(() => heldPushTitle)}>{heldPushes}</span>
 		{/if}
 		{#if buildStatusChip}
 			<StatusBadge meta={buildStatusChip} />
@@ -275,7 +276,9 @@
 				rel="noopener noreferrer"
 			>
 				<Globe size={14} aria-hidden="true" />
-				<span class="dh-domain-host" title={primaryDomain.host}>{primaryDomain.host}</span>
+				<span class="dh-domain-host" {@attach tip(() => primaryDomain.host)}
+					>{primaryDomain.host}</span
+				>
 			</a>
 			{#if extraDomains}
 				<Menu placement="bottom-start">
@@ -315,7 +318,7 @@
 						<GitCommitHorizontal size={14} aria-hidden="true" />
 						<span class="dh-mono">{shortSha}</span>
 					{:else if _commitLead && !repoLabel}
-						<span class="dh-mono dh-image" title={_commitLead}>{_commitLead}</span>
+						<span class="dh-mono dh-image" {@attach tip(() => _commitLead)}>{_commitLead}</span>
 					{/if}
 				</a>
 			</Tooltip>

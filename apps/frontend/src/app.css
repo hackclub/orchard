@@ -206,33 +206,7 @@ a:hover {
 	color: color-mix(in srgb, var(--link-color) 85%, white);
 }
 
-::-webkit-scrollbar {
-	width: 12px;
-	height: 12px;
-}
-
-::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-	background-color: color-mix(in srgb, var(--center-channel-color) 22%, transparent);
-	border-radius: var(--radius-pill);
-	border: 3px solid transparent;
-	background-clip: padding-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-	background-color: color-mix(in srgb, var(--center-channel-color) 38%, transparent);
-}
-
-::-webkit-scrollbar-corner {
-	background: transparent;
-}
-
 html {
-	scrollbar-width: thin;
-	scrollbar-color: color-mix(in srgb, var(--center-channel-color) 22%, transparent) transparent;
 	scrollbar-gutter: stable;
 }
 

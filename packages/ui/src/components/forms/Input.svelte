@@ -1,7 +1,9 @@
 <script lang="ts">
   import './internal/controls.css';
   import type { InputProps } from '../../contracts';
+  import DatePicker from './internal/DatePicker.svelte';
   import { ids, useField } from './internal/field.svelte';
+  import NumberSteps from './internal/NumberSteps.svelte';
   import Tip from './internal/Tip.svelte';
 
   let {
@@ -26,6 +28,30 @@
   );
   const invalid = $derived(error || field.invalid);
   let suffixWidth = $state(0);
+  let picking = $state(false);
+  const picks = $derived(!suffix && (rest.type === 'date' || rest.type === 'datetime-local'));
+  const counts = $derived(!suffix && rest.type === 'number');
+
+  function dateKeys(el: HTMLInputElement) {
+    const ours = () =>
+      picks && !el.disabled && !el.readOnly && matchMedia('(pointer: fine)').matches;
+    const keydown = (event: KeyboardEvent) => {
+      const asks =
+        event.key === ' ' || event.key === 'F4' || (event.altKey && event.key === 'ArrowDown');
+      if (!asks || !ours()) return;
+      event.preventDefault();
+      picking = true;
+    };
+    const click = (event: MouseEvent) => {
+      if (ours()) event.preventDefault();
+    };
+    el.addEventListener('keydown', keydown);
+    el.addEventListener('click', click);
+    return () => {
+      el.removeEventListener('keydown', keydown);
+      el.removeEventListener('click', click);
+    };
+  }
 </script>
 
 {#snippet input(tipId: string | undefined, extra: string)}
@@ -34,6 +60,7 @@
     class:control--short={width === 'short' && !icon && !suffix}
     class:control--lead={!!icon}
     class:control--suffix={!!suffix}
+    class:control--trail={picks || counts}
     class:control--mono={mono}
     class:control--error={invalid}
     data-error={invalid || undefined}
@@ -49,11 +76,12 @@
     {...rest}
     id={field.id}
     aria-describedby={ids(rest['aria-describedby'], field.describedby, tipId)}
+    {@attach picks ? dateKeys : undefined}
   />
 {/snippet}
 
 {#snippet control(tipId?: string)}
-  {#if icon || suffix}
+  {#if icon || suffix || picks || counts}
     {@const Leading = icon}
     <span
       class="wrap ui-control ui-control--{size} {className}"
@@ -67,6 +95,15 @@
         <span class="suffix" bind:offsetWidth={suffixWidth}>
           {#if typeof suffix === 'string'}{suffix}{:else}{@render suffix()}{/if}
         </span>
+      {:else if picks}
+        <DatePicker
+          field={element}
+          timed={rest.type === 'datetime-local'}
+          disabled={!!rest.disabled || !!rest.readonly}
+          bind:open={picking}
+        />
+      {:else if counts}
+        <NumberSteps field={element} disabled={!!rest.disabled || !!rest.readonly} />
       {/if}
     </span>
   {:else}
@@ -131,6 +168,25 @@
   }
   .control--lead {
     padding-left: calc(var(--ctl-pad-icon) + var(--ctl-icon) + var(--ctl-gap));
+  }
+  .control[type='number'] {
+    appearance: textfield;
+  }
+  .control::-webkit-outer-spin-button,
+  .control::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .control::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+  .control::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  @media (pointer: fine) {
+    .control--trail {
+      padding-right: var(--ctl-h);
+    }
   }
   .control::placeholder {
     color: var(--text-muted);

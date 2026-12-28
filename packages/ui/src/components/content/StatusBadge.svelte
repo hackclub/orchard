@@ -2,6 +2,7 @@
   import type { StatusBadgeProps } from '../../contracts';
   import StatusDot from './StatusDot.svelte';
   import { swap } from './swap.svelte';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     meta,
@@ -15,7 +16,7 @@
 
 <span
   class="sb sb--{variant} sb--{tone ?? meta.kind} {className}"
-  title={tooltip ?? (meta.label.length > 32 ? meta.label : undefined)}
+  {@attach tip(() => tooltip ?? (meta.label.length > 32 ? meta.label : undefined))}
 >
   {#if variant !== 'solid'}<StatusDot {meta} {tone} {steps} size={8} />{/if}
   <span class="sb-label" {@attach swap(() => meta.label)}>{meta.label}</span>

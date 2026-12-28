@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { sharedPart } from '$lib/utils/shared-parts';
 	import { group } from '@orchardlabs/ui/motion';
-	import { StatusDot, statusMeta, AppIcon, RelativeTime } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta, AppIcon, RelativeTime, tip } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { Plus, ArrowRight, ChevronRight } from 'lucide-svelte';
@@ -107,7 +107,8 @@
 				/></span
 			>
 			<span class="text">
-				<span class="name" title={name} {@attach sharedPart('name', href)}>{name}</span>
+				<span class="name" {@attach tip(() => name)} {@attach sharedPart('name', href)}>{name}</span
+				>
 				<span class="meta" {@attach fadeOverflow}>
 					{#if owner}<span class="owner">{owner}</span>{/if}
 					{#each counts as c, i (i)}

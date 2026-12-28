@@ -89,7 +89,8 @@ describe('activity components', () => {
   it('puts errors first and drops repeated ids', () => {
     const out = html(AlertStack, { alerts });
     expect(out.indexOf('Out of memory')).toBeLessThan(out.indexOf('Update available'));
-    expect(out.match(/title="Out of memory/g)).toHaveLength(1);
+    expect(out.match(/>Out of memory/g)).toHaveLength(1);
+    expect(out).not.toMatch(/\stitle=/);
   });
 
   it.each([

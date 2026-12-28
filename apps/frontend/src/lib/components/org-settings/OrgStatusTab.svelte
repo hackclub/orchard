@@ -15,7 +15,8 @@
 		ListRow,
 		FieldGrid,
 		SettingsList,
-		ToneTile
+		ToneTile,
+		tip
 	} from '@orchardlabs/ui';
 	import { RowList, Stack } from '$lib/components/ui';
 	import { apiFetch, toasts } from '$lib/stores';
@@ -253,7 +254,7 @@
 							href={publicUrl(p)}
 							target="_blank"
 							rel="noopener noreferrer"
-							title={p.host ?? `/status/${p.slug}`}
+							{@attach tip(() => p.host ?? `/status/${p.slug}`)}
 							><span class="url-text">{p.host ?? `/status/${p.slug}`}</span><ArrowUpRight
 								size={12}
 								aria-hidden="true"

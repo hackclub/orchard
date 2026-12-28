@@ -217,7 +217,8 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 | `Button`           | `variant` primary, secondary (default), tinted, ghost, danger; `size` sm, md, lg; `href`; `type="submit"`; `loading`; `icon`                                                                                                                                                                                                                                                  |
 | `IconButton`       | **`icon`**, **`label`**. The label is also the tooltip, so when it holds a long name add a short `tooltip`: `label="Actions for {name}" tooltip="Actions"`.                                                                                                                                                                                                                   |
 | `Field`            | `label`, `hint`, `error`, `required`, `messageAlign`. In a stacked field the hint and error line up with the text in the input on their own; `messageAlign="edge"` keeps them at the left. Wires the id and ARIA of the control inside, so the control needs no label of its own. `group` names a set of checkboxes.                                                          |
-| `Input`            | `value`, `type` (`date` works), `suffix`, `mono`, `icon`, `element` to focus it. Outside a Field, give it `label`.                                                                                                                                                                                                                                                            |
+| `Input`            | `value`, `type` (`date` and `datetime-local` open our calendar with a mouse or trackpad; a touch device keeps its own date picker, which is made for fingers; `number` gets our arrows), `suffix`, `mono`, `icon`, `element` to focus it. Outside a Field, give it `label`.                                                                                                   |
+| `FilePicker`       | **`trigger`** snippet, which gets `open`; `onfiles`, `accept`, `multiple`, `directory`, `aria-label`                                                                                                                                                                                                                                                                          |
 | `Textarea`         | `value`, `rows`, `autoGrow`, `maxlength`, `counter`                                                                                                                                                                                                                                                                                                                           |
 | `Dropdown`         | `value`, **`options`** of `{ value, label, description? }`, `placeholder`, `size` sm, md, lg. Use `list="control"` to give the list the size and corners of the button. Outside a Field, give it `ariaLabel`. `Select` with `options` opens the same list; with `<option>` inside it opens the same styled list; `SelectTrigger` is the button alone, for a menu of your own. |
 | `Checkbox`         | `checked`, `label`, `hint`, `indeterminate`, `align`. Use `align="start"` when the label wraps. Put it in a `wrap-anywhere` parent when people write the label.                                                                                                                                                                                                               |
@@ -294,30 +295,31 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 **Settings**
 
-| Component                    | Main props                                                                                                                                                                   |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SettingsShell`              | **`groups`**, **`activeId`**, **`header`** and **`children`** snippets, `trail`, `footer`, `label`. A whole settings page: header, rail and the open section.                |
-| `SettingsRail`               | **`groups`** of `{ label, items: { id, label, href }[] }`, **`activeId`**, `label`, `onselect(id)` to switch in the page; return false to follow the link                    |
-| `SettingsList`               | Its children are `SettingRow` and `ToggleRow`, split by lines; `label`                                                                                                       |
-| `SettingRow`                 | **`label`**, `hint`, `for` (the id of the control), `wide` for text inputs, `stack`                                                                                          |
-| `FieldGrid`                  | `ratio` even or golden. Two Fields side by side.                                                                                                                             |
-| `FormActions`                | Its children are the buttons, main one last; `hint`                                                                                                                          |
-| `Stepper`                    | `value`, `min`, `max`, `step`, `suffix`, `size` sm, md; `shape` rounded, capsule; `label` outside a Field                                                                    |
-| `Slider`                     | `value`, `min`, `max`, `step`, **`label`**, `ticks`, `showValue`                                                                                                             |
-| `AmountSlider`               | **`label`**, `value` (null uses `fallback`), **`stops`**, **`format`**, **`parse`**, `limit`, `usage`, `recommended`, `marks`, `fitMarks` for long labels in a narrow column |
-| `SecretInput`                | `value`, `placeholder`, `size`. Typing a secret; masked until shown.                                                                                                         |
-| `SecretString`               | **`masked`**, **`resolve`** (fetches the secret when someone shows or copies it), `label`. Never put the secret in `masked`.                                                 |
-| `CodeInput`                  | `value`, `length`, `error`, `oncomplete`                                                                                                                                     |
-| `CodeEditor`                 | `value`, **`label`**, `syntax`, `readonly`, `minHeight`, `onsave`                                                                                                            |
-| `ColorField`, `SwatchPicker` | **`value`**, **`label`**, `onchange`; SwatchPicker takes **`options`** of `{ value, label, fill }`                                                                           |
-| `ThemePicker`                | `mode`, `presetId`, `spec`, `scheme`; `onmode`, `onpreset`, `onpreview`, `onspec`. The whole theme form, with the color wheel                                                |
-| `ImageField`                 | `value`, **`upload`** (returns the address), `shape` square, wide; `unavailable`                                                                                             |
-| `AvatarEdit`                 | **`label`**, **`onchange`**, `busy`, `editable`, `removable`, `onremove`, and an Avatar as its child                                                                         |
-| `EnvVarEditor`               | `rows` of `{ key, value, secret }`, `secrets`, `stored`, `issues`, `mode` grid, raw                                                                                          |
-| `DnsRecord`                  | **`records`** of `{ type, name, value }`                                                                                                                                     |
-| `ParamField`                 | **`param`** of `{ name, displayName, type }`, `value`, `error` from `paramProblem(param, value)`                                                                             |
-| `CheckList`                  | **`items`** of `{ id, label, meta, value?, ratio?, href? }`, `label`                                                                                                         |
-| `StepRail`                   | **`steps`** of `{ id, label, status, durationMs?, detail? }`, `onselect`                                                                                                     |
+| Component                    | Main props                                                                                                                                                                                                        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SettingsShell`              | **`groups`**, **`activeId`**, **`header`** and **`children`** snippets, `trail`, `footer`, `label`. A whole settings page: header, rail and the open section.                                                     |
+| `SettingsRail`               | **`groups`** of `{ label, items: { id, label, href }[] }`, **`activeId`**, `label`, `onselect(id)` to switch in the page; return false to follow the link                                                         |
+| `SettingsList`               | Its children are `SettingRow` and `ToggleRow`, split by lines; `label`                                                                                                                                            |
+| `SettingRow`                 | **`label`**, `hint`, `for` (the id of the control), `wide` for text inputs, `stack`                                                                                                                               |
+| `FieldGrid`                  | `ratio` even or golden. Two Fields side by side.                                                                                                                                                                  |
+| `FormActions`                | Its children are the buttons, main one last; `hint`                                                                                                                                                               |
+| `Stepper`                    | `value`, `min`, `max`, `step`, `suffix`, `size` sm, md; `shape` rounded, capsule; `label` outside a Field                                                                                                         |
+| `Slider`                     | `value`, `min`, `max`, `step`, **`label`**, `ticks`, `showValue`, `track` for a colored track                                                                                                                     |
+| `AmountSlider`               | **`label`**, `value` (null uses `fallback`), **`stops`**, **`format`**, **`parse`**, `limit`, `usage`, `recommended`, `marks`, `fitMarks` for long labels in a narrow column                                      |
+| `SecretInput`                | `value`, `placeholder`, `size`. Typing a secret; masked until shown.                                                                                                                                              |
+| `SecretString`               | **`masked`**, **`resolve`** (fetches the secret when someone shows or copies it), `label`. Never put the secret in `masked`.                                                                                      |
+| `CodeInput`                  | `value`, `length`, `error`, `oncomplete`                                                                                                                                                                          |
+| `CodeEditor`                 | `value`, **`label`**, `syntax`, `readonly`, `minHeight`, `onsave`                                                                                                                                                 |
+| `ColorField`, `SwatchPicker` | **`value`**, **`label`**, `onchange`; SwatchPicker takes **`options`** of `{ value, label, fill }`                                                                                                                |
+| `ColorPicker`                | `value`, **`label`**, `alpha`, `against` with a hex or `var(--token)` to show the contrast, `swatches`, `recentKey`, `inline`, `onchange`. `ColorField` puts it beside the name and hex, and takes `against` too. |
+| `ThemePicker`                | `mode`, `presetId`, `spec`, `scheme`; `onmode`, `onpreset`, `onpreview`, `onspec`. The whole theme form, with the color wheel                                                                                     |
+| `ImageField`                 | `value`, **`upload`** (returns the address), `shape` square, wide; `unavailable`                                                                                                                                  |
+| `AvatarEdit`                 | **`label`**, **`onchange`**, `busy`, `editable`, `removable`, `onremove`, and an Avatar as its child                                                                                                              |
+| `EnvVarEditor`               | `rows` of `{ key, value, secret }`, `secrets`, `stored`, `issues`, `mode` grid, raw                                                                                                                               |
+| `DnsRecord`                  | **`records`** of `{ type, name, value }`                                                                                                                                                                          |
+| `ParamField`                 | **`param`** of `{ name, displayName, type }`, `value`, `error` from `paramProblem(param, value)`                                                                                                                  |
+| `CheckList`                  | **`items`** of `{ id, label, meta, value?, ratio?, href? }`, `label`                                                                                                                                              |
+| `StepRail`                   | **`steps`** of `{ id, label, status, durationMs?, detail? }`, `onselect`                                                                                                                                          |
 
 **Shell**
 
@@ -347,17 +349,18 @@ Everything is a named import from `@orchardlabs/ui`. `value`, `checked` and `ope
 
 **Overlays**
 
-| Component                           | Main props                                                                                                                                                                                                              |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Dialog`, `Sheet`                   | `open`, `title`, `description`, `size`, `footer`; `side` on Sheet. Put `data-focus-first` on the field a Dialog starts in                                                                                               |
-| `ConfirmDialog`                     | `open`, **`title`**, `description`, `confirmLabel`, `onconfirm`; `confirmText` is a name to type first, so leave it out when the thing has none                                                                         |
-| `Menu`, `MenuItem`, `MenuSeparator` | **`trigger`** snippet, `label`; on items `onclick`, `icon`, `danger`, `shortcut`                                                                                                                                        |
-| `Popover`                           | **`trigger`** snippet, `label`; its children get `{ close }`                                                                                                                                                            |
-| `DialogIntro`                       | **`title`**, `description`, `icon`, `tone`. A picture and a title at the top of a Dialog that has no `title`.                                                                                                           |
-| `MenuHeader`, `MenuLabel`           | **`title`**, `subtitle`, `media` at the top of a Menu; a name over a group of items                                                                                                                                     |
-| `Tooltip`                           | **`text`**. Buttons and most controls take a `tooltip` prop instead.                                                                                                                                                    |
-| `toasts`, `ToastViewport`           | `toasts.add({ title, color, description?, action? })`, with `color` success, error, warning, info or loading; `toasts.promise(work, { loading, success, error })`. Three show at once, and errors stay until dismissed. |
-| `CommandPalette`                    | `actions` of `{ id, label, icon, run }`, `items`, `placeholder`, `recentKey`, `answers`, `loading`, `error` with `onretry` when something failed to load                                                                |
+| Component                           | Main props                                                                                                                                                                                                                                                                                               |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Dialog`, `Sheet`                   | `open`, `title`, `description`, `size`, `footer`; `side` on Sheet. Put `data-focus-first` on the field a Dialog starts in                                                                                                                                                                                |
+| `ConfirmDialog`                     | `open`, **`title`**, `description`, `confirmLabel`, `onconfirm`; `confirmText` is a name to type first, so leave it out when the thing has none                                                                                                                                                          |
+| `Menu`, `MenuItem`, `MenuSeparator` | **`trigger`** snippet, `label`; on items `onclick`, `icon`, `danger`, `shortcut`                                                                                                                                                                                                                         |
+| `Popover`                           | **`trigger`** snippet, `label`; its children get `{ close }`                                                                                                                                                                                                                                             |
+| `DialogIntro`                       | **`title`**, `description`, `icon`, `tone`. A picture and a title at the top of a Dialog that has no `title`.                                                                                                                                                                                            |
+| `MenuHeader`, `MenuLabel`           | **`title`**, `subtitle`, `media` at the top of a Menu; a name over a group of items                                                                                                                                                                                                                      |
+| `Tooltip`                           | **`text`**. Buttons and most controls take a `tooltip` prop instead.                                                                                                                                                                                                                                     |
+| `tip`                               | Never write `title=`: `<span {@attach tip(name)}>` shows the same text in our tooltip. It takes the text or a function that returns it. Text that is already on the element shows only when it is cut off. On an empty link over a row, pass `{ visible: () => span }`, the element that shows the text. |
+| `toasts`, `ToastViewport`           | `toasts.add({ title, color, description?, action? })`, with `color` success, error, warning, info or loading; `toasts.promise(work, { loading, success, error })`. Three show at once, and errors stay until dismissed.                                                                                  |
+| `CommandPalette`                    | `actions` of `{ id, label, icon, run }`, `items`, `placeholder`, `recentKey`, `answers`, `loading`, `error` with `onretry` when something failed to load                                                                                                                                                 |
 
 **Activity**
 
@@ -1119,19 +1122,20 @@ Write the words the person needs, then stop. If a sentence repeats the title, de
 
 ## Do and don't
 
-| Do                                                                   | Don't                                                    |
-| -------------------------------------------------------------------- | -------------------------------------------------------- |
-| One primary button per view                                          | A primary button on every row or card                    |
-| Put a word or an icon beside every status color (R-COLOR-6)          | A bare red dot                                           |
-| Use a token for what its name says (R-COLOR-8)                       | Hex values, `text-gray-500`, `bg-white`                  |
-| Give buttons in a row the same size, 8px apart (R-SIZE-3, R-SPACE-2) | A small button beside a medium one                       |
-| Name every icon button with `label`                                  | An icon alone that people must guess                     |
-| Use the component's props                                            | Restyling a component with `class` or your own `<style>` |
-| Keep a busy button's label and set `loading` (R-LOAD-5)              | Swapping the label for "Loading…"                        |
-| Let long names wrap with `min-w-0` and `wrap-anywhere`               | Fixed widths that cut a name off                         |
-| Keep the header still while content loads                            | A spinner in the middle of an empty page                 |
-| Put a list in one Card with hairlines                                | A card for every row, or a card inside a card            |
-| Remove at once and offer Undo (R-TOAST-2)                            | A dialog before every small step                         |
+| Do                                                                       | Don't                                                    |
+| ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| One primary button per view                                              | A primary button on every row or card                    |
+| Put a word or an icon beside every status color (R-COLOR-6)              | A bare red dot                                           |
+| Use a token for what its name says (R-COLOR-8)                           | Hex values, `text-gray-500`, `bg-white`                  |
+| Give buttons in a row the same size, 8px apart (R-SIZE-3, R-SPACE-2)     | A small button beside a medium one                       |
+| Name every icon button with `label`                                      | An icon alone that people must guess                     |
+| Use the component's props                                                | Restyling a component with `class` or your own `<style>` |
+| Keep a busy button's label and set `loading` (R-LOAD-5)                  | Swapping the label for "Loading…"                        |
+| Let long names wrap with `min-w-0` and `wrap-anywhere`                   | Fixed widths that cut a name off                         |
+| Keep the header still while content loads                                | A spinner in the middle of an empty page                 |
+| Put a list in one Card with hairlines                                    | A card for every row, or a card inside a card            |
+| Use `Input`, `Checkbox`, `Slider`, `ColorPicker`, `FilePicker` and `tip` | A raw `<select>`, `<input type="color">` or `title=`     |
+| Remove at once and offer Undo (R-TOAST-2)                                | A dialog before every small step                         |
 
 ## Before you finish
 

@@ -5,6 +5,7 @@
   import Glyph from './Glyph.svelte';
   import Keys from './Keys.svelte';
   import { shortcutCaps } from './keys';
+  import { tip } from './tip.svelte';
 
   let {
     onclick = undefined,
@@ -80,7 +81,7 @@
     aria-checked={checked}
     tabindex="-1"
     onclick={handleClick}
-    title={tooltip}
+    {@attach tip(() => tooltip)}
     {...rest}
   >
     {@render body()}
@@ -96,7 +97,7 @@
     tabindex="-1"
     {disabled}
     onclick={handleClick}
-    title={tooltip}
+    {@attach tip(() => tooltip)}
     {...rest}
   >
     {@render body()}

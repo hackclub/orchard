@@ -11,7 +11,8 @@
 		SearchPicker,
 		SettingsList,
 		SettingRow,
-		Swap
+		Swap,
+		tip
 	} from '@orchardlabs/ui';
 
 	interface Repository {
@@ -291,7 +292,7 @@
 					<Github size={16} class="src-glyph" />
 					<a
 						class="src-repo"
-						title={currentRepoName}
+						{@attach tip(() => currentRepoName)}
 						href={deployment.githubRepo}
 						target="_blank"
 						rel="noopener noreferrer"
@@ -300,13 +301,13 @@
 					</a>
 					{#if deployment.githubBranch}
 						<Badge tone="neutral"
-							><span class="src-mono" title={deployment.githubBranch}
+							><span class="src-mono" {@attach tip(() => deployment.githubBranch)}
 								>{deployment.githubBranch}</span
 							></Badge
 						>
 					{/if}
 					{#if needsDockerfile && deployment.dockerfilePath}
-						<span class="src-detail" title={deployment.dockerfilePath}
+						<span class="src-detail" {@attach tip(() => deployment.dockerfilePath)}
 							>{deployment.dockerfilePath}</span
 						>
 					{/if}

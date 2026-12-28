@@ -12,6 +12,7 @@
   import { timeAgo } from './time';
   import { swap } from '../settings/motion.svelte';
   import type { JobCardProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     job,
@@ -37,11 +38,11 @@
   >
     <div class="main">
       <div class="title">
-        <a class="name" {href} title={job.name}
+        <a class="name" {href} {@attach tip(() => job.name)}
           ><span class="words" {@attach shared(`job:${href}`)}>{job.name}</span></a
         >
         {#if job.projectName}
-          <span class="project" title={job.projectName}>{job.projectName}</span>
+          <span class="project" {@attach tip(() => job.projectName)}>{job.projectName}</span>
         {/if}
       </div>
       {#if job.description}<p class="description">{job.description}</p>{/if}

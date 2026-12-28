@@ -2,6 +2,7 @@
   import type { MetricProps } from '../../contracts';
   import NumberRoll from './NumberRoll.svelte';
   import { swap } from './swap.svelte';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     label,
@@ -20,8 +21,12 @@
   const full = (text: string) => (!tooltip && text.length > 32 ? text : undefined);
 </script>
 
-<div class="metric metric--{size} {className}" class:metric--stretch={stretch} title={tooltip}>
-  <span class="label" title={full(label)}>{label}</span>
+<div
+  class="metric metric--{size} {className}"
+  class:metric--stretch={stretch}
+  {@attach tip(() => tooltip)}
+>
+  <span class="label" {@attach tip(() => full(label))}>{label}</span>
   <span class="value-line">
     {#if roll}
       <span class="value"><NumberRoll value={String(value)} /></span>
@@ -30,8 +35,10 @@
     {/if}
     {#if unit}<span class="unit">{unit}</span>{/if}
   </span>
-  {#if detail}<span class="detail detail--{tone}" title={full(detail)} {@attach swap(() => detail)}
-      >{detail}</span
+  {#if detail}<span
+      class="detail detail--{tone}"
+      {@attach tip(() => full(detail))}
+      {@attach swap(() => detail)}>{detail}</span
     >{/if}
   {#if chart}<div class="chart">{@render chart()}</div>{/if}
 </div>

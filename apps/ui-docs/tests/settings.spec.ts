@@ -10,6 +10,7 @@ const pages = [
   ['code-input', 'Code input'],
   ['code-editor', 'Code editor'],
   ['color-field', 'Color field'],
+  ['color-picker', 'Color picker'],
   ['swatch-picker', 'Swatch picker'],
   ['theme-picker', 'Theme picker'],
   ['image-field', 'Image field'],

@@ -21,7 +21,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 .ui-picker-list--unpicked .ui-dropdown-check:empty {

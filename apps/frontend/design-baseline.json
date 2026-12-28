@@ -1,7 +1,7 @@
 {
 	"apps/frontend/src/app.css": {
 		"hexColors": 52,
-		"legacyTokens": 56,
+		"legacyTokens": 53,
 		"unknownTokens": 8
 	},
 	"apps/frontend/src/lib/components/CliModal.svelte": {
@@ -14,8 +14,8 @@
 	},
 	"apps/frontend/src/lib/components/DeploymentMetrics.svelte": {
 		"hexColors": 3,
-		"rawControls": 14,
-		"unknownTokens": 9
+		"rawControls": 12,
+		"unknownTokens": 7
 	},
 	"apps/frontend/src/lib/components/DeploymentProgress.svelte": {
 		"unknownTokens": 7
@@ -50,9 +50,6 @@
 		"rawControls": 3,
 		"unknownTokens": 6
 	},
-	"apps/frontend/src/lib/components/admin/KubeconfigField.svelte": {
-		"rawControls": 1
-	},
 	"apps/frontend/src/lib/components/anomalies/Anomalies.svelte": {
 		"unknownTokens": 9
 	},
@@ -71,7 +68,6 @@
 		"rawControls": 1
 	},
 	"apps/frontend/src/lib/components/deployment/FilesTab.svelte": {
-		"rawControls": 2,
 		"unknownTokens": 5
 	},
 	"apps/frontend/src/lib/components/deployment/HistoryTab.svelte": {
@@ -116,9 +112,6 @@
 	"apps/frontend/src/lib/components/login/SignInFlow.svelte": {
 		"rawControls": 1
 	},
-	"apps/frontend/src/lib/components/org-settings/SsoProviderModal.svelte": {
-		"rawControls": 1
-	},
 	"apps/frontend/src/lib/components/patterns/ProjectGroup.svelte": {
 		"rawControls": 2,
 		"unknownTokens": 18
@@ -150,9 +143,6 @@
 	"apps/frontend/src/lib/components/ui/WaveText.svelte": {
 		"unknownTokens": 6
 	},
-	"apps/frontend/src/lib/components/user-settings/UserAppearance.svelte": {
-		"rawControls": 1
-	},
 	"apps/frontend/src/routes/+page.svelte": {
 		"rawControls": 1
 	},
@@ -178,10 +168,7 @@
 		"rawControls": 1
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/compose-stacks/new/+page.svelte": {
-		"legacyTokens": 24,
-		"rawControls": 2
-	},
-	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/deployments/new/+page.svelte": {
+		"legacyTokens": 21,
 		"rawControls": 1
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/templates/+page.svelte": {
@@ -189,13 +176,13 @@
 		"rawControls": 4
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/[projectSlug]/templates/new/+page.svelte": {
-		"legacyTokens": 37,
-		"rawControls": 37
+		"legacyTokens": 36,
+		"rawControls": 32
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/projects/new/+page.svelte": {
 		"hexColors": 3,
 		"legacyTokens": 13,
-		"rawControls": 6
+		"rawControls": 4
 	},
 	"apps/frontend/src/routes/[orgSlug=orgSlug]/workspaces/+page.svelte": {
 		"legacyTokens": 11,
@@ -237,11 +224,8 @@
 	"apps/frontend/src/routes/cli/done/+page.svelte": {
 		"legacyTokens": 3
 	},
-	"apps/frontend/src/routes/dev/terminal-harness/+page.svelte": {
-		"rawControls": 3
-	},
 	"apps/frontend/src/routes/dev/ui/compare/ExperimentsPanel.svelte": {
-		"rawControls": 3
+		"rawControls": 2
 	},
 	"apps/frontend/src/routes/dev/ui/lab/roll/+page.svelte": {
 		"rawControls": 2
@@ -274,9 +258,6 @@
 	},
 	"apps/frontend/src/routes/invite/[token]/+page.svelte": {
 		"legacyTokens": 11
-	},
-	"apps/frontend/src/routes/mcp/authorize/+page.svelte": {
-		"rawControls": 1
 	},
 	"apps/frontend/src/routes/oauth/callback/+page.svelte": {
 		"legacyTokens": 5,

@@ -4,7 +4,7 @@
 	import 'blobatar/gaze.css';
 	import { decorativeMotion } from '$lib/utils/motion.svelte';
 	import { effectiveAnimation } from '$lib/stores';
-	import { Button, Dialog, Field, Input, AvatarEdit, ResourceHeader } from '@orchardlabs/ui';
+	import { Button, Dialog, Field, Input, AvatarEdit, ResourceHeader, tip } from '@orchardlabs/ui';
 	import { Avatar } from '$lib/components/ui';
 	import { uploadsEnabled } from '$lib/stores/instance-features';
 
@@ -135,9 +135,10 @@
 		<Button variant="secondary" icon={Pencil} onclick={onStartEditing}>Edit</Button>
 	{/snippet}
 	{#snippet facts()}
-		{#if user?.username}<span class="mono" title={user.username}>{user.username}</span>{/if}
+		{#if user?.username}<span class="mono" {@attach tip(() => user.username)}>{user.username}</span
+			>{/if}
 		<span class="email">
-			<span class="email-text" title={displayEmail}>{displayEmail}</span>
+			<span class="email-text" {@attach tip(() => displayEmail)}>{displayEmail}</span>
 			<Button
 				variant="ghost"
 				size="sm"

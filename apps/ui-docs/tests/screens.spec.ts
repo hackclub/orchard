@@ -408,7 +408,12 @@ test('jobs keeps one entry when a deleted job is made again', async ({ warmPage:
   await dialog.getByRole('textbox', { name: 'Command' }).fill('bin/sync');
   await dialog.getByRole('button', { name: 'Create job' }).click();
   await expect(actions).toHaveCount(1);
-  await page.getByRole('button', { name: 'Undo' }).click();
+  const deleted = page.getByRole('group', { name: 'Deleted "nightly-sync"' });
+  await expect(async () => {
+    await deleted.hover({ timeout: 1000 });
+    await expect(deleted.locator('.content')).toHaveAttribute('data-visible', { timeout: 500 });
+    await deleted.getByRole('button', { name: 'Undo' }).click({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await expect(page.getByText('Deleted "nightly-sync"')).toHaveCount(0);
   await expect(actions).toHaveCount(1);
   await expect(stage(page).getByText('bin/sync')).toBeVisible();

@@ -19,7 +19,8 @@
 		SettingRow,
 		SettingsList,
 		Swap,
-		ActionRow
+		ActionRow,
+		tip
 	} from '@orchardlabs/ui';
 	import { Chip, Stack } from '$lib/components/ui';
 	import { apiFetch } from '$lib/stores';
@@ -197,7 +198,7 @@
 {#snippet tierBadge(g: Graft)}
 	{@const sig = tierLabel(g)}
 	<Badge tone={sig.tone}>
-		<span class="tier" title={sig.text}>
+		<span class="tier" {@attach tip(() => sig.text)}>
 			{#if sig.tone === 'error'}
 				<ShieldX size={12} />
 			{:else if sig.tone === 'warning'}
@@ -366,7 +367,7 @@
 								{@const toggle = () => (open = { ...open, [g.id]: !open[g.id] })}
 								<div class="graft" in:presence out:presence>
 									{#snippet subtitle()}
-										<span class="line" title={g.description ?? g.id}>
+										<span class="line" {@attach tip(() => g.description ?? g.id)}>
 											{g.description ??
 												g.id}{#if g.publisher && tierOf(g.signature) !== 'official' && tierOf(g.signature) !== 'community'}&nbsp;·
 												says it is by {g.publisher}{/if}
@@ -442,7 +443,9 @@
 															{#if column.id === 'method'}
 																<code class="mono mono--muted">{route.method}</code>
 															{:else if column.id === 'path'}
-																<code class="mono path" title={route.path}>{route.path}</code>
+																<code class="mono path" {@attach tip(() => route.path)}
+																	>{route.path}</code
+																>
 															{:else}
 																<Badge tone={ROUTE_ACCESS[route.classification].tone}>
 																	{ROUTE_ACCESS[route.classification].label}

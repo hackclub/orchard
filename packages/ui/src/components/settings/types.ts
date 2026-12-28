@@ -1,5 +1,5 @@
 import type { Snippet } from 'svelte';
-import type { Shape, Size, StatusMeta } from '../../contracts';
+import type { Placement, Shape, Size, StatusMeta } from '../../contracts';
 import type { Scheme, ThemeMode, ThemeSpec } from '../../tokens/spec';
 import type { SyntaxLanguage } from '../data/types';
 
@@ -26,6 +26,9 @@ export interface SliderProps {
   disabled?: boolean;
   ticks?: boolean;
   showValue?: boolean;
+  track?: string;
+  thumb?: string;
+  valueText?: string;
   onchange?: (value: number) => void;
 }
 
@@ -89,7 +92,37 @@ export interface ColorFieldProps {
   label: string;
   description?: string;
   value: string;
+  against?: string;
+  againstRole?: 'background' | 'text';
   disabled?: boolean;
+  onchange?: (value: string) => void;
+}
+
+export type ColorFormat = 'rgb' | 'hsl' | 'oklch';
+
+export interface ColorChoice {
+  value: string;
+  label: string;
+}
+
+export interface ColorPickerProps {
+  value?: string;
+  label: string;
+  format?: ColorFormat;
+  alpha?: boolean;
+  against?: string;
+  againstRole?: 'background' | 'text';
+  contrastTarget?: number;
+  swatches?: readonly ColorChoice[];
+  recentKey?: string | null;
+  inline?: boolean;
+  open?: boolean;
+  size?: Size;
+  placement?: Placement;
+  disabled?: boolean;
+  id?: string;
+  name?: string;
+  trigger?: Snippet<[Record<string, unknown>, boolean]>;
   onchange?: (value: string) => void;
 }
 

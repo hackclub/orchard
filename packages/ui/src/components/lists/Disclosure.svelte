@@ -3,6 +3,7 @@
   import { untrack } from 'svelte';
   import { fold } from './motion.svelte';
   import type { DisclosureProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     title,
@@ -27,7 +28,7 @@
   >
     <span class="chevron" aria-hidden="true"><ChevronRight size={16} /></span>
     <span class="title">{title}</span>
-    {#if note}<span class="note" data-allow-clip title={note}>{note}</span>{/if}
+    {#if note}<span class="note" data-allow-clip {@attach tip(() => note)}>{note}</span>{/if}
   </button>
   <div
     id="{uid}-body"

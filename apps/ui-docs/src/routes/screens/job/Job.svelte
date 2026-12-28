@@ -27,7 +27,8 @@
     toasts,
     validateCron,
     type JobRunStatus,
-    type JobStepDraft
+    type JobStepDraft,
+    tip
   } from '@orchardlabs/ui';
   import {
     ArrowLeft,
@@ -412,7 +413,10 @@
         <div class="max-w-full min-w-0">
           <Button variant="ghost" size="sm" icon={ArrowLeft} href="/screens/jobs">Jobs</Button>
           <div class="flex flex-wrap items-center gap-3">
-            <h1 class="max-w-full truncate text-title-2 font-bold text-fg" title={job.name}>
+            <h1
+              class="max-w-full truncate text-title-2 font-bold text-fg"
+              {@attach tip(() => job.name)}
+            >
               {job.name}
             </h1>
             {#if ready && !deleted}

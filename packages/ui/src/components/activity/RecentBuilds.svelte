@@ -11,6 +11,7 @@
   import { arrivals, glideX, sweepIn } from './motion.svelte';
   import { ago, clock, phaseAt, phaseColor, phaseMiddle, phaseShares, phaseTime } from './phase';
   import type { ActivityPhase, RecentBuild, RecentBuildsProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     builds,
@@ -120,7 +121,7 @@
       <span class="live-top">
         {@render face(featured, 'md')}
         <span class="live-text">
-          <span class="live-app" title={featured.title}>{featured.title}</span>
+          <span class="live-app" {@attach tip(() => featured.title)}>{featured.title}</span>
           <span class="live-state">
             {#if live && current}
               <span class="phase-dot" style:--phase={phaseColor(current.tone)}></span>
@@ -128,7 +129,7 @@
             {:else}
               <span>{featured.status.label}</span>
             {/if}
-            {#if featured.context}<span class="faint project" title={featured.context}
+            {#if featured.context}<span class="faint project" {@attach tip(() => featured.context)}
                 >· {featured.context}</span
               >{/if}
           </span>
@@ -146,7 +147,7 @@
         </span>
       {/if}
       <span class="live-foot">
-        <span class="live-msg" title={focused ? undefined : featured.message}
+        <span class="live-msg" {@attach tip(() => (focused ? undefined : featured.message))}
           >{#if focused}{focused.label} · {clock(
               phaseTime(focused, now)
             )}{:else if featured.branch}{featured.message}
@@ -161,15 +162,15 @@
       {#each calm.shown as b (b.id)}
         <a class="row" href={b.href} out:depart {@attach lift('row')} {@attach rise()}>
           <span class="row-icon">{@render face(b, 'sm')}</span>
-          <span class="row-app" title={b.title}>{b.title}</span>
+          <span class="row-app" {@attach tip(() => b.title)}>{b.title}</span>
           <span
             class="row-msg"
             class:row-msg--error={b.status.kind === 'error'}
-            title={b.status.kind === 'error' ? undefined : b.message}
+            {@attach tip(() => (b.status.kind === 'error' ? undefined : b.message))}
             >{b.status.kind === 'error' ? b.status.label : b.message}</span
           >
           <span class="row-when"
-            ><time datetime={new Date(b.at).toISOString()} title={full(b.at)}
+            ><time datetime={new Date(b.at).toISOString()} {@attach tip(() => full(b.at))}
               >{ago(+new Date(b.at), now)}</time
             ></span
           >

@@ -7,6 +7,7 @@
   import { appear, vanish } from './chart-motion.svelte';
   import { arriveRow, departRow } from './list-motion';
   import type { CapacityListProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     items,
@@ -57,10 +58,14 @@
       <span
         class="name"
         data-allow-clip
-        title={row.detail ? `${row.label}, ${row.detail}` : row.label}
+        {@attach tip(
+          (el) =>
+            el.scrollWidth > el.clientWidth + 1 &&
+            (row.detail ? `${row.label}, ${row.detail}` : row.label)
+        )}
         >{row.label}{#if row.detail}<span class="detail">{row.detail}</span>{/if}</span
       >
-      <span class="value" title={row.amount}>{row.amount}</span>
+      <span class="value" {@attach tip(() => row.amount)}>{row.amount}</span>
       {#if row.percent !== null}
         <span class="percent">
           {#if row.word}

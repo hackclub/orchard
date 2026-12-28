@@ -18,6 +18,7 @@ const pages = [
   ['switch', 'Switch'],
   ['radio', 'Radio'],
   ['field', 'Field'],
+  ['file-picker', 'File picker'],
   ['segmented-control', 'Segmented control'],
   ['toggle-row', 'Toggle row'],
   ['kbd', 'Kbd']
@@ -475,7 +476,7 @@ test('An error that comes back while it is leaving is still announced', async ({
     for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
     type('Not Valid');
   });
-  await expect(field.getByRole('alert')).toHaveText('Use lowercase letters, numbers and dashes');
+  await expect(field.getByRole('alert')).toHaveText('Use lowercase, numbers, dashes');
   await expect(field.locator('.msg')).toHaveCount(1);
 });
 
@@ -648,11 +649,14 @@ test('Cut text shows in full on hover', bothWidths, async ({ warmPage: page }) =
     await gotoDocs(page, `/components/forms/${name}`);
     const cut = state(page, 'Long text').getByText(text);
     await cut.hover();
-    await expect(cut).toHaveAttribute('title', full);
+    await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveText(full);
+    await expect(cut).not.toHaveAttribute('title');
+    await page.keyboard.press('Escape');
   }
   const whole = state(page, 'Primary').getByText('Deploy');
   await whole.hover();
-  await expect(whole).not.toHaveAttribute('title');
+  await page.waitForTimeout(900);
+  await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveCount(0);
 });
 
 test('IconButton shows its label on keyboard focus', async ({ warmPage: page }) => {
@@ -671,7 +675,7 @@ test('Field announces an error and clears it', async ({ warmPage: page }) => {
   const field = state(page, 'Error');
   const input = field.getByLabel('App name');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
-  await expect(input).toHaveAccessibleDescription('Use lowercase letters, numbers and dashes');
+  await expect(input).toHaveAccessibleDescription('Use lowercase, numbers, dashes');
   await input.fill('storefront');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
   await expect(input).toHaveAccessibleDescription('Part of the address');
@@ -882,6 +886,22 @@ test('Select fills in when its options arrive while it is open', async ({ warmPa
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(select).toHaveValue('attic');
+});
+
+test('Select takes keys pressed before its list has focus', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const select = zones(page);
+  await select.evaluate(async (el: HTMLSelectElement) => {
+    el.append(new Option('North wing', 'north'), new Option('Attic', 'attic'));
+    el.focus();
+    for (const key of ['Enter', 'End', 'ArrowUp']) {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    }
+  });
+  await expect.poll(() => lit(page)).toBe('North wing');
+  await page.keyboard.press('Enter');
+  await expect(select).toHaveValue('north');
 });
 
 test('Select keeps a highlight that exists as its options shrink', async ({ warmPage: page }) => {

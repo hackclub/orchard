@@ -2036,7 +2036,7 @@ test('a combobox list is the regular material too', async ({ page }) => {
   await gotoDocs(page, '/components/pickers/combobox');
   const field = page.getByRole('combobox', { name: 'Repository' }).first();
   await field.click();
-  const list = page.locator('.ui-popover--menu[data-open]').first();
+  const list = page.locator('.ui-list:popover-open').first();
   await expect(list).toBeVisible();
   await expect(list).toHaveAttribute('data-material', 'regular');
   const glass = await ground(list);
@@ -2173,9 +2173,10 @@ test.describe('on touch', () => {
       .getByRole('button', { name: /^Region: / })
       .first()
       .tap();
-    const rows = page.getByRole('option');
+    const list = page.locator('.ui-list:popover-open');
+    const rows = list.getByRole('option');
     await expect(rows.first()).toBeVisible();
-    await expect.poll(() => moving(page.locator('.ui-popover[data-open]').first())).toBe(0);
+    await expect.poll(() => moving(list)).toBe(0);
     for (const row of await rows.all())
       expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });

@@ -45,7 +45,9 @@
     ThemePicker,
     ToggleRow,
     ToneTile,
-    toasts
+    toasts,
+    tip,
+    FilePicker
   } from '@orchardlabs/ui';
   import {
     Building2,
@@ -247,6 +249,16 @@
     { value: 'cursor', label: 'Cursor' },
     { value: 'token', label: 'Token' }
   ];
+  const PAIRS: Record<string, { with: string; role: 'background' | 'text' }> = {
+    accent: { with: 'onAccent', role: 'text' },
+    onAccent: { with: 'accent', role: 'background' },
+    background: { with: 'text', role: 'text' },
+    card: { with: 'text', role: 'text' },
+    text: { with: 'background', role: 'background' },
+    muted: { with: 'background', role: 'background' },
+    sidebar: { with: 'sidebarText', role: 'text' },
+    sidebarText: { with: 'sidebar', role: 'background' }
+  };
   const COLORS = [
     {
       name: 'Brand',
@@ -1631,6 +1643,8 @@
                         {label}
                         {description}
                         value={pins[id] ?? BASE[id]}
+                        against={PAIRS[id] && (pins[PAIRS[id].with] ?? BASE[PAIRS[id].with])}
+                        againstRole={PAIRS[id]?.role}
                         onchange={(value) => pin(id, value)}
                       />
                     </div>
@@ -1755,7 +1769,7 @@
             <time
               class="mr-1 inline-block rounded-sm bg-hover px-2 text-micro font-semibold text-muted"
               datetime={new Date(line.at).toISOString()}
-              title={new Date(line.at).toISOString()}
+              {@attach tip(() => new Date(line.at).toISOString())}
               >{#if shown.date}<span class="mr-1.5">{shown.date}</span
                 >{/if}{shown.time}{shown.fraction}{shown.rest}{#if logs.zone === 'utc'}<span
                   class="ml-1.5">UTC</span
@@ -2091,10 +2105,8 @@
         oninput={() => (errors['theme-json'] = null)}
       />
     </Field>
-    <input
-      bind:this={picker}
-      class="hidden"
-      type="file"
+    <FilePicker
+      bind:element={picker}
       accept=".json,application/json"
       aria-label="Theme file"
       onchange={chooseTheme}

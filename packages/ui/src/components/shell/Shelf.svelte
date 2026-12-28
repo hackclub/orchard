@@ -11,6 +11,7 @@
   import { APP_HUES, hueOf } from './hue';
   import RelativeTime from './RelativeTime.svelte';
   import type { ShelfItem, ShelfProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     items,
@@ -202,15 +203,17 @@
                 <span
                   class="app"
                   data-allow-clip
-                  title={item.title}
+                  {@attach tip(() => item.title)}
                   {@attach shared(partKey('title', item.title))}>{item.title}</span
                 >
                 {#if item.at && !live}<span class="when"><RelativeTime date={item.at} /></span>{/if}
               </span>
               {#if item.subtitle || item.status}
                 <span class="caption-meta">
-                  {#if item.subtitle}<span class="project" data-allow-clip title={item.subtitle}
-                      >{item.subtitle}</span
+                  {#if item.subtitle}<span
+                      class="project"
+                      data-allow-clip
+                      {@attach tip(() => item.subtitle)}>{item.subtitle}</span
                     >{/if}
                   {#if item.subtitle && item.status}<span class="sep" aria-hidden="true"
                     ></span>{/if}

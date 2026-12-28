@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import { arriveRow, departRow } from '../data/list-motion';
   import type { ActivityRowProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     tone = 'neutral',
@@ -20,7 +21,8 @@
 </script>
 
 {#snippet part(content: string | Snippet)}
-  {#if typeof content === 'string'}<span class="ui-arow-text" title={content}>{content}</span
+  {#if typeof content === 'string'}<span class="ui-arow-text" {@attach tip(() => content)}
+      >{content}</span
     >{:else}{@render content()}{/if}
 {/snippet}
 

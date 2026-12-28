@@ -11,7 +11,8 @@
 		MenuItem,
 		SelectTrigger,
 		StatusDot,
-		statusMeta
+		statusMeta,
+		tip
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import { ansiLogLines } from '$lib/utils/log-sources.svelte';
@@ -283,7 +284,9 @@
 				icon={SquareTerminal}
 				loading={sqlShellOpening}
 				disabled={!primaryPod}
-				title={primaryPod ? 'Open a psql session as the app role' : 'Waiting for the Postgres pod'}
+				tooltip={primaryPod
+					? 'Open a psql session as the app role'
+					: 'Waiting for the Postgres pod'}
 				onclick={() => onOpenSqlShell()}>SQL shell</Button
 			>
 
@@ -342,7 +345,9 @@
 {#snippet logsNotice()}
 	{#if podGone}
 		<StatusDot meta={statusMeta('neutral', 'Gone')} size={8} />
-		<span class="notice-text" title={selectedName}>{podShortName(selectedName)} is gone</span>
+		<span class="notice-text" {@attach tip(() => selectedName)}
+			>{podShortName(selectedName)} is gone</span
+		>
 		{#if primaryName && primaryName !== selectedName}
 			<Button
 				shape="capsule"

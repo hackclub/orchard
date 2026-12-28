@@ -219,7 +219,7 @@ export function mountUiPicker(): () => void {
 
 	handle.type = 'button';
 	handle.textContent = 'pick';
-	handle.title = 'pick a ui element (ctrl+shift+u)';
+	handle.setAttribute('aria-description', 'pick a ui element (ctrl+shift+u)');
 	handle.style.cssText =
 		'position:fixed;left:10px;bottom:10px;z-index:2147483645;appearance:none;border:1px solid rgba(249,115,22,0.5);background:rgba(24,24,27,0.72);color:#f97316;font:10px/1 ui-monospace,monospace;letter-spacing:0.04em;padding:5px 7px;border-radius:5px;opacity:0.35;cursor:pointer;transition:opacity 120ms linear;';
 	handle.onpointerenter = () => {

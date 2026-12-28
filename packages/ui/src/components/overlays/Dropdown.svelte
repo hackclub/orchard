@@ -6,6 +6,7 @@
   import Glyph from './Glyph.svelte';
   import Popover from './Popover.svelte';
   import Spinner from './Spinner.svelte';
+  import { tip } from './tip.svelte';
 
   let {
     value = $bindable(''),
@@ -178,7 +179,7 @@
         aria-label={ariaLabel ? `${ariaLabel}: ${selected?.label ?? placeholder}` : undefined}
         aria-labelledby={ariaLabelledby}
         class={className}
-        title={tooltip}
+        {@attach tip(tooltip)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onkeydown={onTriggerKeydown}

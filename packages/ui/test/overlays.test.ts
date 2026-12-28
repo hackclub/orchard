@@ -445,15 +445,18 @@ describe('overlay styles', () => {
   };
   const px = (value: string) => parseFloat(value) * (value.endsWith('rem') ? 16 : 1);
 
-  it('keeps a closing layer painted until its exit ends', () => {
+  it('keeps a closing layer on top until its exit ends, and puts an opening one there at once', () => {
     for (const selector of ['.ui-grow', '.ui-grow[data-open]']) {
       const rule =
         selector === '.ui-grow' ? `${sheet.slice(0, sheet.indexOf('}'))}` : block(selector);
       const transition = rule.replace(/\s+/g, ' ');
       expect(transition).toContain('scale var(--_grow-time) var(--_grow-curve)');
       expect(transition).toContain('display var(--_grow-time) allow-discrete');
-      expect(transition).toContain('overlay var(--_grow-time) allow-discrete');
     }
+    expect(sheet.slice(0, sheet.indexOf('}'))).toContain(
+      'overlay var(--_grow-time) allow-discrete'
+    );
+    expect(block('.ui-grow[data-open]')).not.toContain('overlay');
     expect(sheet.slice(0, sheet.indexOf('}'))).toContain('opacity var(--fade-out)');
     expect(block('.ui-grow[data-open]')).toContain('opacity var(--fade-in)');
   });

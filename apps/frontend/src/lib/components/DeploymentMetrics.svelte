@@ -22,7 +22,7 @@
 		Play,
 		CalendarRange
 	} from 'lucide-svelte';
-	import { StatusDot, statusMeta } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta, tip as titled, Field, Input } from '@orchardlabs/ui';
 
 	type Props = {
 		kind: 'deployment' | 'database';
@@ -947,7 +947,7 @@
 			class:active={isCustom || showCustom}
 			onclick={toggleCustomPanel}
 			type="button"
-			title="Custom range"
+			{@attach titled('Custom range')}
 			aria-label="Custom range"><CalendarRange class="h-3.5 w-3.5" /></button
 		>
 	</div>
@@ -955,7 +955,7 @@
 		class="metrics-iconbtn"
 		onclick={togglePause}
 		type="button"
-		title={isLive ? 'Pause' : isCustom ? 'Resume live' : 'Resume'}
+		{@attach titled(() => (isLive ? 'Pause' : isCustom ? 'Resume live' : 'Resume'))}
 		aria-label={isLive ? 'Pause' : 'Resume'}
 	>
 		{#if isLive}<Pause class="h-3.5 w-3.5" />{:else}<Play class="h-3.5 w-3.5" />{/if}
@@ -971,14 +971,12 @@
 			role="group"
 			aria-label="Custom date range"
 		>
-			<label>
-				<span>From</span>
-				<input type="datetime-local" bind:value={customStartInput} />
-			</label>
-			<label>
-				<span>To</span>
-				<input type="datetime-local" bind:value={customEndInput} />
-			</label>
+			<Field label="From">
+				<Input size="sm" type="datetime-local" bind:value={customStartInput} />
+			</Field>
+			<Field label="To">
+				<Input size="sm" type="datetime-local" bind:value={customEndInput} />
+			</Field>
 			<div class="metrics-custompanel-actions">
 				<button class="btn-mini" type="button" onclick={() => (showCustom = false)}>Cancel</button>
 				<button class="btn-mini btn-mini--primary" type="button" onclick={applyCustomRange}
@@ -1032,7 +1030,7 @@
 						class="metrics-iconbtn metrics-iconbtn--small"
 						onclick={() => (expandedCardId = c.id)}
 						type="button"
-						title="Expand"
+						{@attach titled('Expand')}
 						aria-label="Expand {c.label}"><Maximize2 class="h-3 w-3" /></button
 					>
 				{/if}
@@ -1109,7 +1107,7 @@
 				class="metrics-iconbtn metrics-iconbtn--small"
 				onclick={() => (expandedCardId = c.id)}
 				type="button"
-				title="Expand"
+				{@attach titled('Expand')}
 				aria-label="Expand {c.label}"><Maximize2 class="h-3 w-3" /></button
 			>
 		</div>
@@ -1728,28 +1726,6 @@
 		corner-shape: var(--corner);
 		background: rgba(120, 120, 128, 0.06);
 		border: 1px solid rgba(120, 120, 128, 0.12);
-	}
-	.metrics-custompanel label {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-hint);
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
-		color: var(--text-muted, rgba(140, 140, 150, 0.95));
-	}
-	.metrics-custompanel input[type='datetime-local'] {
-		font: inherit;
-		font-variation-settings: 'ROND' var(--rond);
-		padding: var(--space-1) var(--space-2);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
-		border: 1px solid rgba(120, 120, 128, 0.25);
-		background: var(--surface, white);
-		color: var(--text-primary, inherit);
-	}
-	:global(:root.dark) .metrics-custompanel input[type='datetime-local'] {
-		background: rgba(255, 255, 255, 0.04);
-		border-color: rgba(255, 255, 255, 0.1);
 	}
 	.metrics-custompanel-actions {
 		display: inline-flex;

@@ -10,7 +10,8 @@
 		List,
 		ListRow,
 		RelativeTime,
-		SearchField
+		SearchField,
+		tip
 	} from '@orchardlabs/ui';
 
 	interface Props {
@@ -199,8 +200,8 @@
 					{/snippet}
 					{#snippet subtitle()}
 						{@const meta = formatMetadata(entry.metadata)}
-						<span class="who" title={actorName(entry)}>{actorName(entry)}</span>
-						{#if meta}<span class="meta" title={meta}>· {meta}</span>{/if}
+						<span class="who" {@attach tip(() => actorName(entry))}>{actorName(entry)}</span>
+						{#if meta}<span class="meta" {@attach tip(() => meta)}>· {meta}</span>{/if}
 					{/snippet}
 					{#snippet trailing()}<RelativeTime date={entry.createdAt} />{/snippet}
 				</ListRow>

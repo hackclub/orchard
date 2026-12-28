@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { group, lift } from '@orchardlabs/ui/motion';
-	import { Button } from '@orchardlabs/ui';
+	import { Button, FilePicker } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -203,22 +203,18 @@
 			</div>
 		</div>
 
-		<input
-			bind:this={bannerInput}
-			type="file"
+		<FilePicker
+			bind:element={bannerInput}
 			accept="image/jpeg,image/png,image/webp"
-			hidden
 			onchange={(e) =>
 				pickFile(e, BANNER_TYPES, 8, (f, url) => {
 					bannerFile = f;
 					bannerPreview = url;
 				})}
 		/>
-		<input
-			bind:this={iconInput}
-			type="file"
+		<FilePicker
+			bind:element={iconInput}
 			accept="image/jpeg,image/png,image/gif,image/webp"
-			hidden
 			onchange={(e) =>
 				pickFile(e, ICON_TYPES, 2, (f, url) => {
 					iconFile = f;

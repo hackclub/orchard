@@ -3,6 +3,7 @@ import { createRawSnippet, type Component, type Snippet } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import type { IconButtonProps } from '../src/contracts';
+import { stepFree } from '../src/components/forms/internal/native';
 import {
   Button,
   Checkbox,
@@ -473,4 +474,18 @@ describe('hover', () => {
       expect(loose(css)).toEqual([]);
     }
   );
+});
+
+describe('number arrows with step="any"', () => {
+  it.each([
+    ['1.5', '', '', 1, '2.5'],
+    ['0.1', '', '', 1, '1.1'],
+    ['', '', '', 1, '1'],
+    ['0.5', '0', '', -1, '0'],
+    ['0', '0', '', -1, '0'],
+    ['2.5', '', '3', 1, '3'],
+    ['3', '', '3', 1, '3']
+  ] as const)('%s within %s and %s by %i is %s', (value, min, max, dir, next) => {
+    expect(stepFree({ value, min, max }, dir)).toBe(next);
+  });
 });

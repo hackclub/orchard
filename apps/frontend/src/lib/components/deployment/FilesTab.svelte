@@ -35,7 +35,9 @@
 		SelectTrigger,
 		Sheet,
 		Skeleton,
-		Tooltip
+		Tooltip,
+		tip,
+		FilePicker
 	} from '@orchardlabs/ui';
 	import GoldenReticle from '$lib/components/ui/GoldenReticle.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -562,7 +564,11 @@
 						: storage.kind === 'mounted'
 							? `On volume ${storage.mount.volume}`
 							: 'Container filesystem. Changes here are lost when the pod restarts or redeploys.'}
-		<span class="fact fact--{storage.kind}" class:fact--compact={compact} {title}>
+		<span
+			class="fact fact--{storage.kind}"
+			class:fact--compact={compact}
+			{@attach tip(() => title)}
+		>
 			{#if storage.kind === 'volume' || storage.kind === 'mounted'}
 				<HardDrive size={14} aria-hidden="true" />
 				<span class="fact-text">Volume {storage.mount.volume}</span>
@@ -634,7 +640,7 @@
 					shape="capsule"
 					icon={ArrowUp}
 					label="Up one level"
-					title="Up one level"
+					tooltip="Up one level"
 					disabled={path === '/'}
 					onclick={goUp}
 				/>
@@ -667,7 +673,7 @@
 						icon={showHidden ? Eye : EyeOff}
 						aria-pressed={showHidden}
 						label={showHidden ? 'Hide dotfiles' : 'Show dotfiles'}
-						title={showHidden ? 'Hide dotfiles' : 'Show dotfiles'}
+						tooltip={showHidden ? 'Hide dotfiles' : 'Show dotfiles'}
 						onclick={() => (showHidden = !showHidden)}
 					/>
 				{:else}
@@ -676,7 +682,7 @@
 						shape="capsule"
 						icon={showHidden ? Eye : EyeOff}
 						aria-pressed={showHidden}
-						title={showHidden ? 'Hide dotfiles' : 'Show dotfiles'}
+						tooltip={showHidden ? 'Hide dotfiles' : 'Show dotfiles'}
 						onclick={() => (showHidden = !showHidden)}
 					>
 						{hidden ? `${hidden} hidden` : 'Hidden'}
@@ -873,8 +879,8 @@
 	</div>
 {/if}
 
-<input bind:this={fileInput} type="file" multiple hidden onchange={onPicked} />
-<input bind:this={folderInput} type="file" webkitdirectory hidden onchange={onPicked} />
+<FilePicker bind:element={fileInput} multiple onchange={onPicked} />
+<FilePicker bind:element={folderInput} directory onchange={onPicked} />
 
 {#if !split}
 	<Sheet

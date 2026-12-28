@@ -7,6 +7,7 @@
   import { echo, rowIn, rowOut } from './motion.svelte';
   import { splitActions } from './split';
   import type { ItemCardProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     name,
@@ -56,10 +57,11 @@
       <span
         class="name"
         data-allow-clip
-        title={name}
+        {@attach tip(() => name)}
         {@attach href ? shared(`title:${href}`) : undefined}>{name}</span
       >
-      {#if detail}<span class="detail" data-allow-clip title={detail}>{detail}</span>{/if}
+      {#if detail}<span class="detail" data-allow-clip {@attach tip(() => detail)}>{detail}</span
+        >{/if}
     </div>
   </div>
   <HoverActions {actions} {menu} label="Actions for {name}" />

@@ -780,20 +780,9 @@ a.dep-meta-lead-link:hover {
 	font-style: italic;
 }
 
-/* Scrollbar inside console */
-.console-output::-webkit-scrollbar {
-	width: 6px;
-}
-.console-output::-webkit-scrollbar-track {
-	background: transparent;
-}
-.console-output::-webkit-scrollbar-thumb {
-	background: color-mix(in srgb, var(--console-strong) 18%, transparent);
-	border-radius: calc(var(--radius-mark) * var(--corner-scale));
-	corner-shape: var(--corner);
-}
-.console-output::-webkit-scrollbar-thumb:hover {
-	background: color-mix(in srgb, var(--console-strong) 30%, transparent);
+.console-output {
+	--scroll-thumb: color-mix(in srgb, var(--console-strong) 18%, transparent);
+	--scroll-thumb-hover: color-mix(in srgb, var(--console-strong) 30%, transparent);
 }
 
 .console-empty {

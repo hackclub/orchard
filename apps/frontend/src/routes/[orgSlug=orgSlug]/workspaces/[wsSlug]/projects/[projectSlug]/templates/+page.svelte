@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '@orchardlabs/ui';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
@@ -352,7 +353,7 @@
 										<button
 											class="tpl-card-delete"
 											onclick={(e) => confirmDelete(template, e)}
-											title="Delete template"
+											{@attach tip('Delete template')}
 										>
 											<Trash2 class="h-3.5 w-3.5" />
 										</button>

@@ -10,7 +10,7 @@ the system works, read `DEVELOPERS.md`.
   exception.
 - Use pnpm (pinned in `package.json`), never bun or npm. Go modules target Go 1.26.
 - Don't run `tsc` or `svelte-check` locally; they're slow and have pre-existing noise. CI typechecks.
-  Use `pnpm lint` (oxlint plus the frontend design check) and targeted builds.
+  Use `pnpm lint` (oxlint, the frontend design check and the check for raw browser controls) and targeted builds.
 - Format with `pnpm format` (oxfmt). Do not use eslint or prettier.
 
 ## Repo map

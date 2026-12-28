@@ -18,7 +18,7 @@
 
 .ui-list {
   --list-pad: var(--space-1);
-  --float-pad: calc(var(--list-pad) - 1px);
+  --float-pad: var(--list-pad);
   --float-r: var(--ctl-r);
   --float-item-r: calc(
     max(var(--radius-floor), var(--ctl-radius) - var(--list-pad)) * var(--corner-scale)
@@ -35,6 +35,7 @@
   );
   padding: var(--float-pad);
   border-radius: var(--float-r);
+  box-shadow: var(--shadow-floating);
   overflow: hidden;
 }
 
@@ -66,8 +67,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--neutral-10) 22%, transparent) transparent;
 }
 
 .ui-list .ui-dropdown-option {
@@ -140,7 +139,8 @@
 }
 
 @media (pointer: coarse) {
-  .ui-list {
+  .ui-list,
+  .ui-popover.ui-popover--menu.ui-popover--control.ui-popover--lg {
     --float-item-h: 2.75rem;
   }
 }

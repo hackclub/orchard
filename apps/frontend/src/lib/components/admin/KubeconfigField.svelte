@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Upload } from 'lucide-svelte';
-	import { Button, Field, Textarea } from '@orchardlabs/ui';
+	import { Button, Field, Textarea, tip, FilePicker } from '@orchardlabs/ui';
 
 	let {
 		value = $bindable(''),
@@ -43,7 +43,7 @@
 			<Button variant="ghost" size="sm" icon={Upload} onclick={() => input?.click()}>
 				{fileName ? 'Replace file' : 'Upload file'}
 			</Button>
-			{#if fileName}<span class="file" title={fileName}>{fileName}</span>{/if}
+			{#if fileName}<span class="file" {@attach tip(() => fileName)}>{fileName}</span>{/if}
 		</span>
 	{/snippet}
 	<div
@@ -70,7 +70,7 @@
 			oninput={() => (fileName = null)}
 		/>
 	</div>
-	<input bind:this={input} type="file" hidden onchange={pick} />
+	<FilePicker bind:element={input} onchange={pick} />
 </Field>
 
 <style>

@@ -23,18 +23,12 @@ type Kept = Partial<Record<(typeof COUNT_KEYS)[number], { count: number; why: st
 const KEPT: Record<string, Kept> = {
 	[`${ROUTES}/projects/[projectSlug]/compose-stacks/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 24,
+			count: 21,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
-			count: 2,
-			why: '.cs-name-input has a semibold name, tight tracking and padding that Input changes, and the auto-deploy checkbox is the browser one, which Checkbox redraws'
-		}
-	},
-	[`${ROUTES}/projects/[projectSlug]/deployments/new/+page.svelte`]: {
-		rawControls: {
 			count: 1,
-			why: 'the app icon file picker is an sr-only input opened from a button; Input would give it a visible box'
+			why: '.cs-name-input has a semibold name, tight tracking and padding that Input changes'
 		}
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/+page.svelte`]: {
@@ -49,12 +43,12 @@ const KEPT: Record<string, Kept> = {
 	},
 	[`${ROUTES}/projects/[projectSlug]/templates/new/+page.svelte`]: {
 		legacyTokens: {
-			count: 37,
+			count: 36,
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
-			count: 37,
-			why: 'the .nt-input grid keeps its smaller text and tighter corners, and .nt-yaml-editor, checkboxes, .nt-mode-btn switch, .nt-link and the remove and collapse buttons have no Textarea or Button of the same shape'
+			count: 32,
+			why: 'the .nt-input grid keeps its smaller text and tighter corners, and .nt-yaml-editor, .nt-mode-btn switch, .nt-link and the remove and collapse buttons have no Textarea or Button of the same shape'
 		}
 	},
 	[`${ROUTES}/projects/new/+page.svelte`]: {
@@ -67,8 +61,8 @@ const KEPT: Record<string, Kept> = {
 			why: 'old names, most of which app.css now points at library tokens'
 		},
 		rawControls: {
-			count: 6,
-			why: '.np-banner, .np-icon-edit, the .np-name title field, two hidden file pickers and the .np-card choices are custom shapes that Button, Input and Radio would restyle'
+			count: 4,
+			why: '.np-banner, .np-icon-edit, the .np-name title field and the .np-card choices are custom shapes that Button, Input and Radio would restyle'
 		}
 	},
 	[`${ROUTES}/workspaces/+page.svelte`]: {

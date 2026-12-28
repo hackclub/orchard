@@ -8,7 +8,7 @@
 		Server,
 		Sparkles
 	} from 'lucide-svelte';
-	import { Card, Button, Badge, StatusDot, StatusBadge } from '@orchardlabs/ui';
+	import { Card, Button, Badge, StatusDot, StatusBadge, tip } from '@orchardlabs/ui';
 	import { statusMeta } from '$lib/components/ui/status';
 	import Verdict from './Verdict.svelte';
 	import PingDot from './PingDot.svelte';
@@ -100,7 +100,9 @@
 				<div class="flex gap-2">
 					{#each KINDS as k (k.label)}
 						{@const Icon = k.icon}
-						<span class="glyph-tile" title={k.label}><Icon size={16} strokeWidth={1.75} /></span>
+						<span class="glyph-tile" {@attach tip(() => k.label)}
+							><Icon size={16} strokeWidth={1.75} /></span
+						>
 					{/each}
 				</div>
 			</Verdict>
@@ -108,8 +110,10 @@
 				<div class="flex gap-2">
 					{#each KINDS as k, i (k.label)}
 						{@const Icon = k.icon}
-						<span class="glyph-tile glyph-tile--loud" style:--loud={LOUD[i]} title={k.label}
-							><Icon size={16} strokeWidth={1.75} /></span
+						<span
+							class="glyph-tile glyph-tile--loud"
+							style:--loud={LOUD[i]}
+							{@attach tip(() => k.label)}><Icon size={16} strokeWidth={1.75} /></span
 						>
 					{/each}
 				</div>

@@ -24,7 +24,8 @@
     Tooltip,
     toasts,
     type TableColumn,
-    type TableSort
+    type TableSort,
+    tip
   } from '@orchardlabs/ui';
   import { Ban, ChevronsUpDown, Mail, Pencil, UserCheck, UserPlus, X } from 'lucide-svelte';
   import Shell from '../Shell.svelte';
@@ -380,8 +381,8 @@
   <span class="flex min-w-0 items-center gap-3 py-2.5">
     <span class="flex shrink-0"><Avatar user={{ name: title, imageUrl: image }} size={32} /></span>
     <span class="flex min-w-0 flex-col gap-0.5">
-      <span class="truncate text-body font-medium text-fg" {title}>{title}</span>
-      <span class="truncate text-callout text-muted" title={detail}>{detail}</span>
+      <span class="truncate text-body font-medium text-fg" {@attach tip(() => title)}>{title}</span>
+      <span class="truncate text-callout text-muted" {@attach tip(() => detail)}>{detail}</span>
     </span>
   </span>
 {/snippet}

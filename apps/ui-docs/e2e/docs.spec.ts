@@ -135,9 +135,7 @@ test.describe('touch', () => {
         .poll(() => reach(swatch), { message: (await swatch.getAttribute('aria-label'))! })
         .toBe(true);
     const slider = picker.getByRole('slider');
-    await expect
-      .poll(async () => Math.round((await slider.boundingBox())!.height))
-      .toBeGreaterThanOrEqual(44);
+    await expect.poll(() => reach(slider), { message: 'Accent hue' }).toBe(true);
   });
 
   test('header controls sit 12px apart and menu rows are 48px', everyMode, async ({ page }) => {
@@ -383,8 +381,8 @@ test('pasting names into tags keeps the draft whole', async ({ warmPage: page })
       new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
     );
   });
-  await expect(tags.getByTitle('Alice Park')).toBeVisible();
-  await expect(tags.getByTitle('Bo Lind')).toBeVisible();
+  await expect(tags.getByText('Alice Park', { exact: true })).toBeVisible();
+  await expect(tags.getByText('Bo Lind', { exact: true })).toBeVisible();
 });
 
 test('a nested corner follows its parent with no gap, no unit or no radius', async ({

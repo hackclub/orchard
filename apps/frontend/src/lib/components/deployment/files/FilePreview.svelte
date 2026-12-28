@@ -12,7 +12,8 @@
 		CodeBlock,
 		CodeEditor,
 		FormActions,
-		RelativeTime
+		RelativeTime,
+		tip
 	} from '@orchardlabs/ui';
 	import ModalIntro from '$lib/components/ui/ModalIntro.svelte';
 	import { toasts } from '$lib/stores/toast';
@@ -158,7 +159,7 @@
 	<header class="head">
 		{#if !inSheet}
 			<div class="title-row">
-				<h3 class="name" title={entry.name}>{entry.name}</h3>
+				<h3 class="name" {@attach tip(() => entry.name)}>{entry.name}</h3>
 				<button type="button" class="close" aria-label="Close preview" onclick={onclose}>
 					<X size={16} aria-hidden="true" />
 				</button>
@@ -173,7 +174,7 @@
 		{#if !editing}
 			<div in:swap class="actions">
 				{#if !image && file && canEdit}
-					<span title={canWrite ? undefined : readOnlyReason}>
+					<span {@attach tip(() => (canWrite ? undefined : readOnlyReason))}>
 						<Button
 							size="sm"
 							shape="capsule"

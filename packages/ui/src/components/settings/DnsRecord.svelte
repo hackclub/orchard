@@ -3,6 +3,7 @@
   import { reflow, resize } from '../../motion/index';
   import { arriveCells, departCells } from './motion.svelte';
   import type { DnsRecordProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let { records, label = 'DNS records' }: DnsRecordProps = $props();
 
@@ -27,11 +28,11 @@
     <div class="row" role="row" in:arriveCells out:departCells>
       <span class="cell type" role="cell">{record.type}</span>
       <span class="cell" role="cell">
-        <span class="value" data-allow-clip title={record.name}>{record.name}</span>
+        <span class="value" data-allow-clip {@attach tip(() => record.name)}>{record.name}</span>
         <CopyButton text={record.name} label="Copy name" />
       </span>
       <span class="cell" role="cell">
-        <span class="value" data-allow-clip title={record.value}>{record.value}</span>
+        <span class="value" data-allow-clip {@attach tip(() => record.value)}>{record.value}</span>
         <CopyButton text={record.value} label="Copy value" />
       </span>
       {#if proxy}

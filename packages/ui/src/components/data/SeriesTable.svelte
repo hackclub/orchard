@@ -18,6 +18,7 @@
   import { appear, onLost, vanish } from './chart-motion.svelte';
   import { arriveCells, departCells } from './list-motion';
   import Input from '../forms/Input.svelte';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     rows,
@@ -102,7 +103,7 @@
                 <button
                   type="button"
                   class="who"
-                  title={row.label}
+                  {@attach tip(() => row.label)}
                   aria-pressed={pinned === row.id}
                   onfocus={(event) => {
                     if (event.currentTarget.matches(':focus-visible')) emphasis = row.id;

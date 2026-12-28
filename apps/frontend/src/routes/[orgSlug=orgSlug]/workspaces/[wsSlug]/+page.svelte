@@ -4,7 +4,7 @@
 	import { group, lift } from '@orchardlabs/ui/motion';
 	import { rowMotion } from '$lib/utils/rows.svelte';
 	import { backdrop, fromTrigger } from '$lib/utils/transitions';
-	import { Dropdown, Combobox, Breadcrumbs } from '@orchardlabs/ui';
+	import { Dropdown, Combobox, Breadcrumbs, tip } from '@orchardlabs/ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
@@ -663,8 +663,12 @@
 					{#each workspace.members as member (member.user.id)}
 						<div
 							class="ws-team-member"
-							title="{member.user.firstName || ''} {member.user.lastName || ''} ({member.role
-								.name})"
+							{@attach tip(
+								() =>
+									`${member.user.firstName || ''} ${member.user.lastName || ''} (${
+										member.role.name
+									})`
+							)}
 						>
 							{#if member.user.imageUrl}
 								<img

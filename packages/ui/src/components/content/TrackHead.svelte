@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tip } from '../overlays/tip.svelte';
   import NumberRoll from './NumberRoll.svelte';
   import { swap } from './swap.svelte';
 
@@ -11,9 +12,9 @@
 
 {#if label || detail || percent !== undefined}
   <div class="head">
-    {#if label}<span class="label" title={label}>{label}</span>{/if}
+    {#if label}<span class="label" {@attach tip(() => label)}>{label}</span>{/if}
     {#if detail}
-      <span class="value" title={detail} {@attach swap(() => detail)}>{detail}</span>
+      <span class="value" {@attach tip(() => detail)} {@attach swap(() => detail)}>{detail}</span>
     {:else if percent !== undefined}
       <span class="value value--percent"><NumberRoll value="{percent}%" /></span>
     {/if}

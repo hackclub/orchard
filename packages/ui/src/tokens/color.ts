@@ -111,13 +111,16 @@ export function hexToRgb(hex: string): Rgb {
   };
 }
 
-export function hexToOklch(hex: string): Oklch {
-  const { r, g, b } = hexToRgb(hex);
+export function rgbToOklch({ r, g, b }: Rgb): Oklch {
   const lab = linearSrgbToOklab(srgbToLinear(r), srgbToLinear(g), srgbToLinear(b));
   const c = Math.sqrt(lab.a * lab.a + lab.b * lab.b);
   let h = (Math.atan2(lab.b, lab.a) * 180) / Math.PI;
   if (h < 0) h += 360;
   return { l: lab.L, c, h };
+}
+
+export function hexToOklch(hex: string): Oklch {
+  return rgbToOklch(hexToRgb(hex));
 }
 
 export function luminance(hex: string): number {

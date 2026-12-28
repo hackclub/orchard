@@ -16,7 +16,8 @@
 		type EnvVarEditorRow,
 		type EnvVarIssue,
 		rawToEnvVars,
-		Swap
+		Swap,
+		tip
 	} from '@orchardlabs/ui';
 	import {
 		PRIMARY_FIELD,
@@ -231,7 +232,7 @@
 		{@const bound = bindings.find((b) => b.name === refParts(row.value)?.binding)}
 		<Menu placement="bottom-start">
 			{#snippet trigger(props)}
-				<button {...props} type="button" class="token" title={row.value}>
+				<button {...props} type="button" class="token" {@attach tip(() => row.value)}>
 					<Link2 size={13} aria-hidden="true" />
 					<span class="token-text">{refLabel(row.value, bindings)}</span>
 					<ChevronDown size={12} aria-hidden="true" />

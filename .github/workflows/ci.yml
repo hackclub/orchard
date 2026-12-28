@@ -171,7 +171,9 @@ jobs:
       - name: Oxlint
         run: pnpm exec oxlint --quiet --format github
       - name: Design guardrails
-        run: node apps/frontend/scripts/check-design.mjs
+        run: |
+          node apps/frontend/scripts/check-design.mjs
+          node packages/ui/scripts/check-native.mjs
 
   commitlint:
     runs-on: ubuntu-latest

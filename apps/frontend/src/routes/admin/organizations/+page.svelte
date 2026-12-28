@@ -38,7 +38,8 @@
 		SearchPicker,
 		FieldGrid,
 		RelativeTime,
-		Swap
+		Swap,
+		tip
 	} from '@orchardlabs/ui';
 	import { Avatar, ModalIntro, Stack } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -757,14 +758,14 @@
 						</ItemLabel>
 					{:else if col.id === 'cluster'}
 						{@const name = clusterName(clusters, org.clusterId)}
-						<span class="cell-text" title={name}>{name}</span>
+						<span class="cell-text" {@attach tip(() => name)}>{name}</span>
 					{:else if col.id === 'members'}
 						{org._count.members.toLocaleString()}
 					{:else if col.id === 'projects'}
 						{org._count.projects.toLocaleString()}
 					{:else if col.id === 'creator'}
 						{@const name = creatorName(org)}
-						<span class="cell-text" title={name ?? undefined}>{name ?? 'System'}</span>
+						<span class="cell-text" {@attach tip(() => name ?? undefined)}>{name ?? 'System'}</span>
 					{:else if col.id === 'created'}
 						<span class="cell-text"><RelativeTime date={org.createdAt} /></span>
 					{:else if col.id === 'actions'}

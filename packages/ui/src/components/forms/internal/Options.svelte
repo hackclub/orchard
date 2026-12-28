@@ -83,6 +83,7 @@
   }
 
   function triggerKeys(e: KeyboardEvent) {
+    if (open) return listKeys(e);
     if (disabled || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
     e.preventDefault();
     open = true;

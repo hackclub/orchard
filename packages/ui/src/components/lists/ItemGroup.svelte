@@ -11,6 +11,7 @@
   import { keepFocus } from './focus';
   import { fold } from './motion.svelte';
   import type { ItemGroupProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     name,
@@ -80,7 +81,7 @@
           />{/if}</span
       >
       <span class="text">
-        <span class="name" data-allow-clip title={name}>{name}</span>
+        <span class="name" data-allow-clip {@attach tip(() => name)}>{name}</span>
         {#if details.length}
           <span class="details" id="{uid}-details">{details.join(' · ')}</span>
         {/if}

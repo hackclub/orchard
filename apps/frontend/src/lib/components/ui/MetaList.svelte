@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tip } from '@orchardlabs/ui';
 	import type { Snippet } from 'svelte';
 	import type { Icon } from './types';
 
@@ -19,12 +20,16 @@
 				rel={item.external ? 'noopener noreferrer' : undefined}
 			>
 				{#if Glyph}<Glyph size={14} aria-hidden="true" />{/if}
-				<span class="label" class:label--mono={item.mono} title={item.label}>{item.label}</span>
+				<span class="label" class:label--mono={item.mono} {@attach tip(() => item.label)}
+					>{item.label}</span
+				>
 			</a>
 		{:else}
 			<span class="item">
 				{#if Glyph}<Glyph size={14} aria-hidden="true" />{/if}
-				<span class="label" class:label--mono={item.mono} title={item.label}>{item.label}</span>
+				<span class="label" class:label--mono={item.mono} {@attach tip(() => item.label)}
+					>{item.label}</span
+				>
 			</span>
 		{/if}
 	{/each}

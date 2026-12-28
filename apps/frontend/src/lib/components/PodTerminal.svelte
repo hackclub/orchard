@@ -537,8 +537,7 @@
 		border-radius: 0;
 		box-shadow: none;
 		scrollbar-gutter: stable;
-		scrollbar-width: thin;
-		scrollbar-color: var(--console-faint) transparent;
+		--scroll-thumb: var(--console-faint);
 	}
 
 	.pod-terminal-canvas :global(::selection) {

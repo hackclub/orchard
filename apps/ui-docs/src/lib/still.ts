@@ -5,6 +5,7 @@ export const STATIC: readonly string[] = [
   'content/divider',
   'data/code-block',
   'data/snippet',
+  'forms/file-picker',
   'forms/kbd',
   'jobs/pipeline-art',
   'lists/item-label',

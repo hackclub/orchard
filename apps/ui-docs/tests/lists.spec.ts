@@ -110,14 +110,20 @@ test.describe('list components', () => {
     await expect(plate).toHaveCount(1);
     await list.getByRole('link', { name: 'Region' }).hover();
     await expect(plate).not.toHaveCSS('opacity', '0');
-    const top = () => plate.evaluate((node) => node.getBoundingClientRect().top);
+    const top = () =>
+      plate.evaluate(
+        (node) =>
+          node.getBoundingClientRect().top -
+          node.closest('[role=list], ul')!.getBoundingClientRect().top
+      );
     const from = await top();
     const path = plate.evaluate(async (node) => {
       const seen: number[] = [];
+      const list = node.closest('[role=list], ul')!;
       const started = performance.now();
       while (performance.now() - started < 1200) {
         await new Promise(requestAnimationFrame);
-        seen.push(Math.round(node.getBoundingClientRect().top));
+        seen.push(Math.round(node.getBoundingClientRect().top - list.getBoundingClientRect().top));
       }
       return seen;
     });

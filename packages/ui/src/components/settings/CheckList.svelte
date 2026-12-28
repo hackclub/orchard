@@ -5,6 +5,7 @@
   import { swap } from './motion.svelte';
   import type { StatusKind } from '../../contracts';
   import type { CheckListProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let { items, label }: CheckListProps = $props();
 
@@ -31,8 +32,8 @@
       >
         <span class="dot"><StatusDot meta={item.meta} label={item.meta.label} /></span>
         <span class="text" class:text--wide={metered && item.ratio === undefined}>
-          <span class="label" data-allow-clip title={item.label}>{item.label}</span>
-          {#if item.detail}<span class="detail" data-allow-clip title={item.detail}
+          <span class="label" data-allow-clip {@attach tip(() => item.label)}>{item.label}</span>
+          {#if item.detail}<span class="detail" data-allow-clip {@attach tip(() => item.detail)}
               >{item.detail}</span
             >{/if}
         </span>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { clock, LEVEL_WORD, lineLevel, segments } from './log';
   import type { LogLine } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     line,
@@ -45,12 +46,14 @@
       class="time"
       class:time--precise={precise}
       data-gutter
-      title={line.time == null ? undefined : new Date(line.time).toISOString()}
+      {@attach tip(() => (line.time == null ? undefined : new Date(line.time).toISOString()))}
       >{line.time == null ? '' : clock(line.time, precise)}</span
     >
   {/if}
   {#if sources}
-    <span class="source" style:width="{sources}ch" title={line.source}>{line.source ?? ''}</span>
+    <span class="source" style:width="{sources}ch" {@attach tip(() => line.source)}
+      >{line.source ?? ''}</span
+    >
   {/if}
   <span class="text" data-text
     >{#each segments(line.text, match) as part, i (i)}{#if part.match}<mark class="mark"

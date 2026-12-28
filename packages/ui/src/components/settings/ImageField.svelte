@@ -3,6 +3,7 @@
   import { Image as ImageIcon } from 'lucide-svelte';
   import { arrive, depart, motionLevel, reflow } from '../../motion/index';
   import Button from '../forms/Button.svelte';
+  import FilePicker from '../forms/FilePicker.svelte';
   import { FADE, tempo } from '../../tokens/springs';
   import type { ImageFieldProps } from './types';
 
@@ -89,16 +90,7 @@
         </span>
       {/if}
     </div>
-    <input
-      bind:this={input}
-      {id}
-      class="file"
-      type="file"
-      tabindex="-1"
-      {accept}
-      {disabled}
-      onchange={pick}
-    />
+    <FilePicker bind:element={input} {id} {accept} {disabled} onchange={pick} />
   {/if}
 </div>
 
@@ -153,12 +145,5 @@
   }
   .remove {
     display: inline-flex;
-  }
-  .file {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
   }
 </style>

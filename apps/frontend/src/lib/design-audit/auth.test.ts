@@ -55,10 +55,6 @@ const KEPT: Record<CountKey, Kept> = {
 		'login/SignInFlow.svelte': {
 			count: 1,
 			reasons: ['a hidden username field that password managers read, never seen or focused']
-		},
-		'mcp/authorize/+page.svelte': {
-			count: 1,
-			reasons: ['the browser checkbox, which the library Checkbox does not look like']
 		}
 	}
 };

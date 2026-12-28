@@ -2,7 +2,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { growRows, rowMotion } from '$lib/utils/rows.svelte';
 	import { swap } from '$lib/utils/transitions';
-	import { Button, Dropdown, Field, Input, Breadcrumbs } from '@orchardlabs/ui';
+	import { Button, Dropdown, Field, Input, Breadcrumbs, Checkbox } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { apiFetch, toasts, buildBasePath } from '$lib/stores';
@@ -608,10 +608,7 @@ resources:
 											/>
 										</div>
 										<div class="nt-field nt-field-check">
-											<label class="nt-check-label">
-												<input type="checkbox" bind:checked={param.required} />
-												Required
-											</label>
+											<Checkbox label="Required" bind:checked={param.required} />
 										</div>
 									</div>
 
@@ -846,18 +843,22 @@ resources:
 																							bind:value={port.name}
 																							placeholder="name"
 																						/>
-																						<input
-																							type="number"
-																							class="nt-input"
-																							bind:value={port.containerPort}
-																							placeholder="container"
-																						/>
-																						<input
-																							type="number"
-																							class="nt-input"
-																							bind:value={port.servicePort}
-																							placeholder="service"
-																						/>
+																						<div class="nt-port">
+																							<Input
+																								type="number"
+																								label="Container port"
+																								bind:value={port.containerPort}
+																								placeholder="container"
+																							/>
+																						</div>
+																						<div class="nt-port">
+																							<Input
+																								type="number"
+																								label="Service port"
+																								bind:value={port.servicePort}
+																								placeholder="service"
+																							/>
+																						</div>
 																						<div class="nt-port-protocol">
 																							<Dropdown
 																								bind:value={port.protocol}
@@ -945,10 +946,7 @@ resources:
 																		/>
 																	</div>
 																	<div class="nt-field nt-field-check">
-																		<label class="nt-check-label">
-																			<input type="checkbox" bind:checked={res.tlsEnabled} />
-																			TLS enabled
-																		</label>
+																		<Checkbox label="TLS enabled" bind:checked={res.tlsEnabled} />
 																	</div>
 																</div>
 
@@ -989,13 +987,14 @@ resources:
 																							bind:value={route.serviceName}
 																							placeholder={'{{ resources.app.serviceName }}'}
 																						/>
-																						<input
-																							type="number"
-																							class="nt-input"
-																							bind:value={route.servicePort}
-																							placeholder="80"
-																							style="max-width: 5rem"
-																						/>
+																						<div class="nt-port">
+																							<Input
+																								type="number"
+																								label="Service port"
+																								bind:value={route.servicePort}
+																								placeholder="80"
+																							/>
+																						</div>
 																						<button
 																							class="nt-remove-btn"
 																							onclick={() =>
@@ -1212,7 +1211,14 @@ resources:
 		gap: var(--gap-hint);
 	}
 	.nt-field-check {
+		display: flex;
 		align-self: end;
+		justify-content: center;
+		min-height: var(--control-md);
+	}
+	.nt-port {
+		flex: 0 1 7rem;
+		min-width: 0;
 	}
 	.nt-label-sm {
 		font-size: var(--text-caption);
@@ -1253,17 +1259,6 @@ resources:
 	.nt-port-protocol {
 		width: 5.5rem;
 		flex-shrink: 0;
-	}
-
-	.nt-check-label {
-		display: flex;
-		min-height: var(--control-md);
-		align-items: center;
-		gap: var(--gap-related);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		color: var(--center-channel-color);
-		cursor: pointer;
 	}
 
 	.nt-grid-2 {
@@ -1466,7 +1461,7 @@ resources:
 	}
 
 	@media (max-width: 640px) {
-		.nt-check-label {
+		.nt-field-check {
 			min-height: 0;
 		}
 		.nt-grid-2,
@@ -1485,6 +1480,9 @@ resources:
 		.nt-route-row,
 		.nt-option-row {
 			flex-wrap: wrap;
+		}
+		.nt-port {
+			flex: 1 1 5rem;
 		}
 		.nt-env-row > .nt-input,
 		.nt-port-row > .nt-input,

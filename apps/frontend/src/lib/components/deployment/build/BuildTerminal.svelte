@@ -2,7 +2,7 @@
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { tick } from 'svelte';
 	import { ChevronRight } from 'lucide-svelte';
-	import { Button, StatusDot, type StatusMeta, statusMeta, formatStepDuration, type RailStep } from '@orchardlabs/ui';
+	import { Button, StatusDot, type StatusMeta, statusMeta, formatStepDuration, type RailStep, tip } from '@orchardlabs/ui';
 	import { formatDuration, type BuildStep, type ParsedBuildLogs } from '$lib/utils/buildkitParser';
 	import { isNoise, type BuildFailure, type BuildPhaseId } from '$lib/utils/build-failure';
 	import {
@@ -240,7 +240,7 @@
 		>
 			<span class="arrow" aria-hidden="true">=&gt;</span>
 			{#if grouped && step.stagePos}<span class="pos">{step.stagePos ?? ''}</span>{/if}
-			<span class="step-label" title={label}>{label}</span>
+			<span class="step-label" {@attach tip(() => label)}>{label}</span>
 			<span class="step-time">
 				{#if step.status === 'error'}ERROR
 				{:else if step.status === 'canceled'}CANCELED
@@ -324,7 +324,7 @@
 											{@attach springRotate(() => !stageClosed, { rest: 0, on: 90 })}
 											><ChevronRight size={12} /></span
 										>
-										<span class="stage-name" title={stageLabel(stage)}>{stageLabel(stage)}</span>
+										<span class="stage-name" {@attach tip(() => stageLabel(stage))}>{stageLabel(stage)}</span>
 										<span class="stage-meta">{stageMeta(stage)}</span>
 									</button>
 									<div class="fold" inert={stageClosed} {@attach springCollapse(() => stageClosed)}>

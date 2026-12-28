@@ -14,7 +14,8 @@
 		StatusBadge,
 		StatusDot,
 		podStatus,
-		statusMeta
+		statusMeta,
+		tip
 	} from '@orchardlabs/ui';
 	import { LogViewer } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -200,7 +201,11 @@
 				<span>{pod.metadata.namespace}</span>
 				{#if pod.status.startTime}
 					<span class="meta-sep">&middot;</span>
-					<span title={new Date(pod.status.startTime).toLocaleString()}>
+					<span
+						{@attach tip(
+							() => pod?.status.startTime && new Date(pod.status.startTime).toLocaleString()
+						)}
+					>
 						started {formatRelativeTime(new Date(pod.status.startTime))}
 					</span>
 				{/if}
@@ -213,7 +218,7 @@
 				{/if}
 				{#if singleImage}
 					<span class="meta-sep">&middot;</span>
-					<span class="type-ident truncate" title={singleImage}>{singleImage}</span>
+					<span class="type-ident truncate" {@attach tip(() => singleImage)}>{singleImage}</span>
 				{/if}
 			{/snippet}
 			{#snippet actions()}
@@ -250,7 +255,9 @@
 							size={8}
 						/>
 						<span class="pod-container-name">{container.name}</span>
-						<span class="pod-container-image" title={container.image}>{container.image}</span>
+						<span class="pod-container-image" {@attach tip(() => container.image)}
+							>{container.image}</span
+						>
 					</button>
 				{/each}
 			</div>

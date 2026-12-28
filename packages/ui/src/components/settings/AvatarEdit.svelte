@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Camera, Trash2, Upload } from 'lucide-svelte';
   import { press } from '../../motion/index';
+  import FilePicker from '../forms/FilePicker.svelte';
   import Spinner from '../content/Spinner.svelte';
   import Menu from '../overlays/Menu.svelte';
   import MenuItem from '../overlays/MenuItem.svelte';
@@ -22,18 +23,6 @@
 </script>
 
 {#if editable}
-  <input
-    bind:this={input}
-    type="file"
-    {accept}
-    class="file"
-    tabindex="-1"
-    aria-hidden="true"
-    onchange={(e) => {
-      onchange(e);
-      e.currentTarget.value = '';
-    }}
-  />
   <Menu placement="bottom-start">
     {#snippet trigger(props)}
       <button
@@ -57,6 +46,14 @@
       <MenuItem icon={Trash2} danger onclick={onremove}>Remove photo</MenuItem>
     {/if}
   </Menu>
+  <FilePicker
+    bind:element={input}
+    {accept}
+    onchange={(e) => {
+      onchange(e);
+      e.currentTarget.value = '';
+    }}
+  />
 {:else}
   <span class="avatar" style:--avatar-size="{size}px"
     ><span class="photo">{@render children()}</span></span
@@ -64,13 +61,6 @@
 {/if}
 
 <style>
-  .file {
-    position: absolute;
-    width: 0;
-    height: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
   .avatar {
     position: relative;
     display: grid;

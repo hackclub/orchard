@@ -32,7 +32,8 @@
 		MenuSeparator,
 		Table,
 		type TableColumn,
-		RelativeTime
+		RelativeTime,
+		tip
 	} from '@orchardlabs/ui';
 	import {
 		formatFileSize,
@@ -300,9 +301,12 @@
 						<span class="glyph" class:glyph--folder={opensAsFolder(entry)}>
 							<Glyph size={16} aria-hidden="true" />
 						</span>
-						<span class="label-text" title={entry.name}>{entry.name}</span>
+						<span class="label-text" {@attach tip(() => entry.name)}>{entry.name}</span>
 						{#if entry.kind === 'symlink' && entry.linkTo && layout !== 'narrow'}
-							<span class="link" title="{entry.linkTo}{isDanglingLink(entry) ? ' (missing)' : ''}">
+							<span
+								class="link"
+								{@attach tip(() => `${entry.linkTo}${isDanglingLink(entry) ? ' (missing)' : ''}`)}
+							>
 								<span aria-hidden="true">→</span>
 								<span class="sr-only">links to</span>
 								{entry.linkTo}
@@ -330,7 +334,7 @@
 				{:else if col.id === 'mode'}
 					<span class="mono">{entry.mode ?? ''}</span>
 				{:else if col.id === 'owner'}
-					<span class="muted ellipsis" title={entry.owner ?? ''}
+					<span class="muted ellipsis" {@attach tip(() => entry.owner ?? '')}
 						>{entry.owner ?? ''}{#if entry.group && entry.group !== entry.owner}<span class="faint"
 								>:{entry.group}</span
 							>{/if}</span

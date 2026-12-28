@@ -1,11 +1,5 @@
-export function fullText(el: HTMLElement) {
-  const update = () => {
-    const clipped =
-      [el, ...el.children].some((node) => node.scrollWidth > node.clientWidth) &&
-      !el.parentElement?.closest('[title]');
-    if (clipped) el.title = el.textContent?.trim() ?? '';
-    else el.removeAttribute('title');
-  };
-  el.addEventListener('pointerenter', update);
-  return () => el.removeEventListener('pointerenter', update);
-}
+import { tip } from '../../overlays/tip.svelte';
+
+export const fullText = tip((el) =>
+  el.parentElement?.closest('[data-tip]') ? null : el.textContent?.trim()
+);

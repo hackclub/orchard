@@ -16,7 +16,7 @@
 	} from '$lib/stores';
 	import type { User } from '$lib/stores';
 	import { Loader2, Building2, UserPlus, AlertCircle, LogOut } from 'lucide-svelte';
-	import { Alert, Badge, Button, Card, Field, Input } from '@orchardlabs/ui';
+	import { Alert, Badge, Button, Card, Field, Input, tip } from '@orchardlabs/ui';
 	import { rememberReturnTo } from '$lib/utils/url-secrets';
 	import { passkeyErrorMessage, passkeysSupported, registerPasskey } from '$lib/utils/passkey';
 	import { setOwnPassword } from '$lib/utils/set-password';
@@ -355,7 +355,7 @@
 								<p
 									class="font-medium truncate"
 									style="color: var(--text-default);"
-									title={invitation.email}
+									{@attach tip(() => invitation?.email)}
 								>
 									{invitation.email}
 								</p>

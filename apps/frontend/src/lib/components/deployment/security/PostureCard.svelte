@@ -7,7 +7,8 @@
 		Widget,
 		List,
 		ListRow,
-		SeverityMeter
+		SeverityMeter,
+		tip
 	} from '@orchardlabs/ui';
 	import { imageTag } from '../deployment-helpers';
 	import type { PostureFinding, PostureKind } from './security-api';
@@ -57,8 +58,9 @@
 			{#each findings as finding (finding.kind)}
 				{@const copy = COPY[finding.kind]}
 				<ListRow title={copy.title} flush pinned>
-					{#snippet subtitle()}<span class="subjects" title={finding.subjects.join(', ')}
-							>{subjectsOf(finding)}</span
+					{#snippet subtitle()}<span
+							class="subjects"
+							{@attach tip(() => finding.subjects.join(', '))}>{subjectsOf(finding)}</span
 						>{/snippet}
 					{#snippet leading()}<SeverityMeter severity={finding.severity} />{/snippet}
 					{#snippet actions()}

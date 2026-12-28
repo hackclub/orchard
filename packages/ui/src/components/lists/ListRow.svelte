@@ -3,6 +3,7 @@
   import { rowIn, rowOut } from './motion.svelte';
   import { selectingIn } from './split';
   import type { ListRowProps } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     title,
@@ -19,6 +20,9 @@
     presence = false
   }: ListRowProps = $props();
 
+  let name = $state<HTMLElement>();
+
+  const fullTitle = tip(() => title, { visible: () => name });
   const clickable = $derived(!href && !!onclick);
   const interactive = $derived(!!href || !!onclick);
 
@@ -55,9 +59,9 @@
     data-lift={interactive ? 'row' : undefined}
   >
     {#if href}
-      <a class="hit" {href} {onclick} aria-label={title} {title}></a>
+      <a class="hit" {href} {onclick} aria-label={title} {@attach fullTitle}></a>
     {:else if onclick}
-      <button type="button" class="hit" {onclick} aria-label={title}></button>
+      <button type="button" class="hit" {onclick} aria-label={title} {@attach fullTitle}></button>
     {/if}
     {#if leading}
       <div class="leading" {@attach href ? shared(`icon:${href}`) : undefined}>
@@ -68,9 +72,10 @@
       <div class="text">
         <div class="title-line">
           <span
+            bind:this={name}
             class="title"
             data-allow-clip
-            {title}
+            {@attach tip(() => title)}
             {@attach href ? shared(`title:${href}`) : undefined}>{title}</span
           >
           {#if titleSuffix}{@render titleSuffix()}{/if}
@@ -78,7 +83,9 @@
         {#if subtitle}
           <div class="subtitle">
             {#if typeof subtitle === 'string'}
-              <span class="subtitle-text" data-allow-clip title={subtitle}>{subtitle}</span>
+              <span class="subtitle-text" data-allow-clip {@attach tip(() => subtitle)}
+                >{subtitle}</span
+              >
             {:else}
               {@render subtitle()}
             {/if}
@@ -90,7 +97,7 @@
           {#if trailing}
             <div class="trailing">
               {#if typeof trailing === 'string'}
-                <span class="fact" data-allow-clip title={trailing}>{trailing}</span>
+                <span class="fact" data-allow-clip {@attach tip(() => trailing)}>{trailing}</span>
               {:else}
                 {@render trailing()}
               {/if}

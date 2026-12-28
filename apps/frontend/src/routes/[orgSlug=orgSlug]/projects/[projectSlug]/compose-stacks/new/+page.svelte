@@ -1,6 +1,15 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
-	import { Alert, Button, Field, Input, Badge, Breadcrumbs, SearchPicker } from '@orchardlabs/ui';
+	import {
+		Alert,
+		Button,
+		Field,
+		Input,
+		Badge,
+		Breadcrumbs,
+		SearchPicker,
+		Checkbox
+	} from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -393,15 +402,14 @@
 				</Field>
 
 				{#if canAutoDeploy}
-					<label class="cs-toggle">
-						<input type="checkbox" bind:checked={autoDeployEnabled} />
-						<span class="cs-toggle-label">
-							<span class="cs-toggle-title">Auto-deploy on push</span>
-							<span class="cs-toggle-desc">
-								Rebuild every <code>build:</code> service when you push to this branch.
-							</span>
-						</span>
-					</label>
+					<div class="cs-toggle">
+						<Checkbox
+							align="start"
+							label="Auto-deploy on push"
+							hint="Rebuild every build: service when you push to this branch."
+							bind:checked={autoDeployEnabled}
+						/>
+					</div>
 				{/if}
 
 				{#if formError}
@@ -467,15 +475,14 @@
 	}
 
 	.cs-page-subtitle code,
-	.cs-hint code,
-	.cs-toggle-desc code {
+	.cs-hint code {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: var(--text-micro);
 		line-height: var(--lh-micro);
 		padding: 1px var(--space-1);
 		border-radius: calc(var(--radius-mark) * var(--corner-scale));
 		corner-shape: var(--corner);
-		background-color: color-mix(in srgb, var(--surface-border) 50%, transparent);
+		background-color: color-mix(in oklab, var(--neutral-10) 8%, transparent);
 	}
 
 	.cs-main-card {
@@ -575,38 +582,11 @@
 	}
 
 	.cs-toggle {
-		display: flex;
-		align-items: flex-start;
-		gap: var(--gap-row);
-		cursor: pointer;
 		padding: var(--card-pad);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-sunken);
 		box-shadow: var(--shadow-raised);
-	}
-
-	.cs-toggle input {
-		margin-top: var(--space-1);
-	}
-
-	.cs-toggle-label {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-hint);
-	}
-
-	.cs-toggle-title {
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		color: var(--center-channel-color);
-	}
-
-	.cs-toggle-desc {
-		font-size: var(--text-caption);
-		color: var(--surface-muted);
-		line-height: 1.45;
 	}
 
 	.cs-actions {

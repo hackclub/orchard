@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { StatusDot } from '@orchardlabs/ui';
+	import { StatusDot, tip } from '@orchardlabs/ui';
 	import CopyButton from '$lib/components/ui/CopyButton.svelte';
 	import { PUBLIC_ADDRESS_DOCS, publicStatusMeta, type PublicStatus } from './network';
 
@@ -22,7 +22,7 @@
 		<span class="note">{meta.label}</span>
 	{:else if status?.state === 'failed' && meta}
 		<StatusDot {meta} />
-		<span class="reason" title={meta.label}>{meta.label}</span>
+		<span class="reason" {@attach tip(() => meta.label)}>{meta.label}</span>
 		<a class="help" href={PUBLIC_ADDRESS_DOCS} target="_blank" rel="noopener noreferrer">Help</a>
 	{:else if address}
 		{#if meta}<StatusDot {meta} label={meta.label} />{/if}
