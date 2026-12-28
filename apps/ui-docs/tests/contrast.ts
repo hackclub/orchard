@@ -60,10 +60,12 @@ export async function lowContrast(page: Page): Promise<Low[]> {
         el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
       const cut = (el: Element, box: DOMRect) => {
         const [x, y] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+        const reach = Math.max(box.width, box.height) <= 12 ? box.height / 2 : 0;
         for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
           if (getComputedStyle(up).overflow === 'visible') continue;
           const at = up.getBoundingClientRect();
-          if (x < at.left || x > at.right || y < at.top || y > at.bottom) return true;
+          if (x < at.left + reach || x > at.right - reach) return true;
+          if (y < at.top + reach || y > at.bottom - reach) return true;
         }
         return false;
       };
