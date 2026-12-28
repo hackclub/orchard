@@ -944,10 +944,7 @@ resources:
 																			placeholder={'{{ params.domain }}'}
 																		/>
 																	</div>
-																	<div
-																		class="nt-field nt-field-check"
-																		style="padding-top: var(--space-5)"
-																	>
+																	<div class="nt-field nt-field-check">
 																		<label class="nt-check-label">
 																			<input type="checkbox" bind:checked={res.tlsEnabled} />
 																			TLS enabled
@@ -1215,7 +1212,7 @@ resources:
 		gap: var(--gap-hint);
 	}
 	.nt-field-check {
-		justify-content: center;
+		align-self: end;
 	}
 	.nt-label-sm {
 		font-size: var(--text-caption);
@@ -1260,6 +1257,7 @@ resources:
 
 	.nt-check-label {
 		display: flex;
+		min-height: var(--control-md);
 		align-items: center;
 		gap: var(--gap-related);
 		font-size: var(--text-footnote);
@@ -1468,6 +1466,9 @@ resources:
 	}
 
 	@media (max-width: 640px) {
+		.nt-check-label {
+			min-height: 0;
+		}
 		.nt-grid-2,
 		.nt-grid-3 {
 			grid-template-columns: minmax(0, 1fr);
