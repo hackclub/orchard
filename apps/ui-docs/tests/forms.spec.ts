@@ -888,6 +888,22 @@ test('Select fills in when its options arrive while it is open', async ({ warmPa
   await expect(select).toHaveValue('attic');
 });
 
+test('Select takes keys pressed before its list has focus', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const select = zones(page);
+  await select.evaluate(async (el: HTMLSelectElement) => {
+    el.append(new Option('North wing', 'north'), new Option('Attic', 'attic'));
+    el.focus();
+    for (const key of ['Enter', 'End', 'ArrowUp']) {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    }
+  });
+  await expect.poll(() => lit(page)).toBe('North wing');
+  await page.keyboard.press('Enter');
+  await expect(select).toHaveValue('north');
+});
+
 test('Select keeps a highlight that exists as its options shrink', async ({ warmPage: page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

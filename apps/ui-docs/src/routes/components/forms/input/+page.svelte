@@ -28,7 +28,18 @@
     { name: 'tooltip', type: 'string', description: 'Tooltip on hover and focus.' }
   ];
 
-  const keys = [{ keys: ['Tab'], action: 'Moves to the field and selects its text' }];
+  const keys = [
+    { keys: ['Tab'], action: 'Moves to the field and selects its text' },
+    { keys: ['Space'], action: 'Opens the calendar from a date field. F4 does too.' },
+    { keys: ['Alt', '↓'], action: 'Opens the calendar from a date field.' },
+    { keys: ['←', '→'], action: 'Moves by a day in the calendar.' },
+    { keys: ['↑', '↓'], action: 'Moves by a week in the calendar.' },
+    { keys: ['Page Up', 'Page Down'], action: 'Moves by a month in the calendar.' },
+    { keys: ['Shift', 'Page Up'], action: 'Moves by a year, with Page Down too.' },
+    { keys: ['Home', 'End'], action: 'Goes to the start or end of the week.' },
+    { keys: ['Enter'], action: 'Picks the day.' },
+    { keys: ['Esc'], action: 'Closes the calendar.' }
+  ];
 
   let day = $state('2026-12-24');
   let moment = $state('2026-12-24T09:30');

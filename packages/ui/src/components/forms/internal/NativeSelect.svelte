@@ -85,7 +85,8 @@
       select.dispatchEvent(new Event(type, { bubbles: true }));
   }
 
-  function keydown(e: KeyboardEvent) {
+  function keydown(e: KeyboardEvent, pass: (e: KeyboardEvent) => void) {
+    if (open) return pass(e);
     if (!OPENS.includes(e.key) || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     read();
@@ -118,7 +119,7 @@
   }
 
   function own(props: Record<string, unknown>) {
-    const { onclick, popovertarget: _, ...kept } = props;
+    const { onclick, onkeydown, popovertarget: _, ...kept } = props;
     return withHandlers(rest, {
       ...kept,
       onmousedown: hold,
@@ -126,7 +127,7 @@
       ontouchmove: touchmove,
       ontouchend: touchend,
       ontouchcancel: () => (tap = null),
-      onkeydown: keydown,
+      onkeydown: (e: KeyboardEvent) => keydown(e, onkeydown as (e: KeyboardEvent) => void),
       onclick: (e: MouseEvent) => {
         read();
         (onclick as (e: MouseEvent) => void)(e);

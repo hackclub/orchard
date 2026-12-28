@@ -107,3 +107,5 @@ To change the default for everything, edit `DEFAULT_ACCENT` in `src/tokens/spec.
 Status solids (`--status-*-solid`) carry only white icons, checked at 3:1. The success solid in light mode is 3.72:1. White text goes on `--{hue}-solid`, checked at 4.5:1.
 
 `ColorPicker`, the calendar in `Input` and the scrollbars are tested in Chromium. Safari, iOS and Firefox are not tried yet.
+
+A date `Input` opens our calendar with a mouse or trackpad. A touch device keeps its own date picker on purpose: it is made for fingers and people already know it.
