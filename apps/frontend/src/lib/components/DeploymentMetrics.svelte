@@ -22,7 +22,14 @@
 		Play,
 		CalendarRange
 	} from 'lucide-svelte';
-	import { StatusDot, statusMeta, tip as titled, Field, Input } from '@orchardlabs/ui';
+	import {
+		SegmentedControl,
+		StatusDot,
+		statusMeta,
+		tip as titled,
+		Field,
+		Input
+	} from '@orchardlabs/ui';
 
 	type Props = {
 		kind: 'deployment' | 'database';
@@ -918,39 +925,33 @@
 
 {#snippet controls()}
 	{#if canGroup}
-		<div class="metrics-rangepick" role="tablist" aria-label="Group by">
-			<button
-				class="metrics-rangebtn"
-				class:active={groupBy === 'none'}
-				onclick={() => (groupBy = 'none')}
-				type="button">Total</button
-			>
-			<button
-				class="metrics-rangebtn"
-				class:active={groupBy === 'pod'}
-				onclick={() => (groupBy = 'pod')}
-				type="button">By pod</button
-			>
-		</div>
+		<SegmentedControl
+			label="Group by"
+			size="sm"
+			options={[
+				{ value: 'none', label: 'Total' },
+				{ value: 'pod', label: 'By pod' }
+			]}
+			value={groupBy}
+			onchange={(next) => (groupBy = next as typeof groupBy)}
+		/>
 	{/if}
-	<div class="metrics-rangepick" role="tablist" aria-label="Time range">
-		{#each QUICK_RANGES as r (r.id)}
-			<button
-				class="metrics-rangebtn"
-				class:active={activeQuickId === r.id}
-				onclick={() => setQuickRange(r.ms)}
-				type="button">{r.label}</button
-			>
-		{/each}
-		<button
-			class="metrics-rangebtn metrics-rangebtn--icon"
-			class:active={isCustom || showCustom}
-			onclick={toggleCustomPanel}
-			type="button"
-			{@attach titled('Custom range')}
-			aria-label="Custom range"><CalendarRange class="h-3.5 w-3.5" /></button
-		>
-	</div>
+	<SegmentedControl
+		label="Time range"
+		size="sm"
+		options={QUICK_RANGES.map((r) => ({ value: r.id, label: r.label }))}
+		value={activeQuickId ?? ''}
+		onchange={(id) => setQuickRange(QUICK_RANGES.find((r) => r.id === id)!.ms)}
+	/>
+	<button
+		class="metrics-iconbtn"
+		class:active={isCustom || showCustom}
+		onclick={toggleCustomPanel}
+		type="button"
+		{@attach titled('Custom range')}
+		aria-label="Custom range"
+		aria-expanded={showCustom}><CalendarRange class="h-3.5 w-3.5" /></button
+	>
 	<button
 		class="metrics-iconbtn"
 		onclick={togglePause}
@@ -1427,48 +1428,6 @@
 		color: var(--status-info);
 	}
 
-	.metrics-rangepick {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-1);
-		padding: var(--space-1);
-		border-radius: calc(var(--radius-control) * var(--corner-scale));
-		corner-shape: var(--corner);
-		background-color: var(--bg-sunken);
-		border: 1px solid var(--border-default);
-	}
-	.metrics-rangebtn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--space-1);
-		min-width: 2rem;
-		padding: var(--space-1) var(--space-3);
-		font-size: var(--text-footnote);
-		line-height: var(--lh-footnote);
-		font-weight: 600;
-		border: 0;
-		background: none;
-		color: var(--text-muted);
-		border-radius: calc(var(--radius-mark) * var(--corner-scale));
-		corner-shape: var(--corner);
-		cursor: pointer;
-		transition:
-			background-color var(--fade-color) var(--curve-out),
-			color var(--fade-color) var(--curve-out);
-	}
-	.metrics-rangebtn--icon {
-		padding: var(--space-1) var(--space-2);
-	}
-	.metrics-rangebtn:hover {
-		color: var(--text-default);
-	}
-	.metrics-rangebtn.active {
-		background-color: var(--bg-surface);
-		color: var(--text-default);
-		box-shadow: var(--elev-1);
-	}
-
 	.metrics-iconbtn {
 		display: inline-flex;
 		align-items: center;
@@ -1486,7 +1445,13 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.metrics-iconbtn:hover {
+	@media (hover: hover) and (pointer: fine) {
+		.metrics-iconbtn:hover {
+			background-color: var(--fill-medium);
+			color: var(--text-default);
+		}
+	}
+	.metrics-iconbtn.active {
 		background-color: var(--fill-medium);
 		color: var(--text-default);
 	}
@@ -1752,16 +1717,20 @@
 		background: transparent;
 		color: var(--text-primary, inherit);
 	}
-	.btn-mini:hover {
-		background: rgba(120, 120, 128, 0.08);
+	@media (hover: hover) and (pointer: fine) {
+		.btn-mini:hover {
+			background: rgba(120, 120, 128, 0.08);
+		}
 	}
 	.btn-mini--primary {
 		background: #5a3ed1;
 		color: white;
 		border-color: transparent;
 	}
-	.btn-mini--primary:hover {
-		filter: brightness(1.08);
+	@media (hover: hover) and (pointer: fine) {
+		.btn-mini--primary:hover {
+			filter: brightness(1.08);
+		}
 	}
 
 	.mtx-chip {
@@ -1987,8 +1956,10 @@
 		color: var(--accent);
 		cursor: pointer;
 	}
-	.mtx-brush-reset:hover {
-		opacity: 0.75;
+	@media (hover: hover) and (pointer: fine) {
+		.mtx-brush-reset:hover {
+			opacity: 0.75;
+		}
 	}
 	.mtx-brush-track {
 		position: relative;

@@ -507,9 +507,11 @@
 		color: inherit;
 		text-decoration: none;
 	}
-	.tl-link:hover {
-		color: var(--text-default);
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		.tl-link:hover {
+			color: var(--text-default);
+			text-decoration: underline;
+		}
 	}
 	.tl-err {
 		min-width: 0;
@@ -537,8 +539,10 @@
 		font-variation-settings: 'ROND' var(--rond);
 		cursor: pointer;
 	}
-	.tl-fold:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.tl-fold:hover {
+			color: var(--text-default);
+		}
 	}
 	.tl-fold-chev {
 		display: inline-flex;

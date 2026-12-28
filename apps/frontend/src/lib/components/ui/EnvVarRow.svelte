@@ -83,8 +83,10 @@
 	.env:not(:first-child) {
 		box-shadow: inset 0 1px 0 var(--border-default);
 	}
-	.env:hover {
-		background: var(--bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		.env:hover {
+			background: var(--bg-hover);
+		}
 	}
 	.key {
 		display: flex;
@@ -177,12 +179,16 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.tool:hover {
-		background: var(--bg-active);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.tool:hover {
+			background: var(--bg-active);
+			color: var(--text-default);
+		}
 	}
-	.env :global(.copy:hover) {
-		background: var(--bg-active);
+	@media (hover: hover) and (pointer: fine) {
+		.env :global(.copy:hover) {
+			background: var(--bg-active);
+		}
 	}
 	.swap {
 		display: grid;

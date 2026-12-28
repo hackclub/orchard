@@ -190,7 +190,7 @@
 	text-decoration: none;
 	white-space: nowrap;
 	transition:
-		transform var(--spring-lift-duration) var(--spring-lift),
+		transform var(--hover-out) var(--curve-out),
 		background-color var(--fade-color) var(--curve-out),
 		border-color var(--fade-color) var(--curve-out),
 		color var(--fade-color) var(--curve-out),
@@ -200,11 +200,13 @@
 	z-index: 1;
 	box-shadow: var(--elev-1);
 }
-.hp-new-btn:hover {
-	opacity: 0.95;
-	color: var(--button-color);
-	transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-	box-shadow: var(--elev-2);
+@media (hover: hover) and (pointer: fine) {
+	.hp-new-btn:hover {
+		opacity: 0.95;
+		color: var(--button-color);
+		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+		box-shadow: var(--elev-2);
+	}
 }
 
 .hp-new-btn:active {
@@ -278,12 +280,16 @@
 	background: var(--bg-surface);
 	box-shadow: var(--shadow-raised);
 }
-.hp-card:hover {
-	color: var(--text-default);
+@media (hover: hover) and (pointer: fine) {
+	.hp-card:hover {
+		color: var(--text-default);
+	}
 }
-.hp-card:hover .hp-card-arrow {
-	opacity: 1;
-	transform: translateX(0);
+@media (hover: hover) and (pointer: fine) {
+	.hp-card:hover .hp-card-arrow {
+		opacity: 1;
+		transform: translateX(0);
+	}
 }
 .hp-card-top {
 	display: flex;

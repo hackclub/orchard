@@ -153,8 +153,10 @@
 		cursor: pointer;
 		padding: 0;
 	}
-	.cli-copy:hover {
-		color: var(--text-fg);
+	@media (hover: hover) and (pointer: fine) {
+		.cli-copy:hover {
+			color: var(--text-fg);
+		}
 	}
 	.cli-command {
 		display: block;

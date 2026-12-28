@@ -37,5 +37,6 @@
 	"--theme-grain": "Grain image over the page, set by the theme store",
 	"--tile-r": "Corner of a tone tile, set by ResourceList",
 	"--widget-pad": "Padding of a widget, set by Widget",
-	"--widget-r": "Corner of a widget, set by Widget"
+	"--widget-r": "Corner of a widget, set by Widget",
+	"--topbar-space": "Height of the phone top bar with its safe area, set by MobileTopBar on the page it covers"
 }

@@ -338,7 +338,7 @@
 		align-items: start;
 	}
 	.as-stack {
-		--section-r: var(--radius-widget);
+		--section-r: var(--radius-card);
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap-field);

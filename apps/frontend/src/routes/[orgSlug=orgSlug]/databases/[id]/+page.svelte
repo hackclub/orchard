@@ -2096,7 +2096,7 @@
 		padding-top: var(--space-3);
 	}
 	.db-page {
-		--section-r: var(--radius-widget);
+		--section-r: var(--radius-card);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
@@ -2131,7 +2131,7 @@
 		flex-direction: column;
 		min-width: 0;
 		min-height: 0;
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		overflow: clip;
 	}

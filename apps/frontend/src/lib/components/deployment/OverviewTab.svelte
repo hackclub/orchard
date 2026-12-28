@@ -514,7 +514,7 @@
 	}
 	@media (max-height: 49rem) {
 		.side > :global(.pods) {
-			min-height: min(100%, 9rem);
+			min-height: min(100%, 9.5rem);
 		}
 	}
 	.side > :global(.usage-card) {

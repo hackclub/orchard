@@ -424,12 +424,16 @@
 			opacity var(--fade-color) var(--curve-out);
 		flex-shrink: 0;
 	}
-	.ws-card:hover .ws-card-del {
-		opacity: 1;
+	@media (hover: hover) and (pointer: fine) {
+		.ws-card:hover .ws-card-del {
+			opacity: 1;
+		}
 	}
-	.ws-card-del:hover {
-		color: var(--error-text-color);
-		background: color-mix(in srgb, var(--error-text-color) 10%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.ws-card-del:hover {
+			color: var(--error-text-color);
+			background: color-mix(in srgb, var(--error-text-color) 10%, transparent);
+		}
 	}
 
 	.ws-card-foot {
@@ -451,7 +455,9 @@
 		opacity: 0;
 		transition: opacity var(--fade-in) var(--curve-out);
 	}
-	.ws-card:hover :global(.ws-card-arrow) {
-		opacity: 1;
+	@media (hover: hover) and (pointer: fine) {
+		.ws-card:hover :global(.ws-card-arrow) {
+			opacity: 1;
+		}
 	}
 </style>

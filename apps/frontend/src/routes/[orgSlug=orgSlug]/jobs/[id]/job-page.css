@@ -83,8 +83,10 @@
 	color: var(--text-default);
 }
 
-.job-overview-link:hover {
-	text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+	.job-overview-link:hover {
+		text-decoration: underline;
+	}
 }
 
 .job-overview-muted {
@@ -138,8 +140,10 @@
 	transition: background-color var(--fade-color) var(--curve-out);
 }
 
-.job-runs-row:hover {
-	background: var(--control-bg);
+@media (hover: hover) and (pointer: fine) {
+	.job-runs-row:hover {
+		background: var(--control-bg);
+	}
 }
 
 .job-runs-muted {

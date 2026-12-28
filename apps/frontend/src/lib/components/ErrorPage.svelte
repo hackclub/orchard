@@ -158,7 +158,7 @@
 		padding: var(--card-pad-lg);
 		background: var(--bg-raised);
 		margin: var(--space-6);
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		box-shadow: var(--shadow-overlay);
 	}

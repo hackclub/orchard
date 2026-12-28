@@ -1413,9 +1413,11 @@ resources:
 			box-shadow var(--fade-color) var(--curve-out),
 			opacity var(--fade-color) var(--curve-out);
 	}
-	.nt-remove-btn:hover {
-		background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
-		color: var(--error-text-color);
+	@media (hover: hover) and (pointer: fine) {
+		.nt-remove-btn:hover {
+			background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
+			color: var(--error-text-color);
+		}
 	}
 
 	.nt-collapse-btn {

@@ -395,8 +395,10 @@
 		cursor: pointer;
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.token:hover {
-		background: color-mix(in oklab, var(--accent) 18%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.token:hover {
+			background: color-mix(in oklab, var(--accent) 18%, transparent);
+		}
 	}
 	.token-text {
 		overflow: hidden;

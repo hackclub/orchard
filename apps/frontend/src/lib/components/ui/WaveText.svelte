@@ -34,16 +34,20 @@
 		transition-delay: calc((var(--n) - 1 - var(--i)) * var(--font-wave-stride));
 	}
 
-	.wave:hover .letter {
-		font-variation-settings: 'ROND' var(--wave-peak);
-		transition-delay: calc(var(--i) * var(--font-wave-stride));
+	@media (hover: hover) and (pointer: fine) {
+		.wave:hover .letter {
+			font-variation-settings: 'ROND' var(--wave-peak);
+			transition-delay: calc(var(--i) * var(--font-wave-stride));
+		}
 	}
 
 	:global(html.motion-reduce) .letter {
 		transition: none;
 	}
 
-	:global(html.motion-reduce) .wave:hover .letter {
-		font-variation-settings: 'ROND' var(--wave-rest);
+	@media (hover: hover) and (pointer: fine) {
+		:global(html.motion-reduce) .wave:hover .letter {
+			font-variation-settings: 'ROND' var(--wave-rest);
+		}
 	}
 </style>

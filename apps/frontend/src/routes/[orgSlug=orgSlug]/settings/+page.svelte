@@ -1058,8 +1058,8 @@
 
 {#if loading}
 	<div class="osp-state">
-		<Skeleton height="6rem" rounded="var(--radius-widget)" />
-		<Skeleton height="20rem" rounded="var(--radius-widget)" />
+		<Skeleton height="6rem" rounded="var(--radius-card)" />
+		<Skeleton height="20rem" rounded="var(--radius-card)" />
 	</div>
 {:else if organization}
 	<SettingsShell groups={SETTINGS_RAIL} activeId={activeTab} label="Organization settings sections">

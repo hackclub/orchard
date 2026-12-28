@@ -265,8 +265,10 @@
 	.project--awake .mesh--3 {
 		animation: spin-c 60s linear infinite paused;
 	}
-	.project:hover .mesh {
-		animation-play-state: running;
+	@media (hover: hover) and (pointer: fine) {
+		.project:hover .mesh {
+			animation-play-state: running;
+		}
 	}
 	@keyframes spin-a {
 		to {
@@ -315,9 +317,11 @@
 	.chev--open {
 		transform: rotate(90deg);
 	}
-	.toggle:hover .chev {
-		background: var(--h-fill);
-		color: var(--h-fg);
+	@media (hover: hover) and (pointer: fine) {
+		.toggle:hover .chev {
+			background: var(--h-fill);
+			color: var(--h-fg);
+		}
 	}
 	.toggle {
 		display: flex;
@@ -402,11 +406,15 @@
 		opacity: 0;
 		transition: opacity var(--fade-in) var(--curve-out);
 	}
-	.project:hover .actions,
 	.head:has(:focus-visible) .actions {
 		opacity: 1;
 	}
-	@media (hover: none) {
+	@media (hover: hover) and (pointer: fine) {
+		.project:hover .actions {
+			opacity: 1;
+		}
+	}
+	@media not ((hover: hover) and (pointer: fine)) {
 		.actions {
 			opacity: 1;
 		}
@@ -453,8 +461,10 @@
 		width: 2rem;
 		height: 2rem;
 	}
-	.round:hover {
-		background: var(--h-fill-hover);
+	@media (hover: hover) and (pointer: fine) {
+		.round:hover {
+			background: var(--h-fill-hover);
+		}
 	}
 
 	.body {

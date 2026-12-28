@@ -372,7 +372,7 @@
 	.shared {
 		height: 100%;
 		border: 1px solid var(--console-edge);
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--console-bg);
 		color: var(--console-text);

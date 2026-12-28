@@ -556,7 +556,7 @@
 		width: 100%;
 		max-width: 32rem;
 		color: var(--text-default);
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
@@ -777,8 +777,10 @@
 		transition: color var(--fade-color) var(--curve-out);
 	}
 
-	.setup-back-link:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.setup-back-link:hover {
+			color: var(--text-default);
+		}
 	}
 
 	.setup-github-connected {

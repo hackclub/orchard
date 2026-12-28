@@ -207,8 +207,10 @@
 		text-decoration-color: var(--border-default);
 		text-underline-offset: 2px;
 	}
-	a:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		a:hover {
+			color: var(--text-default);
+		}
 	}
 	.uh-form {
 		display: flex;

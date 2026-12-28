@@ -375,8 +375,8 @@
 		<Alert tone="error" title="Couldn't load the limits">{loadError}</Alert>
 	{:else}
 		<Stack>
-			<Skeleton height="10rem" rounded="var(--radius-widget)" />
-			<Skeleton height="14rem" rounded="var(--radius-widget)" />
+			<Skeleton height="10rem" rounded="var(--radius-card)" />
+			<Skeleton height="14rem" rounded="var(--radius-card)" />
 		</Stack>
 	{/if}
 </Swap>

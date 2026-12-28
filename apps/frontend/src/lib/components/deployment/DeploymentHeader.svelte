@@ -344,9 +344,9 @@
 
 <style>
 	.dh-card {
-		--dh-control-inset: calc(var(--section-r, var(--radius-widget)) - 0.625rem);
+		--dh-control-inset: calc(var(--section-r, var(--radius-card)) - 0.625rem);
 		padding: var(--dh-control-inset) var(--dh-control-inset) var(--space-5) var(--space-6);
-		border-radius: calc(var(--section-r, var(--radius-widget)) * var(--corner-scale));
+		border-radius: calc(var(--section-r, var(--radius-card)) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);
@@ -378,9 +378,11 @@
 		flex-shrink: 0;
 		color: var(--text-faint);
 	}
-	.dh-domain:hover .dh-domain-host {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+	@media (hover: hover) and (pointer: fine) {
+		.dh-domain:hover .dh-domain-host {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
 	}
 	.dh-domain-host {
 		min-width: 0;
@@ -402,16 +404,23 @@
 		cursor: pointer;
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.dh-more-domains:hover,
 	.dh-more-domains[aria-expanded='true'] {
 		background: var(--bg-hover);
 		color: var(--text-default);
 	}
+	@media (hover: hover) and (pointer: fine) {
+		.dh-more-domains:hover {
+			background: var(--bg-hover);
+			color: var(--text-default);
+		}
+	}
 	.dh-source {
 		color: var(--text-muted);
 	}
-	.dh-source:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.dh-source:hover {
+			color: var(--text-default);
+		}
 	}
 	.dh-mono {
 		font-feature-settings: var(--font-features-ident);
@@ -501,8 +510,10 @@
 		text-decoration: none;
 		transition: opacity var(--fade-in) var(--curve-out);
 	}
-	.dh-verdict:hover {
-		opacity: 0.8;
+	@media (hover: hover) and (pointer: fine) {
+		.dh-verdict:hover {
+			opacity: 0.8;
+		}
 	}
 	.dh-held-chip {
 		display: inline-flex;

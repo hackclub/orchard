@@ -493,12 +493,18 @@
 	.hcell--end .sort {
 		flex-direction: row-reverse;
 	}
-	.sort--on,
-	.sort:hover {
+	.sort--on {
 		color: var(--text-default);
 	}
-	.sort:hover {
-		background: var(--bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		.sort:hover {
+			color: var(--text-default);
+		}
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.sort:hover {
+			background: var(--bg-hover);
+		}
 	}
 	.sort:focus-visible {
 		outline: 2px solid var(--focus-ring-color);
@@ -511,8 +517,13 @@
 		opacity: 0;
 		transition: opacity var(--fade-in) var(--curve-out);
 	}
-	.sort:is(:hover, :focus-visible) :global(.sort-idle) {
+	.sort:is(:focus-visible) :global(.sort-idle) {
 		opacity: 1;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.sort:is(:hover) :global(.sort-idle) {
+			opacity: 1;
+		}
 	}
 	.list {
 		position: relative;
@@ -605,9 +616,14 @@
 		opacity: 0;
 		transition: opacity var(--fade-in) var(--curve-out);
 	}
-	.list :global(.tr:is(:hover, :has(:focus-visible), .tr--selected) .row-menu),
+	.list :global(.tr:is(:has(:focus-visible), .tr--selected) .row-menu),
 	.row-menu:has(.more--open) {
 		opacity: 1;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.list :global(.tr:is(:hover) .row-menu) {
+			opacity: 1;
+		}
 	}
 	.more {
 		display: inline-flex;
@@ -624,10 +640,15 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.more:hover,
 	.more--open {
 		background: var(--bg-hover);
 		color: var(--text-default);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.more:hover {
+			background: var(--bg-hover);
+			color: var(--text-default);
+		}
 	}
 	.more:focus-visible {
 		outline: 2px solid var(--focus-ring-color);
@@ -641,7 +662,7 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
-	@media (hover: none) {
+	@media not ((hover: hover) and (pointer: fine)) {
 		.row-menu {
 			opacity: 1;
 		}

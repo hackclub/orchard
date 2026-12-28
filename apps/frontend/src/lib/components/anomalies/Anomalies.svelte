@@ -146,8 +146,10 @@
 		color: var(--row-tone);
 		text-decoration: none;
 	}
-	.anom-resource:hover {
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		.anom-resource:hover {
+			text-decoration: underline;
+		}
 	}
 	.anom-title-rest {
 		margin-left: var(--space-1);
@@ -178,7 +180,9 @@
 		background: transparent;
 		transition: background-color var(--fade-color) var(--curve-out);
 	}
-	.anom-action:hover {
-		background: color-mix(in srgb, var(--row-tone) 10%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.anom-action:hover {
+			background: color-mix(in srgb, var(--row-tone) 10%, transparent);
+		}
 	}
 </style>

@@ -468,10 +468,7 @@
 					{:else if !loaded}
 						<div class="panels">
 							{#each [0, 1, 2, 3] as i (i)}
-								<Skeleton
-									height="17rem"
-									rounded="calc(var(--radius-widget) * var(--corner-scale))"
-								/>
+								<Skeleton height="17rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
 							{/each}
 						</div>
 					{:else}

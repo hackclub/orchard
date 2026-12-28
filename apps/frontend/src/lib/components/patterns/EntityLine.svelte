@@ -78,9 +78,11 @@
 		text-decoration: none;
 		--motion-also: background-color var(--fade-color) var(--curve-out);
 	}
-	.line:hover {
-		--spark-ground: var(--bg-hover);
-		background: var(--bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		.line:hover {
+			--spark-ground: var(--bg-hover);
+			background: var(--bg-hover);
+		}
 	}
 	.kind {
 		display: flex;

@@ -4,6 +4,14 @@
 @import '@orchardlabs/ui/theme.css';
 @import '@orchardlabs/ui/components/overlays/overlays.css';
 
+@custom-variant hover {
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			@slot;
+		}
+	}
+}
+
 @theme {
 	--color-primary-50: #ffffff;
 	--color-primary-100: #efdddf;
@@ -202,8 +210,10 @@ a {
 	color: var(--link-color);
 }
 
-a:hover {
-	color: color-mix(in srgb, var(--link-color) 85%, white);
+@media (hover: hover) and (pointer: fine) {
+	a:hover {
+		color: color-mix(in srgb, var(--link-color) 85%, white);
+	}
 }
 
 html {
@@ -238,10 +248,12 @@ html {
 	box-shadow: var(--elev-1);
 }
 
-.btn-primary:hover {
-	background-color: var(--button-hover-bg);
-	box-shadow: var(--elev-2);
-	transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+@media (hover: hover) and (pointer: fine) {
+	.btn-primary:hover {
+		background-color: var(--button-hover-bg);
+		box-shadow: var(--elev-2);
+		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+	}
 }
 
 /* Secondary: outline / low-contrast, clear but not prominent */
@@ -256,9 +268,11 @@ html {
 		border-color var(--fade-color) var(--curve-out);
 }
 
-.btn-secondary:hover {
-	background-color: var(--control-hover-bg);
-	border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+@media (hover: hover) and (pointer: fine) {
+	.btn-secondary:hover {
+		background-color: var(--control-hover-bg);
+		border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+	}
 }
 
 /* Ghost/tertiary: discoverable but unobtrusive, styled like links */
@@ -270,9 +284,11 @@ html {
 		color var(--fade-color) var(--curve-out);
 }
 
-.btn-ghost:hover {
-	background-color: var(--control-hover-bg);
-	color: var(--center-channel-color);
+@media (hover: hover) and (pointer: fine) {
+	.btn-ghost:hover {
+		background-color: var(--control-hover-bg);
+		color: var(--center-channel-color);
+	}
 }
 
 /* Danger: secondary by default, not big/red/bold until confirmation */
@@ -283,10 +299,12 @@ html {
 	box-shadow: var(--elev-1);
 }
 
-.btn-danger:hover {
-	background-color: var(--error-text-color);
-	box-shadow: var(--elev-2);
-	transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+@media (hover: hover) and (pointer: fine) {
+	.btn-danger:hover {
+		background-color: var(--error-text-color);
+		box-shadow: var(--elev-2);
+		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+	}
 }
 
 .btn-primary:active,
@@ -360,10 +378,16 @@ html {
 		box-shadow var(--fade-color) var(--curve-out);
 }
 
-.ui-tab:hover,
 .ui-tab:focus-visible {
 	background-color: var(--control-hover-bg);
 	color: var(--center-channel-color);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.ui-tab:hover {
+		background-color: var(--bg-hover);
+		color: var(--text-default);
+	}
 }
 
 .ui-tab:focus-visible {
@@ -456,9 +480,14 @@ html {
 	transition: background-color var(--fade-color) var(--curve-out);
 }
 
-.ui-dropdown-trigger:hover:not(:disabled),
 .ui-dropdown-trigger--open {
 	background: var(--bg-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.ui-dropdown-trigger:hover:not(:disabled) {
+		background: var(--bg-hover);
+	}
 }
 
 .ui-dropdown-trigger:focus-visible {
@@ -897,9 +926,11 @@ select.input:focus {
 		color var(--fade-color) var(--curve-out);
 }
 
-.log-ts:hover {
-	background: var(--console-hover);
-	color: var(--console-text);
+@media (hover: hover) and (pointer: fine) {
+	.log-ts:hover {
+		background: var(--console-hover);
+		color: var(--console-text);
+	}
 }
 
 .log-ts-date {

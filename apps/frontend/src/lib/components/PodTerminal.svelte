@@ -612,8 +612,10 @@
 		border: none;
 		cursor: pointer;
 	}
-	.pod-terminal-error button:hover {
-		background: color-mix(in srgb, var(--status-error) 32%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.pod-terminal-error button:hover {
+			background: color-mix(in srgb, var(--status-error) 32%, transparent);
+		}
 	}
 
 	.pod-terminal-note,

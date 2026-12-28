@@ -866,8 +866,10 @@
 	.lv--dark .lv-line {
 		padding: 0 var(--control-pad-lg);
 	}
-	.lv-line:hover {
-		background: var(--console-quiet);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-line:hover {
+			background: var(--console-quiet);
+		}
 	}
 	.lv-line[data-level='error'] {
 		background: color-mix(in oklab, var(--red-7) 7%, transparent);
@@ -875,11 +877,15 @@
 	.lv-line[data-level='warn'] {
 		background: color-mix(in oklab, var(--amber-7) 6%, transparent);
 	}
-	.lv-line[data-level='error']:hover {
-		background: color-mix(in oklab, var(--red-7) 11%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-line[data-level='error']:hover {
+			background: color-mix(in oklab, var(--red-7) 11%, transparent);
+		}
 	}
-	.lv-line[data-level='warn']:hover {
-		background: color-mix(in oklab, var(--amber-7) 10%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-line[data-level='warn']:hover {
+			background: color-mix(in oklab, var(--amber-7) 10%, transparent);
+		}
 	}
 	.lv-no {
 		flex-shrink: 0;
@@ -936,9 +942,11 @@
 		margin-right: var(--space-3);
 		color: var(--console-dim);
 	}
-	.lv-line:hover :global(.log-ts) {
-		background: none;
-		color: var(--console-dim);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-line:hover :global(.log-ts) {
+			background: none;
+			color: var(--console-dim);
+		}
 	}
 	.lv-more {
 		display: flex;
@@ -964,9 +972,13 @@
 		opacity: 0;
 		transition: opacity var(--fade-in) var(--curve-out);
 	}
-	.lv:hover .lv-tools,
 	.lv-tools:focus-within {
 		opacity: 1;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.lv:hover .lv-tools {
+			opacity: 1;
+		}
 	}
 	.lv-tool {
 		display: grid;
@@ -984,17 +996,21 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.lv-tool:hover {
-		background: var(--bg-hover);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-tool:hover {
+			background: var(--bg-hover);
+			color: var(--text-default);
+		}
 	}
 	.lv-tool--on {
 		background: var(--accent-subtle);
 		color: var(--accent-9);
 	}
-	.lv-tool--on:hover {
-		background: var(--accent-3);
-		color: var(--accent-9);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-tool--on:hover {
+			background: var(--accent-3);
+			color: var(--accent-9);
+		}
 	}
 	.lv-newlogs {
 		position: absolute;
@@ -1107,8 +1123,10 @@
 		font-weight: var(--weight-medium);
 		cursor: pointer;
 	}
-	.lv-chip:hover {
-		background: color-mix(in oklab, var(--accent) 22%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-chip:hover {
+			background: color-mix(in oklab, var(--accent) 22%, transparent);
+		}
 	}
 	.lv-chip-label {
 		overflow: hidden;
@@ -1137,10 +1155,15 @@
 		cursor: pointer;
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.lv-filters-btn:hover,
 	.lv-filters-btn[aria-expanded='true'] {
 		background: var(--console-hover, var(--bg-hover));
 		color: var(--console-text, var(--text-default));
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.lv-filters-btn:hover {
+			background: var(--console-hover, var(--bg-hover));
+			color: var(--console-text, var(--text-default));
+		}
 	}
 	.lv-filters-btn--on {
 		color: var(--accent);
@@ -1211,8 +1234,10 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.lv-preset:hover {
-		background: var(--bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-preset:hover {
+			background: var(--bg-hover);
+		}
 	}
 	.lv-preset-check {
 		display: grid;
@@ -1270,9 +1295,11 @@
 		cursor: pointer;
 		opacity: 0.85;
 	}
-	.lv-tick:hover {
-		opacity: 1;
-		transform: scaleY(1.6);
+	@media (hover: hover) and (pointer: fine) {
+		.lv-tick:hover {
+			opacity: 1;
+			transform: scaleY(1.6);
+		}
 	}
 	.lv-tick--error {
 		background: var(--status-error-solid);

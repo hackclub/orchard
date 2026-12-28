@@ -23,7 +23,18 @@
 	}
 	@media (max-width: 899px) {
 		.topbar-slot {
-			display: contents;
+			--topbar-space: calc(var(--bar-height) + max(var(--space-2), env(safe-area-inset-top, 0px)));
+			position: relative;
+			z-index: 30;
+			display: block;
+			flex-shrink: 0;
+			height: var(--topbar-space);
+		}
+		.topbar-slot + :global(.app-main) {
+			--topbar-space: calc(var(--bar-height) + max(var(--space-2), env(safe-area-inset-top, 0px)));
+			margin-top: calc(var(--topbar-space) * -1);
+			padding-top: var(--topbar-space);
+			scroll-padding-top: var(--topbar-space);
 		}
 	}
 </style>

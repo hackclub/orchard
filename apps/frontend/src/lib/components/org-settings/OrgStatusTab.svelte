@@ -442,8 +442,10 @@
 		overflow-x: clip;
 		text-overflow: ellipsis;
 	}
-	.url:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.url:hover {
+			color: var(--text-default);
+		}
 	}
 	.kind {
 		font-size: var(--text-callout);

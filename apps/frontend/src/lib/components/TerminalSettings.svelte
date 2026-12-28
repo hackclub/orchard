@@ -154,9 +154,11 @@
 		cursor: pointer;
 	}
 
-	.ts-step:hover:not(:disabled) {
-		color: var(--text-fg);
-		border-color: var(--border-strong);
+	@media (hover: hover) and (pointer: fine) {
+		.ts-step:hover:not(:disabled) {
+			color: var(--text-fg);
+			border-color: var(--border-strong);
+		}
 	}
 
 	.ts-step:disabled {
@@ -193,8 +195,10 @@
 		cursor: pointer;
 	}
 
-	.ts-reset:hover {
-		color: var(--text-fg);
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		.ts-reset:hover {
+			color: var(--text-fg);
+			text-decoration: underline;
+		}
 	}
 </style>

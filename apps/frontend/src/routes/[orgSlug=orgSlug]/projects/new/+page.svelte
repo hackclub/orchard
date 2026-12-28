@@ -381,7 +381,7 @@
 			background var(--fade-color) var(--curve-out),
 			border-color var(--fade-color) var(--curve-out),
 			box-shadow var(--fade-color) var(--curve-out);
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 	}
 
@@ -419,9 +419,11 @@
 		border: 1px dashed var(--border-strong);
 	}
 
-	.np-banner:hover {
-		border-color: var(--sidebar-text-active-border);
-		color: var(--center-channel-color);
+	@media (hover: hover) and (pointer: fine) {
+		.np-banner:hover {
+			border-color: var(--sidebar-text-active-border);
+			color: var(--center-channel-color);
+		}
 	}
 
 	.np-banner--set {
@@ -453,8 +455,10 @@
 		transition: color var(--fade-color) var(--curve-out);
 	}
 
-	.np-icon-edit:hover {
-		color: var(--center-channel-color);
+	@media (hover: hover) and (pointer: fine) {
+		.np-icon-edit:hover {
+			color: var(--center-channel-color);
+		}
 	}
 
 	.np-icon-edit img {
@@ -528,9 +532,14 @@
 		box-shadow: var(--shadow-raised);
 	}
 
-	.np-card--on,
-	.np-card--on:hover {
+	.np-card--on {
 		box-shadow: 0 0 0 2px var(--accent);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.np-card--on:hover {
+			box-shadow: 0 0 0 2px var(--accent);
+		}
 	}
 
 	.np-cicon {
