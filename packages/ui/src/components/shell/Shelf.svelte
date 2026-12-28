@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight } from 'lucide-svelte';
-  import { lift, shared } from '../../motion/index';
+  import { arrive, depart, lift, reflow, shared } from '../../motion/index';
   import { partKey } from '../navigation/part';
   import Button from '../forms/Button.svelte';
   import SectionTitle from '../lists/SectionTitle.svelte';
@@ -171,12 +171,12 @@
     class:scroller--end={canNext}
     {@attach watch}
   >
-    <ul class="track" bind:this={track}>
+    <ul class="track" bind:this={track} {@attach reflow()}>
       {#each items as item (item.id)}
         {@const art = artOf(item)}
         {@const tone = item.tone ?? 'neutral'}
         {@const live = tone === 'progress' && item.progress != null}
-        <li class="slot">
+        <li class="slot" in:arrive out:depart>
           <a class="tile tile--{tone}" href={item.href} onclick={(e) => choose(e, item)}>
             <span class="art" class:art--media={!!art} {@attach lift('card')}>
               <span class="art-clip" data-allow-clip style:--tint={tintOf(item.title)}>
@@ -292,6 +292,7 @@
     --fade-end: 3rem;
   }
   .track {
+    position: relative;
     display: flex;
     gap: var(--gap-card);
     width: max-content;

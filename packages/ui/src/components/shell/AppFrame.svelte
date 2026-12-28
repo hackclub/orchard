@@ -216,7 +216,6 @@
       display: block;
       border-radius: var(--sidebar-radius);
       corner-shape: var(--corner);
-      background: var(--bg-surface);
     }
   }
 </style>

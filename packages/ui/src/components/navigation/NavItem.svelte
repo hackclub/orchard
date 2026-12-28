@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { arrive, depart } from '../../motion/index';
   import type { NavItemProps } from '../../contracts';
   import { hint, isTruncated } from './hint';
+  import Turn from './Turn.svelte';
 
   let {
     label,
@@ -21,6 +23,9 @@
   }: NavItemProps = $props();
 
   let text = $state<HTMLElement>();
+
+  const come = (node: HTMLElement) => (collapsed ? { duration: 0 } : arrive(node));
+  const go = (node: HTMLElement) => (collapsed ? { duration: 0 } : depart(node));
 
   const tip = () => {
     if (tooltip) return tooltip;
@@ -50,7 +55,9 @@
     <span class="tile tile--{tone}"><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></span>
   {/if}
   <span class="label" data-allow-clip bind:this={text}>{label}</span>
-  {#if count !== undefined}<span class="count count--{countTone ?? tone}">{count}</span>{/if}
+  {#if count !== undefined}<span class="count count--{countTone ?? tone}" in:come out:go
+      ><Turn value={count} pace={1000} /></span
+    >{/if}
   {#if trailing}{@render trailing()}{/if}
 </svelte:element>
 
@@ -83,6 +90,9 @@
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
+  }
+  .item:is(:hover, :focus-visible, :active) {
+    --mark-mix: 50%;
   }
   .item:is(:hover, :focus-visible) {
     background: var(--nav-wash, var(--float-hover));

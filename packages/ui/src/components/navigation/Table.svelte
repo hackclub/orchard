@@ -1,12 +1,21 @@
 <script lang="ts" generics="T">
   import { untrack } from 'svelte';
   import { arrive, depart, group, motionLevel, reflow, shared } from '../../motion/index';
+  import { EASE, FADE, tempo } from '../../tokens/springs';
   import type { TableColumn, TableProps } from '../../contracts';
   import Glyph from './Glyph.svelte';
   import { hideHint, isTruncated, showHint } from './hint';
   import { partKey } from './part';
   import { ariaSort, cellValue, nextSort, sortRows } from './sort';
-  import { WINDOW_FROM, firstSpan, rowKeys, visibleSpan } from './window';
+  import {
+    WINDOW_FROM,
+    firstSpan,
+    onlyOnce,
+    placeRows,
+    rowKeeper,
+    rowTops,
+    visibleSpan
+  } from './window';
 
   let {
     columns,
@@ -59,19 +68,38 @@
   const sorted = $derived(onsort ? rows : sortRows(rows, columns, sort));
   const waiting = $derived(loading && rows.length === 0);
 
-  const ids = new WeakMap<object, number>();
-  const keys = $derived(rowKey ? sorted.map(rowKey) : rowKeys(sorted, ids));
+  const nameOf = (item: T) => String(cellValue(item, columns[0]) ?? '').trim();
+  const travelling = $derived(
+    rowHref && columns.length ? onlyOnce(sorted.map(nameOf)) : new Set<string>()
+  );
+
+  const keyed = rowKeeper();
+  const keys = $derived(rowKey ? sorted.map(rowKey) : keyed(sorted));
   const windowed = $derived(!!maxHeight && sorted.length >= WINDOW_FROM);
-  let view = $state({ top: 0, height: 0, row: 0 });
+  const uneven = new Map<unknown, number>();
+  let view = $state({ top: 0, height: 0, row: 0, measured: 0 });
   let held = $state<number[]>([]);
+  let focused = $state.raw<{ key: unknown }>();
+  const tops = $derived.by(() => {
+    if (!windowed) return [0];
+    void view.measured;
+    return rowTops(sorted.length, (i) => uneven.get(keys[i]) ?? view.row);
+  });
   const span = $derived(
     !windowed
       ? { start: 0, end: sorted.length }
       : view.row
-        ? visibleSpan(view.top, view.height, view.row, sorted.length)
+        ? visibleSpan(view.top, view.height, tops)
         : firstSpan(sorted.length)
   );
-  const drawn = $derived(windowed ? sorted.slice(span.start, span.end) : sorted);
+  const drawn = $derived(
+    windowed
+      ? placeRows(span, tops, focused ? keys.indexOf(focused.key) : -1)
+      : sorted.map((_, index) => ({ index, before: 0 }))
+  );
+  const after = $derived(
+    windowed ? tops[sorted.length] - tops[(drawn.at(-1)?.index ?? -1) + 1] : 0
+  );
   const steady = $derived(
     windowed && !stepped && held.length
       ? [
@@ -92,10 +120,18 @@
     typeof document !== 'undefined' &&
     !!document.activeElement?.matches('input, textarea, [contenteditable="true"]');
 
+  let count = 0;
   $effect.pre(() => {
-    void sorted;
-    const next = windowed || typing();
-    untrack(() => (still = next));
+    const next = sorted.length;
+    const long = Math.max(count, next) >= WINDOW_FROM;
+    count = next;
+    untrack(() => (still = long || typing()));
+  });
+
+  const shape = $derived(columns.map((column) => column.id).join());
+  $effect.pre(() => {
+    void shape;
+    untrack(() => (held = []));
   });
 
   const quiet = () => ({ duration: 0 });
@@ -108,7 +144,7 @@
       const now = waiting;
       if (was && !now && motionLevel() !== 'off')
         for (const line of [...body.children].slice(0, 40))
-          line.animate({ opacity: [0, 1] }, { duration: 110, easing: 'ease-out' });
+          line.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
       was = now;
     });
   }
@@ -152,19 +188,55 @@
     showHint(text, text.textContent?.trim(), 'top', 0);
   }
 
+  function onfocusout(event: FocusEvent) {
+    letGo();
+    const body = event.currentTarget as HTMLElement;
+    if (!body.contains(event.relatedTarget as Node | null) && document.hasFocus())
+      focused = undefined;
+  }
+
   function box(node: HTMLElement) {
     const scrolled = () => {
       node.toggleAttribute('data-scrolled', node.scrollTop > 1);
-      if (windowed) view.top = node.scrollTop;
+      if (maxHeight) view.top = node.scrollTop;
+    };
+    let wide = 0;
+    const weigh = () => {
+      const lines = [
+        ...node.querySelectorAll<HTMLElement>(
+          ':scope > .tbl > .tbody > .tr--row:not([data-leaving])'
+        )
+      ];
+      if (!lines.length || lines.length !== drawn.length) return;
+      if (node.clientWidth !== wide) {
+        wide = node.clientWidth;
+        uneven.clear();
+      }
+      const heights = lines.map((line) => line.offsetHeight);
+      const first = heights[0];
+      if (!first) return;
+      const even = heights.every((height) => Math.abs(height - first) <= 1);
+      let changed = false;
+      if (even && Math.abs(view.row - first) > 1 && !uneven.size) view.row = first;
+      else if (!view.row)
+        view.row = heights.reduce((sum, height) => sum + height, 0) / heights.length;
+      heights.forEach((height, i) => {
+        const key = keys[drawn[i].index];
+        if (Math.abs((uneven.get(key) ?? view.row) - height) <= 1) return;
+        uneven.set(key, height);
+        changed = true;
+      });
+      if (changed) view.measured++;
     };
     const fit = () => {
       const table = node.firstElementChild as HTMLElement;
       const tracks = getComputedStyle(table).gridTemplateColumns;
       node.style.setProperty('--tracks', tracks);
-      if (!windowed) return;
-      const line = node.querySelector<HTMLElement>('.tbody .tr');
-      if (line?.offsetHeight) view.row = line.offsetHeight;
+      if (!maxHeight) return;
+      weigh();
       view.height = node.clientHeight;
+      view.top = node.scrollTop;
+      if (!windowed) return;
       const widths = tracks.split(' ').map((track) => Math.ceil(parseFloat(track)) || 0);
       if (widths.some((width, i) => width > (held[i] ?? 0) + 1))
         held = widths.map((width, i) => Math.max(width, held[i] ?? 0));
@@ -275,7 +347,7 @@
       {onpointermove}
       onpointerleave={letGo}
       {onfocusin}
-      onfocusout={letGo}
+      {onfocusout}
       {@attach appear}
       {@attach !still && reflow()}
     >
@@ -299,19 +371,20 @@
           </tr>
         {/each}
       {:else}
-        {#if span.start > 0}
-          <tr class="space" aria-hidden="true" style:height="{span.start * view.row}px"></tr>
-        {/if}
-        {#each drawn as item, at (keys[span.start + at])}
-          {@const i = span.start + at}
+        {#each drawn as { index: i, before } (keys[i])}
+          {@const item = sorted[i]}
+          {#if before > 0}
+            <tr class="space" aria-hidden="true" style:height="{before}px"></tr>
+          {/if}
           <tr
-            class="tr"
+            class="tr tr--row"
             class:tr--interactive={isActive(item)}
             class:tr--selected={rowSelected?.(item) ?? false}
             aria-selected={rowSelected ? rowSelected(item) : undefined}
             aria-rowindex={windowed ? i + (hasLabels ? 2 : 1) : undefined}
             in:come
             out:go
+            onfocusin={() => (focused = { key: keys[i] })}
             oncontextmenu={onRowContextMenu ? (e) => onRowContextMenu(item, e) : undefined}
           >
             {#if row}
@@ -345,9 +418,8 @@
                       class="text"
                       data-allow-clip
                       {@attach c === 0 &&
-                        rowHref &&
-                        shared(partKey('title', String(cellValue(item, col) ?? '')))}
-                      >{cellValue(item, col) ?? ''}</span
+                        travelling.has(nameOf(item)) &&
+                        shared(partKey('title', nameOf(item)))}>{cellValue(item, col) ?? ''}</span
                     >
                   {/if}
                 </td>
@@ -362,12 +434,8 @@
             </td>
           </tr>
         {/each}
-        {#if span.end < sorted.length}
-          <tr
-            class="space"
-            aria-hidden="true"
-            style:height="{(sorted.length - span.end) * view.row}px"
-          ></tr>
+        {#if after > 0}
+          <tr class="space" aria-hidden="true" style:height="{after}px"></tr>
         {/if}
       {/if}
     </tbody>
@@ -613,6 +681,20 @@
   }
   .cell--end .sorter {
     flex-direction: row-reverse;
+  }
+  @media (pointer: coarse) {
+    .tr--head {
+      min-height: 2.75rem;
+    }
+    .sorter {
+      position: relative;
+      min-width: 2.75rem;
+    }
+    .sorter::before {
+      content: '';
+      position: absolute;
+      inset: -0.625rem 0;
+    }
   }
   .sorter:hover {
     background: var(--float-hover);

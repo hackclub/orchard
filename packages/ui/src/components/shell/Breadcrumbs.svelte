@@ -2,6 +2,7 @@
   import { ChevronRight } from 'lucide-svelte';
   import { group } from '../../motion/index';
   import { hint, isTruncated } from '../navigation/hint';
+  import MiddleTruncate from './MiddleTruncate.svelte';
   import type { BreadcrumbsProps } from './types';
 
   let { crumbs, label = 'Breadcrumb', mono = false }: BreadcrumbsProps = $props();
@@ -13,7 +14,7 @@
   <ol class="trail" {@attach group('plate', { rows: '.crumb--link' })}>
     {#each crumbs as crumb, i (i)}
       {@const last = i === crumbs.length - 1}
-      <li class="item" class:item--first={i === 0}>
+      <li class="item" class:item--first={i === 0} class:item--last={last}>
         {#if i > 0}
           <span class="sep" aria-hidden="true"><ChevronRight size={14} strokeWidth={1.75} /></span>
         {/if}
@@ -31,7 +32,11 @@
               {@const Glyph = crumb.icon}
               <Glyph size={16} strokeWidth={1.75} aria-hidden="true" />
             {/if}
-            <span class="text" data-allow-clip {@attach hint(full, 'bottom')}>{crumb.label}</span>
+            {#if last}<MiddleTruncate text={crumb.label} side="bottom" />{:else}<span
+                class="text"
+                data-allow-clip
+                {@attach hint(full, 'bottom')}>{crumb.label}</span
+              >{/if}
           </span>
         {/if}
       </li>
@@ -59,6 +64,15 @@
   .item {
     display: flex;
     align-items: center;
+    --least: var(--control-sm);
+    flex-shrink: 99999;
+    min-width: calc(var(--least) + 14px);
+  }
+  .item--first {
+    min-width: var(--least);
+  }
+  .item--last {
+    flex-shrink: 1;
     min-width: 0;
   }
   .sep {
@@ -85,17 +99,26 @@
     margin-left: calc(var(--space-1) * -1);
   }
   .crumb--link {
+    position: relative;
+    min-width: var(--least);
     transition: color var(--fade-color) var(--curve-out);
   }
   .crumb--link:hover {
     color: var(--text-default);
   }
-  .item:last-child .text {
-    max-width: none;
-  }
   .crumb--link:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: -2px;
+  }
+  @media (pointer: coarse) {
+    .item {
+      --least: 2.75rem;
+    }
+    .crumb--link::before {
+      content: '';
+      position: absolute;
+      inset: -0.5rem 0;
+    }
   }
   @media not ((hover: hover) and (pointer: fine)) {
     .crumb--link:active {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { press, shared } from '../../motion/index';
   import type { PageHeaderProps } from '../../contracts';
+  import MiddleTruncate from '../shell/MiddleTruncate.svelte';
   import { flyout } from './float';
   import Glyph from './Glyph.svelte';
   import { hint, isTruncated } from './hint';
@@ -49,11 +50,10 @@
     <h1
       class="title"
       class:title--mono={mono}
-      data-allow-clip
+      aria-label={title}
       {@attach shared(partKey('title', title))}
-      {@attach hint(full, 'bottom')}
     >
-      {title}
+      <MiddleTruncate text={title} side="bottom" />
     </h1>
     {#if badge}{@render badge()}{:else if status}<span
         class="state"
@@ -69,7 +69,7 @@
           aria-label={collapseLabel}
           aria-expanded={open}
           popovertarget="{id}-actions"
-          {@attach press('control')}
+          {@attach press('tint')}
           {@attach hint(() => (open ? null : collapseLabel), 'bottom')}
         >
           <Glyph name="ellipsis" size={20} strokeWidth={3} />
@@ -149,13 +149,11 @@
   .title {
     min-width: 0;
     margin: 0;
-    overflow: hidden;
     color: var(--text-default);
     font-size: var(--text-title-1);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--track-title);
     line-height: var(--lh-title-1);
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
   .title--mono {

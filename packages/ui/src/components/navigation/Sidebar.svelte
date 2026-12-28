@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getContext } from 'svelte';
   import { on } from 'svelte/events';
-  import { group, press } from '../../motion/index';
+  import { arrive, depart, group, press, reflow, resize } from '../../motion/index';
   import type { SidebarItem, SidebarProps, StatusMeta } from '../../contracts';
   import { shortcutCaps } from '../overlays/keys';
   import Keys from '../overlays/Keys.svelte';
@@ -16,6 +16,7 @@
   import { nextIndex, uniqueKeys } from './keys';
   import NavItem from './NavItem.svelte';
   import StatusMark from './StatusMark.svelte';
+  import Turn from './Turn.svelte';
 
   let {
     org,
@@ -84,6 +85,9 @@
     return collapsed || (clipped && isTruncated(clipped)) ? text : null;
   };
 
+  const come = (node: HTMLElement) => (collapsed ? { duration: 0 } : arrive(node));
+  const go = (node: HTMLElement) => (collapsed ? { duration: 0 } : depart(node));
+
   const tipOf = (item: SidebarItem) =>
     collapsed
       ? [item.label, item.count, item.status?.label].filter((part) => part !== undefined).join(', ')
@@ -91,7 +95,7 @@
 </script>
 
 {#snippet word(status?: StatusMeta)}
-  {#if status}<span class="word">{status.label}</span>{/if}
+  {#if status}<span class="word" in:come out:go><Turn value={status.label} /></span>{/if}
 {/snippet}
 
 {#snippet orgFace()}
@@ -113,7 +117,9 @@
           eager
         />{:else}{initial(user?.name || user?.handle || '')}{/if}
     </span>
-    {#if userBadge > 0}<span class="pip">{userBadge > 99 ? '99+' : userBadge}</span>{/if}
+    {#if userBadge > 0}<span class="pip" in:arrive out:depart
+        ><Turn value={userBadge > 99 ? '99+' : userBadge} pace={1000} /></span
+      >{/if}
   </span>
   <span class="words"><span class="handle" data-allow-clip>{person}</span></span>
 {/snippet}
@@ -183,9 +189,14 @@
         {#if section.label}<p class="heading" class:heading--first={s === 0} id="{id}-{s}">
             <span data-allow-clip>{section.label}</span>
           </p>{/if}
-        <ul class="items" aria-labelledby={section.label ? `${id}-${s}` : undefined}>
+        <ul
+          class="items"
+          aria-labelledby={section.label ? `${id}-${s}` : undefined}
+          {@attach reflow()}
+          {@attach resize()}
+        >
           {#each section.items as item, i (keys[i])}
-            <li>
+            <li in:arrive out:depart>
               {#if section.tiles}
                 <NavItem
                   href={item.href}
@@ -222,7 +233,9 @@
                   {#snippet trailing()}
                     {@render word(item.status)}
                     {#if item.status}
-                      <span class="trail"><StatusMark meta={item.status} dot /></span>
+                      <span class="trail" in:come out:go
+                        ><StatusMark meta={item.status} dot onMaterial /></span
+                      >
                       <span class="state state--rail" aria-hidden="true"
                         ><StatusMark meta={{ ...item.status, label: '' }} dot /></span
                       >
@@ -540,6 +553,7 @@
     );
   }
   .items {
+    position: relative;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -547,6 +561,10 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .items:global([data-resizing]) {
+    overflow-y: clip;
+    overflow-clip-margin: var(--space-1);
   }
   .heading {
     position: relative;
@@ -590,6 +608,7 @@
     background: var(--nav-active-bg);
     box-shadow: var(--nav-active-shadow);
     opacity: 0;
+    transition: none;
     pointer-events: none;
   }
   .tile {

@@ -255,6 +255,7 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
+    justify-content: center;
     gap: var(--gap-control-sm);
     margin: 0;
     border: none;
@@ -311,7 +312,16 @@
     .tab--pill,
     .tab--toolbar,
     .tab--underline {
+      min-width: 2.75rem;
       height: 2.5rem;
+    }
+    .tab::before {
+      content: '';
+      position: absolute;
+      inset: -0.125rem 0;
+    }
+    .tab--underline::before {
+      inset: 0 0 calc(var(--space-1) * -1);
     }
   }
   @media not ((hover: hover) and (pointer: fine)) {
@@ -325,6 +335,7 @@
     top: 0;
     left: 0;
     opacity: 0;
+    transition: none;
     pointer-events: none;
   }
   .ink--pill {

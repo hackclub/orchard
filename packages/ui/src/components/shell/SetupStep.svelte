@@ -1,5 +1,7 @@
 <script lang="ts">
   import Spinner from '../content/Spinner.svelte';
+  import { fadeAdded } from './motion';
+  import Swap from './Swap.svelte';
   import type { SetupStepProps } from './types';
 
   let {
@@ -18,23 +20,37 @@
 
 <section class="step">
   <h2>{title}</h2>
-  {#if status}<p class="status">{status}</p>{/if}
-  {#if text}
-    <p>
-      {#if typeof text === 'string'}{text}{:else}{@render text()}{/if}
-    </p>
-  {/if}
-  {#if busy}
-    <div class="body busy"><Spinner size={20} /></div>
-  {:else if address || children}
-    <div class="body" class:fields>
-      {#if address}<div class="address">{address}</div>{/if}
-      {@render children?.()}
-    </div>
-  {/if}
-  {#if result}<div class="result">{@render result()}</div>{/if}
-  {#if actions}<div class="acts">{@render actions()}</div>{/if}
-  {#if note}<p>{@render note()}</p>{/if}
+  <Swap key={status}
+    >{#if status}<p class="line status">{status}</p>{/if}</Swap
+  >
+  <Swap key={typeof text === 'string' ? text : !!text}>
+    {#if text}
+      <p class="line">
+        {#if typeof text === 'string'}{text}{:else}{@render text()}{/if}
+      </p>
+    {/if}
+  </Swap>
+  <Swap key={busy}>
+    {#if busy}
+      <div class="body busy"><Spinner size={20} /></div>
+    {:else if address || children}
+      <div class="body" class:fields>
+        {#if address}<div class="address">{address}</div>{/if}
+        {@render children?.()}
+      </div>
+    {/if}
+  </Swap>
+  <Swap key={!!result}>
+    {#if result}<div class="result" {@attach fadeAdded}>{@render result()}</div>{/if}
+  </Swap>
+  <div class="deeds">
+    <Swap key={!!actions}>
+      {#if actions}<div class="acts" {@attach fadeAdded}>{@render actions()}</div>{/if}
+    </Swap>
+  </div>
+  <Swap key={!!note}
+    >{#if note}<p class="line">{@render note()}</p>{/if}</Swap
+  >
 </section>
 
 <style>
@@ -95,7 +111,7 @@
     line-height: var(--lh-title-2);
     color: var(--setup-ink);
   }
-  .step > p {
+  .line {
     margin: var(--space-2) auto 0;
     max-width: 32ch;
     font-size: var(--text-body);
@@ -103,7 +119,7 @@
     text-wrap: pretty;
     color: var(--setup-ink-soft);
   }
-  .step > .status {
+  .status {
     max-width: 34ch;
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
@@ -146,9 +162,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .acts {
+  .deeds {
     position: relative;
     z-index: 2;
+  }
+  .acts {
     display: flex;
     flex-direction: column;
     gap: var(--gap-control);

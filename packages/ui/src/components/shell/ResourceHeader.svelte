@@ -1,7 +1,7 @@
 <script lang="ts">
   import { shared } from '../../motion/index';
-  import { hint, isTruncated } from '../navigation/hint';
   import { partKey } from '../navigation/part';
+  import MiddleTruncate from './MiddleTruncate.svelte';
   import { enter } from './motion';
   import type { ResourceHeaderProps } from './types';
 
@@ -21,13 +21,8 @@
   <div class="rh-main">
     <div class="rh-top">
       <div class="rh-identity">
-        <h1
-          class="rh-name"
-          data-allow-clip
-          {@attach shared(partKey('title', title))}
-          {@attach hint((el) => (isTruncated(el) ? title : null), 'bottom')}
-        >
-          {title}
+        <h1 class="rh-name" aria-label={title} {@attach shared(partKey('title', title))}>
+          <MiddleTruncate text={title} side="bottom" />
         </h1>
         {#if badges}{@render badges()}{/if}
       </div>
@@ -88,13 +83,11 @@
     min-width: 0;
     max-width: 100%;
     margin: 0;
-    overflow: hidden;
     font-size: var(--text-title-1);
     line-height: var(--lh-title-1);
     letter-spacing: var(--track-title);
     font-weight: var(--weight-semibold);
     color: var(--text-default);
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
   .rh-actions {

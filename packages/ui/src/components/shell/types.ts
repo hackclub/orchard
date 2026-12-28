@@ -80,6 +80,7 @@ export interface MiddleTruncateProps {
   text: string;
   tail?: number;
   mono?: boolean;
+  side?: 'top' | 'bottom';
 }
 
 export interface MonogramProps {

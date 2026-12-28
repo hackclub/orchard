@@ -1,17 +1,29 @@
 <script lang="ts">
+  import { resize } from '../../motion/index';
   import type { StatusMeta } from '../../contracts';
+  import Turn from './Turn.svelte';
 
-  let { meta, dot = false }: { meta: StatusMeta; dot?: boolean } = $props();
+  type Props = { meta: StatusMeta; dot?: boolean; onMaterial?: boolean };
+
+  let { meta, dot = false, onMaterial = false }: Props = $props();
 </script>
 
-<span class="mark mark--{meta.kind}" class:mark--badge={!dot}>
+<span
+  class="mark mark--{meta.kind}"
+  class:mark--badge={!dot}
+  class:mark--material={onMaterial}
+  {@attach !dot && resize({ axis: 'width' })}
+>
   <span class="dot" class:dot--pulse={meta.pulse}></span>
-  <span class={dot ? 'sr' : 'text'}>{meta.label}</span>
+  {#if dot}<span class="sr">{meta.label}</span>{:else}<span class="text"
+      ><Turn value={meta.label} /></span
+    >{/if}
 </span>
 
 <style>
   .mark {
     --mark-solid: var(--status-neutral-solid);
+    --mark-text: var(--status-neutral);
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
@@ -29,21 +41,32 @@
     font-weight: var(--weight-medium);
     line-height: 1;
     white-space: nowrap;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
+  }
+  .mark--badge:global([data-resizing]) {
+    overflow: clip;
   }
   .mark--success {
     --mark-solid: var(--status-success-solid);
+    --mark-text: var(--status-success);
   }
   .mark--warning {
     --mark-solid: var(--status-warning-solid);
+    --mark-text: var(--status-warning);
   }
   .mark--error {
     --mark-solid: var(--status-error-solid);
+    --mark-text: var(--status-error);
   }
   .mark--info {
     --mark-solid: var(--status-info-solid);
+    --mark-text: var(--status-info);
   }
   .mark--progress {
     --mark-solid: var(--status-progress-solid);
+    --mark-text: var(--status-progress);
   }
   .mark--badge.mark--success {
     background: var(--status-success-bg);
@@ -70,6 +93,10 @@
     height: 0.5rem;
     border-radius: 50%;
     background: var(--mark-solid);
+    transition: background-color var(--fade-color) var(--curve-out);
+  }
+  .mark--material .dot {
+    background: color-mix(in oklab, var(--mark-text), var(--text-default) var(--mark-mix, 0%));
   }
   .dot--pulse {
     animation: pulse 1.2s ease-in-out infinite alternate;

@@ -2,7 +2,7 @@
   import { hint, isTruncated } from '../navigation/hint';
   import type { MiddleTruncateProps } from './types';
 
-  let { text, tail = 8, mono = false }: MiddleTruncateProps = $props();
+  let { text, tail = 8, mono = false, side = 'top' }: MiddleTruncateProps = $props();
 
   const splitter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
   const parts = $derived([...splitter.segment(text)].map((part) => part.segment));
@@ -14,7 +14,7 @@
   const full = () => (front && isTruncated(front) ? text : null);
 </script>
 
-<span class="mt" class:mt--mono={mono} {@attach hint(full)}
+<span class="mt" class:mt--mono={mono} {@attach hint(full, side)}
   ><span class="head" bind:this={front} data-allow-clip>{head}</span>{#if end}<span class="end"
       >{end}</span
     >{/if}</span
@@ -23,6 +23,7 @@
 <style>
   .mt {
     display: inline-flex;
+    vertical-align: top;
     min-width: 0;
     max-width: 100%;
     white-space: nowrap;
