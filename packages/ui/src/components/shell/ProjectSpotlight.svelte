@@ -490,7 +490,7 @@
     visibility: hidden;
   }
   .slide--on {
-    visibility: visible;
+    visibility: inherit;
   }
   .copy,
   .tools,

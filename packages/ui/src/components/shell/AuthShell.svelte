@@ -240,6 +240,7 @@
     padding-top: 3rem;
   }
   .sheet {
+    --radius-control-lg: max(var(--radius-control), calc(var(--radius-sheet) - var(--sheet-pad)));
     width: min(100%, 25rem);
     padding: var(--sheet-pad);
     border-radius: var(--sheet-r);
