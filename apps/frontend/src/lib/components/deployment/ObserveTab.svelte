@@ -512,9 +512,9 @@
 	}
 	.views {
 		min-width: 0;
+		--tabs-foot: 0px;
 	}
 	.views :global(.ui-tabs-track) {
-		padding-block: 0;
 		border-bottom: none;
 	}
 	.views :global(.ui-tab) {

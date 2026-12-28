@@ -844,9 +844,13 @@
 	.lv-scroll {
 		flex: 1;
 		min-height: 0;
+		margin-inline-end: var(--space-4);
 		overflow: auto;
 		overscroll-behavior: contain;
 		--scroll-thumb: color-mix(in srgb, var(--console-strong) 18%, transparent);
+	}
+	.lv--dark .lv-scroll {
+		margin-inline-end: var(--space-5);
 	}
 	.lv-body {
 		display: flex;
@@ -1278,15 +1282,18 @@
 	.lv-ticks {
 		position: absolute;
 		top: 0.25rem;
-		right: 0.125rem;
+		right: 0;
 		bottom: 0.25rem;
-		width: 0.5rem;
+		width: var(--space-2);
 		pointer-events: none;
+	}
+	.lv--dark .lv-ticks {
+		right: var(--space-1);
 	}
 	.lv-tick {
 		position: absolute;
 		right: 0;
-		width: 0.5rem;
+		width: 100%;
 		height: 3px;
 		padding: 0;
 		border: none;

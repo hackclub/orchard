@@ -510,10 +510,13 @@
 	}
 	.side > :global(.pods) {
 		flex: 0 1 auto;
-		min-height: min(100%, 12.25rem);
+		min-height: min(100%, 9.5rem);
+	}
+	.side > :global(.pods--exits) {
+		min-height: min(100%, 11.25rem);
 	}
 	@media (max-height: 49rem) {
-		.side > :global(.pods) {
+		.side > :global(.pods--exits) {
 			min-height: min(100%, 9.5rem);
 		}
 	}

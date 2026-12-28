@@ -28,13 +28,16 @@ async function api(path: string, method = 'GET') {
 export const signIn = () => api('/auth/password', 'POST');
 export const signOut = () => api('/auth/logout', 'POST');
 
-export async function deploymentPath(name: string): Promise<string> {
-	const body = await (await api('/deployments')).json();
-	const deployments: { id: string; name: string }[] = Array.isArray(body) ? body : body.items;
-	const found = deployments.find((deployment) => deployment.name === name);
-	if (!found) throw new Error(`the mock data has no deployment called ${name}`);
-	return `/ysws/deployments/${found.id}`;
+async function pathOf(kind: 'deployments' | 'databases', name: string) {
+	const body = await (await api(`/${kind}`)).json();
+	const all: { id: string; name: string }[] = Array.isArray(body) ? body : body.items;
+	const found = all.find((one) => one.name === name);
+	if (!found) throw new Error(`the mock data has nothing called ${name} in ${kind}`);
+	return `/ysws/${kind}/${found.id}`;
 }
+
+export const deploymentPath = (name: string) => pathOf('deployments', name);
+export const databasePath = (name: string) => pathOf('databases', name);
 
 export async function whileTimePasses(page: Page, act: () => Promise<void>) {
 	await page.clock.setSystemTime(NOW);

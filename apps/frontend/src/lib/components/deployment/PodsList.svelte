@@ -302,7 +302,12 @@
 	{/if}
 {/snippet}
 
-<Widget title="Pods" meta={controls} fill class="pods">
+<Widget
+	title="Pods"
+	meta={controls}
+	fill
+	class={rows.some((r) => r.exit) ? 'pods pods--exits' : 'pods'}
+>
 	{#if rows.length}
 		<Reveal>
 			<ul class="islands" aria-label="Pods" {@attach moves.reflow}>
@@ -507,7 +512,6 @@
 		display: flex;
 		flex: 1 0 auto;
 		flex-direction: column;
-		justify-content: space-between;
 		gap: var(--card-pad);
 	}
 	.sheet-head {

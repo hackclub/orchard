@@ -1,5 +1,15 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { PORT, prepare, quiet, signIn, signOut, visit, WIDTHS } from './app';
+import {
+	databasePath,
+	deploymentPath,
+	PORT,
+	prepare,
+	quiet,
+	signIn,
+	signOut,
+	visit,
+	WIDTHS
+} from './app';
 import { test } from './server';
 
 const INVITE = {
@@ -89,6 +99,54 @@ for (const width of WIDTHS) {
 			expect(card!.y).toBeGreaterThan(logo!.y + logo!.height + 8);
 		});
 
+		test('log markers never touch the log text', async ({ page }) => {
+			await signIn();
+			await prepare(page, 'light', width);
+			await visit(page, await deploymentPath('api'));
+			await expect(page.locator('.lv-tick').first()).toBeVisible();
+			const wrap = page.getByRole('button', { name: 'Wrap lines' }).first();
+			for (const wrapped of [true, false]) {
+				if (String(wrapped) !== (await wrap.getAttribute('aria-pressed'))) await wrap.click();
+				const { lines, met } = await page
+					.locator('.lv-frame')
+					.first()
+					.evaluate((frame) => {
+						const marks = [...frame.querySelectorAll('.lv-tick')].map((el) =>
+							el.getBoundingClientRect()
+						);
+						const edge = frame.querySelector('.lv-scroll')!.getBoundingClientRect().right;
+						const lines = [...frame.querySelectorAll('.lv-text')].flatMap((el) => {
+							const range = document.createRange();
+							range.selectNodeContents(el);
+							return [...range.getClientRects()];
+						});
+						const met = lines.filter((line) =>
+							marks.some(
+								(mark) => Math.min(line.right, edge) > mark.left - 4 && line.left < mark.right
+							)
+						);
+						return { lines: lines.length, met: met.length };
+					});
+				expect(lines).toBeGreaterThan(10);
+				expect(met).toBe(0);
+			}
+		});
+
+		test('an open pod card has one gap between its sections', async ({ page }) => {
+			await signIn();
+			await prepare(page, 'light', width);
+			await visit(page, await deploymentPath('api'));
+			await page.locator('.pods .islands button').first().click();
+			const card = page.locator('.pods [role="dialog"]');
+			await expect(card).toBeVisible();
+			await quiet(page);
+			const gaps = await card.locator('.acts').evaluate((acts) => {
+				const parts = [...acts.parentElement!.children].map((el) => el.getBoundingClientRect());
+				return parts.slice(1).map((part, i) => Math.round(part.top - parts[i].bottom));
+			});
+			expect(new Set(gaps)).toEqual(new Set([12]));
+		});
+
 		test('Dockerfile settings keep the toggle apart from the fields', async ({ page }) => {
 			await signIn();
 			await prepare(page, 'light', width);
@@ -143,3 +201,32 @@ for (const width of WIDTHS) {
 		});
 	});
 }
+
+for (const touch of [false, true])
+	test.describe(touch ? 'on touch' : 'with a mouse', () => {
+		test.use({ hasTouch: touch, isMobile: touch });
+
+		for (const [name, path] of [
+			['an app', () => deploymentPath('api')],
+			['a database', () => databasePath('postgres')]
+		] as const)
+			test(`the arrow beside the views of ${name} is whole and level`, async ({ page }) => {
+				await signIn();
+				await prepare(page, 'light', 390);
+				await visit(page, `${await path()}?tab=observe`);
+				const arrow = page.locator('.views .nudge--end');
+				await expect(arrow).toBeAttached();
+				const { inside, level } = await arrow.evaluate((el) => {
+					const list = el.closest('[role="tablist"]')!;
+					const [own, around, tab] = [el, list, list.querySelector('[role="tab"]')!].map((at) =>
+						at.getBoundingClientRect()
+					);
+					return {
+						inside: own.top >= around.top && own.bottom <= around.bottom,
+						level: (own.top + own.bottom - tab.top - tab.bottom) / 2
+					};
+				});
+				expect(inside).toBe(true);
+				expect(Math.abs(level)).toBeLessThan(0.6);
+			});
+	});
