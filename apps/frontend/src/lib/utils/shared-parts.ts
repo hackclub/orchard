@@ -35,15 +35,18 @@ export function whenReady(
 ) {
 	if (ready()) return Promise.resolve(true);
 	return new Promise<boolean>((resolve) => {
+		const ends: (() => void)[] = [];
 		const finish = (found: boolean) => {
-			clearTimeout(timer);
-			stop();
+			for (const end of ends) end();
 			resolve(found);
 		};
 		const timer = setTimeout(() => finish(false), limit);
-		const stop = watch(() => {
-			if (ready()) finish(true);
-		});
+		ends.push(() => clearTimeout(timer));
+		ends.push(
+			watch(() => {
+				if (ready()) finish(true);
+			})
+		);
 	});
 }
 
