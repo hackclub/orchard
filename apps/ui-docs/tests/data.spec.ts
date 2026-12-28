@@ -177,3 +177,20 @@ test('with reduced motion new numbers show at once', async ({ page }) => {
   await entry.hover();
   expect(await framesOf(entry, 'transform', load)).toEqual(['matrix(1, 0, 0, 1, 0, 0)']);
 });
+
+test('a chart hidden and shown again keeps its drawing', async ({ page }) => {
+  await gotoDocs(page, '/components/data/time-chart');
+  const plot = page.locator('.plot').first();
+  await expect(plot.locator('svg')).toBeVisible();
+  const kept = await plot.evaluate(async (el) => {
+    const settle = () =>
+      new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const drawing = el.querySelector('svg');
+    el.style.display = 'none';
+    await settle();
+    el.style.display = '';
+    await settle();
+    return el.querySelector('svg') === drawing;
+  });
+  expect(kept).toBe(true);
+});

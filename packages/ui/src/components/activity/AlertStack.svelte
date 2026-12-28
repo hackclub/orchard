@@ -300,7 +300,7 @@
     white-space: nowrap;
   }
   .hint {
-    flex-shrink: 1000;
+    flex: 1 1 0;
     min-width: 0;
     overflow-x: clip;
     color: var(--text-muted);

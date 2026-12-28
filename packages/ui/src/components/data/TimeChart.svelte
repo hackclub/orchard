@@ -413,7 +413,11 @@
 </script>
 
 <figure class="chart {className}" aria-label={label}>
-  <div class="plot" style:height="{height}px" bind:clientWidth={width}>
+  <div
+    class="plot"
+    style:height="{height}px"
+    bind:clientWidth={() => width, (next) => (width = next || width)}
+  >
     <span class="probe" aria-hidden="true" {@attach probe}>0000000000</span>
     {#if width > 0}
       <svg {width} {height} aria-hidden="true" in:appear>

@@ -229,13 +229,14 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .copy {
-      padding: 1.5rem;
+      padding: var(--space-6);
     }
     .poster {
       display: none;
     }
     .dots {
-      right: 1.5rem;
+      right: var(--space-6);
+      bottom: var(--space-6);
       width: auto;
     }
   }
