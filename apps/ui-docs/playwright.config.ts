@@ -5,11 +5,22 @@ const port = Number(process.env.UI_DOCS_PORT ?? 5180);
 const channel = process.env.PW_CHROMIUM_CHANNEL;
 const executablePath = process.env.PW_CHROMIUM_PATH;
 
-const audit = process.argv
+const apart = [
+  'contrast-audit',
+  'interrupt',
+  'replay',
+  'spotlight',
+  'alignment',
+  'cards',
+  'contrast',
+  'layout'
+];
+const named = process.argv
   .slice(2)
-  .some((arg) => /(^|\/)contrast-audit\.spec(\.ts)?(:\d+)*$/.test(arg));
-
-const skipped = audit ? [] : ['tests/contrast-audit.spec.ts'];
+  .map((arg) => arg.match(/^(?:.*\/)?([\w-]+)\.spec(?:\.ts)?(?::\d+)*$/)?.[1]);
+const skipped = apart
+  .filter((name) => !named.includes(name))
+  .map((name) => `tests/${name}.spec.ts`);
 
 const viewports = {
   narrow: { width: 375, height: 812 },
