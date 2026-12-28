@@ -1048,7 +1048,7 @@
 	}
 
 	async function resolvePublicConnection() {
-		const r = await apiFetch(`/apiv1/databases/${dbId}/connection`);
+		const r = await apiFetch(`/apiv1/databases/${dbId}/connection?reveal=true`);
 		if (!r.ok) return null;
 		const data = await r.json().catch(() => null);
 		return data?.publicConnectionString ?? null;

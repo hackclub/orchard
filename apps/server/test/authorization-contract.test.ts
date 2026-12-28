@@ -83,6 +83,8 @@ const GATES: Record<string, (authz: AuthorizationService) => Promise<unknown>> =
   physicalMember: (a) => a.requirePhysicalOrgMembership('org', 'user'),
   projectView: (a) => a.requireProjectView('project', 'user'),
   projectEdit: (a) => a.requireProjectEdit('project', 'user'),
+  projectEnvReveal: (a) =>
+    a.requireProjectPermission('project', 'user', 'project.env.reveal', 'read secret values'),
   projectMembers: (a) => a.requireProjectManageMembers('project', 'user'),
   projectDelete: (a) => a.requireProjectDelete('project', 'user'),
   projectTransfer: (a) => a.requireProjectOwnershipTransfer('project', 'user')

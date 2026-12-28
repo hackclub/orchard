@@ -15,7 +15,7 @@ brew install --cask leafdtk/tap/orchard-cli
 ```
 
 Every command accepts `-o json` for machine-readable output, and `--org` / `--env` to
-override the saved context. **456 commands** are available.
+override the saved context. **458 commands** are available.
 
 ## alert
 
@@ -801,13 +801,19 @@ Aliases: `delete`
 
 ### `orchard db connection`
 
-Show connection details and credentials (recorded in the audit log)
+Show connection details, with the password masked
 
 ```bash
 orchard db connection <id>
 ```
 
 Aliases: `conn`
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--public` | bool | `false` | with --write-url, write the public URL instead of the in-cluster one |
+| `--reveal` | bool | `false` | print the real password |
+| `--write-url` | string |  | write the connection URL to this file (mode 600) instead of printing it |
 
 ### `orchard db create`
 
@@ -1662,6 +1668,30 @@ orchard deploy env check <id>
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--live` | bool | `false` | read the pods from the cluster instead of Orchard's copy of its state |
+
+### `orchard deploy env copy`
+
+Copy environment variables to another deployment, secrets included (pods restart)
+
+```bash
+orchard deploy env copy <from-id> <to-id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--overwrite` | bool | `false` | replace keys the target already has |
+
+### `orchard deploy env export`
+
+Write the environment a deployment runs with to a private file, secrets included
+
+```bash
+orchard deploy env export <id>
+```
+
+| Flag | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--to-file` | string |  | file to write (mode 600) |
 
 ### `orchard deploy env get`
 

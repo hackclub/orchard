@@ -156,6 +156,8 @@ const AUDIT_TITLES: Record<string, string> = {
   'deployment.renamed': 'Renamed',
   'deployment.notes_updated': 'Notes updated',
   'deployment.env.updated': 'Environment variables updated',
+  'deployment.env.copied': 'Environment variables copied to another app',
+  'deployment.env.exported': 'Environment variables exported, secrets included',
   'deployment.scaled': 'Scaled',
   'deployment.restarted': 'Restarted',
   'deployment.redeployed': 'Redeploy requested',

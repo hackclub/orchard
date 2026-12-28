@@ -12,6 +12,7 @@
   "DELETE /pods/:podName/files": "exec",
   "GET /databases/:id/activity": "deploy",
   "GET /databases/:id/connection": "deploy",
+  "GET /deployments/:id/env/export": "exec",
   "GET /greenhouse/me/context": "read",
   "GET /greenhouse/me/context/:itemId": "exec",
   "GET /greenhouse/sandboxes/:id/agent/usage": "read",

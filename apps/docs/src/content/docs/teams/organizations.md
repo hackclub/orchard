@@ -43,6 +43,8 @@ Owners and admins can open every project. Members and guests need a [project rol
 | **Member** | Full control of the project, except adding members and deleting it. |
 | **Viewer** | Read only.                                                          |
 
+Only organization owners and admins can [copy an app's variables](/run/environments/#copy-variables-to-another-app) to another app, because the copy includes secret values.
+
 Two people in the same organization can therefore see different lists of apps.
 
 ## Invite a member

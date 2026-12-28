@@ -1,5 +1,6 @@
 export const SENSITIVE_OPERATIONS = new Set<string>([
   'GET /databases/:id/connection',
+  'GET /deployments/:id/env/export',
   'POST /databases/:id/users',
   'POST /databases/:id/rotate-password',
   'GET /projects/:id/ingresses/:ingressId/protection',
