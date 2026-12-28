@@ -40,10 +40,11 @@
   const nearAt = (all: typeof points, t: number) =>
     aggregated([{ x: t, y: valueAt(all, t, step * 0.75) }], aggregate, step);
   const picked = $derived(at === null ? null : nearAt(points, at));
-  const value = $derived(picked ?? aggregated(points, aggregate, span));
+  const value = $derived(at === null ? aggregated(points, aggregate, span) : picked);
   const before = $derived.by(() => {
     if (!previous?.length) return null;
-    if (at === null || picked === null) return aggregated(previous, aggregate, span);
+    if (at === null) return aggregated(previous, aggregate, span);
+    if (picked === null) return null;
     return nearAt(previous, at - (points[0].x - previous[0].x));
   });
   const tone = $derived.by(() => {
