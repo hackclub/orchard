@@ -532,8 +532,12 @@
 	}
 	.stats {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, 4rem);
+		grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
 		gap: var(--gap-row);
+	}
+	.stats :global(.value-line) {
+		flex-wrap: nowrap;
+		white-space: nowrap;
 	}
 	.exit {
 		display: flex;

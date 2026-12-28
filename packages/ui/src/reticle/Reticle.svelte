@@ -93,6 +93,9 @@
     };
   }
 
+  const onScreen = ({ top, bottom }: { top: number; bottom: number }) =>
+    bottom > 0 && top < innerHeight;
+
   const frameOf = ({ left, top, right, bottom }: Rect) =>
     `M${left} ${top}H${right}V${bottom}H${left}Z`;
 
@@ -109,9 +112,10 @@
       column = columnOf();
       lines = textNodes(document.body)
         .filter((node) => !node.parentElement?.closest('[data-reticle], [data-reticle-skip]'))
+        .filter((node) => onScreen(node.parentElement!.getBoundingClientRect()))
         .slice(0, TEXT_LIMIT)
         .flatMap(linesOf)
-        .filter(({ top, bottom }) => bottom > 0 && top < innerHeight);
+        .filter(onScreen);
       pick = target?.isConnected ? pickOf(target) : null;
     };
     const queue = () => (queued ||= requestAnimationFrame(draw));

@@ -29,6 +29,10 @@
 			display: block;
 			flex-shrink: 0;
 			height: var(--topbar-space);
+			pointer-events: none;
+		}
+		.topbar-slot > :global(.topbar) {
+			pointer-events: auto;
 		}
 		.topbar-slot + :global(.app-main) {
 			--topbar-space: calc(var(--bar-height) + max(var(--space-2), env(safe-area-inset-top, 0px)));

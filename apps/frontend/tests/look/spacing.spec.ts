@@ -36,6 +36,59 @@ const answer = (page: Page, path: string, json: object) =>
 const eased = (page: Page, text: string) =>
 	page.locator('.reveal > *, .reveal > .stack > *', { hasText: text }).last();
 
+const HOUR = 3_600_000;
+const UPTIMES = [
+	{ text: '12h 45m', age: 12.75 * HOUR },
+	{ text: '10d 23h', age: 263 * HOUR },
+	{ text: 'just now', age: 0 }
+];
+
+async function agePods(page: Page, age: number) {
+	await page.route(/\/apiv1\/deployments\/[^/]+(\/pods-live)?$/, async (route) => {
+		const { pathname } = new URL(route.request().url());
+		const response = await route.fetch({ url: `http://localhost:${PORT}${pathname}` });
+		const body = await response.json();
+		if (!body.pods) return route.fulfill({ response });
+		const now = await page.evaluate(() => Date.now());
+		const pods = body.pods.map((pod: object) => ({
+			...pod,
+			startTime: new Date(now - age).toISOString(),
+			cpuUsage: 1500,
+			memoryUsage: 1023 * 1024 * 1024
+		}));
+		await route.fulfill({ response, json: { ...body, pods } });
+	});
+}
+
+const readStats = (card: Locator) =>
+	card.locator('.stats').evaluate((stats) => {
+		const edge = stats.getBoundingClientRect().right;
+		const cells = [...stats.children].map((cell) => {
+			const line = cell.querySelector('.value-line')!;
+			const range = document.createRange();
+			range.selectNodeContents(line);
+			const texts = [...range.getClientRects()];
+			const probe = document.createElement('span');
+			probe.style.display = 'inline-block';
+			line.querySelector('.value')!.append(probe);
+			const baseline = probe.getBoundingClientRect().bottom;
+			probe.remove();
+			return {
+				text: [...line.children].map((part) => part.textContent!.trim()).join(' '),
+				top: cell.getBoundingClientRect().top,
+				left: cell.getBoundingClientRect().left,
+				right: Math.max(...texts.map((rect) => rect.right)),
+				height: line.getBoundingClientRect().height,
+				lineHeight: parseFloat(getComputedStyle(line.querySelector('.value')!).lineHeight),
+				baseline,
+				clipped: [cell, ...cell.querySelectorAll('*')].some(
+					(el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline'
+				)
+			};
+		});
+		return { edge, cells };
+	});
+
 async function invite(page: Page, changes: object) {
 	await answer(page, '/invitations/northwind', { ...INVITE, ...changes });
 	await visit(page, '/invite/northwind');
@@ -147,6 +200,33 @@ for (const width of WIDTHS) {
 			expect(new Set(gaps)).toEqual(new Set([12]));
 		});
 
+		for (const { text, age } of UPTIMES) {
+			test(`pod stats share one row at ${text}`, async ({ page }) => {
+				await signIn();
+				await prepare(page, 'light', width);
+				await agePods(page, age);
+				await visit(page, await deploymentPath('api'));
+				await page.locator('.pods .islands button').first().click();
+				const card = page.locator('.pods [role="dialog"]');
+				await expect(card).toBeVisible();
+				await quiet(page);
+				const cut = await card
+					.locator('.content')
+					.evaluate((content) => content.scrollHeight - content.clientHeight);
+				expect(cut).toBeLessThanOrEqual(0);
+				const { edge, cells } = await readStats(card);
+				expect(cells.slice(0, 3).map((cell) => cell.text)).toEqual([text, '1.5 cores', '1023 MB']);
+				expect(cells).toHaveLength(4);
+				for (const [i, cell] of cells.entries()) {
+					expect(cell.height).toBeLessThan(cell.lineHeight * 1.5);
+					expect(cell.top).toBeCloseTo(cells[0].top, 0);
+					expect(cell.baseline).toBeCloseTo(cells[0].baseline, 0);
+					expect(cell.right).toBeLessThanOrEqual(cells[i + 1]?.left ?? edge);
+					expect(cell.clipped).toBe(false);
+				}
+			});
+		}
+
 		test('Dockerfile settings keep the toggle apart from the fields', async ({ page }) => {
 			await signIn();
 			await prepare(page, 'light', width);
@@ -230,3 +310,28 @@ for (const touch of [false, true])
 				expect(Math.abs(level)).toBeLessThan(0.6);
 			});
 	});
+
+test('the space around the phone top bar lets touches through', async ({ page }) => {
+	await signIn();
+	await prepare(page, 'light', 390);
+	await visit(page, await deploymentPath('api'));
+	const hits = await page.locator('.topbar-slot').evaluate((slot) => {
+		const bar = slot.querySelector('.topbar')!;
+		const outer = slot.getBoundingClientRect();
+		const inner = bar.getBoundingClientRect();
+		const middle = (inner.top + inner.bottom) / 2;
+		const hit = (x: number, y: number) => {
+			const el = document.elementFromPoint(x, y);
+			return bar.contains(el) ? 'bar' : slot.contains(el) ? 'slot' : 'page';
+		};
+		return {
+			around: [
+				hit((outer.left + inner.left) / 2, middle),
+				hit((outer.right + inner.right) / 2, middle),
+				hit(outer.width / 2, (outer.top + inner.top) / 2)
+			],
+			bar: hit(outer.width / 2, middle)
+		};
+	});
+	expect(hits).toEqual({ around: ['page', 'page', 'page'], bar: 'bar' });
+});

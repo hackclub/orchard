@@ -236,3 +236,26 @@ test('the reticle is off until asked for, and measures what is under the pointer
   await page.getByRole('button', { name: 'Show alignment' }).click();
   await expect(layer).toBeVisible();
 });
+
+test('the reticle marks text at the end of a long page', async ({ page }) => {
+  await open(page, '/components?view=all');
+  await page.evaluate(RETICLE);
+  expect(await page.evaluate(() => window.reticle.textNodes(document.body).length)).toBeGreaterThan(
+    600
+  );
+  await page.keyboard.press('Alt+Shift+KeyG');
+  await expect(page.locator('[data-reticle]')).toBeVisible();
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { linesOf, textNodes } = window.reticle;
+        const last = textNodes(document.querySelector('main')!).flatMap(linesOf).at(-1)!;
+        return [...document.querySelectorAll('[data-reticle] .base')].some((path) => {
+          const [, left, base] = path.getAttribute('d')!.match(/^M(\S+) (\S+)H/)!;
+          return Math.abs(+left - last.left) < 1 && Math.abs(+base - last.base) < 1;
+        });
+      })
+    )
+    .toBe(true);
+});

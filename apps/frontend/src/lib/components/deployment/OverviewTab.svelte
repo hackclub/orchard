@@ -551,7 +551,10 @@
 			overflow: visible;
 		}
 		.side > :global(.pods) {
-			min-height: 0;
+			min-height: 9.5rem;
+		}
+		.side > :global(.pods--exits) {
+			min-height: 11.25rem;
 		}
 	}
 </style>
