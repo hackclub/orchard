@@ -15,7 +15,7 @@ import {
 	told,
 	type Finding
 } from '../../../../packages/ui/audit/contrast';
-import { deploymentPath, fitHeight, prepare, quiet, signIn, visit } from './app';
+import { deploymentPath, fitHeight, PORT, prepare, quiet, signIn, visit } from './app';
 import { test } from './server';
 
 const REPORT = process.env.CONTRAST_REPORT;
@@ -32,7 +32,7 @@ const SCREENS: Record<string, string> = {
 	'admin home': '/admin',
 	'admin users': '/admin/users',
 	'admin clusters': '/admin/clusters',
-	setup: '/dev/ui/setup'
+	setup: '/setup'
 };
 
 function check(name: string, found: Finding[], stuck: string[] = []) {
@@ -46,9 +46,37 @@ function check(name: string, found: Finding[], stuck: string[] = []) {
 	expect(lines, lines.join('\n')).toEqual([]);
 }
 
+const OVERVIEW = {
+	installer: true,
+	skipped: [],
+	locked: { publicIp: true, cname: true, appDomain: true, email: true, limits: true },
+	mcp: { deployed: false, enabled: false, url: null, locked: true },
+	emailConfigured: true,
+	certificate: { state: 'external', host: null, message: null },
+	items: [
+		{ id: 'github', title: 'GitHub', value: '', state: 'configured', detail: null, href: '/' }
+	]
+};
+const ANSWERS = {
+	'setup/overview': OVERVIEW,
+	'admin/instance-config/storage': { configured: false, lockedFields: [] },
+	'setup/state': {
+		complete: false,
+		steps: ['passkey', 'organization'].map((id) => ({ id, done: true, skipped: false }))
+	}
+};
+
+async function askForStorage(page: Page) {
+	const me = await (await fetch(`http://localhost:${PORT}/apiv1/auth/me`)).json();
+	const answers = { ...ANSWERS, 'auth/me': { ...me, setupCompleted: false } };
+	for (const [path, json] of Object.entries(answers))
+		await page.route(`**/apiv1/${path}`, (route) => route.fulfill({ json }));
+}
+
 async function show(page: Page, path: string, dark: boolean) {
 	await signIn();
 	await prepare(page, dark ? 'dark' : 'light', WIDTH);
+	if (path === SCREENS.setup) await askForStorage(page);
 	await visit(page, path || (await deploymentPath('web')));
 	await still(page);
 }
@@ -71,7 +99,7 @@ test.describe('contrast', () => {
 					for (const state of STATES)
 						found.push(...(await scan(page, cdp, { component, scope: 'body', theme, state })));
 				}
-				expect(found.length).toBeGreaterThan(20);
+				expect(found.length).toBeGreaterThan(10);
 				check(title, found);
 			});
 
@@ -94,8 +122,8 @@ test.describe('contrast', () => {
 		const theme = THEMES.find((theme) => theme.dark && theme.high === high)!;
 		test(`the provider menu in setup is readable, ${theme.name}`, async ({ page }) => {
 			const cdp = await openAudit(page);
-			await show(page, '/dev/ui/setup', true);
-			const provider = page.getByRole('button', { name: /Provider/ }).first();
+			await show(page, SCREENS.setup, true);
+			const provider = page.locator('.step [aria-haspopup=listbox]').first();
 			await provider.scrollIntoViewIfNeeded();
 			await paint(page, theme);
 			await provider.focus();

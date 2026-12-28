@@ -214,6 +214,14 @@
 		--h-edge: var(--on-media-edge);
 		--h-pill: var(--on-media-pill);
 	}
+	.project--media .head {
+		--focus-ring-color: var(--on-media);
+	}
+	.project--media .round:focus-visible {
+		box-shadow:
+			0 0 0 var(--focus-ring-offset) var(--on-media-ring),
+			0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width) * 2) var(--on-media-ring);
+	}
 	.project:not(.project--media) .head {
 		box-shadow: inset 0 -1px 0 var(--border-default);
 	}
@@ -343,7 +351,12 @@
 		outline: none;
 	}
 	.toggle:focus-visible .chev {
-		box-shadow: 0 0 0 2px var(--accent-solid);
+		box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+	}
+	.project--media .toggle:focus-visible .chev {
+		box-shadow:
+			0 0 0 var(--focus-ring-width) var(--focus-ring-color),
+			0 0 0 calc(var(--focus-ring-width) * 2) var(--on-media-ring);
 	}
 	.icon {
 		display: flex;

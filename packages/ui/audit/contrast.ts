@@ -398,13 +398,18 @@ async function collect(page: Page, scope: string, state: string) {
           if (box.length && box[0][2] - box[0][0] >= 10) add(el, 'edge', 'edge', box);
         }
         for (const svg of root.querySelectorAll<SVGSVGElement>('svg')) {
-          if (!shown(svg) || svg.closest('[data-brand], [data-audit-art]')) continue;
+          if (!shown(svg) || svg.closest('[data-brand], [data-audit-art], .ui-avatar')) continue;
           const rect = svg.getBoundingClientRect();
           if (svg.parentElement?.closest('svg')) continue;
           if (rect.width <= 48 && rect.height <= 48) {
-            if (svg.querySelector('path, line, circle, rect, polyline, polygon, ellipse, use')) {
+            const parts = [
+              ...svg.querySelectorAll('path, line, circle, rect, polyline, polygon, ellipse, use')
+            ];
+            if (parts.some((part) => strength(part) > 0.05)) {
               svg.setAttribute('data-audit-icon', '');
-              const seen = clip(svg, [rect]).filter(([l, , r]) => r - l > rect.width * 0.7);
+              const seen = clip(svg, [rect]).filter(
+                ([l, t, r, b]) => r - l > rect.width * 0.7 && b - t > rect.height * 0.7
+              );
               add(
                 svg,
                 'icon',

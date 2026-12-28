@@ -937,20 +937,14 @@ select.input:focus {
 
 .log-ts-date {
 	margin-right: var(--space-1);
-	opacity: 0.75;
 	text-transform: uppercase;
 	font-feature-settings: var(--font-features-caps);
 	--rond: var(--rond-caps);
 	letter-spacing: 0.04em;
 }
 
-.log-ts-ms {
-	opacity: 0.5;
-}
-
 .log-ts-zone {
 	margin-left: var(--space-1);
-	opacity: 0.6;
 	font-size: 0.9em;
 	letter-spacing: 0.04em;
 }
