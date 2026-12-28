@@ -32,11 +32,37 @@
   let switching = $state(false);
   let view: HTMLElement;
   let turns = 0;
+  const resting = new Set<HTMLElement>();
+
+  function rest() {
+    const after: { el: HTMLElement; height: number }[] = [];
+    for (let el = view.closest('section')?.nextElementSibling; el; el = el.nextElementSibling) {
+      if (!(el instanceof HTMLElement) || resting.has(el)) continue;
+      const { top, height } = el.getBoundingClientRect();
+      if (top > innerHeight) after.push({ el, height });
+    }
+    for (const { el, height } of after) {
+      el.style.contentVisibility = 'auto';
+      el.style.containIntrinsicBlockSize = `${height}px`;
+      resting.add(el);
+    }
+  }
+
+  function wake() {
+    for (const el of resting) {
+      el.style.contentVisibility = '';
+      el.style.containIntrinsicBlockSize = '';
+    }
+    resting.clear();
+  }
+
+  $effect(() => wake);
 
   async function show(next: boolean) {
     if (open === next) return;
     const turn = ++turns;
     switching = true;
+    rest();
     open = next;
     await tick();
     const fades = [...view.children].flatMap((layer) => layer.getAnimations());
@@ -44,6 +70,8 @@
     if (turn === turns) switching = false;
   }
 </script>
+
+<svelte:window onresize={wake} />
 
 <div class="frame-box">
   {#if code}
