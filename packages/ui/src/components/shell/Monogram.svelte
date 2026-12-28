@@ -18,7 +18,7 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--tone-bg);
     color: var(--tone-fg);
@@ -30,14 +30,14 @@
     width: 1.125rem;
     height: 1.125rem;
     font-size: 0.625rem;
-    border-radius: calc(0.3125rem * var(--corner-scale));
+    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .mono--lg {
     width: 2rem;
     height: 2rem;
     font-size: var(--text-body);
-    border-radius: calc(0.5rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .mono--md {

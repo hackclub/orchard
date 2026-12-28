@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { shared } from '../../motion/index';
+  import { partKey } from '../navigation/part';
+  import MiddleTruncate from './MiddleTruncate.svelte';
   import { enter } from './motion';
   import type { ResourceHeaderProps } from './types';
 
@@ -11,12 +14,16 @@
   }: ResourceHeaderProps = $props();
 </script>
 
-<section class="rh" class:rh--lead={!!leading} {@attach enter({ y: 14 })}>
-  {#if leading}<div class="rh-lead">{@render leading()}</div>{/if}
+<section class="rh" class:rh--lead={!!leading} {@attach enter({ y: 8 })}>
+  {#if leading}<div class="rh-lead" {@attach shared(partKey('icon', title))}>
+      {@render leading()}
+    </div>{/if}
   <div class="rh-main">
     <div class="rh-top">
       <div class="rh-identity">
-        <h1 class="rh-name" data-allow-clip {title}>{title}</h1>
+        <h1 class="rh-name" aria-label={title} {@attach shared(partKey('title', title))}>
+          <MiddleTruncate text={title} side="bottom" />
+        </h1>
         {#if badges}{@render badges()}{/if}
       </div>
       {#if actions}<div class="rh-actions">{@render actions()}</div>{/if}
@@ -27,8 +34,8 @@
 
 <style>
   .rh {
-    --rh-inset: calc(var(--section-r, var(--radius-widget)) - 0.625rem);
-    padding: var(--rh-inset) var(--rh-inset) 1.25rem 1.5rem;
+    --rh-inset: calc(var(--section-r, var(--radius-widget)) - var(--space-2));
+    padding: var(--space-5) var(--space-6);
     border-radius: calc(var(--section-r, var(--radius-widget)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
@@ -37,9 +44,12 @@
   .rh--lead {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: var(--space-4);
     padding: var(--rh-inset);
-    --rh-lead-r: calc(var(--section-r, var(--radius-widget)) - var(--rh-inset));
+    --rh-lead-r: max(
+      var(--radius-floor),
+      calc(var(--section-r, var(--radius-widget)) - var(--rh-inset))
+    );
     --avatar-radius: var(--rh-lead-r);
   }
   .rh-lead {
@@ -51,7 +61,7 @@
     min-width: 0;
   }
   .rh--lead .rh-facts {
-    padding-top: 0.375rem;
+    padding-top: var(--space-1);
   }
   .rh-top {
     display: flex;
@@ -73,13 +83,11 @@
     min-width: 0;
     max-width: 100%;
     margin: 0;
-    overflow: hidden;
     font-size: var(--text-title-1);
     line-height: var(--lh-title-1);
     letter-spacing: var(--track-title);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     color: var(--text-default);
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
   .rh-actions {
@@ -92,9 +100,9 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
+    gap: var(--space-2) var(--space-6);
     min-width: 0;
-    padding-top: 0.75rem;
+    padding-top: var(--space-3);
     font-size: var(--text-callout);
     line-height: var(--lh-callout);
     color: var(--text-muted);

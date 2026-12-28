@@ -2,7 +2,7 @@ import { flushSync, mount } from 'svelte';
 import type { Side } from '../../contracts';
 import HintBubble from './HintBubble.svelte';
 
-const DELAY = 450;
+const DELAY = 500;
 const FOLLOW_ON = 300;
 
 type Text = string | null | undefined;

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { shared } from '../../motion/index';
+  import { partKey } from '../navigation/part';
   import type { PageProps } from './types';
 
   let {
@@ -26,7 +28,7 @@
       <div class="heading-row">
         <div class="heading">
           {#if eyebrow}<div class="eyebrow">{@render eyebrow()}</div>{/if}
-          <h1 class="title">{title}</h1>
+          <h1 class="title" {@attach shared(partKey('title', title ?? ''))}>{title}</h1>
           {#if description}<p class="desc">{description}</p>{/if}
           {#if meta}<div class="meta">{@render meta()}</div>{/if}
         </div>
@@ -50,14 +52,14 @@
 
 <style>
   .custom-head {
-    margin-bottom: 2rem;
+    margin-bottom: var(--gap-page-title);
   }
   .footer {
     position: sticky;
     bottom: 0;
     z-index: var(--z-sticky);
-    margin: 1.5rem -1rem -2rem;
-    padding: 0.75rem 1rem 1rem;
+    margin: var(--gap-group) calc(var(--space-4) * -1) calc(var(--space-8) * -1);
+    padding: var(--space-3) var(--space-4) var(--space-4);
   }
   .footer::before {
     content: '';
@@ -71,37 +73,37 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--gap-control);
   }
   .frame {
     --aside-w: 18rem;
     width: 100%;
     margin: 0 auto;
-    padding: 2rem 2rem 4rem;
+    padding: var(--gap-page-title) var(--page-gutter) var(--gap-page-end);
   }
   .frame--hero {
     padding-top: 0;
   }
   .frame--narrow {
-    max-width: calc(var(--page-narrow) + 4rem);
+    max-width: calc(var(--page-narrow) + var(--page-gutter) * 2);
   }
   .frame--default {
-    max-width: calc(var(--page-default) + 4rem);
+    max-width: calc(var(--page-default) + var(--page-gutter) * 2);
   }
   .frame--wide {
-    max-width: calc(var(--page-wide) + 4rem);
+    max-width: calc(var(--page-wide) + var(--page-gutter) * 2);
   }
   .head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: var(--space-4);
+    margin-bottom: var(--gap-page-title);
   }
   .head--split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--aside-w);
-    gap: 2rem;
+    gap: var(--space-8);
   }
   .head--split .actions {
     justify-content: flex-end;
@@ -114,19 +116,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--space-4);
     min-width: 0;
   }
   .tools {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
     flex-shrink: 0;
   }
   .heading {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     min-width: 0;
   }
   .eyebrow {
@@ -138,49 +140,49 @@
     font-size: var(--text-display);
     line-height: var(--lh-display);
     font-weight: var(--weight-semibold);
-    letter-spacing: -0.013em;
+    letter-spacing: var(--track-display, -0.022em);
     color: var(--text-default);
     overflow-wrap: anywhere;
   }
   .desc {
-    max-width: 65ch;
+    max-width: var(--measure);
     text-wrap: pretty;
     font-size: var(--text-headline);
-    line-height: 1.375rem;
+    line-height: var(--lh-headline);
     color: var(--text-muted);
   }
   .meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 0.75rem;
+    gap: var(--space-2) var(--space-3);
     min-width: 0;
-    margin-top: 0.5rem;
+    margin-top: var(--space-2);
   }
   .actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
     flex-shrink: 0;
   }
   .main {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--gap-group);
     min-width: 0;
   }
   .split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--aside-w);
-    gap: 2rem;
+    gap: var(--space-8);
     align-items: start;
   }
   .aside {
     position: sticky;
-    top: 2rem;
+    top: calc(var(--bar-height) + var(--space-4));
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--gap-group);
     min-width: 0;
   }
   @media (max-width: 1024px) {
@@ -195,8 +197,8 @@
     }
   }
   @media (max-width: 640px) {
-    .frame {
-      padding: 1.5rem 1rem 3rem;
+    .frame:not(.frame--hero) {
+      padding-top: var(--gap-group);
     }
     .head {
       flex-direction: column;

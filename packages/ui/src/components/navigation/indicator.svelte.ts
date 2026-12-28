@@ -11,6 +11,32 @@ const REST_VELOCITY = 2;
 const MAX_STEP = 1 / 30;
 const SUBSTEPS = 4;
 
+function offsetIn(track: HTMLElement, target: HTMLElement) {
+  let x = 0;
+  let y = 0;
+  let at: HTMLElement | null = target;
+  while (at && at !== track && track.contains(at)) {
+    x += at.offsetLeft;
+    y += at.offsetTop;
+    at = at.offsetParent as HTMLElement | null;
+  }
+  return { x, y };
+}
+
+function rideOf(target: HTMLElement) {
+  const row = target.closest<HTMLElement>('[data-reflow] > *');
+  if (!row) return { x: 0, y: 0, moving: false };
+  const moving = row.getAnimations().some(({ playState, effect }) => {
+    if (playState !== 'running' || !(effect instanceof KeyframeEffect)) return false;
+    return effect.target === row && effect.getKeyframes().some((frame) => 'translate' in frame);
+  });
+  if (!moving) return { x: 0, y: 0, moving };
+  const [x = 0, y = 0] = getComputedStyle(row)
+    .translate.split(' ')
+    .map((v) => parseFloat(v) || 0);
+  return { x, y, moving };
+}
+
 export function indicator(
   getActive: () => HTMLElement | null | undefined,
   { axis = 'x', stretch = 0 }: IndicatorOptions = {}
@@ -28,6 +54,7 @@ export function indicator(
     let cross = 0;
     let placed = false;
     let frame = 0;
+    let riding = 0;
     let last = 0;
     let watched = new Set<Element>();
 
@@ -73,9 +100,14 @@ export function indicator(
 
     const follow = () => put(frame !== 0);
     const sizes = new ResizeObserver(follow);
+    const ride = () => {
+      cancelAnimationFrame(riding);
+      riding = requestAnimationFrame(follow);
+    };
     const content = new MutationObserver(() => {
       watch();
       follow();
+      ride();
     });
 
     function watch() {
@@ -96,9 +128,14 @@ export function indicator(
       el.style.opacity = '1';
       el.style.width = `${target.offsetWidth}px`;
       el.style.height = `${target.offsetHeight}px`;
-      toAt = across ? target.offsetLeft : target.offsetTop;
+      const spot = offsetIn(track!, target);
+      const carried = rideOf(target);
+      spot.x += carried.x;
+      spot.y += carried.y;
+      if (carried.moving) ride();
+      toAt = across ? spot.x : spot.y;
       toSize = across ? target.offsetWidth : target.offsetHeight;
-      cross = across ? target.offsetTop : target.offsetLeft;
+      cross = across ? spot.y : spot.x;
       if (!placed || !animated || motionLevel() !== 'full') {
         placed = true;
         return jump();
@@ -121,6 +158,7 @@ export function indicator(
       sizes.disconnect();
       content.disconnect();
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(riding);
     };
   };
 }

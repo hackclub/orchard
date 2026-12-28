@@ -1,5 +1,7 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { arrive, depart, lift, reflow, shared } from '../../motion/index';
+  import { partKey } from '../navigation/part';
   import Button from '../forms/Button.svelte';
   import SectionTitle from '../lists/SectionTitle.svelte';
   import { motionLevel } from '../overlays/motion.svelte';
@@ -169,14 +171,14 @@
     class:scroller--end={canNext}
     {@attach watch}
   >
-    <ul class="track" bind:this={track}>
+    <ul class="track" bind:this={track} {@attach reflow()}>
       {#each items as item (item.id)}
         {@const art = artOf(item)}
         {@const tone = item.tone ?? 'neutral'}
         {@const live = tone === 'progress' && item.progress != null}
-        <li class="slot">
+        <li class="slot" in:arrive out:depart>
           <a class="tile tile--{tone}" href={item.href} onclick={(e) => choose(e, item)}>
-            <span class="art" class:art--media={!!art}>
+            <span class="art" class:art--media={!!art} {@attach lift('card')}>
               <span class="art-clip" data-allow-clip style:--tint={tintOf(item.title)}>
                 <span
                   class="art-mesh"
@@ -184,7 +186,7 @@
                   style:--mesh={art ? `url("${art}")` : 'none'}
                 ></span>
                 <span class="art-veil"></span>
-                <span class="art-icon"
+                <span class="art-icon" {@attach shared(partKey('icon', item.title))}
                   ><AppIcon name={item.title} kind={item.kind} icon={item.icon} size="lg" /></span
                 >
                 {#if live}
@@ -197,7 +199,12 @@
             </span>
             <span class="caption">
               <span class="caption-top">
-                <span class="app" data-allow-clip title={item.title}>{item.title}</span>
+                <span
+                  class="app"
+                  data-allow-clip
+                  title={item.title}
+                  {@attach shared(partKey('title', item.title))}>{item.title}</span
+                >
                 {#if item.at && !live}<span class="when"><RelativeTime date={item.at} /></span>{/if}
               </span>
               {#if item.subtitle || item.status}
@@ -227,7 +234,7 @@
     overflow: hidden;
     color: var(--text-muted);
     font-size: var(--text-caption);
-    line-height: 1.35;
+    line-height: var(--lh-caption);
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -235,15 +242,15 @@
   .shelf {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-3);
     min-width: 0;
   }
 
   .pager {
     display: inline-flex;
-    gap: 0.25rem;
+    gap: var(--space-1);
     opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-color) var(--curve-out);
   }
   .shelf:hover .pager,
   .shelf:focus-within .pager {
@@ -260,10 +267,10 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 0.75rem;
+    scroll-padding-inline: var(--space-3);
     scrollbar-width: none;
-    margin: -1rem -0.75rem -0.5rem;
-    padding: 1rem 0.75rem 0.5rem;
+    margin: calc(var(--space-4) * -1) calc(var(--space-3) * -1) calc(var(--space-2) * -1);
+    padding: var(--space-4) var(--space-3) var(--space-2);
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -285,8 +292,9 @@
     --fade-end: 3rem;
   }
   .track {
+    position: relative;
     display: flex;
-    gap: 1rem;
+    gap: var(--gap-card);
     width: max-content;
     margin: 0;
     padding: 0;
@@ -296,10 +304,10 @@
     container-type: inline-size;
   }
   .shelf--grid .slot {
-    flex-basis: max(10rem, (100cqi - (var(--cols) - 1) * 1rem) / var(--cols));
+    flex-basis: max(10rem, (100cqi - (var(--cols) - 1) * var(--gap-card)) / var(--cols));
   }
   .shelf--compact.shelf--grid .slot {
-    flex-basis: max(15rem, (100cqi - (var(--cols) - 1) * 1rem) / var(--cols));
+    flex-basis: max(15rem, (100cqi - (var(--cols) - 1) * var(--gap-card)) / var(--cols));
   }
   .shelf--grid .art {
     aspect-ratio: 1.618;
@@ -316,7 +324,7 @@
   .tile {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: var(--space-3);
     color: inherit;
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
@@ -327,7 +335,7 @@
   .shelf--compact .tile {
     flex-direction: row;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: var(--gap-row);
   }
   .shelf--compact .art {
     flex: 0 0 3.5rem;
@@ -338,42 +346,35 @@
   }
   .shelf--compact .caption {
     flex: 1;
-    gap: 0.25rem;
+    padding-block: var(--space-1);
   }
 
   .art {
-    position: relative;
     display: block;
     aspect-ratio: 16 / 9;
-    isolation: isolate;
-    transform-origin: 50% 60%;
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
-  }
-  .art::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow:
-      0 18px 32px -14px var(--on-media-pill),
-      0 6px 12px -6px color-mix(in oklab, var(--on-media-pill) 53%, transparent);
-    opacity: 0;
-    transition: opacity var(--dur-base) ease;
   }
-  .tile:hover .art,
   .tile:focus-visible .art {
-    transform: scale(1.03);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    --_scale: min(var(--lift-scale), var(--lift-cap, 2));
+    --_rise: var(--lift-rise);
+    --_shadow: 1;
   }
-  .tile:hover .art::before,
-  .tile:focus-visible .art::before {
-    opacity: 1;
+  @media (hover: hover) and (pointer: fine) {
+    .tile:hover .art {
+      --_scale: min(var(--lift-scale), var(--lift-cap, 2));
+      --_rise: var(--lift-rise);
+      --_shadow: 1;
+    }
   }
   .tile:active .art {
-    transform: scale(1.01);
-    transition-duration: var(--spring-press-duration);
-    transition-timing-function: var(--spring-press);
+    --_scale: var(--press-scale);
+    --_rise: 0px;
+    --_shadow: 0;
+    --_time: var(--spring-press-duration);
+    --_curve: var(--spring-press);
   }
 
   .art-clip {
@@ -382,17 +383,12 @@
     display: grid;
     place-items: center;
     overflow: hidden;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: inherit;
+    corner-shape: inherit;
     background: var(--tint);
     box-shadow:
       inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent),
       0 1px 2px color-mix(in oklab, var(--on-media-pill) 19%, transparent);
-  }
-  .tile:focus-visible .art-clip {
-    box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent),
-      0 0 0 3px var(--focus-ring);
   }
   .art-mesh {
     position: absolute;
@@ -419,7 +415,7 @@
     position: relative;
     display: flex;
     zoom: 1.2727;
-    border-radius: calc(0.6875rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     box-shadow:
       0 6px 14px -4px color-mix(in oklab, var(--on-media-pill) 67%, transparent),
@@ -430,9 +426,9 @@
     --bar-track: color-mix(in oklab, var(--neutral-10) 14%, transparent);
     --bar-fill: var(--text-default);
     position: absolute;
-    right: 0.75rem;
-    bottom: 0.75rem;
-    left: 0.75rem;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    left: var(--space-3);
     height: 0.25rem;
     overflow: hidden;
     border-radius: var(--radius-pill);
@@ -448,13 +444,14 @@
     border-radius: inherit;
     background: var(--bar-fill);
     transform: translateX(calc((var(--p) - 1) * 100%));
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
+    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
   }
 
   .caption {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--space-2);
     min-width: 0;
     padding-inline: 0.125rem;
   }
@@ -462,7 +459,7 @@
   .caption-meta {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     min-width: 0;
   }
   .app,

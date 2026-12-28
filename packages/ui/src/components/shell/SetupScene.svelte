@@ -421,7 +421,7 @@
   .setup-lockup {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: var(--space-3);
   }
 
   .setup-mark {

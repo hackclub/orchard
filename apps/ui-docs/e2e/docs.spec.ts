@@ -305,7 +305,13 @@ test.describe('app frame', () => {
     await nav.getByRole('link', { name: 'Projects' }).click();
     await frame.evaluate((el) => el.scrollTo(0, 300));
     await expect.poll(top).toBe(300);
+    const moved = await page.evaluateHandle(() => ({
+      done: new Promise<void>((next) =>
+        addEventListener('hashchange', () => next(), { once: true })
+      )
+    }));
     await nav.getByRole('link', { name: 'Jobs' }).click();
+    await moved.evaluate((one) => one.done);
     await expect.poll(top).toBe(0);
     await page.goBack();
     await expect.poll(top).toBe(300);

@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { press, shared } from '../../motion/index';
   import type { PageHeaderProps } from '../../contracts';
+  import MiddleTruncate from '../shell/MiddleTruncate.svelte';
   import { flyout } from './float';
   import Glyph from './Glyph.svelte';
   import { hint, isTruncated } from './hint';
+  import { partKey } from './part';
   import StatusMark from './StatusMark.svelte';
 
   let {
@@ -33,17 +36,29 @@
 
 <header class={['ph', className]} class:ph--collapse={folds}>
   {#if back?.href}
-    <a class="back" href={back.href} onclick={back.onclick}>{@render backFace(back.label)}</a>
+    <a class="back" href={back.href} onclick={back.onclick} {@attach press('control')}
+      >{@render backFace(back.label)}</a
+    >
   {:else if back}
-    <button type="button" class="back" onclick={back.onclick}>{@render backFace(back.label)}</button
+    <button type="button" class="back" onclick={back.onclick} {@attach press('control')}
+      >{@render backFace(back.label)}</button
     >
   {/if}
   <div class="row">
-    {#if icon}<span class="icon">{@render icon()}</span>{/if}
-    <h1 class="title" class:title--mono={mono} data-allow-clip {@attach hint(full, 'bottom')}>
-      {title}
+    {#if icon}<span class="icon" {@attach shared(partKey('icon', title))}>{@render icon()}</span
+      >{/if}
+    <h1
+      class="title"
+      class:title--mono={mono}
+      aria-label={title}
+      {@attach shared(partKey('title', title))}
+    >
+      <MiddleTruncate text={title} side="bottom" />
     </h1>
-    {#if badge}{@render badge()}{:else if status}<StatusMark meta={status} />{/if}
+    {#if badge}{@render badge()}{:else if status}<span
+        class="state"
+        {@attach shared(partKey('status', title))}><StatusMark meta={status} /></span
+      >{/if}
     <div class="spacer"></div>
     {#if actions}
       {#if folds}
@@ -54,6 +69,7 @@
           aria-label={collapseLabel}
           aria-expanded={open}
           popovertarget="{id}-actions"
+          {@attach press('tint')}
           {@attach hint(() => (open ? null : collapseLabel), 'bottom')}
         >
           <Glyph name="ellipsis" size={20} strokeWidth={3} />
@@ -63,9 +79,10 @@
           class="actions"
           popover="auto"
           role="group"
+          data-material="regular"
           aria-label={collapseLabel}
           ontoggle={(event) => (open = event.newState === 'open')}
-          {@attach flyout(() => more, { side: 'bottom', align: 'end' })}
+          {@attach flyout(() => more, { side: 'bottom', align: 'end', gap: 8 })}
         >
           {@render actions()}
         </div>
@@ -85,7 +102,7 @@
   .ph {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: var(--gap-hint);
     width: 100%;
     min-width: 0;
   }
@@ -96,8 +113,8 @@
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    gap: var(--gap-control-sm);
+    margin-bottom: var(--gap-related);
     padding: 0;
     border: none;
     background: none;
@@ -107,7 +124,7 @@
     line-height: var(--lh-footnote);
     text-decoration: none;
     cursor: pointer;
-    transition: color var(--dur-fast) ease;
+    transition: color var(--fade-color) var(--curve-out);
     border-radius: var(--radius-floor);
   }
   .back:hover {
@@ -116,9 +133,13 @@
   .row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     min-width: 0;
-    min-height: 2.25rem;
+    min-height: var(--control-md);
+  }
+  .state {
+    display: inline-flex;
+    flex-shrink: 0;
   }
   .icon {
     display: inline-flex;
@@ -128,20 +149,18 @@
   .title {
     min-width: 0;
     margin: 0;
-    overflow: hidden;
     color: var(--text-default);
-    font-size: var(--text-title-3);
+    font-size: var(--text-title-1);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--track-title);
-    line-height: var(--lh-title-3);
-    text-overflow: ellipsis;
+    line-height: var(--lh-title-1);
     white-space: nowrap;
   }
   .title--mono {
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
-    font-size: var(--text-headline);
-    line-height: var(--lh-headline);
+    font-size: var(--text-title-2);
+    line-height: var(--lh-title-2);
   }
   .spacer {
     flex: 1;
@@ -150,7 +169,7 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
   }
   .actions[popover] {
     position: static;
@@ -162,26 +181,27 @@
     overflow: visible;
     border: none;
     background: none;
+    backdrop-filter: none;
     color: inherit;
   }
   .more {
     display: none;
     flex-shrink: 0;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: var(--control-md);
+    height: var(--control-md);
     padding: 0;
     border: none;
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+    background: var(--float-hover);
     color: var(--text-default);
     cursor: pointer;
-    transition: background-color var(--dur-fast) ease;
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .more:hover,
   .more[aria-expanded='true'] {
-    background: color-mix(in oklab, var(--neutral-10) 11%, transparent);
+    background: var(--float-press);
   }
   @container page-header (max-width: 30rem) {
     .more:has(+ .actions > :global(*)) {
@@ -194,22 +214,40 @@
       align-items: stretch;
       min-width: 12rem;
       max-width: calc(100vw - 1rem);
-      padding: var(--float-pad);
+      gap: var(--gap-touch);
+      padding: var(--space-3);
+      border: 1px solid var(--material-border);
       border-radius: var(--float-r);
       corner-shape: var(--corner);
-      background: var(--bg-overlay);
-      box-shadow: var(--shadow-floating);
+      background: var(--material-tint);
+      backdrop-filter: var(--material-filter);
+      box-shadow: var(--shadow-overlay);
+      color: var(--material-text);
       opacity: 0;
-      transition: opacity var(--fade-in) var(--curve-out);
+      scale: calc(1 - 0.1 * var(--motion-move));
+      transform-origin: top right;
+      transition:
+        opacity var(--fade-out) var(--curve-in),
+        scale var(--spring-snap-exit-duration) var(--spring-snap-exit),
+        display var(--spring-snap-exit-duration) allow-discrete,
+        overlay var(--spring-snap-exit-duration) allow-discrete;
     }
     .actions[popover]:popover-open {
       display: flex;
       opacity: 1;
+      scale: 1;
+      transition:
+        opacity var(--fade-in) var(--curve-out),
+        scale var(--spring-snap-duration) var(--spring-snap);
+    }
+    .actions[popover][data-side='top'] {
+      transform-origin: bottom right;
     }
   }
   @starting-style {
     .actions[popover]:popover-open {
       opacity: 0;
+      scale: calc(1 - 0.1 * var(--motion-move));
     }
   }
   .description {
@@ -225,14 +263,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-related);
     min-width: 0;
     color: var(--text-muted);
     font-size: var(--text-footnote);
     line-height: var(--lh-footnote);
-  }
-  .title:not(.title--mono) {
-    font-size: var(--text-title-2);
-    line-height: var(--lh-title-2);
   }
 </style>

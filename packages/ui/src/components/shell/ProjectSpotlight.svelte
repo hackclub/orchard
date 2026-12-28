@@ -396,7 +396,7 @@
     filter: blur(28px) saturate(1.4);
   }
   .shelf--md .copy--spotlight {
-    gap: 1rem;
+    gap: var(--space-4);
   }
   .shelf--md .copy--spotlight .name {
     font-size: calc(var(--text-display) * 1.15);
@@ -498,7 +498,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 1.5rem;
+    gap: var(--space-6);
     min-width: 0;
     padding: var(--pad);
     padding-right: 8rem;
@@ -507,14 +507,14 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 1rem;
+    gap: var(--space-4);
     padding-right: 1rem;
   }
 
   .byline {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: var(--gap-label);
     margin-bottom: auto;
     color: var(--on-media-muted);
     font-size: var(--text-callout);
@@ -534,11 +534,11 @@
   .text {
     display: flex;
     flex-direction: column;
-    gap: 1.125rem;
+    gap: var(--space-4);
     min-width: 0;
   }
   .copy--banner .text {
-    gap: 0.75rem;
+    gap: var(--space-3);
   }
   .name {
     overflow-x: clip;
@@ -560,11 +560,11 @@
   .heading {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-3);
     min-width: 0;
   }
   .text:has(.description) {
-    gap: 1.5rem;
+    gap: var(--space-6);
   }
   .description {
     max-width: min(100%, 40rem);
@@ -582,7 +582,7 @@
   .status {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     min-width: 0;
     color: var(--on-media-muted);
     font-size: var(--text-body);
@@ -611,15 +611,15 @@
   .actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     margin-top: 0.25rem;
   }
   .open {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    height: 2.25rem;
-    padding: 0 0.875rem 0 1rem;
+    gap: var(--gap-control-sm);
+    height: var(--control-md);
+    padding: 0 var(--space-2) 0 var(--space-3);
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--on-media);
@@ -630,31 +630,32 @@
     text-decoration: none;
     white-space: nowrap;
     transition:
-      opacity var(--dur-fast) ease,
+      opacity var(--fade-color) var(--curve-out),
       transform var(--spring-press-duration) var(--spring-press);
   }
   .open:hover {
     opacity: 0.9;
   }
   .open:active {
-    transform: scale(0.96);
+    transform: scale(calc(1 - 0.04 * var(--motion-move)));
   }
   .open:focus-visible,
   .pip:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--on-media-edge);
+    box-shadow: 0 0 0 2px var(--on-media-pill);
+    outline: var(--focus-ring-width) solid var(--on-media);
+    outline-offset: var(--focus-ring-offset);
   }
   .open-label {
     text-box: trim-both cap alphabetic;
   }
   .actions :global(.button) {
-    height: 2.25rem;
+    height: var(--control-md);
   }
 
   .apps {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
     margin-left: 0.75rem;
     padding-left: 1rem;
     box-shadow: inset 0.5px 0 0 var(--on-media-edge);
@@ -681,15 +682,15 @@
     right: var(--pad);
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
     translate: 0 -50%;
   }
   .side .open {
-    height: 1.75rem;
-    padding: 0 0.625rem 0 0.75rem;
-    border-radius: calc(0.5625rem * var(--corner-scale));
+    height: var(--control-sm);
+    padding: 0 var(--space-2);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
     font-size: var(--text-callout);
-    gap: 0.3125rem;
+    gap: var(--gap-control-sm);
   }
 
   .dots {
@@ -727,7 +728,7 @@
     position: absolute;
     inset: 0;
     opacity: 0.42;
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--fade-color) var(--curve-out);
   }
   .pip:hover .shape {
     opacity: 0.7;
@@ -802,7 +803,7 @@
       font-size: var(--text-display);
     }
     .copy--banner {
-      gap: 0.75rem;
+      gap: var(--space-3);
       padding-right: 9.5rem;
     }
     .side .open {

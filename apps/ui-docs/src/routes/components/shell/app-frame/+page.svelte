@@ -1,10 +1,12 @@
 <script lang="ts">
   import {
     AppFrame,
+    Breadcrumbs,
     NavItem,
     Page,
     ProjectBackdrop,
     Sidebar,
+    TopBar,
     type SidebarSection,
     Button
   } from '@orchardlabs/ui';
@@ -26,7 +28,19 @@
     {
       name: 'topbar',
       type: 'Snippet<[scrolled: boolean]>',
-      description: 'The bar above the page under 900px. It hears when the page has scrolled.'
+      description: 'The bar above the page under 900px. It is told when the page has scrolled.'
+    },
+    {
+      name: 'wideBar',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the top bar at every width, level with the top of the sidebar.'
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows the sidebar as a sheet under 900px. Bindable.'
     },
     {
       name: 'path',
@@ -43,6 +57,8 @@
   ];
 
   let collapsed = $state(false);
+  let barCollapsed = $state(false);
+  let barOpen = $state(false);
   const path = $derived(browser ? page.url.hash : '');
   const org = { name: 'North Pier', plan: 'Team' };
   const user = { handle: 'marlowe' };
@@ -94,6 +110,28 @@
               collapsed
               label="Collapsed frame example"
             />{/snippet}{@render body()}</AppFrame
+        ></Stage
+      >
+    </State>
+    <State label="With a bar at every width" align="fill">
+      <Stage
+        ><AppFrame collapsed={barCollapsed} wideBar bind:open={barOpen}
+          >{#snippet sidebar()}<Sidebar
+              {org}
+              {user}
+              {sections}
+              bind:collapsed={barCollapsed}
+              label="Bar frame example"
+            />{/snippet}{#snippet topbar(scrolled)}<TopBar
+              {org}
+              {scrolled}
+              onMenu={() => (barOpen = true)}
+              onSearch={() => {}}
+              ><Breadcrumbs
+                label="Bar example"
+                crumbs={[{ label: 'North Pier', href: '#pier' }, { label: 'Projects' }]}
+              />{#snippet actions()}<Button variant="ghost">Share</Button>{/snippet}</TopBar
+            >{/snippet}{@render body()}</AppFrame
         ></Stage
       >
     </State>

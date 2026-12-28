@@ -5,6 +5,7 @@
   import { statusMeta } from '../content/status';
   import List from '../lists/List.svelte';
   import ListRow from '../lists/ListRow.svelte';
+  import Swap from './Swap.svelte';
   import type { SetupChecklistItem, SetupChecklistProps } from './types';
 
   let {
@@ -26,22 +27,24 @@
   }
 </script>
 
-{#if loading}
-  <Skeleton height="11rem" />
-{:else if items.length > 0}
-  <Card size="md" {title} description={left === 0 ? undefined : description}>
-    <List inset={false}>
-      {#each items as item (item.id)}
-        {@const meta = metaOf(item)}
-        <ListRow
-          flush
-          title={item.title}
-          subtitle={item.detail}
-          href={item.done ? undefined : item.href}
-        >
-          {#snippet leading()}<StatusDot {meta} label={meta.label} />{/snippet}
-        </ListRow>
-      {/each}
-    </List>
-  </Card>
-{/if}
+<Swap key={loading}>
+  {#if loading}
+    <Skeleton height="11rem" />
+  {:else if items.length > 0}
+    <Card size="md" {title} description={left === 0 ? undefined : description}>
+      <List inset={false}>
+        {#each items as item (item.id)}
+          {@const meta = metaOf(item)}
+          <ListRow
+            flush
+            title={item.title}
+            subtitle={item.detail}
+            href={item.done ? undefined : item.href}
+          >
+            {#snippet leading()}<StatusDot {meta} label={meta.label} />{/snippet}
+          </ListRow>
+        {/each}
+      </List>
+    </Card>
+  {/if}
+</Swap>

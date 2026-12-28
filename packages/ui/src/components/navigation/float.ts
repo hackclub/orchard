@@ -13,7 +13,7 @@ const clamp = (value: number, max: number) => Math.max(EDGE, Math.min(value, max
 export function place(
   el: HTMLElement,
   anchor: Element,
-  { side = 'bottom', align = 'center', gap = 6 }: FloatOptions = {}
+  { side = 'bottom', align = 'center', gap = 8 }: FloatOptions = {}
 ) {
   const box = anchor.getBoundingClientRect();
   const width = el.offsetWidth;

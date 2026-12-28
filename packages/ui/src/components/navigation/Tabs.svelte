@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string">
+  import { group } from '../../motion/index';
   import type { TabsProps } from '../../contracts';
   import { edges } from './edges.svelte';
   import Glyph from './Glyph.svelte';
@@ -99,12 +100,13 @@
     class="track track--{variant} ui-tabs-track"
     bind:this={track}
     {@attach edges('x', () => tabs)}
+    {@attach group('plate', { rows: '.tab' })}
   >
     <span
       class="ink ink--{variant}"
       aria-hidden="true"
       {@attach indicator(() => (value === undefined ? undefined : els[value]), {
-        stretch: variant === 'pill' ? 0.36 : 0
+        stretch: variant === 'toolbar' ? 0.2 : 0.36
       })}
     ></span>
     {#each tabs as item (item.id)}
@@ -132,7 +134,7 @@
         {:else}
           {#if icons && item.icon}
             {@const Icon = item.icon}
-            <Icon size={16} strokeWidth={2} aria-hidden="true" />
+            <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
           {/if}
           <span>{item.label}</span>
           {#if item.count !== undefined}<span class="count">{item.count}</span>{/if}
@@ -185,12 +187,13 @@
   }
   .track--toolbar {
     gap: 0.125rem;
-    padding: 0.1875rem;
+    padding: 0.125rem;
     border-radius: inherit;
   }
   .track--underline {
-    gap: 0.25rem;
-    border-bottom: 1px solid var(--border-default);
+    gap: var(--space-1);
+    padding-bottom: var(--space-1);
+    box-shadow: inset 0 -1px 0 var(--border-default);
   }
   .track:global([data-more-end]) {
     mask-image: linear-gradient(
@@ -227,8 +230,9 @@
     opacity: 0;
     visibility: hidden;
     transition:
-      color var(--dur-fast) ease,
-      opacity var(--dur-fast) ease;
+      color var(--fade-color) var(--curve-out),
+      opacity var(--fade-color) var(--curve-out),
+      visibility var(--fade-color);
   }
   .nudge:hover {
     color: var(--text-default);
@@ -251,7 +255,8 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.4375rem;
+    justify-content: center;
+    gap: var(--gap-control-sm);
     margin: 0;
     border: none;
     background: none;
@@ -285,40 +290,44 @@
     outline-offset: -2px;
   }
   .tab--pill {
-    height: 1.75rem;
-    padding: 0 0.75rem;
+    height: var(--control-sm);
+    padding: 0 var(--control-pad);
     border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .tab--toolbar {
-    height: 1.75rem;
-    padding: 0 0.75rem;
-    border-radius: calc((var(--radius-control) - 0.1875rem) * var(--corner-scale));
+    height: var(--control-sm);
+    padding: 0 var(--control-pad);
+    border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
     corner-shape: var(--corner);
     font-size: var(--text-callout);
   }
   .tab--underline {
-    min-height: 2.5rem;
-    padding: 0 0.625rem;
-    border-radius: calc(var(--radius-xs) * var(--corner-scale));
+    min-height: 2.25rem;
+    padding: 0 var(--control-pad);
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
   }
-  .tab--underline::before {
-    content: '';
-    position: absolute;
-    inset: 0.375rem 0;
-    z-index: -1;
-    border-radius: inherit;
-    corner-shape: inherit;
-    background: var(--bg-hover);
-    opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+  @media (pointer: coarse) {
+    .tab--pill,
+    .tab--toolbar,
+    .tab--underline {
+      min-width: 2.75rem;
+      height: 2.5rem;
+    }
+    .tab::before {
+      content: '';
+      position: absolute;
+      inset: -0.125rem 0;
+    }
+    .tab--underline::before {
+      inset: 0 0 calc(var(--space-1) * -1);
+    }
   }
-  .tab--underline:hover::before {
-    opacity: 1;
-  }
-  .tab--disabled::before {
-    display: none;
+  @media not ((hover: hover) and (pointer: fine)) {
+    .tab:not(.tab--disabled, .tab--active):active {
+      background: var(--float-press);
+    }
   }
 
   .ink {
@@ -326,6 +335,7 @@
     top: 0;
     left: 0;
     opacity: 0;
+    transition: none;
     pointer-events: none;
   }
   .ink--pill {
@@ -333,7 +343,7 @@
     corner-shape: var(--corner);
   }
   .ink--toolbar {
-    border-radius: calc((var(--radius-control) - 0.1875rem) * var(--corner-scale));
+    border-radius: calc((var(--radius-control) - 0.125rem) * var(--corner-scale));
     corner-shape: var(--corner);
   }
   .ink--pill,
@@ -344,9 +354,9 @@
   .ink--underline::after {
     content: '';
     position: absolute;
-    right: 0.625rem;
-    bottom: 0;
-    left: 0.625rem;
+    right: var(--control-pad);
+    bottom: calc(var(--space-1) * -1);
+    left: var(--control-pad);
     height: 2px;
     border-radius: 2px 2px 0 0;
     background: var(--accent);

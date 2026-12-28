@@ -4,6 +4,14 @@ import { NavItem, Sidebar, Table, Tabs } from '../src/components/navigation';
 import { initial } from '../src/components/navigation/initial';
 import { nextIndex, uniqueKeys } from '../src/components/navigation/keys';
 import { ariaSort, nextSort, sortRows } from '../src/components/navigation/sort';
+import {
+  firstSpan,
+  onlyOnce,
+  placeRows,
+  rowKeeper,
+  rowTops,
+  visibleSpan
+} from '../src/components/navigation/window';
 import type { TableColumn } from '../src/contracts';
 
 type Row = { name: string; memory: number | null };
@@ -197,5 +205,89 @@ describe('arrow keys', () => {
     const stops = tags(html, 'button').filter((tag) => tag.includes('tabindex="0"'));
     expect(stops).toHaveLength(1);
     expect(html.indexOf(stops[0])).toBeLessThan(html.indexOf('>B<'));
+  });
+});
+
+describe('the table draws only what is in view', () => {
+  const even = rowTops(500, () => 40);
+
+  it('draws every row of a short list and a slice of a long one', () => {
+    expect(firstSpan(12)).toEqual({ start: 0, end: 12 });
+    const span = visibleSpan(8000, 400, even);
+    expect(span.start).toBeLessThanOrEqual(200);
+    expect(span.end).toBeGreaterThanOrEqual(210);
+    expect(span.end - span.start).toBeLessThan(40);
+  });
+
+  it('reaches the last row and never runs past it', () => {
+    expect(visibleSpan(1e6, 400, even).end).toBe(500);
+    expect(visibleSpan(0, 400, even).start).toBe(0);
+  });
+
+  it('starts on an even row, so stripes and lines stay put while scrolling', () => {
+    for (let top = 0; top < 2000; top += 37) expect(visibleSpan(top, 400, even).start % 2).toBe(0);
+  });
+
+  it('keeps a row under the same key when the order changes', () => {
+    const keysOf = rowKeeper();
+    const [a, b, c] = rows;
+    const before = keysOf([a, b, c]);
+    expect(new Set(before).size).toBe(3);
+    expect(keysOf([c, a, b])).toEqual([before[2], before[0], before[1]]);
+    expect(new Set(keysOf([a, a])).size).toBe(2);
+  });
+
+  it('keeps every key when the same list is loaded again', () => {
+    const keysOf = rowKeeper();
+    const before = keysOf(rows);
+    expect(keysOf(rows.map((row) => ({ ...row })))).toEqual(before);
+    const [first, ...rest] = keysOf([{ name: 'new', memory: 1 }, ...rows]);
+    expect(rest).not.toContain(first);
+  });
+
+  it('finds the rows in view when some are taller', () => {
+    const tops = rowTops(500, (i) => (i < 100 ? 80 : 40));
+    const span = visibleSpan(8000, 400, tops);
+    expect(span.start).toBe(90);
+    expect(span.end).toBeGreaterThanOrEqual(110);
+  });
+
+  it('keeps the focused row drawn, with the space around it unchanged', () => {
+    const places = placeRows({ start: 100, end: 120 }, even, 5);
+    expect(places.map((one) => one.index)).toEqual([
+      5,
+      ...Array.from({ length: 20 }, (_, i) => 100 + i)
+    ]);
+    expect(places.slice(0, 3).map((one) => one.before)).toEqual([200, 94 * 40, 0]);
+    expect(placeRows({ start: 0, end: 20 }, even, 50).at(-1)).toEqual({ index: 50, before: 1200 });
+  });
+
+  it('lets only a name that is there once travel', () => {
+    expect([...onlyOnce(['web', '', 'api', 'web', 'web', ''])]).toEqual(['api']);
+  });
+
+  it('tells screen readers how many rows there are', () => {
+    const many = Array.from({ length: 500 }, (_, i) => ({ name: `app ${i}`, memory: i }));
+    const { body } = render(Table, { props: { columns, rows: many, maxHeight: '20rem' } as never });
+    expect(body).toContain('aria-rowcount="501"');
+    expect(tags(body, 'tr').length).toBeLessThan(100);
+  });
+});
+
+describe('sidebar material', () => {
+  const org = { name: 'North Pier' };
+  const material = (props: object) =>
+    tags(render(Sidebar, { props: { org, ...props } as never }).body, 'nav')[0];
+
+  it('is chrome beside the page and thick over it', () => {
+    expect(material({})).toContain('data-material="chrome"');
+    expect(material({ variant: 'drawer' })).toContain('data-material="thick"');
+  });
+
+  it('has one marker for the open page, whichever way it is used', () => {
+    for (const liquid of [true, false]) {
+      const { body } = render(Sidebar, { props: { org, liquid } as never });
+      expect(body.match(/class="plate\b/g)).toHaveLength(1);
+    }
   });
 });

@@ -42,9 +42,20 @@ export function enter({ index = 0, y = 8 }: { index?: number; y?: number } = {})
           { opacity: 0, transform: from },
           { opacity: 1, transform: 'none' }
         ],
-        { ...delayedSpring('smooth', { delay: index * STRIDE }), fill: 'backwards' }
+        { ...delayedSpring('glide', { delay: index * STRIDE }), fill: 'backwards' }
       );
     });
+}
+
+export function fadeAdded(el: Element) {
+  const added = new MutationObserver((records) => {
+    for (const record of records)
+      for (const node of record.addedNodes)
+        if (node instanceof HTMLElement && node.parentElement === el)
+          node.animate({ opacity: [0, 1] }, fadeTiming('in'));
+  });
+  added.observe(el, { childList: true });
+  return () => added.disconnect();
 }
 
 let heldUntil = 0;

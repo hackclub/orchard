@@ -9,12 +9,24 @@
     label = undefined,
     children
   }: ToneTileProps = $props();
+
+  const corner = $derived(
+    size <= 18
+      ? '--radius-mark-sm'
+      : size <= 24
+        ? '--radius-mark'
+        : size <= 28
+          ? '--radius-control-sm'
+          : size <= 36
+            ? '--radius-control'
+            : '--radius-control-lg'
+  );
 </script>
 
 <span
   class="ui-tone-tile ui-tone-tile--{tone} {klass}"
   class:ui-tone-tile--solid={solid}
-  style="width: {size}px; height: {size}px;"
+  style="width: {size}px; height: {size}px; --tile-corner: var({corner});"
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
@@ -27,7 +39,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: calc(var(--tile-r, var(--radius-md)) * var(--corner-scale));
+    border-radius: calc(var(--tile-r, var(--tile-corner)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--fill-quiet);
     color: var(--text-muted);

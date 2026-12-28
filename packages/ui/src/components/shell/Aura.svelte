@@ -135,7 +135,7 @@
     position: absolute;
     inset: 0;
     background: var(--bg-active);
-    transition: opacity 700ms ease;
+    transition: opacity var(--fade-long) var(--curve-out);
   }
   .aura--ready::after {
     opacity: 0;

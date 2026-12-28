@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    Button,
     MenuItem,
     NavItem,
     Sidebar,
@@ -51,6 +52,22 @@
       { label: 'Pinned', tiles: true, items: projects.map(withLink) }
     ];
   }
+
+  let pinned = $state(['flavortown', 'mercury']);
+  let broken = $state(false);
+  const changing = $derived<SidebarSection[]>([
+    {
+      label: 'Pinned',
+      items: pinned.map((label) => ({
+        label,
+        href: slug(`changing-${label}`),
+        icon: LayoutGrid,
+        active: label === 'mercury',
+        status: label === 'mercury' && broken ? down : live
+      }))
+    },
+    { label: 'Team', items: [{ label: 'Members', href: '#changing-members', icon: Users }] }
+  ]);
 
   let main = $state('Projects');
   let mainCollapsed = $state(false);
@@ -126,7 +143,7 @@
       name: 'liquid',
       type: 'boolean',
       default: 'false',
-      description: 'Slides the highlight to the item you open.'
+      description: 'Stretches the highlight while it slides to the item you open.'
     },
     {
       name: 'orgMenu, userMenu',
@@ -199,7 +216,7 @@
     </State>
     <State label="Collapsed to icons">
       <div
-        class="flex h-[38rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
+        class="flex h-[42rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
         data-testid="collapsed"
         {@attach catching((label) => (folded = label))}
       >
@@ -215,7 +232,7 @@
         {@render frame('collapsed', folded)}
       </div>
     </State>
-    <State label="Sliding highlight, long names, no search">
+    <State label="Stretching highlight, long names, no search">
       <div
         class="flex h-[34rem] w-full min-w-0 gap-2 overflow-hidden rounded-widget bg-app p-2.5"
         data-testid="liquid"
@@ -227,9 +244,28 @@
           sections={sectionsFor('liquid', liquid)}
           bind:collapsed={liquidCollapsed}
           liquid
-          label="Sliding example"
+          label="Stretching example"
         />
         {@render frame('liquid', liquid)}
+      </div>
+    </State>
+    <State label="Rows and statuses that change">
+      <div class="grid w-full min-w-0 gap-3" data-testid="changing">
+        <div class="flex h-[24rem] w-full min-w-0 overflow-hidden rounded-widget bg-app p-2.5">
+          <Sidebar {org} sections={changing} label="Changing example" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            onclick={() =>
+              (pinned = pinned.includes('api')
+                ? pinned.filter((label) => label !== 'api')
+                : ['api', ...pinned])}>{pinned.includes('api') ? 'Unpin api' : 'Pin api'}</Button
+          >
+          <Button size="sm" onclick={() => (broken = !broken)}
+            >{broken ? 'Bring mercury back' : 'Take mercury down'}</Button
+          >
+        </div>
       </div>
     </State>
     <State label="Drawer, for phones">

@@ -31,6 +31,7 @@
 
   let name = $state('North Pier');
   let tested = $state(false);
+  let issuing = $state(true);
 </script>
 
 <ComponentDoc
@@ -84,9 +85,16 @@
         data-allow-clip
       >
         <SetupCard total={4} index={3}>
-          <SetupStep title="Issuing your certificate" status="apps.northpier.example" busy>
+          <SetupStep
+            title="Your certificate"
+            status={issuing ? 'Checking apps.northpier.example' : 'apps.northpier.example is ready'}
+            busy={issuing}
+          >
+            <Alert tone="success">Valid for 90 days. It renews on its own.</Alert>
             {#snippet actions()}
-              <Button variant="ghost" size="lg" shape="capsule">Continue while it retries</Button>
+              <Button variant="ghost" size="lg" shape="capsule" onclick={() => (issuing = !issuing)}
+                >{issuing ? 'Finish the check' : 'Check again'}</Button
+              >
             {/snippet}
           </SetupStep>
         </SetupCard>
