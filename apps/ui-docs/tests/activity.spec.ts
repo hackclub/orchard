@@ -348,6 +348,33 @@ for (const [play, result, flashes] of [
     expect(await page.evaluate(() => (window as any).flashes)).toBe(flashes);
   });
 
+for (const [motion, shakes] of [
+  ['no-preference', 1],
+  ['reduce', 0]
+] as const)
+  test(`a failed island shakes ${shakes ? 'once' : 'never'} with ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.addInitScript(() => {
+      const { animate } = Element.prototype;
+      Object.assign(window, { shakes: 0 });
+      Element.prototype.animate = function (frames, options) {
+        const shaking = Array.isArray(frames) && frames.some((frame) => 'translate' in frame);
+        if (shaking && this.closest('.island:not(.island--inline)')) (window as any).shakes++;
+        return animate.call(this, frames, options);
+      };
+    });
+    await gotoDocs(page, at('live-island'));
+    const seen = () => page.evaluate(() => (window as any).shakes);
+    const island = page.locator('.island:not(.island--inline)');
+    await button(page, 'Play a deploy').click();
+    await expect(island).toContainText('Storefront deployed');
+    expect(await seen()).toBe(0);
+    await button(page, 'Play a failure').click();
+    await expect(island).toContainText('Storefront failed');
+    await page.waitForTimeout(600);
+    expect(await seen()).toBe(shakes);
+  });
+
 test('an error toast shakes once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(countShakes);

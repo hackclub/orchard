@@ -4,7 +4,7 @@
   import type { TransitionConfig } from 'svelte/transition';
   import { morph, press, springProgress } from '../../motion/index';
   import { EASE, FADE, MORPH_BLUR, tempo, type SpringName } from '../../tokens/springs';
-  import { Spring, motionLevel, springTiming } from '../overlays/motion.svelte';
+  import { Spring, motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
   import ActivityMeter from './ActivityMeter.svelte';
   import Announcer from './Announcer.svelte';
@@ -40,6 +40,7 @@
   const MAX_PILL = 288;
   const BLUR = 5;
   const RISE = 28;
+  const SHAKE = 7;
   const STACK_H = 52;
   const STACK_GAP = 8;
   const SHEET_LEAD = 70;
@@ -232,7 +233,10 @@
             }, hold)
           );
         }
-        if (status === 'error' && before) flash('error');
+        if (status === 'error' && before) {
+          flash('error');
+          shake(SHAKE, stage);
+        }
       }
       for (const id of [...seen.keys()]) {
         if (list.some((a) => a.id === id)) continue;
