@@ -1,64 +1,57 @@
-type MotionTier = 'full' | 'reduced' | 'off';
+import type { MotionLevel } from '@orchardlabs/ui/motion';
+import { read, write } from './theme.svelte';
 
-const MOTION_KEY = 'ui-docs:motion';
-const TIERS: readonly string[] = ['full', 'reduced', 'off'];
+export type MotionChoice = MotionLevel | 'system';
 
-const isTier = (value: string | null): value is MotionTier =>
-  value !== null && TIERS.includes(value);
+const KEY = 'ui-docs:motion';
+const QUERY = '(prefers-reduced-motion: reduce)';
 
-function stored(): MotionTier | null {
-  try {
-    const value = localStorage.getItem(MOTION_KEY);
-    return isTier(value) ? value : null;
-  } catch {
-    return null;
-  }
+export const LEVELS: { value: MotionLevel; label: string }[] = [
+  { value: 'full', label: 'Full' },
+  { value: 'reduced', label: 'Reduced' },
+  { value: 'off', label: 'Off' }
+];
+
+export function classesOf(choice: MotionChoice, calm: boolean) {
+  const level = choice === 'system' ? (calm ? 'reduced' : 'full') : choice;
+  return {
+    'motion-reduce': level !== 'full',
+    'motion-off': level === 'off',
+    'motion-full': choice === 'full'
+  };
 }
 
 class DocsMotion {
-  choice = $state<MotionTier | null>(null);
+  choice = $state<MotionChoice>('system');
   calm = $state(false);
-  system = $derived<MotionTier>(this.calm ? 'reduced' : 'full');
-  tier = $derived(this.choice ?? this.system);
-  follows = $derived(this.choice === null && this.calm);
-  note = $derived(
-    {
-      full: 'Everything moves',
-      reduced: this.follows
-        ? 'Your system asks for reduced motion, so only fades play'
-        : 'Only fades play',
-      off: 'Nothing moves'
-    }[this.tier]
+  level = $derived<MotionLevel>(
+    this.choice === 'system' ? (this.calm ? 'reduced' : 'full') : this.choice
   );
 
   init() {
-    const query = matchMedia('(prefers-reduced-motion: reduce)');
-    const listen = () => {
+    const query = matchMedia(QUERY);
+    const stored = read(KEY);
+    this.choice = LEVELS.find(({ value }) => value === stored)?.value ?? 'system';
+    this.calm = query.matches;
+    this.#apply();
+    const changed = () => {
       this.calm = query.matches;
-      this.#paint();
+      this.#apply();
     };
-    this.choice = stored();
-    listen();
-    query.addEventListener('change', listen);
-    return () => query.removeEventListener('change', listen);
+    query.addEventListener('change', changed);
+    return () => query.removeEventListener('change', changed);
   }
 
-  choose(value: string) {
-    if (!isTier(value)) return;
-    this.choice = value;
-    this.#paint();
-    try {
-      localStorage.setItem(MOTION_KEY, value);
-    } catch {
-      return;
-    }
+  set(choice: MotionChoice) {
+    this.choice = choice;
+    write(KEY, choice === 'system' ? null : choice);
+    this.#apply();
   }
 
-  #paint() {
-    const { classList } = document.documentElement;
-    classList.toggle('motion-reduce', this.tier !== 'full');
-    classList.toggle('motion-off', this.tier === 'off');
-    classList.toggle('motion-full', this.choice === 'full');
+  #apply() {
+    const classes = classesOf(this.choice, this.calm);
+    for (const [name, on] of Object.entries(classes))
+      document.documentElement.classList.toggle(name, on);
   }
 }
 

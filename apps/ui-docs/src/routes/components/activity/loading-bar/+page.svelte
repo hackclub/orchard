@@ -23,7 +23,12 @@
       default: 'null',
       description: 'From 0 to 1. Null when that is unknown.'
     },
-    { name: 'label', type: 'string', description: 'What is loading.' },
+    {
+      name: 'label',
+      type: 'string',
+      description:
+        'What is measured, like "Usage this week". "Loading usage" only while the length is unknown.'
+    },
     {
       name: 'labelHidden',
       type: 'boolean',

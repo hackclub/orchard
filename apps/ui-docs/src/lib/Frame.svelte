@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
-  import { Button, press, resize } from '@orchardlabs/ui';
+  import { tick, type Snippet } from 'svelte';
+  import { IconButton, press, resize } from '@orchardlabs/ui';
   import { RotateCcw } from 'lucide-svelte';
   import { carryFirst } from './carry';
   import Code from './Code.svelte';
@@ -12,6 +12,7 @@
     stage = false,
     centred = false,
     carry,
+    sheet = $bindable(),
     onreplay,
     children
   }: {
@@ -20,29 +21,31 @@
     stage?: boolean;
     centred?: boolean;
     carry?: string;
-    onreplay?: (stage: HTMLElement) => void;
+    sheet?: HTMLElement;
+    onreplay?: () => void;
     children: Snippet;
   } = $props();
 
   const uid = $props.id();
   const suffix = $derived(label ? `, ${label}` : '');
   let open = $state(false);
-  let used = $state(false);
-  let sheet = $state<HTMLElement>();
+  let switching = $state(false);
+  let view: HTMLElement;
+  let turns = 0;
 
-  function show(next: boolean) {
+  async function show(next: boolean) {
+    if (open === next) return;
+    const turn = ++turns;
+    switching = true;
     open = next;
-    used = true;
-  }
-
-  async function replay() {
-    if (open) show(false);
-    await new Promise(requestAnimationFrame);
-    if (sheet) onreplay?.(sheet);
+    await tick();
+    const fades = [...view.children].flatMap((layer) => layer.getAnimations());
+    await Promise.allSettled(fades.map((fade) => fade.finished));
+    if (turn === turns) switching = false;
   }
 </script>
 
-<div class="frame-box" class:used>
+<div class="frame-box">
   {#if code}
     <div class="bar touch-hit">
       <div class="switch" role="group" aria-label="View{suffix}" data-code={open || undefined}>
@@ -63,21 +66,28 @@
           {@attach press('control')}>Code</button
         >
       </div>
-      <div class="acts">
+      <div class="tools">
         {#if onreplay}
-          <Button variant="ghost" size="sm" icon={RotateCcw} onclick={replay}>Replay</Button>
+          <IconButton icon={RotateCcw} label="Replay motion" disabled={open} onclick={onreplay} />
         {/if}
         <CopyButton text={code} label="Copy code" size="md" />
       </div>
     </div>
   {/if}
-  <div class="view" class:view--ground={centred} {@attach resize()}>
+  <div
+    class="view"
+    class:view--ground={centred}
+    class:view--switching={switching}
+    bind:this={view}
+    {@attach resize({ change: 'content' })}
+  >
     <div
-      class="sheet"
-      bind:this={sheet}
+      class="layer sheet"
+      class:layer--away={open}
       class:sheet--stage={stage}
       class:sheet--centred={centred}
-      hidden={open}
+      inert={open}
+      bind:this={sheet}
       {@attach carryFirst(carry)}
     >
       {@render children()}
@@ -85,8 +95,9 @@
     {#if code}
       <div
         id={uid}
-        class="source"
-        hidden={!open}
+        class="layer source"
+        class:layer--away={!open}
+        inert={!open}
         tabindex="0"
         role="region"
         aria-label="{label} code"
@@ -114,7 +125,7 @@
     height: 2.5rem;
     padding: 0 var(--space-1) var(--space-1);
   }
-  .acts {
+  .tools {
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -159,6 +170,7 @@
     translate: 100%;
   }
   .view {
+    position: relative;
     border-radius: calc((var(--radius-panel) - var(--space-1)) * var(--corner-scale));
     corner-shape: var(--corner);
   }
@@ -182,9 +194,27 @@
   .sheet--stage {
     min-height: 15rem;
   }
-  .sheet[hidden],
-  .source[hidden] {
-    display: none;
+  .view--switching {
+    overflow: clip;
+  }
+  .layer {
+    transition:
+      opacity var(--fade-long) var(--curve-in-out),
+      filter var(--fade-long) var(--curve-in-out),
+      visibility var(--fade-long);
+  }
+  .layer--away {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(3px);
+  }
+  .view:not(.view--switching) > .layer--away {
+    height: 0;
+    min-height: 0;
+    padding-block: 0;
+    overflow: clip;
   }
   .source {
     max-height: 28rem;
@@ -196,12 +226,12 @@
   .source:focus-visible {
     outline-offset: -2px;
   }
-  .used :is(.sheet, .source) {
-    transition: opacity var(--fade-long) var(--curve-out);
+  :global(html.motion-reduce) .layer {
+    filter: none;
   }
-  @starting-style {
-    .used :is(.sheet, .source):not([hidden]) {
-      opacity: 0;
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-full)) .layer {
+      filter: none;
     }
   }
   @media (width >= 48rem) {

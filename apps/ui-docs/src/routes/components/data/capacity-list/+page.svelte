@@ -14,6 +14,7 @@
     { name: 'label', type: 'string', description: 'Accessible name of the list.' },
     { name: 'warning', type: 'number', default: '0.8', description: 'Share that turns amber.' },
     { name: 'error', type: 'number', default: '0.9', description: 'Share that turns red.' },
+    { name: 'threshold', type: 'number', description: 'Share to mark with a tick on the bar.' },
     {
       name: 'marker',
       type: 'number',

@@ -1,13 +1,21 @@
 <script lang="ts">
   import { Metric } from '@orchardlabs/ui';
+  import { Steps } from '$lib/steps.svelte';
 
-  let { turn }: { turn: number } = $props();
+  const steps = new Steps([1, 2, 0]);
 
-  const visitors = $derived(['48.2k', '51.9k', '63.4k'][turn % 3]);
-  const ms = $derived([42, 38, 57][turn % 3]);
+  export const replay = steps.replay;
+
+  const frames = [
+    { visitors: '48.2k', change: '+12% this week', ms: 42, gain: '-6 ms this week' },
+    { visitors: '51.7k', change: '+20% this week', ms: 39, gain: '-9 ms this week' },
+    { visitors: '9.4k', change: '-78% this week', ms: 118, gain: '+70 ms this week' }
+  ];
+  const now = $derived(frames[steps.at]);
+  const tone = $derived(steps.at === 2 ? 'error' : 'success');
 </script>
 
 <div class="flex flex-wrap justify-center gap-x-14 gap-y-6">
-  <Metric label="Visitors" value={visitors} detail="+12% this week" tone="success" roll />
-  <Metric label="Response time" value={ms} unit="ms" detail="-6 ms this week" tone="success" roll />
+  <Metric label="Visitors" value={now.visitors} detail={now.change} {tone} />
+  <Metric label="Response time" value={now.ms} unit="ms" detail={now.gain} {tone} />
 </div>

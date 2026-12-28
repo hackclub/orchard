@@ -1,42 +1,29 @@
 <script lang="ts">
-  import { onDestroy, untrack } from 'svelte';
-  import { Button, LiveIsland } from '@orchardlabs/ui';
-  import { Pause, Play as PlayIcon } from 'lucide-svelte';
-  import { Play } from '../play.svelte';
+  import { onMount } from 'svelte';
+  import { IconButton, LiveIsland } from '@orchardlabs/ui';
+  import { Pause, Play } from 'lucide-svelte';
+  import { Cycle } from '../play.svelte';
 
-  let { turn }: { turn: number } = $props();
+  const cycle = new Cycle();
+  let stage: HTMLElement;
 
-  const play = new Play();
-  play.first();
-  const labels = { success: 'Deployed' };
-  let paused = $state(false);
-  let open = $state(true);
+  export const replay = cycle.restart;
 
-  $effect(() => {
-    void turn;
-    untrack(() => {
-      paused = false;
-      play.loop();
-    });
+  onMount(() => {
+    const seen = new IntersectionObserver(([entry]) => cycle.show(entry.intersectionRatio > 0));
+    seen.observe(stage);
+    return () => {
+      seen.disconnect();
+      cycle.stop();
+    };
   });
-
-  function toggle() {
-    paused = !paused;
-    if (paused) play.stop();
-    else play.loop();
-  }
-
-  onDestroy(play.stop);
 </script>
 
-<div class="grid w-full gap-8">
-  <div class="grid w-full grid-cols-1 items-start gap-6 md:grid-cols-2">
-    <LiveIsland inline {labels} activities={play.activities} />
-    <LiveIsland inline bind:open {labels} activities={play.activities} />
-  </div>
-  <div class="flex justify-center">
-    <Button size="sm" icon={paused ? PlayIcon : Pause} onclick={toggle}
-      >{paused ? 'Play' : 'Pause'}</Button
-    >
-  </div>
+<div class="grid w-full justify-items-center gap-6" bind:this={stage}>
+  <div class="h-10 w-full"><LiveIsland inline activities={cycle.activities} hold={60_000} /></div>
+  <IconButton
+    icon={cycle.paused ? Play : Pause}
+    label={cycle.paused ? 'Play the demo' : 'Pause the demo'}
+    onclick={cycle.toggle}
+  />
 </div>

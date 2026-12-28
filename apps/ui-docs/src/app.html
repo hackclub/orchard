@@ -14,6 +14,15 @@
         var dark =
           stored === 'dark' ||
           (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var motion = null;
+        try {
+          motion = localStorage.getItem('ui-docs:motion');
+        } catch (e) {}
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var level = /^(full|reduced|off)$/.test(motion) ? motion : calm ? 'reduced' : 'full';
+        document.documentElement.classList.toggle('motion-full', motion === 'full');
+        document.documentElement.classList.toggle('motion-reduce', level !== 'full');
+        document.documentElement.classList.toggle('motion-off', level === 'off');
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
         var motion = null;

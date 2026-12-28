@@ -6,7 +6,13 @@
     {
       name: 'key',
       type: 'unknown',
-      description: 'When it changes, the new content rises in and the height follows.'
+      description: 'When it changes, the new content fades in and the height follows.'
+    },
+    {
+      name: 'change',
+      type: "'content' | 'layout'",
+      default: "'content'",
+      description: 'Layout lets the new content rise in, for when the arrangement itself changes.'
     },
     { name: 'children', type: 'Snippet', description: 'What is shown now.' }
   ];

@@ -282,7 +282,7 @@ test('a stacked amount stays under its bar while it leaves', async ({ page }) =>
       const from = row.getBoundingClientRect();
       const scale = from.width / row.offsetWidth;
       const track = row.querySelector('.track')!.getBoundingClientRect();
-      const value = row.querySelector('.value')!.getBoundingClientRect();
+      const value = row.querySelector('.amount')!.getBoundingClientRect();
       return [(value.left - from.left) / scale, (value.top - track.bottom) / scale];
     };
     const places = [place()];

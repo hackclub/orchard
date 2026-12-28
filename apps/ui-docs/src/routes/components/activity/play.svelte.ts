@@ -93,3 +93,82 @@ export class Play {
     );
   }
 }
+
+const BEATS: { phase?: number; outcome?: 'success' | 'error'; hold: number }[] = [
+  { phase: 0, hold: 1800 },
+  { phase: 1, hold: 1400 },
+  { phase: 2, hold: 2600 },
+  { phase: 3, hold: 1600 },
+  { outcome: 'success', hold: 2600 },
+  { phase: 0, hold: 1600 },
+  { phase: 2, hold: 2600 },
+  { outcome: 'error', hold: 3000 }
+];
+
+export class Cycle {
+  paused = $state(false);
+  #beat = $state(0);
+  #startedAt = $state(Date.now());
+  #since = $state(Date.now());
+  #seen = false;
+  #timer: ReturnType<typeof setTimeout> | undefined;
+
+  activities = $derived.by((): LiveActivity[] => {
+    const { phase, outcome } = BEATS[this.#beat];
+    const last = phase ?? (outcome === 'success' ? 4 : 2);
+    const all = steps(last + 1);
+    return [
+      {
+        ...building,
+        id: 'blog',
+        title: 'Blog',
+        status: outcome ?? 'running',
+        phase: outcome ? undefined : all[last].label,
+        tone: all[last].tone,
+        progress: outcome === 'success' ? 1 : phase === 0 ? undefined : (last + 0.6) / 5,
+        result: outcome && (outcome === 'success' ? 'Blog is ready' : 'Blog failed'),
+        message: outcome === 'error' ? 'Build ran out of memory at 512 MB' : building.message,
+        startedAt: this.#startedAt,
+        finishedAt: outcome ? this.#since : undefined,
+        phases: all.map((step, i) => ({
+          ...step,
+          ms: i < last || outcome ? step.ms / 10 : 0,
+          live: !outcome && i === last,
+          since: !outcome && i === last ? this.#since : undefined
+        }))
+      }
+    ];
+  });
+
+  restart = () => {
+    this.paused = false;
+    this.#go(0);
+  };
+
+  toggle = () => {
+    this.paused = !this.paused;
+    if (this.paused) this.stop();
+    else this.#wait();
+  };
+
+  show = (seen: boolean) => {
+    this.#seen = seen;
+    if (seen) this.#wait();
+    else this.stop();
+  };
+
+  stop = () => clearTimeout(this.#timer);
+
+  #go(beat: number) {
+    this.#beat = beat % BEATS.length;
+    this.#since = Date.now();
+    if (BEATS[this.#beat].phase === 0) this.#startedAt = this.#since;
+    this.#wait();
+  }
+
+  #wait() {
+    this.stop();
+    if (this.paused || !this.#seen) return;
+    this.#timer = setTimeout(() => this.#go(this.#beat + 1), BEATS[this.#beat].hold);
+  }
+}

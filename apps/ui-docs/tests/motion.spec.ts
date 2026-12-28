@@ -723,7 +723,9 @@ test('turning back halfway through opening an app does not jump', async ({ warmP
     .toBeGreaterThan(48);
   await page.evaluate(() => history.back());
   await expect(page.locator('#shared .app')).toHaveCount(3);
-  await expect.poll(async () => (await page.locator(part).boundingBox())!.width).toBeCloseTo(32, 0);
+  await expect
+    .poll(async () => (await page.locator(part).boundingBox())!.width)
+    .toBeCloseTo(home.width, 0);
   await expect.poll(async () => (await page.locator(part).boundingBox())!.y).toBeCloseTo(home.y, 0);
   const tops = await watched(page, 'top');
   const widths = await watched(page, 'width');
