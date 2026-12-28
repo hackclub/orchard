@@ -2,9 +2,15 @@
 	import type { Snippet } from 'svelte';
 	import { ChartArea, ChartBarDecreasing, ChartColumn, ChartLine, Info } from 'lucide-svelte';
 	import { stateEcho } from '$lib/utils/motion.svelte';
-	import { SegmentedControl, Tooltip, Widget, TopList } from '@orchardlabs/ui';
+	import {
+		SegmentedControl,
+		SeriesTable,
+		Tooltip,
+		TopList,
+		Widget,
+		type SeriesRow
+	} from '@orchardlabs/ui';
 	import TimeChart from '$lib/components/ui/TimeChart.svelte';
-	import SeriesTable, { type SeriesRow } from '$lib/components/ui/SeriesTable.svelte';
 	import {
 		chartTime,
 		seriesColor,
@@ -197,6 +203,7 @@
 					{valueLabel}
 					avgLabel={sum ? 'Total' : 'Avg'}
 					label="{title} series"
+					hideable={false}
 					bind:emphasis
 				/>
 			{/if}

@@ -13,7 +13,7 @@
 </script>
 
 <script lang="ts">
-	import { SearchField, tip } from '@orchardlabs/ui';
+	import SearchField from '$lib/components/ui/SearchField.svelte';
 
 	let {
 		rows,
@@ -71,9 +71,7 @@
 					<span class="text">{r.label}</span>
 				</span>
 				{#if hasFindings}
-					<span role="cell" class="finding" {@attach tip(() => r.finding ?? undefined)}
-						>{r.finding ?? ''}</span
-					>
+					<span role="cell" class="finding" title={r.finding ?? undefined}>{r.finding ?? ''}</span>
 				{/if}
 				<span role="cell" class="num">{cell(r.avg)}</span>
 				<span role="cell" class="num num--min">{cell(r.min)}</span>
