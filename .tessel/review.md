@@ -1,0 +1,11 @@
+- Every deployment shape counts: self-hosted installs (k3s, Traefik, often one node, the installer's defaults) and hosted prod (Cilium, HAProxy, L2 announcements or DSR, Cloudflare in front) and clusters Orchard didn't build. A change that only holds for one of them names the others and how they behave.
+- Kubernetes state comes from the engine's watches and informers, never from polling the API on a timer. When the engine can't confirm something (403, stale shard, not listed yet), the default is the safe one.
+- Tenant isolation is never weakened to make a feature work: network policies, per-org IPs and ports, graft doors, project roles. Anything touching auth, roles, ownership or tenancy is its own commit whose subject says so.
+- Code that runs inside an image (init containers, build scripts, shell in pods) is tested against that image's own tools: Alpine busybox, not the host's GNU coreutils.
+- Load bugs are reproduced with a real Postgres, realistic data and concurrency, and the fix is measured; client retries never stand in for a server fix.
+- New API routes are in the auth-coverage snapshot and have an `orchard` CLI command (`cd apps/cli && go test ./cmd/` passes); everything in the AGENTS.md "Generated files" table that applies is regenerated and committed.
+- Graft doors are stable interfaces: never change a door's shape, add `name@N+1`.
+- Commits use a scope from commitlint.config.cjs, one per service; nothing unscoped.
+- Configurable behaviour has a default that works and is settable from the admin UI, `orchardctl` or the chart; docs change in the same pull request.
+- Frontend follows apps/frontend/DESIGN.md: design-system components, the Allo type settings, no copy that explains the obvious, screenshots at desktop and mobile widths. The logo keeps its original font.
+- Nothing risks prod traffic: changes to networking, ingress or the cluster come with a dry run, a rollback, and a test on a sandbox first.
