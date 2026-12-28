@@ -125,6 +125,9 @@
 	"apps/frontend/src/lib/components/ui/RowList.svelte": {
 		"unknownTokens": 1
 	},
+	"apps/frontend/src/lib/components/ui/SeriesTable.svelte": {
+		"unknownTokens": 1
+	},
 	"apps/frontend/src/lib/components/ui/SeverityBar.svelte": {
 		"unknownTokens": 1
 	},
@@ -296,9 +299,6 @@
 	},
 	"packages/graft-ui/kept/components/ui/SectionCard.svelte": {
 		"unknownTokens": 12
-	},
-	"packages/graft-ui/kept/components/ui/SeriesTable.svelte": {
-		"unknownTokens": 1
 	},
 	"packages/graft-ui/kept/components/ui/Skeleton.svelte": {
 		"unknownTokens": 1

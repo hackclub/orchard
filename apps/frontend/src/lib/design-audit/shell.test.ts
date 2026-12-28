@@ -106,6 +106,11 @@ const KEPT: Record<string, Kept> = {
 
 const KEPT_WRAPPERS: Kept = {
 	Avatar: { count: 4, reason: 'library Avatar has no blob face for people without a picture' },
+	SeriesTable: {
+		count: 1,
+		reason:
+			'MetricPanel lists findings in a column and highlights a row, which the library table does not'
+	},
 	TimeChart: {
 		count: 1,
 		reason:

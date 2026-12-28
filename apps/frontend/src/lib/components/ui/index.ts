@@ -4,6 +4,7 @@ export { default as EdgeProviderMark } from './EdgeProviderMark.svelte';
 export { default as DisclosureGroup } from './DisclosureGroup.svelte';
 export { default as RowList } from './RowList.svelte';
 export { default as TimeChart } from './TimeChart.svelte';
+export { default as SeriesTable } from './SeriesTable.svelte';
 export { ChartAxis, provideChartAxis, chartAxis } from './chart-axis.svelte';
 export { default as SeverityBar } from './SeverityBar.svelte';
 export {
