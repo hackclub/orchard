@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clock, LEVEL_WORD, lineLevel, segments } from './log';
+  import { clock, LEVEL_WORD, lineLevel, pieces, segments } from './log';
   import type { LogLine } from './types';
   import { tip } from '../overlays/tip.svelte';
 
@@ -9,9 +9,11 @@
     match,
     selected,
     current,
-    levels,
     times,
     precise,
+    formatTime,
+    formatText,
+    stampWidth,
     numbers,
     sources
   }: {
@@ -20,15 +22,25 @@
     match: RegExp | null;
     selected: boolean;
     current: boolean;
-    levels: boolean;
     times: boolean;
     precise: boolean;
+    formatTime: ((time: number) => string) | undefined;
+    formatText: ((text: string) => string) | undefined;
+    stampWidth: number;
     numbers: number;
     sources: number;
   } = $props();
 
+  const LONG_STAMP = 12;
+
+  const iso = $derived(line.time == null ? undefined : new Date(line.time).toISOString());
   const level = $derived(lineLevel(line));
+  const shown = $derived(formatText ? formatText(line.text) : line.text);
 </script>
+
+{#snippet words(text: string)}{#each pieces(text) as piece, i (i)}{#if piece.after}<wbr
+      />{/if}{#if piece.whole}<span class="whole">{piece.text}</span
+      >{:else}{piece.text}{/if}{/each}{/snippet}
 
 <div
   class="line"
@@ -40,28 +52,45 @@
   {#if numbers}
     <span class="number" data-gutter style:width="{numbers}ch">{line.number ?? ''}</span>
   {/if}
-  {#if levels}<span class="level" data-gutter>{level ? LEVEL_WORD[level] : ''}</span>{/if}
   {#if times}
     <span
       class="time"
-      class:time--precise={precise}
+      class:time--long={stampWidth > LONG_STAMP}
+      style:width="{stampWidth}ch"
       data-gutter
-      {@attach tip(() => (line.time == null ? undefined : new Date(line.time).toISOString()))}
-      >{line.time == null ? '' : clock(line.time, precise)}</span
+      data-ts={formatTime ? iso : undefined}
+      {@attach tip(() => (formatTime ? undefined : iso))}
+      >{line.time == null
+        ? ''
+        : formatTime
+          ? formatTime(line.time)
+          : clock(line.time, precise)}</span
     >
   {/if}
+  <span class="level" data-gutter
+    >{#if level}<span class="badge">{LEVEL_WORD[level]}</span>{/if}</span
+  >
   {#if sources}
     <span class="source" style:width="{sources}ch" {@attach tip(() => line.source)}
       >{line.source ?? ''}</span
     >
   {/if}
   <span class="text" data-text
-    >{#each segments(line.text, match) as part, i (i)}{#if part.match}<mark class="mark"
-          >{part.text}</mark
-        >{:else if part.tone || part.bold}<span
+    >{#each segments(shown, match) as part, i (i)}{#if part.match}<mark class="mark"
+          >{@render words(part.text)}</mark
+        >{:else if part.href}<a
+          class="link"
+          href={part.href}
+          target="_blank"
+          rel="noopener noreferrer">{@render words(part.text)}</a
+        >{:else if part.tone || part.color || part.fill || part.bold || part.italic || part.underline}<span
           class="tone tone--{part.tone ?? 'plain'}"
-          class:tone--bold={part.bold}>{part.text}</span
-        >{:else}{part.text}{/if}{/each}</span
+          class:tone--bold={part.bold}
+          class:tone--italic={part.italic}
+          class:tone--underline={part.underline}
+          style:color={part.color}
+          style:background={part.fill}>{@render words(part.text)}</span
+        >{:else}{@render words(part.text)}{/if}{/each}</span
   >
 </div>
 
@@ -71,25 +100,25 @@
     align-items: baseline;
     gap: var(--space-3);
     min-height: var(--log-row);
-    padding: 0 var(--space-6) 0 var(--space-3);
+    padding: 0 var(--space-6) 0 var(--space-4);
   }
-  :global(.log:not(.log--framed)) .line {
+  :global(.surface:not(.surface--framed)) .line {
     padding-left: 0;
   }
   .line:hover {
     background: var(--console-quiet);
   }
   .line[data-level='warn'] {
-    background: color-mix(in oklab, var(--amber-7) 7%, transparent);
+    background: var(--tint-warn);
   }
   .line[data-level='error'] {
-    background: color-mix(in oklab, var(--red-7) 8%, transparent);
+    background: var(--tint-error);
   }
   .line[data-level='warn']:hover {
-    background: color-mix(in oklab, var(--amber-7) 12%, transparent);
+    background: var(--tint-warn-hover);
   }
   .line[data-level='error']:hover {
-    background: color-mix(in oklab, var(--red-7) 13%, transparent);
+    background: var(--tint-error-hover);
   }
   .line--current {
     box-shadow: inset 2px 0 0 var(--red-7);
@@ -98,37 +127,50 @@
     box-shadow: inset 2px 0 0 var(--amber-7);
   }
   .line.line--selected {
-    background: color-mix(in oklab, var(--console-strong) 14%, transparent);
+    background: var(--tint-selected);
   }
   .number,
   .time,
   .level,
   .source {
     flex-shrink: 0;
-    color: var(--console-faint);
+    color: var(--console-dim);
     user-select: none;
   }
   .number {
     text-align: right;
   }
   .time {
-    width: 8ch;
-  }
-  .time--precise {
-    width: 12ch;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .level {
-    width: 3ch;
-    font-weight: var(--weight-medium);
+    width: 2rem;
   }
-  .line[data-level='info'] .level {
-    color: var(--status-info);
+  .badge {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 2rem;
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: var(--level-debug);
+    color: var(--console-dim);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-code);
+    line-height: var(--space-4);
+    text-align: center;
   }
-  .line[data-level='warn'] .level {
-    color: var(--status-warning);
+  .line[data-level='info'] .badge {
+    background: var(--level-info);
+    color: var(--on-level-info);
   }
-  .line[data-level='error'] .level {
-    color: var(--status-error);
+  .line[data-level='warn'] .badge {
+    background: var(--level-warn);
+    color: var(--on-level-warn);
+  }
+  .line[data-level='error'] .badge {
+    background: var(--level-error);
+    color: var(--on-level-error);
   }
   .source {
     overflow: clip;
@@ -151,28 +193,42 @@
   .text :global(::selection) {
     background: color-mix(in oklab, var(--console-strong) 24%, transparent);
   }
+  .whole {
+    white-space: nowrap;
+  }
   .mark {
     border-radius: 2px;
     background: color-mix(in oklab, var(--amber-7) 45%, transparent);
     color: inherit;
   }
   .tone--red {
-    color: var(--status-error);
+    color: var(--ansi-red);
   }
   .tone--green {
-    color: var(--status-success);
+    color: var(--ansi-green);
   }
   .tone--amber {
-    color: var(--status-warning);
+    color: var(--ansi-amber);
   }
   .tone--blue {
-    color: var(--status-info);
+    color: var(--ansi-blue);
   }
   .tone--violet {
-    color: var(--status-deploy);
+    color: var(--ansi-violet);
   }
   .tone--dim {
     color: var(--console-dim);
+  }
+  .tone--italic {
+    font-style: italic;
+  }
+  .tone--underline,
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .link {
+    color: var(--ansi-blue);
   }
   .tone--bold {
     font-weight: var(--weight-semibold);
@@ -183,6 +239,13 @@
     }
     .line {
       gap: var(--space-2);
+    }
+    .line:has(.time--long) {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    .time--long {
+      flex-basis: 100%;
     }
   }
 </style>

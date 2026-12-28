@@ -1,9 +1,9 @@
+import { ansiParts, carryAnsi, stripAnsi, type AnsiPart } from './ansi';
 import type { LogFilters, LogLevel, LogLine, LogRange } from './types';
 
-export interface LogSegment {
-  text: string;
-  tone?: 'red' | 'green' | 'amber' | 'blue' | 'violet' | 'dim';
-  bold?: boolean;
+export { stripAnsi };
+
+export interface LogSegment extends AnsiPart {
   match?: boolean;
 }
 
@@ -32,42 +32,21 @@ export const RANGES: { value: LogRange; label: string; ms: number }[] = [
   { value: 'custom', label: 'Custom range', ms: 0 }
 ];
 
-const ESC = String.fromCharCode(27);
-const ANSI_RE = new RegExp(`${ESC}\\[[0-9;?]*[A-Za-z]`, 'g');
-const COLOR_RE = new RegExp(`${ESC}\\[([0-9;]*)m`, 'g');
 const ISO_RE =
   /^\s*\[?(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?)\]?\s*/;
 const ERROR_RE =
   /(^|[\s[(|:=])(fatal|panic|error|err|crit|critical|emerg)([\s\]):|=]|$)|\b(exception|traceback|uncaught|unhandled)\b/i;
 const WARN_RE = /(^|[\s[(|:=])(warn|warning)([\s\]):|=]|$)/i;
+const INFO_RE = /^\s*\[?(info|notice)\]?[\s:]/i;
+const LEVEL_RE = /^(DEBUG|INFO|WARN|ERROR) +/;
 const DEBUG_RE = /(^|[\s[(|:=])(debug|trace|dbg)([\s\]):|=]|$)/i;
-
-const TONES: Record<number, LogSegment['tone']> = {
-  2: 'dim',
-  31: 'red',
-  32: 'green',
-  33: 'amber',
-  34: 'blue',
-  35: 'violet',
-  36: 'blue',
-  90: 'dim',
-  91: 'red',
-  92: 'green',
-  93: 'amber',
-  94: 'blue',
-  95: 'violet',
-  96: 'blue'
-};
-
-export function stripAnsi(text: string): string {
-  return text.includes(ESC) ? text.replace(ANSI_RE, '') : text;
-}
 
 export function guessLevel(text: string): LogLevel | undefined {
   const head = stripAnsi(text).slice(0, 160);
   if (ERROR_RE.test(head)) return 'error';
   if (WARN_RE.test(head)) return 'warn';
   if (DEBUG_RE.test(head)) return 'debug';
+  if (INFO_RE.test(head)) return 'info';
   return undefined;
 }
 
@@ -83,6 +62,7 @@ export function lineLevel(line: LogLine): LogLevel | undefined {
 }
 
 export function plainLine(line: LogLine): string {
+  if (line.raw !== undefined && !line.source) return stripAnsi(line.raw);
   return [
     line.time == null ? '' : new Date(line.time).toISOString(),
     line.level?.toUpperCase() ?? '',
@@ -95,20 +75,27 @@ export function plainLine(line: LogLine): string {
 
 export const plainText = (lines: readonly LogLine[]) => lines.map(plainLine).join('\n');
 
-export function parseLogs(text: string): LogLine[] {
+export function parseLogs(text: string, { blank = false } = {}): LogLine[] {
   const seen = new Map<string, number>();
   const out: LogLine[] = [];
+  let carry = '';
   for (const raw of text.replace(/\r/g, '').split('\n')) {
-    if (!stripAnsi(raw).trim()) continue;
-    const stamp = ISO_RE.exec(stripAnsi(raw));
+    const open = carry;
+    carry = carryAnsi(open + raw);
+    if (!blank && !stripAnsi(raw).trim()) continue;
+    const stamp = ISO_RE.exec(raw);
     const at = stamp ? Date.parse(stamp[1].replace(' ', 'T').replace(',', '.')) : NaN;
-    const timed = stamp && Number.isFinite(at) && raw.startsWith(stamp[0]);
+    const timed = stamp && Number.isFinite(at);
     const count = seen.get(raw) ?? 0;
     seen.set(raw, count + 1);
+    const rest = timed ? raw.slice(stamp[0].length) : raw;
+    const word = timed ? LEVEL_RE.exec(rest) : null;
     out.push({
       id: count ? `${raw}#${count}` : raw,
-      text: timed ? raw.slice(stamp[0].length) : raw,
-      time: timed ? at : null
+      raw,
+      text: open + (word ? rest.slice(word[0].length) : rest),
+      time: timed ? at : null,
+      ...(word && { level: word[1].toLowerCase() as LogLevel })
     });
   }
   return out;
@@ -119,39 +106,8 @@ export function matcher(query: string): RegExp | null {
   return needle ? new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi') : null;
 }
 
-function colored(text: string): LogSegment[] {
-  if (!text.includes(ESC)) return [{ text }];
-  const out: LogSegment[] = [];
-  let tone: LogSegment['tone'];
-  let bold = false;
-  let at = 0;
-  const push = (part: string) => {
-    const clean = stripAnsi(part);
-    if (clean) out.push({ text: clean, tone, bold });
-  };
-  for (const code of text.matchAll(COLOR_RE)) {
-    push(text.slice(at, code.index));
-    at = code.index + code[0].length;
-    const values = code[1].split(';').map(Number);
-    if (values[0] === 38 || values[0] === 48) continue;
-    for (const value of values) {
-      if (value === 0) {
-        tone = undefined;
-        bold = false;
-      } else if (value === 1) bold = true;
-      else if (value === 22) {
-        bold = false;
-        if (tone === 'dim') tone = undefined;
-      } else if (value === 39) tone = undefined;
-      else if (TONES[value]) tone = TONES[value];
-    }
-  }
-  push(text.slice(at));
-  return out;
-}
-
 export function segments(text: string, match: RegExp | null): LogSegment[] {
-  const parts = colored(text);
+  const parts: LogSegment[] = ansiParts(text);
   if (!match) return parts;
   const plain = parts.map((part) => part.text).join('');
   const hits = [...plain.matchAll(match)].map((hit) => [hit.index, hit.index + hit[0].length]);
@@ -174,6 +130,43 @@ export function segments(text: string, match: RegExp | null): LogSegment[] {
   return out;
 }
 
+export interface LogPiece {
+  text: string;
+  after?: boolean;
+  whole?: boolean;
+}
+
+const MEASURE = /(?<![\d,.])\d[\d,.]*(?:\s|\s\/\s)(?:ms|s|m|h|d|[KMGT]i?B|B|%)(?![\w/])/g;
+const BREAKS = /(?<![/\\,;&?|=)\]}])([/\\,;&?|=)\]}]+)(?=[^\s/\\,;&?|=)\]}])/g;
+const LONG_TOKEN = /\S{13,}/;
+const BREAK_LIMIT = 4000;
+
+export function pieces(text: string): LogPiece[] {
+  const out: LogPiece[] = [];
+  const push = (part: string) => {
+    if (!part) return;
+    if (part.length > BREAK_LIMIT || !LONG_TOKEN.test(part)) {
+      out.push({ text: part });
+      return;
+    }
+    let at = 0;
+    for (const stop of part.matchAll(BREAKS)) {
+      const end = stop.index + stop[0].length;
+      out.push({ text: part.slice(at, end), after: at > 0 });
+      at = end;
+    }
+    if (at < part.length) out.push({ text: part.slice(at), after: at > 0 });
+  };
+  let at = 0;
+  for (const measure of text.matchAll(MEASURE)) {
+    push(text.slice(at, measure.index));
+    out.push({ text: measure[0], whole: true });
+    at = measure.index + measure[0].length;
+  }
+  push(text.slice(at));
+  return out;
+}
+
 export function rangeOf(filters: LogFilters, now: number): [number, number] {
   if (filters.range === 'custom') return [filters.from ?? -Infinity, filters.to ?? Infinity];
   const span = RANGES.find((range) => range.value === filters.range)?.ms;
@@ -188,7 +181,11 @@ export const isFiltering = (filters: LogFilters) =>
     ? filters.from !== null || filters.to !== null
     : filters.range !== 'all');
 
-export function filterLines(lines: readonly LogLine[], filters: LogFilters): readonly LogLine[] {
+export function filterLines(
+  lines: readonly LogLine[],
+  filters: LogFilters,
+  formatText?: (text: string) => string
+): readonly LogLine[] {
   if (!isFiltering(filters)) return lines;
   const needle = filters.query.trim().toLowerCase();
   let latest = Date.now();
@@ -204,7 +201,9 @@ export function filterLines(lines: readonly LogLine[], filters: LogFilters): rea
       if (level !== 'error' && (filters.level === 'error' || level !== 'warn')) return false;
     }
     if (timed && (time === null || time < from || time > to)) return false;
-    return !needle || stripAnsi(line.text).toLowerCase().includes(needle);
+    if (!needle) return true;
+    const text = formatText ? formatText(line.text) : line.text;
+    return stripAnsi(text).toLowerCase().includes(needle);
   });
 }
 

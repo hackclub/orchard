@@ -126,6 +126,18 @@ export async function gotoDocs(page: Page, path = '/') {
   await page.evaluate(() => document.fonts.ready);
 }
 
+export async function slowly<T>(page: Page, run: () => Promise<T>) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Animation.enable');
+  await session.send('Animation.setPlaybackRate', { playbackRate: 0.25 });
+  try {
+    return await run();
+  } finally {
+    await session.send('Animation.setPlaybackRate', { playbackRate: 1 });
+    await session.detach();
+  }
+}
+
 export async function expectAllFocusable(page: Page, scope?: Scope) {
   requireTag('expectAllFocusable', everyMode);
   const target = pageOf(scope, page);

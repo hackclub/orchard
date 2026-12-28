@@ -113,16 +113,39 @@ function timeWithMillis(d: Date, sig: string): string {
 	return out;
 }
 
+function showsDate(d: Date, sig: string): boolean {
+	return (
+		logDisplay.date === 'always' ||
+		(logDisplay.date === 'auto' && formatter('day', sig).format(d) !== today(sig))
+	);
+}
+
+export function formatLogTime(time: number): string {
+	const d = new Date(time);
+	const sig = logDisplaySignature();
+	const ms = logDisplay.milliseconds ? `.${d.getMilliseconds().toString().padStart(3, '0')}` : '';
+	const date = showsDate(d, sig) ? `${formatter('date', sig).format(d)} ` : '';
+	const clock = formatter('time', sig)
+		.formatToParts(d)
+		.map((part) => (part.type === 'second' ? part.value + ms : part.value))
+		.join('');
+	return `${date}${clock}${logDisplay.zone === 'utc' ? ' UTC' : ''}`;
+}
+
+export function formatLogText(text: string): string {
+	return text.replace(ISO_TS_RE, (ts) => {
+		const time = Date.parse(ts);
+		return Number.isNaN(time) ? ts : formatLogTime(time);
+	});
+}
+
 function timestampPill(ts: string): string {
 	try {
 		const d = new Date(ts);
 		if (Number.isNaN(d.getTime())) return ts;
 		const sig = logDisplaySignature();
 
-		const showDate =
-			logDisplay.date === 'always' ||
-			(logDisplay.date === 'auto' && formatter('day', sig).format(d) !== today(sig));
-		const date = showDate
+		const date = showsDate(d, sig)
 			? `<span class="log-ts-date">${formatter('date', sig).format(d)}</span>`
 			: '';
 		const zone = logDisplay.zone === 'utc' ? '<span class="log-ts-zone">UTC</span>' : '';

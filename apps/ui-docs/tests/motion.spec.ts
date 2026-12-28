@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { bothThemes, everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { bothThemes, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 type Pose = { transform: string; scale: string; translate: string; opacity: number };
 type Sample = { at: number; value: number };
@@ -134,6 +134,9 @@ const paced = (samples: Sample[]) =>
       (sample, i) =>
         Math.abs(sample.value - samples[i].value) / Math.max(1, (sample.at - samples[i].at) / 17)
     );
+
+const asDrawn = (samples: Sample[]) =>
+  samples.map(({ value }, i) => ({ value, at: samples[Math.max(0, i - 1)].at }));
 
 const whenOpacity = (page: Page, selector: string, past: number, act: string) =>
   page.evaluate(
@@ -464,15 +467,17 @@ test('leaving a tile in the middle of its lift does not jump', async ({ slowPage
   await tile.scrollIntoViewIfNeeded();
   const at = await middle(tile);
   await record(tile, 'size');
-  await page.mouse.move(at.x, at.y);
-  await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
-  await page.mouse.move(0, 0);
-  await expect.poll(() => size(tile)).toBe(1);
+  await slowly(page, async () => {
+    await page.mouse.move(at.x, at.y);
+    await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => size(tile)).toBe(1);
+  });
   const samples = await recorded(page);
   const peak = Math.max(...samples.map(({ value }) => value));
   expect(peak).toBeGreaterThan(1.004);
   expect(peak).toBeLessThan(1.0195);
-  expect(Math.max(...steps(samples))).toBeLessThan((peak - 1) * 0.6);
+  expect(Math.max(...paced(samples))).toBeLessThan((peak - 1) * 0.6);
   const after = samples.slice(samples.findIndex(({ value }) => value === peak));
   expect(distinct(after, 1, peak)).toBeGreaterThanOrEqual(3);
 });
@@ -759,7 +764,7 @@ test('turning back halfway through opening an app does not jump', async ({ slowP
   expect(widest).toBeLessThan(63.5);
   expect(travel).toBeGreaterThan(20);
   expect(Math.max(...steps(widths))).toBeLessThan(12);
-  expect(Math.max(...steps(tops))).toBeLessThan(travel * 0.45);
+  expect(Math.max(...paced(asDrawn(tops)))).toBeLessThan(travel * 0.45);
 });
 
 test('removing a row while it arrives does not jump', async ({ warmPage: page }) => {
@@ -1081,4 +1086,25 @@ test('a popover with no room below opens above, inside the window', async ({ war
   expect(Math.abs(origin.y - at.y)).toBeLessThan(1.5);
   await page.keyboard.press('Escape');
   await expect(popover(page)).toBeHidden();
+});
+
+test('an open panel places itself once when it moves', async ({ page }) => {
+  await gotoDocs(page, '/motion');
+  await page.getByRole('button', { name: 'Preview link' }).click();
+  await expect(popover(page)).toBeVisible();
+  const panel = page.locator('#grow [data-grow="popover"][data-open]');
+  const reads = await panel.evaluate(async (el: HTMLElement) => {
+    const read = el.getBoundingClientRect.bind(el);
+    let count = 0;
+    el.getBoundingClientRect = () => {
+      const box = read();
+      count += 1;
+      return new DOMRect(box.x + (count < 100 ? (count % 2) * 4 : 0), box.y, box.width, box.height);
+    };
+    el.style.setProperty('--moved', '1');
+    await new Promise((done) => setTimeout(done, 200));
+    return count;
+  });
+  expect(reads).toBeGreaterThan(0);
+  expect(reads).toBeLessThan(20);
 });

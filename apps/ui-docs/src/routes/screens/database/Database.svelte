@@ -54,6 +54,7 @@
     toasts,
     type CheckItem,
     type DotStep,
+    type LogAction,
     type LogLine,
     type MetricPanelMode,
     type TableColumn,
@@ -286,6 +287,38 @@
       };
     });
   });
+
+  const consoleActions = $derived<LogAction[]>([
+    ...(pane === 'logs'
+      ? [
+          {
+            id: 'instance',
+            label: 'Instance',
+            value: `${chosen.short} · ${chosen.role}`,
+            items: pods.map((p) => ({
+              label: `${p.short} · ${p.role}`,
+              icon: Database,
+              checked: p.short === chosen.short,
+              onclick: () => (pod = p.short)
+            }))
+          },
+          {
+            id: 'pause',
+            label: paused ? 'Resume logs' : 'Pause logs',
+            icon: paused ? Play : Pause,
+            onclick: () => (paused = !paused)
+          }
+        ]
+      : []),
+    {
+      id: 'shell',
+      label: 'SQL shell',
+      icon: SquareTerminal,
+      named: true,
+      disabled: !running,
+      onclick: openShell
+    }
+  ]);
 
   function openShell() {
     opened += 1;
@@ -1280,40 +1313,6 @@
   <Button shape="capsule" size="sm" onclick={() => (paused = false)}>Resume</Button>
 {/snippet}
 
-{#snippet consoleTools()}
-  {#if pane === 'logs'}
-    <Menu label="Instance" placement="bottom-end">
-      {#snippet trigger(attrs, open)}
-        <SelectTrigger
-          {...attrs}
-          {open}
-          size="sm"
-          mono
-          label="Instance, {chosen.short}"
-          value="{chosen.short} · {chosen.role}"
-        />
-      {/snippet}
-      {#each pods as p (p.name)}
-        <MenuItem
-          icon={Database}
-          checked={p.short === chosen.short}
-          onclick={() => (pod = p.short)}
-        >
-          {p.short} · {p.role}
-        </MenuItem>
-      {/each}
-    </Menu>
-    <IconButton
-      size="sm"
-      variant="ghost"
-      icon={paused ? Play : Pause}
-      label={paused ? 'Resume logs' : 'Pause logs'}
-      onclick={() => (paused = !paused)}
-    />
-  {/if}
-  <Button size="sm" icon={SquareTerminal} disabled={!running} onclick={openShell}>SQL shell</Button>
-{/snippet}
-
 {#snippet overview()}
   <div
     class="grid gap-4 @4xl:h-[max(26rem,calc(100dvh-16.875rem))] @4xl:grid-cols-[minmax(0,1.618fr)_minmax(21rem,1fr)]"
@@ -1333,7 +1332,7 @@
         bind:value={pane}
         bind:expanded
         onclose={closeShell}
-        tools={consoleTools}
+        actions={consoleActions}
         notice={pane === 'logs' && paused ? pausedNotice : undefined}
       >
         {#if pane === 'logs'}

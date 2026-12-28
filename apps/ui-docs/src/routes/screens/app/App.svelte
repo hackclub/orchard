@@ -67,6 +67,7 @@
     type ChartPoint,
     type EnvVarIssue,
     type IconComponent,
+    type LogAction,
     type LogLine,
     type Severity,
     type TableColumn,
@@ -576,7 +577,61 @@
   >([]);
   let shellCount = 0;
   let textSize = $state('text-caption');
+  const textSizes = [
+    { value: 'text-micro', label: 'Small' },
+    { value: 'text-caption', label: 'Medium' },
+    { value: 'text-body', label: 'Large' }
+  ];
   const shell = $derived(shells.find(({ id }) => id === consoleTab));
+
+  const consoleActions = $derived<LogAction[]>([
+    ...(consoleTab === 'logs'
+      ? [
+          {
+            id: 'pod',
+            label: 'Pod',
+            value: `${selected} / web`,
+            items: pods.length
+              ? pods.map(({ id }) => ({
+                  label: `${id} / web`,
+                  icon: Boxes,
+                  checked: id === selected,
+                  onclick: () => (selected = id)
+                }))
+              : [{ label: 'No pods are running', disabled: true, onclick: () => {} }]
+          },
+          {
+            id: 'pause',
+            label: paused ? 'Resume logs' : 'Pause logs',
+            icon: paused ? Play : Pause,
+            onclick: () => (paused = !paused)
+          }
+        ]
+      : []),
+    {
+      id: 'shell',
+      label: 'Shell',
+      icon: SquareTerminal,
+      named: true,
+      disabled: !pods.length,
+      items: pods.map((pod) => ({
+        label: `${pod.id} / web`,
+        icon: SquareTerminal,
+        disabled: pod.state !== 'Running',
+        onclick: () => openShell(pod.id)
+      }))
+    },
+    {
+      id: 'text',
+      label: 'Shell text size',
+      icon: Settings2,
+      items: textSizes.map(({ value, label }) => ({
+        label,
+        checked: value === textSize,
+        onclick: () => (textSize = value)
+      }))
+    }
+  ]);
 
   function openShell(pod: string) {
     openPod = null;
@@ -1747,72 +1802,9 @@
         ]}
         bind:value={consoleTab}
         onclose={closeShell}
+        actions={consoleActions}
         notice={consoleTab === 'logs' && (paused || lost) ? pausedNotice : undefined}
       >
-        {#snippet tools()}
-          {#if consoleTab === 'logs'}
-            <Menu placement="bottom-end" label="Pod">
-              {#snippet trigger(attrs, open)}
-                <SelectTrigger
-                  {...attrs}
-                  {open}
-                  size="sm"
-                  mono
-                  aria-label="Pod: {selected}"
-                  value="{selected} / web"
-                />
-              {/snippet}
-              {#each pods as pod (pod.id)}
-                <MenuItem
-                  icon={Boxes}
-                  checked={pod.id === selected}
-                  onclick={() => (selected = pod.id)}>{pod.id} / web</MenuItem
-                >
-              {:else}
-                <MenuItem disabled>No pods are running</MenuItem>
-              {/each}
-            </Menu>
-            <IconButton
-              size="sm"
-              icon={paused ? Play : Pause}
-              label={paused ? 'Resume logs' : 'Pause logs'}
-              onclick={() => (paused = !paused)}
-            />
-          {/if}
-          <Menu placement="bottom-end" label="Open a shell">
-            {#snippet trigger(attrs)}
-              <Button {...attrs} size="sm" icon={SquareTerminal} disabled={!pods.length}
-                >Shell</Button
-              >
-            {/snippet}
-            {#each pods as pod (pod.id)}
-              <MenuItem
-                icon={SquareTerminal}
-                disabled={pod.state !== 'Running'}
-                onclick={() => openShell(pod.id)}>{pod.id} / web</MenuItem
-              >
-            {/each}
-          </Menu>
-          <Popover placement="bottom-end" label="Terminal settings" class="w-72 p-3">
-            {#snippet trigger(attrs)}
-              <IconButton {...attrs} size="sm" icon={Settings2} label="Terminal settings" />
-            {/snippet}
-            {#snippet children()}
-              <Field label="Shell text size">
-                <SegmentedControl
-                  label="Shell text size"
-                  grow
-                  bind:value={textSize}
-                  options={[
-                    { value: 'text-micro', label: 'Small' },
-                    { value: 'text-caption', label: 'Medium' },
-                    { value: 'text-body', label: 'Large' }
-                  ]}
-                />
-              </Field>
-            {/snippet}
-          </Popover>
-        {/snippet}
         {#if shell}
           <div class={['-m-1 min-h-0 flex-1 overflow-y-auto p-1 font-mono', textSize]}>
             <div role="log" aria-label="Shell on {shell.pod}">

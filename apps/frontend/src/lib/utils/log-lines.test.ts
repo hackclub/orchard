@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
 	buildLogLines,
+	filledLines,
 	guessLevel,
 	htmlToText,
 	leadingTime,
@@ -61,4 +62,15 @@ test('build logs become one stream with the step as the source', () => {
 test('duplicate lines still get unique keys', () => {
 	const lines = textLogLines('same\nsame');
 	assert.notEqual(lines[0].key, lines[1].key);
+});
+
+test('empty lines go, and a color code alone on a line still counts', () => {
+	const esc = String.fromCharCode(27);
+	const time = '2026-10-28T12:00:01.500Z';
+	assert.deepEqual(filledLines(`one\r\n\n${time} \ntwo`), ['one', 'two']);
+	assert.deepEqual(filledLines(`${esc}[33mwarning\n${time} ${esc}[0m\nnext`), [
+		`${esc}[33mwarning${esc}[0m`,
+		'next'
+	]);
+	assert.deepEqual(filledLines(`${esc}[31m\n${time} red`), [`${time} ${esc}[31mred`]);
 });

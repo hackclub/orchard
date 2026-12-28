@@ -1,6 +1,7 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
   import { arrive, depart, motionLevel, reflow, press } from '../../motion/index';
+  import { Edges } from './edges.svelte';
   import type { SessionTabsProps } from './types';
   import { tip } from '../overlays/tip.svelte';
 
@@ -12,9 +13,20 @@
     onclose = undefined
   }: SessionTabsProps = $props();
 
+  const ROOM = 24;
+
+  const edges = new Edges();
   let row = $state<HTMLElement>();
   let thumb = $state<{ x: number; width: number } | null>(null);
   let glides = $state(false);
+
+  function reach({ x, width }: { x: number; width: number }) {
+    if (!row) return;
+    const from = row.scrollLeft;
+    const left = Math.min(x - ROOM, Math.max(from, x + width + ROOM - row.clientWidth));
+    if (Math.abs(left - from) < 1 || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left, behavior: thumb && motionLevel() === 'full' ? 'smooth' : 'auto' });
+  }
 
   function place() {
     const active = row?.querySelector<HTMLElement>('.session--active:not([data-leaving])');
@@ -24,6 +36,7 @@
       return;
     }
     const next = { x: active.offsetLeft, width: active.offsetWidth };
+    reach(next);
     if (thumb?.x === next.x && thumb.width === next.width) return;
     glides = thumb !== null && motionLevel() === 'full';
     thumb = next;
@@ -66,12 +79,15 @@
 <div
   bind:this={row}
   class="sessions"
+  class:sessions--before={edges.left}
+  class:sessions--after={edges.right}
   role="tablist"
   tabindex="-1"
   aria-label={label}
   onkeydown={keydown}
   {@attach reflow()}
   {@attach watch}
+  {@attach edges.watch}
 >
   {#if thumb}
     <span
@@ -131,6 +147,20 @@
     padding: var(--space-1);
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  .sessions--before {
+    mask-image: linear-gradient(to right, transparent, black var(--space-5));
+  }
+  .sessions--after {
+    mask-image: linear-gradient(to left, transparent, black var(--space-5));
+  }
+  .sessions--before.sessions--after {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--space-5) calc(100% - var(--space-5)),
+      transparent
+    );
   }
   .session {
     display: inline-flex;

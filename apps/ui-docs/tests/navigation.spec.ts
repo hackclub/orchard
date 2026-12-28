@@ -6,6 +6,7 @@ import {
   expectNoOverflow,
   gotoDocs,
   isNarrow,
+  slowly,
   test
 } from '../e2e/helpers';
 import { cutTitles, small } from './measure';
@@ -488,11 +489,8 @@ test.describe('movement', () => {
 
   test('one marker travels between the places in a sidebar', async ({ warmPage: page }) => {
     await open(page, 'sidebar');
-    const seen = await follow(
-      page,
-      '.list > .plate',
-      'a[href="#open-settings"]',
-      '[data-testid=open]'
+    const seen = await slowly(page, () =>
+      follow(page, '.list > .plate', 'a[href="#open-settings"]', '[data-testid=open]', 160)
     );
     expect(new Set(seen).size).toBeGreaterThan(5);
     await expect(page.getByTestId('open').locator('.list > .plate')).toHaveCount(1);

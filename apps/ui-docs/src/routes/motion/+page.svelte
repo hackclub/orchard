@@ -132,7 +132,8 @@
         <div>
           <dt>{what}</dt>
           <dd>
-            {#each split(how) as part, i (i)}{#if part.code}<code>{part.text}</code
+            {#each split(how) as part, i (i)}{#if part.code}<code class="code-chip"
+                  >{part.text}</code
                 >{:else}{part.text}{/if}{/each}
           </dd>
         </div>
@@ -187,15 +188,6 @@
   dd {
     color: var(--text-muted);
     text-wrap: pretty;
-  }
-  code {
-    padding: 0.0625rem 0.25rem;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--code-ground);
-    color: var(--text-default);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
   }
   @media (width >= 48rem) {
     .curve {

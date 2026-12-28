@@ -1,5 +1,6 @@
 <script lang="ts">
   import CopyButton from './CopyButton.svelte';
+  import { Edges } from './edges.svelte';
   import { focusable } from './focusable';
   import type { SnippetProps } from './types';
 
@@ -10,10 +11,19 @@
     wrap = false,
     class: className = ''
   }: SnippetProps = $props();
+
+  const edges = new Edges();
 </script>
 
 <div class="snippet {className}" class:snippet--wrap={wrap}>
-  <div class="scroll" role="region" aria-label="Command" {@attach wrap ? undefined : focusable}>
+  <div
+    class="scroll"
+    class:scroll--more={edges.right}
+    role="region"
+    aria-label="Command"
+    {@attach wrap ? undefined : focusable}
+    {@attach edges.watch}
+  >
     <code class="command"
       >{#if prompt}<span class="prompt" aria-hidden="true">{prompt}</span>{/if}<span class="text"
         >{command}</span
@@ -43,8 +53,10 @@
     min-width: 0;
     padding: var(--space-1) 0;
     overflow-x: auto;
-    mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
     scrollbar-width: none;
+  }
+  .scroll--more {
+    mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
   }
   .scroll:focus-visible {
     border-radius: calc(var(--radius-floor) * var(--corner-scale));
@@ -61,7 +73,7 @@
     padding-right: var(--space-6);
     color: var(--console-text);
     font-family: var(--font-mono);
-    font-size: var(--text-caption);
+    font-size: var(--code-size);
     font-variant-ligatures: none;
     line-height: 1.25rem;
     white-space: pre;

@@ -25,7 +25,8 @@
       {#each group.rules as rule (rule.id)}
         <li id={rule.id}>
           <p>
-            {#each rule.parts as part, i (i)}{#if part.code}<code>{part.text}</code
+            {#each rule.parts as part, i (i)}{#if part.code}<code class="code-chip"
+                  >{part.text}</code
                 >{:else}{part.text}{/if}{/each}
           </p>
           <span class="id">{rule.id}</span>
@@ -61,15 +62,6 @@
     font-size: var(--text-caption);
     line-height: var(--lh-body);
     font-variant-numeric: tabular-nums;
-  }
-  code {
-    padding: 0 0.25rem;
-    border-radius: calc(var(--radius-floor) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--bg-active);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    overflow-wrap: anywhere;
   }
   @media (width >= 48rem) {
     li {

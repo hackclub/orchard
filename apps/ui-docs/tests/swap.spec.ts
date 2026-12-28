@@ -128,7 +128,7 @@ for (const [path, field, option, role] of [
 test('Preview and Code change places without a jump', async ({ page }) => {
   await gotoDocs(page, '/components/shell/swap');
   const box = page.locator('.frame-box').first();
-  const view = box.locator('.view');
+  const view = box.locator('> .view');
   const kept = await view.evaluateHandle((el) => [...el.children]);
   for (const name of [/^Show code/, /^Show preview/, /^Show code/]) {
     inPlace(await watch(view, () => box.getByRole('button', { name }).click(), 700));
@@ -140,6 +140,6 @@ test('Preview and Code change places without a jump', async ({ page }) => {
       )
     ).toBe(true);
   }
-  await expect(box.locator('.source')).toBeVisible();
+  await expect(box.locator('.layer.source')).toBeVisible();
   await expect(box.locator('.sheet')).toBeHidden();
 });

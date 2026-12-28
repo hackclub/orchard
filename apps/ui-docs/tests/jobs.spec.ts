@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import { everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
 
 const PAGES = [
   'job-card',
@@ -91,8 +91,10 @@ async function film(
     tick();
     (el as Element & { film?: string[] }).film = seen;
   }, read);
-  await act();
-  await target.page().waitForTimeout(time);
+  await slowly(target.page(), async () => {
+    await act();
+    await target.page().waitForTimeout(time * 4);
+  });
   const seen = await subject.evaluate((el) => {
     const held = el as Element & { film?: string[]; filming?: number };
     cancelAnimationFrame(held.filming!);
@@ -159,10 +161,10 @@ test('tabbing to a step gives a ring and a lift', async ({ page }) => {
 
 test('step output nests its corners in its frame', async ({ page }) => {
   await gotoDocs(page, at('step-logs'));
-  const inner = page.locator('main .logs:visible').first();
-  const outer = inner.locator('..');
-  const inset = (await box(inner)).left - (await box(outer)).left;
-  expect(inset).toBeGreaterThan(0);
+  const outer = page.locator('main').getByRole('group', { name: 'Step output' }).first();
+  const inner = outer.getByRole('button', { name: 'Expand output' });
+  const inset = (await box(inner)).top - (await box(outer)).top;
+  expect(inset).toBe(8);
   expect(await radius(inner)).toBeCloseTo((await radius(outer)) - inset, 1);
 });
 

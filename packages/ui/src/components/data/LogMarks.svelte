@@ -16,15 +16,21 @@
   } = $props();
 
   const SLOT = 4;
+  const TICK = 3;
+  const CORNER = 12;
 
   const marks = $derived.by(() => {
-    const height = view.viewport - view.inset - SLOT;
+    const lead = view.head - view.inset;
+    const content = lead + view.total + view.foot;
+    const track = view.viewport - view.inset - CORNER;
     const slots = new Map<number, { index: number; error: boolean }>();
-    if (height <= 0 || view.total <= view.viewport) return [];
+    if (track <= TICK || content <= track + CORNER + 1) return [];
     for (let i = 0; i < lines.length; i++) {
       const level = lineLevel(lines[i]);
       if (level !== 'error' && level !== 'warn') continue;
-      const slot = Math.round(((view.offsets[i] / view.total) * height) / SLOT);
+      const middle = lead + (view.offsets[i] + view.offsets[i + 1]) / 2;
+      const top = (middle / content) * track - TICK / 2;
+      const slot = Math.round(Math.min(track - TICK, Math.max(0, top)) / SLOT);
       const known = slots.get(slot);
       if (!known || (level === 'error' && !known.error))
         slots.set(slot, { index: i, error: level === 'error' });
@@ -49,7 +55,12 @@
     onclick={pick}
   >
     {#each marks as mark (mark.y)}
-      <span class="tick" class:tick--error={mark.error} style:top="{mark.y}px"></span>
+      <span
+        class="tick"
+        class:tick--error={mark.error}
+        data-line={mark.index}
+        style:top="{mark.y}px"
+      ></span>
     {/each}
   </button>
 {/if}
@@ -58,7 +69,7 @@
   .rail {
     position: absolute;
     top: var(--log-bar, 0px);
-    bottom: 0;
+    bottom: var(--space-3);
     width: 0.875rem;
     padding: 0;
     border: none;
@@ -72,8 +83,6 @@
     height: 3px;
     border-radius: 1px;
     background: var(--status-warning-solid);
-  }
-  .tick {
     transform-origin: right;
     transition: transform calc(var(--spring-snap-duration) * var(--motion-move)) var(--spring-snap);
   }

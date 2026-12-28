@@ -105,7 +105,7 @@
 		function onOver(event: PointerEvent) {
 			const target = event.target;
 			const pill =
-				target instanceof Element ? (target.closest('.log-ts') as HTMLElement | null) : null;
+				target instanceof Element ? (target.closest('[data-ts]') as HTMLElement | null) : null;
 			if (pill === anchor) return;
 			if (pill) show(pill);
 			else hide();

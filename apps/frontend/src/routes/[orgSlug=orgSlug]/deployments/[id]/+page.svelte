@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { escapeHtml } from '$lib/utils/html';
-	import { settled } from '$lib/utils/view-transition';
 	import './deployment-page.css';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
-	import { onMount, onDestroy, tick, untrack } from 'svelte';
+	import { onMount, onDestroy, untrack } from 'svelte';
 	import { Tabs } from 'melt/builders';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryClient } from '$lib/query';
@@ -101,12 +100,7 @@
 	import BuildLog from '$lib/components/deployment/build/BuildLog.svelte';
 	import PodTerminal from '$lib/components/PodTerminal.svelte';
 
-	import {
-		motionPanel,
-		pressSpringDelegate,
-		decorativeMotion,
-		functionalMotion
-	} from '$lib/utils/motion.svelte';
+	import { motionPanel, pressSpringDelegate, decorativeMotion } from '$lib/utils/motion.svelte';
 	import {
 		portal,
 		ansiToHtml,
@@ -1054,35 +1048,9 @@
 	let consoleExpanded = $state(false);
 	let consoleAnimating = $state(false);
 	let consoleRef = $state<HTMLElement | null>(null);
-	let consoleInlineRect = $state<{
-		top: number;
-		left: number;
-		width: number;
-		height: number;
-	} | null>(null);
 
 	function toggleConsoleExpand() {
-		const next = !consoleExpanded;
-		const apply = () => {
-			consoleExpanded = next;
-			consoleInlineRect = null;
-			return tick();
-		};
-		const el = consoleRef;
-		if (!el || !document.startViewTransition || !functionalMotion()) {
-			void apply();
-			return;
-		}
-		el.style.viewTransitionName = 'console';
-		const dir = next ? 'vt-console-open' : 'vt-console-close';
-		document.documentElement.classList.add('vt-console', dir);
-		consoleAnimating = true;
-		const vt = document.startViewTransition(apply);
-		settled(vt).finally(() => {
-			el.style.viewTransitionName = '';
-			document.documentElement.classList.remove('vt-console', dir);
-			consoleAnimating = false;
-		});
+		consoleExpanded = !consoleExpanded;
 	}
 	let showBuildCard = $state(false);
 	let showBuildCardRender = $state(false);
@@ -3266,9 +3234,8 @@
 							bind:selectedContainer
 							bind:scaleReplicas
 							{consoleExpanded}
-							{consoleAnimating}
+							bind:consoleAnimating
 							bind:consoleRef
-							{consoleInlineRect}
 							{scaling}
 							{deletingPod}
 							bind:activeConsoleTab

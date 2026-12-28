@@ -1,11 +1,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
-  import { Button, IconButton, Kbd } from '@orchardlabs/ui';
+  import { Button, CodeBlock, IconButton, Kbd } from '@orchardlabs/ui';
   import { ArrowLeft, ArrowRight, CircleCheck, CircleX } from 'lucide-svelte';
   import Block from './Block.svelte';
-  import Code from './Code.svelte';
-  import CopyButton from './CopyButton.svelte';
   import Example from './Example.svelte';
   import type { Example as ExampleData } from './examples';
   import Page from './Page.svelte';
@@ -148,12 +146,7 @@
 
       {#if setup}
         <Block title={setup.title}>
-          <div class="card setup">
-            <div class="setup-code" tabindex="0" role="region" aria-label={setup.title}>
-              <Code code={setup.code} />
-            </div>
-            <CopyButton text={setup.code} label="Copy code" size="md" />
-          </div>
+          <CodeBlock code={setup.code} syntax="svelte" label={setup.title} />
         </Block>
       {/if}
 
@@ -175,20 +168,6 @@
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--elev-1);
-  }
-  .setup {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--gap-related);
-    padding: var(--space-2);
-  }
-  .setup-code {
-    flex: 1;
-    min-width: 0;
-    padding: var(--space-2);
-    overflow-x: auto;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
   }
   table {
     width: 100%;

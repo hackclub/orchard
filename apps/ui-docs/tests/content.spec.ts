@@ -1,5 +1,12 @@
 import { expect } from '@playwright/test';
-import { everyMode, expectAllFocusable, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import {
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  slowly,
+  test
+} from '../e2e/helpers';
 
 const PAGES = [
   ['alert', 'Alert'],
@@ -391,26 +398,28 @@ test.describe('content components', () => {
     await swap.scrollIntoViewIfNeeded();
     const before = await swap.boundingBox();
     await expect(swap.locator('[data-bone]').first()).toHaveCSS('opacity', '1');
-    const faded = await swap.evaluate(async (node) => {
-      const { shifts } = window as unknown as { shifts: number[] };
-      shifts.length = 0;
-      node.querySelector('button')!.click();
-      const seen = new Set<string>();
-      const leaving: number[] = [];
-      const started = performance.now();
-      while (performance.now() - started < 800) {
-        await new Promise(requestAnimationFrame);
-        const content = node.querySelector('[data-loaded]');
-        if (content) seen.add(getComputedStyle(content).opacity);
-        const layer = document.querySelector('[data-handoff]');
-        const bone = layer?.querySelector('[data-bone]');
-        if (layer && bone)
-          leaving.push(
-            Number(getComputedStyle(layer).opacity) * Number(getComputedStyle(bone).opacity)
-          );
-      }
-      return { steps: seen.size, shifts: [...shifts], leaving };
-    });
+    const faded = await slowly(page, () =>
+      swap.evaluate(async (node) => {
+        const { shifts } = window as unknown as { shifts: number[] };
+        shifts.length = 0;
+        node.querySelector('button')!.click();
+        const seen = new Set<string>();
+        const leaving: number[] = [];
+        const started = performance.now();
+        while (performance.now() - started < 2400) {
+          await new Promise(requestAnimationFrame);
+          const content = node.querySelector('[data-loaded]');
+          if (content) seen.add(getComputedStyle(content).opacity);
+          const layer = document.querySelector('[data-handoff]');
+          const bone = layer?.querySelector('[data-bone]');
+          if (layer && bone)
+            leaving.push(
+              Number(getComputedStyle(layer).opacity) * Number(getComputedStyle(bone).opacity)
+            );
+        }
+        return { steps: seen.size, shifts: [...shifts], leaving };
+      })
+    );
     expect(faded.shifts).toEqual([]);
     expect(faded.steps).toBeGreaterThan(3);
     expect(faded.leaving[0]).toBeGreaterThan(0.5);

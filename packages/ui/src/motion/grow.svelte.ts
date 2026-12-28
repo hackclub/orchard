@@ -92,7 +92,9 @@ export function grow(options: GrowOptions) {
     };
 
     const moved = new MutationObserver(() => {
-      if (shown) place();
+      if (!shown) return;
+      place();
+      moved.takeRecords();
     });
     moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
 

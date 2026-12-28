@@ -1,9 +1,8 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
-  import { IconButton, press, resize } from '@orchardlabs/ui';
+  import { CodeBlock, IconButton, press, resize } from '@orchardlabs/ui';
   import { RotateCcw } from 'lucide-svelte';
   import { carryFirst } from './carry';
-  import Code from './Code.svelte';
   import CopyButton from './CopyButton.svelte';
 
   let {
@@ -93,16 +92,8 @@
       {@render children()}
     </div>
     {#if code}
-      <div
-        id={uid}
-        class="layer source"
-        class:layer--away={!open}
-        inert={!open}
-        tabindex="0"
-        role="region"
-        aria-label="{label} code"
-      >
-        <Code {code} />
+      <div id={uid} class="layer source" class:layer--away={!open} inert={!open}>
+        <CodeBlock {code} syntax="svelte" label="{label} code" copyable={false} maxHeight="28rem" />
       </div>
     {/if}
   </div>
@@ -215,16 +206,6 @@
     min-height: 0;
     padding-block: 0;
     overflow: clip;
-  }
-  .source {
-    max-height: 28rem;
-    padding: var(--space-4);
-    border-radius: inherit;
-    corner-shape: inherit;
-    overflow: auto;
-  }
-  .source:focus-visible {
-    outline-offset: -2px;
   }
   :global(html.motion-reduce) .layer {
     filter: none;

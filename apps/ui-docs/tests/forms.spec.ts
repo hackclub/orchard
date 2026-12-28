@@ -5,6 +5,7 @@ import {
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
+  slowly,
   test
 } from '../e2e/helpers';
 
@@ -437,27 +438,31 @@ test('An error fades in where the hint was, without moving', async ({ warmPage: 
   await field.getByRole('textbox').fill('storefront');
   await expect(field.locator('.msg')).toHaveCount(1);
   await expect(field.getByRole('alert')).toHaveCount(0);
-  const frames = await field.locator('.ui-field').evaluate(async (root: HTMLElement) => {
-    root.style.minWidth = '26rem';
-    const input = root.querySelector('input')!;
-    root.scrollIntoView({ block: 'center' });
-    input.value = 'Not Valid';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    const top = root.querySelector('.msg')!.getBoundingClientRect().top;
-    const seen: { shown: number; moved: number; scaled: boolean; field: number }[] = [];
-    for (let i = 0; i < 50; i++) {
-      await new Promise(requestAnimationFrame);
-      const alert = root.querySelector('[role=alert]')!;
-      const style = getComputedStyle(alert);
-      seen.push({
-        shown: Number(style.opacity),
-        moved: Math.abs(alert.getBoundingClientRect().top - top),
-        scaled: style.transform !== 'none' || style.scale !== 'none' || style.translate !== 'none',
-        field: root.getBoundingClientRect().height
-      });
-    }
-    return seen;
-  });
+  const frames = await slowly(page, () =>
+    field.locator('.ui-field').evaluate(async (root: HTMLElement) => {
+      root.style.minWidth = '26rem';
+      const input = root.querySelector('input')!;
+      root.scrollIntoView({ block: 'center' });
+      input.value = 'Not Valid';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const top = root.querySelector('.msg')!.getBoundingClientRect().top;
+      const seen: { shown: number; moved: number; scaled: boolean; field: number }[] = [];
+      const until = performance.now() + 3000;
+      while (performance.now() < until) {
+        await new Promise(requestAnimationFrame);
+        const alert = root.querySelector('[role=alert]')!;
+        const style = getComputedStyle(alert);
+        seen.push({
+          shown: Number(style.opacity),
+          moved: Math.abs(alert.getBoundingClientRect().top - top),
+          scaled:
+            style.transform !== 'none' || style.scale !== 'none' || style.translate !== 'none',
+          field: root.getBoundingClientRect().height
+        });
+      }
+      return seen;
+    })
+  );
   const end = frames.at(-1)!;
   expect(end.shown).toBe(1);
   expect(frames[0].shown).toBeLessThan(0.5);

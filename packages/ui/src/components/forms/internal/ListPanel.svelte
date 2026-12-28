@@ -3,7 +3,7 @@
   import './controls.css';
   import './list.css';
   import { Popover } from 'melt/builders';
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import type { Placement, Size } from '../../../contracts';
   import { grow } from '../../../motion/index';
   import { PlacementLock } from '../../overlays/placement.svelte';
@@ -48,11 +48,17 @@
     sameWidth: false,
     floatingConfig: () => floating(lock),
     focus: {
-      onOpen: () => panel?.querySelector<HTMLElement>('[data-autofocus]') ?? panel
+      onOpen: () => landing()
     }
   });
 
   const shown = presence(() => isOpen);
+  const landing = () => panel?.querySelector<HTMLElement>('[data-autofocus]') ?? panel;
+  const focusOnOpen = () => {
+    $effect(() => {
+      if (isOpen) untrack(landing)?.focus({ preventScroll: true });
+    });
+  };
   const close = () => {
     open = false;
   };
@@ -78,6 +84,7 @@
     kind: 'menu',
     onclosed: shown.closed
   })}
+  {@attach focusOnOpen}
 >
   <div class="ui-list-body">{@render children({ close })}</div>
 </div>

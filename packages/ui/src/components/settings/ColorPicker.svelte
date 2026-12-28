@@ -55,6 +55,12 @@
     if (open) return remember;
   });
 
+  const early = (props: Record<string, unknown>) => ({
+    ...props,
+    onpointerenter: () => (started = true),
+    onfocus: () => (started = true)
+  });
+
   function remember() {
     const kept = untrack(() => normalizeHex(value, true));
     if (changed && recentKey && kept) rememberColor(recentKey, kept);
@@ -101,10 +107,10 @@
   <Popover {label} {placement} bind:open class="ui-color-popover">
     {#snippet trigger(props, shown)}
       {#if custom}
-        {@render custom(props, shown)}
+        {@render custom(early(props), shown)}
       {:else}
         <button
-          {...props}
+          {...early(props)}
           type="button"
           id={field.id}
           class="well ui-control ui-control--{size}"

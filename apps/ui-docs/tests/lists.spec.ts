@@ -1,5 +1,12 @@
 import { expect, type Locator } from '@playwright/test';
-import { everyMode, expectAllFocusable, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import {
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  slowly,
+  test
+} from '../e2e/helpers';
 
 const PAGES = [
   ['disclosure', 'Disclosure'],
@@ -117,18 +124,22 @@ test.describe('list components', () => {
           node.closest('[role=list], ul')!.getBoundingClientRect().top
       );
     const from = await top();
-    const path = plate.evaluate(async (node) => {
-      const seen: number[] = [];
-      const list = node.closest('[role=list], ul')!;
-      const started = performance.now();
-      while (performance.now() - started < 1200) {
-        await new Promise(requestAnimationFrame);
-        seen.push(Math.round(node.getBoundingClientRect().top - list.getBoundingClientRect().top));
-      }
-      return seen;
+    const seen = await slowly(page, async () => {
+      const path = plate.evaluate(async (node) => {
+        const seen: number[] = [];
+        const list = node.closest('[role=list], ul')!;
+        const started = performance.now();
+        while (performance.now() - started < 3500) {
+          await new Promise(requestAnimationFrame);
+          seen.push(
+            Math.round(node.getBoundingClientRect().top - list.getBoundingClientRect().top)
+          );
+        }
+        return seen;
+      });
+      await list.getByRole('link', { name: 'Storage' }).hover();
+      return path;
     });
-    await list.getByRole('link', { name: 'Storage' }).hover();
-    const seen = await path;
     const to = seen.at(-1)!;
     expect(to - from).toBeCloseTo(96, 0);
     expect(new Set(seen.filter((at) => at > from + 1 && at < to - 1)).size).toBeGreaterThan(3);

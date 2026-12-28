@@ -2,7 +2,9 @@
 	import { onDestroy } from 'svelte';
 	import { StepLogs } from '@orchardlabs/ui';
 	import { apiFetch } from '$lib/stores';
-	import { ansiToHtmlLines } from '$lib/utils/format';
+	import { logDisplaySignature } from '$lib/stores/log-display.svelte';
+	import { formatLogText, formatLogTime } from '$lib/utils/format';
+	import { filledLines } from '$lib/utils/log-lines';
 
 	let {
 		runId,
@@ -20,16 +22,6 @@
 	let truncated = $state(false);
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
 
-	const logLines = $derived.by(() => {
-		if (!logs) return [];
-		const seen = new Map<string, number>();
-		return ansiToHtmlLines(logs).map((html) => {
-			const n = seen.get(html) ?? 0;
-			seen.set(html, n + 1);
-			return { key: n ? `${html}#${n}` : html, html };
-		});
-	});
-
 	async function fetchLogs() {
 		if (loading) return;
 		loading = true;
@@ -45,6 +37,16 @@
 			loading = false;
 		}
 	}
+
+	const output = $derived(filledLines(logs).join('\n'));
+	const formatTime = $derived.by(() => {
+		logDisplaySignature();
+		return (time: number) => formatLogTime(time);
+	});
+	const formatText = $derived.by(() => {
+		logDisplaySignature();
+		return (text: string) => formatLogText(text);
+	});
 
 	let wasRunning = false;
 	$effect(() => {
@@ -67,13 +69,13 @@
 </script>
 
 <StepLogs
-	text={loaded ? logs : null}
+	text={loaded ? output : null}
+	{formatTime}
+	{formatText}
 	{running}
 	{truncated}
 	{loading}
 	onrefresh={() => {
 		fetchLogs().catch(() => {});
 	}}
->
-	{#each logLines as { key, html } (key)}<div>{@html html}</div>{/each}
-</StepLogs>
+/>

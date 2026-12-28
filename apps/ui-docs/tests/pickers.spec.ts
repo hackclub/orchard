@@ -87,6 +87,7 @@ test('access menu search clears before the menu closes', async ({ warmPage: page
   await button(page, '24 sites').click();
   const menu = page.getByRole('menu', { name: 'Many sites' });
   const search = menu.getByRole('textbox', { name: 'Search sites' });
+  await expect(menu).toBeFocused();
   await search.fill('greenhouse');
   await expect(menu).toContainText('Nothing found for “greenhouse”');
   await page.keyboard.press('Escape');
@@ -105,6 +106,7 @@ test('access menu keeps its search and focus inside what was found', async ({ wa
   const revoke = menu.getByRole('menuitem', { name: /^Revoke / });
   const focused = (name: string) =>
     expect(menu.getByRole('menuitem', { name: `Revoke ${name}` })).toBeFocused();
+  await expect(menu).toBeFocused();
   await search.fill('st');
   await expect(revoke).toHaveCount(3);
   await page.keyboard.press('ArrowDown');
@@ -205,6 +207,16 @@ test('multi select keeps the highlight and names when a server answers', async (
   await page.keyboard.type('jo');
   await expect(options).toHaveCount(1);
   await expect(opener).toHaveAccessibleName('Approvers: Priya Raman, Ansel Okafor');
+});
+
+test('a list takes focus in the same step it opens', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('multi-select'));
+  const landed = await page.getByRole('button', { name: /^Approvers: / }).evaluate(async (el) => {
+    (el as HTMLElement).click();
+    await Promise.resolve();
+    return document.activeElement?.getAttribute('placeholder');
+  });
+  expect(landed).toBe('Search people');
 });
 
 test('multi select ticks many without closing', async ({ warmPage: page }) => {
