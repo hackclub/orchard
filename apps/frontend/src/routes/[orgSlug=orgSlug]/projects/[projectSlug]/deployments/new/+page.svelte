@@ -6,7 +6,10 @@
 		Button,
 		Dropdown,
 		Field,
+		GitHostMark,
 		Input,
+		MenuItem,
+		MenuSeparator,
 		Card,
 		SegmentedControl,
 		Skeleton,
@@ -20,6 +23,7 @@
 		FormActions,
 		FrameworkIcon,
 		Stepper,
+		gitHostOf,
 		rawToEnvVars,
 		type DropdownOption,
 		Breadcrumbs,
@@ -27,11 +31,11 @@
 		Swap,
 		FilePicker
 	} from '@orchardlabs/ui';
-	import { DisclosureGroup, RowList, Stack } from '$lib/components/ui';
+	import { Avatar, DisclosureGroup, RowList, Stack } from '$lib/components/ui';
 	import { parseRepoInput } from '$lib/utils/repo-input';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import {
 		apiFetch,
 		toasts,
@@ -50,14 +54,21 @@
 		Globe,
 		Lock,
 		Network,
+		Plus,
 		Radio,
 		ShieldCheck,
 		ImagePlus
 	} from 'lucide-svelte';
 	import ProjectSwitcher from '$lib/components/ProjectSwitcher.svelte';
 	import { EnvironmentSwitcher } from '$lib/components/environment';
-	import RepoAccountPicker from '$lib/components/deployment/RepoAccountPicker.svelte';
-	import GitSourcePane from '$lib/components/deployment/GitSourcePane.svelte';
+	import RepositoryFields, {
+		type RepositorySource
+	} from '$lib/components/deployment/RepositoryFields.svelte';
+	import { GitSource, type GitSelection } from '$lib/components/deployment/git-source.svelte';
+	import {
+		fetchGitConnections,
+		type GitConnection
+	} from '$lib/components/user-settings/git-connections';
 	import { findProjectByName } from '$lib/components/deployment/project-match';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryClient } from '$lib/query';
@@ -76,7 +87,6 @@
 	} from '$lib/components/ResourcePicker.svelte';
 	import { isDatabaseImage } from '$lib/presets';
 	import ResourceList from '$lib/components/patterns/ResourceList.svelte';
-	import SourcePath from '$lib/components/patterns/SourcePath.svelte';
 	import {
 		frameworkLabel,
 		appDirLabel,
@@ -196,13 +206,9 @@
 				: ('image' as const)
 	);
 	let deploymentSource = $state<'image' | 'github' | 'git'>('image');
-	let gitSelection = $state<{
-		connectionId: string;
-		repoUrl: string;
-		repoPath: string;
-		branch: string;
-		externalRepoId: string | null;
-	} | null>(null);
+	let gitSelection = $state<GitSelection | null>(null);
+	let git = $state.raw<GitSource | null>(null);
+	let knownConnections = $state.raw<GitConnection[] | null>(null);
 	let selectedEnvId = $state($page.url.searchParams.get('env') ?? '');
 	let githubLinked = $state<boolean | null>(null);
 	let installations = $state<GitHubInstallationSummary[]>([]);
@@ -1013,6 +1019,10 @@
 	onMount(() => {
 		deploymentSource = initialSource;
 		checkGitHubStatus();
+		fetchGitConnections().then(
+			(connections) => (knownConnections ??= connections),
+			() => {}
+		);
 	});
 
 	$effect(() => {
@@ -1194,6 +1204,126 @@
 					quotaMe.data?.podDefaults?.[podKind]
 				)
 	);
+	$effect(() => {
+		if (deploymentSource !== 'git') return;
+		const source = new GitSource(
+			(selection) => {
+				gitSelection = selection;
+				if (!selection) return;
+				repoUrl = selection.repoUrl;
+				branch = selection.branch;
+				if (!nameTouched && !name.trim()) name = selection.repoPath.split('/').pop() ?? '';
+			},
+			(detected) => applyDetection(detected as DetectionResult),
+			untrack(() => knownConnections)
+		);
+		git = source;
+		untrack(() => source.load());
+		return () => {
+			if (source.loaded) knownConnections = source.connections;
+			source.stop();
+			git = null;
+		};
+	});
+
+	const picture = (login: string) => ({
+		username: login,
+		imageUrl: `https://github.com/${login}.png?size=40`
+	});
+
+	const githubRepository = $derived<RepositorySource>({
+		owner: {
+			name: 'GitHub account',
+			value: selectedAccount,
+			placeholder: 'Account',
+			leading: selectedAccount ? accountMark : undefined,
+			menu: accountMenu
+		},
+		query: repoQuery,
+		onquery: (query) => (repoQuery = query),
+		repository: {
+			value: repoValue,
+			options: repoOptions,
+			filter: false,
+			loading: reposLoading,
+			searching: repoSearching,
+			searchPlaceholder: 'Search, or paste owner/repo',
+			creatable: !!parsedRepoInput && !parsedRepoIsListed,
+			createLabel: () =>
+				parsedRepoInput ? `Use ${parsedRepoInput.owner}/${parsedRepoInput.repo}` : '',
+			onchange: pickRepoByName,
+			onclear: clearRepoSelection,
+			trailing: lock,
+			optionLeading: repoGlyph,
+			empty: repoEmpty
+		},
+		branch: {
+			value: branch,
+			options: branchOptions,
+			loading: loadingBranches,
+			disabled: !hasRepo,
+			onchange: pickBranchByName,
+			onclear: () => {
+				selectedBranch = null;
+				branch = '';
+			},
+			trailing: defaultTag
+		}
+	});
+
+	function gitRepository(source: GitSource | null): RepositorySource {
+		const connection = source?.connection;
+		const typed = source?.query.trim() ?? '';
+		return {
+			owner: {
+				name: 'Git provider',
+				value: connection?.name,
+				placeholder: 'Provider',
+				loading: !source?.loaded,
+				leading: connection ? hostMark : undefined,
+				menu: providerMenu
+			},
+			query: source?.query ?? '',
+			onquery: (query) => source && (source.query = query),
+			repository: {
+				value: source?.selected?.id ?? source?.path ?? '',
+				options: source?.repoOptions ?? [],
+				loading: source?.loadingRepos,
+				disabled: !connection,
+				searchPlaceholder: 'Search or paste a URL',
+				creatable: /^https?:\/\//.test(typed),
+				createLabel: () => 'Use this URL',
+				oncreate: (url) => source?.typeUrl(url),
+				onchange: (id) => source?.pickRepo(id),
+				onclear: () => source?.clear(),
+				trailing: gitLock,
+				optionLeading: repoGlyph
+			},
+			url:
+				connection && !connection.canList
+					? {
+							value: source!.url,
+							placeholder: `https://${connection.host}/team/app`,
+							oninput: (url) => source!.typeUrl(url)
+						}
+					: undefined,
+			branch: {
+				value: source?.branch ?? '',
+				options: source?.branchOptions ?? [],
+				loading: source?.loadingBranches || source?.detecting,
+				disabled: !source?.path,
+				onchange: (name) => source?.setBranch(name)
+			}
+		};
+	}
+
+	const repositorySource = $derived(
+		deploymentSource === 'git' ? gitRepository(git) : githubRepository
+	);
+	const unlinked = $derived(
+		deploymentSource === 'git' && !!git?.loaded && git.connections.length === 0
+	);
+
 	const created = $derived([
 		{
 			name: appName,
@@ -1222,6 +1352,58 @@
 	{#if listedRepos.find((r) => r.full_name === option.value)?.private}
 		<Lock size={13} class="text-faint" aria-label="Private" />
 	{/if}
+{/snippet}
+
+{#snippet gitLock(option: DropdownOption)}
+	{#if git?.repos.find((r) => r.id === option.value)?.private}
+		<Lock size={13} class="text-faint" aria-label="Private" />
+	{/if}
+{/snippet}
+
+{#snippet accountMark()}
+	{#if selectedAccount}<Avatar user={picture(selectedAccount)} size={20} />{/if}
+{/snippet}
+
+{#snippet accountMenu()}
+	{#each accounts as { login } (login)}
+		<MenuItem
+			onclick={() => selectAccount(login)}
+			aria-current={login === selectedAccount ? 'true' : undefined}
+		>
+			{#snippet leading()}<Avatar user={picture(login)} />{/snippet}
+			{login}
+		</MenuItem>
+	{:else}
+		<MenuItem disabled>No connected accounts yet</MenuItem>
+	{/each}
+	{#if githubAppInstallUrl}
+		<MenuSeparator />
+		<MenuItem icon={Plus} href={githubAppInstallUrl} target="_blank" rel="noopener noreferrer">
+			Add GitHub account
+		</MenuItem>
+	{/if}
+{/snippet}
+
+{#snippet hostMark()}
+	{#if git?.connection}
+		<GitHostMark host={gitHostOf(git.connection.provider, git.connection.host)} />
+	{/if}
+{/snippet}
+
+{#snippet providerMenu()}
+	{#each git?.connections ?? [] as c (c.id)}
+		<MenuItem
+			plain
+			checked={c.id === git?.connectionId}
+			description={c.host}
+			onclick={() => git?.pickConnection(c.id)}
+		>
+			{#snippet leading()}<GitHostMark host={gitHostOf(c.provider, c.host)} />{/snippet}
+			{c.name}
+		</MenuItem>
+	{/each}
+	<MenuSeparator />
+	<MenuItem icon={Plus} href="/user/settings?section=git">Link a provider</MenuItem>
 {/snippet}
 
 {#snippet repoGlyph()}
@@ -1328,7 +1510,9 @@
 					{/snippet}
 
 					<Stack gap="md">
-						<Swap key={deploymentSource}>
+						<Swap
+							key={deploymentSource === 'image' ? 'image' : unlinked ? 'unlinked' : 'repository'}
+						>
 							<Stack gap="md">
 								{#if deploymentSource === 'image'}
 									<Field label="Image" hint={imagePortHint}>
@@ -1340,21 +1524,13 @@
 											icon={Container}
 										/>
 									</Field>
-								{:else if deploymentSource === 'git'}
-									<GitSourcePane
-										onSelect={(sel) => {
-											gitSelection = sel;
-											if (sel) {
-												repoUrl = sel.repoUrl;
-												branch = sel.branch;
-												if (!nameTouched && !name.trim())
-													name = sel.repoPath.split('/').pop() ?? '';
-											}
-										}}
-										onDetect={(det) => applyDetection(det as DetectionResult)}
-									/>
+								{:else if unlinked}
+									<Alert tone="info" title="No git providers linked">
+										Link GitLab, Gitea, Codeberg, Bitbucket or any git host in
+										<a href="/user/settings?section=git">your settings</a>.
+									</Alert>
 								{:else}
-									{#if githubLinked === false}
+									{#if deploymentSource === 'github' && githubLinked === false}
 										<Alert tone="warning" title="GitHub not connected">
 											Paste owner/repo into the repository search to deploy a public repo.
 											{#snippet actions()}
@@ -1363,7 +1539,7 @@
 												>
 											{/snippet}
 										</Alert>
-									{:else if githubLinked && installations.length === 0}
+									{:else if deploymentSource === 'github' && githubLinked && installations.length === 0}
 										<Alert tone="warning" title="Install the GitHub App to list your repositories">
 											{#snippet actions()}
 												{#if githubAppInstallUrl}
@@ -1377,67 +1553,7 @@
 											{/snippet}
 										</Alert>
 									{/if}
-									<Field label="Repository">
-										<SourcePath>
-											{#snippet owner()}
-												<RepoAccountPicker
-													size="lg"
-													block={false}
-													{accounts}
-													selected={selectedAccount}
-													onSelect={selectAccount}
-													installUrl={githubAppInstallUrl}
-												/>
-											{/snippet}
-											{#snippet repo()}
-												<SearchPicker
-													block
-													size="lg"
-													value={repoValue}
-													bind:query={repoQuery}
-													options={repoOptions}
-													filter={false}
-													loading={reposLoading}
-													searching={repoSearching}
-													placeholder="Choose a repository"
-													searchPlaceholder="Search, or paste owner/repo"
-													creatable={!!parsedRepoInput && !parsedRepoIsListed}
-													createLabel={() =>
-														parsedRepoInput
-															? `Use ${parsedRepoInput.owner}/${parsedRepoInput.repo}`
-															: ''}
-													onchange={pickRepoByName}
-													onclear={clearRepoSelection}
-													trailing={lock}
-													optionLeading={repoGlyph}
-													empty={repoEmpty}
-												/>
-											{/snippet}
-										</SourcePath>
-									</Field>
-									<Field label="Branch">
-										<SearchPicker
-											block
-											size="lg"
-											mono
-											value={branch}
-											options={branchOptions}
-											loading={loadingBranches}
-											disabled={!hasRepo}
-											placeholder="main"
-											searchPlaceholder="Search or type a branch"
-											creatable
-											createLabel={(q) => `Use ${q}`}
-											onchange={pickBranchByName}
-											onclear={() => {
-												selectedBranch = null;
-												branch = '';
-											}}
-											trailing={defaultTag}
-										>
-											{#snippet leading()}<GitBranch size={15} class="text-muted" />{/snippet}
-										</SearchPicker>
-									</Field>
+									<RepositoryFields source={repositorySource} />
 								{/if}
 							</Stack>
 						</Swap>

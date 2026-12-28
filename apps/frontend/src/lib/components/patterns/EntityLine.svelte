@@ -2,8 +2,14 @@
 	import { sharedPart } from '$lib/utils/shared-parts';
 	import { lift } from '@orchardlabs/ui/motion';
 	import { Box, Database, Timer } from 'lucide-svelte';
-	import { StatusDot, type StatusMeta, Sparkline, RelativeTime, tip } from '@orchardlabs/ui';
-	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
+	import {
+		StatusDot,
+		type StatusMeta,
+		Sparkline,
+		RelativeTime,
+		NumberRoll,
+		tip
+	} from '@orchardlabs/ui';
 	import { trafficReading, type Traffic } from '$lib/components/ui/traffic';
 
 	let {
