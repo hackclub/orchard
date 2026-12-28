@@ -17,7 +17,7 @@
   let popover = $state<HTMLElement>();
   let popoverTrigger = $state<HTMLElement>();
   let popoverOpen = $state(false);
-  let copied = $state(false);
+  let copy = $state<'ready' | 'done' | 'failed'>('ready');
 
   let sheet = $state<HTMLDialogElement>();
   let sheetTrigger = $state<HTMLElement | null>(null);
@@ -26,7 +26,12 @@
   const edge = () => (narrow.current ? ('bottom' as const) : undefined);
 
   function placePopover() {
-    if (!popover || !popoverTrigger || narrow.current) return;
+    if (!popover || !popoverTrigger) return;
+    if (narrow.current) {
+      popover.style.left = '';
+      popover.style.top = '';
+      return;
+    }
     const at = popoverTrigger.getBoundingClientRect();
     const width = popover.offsetWidth;
     const left = Math.min(Math.max(8, at.left), window.innerWidth - width - 8);
@@ -37,7 +42,7 @@
   async function togglePopover(event: MouseEvent) {
     popoverTrigger = event.currentTarget as HTMLElement;
     if (popoverOpen) return closePopover();
-    copied = false;
+    copy = 'ready';
     popover?.showPopover();
     placePopover();
     popoverOpen = true;
@@ -51,9 +56,13 @@
     popoverTrigger?.focus();
   }
 
-  async function copy() {
-    await navigator.clipboard?.writeText(url).catch(() => {});
-    copied = true;
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      copy = 'done';
+    } catch {
+      copy = 'failed';
+    }
   }
 
   function openSheet(from: HTMLElement | null) {
@@ -111,7 +120,9 @@
 >
   <p class="url" title={url} data-truncates>{url}</p>
   <div class="flex gap-2">
-    <Button size="sm" variant="primary" onclick={copy}>{copied ? 'Copied' : 'Copy link'}</Button>
+    <Button size="sm" variant="primary" onclick={copyLink}
+      >{copy === 'done' ? 'Copied' : copy === 'failed' ? 'Could not copy' : 'Copy link'}</Button
+    >
     <Button size="sm" onclick={closePopover}>Close</Button>
   </div>
 </div>

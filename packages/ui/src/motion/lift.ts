@@ -66,9 +66,10 @@ function follow(el: HTMLElement, options: LiftOptions) {
 
   const at = (event: PointerEvent) => {
     const box = rect!;
+    const within = (value: number) => Math.min(1, Math.max(-1, value));
     return {
-      x: ((event.clientX - box.left) / box.width) * 2 - 1,
-      y: ((event.clientY - box.top) / box.height) * 2 - 1
+      x: within(((event.clientX - box.left) / box.width) * 2 - 1),
+      y: within(((event.clientY - box.top) / box.height) * 2 - 1)
     };
   };
   const allowed = (event: PointerEvent) =>
@@ -86,6 +87,8 @@ function follow(el: HTMLElement, options: LiftOptions) {
   };
   const move = (event: PointerEvent) => {
     if (!rect || !allowed(event)) return;
+    const now = frame.getBoundingClientRect();
+    if (now.width && now.height) rect = now;
     const { x, y } = at(event);
     motion.to(tilting ? { sx: x, sy: y, tx: x, ty: y } : { sx: x, sy: y }, 'track');
   };

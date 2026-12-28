@@ -98,7 +98,9 @@ export function grow(options: GrowOptions) {
         .then(() => {
           if (mine === run && !shown) options.onclosed?.();
         })
-        .catch(() => {});
+        .catch(() => {
+          if (mine === run && !shown) settled(mine);
+        });
     };
 
     $effect(() => {

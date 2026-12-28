@@ -212,6 +212,8 @@ test('tabbing to a tile gives it the ring and the lift', async ({ warmPage: page
   });
   expect(ring.style).toBe('solid');
   expect(ring.width).toBeGreaterThanOrEqual(2);
+  const neighbour = tiles(page).nth(1).locator('xpath=..');
+  await expect.poll(async () => (await pose(neighbour)).opacity).toBeCloseTo(0.92, 2);
   await tile.blur();
   await expect.poll(() => size(tile)).toBe(1);
 });

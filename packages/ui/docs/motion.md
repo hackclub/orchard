@@ -1,6 +1,6 @@
 # Motion
 
-The rules are in [DESIGN.md](../DESIGN.md#1-animation) and [rules.md](rules.md#motion). This page lists the curves, the kit every component moves with, and where each one goes.
+The rules are in [DESIGN.md](../DESIGN.md#1-animation) and [rules.md](rules.md#motion). This page lists the curves, the kit, and where each piece goes. New work uses the kit. The components that shipped before it still carry their own motion and move over one at a time.
 
 ## Curves
 

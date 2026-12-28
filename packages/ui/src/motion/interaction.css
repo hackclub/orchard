@@ -300,7 +300,8 @@
 
 :where(
     [data-group='dim']:not(:has(> :nth-child(13))):has(
-        > :is(:focus-visible, :has(:focus-visible), :active):not(:disabled, [aria-disabled='true'])
+        > :is(:focus-visible, :active):not(:disabled, [aria-disabled='true']),
+        > * :focus-visible
       )
   )
   > :where(

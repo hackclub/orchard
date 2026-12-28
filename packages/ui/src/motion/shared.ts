@@ -18,6 +18,7 @@ export type CarryOptions = { page?: () => Element | null };
 const mounted = new Set<Entry>();
 let snapshots = new Map<string, Snapshot>();
 let arrivals: Entry[] | null = null;
+let latest = 0;
 
 export function sharedStart(
   from: Box | null | undefined,
@@ -108,6 +109,10 @@ export function carryShared(
   if (level === 'off') return;
   snapshots = capture();
   arrivals = [];
+  const mine = (latest += 1);
+  const arrive = (at: MotionLevel) => {
+    if (mine === latest) land(at);
+  };
   const doc = document as Transitions;
   const root = document.documentElement;
   if (typeof doc.startViewTransition === 'function') {
@@ -118,22 +123,23 @@ export function carryShared(
         try {
           await navigation.complete;
         } finally {
-          land(level);
+          arrive(level);
         }
       });
       transition.finished
         .catch(() => {})
         .finally(() => {
-          delete root.dataset.sharedNav;
+          if (mine === latest) delete root.dataset.sharedNav;
         });
     });
   }
   const arrived = () => {
+    if (mine !== latest) return;
     land(level);
     const page = options.page ? options.page() : (document.querySelector('main') ?? document.body);
     page?.animate({ opacity: [0, 1] }, { duration: FADE.in * tempo(), easing: EASE.out });
   };
-  navigation.complete.then(arrived, () => land('off'));
+  navigation.complete.then(arrived, () => arrive('off'));
 }
 
 export function shared(key: string) {

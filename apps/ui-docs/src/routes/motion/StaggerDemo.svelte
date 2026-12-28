@@ -4,14 +4,14 @@
   import { RotateCcw } from 'lucide-svelte';
 
   const services = [
-    { name: 'storefront', note: '3 replicas', tone: 'success' },
-    { name: 'checkout-api', note: '2 replicas', tone: 'success' },
-    { name: 'postgres', note: '1 primary, 1 replica', tone: 'success' },
-    { name: 'redis', note: '256 MB', tone: 'success' },
+    { name: 'storefront', note: 'Running, 3 replicas', tone: 'success' },
+    { name: 'checkout-api', note: 'Running, 2 replicas', tone: 'success' },
+    { name: 'postgres', note: 'Running, 2 replicas', tone: 'success' },
+    { name: 'redis', note: 'Running, 256 MB', tone: 'success' },
     { name: 'image-worker', note: 'Building', tone: 'progress' },
-    { name: 'mailer', note: '1 replica', tone: 'success' },
+    { name: 'mailer', note: 'Running, 1 replica', tone: 'success' },
     { name: 'search', note: 'Restarting', tone: 'error' },
-    { name: 'cron', note: 'Next run in 4 minutes', tone: 'neutral' }
+    { name: 'cron', note: 'Idle, next run in 4 minutes', tone: 'neutral' }
   ];
 
   let run = $state(0);
@@ -22,7 +22,7 @@
   {#key run}
     <ul class="services" aria-label="Services" {@attach run > 0 && stagger()}>
       {#each services as service (service.name)}
-        <li class="service">
+        <li class="service" data-truncates>
           <span class="dot dot--{service.tone}" aria-hidden="true"></span>
           <span class="min-w-0">
             <span class="name">{service.name}</span>

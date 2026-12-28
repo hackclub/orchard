@@ -121,7 +121,7 @@ function plate(el: HTMLElement, options: GroupOptions) {
     focused = null;
     settle();
   };
-  const placed = new ResizeObserver(() => {
+  const replace = () => {
     if (!row?.isConnected || !('on' in mark.dataset)) return;
     const to = boxOf(row);
     target = to;
@@ -129,8 +129,29 @@ function plate(el: HTMLElement, options: GroupOptions) {
     mark.style.height = `${to.height}px`;
     motion.stop();
     motion.jump(to);
-  });
+  };
+  const placed = new ResizeObserver(replace);
   placed.observe(el);
+  const changed = new MutationObserver((records) => {
+    if (records.every((record) => record.target === el && record.addedNodes[0] === mark)) return;
+    if (hovered && !hovered.isConnected) hovered = null;
+    if (focused && !focused.isConnected) focused = null;
+    if (row?.isConnected) {
+      const to = boxOf(row);
+      const still =
+        target &&
+        to.left === target.left &&
+        to.top === target.top &&
+        to.width === target.width &&
+        to.height === target.height;
+      return still ? undefined : replace();
+    }
+    if (!row) return;
+    row = null;
+    delete mark.dataset.on;
+    settle();
+  });
+  changed.observe(el, { childList: true, subtree: true });
 
   el.addEventListener('pointerover', over);
   el.addEventListener('pointerleave', out);
@@ -142,6 +163,7 @@ function plate(el: HTMLElement, options: GroupOptions) {
     el.removeEventListener('focusin', focusin);
     el.removeEventListener('focusout', focusout);
     placed.disconnect();
+    changed.disconnect();
     clearTimeout(hide);
     motion.stop();
     mark.remove();
