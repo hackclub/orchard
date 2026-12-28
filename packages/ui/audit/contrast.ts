@@ -332,7 +332,7 @@ async function collect(page: Page, scope: string, state: string) {
 
       const pen = new OffscreenCanvas(1, 1).getContext('2d')!;
       const inked = (text: string, style: CSSStyleDeclaration) => {
-        if (!/^[^\u0000-\u024f]{1,3}$/.test(text)) return true;
+        if (!/^[\u0250-\uffff]{1,3}$/.test(text)) return true;
         pen.canvas.width = pen.canvas.height = 48;
         pen.font = `${style.fontWeight} 24px ${style.fontFamily}`;
         pen.fillText(text, 8, 32);

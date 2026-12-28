@@ -156,20 +156,20 @@
     corner-shape: var(--corner);
   }
   .media--blue {
-    background: linear-gradient(160deg, var(--blue-8), var(--blue-9));
-    color: var(--neutral-app);
+    background: linear-gradient(160deg, var(--blue-solid), var(--blue-solid-hover));
+    color: var(--on-solid);
   }
   .media--green {
-    background: linear-gradient(160deg, var(--green-8), var(--green-9));
-    color: var(--neutral-app);
+    background: linear-gradient(160deg, var(--green-solid), var(--green-solid-hover));
+    color: var(--on-solid);
   }
   .media--amber {
-    background: linear-gradient(160deg, var(--amber-8), var(--amber-9));
-    color: var(--neutral-app);
+    background: linear-gradient(160deg, var(--amber-solid), var(--amber-solid-hover));
+    color: var(--on-solid);
   }
   .media--accent {
-    background: linear-gradient(160deg, var(--accent-8), var(--accent-9));
-    color: var(--neutral-app);
+    background: linear-gradient(160deg, var(--accent-solid), var(--accent-solid-hover));
+    color: var(--on-solid);
   }
   .picture {
     display: grid;
