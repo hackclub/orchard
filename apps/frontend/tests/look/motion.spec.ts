@@ -120,6 +120,14 @@ test('removing the first template parameter eases that row out and keeps the sec
 		await cards.nth(i).getByPlaceholder('param-name').fill(name);
 		await cards.nth(i).getByPlaceholder('Help text for this parameter').fill(`${name} help`);
 	}
+	await expect
+		.poll(() =>
+			section.evaluate((el) => {
+				const last = [...el.querySelectorAll('.nt-param-card')].at(-1)!;
+				return el.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+			})
+		)
+		.toBeGreaterThan(0);
 	await expect(section.locator('[data-resizing]')).toHaveCount(0);
 	await cards.first().evaluate((el) => (el.id = 'leaves'));
 	await cards.last().evaluate((el) => (el.id = 'stays'));
@@ -145,4 +153,73 @@ test('removing the first template parameter eases that row out and keeps the sec
 	expect(yaml).toContain('- name: second-name');
 	expect(yaml).not.toContain('first-name');
 	expect(yaml).not.toMatch(/\bid:/);
+});
+
+test('the buttons under the namespace preview move without a jump', async ({ page }) => {
+	await page.route('**/apiv1/workspaces/slug/retail', (route) =>
+		route.fulfill({ json: WORKSPACE })
+	);
+	await visit(page, '/ysws/workspaces/retail/projects/new');
+	const form = page.locator('.np-fields');
+	const settled = () =>
+		expect.poll(() => form.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+	const moves = async () => {
+		const heights = (await seen(page)).map(({ height }) => height);
+		return heights
+			.slice(1)
+			.map((height, i) => Math.abs(height - heights[i]))
+			.filter((step) => step > 0);
+	};
+	const smooth = (steps: number[]) => {
+		expect(steps.reduce((sum, step) => sum + step, 0)).toBeGreaterThan(90);
+		expect(steps[0]).toBeLessThan(16);
+		expect(steps.at(-1)).toBeLessThan(16);
+	};
+	await watch(page, '.np-fields');
+	await page.locator('#name').fill('S');
+	await expect(page.getByText('Namespace preview')).toBeVisible();
+	await settled();
+	smooth(await moves());
+
+	await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen.splice(0));
+	await page.locator('#slug').fill('');
+	await expect(page.getByText('Namespace preview')).toHaveCount(0);
+	await settled();
+	smooth(await moves());
+});
+
+test('the new project form is out of reach while it saves and back after a failure', async ({
+	page
+}) => {
+	await page.route('**/apiv1/workspaces/slug/retail', (route) =>
+		route.fulfill({ json: WORKSPACE })
+	);
+	await page.route('**/apiv1/projects', (route) =>
+		route.request().method() === 'POST'
+			? route.fulfill({ status: 500, json: { message: 'The slug is taken' } })
+			: route.fallback()
+	);
+	await visit(page, '/ysws/workspaces/retail/projects/new');
+	await page.locator('#name').fill('Storefront');
+	const create = page.getByRole('button', { name: 'Create project' });
+	await create.click();
+	await expect(page.locator('.np-fields')).toHaveAttribute('inert', '');
+	for (let i = 0; i < 12; i++) {
+		await page.keyboard.press('Tab');
+		expect(await page.evaluate(() => !!document.activeElement?.closest('.np-fields'))).toBe(false);
+	}
+	const { panel, card } = await page.locator('.np-progress').evaluate((el) => {
+		const radius = (of: Element) => parseFloat(getComputedStyle(of).borderTopLeftRadius);
+		let card = el.parentElement!;
+		while (!radius(card)) card = card.parentElement!;
+		return { panel: radius(el), card: radius(card) };
+	});
+	expect(panel).toBeLessThanOrEqual(card);
+	await expect(page.getByText('The slug is taken')).toBeVisible();
+	await expect(page.locator('.np-fields')).not.toHaveAttribute('inert');
+	await page.locator('#name').fill('Storefront two');
+	await expect(create).toBeEnabled();
+	await create.click({ trial: true });
+	await create.focus();
+	await expect(create).toBeFocused();
 });

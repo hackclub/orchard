@@ -291,7 +291,7 @@
 
 				<Card padding="lg">
 					<div class="relative">
-						<div class="np-fields space-y-6" class:np-fields--away={showingProgress}>
+						<div class="np-fields" class:np-fields--away={showingProgress} inert={showingProgress}>
 							<Field label="Project name" for="name">
 								<Input id="name" bind:value={name} placeholder="My Project" />
 							</Field>
@@ -358,10 +358,10 @@
 						{#if showingProgress}
 							<div
 								transition:fade
-								class="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
+								class="np-progress absolute inset-0 z-10 flex items-center justify-center px-4"
 								style="background-color: var(--bg-app);"
 							>
-								<div class="flex flex-col items-center gap-2" style={clrStyle}>
+								<div class="flex w-full flex-col items-center gap-2" style={clrStyle}>
 									<span
 										class="origin-bottom font-semibold"
 										style={`color: var(--link-color); scale: ${scaleConvert(value, [0, 100], [1, 2])};`}
@@ -370,7 +370,7 @@
 									</span>
 									<div
 										{...progress.root}
-										class="relative w-[300px] overflow-hidden rounded-full"
+										class="relative w-[300px] max-w-full overflow-hidden rounded-full"
 										style="background-color: var(--surface-border);"
 										style:height={`${scaleConvert(value, [0, 100], [8, 24])}px`}
 									>
@@ -392,9 +392,16 @@
 
 <style>
 	.np-fields {
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap-group);
 		transition: opacity var(--fade-in) var(--curve-out);
 	}
 	.np-fields--away {
 		opacity: 0;
+	}
+	.np-progress {
+		border-radius: calc(var(--radius-control) * var(--corner-scale));
+		corner-shape: var(--corner);
 	}
 </style>
