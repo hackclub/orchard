@@ -12,8 +12,7 @@
     opacity var(--fade-in) var(--curve-out),
     scale var(--_grow-time) var(--_grow-curve),
     translate var(--_grow-time) var(--_grow-curve),
-    display var(--_grow-time) allow-discrete,
-    overlay var(--_grow-time) allow-discrete;
+    display var(--_grow-time) allow-discrete;
 }
 
 dialog.ui-grow {
@@ -31,16 +30,17 @@ dialog.ui-grow {
 }
 
 .ui-grow[data-material],
+.ui-list[data-material],
 .ui-plate[data-material] {
   border: 0;
 }
 
-html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-plate)[data-material] {
+html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[data-material] {
   border: 1px solid var(--material-border);
 }
 
 @media (prefers-reduced-transparency: reduce) and (not (prefers-contrast: more)) {
-  :is(.ui-grow, .ui-plate)[data-material] {
+  :is(.ui-grow, .ui-list, .ui-plate)[data-material] {
     border: 1px solid var(--material-border);
   }
 }
