@@ -770,3 +770,99 @@ test('a loading bar stops looking busy once it has failed', async ({ page }) => 
     await expect(bar(label).locator(moving)).toHaveCount(0);
   }
 });
+
+async function openMany(page: Page) {
+  await gotoDocs(page, at('live-island'));
+  await button(page, 'Play sixteen deploys').click();
+  const island = page.locator('.island:not(.island--inline)');
+  await island.getByRole('button', { name: /^Site 1, show/ }).click();
+  await expect(island.locator('.cards > li')).toHaveCount(15);
+  return island;
+}
+
+test('a card leaving an open island lets the rest glide up, and passes on focus', async ({
+  slowPage: page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const island = await openMany(page);
+  await page.waitForTimeout(800);
+  await island.getByRole('button', { name: /^Site 2/ }).focus();
+  const tops = await island.locator('[data-id="site-5"]').evaluate(
+    (el) =>
+      new Promise<number[]>((done) => {
+        const seen: number[] = [];
+        const until = performance.now() + 7000;
+        const read = () => {
+          seen.push(el.getBoundingClientRect().top);
+          if (performance.now() < until) requestAnimationFrame(read);
+          else done(seen);
+        };
+        read();
+      })
+  );
+  await expect(island.locator('.cards > li')).toHaveCount(14);
+  const last = tops.at(-1)!;
+  const start = tops.findLastIndex((top) => top - last > 59);
+  expect(start).toBeGreaterThan(0);
+  const steps = tops.slice(start).map((top, i, all) => (i ? all[i - 1] - top : 0));
+  expect(Math.max(...steps)).toBeLessThan(30);
+  await expect(island.getByRole('button', { name: /^Site 3/ })).toBeFocused();
+});
+
+test(
+  'sixteen deploys stay within the window and can all be reached',
+  everyMode,
+  async ({ page }) => {
+    const island = await openMany(page);
+    await page.waitForTimeout(1200);
+    const stack = island.locator('.stack');
+    const { bottom, right } = await stack.evaluate((el) => el.getBoundingClientRect());
+    const { width, height } = page.viewportSize()!;
+    expect(bottom).toBeLessThanOrEqual(height);
+    expect(right).toBeLessThanOrEqual(width);
+    const last = island.getByRole('button', { name: /^Site 16/ });
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click();
+    await expect(island.getByRole('dialog', { name: 'Site 16' })).toBeFocused();
+  }
+);
+
+test('turning an opening island back halfway never flashes its details', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await gotoDocs(page, at('live-island'));
+  await button(page, 'Play three deploys').click();
+  const island = page.locator('.island:not(.island--inline)');
+  const pill = island.locator('.hit--main');
+  await expect(pill).toBeVisible();
+  const jumps = await pill.evaluate(
+    (pill) =>
+      new Promise<number[]>((done) => {
+        const root = pill.closest('.island')!;
+        const found: number[] = [];
+        const seen = () => Number(getComputedStyle(root.querySelector('.sheet')!).opacity);
+        const frame = () => new Promise((next) => requestAnimationFrame(next));
+        const until = async (test: () => boolean) => {
+          while (!root.querySelector('.sheet') || !test()) await frame();
+        };
+        const turn = async (act: () => void) => {
+          const before = seen();
+          act();
+          await Promise.resolve();
+          await Promise.resolve();
+          found.push(Math.abs(seen() - before));
+        };
+        const run = async () => {
+          (pill as HTMLElement).click();
+          await until(() => seen() > 0.15 && seen() < 0.9);
+          await turn(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+          await until(() => seen() < 0.8 && seen() > 0.05);
+          await turn(() => root.querySelector<HTMLElement>('.hit--main')!.click());
+          done(found);
+        };
+        void run();
+      })
+  );
+  expect(jumps).toHaveLength(2);
+  for (const jump of jumps) expect(jump).toBeLessThan(0.05);
+});

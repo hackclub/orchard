@@ -34,6 +34,18 @@ export class Play {
     this.#at(STEP * 2, () => this.#finish(outcome, [pushing.id]));
   };
 
+  many = () => {
+    this.stop();
+    const startedAt = Date.now();
+    this.activities = Array.from({ length: 16 }, (_, i) => ({
+      ...building,
+      id: `site-${i + 1}`,
+      title: `Site ${i + 1}`,
+      startedAt
+    }));
+    this.#at(STEP * 2, () => this.#finish('success', ['site-2']));
+  };
+
   loop = (outcome: 'success' | 'error' = 'success') => {
     this.start(outcome);
     const steps = outcome === 'success' ? 5 : 3;

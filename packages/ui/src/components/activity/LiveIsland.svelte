@@ -1,8 +1,8 @@
 <script lang="ts">
   import { tip } from '../overlays/tip.svelte';
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import type { TransitionConfig } from 'svelte/transition';
-  import { morph, press, springProgress } from '../../motion/index';
+  import { arrive, depart, morph, press, reflow, springProgress } from '../../motion/index';
   import { EASE, FADE, MORPH_BLUR, tempo, type SpringName } from '../../tokens/springs';
   import { Spring, motionLevel, shake, springTiming } from '../overlays/motion.svelte';
   import ActivityMark from './ActivityMark.svelte';
@@ -12,6 +12,7 @@
   import PhaseBar from './PhaseBar.svelte';
   import { islandRoom } from './motion.svelte';
   import { LABELS, announcements, clock, elapsed, headline, stateOf } from './phase';
+  import { renewed } from '../../motion/renewed';
   import type { LiveActivity, LiveIslandProps } from './types';
 
   let {
@@ -22,6 +23,7 @@
     inline = false,
     offsetLeft = 0,
     hold = 2500,
+    announce = true,
     onopen = undefined,
     ondismiss = undefined,
     class: className = ''
@@ -44,11 +46,14 @@
   const STACK_H = 52;
   const STACK_GAP = 8;
   const SHEET_LEAD = 70;
+  const TOP = 12;
+  const PAD = 8;
 
   const uid = $props.id();
 
   let ready = $state(false);
   let windowWidth = $state(CANVAS);
+  let windowHeight = $state(CH);
   let width = $state(CANVAS);
   let now = $state(Date.now());
   let focusId = $state<string | null>(null);
@@ -62,6 +67,7 @@
   let stage = $state<HTMLElement>();
   let tint = $state<SVGPathElement>();
   let sheet = $state<HTMLElement>();
+  let list = $state<HTMLElement>();
   let hitMain = $state<HTMLButtonElement>();
 
   const presence = new Spring(0);
@@ -86,7 +92,11 @@
   const shownPrimary = $derived.by(() => (heldPrimary = primary ?? heldPrimary));
   const shownSecondary = $derived.by(() => (heldSecondary = secondary ?? heldSecondary));
   const others = $derived(open ? activities.filter((a) => a.id !== focused?.id) : []);
-  const openH = $derived(sheetH + others.length * (STACK_H + STACK_GAP));
+  const stackH = $derived(others.length * (STACK_H + STACK_GAP));
+  const stackRoom = $derived(
+    inline ? Infinity : Math.max(STACK_H + STACK_GAP, windowHeight - TOP * 2 - sheetH)
+  );
+  const openH = $derived(sheetH + Math.min(stackH, stackRoom));
   const shownFocused = $derived.by(() => (heldFocused = focused ?? heldFocused));
 
   const budOut = $derived(!!secondary && !open);
@@ -298,54 +308,92 @@
     };
   }
 
-  function blurIn(el: HTMLElement, delay = 0) {
-    const kf: PropertyIndexedKeyframes =
-      motionLevel() === 'full'
-        ? {
-            opacity: [0, 1],
-            filter: [`blur(${MORPH_BLUR}px)`, 'blur(0px)']
-          }
-        : { opacity: [0, 1] };
-    return el.animate(kf, { ...springTiming('pop'), delay, fill: 'backwards' });
-  }
-
-  function fan(
-    _node: Element,
-    { index }: { index: number },
-    options: { direction?: 'in' | 'out' | 'both' } = {}
-  ): TransitionConfig {
+  function fan(node: HTMLElement, index: number, leaving: boolean): TransitionConfig {
     const level = motionLevel();
     if (level === 'off') return { duration: 0 };
-    const leaving = options.direction === 'out';
-    if (level === 'reduced')
-      return { duration: (leaving ? FADE.out : FADE.in) * tempo(), css: (t) => `opacity: ${t}` };
+    const style = getComputedStyle(node);
+    const back = node.dataset.fanned !== undefined;
+    if (level === 'reduced') {
+      const seen = leaving || back ? Number(style.opacity) : 0;
+      node.dataset.fanned = '';
+      return {
+        duration: (leaving ? FADE.out : FADE.in) * tempo(),
+        css: (t) => `opacity: ${leaving ? seen * t : seen + (1 - seen) * t}`
+      };
+    }
+    const far = -(index + 1) * (STACK_H + STACK_GAP) * 0.6;
+    const now = 1 - new DOMMatrix(style.transform).m42 / far;
+    const start = leaving || back ? now : 0;
+    node.dataset.fanned = '';
     const { duration, at } = springProgress('bounce', { exit: leaving });
-    const from = -(index + 1) * (STACK_H + STACK_GAP) * 0.6;
     return {
-      delay: leaving ? 0 : index * 30 * tempo(),
+      delay: leaving || back ? 0 : index * 30 * tempo(),
       duration,
       css: (t) => {
-        const k = leaving ? 1 - at((1 - t) * duration) : at(t * duration);
-        return `opacity: ${Math.min(1, Math.max(0, k * 1.4))}; transform: translateY(${((1 - k) * from).toFixed(2)}px) scale(${(0.9 + 0.1 * k).toFixed(4)})`;
+        const k = leaving
+          ? start * (1 - at((1 - t) * duration))
+          : start + (1 - start) * at(t * duration);
+        return `opacity: ${clamp(k * 1.4)}; transform: translateY(${((1 - k) * far).toFixed(2)}px) scale(${(0.9 + 0.1 * k).toFixed(4)})`;
       }
     };
   }
+
+  let turning = false;
+  let wasOpen = untrack(() => open);
+
+  $effect.pre(() => {
+    if (open === wasOpen) return;
+    wasOpen = open;
+    turning = true;
+    requestAnimationFrame(() => (turning = false));
+  });
+
+  function join(node: HTMLElement, { index }: { index: number }): TransitionConfig {
+    if ('leaving' in node.dataset || !turning) return arrive(node);
+    return fan(node, index, false);
+  }
+
+  function part(node: HTMLElement, { index }: { index: number }): TransitionConfig {
+    return open ? depart(node) : renewed(() => fan(node, index, true));
+  }
+
+  $effect.pre(() => {
+    const ids = others.map((other) => other.id);
+    const cards = list ? [...list.children] : [];
+    const at = cards.findIndex((card) => card.contains(document.activeElement));
+    if (at < 0 || !open || ids.includes((cards[at] as HTMLElement).dataset.id!)) return;
+    tick().then(() => {
+      const left = [
+        ...(list?.querySelectorAll<HTMLElement>(':scope > :not([inert]) > button') ?? [])
+      ];
+      (left[Math.min(at, left.length - 1)] ?? sheet)?.focus({ preventScroll: true });
+    });
+  });
 
   function sheetMotion(el: HTMLElement) {
     let anim: Animation | null = null;
     $effect(() => {
       const shown = open;
       untrack(() => {
+        const full = motionLevel() === 'full';
+        const turned = !!anim;
+        const style = getComputedStyle(el);
+        const opacity = turned ? Number(style.opacity) : 0;
+        const from = !turned ? `blur(${MORPH_BLUR}px)` : style.filter;
+        const filter = from === 'none' ? 'blur(0px)' : from;
         anim?.cancel();
-        if (shown) {
-          anim = blurIn(el, SHEET_LEAD * tempo());
-          return;
-        }
+        const to = shown ? 1 : 0;
         anim = el.animate(
-          motionLevel() === 'full'
-            ? { opacity: [1, 0], filter: ['blur(0px)', `blur(${MORPH_BLUR}px)`] }
-            : { opacity: [1, 0] },
-          { ...springTiming('settle'), fill: 'forwards' }
+          full
+            ? { opacity: [opacity, to], filter: [filter, `blur(${shown ? 0 : MORPH_BLUR}px)`] }
+            : { opacity: [opacity, to] },
+          shown
+            ? {
+                ...springTiming('pop'),
+                delay: turned ? 0 : SHEET_LEAD * tempo(),
+                fill: 'backwards'
+              }
+            : { ...springTiming('settle'), fill: 'forwards' }
         );
       });
     });
@@ -371,7 +419,7 @@
   {/if}
 {/snippet}
 
-<svelte:window bind:innerWidth={windowWidth} />
+<svelte:window bind:innerWidth={windowWidth} bind:innerHeight={windowHeight} />
 
 <div
   class="island {className}"
@@ -385,7 +433,7 @@
   style:--pill-min="{pillMin}px"
   style:--pill-max="{pillMax}px"
 >
-  <Announcer events={announcements(activities, labels)} />
+  {#if announce}<Announcer events={announcements(activities, labels)} />{/if}
   <div
     class="lift"
     bind:this={stage}
@@ -552,30 +600,43 @@
           {#if hidden}<span class="bud-more" aria-hidden="true">+{hidden}</span>{/if}
         </div>
       {/if}
-      {#each others as other, i (other.id)}
-        <button
-          type="button"
-          class="stacked"
-          style:left="{CX - CARD_W / 2}px"
-          style:top="{sheetH + STACK_GAP + i * (STACK_H + STACK_GAP)}px"
-          style:width="{CARD_W}px"
-          style:height="{STACK_H}px"
-          aria-label="{headline(other, labels)}, show details"
-          in:fan|global={{ index: i }}
-          out:fan|global={{ index: i }}
-          onclick={() => show(other.id)}
-          {@attach press('card')}
-        >
-          {@render face(other, 'sm')}
-          <span class="face-text" {@attach morph(() => `${other.id}:${stateOf(other, labels)}`)}>
-            <span class="face-app face-app--{other.status}">{headline(other, labels)}</span>
-            {#if other.status === 'running' && other.phase}
-              <span class="face-phase">{other.phase}</span>
-            {/if}
-          </span>
-          <ActivityMeter value={other.progress} tone={other.tone} status={other.status} />
-        </button>
-      {/each}
+      <div
+        class="stack"
+        class:stack--scrolls={stackH > stackRoom}
+        style:left="{CX - CARD_W / 2 - PAD}px"
+        style:width="{CARD_W + PAD * 2}px"
+        style:max-height={inline ? undefined : `${stackRoom}px`}
+        style:transform="translateY({cardH.current}px)"
+        style:--stack-pad="{PAD}px"
+        style:--stack-gap="{STACK_GAP}px"
+      >
+        <ul class="cards" role="list" bind:this={list} style:width="{CARD_W}px" {@attach reflow()}>
+          {#each others as other, i (other.id)}
+            <li data-id={other.id} in:join|global={{ index: i }} out:part|global={{ index: i }}>
+              <button
+                type="button"
+                class="stacked"
+                style:height="{STACK_H}px"
+                aria-label="{headline(other, labels)}, show details"
+                onclick={() => show(other.id)}
+                {@attach press('card')}
+              >
+                {@render face(other, 'sm')}
+                <span
+                  class="face-text"
+                  {@attach morph(() => `${other.id}:${stateOf(other, labels)}`)}
+                >
+                  <span class="face-app face-app--{other.status}">{headline(other, labels)}</span>
+                  {#if other.status === 'running' && other.phase}
+                    <span class="face-phase">{other.phase}</span>
+                  {/if}
+                </span>
+                <ActivityMeter value={other.progress} tone={other.tone} status={other.status} />
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </div>
 
       {#if primary && !open}
         <button
@@ -895,9 +956,34 @@
     line-height: 1rem;
     text-align: center;
   }
-  .stacked {
+  .stack {
     position: absolute;
+    top: 0;
+    box-sizing: border-box;
+    padding: var(--stack-gap) var(--stack-pad) 0;
+  }
+  .stack--scrolls {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding-bottom: var(--stack-gap);
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+  .cards {
+    position: relative;
     display: flex;
+    flex-direction: column;
+    gap: var(--stack-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cards > li {
+    width: 100%;
+  }
+  .stacked {
+    display: flex;
+    width: 100%;
     align-items: center;
     gap: var(--gap-row);
     padding: 0 var(--island-pad);

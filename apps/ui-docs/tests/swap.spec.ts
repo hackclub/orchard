@@ -76,9 +76,9 @@ for (const path of [
     inPlace(await watch(stageOf(page), () => replay.click(), 1400));
   });
 
-for (const [play, end, result] of [
-  ['Play a deploy', 6000, 'Storefront deployed'],
-  ['Play a failure', 3600, 'Storefront failed']
+for (const [play, end, result, moved] of [
+  ['Play a deploy', 6000, 'Storefront deployed', []],
+  ['Play a failure', 3600, 'Storefront failed', ['DIV lift translate']]
 ] as const)
   test(`${play}: the island changes its words in place`, async ({ page }) => {
     await gotoDocs(page, '/components/activity/live-island');
@@ -90,7 +90,9 @@ for (const [play, end, result] of [
       await expect(island).toContainText('Building');
       await expect(island).toContainText(result, { timeout: end });
     });
-    inPlace(seen);
+    const shaken = seen.moved.map((name) => name.replace(/ svelte-\w+/, ''));
+    expect(shaken).toEqual(moved);
+    inPlace({ ...seen, moved: [] });
   });
 
 test('tab content changes in place', async ({ page }) => {
