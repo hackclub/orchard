@@ -1,21 +1,21 @@
 <script lang="ts">
-  import { LiveIsland, type LiveActivity } from '@orchardlabs/ui';
+  import { onMount } from 'svelte';
+  import { LiveIsland } from '@orchardlabs/ui';
+  import { Cycle } from '../cycle.svelte';
 
-  const activities: LiveActivity[] = [
-    {
-      id: 'storefront',
-      title: 'Storefront',
-      context: 'Shop',
-      status: 'running',
-      phase: 'Queued',
-      tone: 'neutral',
-      message: 'Add gift cards to checkout',
-      phases: [{ id: 'queue', label: 'Queued', ms: 0, tone: 'neutral', live: true }]
-    }
-  ];
+  const cycle = new Cycle();
+  let box: HTMLElement;
+
+  onMount(() => cycle.attach(box));
 </script>
 
-<div class="grid w-full grid-cols-1 items-start gap-6 md:grid-cols-2">
-  <LiveIsland inline {activities} />
-  <LiveIsland inline open {activities} />
+<div class="h-56 w-full" bind:this={box} data-replay-self>
+  <LiveIsland
+    inline
+    announce={false}
+    hold={60_000}
+    bind:open={cycle.open}
+    activities={cycle.activities}
+    labels={{ success: 'Deployed' }}
+  />
 </div>

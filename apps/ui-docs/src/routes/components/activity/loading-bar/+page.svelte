@@ -38,13 +38,13 @@
     {
       name: 'detail',
       type: 'string',
-      description: 'How much is done, like 3 of 7 days. Hidden while the value is unknown.'
+      description: 'How far along, as in 3 of 7 days. Hidden while value is null.'
     },
     {
       name: 'tone',
-      type: "'neutral' | 'accent' | 'success' | 'warning' | 'error'",
+      type: "'neutral' | 'accent' | 'error'",
       default: "'neutral'",
-      description: 'Colour of the bar. Red is only for failed.'
+      description: 'Error is for a load that failed.'
     },
     {
       name: 'delay',
@@ -68,22 +68,19 @@
       </div></State
     >
     <State label="Known length" align="fill">
-      <LoadingBar delay={0} label="Usage this week" value={0.4} />
-    </State>
-    <State label="With a detail" align="fill">
       <LoadingBar delay={0} label="Usage this week" detail="3 of 7 days" value={3 / 7} />
+    </State>
+    <State label="Done" align="fill">
+      <LoadingBar delay={0} label="Usage this week" detail="7 of 7 days" value={1} />
     </State>
     <State label="Failed" align="fill">
       <LoadingBar
         delay={0}
-        label="Couldn't load usage"
-        detail="3 of 7 days"
+        label="Usage this week"
+        detail="Stopped at day 3"
         value={3 / 7}
         tone="error"
       />
-    </State>
-    <State label="Failed before it started" align="fill">
-      <LoadingBar delay={0} label="Couldn't load usage" tone="error" />
     </State>
     <State label="Label hidden" align="fill">
       <LoadingBar delay={0} label="Memory this week" labelHidden value={0.7} />
@@ -102,12 +99,14 @@
       </div>
     </State>
     <State label="Long text" align="fill">
-      <LoadingBar delay={0} label="Usage of {LONG}" detail="12 of 30 days" value={0.4} />
+      <LoadingBar delay={0} label="Usage for {LONG}" detail="12 of 30 days" value={0.4} />
     </State>
   </StateGrid>
 
   {#snippet good()}
-    <div class="w-full max-w-60"><LoadingBar delay={0} label="Usage this week" value={0.5} /></div>
+    <div class="w-full max-w-60">
+      <LoadingBar delay={0} label="Usage this week" detail="4 of 7 days" value={4 / 7} />
+    </div>
   {/snippet}
   {#snippet bad()}
     <div class="grid w-full max-w-60 gap-3">

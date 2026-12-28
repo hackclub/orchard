@@ -52,3 +52,7 @@ code,
     content: '';
   }
 }
+
+html.motion-reduce {
+  scroll-behavior: auto;
+}

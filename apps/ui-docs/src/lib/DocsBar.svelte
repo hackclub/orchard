@@ -50,7 +50,7 @@
         >
       </span>
     {/if}
-    <MotionPicker />
+    <MotionPicker compact={compact.current} />
     <IconButton
       icon={theme.dark ? Sun : Moon}
       label={theme.dark ? 'Switch to light theme' : 'Switch to dark theme'}

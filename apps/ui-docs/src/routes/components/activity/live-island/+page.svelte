@@ -45,6 +45,12 @@
       default: '2500',
       description: 'Milliseconds a finished one stays on show.'
     },
+    {
+      name: 'announce',
+      type: 'boolean',
+      default: 'true',
+      description: 'Reads changes out to screen readers.'
+    },
     { name: 'onopen', type: '(id) => void', description: 'Runs when someone opens an activity.' },
     { name: 'ondismiss', type: '(id) => void', description: 'Runs when one is dismissed.' }
   ];

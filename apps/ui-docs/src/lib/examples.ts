@@ -1,7 +1,12 @@
 import type { Component } from 'svelte';
 import { sentenceCase } from './nav';
 
-export type Moving = Component<{ turn: number }, { replay?: () => void }>;
+export type Example = {
+  title: string;
+  component: Component;
+  code: string;
+  replay?: Component<{ run: number }>;
+};
 
 export type Example = { title: string; component: Component; code: string; moving?: Moving };
 
@@ -13,8 +18,13 @@ const sources = import.meta.glob<string>(
   ['/src/routes/components/*/*/[A-Z]*.svelte', '!**/Motion.svelte'],
   { query: '?raw', import: 'default' }
 );
-
-const movings = import.meta.glob<{ default: Moving }>('/src/routes/components/*/*/Motion.svelte');
+const replays = import.meta.glob<{ default: Component<{ run: number }> }>(
+  '/src/routes/components/*/*/replay.svelte'
+);
+const sources = import.meta.glob<string>('/src/routes/components/*/*/[A-Z]*.svelte', {
+  query: '?raw',
+  import: 'default'
+});
 
 function nameOf(path: string): string {
   return path.split('/').pop()!.replace('.svelte', '');
@@ -33,14 +43,18 @@ export async function examplesOf(route: string): Promise<Example[]> {
     );
   return Promise.all(
     paths.map(async (path) => {
-      const [module, code] = await Promise.all([modules[path](), sources[path]()]);
-      const preview = nameOf(path) === 'Preview';
-      const moving = preview ? await movings[`/src/routes${route}/Motion.svelte`]?.() : undefined;
+      const replay =
+        nameOf(path) === 'Preview' ? replays[path.replace('Preview', 'replay')] : undefined;
+      const [module, code, scene] = await Promise.all([
+        modules[path](),
+        sources[path](),
+        replay?.()
+      ]);
       return {
         title: titleOf(nameOf(path)),
         component: module.default,
         code: code.trim(),
-        moving: moving?.default
+        replay: scene?.default
       };
     })
   );

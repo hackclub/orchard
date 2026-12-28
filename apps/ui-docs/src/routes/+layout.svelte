@@ -9,6 +9,7 @@
   import { EASE, FADE, TEMPO, setTempo, tempo } from '@orchardlabs/ui/tokens/springs';
   import DocsBar from '$lib/DocsBar.svelte';
   import DocsNav from '$lib/DocsNav.svelte';
+  import { motion } from '$lib/motion.svelte';
   import NavSheet from '$lib/NavSheet.svelte';
   import Search from '$lib/Search.svelte';
   import { motion } from '$lib/motion.svelte';
@@ -35,10 +36,12 @@
 
   onMount(() => {
     theme.init();
-    const stop = motion.init();
+    motion.init();
     document.documentElement.dataset.ready = '';
     return stop;
   });
+
+  $effect(() => motion.apply());
 
   function settle() {
     if (!('sharedNav' in document.documentElement.dataset)) return;

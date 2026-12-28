@@ -1,57 +1,55 @@
+import { MediaQuery } from 'svelte/reactivity';
 import type { MotionLevel } from '@orchardlabs/ui/motion';
-import { read, write } from './theme.svelte';
-
-export type MotionChoice = MotionLevel | 'system';
 
 const KEY = 'ui-docs:motion';
-const QUERY = '(prefers-reduced-motion: reduce)';
+const LEVELS: MotionLevel[] = ['full', 'reduced', 'off'];
 
-export const LEVELS: { value: MotionLevel; label: string }[] = [
-  { value: 'full', label: 'Full' },
-  { value: 'reduced', label: 'Reduced' },
-  { value: 'off', label: 'Off' }
-];
-
-export function classesOf(choice: MotionChoice, calm: boolean) {
-  const level = choice === 'system' ? (calm ? 'reduced' : 'full') : choice;
-  return {
-    'motion-reduce': level !== 'full',
-    'motion-off': level === 'off',
-    'motion-full': choice === 'full'
-  };
-}
+const isLevel = (value: string | null): value is MotionLevel =>
+  LEVELS.includes(value as MotionLevel);
 
 class DocsMotion {
-  choice = $state<MotionChoice>('system');
-  calm = $state(false);
-  level = $derived<MotionLevel>(
-    this.choice === 'system' ? (this.calm ? 'reduced' : 'full') : this.choice
-  );
+  choice = $state<MotionLevel | null>(null);
+  #reduced = new MediaQuery('prefers-reduced-motion: reduce');
+
+  get system(): MotionLevel {
+    return this.#reduced.current ? 'reduced' : 'full';
+  }
+
+  get level(): MotionLevel {
+    return this.choice ?? this.system;
+  }
+
+  get following() {
+    return this.choice === null && this.system === 'reduced';
+  }
 
   init() {
-    const query = matchMedia(QUERY);
-    const stored = read(KEY);
-    this.choice = LEVELS.find(({ value }) => value === stored)?.value ?? 'system';
-    this.calm = query.matches;
-    this.#apply();
-    const changed = () => {
-      this.calm = query.matches;
-      this.#apply();
-    };
-    query.addEventListener('change', changed);
-    return () => query.removeEventListener('change', changed);
+    try {
+      const stored = localStorage.getItem(KEY);
+      this.choice = isLevel(stored) ? stored : null;
+    } catch {
+      this.choice = null;
+    }
   }
 
-  set(choice: MotionChoice) {
-    this.choice = choice;
-    write(KEY, choice === 'system' ? null : choice);
-    this.#apply();
+  apply() {
+    const { classList, dataset } = document.documentElement;
+    classList.toggle('motion-reduce', this.level !== 'full');
+    classList.toggle('motion-off', this.level === 'off');
+    classList.toggle('motion-full', this.choice === 'full');
+    if (this.following) dataset.motionSystem = '';
+    else delete dataset.motionSystem;
   }
 
-  #apply() {
-    const classes = classesOf(this.choice, this.calm);
-    for (const [name, on] of Object.entries(classes))
-      document.documentElement.classList.toggle(name, on);
+  set(level: string) {
+    if (!isLevel(level)) return;
+    this.choice = level === this.system ? null : level;
+    try {
+      if (this.choice) localStorage.setItem(KEY, this.choice);
+      else localStorage.removeItem(KEY);
+    } catch {
+      return;
+    }
   }
 }
 

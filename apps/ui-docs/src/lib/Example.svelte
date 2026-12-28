@@ -3,15 +3,19 @@
   import { page } from '$app/state';
   import Block from './Block.svelte';
   import Frame from './Frame.svelte';
-  import type { Moving } from './examples';
-  import { replay } from './replay';
+  import { enter, replay } from './replay';
 
   let {
     title,
     component: Demo,
     code,
-    moving: Motion
-  }: { title: string; component: Component; code: string; moving?: Moving } = $props();
+    replay: Scene
+  }: {
+    title: string;
+    component: Component;
+    code: string;
+    replay?: Component<{ run: number }>;
+  } = $props();
 
   const preview = $derived(title === 'Preview');
   const key = untrack(() => (preview ? `preview:${page.url.pathname}` : undefined));
@@ -44,6 +48,24 @@
       await tick();
     });
   }
+
+  const key = untrack(() => (preview ? `preview:${page.url.pathname}` : undefined));
+
+  let run = $state(0);
+  let playing = false;
+
+  async function again(stage: HTMLElement) {
+    if (Scene) {
+      run += 1;
+      await tick();
+      enter(stage);
+      return;
+    }
+    if (playing) return;
+    playing = true;
+    await tick();
+    await replay(stage).finally(() => (playing = false));
+  }
 </script>
 
 <Block title={preview ? undefined : title} label={title}>
@@ -53,9 +75,8 @@
     stage={preview}
     centred
     carry={key}
-    bind:sheet
     onreplay={preview ? again : undefined}
   >
-    {#if Motion}<Motion bind:this={demo} {turn} />{:else}{#key run}<Demo />{/key}{/if}
+    {#if Scene && run}<Scene {run} />{:else}<Demo />{/if}
   </Frame>
 </Block>
