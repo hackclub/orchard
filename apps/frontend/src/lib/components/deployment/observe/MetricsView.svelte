@@ -796,13 +796,7 @@
 		</EmptyState>
 	{:else if !metrics.loaded}
 		<div class="waiting">
-			<LoadingBar
-				label={metrics.loadTotal ? 'Charts ready' : 'Loading metrics'}
-				value={metrics.loadTotal ? metrics.loadDone / metrics.loadTotal : null}
-				detail={metrics.loadTotal
-					? `${Math.round((metrics.loadDone / metrics.loadTotal) * 100)}%`
-					: undefined}
-			/>
+			<LoadingBar label="Loading metrics" />
 		</div>
 	{:else}
 		{#if metrics.error}

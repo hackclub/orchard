@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { onDestroy } from 'svelte';
-	import { fromStore } from 'svelte/store';
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { browser } from '$app/environment';
@@ -138,10 +137,6 @@
 	}
 
 	let { data } = $props<{ data: PageData }>();
-	const usageProgress = $derived(fromStore(data.usageProgress));
-	const usageRatio = $derived(
-		usageProgress.current.total ? usageProgress.current.done / usageProgress.current.total : null
-	);
 
 	let role = $state<Role>('member');
 	let isAdmin = $state(false);
@@ -898,11 +893,7 @@
 	{#if loading}
 		{@const { done, total } = usageProgress.current}
 		<div class="waiting">
-			<LoadingBar
-				label="Loading usage"
-				value={usageRatio}
-				detail={usageRatio === null ? undefined : `${Math.round(usageRatio * 100)}%`}
-			/>
+			<LoadingBar label="Loading usage" />
 		</div>
 	{:else if activeTab === 'overview' && orgQuota}
 		<div class="tiles tiles--4">
