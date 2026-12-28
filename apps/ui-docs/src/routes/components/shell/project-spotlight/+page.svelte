@@ -114,40 +114,42 @@
   {keys}
   guide={['Lead with the project that needs help.', 'Show more than five.']}
 >
-  <StateGrid columns={1}>
-    <State label="Several projects" align="fill">
-      <ProjectSpotlight items={projects} label="Several projects" />
-    </State>
-    <State label="One project, medium" align="fill">
-      <ProjectSpotlight items={projects.slice(1, 2)} size="md" label="One project" />
-    </State>
-    <State label="With a picture" align="fill">
-      <ProjectSpotlight items={[pictured]} size="md" label="With a picture" />
-    </State>
-    <State label="Own button and tools" align="fill">
-      <ProjectSpotlight
-        items={projects.slice(2)}
-        size="md"
-        primary={{ label: 'Visit', href: '#visit', icon: ExternalLink }}
-        label="Own button"
-        >{#snippet tools()}<Button variant="media">New app</Button>{/snippet}</ProjectSpotlight
-      >
-    </State>
-    <State label="Banner" align="fill">
-      <ProjectSpotlight items={projects.slice(0, 1)} variant="banner" label="Banner" />
-    </State>
-    <State label="Long names, many apps, a missing picture" align="fill">
-      <ProjectSpotlight items={extremes} size="md" label="Extremes" />
-    </State>
-    <State label="Long names beside tools" align="fill">
-      <ProjectSpotlight items={extremes.slice(0, 1)} label="Long, with tools"
-        >{#snippet tools()}<Button variant="media">New app</Button>{/snippet}</ProjectSpotlight
-      >
-    </State>
-    <State label="Long names in a banner" align="fill">
-      <ProjectSpotlight items={extremes} variant="banner" label="Long banner" />
-    </State>
-  </StateGrid>
+  <div class="examples">
+    <StateGrid columns={1}>
+      <State label="Several projects" align="fill">
+        <ProjectSpotlight items={projects} label="Several projects" />
+      </State>
+      <State label="One project, medium" align="fill">
+        <ProjectSpotlight items={projects.slice(1, 2)} size="md" label="One project" />
+      </State>
+      <State label="With a picture" align="fill">
+        <ProjectSpotlight items={[pictured]} size="md" label="With a picture" />
+      </State>
+      <State label="Own button and tools" align="fill">
+        <ProjectSpotlight
+          items={projects.slice(2)}
+          size="md"
+          primary={{ label: 'Visit', href: '#visit', icon: ExternalLink }}
+          label="Own button"
+          >{#snippet tools()}<Button variant="media">New app</Button>{/snippet}</ProjectSpotlight
+        >
+      </State>
+      <State label="Banner" align="fill">
+        <ProjectSpotlight items={projects.slice(0, 1)} variant="banner" label="Banner" />
+      </State>
+      <State label="Long names, many apps, a missing picture" align="fill">
+        <ProjectSpotlight items={extremes} size="md" label="Extremes" />
+      </State>
+      <State label="Long names beside tools" align="fill">
+        <ProjectSpotlight items={extremes.slice(0, 1)} label="Long, with tools"
+          >{#snippet tools()}<Button variant="media">New app</Button>{/snippet}</ProjectSpotlight
+        >
+      </State>
+      <State label="Long names in a banner" align="fill">
+        <ProjectSpotlight items={extremes} variant="banner" label="Long banner" />
+      </State>
+    </StateGrid>
+  </div>
 
   {#snippet good()}<div class="w-full">
       <ProjectSpotlight items={projects.slice(0, 1)} size="md" label="Good" />
@@ -160,3 +162,13 @@
       />
     </div>{/snippet}
 </ComponentDoc>
+
+<style>
+  .examples {
+    display: contents;
+  }
+
+  .examples :global(figure) {
+    will-change: transform;
+  }
+</style>
