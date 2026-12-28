@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { presence } from '$lib/utils/transitions';
+	import Reveal from '$lib/components/Reveal.svelte';
+	import { fade, presence } from '$lib/utils/transitions';
 	import { Button, Card, Field, Input } from '@orchardlabs/ui';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -77,7 +78,6 @@
 			startProgressAnimation();
 		} else {
 			cancelProgressAnimation();
-			progressValue = 0;
 		}
 
 		return () => {
@@ -170,6 +170,7 @@
 		}
 
 		submitting = true;
+		progressValue = 0;
 		showingProgress = true;
 		formError = null;
 
@@ -269,7 +270,7 @@
 				</Card>
 			</div>
 		{:else if workspace}
-			<div class="mx-auto max-w-2xl space-y-6">
+			<div class="mx-auto flex max-w-2xl flex-col gap-6">
 				<Card padding="lg">
 					<p class="text-xs uppercase type-caps tracking-wide" style="color: var(--surface-muted);">
 						Create
@@ -283,12 +284,14 @@
 				</Card>
 
 				{#if formError}
-					<div class="alert alert-error">{formError}</div>
+					<Reveal>
+						<div class="alert alert-error">{formError}</div>
+					</Reveal>
 				{/if}
 
 				<Card padding="lg">
 					<div class="relative">
-						<div class={['space-y-6', showingProgress ? 'opacity-0' : '']}>
+						<div class="np-fields space-y-6" class:np-fields--away={showingProgress}>
 							<Field label="Project name" for="name">
 								<Input id="name" bind:value={name} placeholder="My Project" />
 							</Field>
@@ -354,6 +357,7 @@
 
 						{#if showingProgress}
 							<div
+								transition:fade
 								class="absolute inset-0 z-10 flex items-center justify-center rounded-2xl"
 								style="background-color: var(--bg-app);"
 							>
@@ -362,7 +366,7 @@
 										class="origin-bottom font-semibold"
 										style={`color: var(--link-color); scale: ${scaleConvert(value, [0, 100], [1, 2])};`}
 									>
-										<NumberFlow {value} suffix="%" />
+										<NumberFlow {value} suffix="%" animated={false} />
 									</span>
 									<div
 										{...progress.root}
@@ -373,7 +377,7 @@
 										<div
 											{...progress.progress}
 											class="h-full rounded-full"
-											style={`width: ${progressValue}%; transition: width var(--dur-fast) linear; background-color: var(--link-color);`}
+											style={`width: ${progressValue}%; background-color: var(--link-color);`}
 										></div>
 									</div>
 								</div>
@@ -385,3 +389,12 @@
 		{/if}
 	</div>
 </div>
+
+<style>
+	.np-fields {
+		transition: opacity var(--fade-in) var(--curve-out);
+	}
+	.np-fields--away {
+		opacity: 0;
+	}
+</style>
