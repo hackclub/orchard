@@ -133,6 +133,9 @@ func deployImageUpdateCheckCmd() *cobra.Command {
 			if err := cl.Send(cmd.Context(), http.MethodPost, deployPath(args[0], "image-update", "check"), nil, &raw); err != nil {
 				return err
 			}
+			if fmtFlag() == output.FormatJSON {
+				return emitDeployment(cmd.Context(), cl, args[0], raw)
+			}
 			return imageUpdateRender(raw)
 		},
 	}
@@ -154,6 +157,9 @@ func deployImageUpdateApplyCmd() *cobra.Command {
 			}
 			if fmtFlag() != output.FormatJSON {
 				output.Successf("restarting %s onto the newest image", args[0])
+			}
+			if fmtFlag() == output.FormatJSON {
+				return emitDeployment(cmd.Context(), cl, args[0], raw)
 			}
 			return imageUpdateRender(raw)
 		},
@@ -190,6 +196,9 @@ func deployImageUpdateAutoCmd() *cobra.Command {
 				} else {
 					output.Successf("auto-update off for %s", args[0])
 				}
+			}
+			if fmtFlag() == output.FormatJSON {
+				return emitDeployment(cmd.Context(), cl, args[0], raw)
 			}
 			return imageUpdateRender(raw)
 		},

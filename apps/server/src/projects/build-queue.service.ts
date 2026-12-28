@@ -6,6 +6,7 @@ import { DeploymentsService } from './deployments.service';
 import { GitHubService } from '../github/github.service';
 import { canTrustDeploymentStatus } from './build-recovery';
 import { LeaseService } from '../coordination/lease.service';
+import { buildFailureReason } from '../docker/build-log-redaction';
 import { BuildBackendRouter, BuilderKind } from '../docker/fc/build-backend-router';
 import { storedLimit } from '../quotas/instance-limits';
 import { Prisma } from '@prisma/client';
@@ -683,7 +684,7 @@ export class BuildQueueService implements OnModuleInit, OnModuleDestroy {
         "Build didn't start within 4 minutes"
       );
     } catch (e) {
-      const detail = (e as Error)?.message ?? 'Build failed to start';
+      const detail = buildFailureReason(e);
       this.logger.error(`queued build ${run.id} threw: ${detail}`);
       const claimed = await this.prisma.buildRun
         .updateMany({

@@ -212,7 +212,7 @@ func TestRollbackWithoutIDFallsBackToPreviousImage(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "rollback", "d1", "--yes"})
+	root.SetArgs([]string{"deploy", "rollback", "d1", "--yes", "-o", "table"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("deploy rollback: %v", err)
 	}
@@ -235,7 +235,7 @@ func TestRollbackWithoutIDUsesServerWhenSupported(t *testing.T) {
 	defer srv.Close()
 
 	root := deployTestRoot(t, srv.URL)
-	root.SetArgs([]string{"deploy", "rollback", "d1", "--yes"})
+	root.SetArgs([]string{"deploy", "rollback", "d1", "--yes", "-o", "table"})
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatalf("deploy rollback: %v", err)
 	}

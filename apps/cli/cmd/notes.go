@@ -144,7 +144,7 @@ Leading and trailing whitespace is trimmed, and the limit is %d characters.`, t.
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(map[string]any{"id": raw["id"], "notes": raw["notes"]})
+				return emitChange(args[0], map[string]any{"notes": raw["notes"]})
 			}
 			if clear {
 				output.Successf("cleared the notes on %s", args[0])

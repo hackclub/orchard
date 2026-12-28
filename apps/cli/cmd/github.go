@@ -170,7 +170,7 @@ func githubUnlinkCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("GitHub account unlinked")
-			return nil
+			return emitJSON(map[string]any{"linked": false})
 		},
 	}
 }

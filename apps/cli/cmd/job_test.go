@@ -524,7 +524,7 @@ func TestJobRunCancel(t *testing.T) {
 	defer srv.Close()
 
 	root := jobTestRoot(t, srv.URL)
-	root.SetArgs([]string{"job-run", "cancel", "r1", "--yes"})
+	root.SetArgs([]string{"job-run", "cancel", "r1", "--yes", "-o", "table"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("job-run cancel: %v", err)
 	}

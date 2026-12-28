@@ -300,7 +300,7 @@ func alertUpdateCmd() *cobra.Command {
 				return err
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[0]))
 			}
 			output.Successf("updated alert %s: %s", pick(raw, "id"), pick(raw, "description"))
 			return nil
@@ -333,7 +333,7 @@ func alertDeleteCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("deleted alert %s", args[0])
-			return nil
+			return emitDeleted(args[0])
 		},
 	}
 }

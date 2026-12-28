@@ -42,14 +42,11 @@ func sandboxForkCmd() *cobra.Command {
 			if err := cl.Send(cmd.Context(), http.MethodPost, sandboxPath(str(sb["id"]), "fork"), body, &raw); err != nil {
 				return sandboxFeatureError(err)
 			}
-			if fmtFlag() == output.FormatJSON && !*wait {
-				return output.JSON(raw)
-			}
 			output.Successf("forking %s into %s", pick(sb, "name"), pick(raw, "name"))
 			if *wait {
-				return runWait(cmd.Context(), cl, sandboxWaitSpec(str(raw["id"]), "running"), *timeout)
+				return waitAndEmitStatus(cmd.Context(), cl, raw, sandboxWaitSpec(str(raw["id"]), "running"), *timeout)
 			}
-			return nil
+			return emitJSON(raw)
 		},
 	}
 	c.Flags().StringVar(&name, "name", "", "Name of the new machine (defaults to <name>-fork)")
@@ -188,7 +185,7 @@ func sandboxShareRevokeCmd() *cobra.Command {
 				return sandboxFeatureError(err)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, args[1]))
 			}
 			output.Successf("revoked share link %s", pick(raw, "id"))
 			return nil
@@ -234,7 +231,7 @@ func sandboxSessionPromptCmd() *cobra.Command {
 				return sandboxDialError(err)
 			}
 			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
+				return output.JSON(withID(raw, str(s["id"])))
 			}
 			output.Successf("prompt sent to %s (%s)", pick(s, "slug"), pick(raw, "messageId"))
 			return nil

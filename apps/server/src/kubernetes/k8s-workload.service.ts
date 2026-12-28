@@ -2048,7 +2048,6 @@ export class K8sWorkloadService {
         const specReplicas = k8sDeployment.spec.replicas ?? 1;
         const replicas = specReplicas > 0 ? specReplicas : 1;
         const availableReplicas = k8sDeployment.status?.availableReplicas || 0;
-        const unavailableReplicas = k8sDeployment.status?.unavailableReplicas || 0;
 
         let status = 'pending';
         if (specReplicas === 0) {
@@ -2057,10 +2056,6 @@ export class K8sWorkloadService {
           status = 'running';
         } else if (availableReplicas > 0 && availableReplicas < replicas) {
           status = 'scaling';
-        } else if (availableReplicas === 0 && unavailableReplicas > 0) {
-          status = 'failed';
-        } else {
-          status = 'pending';
         }
 
         // The namespace being synced belongs to one environment. Adopting

@@ -200,6 +200,8 @@ orchard help        [command]
 ```
 
 Async operations take `--wait/--timeout` (default 10m; exceeding it exits 8).
+With `-o json`, every command that changes something prints one JSON document
+on stdout with the resource `id`, and `status` when the resource has one.
 Destructive ones require `--yes` when piped; the CLI never blocks waiting for
 input in a pipe. Cursor-paginated lists (`audit list`, `job runs`) take
 `--limit/--cursor/--all`. Interactive terminals (`pod exec`, `pod shell`,
@@ -219,7 +221,8 @@ echo '{"replicas":3}' | orchard api POST /deployments/abc/scale --data -
 - `--org / --project / --env`: scope by id or slug; overrides the saved
   context (also via `ORCHARD_ORG/PROJECT/ENV`; precedence is flag, then env
   var, then the directory link written by `orchard link`, then `orchard use`
-  context)
+  context). `db list`, `deploy list` and `job list` with only `--org` list the
+  whole organization, whatever project is saved
 - `--yes / -y`: skip confirmation prompts (required for destructive commands
   when stdin is not a TTY)
 - `-o, --output json|table`: force the output format (default: auto by TTY)

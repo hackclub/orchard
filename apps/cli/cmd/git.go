@@ -139,8 +139,8 @@ func gitRemoveCmd() *cobra.Command {
 			if err := cl.Send(cmd.Context(), http.MethodDelete, gitPath(url.PathEscape(pick(conn, "id"))), nil, nil); err != nil {
 				return err
 			}
-			output.Printf("Removed %s\n", output.SanitizeLine(pick(conn, "name")))
-			return nil
+			output.Successf("removed %s", pick(conn, "name"))
+			return emitDeleted(pick(conn, "id"))
 		},
 	}
 }

@@ -409,7 +409,11 @@ test('the container env op targets the container by index and replaces the whole
  * Deployment we are adopting, which is the one case where the DB knows nothing.
  */
 
-function syncFixture(options: { existingRecord: any; env: k8s.V1EnvVar[] }) {
+function syncFixture(options: {
+  existingRecord: any;
+  env: k8s.V1EnvVar[];
+  status?: k8s.V1DeploymentStatus;
+}) {
   const calls: { method: string; args: any[] }[] = [];
   const record =
     (method: string) =>
@@ -433,7 +437,10 @@ function syncFixture(options: { existingRecord: any; env: k8s.V1EnvVar[] }) {
     deployment: {
       findFirst: async () => options.existingRecord,
       update: async () => options.existingRecord,
-      create: async () => ({ id: 'd-new' }),
+      create: async (args: any) => {
+        calls.push({ method: 'deployment.create', args: [args] });
+        return { id: 'd-new' };
+      },
       findMany: async () => [],
       delete: record('deployment.delete')
     },
@@ -457,7 +464,7 @@ function syncFixture(options: { existingRecord: any; env: k8s.V1EnvVar[] }) {
                   spec: { containers: [{ name: NAME, image: 'demo:v1', env: options.env }] }
                 }
               },
-              status: { availableReplicas: 1 }
+              status: options.status ?? { availableReplicas: 1 }
             }
           ]
         }
@@ -509,6 +516,19 @@ test('a secret var is never deleted just because the pod spec has no inline valu
     !calls.some((c) => c.method === 'deploymentEnvVar.deleteMany'),
     'syncing must never delete stored env vars'
   );
+});
+
+test('adopting a Deployment with no available pod does not store a failure without a reason', async () => {
+  const { service, calls } = syncFixture({
+    existingRecord: null,
+    env: [],
+    status: { unavailableReplicas: 1 }
+  });
+
+  await service.syncNamespaceToDatabase(NAMESPACE);
+
+  const created = calls.find((c) => c.method === 'deployment.create');
+  assert.equal(created?.args[0].data.status, 'pending');
 });
 
 test('adopting a Deployment Orchard did not create seeds its inline env once', async () => {
