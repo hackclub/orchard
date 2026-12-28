@@ -37,6 +37,12 @@
       description: 'A switch beside each name.'
     },
     {
+      name: 'pickable',
+      type: 'boolean',
+      default: 'true',
+      description: 'A click on a name keeps only that series. Turn off when no chart follows.'
+    },
+    {
       name: 'isolated',
       type: 'string | null',
       default: 'null',
@@ -123,7 +129,13 @@
       />
     </State>
     <State align="fill" label="Only names">
-      <SeriesTable {rows} format={bytes} label="Memory by process" hideable={false} />
+      <SeriesTable
+        {rows}
+        format={bytes}
+        label="Memory by process"
+        hideable={false}
+        pickable={false}
+      />
     </State>
   </StateGrid>
   {#snippet good()}

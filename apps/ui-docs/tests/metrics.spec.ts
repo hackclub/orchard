@@ -283,6 +283,70 @@ test('a paused panel still splits and shows shares', async ({ page }) => {
   await expect.poll(names).not.toBe(before);
 });
 
+test('Escape in the full size view clears one thing at a time', async ({ page }) => {
+  await gotoDocs(page, at);
+  const open = board(page).getByRole('button', { name: 'Open CPU' });
+  await open.click();
+  const sheet = page.getByRole('dialog', { name: 'CPU' });
+  const chart = sheet.getByRole('slider', { name: 'Time on CPU' });
+  await expect(sheet.getByRole('table')).toBeVisible();
+  await chart.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(sheet.locator('.picked')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet.locator('.picked')).toHaveCount(0);
+  await expect(chart).not.toHaveAttribute('aria-valuetext', 'No time picked');
+  await page.waitForTimeout(500);
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(chart).toHaveAttribute('aria-valuetext', 'No time picked');
+  await page.waitForTimeout(500);
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(open).toBeFocused();
+});
+
+test('shares are parts of a hundred in the table and the top list', async ({ page }) => {
+  await gotoDocs(page, at);
+  await board(page).getByRole('button', { name: 'Open Requests' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Requests' });
+  await sheet.getByRole('button', { name: 'Share of total' }).click();
+  await expect(sheet.getByRole('columnheader', { name: 'Average' })).toBeVisible();
+  const added = async (cells: Locator) =>
+    (await cells.allTextContents()).reduce((sum, text) => sum + parseFloat(text), 0);
+  const averages = await added(sheet.locator('td.num--avg'));
+  expect(Math.abs(averages - 100)).toBeLessThan(4);
+  await sheet.getByRole('radio', { name: 'Top list' }).click();
+  const list = sheet.getByRole('list', { name: 'Requests, average' });
+  await expect(list).toBeVisible();
+  const biggest = Math.max(
+    ...((await list.textContent())!.match(/[\d,]+(?=%)/g) ?? ['999']).map((text) =>
+      Number(text.replace(',', ''))
+    )
+  );
+  expect(biggest).toBeLessThanOrEqual(100);
+});
+
+test('a note can be written beside the full size top list and table', async ({ page }) => {
+  await gotoDocs(page, at);
+  const panel = example(page, 'Notes').last().locator('.panel').first();
+  await panel.getByRole('button', { name: 'Open Error rate' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Error rate' });
+  await sheet.getByRole('radio', { name: 'Top list' }).click();
+  await sheet.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Add note' }).click();
+  await expect(sheet.getByRole('textbox', { name: 'Note' })).toBeVisible();
+});
+
+test('names that cannot be picked are not buttons', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/series-table');
+  const table = state(page, 'Only names').getByRole('table');
+  await expect(table.locator('tbody th')).not.toHaveCount(0);
+  await expect(table.locator('tbody button')).toHaveCount(0);
+});
+
 test('charts in a group say when the feed is coming back', async ({ page }) => {
   await gotoDocs(page, '/components/metrics/metric-group');
   const group = page.locator('section.group[aria-label="Checkout"]').first();
