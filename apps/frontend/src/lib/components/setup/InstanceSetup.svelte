@@ -297,7 +297,7 @@
 		display: flex;
 		align-items: flex-start;
 		justify-content: center;
-		padding: var(--space-16) var(--space-6) var(--space-12);
+		padding: calc(var(--space-16) + var(--space-12)) var(--space-6) var(--space-12);
 		overflow-y: auto;
 	}
 </style>

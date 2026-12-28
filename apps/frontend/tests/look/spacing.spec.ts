@@ -80,6 +80,13 @@ for (const width of WIDTHS) {
 			await page.getByRole('option', { name: 'MinIO or another S3 service' }).click();
 			const field = (label: string) => eased(page, label);
 			await expectGap(field('Endpoint'), field('Region'), 12);
+			const stage = page.locator('.setup-stage > *');
+			await expect(stage).toBeVisible();
+			await quiet(page);
+			const logo = await page.locator('.setup-lockup').first().boundingBox();
+			const card = await stage.boundingBox();
+			expect(logo!.y).toBeGreaterThanOrEqual(0);
+			expect(card!.y).toBeGreaterThan(logo!.y + logo!.height + 8);
 		});
 
 		test('Dockerfile settings keep the toggle apart from the fields', async ({ page }) => {
@@ -91,7 +98,7 @@ for (const width of WIDTHS) {
 			await expectGap(below.locator('xpath=preceding-sibling::*[1]'), below, 16);
 		});
 
-		test('template editor controls in one row share a height', async ({ page }) => {
+		test('template editor controls in one row share a height and a line', async ({ page }) => {
 			await signIn();
 			await prepare(page, 'light', width);
 			await visit(page, '/ysws/projects/hackclub-site/templates/new');
@@ -114,6 +121,24 @@ for (const width of WIDTHS) {
 					all.map((el) => el.getBoundingClientRect().height)
 				);
 				expect(new Set(heights)).toEqual(new Set([32]));
+			}
+			await card.locator('.nt-res-type button').first().click();
+			await page.getByRole('option', { name: 'Domain' }).click();
+			await quiet(page);
+			for (const name of ['Required', 'TLS enabled']) {
+				const row = page.locator('.nt-grid-2, .nt-grid-3', { hasText: name }).last();
+				const label = row.locator('.nt-field-check');
+				const boxes = await row
+					.locator('input')
+					.evaluateAll((all) => all.map((el) => el.getBoundingClientRect()));
+				expect(boxes.length).toBeGreaterThan(1);
+				if (width > 640) {
+					const middle = boxes.map((box) => box.y + box.height / 2);
+					expect(Math.max(...middle) - Math.min(...middle)).toBeLessThanOrEqual(1);
+				} else {
+					expect((await label.boundingBox())!.height).toBeLessThan(24);
+					await expectGap(label.locator('xpath=preceding-sibling::*[1]'), label, 12);
+				}
 			}
 		});
 	});
