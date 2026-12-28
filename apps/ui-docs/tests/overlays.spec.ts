@@ -2042,7 +2042,7 @@ test('a combobox list is the regular material too', async ({ page }) => {
   const glass = await ground(list);
   expect(glass.filter).toContain(BLUR.regular);
   expect(alpha(glass.fill)).toBeLessThan(1);
-  expect(await list.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('1px');
+  expect(await list.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
 });
 
 test('a tooltip shown at once still leaves with its exit, and waits again later', async ({

@@ -3,6 +3,7 @@
   import { arrive, depart, press, reflow, reveal } from '../../motion/index';
   import { isFiltering, NO_FILTERS, rangeLabel } from './log';
   import type { LogPanel } from './log-host.svelte';
+  import { tip } from '../overlays/tip.svelte';
 
   let { panel }: { panel: LogPanel } = $props();
 
@@ -39,7 +40,7 @@
         type="button"
         class="chip"
         aria-label="Remove filter {chip.label}"
-        title="Remove filter {chip.label}"
+        {@attach tip(() => `Remove filter ${chip.label}`)}
         in:arrive
         out:depart
         {@attach press('control')}

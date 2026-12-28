@@ -10,6 +10,7 @@
   import LogFilterMenu from './LogFilterMenu.svelte';
   import LogMoreMenu from './LogMoreMenu.svelte';
   import type { LogAction } from './types';
+  import { tip } from '../overlays/tip.svelte';
 
   let {
     host,
@@ -72,7 +73,8 @@
       <div class="search">
         <LogField {panel} tight={width > 0 && width < TIGHT} />
         <LogFilterMenu {panel} />
-        {#if caption && wide}<span class="caption" title={caption}>{caption}</span>{/if}
+        {#if caption && wide}<span class="caption" {@attach tip(() => caption)}>{caption}</span
+          >{/if}
       </div>
     {/if}
     <div class="tools">
