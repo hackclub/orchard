@@ -46,7 +46,6 @@
 				label="Countdown to deletion"
 				labelHidden
 				value={deleteProgress}
-				tone="error"
 			/>
 			<span class="modal-countdown">
 				{#if deleteCountdown > 0}

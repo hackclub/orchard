@@ -363,7 +363,7 @@
 										<NumberFlow {value} suffix="%" animated={false} />
 									</span>
 									<Progress
-										class="w-[300px] max-w-full"
+										class="w-[300px] max-w-full [--motion-move:0]"
 										label="Creating project"
 										labelHidden
 										value={progressValue}
