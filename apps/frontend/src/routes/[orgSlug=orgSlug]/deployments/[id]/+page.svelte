@@ -100,11 +100,7 @@
 	import BuildLog from '$lib/components/deployment/build/BuildLog.svelte';
 	import PodTerminal from '$lib/components/PodTerminal.svelte';
 
-	import {
-		motionPanel,
-		pressSpringDelegate,
-		decorativeMotion
-	} from '$lib/utils/motion.svelte';
+	import { motionPanel, pressSpringDelegate, decorativeMotion } from '$lib/utils/motion.svelte';
 	import {
 		portal,
 		ansiToHtml,
