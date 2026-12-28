@@ -30323,7 +30323,7 @@
     },
     "/deployments/{id}/env/copy": {
       "post": {
-        "description": "Auth: authenticated (scope: deploy)",
+        "description": "Auth: authenticated (scope: exec)",
         "operationId": "deployments_env_copy",
         "parameters": [
           {
@@ -30429,78 +30429,6 @@
           }
         ],
         "summary": "Copy environment variables from another deployment on the server, secrets included",
-        "tags": [
-          "deployments"
-        ]
-      }
-    },
-    "/deployments/{id}/env/export": {
-      "get": {
-        "description": "Auth: authenticated (scope: exec)",
-        "operationId": "deployments_env_export_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "description": "References are resolved. Organization owners and admins only, and audited.",
-                  "properties": {
-                    "deploymentId": {
-                      "type": "string"
-                    },
-                    "env": {
-                      "items": {
-                        "properties": {
-                          "key": {
-                            "type": "string"
-                          },
-                          "secret": {
-                            "type": "boolean"
-                          },
-                          "value": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "key",
-                          "value",
-                          "secret"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "deploymentId",
-                    "env"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Export the environment a deployment runs with, secret values included",
         "tags": [
           "deployments"
         ]

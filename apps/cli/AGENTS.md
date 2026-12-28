@@ -27,7 +27,7 @@ Tokens carry scopes, and each higher scope includes the lower ones (read is a su
 | ------ | ----------------------------------------------------------------------- |
 | read   | most GET / HEAD / OPTIONS; `orchard api describe <op>` shows exceptions |
 | deploy | read, plus every mutation (create, update, delete, scale, restart)      |
-| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, plus `deploy env export`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
+| exec   | deploy, plus interactive terminals: `pod exec`, `pod shell`, `db psql`, plus `deploy env copy`, and creating or editing sandboxes, sandbox credentials, SSH identities and `claude import` |
 
 Mint a token from an already-authenticated CLI (the secret prints once, default scope read, lifetime capped at 90 days):
 
@@ -305,16 +305,10 @@ orchard deploy env check <deploymentId> -o json    # exit 11 when state is not "
 - It reads Orchard's copy of the cluster state. Pass `--live` to ask the cluster.
 - `deploy restart` also hands the pods any saved variable they are missing. With no release running yet it exits 5: deploy again instead.
 
-Copy one deployment's variables to another, secrets included. The server does the copy and returns key names only: `{added, overwritten, skippedExisting, skippedUnconnected, missingShared}`. Existing keys are left alone without `--overwrite`. The caller must be an organization owner or admin with edit access to the target:
+Copy one deployment's variables to another, secrets included. The server does the copy and returns key names only: `{added, overwritten, skippedExisting, skippedUnconnected, missingShared}`. Existing keys are left alone without `--overwrite`. The caller must be an organization owner or admin with edit access to the target, and a token needs the exec scope:
 
 ```sh
 orchard deploy env copy <fromId> <toId>
-```
-
-If the values must leave Orchard, `deploy env export` writes them to a mode 600 file and prints only key names. It needs an organization owner or admin and an exec-scope token, and each export is audited. Don't read the file back into your transcript:
-
-```sh
-orchard deploy env export <deploymentId> --to-file web.env
 ```
 
 Use a database's credentials without printing them. `db connection` masks the password (`password` is `null` and the URLs contain `****`). `--write-url` replaces the file and sets mode 600; `--public` picks the URL that works from outside the cluster. Avoid `--reveal`: it puts the password in your transcript.

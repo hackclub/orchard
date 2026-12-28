@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Request } from '@nestjs/common';
+import { Body, Controller, Param, Post, Request } from '@nestjs/common';
 import { Auth, RequireScope } from '../auth/decorators';
 import { EnvTransferService } from './env-transfer.service';
 
@@ -18,17 +18,12 @@ export class EnvTransferController {
   constructor(private readonly transfer: EnvTransferService) {}
 
   @Post(':id/env/copy')
+  @RequireScope('exec')
   async copy(
     @Param('id') id: string,
     @Body() body: { sourceDeploymentId: string; overwrite?: boolean },
     @Request() req
   ) {
     return this.transfer.copy(id, body ?? {}, req.user.sub, userData(req));
-  }
-
-  @Get(':id/env/export')
-  @RequireScope('exec')
-  async export(@Param('id') id: string, @Request() req) {
-    return this.transfer.export(id, req.user.sub, userData(req));
   }
 }

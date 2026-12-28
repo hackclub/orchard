@@ -856,7 +856,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
   },
   'POST /deployments/:id/env/copy': {
     summary: 'Copy environment variables from another deployment on the server, secrets included',
-    scope: 'deploy',
+    scope: 'exec',
     request: z.object({
       sourceDeploymentId: z.string().describe('Deployment to copy from.'),
       overwrite: z
@@ -883,16 +883,6 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
           )
       })
       .describe('Key names only, never values.')
-  },
-  'GET /deployments/:id/env/export': {
-    summary: 'Export the environment a deployment runs with, secret values included',
-    scope: 'exec',
-    response: z
-      .object({
-        deploymentId: z.string(),
-        env: z.array(z.object({ key: z.string(), value: z.string(), secret: z.boolean() }))
-      })
-      .describe('References are resolved. Organization owners and admins only, and audited.')
   },
   'PATCH /deployments/:id/resources': {
     summary: 'Update per-pod CPU and memory requests',

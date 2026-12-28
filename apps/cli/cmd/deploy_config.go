@@ -20,7 +20,7 @@ func deployEnvCmd() *cobra.Command {
 		Use:   "env",
 		Short: "Manage a deployment's environment variables",
 	}
-	c.AddCommand(deployEnvGetCmd(), deployEnvSetCmd(), deployEnvUnsetCmd(), deployEnvCheckCmd(), deployEnvCopyCmd(), deployEnvExportCmd())
+	c.AddCommand(deployEnvGetCmd(), deployEnvSetCmd(), deployEnvUnsetCmd(), deployEnvCheckCmd(), deployEnvCopyCmd())
 	return c
 }
 

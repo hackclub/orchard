@@ -138,7 +138,6 @@ var routeCoverage = map[string]string{
 	"PUT /deployments/:id/env":                    "deploy env set",
 	"GET /deployments/:id/env/check":              "deploy env check",
 	"POST /deployments/:id/env/copy":              "deploy env copy",
-	"GET /deployments/:id/env/export":             "deploy env export",
 	"PATCH /deployments/:id/resources":            "deploy resources set",
 	"PUT /deployments/:id/volumes":                "deploy volumes set",
 	"PATCH /deployments/:id/strategy":             "deploy strategy set",

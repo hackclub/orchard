@@ -6187,8 +6187,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
    * A deployment's own variables with secret values back in plaintext. Only
    * things that hand a value to the cluster or the builder may call this: a
    * response reaches a client, and a secret that reaches a client is one that
-   * was never write-only in the first place. The one exception is the audited
-   * export for organization owners and admins in env-transfer.service.ts.
+   * was never write-only in the first place.
    */
   async readOwnEnvVars(
     deploymentId: string
