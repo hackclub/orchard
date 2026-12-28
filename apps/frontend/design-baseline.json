@@ -9,7 +9,7 @@
 		"unknownTokens": 5
 	},
 	"apps/frontend/src/lib/components/DatabaseProvisioning.svelte": {
-		"legacyTokens": 22,
+		"legacyTokens": 21,
 		"rawControls": 3
 	},
 	"apps/frontend/src/lib/components/DeploymentMetrics.svelte": {

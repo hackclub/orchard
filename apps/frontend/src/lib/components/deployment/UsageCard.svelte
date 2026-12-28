@@ -1,14 +1,6 @@
 <script lang="ts">
-	import {
-		Button,
-		Widget,
-		Sparkline,
-		LoadingBar,
-		NumberRoll,
-		ProgressTrack,
-		morphing
-	} from '@orchardlabs/ui';
-	import { CircleAlert, TriangleAlert } from 'lucide-svelte';
+	import { Button, Widget, Sparkline, LoadingBar, Meter } from '@orchardlabs/ui';
+	import NumberRoll from '$lib/components/ui/NumberRoll.svelte';
 	import { formatCpu, formatMemory } from '$lib/utils/format';
 
 	const MIB = 1024 * 1024;
@@ -129,7 +121,7 @@
 						aria-valuemin={0}
 						aria-valuemax={100}
 						aria-valuenow={Math.round(Math.min(row.ratio, 1) * 100)}
-						><ProgressTrack value={row.ratio} tone={row.tone} /></span
+						><Meter value={row.ratio} tone={row.tone} /></span
 					>
 				{/if}
 			</li>
@@ -216,9 +208,8 @@
 	.trend > :global(*) {
 		flex: 1 1 auto;
 	}
-	.meter {
-		display: block;
-		grid-area: meter;
+	.bar {
+		grid-area: bar;
 		margin-top: var(--space-2);
 	}
 	@media (max-height: 54rem) and (min-width: 40rem) {
