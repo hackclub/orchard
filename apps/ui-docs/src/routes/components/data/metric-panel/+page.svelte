@@ -86,7 +86,21 @@
     points: wave(61, 60 + i * 45, 12, i + 1)
   }));
 
-  let running = $state(3);
+  const COLORS = [
+    'light-dark(#1f6fd0, #3e8dec)',
+    'light-dark(#c95a10, #e0702a)',
+    'light-dark(#0f8a78, #12a890)'
+  ];
+  const few = pods.slice(0, 3).map((pod, i) => ({ ...pod, color: COLORS[i] }));
+  let running = $state.raw(few);
+  let most = $state(8);
+  let stopped = $state(false);
+
+  function add() {
+    running = few.filter(
+      (pod) => running.includes(pod) || pod === few.find((one) => !running.includes(one))
+    );
+  }
 
   let hover = $state<number | null>(null);
 </script>
@@ -128,23 +142,48 @@
       <MetricPanel title="CPU" series={memory} {...range} format={count} mode="top" />
     </State>
     <State align="fill" label="Many series">
-      <MetricPanel title="Memory by pod" series={pods} {...range} format={bytes} />
+      <div class="grid gap-3">
+        <MetricPanel title="Memory by pod" series={pods.slice(0, most)} {...range} format={bytes} />
+        <div>
+          <Button size="sm" onclick={() => (most = most === 8 ? 5 : 8)}
+            >{most === 8 ? 'Show 5 pods' : 'Show 8 pods'}</Button
+          >
+        </div>
+      </div>
+    </State>
+    <State align="fill" label="Numbers stop and return">
+      <div class="grid gap-3">
+        <MetricPanel
+          title="Requests"
+          series={stopped
+            ? requests.map((item) => ({ ...item, points: wave(31, 0, 0) }))
+            : requests}
+          {...range}
+          format={count}
+          modes={['lines']}
+        />
+        <div>
+          <Button size="sm" onclick={() => (stopped = !stopped)}
+            >{stopped ? 'Start requests' : 'Stop requests'}</Button
+          >
+        </div>
+      </div>
     </State>
     <State align="fill" label="Series come and go">
       <div class="grid gap-3">
-        <MetricPanel
-          title="Memory by pod"
-          series={pods.slice(0, running)}
-          {...range}
-          format={bytes}
-        />
-        <div class="flex gap-2">
-          <Button size="sm" disabled={running === 1} onclick={() => (running -= 1)}
-            >Remove a pod</Button
+        <MetricPanel title="Memory by pod" series={running} {...range} format={bytes} />
+        <div class="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            disabled={running.length === 1}
+            onclick={() => (running = running.slice(0, -1))}>Remove a pod</Button
           >
-          <Button size="sm" disabled={running === 3} onclick={() => (running += 1)}
-            >Add a pod</Button
+          <Button
+            size="sm"
+            disabled={running.length === 1}
+            onclick={() => (running = running.slice(1))}>Remove the first</Button
           >
+          <Button size="sm" disabled={running.length === 3} onclick={add}>Add a pod</Button>
         </div>
       </div>
     </State>

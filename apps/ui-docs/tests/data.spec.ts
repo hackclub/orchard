@@ -409,3 +409,290 @@ test('corners in the console bar follow the console', async ({ page }) => {
   for (const inner of [...small.buttons, ...small.tabs, ...small.close])
     expect(inner).toBeCloseTo(4, 1);
 });
+
+test('a picked point goes when its value does', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await gotoDocs(page, '/components/data/sparkline');
+  const box = example(page, 'Interactive, fewer values');
+  const spark = box.getByRole('slider');
+  await spark.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(spark).toHaveAttribute('aria-valuenow', '8');
+  await press(box, 'Show 4 days');
+  await expect(spark).toHaveAttribute('aria-valuenow', '3');
+  await expect(box.locator('.pick')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect(spark).toHaveAttribute('aria-valuenow', '2');
+  expect(errors).toEqual([]);
+});
+
+test('a panel forgets its pin when its numbers stop', async ({ page }) => {
+  await gotoDocs(page, '/components/data/metric-panel');
+  const panel = example(page, 'Numbers stop and return');
+  const line = panel.locator('g[data-series="ok"]');
+  await panel.locator('tr[data-series="missing"]').getByRole('button').click();
+  await expect.poll(() => opacityOf(line)).toBeLessThan(0.4);
+  await press(panel, 'Stop requests');
+  await expect(panel.locator('table')).toHaveCount(0);
+  await expect.poll(() => opacityOf(line)).toBe(1);
+});
+
+test('a search ends when its field goes', async ({ page }) => {
+  await gotoDocs(page, '/components/data/metric-panel');
+  const panel = example(page, 'Many series');
+  const rows = panel.locator('tbody tr');
+  const left = await rows.first().evaluate((el) => {
+    const body = el.parentElement!;
+    const field = body.closest('.series')!.querySelector('input')!;
+    field.value = '7f9c-7';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    return new Promise((done) => queueMicrotask(() => setTimeout(done))).then(
+      () => document.querySelectorAll('tr[data-leaving]').length
+    );
+  });
+  expect(left).toBe(0);
+  await expect(rows).toHaveCount(1);
+  await press(panel, 'Show 5 pods');
+  await expect(panel.getByRole('textbox')).toHaveCount(0);
+  await expect(rows).toHaveCount(5);
+});
+
+function rowLeaves(panel: Locator, id: string, name: string) {
+  return panel.evaluate(
+    async (box, [id, name]) => {
+      const row = box.querySelector<HTMLElement>(`tr[data-series="${id}"]`)!;
+      const after = row.nextElementSibling;
+      const button = [...box.querySelectorAll('button')].find(
+        (el) => el.textContent!.trim() === name
+      )!;
+      const seen = {
+        fades: new Set<string>(),
+        scales: new Set<string>(),
+        cells: [] as number[][],
+        after: new Set<number>(),
+        below: new Set<number>()
+      };
+      const read = () => {
+        if (row.isConnected) {
+          for (const one of row.getAnimations())
+            for (const frame of (one.effect as KeyframeEffect).getKeyframes()) {
+              if (frame.opacity !== undefined) seen.fades.add(String(frame.opacity));
+              if (frame.scale !== undefined) seen.scales.add(String(frame.scale));
+            }
+          const from = row.getBoundingClientRect();
+          const scale = from.width / row.offsetWidth;
+          seen.cells.push(
+            [...row.children]
+              .map((cell) => cell.getBoundingClientRect())
+              .filter((cell) => cell.width)
+              .map((cell) => (cell.left - from.left) / scale)
+          );
+        }
+        if (after) seen.after.add(Math.round(after.getBoundingClientRect().top));
+        seen.below.add(Math.round(button.getBoundingClientRect().top + scrollY));
+      };
+      read();
+      button.click();
+      const until = performance.now() + 1200;
+      while (performance.now() < until) {
+        await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
+        read();
+      }
+      return {
+        fades: seen.fades.size,
+        scales: seen.scales.size,
+        cells: seen.cells,
+        after: seen.after.size,
+        below: seen.below.size
+      };
+    },
+    [id, name] as const
+  );
+}
+
+for (const [where, id, name] of [
+  ['first', 'pod-0', 'Remove the first'],
+  ['last', 'pod-2', 'Remove a pod']
+] as const) {
+  test(`the ${where} table row leaves on its columns and the panel follows`, async ({ page }) => {
+    await gotoDocs(page, '/components/data/metric-panel');
+    const panel = example(page, 'Series come and go');
+    await expect(panel.locator('.plot > svg')).toBeVisible();
+    await panel.scrollIntoViewIfNeeded();
+    const full = await rowLeaves(panel, id, name);
+    expect(full.fades).toBeGreaterThan(2);
+    expect(full.below).toBeGreaterThan(2);
+    if (where === 'first') expect(full.after).toBeGreaterThan(2);
+    expect(full.cells.length).toBeGreaterThan(1);
+    for (const cells of full.cells)
+      cells.forEach((left, at) => expect(Math.abs(left - full.cells[0][at])).toBeLessThan(1));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoDocs(page, '/components/data/metric-panel');
+    await expect(panel.locator('.plot > svg')).toBeVisible();
+    await panel.scrollIntoViewIfNeeded();
+    const reduced = await rowLeaves(panel, id, name);
+    expect(reduced.fades).toBeGreaterThan(2);
+    expect(reduced.scales).toBe(0);
+    expect(reduced.below).toBeLessThanOrEqual(2);
+    expect(reduced.after).toBeLessThanOrEqual(2);
+  });
+}
+
+test('a table row that returns while it leaves is a table row again', async ({ page }) => {
+  await gotoDocs(page, '/components/data/metric-panel');
+  const panel = example(page, 'Series come and go');
+  const row = (await panel.locator('tr[data-series="pod-2"]').elementHandle())!;
+  const read = () =>
+    row.evaluate((el) => {
+      const node = el as HTMLElement;
+      return [node.isConnected, node.style.cssText, getComputedStyle(node).display];
+    });
+  for (let turn = 0; turn < 2; turn++) {
+    const midway = await panel.evaluate(async (box) => {
+      const find = (name: string) =>
+        [...box.querySelectorAll('button')].find((el) => el.textContent!.trim() === name)!;
+      const frame = () => new Promise(requestAnimationFrame);
+      const node = box.querySelector<HTMLElement>('tr[data-series="pod-2"]')!;
+      find('Remove a pod').click();
+      await frame();
+      await frame();
+      const { display } = node.style;
+      find('Add a pod').click();
+      return display;
+    });
+    expect(midway).toBe('grid');
+    await expect.poll(read).toEqual([true, '', 'table-row']);
+  }
+});
+
+function switchesTo(panel: Locator, names: string[]) {
+  return panel.evaluate(async (box, names) => {
+    const fades = new Map<string, Set<string>>();
+    const moves = new Set<string>();
+    const heights = new Set<number>();
+    const loose = [] as string[];
+    const views = { '.drawn': 'chart', '.ranked': 'list' };
+    const read = () => {
+      heights.add(Math.round(box.querySelector('.stack')!.getBoundingClientRect().height));
+      for (const [selector, name] of Object.entries(views))
+        for (const el of box.querySelectorAll<HTMLElement>(selector)) {
+          if (el.style.position === 'absolute' && !el.inert) loose.push(name);
+          for (const one of el.getAnimations())
+            for (const frame of (one.effect as KeyframeEffect).getKeyframes()) {
+              const key = `${name} ${el.inert ? 'out' : 'in'}`;
+              if (!fades.has(key)) fades.set(key, new Set());
+              fades.get(key)!.add(String(frame.opacity));
+              for (const move of ['transform', 'scale', 'translate', 'height'])
+                if (frame[move] !== undefined) moves.add(move);
+            }
+        }
+      for (const one of box.querySelector('.stack')!.getAnimations())
+        for (const frame of (one.effect as KeyframeEffect).getKeyframes())
+          if (frame.height !== undefined) moves.add('height');
+    };
+    for (const name of names) {
+      box.querySelector<HTMLElement>(`[role="radio"][aria-label="${name}"]`)!.click();
+      await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
+      read();
+    }
+    const until = performance.now() + 900;
+    while (performance.now() < until) {
+      await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
+      read();
+    }
+    return {
+      fades: Object.fromEntries([...fades].map(([key, set]) => [key, set.size])),
+      moves: [...moves],
+      heights: heights.size,
+      loose,
+      charts: box.querySelectorAll('.drawn').length,
+      lists: box.querySelectorAll('.ranked').length,
+      tables: box.querySelectorAll('table').length,
+      left: box.querySelector<HTMLElement>('.drawn, .ranked')!.style.position,
+      opacity: getComputedStyle(box.querySelector('.drawn, .ranked')!).opacity
+    };
+  }, names);
+}
+
+test('the chart and the top list fade into each other', async ({ page }) => {
+  for (const reduced of [false, true]) {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await gotoDocs(page, '/components/data/metric-panel');
+    const panel = example(page, 'Series come and go');
+    await expect(panel.locator('.plot > svg')).toBeVisible();
+    const there = await switchesTo(panel, ['Top list']);
+    expect(there.fades['chart out']).toBeGreaterThan(2);
+    expect(there.fades['list in']).toBeGreaterThan(2);
+    expect(there).toMatchObject({ loose: [], charts: 0, lists: 1, tables: 0, opacity: '1' });
+    const back = await switchesTo(panel, ['Lines']);
+    expect(back.fades['list out']).toBeGreaterThan(2);
+    expect(back.fades['chart in']).toBeGreaterThan(2);
+    expect(back).toMatchObject({ loose: [], charts: 1, lists: 0, tables: 1, opacity: '1' });
+    for (const each of [there, back]) {
+      if (reduced) {
+        expect(each.moves).toEqual([]);
+        expect(each.heights).toBeLessThanOrEqual(2);
+      } else {
+        expect(each.moves).toEqual(['height']);
+        expect(each.heights).toBeGreaterThan(2);
+      }
+    }
+    const twice = await switchesTo(panel, ['Top list', 'Areas', 'Top list', 'Lines']);
+    expect(twice).toMatchObject({
+      loose: [],
+      charts: 1,
+      lists: 0,
+      tables: 1,
+      left: '',
+      opacity: '1'
+    });
+  }
+});
+
+test('bars jump to new numbers with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['data/top-list', 'data/capacity-list', 'data/ring']) {
+    await gotoDocs(page, `/components/${path}`);
+    const moving = page.locator(path === 'data/ring' ? '.arc' : '.fill').first();
+    await expect(moving).not.toHaveCSS('transition-property', /clip-path|dashoffset/);
+  }
+});
+
+test('arrow keys pass over a session that is closing', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await gotoDocs(page, at);
+  await button(page, 'Shell').click();
+  await button(page, 'Shell').click();
+  await tab(page, 'Shell 1').waitFor();
+  const chosen = await live(page).evaluate(async (box) => {
+    const tabs = () => [...box.querySelectorAll<HTMLElement>('[role="tab"]')];
+    box.querySelector<HTMLElement>('[aria-label="Close Shell 1"]')!.click();
+    await new Promise((done) => setTimeout(done));
+    const leaving = box.querySelectorAll('.session[data-leaving]').length;
+    const last = tabs().at(-1)!;
+    last.focus();
+    last.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    return { leaving, focused: document.activeElement!.textContent!.trim() };
+  });
+  expect(chosen).toEqual({ leaving: 1, focused: 'Logs' });
+  await expect(tab(page, 'Logs')).toHaveAttribute('aria-selected', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('the paused notice keeps its button corner inside its own', async ({ page }) => {
+  await gotoDocs(page, at);
+  await button(page, 'Pause logs').click();
+  const corners = await button(page, 'Resume').evaluate((el) => {
+    const radius = (node: Element) => {
+      const style = getComputedStyle(node);
+      return (
+        parseFloat(style.borderTopLeftRadius) / Number(style.getPropertyValue('--corner-scale'))
+      );
+    };
+    const notice = el.closest('.notice')!;
+    return [radius(el), radius(notice) - parseFloat(getComputedStyle(notice).paddingRight)];
+  });
+  expect(corners[0]).toBeCloseTo(Math.max(4, corners[1]), 1);
+});

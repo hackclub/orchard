@@ -639,3 +639,58 @@ test('activity rows share one height', async ({ page }) => {
     .evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight));
   expect(new Set(heights)).toEqual(new Set([56]));
 });
+
+test('a list waits for the person on it, then ignores one stray press', async ({ page }) => {
+  await gotoDocs(page, at('needs-attention'));
+  const box = example(page, /^Live$/);
+  const press = (name: string) =>
+    box.getByRole('button', { name, exact: true }).evaluate((el: HTMLElement) => el.click());
+  const names = () => box.locator('a:not([data-leaving]) .name').allTextContents();
+  await press('Add a problem');
+  const row = box.locator('a').first();
+  await row.hover();
+  const spot = (await row.boundingBox())!;
+  const clicks = () => page.evaluate(() => (window as unknown as { hits: string[] }).hits);
+  await box.evaluate((root) => {
+    const hits: string[] = [];
+    Object.assign(window, { hits });
+    root.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest('a');
+      if (!link) return;
+      event.preventDefault();
+      hits.push(link.querySelector('.name')!.textContent!);
+    });
+  });
+  await press('Reverse the order');
+  for (let turn = 0; turn < 8; turn++) {
+    await page.mouse.move(spot.x + 40 + turn, spot.y + 20);
+    await page.waitForTimeout(500);
+    expect(await names()).toEqual(['Storefront', 'Orders']);
+  }
+  await page.mouse.down();
+  await page.waitForTimeout(3300);
+  expect(await names()).toEqual(['Storefront', 'Orders']);
+  await page.mouse.up();
+  expect(await clicks()).toEqual(['Storefront']);
+  await box.evaluate(
+    (root) =>
+      new Promise<void>((done) => {
+        const seen = new MutationObserver(() => {
+          if (root.querySelector('a .name')!.textContent !== 'Orders') return;
+          seen.disconnect();
+          const link = root.querySelector('a')!;
+          const at = { bubbles: true, cancelable: true, detail: 1 };
+          link.dispatchEvent(new PointerEvent('pointerdown', at));
+          link.dispatchEvent(new MouseEvent('click', at));
+          done();
+        });
+        seen.observe(root, { childList: true, subtree: true });
+      })
+  );
+  expect(await clicks()).toEqual(['Storefront']);
+  await page.waitForTimeout(600);
+  await page.mouse.move(spot.x + 60, spot.y + 24);
+  await page.mouse.down();
+  await page.mouse.up();
+  expect(await clicks()).toEqual(['Storefront', 'Orders']);
+});
