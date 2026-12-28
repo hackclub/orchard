@@ -2,11 +2,14 @@ import type { LiveActivity } from '@orchardlabs/ui';
 import { building, pushing, steps } from './demo';
 
 const STEP = 1200;
+const REST = 2600;
 
 export class Play {
   activities = $state<LiveActivity[]>([]);
   running = $derived(this.activities.some((activity) => activity.status === 'running'));
   #timers = new Set<ReturnType<typeof setTimeout>>();
+
+  first = () => this.#phase(0, Date.now());
 
   start = (outcome: 'success' | 'error' = 'success') => {
     this.stop();
@@ -29,6 +32,12 @@ export class Play {
     this.activities = [building, preview, pushing].map((activity) => ({ ...activity, startedAt }));
     this.#at(STEP, () => this.#finish(outcome, [building.id, preview.id]));
     this.#at(STEP * 2, () => this.#finish(outcome, [pushing.id]));
+  };
+
+  loop = (outcome: 'success' | 'error' = 'success') => {
+    this.start(outcome);
+    const steps = outcome === 'success' ? 5 : 3;
+    this.#at(steps * STEP + REST, () => this.loop(outcome === 'success' ? 'error' : 'success'));
   };
 
   dismiss = (id: string) => {
@@ -56,7 +65,7 @@ export class Play {
         ...building,
         phase: all[index].label,
         tone: all[index].tone,
-        progress: index / 5,
+        progress: index ? index / 5 : undefined,
         startedAt,
         phases: all.map((phase, i) => ({
           ...phase,

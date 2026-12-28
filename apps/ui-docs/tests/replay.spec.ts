@@ -1,0 +1,138 @@
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { expect, type Page } from '@playwright/test';
+import { bothWidths, gotoDocs, isNarrow, test } from '../e2e/helpers';
+
+const root = fileURLToPath(new URL('../src/routes/components/', import.meta.url));
+const folders = (path: string) =>
+  readdirSync(path, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => name);
+const groups = folders(root).map((group) => ({ group, names: folders(root + group) }));
+
+const TRAVEL =
+  /^(transform|translate|scale|rotate|offsetPath|width|height|clipPath|strokeDashoffset|top|left|right|bottom)$/;
+
+async function replay(page: Page, long: boolean) {
+  await page.evaluate(
+    (ms) => {
+      const old = new Set(document.getAnimations());
+      const seen = new Set<string>();
+      let shift = 0;
+      const pose = (name: string, value: string) => {
+        if (name === 'transform' && /^(none|(translate|scale)\w*\([\d.,px -]*\) ?)+$/.test(value))
+          return String(new DOMMatrix(value));
+        if (name === 'scale' && value === 'none') return '1';
+        if (name === 'translate' && value === 'none') return '0px';
+        return value;
+      };
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as (PerformanceEntry & {
+          value: number;
+          hadRecentInput: boolean;
+        })[])
+          if (!entry.hadRecentInput) shift += entry.value;
+      });
+      observer.observe({ type: 'layout-shift' });
+      const button = [...document.querySelectorAll('button')].find(
+        (el) => el.textContent?.trim() === 'Replay'
+      );
+      const bar = document.querySelector('header');
+      window.e2eReplay = new Promise((done) => {
+        const start = performance.now();
+        const look = () => {
+          for (const animation of document.getAnimations()) {
+            const { effect } = animation;
+            if (old.has(animation) || !(effect instanceof KeyframeEffect)) continue;
+            if (button?.contains(effect.target) || bar?.contains(effect.target)) continue;
+            if (Number(effect.getTiming().duration) < 1) continue;
+            if (animation instanceof CSSAnimation && animation.animationName.endsWith('spin'))
+              continue;
+            const frames = effect.getKeyframes();
+            for (const name of Object.keys(frames[0] ?? {})) {
+              const values = frames.map((frame) => pose(name, String(frame[name])));
+              if (new Set(values).size > 1) seen.add(name);
+            }
+          }
+          for (const name of ['offset', 'computedOffset']) seen.delete(name);
+          if (performance.now() - start < (seen.size ? ms : 3000))
+            return requestAnimationFrame(look);
+          observer.disconnect();
+          done({ moved: [...seen], shift });
+        };
+        requestAnimationFrame(look);
+      });
+    },
+    long ? 1500 : 450
+  );
+  await page.getByRole('button', { name: 'Replay', exact: true }).click();
+  return page.evaluate(() => window.e2eReplay!);
+}
+
+declare global {
+  interface Window {
+    e2eReplay?: Promise<{ moved: string[]; shift: number }>;
+  }
+}
+
+for (const { group, names } of groups) {
+  test(`replay moves every ${group} component without shifting the page`, async ({ page }) => {
+    for (const name of names) {
+      const where = `${group}/${name}`;
+      await gotoDocs(page, `/components/${where}`);
+      const { moved, shift } = await replay(page, name === 'live-island');
+      expect.soft(moved, where).not.toEqual([]);
+      expect.soft(shift, where).toBeLessThan(0.001);
+    }
+  });
+
+  test(`replay only fades ${group} components with reduced motion`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const name of names) {
+      const where = `${group}/${name}`;
+      await gotoDocs(page, `/components/${where}`);
+      const { moved } = await replay(page, name === 'live-island');
+      expect
+        .soft(
+          moved.filter((property) => TRAVEL.test(property)),
+          where
+        )
+        .toEqual([]);
+    }
+  });
+}
+
+test('the island cycles by itself, and pauses', async ({ page }) => {
+  await gotoDocs(page, '/components/activity/live-island');
+  const stage = page.locator('.frame-box').first();
+  for (const text of ['Queued', 'Building', 'Storefront deployed', 'Storefront failed'])
+    await expect(stage.locator('.face-row').last()).toContainText(text, { timeout: 15_000 });
+  await stage.getByRole('button', { name: 'Pause' }).click();
+  await expect(stage.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+});
+
+test('the motion control sets the same classes as Orchard', bothWidths, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoDocs(page, '/components/content/progress');
+  const html = page.locator('html');
+  const narrow = isNarrow(page);
+  await expect(html).toHaveClass(/motion-reduce/);
+  if (narrow) await page.getByRole('button', { name: 'Motion' }).click();
+  await expect(
+    page.getByText(narrow ? /Your system asks for reduced motion/ : 'Set by your system')
+  ).toBeVisible();
+  const pick = (name: string) => page.getByRole('radio', { name, exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Reduced' })).toBeChecked();
+  await pick('Full');
+  await expect(html).toHaveClass(/motion-full/);
+  await expect(html).not.toHaveClass(/motion-reduce/);
+  await pick('Off');
+  await expect(html).toHaveClass(/motion-off/);
+  await page.reload();
+  await expect(html).toHaveClass(/motion-off/);
+  if (narrow) await page.getByRole('button', { name: 'Motion' }).click();
+  await pick('Reduced');
+  await expect(html).not.toHaveClass(/motion-off/);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(html).not.toHaveClass(/motion-reduce/);
+});

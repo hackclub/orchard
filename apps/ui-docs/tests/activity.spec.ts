@@ -196,7 +196,7 @@ test('notifier shows a clock only when it knows the time', async ({ page }) => {
   await page.clock.install();
   await button(page, 'Play a deploy').click();
   const live = page.locator('.notifier:not(.notifier--inline)');
-  await expect(live.locator('.head-clock')).toHaveText('0s');
+  await expect(live.locator('.head-clock').last().getByRole('img', { name: '0s' })).toBeVisible();
 });
 
 test('island sheet takes focus and Escape gives it back', async ({ page }) => {
@@ -227,7 +227,9 @@ test('with reduced motion toasts and the notifier do not travel', async ({ page 
             .map(({ transform }) => String(transform ?? 'none'))
         )
         .filter(
-          (frames) => new Set(frames).size > 1 && !frames.some((frame) => /rotate/.test(frame))
+          (frames) =>
+            new Set(frames.map((frame) => String(new DOMMatrix(frame)))).size > 1 &&
+            !frames.some((frame) => /rotate/.test(frame))
         )
     );
   await gotoDocs(page, '/components/overlays/toast');

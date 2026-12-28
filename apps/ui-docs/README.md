@@ -32,6 +32,7 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 - Component pages: `src/routes/components/<group>/<name>/+page.svelte`, group one of `forms`, `overlays`, `content`, `navigation`, `data`, `lists`, `pickers`.
 - The home page shows the `State`s of every component page, so a new state appears there by itself.
 - `Preview.svelte` beside the page is its first example. Its source is what Code shows and copies, so write it as someone would use it.
+- `Motion.svelte` beside the page is what the preview shows instead when one state isn't enough to see the component move. It takes `turn`, which goes up by one on each press of Replay, and starts out looking like `Preview.svelte`. Without it, Replay flips the first switch, tab or menu in the preview, or lets the preview enter again. `src/lib/replay.ts` lists the pages that need a particular button.
 - Any other capitalised file there is a further example, titled by its file name.
 - `src/routes/components/forms/pseudo.ts`: `{@attach show('hover' | 'focus', selector)}` on a wrapper holds a control in its real hover or focus look, for the state grid.
 - Screens: `src/routes/screens/<name>/<Name>.svelte` is the page, a copy of the Orchard screen made only from `@orchardlabs/ui`, and `+page.svelte` beside it puts it in `ScreenPage`. Add it to `screens` in `src/lib/nav.ts`. Pages inside the app share `screens/Shell.svelte`. Pictures are in `static/screens`.
@@ -46,6 +47,7 @@ Shared by uiarc.dev, beui.dev, boardui.com, transitions.dev, bencho.dev, librari
 - `StateGrid` with `State` children: `columns` 1, 2 or 3. `State` takes `label`, `align` (`center`, `start`, `fill`) and `ground` (`surface`, `app`).
 - `Panel`: a floating surface drawn in place, for showing a dialog or menu without opening it.
 - `CopyButton`: `text` and `label`. The icon turns into a check in place.
+- `MotionPicker`: Full, Reduced or Off in the top bar. `src/lib/motion.svelte.ts` sets the same `motion-reduce`, `motion-off` and `motion-full` classes as Orchard, and follows the system until someone picks.
 - `DocsNav`, `DocsBar`, `NavSheet` and `Toc`: the site's frame, used once in `src/routes/+layout.svelte` and `Page`. The library has no sheet that grows from its button and no list of a page's sections, so those two are built here. The sidebar and the crumbs are the library's.
 - `ScreenPage`: the row above a screen, with its state (filled, loading, empty, error), its code and full screen. It hands the screen `view` and `retry`.
 

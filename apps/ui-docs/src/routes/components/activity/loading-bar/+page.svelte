@@ -30,7 +30,17 @@
       default: 'false',
       description: 'Keeps the label for screen readers only.'
     },
-    { name: 'detail', type: 'string', description: 'Fact at the end of the line.' },
+    {
+      name: 'detail',
+      type: 'string',
+      description: 'How much is done, like 3 of 7 days. Hidden while the value is unknown.'
+    },
+    {
+      name: 'tone',
+      type: "'neutral' | 'accent' | 'success' | 'warning' | 'error'",
+      default: "'neutral'",
+      description: 'Colour of the bar. Red is only for failed.'
+    },
     {
       name: 'delay',
       type: 'number',
@@ -56,7 +66,16 @@
       <LoadingBar delay={0} label="Loading usage" value={0.4} />
     </State>
     <State label="With a detail" align="fill">
-      <LoadingBar delay={0} label="Loading errors" detail="3 of 7 days" value={0.43} />
+      <LoadingBar delay={0} label="Usage this week" detail="3 of 7 days" value={3 / 7} />
+    </State>
+    <State label="Failed" align="fill">
+      <LoadingBar
+        delay={0}
+        label="Couldn't load usage"
+        detail="3 of 7 days"
+        value={3 / 7}
+        tone="error"
+      />
     </State>
     <State label="Label hidden" align="fill">
       <LoadingBar delay={0} label="Loading memory" labelHidden value={0.7} />

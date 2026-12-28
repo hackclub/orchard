@@ -104,7 +104,7 @@ test.describe('content components', () => {
     const orbit = page.locator('.orbit').first();
     const root = page.locator('html');
     await expect(orbit).toHaveCSS('animation-name', 'none');
-    await root.evaluate((html) => html.classList.add('motion-full'));
+    await root.evaluate((html) => html.classList.replace('motion-reduce', 'motion-full'));
     await expect(orbit).not.toHaveCSS('animation-name', 'none');
     await expect(orbit).toHaveCSS('animation-duration', '0.95s');
     await expect(orbit).toHaveCSS('animation-iteration-count', 'infinite');

@@ -23,12 +23,23 @@
       default: 'false',
       description: 'Shows the percentage beside the label.'
     },
-    { name: 'detail', type: 'string', description: 'Shown in place of the percentage.' },
+    {
+      name: 'detail',
+      type: 'string',
+      description: 'Shown in place of the percentage. Hidden while the value is unknown.'
+    },
+    {
+      name: 'working',
+      type: 'boolean',
+      default: 'false',
+      description: 'Adds a sheen while the work goes on.'
+    },
+    { name: 'marker', type: 'number', description: 'Value to mark with a tick.' },
     {
       name: 'tone',
       type: "'accent' | 'neutral' | 'success' | 'warning' | 'error'",
-      default: "'accent'",
-      description: 'Colour of the bar.'
+      default: "'neutral'",
+      description: 'Colour of the bar. Red is for failed or over the limit.'
     },
     {
       name: 'size',
@@ -63,6 +74,12 @@
     {/each}
     <State label="Indeterminate">
       <div class="w-full" data-allow-clip><Progress label="Preparing" /></div>
+    </State>
+    <State label="Working">
+      <Progress class="w-full" label="Uploading" value={42} working showValue />
+    </State>
+    <State label="Tick at 80%">
+      <Progress class="w-full" label="Storage" value={64} marker={80} showValue />
     </State>
     <State label="Empty"><Progress class="w-full" label="Uploading" value={0} showValue /></State>
     <State label="Complete">
