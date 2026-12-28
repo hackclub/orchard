@@ -208,15 +208,16 @@
         )
       ];
       if (!lines.length || lines.length !== drawn.length) return;
+      let changed = false;
       if (node.clientWidth !== wide) {
         wide = node.clientWidth;
+        changed = uneven.size > 0;
         uneven.clear();
       }
       const heights = lines.map((line) => line.offsetHeight);
       const first = heights[0];
       if (!first) return;
       const even = heights.every((height) => Math.abs(height - first) <= 1);
-      let changed = false;
       if (even && Math.abs(view.row - first) > 1 && !uneven.size) view.row = first;
       else if (!view.row)
         view.row = heights.reduce((sum, height) => sum + height, 0) / heights.length;

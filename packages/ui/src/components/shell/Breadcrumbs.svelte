@@ -147,4 +147,9 @@
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
   }
+  .crumb--current :global(:is(.head, .end)) {
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+    text-box: trim-both cap alphabetic;
+  }
 </style>
