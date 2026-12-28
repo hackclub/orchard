@@ -457,9 +457,9 @@
 		</EmptyState>
 	{:else}
 		<Skeleton width="12rem" height="1.25rem" rounded="999px" />
-		<Skeleton height="6.5rem" rounded="calc(var(--radius-widget) * var(--corner-scale))" />
-		<Skeleton height="9rem" rounded="calc(var(--radius-widget) * var(--corner-scale))" />
-		<Skeleton height="12rem" rounded="calc(var(--radius-widget) * var(--corner-scale))" />
+		<Skeleton height="6.5rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
+		<Skeleton height="9rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
+		<Skeleton height="12rem" rounded="calc(var(--radius-card) * var(--corner-scale))" />
 	{/if}
 </div>
 
@@ -486,7 +486,7 @@
 
 <style>
 	.ti-page {
-		--section-r: var(--radius-widget);
+		--section-r: var(--radius-card);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);

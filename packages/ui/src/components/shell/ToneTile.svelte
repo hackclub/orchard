@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tileSize } from '../../tokens/corner';
   import type { ToneTileProps } from './types';
 
   let {
@@ -10,23 +11,13 @@
     children
   }: ToneTileProps = $props();
 
-  const corner = $derived(
-    size <= 18
-      ? '--radius-mark-sm'
-      : size <= 24
-        ? '--radius-mark'
-        : size <= 28
-          ? '--radius-control-sm'
-          : size <= 36
-            ? '--radius-control'
-            : '--radius-control-lg'
-  );
+  const box = $derived(tileSize(size));
 </script>
 
 <span
-  class="ui-tone-tile ui-tone-tile--{tone} {klass}"
+  class="ui-tone-tile ui-tone-tile--{tone} ui-tone-tile--{box} {klass}"
   class:ui-tone-tile--solid={solid}
-  style="width: {size}px; height: {size}px; --tile-corner: var({corner});"
+  data-tile
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
@@ -39,7 +30,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: calc(var(--tile-r, var(--tile-corner)) * var(--corner-scale));
+    width: var(--_size);
+    height: var(--_size);
+    border-radius: calc(var(--tile-r, var(--_r)) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--fill-quiet);
     color: var(--text-muted);
@@ -48,6 +41,18 @@
     transition:
       background-color var(--fade-color) var(--curve-out),
       color var(--fade-color) var(--curve-out);
+  }
+  .ui-tone-tile--sm {
+    --_size: var(--tile-sm);
+    --_r: var(--radius-tile-sm);
+  }
+  .ui-tone-tile--md {
+    --_size: var(--tile-md);
+    --_r: var(--radius-tile-md);
+  }
+  .ui-tone-tile--lg {
+    --_size: var(--tile-lg);
+    --_r: var(--radius-tile-lg);
   }
   .ui-tone-tile--success {
     background: var(--status-success-bg);
@@ -78,9 +83,7 @@
   }
   .ui-tone-tile--solid {
     color: var(--text-on-accent);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--text-on-accent) 22%, transparent),
-      0 1px 2px color-mix(in srgb, var(--text-default) 12%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
   }
   .ui-tone-tile--solid.ui-tone-tile--neutral {
     background: var(--status-neutral-solid);

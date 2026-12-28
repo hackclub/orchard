@@ -782,8 +782,10 @@
 		text-decoration: none;
 	}
 
-	.pj-stat-link:hover {
-		background-color: color-mix(in srgb, var(--surface-border) 70%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.pj-stat-link:hover {
+			background-color: color-mix(in srgb, var(--surface-border) 70%, transparent);
+		}
 	}
 
 	.pj-stat-value {
@@ -1084,10 +1086,12 @@
 		box-shadow: var(--elev-1);
 	}
 
-	.pj-btn-primary:hover:not(:disabled) {
-		opacity: 0.95;
-		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-		box-shadow: var(--elev-2);
+	@media (hover: hover) and (pointer: fine) {
+		.pj-btn-primary:hover:not(:disabled) {
+			opacity: 0.95;
+			transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+			box-shadow: var(--elev-2);
+		}
 	}
 
 	.pj-btn-primary:active:not(:disabled) {
@@ -1107,10 +1111,12 @@
 		border: 1px solid var(--surface-border);
 	}
 
-	.pj-btn-secondary:hover:not(:disabled) {
-		background-color: var(--control-hover-bg);
-		color: var(--center-channel-color);
-		border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+	@media (hover: hover) and (pointer: fine) {
+		.pj-btn-secondary:hover:not(:disabled) {
+			background-color: var(--control-hover-bg);
+			color: var(--center-channel-color);
+			border-color: color-mix(in srgb, var(--surface-border) 60%, var(--center-channel-color));
+		}
 	}
 
 	.pj-btn-danger {
@@ -1118,8 +1124,10 @@
 		color: var(--error-text-color);
 	}
 
-	.pj-btn-danger:hover:not(:disabled) {
-		background-color: color-mix(in srgb, var(--error-text-color) 20%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.pj-btn-danger:hover:not(:disabled) {
+			background-color: color-mix(in srgb, var(--error-text-color) 20%, transparent);
+		}
 	}
 
 	.pj-members-section {

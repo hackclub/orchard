@@ -91,8 +91,14 @@
     outline: none;
   }
   .tile[aria-disabled='true'] {
-    opacity: 0.5;
     pointer-events: none;
+  }
+  .tile[aria-disabled='true'] :is(.label, .hint) {
+    color: var(--text-faint);
+  }
+  .tile[aria-disabled='true'] .glyph {
+    background: var(--neutral-2);
+    color: var(--text-faint);
   }
   .art {
     position: relative;
@@ -103,10 +109,8 @@
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
-    box-shadow:
-      inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 12%, transparent),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 5%, transparent);
-    transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+    box-shadow: var(--elev-1);
+    transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .art::before {
     content: '';
@@ -117,7 +121,7 @@
     corner-shape: inherit;
     box-shadow: var(--lift-shadow-tile);
     opacity: 0;
-    transition: opacity var(--spring-lift-duration) var(--spring-lift);
+    transition: opacity var(--hover-out) var(--curve-out);
   }
   .tile {
     --raised: translateY(calc(var(--lift-rise-tile) * var(--motion-move) * -1))
@@ -153,9 +157,7 @@
     height: 3.5rem;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow:
-      0 6px 14px -6px color-mix(in oklab, var(--neutral-10) 30%, transparent),
-      inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 10%, transparent);
+    box-shadow: var(--elev-2);
   }
   .shown {
     display: grid;

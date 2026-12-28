@@ -241,9 +241,11 @@
 		color: var(--text-muted);
 		cursor: pointer;
 	}
-	.icon-btn:hover {
-		background: var(--bg-hover);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.icon-btn:hover {
+			background: var(--bg-hover);
+			color: var(--text-default);
+		}
 	}
 	.icon-btn:focus-visible {
 		outline: 2px solid var(--focus-ring-color);

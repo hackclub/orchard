@@ -129,7 +129,7 @@
     background: var(--border-default);
     transition: opacity var(--fade-out) var(--curve-out);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     li:hover::before,
     li:hover + li::before {
       opacity: 0;

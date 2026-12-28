@@ -160,6 +160,9 @@ test('the buttons under the namespace preview move without a jump', async ({ pag
 		route.fulfill({ json: WORKSPACE })
 	);
 	await visit(page, '/ysws/workspaces/retail/projects/new');
+	const link = await page.context().newCDPSession(page);
+	await link.send('Animation.enable');
+	await link.send('Animation.setPlaybackRate', { playbackRate: 0.2 });
 	const form = page.locator('.np-fields');
 	const settled = () =>
 		expect.poll(() => form.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);

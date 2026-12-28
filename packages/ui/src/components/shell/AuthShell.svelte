@@ -211,7 +211,7 @@
     font-weight: var(--weight-display);
   }
   .headline :global(em.logotype) {
-    font-family: 'Plus Jakarta Sans', var(--font-sans);
+    font-family: var(--font-setup, 'Plus Jakarta Sans'), var(--font-sans);
   }
   .tagline {
     margin: 0;
@@ -240,14 +240,13 @@
     padding-top: 3rem;
   }
   .sheet {
+    --radius-control-lg: max(var(--radius-control), calc(var(--radius-sheet) - var(--sheet-pad)));
     width: min(100%, 25rem);
     padding: var(--sheet-pad);
     border-radius: var(--sheet-r);
     corner-shape: var(--corner);
     background: var(--bg-surface);
-    box-shadow:
-      0 0 0 0.5px var(--rule-strong),
-      var(--shadow-floating);
+    box-shadow: var(--shadow-floating);
   }
   .sheet--landed {
     --sheet-pad: var(--space-6);
@@ -274,9 +273,11 @@
     color: var(--text-default);
     text-decoration: none;
   }
-  .foot :global(a:hover) {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  @media (hover: hover) and (pointer: fine) {
+    .foot :global(a:hover) {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
   }
   @media (max-width: 64rem) {
     .auth--hero {

@@ -373,9 +373,11 @@
 			background-color var(--fade-color) var(--curve-out);
 	}
 
-	.nr-close:hover {
-		color: var(--text-default);
-		background-color: color-mix(in srgb, var(--border-default) 50%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.nr-close:hover {
+			color: var(--text-default);
+			background-color: color-mix(in srgb, var(--border-default) 50%, transparent);
+		}
 	}
 
 	.nr-search-wrap {
@@ -451,8 +453,10 @@
 		margin-bottom: var(--space-3);
 	}
 
-	.nr-browse-link:hover {
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		.nr-browse-link:hover {
+			text-decoration: underline;
+		}
 	}
 
 	.nr-quick-grid {
@@ -534,9 +538,11 @@
 		width: 100%;
 	}
 
-	.nr-tpl-card:hover {
-		background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
-		border-color: var(--border-default);
+	@media (hover: hover) and (pointer: fine) {
+		.nr-tpl-card:hover {
+			background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
+			border-color: var(--border-default);
+		}
 	}
 
 	.nr-tpl-skeleton {

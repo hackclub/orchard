@@ -34,6 +34,7 @@
     Menu,
     MenuItem,
     MenuSeparator,
+    Metric,
     MetricPanel,
     Popover,
     Progress,
@@ -109,6 +110,7 @@
     History,
     ImagePlus,
     Link,
+    Minimize2,
     Pause,
     Pencil,
     Play,
@@ -395,6 +397,8 @@
 
   const opened = $derived(pods.find(({ id }) => id === openPod));
   const lost = $derived(!pods.some(({ id }) => id === selected));
+  let acting = $state(false);
+
   const metaOf = (pod: Pod) =>
     pod.state === 'Running'
       ? statusMeta('success', 'Running')
@@ -1760,14 +1764,9 @@
 {/snippet}
 
 {#snippet podFace(pod: Pod)}
-  <span class="grid size-4 shrink-0 place-items-center"
-    ><StatusDot meta={metaOf(pod)} size={8} /></span
-  >
-  <span class="text-callout font-medium">{pod.id}</span>
+  <span class="shrink-0 text-callout font-medium">{pod.id}</span>
+  <StatusBadge meta={metaOf(pod)} />
   {#if pod.id === selected}<Badge size="sm">Logs</Badge>{/if}
-  <span class="ml-auto truncate text-caption text-muted tabular-nums">
-    {pod.state === 'Running' ? `${pod.cpu}m · ${pod.memory.toFixed(1)} GB` : pod.state}
-  </span>
 {/snippet}
 
 {#snippet podControls()}
@@ -1776,7 +1775,6 @@
     min={0}
     max={20}
     size="sm"
-    shape="capsule"
     label="Replicas"
     suffix={replicas === 1 ? 'replica' : 'replicas'}
     disabled={!!busy || status === 'stopped'}
@@ -1838,7 +1836,7 @@
     </div>
 
     <div class="flex min-w-0 flex-col gap-4 @3xl:min-h-0">
-      <Widget title="Pods" meta={podControls} fill class="min-h-49">
+      <Widget title="Pods" meta={podControls} fill class="min-h-38!">
         {#if pods.length}
           <ul class="flex flex-col gap-2" aria-label="Pods">
             {#each pods as pod (pod.id)}
@@ -1851,6 +1849,11 @@
                   onclick={() => (openPod = pod.id)}
                 >
                   {@render podFace(pod)}
+                  {#if pod.state === 'Running'}
+                    <span class="ml-auto truncate text-caption text-muted tabular-nums">
+                      {pod.cpu}m · {pod.memory.toFixed(1)} GB
+                    </span>
+                  {/if}
                 </IslandPill>
               </li>
             {/each}
@@ -1872,48 +1875,65 @@
               tone={pod.state === 'Running' ? 'ok' : 'warn'}
               onclose={() => (openPod = null)}
             >
-              <div class="-mt-1 -mr-1.5 mb-3 flex min-h-7 items-center gap-2.5">
-                {@render podFace(pod)}
-                <IconButton
-                  size="sm"
-                  icon={X}
-                  label="Close {pod.id}"
-                  onclick={() => sheet?.close()}
-                />
-              </div>
-              <dl class="grid grid-cols-2 gap-x-6 gap-y-2 border-t border-edge pt-3 text-callout">
-                {#each [['Uptime', null], ['Restarts', String(pod.restarts)], ['CPU', `${pod.cpu}m`], ['Memory', `${pod.memory.toFixed(1)} GB`]] as [key, value] (key)}
-                  <div class="flex justify-between gap-4">
-                    <dt class="text-muted">{key}</dt>
-                    <dd class="tabular-nums">
-                      {value ?? `${Math.max(1, Math.round((Date.now() - pod.start) / MINUTE))}m`}
-                    </dd>
-                  </div>
-                {/each}
-              </dl>
-              <div class="mt-auto flex items-center gap-1 pt-3">
-                <Button size="sm" icon={FileText} onclick={() => showLogs(pod.id)}>Logs</Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon={SquareTerminal}
-                  disabled={pod.state !== 'Running'}
-                  onclick={() => openShell(pod.id)}>Shell</Button
-                >
-                <span class="ml-auto flex gap-0.5">
-                  <IconButton
+              <div class="flex shrink-0 grow flex-col justify-between gap-3" data-resource-card>
+                <div class="flex items-center gap-2">
+                  {@render podFace(pod)}
+                  <span
+                    class="ml-auto flex shrink-0 gap-1"
+                    role="presentation"
+                    onkeydown={(e) => {
+                      if (!acting || e.key !== 'Escape') return;
+                      e.stopPropagation();
+                      acting = false;
+                    }}
+                  >
+                    <Menu bind:open={acting} label="Actions for {pod.id}">
+                      {#snippet trigger(props)}
+                        <IconButton
+                          {...props}
+                          size="sm"
+                          icon={Ellipsis}
+                          label="Actions for {pod.id}"
+                        />
+                      {/snippet}
+                      <MenuItem
+                        icon={Copy}
+                        onclick={() => copy(`web-7c9f8d6b5-${pod.id}`, 'Pod name')}
+                        >Copy pod name</MenuItem
+                      >
+                      <MenuSeparator />
+                      <MenuItem icon={Trash2} danger onclick={() => deletePod(pod.id)}
+                        >Delete pod</MenuItem
+                      >
+                    </Menu>
+                    <IconButton
+                      size="sm"
+                      icon={Minimize2}
+                      label="Close {pod.id}"
+                      onclick={() => sheet?.close()}
+                    />
+                  </span>
+                </div>
+                <div class="grid grid-cols-[repeat(auto-fill,4rem)] gap-3" data-metrics>
+                  <Metric
                     size="sm"
-                    icon={Copy}
-                    label="Copy pod name"
-                    onclick={() => copy(`web-7c9f8d6b5-${pod.id}`, 'Pod name')}
+                    label="Uptime"
+                    value={Math.max(1, Math.round((Date.now() - pod.start) / MINUTE))}
+                    unit="m"
                   />
-                  <IconButton
+                  <Metric size="sm" label="CPU" value={pod.cpu} unit="m" />
+                  <Metric size="sm" label="Memory" value={pod.memory.toFixed(1)} unit="GB" />
+                  <Metric size="sm" label="Restarts" value={pod.restarts} />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <Button size="sm" icon={FileText} onclick={() => showLogs(pod.id)}>Logs</Button>
+                  <Button
                     size="sm"
-                    icon={Trash2}
-                    label="Delete pod"
-                    onclick={() => deletePod(pod.id)}
-                  />
-                </span>
+                    icon={SquareTerminal}
+                    disabled={pod.state !== 'Running'}
+                    onclick={() => openShell(pod.id)}>Shell</Button
+                  >
+                </div>
               </div>
             </IslandSheet>
           {/key}
@@ -1926,12 +1946,12 @@
             >Details</Button
           >
         {/snippet}
-        <ul class="flex flex-col gap-3.5">
+        <ul class="flex flex-col gap-3">
           {#each usage as row (row.label)}
             <li
-              class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 border-edge not-first:border-t not-first:pt-3.5"
+              class="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-4 gap-y-1 border-edge not-first:-mx-3 not-first:border-t not-first:px-3 not-first:pt-3"
             >
-              <span class="col-span-2 mb-1 text-caption text-muted">{row.label}</span>
+              <span class="col-span-2 text-caption text-muted">{row.label}</span>
               <span class="flex min-w-0 items-baseline gap-2">
                 <span class="text-title-3 whitespace-nowrap tabular-nums">{row.value}</span>
                 <span class="truncate text-caption text-muted"
@@ -1945,7 +1965,7 @@
                 interactive
                 label="{row.label} over the last 30 minutes"
               />
-              <div class="col-span-2 mt-2.5">
+              <div class="col-span-2 mt-1">
                 <Progress
                   value={row.share * 100}
                   tone={row.share > 0.9 ? 'error' : row.share > 0.8 ? 'warning' : 'neutral'}
@@ -1969,7 +1989,10 @@
             <span class="text-title-3 tabular-nums">0.70%</span>
             <span class="text-caption text-muted">of requests failed · last 30 min</span>
           </div>
-          <div class="min-h-0 flex-1" bind:clientHeight={chartHeight}>
+          <div
+            class="relative min-h-6 flex-1 *:absolute! *:inset-0"
+            bind:clientHeight={chartHeight}
+          >
             {#if chartHeight > 0}
               <Sparkline
                 values={errorTrend}
@@ -2075,7 +2098,6 @@
       <div class="flex gap-1">
         <Button
           size="sm"
-          shape="capsule"
           icon={RotateCcw}
           disabled={!!busy || deploys.length < 2}
           onclick={() => {
@@ -2083,9 +2105,7 @@
             show('rollback');
           }}>Roll back</Button
         >
-        <Button size="sm" shape="capsule" icon={ScrollText} onclick={() => showBuild(current)}
-          >Build logs</Button
-        >
+        <Button size="sm" icon={ScrollText} onclick={() => showBuild(current)}>Build logs</Button>
       </div>
     </div>
   </Card>

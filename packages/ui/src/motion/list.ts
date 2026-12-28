@@ -238,6 +238,7 @@ export function reflow() {
         if (!was || (was.x === now.x && was.y === now.y)) continue;
         const from = flipOffset(was, now, shift(child), level);
         if (from) moves.push({ child, from });
+        else running.get(child)?.cancel();
       }
       last = next;
       for (const { child, from } of moves) {

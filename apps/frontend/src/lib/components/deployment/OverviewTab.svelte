@@ -93,6 +93,8 @@
 		podLabel: (podName: string) => string;
 	} = $props();
 
+	let podSheet = $state(0);
+
 	const usage = new UsageHistory();
 
 	$effect(() => {
@@ -408,8 +410,9 @@
 		</Console>
 	</div>
 
-	<div class="side">
+	<div class="side" style:--pods-sheet="{podSheet}px">
 		<PodsList
+			bind:sheetHeight={podSheet}
 			versions={podVersions}
 			deploymentId={deployment.id}
 			pods={activePods}
@@ -510,12 +513,7 @@
 	}
 	.side > :global(.pods) {
 		flex: 0 1 auto;
-		min-height: min(100%, 12.25rem);
-	}
-	@media (max-height: 49rem) {
-		.side > :global(.pods) {
-			min-height: min(100%, 9rem);
-		}
+		min-height: var(--pods-sheet);
 	}
 	.side > :global(.usage-card) {
 		flex: 0 0 auto;
@@ -546,9 +544,6 @@
 		}
 		.side {
 			overflow: visible;
-		}
-		.side > :global(.pods) {
-			min-height: 0;
 		}
 	}
 </style>

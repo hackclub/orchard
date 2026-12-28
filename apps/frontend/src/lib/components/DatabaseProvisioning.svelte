@@ -667,8 +667,10 @@
 		line-height: var(--lh-footnote);
 		text-align: left;
 	}
-	.prov-panel-header:hover {
-		background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.prov-panel-header:hover {
+			background-color: color-mix(in srgb, var(--border-default) 30%, transparent);
+		}
 	}
 
 	.prov-chev {
@@ -845,9 +847,11 @@
 			background-color var(--fade-color) var(--curve-out),
 			color var(--fade-color) var(--curve-out);
 	}
-	.prov-warn-toggle:hover {
-		background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.prov-warn-toggle:hover {
+			background-color: color-mix(in srgb, var(--border-default) 40%, transparent);
+			color: var(--text-default);
+		}
 	}
 
 	:global(.prov-warn-head-icon) {

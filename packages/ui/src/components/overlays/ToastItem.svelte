@@ -421,7 +421,7 @@
         data-edge={expand}
         aria-label="Dismiss"
         {@attach tip('Dismiss')}
-        style:left="{(single ? shapeX + shapeW : pillX + pillW) - CLOSE - 4}px"
+        style:transform="translateX({(single ? shapeX + shapeW : pillX + pillW) - CLOSE - 4}px)"
         onclick={() => store.remove(toast.id)}
       >
         <Glyph name="close" size={14} />
@@ -674,6 +674,7 @@
 
   .close {
     position: absolute;
+    left: 0;
     z-index: 3;
     display: grid;
     place-items: center;
@@ -703,7 +704,7 @@
     top: 0;
     bottom: auto;
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .close:hover {
       background: var(--float-hover);
       color: var(--toast-ink);
@@ -789,7 +790,7 @@
   .content--single .action:first-child {
     margin-top: var(--space-1);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .action:hover {
       background: var(--float-press);
     }

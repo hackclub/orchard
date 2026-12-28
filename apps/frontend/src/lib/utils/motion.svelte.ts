@@ -259,6 +259,8 @@ export function staggerDelay(index: number, stride = STAGGER_STRIDE): number {
 const staggeredEls = new WeakSet<Element>();
 
 const HOVER_LIFT = -2;
+const HOVER_EASE = { duration: 0.12, ease: 'easeOut' };
+const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 const PRESS_SCALE = 0.97;
 
 const echoSeen = new WeakMap<Element, unknown>();
@@ -517,12 +519,12 @@ export function springHover(
 					icon.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
 				});
 			}
-			if (!decorativeMotion() || lift === 0) return;
-			animate(target, { y: lift }, transition('snappy') as never);
+			if (!decorativeMotion() || lift === 0 || !finePointer()) return;
+			animate(target, { y: lift }, HOVER_EASE as never);
 		};
 		const settle = () => {
 			if (!decorativeMotion()) return;
-			animate(target, { y: rest, scale: 1 }, transition('snappy') as never);
+			animate(target, { y: rest, scale: 1 }, HOVER_EASE as never);
 		};
 		const leave = () => {
 			pressed = false;
@@ -1028,27 +1030,27 @@ export function pressSpringDelegate(root: HTMLElement, selector: string) {
 	const resolve = (e: PointerEvent) =>
 		((e.target as HTMLElement | null)?.closest?.(selector) as HTMLElement | null) ?? null;
 	const onMove = (e: PointerEvent) => {
-		if (!decorativeMotion()) return;
+		if (!decorativeMotion() || !finePointer()) return;
 		const t = resolve(e);
 		if (t === hovered) return;
 		if (hovered && !t?.contains(hovered) && !hovered.contains(t as Node)) {
-			animate(hovered, { y: 0, scale: 1 }, transition('snappy') as never);
+			animate(hovered, { y: 0, scale: 1 }, HOVER_EASE as never);
 		}
 		if (t && root.contains(t)) {
-			animate(t, { y: HOVER_LIFT, scale: 1 }, transition('snappy') as never);
+			animate(t, { y: HOVER_LIFT, scale: 1 }, HOVER_EASE as never);
 		}
 		hovered = t;
 	};
 	const onLeaveRoot = () => {
 		if (!hovered) return;
-		animate(hovered, { y: 0, scale: 1 }, transition('snappy') as never);
+		animate(hovered, { y: 0, scale: 1 }, HOVER_EASE as never);
 		hovered = null;
 	};
 	const onDown = (e: PointerEvent) => {
 		if (!decorativeMotion()) return;
 		const t = resolve(e);
 		if (!t || !root.contains(t)) return;
-		animate(t, { scale: PRESS_SCALE, y: HOVER_LIFT }, transition('interactive') as never);
+		animate(t, { scale: PRESS_SCALE, y: 0 }, transition('interactive') as never);
 	};
 	const onUp = (e: PointerEvent) => {
 		if (!decorativeMotion()) return;

@@ -67,8 +67,13 @@
   }
 
   function reveal() {
-    if (active >= 0)
-      document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' });
+    const option = document.getElementById(optionId(active));
+    const list = option?.closest('.ui-float-body');
+    if (!option || !list) return;
+    const room = list.getBoundingClientRect();
+    const box = option.getBoundingClientRect();
+    if (box.top < room.top) list.scrollTop -= room.top - box.top;
+    else if (box.bottom > room.bottom) list.scrollTop += box.bottom - room.bottom;
   }
 
   function pick(option: DropdownOption) {

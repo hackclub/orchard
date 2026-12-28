@@ -229,7 +229,7 @@
 >
 	{#if cardVisible}
 		<div
-			class="build-widget pointer-events-auto w-full overflow-hidden rounded-widget bg-raised"
+			class="build-widget pointer-events-auto w-full overflow-hidden rounded-card bg-raised"
 			class:build-widget--dragging={dragging}
 			style="transform-origin: bottom right;"
 			{@attach motionPopover({
@@ -363,14 +363,14 @@
 			color var(--fade-color) var(--curve-out);
 	}
 
-	.build-widget-btn:hover {
-		background-color: color-mix(in srgb, var(--text-default) 8%, transparent);
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.build-widget-btn:hover {
+			background-color: color-mix(in srgb, var(--text-default) 8%, transparent);
+			color: var(--text-default);
+		}
 	}
 
 	.build-widget--dragging {
-		box-shadow:
-			0 12px 40px rgb(0 0 0 / 0.22),
-			0 2px 8px rgb(0 0 0 / 0.12);
+		box-shadow: var(--elev-4);
 	}
 </style>

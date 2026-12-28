@@ -17,7 +17,7 @@
 </script>
 
 <div class="grid gap-4">
-  <div class="panel" {@attach resize()}>
+  <div class="panel" data-surface="card" {@attach resize()}>
     <ol id={uid} class="steps" aria-label="Build steps">
       {#each shown as [name, time] (name)}
         <li in:arrive out:depart>

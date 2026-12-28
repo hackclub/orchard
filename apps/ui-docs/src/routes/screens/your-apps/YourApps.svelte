@@ -65,7 +65,7 @@
   };
 
   const now = Date.now();
-  const ago = (minutes: number) => now - minutes * 60_000;
+  const ago = (minutes: number) => now - minutes * 60_000 - 10_000;
   const DAY = 1440;
 
   const app = (id: string, name: string, minutes: number, host?: string, status = 'running') => ({

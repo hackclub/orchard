@@ -57,6 +57,8 @@
     cut?: string;
   } = $props();
 
+  const PILL_ROOM = 48;
+
   const host = logHost();
   const edges = new Edges();
 
@@ -79,9 +81,16 @@
   const view = new LogWindow({
     lines: () => visible,
     wrap: () => wrap,
+    covered: () => (pill ? PILL_ROOM : 0),
     following: { get: () => following, set: (on) => (following = on) }
   });
   const selection = new LogSelection(() => visible, view);
+  let placed = $state(false);
+  $effect(() => {
+    if (placed || !view.viewport) return;
+    const frame = requestAnimationFrame(() => (placed = true));
+    return () => cancelAnimationFrame(frame);
+  });
 
   const facts = $derived.by(() => {
     const sources = new Set<string>();
@@ -335,12 +344,14 @@
         <div
           class="body"
           bind:this={view.body}
+          style:height="{view.total}px"
           style:min-width={wrap
             ? undefined
             : `${view.textLeft + Math.ceil(longest * view.charWidth) + 24}px`}
         >
           <div
             class="rows"
+            class:rows--placed={placed}
             style:transform="translateY({view.before}px)"
             {@attach view.watch}
             {@attach selection.watch}
@@ -496,6 +507,9 @@
     left: 0;
     width: 100%;
   }
+  .rows:not(.rows--placed) {
+    visibility: hidden;
+  }
   .log--dragging .rows {
     user-select: none;
   }
@@ -542,6 +556,7 @@
   }
   .island--notice {
     max-width: 100%;
+    min-height: calc(var(--control-sm) + var(--island-gap) * 2);
     box-sizing: border-box;
     background: var(--bg-surface);
     color: var(--text-default);

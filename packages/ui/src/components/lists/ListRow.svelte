@@ -135,6 +135,7 @@
     --row-inset: calc(var(--space-2) * -1);
     --row-outer: calc(var(--radius-control) + var(--space-1));
     padding-inline: 0;
+    --row-line: var(--space-2);
     margin-inline: var(--row-inset);
   }
   .face {
@@ -192,34 +193,32 @@
     gap: var(--gap-row);
     min-width: 0;
   }
-  .content::before {
+  .row::before {
     content: '';
     position: absolute;
-    top: calc(var(--space-1) * -1);
-    inset-inline: 0 calc(var(--row-pad) * -1);
+    top: 0;
+    inset-inline: var(--row-line, 0px);
     height: 1px;
     background: var(--border-default);
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--fade-out) var(--curve-in);
   }
   .row:not(
       :first-child,
       :global([data-group-plate]) + :global(*),
       :global([data-selection]) + :global(*)
-    )
-    .content::before {
+    )::before {
     opacity: 1;
   }
-  .row--interactive:has(.hit:focus-visible) .content::before,
-  .row--interactive:has(.hit:focus-visible) + :global(.row .content::before),
-  .row.row--selected .content::before,
-  .row--selected + :global(.row .content::before) {
+  .row--interactive:has(.hit:focus-visible)::before,
+  .row--interactive:has(.hit:focus-visible) + :global(.row::before),
+  .row.row--selected::before,
+  .row--selected + :global(.row::before) {
     opacity: 0;
   }
-  @media (hover: hover) {
-    .row--interactive:hover .content::before,
-    .row--interactive:hover + :global(.row .content::before) {
+  @media (hover: hover) and (pointer: fine) {
+    .row--interactive:hover::before,
+    .row--interactive:hover + :global(.row::before) {
       opacity: 0;
     }
   }
@@ -332,7 +331,6 @@
   .actions:has(:global([data-hover-actions])) {
     opacity: 1;
   }
-  .row:hover .actions,
   .row:has(:focus-visible) .actions,
   .row--pinned .actions,
   .actions:has(:global([aria-expanded='true'])) {
@@ -340,16 +338,28 @@
     pointer-events: auto;
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  .row:not(.row--pinned):is(:hover, :has(:focus-visible), :has(:global([aria-expanded='true'])))
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover .actions {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity var(--fade-in) var(--curve-out);
+    }
+  }
+  .row:not(.row--pinned):is(:has(:focus-visible), :has(:global([aria-expanded='true'])))
     .end:has(.actions)
     .trailing {
     opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:not(.row--pinned):is(:hover) .end:has(.actions) .trailing {
+      opacity: 0;
+    }
   }
   .row--pinned .end {
     display: flex;
     gap: var(--gap-related);
   }
-  @media (hover: none) {
+  @media not ((hover: hover) and (pointer: fine)) {
     .end {
       display: flex;
       gap: var(--gap-related);

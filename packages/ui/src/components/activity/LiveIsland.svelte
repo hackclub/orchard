@@ -45,7 +45,8 @@
   const BUD_R = 18;
   const BUD_GAP = 8;
   const CARD = 352;
-  const CARD_R = 22;
+  const PILL_R = 14;
+  const CARD_R = 18;
   const MIN_PILL = 208;
   const MAX_PILL = 288;
   const BLUR = 5;
@@ -69,7 +70,6 @@
   let hovered = $state(false);
   let faceW = $state(MIN_PILL);
   let sheetH = $state(132);
-  let cornerScale = $state(1);
   let tone = $state<'success' | 'error'>('success');
 
   let root = $state<HTMLElement>();
@@ -157,12 +157,14 @@
     const baseW = lerp(DOT, pillW.current, t1);
     const w = lerp(baseW, CARD_W, e);
     const h = lerp(baseH, cardH.current, e);
-    const r = lerp(baseH / 2, CARD_R * cornerScale, clamp(e));
+    const r = lerp(Math.min(baseH / 2, PILL_R), CARD_R, clamp(e));
     const mx = CX - (s * (BUD_GAP + 2 * BUD_R)) / 2;
     const right = mx + w / 2;
     const br = BUD_R * Math.min(1, t1) * lerp(0.55, 1, clamp(s));
     const bx = right - br + s * (BUD_GAP + 2 * br);
     const stretch = full ? Math.sin(Math.PI * clamp(s, 0, 1.3)) * 0.16 : 0;
+    const rx = br * (1 + stretch);
+    const ry = br * (1 - stretch * 0.5);
     return {
       d: squircle(mx - w / 2, 0, w, h, r),
       mx,
@@ -170,8 +172,7 @@
       cy: baseH / 2,
       br,
       bx,
-      rx: br * (1 + stretch),
-      ry: br * (1 - stretch * 0.5),
+      budD: squircle(bx - rx, baseH / 2 - ry, rx * 2, ry * 2, (br * PILL_R) / BUD_R),
       neck: br * 1.4 * (1 - smooth(0.3, 0.78, s)),
       bud: s > 0.01 && br > 0.5,
       goo: full && s > 0.02 && s < 0.98,
@@ -416,10 +417,6 @@
   }
 
   onMount(() => {
-    const v = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue('--corner-scale')
-    );
-    if (Number.isFinite(v) && v > 0) cornerScale = v;
     const raf = requestAnimationFrame(() => (ready = true));
     return () => {
       cancelAnimationFrame(raf);
@@ -479,7 +476,7 @@
         {#if geo.goo}
           <g class="shape" filter="url(#goo-{uid})">
             <path d={geo.d} />
-            <ellipse cx={geo.bx} cy={geo.cy} rx={geo.rx} ry={geo.ry} />
+            <path d={geo.budD} />
             {#if geo.neck > 0.5}
               <rect
                 x={geo.right - geo.br}
@@ -493,7 +490,7 @@
         {/if}
         <path class="shape" d={geo.d} />
         {#if geo.bud}
-          <ellipse class="shape" cx={geo.bx} cy={geo.cy} rx={geo.rx} ry={geo.ry} />
+          <path class="shape" d={geo.budD} />
         {/if}
         <path class="tint tint--{tone}" d={geo.d} bind:this={tint} />
       </svg>
@@ -852,7 +849,7 @@
     outline: none;
   }
   .sheet:focus-visible {
-    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-width) * -1);
@@ -931,7 +928,7 @@
     height: 2rem;
     padding: 0 var(--space-3);
     border: none;
-    border-radius: calc((var(--radius-widget) - var(--island-pad)) * var(--corner-scale));
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--island-fg) 14%, transparent);
     color: var(--island-fg);
@@ -942,15 +939,19 @@
     cursor: pointer;
     --motion-also: background-color var(--fade-color) var(--curve-out);
   }
-  .act:hover {
-    background: color-mix(in oklab, var(--island-fg) 22%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .act:hover {
+      background: color-mix(in oklab, var(--island-fg) 22%, transparent);
+    }
   }
   .act--open {
     background: var(--island-fg);
     color: var(--island-fill);
   }
-  .act--open:hover {
-    background: color-mix(in oklab, var(--island-fg) 88%, var(--island-fill));
+  @media (hover: hover) and (pointer: fine) {
+    .act--open:hover {
+      background: color-mix(in oklab, var(--island-fg) 88%, var(--island-fill));
+    }
   }
   .act:focus-visible,
   .stacked:focus-visible,
@@ -960,6 +961,8 @@
   }
 
   .bud-face {
+    display: grid;
+    place-items: center;
     position: absolute;
     width: 1.5rem;
     height: 1.5rem;
@@ -967,16 +970,16 @@
   }
   .bud-more {
     position: absolute;
-    right: -0.5rem;
-    bottom: -0.375rem;
-    min-width: 1rem;
-    padding-inline: 0.1875rem;
+    right: -0.625rem;
+    bottom: -0.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
     border-radius: var(--radius-pill);
     background: var(--island-fg);
     color: var(--island-fill);
     font-size: var(--text-micro);
     font-weight: var(--weight-semibold);
-    line-height: 1rem;
+    line-height: 1.25rem;
     text-align: center;
   }
   .stack {
@@ -1010,7 +1013,7 @@
     gap: var(--gap-row);
     padding: 0 var(--island-pad);
     border: none;
-    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--island-fill);
     box-shadow:
@@ -1028,7 +1031,8 @@
     top: 0;
     padding: 0;
     border: none;
-    border-radius: var(--radius-pill);
+    border-radius: calc(var(--radius-strip) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: transparent;
     cursor: pointer;
     pointer-events: auto;

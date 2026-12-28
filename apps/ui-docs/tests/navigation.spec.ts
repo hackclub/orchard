@@ -7,6 +7,7 @@ import {
   gotoDocs,
   isNarrow,
   slowly,
+  slowMotion,
   test
 } from '../e2e/helpers';
 import { cutTitles, small } from './measure';
@@ -104,6 +105,36 @@ test.describe('tabs', () => {
       await expect(more).toBeHidden();
     }
   );
+
+  for (const touch of [false, true])
+    test(`arrows are whole and level with the tabs ${touch ? 'on touch' : 'with a mouse'}`, async ({
+      browser,
+      baseURL
+    }) => {
+      const context = await browser.newContext({
+        baseURL,
+        hasTouch: touch,
+        isMobile: touch,
+        viewport: { width: 390, height: 844 }
+      });
+      const page = await context.newPage();
+      await open(page, 'tabs');
+      const arrows = await page.locator('main [role="tablist"] .nudge').evaluateAll((all) =>
+        all.map((el) => {
+          const list = el.closest('[role="tablist"]')!;
+          const [own, around, tab] = [el, list, list.querySelector('[role="tab"]')!].map((at) =>
+            at.getBoundingClientRect()
+          );
+          return {
+            whole: own.top >= around.top && own.bottom <= around.bottom,
+            level: Math.abs(own.top + own.bottom - tab.top - tab.bottom) < 1.2
+          };
+        })
+      );
+      expect(arrows.length).toBeGreaterThan(4);
+      expect(arrows.filter(({ whole, level }) => !whole || !level)).toEqual([]);
+      await context.close();
+    });
 
   test(
     'the highlight follows its tab when something is added before it',
@@ -458,7 +489,9 @@ async function follow(page: Page, moving: string, pick: string, within: string, 
       const read = () => {
         const box = el.getBoundingClientRect();
         const from = root.getBoundingClientRect();
-        return [box.left - from.left, box.top - from.top, box.width].map(Math.round).join(' ');
+        return [box.left - from.left, box.top - from.top, box.width, box.height]
+          .map(Math.round)
+          .join(' ');
       };
       for (let i = 0, was = ''; i < 5; i++) {
         await new Promise(requestAnimationFrame);
@@ -467,7 +500,7 @@ async function follow(page: Page, moving: string, pick: string, within: string, 
       }
       const seen = [read()];
       root.querySelector<HTMLElement>(target as string)!.click();
-      for (let i = 0; i < (count as number); i++) {
+      for (let i = 0; i < (count as number) || el.getAnimations().length; i++) {
         await new Promise(requestAnimationFrame);
         seen.push(read());
       }
@@ -483,8 +516,9 @@ test.describe('movement', () => {
     const list = '[role=tablist][aria-label="People"]';
     const seen = await follow(page, '.ink', '[role=tab]:last-of-type', list);
     expect(new Set(seen).size).toBeGreaterThan(5);
-    const widths = seen.map((one) => Number(one.split(' ')[2]));
-    expect(Math.max(...widths)).toBeGreaterThan(Math.max(widths[0], widths.at(-1)!));
+    const heights = seen.map((one) => Number(one.split(' ')[3]));
+    expect(heights[0]).toBe(heights.at(-1));
+    expect(Math.min(...heights)).toBeLessThan(heights[0]);
   });
 
   test('one marker travels between the places in a sidebar', async ({ warmPage: page }) => {
@@ -592,6 +626,7 @@ test.describe('movement', () => {
   test('a status fades to its new color and word', async ({ slowPage: page }) => {
     await open(page, 'sidebar');
     const root = page.getByTestId('changing');
+    await slowMotion(page);
     const seen = await root
       .getByRole('button', { name: 'Take mercury down' })
       .evaluate(async (button) => {

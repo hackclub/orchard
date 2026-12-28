@@ -29,17 +29,21 @@
 	white-space: nowrap;
 }
 
-.jobs-back-link:hover {
-	color: var(--text-default);
-	background: var(--bg-sunken);
+@media (hover: hover) and (pointer: fine) {
+	.jobs-back-link:hover {
+		color: var(--text-default);
+		background: var(--bg-sunken);
+	}
 }
 
 .jobs-back-link :global(svg) {
-	transition: transform var(--spring-snap-duration) var(--spring-snap);
+	transition: transform var(--hover-out) var(--curve-out);
 }
 
-.jobs-back-link:hover :global(svg) {
-	transform: translateX(-2px);
+@media (hover: hover) and (pointer: fine) {
+	.jobs-back-link:hover :global(svg) {
+		transform: translateX(-2px);
+	}
 }
 
 .job-card-lastrun-time {

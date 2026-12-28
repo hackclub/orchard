@@ -84,7 +84,7 @@
   {#snippet good()}
     <div class="grid justify-items-center gap-2">
       <p
-        class="m-0 rounded-[var(--radius-control-sm)] px-2 py-1 text-caption font-medium shadow-[var(--shadow-floating)]"
+        class="m-0 rounded-control-sm px-2 py-1 text-caption font-medium shadow-[var(--shadow-floating)]"
         data-material="regular"
       >
         Copy link
@@ -95,7 +95,7 @@
   {#snippet bad()}
     <div class="grid justify-items-center gap-2">
       <p
-        class="m-0 max-w-56 rounded-[var(--radius-control-sm)] px-2 py-1 text-caption font-medium shadow-[var(--shadow-floating)]"
+        class="m-0 max-w-56 rounded-control-sm px-2 py-1 text-caption font-medium shadow-[var(--shadow-floating)]"
         data-material="regular"
       >
         Deleting removes every backup and stops the site for good

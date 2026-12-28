@@ -146,7 +146,7 @@
     max-width: 40rem;
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
-    box-shadow: 0 16px 48px rgb(0 0 0 / 0.18);
+    box-shadow: var(--elev-4);
     overflow: hidden;
   }
   .search {

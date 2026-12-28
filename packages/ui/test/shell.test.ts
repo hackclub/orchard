@@ -55,18 +55,10 @@ describe('middle truncate', () => {
 describe('corners follow size', () => {
   const children = createRawSnippet(() => ({ render: () => '<i></i>' }));
 
-  it('gives a tone tile the corner of its height', () => {
-    const corner = (size: number) =>
-      render(ToneTile, { props: { size, children } }).body.match(
-        /--tile-corner: var\((.*?)\)/
-      )?.[1];
-    expect([16, 24, 28, 36, 44].map(corner)).toEqual([
-      '--radius-mark-sm',
-      '--radius-mark',
-      '--radius-control-sm',
-      '--radius-control',
-      '--radius-control-lg'
-    ]);
+  it('draws a tone tile in one of three sizes', () => {
+    const tile = (size: number) =>
+      render(ToneTile, { props: { size, children } }).body.match(/ui-tone-tile--(sm|md|lg)/)?.[1];
+    expect([16, 24, 28, 36, 40, 64].map(tile)).toEqual(['sm', 'sm', 'md', 'md', 'lg', 'lg']);
   });
 });
 

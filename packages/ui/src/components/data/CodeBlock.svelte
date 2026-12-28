@@ -65,6 +65,8 @@
 <svelte:element
   this={heading ? 'figure' : 'div'}
   class="code {className}"
+  data-surface={!heading && lines.length === 1 ? 'strip' : 'card'}
+  class:code--line={!heading && lines.length === 1}
   class:code--fill={fill}
   class:code--wrap={wrap}
   style:--code-lead={lead ? `calc(${lead})` : '0px'}
@@ -135,6 +137,9 @@
     border-radius: var(--code-r);
     corner-shape: var(--corner);
     background: var(--console-bg);
+  }
+  .code--line {
+    --code-r: calc(var(--radius-strip) * var(--corner-scale));
   }
   .code::after {
     position: absolute;

@@ -145,7 +145,7 @@
 		height: 2.75rem;
 		border-radius: calc(var(--radius-control) * var(--corner-scale));
 		corner-shape: var(--corner);
-		box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+		box-shadow: var(--elev-2);
 		transform: translate(-50%, -50%);
 	}
 

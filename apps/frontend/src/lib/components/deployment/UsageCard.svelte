@@ -151,17 +151,17 @@
 			'reading trend'
 			'meter meter';
 		align-items: center;
-		column-gap: var(--gap-card);
-		padding: 0;
+		gap: var(--gap-hint) var(--gap-card);
+		margin-inline: calc(var(--card-pad) * -1);
+		padding: 0 var(--card-pad);
 	}
 	.row + .row {
-		margin-top: var(--space-3);
-		padding-top: var(--space-3);
+		margin-top: var(--card-pad);
+		padding-top: var(--card-pad);
 		box-shadow: inset 0 1px 0 var(--border-default);
 	}
 	.label {
 		grid-area: label;
-		margin-bottom: var(--space-1);
 		font-size: var(--text-caption);
 		line-height: var(--lh-caption);
 		color: var(--text-muted);
@@ -219,7 +219,7 @@
 	.meter {
 		display: block;
 		grid-area: meter;
-		margin-top: var(--space-2);
+		margin-top: var(--space-1);
 	}
 	@media (max-height: 54rem) and (min-width: 40rem) {
 		.row {
@@ -228,15 +228,12 @@
 				'label reading trend'
 				'meter meter meter';
 		}
-		.label {
-			margin: 0;
-		}
 		.row + .row {
 			margin-top: var(--space-2);
 			padding-top: var(--space-2);
 		}
 		.meter {
-			margin-top: var(--space-1);
+			margin-top: 0;
 		}
 	}
 </style>

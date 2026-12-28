@@ -2,6 +2,13 @@
 @import '@orchardlabs/ui/tokens.css';
 @import '@orchardlabs/ui/theme.css';
 
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {

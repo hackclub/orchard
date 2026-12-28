@@ -171,7 +171,9 @@
 		text-decoration-color: var(--border-default);
 		text-underline-offset: 2px;
 	}
-	.where a:hover {
-		text-decoration-color: currentColor;
+	@media (hover: hover) and (pointer: fine) {
+		.where a:hover {
+			text-decoration-color: currentColor;
+		}
 	}
 </style>

@@ -379,7 +379,9 @@
 		display: inline-flex;
 		color: var(--text-muted);
 	}
-	.ad-link:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.ad-link:hover {
+			color: var(--text-default);
+		}
 	}
 </style>

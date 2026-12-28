@@ -29,7 +29,9 @@
   const members = $derived(turn % 2 === 1);
 </script>
 
-<div class="w-full overflow-clip rounded-card border border-edge">
+<div
+  class="w-full overflow-clip rounded-card border border-edge max-sm:[--page-gutter:var(--space-6)]"
+>
   <SettingsShell {groups} activeId={members ? 'members' : 'general'} label="Settings">
     {#snippet header()}<PageHeader title="Storefront" description="4 members" />{/snippet}
     <Card title={members ? 'Invites' : 'Scaling'}>

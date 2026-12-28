@@ -39,12 +39,10 @@
     height: 2.25rem;
     padding: 0 var(--space-3);
     border: none;
-    border-radius: calc(var(--radius-panel) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
-    box-shadow:
-      inset 0 0 0 0.5px var(--border-strong),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 6%, transparent);
+    box-shadow: var(--elev-1);
     color: var(--island-fg);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);

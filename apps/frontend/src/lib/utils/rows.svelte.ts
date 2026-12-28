@@ -52,7 +52,7 @@ export function growRows(list: HTMLElement) {
 		running = undefined;
 		delete list.dataset.resizing;
 		if (motionLevel() !== 'full') return;
-		list.dataset.resizing = '';
+		list.dataset.resizing = getComputedStyle(list).display.includes('grid') ? 'grid' : '';
 		const closing = to < from;
 		const mine = list.animate(
 			{ height: [`${from}px`, `${to}px`] },

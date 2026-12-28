@@ -190,7 +190,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   background: var(--float-hover);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ui-menu-item:hover:not(:disabled) {
     background: var(--float-hover);
   }
@@ -366,7 +366,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
     scale calc(var(--spring-press-duration) * var(--motion-move)) var(--spring-press);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ui-modal-close:hover {
     background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
     color: inherit;
@@ -654,7 +654,7 @@ html.reduce-transparency:not(.contrast-high) :is(.ui-grow, .ui-list, .ui-plate)[
   justify-content: center;
   min-width: 1rem;
   height: 1rem;
-  padding: 0 0.1875rem;
+  padding: 0 var(--space-1);
   border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
   corner-shape: var(--corner);
   background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);

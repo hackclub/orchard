@@ -1,4 +1,4 @@
-import { expect, test as base, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type CDPSession, type Locator, type Page } from '@playwright/test';
 
 export const SCHEME_KEY = 'ui-docs:scheme';
 export const ACCENT_KEY = 'ui-docs:accent';
@@ -8,6 +8,17 @@ export const bothThemes = { tag: '@both-themes' };
 export const bothWidths = { tag: '@both-widths' };
 
 export type Scope = Page | Locator;
+
+const slowed = new WeakMap<Page, CDPSession>();
+
+async function pace(page: Page, playbackRate: number) {
+  const link = slowed.get(page) ?? (await page.context().newCDPSession(page));
+  slowed.set(page, link);
+  await link.send('Animation.enable');
+  await link.send('Animation.setPlaybackRate', { playbackRate });
+}
+
+export const slowMotion = (page: Page) => pace(page, 0.15);
 
 export const test = base.extend<{ warmPage: Page; slowPage: Page }, { keptPage: Page }>({
   keptPage: [
@@ -24,6 +35,7 @@ export const test = base.extend<{ warmPage: Page; slowPage: Page }, { keptPage: 
     if (size.width !== viewport!.width || size.height !== viewport!.height)
       await keptPage.setViewportSize(viewport!);
     await use(keptPage);
+    if (slowed.has(keptPage)) await pace(keptPage, 1);
     keptPage.removeAllListeners();
     await keptPage.context().clearPermissions();
     await keptPage.mouse.move(-1, -1);
@@ -122,7 +134,7 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark') {
 
 export async function gotoDocs(page: Page, path = '/') {
   await page.goto(path);
-  await page.locator('html[data-ready]').waitFor({ state: 'attached' });
+  await page.locator('html[data-ready]:not(.font-wait)').waitFor({ state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
 }
 

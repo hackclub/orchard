@@ -1103,9 +1103,13 @@
     corner-shape: var(--corner);
     transition: background-color var(--fade-color) var(--curve-out);
   }
-  .live:hover,
   .live:focus-within {
     background: var(--nf-wash);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .live:hover {
+      background: var(--nf-wash);
+    }
   }
   .live-top {
     position: relative;
@@ -1163,17 +1167,25 @@
     opacity: 0;
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  .live:hover .acts,
   .live:focus-within .acts {
     opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .live:hover .acts {
+      opacity: 1;
+    }
   }
   .state,
   .live-clock {
     transition: opacity var(--fade-in) var(--curve-out);
   }
-  .live:hover :is(.state, .live-clock),
   .live:focus-within :is(.state, .live-clock) {
     opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .live:hover :is(.state, .live-clock) {
+      opacity: 0;
+    }
   }
   .act {
     display: grid;
@@ -1192,9 +1204,11 @@
     --motion-also:
       background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
   }
-  .act:hover {
-    background: var(--nf-wash-strong);
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .act:hover {
+      background: var(--nf-wash-strong);
+      color: var(--text-default);
+    }
   }
   .act:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -1244,14 +1258,19 @@
     --rond: var(--rond-data);
   }
 
-  @media (hover: none) {
+  @media not ((hover: hover) and (pointer: fine)) {
     .acts {
       position: static;
       translate: none;
       opacity: 1;
     }
-    .live:is(:hover, :focus-within) :is(.state, .live-clock) {
+    .live:is(:focus-within) :is(.state, .live-clock) {
       opacity: 1;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .live:is(:hover) :is(.state, .live-clock) {
+        opacity: 1;
+      }
     }
   }
   @media (pointer: coarse) {

@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { bothThemes, everyMode, expectNoOverflow, gotoDocs, slowly, test } from '../e2e/helpers';
+import {
+  bothThemes,
+  everyMode,
+  expectNoOverflow,
+  gotoDocs,
+  slowMotion,
+  test
+} from '../e2e/helpers';
 
 type Pose = { transform: string; scale: string; translate: string; opacity: number };
 type Sample = { at: number; value: number };
@@ -56,8 +63,8 @@ async function record(target: Locator, read: 'size' | 'top' | 'scale') {
         .map(Number);
       return Number.isFinite(a) ? a : 1;
     };
-    const tick = (at: number) => {
-      samples.push({ at, value: value() });
+    const tick = () => {
+      samples.push({ at: performance.now(), value: value() });
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -96,11 +103,11 @@ async function watch(page: Page, slot: string, selector: string, read: Watched, 
         if (read === 'opacity') return Number(style.opacity);
         return style.scale === 'none' ? 1 : parseFloat(style.scale);
       };
-      const tick = (at: number) => {
+      const tick = () => {
         const el = sticky
           ? (kept ??= document.querySelector(selector))
           : document.querySelector(selector);
-        if (el?.isConnected) samples.push({ at, value: value(el) });
+        if (el?.isConnected) samples.push({ at: performance.now(), value: value(el) });
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
@@ -277,41 +284,86 @@ test('hovering a tile lifts it, raises its shadow and dims its neighbours', asyn
   await expect.poll(async () => (await pose(neighbour)).opacity).toBe(1);
 });
 
-test('a disabled tile does not tilt, shift its picture or shine', async ({ warmPage: page }) => {
+test('a tile stays where it is while the pointer moves over it', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
   const tile = tiles(page).nth(1);
   await tile.scrollIntoViewIfNeeded();
-  await page.mouse.move(5, 5);
-  await tile.evaluate((el) => el.setAttribute('aria-disabled', 'true'));
   const box = (await tile.boundingBox())!;
-  const media = tile.locator('[data-lift-media]');
-  const picture = tile.locator('[data-lift-picture]');
-  const shine = tile.locator('[data-lift-shine]');
-  const still = async () => ({
-    transform: await media.evaluate((el) => getComputedStyle(el).transform),
-    inline: await media.evaluate((el) => el.style.transform),
-    translate: await picture.evaluate((el) => getComputedStyle(el).translate),
-    on: await shine.evaluate((el) => 'on' in el.dataset)
-  });
-  const rest = { transform: 'none', inline: '', translate: 'none', on: false };
+  const drawn = () =>
+    tile.evaluate((el) =>
+      [el, ...el.querySelectorAll<HTMLElement>('*')].map((node) => {
+        const { transform, translate, rotate } = getComputedStyle(node);
+        return [transform, translate, rotate].join(' ');
+      })
+    );
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
+  await expect.poll(() => size(tile)).toBeGreaterThan(1.01);
+  await tile.evaluate((el) => Promise.all(el.getAnimations().map((each) => each.finished)));
+  const first = await drawn();
   for (const [x, y] of [
-    [0.2, 0.2],
     [0.5, 0.4],
     [0.8, 0.7]
   ]) {
     await page.mouse.move(box.x + box.width * x, box.y + box.height * y, { steps: 4 });
-    await page.waitForTimeout(60);
-    expect(await still()).toEqual(rest);
+    expect(await drawn()).toEqual(first);
   }
-  await tile.evaluate((el) => el.removeAttribute('aria-disabled'));
-  await page.mouse.move(5, 5);
-  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3, { steps: 4 });
-  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.7, { steps: 4 });
-  await expect(shine).toHaveAttribute('data-on', '');
-  await expect.poll(() => media.evaluate((el) => el.style.transform)).not.toBe('');
-  await tile.evaluate((el) => el.setAttribute('aria-disabled', 'true'));
-  await expect.poll(still).toEqual(rest);
 });
+
+for (const [name, path, find] of [
+  ['tile', '/motion', (page: Page) => tiles(page).nth(1)],
+  [
+    'card',
+    '/components/content/card',
+    (page: Page) => page.locator('main [data-lift="card"]').first()
+  ]
+] as const) {
+  test(`a hovered ${name} is back at rest within 200ms of the pointer leaving`, async ({
+    warmPage: page
+  }) => {
+    await gotoDocs(page, path);
+    const target = find(page);
+    await target.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    const read = () =>
+      target.evaluate((el) => {
+        const at = getComputedStyle(el);
+        const after = getComputedStyle(el, '::after');
+        return [at.transform, at.boxShadow, at.scale, after.opacity];
+      });
+    const rest = await read();
+    await target.hover();
+    await expect.poll(read).not.toEqual(rest);
+    await target.evaluate((el) =>
+      Promise.all(el.getAnimations({ subtree: true }).map((each) => each.finished))
+    );
+    await target.evaluate((el) => {
+      Object.assign(window, {
+        back: new Promise<number>((done) => {
+          el.addEventListener(
+            'pointerleave',
+            () => {
+              requestAnimationFrame(() =>
+                done(
+                  Math.max(
+                    0,
+                    ...el
+                      .getAnimations({ subtree: true })
+                      .map(({ effect }) => Number(effect!.getComputedTiming().endTime))
+                  )
+                )
+              );
+            },
+            { once: true }
+          );
+        })
+      });
+    });
+    await page.mouse.move(0, 0);
+    const back = page.evaluate(() => (window as unknown as { back: Promise<number> }).back);
+    expect(await back).toBeLessThan(200);
+    await expect.poll(read).toEqual(rest);
+  });
+}
 
 test('a disclosure opens over time, turns its chevron 90 degrees and is inert when closed', async ({
   warmPage: page
@@ -461,25 +513,67 @@ test('a sheet starts at its button, and at its own centre from the keyboard', as
   await expect(sheet).toBeHidden();
 });
 
-test('leaving a tile in the middle of its lift does not jump', async ({ slowPage: page }) => {
+test('leaving a tile in the middle of its lift does not jump', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
   const tile = tiles(page).nth(2);
   await tile.scrollIntoViewIfNeeded();
   const at = await middle(tile);
-  await record(tile, 'size');
-  await slowly(page, async () => {
-    await page.mouse.move(at.x, at.y);
-    await expect.poll(() => size(tile), { intervals: [10] }).toBeGreaterThan(1.004);
-    await page.mouse.move(0, 0);
-    await expect.poll(() => size(tile)).toBe(1);
+  await tile.evaluate((el) => {
+    const lift = () => {
+      const { scale, transform } = getComputedStyle(el);
+      const grown = scale === 'none' ? 1 : parseFloat(scale);
+      return grown * new DOMMatrix(transform === 'none' ? '' : transform).a;
+    };
+    const turn = new Promise((done) => {
+      const watch = () => {
+        if (lift() <= 1.004) return requestAnimationFrame(watch);
+        el.addEventListener(
+          'pointerleave',
+          () => {
+            const left = lift();
+            requestAnimationFrame(() => {
+              const back = el
+                .getAnimations()
+                .filter((each) =>
+                  /scale|transform/.test((each as CSSTransition).transitionProperty)
+                );
+              for (const each of back) {
+                each.pause();
+                each.currentTime = 0;
+              }
+              const start = lift();
+              for (const each of back) each.currentTime = 40;
+              const middle = lift();
+              for (const each of back) each.finish();
+              done({ left, start, middle, moving: back.length });
+            });
+          },
+          { once: true }
+        );
+        Object.assign(window, { lifted: true });
+      };
+      requestAnimationFrame(watch);
+    });
+    Object.assign(window, { turn });
   });
-  const samples = await recorded(page);
-  const peak = Math.max(...samples.map(({ value }) => value));
-  expect(peak).toBeGreaterThan(1.004);
-  expect(peak).toBeLessThan(1.0195);
-  expect(Math.max(...paced(samples))).toBeLessThan((peak - 1) * 0.6);
-  const after = samples.slice(samples.findIndex(({ value }) => value === peak));
-  expect(distinct(after, 1, peak)).toBeGreaterThanOrEqual(3);
+  await page.mouse.move(at.x, at.y);
+  await page.waitForFunction(() => 'lifted' in window);
+  await page.mouse.move(0, 0);
+  const turn = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          turn: Promise<Record<'left' | 'start' | 'middle' | 'moving', number>>;
+        }
+      ).turn
+  );
+  expect(turn.moving).toBeGreaterThan(0);
+  expect(turn.left).toBeGreaterThan(1.004);
+  expect(turn.left).toBeLessThan(1.0205);
+  expect(Math.abs(turn.start - turn.left)).toBeLessThan(0.003);
+  expect(turn.middle).toBeGreaterThan(1);
+  expect(turn.middle).toBeLessThan(turn.start);
+  await expect.poll(() => size(tile)).toBe(1);
 });
 
 test('closing a popover while it opens does not jump', async ({ slowPage: page }) => {
@@ -768,7 +862,8 @@ test('turning back halfway through opening an app does not jump', async ({ slowP
 });
 
 test('removing a row while it arrives does not jump', async ({ warmPage: page }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const fresh = '#lists .vars > li[data-row="101"]';
@@ -833,6 +928,7 @@ test('bringing a row back while it leaves does not restart it', async ({ warmPag
 
 test('a removed row never cuts off the last row', async ({ warmPage: page }) => {
   await gotoDocs(page, '/motion');
+  await slowMotion(page);
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const height = (await list.boundingBox())!.height;
@@ -846,6 +942,57 @@ test('a removed row never cuts off the last row', async ({ warmPage: page }) => 
   expect((await list.boundingBox())!.height).toBeLessThan(height - 40);
   expect(gap.length).toBeGreaterThan(5);
   expect(Math.max(...gap.map(({ value }) => value))).toBeLessThanOrEqual(1);
+});
+
+test('removing a row only ever moves the ones below it, and only up', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
+  const list = page.locator('#lists .vars');
+  await list.scrollIntoViewIfNeeded();
+  const row = (id: number) => `#lists .vars > li[data-row="${id}"]`;
+  const at = async (id: number) => (await page.locator(row(id)).boundingBox())!.y;
+  const from = { above: await at(2), gone: await at(3), below: await at(4) };
+  await watch(page, 'above', row(2), 'top');
+  await watch(page, 'below', row(4), 'top');
+  await page.locator(row(3)).getByRole('button').click();
+  await expect(page.locator('#lists .vars > li')).toHaveCount(3);
+  await expect
+    .poll(() => list.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  const above = await watched(page, 'above');
+  const below = await watched(page, 'below');
+  expect(Math.max(...above.map(({ value }) => Math.abs(value - from.above)))).toBeLessThan(1);
+  expect(Math.max(...below.map(({ value }) => value))).toBeLessThan(from.below + 1);
+  expect(below.at(-1)!.value).toBeCloseTo(from.gone, 0);
+});
+
+test('putting a row back at once leaves every row where it was', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
+  await page.locator('#lists .vars').scrollIntoViewIfNeeded();
+  const furthest = await page.evaluate(async () => {
+    const kept = [1, 2, 4].map((id) =>
+      document.querySelector<HTMLElement>(`#lists .vars > li[data-row="${id}"]`)!
+    );
+    const tops = () => kept.map((row) => row.getBoundingClientRect().top);
+    const frame = () => new Promise(requestAnimationFrame);
+    const press = (target: string) => document.querySelector<HTMLElement>(target)!.click();
+    const from = tops();
+    let off = 0;
+    press('#lists .vars > li[data-row="3"] button');
+    await frame();
+    await frame();
+    press('#lists [data-actions] button:nth-of-type(3)');
+    for (let i = 0; i < 40; i++) {
+      await frame();
+      off = Math.max(off, ...tops().map((top, j) => Math.abs(top - from[j])));
+    }
+    return off;
+  });
+  await expect(rows(page)).toHaveCount(4);
+  expect(furthest).toBeLessThan(30);
 });
 
 test('removing several rows at once leaves each where it was', async ({ slowPage: page }) => {
@@ -891,7 +1038,8 @@ test('removing several rows at once leaves each where it was', async ({ slowPage
 test('a row removed, put back and removed again leaves the same way', async ({
   warmPage: page
 }) => {
-  await gotoDocs(page, '/motion?tempo=4');
+  await gotoDocs(page, '/motion');
+  await slowMotion(page);
   const list = page.locator('#lists .vars');
   await list.scrollIntoViewIfNeeded();
   const port = '#lists .vars > li[data-row="3"]';

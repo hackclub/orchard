@@ -40,7 +40,8 @@
       >{step.name}</span
     ></span
   >
-  {#if step.summary}<span class="summary" {@attach tip(() => step.summary)}>{step.summary}</span
+  {#if step.summary}<span class="summary" data-allow-clip {@attach tip(() => step.summary)}
+      >{step.summary}</span
     >{/if}
   <span class="end">
     <span class="type"><Icon size={14} aria-hidden="true" /><span>{type.label}</span></span>
@@ -125,7 +126,7 @@
     min-height: var(--row-list-lg);
     padding: var(--space-2) var(--card-pad);
     border: none;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);

@@ -150,8 +150,10 @@
   .cell--split {
     margin-right: var(--gap-control);
   }
-  .code:hover .cell {
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .code:hover .cell {
+      background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    }
   }
   .native:focus + .cells .cell--active {
     background: var(--bg-surface);
@@ -168,14 +170,14 @@
   }
   .code--error .cell {
     background: color-mix(in oklab, var(--red-solid) 7%, transparent);
-    box-shadow: inset 0 0 0 1px var(--red-6);
+    box-shadow: inset 0 0 0 1px var(--status-error);
     color: var(--red-9);
   }
   .code--error .native:focus + .cells .cell--active {
     background: color-mix(in oklab, var(--red-solid) 7%, transparent);
-    box-shadow: inset 0 0 0 1px var(--red-solid);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .native:disabled + .cells {
-    opacity: 0.5;
+    color: var(--text-faint);
   }
 </style>

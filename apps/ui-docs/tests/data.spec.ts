@@ -96,8 +96,10 @@ test('pointing at a table row dims the other rows and their lines', async ({ pag
   const panel = example(page, 'Move together, memory');
   await panel.getByRole('button', { name: 'web', exact: true }).hover();
   await expect.poll(() => opacityOf(panel.locator('g[data-series="worker"]'))).toBeLessThan(0.4);
-  await expect.poll(() => opacityOf(panel.locator('tr[data-series="worker"]'))).toBeLessThan(1);
-  expect(await opacityOf(panel.locator('tr[data-series="web"]'))).toBe(1);
+  await expect
+    .poll(() => opacityOf(panel.locator('tr[data-series="worker"] .swatch')))
+    .toBeLessThan(1);
+  expect(await opacityOf(panel.locator('tr[data-series="web"] .swatch'))).toBe(1);
 });
 
 test('new numbers move the line and the bars over several frames', async ({ page }) => {
@@ -222,7 +224,7 @@ for (const motion of ['motion-full', 'motion-off']) {
     await gotoDocs(page, '/components/data/top-list');
     await page.evaluate((name) => document.documentElement.classList.add(name), motion);
     const list = example(page, 'Rows come and go');
-    const menu = list.locator('li[data-series="menu"]');
+    const menu = list.locator('li[data-series="menu"] .fill');
     await list.locator('li[data-series="cart"]').hover();
     await expect.poll(() => opacityOf(menu)).toBeLessThan(0.4);
     await press(list, 'Remove /cart');
@@ -237,9 +239,9 @@ test('a panel forgets its pin with the series or the chart type', async ({ page 
   const row = (at: number) => panel.locator(`tr[data-series="pod-${at}"]`);
   const line = panel.locator('g[data-series="pod-0"]');
   await row(2).getByRole('button').click();
-  await expect.poll(() => opacityOf(row(0))).toBeLessThan(0.4);
+  await expect.poll(() => opacityOf(row(0).locator('.swatch'))).toBeLessThan(0.4);
   await press(panel, 'Remove a pod');
-  await expect.poll(() => opacityOf(row(0))).toBe(1);
+  await expect.poll(() => opacityOf(row(0).locator('.swatch'))).toBe(1);
   await expect.poll(() => opacityOf(line)).toBe(1);
   await row(1).getByRole('button').click();
   await expect.poll(() => opacityOf(line)).toBeLessThan(0.4);
@@ -420,10 +422,11 @@ test('corners in the console bar follow the console', async ({ page }) => {
   expect(corners.gap).toBe(8);
   expect(corners.buttons.length).toBeGreaterThan(1);
   expect(corners.tabs).toHaveLength(2);
-  for (const inner of [...corners.buttons, ...corners.tabs])
-    expect(inner).toBeCloseTo(corners.outer - corners.gap, 1);
-  for (const inner of corners.close) expect(inner).toBeCloseTo(corners.outer - corners.gap - 4, 1);
-  await live(page).evaluate((el) => el.style.setProperty('--radius-panel', '10px'));
+  expect(corners.outer).toBeCloseTo(24, 1);
+  const most = Math.min(10, corners.outer - corners.gap);
+  for (const inner of [...corners.buttons, ...corners.tabs]) expect(inner).toBeCloseTo(most, 1);
+  for (const inner of corners.close) expect(inner).toBeCloseTo(most - 4, 1);
+  await live(page).evaluate((el) => el.style.setProperty('--radius-card', '10px'));
   const small = await read();
   for (const inner of [...small.buttons, ...small.tabs, ...small.close])
     expect(inner).toBeCloseTo(4, 1);

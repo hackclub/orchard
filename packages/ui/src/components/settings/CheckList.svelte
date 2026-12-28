@@ -59,8 +59,17 @@
     padding: 0;
     list-style: none;
   }
-  .check + .check {
-    box-shadow: inset 0 1px 0 var(--border-default);
+  .check {
+    position: relative;
+  }
+  .check + .check::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline: calc(var(--section-pad, var(--panel-pad, 0px)) * -1);
+    height: 1px;
+    background: var(--border-default);
+    pointer-events: none;
   }
   .row {
     display: grid;

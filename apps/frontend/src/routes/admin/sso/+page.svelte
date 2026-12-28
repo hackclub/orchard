@@ -419,9 +419,9 @@
 <Swap key={!loaded ? 'loading' : loadError && !organizations.length ? 'error' : 'ready'}>
 	{#if !loaded}
 		<Stack>
-			<Skeleton height="10rem" rounded="var(--radius-widget)" />
-			<Skeleton height="7rem" rounded="var(--radius-widget)" />
-			<Skeleton height="16rem" rounded="var(--radius-widget)" />
+			<Skeleton height="10rem" rounded="var(--radius-card)" />
+			<Skeleton height="7rem" rounded="var(--radius-card)" />
+			<Skeleton height="16rem" rounded="var(--radius-card)" />
 		</Stack>
 	{:else if loadError && !organizations.length}
 		<Alert tone="error" title="Couldn't load sign-in settings">

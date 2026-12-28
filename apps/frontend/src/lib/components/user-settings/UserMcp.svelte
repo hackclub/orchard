@@ -249,7 +249,9 @@
 	.step a {
 		color: var(--text-link);
 	}
-	.step a:hover {
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		.step a:hover {
+			text-decoration: underline;
+		}
 	}
 </style>

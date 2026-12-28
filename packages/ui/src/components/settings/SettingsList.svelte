@@ -51,7 +51,7 @@
   .settings > :global([data-settings-group] > *)::after {
     content: '';
     position: absolute;
-    inset: 0 calc(var(--space-1) * -1) auto var(--row-inset);
+    inset: 0 calc(var(--space-1) * -1) auto;
     z-index: auto;
     height: 1px;
     border-radius: 0;

@@ -120,7 +120,7 @@
   }
   .detail {
     margin-left: var(--space-2);
-    color: var(--text-muted);
+    color: color-mix(in oklab, var(--text-muted) 40%, var(--text-default));
     font-size: var(--text-caption);
     font-weight: var(--weight-regular);
   }

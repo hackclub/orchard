@@ -9,8 +9,11 @@
   const letter = $derived(initial(name));
 </script>
 
-<span class="mono mono--{size}" style:--tone-bg="var(--{hue}-3)" style:--tone-fg="var(--{hue}-9)"
-  >{letter}</span
+<span
+  class="mono mono--{size}"
+  data-tile
+  style:--tone-bg="var(--{hue}-3)"
+  style:--tone-fg="var(--{hue}-9)">{letter}</span
 >
 
 <style>
@@ -18,7 +21,9 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
+    width: var(--tile-sm);
+    height: var(--tile-sm);
+    border-radius: calc(var(--radius-tile-sm) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--tone-bg);
     color: var(--tone-fg);
@@ -27,22 +32,15 @@
     line-height: 1;
   }
   .mono--sm {
-    width: 1.125rem;
-    height: 1.125rem;
     font-size: 0.625rem;
-    border-radius: calc(var(--radius-mark-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
   }
   .mono--lg {
-    width: 2rem;
-    height: 2rem;
+    width: var(--tile-md);
+    height: var(--tile-md);
     font-size: var(--text-body);
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
+    border-radius: calc(var(--radius-tile-md) * var(--corner-scale));
   }
   .mono--md {
-    width: 1.5rem;
-    height: 1.5rem;
     font-size: var(--text-caption);
   }
 </style>

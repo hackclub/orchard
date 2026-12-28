@@ -43,7 +43,7 @@
   <StateGrid columns={2}>
     {#each TONES as tone (tone)}
       <State label={tone} align="fill">
-        <div class="relative h-56">
+        <div class="relative h-38">
           <IslandSheet {tone} label={NAMES[tone]} onclose={() => {}}
             ><SheetFace name={NAMES[tone]} {tone} /></IslandSheet
           >
@@ -51,12 +51,12 @@
       </State>
     {/each}
     <State label="Long text" align="fill">
-      <div class="relative h-56">
+      <div class="relative h-38">
         <IslandSheet label={LONG} onclose={() => {}}><SheetFace name={LONG} /></IslandSheet>
       </div>
     </State>
     <State label="Live, click the pill" align="fill">
-      <div class="relative h-56">
+      <div class="relative h-38">
         <IslandPill
           bind:element={pill}
           expanded={open}
@@ -77,12 +77,12 @@
   </StateGrid>
 
   {#snippet good()}
-    <div class="relative h-52 w-full max-w-72">
+    <div class="relative h-38 w-full max-w-72">
       <IslandSheet label="Good" onclose={() => {}}><SheetFace /></IslandSheet>
     </div>
   {/snippet}
   {#snippet bad()}
-    <div class="relative h-52 w-full">
+    <div class="relative h-38 w-full">
       <p class="text-callout text-muted">Settings</p>
       <IslandSheet label="Bad" onclose={() => {}}><SheetFace /></IslandSheet>
     </div>

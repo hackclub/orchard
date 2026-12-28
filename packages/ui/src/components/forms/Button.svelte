@@ -166,10 +166,6 @@
   }
   .button:disabled {
     cursor: default;
-    opacity: 0.4;
-  }
-  .button--loading:disabled {
-    opacity: 0.75;
   }
   .button--icon {
     width: var(--ctl-h);
@@ -230,13 +226,12 @@
   .button--primary {
     background-color: var(--accent-solid);
     color: var(--on-solid);
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--on-solid) 12%, transparent),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
   }
   .button--secondary {
     background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
     color: var(--text-default);
+    box-shadow: 0 0 0 var(--hairline) var(--elev-edge);
   }
   .button--tinted {
     background-color: color-mix(in oklab, var(--accent-solid) 13%, transparent);
@@ -251,9 +246,29 @@
     color: var(--red-9);
   }
   .button--media {
-    background-color: var(--on-media-fill);
+    background-color: var(--on-media-solid);
     color: var(--on-media);
-    box-shadow: inset 0 0 0 0.5px var(--on-media-edge);
+    box-shadow: inset 0 0 0 var(--hairline) var(--on-media-edge);
+  }
+  .button--media:focus-visible {
+    outline-color: var(--on-media);
+    box-shadow:
+      inset 0 0 0 var(--hairline) var(--on-media-edge),
+      0 0 0 var(--focus-ring-offset) oklch(from var(--on-media-pill) l c h / 0.8);
+  }
+  .button--tinted:active:not(:disabled) {
+    color: color-mix(in oklab, var(--accent-9), var(--accent-10) 60%);
+  }
+  .button--danger:active:not(:disabled) {
+    color: color-mix(in oklab, var(--red-9), var(--red-10) 60%);
+  }
+  .button:disabled:not(.button--loading) {
+    background-color: var(--neutral-2);
+    color: var(--text-faint);
+    box-shadow: none;
+  }
+  .button--ghost:disabled:not(.button--loading) {
+    background-color: transparent;
   }
   @media (hover: hover) and (pointer: fine) {
     .button--primary:hover:not(:disabled) {
@@ -264,6 +279,7 @@
     }
     .button--tinted:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--accent-solid) 19%, transparent);
+      color: color-mix(in oklab, var(--accent-9), var(--accent-10) 60%);
     }
     .button--ghost:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
@@ -271,9 +287,10 @@
     }
     .button--danger:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
+      color: color-mix(in oklab, var(--red-9), var(--red-10) 60%);
     }
     .button--media:hover:not(:disabled) {
-      background-color: var(--on-media-fill-hover);
+      background-color: var(--on-media-solid-hover);
     }
   }
   .hit {

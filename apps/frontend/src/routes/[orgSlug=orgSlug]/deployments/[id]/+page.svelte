@@ -3605,7 +3605,7 @@
 		flex-direction: column;
 		gap: var(--gap-field);
 		padding: var(--card-pad-lg);
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow: var(--shadow-raised);

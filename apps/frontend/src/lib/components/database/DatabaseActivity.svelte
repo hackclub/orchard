@@ -113,6 +113,8 @@
 		flex: 1 1 auto;
 		min-height: var(--control-sm);
 		max-height: 3.5rem;
+		margin-inline: calc(var(--card-pad) * -1);
+		padding-inline: var(--card-pad);
 	}
 	.row + .row {
 		box-shadow: inset 0 1px 0 var(--border-default);

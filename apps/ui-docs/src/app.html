@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" />
     <title>Orchard UI</title>
+    <style>
+      .font-wait body {
+        opacity: 0;
+      }
+      html.font-late {
+        --font-sans: 'Allo Fallback', ui-sans-serif, system-ui, sans-serif !important;
+        --font-mono: 'JetBrains Mono Fallback', ui-monospace, monospace !important;
+        --font-setup: 'Allo Fallback';
+      }
+    </style>
     <script>
       (function () {
         var stored = null;
@@ -25,11 +35,40 @@
         document.documentElement.classList.toggle('motion-off', level === 'off');
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.documentElement.classList.add('font-wait');
       })();
     </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">
     <div style="display: contents">%sveltekit.body%</div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var done = false;
+        var show = function () {
+          if (done) return;
+          done = true;
+          root.classList.remove('font-wait');
+        };
+        var late = function () {
+          if (done) return;
+          done = true;
+          root.classList.add('font-late');
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              root.classList.remove('font-wait');
+            });
+          });
+        };
+        Promise.all([document.fonts.load('1em Allo'), document.fonts.load('1em "JetBrains Mono"')])
+          .then(function () {
+            document.body.getBoundingClientRect();
+            return document.fonts.ready;
+          })
+          .then(show, late);
+        setTimeout(late, 3000);
+      })();
+    </script>
   </body>
 </html>

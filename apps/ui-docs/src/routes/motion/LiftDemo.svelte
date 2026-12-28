@@ -30,10 +30,10 @@
         class="tile"
         aria-pressed={template === item.id}
         onclick={() => (template = item.id)}
-        {@attach lift('tile', { specular: true, tilt: true })}
+        {@attach lift('tile')}
       >
-        <span class="media media--{item.tone}" data-lift-media>
-          <span class="picture" data-lift-picture><Icon size={44} aria-hidden="true" /></span>
+        <span class="media media--{item.tone}">
+          <span class="picture"><Icon size={44} aria-hidden="true" /></span>
         </span>
         <span class="caption">
           <span class="min-w-0">
@@ -51,6 +51,7 @@
   <button
     type="button"
     class="card"
+    data-surface="card"
     aria-pressed={pinned}
     onclick={() => (pinned = !pinned)}
     {@attach lift('card')}

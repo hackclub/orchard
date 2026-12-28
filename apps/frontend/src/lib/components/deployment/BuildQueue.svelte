@@ -169,12 +169,16 @@
 		transition: background-color var(--fade-color) var(--curve-out);
 	}
 
-	.bq-row--link:hover {
-		background-color: color-mix(in srgb, var(--text-default) 6%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.bq-row--link:hover {
+			background-color: color-mix(in srgb, var(--text-default) 6%, transparent);
+		}
 	}
 
-	.bq-row--link:hover .bq-sha {
-		color: var(--text-link);
+	@media (hover: hover) and (pointer: fine) {
+		.bq-row--link:hover .bq-sha {
+			color: var(--text-link);
+		}
 	}
 
 	.bq-sha {

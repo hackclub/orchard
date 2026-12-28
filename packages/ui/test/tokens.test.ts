@@ -179,9 +179,8 @@ describe('radius', () => {
         '--radius-control-sm',
         '--radius-control',
         '--radius-control-lg',
-        '--radius-card',
         '--radius-panel',
-        '--radius-widget',
+        '--radius-card',
         '--radius-sheet'
       ]
     ]) {
@@ -199,15 +198,14 @@ describe('radius', () => {
   });
 
   it('keeps a mark clear of a circle at any radius scale', () => {
-    const cornerScale = 1.25;
     expect([radius('--radius-mark-sm') * 16, radius('--radius-mark') * 16]).toEqual([5, 6]);
     for (const scale of [1, 1.25, 1.5, 2]) {
       for (const [name, size] of [
         ['--radius-mark-sm', 16],
         ['--radius-mark', 20]
       ] as const) {
-        const drawn = radius(name, scale) * 16 * cornerScale;
-        expect(drawn / size, `${name} at ${scale}`).toBeLessThanOrEqual(0.44);
+        const drawn = radius(name, scale) * 16;
+        expect(drawn / size, `${name} at ${scale}`).toBeLessThanOrEqual(0.35);
       }
       const ladder = ['floor', 'mark-sm', 'mark', 'control-sm'].map((name) =>
         radius(`--radius-${name}`, scale)
@@ -369,7 +367,7 @@ describe('spacing', () => {
       '--control-pad': 12,
       '--control-pad-lg': 16,
       '--card-pad-sm': 12,
-      '--card-pad': 16,
+      '--card-pad': 12,
       '--row-menu': 36,
       '--row-table': 40,
       '--row-list': 48,
@@ -415,17 +413,20 @@ describe('corners', () => {
       expect(body, name).toBeDefined();
       const rule = body.slice(0, body.indexOf('\n}'));
       expect(rule).toContain(`calc(var(--radius-${name}) * var(--corner-scale, 1))`);
-      expect(rule).toContain('corner-shape: var(--corner);');
+      expect(rule).toContain(
+        `corner-shape: var(--corner${name.startsWith('switch') ? '-switch' : ''});`
+      );
     }
   });
 
   it('keeps the continuous corner inside a light or dark frame', () => {
-    const [, supported] = sheet.split('@supports (corner-shape: superellipse(1.4)) {');
+    const [, supported] = sheet.split('@supports (corner-shape: superellipse(2)) {');
     const rules = parseRules(supported.slice(0, supported.indexOf('\n}')));
     for (const selector of [':root', '[data-scheme]']) {
       expect(scopeVars(rules, selector)).toEqual({
-        '--corner': 'superellipse(1.4)',
-        '--corner-scale': '1.25'
+        '--corner': 'superellipse(2)',
+        '--corner-switch': 'superellipse(1.25)',
+        '--corner-scale': '1.6'
       });
     }
   });
@@ -503,19 +504,60 @@ describe('elevation', () => {
       ([, alpha]) => Number(alpha)
     );
 
-  it('has the shadows of R-ELEV-1 to R-ELEV-5, 2.5 times stronger in dark', () => {
-    const light = [0, 1, 2, 3, 4].map((level) => alphas(level, 'light'));
-    expect(light).toEqual([[], [0.04], [0.04, 0.08], [0.06, 0.14], [0.06, 0.22]]);
-    const dark = [0, 1, 2, 3, 4].map((level) => alphas(level, 'dark'));
-    expect(dark).toEqual(light.map((level) => level.map((alpha) => +(alpha * 2.5).toFixed(3))));
+  const drops = (level: number, scheme: Scheme) =>
+    [
+      ...resolve(`var(--elev-${level})`, allVars(scheme)).matchAll(
+        /(?<!inset )0 (\d+)px (\d+)px rgb\(0 0 0/g
+      )
+    ].map(([, y, blur]) => [Number(y), Number(blur)]);
+
+  it('has the shadows of R-ELEV-1 to R-ELEV-5, deeper in dark', () => {
+    expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'light'))).toEqual([
+      [],
+      [0.05],
+      [0.04, 0.06],
+      [0.04, 0.06, 0.08],
+      [0.04, 0.08, 0.14]
+    ]);
+    expect([0, 1, 2, 3, 4].map((level) => alphas(level, 'dark'))).toEqual([
+      [],
+      [0.16],
+      [0.16, 0.2],
+      [0.16, 0.2, 0.28],
+      [0.2, 0.28, 0.4]
+    ]);
   });
 
-  it('lights the top edge in dark only', () => {
-    for (const level of [1, 2, 3, 4]) {
-      const top = 'inset 0 1px 0 rgb(255 255 255 / 0.08)';
-      expect(allVars('dark')[`--elev-${level}`]).toContain(top);
-      expect(allVars('light')[`--elev-${level}`]).not.toContain(top);
+  it('falls further with each level, on the same geometry in both themes', () => {
+    const light = [1, 2, 3, 4].map((level) => drops(level, 'light'));
+    expect([1, 2, 3, 4].map((level) => drops(level, 'dark'))).toEqual(light);
+    const reach = light.map((level) => Math.max(...level.map(([y]) => y)));
+    expect(reach).toEqual([1, 4, 16, 32]);
+  });
+
+  it('draws one hairline and no inner glow', () => {
+    for (const scheme of SCHEMES) {
+      for (const level of [1, 2, 3, 4]) {
+        const drawn = resolve(`var(--elev-${level})`, allVars(scheme));
+        const rings = drawn.match(/0 0 0 1px/g) ?? [];
+        expect(rings.length, `${scheme} ${level}`).toBe(1);
+        const inner = drawn.match(/inset [^,]+/g) ?? [];
+        expect(inner.length).toBe(scheme === 'dark' ? 1 : 0);
+        expect(inner.every((top) => top.startsWith('inset 0 1px 0 rgb(255 255 255 / 0.0'))).toBe(
+          true
+        );
+      }
     }
+  });
+
+  it('gets lighter with each level in dark (R-ELEV-6)', () => {
+    const vars = allVars('dark');
+    expect([1, 2, 3, 4].map((level) => vars[`--elev-bg-${level}`])).toEqual([
+      'var(--bg-surface)',
+      'color-mix(in oklab, var(--bg-surface) 97%, var(--neutral-10))',
+      'var(--bg-raised)',
+      'color-mix(in oklab, var(--bg-raised) 96%, var(--neutral-10))'
+    ]);
   });
 
   it('keeps the older shadow names on their level', () => {

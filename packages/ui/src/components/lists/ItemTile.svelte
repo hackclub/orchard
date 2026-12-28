@@ -13,7 +13,7 @@
   }
 </script>
 
-<span class="tile tile--{size}">
+<span class="tile tile--{size}" data-tile>
   {#if shown}
     <img
       in:fade
@@ -34,27 +34,25 @@
 
 <style>
   .tile {
-    --tile-r: var(--radius-control-sm);
+    --tile-r: min(var(--radius-tile-md), var(--tile-r-max, var(--radius-tile-md)));
     --tile-gap: var(--space-1);
     position: relative;
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: var(--tile-md);
+    height: var(--tile-md);
     border-radius: calc(var(--tile-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: linear-gradient(var(--bg-surface), var(--neutral-2));
-    box-shadow:
-      inset 0 0 0 1px var(--border-default),
-      0 1px 2px color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    background: var(--bg-raised);
+    box-shadow: var(--elev-1);
     color: var(--text-muted);
   }
   .tile--lg {
-    --tile-r: var(--radius-control-lg);
+    --tile-r: min(var(--radius-tile-lg), var(--tile-r-max, var(--radius-tile-lg)));
     --tile-gap: var(--space-2);
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--tile-lg);
+    height: var(--tile-lg);
   }
   .icon {
     display: flex;
@@ -73,7 +71,6 @@
     right: calc(var(--space-1) * -1);
     bottom: calc(var(--space-1) * -1);
     display: flex;
-    padding: 0.125rem;
     border-radius: 50%;
     background: var(--bg-surface);
   }

@@ -173,8 +173,10 @@
       inset: calc((var(--control-sm) - 2.75rem) / 2) 0;
     }
   }
-  .more:hover {
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .more:hover {
+      color: var(--text-default);
+    }
   }
   .chevron {
     display: inline-flex;

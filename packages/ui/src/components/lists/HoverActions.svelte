@@ -14,13 +14,14 @@
     label = 'Actions',
     menuLabel = 'More actions',
     layout = 'corner',
+    size = 'sm',
     pinned = false,
     class: className = ''
   }: HoverActionsProps = $props();
 
   const LEAVE_GRACE = 280;
 
-  const touch = new MediaQuery('hover: none', false);
+  const touch = new MediaQuery('not ((hover: hover) and (pointer: fine))', false);
   const parts = $derived(splitActions(actions, menu, touch.current));
   const inMenu = $derived(touch.current ? actions : parts.folded);
   let open = $state(false);
@@ -49,7 +50,7 @@
 
 {#if parts.count > 0}
   <div
-    class="fan fan--{layout} {className}"
+    class="fan fan--{layout} fan--{size} {className}"
     class:fan--menu={parts.hasMenu}
     class:fan--pinned={pinned}
     role="group"
@@ -60,7 +61,7 @@
     {#each parts.shown as action (action.label)}
       <span class="item item--quick">
         <IconButton
-          size="sm"
+          {size}
           icon={action.icon}
           label={action.label}
           href={action.href}
@@ -73,7 +74,7 @@
       <span class="item" class:item--open={open}>
         <Menu {label} bind:open>
           {#snippet trigger(props)}
-            <IconButton size="sm" {...props} icon={Ellipsis} label={menuLabel} />
+            <IconButton {size} {...props} icon={Ellipsis} label={menuLabel} />
           {/snippet}
           {#each inMenu as action (action.label)}
             <MenuItem
@@ -101,6 +102,10 @@
     gap: var(--gap-hint);
     pointer-events: none;
   }
+  .fan--md {
+    --size: var(--control-md);
+    gap: var(--gap-related);
+  }
   .fan--corner {
     position: absolute;
     top: var(--hover-actions-top, 0.75rem);
@@ -119,7 +124,7 @@
     transform: translate(calc(0.25rem * var(--motion-move)), calc(-0.25rem * var(--motion-move)))
       scale(calc(1 - 0.04 * var(--motion-move)));
     transition:
-      transform calc(var(--spring-pop-exit-duration) * var(--motion-move)) var(--spring-pop-exit),
+      transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out),
       opacity var(--fade-out) var(--curve-in);
   }
   .fan--inline .item {
@@ -128,9 +133,7 @@
   }
   .fan--pinned .item,
   :global([data-hover-host='pinned']) .item,
-  :global([data-hover-host]:hover) .item,
   :global([data-hover-host]:has(:focus-visible)) .item,
-  :global(:hover) > .fan > .item,
   :global(:has(:focus-visible)) > .fan > .item,
   .fan:has(:global([aria-expanded='true'])) .item {
     opacity: 1;
@@ -140,20 +143,35 @@
       transform calc(var(--spring-pop-duration) * var(--motion-move)) var(--spring-pop),
       opacity var(--fade-in) var(--curve-out);
   }
+  @media (hover: hover) and (pointer: fine) {
+    :global([data-hover-host]:hover) .item,
+    :global(:hover) > .fan > .item {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition:
+        transform var(--spring-pop-duration) var(--spring-pop),
+        opacity var(--fade-in) var(--curve-out);
+    }
+  }
   .fan--corner .item :global(.button.button--ghost) {
     background: color-mix(in oklab, var(--neutral-10) 5%, var(--bg-raised));
     box-shadow: var(--shadow-raised);
   }
-  .fan--corner .item :global(.button.button--ghost:hover:not(:disabled)),
   .fan--corner .item--open :global(.button.button--ghost) {
     background: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
     color: var(--text-default);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fan--corner .item :global(.button.button--ghost:hover:not(:disabled)) {
+      background: color-mix(in oklab, var(--neutral-10) 11%, var(--bg-raised));
+      color: var(--text-default);
+    }
   }
   .fan--inline .item :global(.button.button--ghost) {
     background: var(--hover-action-bg, transparent);
     color: var(--hover-action-fg, var(--text-muted));
   }
-  .fan--inline .item :global(.button.button--ghost:hover:not(:disabled)),
   .fan--inline .item--open :global(.button.button--ghost) {
     background: var(
       --hover-action-bg-hover,
@@ -161,7 +179,16 @@
     );
     color: var(--hover-action-fg, var(--text-default));
   }
-  @media (hover: none) {
+  @media (hover: hover) and (pointer: fine) {
+    .fan--inline .item :global(.button.button--ghost:hover:not(:disabled)) {
+      background: var(
+        --hover-action-bg-hover,
+        color-mix(in oklab, var(--neutral-10) 9%, transparent)
+      );
+      color: var(--hover-action-fg, var(--text-default));
+    }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
     .fan > .item {
       opacity: 1;
       pointer-events: auto;
@@ -177,6 +204,12 @@
     }
     .fan--menu .item :global(.button::after) {
       inset: -0.5rem;
+    }
+    .fan--md .item :global(.button::after) {
+      inset: -0.375rem -0.25rem;
+    }
+    .fan--md.fan--menu .item :global(.button::after) {
+      inset: -0.375rem;
     }
   }
 </style>

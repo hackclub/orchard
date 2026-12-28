@@ -16,20 +16,20 @@
 >
   <StateGrid columns={2}>
     <State label="From a picture" align="fill">
-      <div class="relative h-96 overflow-hidden rounded-widget bg-app">
+      <div class="relative h-96 overflow-hidden rounded-card bg-app">
         <ProjectBackdrop name="North Pier" image={cover} />
         <p class="relative p-6 text-title-2">North Pier</p>
       </div>
     </State>
     <State label="From a name" align="fill">
-      <div class="relative h-96 overflow-hidden rounded-widget bg-app">
+      <div class="relative h-96 overflow-hidden rounded-card bg-app">
         <ProjectBackdrop name="riverside" />
         <p class="relative p-6 text-title-2">Riverside</p>
       </div>
     </State>
   </StateGrid>
 
-  {#snippet good()}<div class="relative h-40 w-full overflow-hidden rounded-widget bg-app">
+  {#snippet good()}<div class="relative h-40 w-full overflow-hidden rounded-card bg-app">
       <ProjectBackdrop name="riverside" />
     </div>{/snippet}
   {#snippet bad()}<div class="grid w-full grid-cols-2 gap-2">

@@ -105,7 +105,7 @@
     color: var(--on-solid);
   }
   .sb--solid.sb--deploy {
-    background: color-mix(in oklab, var(--status-deploy-solid) 86%, black);
+    background: color-mix(in oklab, var(--status-deploy-solid) 76%, black);
     color: var(--on-solid);
   }
 </style>

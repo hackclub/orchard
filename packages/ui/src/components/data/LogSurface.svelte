@@ -198,6 +198,7 @@
   role={region ? 'region' : 'group'}
   aria-label={label}
   class="surface {className}"
+  data-surface={framed ? 'card' : undefined}
   class:surface--framed={framed}
   class:surface--full={full}
   style:height={full ? undefined : height}
@@ -240,7 +241,7 @@
     container: log / inline-size;
   }
   .surface--framed {
-    --log-r: calc(var(--radius-panel) * var(--corner-scale));
+    --log-r: calc(var(--radius-card) * var(--corner-scale));
     overflow: clip;
     border-radius: var(--log-r);
     corner-shape: var(--corner);

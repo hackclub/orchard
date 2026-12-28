@@ -610,6 +610,7 @@ export interface MetricProps {
   chart?: Snippet;
   roll?: boolean;
   stretch?: boolean;
+  nowrap?: boolean;
   size?: 'sm' | 'md';
   tooltip?: string;
   class?: string;

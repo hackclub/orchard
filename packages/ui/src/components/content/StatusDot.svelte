@@ -67,6 +67,7 @@
 <span
   class="dot dot--{kind} {className}"
   class:dot--live={live}
+  class:dot--fixed={!!orbit}
   class:dot--settle={settling}
   style:--dot-size="{size}px"
   style:--ring-size={orbit ? `${orbit}px` : undefined}
@@ -105,13 +106,29 @@
 
 <style>
   .dot {
-    --dot-color: var(--neutral-6);
+    --dot-color: var(--status-neutral-solid);
     position: relative;
     display: inline-grid;
     flex-shrink: 0;
     place-items: center;
-    width: var(--dot-size);
-    height: var(--dot-size);
+    isolation: isolate;
+    --dot-box: calc(var(--dot-size) * 1.5);
+    width: var(--dot-box);
+    height: var(--dot-box);
+  }
+  .dot:not([title]) {
+    pointer-events: none;
+  }
+  .dot::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--space-1) / -2);
+    border-radius: 50%;
+    background: var(--dot-ground, transparent);
+  }
+  .dot--fixed {
+    --dot-box: var(--dot-size);
   }
   .dot--success {
     --dot-color: var(--status-success-solid);
@@ -132,11 +149,14 @@
     --dot-color: var(--status-deploy-solid);
   }
   .core {
-    width: 100%;
-    height: 100%;
+    width: var(--dot-size);
+    height: var(--dot-size);
     border-radius: 50%;
     background: var(--dot-color);
     transition: background-color var(--fade-long) var(--curve-out);
+  }
+  .dot--live:not(.dot--fixed) .core {
+    transform: scale(0.5);
   }
   @starting-style {
     .gauge {
@@ -147,8 +167,8 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: var(--ring-size, calc(var(--dot-size) * 2.25));
-    height: var(--ring-size, calc(var(--dot-size) * 2.25));
+    width: var(--ring-size, var(--dot-box));
+    height: var(--ring-size, var(--dot-box));
     overflow: visible;
     pointer-events: none;
     translate: -50% -50%;

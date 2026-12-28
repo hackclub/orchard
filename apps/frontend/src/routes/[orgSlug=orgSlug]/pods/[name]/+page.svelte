@@ -352,8 +352,10 @@
 		--motion-also: background-color var(--fade-color) var(--curve-out);
 	}
 
-	.pod-container-row:hover {
-		background-color: var(--bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		.pod-container-row:hover {
+			background-color: var(--bg-hover);
+		}
 	}
 
 	.pod-container-row--active {

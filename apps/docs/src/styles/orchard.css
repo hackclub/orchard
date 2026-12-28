@@ -50,7 +50,7 @@
   --o-on-accent: var(--on-solid);
   --o-control-r: calc(var(--radius-control) * var(--corner-scale));
   --o-card-r: calc(var(--radius-card) * var(--corner-scale));
-  --o-widget-r: calc(var(--radius-widget) * var(--corner-scale));
+  --o-widget-r: calc(var(--radius-card) * var(--corner-scale));
 
   --o-page-pad: 1.25rem;
 

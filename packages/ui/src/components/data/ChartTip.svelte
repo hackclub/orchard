@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts">
-  import { appear, Follower, vanish } from './chart-motion.svelte';
+  import { appear, vanish } from './chart-motion.svelte';
 
   let { rows, at, plot }: { rows: TipRow[]; at: number; plot: number } = $props();
 
@@ -23,14 +23,13 @@
     const wanted = at > plot / 2 ? at - GAP - width : at + GAP;
     return Math.min(Math.max(wanted, 0), Math.max(0, plot - width));
   });
-  const follower = new Follower(() => target);
 </script>
 
 <div
   class="tip"
   data-material="regular"
   style:max-width="min(18rem, {room}px)"
-  style:transform="translateX({follower.current ?? target ?? 0}px)"
+  style:transform="translateX({target ?? 0}px)"
   style:visibility={width ? undefined : 'hidden'}
   bind:offsetWidth={width}
   aria-hidden="true"

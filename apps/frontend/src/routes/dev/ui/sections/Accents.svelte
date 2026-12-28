@@ -122,7 +122,7 @@
 		position: relative;
 		width: 16rem;
 		padding: var(--space-5);
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--bg-surface);
 		box-shadow:

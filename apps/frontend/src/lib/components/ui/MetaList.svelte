@@ -54,8 +54,10 @@
 		color: inherit;
 		text-decoration: none;
 	}
-	.item--link:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.item--link:hover {
+			color: var(--text-default);
+		}
 	}
 	.item :global(svg) {
 		flex-shrink: 0;

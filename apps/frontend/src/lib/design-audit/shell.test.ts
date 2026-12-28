@@ -86,7 +86,7 @@ const KEPT_RAW: Kept = {
 	'telemetry/TelemetryPrompt.svelte': { count: 1, reason: `text link: ${OWN_SHAPE}` },
 	'CliModal.svelte': { count: 1, reason: OWN_SHAPE },
 	'DatabaseProvisioning.svelte': { count: 3, reason: `panel header rows: ${OWN_SHAPE}` },
-	'DeploymentMetrics.svelte': { count: 12, reason: UNRENDERED },
+	'DeploymentMetrics.svelte': { count: 8, reason: UNRENDERED },
 	'InvitationWelcome.svelte': { count: 5, reason: `steps and back links: ${OWN_SHAPE}` },
 	'NewResourceModal.svelte': {
 		count: 5,

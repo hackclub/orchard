@@ -8,7 +8,7 @@
   import { EASE, FADE, tempo } from '../../tokens/springs';
   import ActivityMark from './ActivityMark.svelte';
   import PhaseBar from './PhaseBar.svelte';
-  import { arrivals, glideX, sweepIn } from './motion.svelte';
+  import { arrivals, sweepIn } from './motion.svelte';
   import { ago, clock, phaseAt, phaseColor, phaseMiddle, phaseShares, phaseTime } from './phase';
   import type { ActivityPhase, RecentBuild, RecentBuildsProps } from './types';
   import { tip } from '../overlays/tip.svelte';
@@ -94,13 +94,11 @@
     if (!caret) return;
     if (!focused) {
       caret.style.opacity = '0';
-      caretShown = false;
       return;
     }
     const middle = phaseMiddle(shares, phases.indexOf(focused), caret.parentElement!.clientWidth);
-    glideX(caret, middle, !caretShown);
+    caret.style.transform = `translateX(${middle}px)`;
     caret.style.opacity = '1';
-    caretShown = true;
   });
 </script>
 
@@ -114,6 +112,7 @@
   {#if featured}
     <a
       class="live live--{featured.status.kind}"
+      data-surface="card"
       href={featured.href}
       {@attach lift('row')}
       {@attach swap}
@@ -297,6 +296,7 @@
     margin-top: -0.25rem;
   }
   .live-msg {
+    flex: 1;
     min-width: 0;
     color: var(--text-muted);
     font-size: var(--text-caption);
@@ -318,9 +318,10 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 2.25rem fit-content(45%) minmax(0, 1fr) auto;
+    grid-template-columns: var(--tile-md) fit-content(45%) minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--gap-related);
+    column-gap: var(--gap-row);
     height: 2.25rem;
     padding-inline: var(--space-2);
     color: inherit;

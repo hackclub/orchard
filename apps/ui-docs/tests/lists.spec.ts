@@ -5,6 +5,7 @@ import {
   expectNoOverflow,
   gotoDocs,
   slowly,
+  slowMotion,
   test
 } from '../e2e/helpers';
 
@@ -62,30 +63,30 @@ test.describe('list components', () => {
     );
   }
 
-  test('separators start where the text starts', everyMode, async ({ warmPage: page }) => {
+  test('separators run edge to edge', everyMode, async ({ warmPage: page }) => {
     await gotoDocs(page, route('list'));
     for (const name of ['App', 'Domains by use']) {
       const lines = await page.getByRole('list', { name, exact: true }).evaluate((list) =>
         [...list.querySelectorAll('.row')].map((row) => {
-          const content = row.querySelector('.content')!;
-          const line = getComputedStyle(content, '::before');
-          const box = content.getBoundingClientRect();
+          const line = getComputedStyle(row, '::before');
+          const box = row.getBoundingClientRect();
+          const edge = list.getBoundingClientRect();
           return {
             shown: line.opacity,
             height: line.height,
             left: box.left + parseFloat(line.left),
             right: box.right - parseFloat(line.right),
-            text: row.querySelector('.title')!.getBoundingClientRect().left,
-            edge: list.getBoundingClientRect().right
+            start: edge.left,
+            end: edge.right
           };
         })
       );
       expect(lines.length).toBeGreaterThan(1);
-      lines.forEach(({ shown, height, left, right, text, edge }, index) => {
+      lines.forEach(({ shown, height, left, right, start, end }, index) => {
         expect(shown, name).toBe(index ? '1' : '0');
         expect(height, name).toBe('1px');
-        expect(left, name).toBeCloseTo(text, 1);
-        expect(right, name).toBeCloseTo(edge, 1);
+        expect(left, name).toBeCloseTo(start, 1);
+        expect(right, name).toBeCloseTo(end, 1);
       });
     }
   });
@@ -110,7 +111,7 @@ test.describe('list components', () => {
     }
   });
 
-  test('one highlight glides from row to row', async ({ warmPage: page }) => {
+  test('one highlight sits on the row in use and never travels', async ({ warmPage: page }) => {
     await gotoDocs(page, route('list'));
     const list = page.getByRole('list', { name: 'App', exact: true });
     const plate = list.locator('[data-group-plate]');
@@ -142,11 +143,13 @@ test.describe('list components', () => {
     });
     const to = seen.at(-1)!;
     expect(to - from).toBeCloseTo(96, 0);
-    expect(new Set(seen.filter((at) => at > from + 1 && at < to - 1)).size).toBeGreaterThan(3);
+    expect(seen.filter((at) => at > from + 1 && at < to - 1)).toEqual([]);
     const fills = await list
       .locator('[data-row-face]')
       .evaluateAll((faces) => faces.map((face) => getComputedStyle(face).backgroundColor));
     expect(new Set(fills)).toEqual(new Set(['rgba(0, 0, 0, 0)']));
+    await page.mouse.move(0, 0);
+    await expect(plate).toHaveCSS('opacity', '0', { timeout: 1000 });
   });
 
   test('tabbing to a row shows a ring and lifts it', async ({ warmPage: page }) => {
@@ -307,6 +310,7 @@ test.describe('list components', () => {
       warmPage: page
     }) => {
       await gotoDocs(page, route('list'));
+      await slowMotion(page);
       const list = page.getByRole('list', { name: 'Notifications' });
       await list.scrollIntoViewIfNeeded();
       const poses = list.evaluate(async (node) => {
@@ -419,4 +423,50 @@ test.describe('list components', () => {
       await remove();
       await expect(group.locator('.toggle')).toBeFocused();
     });
+});
+
+test('a clickable row or card can be pressed anywhere on it', async ({ warmPage: page }) => {
+  test.setTimeout(90_000);
+  const paths = [
+    ...PAGES.map(([name]) => route(name)),
+    '/components/navigation/table',
+    '/components/content/card',
+    '/components/content/status-dot',
+    '/screens/jobs',
+    '/screens/your-apps'
+  ];
+  let pressed = 0;
+  const covered: string[] = [];
+  for (const path of paths) {
+    await gotoDocs(page, path);
+    if (path.endsWith('/table')) await page.getByRole('button', { name: 'Let rows open' }).click();
+    const { tried, blocked } = await page.evaluate(() => {
+      const blocked = new Set<string>();
+      let tried = 0;
+      const own =
+        'a[href], button, input, select, label, .actions, .item, [role=button], [role=switch], [title], [tabindex]';
+      for (const hit of document.querySelectorAll<HTMLElement>('main .hit')) {
+        if (!hit.checkVisibility() || hit.closest('[inert]')) continue;
+        hit.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const box = hit.getBoundingClientRect();
+        const host = hit.parentElement!.closest('tr, li') ?? hit.parentElement!;
+        for (let y = box.top + 4; y < box.bottom - 2; y += 4)
+          for (let x = Math.max(4, box.left + 4); x < Math.min(innerWidth, box.right) - 4; x += 4) {
+            const top = document.elementFromPoint(x, y);
+            if (!top || !host.contains(top)) continue;
+            tried++;
+            const control = top.closest(own);
+            if (hit.contains(top) || (control && control !== host && host.contains(control)))
+              continue;
+            if (top.contains(hit) || top.closest('.row--clickable, .chart')) continue;
+            blocked.add(`${host.textContent!.trim().slice(0, 30)}: ${top.className}`);
+          }
+      }
+      return { tried, blocked: [...blocked] };
+    });
+    pressed += tried;
+    covered.push(...blocked.map((what) => `${path} ${what}`));
+  }
+  expect(covered).toEqual([]);
+  expect(pressed).toBeGreaterThan(1000);
 });

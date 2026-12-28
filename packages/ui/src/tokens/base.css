@@ -40,9 +40,14 @@
     background: var(--scroll-thumb) padding-box;
   }
 
-  ::-webkit-scrollbar-thumb:hover,
   ::-webkit-scrollbar-thumb:active {
     background-color: var(--scroll-thumb-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scroll-thumb-hover);
+    }
   }
 
   @supports not selector(::-webkit-scrollbar) {

@@ -185,7 +185,7 @@
   onfocusout={(event) => {
     if (left(event, menu, menuTrigger)) menuOpen = false;
   }}
-  {@attach group('plate', { glide: false })}
+  {@attach group('plate')}
   {@attach grow({
     open: () => menuOpen,
     trigger: () => menuTrigger,

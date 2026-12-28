@@ -88,8 +88,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .chip:hover {
-    background: color-mix(in oklab, var(--ink) 14%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      background: color-mix(in oklab, var(--ink) 14%, transparent);
+    }
   }
   .chip:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

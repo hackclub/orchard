@@ -87,11 +87,11 @@
     display: block;
     width: 6px;
     height: 20px;
-    border-radius: calc(var(--radius-floor) / 2 * var(--corner-scale));
+    border-radius: calc(var(--radius-floor) / 3 * var(--corner-scale));
     corner-shape: var(--corner);
     transition:
       background-color var(--fade-color) var(--curve-out),
-      transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+      transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   a.bar::after {
     content: '';

@@ -1310,7 +1310,7 @@
 {#snippet pausedNotice()}
   <StatusDot meta={statusMeta('neutral', 'Paused')} size={8} />
   <span>Paused</span>
-  <Button shape="capsule" size="sm" onclick={() => (paused = false)}>Resume</Button>
+  <Button size="sm" onclick={() => (paused = false)}>Resume</Button>
 {/snippet}
 
 {#snippet overview()}
@@ -1407,7 +1407,7 @@
           <ul class="flex h-full flex-col">
             {#each pulse as row (row.id)}
               <li
-                class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-3.5 border-edge not-first:border-t"
+                class="grid max-h-14 min-h-9 flex-1 grid-cols-[minmax(0,1fr)_auto_6rem] items-center gap-x-4 border-edge not-first:-mx-3 not-first:border-t not-first:px-3"
               >
                 <span class="text-callout text-muted">{row.label}</span>
                 <span class="text-callout font-semibold tabular-nums">
@@ -1847,7 +1847,6 @@
               <SegmentedControl
                 label="Rank queries by"
                 size="sm"
-                shape="capsule"
                 options={lenses}
                 value={querySort?.dir === 'desc' ? querySort.id : ''}
                 onchange={(id) => (querySort = { id, dir: 'desc' })}
@@ -2017,7 +2016,6 @@
                 id="storage-size"
                 label="Size per instance"
                 size="sm"
-                shape="capsule"
                 suffix="GiB"
                 min={storage}
                 max={200}
@@ -2051,7 +2049,6 @@
                 id="instances"
                 label="Instances"
                 size="sm"
-                shape="capsule"
                 min={1}
                 max={5}
                 bind:value={instancesDraft}
@@ -2060,8 +2057,7 @@
             <List label="Running instances" inset={false}>
               {#each pods as p (p.name)}
                 <ListRow title={p.role} subtitle={p.name} flush>
-                  {#snippet leading()}<StatusDot meta={badge} label={badge.label} />{/snippet}
-                  {#snippet trailing()}{badge.label}{/snippet}
+                  {#snippet titleSuffix()}<StatusBadge meta={badge} />{/snippet}
                 </ListRow>
               {/each}
             </List>
@@ -2172,7 +2168,6 @@
                     id="pooler-size"
                     label="Pool size"
                     size="sm"
-                    shape="capsule"
                     min={1}
                     max={100}
                     bind:value={poolerDraft.size}
@@ -2187,7 +2182,6 @@
                     id="pooler-clients"
                     label="Max client connections"
                     size="sm"
-                    shape="capsule"
                     min={50}
                     max={5000}
                     step={50}
@@ -2465,7 +2459,7 @@
 {/snippet}
 
 <Shell>
-  <div class="mx-auto flex max-w-[100rem] flex-col gap-5 p-6 [--section-r:var(--radius-widget)]">
+  <div class="mx-auto flex max-w-[100rem] flex-col gap-5 p-6 [--section-r:var(--radius-card)]">
     <Breadcrumbs
       crumbs={[
         { label: 'Home', href: '/screens/your-apps' },

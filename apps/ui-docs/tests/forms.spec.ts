@@ -650,7 +650,7 @@ test('Field clears the invalid mark on an input that sets its own', async ({ war
 
 test('Cut text shows in full on hover', bothWidths, async ({ warmPage: page }) => {
   for (const [name, text, full] of [
-    ['segmented-control', 'Production deployments', 'Production deployments'],
+    ['segmented-control', 'Production deployments', 'Production deployments from main'],
     [
       'button',
       'Deploy feature/',
@@ -744,7 +744,9 @@ test(
           return (Math.max(outline, fill) + 0.05) / (Math.min(outline, fill) + 0.05);
         });
     await gotoDocs(page, '/components/forms/checkbox');
-    expect(await contrast('main input[type=checkbox]:not(:checked)')).toBeGreaterThanOrEqual(3);
+    expect(
+      await contrast('main input[type=checkbox]:not(:checked, .native--mixed)')
+    ).toBeGreaterThanOrEqual(3);
     await gotoDocs(page, '/components/forms/radio');
     expect(await contrast('main input[type=radio]:not(:checked) ~ .dot')).toBeGreaterThanOrEqual(3);
   }

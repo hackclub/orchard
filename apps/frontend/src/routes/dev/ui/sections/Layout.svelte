@@ -279,7 +279,7 @@
 		column-gap: var(--gap-related);
 		row-gap: var(--space-1);
 		padding: var(--card-pad-sm);
-		border-radius: calc(var(--radius-widget) * var(--corner-scale));
+		border-radius: calc(var(--radius-card) * var(--corner-scale));
 		corner-shape: var(--corner);
 		background: var(--toast-fill);
 		--tone: var(--toast-success);
@@ -405,16 +405,27 @@
 		text-decoration: none;
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.nav-row:hover,
 	.nav-row--hover {
 		background: var(--bg-active);
 		color: var(--text-default);
 	}
-	.nav-row--selected,
-	.nav-row--selected:hover {
+	@media (hover: hover) and (pointer: fine) {
+		.nav-row:hover {
+			background: var(--bg-active);
+			color: var(--text-default);
+		}
+	}
+	.nav-row--selected {
 		background: var(--nav-active-bg);
 		color: var(--nav-active-fg);
 		box-shadow: var(--nav-active-shadow);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.nav-row--selected:hover {
+			background: var(--nav-active-bg);
+			color: var(--nav-active-fg);
+			box-shadow: var(--nav-active-shadow);
+		}
 	}
 
 	.scroller {
@@ -468,9 +479,13 @@
 		corner-shape: var(--corner);
 		transition: background-color var(--fade-in) var(--curve-out);
 	}
-	.hrow:hover,
 	.hrow--pointer {
 		background: var(--bg-hover);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.hrow:hover {
+			background: var(--bg-hover);
+		}
 	}
 	.acts {
 		display: flex;
@@ -480,9 +495,16 @@
 	}
 	.hrow--pointer .acts,
 	.hrow--stuck .acts,
-	.hrow:not(.hrow--sticky):is(:hover, :has(:focus-visible)) .acts,
-	.hrow--sticky:is(:hover, :focus-within) .acts {
+	.hrow:not(.hrow--sticky):is(:has(:focus-visible)) .acts,
+	.hrow--sticky:is(:focus-within) .acts {
 		opacity: 1;
 		transition: opacity var(--fade-in) var(--curve-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.hrow:not(.hrow--sticky):is(:hover) .acts,
+		.hrow--sticky:is(:hover) .acts {
+			opacity: 1;
+			transition: opacity var(--fade-in) var(--curve-out);
+		}
 	}
 </style>

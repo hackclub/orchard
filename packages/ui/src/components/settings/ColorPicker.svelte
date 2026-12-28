@@ -135,6 +135,7 @@
     min-width: 0;
   }
   .float {
+    --area-r: var(--radius-control);
     width: 17.5rem;
     max-width: 100%;
     padding: var(--space-1);

@@ -336,8 +336,10 @@
 		color: var(--text-muted);
 	}
 
-	.back-link:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.back-link:hover {
+			color: var(--text-default);
+		}
 	}
 
 	.progress-url {
@@ -348,7 +350,9 @@
 		background: var(--bg-raised);
 	}
 
-	.progress-url:hover {
-		color: var(--text-default);
+	@media (hover: hover) and (pointer: fine) {
+		.progress-url:hover {
+			color: var(--text-default);
+		}
 	}
 </style>

@@ -3,34 +3,49 @@
 
   let {
     width = 1200,
-    height: wideHeight = 720,
-    tall = undefined,
+    height = 720,
+    tall = height,
     children
   }: { width?: number; height?: number; tall?: number; children: Snippet } = $props();
-
-  let room = $state(0);
-  let screen = $state(0);
-  const height = $derived(tall && screen && screen < 640 ? tall : wideHeight);
-  const wide = $derived(screen ? Math.min(width, screen) : width);
-  const scale = $derived(room ? room / wide : 0);
 </script>
 
-<svelte:window bind:innerWidth={screen} />
-
-<div
-  data-allow-clip
-  class="relative w-full min-w-0 overflow-hidden rounded-widget border border-edge"
-  style:height={room ? `${height * scale}px` : undefined}
-  style:aspect-ratio={room ? undefined : `${width} / ${wideHeight}`}
-  bind:clientWidth={room}
->
-  <div
-    class="absolute top-0 left-0 origin-top-left overflow-hidden bg-app"
-    style:width="{wide}px"
-    style:height="{height}px"
-    style:--screen-h="{height}px"
-    style:transform="scale({scale})"
-  >
-    {@render children()}
+<div class="room" style:--w="{width}px" style:--wide-h="{height}px" style:--tall-h="{tall}px">
+  <div class="stage rounded-card border border-edge" data-allow-clip>
+    <div class="screen bg-app">
+      {@render children()}
+    </div>
   </div>
 </div>
+
+<style>
+  .room {
+    --stage-h: var(--wide-h);
+    --stage-w: min(var(--w), 100vw);
+    width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .stage {
+    --zoom: min(1, tan(atan2(100cqw, var(--stage-w))));
+    position: relative;
+    height: calc(var(--stage-h) * var(--zoom));
+    overflow: hidden;
+  }
+  .screen {
+    --screen-h: var(--stage-h);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max(var(--stage-w), 100cqw);
+    height: var(--stage-h);
+    overflow: hidden;
+    transform: scale(var(--zoom));
+    transform-origin: 0 0;
+  }
+  @media (width < 40rem) {
+    .room {
+      --stage-h: var(--tall-h);
+      --page-gutter: var(--space-8);
+    }
+  }
+</style>

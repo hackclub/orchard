@@ -27,6 +27,12 @@
       default: 'false',
       description: 'Fills the height and pins the chart to the bottom.'
     },
+    {
+      name: 'nowrap',
+      type: 'boolean',
+      default: 'false',
+      description: 'Keeps the value and unit on one line.'
+    },
     { name: 'tooltip', type: 'string', description: 'Shown on hover.' }
   ];
 
@@ -39,6 +45,7 @@
 
 <ComponentDoc
   title="Metric"
+  truncates
   {props}
   guide={['Say what the change is compared with.', 'Show a number nobody can judge.']}
 >
@@ -62,7 +69,7 @@
     <State align="start" label="rolling digits">
       <div class="flex w-full items-start justify-between gap-3" data-allow-clip>
         <Metric label="Replicas" value={replicas} roll />
-        <Button size="sm" onclick={() => (replicas += 1)}>Add one</Button>
+        <Button size="sm" onclick={() => (replicas += 1)}>Add</Button>
       </div>
     </State>
     <State align="start" label="rolling, with a decimal">
@@ -73,7 +80,13 @@
           unit="USD"
           roll
         />
-        <Button size="sm" onclick={() => (spend += 12.75)}>Add 12.75</Button>
+        <Button size="sm" onclick={() => (spend += 12.75)}>Add</Button>
+      </div>
+    </State>
+    <State align="start" label="one line">
+      <div class="grid w-full grid-cols-2 gap-3">
+        <Metric size="sm" label="Uptime" value="12h 45m" nowrap />
+        <Metric size="sm" label="CPU" value="1.5" unit="cores" nowrap />
       </div>
     </State>
     <State align="start" label="changing value">

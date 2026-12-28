@@ -30,7 +30,7 @@
   {props}
   guide={['Put one more fact under the name.', 'List everything about the item.']}
 >
-  <StateGrid>
+  <StateGrid columns={2}>
     <State label="Name"><ItemLabel title="checkout-api" /></State>
     <State label="Detail"><ItemLabel title="checkout-api" detail="Deployed 2h ago" /></State>
     <State label="Leading">

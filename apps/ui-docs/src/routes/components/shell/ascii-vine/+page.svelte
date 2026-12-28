@@ -23,11 +23,11 @@
 >
   <StateGrid columns={2}>
     <State label="Growing" align="fill">
-      <div class="relative h-64 overflow-hidden rounded-widget bg-app"><AsciiVine /></div>
+      <div class="relative h-64 overflow-hidden rounded-card bg-app"><AsciiVine /></div>
     </State>
     <State label="In bloom" align="fill">
       <div class="grid gap-3">
-        <div class="relative h-64 overflow-hidden rounded-widget bg-app"><AsciiVine {bloom} /></div>
+        <div class="relative h-64 overflow-hidden rounded-card bg-app"><AsciiVine {bloom} /></div>
         <div>
           <Button size="sm" onclick={() => (bloom = !bloom)}
             >{bloom ? 'Close flowers' : 'Open flowers'}</Button
@@ -36,20 +36,20 @@
       </div>
     </State>
     <State label="Another seed" align="fill">
-      <div class="relative h-64 overflow-hidden rounded-widget bg-app"><AsciiVine seed={7} /></div>
+      <div class="relative h-64 overflow-hidden rounded-card bg-app"><AsciiVine seed={7} /></div>
     </State>
     <State label="Narrow band" align="fill">
-      <div class="relative h-64 overflow-hidden rounded-widget bg-app">
+      <div class="relative h-64 overflow-hidden rounded-card bg-app">
         <AsciiVine band={[0.7, 0.95]} />
       </div>
     </State>
   </StateGrid>
 
-  {#snippet good()}<div class="relative h-40 w-full overflow-hidden rounded-widget bg-app">
+  {#snippet good()}<div class="relative h-40 w-full overflow-hidden rounded-card bg-app">
       <AsciiVine band={[0.6, 0.95]} />
       <p class="relative p-4 text-headline">Welcome</p>
     </div>{/snippet}
-  {#snippet bad()}<div class="relative h-40 w-full overflow-hidden rounded-widget bg-app">
+  {#snippet bad()}<div class="relative h-40 w-full overflow-hidden rounded-card bg-app">
       <AsciiVine band={[0, 1]} />
       <p class="relative p-4 text-body">
         Backups run every night at 02:00 and stay for thirty days.

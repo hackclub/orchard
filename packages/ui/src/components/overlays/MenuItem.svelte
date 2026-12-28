@@ -186,7 +186,7 @@
   .ui-menu-item--reason:disabled .icon,
   .ui-menu-item--reason:disabled .leading,
   .ui-menu-item--reason:disabled .label-main {
-    opacity: 0.45;
+    color: var(--text-faint);
   }
   .desc--wrap {
     white-space: normal;

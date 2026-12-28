@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { runsOf } from './chart';
-  import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
+  import { appear, ChartMotion, vanish, type Frame } from './chart-motion.svelte';
   import type { SparklineProps } from './types';
 
   let {
@@ -78,8 +78,7 @@
       .join('')
   );
   const spot = $derived(index === null || index > last ? null : (spots[index] ?? null));
-  const follower = new Follower(() => spot?.x ?? null);
-  const at = $derived(spot === null ? null : (follower.current ?? spot.x));
+  const at = $derived(spot?.x ?? null);
   const knob = $derived.by(() => {
     if (at === null || !spot || spot.y === null) return null;
     const next = spots.findIndex((item) => item.x >= at);

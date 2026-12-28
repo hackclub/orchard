@@ -265,6 +265,7 @@ export interface ToneTileProps {
 export interface TopBarProps {
   org: { name: string; avatar?: string | null };
   scrolled?: boolean;
+  attached?: boolean;
   onMenu: () => void;
   onSearch?: () => void;
   children?: Snippet;

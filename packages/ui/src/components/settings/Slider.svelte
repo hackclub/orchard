@@ -246,7 +246,6 @@
     margin-top: -0.125rem;
     border-radius: var(--radius-pill);
     background: var(--bg-active);
-    box-shadow: inset 0 0.5px 1px color-mix(in oklab, var(--neutral-10) 10%, transparent);
     overflow: hidden;
   }
   .travel {
@@ -293,7 +292,7 @@
       0 0 0 0.5px color-mix(in oklab, black 14%, transparent),
       0 1px 2px color-mix(in oklab, black 14%, transparent),
       0 3px 8px color-mix(in oklab, black 10%, transparent);
-    transition: transform calc(var(--spring-lift-duration) * var(--motion-move)) var(--spring-lift);
+    transition: transform calc(var(--hover-out) * var(--motion-move)) var(--curve-out);
   }
   .hit--track {
     --knob: 1.5rem;
@@ -313,12 +312,21 @@
     background: var(--thumb, white);
     background-clip: padding-box;
   }
-  .hit:hover:not([aria-disabled='true']) .knob {
-    transform: scale(calc(1 + 0.06 * var(--motion-move)));
+  .hit--track .knob::after {
+    inset: -6px;
   }
-  .hit--pressed .knob,
-  .hit--pressed:hover .knob {
+  @media (hover: hover) and (pointer: fine) {
+    .hit:hover:not([aria-disabled='true']) .knob {
+      transform: scale(calc(1 + 0.06 * var(--motion-move)));
+    }
+  }
+  .hit--pressed .knob {
     transform: scale(calc(1 + 0.12 * var(--motion-move)));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hit--pressed:hover .knob {
+      transform: scale(calc(1 + 0.12 * var(--motion-move)));
+    }
   }
   .knob::after {
     content: '';

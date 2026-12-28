@@ -28,7 +28,7 @@
   }
 </script>
 
-<div class="relative h-44 w-full max-w-72">
+<div class="relative h-38 w-full max-w-72">
   {#if born}
     <IslandPill
       bind:element={pill}

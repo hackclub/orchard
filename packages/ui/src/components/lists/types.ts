@@ -15,6 +15,7 @@ export interface HoverActionsProps {
   label?: string;
   menuLabel?: string;
   layout?: 'corner' | 'inline';
+  size?: 'sm' | 'md';
   pinned?: boolean;
   class?: string;
 }

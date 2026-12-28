@@ -427,8 +427,8 @@
 <Swap key={loading ? 'loading' : 'ready'}>
 	{#if loading}
 		<Stack>
-			<Skeleton height="28rem" rounded="var(--radius-widget)" />
-			<Skeleton height="14rem" rounded="var(--radius-widget)" />
+			<Skeleton height="28rem" rounded="var(--radius-card)" />
+			<Skeleton height="14rem" rounded="var(--radius-card)" />
 		</Stack>
 	{:else}
 		<Stack>

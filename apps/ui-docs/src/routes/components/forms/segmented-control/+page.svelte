@@ -46,7 +46,7 @@
     { value: 'month', label: 'Month', disabled: true, tip: 'Needs a month of data' }
   ];
   const long = [
-    { value: 'a', label: 'Production deployments' },
+    { value: 'a', label: 'Production deployments from main' },
     { value: 'b', label: 'Pull request previews' }
   ];
 
@@ -109,7 +109,7 @@
   guide={['Keep labels to one short word.', 'Fit whole sentences into the segments.']}
   {keys}
 >
-  <StateGrid>
+  <StateGrid columns={2}>
     <State label="Default">
       <SegmentedControl focusRing="slide" label="Range" options={ranges} bind:value={range} />
     </State>

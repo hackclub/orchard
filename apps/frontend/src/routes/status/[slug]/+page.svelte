@@ -388,7 +388,9 @@
 		color: inherit;
 		text-decoration: none;
 	}
-	.sp-foot a:hover {
-		color: var(--text-muted);
+	@media (hover: hover) and (pointer: fine) {
+		.sp-foot a:hover {
+			color: var(--text-muted);
+		}
 	}
 </style>

@@ -415,8 +415,10 @@
 		transition: color var(--fade-color) var(--curve-out);
 	}
 
-	.tpl-back:hover {
-		color: var(--center-channel-color);
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-back:hover {
+			color: var(--center-channel-color);
+		}
 	}
 
 	/* Header: matches project page layout */
@@ -585,9 +587,11 @@
 			opacity var(--fade-color) var(--curve-out);
 	}
 
-	.tpl-cat-btn:hover {
-		border-color: var(--center-channel-color);
-		color: var(--center-channel-color);
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-cat-btn:hover {
+			border-color: var(--center-channel-color);
+			color: var(--center-channel-color);
+		}
 	}
 
 	.tpl-cat-active {
@@ -596,8 +600,10 @@
 		color: #fff;
 	}
 
-	.tpl-cat-active:hover {
-		color: #fff;
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-cat-active:hover {
+			color: #fff;
+		}
 	}
 
 	/* Grid: card layout matching project deployment cards */
@@ -676,13 +682,17 @@
 			background-color var(--fade-color) var(--curve-out);
 	}
 
-	.tpl-card:hover .tpl-card-delete {
-		opacity: 1;
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-card:hover .tpl-card-delete {
+			opacity: 1;
+		}
 	}
 
-	.tpl-card-delete:hover {
-		color: var(--error-text-color);
-		background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-card-delete:hover {
+			color: var(--error-text-color);
+			background-color: color-mix(in srgb, var(--error-text-color) 12%, transparent);
+		}
 	}
 
 	.tpl-card-badge {
@@ -753,10 +763,12 @@
 		box-shadow: var(--elev-1);
 	}
 
-	.tpl-btn-primary:hover {
-		opacity: 0.95;
-		transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
-		box-shadow: var(--elev-2);
+	@media (hover: hover) and (pointer: fine) {
+		.tpl-btn-primary:hover {
+			opacity: 0.95;
+			transform: translateY(calc(var(--lift-rise-control) * var(--motion-move) * -1));
+			box-shadow: var(--elev-2);
+		}
 	}
 
 	.tpl-btn-primary:active {

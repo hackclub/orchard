@@ -59,6 +59,7 @@
 
 <div
   class="editor {className}"
+  data-field
   class:editor--error={error}
   style:--gutter="{gutter}ch"
   style:min-height={minHeight}
@@ -118,11 +119,11 @@
   }
   .editor--error,
   .editor:has(.input[aria-invalid='true']) {
-    box-shadow: inset 0 0 0 1px var(--red-6);
+    box-shadow: inset 0 0 0 1px var(--status-error);
   }
   .editor--error:has(.input:focus-visible),
   .editor:has(.input[aria-invalid='true']:focus-visible) {
-    box-shadow: inset 0 0 0 1px var(--red-solid);
+    box-shadow: inset 0 0 0 2px var(--status-error);
   }
   .numbers {
     flex-shrink: 0;

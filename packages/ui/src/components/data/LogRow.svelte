@@ -105,8 +105,10 @@
   :global(.surface:not(.surface--framed)) .line {
     padding-left: 0;
   }
-  .line:hover {
-    background: var(--console-quiet);
+  @media (hover: hover) and (pointer: fine) {
+    .line:hover {
+      background: var(--console-quiet);
+    }
   }
   .line[data-level='warn'] {
     background: var(--tint-warn);
@@ -114,11 +116,15 @@
   .line[data-level='error'] {
     background: var(--tint-error);
   }
-  .line[data-level='warn']:hover {
-    background: var(--tint-warn-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .line[data-level='warn']:hover {
+      background: var(--tint-warn-hover);
+    }
   }
-  .line[data-level='error']:hover {
-    background: var(--tint-error-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .line[data-level='error']:hover {
+      background: var(--tint-error-hover);
+    }
   }
   .line--current {
     box-shadow: inset 2px 0 0 var(--red-7);
@@ -136,6 +142,9 @@
     flex-shrink: 0;
     color: var(--console-dim);
     user-select: none;
+  }
+  .line:is([data-level='warn'], [data-level='error'], .line--selected) :is(.number, .time) {
+    color: var(--console-dim);
   }
   .number {
     text-align: right;

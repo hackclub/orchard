@@ -22,7 +22,7 @@
   {#key run}
     <ul class="services" aria-label="Services" {@attach run > 0 && stagger()}>
       {#each services as service (service.name)}
-        <li class="service" data-truncates>
+        <li class="service" data-surface="card" data-truncates>
           <span class="dot dot--{service.tone}" aria-hidden="true"></span>
           <span class="min-w-0">
             <span class="name">{service.name}</span>

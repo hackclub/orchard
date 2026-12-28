@@ -36,8 +36,8 @@
 </script>
 
 <div class="setup-card-wrap" {@attach arrive}>
-  <div class="setup-halo"></div>
-  <div class="setup-card" bind:this={shell}>
+  <div class="setup-halo" data-reticle-skip></div>
+  <div class="setup-card" data-surface="card" bind:this={shell}>
     <div class="setup-dots">
       {#each { length: total } as _, i (i)}
         <i class:on={i < index} class:now={i === index}></i>
@@ -72,16 +72,16 @@
     --text-default: var(--setup-ink);
     --text-muted: var(--setup-ink-soft);
     --text-faint: var(--setup-ink-faint);
+    --focus-ring-color: var(--setup-crimson);
     position: relative;
     color: var(--text-default);
     overflow: hidden;
     text-align: center;
     padding: var(--space-10) var(--space-8) var(--space-8);
-    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: linear-gradient(168deg, var(--setup-paper) 0%, var(--setup-paper-deep) 100%);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.9) inset,
       0 0 0 1px rgba(42, 35, 32, 0.045),
       0 24px 56px -30px rgba(84, 30, 38, 0.26);
   }
@@ -93,7 +93,7 @@
     pointer-events: none;
     opacity: 0.26;
     mix-blend-mode: multiply;
-    border-radius: calc(var(--radius-widget) * var(--corner-scale));
+    border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     z-index: 3;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23g)' opacity='.46'/%3E%3C/svg%3E");

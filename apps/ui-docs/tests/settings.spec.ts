@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { everyMode, expectAllFocusable, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import {
+  everyMode,
+  expectAllFocusable,
+  expectNoOverflow,
+  gotoDocs,
+  slowMotion,
+  test
+} from '../e2e/helpers';
 
 const pages = [
   ['stepper', 'Stepper'],
@@ -434,14 +441,15 @@ const shown = (target: Locator) =>
 
 test('Removing and adding a variable glides its neighbours', async ({ page }) => {
   await open(page, 'env-var-editor');
+  await slowMotion(page);
   const editor = state(page, 'Secrets masked');
   const second = editor.locator('[data-env-row]').nth(1);
   await second.hover();
   const add = editor.getByRole('button', { name: 'Add variable' });
-  const grown = await film(add, 'top', () => add.click());
+  const grown = await film(add, 'top', () => add.click(), 3000);
   expect(grown.length).toBeGreaterThan(5);
   const remove = editor.getByRole('button', { name: 'Remove variable' }).first();
-  const closed = await film(second, 'top', () => remove.click());
+  const closed = await film(second, 'top', () => remove.click(), 3000);
   expect(closed.length).toBeGreaterThan(5);
   expect(Number(closed.at(-1))).toBeLessThan(Number(closed[0]) - 20);
 });
@@ -495,10 +503,11 @@ test('Settings rail highlight glides to the section and can turn back', async ({
   await open(page, 'settings-rail');
   const rail = state(page, 'Switches in the page');
   const here = rail.locator('[data-rail-here]');
+  await slowMotion(page);
   const path = await film(here, 'top', () => rail.getByRole('link', { name: 'Audit log' }).click());
   expect(path.length).toBeGreaterThan(5);
   const end = await box(rail.getByRole('link', { name: 'Audit log' }));
-  expect((await box(here)).top).toBeCloseTo(end.top, 0);
+  await expect.poll(async () => Math.abs((await box(here)).top - end.top)).toBeLessThan(0.5);
   await rail.getByRole('link', { name: 'Sign-in' }).click();
   await rail.getByRole('link', { name: 'General' }).click();
   const general = rail.getByRole('link', { name: 'General' });
@@ -657,7 +666,8 @@ test('The ring glides from one color to the next', async ({ page }) => {
   const first = picker.getByRole('radio').first();
   await first.click();
   await page.waitForTimeout(800);
-  const path = await film(ring, 'left', () => last.click());
+  await slowMotion(page);
+  const path = await film(ring, 'left', () => last.click(), 6000);
   const [from, to] = [path[0], path.at(-1)!].map(Number);
   expect(path.map(Number).filter((at) => at > from + 2 && at < to - 2).length).toBeGreaterThan(3);
   const [mark, swatch] = await Promise.all([ring.boundingBox(), last.boundingBox()]);
@@ -824,7 +834,7 @@ test('A variable warning fades out and comes back when retyped', async ({ page }
   await expect(editor.locator('.flag').first()).toHaveCSS('opacity', '1');
 });
 
-test('Lines in a settings card run from the label to the card edge', async ({ page }) => {
+test('Lines in a settings card run from edge to edge', async ({ page }) => {
   await open(page, 'settings-list');
   const list = state(page, 'Long labels').locator('[data-settings-list]');
   const row = list.locator(':scope > :not([data-group-plate])').nth(1);
@@ -841,9 +851,8 @@ test('Lines in a settings card run from the label to the card edge', async ({ pa
       };
     });
   const drawn = await line();
-  const label = await box(row.getByText('Comment with the address').first());
   const card = await box(list.locator('xpath=ancestor::section[1]'));
-  expect(drawn.left).toBeCloseTo(label.left, 0);
+  expect(drawn.left).toBeCloseTo(card.left, 0);
   expect(drawn.right).toBeCloseTo(card.right, 0);
   expect(drawn).toMatchObject({ height: '1px', radius: '0px', opacity: '1' });
   await row.hover();

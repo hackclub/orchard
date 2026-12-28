@@ -69,8 +69,11 @@
     height: calc(var(--thumb) + var(--inset) * 2);
     padding: 0;
     border: none;
-    border-radius: var(--radius-pill);
+    --track-r: calc((var(--thumb) + var(--inset) * 2) * 0.45);
+    border-radius: calc(var(--track-r) * var(--corner-scale));
+    corner-shape: var(--corner);
     background-color: var(--neutral-5);
+    box-shadow: inset 0 0 0 1px var(--neutral-7);
     cursor: pointer;
     vertical-align: middle;
   }
@@ -80,17 +83,25 @@
   }
   .switch[aria-checked='true'] {
     background-color: var(--green-7);
+    box-shadow: none;
   }
   .switch[aria-invalid='true'] {
-    box-shadow: 0 0 0 1.5px var(--red-solid);
+    box-shadow: 0 0 0 1.5px var(--status-error);
   }
   .switch:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
   .switch:disabled {
-    opacity: 0.4;
+    background-color: var(--neutral-3);
+    box-shadow: none;
     cursor: not-allowed;
+  }
+  .switch[aria-checked='true']:disabled {
+    background-color: var(--green-5);
+  }
+  .switch:disabled .thumb {
+    background: var(--neutral-surface);
   }
   .thumb {
     position: absolute;
@@ -98,7 +109,8 @@
     left: var(--inset);
     width: var(--thumb);
     height: var(--thumb);
-    border-radius: var(--radius-pill);
+    border-radius: calc((var(--track-r) - var(--inset)) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: white;
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.2),

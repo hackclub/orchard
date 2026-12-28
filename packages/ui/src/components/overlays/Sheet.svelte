@@ -279,7 +279,7 @@
       color var(--fade-color) var(--curve-out),
       scale calc(var(--spring-press-duration) * var(--motion-move)) var(--spring-press);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .close:hover {
       background: color-mix(in oklab, var(--ink) calc(var(--wash-hover) * 100%), transparent);
       color: inherit;

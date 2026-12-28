@@ -120,9 +120,13 @@
 		min-height: 1.25rem;
 		color: var(--text-faint);
 	}
-	.row:not(.row--head):hover,
 	.row--on {
 		background: var(--bg-hover);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.row:not(.row--head):hover {
+			background: var(--bg-hover);
+		}
 	}
 	.name {
 		display: flex;

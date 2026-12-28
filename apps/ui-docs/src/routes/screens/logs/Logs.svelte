@@ -645,7 +645,7 @@
           </EmptyState>
         {:else}
           <div class="relative min-h-104 flex-1">
-            <div class="absolute inset-0">
+            <div class="absolute inset-0 max-sm:[&_.caption]:hidden">
               <LogViewer
                 {lines}
                 bind:filters
@@ -654,7 +654,7 @@
                 height="100%"
                 filename="{name}-logs"
                 sourceLabel="Pod"
-                caption={width < 640 ? undefined : 'Searching stored logs'}
+                caption="Searching stored logs"
                 {loadingEarlier}
                 {atStart}
                 onloadearlier={loadEarlier}
