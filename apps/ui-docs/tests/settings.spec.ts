@@ -697,3 +697,21 @@ for (const width of [390, 1280, 1440])
     const ends = lines.map((line) => line.at(-1)!.right);
     for (const end of ends) expect(Math.abs(end - ends[0])).toBeLessThan(2);
   });
+
+test('A long save error wraps clear of the buttons on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'form-actions');
+  const bar = state(page, 'Long error');
+  const [text, discard, save] = await Promise.all([
+    bar.getByText('Not saved.').evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().toJSON();
+    }),
+    box(bar.getByRole('button', { name: 'Discard' })),
+    box(bar.getByRole('button', { name: 'Save changes' }))
+  ]);
+  expect(text.right).toBeLessThanOrEqual(save.right + 1);
+  expect(text.bottom).toBeLessThanOrEqual(discard.top);
+  expect(discard.top).toBeCloseTo(save.top, 0);
+});

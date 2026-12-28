@@ -32,7 +32,8 @@
     margin-left: auto;
   }
   .hint {
-    flex: 1 1 7rem;
+    overflow-wrap: anywhere;
+    flex: 1 1 auto;
     min-width: 0;
     color: var(--text-muted);
     font-size: var(--text-footnote);
