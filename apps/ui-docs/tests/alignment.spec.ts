@@ -261,6 +261,48 @@ test('the reticle marks text at the end of a long page', async ({ page }) => {
     .toBe(true);
 });
 
+test('the reticle follows text moved by a class alone', async ({ page }) => {
+  await open(page, '/components/lists/item-group');
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = `
+      #mover { position: fixed; z-index: 50; top: 100px; left: 300px; }
+      #mover.jumped { top: 240px; }
+      #mover.eased { transition: translate 300ms; translate: 0 90px; }`;
+    const mover = document.createElement('p');
+    mover.id = 'mover';
+    mover.textContent = 'Moves without resizing the page';
+    document.head.append(style);
+    document.body.append(mover);
+  });
+  await page.evaluate(RETICLE);
+  await page.keyboard.press('Alt+Shift+KeyG');
+  await page.mouse.move(2, 2);
+  const offset = () =>
+    page.evaluate(() => {
+      const { linesOf, textNodes } = window.reticle;
+      const [line] = textNodes(document.querySelector('#mover')!).flatMap(linesOf);
+      const drawn = [...document.querySelectorAll('[data-reticle] .base')]
+        .map((path) => path.getAttribute('d')!.match(/^M(\S+) (\S+)H/)!)
+        .filter(([, left]) => Math.abs(+left - line.left) < 1)
+        .map(([, , base]) => Math.abs(+base - line.base));
+      return Math.min(...drawn);
+    });
+  await expect.poll(offset).toBeLessThan(1);
+  for (const name of ['jumped', 'eased']) {
+    await page.evaluate((name) => document.querySelector('#mover')!.classList.add(name), name);
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .querySelector('#mover')!
+          .getAnimations()
+          .map((a) => a.finished)
+      )
+    );
+    await expect.poll(offset).toBeLessThan(1);
+  }
+});
+
 test('the reticle marks a bad corner after hundreds of elements', async ({ page }) => {
   await open(page, '/components/lists/item-group');
   await page.evaluate(() => {

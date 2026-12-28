@@ -132,11 +132,22 @@
       if (records.some(({ target: at }) => !layer?.contains(at))) queue();
     });
 
+    const settle = ({ target: at }: Event) => {
+      if (!(at instanceof Node && layer?.contains(at))) queue();
+    };
+
     addEventListener('pointerover', point, { passive: true });
     addEventListener('scroll', queue, { passive: true, capture: true });
     addEventListener('resize', queue);
+    addEventListener('transitionend', settle, true);
+    addEventListener('animationend', settle, true);
     watch.observe(document.body);
-    change.observe(document.body, { childList: true, subtree: true, characterData: true });
+    change.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributeFilter: ['class', 'style', 'open', 'hidden', 'aria-expanded']
+    });
     queue();
 
     return () => {
@@ -144,6 +155,8 @@
       removeEventListener('pointerover', point);
       removeEventListener('scroll', queue, { capture: true });
       removeEventListener('resize', queue);
+      removeEventListener('transitionend', settle, true);
+      removeEventListener('animationend', settle, true);
       watch.disconnect();
       change.disconnect();
       pick = null;
