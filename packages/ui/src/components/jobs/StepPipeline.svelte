@@ -1,7 +1,8 @@
 <script lang="ts" generics="T extends PipelineStep = PipelineStep">
   import { Box, Container, FileCode } from 'lucide-svelte';
+  import { arrive, depart, lift, reflow, shared } from '../../motion/index';
+  import { trail, unfold } from '../settings/motion.svelte';
   import LiveDuration from './LiveDuration.svelte';
-  import { arrive } from './motion.svelte';
   import StepRing from './StepRing.svelte';
   import type { PipelineStep, StepPipelineProps } from './types';
 
@@ -12,56 +13,67 @@
     detail = undefined
   }: StepPipelineProps<T> = $props();
 
-  const ICONS = { script: FileCode, app: Container, image: Box } as const;
+  const TYPES = {
+    script: { icon: FileCode, label: 'Script' },
+    app: { icon: Container, label: 'App command' },
+    image: { icon: Box, label: 'Custom image' }
+  } as const;
   const uid = $props.id();
+
+  function phaseOf(step: T) {
+    const status = step.runStep?.status;
+    if (!status) return 'idle';
+    if (status === 'running' || status === 'pending') return status;
+    if (status === 'succeeded') return 'done';
+    return status === 'failed' || status === 'timed_out' ? 'failed' : 'skipped';
+  }
 </script>
 
 {#snippet face(step: T)}
+  {@const type = TYPES[step.type]}
+  {@const Icon = type.icon}
+  <span class="trail" aria-hidden="true" {@attach trail(() => step.runStep?.status)}></span>
   <StepRing status={step.runStep?.status ?? null} number={step.stepOrder} />
-  <span class="name" title={step.name}>{step.name}</span>
+  <span class="name" title={step.name}
+    ><span {@attach expandable ? shared(`step:${uid}:${step.stepOrder}`) : undefined}
+      >{step.name}</span
+    ></span
+  >
   {#if step.summary}<span class="summary">{step.summary}</span>{/if}
   <span class="end">
+    <span class="type"><Icon size={14} aria-hidden="true" /><span>{type.label}</span></span>
     {#if step.runStep}
       <LiveDuration startedAt={step.runStep.startedAt} finishedAt={step.runStep.finishedAt} />
     {/if}
   </span>
 {/snippet}
 
-<div class="pipeline">
+<div class="pipeline" {@attach reflow()}>
   {#each steps as step, i (step.stepOrder)}
-    {@const Icon = ICONS[step.type]}
-    {@const status = step.runStep?.status}
+    {@const phase = phaseOf(step)}
     {@const open = expandable && expanded === step.stepOrder}
-    {@const look = [
-      'card',
-      (status === 'pending' || status === 'skipped') && 'card--dimmed',
-      (status === 'failed' || status === 'timed_out') && 'card--failed',
-      status === 'running' && 'card--running'
-    ]}
-    <div
-      class="step"
-      class:step--last={i === steps.length - 1}
-      class:step--done={status === 'succeeded'}
-      {@attach arrive(10, i)}
-    >
-      <span class="tag"><Icon size={11} aria-hidden="true" />{step.type}</span>
+    <div class="step" data-phase={phase} in:arrive out:depart>
       {#if expandable}
         <button
           type="button"
-          class={look}
+          class="card"
           aria-expanded={open}
           aria-controls={open ? `${uid}-${step.stepOrder}` : undefined}
           onclick={() => (expanded = open ? -1 : step.stepOrder)}
+          {@attach lift('card')}
         >
           {@render face(step)}
         </button>
       {:else}
-        <div class={look}>{@render face(step)}</div>
+        <div class="card">{@render face(step)}</div>
       {/if}
       {#if open && detail}
-        <div class="detail" id="{uid}-{step.stepOrder}" {@attach arrive(-8)}>
+        <div class="detail" id="{uid}-{step.stepOrder}" transition:unfold>
           {@render detail(step)}
         </div>
+      {/if}
+      {#if i < steps.length - 1}
+        <span class="wire" aria-hidden="true"><span class="flow"></span></span>
       {/if}
     </div>
   {/each}
@@ -69,96 +81,86 @@
 
 <style>
   .pipeline {
-    position: relative;
+    --wire: var(--space-4);
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
-    padding: 0.25rem 0;
+    min-width: 0;
   }
   .step {
     position: relative;
+    width: 100%;
     min-width: 0;
   }
-  .step:not(.step--last)::after {
-    content: '';
-    position: absolute;
-    bottom: -1.15rem;
-    left: calc(0.9rem + 10px);
-    width: 0;
-    height: 1.15rem;
-    border-left: 2px dashed var(--border-default);
-    transition: border-color var(--dur-base) var(--ease-out);
+  .wire {
+    display: block;
+    width: 2px;
+    height: var(--wire);
+    margin-left: calc(var(--card-pad) + 10px);
+    overflow: clip;
+    background: var(--border-default);
   }
-  .step--done:not(.step--last)::after {
-    border-left-style: solid;
-    border-left-color: color-mix(in srgb, var(--job-done) 60%, var(--border-default));
+  .flow {
+    display: block;
+    height: 100%;
+    background: var(--job-done);
+    transform: translateY(-101%);
+    transition: transform calc(var(--spring-glide-duration) * var(--motion-move))
+      var(--spring-glide);
   }
-  .tag {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-bottom: -1px;
-    margin-left: 0.9rem;
-    padding: 0.22rem 0.6rem 0.28rem;
-    border: 1px solid var(--border-default);
-    border-bottom: none;
-    border-radius: 0.55rem 0.55rem 0 0;
-    background: var(--bg-sunken);
-    color: var(--text-muted);
-    font-size: var(--text-micro);
-    line-height: var(--lh-micro);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-feature-settings: var(--font-features-caps);
-    --rond: var(--rond-caps);
+  .step[data-phase='done'] .flow {
+    transform: none;
   }
   .card {
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out),
+      box-shadow var(--spring-lift-duration) var(--spring-lift),
+      scale var(--spring-lift-duration) var(--spring-lift);
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: var(--gap-row);
     width: 100%;
-    padding: 0.75rem 1rem;
+    min-height: var(--row-list-lg);
+    padding: var(--space-2) var(--card-pad);
     border: none;
     border-radius: calc(var(--radius-card) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-surface);
     box-shadow: var(--shadow-raised);
     text-align: left;
-    transition:
-      box-shadow var(--dur-base) var(--ease-out),
-      background-color var(--dur-base) var(--ease-out);
+  }
+  div.card {
+    transition: var(--motion-also);
   }
   button.card {
     cursor: pointer;
   }
-  .card--dimmed {
-    box-shadow: none;
-    opacity: 0.55;
+  .step:is([data-phase='pending'], [data-phase='skipped']) .card {
+    background: var(--bg-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-default);
   }
-  .card--failed {
-    background: color-mix(in srgb, var(--status-error) 4%, var(--bg-surface));
-    box-shadow:
-      0 1px 2px color-mix(in srgb, var(--status-error) 6%, transparent),
-      0 6px 18px color-mix(in srgb, var(--status-error) 8%, transparent);
+  .step[data-phase='running'] .card {
+    background: color-mix(in srgb, var(--job-live) 4%, var(--bg-surface));
+    box-shadow: var(--shadow-lifted);
+    scale: calc(1 + 0.01 * var(--motion-move));
   }
-  .card--running {
-    background: color-mix(in srgb, var(--job-live) 3%, var(--bg-surface));
-    box-shadow:
-      0 1px 2px color-mix(in srgb, var(--job-live) 8%, transparent),
-      0 6px 20px color-mix(in srgb, var(--job-live) 12%, transparent);
+  .step[data-phase='failed'] .card {
+    background: color-mix(in srgb, var(--status-error) 5%, var(--bg-surface));
   }
-  button.card:hover {
-    box-shadow:
-      0 2px 4px rgb(0 0 0 / 0.04),
-      0 10px 28px rgb(0 0 0 / 0.08);
+  .trail {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: color-mix(in oklab, var(--job-live) 14%, transparent);
+    opacity: 0;
+    pointer-events: none;
   }
-  button.card:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+  .step[data-phase='done'] .trail {
+    background: color-mix(in oklab, var(--job-done) 18%, transparent);
+  }
+  .step[data-phase='failed'] .trail {
+    background: color-mix(in oklab, var(--status-error) 14%, transparent);
   }
   .name,
   .summary {
@@ -167,27 +169,54 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .name > span {
+    display: block;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
   .name {
     color: var(--text-default);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    font-weight: 600;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-medium);
+  }
+  .step:is([data-phase='pending'], [data-phase='skipped']) .name {
+    color: var(--text-muted);
   }
   .summary {
     flex: 1;
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
   }
-  .end {
+  .end,
+  .type {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.6rem;
+  }
+  .end {
+    gap: var(--gap-row);
     margin-left: auto;
   }
+  .type {
+    gap: var(--gap-hint);
+    color: var(--text-muted);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+  }
+  @media (max-width: 48rem) {
+    .summary,
+    .type > span {
+      display: none;
+    }
+  }
   .detail {
-    margin: 0.45rem 0 0.25rem 2.4rem;
+    margin: var(--gap-related) 0 0;
+    min-width: 0;
+  }
+  .step:has(.detail) .wire {
+    margin-top: var(--gap-related);
   }
 </style>

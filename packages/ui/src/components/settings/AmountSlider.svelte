@@ -1,5 +1,7 @@
 <script lang="ts">
   import { RotateCcw } from 'lucide-svelte';
+  import { untrack } from 'svelte';
+  import { drive, motionLevel } from '../../motion/index';
   import Button from '../forms/Button.svelte';
   import type { AmountSliderProps } from './types';
 
@@ -144,6 +146,50 @@
     commit(list[Math.min(list.length - 1, Math.max(0, i))]);
   }
 
+  const place = $derived(shown != null ? pos(shown) : 0);
+  const start = untrack(() => place);
+  let track = $state<HTMLElement>();
+  let caught = false;
+  let fresh = false;
+  const thumb = drive(
+    { at: start },
+    ({ at }) => track?.style.setProperty('--at', at.toFixed(5)),
+    0.0005
+  );
+
+  $effect(() => {
+    const at = place;
+    if (!dragging) settle(at);
+  });
+  $effect(() => () => thumb.stop());
+
+  function settle(at: number) {
+    if (motionLevel() === 'full') return thumb.to({ at }, 'glide');
+    thumb.stop();
+    thumb.jump({ at });
+  }
+
+  function hold(at: number) {
+    const far = Math.abs(at - thumb.values.at) * (track?.offsetWidth ?? 0) > 1.5;
+    const chase = motionLevel() === 'full' && far && !caught && (fresh || thumb.moving());
+    fresh = false;
+    if (chase) return thumb.to({ at }, 'track');
+    caught = true;
+    thumb.stop();
+    thumb.jump({ at });
+  }
+
+  function slide(at: number) {
+    if (dragging) hold(at);
+    fromTrack(at);
+  }
+
+  function grab() {
+    caught = false;
+    fresh = true;
+    dragging = true;
+  }
+
   function onkeydown(e: KeyboardEvent) {
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') step(1);
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') step(-1);
@@ -216,7 +262,8 @@
   <div
     class="track"
     class:track--dragging={dragging}
-    style:--at={shown != null ? pos(shown) : 0}
+    bind:this={track}
+    style:--at={start}
     style:--limit={ceiling != null ? pos(ceiling) : 1}
     style:--used={usage != null ? pos(usage) : 0}
     style:--suggested={recommended != null ? pos(recommended) : 0}
@@ -240,8 +287,8 @@
       aria-label={label}
       aria-valuetext={display}
       disabled={disabled || exhausted}
-      oninput={(e) => fromTrack(Number((e.currentTarget as HTMLInputElement).value) / 1000)}
-      onpointerdown={() => (dragging = true)}
+      oninput={(e) => slide(Number((e.currentTarget as HTMLInputElement).value) / 1000)}
+      onpointerdown={grab}
       onpointerup={() => (dragging = false)}
       onpointercancel={() => (dragging = false)}
       {onkeydown}
@@ -280,7 +327,7 @@
   .amount {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--gap-related);
     min-width: 0;
   }
   .amount--off {
@@ -290,7 +337,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--gap-row);
     min-height: 2rem;
   }
   .label {
@@ -308,9 +355,9 @@
     field-sizing: content;
     min-width: 3.5rem;
     height: 2rem;
-    padding: 0 0.625rem;
+    padding: 0 var(--control-pad);
     border: none;
-    border-radius: calc(0.5rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--fill-quiet);
     color: var(--text-default);
@@ -327,11 +374,9 @@
     background: var(--bg-hover);
   }
   .value:focus-visible {
-    outline: var(--focus-ring-width) solid transparent;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     background: var(--bg-raised);
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
   }
   .value--default {
     font-weight: var(--weight-medium);
@@ -381,10 +426,9 @@
   }
   .fill {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: calc(var(--at) * 100%);
+    inset: 0;
     background: var(--accent-solid);
-    transition: width var(--spring-glide-duration) var(--spring-glide);
+    transform: translateX(calc((var(--at) - 1) * 100%));
   }
   .fill--default {
     background: color-mix(in oklab, var(--neutral-10) 22%, transparent);
@@ -401,7 +445,7 @@
       0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 18%, transparent),
       0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
     transform: translate(-50%, -50%);
-    transition: left var(--spring-glide-duration) var(--spring-glide);
+    transition: scale var(--spring-lift-duration) var(--spring-lift);
     pointer-events: none;
   }
   .thumb--default {
@@ -414,9 +458,8 @@
       inset 0 0 0 2px var(--status-error),
       0 1px 3px color-mix(in oklab, var(--neutral-10) 22%, transparent);
   }
-  .track--dragging .fill,
   .track--dragging .thumb {
-    transition: none;
+    scale: calc(1 + 0.12 * var(--motion-move));
   }
   .range {
     position: absolute;

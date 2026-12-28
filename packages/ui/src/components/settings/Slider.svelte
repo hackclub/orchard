@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { drive, motionLevel } from '../../motion/index';
   import type { SliderProps } from './types';
 
   let {
@@ -15,11 +17,41 @@
 
   let trackEl = $state<HTMLDivElement | null>(null);
   let pressed = $state(false);
-  let tracking = $state(false);
+  let caught = false;
+  let fresh = false;
   let dragStartValue = $state(value);
 
   const span = $derived(Math.max(step, max - min));
   const ratio = $derived((clamp(value) - min) / span);
+  const start = untrack(() => ratio);
+  const knob = drive(
+    { at: start },
+    ({ at }) => trackEl?.style.setProperty('--ratio', at.toFixed(5)),
+    0.0005
+  );
+
+  $effect(() => {
+    const at = ratio;
+    if (!pressed) settle(at);
+  });
+  $effect(() => () => knob.stop());
+
+  function settle(at: number) {
+    if (motionLevel() === 'full') return knob.to({ at }, 'glide');
+    knob.stop();
+    knob.jump({ at });
+  }
+
+  function hold(at: number) {
+    const far = Math.abs(at - knob.values.at) * travel() > 1.5;
+    const chase = motionLevel() === 'full' && far && !caught && (fresh || knob.moving());
+    fresh = false;
+    if (chase) return knob.to({ at }, 'track');
+    caught = true;
+    knob.stop();
+    knob.jump({ at });
+  }
+
   const tickValues = $derived(
     ticks && span / step <= 20
       ? Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => min + i * step)
@@ -38,34 +70,42 @@
     onchange?.(rounded);
   }
 
-  function valueAt(clientX: number) {
-    if (!trackEl) return value;
+  function travel() {
+    const rect = trackEl?.getBoundingClientRect();
+    return rect ? Math.max(1, rect.width - rect.height) : 1;
+  }
+
+  function ratioAt(clientX: number) {
+    if (!trackEl) return ratio;
     const rect = trackEl.getBoundingClientRect();
     const inset = rect.height / 2;
-    const width = Math.max(1, rect.width - inset * 2);
-    const r = Math.max(0, Math.min(1, (clientX - rect.left - inset) / width));
-    return min + r * span;
+    return Math.max(0, Math.min(1, (clientX - rect.left - inset) / travel()));
+  }
+
+  function follow(clientX: number) {
+    const at = ratioAt(clientX);
+    hold(at);
+    commit(min + at * span);
   }
 
   function onPointerDown(event: PointerEvent) {
     if (disabled || !trackEl || event.button !== 0) return;
     pressed = true;
-    tracking = false;
+    caught = false;
+    fresh = true;
     dragStartValue = value;
     trackEl.setPointerCapture(event.pointerId);
-    commit(valueAt(event.clientX));
+    follow(event.clientX);
   }
 
   function onPointerMove(event: PointerEvent) {
     if (!pressed) return;
-    tracking = true;
-    commit(valueAt(event.clientX));
+    follow(event.clientX);
   }
 
   function release(event: PointerEvent) {
     if (!pressed || !trackEl) return;
     pressed = false;
-    tracking = false;
     if (trackEl.hasPointerCapture(event.pointerId)) trackEl.releasePointerCapture(event.pointerId);
   }
 
@@ -107,8 +147,7 @@
     bind:this={trackEl}
     class="hit"
     class:hit--pressed={pressed}
-    class:hit--tracking={tracking}
-    style:--ratio={ratio}
+    style:--ratio={start}
     role="slider"
     tabindex={disabled ? -1 : 0}
     aria-label={label}
@@ -157,7 +196,7 @@
   .slider--value {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
   }
   .slider--value .hit {
     flex: 1;
@@ -211,10 +250,6 @@
     position: absolute;
     inset: 0 100% 0 -100%;
     transform: translateX(calc(var(--ratio) * 100%));
-    transition: transform var(--spring-glide-duration) var(--spring-glide);
-  }
-  .hit--tracking .mover {
-    transition: none;
   }
   .fill {
     position: absolute;
@@ -232,7 +267,7 @@
     margin: -0.125rem 0 0 -0.125rem;
     border-radius: 50%;
     background: var(--neutral-6);
-    transition: background-color var(--dur-fast) ease;
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .tick--on {
     background: color-mix(in oklab, var(--text-on-accent) 70%, transparent);
@@ -250,14 +285,14 @@
       0 0 0 0.5px color-mix(in oklab, black 14%, transparent),
       0 1px 2px color-mix(in oklab, black 14%, transparent),
       0 3px 8px color-mix(in oklab, black 10%, transparent);
-    transition: transform var(--spring-press-duration) var(--spring-press);
+    transition: transform var(--spring-lift-duration) var(--spring-lift);
   }
   .hit:hover:not([aria-disabled='true']) .knob {
-    transform: scale(1.06);
+    transform: scale(calc(1 + 0.06 * var(--motion-move)));
   }
   .hit--pressed .knob,
   .hit--pressed:hover .knob {
-    transform: scale(1.18);
+    transform: scale(calc(1 + 0.12 * var(--motion-move)));
   }
   .knob::after {
     content: '';
@@ -266,7 +301,7 @@
     border-radius: 50%;
     box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
     opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+    transition: none;
   }
   .hit:focus-visible {
     outline-style: solid;

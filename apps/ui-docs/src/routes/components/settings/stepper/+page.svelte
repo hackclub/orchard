@@ -13,7 +13,7 @@
       name: 'shape',
       type: "'rounded' | 'capsule'",
       default: "'rounded'",
-      description: 'Corner style.'
+      description: 'Both draw the same corners. Leave it out in new code.'
     },
     {
       name: 'label',

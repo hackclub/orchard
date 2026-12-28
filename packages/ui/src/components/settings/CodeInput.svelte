@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { motionLevel } from '../../motion';
-  import { springTiming } from '../overlays/motion.svelte';
+  import { motionLevel, springTiming } from '../../motion';
   import type { CodeInputProps } from './types';
 
   let {
@@ -124,7 +123,7 @@
   }
   .cells {
     display: flex;
-    gap: 0.375rem;
+    gap: var(--gap-control);
   }
   .cell {
     position: relative;
@@ -133,7 +132,7 @@
     place-items: center;
     height: 3rem;
     min-width: 0;
-    border-radius: calc(0.75rem * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
     box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
@@ -149,16 +148,15 @@
       background-color var(--fade-in) var(--curve-out);
   }
   .cell--split {
-    margin-right: 0.5rem;
+    margin-right: var(--gap-control);
   }
   .code:hover .cell {
     background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
   }
   .native:focus + .cells .cell--active {
     background: var(--bg-surface);
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .native:focus + .cells .cell--caret::after {
     content: '';
@@ -167,11 +165,17 @@
     height: 1.25rem;
     border-radius: 1px;
     background: var(--accent-solid);
-    animation: caret 1.1s steps(1) infinite;
   }
   .digit {
     display: block;
-    animation: digit-in var(--spring-pop-duration) var(--spring-pop);
+    opacity: 1;
+    transition:
+      opacity var(--fade-in) var(--curve-out),
+      scale var(--spring-pop-duration) var(--spring-pop);
+    @starting-style {
+      opacity: 0;
+      scale: calc(1 - 0.2 * var(--motion-move));
+    }
   }
   .code--error .cell {
     background: color-mix(in oklab, var(--red-solid) 7%, transparent);
@@ -180,22 +184,9 @@
   }
   .code--error .native:focus + .cells .cell--active {
     background: color-mix(in oklab, var(--red-solid) 7%, transparent);
-    box-shadow:
-      inset 0 0 0 1px var(--red-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--red-solid) 22%, transparent);
+    box-shadow: inset 0 0 0 1px var(--red-solid);
   }
   .native:disabled + .cells {
     opacity: 0.5;
-  }
-  @keyframes caret {
-    50% {
-      opacity: 0;
-    }
-  }
-  @keyframes digit-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.25rem) scale(0.8);
-    }
   }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { arrive, depart, reflow } from '../../motion/index';
   import { runStatus } from '../content/status';
   import type { JobRunMark, RunHistoryStripProps } from './types';
 
@@ -16,27 +17,17 @@
   const name = (run: JobRunMark) => `Run #${run.number}, ${runStatus(run.status).label}`;
 </script>
 
-<ul class="strip" aria-label="Recent runs">
+<ul class="strip" aria-label="Recent runs" {@attach reflow()}>
   {#each { length: empty } as _, i (i)}
-    <li class="bar bar--empty" aria-hidden="true"></li>
+    <li class="bar bar--empty" aria-hidden="true" out:depart></li>
   {/each}
-  {#each ordered as run, i (run.id)}
-    <li>
+  {#each ordered as run (run.id)}
+    <li in:arrive out:depart>
       {#if href}
-        <a
-          class="bar bar--{toneOf(run)}"
-          style:--i={i}
-          href={href(run)}
-          title={name(run)}
-          aria-label={name(run)}
+        <a class="bar bar--{toneOf(run)}" href={href(run)} title={name(run)} aria-label={name(run)}
         ></a>
       {:else}
-        <span
-          class="bar bar--{toneOf(run)}"
-          style:--i={i}
-          title={name(run)}
-          role="img"
-          aria-label={name(run)}
+        <span class="bar bar--{toneOf(run)}" title={name(run)} role="img" aria-label={name(run)}
         ></span>
       {/if}
     </li>
@@ -47,7 +38,7 @@
   .strip {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -60,24 +51,29 @@
     position: relative;
     display: block;
     width: 6px;
-    height: 18px;
-    border-radius: var(--radius-xs);
-    transform-origin: bottom;
-    transition: transform var(--dur-fast) ease;
-    animation: bar-in 260ms var(--curve-out) calc(var(--i, 0) * 35ms) backwards;
+    height: 20px;
+    border-radius: 3px;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      transform var(--spring-lift-duration) var(--spring-lift);
   }
   a.bar::after {
     content: '';
     position: absolute;
-    inset: -5px -2px;
+    inset: -6px -2px;
   }
-  a.bar:hover {
-    transform: scaleY(1.2);
+  @media (hover: hover) and (pointer: fine) {
+    a.bar:hover {
+      transform: scaleY(calc(1 + 0.2 * var(--motion-move)));
+    }
+  }
+  a.bar:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    transform: scaleY(calc(1 + 0.2 * var(--motion-move)));
   }
   .bar--empty {
-    border: 1px solid var(--border-default);
-    background: var(--bg-sunken);
-    animation: none;
+    background: var(--fill-soft);
   }
   .bar--ok {
     background: color-mix(in srgb, var(--job-done) 75%, var(--bg-surface));
@@ -89,20 +85,6 @@
     background: var(--job-live);
   }
   .bar--muted {
-    background: var(--border-default);
-  }
-  @keyframes bar-in {
-    from {
-      transform: scaleY(0.2);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(:where(html:not(.motion-full):not(.motion-reduce))) .bar {
-      animation: none;
-    }
-    :global(:where(html:not(.motion-full))) a.bar:hover {
-      transform: none;
-    }
+    background: var(--border-strong);
   }
 </style>

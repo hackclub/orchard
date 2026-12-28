@@ -1,7 +1,12 @@
 <script lang="ts">
   import { Box, ChevronDown, ChevronUp, Container, FileCode, Plus, Trash2 } from 'lucide-svelte';
+  import { tick, untrack } from 'svelte';
   import type { IconComponent } from '../../contracts';
-  import { arrive } from './motion.svelte';
+  import { arrive, depart, group, lift, reflow } from '../../motion/index';
+  import Button from '../forms/Button.svelte';
+  import IconButton from '../forms/IconButton.svelte';
+  import { rowKeys } from '../settings/keys';
+  import { appear, moveFocus, unfold } from '../settings/motion.svelte';
   import StepEditor from './StepEditor.svelte';
   import { emptyStepDraft } from './steps';
   import type { JobFormProps, JobStepDraft, JobStepType } from './types';
@@ -11,33 +16,43 @@
     deployments = []
   }: { steps?: JobStepDraft[]; deployments?: JobFormProps['deployments'] } = $props();
 
-  const KINDS: { type: JobStepType; label: string; icon: IconComponent; size: number }[] = [
-    { type: 'script', label: 'Script', icon: FileCode, size: 22 },
-    { type: 'app', label: 'App command', icon: Container, size: 20 },
-    { type: 'image', label: 'Custom image', icon: Box, size: 20 }
+  const KINDS: { type: JobStepType; label: string; icon: IconComponent }[] = [
+    { type: 'script', label: 'Script', icon: FileCode },
+    { type: 'app', label: 'App command', icon: Container },
+    { type: 'image', label: 'Custom image', icon: Box }
   ];
   const ICONS = { script: FileCode, app: Container, image: Box } as const;
 
-  let opened = $state(steps.length === 1 ? 0 : -1);
+  let list = $state<HTMLElement>();
+  const { keysOf, plan, fresh } = rowKeys<JobStepDraft>();
+  const keys = $derived(keysOf(steps));
+  let opened = $state(untrack(() => (steps.length === 1 ? keys[0] : -1)));
   let choosing = $state(steps.length === 0);
 
   function add(type: JobStepType) {
+    const id = fresh();
+    plan([...keys, id]);
     steps = [...steps, emptyStepDraft(type)];
-    opened = steps.length - 1;
+    opened = id;
     choosing = false;
   }
 
   function remove(i: number) {
+    moveFocus(list, i, '[data-step-remove] button');
+    plan(keys.toSpliced(i, 1));
     steps = steps.toSpliced(i, 1);
-    if (opened === i) opened = -1;
-    else if (opened > i) opened -= 1;
   }
 
   function move(i: number, by: -1 | 1) {
     const j = i + by;
+    const held = document.activeElement;
+    plan(keys.with(i, keys[j]).with(j, keys[i]));
     steps = steps.with(i, steps[j]).with(j, steps[i]);
-    if (opened === i) opened = j;
-    else if (opened === j) opened = i;
+    tick().then(() => {
+      if (!(held instanceof HTMLButtonElement) || !list?.contains(held)) return;
+      const other = held.closest('.actions')?.querySelector<HTMLElement>('button:not(:disabled)');
+      (held.disabled ? other : held)?.focus();
+    });
   }
 
   const title = (step: JobStepDraft, i: number) => step.name.trim() || `Step ${i + 1}`;
@@ -53,16 +68,18 @@
   }
 </script>
 
-<div class="list">
-  {#each steps as step, i (i)}
+<div class="list" bind:this={list} {@attach reflow()}>
+  {#each steps as step, i (keys[i])}
     {@const TypeIcon = ICONS[step.type]}
-    <div class="card" class:card--open={opened === i}>
+    {@const open = opened === keys[i]}
+    <div class="card" class:card--open={open} data-step-row in:arrive out:depart>
       <div class="head">
         <button
           type="button"
           class="toggle"
-          aria-expanded={opened === i}
-          onclick={() => (opened = opened === i ? -1 : i)}
+          aria-expanded={open}
+          onclick={() => (opened = open ? -1 : keys[i])}
+          {@attach lift('row')}
         >
           <span class="index">{i + 1}</span>
           <span class="type"><TypeIcon size={14} aria-hidden="true" /></span>
@@ -71,36 +88,27 @@
           <span class="summary">{summary(step)}</span>
         </button>
         <span class="actions">
-          <button
-            type="button"
-            class="act"
-            aria-label="Move up"
+          <IconButton
+            size="sm"
+            icon={ChevronUp}
+            label="Move up"
             disabled={i === 0}
             onclick={() => move(i, -1)}
-          >
-            <ChevronUp size={14} />
-          </button>
-          <button
-            type="button"
-            class="act"
-            aria-label="Move down"
+          />
+          <IconButton
+            size="sm"
+            icon={ChevronDown}
+            label="Move down"
             disabled={i === steps.length - 1}
             onclick={() => move(i, 1)}
-          >
-            <ChevronDown size={14} />
-          </button>
-          <button
-            type="button"
-            class="act act--danger"
-            aria-label="Remove step"
-            onclick={() => remove(i)}
-          >
-            <Trash2 size={14} />
-          </button>
+          />
+          <span data-step-remove>
+            <IconButton size="sm" icon={Trash2} label="Remove step" onclick={() => remove(i)} />
+          </span>
         </span>
       </div>
-      {#if opened === i}
-        <div class="body" {@attach arrive(-8)}>
+      {#if open}
+        <div class="body" transition:unfold>
           <StepEditor bind:step={steps[i]} index={i} {deployments} />
         </div>
       {/if}
@@ -108,15 +116,10 @@
   {/each}
 
   {#if choosing || steps.length === 0}
-    <div class="kinds">
-      {#each KINDS as { type, label, icon: KindIcon, size } (type)}
-        <button
-          type="button"
-          class="kind"
-          class:kind--script={type === 'script'}
-          onclick={() => add(type)}
-        >
-          <KindIcon {size} />
+    <div class="kinds" in:appear {@attach group('dim')}>
+      {#each KINDS as { type, label, icon: KindIcon } (type)}
+        <button type="button" class="kind" onclick={() => add(type)} {@attach lift('tile')}>
+          <KindIcon size={20} aria-hidden="true" />
           <span class="kind-title">{label}</span>
           {#if type === 'script'}
             <span class="langs"><code>bash</code><code>python</code><code>node</code></span>
@@ -125,10 +128,9 @@
       {/each}
     </div>
   {:else}
-    <button type="button" class="add" onclick={() => (choosing = true)}>
-      <Plus size={14} />
-      Add step
-    </button>
+    <div class="add" data-list-add in:appear>
+      <Button size="sm" icon={Plus} onclick={() => (choosing = true)}>Add step</Button>
+    </div>
   {/if}
 </div>
 
@@ -136,66 +138,55 @@
   .list {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-  }
-  button {
-    border: none;
-    background: none;
-    cursor: pointer;
-  }
-  button:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: calc(-1 * var(--focus-ring-width));
+    gap: var(--gap-control);
   }
   .card {
-    overflow: hidden;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    --step-r: var(--radius-control-lg);
+    border-radius: calc(var(--step-r) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-raised);
-    transition: box-shadow var(--dur-base) var(--ease-out);
+    background: var(--fill-quiet);
+    box-shadow: inset 0 0 0 1px var(--rule);
+    transition: background-color var(--fade-color) var(--curve-out);
   }
   .card--open {
-    box-shadow:
-      0 2px 4px rgb(0 0 0 / 0.04),
-      0 10px 28px rgb(0 0 0 / 0.07);
+    background: var(--bg-surface);
   }
   .head {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    width: 100%;
-    padding-right: 0.85rem;
-  }
-  .head:hover {
-    background: var(--bg-sunken);
+    gap: var(--gap-control);
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
   }
   .toggle {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--gap-control);
     min-width: 0;
-    padding: 0.65rem 0 0.65rem 0.85rem;
+    height: calc(var(--row-list) - var(--space-1) * 2);
+    padding: 0 var(--space-2);
+    border: none;
+    border-radius: calc((var(--step-r) - var(--space-1)) * var(--corner-scale));
+    corner-shape: var(--corner);
+    background: none;
     text-align: left;
+    cursor: pointer;
   }
   .index {
-    display: inline-flex;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--job-live) 12%, var(--bg-surface));
-    color: var(--text-default);
-    font-size: var(--text-micro);
-    line-height: var(--lh-micro);
-    font-weight: 700;
+    min-width: 1rem;
+    color: var(--text-muted);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
+    text-align: center;
   }
   .type {
     display: inline-flex;
     flex-shrink: 0;
+    color: var(--text-muted);
   }
   .name,
   .summary {
@@ -206,138 +197,76 @@
   }
   .name {
     color: var(--text-default);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    font-weight: 600;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-medium);
   }
   .summary {
     flex: 1;
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
   }
   .actions {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.15rem;
-    margin-left: auto;
-  }
-  .act {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
-  }
-  .act:hover:not(:disabled) {
-    background: var(--bg-surface);
-    color: var(--text-default);
-  }
-  .act:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-  .act--danger:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--status-error) 10%, transparent);
-    color: var(--status-error);
+    gap: var(--space-1);
   }
   .body {
-    padding: 1rem 0.85rem 1.1rem;
-    border-top: 1px solid var(--border-default);
+    padding: var(--card-pad);
+    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat
+      var(--card-pad) 0 / calc(100% - var(--card-pad)) 1px;
   }
   code {
-    padding: 0.1rem 0.35rem;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-xs);
-    background: var(--bg-sunken);
-    color: var(--text-default);
-    font-family: inherit;
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    font-feature-settings: var(--font-features-ident);
-    --rond: var(--rond-ident);
+    flex-shrink: 0;
+    padding: 0 var(--space-1);
+    border-radius: calc(var(--radius-floor) * var(--corner-scale));
+    background: var(--fill-soft);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
   }
   .kinds {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.6rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-row);
   }
-  @media (max-width: 720px) {
+  @media (max-width: 48rem) {
     .kinds {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--gap-control);
+    }
+    .toggle code,
+    .summary {
+      display: none;
     }
   }
   .kind {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.25rem;
-    padding: 1rem;
-    border: 1px dashed var(--border-strong);
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    gap: var(--gap-control);
+    padding: var(--card-pad-sm);
+    border: none;
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--bg-sunken);
+    background: var(--bg-surface);
+    box-shadow: inset 0 0 0 1px var(--border-default);
     color: var(--text-muted);
     text-align: left;
-    transition:
-      border-color var(--dur-fast) ease,
-      color var(--dur-fast) ease,
-      transform var(--spring-snap-duration) var(--spring-snap);
-  }
-  .kind--script {
-    border-style: solid;
-    background: color-mix(in srgb, var(--job-live) 7%, var(--bg-surface));
-    color: var(--text-default);
-  }
-  .kind:hover {
-    border-color: color-mix(in srgb, var(--job-live) 45%, var(--border-default));
-    color: var(--text-default);
-    transform: translateY(-2px);
-  }
-  :global(html:is(.motion-reduce, .motion-off)) .kind:hover {
-    transform: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html:not(.motion-full)) .kind:hover {
-      transform: none;
-    }
+    cursor: pointer;
   }
   .kind-title {
     color: var(--text-default);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    font-weight: 600;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-medium);
   }
   .langs {
     display: inline-flex;
-    gap: 0.25rem;
-  }
-  .add {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 0.4rem;
-    padding: 0.45rem 0.8rem;
-    border: 1px dashed var(--border-default);
-    border-radius: var(--radius-md);
-    color: var(--text-muted);
-    font-size: var(--text-footnote);
-    line-height: var(--lh-footnote);
-    font-weight: 600;
-    transition:
-      color var(--dur-fast) ease,
-      border-color var(--dur-fast) ease;
-  }
-  .add:hover {
-    border-color: var(--text-muted);
-    color: var(--text-default);
+    gap: var(--gap-hint);
   }
 </style>

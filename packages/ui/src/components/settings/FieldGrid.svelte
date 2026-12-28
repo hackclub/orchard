@@ -15,7 +15,7 @@
   }
   .grid {
     display: grid;
-    gap: var(--space-4) var(--space-3);
+    gap: var(--gap-field);
   }
   .grid--even {
     grid-template-columns: repeat(2, minmax(0, 1fr));

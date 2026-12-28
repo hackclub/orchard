@@ -97,24 +97,24 @@
 
 <style>
   .editor {
-    --pad-y: 0.75rem;
+    --pad-y: var(--space-3);
     position: relative;
     display: flex;
     min-width: 0;
     overflow: clip;
-    border-radius: calc(var(--radius-card) * var(--corner-scale));
+    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--console-bg);
     box-shadow: inset 0 0 0 1px var(--console-edge);
     font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    line-height: 1.25rem;
-    transition: box-shadow var(--dur-fast) ease;
+    font-size: var(--text-footnote);
+    line-height: var(--lh-body);
+    transition: box-shadow var(--fade-color) var(--curve-out);
   }
   .editor:has(.input:focus-visible) {
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
   }
   .editor--error,
   .editor:has(.input[aria-invalid='true']) {
@@ -122,16 +122,14 @@
   }
   .editor--error:has(.input:focus-visible),
   .editor:has(.input[aria-invalid='true']:focus-visible) {
-    box-shadow:
-      inset 0 0 0 1px var(--red-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--red-solid) 22%, transparent);
+    box-shadow: inset 0 0 0 1px var(--red-solid);
   }
   .numbers {
     flex-shrink: 0;
     box-sizing: content-box;
     width: var(--gutter);
     margin: 0;
-    padding: var(--pad-y) 1.25rem var(--pad-y) 0.875rem;
+    padding: var(--pad-y) var(--space-4) var(--pad-y) var(--space-3);
     color: var(--text-faint);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
@@ -150,7 +148,7 @@
   .paint,
   .input {
     margin: 0;
-    padding: var(--pad-y) 1rem var(--pad-y) 0;
+    padding: var(--pad-y) var(--space-4) var(--pad-y) 0;
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     tab-size: 2;

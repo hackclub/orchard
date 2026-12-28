@@ -49,7 +49,7 @@
       name: 'stack',
       type: 'boolean',
       default: 'true',
-      description: 'Puts the value under its name below 320px.'
+      description: 'Puts the value under its name below 416px.'
     },
     {
       name: 'disabled',

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { CalendarClock, Hand, Pause } from 'lucide-svelte';
+  import { swap } from '../settings/motion.svelte';
   import { describeCron } from './cron';
   import type { ScheduleBadgeProps } from './types';
 
@@ -10,34 +11,48 @@
 </script>
 
 <span class="schedule" class:schedule--paused={paused}>
-  {#if !scheduleCron}
-    <Hand size={12} aria-hidden="true" />
-  {:else if enabled}
-    <CalendarClock size={12} aria-hidden="true" />
-  {:else}
-    <Pause size={12} aria-hidden="true" />
-  {/if}
-  {label}{#if paused}&nbsp;· paused{/if}
+  <span class="words" {@attach swap(() => `${scheduleCron}:${enabled}`)}>
+    {#if !scheduleCron}
+      <Hand size={12} aria-hidden="true" />
+    {:else if enabled}
+      <CalendarClock size={12} aria-hidden="true" />
+    {:else}
+      <Pause size={12} aria-hidden="true" />
+    {/if}
+    {label}{#if paused}&nbsp;· paused{/if}
+  </span>
 </span>
 
 <style>
   .schedule {
     display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--job-live) 22%, var(--border-default));
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    min-width: 0;
+    min-height: 1.5rem;
+    padding: 0 var(--space-2);
+    border-radius: calc(var(--radius-mark) * var(--corner-scale));
     corner-shape: var(--corner);
     background: color-mix(in srgb, var(--job-live) 9%, var(--bg-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--job-live) 22%, var(--border-default));
     color: var(--text-default);
-    font-size: var(--text-caption);
-    line-height: var(--lh-caption);
-    font-weight: 600;
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+    font-weight: var(--weight-medium);
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
+  }
+  .words {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-hint);
+    min-width: 0;
+  }
+  .words > :global(svg) {
+    flex-shrink: 0;
   }
   .schedule--paused {
-    border-color: var(--border-default);
     background: var(--bg-sunken);
+    box-shadow: inset 0 0 0 1px var(--border-default);
     color: var(--text-muted);
   }
 </style>

@@ -388,3 +388,174 @@ test('Settings rail switches in the page and keeps its links', async ({ warmPage
   await expect(link).toHaveAttribute('aria-current', 'page');
   expect(new URL(page.url()).hash).toBe('');
 });
+
+async function film(
+  target: Locator,
+  read: 'top' | 'transform',
+  act: () => Promise<unknown>,
+  time = 700
+) {
+  const subject = (await target.elementHandle())!;
+  await subject.scrollIntoViewIfNeeded();
+  await subject.evaluate((el, what) => {
+    const seen: string[] = [];
+    const tick = () => {
+      if (what === 'top') seen.push(el.getBoundingClientRect().top.toFixed(1));
+      else seen.push(getComputedStyle(el).transform);
+      (el as Element & { filming?: number }).filming = requestAnimationFrame(tick);
+    };
+    tick();
+    (el as Element & { film?: string[] }).film = seen;
+  }, read);
+  await act();
+  await target.page().waitForTimeout(time);
+  const seen = await subject.evaluate((el) => {
+    const held = el as Element & { film?: string[]; filming?: number };
+    cancelAnimationFrame(held.filming!);
+    return held.film!;
+  });
+  return seen.filter((value, i) => value !== seen[i - 1]);
+}
+
+const box = (target: Locator) => target.evaluate((el) => el.getBoundingClientRect().toJSON());
+
+const radius = (target: Locator) =>
+  target.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return parseFloat(style.borderTopLeftRadius) / Number(style.getPropertyValue('--corner-scale'));
+  });
+
+const shown = (target: Locator) =>
+  target.evaluate((el) => {
+    const { transform, outlineStyle, outlineWidth } = getComputedStyle(el);
+    return { transform, ring: outlineStyle === 'solid' ? parseFloat(outlineWidth) : 0 };
+  });
+
+test('Removing and adding a variable glides its neighbours', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Secrets masked');
+  const second = editor.locator('[data-env-row]').nth(1);
+  await second.hover();
+  const add = editor.getByRole('button', { name: 'Add variable' });
+  const grown = await film(add, 'top', () => add.click());
+  expect(grown.length).toBeGreaterThan(5);
+  const remove = editor.getByRole('button', { name: 'Remove variable' }).first();
+  const closed = await film(second, 'top', () => remove.click());
+  expect(closed.length).toBeGreaterThan(5);
+  expect(Number(closed.at(-1))).toBeLessThan(Number(closed[0]) - 20);
+});
+
+test('The highlight fits a new variable row', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Secrets masked');
+  const add = editor.getByRole('button', { name: 'Add variable' });
+  await add.click();
+  await editor.locator('[data-env-row]').last().hover();
+  await page.waitForTimeout(700);
+  const [row, plate] = await Promise.all([
+    box(editor.locator('[data-env-row]').last()),
+    box(editor.locator('[data-group-plate]').first())
+  ]);
+  expect(plate.left).toBeCloseTo(row.left, 0);
+  expect(plate.width).toBeCloseTo(row.width, 0);
+  expect(plate.top).toBeCloseTo(row.top, 0);
+});
+
+test('Removing a variable keeps the keyboard in the list', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Secrets masked');
+  await editor.getByRole('button', { name: 'Remove variable' }).first().focus();
+  await page.keyboard.press('Enter');
+  await expect(editor.locator('[data-env-row]')).toHaveCount(1);
+  await expect(editor.getByRole('button', { name: 'Remove variable' })).toBeFocused();
+});
+
+test('Rows in a settings card share columns and nest their corners', async ({ page }) => {
+  await open(page, 'settings-list');
+  const list = state(page, 'Long labels').locator('[data-settings-list]');
+  const rows = list.locator(':scope > :not([data-group-plate])');
+  await expect(rows).toHaveCount(2);
+  const words = await Promise.all(
+    ['Deploy every pull request', 'Comment with the address'].map((text) =>
+      box(list.getByText(text).first())
+    )
+  );
+  expect(words[0].left).toBeCloseTo(words[1].left, 0);
+  const switches = await Promise.all([0, 1].map((i) => box(list.getByRole('switch').nth(i))));
+  expect(switches[0].right).toBeCloseTo(switches[1].right, 0);
+  const card = list.locator('xpath=ancestor::section[1]');
+  const [outer, inner] = await Promise.all([box(card), box(rows.first())]);
+  const inset = Math.round(inner.left - outer.left);
+  expect(inset).toBeGreaterThan(0);
+  expect(await radius(rows.first())).toBeCloseTo((await radius(card)) - inset, 0);
+});
+
+test('Settings rail highlight glides to the section and can turn back', async ({ page }) => {
+  await open(page, 'settings-rail');
+  const rail = state(page, 'Switches in the page');
+  const here = rail.locator('[data-rail-here]');
+  const path = await film(here, 'top', () => rail.getByRole('link', { name: 'Audit log' }).click());
+  expect(path.length).toBeGreaterThan(5);
+  const end = await box(rail.getByRole('link', { name: 'Audit log' }));
+  expect((await box(here)).top).toBeCloseTo(end.top, 0);
+  await rail.getByRole('link', { name: 'Sign-in' }).click();
+  await rail.getByRole('link', { name: 'General' }).click();
+  const general = rail.getByRole('link', { name: 'General' });
+  await expect
+    .poll(async () => Math.abs((await box(here)).top - (await box(general)).top))
+    .toBeLessThan(1);
+});
+
+test('Tabbing to a color gives a ring and a lift', async ({ page }) => {
+  await open(page, 'swatch-picker');
+  const options = state(page, 'Default').getByRole('radio');
+  await options.first().focus();
+  await page.keyboard.press('ArrowRight');
+  const focused = page.locator(':focus');
+  await expect.poll(async () => (await shown(focused)).ring).toBe(2);
+  await expect.poll(async () => (await shown(focused)).transform).not.toBe('none');
+});
+
+test('Slider follows the pointer at once and settles on its stop', async ({ page }) => {
+  await open(page, 'slider');
+  const slider = state(page, 'Ticks and value').getByRole('slider');
+  await slider.scrollIntoViewIfNeeded();
+  const track = await box(slider);
+  const knob = slider.locator('.knob');
+  const middle = async () => {
+    const at = await box(knob);
+    return at.left + at.width / 2;
+  };
+  await page.mouse.move(track.left + track.width / 2, track.top + track.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(400);
+  const x = track.left + track.width * 0.56;
+  await page.mouse.move(x, track.top + 4);
+  expect(Math.abs((await middle()) - x)).toBeLessThan(3);
+  await page.mouse.up();
+  const stops = Array.from({ length: 7 }, (_, i) => track.left + 10 + ((track.width - 20) * i) / 6);
+  await expect
+    .poll(async () => {
+      const at = await middle();
+      return Math.min(...stops.map((stop) => Math.abs(stop - at)));
+    })
+    .toBeLessThan(1);
+});
+
+test('With reduced motion settings change without travelling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'settings-rail');
+  const rail = state(page, 'Switches in the page');
+  const path = await film(rail.locator('[data-rail-here]'), 'top', () =>
+    rail.getByRole('link', { name: 'Audit log' }).click()
+  );
+  expect(path.length).toBeLessThanOrEqual(2);
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Secrets masked');
+  const second = editor.locator('[data-env-row]').nth(1);
+  await second.hover();
+  const moved = await film(second, 'transform', () =>
+    editor.getByRole('button', { name: 'Remove variable' }).first().click()
+  );
+  expect(moved).toEqual(['none']);
+});

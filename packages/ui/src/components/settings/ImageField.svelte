@@ -1,6 +1,9 @@
 <script lang="ts">
+  import { fade } from 'svelte/transition';
   import { Image as ImageIcon } from 'lucide-svelte';
+  import { arrive, depart, motionLevel, reflow } from '../../motion/index';
   import Button from '../forms/Button.svelte';
+  import { FADE, tempo } from '../../tokens/springs';
   import type { ImageFieldProps } from './types';
 
   let {
@@ -50,6 +53,7 @@
   <span class="well well--{shape}">
     {#if shown}
       <img
+        out:fade={{ duration: motionLevel() === 'off' ? 0 : FADE.out * tempo() }}
         src={shown}
         alt=""
         class="image"
@@ -68,19 +72,21 @@
   {#if unavailable}
     <span class="off">{unavailable}</span>
   {:else}
-    <div class="actions">
+    <div class="actions" {@attach reflow()}>
       <Button size="sm" loading={busy} {disabled} onclick={() => input?.click()}>
         {value ? 'Replace' : 'Upload'}
       </Button>
       {#if value && removable}
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={disabled || busy}
-          onclick={() => (value = null)}
-        >
-          Remove
-        </Button>
+        <span class="remove" in:arrive out:depart>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={disabled || busy}
+            onclick={() => (value = null)}
+          >
+            Remove
+          </Button>
+        </span>
       {/if}
     </div>
     <input
@@ -98,14 +104,15 @@
 
 <style>
   .off {
-    font-size: var(--text-caption);
-    color: var(--text-faint);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
+    color: var(--text-muted);
   }
   .field {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--gap-row);
     min-width: 0;
   }
   .well {
@@ -113,7 +120,7 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    height: 2.75rem;
+    height: 2.5rem;
     overflow: hidden;
     border-radius: calc(var(--radius-control) * var(--corner-scale));
     corner-shape: var(--corner);
@@ -122,10 +129,10 @@
     color: var(--text-faint);
   }
   .well--square {
-    width: 2.75rem;
+    width: 2.5rem;
   }
   .well--wide {
-    width: 5.5rem;
+    width: 5rem;
   }
   .image {
     position: absolute;
@@ -134,7 +141,7 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity var(--dur-fast) ease-out;
+    transition: opacity var(--fade-in) var(--curve-out);
   }
   .image--ready {
     opacity: 1;
@@ -142,7 +149,10 @@
   .actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control);
+  }
+  .remove {
+    display: inline-flex;
   }
   .file {
     position: absolute;

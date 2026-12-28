@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lift } from '../../motion/index';
   import Tooltip from '../overlays/Tooltip.svelte';
   import type { SwatchPickerProps } from './types';
 
@@ -51,7 +52,9 @@
         {disabled}
         onclick={() => pick(opt.value)}
         onkeydown={(e) => move(e, i)}
+        {@attach lift('control')}
       >
+        <span class="ring" aria-hidden="true"></span>
         {#if opt.dot}<span class="dot" style:background={opt.dot}></span>{/if}
       </button>
     </Tooltip>
@@ -63,12 +66,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem;
-    margin: -0.25rem;
+    gap: var(--gap-row);
+    padding: var(--space-1);
+    margin: calc(var(--space-1) * -1);
   }
   .swatch {
-    position: relative;
+    --motion-also: scale var(--spring-lift-duration) var(--spring-lift);
     display: grid;
     place-items: center;
     width: var(--swatch);
@@ -78,44 +81,43 @@
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neutral-10) 12%, transparent);
     cursor: pointer;
-    transition: transform var(--spring-press-duration) var(--spring-press);
   }
-  .swatch::after {
-    content: '';
+  .swatches:has([aria-checked='true']) .swatch {
+    scale: calc(1 - 0.06 * var(--motion-move));
+  }
+  .swatches .swatch[aria-checked='true'] {
+    scale: calc(1 + 0.08 * var(--motion-move));
+  }
+  .ring {
     position: absolute;
-    inset: -0.1875rem;
+    inset: calc(var(--space-1) * -1);
     border-radius: 50%;
-    box-shadow: 0 0 0 2px var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent);
     opacity: 0;
-    transition: opacity var(--dur-fast) ease;
+    scale: calc(1 - 0.15 * var(--motion-move));
+    transition:
+      opacity var(--fade-out) var(--curve-in),
+      scale var(--spring-pop-duration) var(--spring-pop);
     pointer-events: none;
   }
-  .swatch[aria-checked='true']::after {
+  .swatch[aria-checked='true'] .ring {
     opacity: 1;
+    scale: 1;
+    transition:
+      opacity var(--fade-in) var(--curve-out),
+      scale var(--spring-pop-duration) var(--spring-pop);
   }
-  .swatch:hover:not([aria-checked='true']):not(:disabled)::after {
-    opacity: 0.35;
-    box-shadow: 0 0 0 2px var(--border-strong);
+  .swatch[aria-checked='true']:focus-visible {
+    outline-offset: calc(var(--space-1) + var(--focus-ring-offset));
   }
   .swatch:disabled {
     opacity: 0.4;
     cursor: not-allowed;
   }
-  .swatch:active:not(:disabled) {
-    transform: scale(0.92);
-  }
-  .swatch:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: calc(var(--focus-ring-width) * 2);
-  }
-  :global(html.motion-reduce) .swatch:active:not(:disabled) {
-    transform: none;
-  }
   @media (pointer: coarse) {
     .swatch::before {
-      content: '';
-      position: absolute;
-      inset: -0.625rem -0.25rem;
+      inset: -0.625rem -0.375rem;
+      background: none;
     }
   }
   .dot {

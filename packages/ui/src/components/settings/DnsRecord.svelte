@@ -1,5 +1,7 @@
 <script lang="ts">
   import CopyButton from '../data/CopyButton.svelte';
+  import { reflow, resize } from '../../motion/index';
+  import { arriveCells, departCells } from './motion.svelte';
   import type { DnsRecordProps } from './types';
 
   let { records, label = 'DNS records' }: DnsRecordProps = $props();
@@ -7,7 +9,14 @@
   const proxy = $derived(records.some((r) => typeof r.proxied === 'boolean'));
 </script>
 
-<div class="dns" class:dns--proxy={proxy} role="table" aria-label={label}>
+<div
+  class="dns"
+  class:dns--proxy={proxy}
+  role="table"
+  aria-label={label}
+  {@attach reflow()}
+  {@attach resize()}
+>
   <div class="row head" role="row">
     <span role="columnheader">Type</span>
     <span role="columnheader">Name</span>
@@ -15,7 +24,7 @@
     {#if proxy}<span role="columnheader">Proxied</span>{/if}
   </div>
   {#each records as record (`${record.type}:${record.name}:${record.value}`)}
-    <div class="row" role="row">
+    <div class="row" role="row" in:arriveCells out:departCells>
       <span class="cell type" role="cell">{record.type}</span>
       <span class="cell" role="cell">
         <span class="value" data-allow-clip title={record.name}>{record.name}</span>
@@ -38,42 +47,44 @@
   .dns {
     --dns-r: calc(var(--radius-card) * var(--corner-scale));
     display: grid;
-    grid-template-columns: max-content minmax(5rem, max-content) minmax(0, 1fr);
+    grid-template-columns: max-content fit-content(40%) minmax(0, 1fr);
     min-width: 0;
     border-radius: var(--dns-r);
     corner-shape: var(--corner);
-    background: var(--bg-sunken);
-    box-shadow: inset 0 0 0 0.5px var(--border-default);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-raised);
   }
   .dns--proxy {
-    grid-template-columns: max-content minmax(5rem, max-content) minmax(0, 1fr) max-content;
+    grid-template-columns: max-content fit-content(40%) minmax(0, 1fr) max-content;
   }
   .row {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     align-items: center;
-    column-gap: 1.25rem;
-    min-height: 2.75rem;
-    padding: 0 0.375rem 0 1rem;
+    column-gap: var(--gap-field);
+    min-height: var(--row-list);
+    padding: 0 var(--space-2) 0 var(--card-pad);
   }
   .dns--proxy .row {
-    padding-right: 1rem;
+    padding-right: var(--card-pad);
   }
   .row + .row {
-    box-shadow: inset 0 1px 0 var(--border-default);
+    background: linear-gradient(var(--border-default), var(--border-default)) no-repeat
+      var(--card-pad) 0 / 100% 1px;
   }
   .head {
-    min-height: 2rem;
-    color: var(--text-faint);
-    font-size: var(--text-caption);
+    min-height: var(--row-menu);
+    color: var(--text-muted);
+    font-size: var(--text-footnote);
+    line-height: var(--lh-footnote);
     font-weight: var(--weight-medium);
   }
   .cell {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     min-width: 0;
   }
   .cell:nth-child(3) {

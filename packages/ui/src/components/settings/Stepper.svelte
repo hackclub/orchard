@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Minus, Plus } from 'lucide-svelte';
+  import { press } from '../../motion/index';
   import type { StepperProps } from './types';
 
   let {
@@ -11,7 +12,7 @@
     label = undefined,
     suffix = undefined,
     size = 'md',
-    shape = 'rounded',
+    shape: _shape = 'rounded',
     id = undefined,
     onchange = undefined
   }: StepperProps = $props();
@@ -100,7 +101,7 @@
 </script>
 
 <div
-  class="stepper stepper--{size} stepper--{shape}"
+  class="stepper stepper--{size} "
   class:stepper--disabled={disabled}
   role="group"
   aria-label={label}
@@ -115,6 +116,7 @@
     onpointerup={stopHold}
     onpointerleave={stopHold}
     onpointercancel={stopHold}
+    {@attach press('control')}
   >
     <Minus size={14} strokeWidth={2.25} />
   </button>
@@ -146,6 +148,7 @@
     onpointerup={stopHold}
     onpointerleave={stopHold}
     onpointercancel={stopHold}
+    {@attach press('control')}
   >
     <Plus size={14} strokeWidth={2.25} />
   </button>
@@ -153,30 +156,26 @@
 
 <style>
   .stepper {
+    --stepper-r: var(--radius-control);
+    --stepper-pad: 0.125rem;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
     width: fit-content;
-    height: 2rem;
-    padding: 0.125rem;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    height: var(--control-md);
+    padding: var(--stepper-pad);
+    border-radius: calc(var(--stepper-r) * var(--corner-scale));
     corner-shape: var(--corner);
     background: var(--bg-raised);
     box-shadow: var(--shadow-raised);
   }
   .stepper--sm {
-    height: 1.75rem;
+    --stepper-r: var(--radius-control-sm);
+    height: var(--control-sm);
   }
   .stepper--sm .step {
     width: 1.5rem;
     height: 1.5rem;
-  }
-  .stepper--capsule {
-    border-radius: 999px;
-    corner-shape: round;
-  }
-  .stepper--capsule .step {
-    border-radius: 50%;
   }
   .stepper--sm .num,
   .stepper--sm .suffix {
@@ -192,16 +191,14 @@
     height: 1.75rem;
     padding: 0;
     border: none;
-    border-radius: calc(var(--radius-control) - 0.125rem);
+    border-radius: calc((var(--stepper-r) - var(--stepper-pad)) * var(--corner-scale));
+    corner-shape: var(--corner);
     background: none;
     color: var(--text-muted);
     cursor: pointer;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
-  }
-  .step :global(svg) {
-    transition: transform var(--spring-press-duration) var(--spring-press);
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out),
+      opacity var(--fade-color) var(--curve-out);
   }
   .step:hover:not(:disabled) {
     background: var(--bg-hover);
@@ -209,9 +206,6 @@
   }
   .step:active:not(:disabled) {
     background: var(--bg-active);
-  }
-  .step:active:not(:disabled) :global(svg) {
-    transform: scale(0.82);
   }
   .step:disabled {
     color: var(--text-faint);
@@ -226,9 +220,9 @@
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: 0.25rem;
+    gap: var(--gap-hint);
     min-width: 2.25rem;
-    padding: 0 0.375rem;
+    padding: 0 var(--space-1);
     cursor: text;
   }
   .num {
@@ -257,17 +251,14 @@
     outline: var(--focus-ring-width) solid transparent;
   }
   .stepper:has(.num:focus-visible) {
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .stepper:has(:global([aria-invalid='true'])) {
     box-shadow: inset 0 0 0 1px var(--red-6);
   }
   .stepper:has(:global([aria-invalid='true']:focus-visible)) {
-    box-shadow:
-      inset 0 0 0 1px var(--red-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--red-solid) 22%, transparent);
+    box-shadow: inset 0 0 0 1px var(--red-solid);
   }
   .suffix {
     font-size: var(--text-callout);

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Check, Minus, X } from 'lucide-svelte';
   import { runStatus } from '../content/status';
-  import { popWhen } from './motion.svelte';
   import type { JobRunStatus } from './types';
 
   let { status = null, number }: { status?: JobRunStatus | null; number: number } = $props();
@@ -20,7 +19,6 @@
   class="state state--{kind}"
   role="img"
   aria-label={status ? runStatus(status).label : `Step ${number}`}
-  {@attach popWhen(() => kind === 'succeeded' || kind === 'failed')}
 >
   {#if kind === 'succeeded'}
     <Check size={MARK} strokeWidth={3} />
@@ -44,7 +42,11 @@
     width: 22px;
     height: 22px;
     border: 1.5px solid var(--border-default);
-    border-radius: var(--radius-pill);
+    border-radius: 50%;
+    transition:
+      background-color var(--fade-color) var(--curve-out),
+      border-color var(--fade-color) var(--curve-out),
+      color var(--fade-color) var(--curve-out);
   }
   .state--pending {
     background: var(--bg-surface);
@@ -73,7 +75,9 @@
   .number {
     font-size: var(--text-micro);
     line-height: 1;
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    --rond: var(--rond-data);
   }
   .spin {
     position: absolute;
@@ -82,7 +86,7 @@
     height: 22px;
     border: 1.5px solid transparent;
     border-top-color: var(--job-live);
-    border-radius: var(--radius-pill);
+    border-radius: 50%;
     animation: spin 0.9s linear infinite;
   }
   @keyframes spin {
