@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { bothWidths, everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
+import {
+  bothThemes,
+  bothWidths,
+  everyMode,
+  expectNoOverflow,
+  gotoDocs,
+  test
+} from '../e2e/helpers';
 
 const FAMILY = ['Console', 'Log viewer', 'Step logs'];
 
@@ -196,6 +203,54 @@ test('actions that do not fit are in the More menu', bothWidths, async ({ page }
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menuitem', { name: 'Download' })).toHaveCount(0);
   }
+});
+
+test('icons and labels in the More menu line up, wrapped or not', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoDocs(page, '/logs');
+  const more = surface(page, 'Console').getByRole('button', { name: 'More', exact: true });
+  const wrap = page.getByRole('menuitemcheckbox', { name: 'Wrap lines' });
+  for (const checked of ['true', 'false']) {
+    await more.click();
+    await expect(wrap).toHaveAttribute('aria-checked', checked);
+    const lefts = await page.getByRole('menu', { name: 'More' }).evaluate((menu) => {
+      const left = (part: string) =>
+        [...menu.querySelectorAll(part)].map((el) => el.getBoundingClientRect().left);
+      return { icons: left('.icon'), labels: left('.label') };
+    });
+    expect(lefts.labels.length).toBeGreaterThan(3);
+    expect(new Set(lefts.icons).size, `icons, ${checked}`).toBe(1);
+    expect(new Set(lefts.labels).size, `labels, ${checked}`).toBe(1);
+    await wrap.click();
+    await expect(wrap).toHaveCount(0);
+  }
+});
+
+test('a code block with no title shows its copy button', bothThemes, async ({ page }) => {
+  await gotoDocs(page, '/components/data/code-block');
+  for (const name of ['No title', 'Wrapped', 'Scrolls sideways']) {
+    const code = example(page, name).locator('.code');
+    const copy = code.getByRole('button', { name: 'Copy code' });
+    await page.mouse.move(0, 0);
+    await expect(copy).toBeVisible();
+    const seen = await copy.evaluate((el) => {
+      let opacity = 1;
+      for (let at: Element | null = el; at; at = at.parentElement)
+        opacity *= Number(getComputedStyle(at).opacity);
+      return opacity;
+    });
+    expect(seen, name).toBe(1);
+  }
+  const off = await example(page, 'Scrolls sideways')
+    .locator('.code')
+    .evaluate((code) => {
+      const middle = (el: Element) => {
+        const { top, height } = el.getBoundingClientRect();
+        return top + height / 2;
+      };
+      return middle(code) - middle(code.querySelector('button')!);
+    });
+  expect(Math.abs(off)).toBeLessThan(0.6);
 });
 
 test('the edge under the bar shows once lines go below it', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { AnsiUp } from 'ansi_up';
+import { filledLines } from './log-lines';
 import { clockOptions, logDisplay, logDisplaySignature } from '$lib/stores/log-display.svelte';
 import { elapsedSince } from '@orchardlabs/ui/components/shell/clock';
 
@@ -120,7 +121,6 @@ function showsDate(d: Date, sig: string): boolean {
 	);
 }
 
-/** One log time as text, in the zone, clock and precision the user chose */
 export function formatLogTime(time: number): string {
 	const d = new Date(time);
 	const sig = logDisplaySignature();
@@ -133,12 +133,8 @@ export function formatLogTime(time: number): string {
 	return `${date}${clock}${logDisplay.zone === 'utc' ? ' UTC' : ''}`;
 }
 
-/** Log text without empty lines, with every time inside a line written the way the user chose */
 export function formatLogText(text: string): string {
-	return text
-		.replace(/\r/g, '')
-		.split('\n')
-		.filter((line) => line.replace(ANSI_CODE_RE, '').replace(ISO_TS_RE, '').trim())
+	return filledLines(text)
 		.map((line) =>
 			line.replace(ISO_TS_RE, (ts, at: number) => {
 				const time = Date.parse(ts);

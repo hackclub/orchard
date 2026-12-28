@@ -1,4 +1,5 @@
-import { tokenize, type SyntaxLanguage, type Token } from './syntax';
+import { tokenize, type Token } from './syntax';
+import type { SyntaxLanguage } from './types';
 
 export type DiffKind = 'added' | 'removed' | 'same' | 'meta';
 

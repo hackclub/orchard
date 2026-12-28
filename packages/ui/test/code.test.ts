@@ -48,9 +48,21 @@ describe('terminal colors', () => {
     const [orange, exact, red] = ansiParts(
       `${esc}[38;5;208morange${esc}[1;38;2;10;200;30mexact${esc}[0;38;5;1mred`
     );
-    expect(orange).toEqual({ text: 'orange', color: 'rgb(255, 135, 0)' });
-    expect(exact).toEqual({ text: 'exact', color: 'rgb(10, 200, 30)', bold: true });
+    expect(orange).toEqual({ text: 'orange', color: expect.stringContaining('#ff8700') });
+    expect(exact).toEqual({
+      text: 'exact',
+      color: expect.stringContaining('#0ac81e'),
+      bold: true
+    });
     expect(red).toEqual({ text: 'red', tone: 'red' });
+  });
+
+  it('tints a fill and keeps the text on it in the text color', () => {
+    const [part] = ansiParts(`${esc}[38;5;208;48;2;0;0;255mon blue`);
+    expect(part).toEqual({
+      text: 'on blue',
+      fill: 'color-mix(in oklab, #0000ff 25%, transparent)'
+    });
   });
 
   it('does not read past a broken color', () => {

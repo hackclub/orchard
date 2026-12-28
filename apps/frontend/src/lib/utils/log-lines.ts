@@ -39,6 +39,24 @@ const STEP_ANY_RE = /^#([0-9a-f]{8}|\d+)\s/;
 const PUSH_RE =
 	/^\[pusher\]|^(Getting image source signatures|Copying blob\b|Copying config\b|Writing manifest|Storing signatures|Skipping fetch of repeat blob)/i;
 
+const LEADING_TIME_RE = new RegExp(`^(?:${ISO_RE.source}\\s*)?`);
+
+export function filledLines(text: string): string[] {
+	const out: string[] = [];
+	let open = '';
+	for (const line of text.replace(/\r/g, '').split('\n')) {
+		if (line.replace(ANSI_RE, '').replace(ISO_RE, '').trim()) {
+			out.push(open ? line.replace(LEADING_TIME_RE, (time) => time + open) : line);
+			open = '';
+			continue;
+		}
+		const codes = (line.match(ANSI_RE) ?? []).join('');
+		if (out.length) out[out.length - 1] += codes;
+		else open += codes;
+	}
+	return out;
+}
+
 export function escapeLine(line: string): string | undefined {
 	const plain = line.replace(ANSI_RE, '');
 	if (!plain.trim()) return undefined;

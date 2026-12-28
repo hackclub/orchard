@@ -1,3 +1,5 @@
+import { ensureContrast, rgbToHex } from '../../tokens/color';
+
 export type AnsiTone = 'red' | 'green' | 'amber' | 'blue' | 'violet' | 'dim';
 
 export interface AnsiPart {
@@ -47,6 +49,10 @@ const TONE_VARS: Record<AnsiTone, string> = {
   dim: '--console-dim'
 };
 const CUBE = [0, 95, 135, 175, 215, 255];
+const DARKEST_LIGHT_ROW = '#cacaca';
+const LIGHTEST_DARK_ROW = '#3b3b3b';
+const INKS_KEPT = 512;
+const inks = new Map<string, string>();
 
 export function stripAnsi(text: string): string {
   return text.includes(ESC) ? text.replace(ANSI_RE, '') : text;
@@ -82,7 +88,19 @@ function apply(state: AnsiState, params: string): AnsiState {
   return { color, fill, flags };
 }
 
-function paint(code: string | undefined): { tone?: AnsiTone; rgb?: string } {
+function ink(hex: string): string {
+  const known = inks.get(hex);
+  if (known) return known;
+  const [light, dark] = [DARKEST_LIGHT_ROW, LIGHTEST_DARK_ROW].map((row) =>
+    ensureContrast(hex, row, 4.5)
+  );
+  const made = `color-mix(in oklab, ${light} var(--ansi-light), ${dark})`;
+  if (inks.size >= INKS_KEPT) inks.clear();
+  inks.set(hex, made);
+  return made;
+}
+
+function paint(code: string | undefined): { tone?: AnsiTone; hex?: string } {
   if (!code) return {};
   const parts = code.split(';').map(Number);
   if (parts.length === 1) return { tone: TONES[parts[0] % 10] };
@@ -95,7 +113,8 @@ function paint(code: string | undefined): { tone?: AnsiTone; rgb?: string } {
     rgb = [CUBE[Math.floor(cell / 36)], CUBE[Math.floor(cell / 6) % 6], CUBE[cell % 6]];
   }
   if (rgb[0] === rgb[1] && rgb[1] === rgb[2]) return { tone: 'dim' };
-  return { rgb: `rgb(${rgb.join(', ')})` };
+  const [r, g, b] = rgb.map((part) => part / 255);
+  return { hex: rgbToHex({ r, g, b }) };
 }
 
 export function ansiParts(text: string): AnsiPart[] {
@@ -108,15 +127,15 @@ export function ansiParts(text: string): AnsiPart[] {
     const clean = stripAnsi(part);
     if (!clean) return;
     const { color, fill, flags } = state;
-    const front = paint(color);
+    const front = fill ? {} : paint(color);
     const back = paint(fill);
-    const tone = front.tone ?? (!front.rgb && flags.has(2) ? 'dim' : undefined);
-    const ground = fill && `var(${back.tone ? TONE_VARS[back.tone] : '--console-strong'})`;
+    const tone = front.tone ?? (!fill && !front.hex && flags.has(2) ? 'dim' : undefined);
+    const ground = back.hex ?? `var(${back.tone ? TONE_VARS[back.tone] : '--console-strong'})`;
     out.push({
       text: clean,
       ...(tone && { tone }),
-      ...(front.rgb && { color: front.rgb }),
-      ...(fill && { fill: back.rgb ?? `color-mix(in oklab, ${ground} 25%, transparent)` }),
+      ...(front.hex && { color: ink(front.hex) }),
+      ...(fill && { fill: `color-mix(in oklab, ${ground} 25%, transparent)` }),
       ...(flags.has(1) && { bold: true }),
       ...(flags.has(3) && { italic: true }),
       ...(flags.has(4) && { underline: true }),
