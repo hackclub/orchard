@@ -3,8 +3,9 @@
 	align-items: center;
 	gap: var(--space-1);
 	max-width: 100%;
-	height: 1.7rem;
-	padding: 0 var(--space-2) 0 var(--space-2);
+	height: var(--control-sm);
+	margin-left: calc(var(--space-2) * -1);
+	padding: 0 var(--space-2);
 	border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
 	corner-shape: var(--corner);
 	font-size: var(--text-caption);

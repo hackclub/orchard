@@ -621,17 +621,19 @@
 							<span class="dot"
 								><StatusDot meta={protection.meta} label={protection.meta.label} /></span
 							>
-							<span class="state" class:state--bad={protection.meta.kind === 'error'}
-								>{protection.title}</span
-							>
-							{#each protection.parts as part, i (i)}
-								<span class="sep" aria-hidden="true">·</span>
-								<span class="part"
-									>{part.text}{#if part.at}{' '}{#if part.relative}<RelativeTime
-												date={part.at}
-											/>{:else}<time datetime={part.at}>{formatWhen(part.at)}</time>{/if}{/if}</span
+							<span class="parts">
+								<span class="part state" class:state--bad={protection.meta.kind === 'error'}
+									>{protection.title}</span
 								>
-							{/each}
+								{#each protection.parts as part, i (i)}
+									<span class="part"
+										>{part.text}{#if part.at}{' '}{#if part.relative}<RelativeTime
+													date={part.at}
+												/>{:else}<time datetime={part.at}>{formatWhen(part.at)}</time
+												>{/if}{/if}</span
+									>
+								{/each}
+							</span>
 						</p>
 						{#if protection.detail}
 							<p class="detail" title={protection.detail}>{protection.detail}</p>
@@ -1163,7 +1165,6 @@
 	}
 	.tested {
 		display: flex;
-		padding-left: var(--space-6);
 		align-items: center;
 		gap: var(--gap-related);
 		min-width: 0;
@@ -1181,10 +1182,8 @@
 	}
 	.line {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		column-gap: var(--gap-related);
-		row-gap: var(--space-1);
+		align-items: baseline;
+		gap: var(--gap-related);
 		min-width: 0;
 		font-size: var(--text-body);
 		line-height: var(--lh-body);
@@ -1199,8 +1198,29 @@
 		justify-content: center;
 		width: 1rem;
 	}
-	.dot {
-		margin-right: var(--space-1);
+	.dot,
+	.tested > :global(:first-child) {
+		flex-shrink: 0;
+		width: 1rem;
+	}
+	.parts {
+		display: flex;
+		flex-wrap: wrap;
+		min-width: 0;
+		margin-left: calc(var(--space-4) * -1);
+		clip-path: inset(0 0 0 var(--space-4));
+	}
+	.part {
+		position: relative;
+		padding-left: var(--space-4);
+	}
+	.part::before {
+		content: '·' / '';
+		position: absolute;
+		left: 0;
+		width: var(--space-4);
+		text-align: center;
+		color: var(--text-faint);
 	}
 	.state {
 		font-weight: var(--weight-medium);

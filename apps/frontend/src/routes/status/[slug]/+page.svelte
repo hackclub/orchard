@@ -263,7 +263,7 @@
 		display: flex;
 		justify-content: space-between;
 		gap: var(--gap-row);
-		padding: var(--space-3) var(--space-4);
+		padding: var(--space-4) var(--space-5);
 		background: var(--status-error-bg);
 		box-shadow: inset 0 0 0 1px var(--status-error-border);
 		border-radius: calc(var(--radius-card) * var(--corner-scale));
