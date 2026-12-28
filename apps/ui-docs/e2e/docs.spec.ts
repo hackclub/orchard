@@ -135,9 +135,7 @@ test.describe('touch', () => {
         .poll(() => reach(swatch), { message: (await swatch.getAttribute('aria-label'))! })
         .toBe(true);
     const slider = picker.getByRole('slider');
-    await expect
-      .poll(async () => Math.round((await slider.boundingBox())!.height))
-      .toBeGreaterThanOrEqual(44);
+    await expect.poll(() => reach(slider), { message: 'Accent hue' }).toBe(true);
   });
 
   test('header controls sit 12px apart and menu rows are 48px', everyMode, async ({ page }) => {

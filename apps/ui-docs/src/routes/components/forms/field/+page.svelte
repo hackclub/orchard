@@ -4,9 +4,7 @@
   import Picker from '../Picker.svelte';
 
   let name = $state('Storefront');
-  const error = $derived(
-    /^[a-z0-9-]+$/.test(name) ? null : 'Use lowercase letters, numbers and dashes'
-  );
+  const error = $derived(/^[a-z0-9-]+$/.test(name) ? null : 'Use lowercase, numbers, dashes');
 
   let port = $state('80 80');
   const portInvalid = $derived(!/^\d+$/.test(port));

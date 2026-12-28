@@ -476,7 +476,7 @@ test('An error that comes back while it is leaving is still announced', async ({
     for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
     type('Not Valid');
   });
-  await expect(field.getByRole('alert')).toHaveText('Use lowercase letters, numbers and dashes');
+  await expect(field.getByRole('alert')).toHaveText('Use lowercase, numbers, dashes');
   await expect(field.locator('.msg')).toHaveCount(1);
 });
 
@@ -675,7 +675,7 @@ test('Field announces an error and clears it', async ({ warmPage: page }) => {
   const field = state(page, 'Error');
   const input = field.getByLabel('App name');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
-  await expect(input).toHaveAccessibleDescription('Use lowercase letters, numbers and dashes');
+  await expect(input).toHaveAccessibleDescription('Use lowercase, numbers, dashes');
   await input.fill('storefront');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
   await expect(input).toHaveAccessibleDescription('Part of the address');

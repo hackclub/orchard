@@ -14,7 +14,7 @@
     <IconButton {...attrs} icon={Palette} label="Accent colour" data-open={open || undefined} />
   {/snippet}
   {#snippet children()}
-    <div class="touch-hit grid w-60 gap-4 p-4">
+    <div class="touch-hit grid w-60 gap-6 p-4">
       <div class="flex justify-between">
         {#each PRESETS as preset (preset.name)}
           <button
