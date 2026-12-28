@@ -133,3 +133,79 @@ test('Our tooltip shows on hover and focus, and hides on Escape', async ({ warmP
   await page.waitForTimeout(900);
   await expect(tooltip(page)).toHaveCount(0);
 });
+
+test('The calendar stays open when its month name is clicked', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/field');
+  await state(page, 'Date and time').getByRole('button', { name: 'Open calendar' }).click();
+  const calendar = page.getByRole('dialog', { name: 'Calendar' });
+  await expect(calendar.getByRole('button', { name: /December 24, 2026/ })).toBeFocused();
+  await calendar.getByText('December 2026').click();
+  await page.waitForTimeout(400);
+  await expect(calendar).toBeVisible();
+});
+
+test('The calendar opens again right after it closes', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/input');
+  const box = state(page, 'Date');
+  const calendar = page.getByRole('dialog', { name: 'Calendar' });
+  await box.getByRole('button', { name: 'Open calendar' }).focus();
+  await box.locator('input').evaluate((el: HTMLInputElement) => {
+    el.focus();
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'F4', bubbles: true, cancelable: true }));
+  });
+  await page.waitForTimeout(400);
+  await expect(calendar).toBeVisible();
+  await expect(calendar.getByRole('button', { name: /December 24, 2026/ })).toBeFocused();
+});
+
+test('The number arrows work without a fixed step', async ({ warmPage: page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await gotoDocs(page, '/components/forms/input');
+  const box = state(page, 'Any number');
+  const field = box.getByRole('spinbutton');
+  await field.hover();
+  await box.locator('[data-step=up]').click();
+  await expect(field).toHaveValue('2.5');
+  await box.locator('[data-step=up]').click();
+  await expect(field).toHaveValue('3');
+  await box.locator('[data-step=down]').click();
+  await expect(field).toHaveValue('2');
+  expect(errors).toEqual([]);
+});
+
+test('A linked row shows its name again only when it is cut off', async ({ warmPage: page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoDocs(page, '/components/lists/list-row');
+  const short = state(page, 'Link').getByRole('link', { name: 'Deploy hook' });
+  const name = 'Customer invoices export with timezones, weekly and monthly';
+  const long = state(page, 'Long text').getByRole('link', { name });
+  await short.hover();
+  await page.waitForTimeout(900);
+  await expect(tooltip(page)).toHaveCount(0);
+  await long.hover();
+  await expect(tooltip(page)).toHaveText(name);
+  await page.mouse.move(0, 0);
+  await expect(tooltip(page)).toHaveCount(0);
+  await page.keyboard.press('Shift');
+  await short.focus();
+  await page.waitForTimeout(300);
+  await expect(short).toBeFocused();
+  await expect(tooltip(page)).toHaveCount(0);
+  await long.focus();
+  await expect(tooltip(page)).toHaveText(name);
+});
+
+test('Text cut off by its parent shows in full, then the parent tip', async ({
+  warmPage: page
+}) => {
+  await gotoDocs(page, '/components/content/badge');
+  await state(page, 'Long text with its own tooltip').getByText('feature/checkout').hover();
+  await expect(tooltip(page)).toHaveText(
+    'feature/checkout-with-a-very-long-branch-name-from-the-issue-tracker'
+  );
+  await state(page, 'Long text with its own tooltip')
+    .locator('.ui-badge')
+    .hover({ position: { x: 2, y: 8 } });
+  await expect(tooltip(page)).toHaveText('Branch');
+});

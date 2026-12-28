@@ -22,7 +22,7 @@
 		Play,
 		CalendarRange
 	} from 'lucide-svelte';
-	import { StatusDot, statusMeta, tip as titled, Input } from '@orchardlabs/ui';
+	import { StatusDot, statusMeta, tip as titled, Field, Input } from '@orchardlabs/ui';
 
 	type Props = {
 		kind: 'deployment' | 'database';
@@ -971,14 +971,12 @@
 			role="group"
 			aria-label="Custom date range"
 		>
-			<label>
-				<span>From</span>
+			<Field label="From">
 				<Input size="sm" type="datetime-local" bind:value={customStartInput} />
-			</label>
-			<label>
-				<span>To</span>
+			</Field>
+			<Field label="To">
 				<Input size="sm" type="datetime-local" bind:value={customEndInput} />
-			</label>
+			</Field>
 			<div class="metrics-custompanel-actions">
 				<button class="btn-mini" type="button" onclick={() => (showCustom = false)}>Cancel</button>
 				<button class="btn-mini btn-mini--primary" type="button" onclick={applyCustomRange}
@@ -1728,14 +1726,6 @@
 		corner-shape: var(--corner);
 		background: rgba(120, 120, 128, 0.06);
 		border: 1px solid rgba(120, 120, 128, 0.12);
-	}
-	.metrics-custompanel label {
-		display: flex;
-		flex-direction: column;
-		gap: var(--gap-hint);
-		font-size: var(--text-caption);
-		line-height: var(--lh-caption);
-		color: var(--text-muted, rgba(140, 140, 150, 0.95));
 	}
 	.metrics-custompanel-actions {
 		display: inline-flex;

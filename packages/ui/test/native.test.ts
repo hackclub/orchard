@@ -48,6 +48,8 @@ describe('browser controls outside the library', () => {
     ['prompt', '<script lang="ts">const name: string = window.prompt("Name")!;</script>'],
     ['title', '<script>el.title = "Full name";</script>'],
     ['title', '<script>row.setAttribute("title", "Full name");</script>'],
+    ['label', '<label>From <Input type="datetime-local" /></label>'],
+    ['label', '<label>Accent <span><ColorPicker value="#fff" /></span></label>'],
     ['scrollbar', '<p>a</p><style>p { scrollbar-width: thin; }</style>'],
     ['scrollbar', '<p>a</p><style>p::-webkit-scrollbar { width: 9px; }</style>']
   ])('finds %s in %s', (kind, source) => {
@@ -58,6 +60,7 @@ describe('browser controls outside the library', () => {
   it.each([
     '<input type="text" /><input /><input type="search" /><input type="hidden" />',
     '<Input type="date" /><Input type="number" /><Checkbox label="Keep" /><Card title="Apps" /><ActivityRow title="Build" />',
+    '<Field label="From"><Input type="date" /></Field><label>Name <Input /></label>',
     '<iframe title="Preview"></iframe><svg><title>Orchard</title></svg>',
     '<script>function confirm() {}</script><button onclick={() => confirm()}>Go</button>',
     '<script>let { alert } = $props(); alert();</script>',

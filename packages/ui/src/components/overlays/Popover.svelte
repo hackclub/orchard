@@ -74,6 +74,12 @@
     if (body && body.scrollHeight > body.clientHeight + 1) scrollKeys(e, body);
   }
 
+  const leaves = (props: { onfocusout: (event: FocusEvent) => void }) => ({
+    onfocusout: (event: FocusEvent) => {
+      if (open) props.onfocusout(event);
+    }
+  });
+
   const close = () => {
     open = false;
   };
@@ -82,13 +88,19 @@
 </script>
 
 {@render trigger(
-  { ...popover.trigger, 'aria-haspopup': rest.role ?? 'dialog', 'aria-expanded': open },
+  {
+    ...popover.trigger,
+    ...leaves(popover.trigger),
+    'aria-haspopup': rest.role ?? 'dialog',
+    'aria-expanded': open
+  },
   open
 )}
 <div class="ui-popover-scrim" data-open={open && docked ? '' : undefined}></div>
 <div
   bind:this={panel}
   {...popover.content}
+  {...leaves(popover.content)}
   {@attach lock.attach}
   role={label ? 'dialog' : undefined}
   aria-label={label}

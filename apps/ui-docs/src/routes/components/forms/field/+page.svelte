@@ -92,6 +92,11 @@
         <Input bind:value={name} />
       </Field>
     </State>
+    <State label="Date and time">
+      <Field label="From" class="w-full">
+        <Input type="datetime-local" value="2026-12-24T09:30" />
+      </Field>
+    </State>
     <State label="Required">
       <Field label="App name" required class="w-full"><Input placeholder="my-app" /></Field>
     </State>

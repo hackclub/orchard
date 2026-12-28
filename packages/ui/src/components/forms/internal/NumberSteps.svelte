@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronDown, ChevronUp } from 'lucide-svelte';
-  import { announce } from './native';
+  import { announce, stepFree } from './native';
 
   let { field, disabled = false }: { field: HTMLInputElement | null; disabled?: boolean } =
     $props();
@@ -12,7 +12,8 @@
   function step(dir: 1 | -1) {
     if (!field || field.disabled || field.readOnly) return;
     const before = field.value;
-    if (dir === 1) field.stepUp();
+    if (field.step === 'any') field.value = stepFree(field, dir);
+    else if (dir === 1) field.stepUp();
     else field.stepDown();
     if (field.value !== before) announce(field);
   }

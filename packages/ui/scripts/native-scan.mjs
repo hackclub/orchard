@@ -22,6 +22,7 @@ export const RULES = {
   alert: 'use a toast or Alert',
   confirm: 'use ConfirmDialog',
   prompt: 'use a Dialog with an Input',
+  label: 'use Field; a label around a picker closes it on every click inside',
   scrollbar: 'set --scroll-thumb; base.css draws the scrollbar'
 };
 
@@ -152,9 +153,19 @@ function markup(node, add) {
         : [];
   for (const name of tag) if (ELEMENTS.includes(name)) add(name, node);
   if (!tag.includes('iframe') && (title || spreadsTitle(node))) add('title', title ?? node);
+  if (tag.includes('label'))
+    for (const child of nodes(node.fragment)) if (opensPicker(child)) add('label', child);
   if (!tag.includes('input')) return;
   const type = named(node.attributes, 'type');
   for (const word of words(type?.value)) if (INPUTS.includes(word)) add(word, node);
+}
+
+function opensPicker(node) {
+  if (node.type !== 'Component') return false;
+  if (['ColorPicker', 'ColorField'].includes(node.name)) return true;
+  if (node.name !== 'Input') return false;
+  const type = named(node.attributes, 'type');
+  return words(type?.value).some((word) => ['date', 'datetime-local'].includes(word));
 }
 
 function script(node, locals, add) {

@@ -20,6 +20,9 @@
     presence = false
   }: ListRowProps = $props();
 
+  let name = $state<HTMLElement>();
+
+  const fullTitle = tip(() => title, { visible: () => name });
   const clickable = $derived(!href && !!onclick);
   const interactive = $derived(!!href || !!onclick);
 
@@ -56,9 +59,9 @@
     data-lift={interactive ? 'row' : undefined}
   >
     {#if href}
-      <a class="hit" {href} {onclick} aria-label={title} {@attach tip(() => title)}></a>
+      <a class="hit" {href} {onclick} aria-label={title} {@attach fullTitle}></a>
     {:else if onclick}
-      <button type="button" class="hit" {onclick} aria-label={title}></button>
+      <button type="button" class="hit" {onclick} aria-label={title} {@attach fullTitle}></button>
     {/if}
     {#if leading}
       <div class="leading" {@attach href ? shared(`icon:${href}`) : undefined}>
@@ -69,6 +72,7 @@
       <div class="text">
         <div class="title-line">
           <span
+            bind:this={name}
             class="title"
             data-allow-clip
             {@attach tip(() => title)}

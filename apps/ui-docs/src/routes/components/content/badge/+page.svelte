@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge } from '@orchardlabs/ui';
+  import { Badge, tip } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
 
   const props = [
@@ -42,6 +42,11 @@
     <State label="Long text">
       <div class="flex w-full min-w-0" data-allow-clip>
         <Badge tooltip={long}>{long}</Badge>
+      </div>
+    </State>
+    <State label="Long text with its own tooltip">
+      <div class="flex w-full min-w-0" data-allow-clip>
+        <Badge tooltip="Branch"><span {@attach tip(long)}>{long}</span></Badge>
       </div>
     </State>
   </StateGrid>

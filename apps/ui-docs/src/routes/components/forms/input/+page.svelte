@@ -75,6 +75,9 @@
       <Input type="datetime-local" label="Restore to" bind:value={moment} class="w-full" />
     </State>
     <State label="Number"><Input type="number" label="Retries" value={3} min={0} max={10} /></State>
+    <State label="Any number"
+      ><Input type="number" label="Threshold" value={1.5} min={0} max={3} step="any" /></State
+    >
     <State label="Short"><Input label="Port" value="8080" width="short" /></State>
     <State label="Small"><Input size="sm" label="App name" value="storefront" /></State>
     <State label="Large"><Input size="lg" label="App name" value="storefront" /></State>

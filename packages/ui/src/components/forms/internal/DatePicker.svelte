@@ -23,7 +23,7 @@
   });
 
   function returned() {
-    if (!typing) return;
+    if (!typing || open) return;
     typing = false;
     field?.focus();
   }

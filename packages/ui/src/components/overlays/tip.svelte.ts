@@ -4,7 +4,11 @@ import TipBubble from './TipBubble.svelte';
 import { nextDelay, TIP_DELAY } from './tips';
 
 export type TipText = string | null | undefined | false;
-export type TipOptions = { placement?: Placement; delay?: number };
+export type TipOptions = {
+  placement?: Placement;
+  delay?: number;
+  visible?: () => HTMLElement | null | undefined;
+};
 
 type Source = {
   el: HTMLElement;
@@ -21,17 +25,31 @@ let mounted = false;
 
 const plain = (value: string) => value.replace(/\s+/g, ' ').trim();
 
+function isCutByParent(el: HTMLElement) {
+  const { left, right } = el.getBoundingClientRect();
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    const { overflowX } = getComputedStyle(parent);
+    if (overflowX === 'auto' || overflowX === 'scroll') return false;
+    if (overflowX === 'visible') continue;
+    const box = parent.getBoundingClientRect();
+    if (left < box.left - 1 || right > box.right + 1) return true;
+  }
+  return false;
+}
+
 const isClipped = (el: HTMLElement) =>
   [el, ...el.querySelectorAll('*')].some(
     (node) =>
       node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).overflowX !== 'visible'
   ) ||
-  (el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible');
+  (el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible') ||
+  isCutByParent(el);
 
-function useful({ el, text }: Source) {
+function useful({ el, text, options }: Source) {
   const value = text();
+  const seen = options.visible?.() ?? el;
   if (!value || !el.isConnected) return null;
-  if (plain(value) === plain(el.textContent ?? '') && !isClipped(el)) return null;
+  if (plain(value) === plain(seen.textContent ?? '') && !isClipped(seen)) return null;
   return value;
 }
 
@@ -81,11 +99,10 @@ export function tip(text: TipText | ((el: HTMLElement) => TipText), options: Tip
     const source: Source = { el, text: read, options };
 
     const leave = () => {
-      if (hovered.includes(source)) {
-        hovered = hovered.filter((one) => one !== source);
-        aim();
-      }
       if (shown.source === source) hide();
+      if (!hovered.includes(source)) return;
+      hovered = hovered.filter((one) => one !== source);
+      aim();
     };
     const enter = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
