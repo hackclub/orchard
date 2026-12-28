@@ -918,10 +918,7 @@ The change applies to the next build, so follow up with
 			if watched := pick(raw, "autoDeployBranch"); raw["autoDeployEnabled"] == true && watched != "" && watched != branch {
 				output.Warnf("auto-deploy still builds pushes to %s; to follow %s run: orchard deploy auto-deploy enable %s --branch %s", watched, branch, args[0], branch)
 			}
-			if fmtFlag() == output.FormatJSON {
-				return output.JSON(raw)
-			}
-			return nil
+			return emitDeployment(cmd.Context(), cl, args[0], raw)
 		},
 	}
 	c.Flags().StringVar(&branch, "branch", "", "branch to build from (required)")

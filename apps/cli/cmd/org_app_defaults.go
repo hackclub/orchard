@@ -23,10 +23,10 @@ set their own sizes. Changing them needs organization owner or admin access.`,
 	return c
 }
 
-func orgAppDefaultsRender(org map[string]any) error {
+func orgAppDefaultsRender(orgID string, org map[string]any) error {
 	cpu, memory := org["newAppCpuMilli"], deployNormalizeMem(org["newAppMemoryBytes"])
 	if fmtFlag() == output.FormatJSON {
-		return output.JSON(map[string]any{"newAppCpuMilli": cpu, "newAppMemoryBytes": memory})
+		return emitChange(orgID, map[string]any{"newAppCpuMilli": cpu, "newAppMemoryBytes": memory})
 	}
 	pairs := [][2]string{{"cpu", "(not set)"}, {"memory", "(not set)"}}
 	if cpu != nil {
@@ -60,7 +60,7 @@ func orgAppDefaultsGetCmd() *cobra.Command {
 			if err := cl.GetJSON(cmd.Context(), "/organizations/"+url.PathEscape(orgID), &org); err != nil {
 				return err
 			}
-			return orgAppDefaultsRender(org)
+			return orgAppDefaultsRender(orgID, org)
 		},
 	}
 }
@@ -108,7 +108,7 @@ func orgAppDefaultsSetCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("updated the defaults for new apps; existing apps keep their size")
-			return orgAppDefaultsRender(org)
+			return orgAppDefaultsRender(orgID, org)
 		},
 	}
 	c.Flags().IntVar(&cpu, "cpu", 0, "CPU in millicores, e.g. 500 (0 clears)")

@@ -1037,7 +1037,7 @@ func TestDeploySourceSet(t *testing.T) {
 				t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
 			}
 			body = deployDecodeBody(t, r)
-			io.WriteString(w, `{"id":"d1","githubBranch":"dev"}`)
+			io.WriteString(w, `{"id":"d1","githubBranch":"dev","status":"running"}`)
 		}))
 		root := deployTestRoot(t, srv.URL)
 		root.SetArgs(append([]string{"deploy", "source", "set", "d1"}, tc.args...))
