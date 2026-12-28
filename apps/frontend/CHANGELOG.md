@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.99.2](https://github.com/hackclub/orchard/compare/frontend/v1.99.1...frontend/v1.99.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **server:** let Tailscale proxies reach Kubernetes API ([#124](https://github.com/hackclub/orchard/issues/124)) ([fb6279f](https://github.com/hackclub/orchard/commit/fb6279f9033be85083b5034e2e2de0da68d4ca20))
+
 ## [1.99.1](https://github.com/hackclub/orchard/compare/frontend/v1.99.0...frontend/v1.99.1) (2026-12-27)
 
 

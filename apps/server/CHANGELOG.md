@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.107.2](https://github.com/hackclub/orchard/compare/server/v2.107.1...server/v2.107.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **server:** let Tailscale proxies reach Kubernetes API ([#124](https://github.com/hackclub/orchard/issues/124)) ([fb6279f](https://github.com/hackclub/orchard/commit/fb6279f9033be85083b5034e2e2de0da68d4ca20))
+
 ## [2.107.1](https://github.com/hackclub/orchard/compare/server/v2.107.0...server/v2.107.1) (2026-12-27)
 
 
