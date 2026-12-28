@@ -895,7 +895,7 @@
 	{#if loading}
 		<div class="waiting">
 			<LoadingBar
-				label="Loading usage"
+				label={usageProgress.current.total ? 'Usage report' : 'Loading usage'}
 				value={usageProgress.current.total
 					? usageProgress.current.done / usageProgress.current.total
 					: null}
