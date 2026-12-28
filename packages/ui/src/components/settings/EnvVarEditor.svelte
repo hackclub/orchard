@@ -35,7 +35,9 @@
   const touched = new Set<number>();
   let focusId: number | null = null;
   let sheet = $state<HTMLElement>();
-  const { keysOf, plan, fresh, keyOf: idOf } = rowKeys<EnvVarEditorRow>((row) => row.key);
+  const { keysOf, plan, fresh, keyOf, stateOf } = rowKeys<EnvVarEditorRow>(
+    (row, before) => row.value === before.value && row.key.trim() === before.key.trim()
+  );
   const keys = $derived(keysOf(rows));
   let shownMode = untrack(() => mode);
 
@@ -49,8 +51,7 @@
         return;
       }
       const merged = merge(rawToEnvVars(raw));
-      plan([...merged.map(({ id }) => id), fresh()]);
-      rows = [...merged.map(({ row }) => row), blank()];
+      place([...merged.map(({ id }) => id), fresh()], [...merged.map(({ row }) => row), blank()]);
     });
   });
 
@@ -60,6 +61,12 @@
       if (replacing.size) replacing = new Set();
     });
   });
+
+  function place(ids: number[], next: EnvVarEditorRow[]) {
+    plan(ids);
+    rows = next;
+    untrack(() => keys);
+  }
 
   function blank(key = '', value = '', secret = false): EnvVarEditorRow {
     return secrets ? { key, value, secret } : { key, value };
@@ -73,7 +80,7 @@
       const secret = old ? !!old.secret || stored.has(key) : stored.has(key) || looksSecretKey(key);
       const row = blank(key, value, secret);
       if (old?.sealed) row.sealed = true;
-      const known = old ? idOf(old) : -1;
+      const known = old ? keyOf(old) : -1;
       const id = known < 0 || taken.has(known) ? fresh() : known;
       taken.add(id);
       return { row, id };
@@ -85,7 +92,7 @@
   }
 
   function keyEdited(row: EnvVarEditorRow) {
-    if (secrets && !hasStored(row) && !touched.has(idOf(row))) {
+    if (secrets && !hasStored(row) && !touched.has(stateOf(row))) {
       row.secret = looksSecretKey(row.key);
     }
     if (hasStored(row)) row.secret = true;
@@ -104,16 +111,14 @@
   }
 
   function addRow() {
-    plan([...keys, fresh()]);
-    rows = [...rows, blank()];
+    place([...keys, fresh()], [...rows, blank()]);
     edited();
   }
 
   function removeRow(i: number) {
     if (rows.length <= minRows) return;
     moveFocus(sheet, i, '[data-env-remove] button');
-    plan(keys.toSpliced(i, 1));
-    rows = rows.toSpliced(i, 1);
+    place(keys.toSpliced(i, 1), rows.toSpliced(i, 1));
     edited();
   }
 
@@ -123,19 +128,19 @@
 
   function sealed(row: EnvVarEditorRow) {
     return (
-      secrets && !!row.secret && hasStored(row) && row.value === '' && !replacing.has(idOf(row))
+      secrets && !!row.secret && hasStored(row) && row.value === '' && !replacing.has(stateOf(row))
     );
   }
 
   function setSecret(row: EnvVarEditorRow, secret: boolean) {
     if (locked(row)) return;
-    touched.add(idOf(row));
+    touched.add(stateOf(row));
     row.secret = secret;
     edited();
   }
 
   function replace(row: EnvVarEditorRow) {
-    const id = idOf(row);
+    const id = stateOf(row);
     replacing = new Set(replacing).add(id);
     focusId = id;
   }
@@ -143,7 +148,7 @@
   function keep(row: EnvVarEditorRow) {
     row.value = '';
     const next = new Set(replacing);
-    next.delete(idOf(row));
+    next.delete(stateOf(row));
     replacing = next;
     edited();
   }
@@ -168,13 +173,15 @@
       .map((row, at) => ({ row, id: keys[at] }))
       .filter(({ row }, at) => at !== i && !pasted.has(row.key.trim()));
     next.splice(Math.min(i, next.length), 0, ...merged);
-    plan(next.map(({ id }) => id));
-    rows = next.map(({ row }) => row);
+    place(
+      next.map(({ id }) => id),
+      next.map(({ row }) => row)
+    );
     edited();
   }
 
   function masked(row: EnvVarEditorRow) {
-    if (revealed.has(idOf(row))) return false;
+    if (revealed.has(stateOf(row))) return false;
     return secrets ? !!row.secret : true;
   }
 
@@ -214,7 +221,7 @@
       {@attach group('plate', { rows: '[data-env-row]' })}
     >
       {#each rows as row, i (keys[i])}
-        {@const id = keys[i]}
+        {@const id = stateOf(row)}
         {@const key = row.key.trim()}
         {@const found = (key && issues.get(key)) || []}
         {@const tone = found.some((f) => f.tone === 'error') ? 'error' : 'warning'}
@@ -550,6 +557,12 @@
   @media (pointer: coarse) {
     .cell {
       font-size: 1rem;
+    }
+    .tools {
+      gap: var(--space-4);
+    }
+    .tools--wide {
+      width: 10rem;
     }
   }
   .add {

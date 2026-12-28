@@ -1,5 +1,8 @@
-export function rowKeys<T extends object>(nameOf?: (row: T) => string) {
+import { untrack } from 'svelte';
+
+export function rowKeys<T extends object>(same: (row: T, before: T) => boolean = () => true) {
   const ids = new WeakMap<T, number>();
+  const states = new Map<number, number>();
   let last: number[] = [];
   let shown: readonly T[] = [];
   let planned = false;
@@ -9,19 +12,15 @@ export function rowKeys<T extends object>(nameOf?: (row: T) => string) {
     last = ids;
     planned = true;
   };
-  const follows = (row: T, i: number) => {
-    if (planned || !nameOf) return true;
-    const before = shown[i];
-    const name = nameOf(row).trim();
-    return !!before && name !== '' && name === nameOf(before).trim();
-  };
   const keysOf = (rows: readonly T[]) => {
     const kept = new Set(rows.map((row) => ids.get(row)));
     const replaced = rows.length === last.length;
     last = rows.map((row, i) => {
       const known = ids.get(row);
       if (known !== undefined) return known;
-      const id = replaced && !kept.has(last[i]) && follows(row, i) ? last[i] : fresh();
+      const id = replaced && !kept.has(last[i]) ? last[i] : fresh();
+      const before = shown[i];
+      if (!planned && before && !untrack(() => same(row, before))) states.set(id, fresh());
       ids.set(row, id);
       return id;
     });
@@ -29,5 +28,7 @@ export function rowKeys<T extends object>(nameOf?: (row: T) => string) {
     planned = false;
     return last;
   };
-  return { keysOf, plan, fresh, keyOf: (row: T) => ids.get(row) ?? -1 };
+  const keyOf = (row: T) => ids.get(row) ?? -1;
+  const stateOf = (row: T) => states.get(keyOf(row)) ?? keyOf(row);
+  return { keysOf, plan, fresh, keyOf, stateOf };
 }

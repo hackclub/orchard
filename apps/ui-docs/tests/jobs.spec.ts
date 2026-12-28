@@ -1,4 +1,4 @@
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { everyMode, expectNoOverflow, gotoDocs, test } from '../e2e/helpers';
 
 const PAGES = [
@@ -208,6 +208,53 @@ test('removing the last step while the kinds are open lands on the first kind', 
   await expect(page.locator('.kind:focus')).toContainText('Script');
 });
 
+test('removing the only step while it is open lands on the first kind', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const list = page
+    .locator('.list')
+    .filter({ has: page.locator('[data-step-row]') })
+    .first();
+  const remove = list.getByRole('button', { name: 'Remove step' });
+  await remove.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(remove).toHaveCount(1);
+  await list.locator('.toggle').click();
+  await expect(list.getByRole('button', { name: 'Add variable' })).toBeVisible();
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.kind:focus')).toContainText('Script');
+});
+
+test('adding a step with the keyboard keeps focus in the list', async ({ page }) => {
+  await gotoDocs(page, at('job-form'));
+  const list = page
+    .locator('.list')
+    .filter({ has: page.locator('[data-step-row]') })
+    .first();
+  await list.getByRole('button', { name: 'Add step' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(list.locator('.kind').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const toggles = list.locator('[data-step-row] .toggle');
+  await expect(toggles).toHaveCount(3);
+  await expect(toggles.last()).toBeFocused();
+  await expect(toggles.last()).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('refreshing the runs leaves the strip where it was scrolled', async ({ page }) => {
+  await gotoDocs(page, at('run-history-strip'));
+  const strip = page.locator('.strip--linked').filter({ has: page.locator('li:nth-child(30)') });
+  const left = () => strip.evaluate((el) => el.scrollLeft);
+  await expect.poll(left).toBeGreaterThan(100);
+  await strip.evaluate((el) => (el.scrollLeft = 20));
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await page.waitForTimeout(100);
+  expect(await left()).toBe(20);
+  await page.getByRole('button', { name: 'New run' }).click();
+  await expect.poll(left).toBeGreaterThan(100);
+});
+
 for (const reducedMotion of ['no-preference', 'reduce'] as const)
   test(`a step mark cross-fades in place, motion ${reducedMotion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
@@ -295,6 +342,14 @@ test('touch targets reach 44px and the job card fits a phone', async ({ browser,
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await gotoDocs(page, at('job-form'));
   await page.locator('[data-step-row] .toggle').first().click();
+  const head = page.locator('[data-step-row] .head').first();
+  const sizes = await head.evaluate((el) => ({
+    toggle: el.querySelector<HTMLElement>('.toggle')!.offsetHeight,
+    lefts: [...el.querySelectorAll('.actions button')].map((b) => b.getBoundingClientRect())
+  }));
+  expect(sizes.toggle).toBeGreaterThanOrEqual(44);
+  for (const [i, box] of sizes.lefts.entries())
+    if (i) expect(box.left - sizes.lefts[i - 1].right).toBeGreaterThanOrEqual(12);
   const more = page.getByRole('button', { name: 'Advanced' }).first();
   await more.scrollIntoViewIfNeeded();
   const hit = await more.evaluate((el) => {

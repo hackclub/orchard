@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { RunHistoryStrip } from '@orchardlabs/ui';
+  import { Button, RunHistoryStrip } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { marks } from '../demo';
 
@@ -17,6 +17,10 @@
       description: 'How many bars to show. Missing runs stay as outlines.'
     }
   ];
+
+  let latest = $state(60);
+  let live = $state(marks(Array(30).fill('succeeded'), 60));
+  const refresh = () => (live = marks(Array(30).fill('succeeded'), latest));
 </script>
 
 <ComponentDoc
@@ -38,6 +42,20 @@
         runs={marks(['succeeded', 'canceled', 'succeeded'])}
         href={(run) => `/screens/job?run=${run.number}`}
       /></State
+    >
+    <State label="Linked, more than fit" align="fill"
+      ><div class="grid w-full max-w-80 gap-3">
+        <RunHistoryStrip runs={live} slots={30} href={(run) => `/screens/job?run=${run.number}`} />
+        <div class="flex gap-2">
+          <Button onclick={refresh}>Refresh</Button>
+          <Button
+            onclick={() => {
+              latest += 1;
+              refresh();
+            }}>New run</Button
+          >
+        </div>
+      </div></State
     >
     <State label="Empty" align="fill"><RunHistoryStrip runs={[]} /></State>
     <State label="Twenty slots" align="fill"

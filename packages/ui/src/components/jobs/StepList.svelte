@@ -29,7 +29,13 @@
   let opened = $state(untrack(() => (steps.length === 1 ? keys[0] : -1)));
   let choosing = $state(steps.length === 0);
 
+  function choose() {
+    moveFocus(list, 0, '.kind');
+    choosing = true;
+  }
+
   function add(type: JobStepType) {
+    moveFocus(list, steps.length, '.head > .toggle');
     const id = fresh();
     plan([...keys, id]);
     steps = [...steps, emptyStepDraft(type)];
@@ -129,7 +135,7 @@
     </div>
   {:else}
     <div class="add" data-list-add in:appear>
-      <Button size="sm" icon={Plus} onclick={() => (choosing = true)}>Add step</Button>
+      <Button size="sm" icon={Plus} onclick={choose}>Add step</Button>
     </div>
   {/if}
 </div>
@@ -269,5 +275,16 @@
   .langs {
     display: inline-flex;
     gap: var(--gap-hint);
+  }
+  @media (pointer: coarse) {
+    .head {
+      gap: var(--gap-row);
+    }
+    .toggle {
+      height: 2.75rem;
+    }
+    .actions {
+      gap: var(--space-4);
+    }
   }
 </style>

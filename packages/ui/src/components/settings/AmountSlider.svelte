@@ -143,7 +143,7 @@
   }
 
   function reset() {
-    range?.focus({ preventScroll: true });
+    (exhausted ? root : range)?.focus({ preventScroll: true });
     commit(null);
   }
 
@@ -166,6 +166,7 @@
 
   const place = $derived(shown != null ? pos(shown) : 0);
   const start = untrack(() => place);
+  let root = $state<HTMLElement>();
   let track = $state<HTMLElement>();
   let range = $state<HTMLInputElement>();
   let caught = false;
@@ -233,7 +234,14 @@
   }
 </script>
 
-<div class="amount" class:amount--off={disabled || exhausted}>
+<div
+  class="amount"
+  class:amount--off={disabled || exhausted}
+  role="group"
+  aria-label={label}
+  tabindex="-1"
+  bind:this={root}
+>
   <div class="head">
     <label class="label" for="{uid}-value">{label}</label>
     <div class="readout">
@@ -343,6 +351,15 @@
     flex-direction: column;
     gap: var(--gap-related);
     min-width: 0;
+  }
+  .amount:focus {
+    outline: none;
+  }
+  .amount:focus-visible {
+    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    corner-shape: var(--corner);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .amount--off {
     opacity: 0.55;

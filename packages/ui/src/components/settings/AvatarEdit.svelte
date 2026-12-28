@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Camera, Trash2, Upload } from 'lucide-svelte';
-  import { lift, press } from '../../motion/index';
+  import { press } from '../../motion/index';
   import Spinner from '../content/Spinner.svelte';
   import Menu from '../overlays/Menu.svelte';
   import MenuItem from '../overlays/MenuItem.svelte';
@@ -44,7 +44,6 @@
         style:--avatar-size="{size}px"
         aria-label={label}
         disabled={busy}
-        {@attach lift('control')}
         {@attach press('tint')}
       >
         <span class="photo">{@render children()}</span>

@@ -6,6 +6,7 @@
   let { runs, href = undefined, slots = 10 }: RunHistoryStripProps = $props();
 
   const ordered = $derived(runs.slice(0, slots).reverse());
+  const latest = $derived(ordered.at(-1)?.id);
   const empty = $derived(Math.max(0, slots - ordered.length));
 
   function toneOf({ status }: JobRunMark) {
@@ -15,7 +16,7 @@
     return 'muted';
   }
   function newest(strip: HTMLElement) {
-    void ordered;
+    void latest;
     strip.scrollLeft = strip.scrollWidth;
   }
   const name = (run: JobRunMark) => `Run #${run.number}, ${runStatus(run.status).label}`;

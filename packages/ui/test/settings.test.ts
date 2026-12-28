@@ -127,20 +127,39 @@ it.each([
 });
 
 describe('row keys', () => {
-  it('gives a replaced row its old id only while the name matches', () => {
-    const { keysOf, plan, fresh } = rowKeys<{ key: string }>((row) => row.key);
-    const rows = [{ key: 'API_TOKEN' }, { key: 'REGION' }, { key: '' }];
+  it('forgets what a row was allowed once its value or name is replaced', () => {
+    type Row = { key: string; value: string };
+    const { keysOf, plan, fresh, stateOf } = rowKeys<Row>(
+      (row, before) => row.key === before.key && row.value === before.value
+    );
+    const rows = [
+      { key: 'API_TOKEN', value: 'a' },
+      { key: 'REGION', value: 'b' },
+      { key: '', value: '' }
+    ];
     const before = keysOf(rows);
-    rows[1].key = 'ZONE';
-    expect(keysOf(rows)).toEqual(before);
-    const after = keysOf([{ key: 'DATABASE_PASSWORD' }, { key: ' ZONE ' }, { key: '' }]);
-    expect(after[1]).toBe(before[1]);
-    expect(before).not.toContain(after[0]);
-    expect(before).not.toContain(after[2]);
-    const planned = [fresh(), fresh(), fresh()];
+    expect(rows.map(stateOf)).toEqual(before);
+    rows[1].value = 'typed';
+    const next = [
+      { key: 'API_TOKEN', value: 'other' },
+      { key: 'REGION', value: 'typed' },
+      { key: '', value: '' }
+    ];
+    expect(keysOf(next)).toEqual(before);
+    expect(before).not.toContain(stateOf(next[0]));
+    expect(next.slice(1).map(stateOf)).toEqual(before.slice(1));
+    const renamed = next.map((row) => ({ ...row, key: `${row.key}_2` }));
+    const held = next.map(stateOf);
+    expect(keysOf(renamed)).toEqual(before);
+    for (const row of renamed) expect(held).not.toContain(stateOf(row));
+    const planned = [fresh(), fresh()];
     plan(planned);
-    expect(keysOf([{ key: 'A' }, { key: 'B' }, { key: '' }])).toEqual(planned);
-    expect(keysOf([{ key: 'C' }, { key: 'B' }, { key: '' }])[0]).not.toBe(planned[0]);
+    const own = [
+      { key: 'A', value: '1' },
+      { key: 'B', value: '2' }
+    ];
+    expect(keysOf(own)).toEqual(planned);
+    expect(own.map(stateOf)).toEqual(planned);
   });
 
   it('follow a row when it moves, and stay when a row is replaced in place', () => {

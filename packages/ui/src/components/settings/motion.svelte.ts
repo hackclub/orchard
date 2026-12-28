@@ -135,14 +135,13 @@ export function departCells(node: HTMLElement) {
 export function moveFocus(list: HTMLElement | undefined, index: number, target: string) {
   if (!list?.children[0] || !list.contains(document.activeElement)) return;
   requestAnimationFrame(() => {
-    const rows = [...list.querySelectorAll<HTMLElement>(target)].filter(
-      (el) => !el.closest('[data-leaving], [inert]') && !el.matches(':disabled')
-    );
-    (
-      rows[index] ??
-      rows.at(-1) ??
-      list.querySelector<HTMLElement>('[data-list-add] button')
-    )?.focus({ preventScroll: true });
+    const staying = (selector: string) =>
+      [...list.querySelectorAll<HTMLElement>(selector)].filter(
+        (el) => !el.closest('[data-leaving], [inert]') && !el.matches(':disabled')
+      );
+    const rows = staying(target);
+    const next = rows[index] ?? rows.at(-1) ?? staying('[data-list-add] button')[0];
+    next?.focus({ preventScroll: true });
   });
 }
 

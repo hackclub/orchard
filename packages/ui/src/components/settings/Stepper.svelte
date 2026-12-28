@@ -158,6 +158,7 @@
   .stepper {
     --stepper-r: var(--radius-control);
     --stepper-pad: 0.125rem;
+    --step: 1.75rem;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
@@ -171,11 +172,8 @@
   }
   .stepper--sm {
     --stepper-r: var(--radius-control-sm);
+    --step: 1.5rem;
     height: var(--control-sm);
-  }
-  .stepper--sm .step {
-    width: 1.5rem;
-    height: 1.5rem;
   }
   .stepper--sm .num,
   .stepper--sm .suffix {
@@ -187,8 +185,8 @@
   .step {
     display: grid;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: var(--step);
+    height: var(--step);
     padding: 0;
     border: none;
     border-radius: calc((var(--stepper-r) - var(--stepper-pad)) * var(--corner-scale));
@@ -276,10 +274,14 @@
     .step::after {
       content: '';
       position: absolute;
-      inset: -0.5rem 0 -0.5rem -0.5rem;
+      inset: calc(var(--reach) * -1);
     }
-    .field + .step::after {
-      inset: -0.5rem -0.5rem -0.5rem 0;
+    .stepper {
+      --reach: calc((2.75rem - var(--step)) / 2);
+    }
+    .field {
+      min-width: calc(2.25rem + var(--reach) * 2);
+      padding: 0 var(--reach);
     }
   }
 </style>

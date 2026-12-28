@@ -391,7 +391,7 @@ test('Settings rail switches in the page and keeps its links', async ({ warmPage
 
 async function film(
   target: Locator,
-  read: 'top' | 'transform',
+  read: 'top' | 'left' | 'transform',
   act: () => Promise<unknown>,
   time = 700
 ) {
@@ -400,8 +400,8 @@ async function film(
   await subject.evaluate((el, what) => {
     const seen: string[] = [];
     const tick = () => {
-      if (what === 'top') seen.push(el.getBoundingClientRect().top.toFixed(1));
-      else seen.push(getComputedStyle(el).transform);
+      if (what === 'transform') seen.push(getComputedStyle(el).transform);
+      else seen.push(el.getBoundingClientRect()[what].toFixed(1));
       (el as Element & { filming?: number }).filming = requestAnimationFrame(tick);
     };
     tick();
@@ -566,17 +566,169 @@ test('Another set of variables starts masked, and secrets are spotted again', as
   const values = editor.getByLabel(/^Value/);
   const names = editor.getByLabel('Variable name');
   await editor.locator('[data-env-row]').first().hover();
-  await editor.getByRole('button', { name: 'Show value' }).click();
+  await editor.getByRole('button', { name: 'Show value' }).first().click();
   await names.first().fill('API_TOKEN_2');
   await expect(values.first()).toHaveAttribute('type', 'text');
   await editor.getByRole('button', { name: 'Make secret' }).click();
   await editor.getByRole('button', { name: 'Load production' }).click();
-  await expect(names).toHaveCount(2);
-  await expect(names.first()).toHaveValue('DATABASE_PASSWORD');
+  await expect(names).toHaveCount(3);
+  await expect(names.first()).toHaveValue('API_TOKEN');
   await expect(values.first()).toHaveAttribute('type', 'password');
-  await expect(values.nth(1)).toHaveAttribute('type', 'text');
-  await names.nth(1).fill('STRIPE_SECRET');
-  await expect(values.nth(1)).toHaveAttribute('type', 'password');
+  await expect(values.nth(2)).toHaveAttribute('type', 'text');
+  await names.nth(2).fill('STRIPE_SECRET');
+  await expect(values.nth(2)).toHaveAttribute('type', 'password');
+});
+
+test('A shown secret is masked on the first frame another set reuses its name', async ({
+  page
+}) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Loads another set, masked again');
+  for (const [i, value] of ['live-token', 'demo-password'].entries()) {
+    const row = editor.locator('[data-env-row]').nth(i);
+    await row.hover();
+    await row.getByRole('button', { name: 'Show value' }).click();
+    await expect(row.getByLabel(/^Value/)).toHaveAttribute('type', 'text');
+    if (i) continue;
+    const seen = await editor.evaluate(async (el, wanted) => {
+      const shown: string[] = [];
+      const look = () => {
+        const input = el.querySelector<HTMLInputElement>('[data-env-row] .value input')!;
+        if (input.value === wanted) shown.push(input.type);
+      };
+      const load = [...el.querySelectorAll('button')].find((b) => b.innerText.startsWith('Load'))!;
+      load.click();
+      for (let frame = 0; frame < 20; frame++) {
+        look();
+        await new Promise(requestAnimationFrame);
+      }
+      return shown;
+    }, value);
+    expect(seen.length).toBeGreaterThan(10);
+    expect([...new Set(seen)]).toEqual(['password']);
+  }
+});
+
+test('Typing stays shown and focused while the page rebuilds the rows', async ({ page }) => {
+  await open(page, 'env-var-editor');
+  const editor = state(page, 'Rows rebuilt by the page on each change');
+  const value = editor.getByLabel(/^Value/).first();
+  await editor.locator('[data-env-row]').first().hover();
+  await editor.getByRole('button', { name: 'Show value' }).click();
+  await value.press('End');
+  for (const letter of '-new') {
+    await page.keyboard.type(letter);
+    await expect(value).toBeFocused();
+    await expect(value).toHaveAttribute('type', 'text');
+  }
+  await expect(value).toHaveValue('demo-token-new');
+  const name = editor.getByLabel('Variable name').nth(1);
+  await name.click();
+  await page.keyboard.type('REGION');
+  await expect(name).toHaveValue('REGION');
+  await expect(name).toBeFocused();
+});
+
+test('The ring glides from one color to the next', async ({ page }) => {
+  await open(page, 'swatch-picker');
+  const picker = state(page, 'Default');
+  const ring = picker.locator('[data-swatch-ring]');
+  await expect(ring).toHaveCount(1);
+  const last = picker.getByRole('radio').last();
+  const first = picker.getByRole('radio').first();
+  await first.click();
+  await page.waitForTimeout(800);
+  const path = await film(ring, 'left', () => last.click());
+  const [from, to] = [path[0], path.at(-1)!].map(Number);
+  expect(path.map(Number).filter((at) => at > from + 2 && at < to - 2).length).toBeGreaterThan(3);
+  const [mark, swatch] = await Promise.all([ring.boundingBox(), last.boundingBox()]);
+  expect(mark!.x + mark!.width / 2).toBeCloseTo(swatch!.x + swatch!.width / 2, 0);
+  await expect(state(page, 'Nothing picked').locator('[data-swatch-ring]')).toHaveCSS(
+    'opacity',
+    '0'
+  );
+});
+
+test('A typed digit is there at once', async ({ page }) => {
+  await open(page, 'code-input');
+  const input = page.locator('.code input:enabled').first();
+  await input.fill('');
+  const moving = await input.evaluate((el: HTMLInputElement) => {
+    el.value = '4';
+    el.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    return new Promise<string[]>((done) =>
+      requestAnimationFrame(() => {
+        const cell = el.parentElement!.querySelector('.cell')!;
+        const parts = [cell, ...cell.querySelectorAll('*')];
+        const props = parts.flatMap((part) =>
+          part.getAnimations().map((a) => (a as CSSTransition).transitionProperty)
+        );
+        done([cell.textContent!.trim(), ...props.filter((p) => p === 'opacity' || p === 'scale')]);
+      })
+    );
+  });
+  expect(moving).toEqual(['4']);
+});
+
+test('The avatar button stays put under the pointer', async ({ page }) => {
+  await open(page, 'avatar-edit');
+  const button = state(page, 'Default').getByRole('button');
+  await button.scrollIntoViewIfNeeded();
+  const before = await button.boundingBox();
+  await button.hover();
+  await page.waitForTimeout(400);
+  expect(await button.boundingBox()).toEqual(before);
+});
+
+test('Going back to the default keeps focus when nothing is left', async ({ page }) => {
+  await open(page, 'amount-slider');
+  const amount = state(page, 'Nothing left');
+  await pressFocused(page, amount.getByRole('button', { name: 'Use default' }), 'Enter');
+  await expect(amount.getByRole('button', { name: 'Use default' })).toHaveCount(0);
+  await expect(amount.getByRole('group', { name: 'Memory' })).toBeFocused();
+});
+
+test('Settings controls are 44px targets on touch', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true
+  });
+  const page = await context.newPage();
+  const reach = (target: Locator) =>
+    target.evaluateAll((els) =>
+      els.map((el) => {
+        el.scrollIntoView({ block: 'center' });
+        const box = el.getBoundingClientRect();
+        const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+        return [
+          [x - 21, y],
+          [x + 21, y],
+          [x, y - 21],
+          [x, y + 21]
+        ].every(([left, top]) => el.contains(document.elementFromPoint(left, top)));
+      })
+    );
+  const all = (hits: boolean[]) => {
+    expect(hits.length).toBeGreaterThan(1);
+    expect(hits).not.toContain(false);
+  };
+  await open(page, 'stepper');
+  all(await reach(page.getByRole('figure').locator('.stepper .step:enabled')));
+  await open(page, 'swatch-picker');
+  all(await reach(state(page, 'Default').getByRole('radio')));
+  all(await reach(state(page, 'Long list, wraps').getByRole('radio')));
+  await open(page, 'env-var-editor');
+  const tools = state(page, 'Asks before making secret, copies references').locator(
+    '[data-env-row]:nth-child(2) .tool'
+  );
+  const boxes = await tools.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+  expect(boxes.length).toBeGreaterThan(2);
+  for (const [i, box] of boxes.entries())
+    if (i) expect(box.left - boxes[i - 1].right).toBeGreaterThanOrEqual(12);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await context.close();
 });
 
 async function fades(target: Locator, act: () => Promise<unknown>) {
@@ -684,11 +836,12 @@ for (const width of [390, 1280, 1440])
     await page.setViewportSize({ width, height: 900 });
     await open(page, 'theme-picker');
     const palette = page.getByRole('radiogroup', { name: 'Palette' }).first();
-    const spots = await palette
-      .getByRole('radio')
-      .evaluateAll((all) =>
-        all.map((el) => ({ top: el.offsetTop, right: el.getBoundingClientRect().right }))
-      );
+    const spots = await palette.getByRole('radio').evaluateAll((all) =>
+      all.map((el) => ({
+        top: (el as HTMLElement).offsetTop,
+        right: el.getBoundingClientRect().right
+      }))
+    );
     const lines = [...new Set(spots.map(({ top }) => top))].map((top) =>
       spots.filter((spot) => spot.top === top)
     );

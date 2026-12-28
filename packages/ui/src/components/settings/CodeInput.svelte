@@ -87,7 +87,7 @@
         class:cell--active={i === caret}
         class:cell--split={i === half - 1}
       >
-        {#key d}<span class="digit">{d}</span>{/key}
+        {d}
       </span>
     {/each}
   </div>
@@ -165,17 +165,6 @@
     height: 1.25rem;
     border-radius: 1px;
     background: var(--accent-solid);
-  }
-  .digit {
-    display: block;
-    opacity: 1;
-    transition:
-      opacity var(--fade-in) var(--curve-out),
-      scale var(--spring-pop-duration) var(--spring-pop);
-    @starting-style {
-      opacity: 0;
-      scale: calc(1 - 0.2 * var(--motion-move));
-    }
   }
   .code--error .cell {
     background: color-mix(in oklab, var(--red-solid) 7%, transparent);
