@@ -43,16 +43,12 @@
   function preset(value: string) {
     const span = ranges.find((option) => option.value === value)?.span;
     if (!span) return;
-    clear();
+    link.clear();
     const now = Date.now();
     onrange?.(now - span, now, value);
   }
 
-  function clear() {
-    link.zoom = null;
-    link.past = [];
-    link.measured = null;
-  }
+  $effect.pre(() => (zoomable ? link.addBar() : undefined));
 </script>
 
 <div class="bar" role="toolbar" aria-label="{label} controls">
@@ -65,7 +61,7 @@
         to={link.zoom?.to ?? to}
         onchange={preset}
         oncustom={(a, b) => {
-          clear();
+          link.clear();
           onrange?.(a, b, null);
         }}
       />

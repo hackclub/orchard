@@ -1,10 +1,9 @@
 <script lang="ts">
-  import { ZoomOut } from 'lucide-svelte';
   import { untrack } from 'svelte';
-  import Tooltip from '../overlays/Tooltip.svelte';
   import ChartBar from './ChartBar.svelte';
   import ChartCanvas from './ChartCanvas.svelte';
   import ChartNotice from './ChartNotice.svelte';
+  import ChartReset from './ChartReset.svelte';
   import ChartTip, { type TipRow } from './ChartTip.svelte';
   import {
     areaBetween,
@@ -754,12 +753,12 @@
   function move(event: PointerEvent) {
     const spot = place(event);
     if (touches.has(event.pointerId)) touches.set(event.pointerId, spot.x);
-    if (touches.size === 2) {
+    if (touches.size === 2 && touches.has(event.pointerId)) {
       const [a, b] = [...touches.values()];
       spread = true;
       return measure(snap(timeAt(a)), snap(timeAt(b)));
     }
-    if (spread) return;
+    if (spread && event.pointerType === 'touch') return;
     pointer = spot;
     keyed = false;
     if (origin !== null) measure(origin, snap(timeAt(spot.x)));
@@ -800,6 +799,7 @@
       touches.delete(event.pointerId);
       if (both) finish(zooms ? link.drag : 'measure');
       else if (!spread && placing && onnote) onnote(snap(timeAt(place(event).x)));
+      if (!touches.size) spread = false;
       return;
     }
     if (origin === null) return;
@@ -1267,15 +1267,7 @@
           onblur={leave}
         ></div>
 
-        {#if keeps && link.zoom && !ranges && !group}
-          <div class="reset" in:appear out:vanish>
-            <Tooltip text="Reset zoom">
-              <button type="button" class="undo" aria-label="Reset zoom" onclick={link.reset}
-                ><ZoomOut size={14} aria-hidden="true" /></button
-              >
-            </Tooltip>
-          </div>
-        {/if}
+        {#if keeps && link.resets}<ChartReset onclick={() => announce(link.reset())} />{/if}
 
         {#if measuring && changes.length && link.measurer === uid}
           <ChartTip
@@ -1585,28 +1577,6 @@
   }
   .above {
     pointer-events: none;
-  }
-  .reset {
-    position: absolute;
-    top: var(--space-1);
-    right: 0;
-    z-index: 1;
-  }
-  .undo {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    padding: 0;
-    border: 0;
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--float-hover);
-    color: var(--text-default);
-    cursor: pointer;
-  }
-  .undo:hover {
-    background: var(--bg-active);
   }
   .names {
     display: grid;

@@ -6,6 +6,7 @@
   import { appear, ChartMotion, Follower, vanish, type Frame } from './chart-motion.svelte';
   import { fitCanvas, inkOf, lookNow, watchLooks } from './chart-paint.svelte';
   import ChartNotice from './ChartNotice.svelte';
+  import ChartReset from './ChartReset.svelte';
   import ChartTip, { type TipRow } from './ChartTip.svelte';
   import type { HeatmapCell, HeatmapChartProps } from './types';
 
@@ -298,14 +299,14 @@
   function move(event: PointerEvent) {
     const spot = place(event);
     if (touches.has(event.pointerId)) touches.set(event.pointerId, spot);
-    if (touches.size === 2) {
+    if (touches.size === 2 && touches.has(event.pointerId)) {
       const [a, b] = [...touches.values()];
       if (!spread) selecting = !!onselect;
       spread = true;
       origin = a;
       return reach(b);
     }
-    if (spread) return;
+    if (spread && event.pointerType === 'touch') return;
     row = rowAt(spot.y);
     if (origin) reach(spot);
     point(timeAt(spot.x));
@@ -344,6 +345,7 @@
     if (touches.size) {
       const both = touches.size === 2;
       touches.delete(event.pointerId);
+      if (!touches.size) spread = false;
       if (!both) return;
     }
     const done = origin;
@@ -552,6 +554,7 @@
           onkeydown={keydown}
           onblur={leave}
         ></div>
+        {#if link?.resets}<ChartReset onclick={link.reset} />{/if}
         {#if tip.length && cross !== null && (own !== null || !link)}<ChartTip
             rows={tip}
             at={cross}

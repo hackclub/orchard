@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import { ChartLink } from '../src/components/data/chart-link.svelte';
+import type { ChartRange } from '../src/components/data/types';
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const day = { from: 0, to: 24 * HOUR };
+
+function hosted(range: ChartRange, { live = false, writes = false } = {}) {
+  const host = { range, told: 0 };
+  const link = new ChartLink({
+    range: () => host.range,
+    live: () => live,
+    onzoom: (from, to) => {
+      host.told += 1;
+      if (writes) host.range = { from, to };
+    }
+  });
+  const settle = link.settle;
+  const pick = (next: ChartRange) => {
+    host.range = next;
+    const before = [link.zoom, link.past, link.measured];
+    settle();
+    expect([link.zoom, link.past, link.measured]).toEqual(before);
+  };
+  settle();
+  return { host, link, settle, pick };
+}
+
+describe('chart link', () => {
+  it('forgets the zoom, its history and the measurement on a new range', () => {
+    for (const next of [
+      { from: 18 * HOUR, to: 24 * HOUR },
+      { from: -6 * 24 * HOUR, to: 24 * HOUR },
+      { from: -24 * HOUR, to: 0 },
+      { from: 24 * HOUR, to: 48 * HOUR }
+    ]) {
+      const { link, pick } = hosted(day);
+      link.zoomTo(2 * HOUR, 8 * HOUR);
+      link.zoomTo(3 * HOUR, 4 * HOUR);
+      link.measured = { from: 3 * HOUR, to: 3.5 * HOUR };
+      pick(next);
+      expect([link.zoom, link.past, link.measured]).toEqual([null, [], null]);
+      expect(link.range).toEqual(next);
+    }
+  });
+
+  it('keeps the zoom when the same range is given again', () => {
+    const { link, pick } = hosted(day);
+    link.zoomTo(2 * HOUR, 8 * HOUR);
+    pick({ ...day });
+    expect(link.zoom).toEqual({ from: 2 * HOUR, to: 8 * HOUR });
+  });
+
+  it('keeps the zoom while a live window slides or grows', () => {
+    for (const live of [true, false]) {
+      const slid = hosted({ from: 0, to: HOUR }, { live });
+      const grown = hosted({ from: 0, to: HOUR }, { live });
+      slid.link.zoomTo(10 * MINUTE, 20 * MINUTE);
+      grown.link.zoomTo(10 * MINUTE, 20 * MINUTE);
+      for (let t = 5000; t <= HOUR; t += 5000) {
+        slid.pick({ from: t, to: HOUR + t });
+        grown.pick({ from: 0, to: HOUR + t });
+      }
+      expect(slid.link.zoom).toEqual({ from: 10 * MINUTE, to: 20 * MINUTE });
+      expect(grown.link.zoom).toEqual({ from: 10 * MINUTE, to: 20 * MINUTE });
+    }
+  });
+
+  it('ends the zoom when a shorter live window is picked', () => {
+    const { link, pick } = hosted(day, { live: true });
+    link.zoomTo(2 * HOUR, 8 * HOUR);
+    pick({ from: 23 * HOUR + 5000, to: 24 * HOUR + 5000 });
+    expect(link.zoom).toBeNull();
+  });
+
+  it('goes back through a host that writes every zoom into its range', () => {
+    const { host, link, settle } = hosted(day, { writes: true });
+    link.zoomTo(2 * HOUR, 8 * HOUR);
+    settle();
+    link.zoomTo(3 * HOUR, 4 * HOUR);
+    settle();
+    expect(host.told).toBe(2);
+    expect(link.past.length).toBe(2);
+    link.back();
+    settle();
+    expect(host.range).toEqual({ from: 2 * HOUR, to: 8 * HOUR });
+    link.back();
+    settle();
+    expect(host.range).toEqual(day);
+    link.zoomTo(3 * HOUR, 4 * HOUR);
+    settle();
+    link.reset();
+    settle();
+    expect(host.range).toEqual(day);
+    expect(host.told).toBe(6);
+    expect(link.zoom).toBeNull();
+  });
+
+  it('offers its own way back only without a bar', () => {
+    const { link } = hosted(day);
+    expect(link.resets).toBe(false);
+    link.zoomTo(2 * HOUR, 8 * HOUR);
+    expect(link.resets).toBe(true);
+    const remove = link.addBar();
+    expect(link.resets).toBe(false);
+    remove();
+    expect(link.resets).toBe(true);
+  });
+});

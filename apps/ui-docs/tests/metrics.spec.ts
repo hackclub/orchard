@@ -180,6 +180,7 @@ async function fingers(page: Page) {
       await send('touchStart', [spot]);
       await send('touchEnd', []);
     },
+    send,
     async spread(a: Spot, b: Spot) {
       const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       await send('touchStart', [middle]);
@@ -245,6 +246,148 @@ test('a chart in a group says it zoomed once, and so does the group', async ({ p
   await expect(demo.getByText('1 zoom, 1 from Memory')).toBeVisible();
   await drag(demo.locator('.hit').last());
   await expect(demo.getByText('2 zooms, 1 from Memory')).toBeVisible();
+});
+
+async function drag(page: Page, plot: Locator, from = 0.3, to = 0.6) {
+  const [a, b] = await across(plot, from, to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.up();
+}
+const undo = (host: Locator) => host.getByRole('button', { name: 'Reset zoom' });
+
+test(
+  'a zoomed panel of its own has a way back that moves nothing',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, at);
+    const demo = state(page, 'Headline, limit and finding');
+    const panel = demo.locator('.panel');
+    const plot = demo.getByRole('slider', { name: 'Time on Memory' });
+    const whole = await range(plot);
+    await expect(undo(demo)).toHaveCount(0);
+    const boxes = () => Promise.all([panel.boundingBox(), plot.boundingBox()]);
+    await plot.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const before = await boxes();
+    await drag(page, plot);
+    await expect.poll(() => range(plot)).toBeLessThan(whole / 2);
+    await expect(undo(demo)).toHaveCount(1);
+    await expect(undo(demo)).toBeVisible();
+    expect((await boxes()).map((box) => box!.height)).toEqual(before.map((box) => box!.height));
+    expect((await boxes()).map((box) => box!.width)).toEqual(before.map((box) => box!.width));
+    await undo(demo).click();
+    await expect.poll(() => range(plot)).toBe(whole);
+    await expect(undo(demo)).toHaveCount(0);
+  }
+);
+
+test('the full size view has one way back from a zoom', async ({ page }) => {
+  await gotoDocs(page, at);
+  const demo = state(page, 'Headline, limit and finding');
+  await drag(page, demo.getByRole('slider', { name: 'Time on Memory' }));
+  await expect(undo(demo)).toHaveCount(1);
+  await demo.getByRole('button', { name: 'Open Memory' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(undo(dialog)).toHaveCount(1);
+  await expect(dialog.locator('.reset')).toHaveCount(0);
+  await undo(dialog).click();
+  await expect(undo(dialog)).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(undo(demo)).toHaveCount(0);
+});
+
+test('a group with controls shows one way back from a zoom', async ({ page }) => {
+  await gotoDocs(page, at);
+  const group = board(page);
+  await drag(page, plots(group).first());
+  await expect(undo(group)).toBeEnabled();
+  await expect(undo(group)).toHaveCount(1);
+});
+
+test('charts in a group without controls each have a way back', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="Checkout service"]');
+  const cpu = group.getByRole('slider', { name: 'Time on CPU' });
+  const heat = group.getByRole('slider', { name: 'Time on Latency' });
+  const whole = await range(cpu);
+  for (const [plot, back] of [
+    [cpu, 1],
+    [heat, 0]
+  ] as const) {
+    await drag(page, plot);
+    await expect.poll(() => range(cpu)).toBeLessThan(whole / 2);
+    await expect.poll(() => range(heat)).toBeLessThan(whole / 2);
+    await expect(undo(group)).toHaveCount(2);
+    await undo(group).nth(back).click();
+    await expect.poll(() => range(cpu)).toBe(whole);
+    await expect.poll(() => range(heat)).toBe(whole);
+    await expect(undo(group)).toHaveCount(0);
+  }
+});
+
+test("a new range from the app's own picker ends a zoom", async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const demo = example(page, 'Own range').last();
+  const plot = demo.getByRole('slider', { name: 'Time on CPU' });
+  await drag(page, plot);
+  await expect(undo(demo)).toHaveCount(2);
+  await demo.getByRole('radio', { name: '1h' }).click();
+  await expect.poll(() => range(plot)).toBe(3_600_000);
+  await expect(undo(demo)).toHaveCount(0);
+});
+
+test('a panel whose app keeps the zoomed range can still go back', async ({ page }) => {
+  await gotoDocs(page, at);
+  const demo = example(page, 'Own range').last();
+  const plot = demo.getByRole('slider', { name: 'Time on Memory' });
+  const whole = await range(plot);
+  await drag(page, plot);
+  await expect.poll(() => range(plot)).toBeLessThan(whole / 2);
+  await drag(page, plot);
+  await expect.poll(() => range(plot)).toBeLessThan(whole / 4);
+  await undo(demo).click();
+  await expect.poll(() => range(plot)).toBe(whole);
+  await expect(demo.getByRole('radio', { name: '6h' })).toBeChecked();
+  await drag(page, plot);
+  await expect(undo(demo)).toBeVisible();
+  await demo.getByRole('radio', { name: '1h' }).click();
+  await expect.poll(() => range(plot)).toBe(3_600_000);
+  await expect(undo(demo)).toHaveCount(0);
+});
+
+test('a live panel keeps its zoom while time moves on', async ({ page }) => {
+  await gotoDocs(page, at);
+  const demo = example(page, 'Live').last();
+  const plot = demo.getByRole('slider', { name: 'Time on CPU' });
+  const start = async () => Number(await plot.getAttribute('aria-valuemin'));
+  const first = await start();
+  await expect.poll(start, { timeout: 10_000 }).toBeGreaterThan(first);
+  await drag(page, plot, 0.6, 0.9);
+  await expect(undo(demo)).toBeVisible();
+  const kept = await start();
+  await page.waitForTimeout(4500);
+  expect(await start()).toBe(kept);
+  await undo(demo).click();
+  await expect.poll(start).toBeGreaterThan(first + 4000);
+});
+
+test('a stat over a gap says there is no value', async ({ page }) => {
+  await gotoDocs(page, '/components/metrics/metric-group');
+  const group = page.locator('section.group[aria-label="Checkout service"]');
+  const stat = group.locator('.stat');
+  const plot = group.getByRole('slider', { name: 'Time on CPU' });
+  await expect(stat).toContainText('%');
+  await expect(stat.locator('.delta')).toHaveCount(1);
+  const gap = await reach(page, plot, 1 - 30 / 180);
+  await page.mouse.move(gap.x, gap.y);
+  await expect(stat).toContainText('–');
+  await expect(stat.locator('.delta')).toHaveCount(0);
+  const spot = await reach(page, plot, 0.4);
+  await page.mouse.move(spot.x, spot.y);
+  await expect(stat).not.toContainText('–');
+  await expect(stat.locator('.delta')).toHaveCount(1);
 });
 
 test('a paused group holds every chart and number in it', async ({ page }) => {
@@ -432,6 +575,34 @@ test.describe('by touch', () => {
     const picks = state(page, 'Draw a box');
     await hand.spread(...(await across(picks.locator('.hit'), 0.25, 0.6)));
     await expect(picks.locator('.picked')).toBeVisible();
+  });
+
+  test('a mouse points again after two fingers, and the last finger does not', async ({ page }) => {
+    await gotoDocs(page, '/components/metrics/metric-group');
+    const group = page.locator('section.group[aria-label="Checkout service"]');
+    const hand = await fingers(page);
+    for (const name of ['CPU', 'Latency']) {
+      const plot = group.getByRole('slider', { name: `Time on ${name}` });
+      const now = () => plot.getAttribute('aria-valuenow');
+      const [a, b] = await across(plot, 0.25, 0.6);
+      await hand.send('touchStart', [a]);
+      await hand.send('touchStart', [a, b]);
+      await hand.send('touchMove', [a, { ...b, x: b.x + 4 }]);
+      await hand.send('touchEnd', [a]);
+      await expect(undo(group)).toHaveCount(2);
+      const rested = await now();
+      await hand.send('touchMove', [{ ...a, x: a.x + 60 }]);
+      await page.waitForTimeout(100);
+      expect(await now()).toBe(rested);
+      await hand.send('touchEnd', []);
+      await undo(group).first().click();
+      await expect(undo(group)).toHaveCount(0);
+      await page.mouse.move(a.x, a.y);
+      await expect(group.locator('.cross')).toHaveCount(2);
+      const first = await now();
+      await page.mouse.move(b.x, b.y);
+      await expect.poll(now).not.toBe(first);
+    }
   });
 
   test('a tap places the note being written', async ({ page }) => {
