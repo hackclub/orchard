@@ -272,7 +272,7 @@ for (const [path, label, target, remove, add] of [
   });
 }
 
-test('a stacked amount stays under its bar while it leaves', async ({ page }) => {
+test('a stacked amount stays over its bar while it leaves', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoDocs(page, '/components/data/capacity-list');
   const list = example(page, 'Rows come and go');
@@ -281,9 +281,9 @@ test('a stacked amount stays under its bar while it leaves', async ({ page }) =>
     const place = () => {
       const from = row.getBoundingClientRect();
       const scale = from.width / row.offsetWidth;
-      const track = row.querySelector('.track')!.getBoundingClientRect();
-      const value = row.querySelector('.amount')!.getBoundingClientRect();
-      return [(value.left - from.left) / scale, (value.top - track.bottom) / scale];
+      const track = row.querySelector('[data-meter="track"]')!.getBoundingClientRect();
+      const value = row.querySelector('.value')!.getBoundingClientRect();
+      return [(value.left - from.left) / scale, (track.top - value.bottom) / scale];
     };
     const places = [place()];
     [...box.querySelectorAll('button')].find((el) => el.textContent!.includes('Remove'))!.click();
@@ -294,6 +294,7 @@ test('a stacked amount stays under its bar while it leaves', async ({ page }) =>
     }
   });
   expect(seen.length).toBeGreaterThan(2);
+  expect(seen[0][1]).toBeGreaterThan(0);
   for (const [left, top] of seen) {
     expect(left).toBeCloseTo(seen[0][0], 0);
     expect(top).toBeCloseTo(seen[0][1], 0);

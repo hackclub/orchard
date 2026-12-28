@@ -7,6 +7,7 @@ import {
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
+  slowed,
   isNarrow,
   slowly,
   test
@@ -215,8 +216,13 @@ test.describe('frame', () => {
     const sizes = await page
       .getByRole('banner')
       .locator('button:visible:not([role=radio]), [role=radiogroup]:visible')
-      .evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().height)));
-    expect(new Set(sizes)).toEqual(new Set([32]));
+      .evaluateAll((all) =>
+        all.map((el) => {
+          const { top, bottom } = el.getBoundingClientRect();
+          return `${top} to ${bottom}`;
+        })
+      );
+    expect(new Set(sizes)).toEqual(new Set(['7.5 to 39.5']));
   });
 
   test('the menu grows from its button', everyMode, async ({ warmPage: page }) => {
@@ -368,6 +374,7 @@ test.describe('frame', () => {
   });
 
   test('a gallery preview travels into its page', async ({ page }) => {
+    await slowed(page);
     const open = async () => {
       await gotoDocs(page, '/components');
       const tile = page.locator('.tiles > li').filter({ hasText: 'Checkbox' }).first();

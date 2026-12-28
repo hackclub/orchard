@@ -4,7 +4,7 @@ import {
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
-  slowly,
+  slowed,
   test
 } from '../e2e/helpers';
 
@@ -166,9 +166,10 @@ test.describe('list components', () => {
     await expect(row).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
   });
 
-  test('removing a row moves the rows below over several frames', async ({ slowPage: page }) => {
+  test('removing a row moves the rows below over several frames', async ({ page }) => {
     await gotoDocs(page, route('list'));
-    const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }), 2600);
+    await slowed(page);
+    const { seen } = await removal(page.getByRole('list', { name: 'Notifications' }));
     const [from, to] = [seen[0], seen.at(-1)!];
     expect(from - to).toBeCloseTo(48, 0);
     const between = seen.filter((at) => at < from - 1 && at > to + 1);
@@ -182,8 +183,8 @@ test.describe('list components', () => {
       row.evaluate((node) => {
         const { width, height } = node.getBoundingClientRect();
         const title = node.querySelector('.title')!.getBoundingClientRect();
-        const left = title.left - node.getBoundingClientRect().left;
-        return [width, height, left, title.height].map((n) => Math.round(n * 100) / 100);
+        const inset = title.left - node.getBoundingClientRect().left;
+        return [width, height, inset, title.height].map((size) => Math.round(size * 100) / 100);
       });
     const before = await place();
     await row.hover();

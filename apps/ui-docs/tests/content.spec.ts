@@ -316,7 +316,7 @@ test.describe('content components', () => {
       .locator('section', { hasText: 'The header link stays separate' });
     for (const card of [page.getByTestId('card-group').getByRole('link').first(), section]) {
       const hit =
-        (await card.evaluate((node) => node.tagName)) === 'A' ? card : card.locator('> .hit');
+        (await card.evaluate((node) => node.tagName)) === 'A' ? card : card.locator('a.hit');
       await hit.focus();
       await page.keyboard.press('Shift+Tab');
       await expect(card).toHaveCSS('outline-style', 'none');

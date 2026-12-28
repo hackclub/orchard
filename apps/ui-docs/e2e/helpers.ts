@@ -48,6 +48,12 @@ function requireTag(name: string, ...allowed: { tag: string }[]) {
     throw new Error(`${name} depends on the window: pass everyMode to this test`);
 }
 
+export async function slowed(page: Page) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Animation.enable');
+  await session.send('Animation.setPlaybackRate', { playbackRate: 0.5 });
+}
+
 export function isNarrow(page: Page) {
   requireTag('isNarrow', everyMode, bothWidths);
   return page.viewportSize()!.width < 768;

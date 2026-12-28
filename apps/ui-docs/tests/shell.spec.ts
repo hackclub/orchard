@@ -6,6 +6,7 @@ import {
   expectAllFocusable,
   expectNoOverflow,
   gotoDocs,
+  slowed,
   test
 } from '../e2e/helpers';
 import { cutTitles, small } from './measure';
@@ -258,7 +259,7 @@ test('breadcrumbs line up with what is under them', bothWidths, async ({ warmPag
   const nav = page.getByRole('navigation', { name: 'Two levels' });
   const gap = await nav.evaluate(
     (el) =>
-      el.querySelector('.text')!.getBoundingClientRect().left - el.getBoundingClientRect().left
+      el.querySelector('.text, .mt')!.getBoundingClientRect().left - el.getBoundingClientRect().left
   );
   expect(Math.abs(gap)).toBeLessThan(1);
 });
@@ -362,8 +363,9 @@ test('a setup step only fades with reduced motion', async ({ page }) => {
   expect(new Set(seen.map((one) => one.height)).size).toBeLessThanOrEqual(3);
 });
 
-test('shelf tiles move to their new place', async ({ slowPage: page }) => {
+test('shelf tiles move to their new place', async ({ page }) => {
   await open(page, 'shelf');
+  await slowed(page);
   const lefts = await page
     .getByRole('button', { name: 'Move the first to the end' })
     .evaluate(async (button) => {
