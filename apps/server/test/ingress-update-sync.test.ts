@@ -89,13 +89,8 @@ function harness(liveClass: string | undefined, items: any[] = []) {
     syncBasicAuthOnUpdate: async () => undefined,
     warmFavicon: () => undefined
   });
-  const update = () =>
-    ingress.updateDeploymentIngress(
-      'd1',
-      'i1',
-      { host: 'app.example.com', servicePort: 80 },
-      'clerk'
-    );
+  const update = (host = 'app.example.com') =>
+    ingress.updateDeploymentIngress('d1', 'i1', { host, servicePort: 80 }, 'clerk');
   return { update, written, app, items, api, ingress, deployments, prisma };
 }
 
@@ -106,10 +101,53 @@ const failed = (dedupeKey: string, lastError: string) => ({
   lastError
 });
 
-test('a domain update keeps the ingress class the cluster already has', async () => {
+test('a domain update moves an old ingress to the class the cluster serves', async () => {
   const h = harness('cilium');
   await h.update();
-  assert.equal(h.written[0].spec.ingressClassName, 'cilium');
+  assert.equal(h.written[0].spec.ingressClassName, 'haproxy');
+});
+
+test('a changed host reaches the cluster on the class it serves', async () => {
+  const h = harness('cilium');
+  const closed: boolean[] = [];
+  h.ingress.claimHost = async () => ({
+    tx: h.prisma,
+    close: async (ok: boolean) => void closed.push(ok)
+  });
+  await h.update('new.example.com');
+  assert.equal(h.written[0].spec.rules[0].host, 'new.example.com');
+  assert.equal(h.written[0].spec.ingressClassName, 'haproxy');
+  assert.equal(h.app.ingresses[0].host, 'new.example.com');
+  assert.deepEqual(closed, [true]);
+});
+
+test('a redirect given a new host is created on the class the cluster serves', async () => {
+  const h = harness('cilium');
+  const created: any[] = [];
+  h.ingress.claimHost = async () => ({ tx: h.prisma, close: async () => undefined });
+  h.ingress.redirectIngressSpec = async () => ({
+    ingressName: 'new-ing',
+    tlsSecretName: null,
+    tlsHosts: [],
+    clusterIssuer: null,
+    entrypoints: [],
+    annotations: {}
+  });
+  h.ingress.k8sNetwork = {
+    createIngress: async (options: any) => {
+      created.push(options);
+      return {};
+    },
+    enableProtectionProxy: async () => 'applied',
+    deleteIngress: async () => undefined
+  };
+  await h.ingress.updateProjectRedirectIngress(
+    { ...h.app.ingresses[0], redirectTarget: 'https://example.com', redirectStatus: 307 },
+    { id: 'p1', namespace: 'ns', deployments: [h.app] },
+    { host: 'new.example.com' },
+    { id: 'u1' }
+  );
+  assert.deepEqual([created[0].host, created[0].ingressClassName], ['new.example.com', 'haproxy']);
 });
 
 test('an ingress without a class gets the one configured for the cluster', async () => {
