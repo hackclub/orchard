@@ -670,6 +670,9 @@
 </figure>
 
 <style>
+  :where(.plot svg, .plot svg *) {
+    transition: none;
+  }
   .chart {
     display: flex;
     flex-direction: column;
