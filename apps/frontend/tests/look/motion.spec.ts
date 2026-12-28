@@ -100,3 +100,44 @@ test('the first and last group rule ease in and out', async ({ page }) => {
 	const leaving = await seen(page);
 	expect(leaving.filter(({ height }) => height < settled.height * 0.9).length).toBeGreaterThan(1);
 });
+
+test('removing the first template parameter eases that row out and keeps the second', async ({
+	page
+}) => {
+	await visit(page, '/ysws/projects/hackclub-site/templates/new');
+	const section = page.locator('.nt-section', {
+		has: page.getByText('Parameters', { exact: true })
+	});
+	const cards = section.locator('.nt-param-card');
+	const add = section.getByRole('button', { name: 'Add', exact: true });
+	for (const [i, name] of ['first-name', 'second-name'].entries()) {
+		await add.click();
+		await cards.nth(i).getByPlaceholder('param-name').fill(name);
+		await cards.nth(i).getByPlaceholder('Help text for this parameter').fill(`${name} help`);
+	}
+	await expect(section.locator('[data-resizing]')).toHaveCount(0);
+	await cards.first().evaluate((el) => (el.id = 'leaves'));
+	await cards.last().evaluate((el) => (el.id = 'stays'));
+	const height = await section.evaluate((el) => el.getBoundingClientRect().height);
+	await watch(page, '#leaves');
+	await cards.first().locator('.nt-remove-btn').click();
+	await expect(page.locator('#leaves')).toHaveCount(0);
+	const leaving = await seen(page);
+	expect(leaving.filter(({ opacity }) => opacity > 0.05 && opacity < 0.95).length).toBeGreaterThan(
+		1
+	);
+	expect(leaving.at(-1)!.scale).toBeLessThan(1);
+	await expect(cards).toHaveCount(1);
+	await expect(cards.first()).toHaveAttribute('id', 'stays');
+	await expect(cards.getByPlaceholder('param-name')).toHaveValue('second-name');
+	await expect(cards.getByPlaceholder('Help text for this parameter')).toHaveValue(
+		'second-name help'
+	);
+	await expect(section.locator('[data-resizing]')).toHaveCount(0);
+	expect(await section.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(height);
+	await page.getByRole('button', { name: 'YAML editor' }).click();
+	const yaml = await page.locator('.nt-yaml-editor').inputValue();
+	expect(yaml).toContain('- name: second-name');
+	expect(yaml).not.toContain('first-name');
+	expect(yaml).not.toMatch(/\bid:/);
+});
