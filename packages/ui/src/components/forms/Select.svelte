@@ -1,9 +1,9 @@
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
   import type { SelectProps } from '../../contracts';
-  import Dropdown from '../overlays/Dropdown.svelte';
   import { withHandlers } from './internal/handlers';
   import NativeSelect from './internal/NativeSelect.svelte';
+  import Options from './internal/Options.svelte';
   import SelectTrigger from './SelectTrigger.svelte';
 
   let { value = $bindable(''), options = undefined, ...rest }: SelectProps = $props();
@@ -30,16 +30,15 @@
 </script>
 
 {#if options}
-  <Dropdown
-    bind:value={() => value, choose}
+  <Options
+    {value}
     {options}
     id={rest.id as string | undefined}
     size={rest.size}
-    shape={rest.shape}
-    list="control"
     disabled={rest.disabled}
-    ariaLabel={listName}
-    ariaLabelledby={rest['aria-labelledby'] as string | undefined}
+    label={listName}
+    labelledby={rest['aria-labelledby'] as string | undefined}
+    onpick={(option) => choose(option.value)}
   >
     {#snippet trigger(props, open, option)}
       <span class="picker" bind:this={root}>
@@ -72,7 +71,7 @@
         {/if}
       </span>
     {/snippet}
-  </Dropdown>
+  </Options>
 {:else}
   <NativeSelect bind:value {...rest} />
 {/if}

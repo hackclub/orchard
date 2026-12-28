@@ -1,9 +1,12 @@
 <script lang="ts">
+  import './internal/controls.css';
   import type { ButtonProps } from '../../contracts';
+  import { arrive, depart, lift, press } from '../../motion/index';
   import { fullText } from './internal/clipped';
   import { ids } from './internal/field.svelte';
   import Spinner from './internal/Spinner.svelte';
   import Tip from './internal/Tip.svelte';
+  import { widen } from './internal/widen';
   import Kbd from './Kbd.svelte';
 
   let {
@@ -26,26 +29,48 @@
   }: ButtonProps = $props();
 
   const iconOnly = $derived(!children && !!icon);
-  const iconSize = $derived(size === 'sm' ? 14 : size === 'lg' ? 18 : 16);
+  const iconSize = $derived(size === 'lg' ? 20 : 16);
+  const opens = $derived(!!rest['aria-haspopup']);
   const name = $derived(rest['aria-label'] ?? label);
 </script>
 
-{#snippet body()}
+{#snippet busy()}
   {#if loading}
-    <Spinner size={iconSize} />
-  {:else if icon}
-    {@const Leading = icon}
-    <Leading size={iconSize} aria-hidden="true" />
-  {:else if leading}
-    <span class="leading" aria-hidden="true">{@render leading()}</span>
+    <span class="spin" in:arrive out:depart><Spinner size={iconSize} /></span>
+  {/if}
+{/snippet}
+
+{#snippet mark(Icon: NonNullable<ButtonProps['icon']>)}
+  {#key Icon}
+    <span class="glyph" in:arrive out:depart
+      ><Icon size={iconSize} strokeWidth={1.75} aria-hidden="true" /></span
+    >
+  {/key}
+{/snippet}
+
+{#snippet body()}
+  <span class="hit" aria-hidden="true"></span>
+  {#if icon || leading}
+    <span class="ui-swap mark" data-busy={loading || undefined} aria-hidden="true">
+      {#if icon}{@render mark(icon)}{:else}<span class="leading">{@render leading?.()}</span>{/if}
+      {@render busy()}
+    </span>
+  {:else if loading && !iconRight}
+    <span class="spin" transition:widen><Spinner size={iconSize} /></span>
   {/if}
   {#if children}<span class="label" {@attach tooltip ? undefined : fullText}
       >{@render children()}</span
     >{/if}
   {#if shortcut && !tooltip && !iconOnly}<Kbd keys={shortcut} />{/if}
-  {#if iconRight && !loading}
-    {@const Trailing = iconRight}
-    <Trailing size={iconSize} aria-hidden="true" />
+  {#if iconRight}
+    <span
+      class="ui-swap mark"
+      data-busy={(loading && !icon && !leading) || undefined}
+      aria-hidden="true"
+    >
+      {@render mark(iconRight)}
+      {#if !icon && !leading}{@render busy()}{/if}
+    </span>
   {/if}
 {/snippet}
 
@@ -54,8 +79,13 @@
   {#if href && !disabled && !loading}
     <a
       {href}
-      class="button button--{variant} button--{size} {className}"
+      class="button ui-control ui-control--{size} button--{variant} button--{size} {className}"
       class:button--icon={iconOnly}
+      class:button--lead={!!(icon || leading)}
+      class:button--trail={!!iconRight || (!!shortcut && !tooltip)}
+      data-lift="control"
+      {@attach lift('control')}
+      {@attach opens ? press('tint') : undefined}
       aria-label={label}
       {...rest}
       aria-describedby={describedby}>{@render body()}</a
@@ -63,8 +93,13 @@
   {:else}
     <button
       {type}
-      class="button button--{variant} button--{size} {className}"
+      class="button ui-control ui-control--{size} button--{variant} button--{size} {className}"
       class:button--icon={iconOnly}
+      class:button--lead={!!(icon || leading)}
+      class:button--trail={!!iconRight || (!!shortcut && !tooltip)}
+      data-lift="control"
+      {@attach lift('control')}
+      {@attach opens ? press('tint') : undefined}
       class:button--loading={loading}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
@@ -84,22 +119,24 @@
 <style>
   .button {
     --rond: var(--rond-control);
-    --button-size: var(--space-8);
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out),
+      opacity var(--fade-color) var(--curve-out);
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: calc(var(--space-1) * 1.5);
+    gap: var(--ctl-gap);
     flex-shrink: 0;
     max-width: 100%;
-    height: var(--button-size);
-    padding: 0 calc(var(--space-1) * 3.25);
+    height: var(--ctl-h);
+    padding: 0 var(--ctl-pad);
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    border-radius: var(--ctl-r);
     corner-shape: var(--corner);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
-    font-size: var(--text-body);
+    font-size: var(--ctl-text);
     font-weight: var(--weight-medium);
     letter-spacing: -0.005em;
     line-height: 1;
@@ -108,22 +145,22 @@
     cursor: pointer;
     user-select: none;
     isolation: isolate;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease,
-      opacity var(--dur-fast) ease,
-      transform var(--spring-press-duration) var(--spring-press);
+  }
+  .button--lead {
+    padding-inline-start: var(--ctl-pad-icon);
+  }
+  .button--trail {
+    padding-inline-end: var(--ctl-pad-icon);
   }
   .button:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
   .button:active:not(:disabled) {
-    transform: scale(0.96);
     --rond: var(--rond-press);
   }
-  :global(html.motion-reduce) .button:active:not(:disabled) {
-    transform: none;
+  .button[aria-haspopup] {
+    --lift-rise: 0px;
   }
   .button:disabled {
     cursor: default;
@@ -132,29 +169,45 @@
   .button--loading:disabled {
     opacity: 0.75;
   }
-  .button--sm {
-    --button-size: calc(var(--space-1) * 7);
-    padding: 0 calc(var(--space-1) * 2.5);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    font-size: var(--text-callout);
-    gap: calc(var(--space-1) * 1.25);
-  }
-  .button--lg {
-    --button-size: var(--space-10);
-    padding: 0 calc(var(--space-1) * 4.5);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    font-size: var(--text-headline);
-    gap: var(--space-2);
-  }
   .button--icon {
-    width: var(--button-size);
+    width: var(--ctl-h);
     padding: 0;
   }
-  .button > :global(svg) {
-    flex-shrink: 0;
+  .button--icon.button--ghost {
+    --hang: calc((var(--ctl-icon) - var(--ctl-h)) / 2);
   }
+  .button--icon.button--ghost:first-child:not(:only-child):not(
+      :global(.toolbar *, [role='toolbar'] *)
+    ),
+  :global(
+    .anchor:first-child:not(:has(+ .tip:last-child))
+      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *)
+  ) {
+    max-width: none;
+    margin-inline-start: var(--hang);
+  }
+  .button--icon.button--ghost:last-child:not(:only-child):not(
+      :global(.toolbar *, [role='toolbar'] *)
+    ),
+  :global(
+    .anchor:not(:first-child):has(+ .tip:last-child)
+      > .button--icon.button--ghost:not(.toolbar *, [role='toolbar'] *)
+  ) {
+    max-width: none;
+    margin-inline-end: var(--hang);
+  }
+  .glyph,
   .leading {
     display: flex;
+    flex-shrink: 0;
+    transition: opacity var(--fade-in) var(--curve-out);
+  }
+  .mark[data-busy] > :not(.spin) {
+    opacity: 0;
+  }
+  .spin {
+    display: flex;
+    justify-content: center;
     flex-shrink: 0;
   }
   .label {
@@ -179,52 +232,57 @@
       inset 0 1px 0 color-mix(in oklab, var(--on-solid) 12%, transparent),
       0 1px 2px color-mix(in oklab, var(--neutral-10) 14%, transparent);
   }
-  .button--primary:hover:not(:disabled) {
-    background-color: var(--accent-solid-hover);
-  }
   .button--secondary {
-    background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+    background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
     color: var(--text-default);
-  }
-  .button--secondary:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--neutral-10) 11%, transparent);
   }
   .button--tinted {
-    background: color-mix(in oklab, var(--accent-solid) 13%, transparent);
+    background-color: color-mix(in oklab, var(--accent-solid) 13%, transparent);
     color: var(--accent-9);
   }
-  .button--tinted:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--accent-solid) 19%, transparent);
-  }
   .button--ghost {
-    background: transparent;
+    background-color: transparent;
     color: var(--text-muted);
   }
-  .button--ghost:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--neutral-10) 7%, transparent);
-    color: var(--text-default);
-  }
   .button--danger {
-    background: color-mix(in oklab, var(--red-solid) 12%, transparent);
+    background-color: color-mix(in oklab, var(--red-solid) 12%, transparent);
     color: var(--red-9);
   }
-  .button--danger:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--red-solid) 18%, transparent);
-  }
   .button--media {
-    background: var(--on-media-fill);
+    background-color: var(--on-media-fill);
     color: var(--on-media);
     box-shadow: inset 0 0 0 0.5px var(--on-media-edge);
   }
-  .button--media:hover:not(:disabled) {
-    background: var(--on-media-fill-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .button--primary:hover:not(:disabled) {
+      background-color: var(--accent-solid-hover);
+    }
+    .button--secondary:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--neutral-10) 11%, transparent);
+    }
+    .button--tinted:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--accent-solid) 19%, transparent);
+    }
+    .button--ghost:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+      color: var(--text-default);
+    }
+    .button--danger:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--red-solid) 18%, transparent);
+    }
+    .button--media:hover:not(:disabled) {
+      background-color: var(--on-media-fill-hover);
+    }
+  }
+  .hit {
+    display: none;
   }
   @media (pointer: coarse) {
-    .button::after {
-      content: '';
+    .hit {
       position: absolute;
       top: 50%;
       left: 50%;
+      display: block;
       width: max(100%, 2.75rem);
       height: 2.75rem;
       translate: -50% -50%;

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
   import type { DropdownOption } from '../../contracts';
+  import ListPanel from '../forms/internal/ListPanel.svelte';
+  import { widen } from '../forms/internal/widen';
   import SelectTrigger from '../forms/SelectTrigger.svelte';
-  import Popover from '../overlays/Popover.svelte';
   import Sheet from '../overlays/Sheet.svelte';
   import SearchList from './internal/SearchList.svelte';
   import type { MultiSelectProps } from './types';
@@ -21,10 +22,7 @@
     searching = false,
     filter = true,
     clearable = false,
-    summary = (selected: DropdownOption[]) =>
-      selected.length > 2
-        ? `${selected.length} selected`
-        : selected.map((option) => option.label).join(', '),
+    summary = undefined,
     onchange = undefined,
     empty = 'Nothing found',
     size = 'md',
@@ -39,6 +37,7 @@
     footer = undefined
   }: MultiSelectProps = $props();
 
+  const NAMED = 2;
   const narrow = new MediaQuery('width < 48rem', false);
   const seen = new Map<string, DropdownOption>();
   let body = $state<HTMLElement>();
@@ -48,7 +47,14 @@
     for (const option of options) seen.set(option.value, option);
     return values.map((value) => seen.get(value) ?? { value, label: labels[value] ?? value });
   });
-  const shown = $derived(selected.length ? summary(selected) : null);
+  const listed = $derived(!summary && selected.length > 0 && selected.length <= NAMED);
+  const shown = $derived.by(() => {
+    if (!selected.length) return null;
+    if (summary) return summary(selected);
+    return selected.length > NAMED
+      ? `${selected.length} selected`
+      : selected.map((option) => option.label).join(', ');
+  });
 
   $effect.pre(() => {
     if (!query) height = undefined;
@@ -65,6 +71,16 @@
   }
 </script>
 
+{#snippet parts()}
+  <span class="parts">
+    {#each selected as option, i (option.value)}
+      <span class="part" in:widen out:widen
+        >{option.label}{#if i < selected.length - 1},&nbsp;{/if}</span
+      >
+    {/each}
+  </span>
+{/snippet}
+
 {#snippet control(props: Record<string, unknown>, isOpen: boolean)}
   <SelectTrigger
     {...props}
@@ -77,6 +93,7 @@
     {mono}
     label={label ? `${label}: ${shown ?? placeholder}` : undefined}
     value={shown}
+    parts={listed ? parts : undefined}
     open={isOpen}
     loading={loading && !isOpen}
     onclear={clearable && values.length ? () => set([]) : undefined}
@@ -88,6 +105,7 @@
     bind:open
     bind:query
     multiple
+    size={narrow.current ? 'md' : size}
     {options}
     {label}
     {loading}
@@ -115,15 +133,28 @@
     </div>
   </Sheet>
 {:else}
-  <Popover
+  <ListPanel
     bind:open
     {placement}
-    sameWidth={!width}
-    class="ui-popover--menu ui-picker"
-    label={label ?? placeholder}
-    style={width ? `width: ${width}` : undefined}
+    {size}
+    {width}
+    class="ui-picker"
+    aria-label={label ?? placeholder}
     trigger={control}
   >
     {@render list()}
-  </Popover>
+  </ListPanel>
 {/if}
+
+<style>
+  .parts {
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .part {
+    min-width: 1.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

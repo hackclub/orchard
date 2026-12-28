@@ -1,5 +1,7 @@
 <script lang="ts">
+  import '../forms/internal/controls.css';
   import { X } from 'lucide-svelte';
+  import { arrive, depart, press, reflow, resize } from '../../motion/index';
   import type { TagInputProps } from './types';
 
   let {
@@ -90,15 +92,20 @@
 </script>
 
 <div
-  class="ui-tags"
+  class="ui-tags ui-textbox ui-control"
   class:ui-tags--error={!!error}
   class:ui-tags--disabled={disabled}
   role="group"
   aria-label={label}
+  data-error={error ? true : undefined}
+  data-disabled={disabled || undefined}
+  data-text-edge="md"
   {@attach focusEntry}
+  {@attach resize()}
+  {@attach reflow()}
 >
   {#each values as value (value)}
-    <span class="tag">
+    <span class="tag" in:arrive out:depart>
       <span class="tag-text" title={value}>{value}</span>
       {#if !disabled}
         <button
@@ -106,7 +113,8 @@
           class="tag-remove"
           aria-label="Remove {value}"
           onclick={() => remove(value)}
-          ><X size={12} strokeWidth={2.25} aria-hidden="true" /></button
+          data-press="control"
+          {@attach press('control')}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button
         >
       {/if}
     </span>
@@ -131,64 +139,42 @@
 
 <style>
   .ui-tags {
+    --tag-r: calc(
+      max(var(--radius-floor), var(--ctl-radius) - var(--space-1)) * var(--corner-scale)
+    );
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-1);
     width: 100%;
     min-width: 0;
-    min-height: 2rem;
-    padding: 0.1875rem;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: color-mix(in oklab, var(--neutral-10) 6%, transparent);
-    box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--neutral-10) 6%, transparent);
+    min-height: var(--ctl-h);
+    padding: var(--space-1);
     cursor: text;
-    transition:
-      box-shadow var(--dur-fast) ease,
-      background-color var(--dur-fast) ease;
-  }
-  .ui-tags:hover:not(:focus-within):not(.ui-tags--disabled) {
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
-  }
-  .ui-tags:focus-within {
-    background: var(--bg-surface);
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--accent-solid) 22%, transparent);
-  }
-  .ui-tags--error,
-  .ui-tags--error:hover:not(:focus-within) {
-    background: color-mix(in oklab, var(--red-solid) 7%, transparent);
-    box-shadow: inset 0 0 0 1px var(--red-6);
-  }
-  .ui-tags--error:focus-within {
-    box-shadow:
-      inset 0 0 0 1px var(--red-solid),
-      0 0 0 3.5px color-mix(in oklab, var(--red-solid) 22%, transparent);
   }
   .ui-tags--disabled {
-    opacity: 0.5;
     cursor: not-allowed;
   }
   .tag {
     display: inline-flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: var(--space-1);
     max-width: 100%;
     min-width: 0;
     height: 1.5rem;
-    padding: 0 0.125rem 0 0.5rem;
-    border-radius: calc((var(--radius-control) - 0.1875rem) * var(--corner-scale));
+    padding: 0 calc(var(--space-1) / 2) 0 var(--space-2);
+    border-radius: var(--tag-r);
     corner-shape: var(--corner);
     background: var(--bg-raised);
-    box-shadow:
-      inset 0 0 0 0.5px var(--border-default),
-      var(--shadow-raised);
+    box-shadow: var(--shadow-raised);
     color: var(--text-default);
-    font-size: var(--text-footnote);
+    font-size: var(--text-callout);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
+  }
+  .ui-tags--disabled .tag {
+    padding-right: var(--space-2);
   }
   .tag-text {
     min-width: 0;
@@ -197,6 +183,8 @@
     white-space: nowrap;
   }
   .tag-remove {
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out), color var(--fade-color) var(--curve-out);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -206,39 +194,41 @@
     height: 1.25rem;
     padding: 0;
     border: none;
-    border-radius: calc(0.375rem * var(--corner-scale));
+    border-radius: calc(
+      max(var(--radius-floor), var(--ctl-radius) - var(--space-1) - var(--space-1) / 2) *
+        var(--corner-scale)
+    );
     corner-shape: var(--corner);
     background: none;
     color: var(--text-muted);
     cursor: pointer;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
   }
   .tag-remove::after {
     content: '';
     position: absolute;
     inset: -0.125rem;
   }
-  .tag-remove:hover {
-    background: var(--bg-hover);
-    color: var(--text-default);
+  @media (hover: hover) and (pointer: fine) {
+    .tag-remove:hover {
+      background-color: color-mix(in oklab, var(--neutral-10) 7%, transparent);
+      color: var(--text-default);
+    }
   }
   .tag-remove:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .entry {
     flex: 1 0 6rem;
     min-width: 6rem;
     height: 1.5rem;
-    padding: 0 0.5rem;
+    padding: 0 var(--space-2);
     border: none;
     background: none;
     color: var(--text-default);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
-    font-size: var(--text-body);
+    font-size: var(--ctl-text);
     font-feature-settings: var(--font-features-ident);
     --rond: var(--rond-ident);
   }
@@ -252,9 +242,6 @@
     cursor: not-allowed;
   }
   @media (pointer: coarse) {
-    .entry {
-      font-size: 1rem;
-    }
     .tag-remove::after {
       inset: -0.75rem -0.25rem -0.75rem -0.75rem;
     }

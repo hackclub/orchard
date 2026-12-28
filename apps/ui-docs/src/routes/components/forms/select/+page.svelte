@@ -32,6 +32,11 @@
     'feature/customer-invoices-export-with-timezones-and-locales'
   ].map((name) => ({ value: name, label: name }));
 
+  const stations = Array.from({ length: 200 }, (_, i) => ({
+    value: String(i + 1),
+    label: `Station ${i + 1}`
+  }));
+
   const props = [
     { name: 'value', type: 'string', default: "''", description: 'Bindable.' },
     {
@@ -42,7 +47,7 @@
     {
       name: 'children',
       type: 'Snippet',
-      description: "Option elements for the browser's own list, instead of options."
+      description: 'Option elements, instead of options.'
     },
     { name: 'placeholder', type: 'string', description: 'Shown when no option is chosen.' },
     {
@@ -110,6 +115,18 @@
         <Select label="Region" value="hel" options={regions} onchange={() => (changes += 1)} />
         <p class="text-callout text-muted">Changes: {changes}</p>
       </div>
+    </State>
+    <State label="Empty list">
+      <Select options={[]} label="Volume" placeholder="Choose a volume" />
+    </State>
+    <State label="Two hundred options">
+      <Select value="150" options={stations} label="Station" />
+    </State>
+    <State label="Option elements">
+      <Select value="east" label="Zone">
+        <option value="west">West wing</option>
+        <option value="east">East wing</option>
+      </Select>
     </State>
     <State label="Long text">
       <Field

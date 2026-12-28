@@ -1,8 +1,11 @@
 <script lang="ts">
+  import './list.css';
   import { Tooltip } from 'melt/builders';
   import type { Snippet } from 'svelte';
   import type { Placement } from '../../../contracts';
+  import { grow } from '../../../motion/index';
   import Kbd from '../Kbd.svelte';
+  import { presence } from './presence.svelte';
 
   let {
     text,
@@ -18,12 +21,21 @@
     children: Snippet<[string]>;
   } = $props();
 
+  let anchor = $state<HTMLElement>();
+
   const tip = new Tooltip({
-    openDelay: 450,
+    openDelay: 500,
+    forceVisible: () => shown.current(),
     closeDelay: 0,
     disableHoverableContent: true,
-    floatingConfig: () => ({ computePosition: { placement }, offset: { mainAxis: 6 } })
+    floatingConfig: () => ({
+      computePosition: { placement },
+      offset: { mainAxis: 8 },
+      shift: { padding: 8 }
+    })
   });
+
+  const shown = presence(() => tip.open);
 
   function focusin(e: FocusEvent) {
     if (e.target instanceof Element && e.target.matches(':focus-visible')) tip.trigger.onfocus();
@@ -32,13 +44,23 @@
 
 <span
   {...tip.trigger}
+  bind:this={anchor}
   class="anchor"
   class:anchor--block={block}
   aria-describedby={undefined}
   onfocusin={focusin}
   onfocusout={() => tip.trigger.onblur()}>{@render children(tip.ids.content)}</span
 >
-<span {...tip.content} class="tip"
+<span
+  {...tip.content}
+  class="tip ui-surface"
+  data-material="regular"
+  {@attach grow({
+    open: () => tip.open,
+    trigger: () => anchor,
+    kind: 'tooltip',
+    onclosed: shown.closed
+  })}
   >{text}{#if shortcut}<Kbd keys={shortcut} />{/if}</span
 >
 
@@ -51,50 +73,21 @@
   .anchor--block {
     display: block;
   }
-  .tip {
+  .tip:popover-open {
     display: flex;
+  }
+  .tip {
     align-items: center;
-    gap: var(--space-2);
-    max-width: min(18rem, calc(100vw - var(--space-8)));
-    margin: 0;
-    padding: calc(var(--space-1) * 1.25) var(--space-2);
-    border: none;
-    border-radius: calc(var(--radius-mark) * var(--corner-scale));
-    corner-shape: var(--corner);
-    background: var(--neutral-10);
-    color: var(--neutral-app);
-    font-size: var(--text-caption);
+    gap: var(--gap-related);
+    max-width: min(18rem, calc(100vw - var(--space-4)));
+    padding: calc(var(--space-1) + 1px) var(--space-2);
+    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
+    font-size: var(--text-footnote);
     font-weight: var(--weight-medium);
-    line-height: var(--lh-caption);
+    line-height: var(--lh-footnote);
     overflow-wrap: anywhere;
     text-align: start;
     white-space: normal;
-    box-shadow: var(--shadow-floating);
     pointer-events: none;
-    opacity: 0;
-    transform: scale(0.96);
-    transition:
-      opacity var(--fade-out) var(--curve-in),
-      transform var(--spring-settle-duration) var(--spring-settle),
-      display var(--fade-out) allow-discrete,
-      overlay var(--fade-out) allow-discrete;
-  }
-  .tip:not(:popover-open) {
-    display: none;
-  }
-  .tip:popover-open {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity var(--fade-in) var(--curve-out),
-      transform var(--spring-snap-duration) var(--spring-snap),
-      display var(--fade-in) allow-discrete,
-      overlay var(--fade-in) allow-discrete;
-  }
-  @starting-style {
-    .tip:popover-open {
-      opacity: 0;
-      transform: scale(0.96);
-    }
   }
 </style>

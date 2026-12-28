@@ -15,6 +15,7 @@
     onclose = undefined
   }: CommandMenuProps = $props();
 
+  const MANY = 200;
   const uid = $props.id();
 
   let active = $state(0);
@@ -65,9 +66,9 @@
   }
 </script>
 
-<div class="command">
+<div class="command" data-material="regular">
   <div class="search">
-    <span class="search-icon" aria-hidden="true"><Search size={16} /></span>
+    <span class="search-icon" aria-hidden="true"><Search size={20} strokeWidth={1.75} /></span>
     <input
       class="field"
       type="text"
@@ -85,7 +86,13 @@
     />
     <Kbd keys="esc" />
   </div>
-  <div class="list" id="{uid}-list" role="listbox" aria-label="Results">
+  <div
+    class="list"
+    id="{uid}-list"
+    role="listbox"
+    aria-label="Results"
+    data-many={flat.length >= MANY || undefined}
+  >
     {#each visible as group (group.label)}
       <div class="group" role="group" aria-label={group.label}>
         <div class="group-label" aria-hidden="true">{group.label}</div>
@@ -106,7 +113,9 @@
           >
             {#if item.icon}
               {@const Glyph = item.icon}
-              <span class="item-icon" aria-hidden="true"><Glyph size={16} /></span>
+              <span class="item-icon" aria-hidden="true"
+                ><Glyph size={16} strokeWidth={1.75} /></span
+              >
             {/if}
             <span class="item-label">{item.label}</span>
             {#if item.hint}<span class="item-hint">{item.hint}</span>{/if}
@@ -137,24 +146,22 @@
     max-width: 40rem;
     border-radius: calc(var(--radius-panel) * var(--corner-scale));
     corner-shape: var(--corner);
-    background: var(--material-glass-bg);
-    backdrop-filter: var(--material-glass-filter);
-    box-shadow: var(--shadow-overlay);
-    color: var(--text-default);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.18);
     overflow: hidden;
   }
   .search {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    height: 3.25rem;
-    padding: 0 1rem;
-    box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    gap: var(--space-3);
+    flex-shrink: 0;
+    height: var(--space-12);
+    padding: 0 var(--space-4);
+    border-bottom: 1px solid color-mix(in oklab, var(--neutral-10) 8%, transparent);
   }
   .search-icon {
     display: flex;
     flex-shrink: 0;
-    color: var(--text-muted);
+    color: var(--material-text-muted, var(--text-muted));
   }
   .field {
     flex: 1;
@@ -173,7 +180,7 @@
     outline-offset: -2px;
   }
   .field::placeholder {
-    color: var(--text-faint);
+    color: var(--material-text-muted, var(--text-muted));
   }
   .list {
     max-height: 22rem;
@@ -183,11 +190,11 @@
     scrollbar-width: thin;
   }
   .group + .group {
-    margin-top: 0.5rem;
+    margin-top: var(--space-2);
   }
   .group-label {
-    padding: 0.5rem 0.5rem 0.625rem;
-    color: var(--text-faint);
+    padding: var(--space-2) calc(var(--space-4) - var(--float-pad));
+    color: var(--material-text-muted, var(--text-muted));
     font-size: var(--text-caption);
     line-height: var(--lh-caption);
     font-weight: var(--weight-medium);
@@ -196,21 +203,28 @@
   .item {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    height: 2.5rem;
-    padding: 0 0.75rem;
+    gap: var(--space-3);
+    min-height: var(--control-lg);
+    padding: 0 calc(var(--space-4) - var(--float-pad));
     border-radius: var(--float-item-r);
     corner-shape: var(--corner);
     cursor: pointer;
     user-select: none;
   }
-  .item--active {
+  .list[data-many] .item {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--control-lg);
+  }
+  .item:active {
+    background: var(--float-press);
+  }
+  .item--active:not(:active) {
     background: var(--float-hover);
   }
   .item-icon {
     display: flex;
     flex-shrink: 0;
-    color: var(--text-muted);
+    color: var(--material-text-muted, var(--text-muted));
   }
   .item--active .item-icon {
     color: var(--text-default);
@@ -233,7 +247,7 @@
   }
   .item-hint {
     flex: 1;
-    color: var(--text-faint);
+    color: var(--material-text-muted, var(--text-muted));
     font-size: var(--text-callout);
   }
   .item-keys {
@@ -244,8 +258,8 @@
   .empty {
     display: grid;
     justify-items: center;
-    padding: 2rem 1rem;
-    color: var(--text-muted);
+    padding: var(--space-8) var(--space-4);
+    color: var(--material-text-muted, var(--text-muted));
     font-size: var(--text-callout);
     text-align: center;
     overflow-wrap: anywhere;
@@ -253,20 +267,21 @@
   .foot {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 0.625rem 1rem;
-    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--neutral-10) 8%, transparent);
+    gap: var(--space-4);
+    flex-shrink: 0;
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid color-mix(in oklab, var(--neutral-10) 8%, transparent);
   }
   .hint {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
   }
   .hint--end {
     margin-left: auto;
   }
   .hint-text {
-    color: var(--text-faint);
+    color: var(--material-text-muted, var(--text-muted));
     font-size: var(--text-caption);
     text-box: trim-both cap alphabetic;
   }

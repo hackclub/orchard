@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRawSnippet, type Component, type Snippet } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
@@ -372,4 +373,104 @@ describe('Field', () => {
     expect(attr(input, 'id')).toBe('app-name');
     expect(attr(input, 'aria-describedby')).toMatch(/^other \S+-message$/);
   });
+});
+
+describe('one size for every control', () => {
+  const options = [{ value: 'day', label: 'Day' }];
+  it.each(['sm', 'md', 'lg'])('%s draws every control from the same measures', (size) => {
+    const bodies = [
+      html(Button, { size, children: text('Export') }),
+      html(IconButton, { size, label: 'Refresh', icon: Icon }),
+      html(Input, { size }),
+      html(Select, { size, options, value: 'day' }),
+      html(SelectTrigger, { size, value: 'Day' }),
+      html(SegmentedControl, { size, options, value: 'day', label: 'Range' })
+    ];
+    for (const body of bodies) expect(body).toContain(`ui-control ui-control--${size}`);
+  });
+
+  it.each([Input, Textarea, SelectTrigger])('says where its text starts', (control) => {
+    expect(html(control, { size: 'lg' })).toContain('data-text-edge="lg"');
+  });
+});
+
+describe('first paint', () => {
+  it('Checkbox draws the mixed state without waiting for the script', () => {
+    expect(html(Checkbox, { indeterminate: true })).toContain('native--mixed');
+    expect(html(Checkbox, {})).not.toContain('native--mixed');
+  });
+
+  it.each([Button, IconButton, Switch, SelectTrigger])(
+    'is ready to lift, so nothing moves when the script starts',
+    (control) => {
+      expect(html(control, { label: 'Refresh', icon: Icon })).toContain('data-lift="control"');
+    }
+  );
+
+  it('Field shows one message, and only an error is announced', () => {
+    const slot = text('control');
+    const hint = html(Field, { label: 'Name', hint: 'Part of the address', children: slot });
+    const error = html(Field, {
+      label: 'Name',
+      hint: 'Part of the address',
+      error: 'Taken',
+      children: slot
+    });
+    expect(hint).toContain('Part of the address');
+    expect(hint).not.toContain('role="alert"');
+    expect(error).toContain('role="alert"');
+    expect(error).not.toContain('Part of the address');
+    for (const body of [hint, error]) expect(body).toContain('ui-field-hint--auto');
+  });
+});
+
+describe('motion', () => {
+  it.each(['forms', 'pickers'])('%s take every time and curve from the tokens', (folder) => {
+    const root = new URL(`../src/components/${folder}/`, import.meta.url);
+    const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((file) =>
+      /\.(svelte|css)$/.test(file)
+    );
+    expect(files.length).toBeGreaterThan(5);
+    for (const file of files) {
+      const source = readFileSync(new URL(file, root), 'utf8');
+      for (const [declared] of source.matchAll(/\btransition:\s[^;}]+;/g))
+        expect(declared, file).not.toMatch(/\ball\b|\d+m?s\b|--dur-|\bease|cubic-bezier/);
+    }
+  });
+});
+
+describe('hover', () => {
+  const folders = ['forms', 'forms/internal', 'pickers', 'pickers/internal'].map(
+    (name) => new URL(`../src/components/${name}/`, import.meta.url)
+  );
+  const files = folders.flatMap((folder) =>
+    readdirSync(folder)
+      .filter((name) => /\.(svelte|css)$/.test(name))
+      .map((name) => new URL(name, folder))
+  );
+
+  const loose = (css: string) => {
+    const open: string[] = [];
+    const found: string[] = [];
+    for (const [, before, brace] of css.matchAll(/([^{};]*)([{};])/g)) {
+      if (brace === '}') open.pop();
+      if (brace !== '{') continue;
+      const rule = before.trim();
+      open.push(rule);
+      const real = open.some((each) => each.includes('(hover: hover) and (pointer: fine)'));
+      if (rule.includes(':hover') && !real) found.push(rule);
+    }
+    return found;
+  };
+
+  it.each(files.map((file) => [file.pathname.split('/components/')[1], file] as const))(
+    '%s changes on hover only with a mouse',
+    (_, file) => {
+      const source = readFileSync(file, 'utf8');
+      const css = file.pathname.endsWith('.css')
+        ? source
+        : (source.match(/<style[^>]*>([\s\S]*)<\/style>/)?.[1] ?? '');
+      expect(loose(css)).toEqual([]);
+    }
+  );
 });

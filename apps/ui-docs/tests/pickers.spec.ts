@@ -298,3 +298,153 @@ test('new button grows when items arrive while it is open', async ({ warmPage: p
   await rows.last().click();
   await expect(menu).toBeHidden();
 });
+
+for (const [name, opener] of [
+  ['search-picker', '.trigger'],
+  ['multi-select', '.trigger'],
+  ['combobox', '.control']
+] as const)
+  test(`${name} list has the corners of its trigger and grows from it`, async ({
+    warmPage: page
+  }) => {
+    await gotoDocs(page, at(name));
+    const look = await page
+      .getByRole('main')
+      .locator(opener)
+      .first()
+      .evaluate(async (trigger: HTMLElement) => {
+        const seen: { scale: number; gap: number }[] = [];
+        trigger.scrollIntoView({ block: 'center' });
+        trigger.focus();
+        trigger.click();
+        let list: HTMLElement | null = null;
+        for (let i = 0; i < 50; i++) {
+          await new Promise(requestAnimationFrame);
+          list = document.querySelector<HTMLElement>('.ui-list:popover-open');
+          if (!list) continue;
+          const { scale } = getComputedStyle(list);
+          seen.push({
+            scale: scale === 'none' ? 1 : parseFloat(scale),
+            gap: list.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom
+          });
+        }
+        const radius = (el: Element) => parseFloat(getComputedStyle(el).borderTopLeftRadius);
+        const style = getComputedStyle(list!);
+        return {
+          seen,
+          trigger: radius(trigger),
+          list: radius(list!),
+          option: radius(list!.querySelector('[role=option]')!),
+          pad: parseFloat(style.paddingTop) + parseFloat(style.borderTopWidth),
+          scale: parseFloat(style.getPropertyValue('--corner-scale'))
+        };
+      });
+    expect(look.list).toBe(look.trigger);
+    expect(look.option / look.scale).toBeCloseTo(Math.max(4, look.list / look.scale - look.pad), 1);
+    expect(look.seen[0].scale).toBeLessThan(0.97);
+    expect(Math.abs(look.seen[0].gap - 8)).toBeLessThan(2);
+    expect(look.seen.at(-1)!.scale).toBeCloseTo(1, 2);
+  });
+
+test('a removed tag leaves and the next one slides into its place', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('tag-input'));
+  const spots = await page
+    .getByRole('main')
+    .locator('.ui-tags')
+    .first()
+    .evaluate(async (box) => {
+      const [first, second] = box.querySelectorAll<HTMLElement>('.tag');
+      const seen: number[] = [second.getBoundingClientRect().left];
+      first.querySelector('button')!.click();
+      for (let i = 0; i < 60; i++) {
+        await new Promise(requestAnimationFrame);
+        seen.push(second.getBoundingClientRect().left);
+      }
+      return { seen, gone: !first.isConnected };
+    });
+  const from = spots.seen[0];
+  const to = spots.seen.at(-1)!;
+  expect(from - to).toBeGreaterThan(20);
+  expect(spots.seen.filter((x) => x < from - 1 && x > to + 1).length).toBeGreaterThan(3);
+  expect(spots.gone).toBe(true);
+});
+
+test('typing in a picker filters at once', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('search-picker'));
+  await page.getByRole('main').locator('.trigger').first().click();
+  const list = page.locator('.ui-list:popover-open');
+  await expect(list).toBeVisible();
+  const left = await list.evaluate(async (panel) => {
+    const input = panel.querySelector('input')!;
+    input.value = 'zzzz';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(requestAnimationFrame);
+    return panel.querySelectorAll('[role=option]').length;
+  });
+  expect(left).toBe(0);
+});
+
+test(
+  'access menu example keeps its button at its own width',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, at('access-menu'));
+    const opener = button(page, '3 projects').first();
+    const [box, text] = await opener.evaluate((el) => {
+      const label = document.createRange();
+      label.selectNodeContents(el.querySelector('.label')!);
+      return [el.getBoundingClientRect().width, label.getBoundingClientRect().width];
+    });
+    expect(box - text).toBeLessThan(60);
+    await opener.click();
+    const menu = page.getByRole('menu', { name: 'Projects Jo Li can open' });
+    await expect(menu).toBeInViewport({ ratio: 0.99 });
+    const from = (await opener.boundingBox())!;
+    const to = (await menu.boundingBox())!;
+    expect(to.x).toBeLessThan(from.x + from.width);
+    expect(to.x + to.width).toBeGreaterThan(from.x);
+  }
+);
+
+test('liquid new button answers with tint and keeps its box', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('liquid-new-button'));
+  const opener = button(page, 'New').first();
+  await opener.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  const look = () =>
+    opener.evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      const wash = getComputedStyle(el, '::before');
+      const layers = [...el.querySelectorAll('.skin')].map((skin) => getComputedStyle(skin).zIndex);
+      return {
+        box: [x, y, width, height],
+        wash: Number(wash.opacity),
+        above: layers.every((layer) => layer === 'auto' && Number(wash.zIndex) > 0)
+      };
+    });
+  const rest = await look();
+  expect(rest).toMatchObject({ wash: 0, above: true });
+  await opener.hover();
+  await page.waitForTimeout(400);
+  expect((await look()).box).toEqual(rest.box);
+  await page.mouse.down();
+  await expect.poll(async () => (await look()).wash).toBe(1);
+  await page.waitForTimeout(200);
+  expect((await look()).box).toEqual(rest.box);
+  await page.mouse.up();
+  await expect(opener).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(async () => (await look()).wash).toBe(0);
+  await expect
+    .poll(() =>
+      opener.evaluate((el) => {
+        const tab = el.parentElement!.querySelector('svg.canvas > rect')!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return Math.max(
+          Math.abs(tab.left - box.left),
+          Math.abs(tab.top - box.top),
+          Math.abs(tab.right - box.right)
+        );
+      })
+    )
+    .toBeLessThan(0.5);
+});

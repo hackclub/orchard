@@ -3,11 +3,15 @@
 </script>
 
 <script lang="ts">
+  import './internal/controls.css';
+  import type { Snippet } from 'svelte';
   import type { SelectTriggerProps } from '../../contracts';
+  import { arrive, depart, lift, press, resize } from '../../motion/index';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
   import Glyph from './internal/Glyph.svelte';
   import Spinner from './internal/Spinner.svelte';
+  import { swap } from './internal/swap';
   import Tip from './internal/Tip.svelte';
 
   let {
@@ -24,10 +28,11 @@
     mono = false,
     label = undefined,
     onclear = undefined,
+    parts = undefined,
     tooltip = undefined,
     class: className = '',
     ...rest
-  }: SelectTriggerProps = $props();
+  }: SelectTriggerProps & { parts?: Snippet } = $props();
 
   const uid = $props.id();
   const named = $derived(!!(label || rest['aria-label'] || rest['aria-labelledby']));
@@ -38,6 +43,11 @@
   let trigger = $state<HTMLButtonElement | null>(null);
   const clearable = $derived(!!onclear && !!value && !disabled);
 
+  function name({ currentTarget: word }: Event & { currentTarget: HTMLElement }) {
+    if (word.inert) word.removeAttribute('id');
+    else word.id = `${uid}-value`;
+  }
+
   function clear() {
     onclear?.();
     trigger?.focus();
@@ -45,14 +55,20 @@
 </script>
 
 {#snippet control(tipId?: string)}
-  <span class="wrap" class:wrap--block={block}>
+  <span
+    class="wrap ui-control ui-control--{size}"
+    class:wrap--block={block}
+    {@attach block ? undefined : resize({ axis: 'width' })}
+  >
     <button
       bind:this={trigger}
       type="button"
-      class="trigger trigger--{size} {className}"
+      class="trigger ui-control ui-control--{size} trigger--{size} {className}"
+      class:trigger--leading={!!leading}
       class:trigger--open={open}
       class:trigger--clearable={clearable}
       class:trigger--error={field.invalid}
+      data-text-edge={leading ? `${size}-lead` : size}
       {disabled}
       aria-label={label}
       aria-busy={loading || undefined}
@@ -63,24 +79,53 @@
         ? ids(rest['aria-labelledby'])
         : ids(field.labelId, prefix && `${uid}-prefix`, `${uid}-value`)}
       aria-describedby={ids(rest['aria-describedby'], field.describedby, tipId)}
+      data-lift="control"
+      {@attach lift('control')}
+      data-press="tint"
+      {@attach press('tint')}
     >
       {#if leading}<span class="leading">{@render leading()}</span>{/if}
       {#if prefix}<span class="prefix" id="{uid}-prefix">{prefix}</span>{/if}
       <span
         class="value"
-        id="{uid}-value"
         class:value--empty={!value}
         class:value--mono={mono && !!value}
-        {@attach tooltip ? undefined : fullText}>{value || placeholder}</span
+        {@attach tooltip ? undefined : fullText}
       >
-      <span class="chev">
-        {#if loading}<Spinner size={13} />{:else}<Glyph name="chevrons" />{/if}
+        {#if parts && value}
+          <span class="word" id="{uid}-value">{@render parts()}</span>
+        {:else}
+          {#key value || placeholder}
+            <span
+              class="word"
+              id="{uid}-value"
+              in:swap
+              out:swap
+              onintrostart={name}
+              onoutrostart={name}>{value || placeholder}</span
+            >
+          {/key}
+        {/if}
+      </span>
+      <span class="chev ui-swap">
+        {#if loading}
+          <span in:arrive out:depart><Spinner size={16} /></span>
+        {:else}
+          <span in:arrive out:depart><Glyph name="chevrons" size={16} /></span>
+        {/if}
       </span>
     </button>
     {#if clearable}
-      <button type="button" class="clear" aria-label="Clear" onclick={clear}
-        ><Glyph name="cross" size={13} /></button
-      >
+      <span class="end" in:arrive out:depart>
+        <button
+          type="button"
+          class="ui-inset"
+          aria-label="Clear"
+          onclick={clear}
+          data-lift="control"
+          {@attach lift('control')}><Glyph name="cross" size={16} /></button
+        >
+      </span>
     {/if}
   </span>
 {/snippet}
@@ -102,62 +147,48 @@
     display: flex;
     width: 100%;
   }
-  .wrap--block .trigger {
-    flex: 1;
+  .wrap > .trigger {
+    flex: 1 1 auto;
   }
   .trigger {
+    --motion-also:
+      background-color var(--fade-color) var(--curve-out),
+      opacity var(--fade-color) var(--curve-out);
+    --lift-rise: 0px;
+    --lift-wash: var(--wash-hover);
+    --lift-shadow: 0 0 0 1px var(--ctl-edge-strong), 0 2px 6px rgb(0 0 0 / 0.08);
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--ctl-gap);
     min-width: 0;
     max-width: 100%;
-    height: var(--space-8);
-    padding: 0 var(--space-2) 0 calc(var(--space-1) * 2.5);
+    height: var(--ctl-h);
+    padding: 0 var(--ctl-pad-icon) 0 var(--ctl-pad);
     border: none;
-    border-radius: calc(var(--radius-control) * var(--corner-scale));
+    border-radius: var(--ctl-r);
     corner-shape: var(--corner);
-    background: var(--bg-raised);
+    background-color: var(--bg-raised);
     box-shadow: var(--shadow-raised);
     color: var(--text-default);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    font-size: var(--ctl-text);
+    line-height: var(--ctl-lh);
     text-align: left;
     cursor: pointer;
-    transition: background-color var(--dur-fast) ease;
-  }
-  .trigger--sm {
-    height: calc(var(--space-1) * 7);
-    padding: 0 calc(var(--space-1) * 1.75) 0 var(--space-2);
-    border-radius: calc(var(--radius-control-sm) * var(--corner-scale));
-    font-size: var(--text-callout);
-  }
-  .trigger--lg {
-    height: var(--space-10);
-    padding: 0 calc(var(--space-1) * 2.25) 0 calc(var(--space-1) * 2.75);
-    border-radius: calc(var(--radius-control-lg) * var(--corner-scale));
-    font-size: var(--text-headline);
-    line-height: var(--lh-headline);
   }
   .trigger--clearable {
-    padding-right: calc(var(--space-1) * 7);
+    padding-right: calc(var(--ctl-h) - var(--space-1) + var(--gap-control-sm));
   }
-  .trigger:hover:not(:disabled),
-  .trigger--open {
-    background: var(--bg-hover);
-  }
-  .trigger:active:not(:disabled) {
-    background: var(--bg-active);
+  .trigger--leading {
+    padding-left: var(--ctl-pad-icon);
   }
   .trigger--error {
-    box-shadow: inset 0 0 0 1px var(--red-6);
+    box-shadow: 0 0 0 1px var(--red-solid);
   }
   .trigger:focus-visible {
-    outline: var(--focus-ring-width) solid transparent;
-    box-shadow:
-      inset 0 0 0 1px var(--accent-solid),
-      0 0 0 3px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
   .trigger:disabled {
     opacity: 0.5;
@@ -172,11 +203,18 @@
     color: var(--text-muted);
   }
   .value {
+    display: grid;
     min-width: 0;
     overflow: hidden;
     font-weight: var(--weight-medium);
-    text-overflow: ellipsis;
     white-space: nowrap;
+    transition: color var(--fade-color) var(--curve-out);
+  }
+  .word {
+    grid-area: 1 / 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .value--mono {
     font-feature-settings: var(--font-features-ident);
@@ -188,38 +226,21 @@
     color: var(--text-muted);
   }
   .chev {
-    display: flex;
-    flex-shrink: 0;
     margin-left: auto;
     color: var(--text-muted);
   }
-  .clear {
+  .end {
     position: absolute;
-    top: 50%;
+    top: var(--space-1);
     right: var(--space-1);
-    display: grid;
-    place-items: center;
-    width: var(--space-5);
-    height: var(--space-5);
-    padding: 0;
-    border: none;
-    border-radius: var(--radius-pill);
-    background: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    transform: translateY(-50%);
+    z-index: 1;
+    display: flex;
   }
-  .clear::after {
-    content: '';
-    position: absolute;
-    inset: calc(var(--space-1) * -0.5);
-  }
-  .clear:hover {
-    background: color-mix(in oklab, var(--neutral-10) 8%, transparent);
-    color: var(--text-default);
-  }
-  .clear:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+  @media (pointer: coarse) {
+    .end::before {
+      content: '';
+      position: absolute;
+      inset: calc(var(--space-1) * -2) calc(var(--space-1) * -1);
+    }
   }
 </style>

@@ -1,8 +1,10 @@
 <script lang="ts">
-  import type { SegmentedControlProps, SegmentedOption } from '../../contracts';
+  import './internal/controls.css';
+  import type { SegmentedControlProps, SegmentedOption, Size } from '../../contracts';
+  import { group as grouped } from '../../motion/index';
   import { fullText } from './internal/clipped';
   import { ids, useField } from './internal/field.svelte';
-  import { stretchIndicator } from '../../indicator.svelte';
+  import { glide } from './internal/glide.svelte';
   import Tip from './internal/Tip.svelte';
 
   let {
@@ -15,11 +17,11 @@
     shape: _shape = 'rounded',
     iconOnly = false,
     truncate = false,
-    focusRing = 'jump',
+    focusRing: _focusRing = 'slide',
     disabled = false,
     class: className = '',
     tooltip = undefined
-  }: SegmentedControlProps = $props();
+  }: Omit<SegmentedControlProps, 'size'> & { size?: Size } = $props();
 
   const field = useField(
     () => undefined,
@@ -86,7 +88,7 @@
   >
     {#if opt.icon}
       {@const Glyph = opt.icon}
-      <Glyph size={size === 'sm' ? 14 : 16} strokeWidth={2} aria-hidden="true" />
+      <Glyph size={size === 'lg' ? 20 : 16} strokeWidth={1.75} aria-hidden="true" />
     {/if}
     {#if !iconOnly}<span class="text" {@attach opt.tip ? undefined : fullText}>{opt.label}</span
       >{/if}
@@ -95,11 +97,10 @@
 
 {#snippet group(tipId?: string)}
   <div
-    class="seg seg--{size} {className}"
+    class="seg ui-control ui-control--{size} seg--{size} {className}"
     class:seg--grow={grow}
     class:seg--icons={iconOnly}
     class:seg--truncate={truncate}
-    class:seg--slide={focusRing === 'slide'}
     class:seg--disabled={disabled}
     role="radiogroup"
     aria-label={label}
@@ -107,8 +108,9 @@
     aria-invalid={field.invalid || undefined}
     aria-required={field.required}
     aria-disabled={disabled || undefined}
+    {@attach disabled ? undefined : grouped('plate', { rows: '.opt' })}
   >
-    <span class="thumb" aria-hidden="true" {@attach stretchIndicator(() => buttons[value])}></span>
+    <span class="thumb" aria-hidden="true" {@attach glide(() => buttons[value], 0.36)}></span>
     {#each options as opt (opt.value)}
       {#if opt.tip || iconOnly}
         <Tip text={opt.tip ?? opt.hint ?? opt.label} placement="bottom"
@@ -118,13 +120,11 @@
         {@render option(opt)}
       {/if}
     {/each}
-    {#if focusRing === 'slide'}
-      <span
-        class="focus-ring-slide"
-        aria-hidden="true"
-        {@attach stretchIndicator(() => buttons[focused ?? value])}
-      ></span>
-    {/if}
+    <span
+      class="focus-ring-slide"
+      aria-hidden="true"
+      {@attach glide(() => buttons[focused ?? value], 0.36)}
+    ></span>
   </div>
 {/snippet}
 
@@ -136,17 +136,21 @@
 
 <style>
   .seg {
-    --seg-r: var(--radius-control);
+    --seg-pad: calc(var(--space-1) / 2);
+    --seg-inner: calc((var(--ctl-radius) - var(--seg-pad)) * var(--corner-scale));
     position: relative;
     max-width: 100%;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
     width: fit-content;
-    padding: calc(var(--space-1) / 2);
-    border-radius: calc(var(--seg-r) * var(--corner-scale));
+    height: var(--ctl-h);
+    padding: var(--seg-pad);
+    border-radius: var(--ctl-r);
     corner-shape: var(--corner);
     background: var(--bg-active);
+    isolation: isolate;
+    transition: opacity var(--fade-color) var(--curve-out);
   }
   .seg--grow {
     display: flex;
@@ -166,7 +170,7 @@
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: calc((var(--seg-r) - var(--space-1) / 2) * var(--corner-scale));
+    border-radius: var(--seg-inner);
     corner-shape: var(--corner);
     background: color-mix(in oklab, var(--bg-raised), var(--on-solid) 16%);
     box-shadow:
@@ -176,38 +180,65 @@
     pointer-events: none;
     will-change: transform;
   }
+  .thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+    opacity: 0;
+    transition: opacity var(--spring-lift-duration) var(--spring-lift);
+  }
+  .seg:has(.opt--active:focus-visible) .thumb::after {
+    opacity: 1;
+  }
   .opt {
+    --opt-gap: var(--gap-control-sm);
+    --opt-pad: var(--ctl-pad);
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    --opt-gap: calc(var(--space-1) * 1.5);
-    --opt-pad: var(--space-3);
     gap: var(--opt-gap);
-    height: calc(var(--space-1) * 7);
-    min-width: var(--space-8);
-    padding: 0 var(--opt-pad);
+    height: calc(var(--ctl-h) - var(--seg-pad) * 2);
+    min-width: var(--ctl-h);
+    padding: 0;
     border: none;
-    border-radius: calc((var(--seg-r) - var(--space-1) / 2) * var(--corner-scale));
+    border-radius: var(--seg-inner);
     corner-shape: var(--corner);
     background: none;
     color: var(--text-muted);
     font: inherit;
     font-variation-settings: 'ROND' var(--rond);
     font-size: var(--text-callout);
+    line-height: var(--lh-callout);
     font-weight: var(--weight-medium);
     white-space: nowrap;
     cursor: pointer;
     transition:
-      color var(--dur-fast) ease,
-      transform var(--spring-press-duration) var(--spring-press),
-      font-variation-settings var(--spring-smooth-duration) var(--spring-smooth);
+      color var(--fade-color) var(--curve-out),
+      background-color var(--fade-color) var(--curve-out),
+      opacity var(--fade-color) var(--curve-out);
   }
-  .opt:active:not(:disabled):not([aria-disabled='true']) {
-    transform: scale(0.96);
+  .seg--sm .opt {
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
-  :global(html.motion-reduce) .opt:active:not(:disabled):not([aria-disabled='true']) {
-    transform: none;
+  .seg--lg .opt {
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+  .seg:not(.seg--icons) .opt::before,
+  .seg:not(.seg--icons) .opt::after {
+    content: '';
+    flex-shrink: 9999;
+    width: calc(var(--opt-pad) - var(--opt-gap));
+  }
+  .seg--icons .opt {
+    flex-shrink: 0;
+    width: var(--ctl-h);
+    min-width: 0;
   }
   .opt:disabled,
   .opt[aria-disabled='true'] {
@@ -217,44 +248,23 @@
   .opt[aria-disabled='true'] {
     opacity: 0.4;
   }
-  .seg--sm {
-    --seg-r: var(--radius-control-sm);
-  }
-  .seg--sm .opt {
-    --opt-pad: var(--space-2);
-    height: var(--space-6);
-    font-size: var(--text-caption);
-  }
-  .seg--icons .opt {
-    flex-shrink: 0;
-    width: var(--space-8);
-    min-width: 0;
-    padding: 0;
-  }
-  .seg--icons.seg--sm .opt {
-    width: calc(var(--space-1) * 7);
-  }
-  .opt:hover:not([aria-disabled='true']),
-  .opt--active {
+  .opt--active,
+  .opt:active:not(:disabled, [aria-disabled='true']) {
     color: var(--text-default);
   }
   .opt:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
+    outline: var(--focus-ring-width) solid transparent;
   }
   .focus-ring-slide {
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: calc((var(--radius-control) - var(--space-1) / 2) * var(--corner-scale));
+    border-radius: var(--seg-inner);
     corner-shape: var(--corner);
     pointer-events: none;
     will-change: transform;
   }
-  .seg--slide .opt:focus-visible {
-    outline: var(--focus-ring-width) solid transparent;
-  }
-  .seg--slide:has(.opt:focus-visible) .focus-ring-slide {
+  .seg:has(.opt:focus-visible) .focus-ring-slide {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
   }
@@ -265,23 +275,6 @@
   .seg--truncate > :global(.anchor) {
     min-width: 0;
   }
-  .seg--truncate .text {
-    min-width: 0;
-    overflow-x: clip;
-    text-overflow: ellipsis;
-  }
-  .seg--truncate .opt > :global(svg) {
-    flex-shrink: 0;
-  }
-  .opt {
-    padding: 0;
-  }
-  .seg:not(.seg--icons) .opt::before,
-  .seg:not(.seg--icons) .opt::after {
-    content: '';
-    flex-shrink: 9999;
-    width: calc(var(--opt-pad) - var(--opt-gap));
-  }
   .opt > :global(svg) {
     flex-shrink: 0;
   }
@@ -289,5 +282,15 @@
     min-width: 0;
     overflow-x: clip;
     text-overflow: ellipsis;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .opt:hover:not(:disabled, [aria-disabled='true']) {
+      color: var(--text-default);
+    }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
+    .opt:active:not(:disabled, [aria-disabled='true']) {
+      background-color: color-mix(in oklab, var(--neutral-10) 11%, transparent);
+    }
   }
 </style>
