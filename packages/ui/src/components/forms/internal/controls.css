@@ -81,12 +81,20 @@
     var(--ctl-focus-shadow, 0 2px 6px rgb(0 0 0 / 0.08));
 }
 
-.ui-textbox[data-error],
-.ui-textbox[data-error]:hover:not(:disabled, [data-disabled]) {
+.ui-textbox[data-error] {
   background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
   box-shadow:
     inset 0 0 0 1px var(--red-solid),
     0 0 0 0 transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-textbox[data-error]:hover:not(:disabled, [data-disabled]) {
+    background-color: color-mix(in oklab, var(--red-solid) 7%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--red-solid),
+      0 0 0 0 transparent;
+  }
 }
 
 .ui-textbox[data-error]:focus-visible:not(:disabled),
@@ -125,8 +133,10 @@
   --lift-wash: var(--wash-hover);
 }
 
-.ui-inset:hover:not(:disabled) {
-  color: var(--text-default);
+@media (hover: hover) and (pointer: fine) {
+  .ui-inset:hover:not(:disabled) {
+    color: var(--text-default);
+  }
 }
 
 .ui-inset:focus-visible {

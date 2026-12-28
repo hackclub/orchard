@@ -10,7 +10,7 @@
     Trash2,
     Waypoints
   } from 'lucide-svelte';
-  import { IconButton } from '@orchardlabs/ui';
+  import { Button, IconButton } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
@@ -99,6 +99,20 @@
         <IconButton icon={Copy} label="Copy" />
         <IconButton icon={Pencil} label="Rename" />
         <IconButton icon={Trash2} label="Delete" />
+      </div>
+    </State>
+    <State label="In a toolbar">
+      <div class="flex gap-1" role="toolbar" aria-label="File">
+        <IconButton icon={Copy} label="Copy" />
+        <IconButton icon={Pencil} label="Rename" />
+        <IconButton icon={Trash2} label="Delete" />
+      </div>
+    </State>
+    <State label="In a toolbar, no tooltips">
+      <div class="flex gap-1" role="toolbar" aria-label="File, no tooltips">
+        <Button variant="ghost" icon={Copy} label="Copy" />
+        <Button variant="ghost" icon={Pencil} label="Rename" />
+        <Button variant="ghost" icon={Trash2} label="Delete" />
       </div>
     </State>
     <State label="Long label">

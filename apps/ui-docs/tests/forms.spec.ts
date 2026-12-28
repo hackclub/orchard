@@ -811,3 +811,253 @@ test('held states still draw beside a stylesheet from another site', async ({ pa
   await expect(held).toHaveCSS('outline-style', 'solid');
   expect(errors).toEqual([]);
 });
+
+const zones = (page: Page) => state(page, 'Option elements').locator('select');
+const rows = (page: Page, which?: Parameters<Page['getByRole']>[1]) =>
+  page.getByRole('listbox').getByRole('option', which);
+const names = async (page: Page) => (await rows(page).allTextContents()).map((name) => name.trim());
+const lit = (page: Page) =>
+  page.getByRole('listbox').evaluate((list) => {
+    const id = list.getAttribute('aria-activedescendant');
+    return id === null ? null : (document.getElementById(id)?.textContent?.trim() ?? 'missing');
+  });
+
+test('Select picks the option clicked after its options move', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const select = zones(page);
+  await select.click();
+  await expect(rows(page)).toHaveCount(2);
+  await select.evaluate((el: HTMLSelectElement) => {
+    el.prepend(new Option('North wing', 'north'));
+    el.append(el.querySelector('[value=west]')!);
+  });
+  await expect.poll(() => names(page)).toEqual(['North wing', 'East wing', 'West wing']);
+  await expect(rows(page, { selected: true })).toHaveText('East wing');
+  await rows(page, { name: 'North wing' }).click();
+  await expect(select).toHaveValue('north');
+  await select.click();
+  await select.evaluate((el: HTMLSelectElement) => {
+    el.options[2].disabled = true;
+    el.options[1].firstChild!.nodeValue = 'East hall';
+  });
+  await expect(rows(page, { name: 'West wing' })).toBeDisabled();
+  await rows(page, { name: 'East hall' }).click();
+  await expect(select).toHaveValue('east');
+});
+
+test('Select ignores a click on an option that has just gone', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const select = zones(page);
+  await select.click();
+  const west = rows(page, { name: 'West wing' });
+  await expect(west).toBeVisible();
+  const [chosen, sent] = await west.evaluate((row: HTMLElement) => {
+    const el = [...document.querySelectorAll('select')].find((each) =>
+      each.querySelector('[value=west]')
+    )!;
+    let sent = 0;
+    el.addEventListener('change', () => sent++);
+    el.querySelector('[value=west]')!.remove();
+    row.click();
+    return [el.value, sent];
+  });
+  expect([chosen, sent]).toEqual(['east', 0]);
+});
+
+test('Select fills in when its options arrive while it is open', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/select');
+  const select = zones(page);
+  await select.evaluate((el: HTMLSelectElement) => el.replaceChildren());
+  await select.click();
+  await expect(page.getByRole('listbox')).toContainText('No options');
+  expect(await lit(page)).toBe(null);
+  await select.evaluate((el: HTMLSelectElement) => {
+    const full = new Option('South wing', 'south');
+    full.disabled = true;
+    el.append(full, new Option('North wing', 'north'), new Option('Attic', 'attic'));
+    el.selectedIndex = -1;
+  });
+  await expect.poll(() => names(page)).toEqual(['South wing', 'North wing', 'Attic']);
+  await expect.poll(() => lit(page)).toBe('North wing');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(select).toHaveValue('attic');
+});
+
+test('Select keeps a highlight that exists as its options shrink', async ({ warmPage: page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await gotoDocs(page, '/components/forms/select');
+  const select = zones(page);
+  await select.evaluate((el: HTMLSelectElement) =>
+    el.append(new Option('North wing', 'north'), new Option('Attic', 'attic'))
+  );
+  await select.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => lit(page)).toBe('North wing');
+  await select.evaluate((el: HTMLSelectElement) => el.querySelector('[value=west]')!.remove());
+  await expect(rows(page)).toHaveCount(3);
+  expect(await lit(page)).toBe('North wing');
+  await page.keyboard.press('End');
+  await select.evaluate((el: HTMLSelectElement) => el.querySelector('[value=attic]')!.remove());
+  await expect(rows(page)).toHaveCount(2);
+  expect(await lit(page)).toBe('East wing');
+  await select.evaluate((el: HTMLSelectElement) => el.replaceChildren());
+  await expect(rows(page)).toHaveCount(0);
+  expect(await lit(page)).toBe(null);
+  await page.keyboard.press('Enter');
+  expect(errors).toEqual([]);
+});
+
+const offsets = (group: Locator, marks: readonly string[], options: string) =>
+  group.evaluate(
+    (root, [marks, options]) => {
+      const chosen = [...root.querySelectorAll<HTMLElement>(options)].find(
+        (each) => each.matches('[aria-checked=true]') || each.querySelector('input:checked')
+      )!;
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = chosen;
+      return marks.map((mark) => {
+        const el = root.querySelector<HTMLElement>(mark)!;
+        const { e, f, a, d } = new DOMMatrix(getComputedStyle(el).transform);
+        return Math.max(
+          Math.abs(e - offsetLeft),
+          Math.abs(f - offsetTop),
+          Math.abs(el.offsetWidth * a - offsetWidth),
+          Math.abs(el.offsetHeight * d - offsetHeight)
+        );
+      });
+    },
+    [marks, options] as const
+  );
+
+for (const [slug, label, marks, options, chosen] of [
+  [
+    'segmented-control',
+    'Options that change',
+    ['.thumb', '.focus-ring-slide'],
+    '[role=radio]',
+    'Week'
+  ],
+  ['radio', 'Cards that change', ['.picked', '.focus-frame'], '.opt', 'Repository']
+] as const) {
+  test(`${label} ${slug}: the highlight follows its option`, async ({ warmPage: page }) => {
+    await gotoDocs(page, `/components/forms/${slug}`);
+    const figure = state(page, label);
+    const group = figure.getByRole('radiogroup');
+    const settled = () =>
+      expect
+        .poll(async () => Math.max(...(await offsets(group, marks, options))))
+        .toBeLessThan(0.5);
+    const chosenAt = () =>
+      group
+        .getByRole('radio', { name: chosen })
+        .evaluate((el) => (el.closest('label') ?? el).getBoundingClientRect().left);
+    await settled();
+    const before = await chosenAt();
+    const seen = await figure
+      .getByRole('button', { name: 'Reorder' })
+      .evaluate(async (button: HTMLElement, mark) => {
+        const el = button.closest('figure')!.querySelector(mark)!;
+        const spots = new Set<number>();
+        button.click();
+        for (let i = 0; i < 40; i++) {
+          await new Promise(requestAnimationFrame);
+          spots.add(Math.round(el.getBoundingClientRect().left));
+        }
+        return spots.size;
+      }, marks[0]);
+    expect(Math.abs((await chosenAt()) - before)).toBeGreaterThan(20);
+    expect(seen).toBeGreaterThan(4);
+    await settled();
+    if (slug === 'radio') {
+      await group
+        .getByText('Runs one you have built')
+        .evaluate((el) => (el.firstChild!.nodeValue = 'Runs one you have built. '.repeat(12)));
+      await settled();
+      return;
+    }
+    const width = await group.evaluate((el) => el.getBoundingClientRect().width);
+    await figure.getByRole('button', { name: 'Add' }).click();
+    await expect(group.getByRole('radio')).toHaveCount(4);
+    await settled();
+    await figure.getByRole('button', { name: 'Remove' }).click();
+    await expect(group.getByRole('radio')).toHaveCount(3);
+    await settled();
+    await group
+      .getByText('Month')
+      .evaluate((el) => (el.firstChild!.nodeValue = 'Month to date so far'));
+    await settled();
+    expect(await group.evaluate((el) => el.getBoundingClientRect().width)).toBe(width);
+  });
+}
+
+test('Icon buttons hang outside a row but stay inside a toolbar', async ({ warmPage: page }) => {
+  await gotoDocs(page, '/components/forms/icon-button');
+  const overhang = (label: string) =>
+    state(page, label).evaluate((figure) => {
+      const buttons = [...figure.querySelectorAll<HTMLElement>('.button')];
+      const row = figure.querySelector<HTMLElement>('.flex.gap-1')!.getBoundingClientRect();
+      const styles = [buttons[0], buttons.at(-1)!].map((each) => getComputedStyle(each));
+      return {
+        out: Math.round(row.left - buttons[0].getBoundingClientRect().left),
+        margins: [styles[0].marginLeft, styles[1].marginRight]
+      };
+    });
+  expect((await overhang('Row')).out).toBeGreaterThan(4);
+  for (const label of ['In a toolbar', 'In a toolbar, no tooltips'])
+    expect(await overhang(label), label).toEqual({ out: 0, margins: ['0px', '0px'] });
+});
+
+test.describe('Select on touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('opens on a tap and not on a drag', async ({ page }) => {
+    await gotoDocs(page, '/components/forms/select');
+    const select = zones(page);
+    await select.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      const seen: [string, boolean][] = [];
+      Object.assign(window, { seen });
+      window.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+      for (const type of ['touchend', 'mousedown'])
+        window.addEventListener(type, (e) =>
+          seen.push([type, e.defaultPrevented || !e.cancelable])
+        );
+    });
+    const seen = () =>
+      page.evaluate(() => (window as unknown as { seen: [string, boolean][] }).seen);
+    const { x, y, width, height } = (await select.boundingBox())!;
+    const from = { x: x + width / 2, y: y + height / 2, id: 1 };
+    const session = await page.context().newCDPSession(page);
+    const send = (type: string, ...touchPoints: { x: number; y: number; id: number }[]) =>
+      session.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints });
+    const list = page.getByRole('listbox');
+
+    await send('touchStart', from);
+    for (const by of [8, 20, 40, 60]) await send('touchMove', { ...from, x: from.x + by });
+    await send('touchEnd');
+    await page.waitForTimeout(300);
+    await expect(list).toHaveCount(0);
+
+    await send('touchStart', from);
+    await send('touchStart', from, { ...from, x: from.x + 30, id: 2 });
+    await send('touchEnd');
+    await page.waitForTimeout(300);
+    await expect(list).toHaveCount(0);
+
+    await send('touchStart', from);
+    await send('touchCancel');
+    await page.waitForTimeout(300);
+    await expect(list).toHaveCount(0);
+
+    await send('touchStart', from);
+    await send('touchMove', { ...from, x: from.x + 3 });
+    await send('touchEnd');
+    await expect(list).toBeVisible();
+    expect((await seen()).filter(([, held]) => !held)).toEqual([]);
+    expect((await seen()).length).toBeGreaterThan(1);
+    await rows(page, { name: 'West wing' }).tap();
+    await expect(select).toHaveValue('west');
+  });
+});

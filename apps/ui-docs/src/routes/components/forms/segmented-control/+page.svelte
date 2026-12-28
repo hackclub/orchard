@@ -14,6 +14,7 @@
   let partial = $state('day');
   let counted = $state('day');
   let changes = $state(0);
+  let period = $state('week');
 
   const ranges = [
     { value: 'day', label: 'Day' },
@@ -32,6 +33,13 @@
     { value: 'dark', label: 'Dark', icon: Moon },
     { value: 'system', label: 'System', icon: Monitor }
   ];
+  let periods = $state.raw([
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' }
+  ]);
+  const quarter = { value: 'quarter', label: 'Quarter' };
+
   const partly = [
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Week', disabled: true },
@@ -180,6 +188,23 @@
           onchange={() => changes++}
         />
         <span class="text-caption text-muted">Changes: {changes}</span>
+      </div>
+    </State>
+    <State label="Options that change">
+      <div class="grid w-full min-w-0 gap-2">
+        <SegmentedControl label="Period" options={periods} bind:value={period} grow />
+        <div class="flex gap-2">
+          <Button size="sm" onclick={() => (periods = [...periods.slice(1), periods[0]])}
+            >Reorder</Button
+          >
+          <Button
+            size="sm"
+            onclick={() =>
+              (periods = periods.includes(quarter)
+                ? periods.filter((each) => each !== quarter)
+                : [quarter, ...periods])}>{periods.includes(quarter) ? 'Remove' : 'Add'}</Button
+          >
+        </div>
       </div>
     </State>
     <State label="Long text">

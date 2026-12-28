@@ -1,5 +1,6 @@
 <script lang="ts">
   import './controls.css';
+  import { untrack } from 'svelte';
   import type { SelectProps } from '../../../contracts';
   import { ids, useField } from './field.svelte';
   import Glyph from './Glyph.svelte';
@@ -8,6 +9,7 @@
   import Tip from './Tip.svelte';
 
   const OPENS = [' ', 'Enter', 'ArrowDown', 'ArrowUp', 'F4'];
+  const TAP_SLOP = 10;
 
   let {
     value = $bindable(''),
@@ -29,27 +31,56 @@
   let open = $state(false);
   let at = $state('');
   let list = $state.raw<ListOption[]>([]);
+  let found = new Map<string, HTMLOptionElement>();
+  let tap: { x: number; y: number } | null = null;
+
+  const groupOf = (option: HTMLOptionElement) =>
+    option.parentElement instanceof HTMLOptGroupElement ? option.parentElement : undefined;
 
   function read() {
     if (!select) return;
-    at = String(select.selectedIndex);
-    list = [...select.options].flatMap((option, index) => {
-      const group = option.parentElement;
-      const grouped = group instanceof HTMLOptGroupElement;
-      if (option.hidden || (option.disabled && !option.value)) return [];
-      return {
-        value: String(index),
-        label: option.label.trim(),
-        disabled: option.disabled || (grouped && group.disabled),
-        group: grouped ? group.label : undefined
-      };
-    });
+    found = new Map();
+    at = '';
+    const next: ListOption[] = [];
+    for (const option of select.options) {
+      const group = groupOf(option);
+      const label = option.label.trim();
+      let key = `:${option.value}`;
+      while (found.has(key)) key += `:${label}`;
+      found.set(key, option);
+      if (option.index === select.selectedIndex) at = key;
+      if (option.hidden || (option.disabled && !option.value)) continue;
+      next.push({
+        value: key,
+        label,
+        disabled: option.disabled || !!group?.disabled,
+        group: group?.label
+      });
+    }
+    list = next;
   }
 
-  function pick(option: ListOption) {
-    if (!select || option.value === at) return;
-    select.selectedIndex = Number(option.value);
-    at = option.value;
+  $effect(() => {
+    if (!open || !select) return;
+    void value;
+    untrack(read);
+    const changes = new MutationObserver(read);
+    changes.observe(select, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true
+    });
+    return () => changes.disconnect();
+  });
+
+  function pick({ value: key }: ListOption) {
+    read();
+    const option = found.get(key);
+    if (!select || !option || key === at) return;
+    if (option.disabled || groupOf(option)?.disabled) return;
+    select.selectedIndex = option.index;
+    at = key;
     for (const type of ['input', 'change'])
       select.dispatchEvent(new Event(type, { bubbles: true }));
   }
@@ -65,7 +96,25 @@
     if (!e.cancelable) return;
     e.preventDefault();
     select?.focus();
-    if (e.type === 'touchend') select?.click();
+  }
+
+  function touchstart(e: TouchEvent) {
+    const [touch] = e.touches;
+    tap = e.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  function touchmove(e: TouchEvent) {
+    const [touch] = e.touches;
+    if (tap && Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > TAP_SLOP) tap = null;
+  }
+
+  function touchend(e: TouchEvent) {
+    const tapped = !!tap && e.cancelable;
+    tap = null;
+    if (e.cancelable) e.preventDefault();
+    if (!tapped) return;
+    select?.focus();
+    select?.click();
   }
 
   function own(props: Record<string, unknown>) {
@@ -73,7 +122,10 @@
     return withHandlers(rest, {
       ...kept,
       onmousedown: hold,
-      ontouchend: hold,
+      ontouchstart: touchstart,
+      ontouchmove: touchmove,
+      ontouchend: touchend,
+      ontouchcancel: () => (tap = null),
       onkeydown: keydown,
       onclick: (e: MouseEvent) => {
         read();

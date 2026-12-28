@@ -383,3 +383,68 @@ test('typing in a picker filters at once', async ({ warmPage: page }) => {
   });
   expect(left).toBe(0);
 });
+
+test(
+  'access menu example keeps its button at its own width',
+  everyMode,
+  async ({ warmPage: page }) => {
+    await gotoDocs(page, at('access-menu'));
+    const opener = button(page, '3 projects').first();
+    const [box, text] = await opener.evaluate((el) => {
+      const label = document.createRange();
+      label.selectNodeContents(el.querySelector('.label')!);
+      return [el.getBoundingClientRect().width, label.getBoundingClientRect().width];
+    });
+    expect(box - text).toBeLessThan(60);
+    await opener.click();
+    const menu = page.getByRole('menu', { name: 'Projects Jo Li can open' });
+    await expect(menu).toBeInViewport({ ratio: 0.99 });
+    const from = (await opener.boundingBox())!;
+    const to = (await menu.boundingBox())!;
+    expect(to.x).toBeLessThan(from.x + from.width);
+    expect(to.x + to.width).toBeGreaterThan(from.x);
+  }
+);
+
+test('liquid new button answers with tint and keeps its box', async ({ warmPage: page }) => {
+  await gotoDocs(page, at('liquid-new-button'));
+  const opener = button(page, 'New').first();
+  await opener.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  const look = () =>
+    opener.evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      const wash = getComputedStyle(el, '::before');
+      const layers = [...el.querySelectorAll('.skin')].map((skin) => getComputedStyle(skin).zIndex);
+      return {
+        box: [x, y, width, height],
+        wash: Number(wash.opacity),
+        above: layers.every((layer) => layer === 'auto' && Number(wash.zIndex) > 0)
+      };
+    });
+  const rest = await look();
+  expect(rest).toMatchObject({ wash: 0, above: true });
+  await opener.hover();
+  await page.waitForTimeout(400);
+  expect((await look()).box).toEqual(rest.box);
+  await page.mouse.down();
+  await expect.poll(async () => (await look()).wash).toBe(1);
+  await page.waitForTimeout(200);
+  expect((await look()).box).toEqual(rest.box);
+  await page.mouse.up();
+  await expect(opener).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(async () => (await look()).wash).toBe(0);
+  await expect
+    .poll(() =>
+      opener.evaluate((el) => {
+        const tab = el.parentElement!.querySelector('svg.canvas > rect')!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return Math.max(
+          Math.abs(tab.left - box.left),
+          Math.abs(tab.top - box.top),
+          Math.abs(tab.right - box.right)
+        );
+      })
+    )
+    .toBeLessThan(0.5);
+});

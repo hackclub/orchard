@@ -231,10 +231,15 @@
     font-size: var(--text-callout);
     transition: opacity var(--fade-color) var(--curve-out);
   }
-  .revoke:hover,
   .revoke:focus {
     color: var(--red-9);
     background: color-mix(in oklab, var(--red-7) 12%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .revoke:hover {
+      color: var(--red-9);
+      background: color-mix(in oklab, var(--red-7) 12%, transparent);
+    }
   }
   .revoke[data-off] {
     opacity: 0.4;

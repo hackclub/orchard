@@ -32,7 +32,7 @@ export function glide(active: () => HTMLElement | null | undefined, gain = STRET
       );
     });
 
-    const place = (animated: boolean) => {
+    const place = (animated: boolean, slack = 0) => {
       const el = active();
       if (!el || !el.offsetWidth) {
         mark.style.opacity = '0';
@@ -47,9 +47,9 @@ export function glide(active: () => HTMLElement | null | undefined, gain = STRET
         height: el.offsetHeight
       };
       const moved = (Object.keys(next) as (keyof typeof next)[]).some(
-        (side) => Math.abs(next[side] - target[side]) > SAME_PLACE
+        (side) => Math.abs(next[side] - target[side]) > slack
       );
-      if (placed && !animated && !moved) return;
+      if (placed && !moved) return;
       target = next;
       mark.style.opacity = '1';
       mark.style.width = `${target.width}px`;
@@ -70,14 +70,36 @@ export function glide(active: () => HTMLElement | null | undefined, gain = STRET
       placed = true;
     };
 
+    let windowChanged = false;
+    let clear = 0;
+    const onwindow = () => {
+      windowChanged = true;
+      cancelAnimationFrame(clear);
+      clear = requestAnimationFrame(() => {
+        clear = requestAnimationFrame(() => (windowChanged = false));
+      });
+    };
+    window.addEventListener('resize', onwindow);
+
+    const sizes = new ResizeObserver((entries) =>
+      place(!windowChanged && entries.every((entry) => entry.target !== track), SAME_PLACE)
+    );
+    sizes.observe(track);
+    const options = new MutationObserver(() => place(true));
+    options.observe(track, { childList: true, subtree: true, characterData: true });
+
     $effect(() => {
-      active();
+      const el = active();
       untrack(() => place(true));
+      if (!el) return;
+      sizes.observe(el, { box: 'border-box' });
+      return () => sizes.unobserve(el);
     });
 
-    const sizes = new ResizeObserver(() => place(false));
-    sizes.observe(track);
     return () => {
+      window.removeEventListener('resize', onwindow);
+      cancelAnimationFrame(clear);
+      options.disconnect();
       sizes.disconnect();
       motion.stop();
     };

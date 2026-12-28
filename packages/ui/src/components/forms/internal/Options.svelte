@@ -40,10 +40,15 @@
   const uid = $props.id();
   const fieldLabel = useFieldLabel();
   const base = $derived(id ?? uid);
-  let active = $state(-1);
+  let current = $state<string>();
   let wasOpen = false;
 
   const chosenAt = $derived(options.findIndex((option) => option.value === value));
+  const active = $derived.by(() => {
+    const kept = options.findIndex((option) => option.value === current);
+    if (kept >= 0) return kept;
+    return chosenAt >= 0 ? chosenAt : enabled(0, 1);
+  });
 
   function enabled(from: number, step: 1 | -1) {
     const count = options.length;
@@ -60,16 +65,19 @@
     document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' });
   }
 
-  $effect(() => {
-    if (open && !wasOpen) {
-      active = chosenAt >= 0 ? chosenAt : enabled(0, 1);
-      requestAnimationFrame(show);
-    }
+  $effect.pre(() => {
+    const opened = open && !wasOpen;
     wasOpen = open;
+    if (!open) return;
+    if (opened) current = options[chosenAt]?.value;
+    const next = options[active]?.value;
+    if (!opened && next === current) return;
+    current = next;
+    requestAnimationFrame(show);
   });
 
-  function pick(option: ListOption) {
-    if (option.disabled) return;
+  function pick(option: ListOption | undefined) {
+    if (!option || option.disabled) return;
     onpick(option);
     open = false;
   }
@@ -93,7 +101,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (active >= 0) pick(options[active]);
+      pick(options[active]);
       return;
     }
     const moves: Record<string, () => number> = {
@@ -105,7 +113,7 @@
     const next = moves[e.key]?.() ?? (/^\S$/.test(e.key) ? startsWith(e.key.toLowerCase()) : -1);
     if (next < 0) return;
     e.preventDefault();
-    active = next;
+    current = options[next].value;
     show();
   }
 </script>
@@ -156,7 +164,7 @@
         class:ui-dropdown-option--selected={on}
         data-highlighted={i === active || undefined}
         onpointermove={() => {
-          if (!option.disabled) active = i;
+          if (!option.disabled) current = option.value;
         }}
         onclick={() => pick(option)}
       >

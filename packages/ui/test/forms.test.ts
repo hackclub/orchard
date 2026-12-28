@@ -438,3 +438,39 @@ describe('motion', () => {
     }
   });
 });
+
+describe('hover', () => {
+  const folders = ['forms', 'forms/internal', 'pickers', 'pickers/internal'].map(
+    (name) => new URL(`../src/components/${name}/`, import.meta.url)
+  );
+  const files = folders.flatMap((folder) =>
+    readdirSync(folder)
+      .filter((name) => /\.(svelte|css)$/.test(name))
+      .map((name) => new URL(name, folder))
+  );
+
+  const loose = (css: string) => {
+    const open: string[] = [];
+    const found: string[] = [];
+    for (const [, before, brace] of css.matchAll(/([^{};]*)([{};])/g)) {
+      if (brace === '}') open.pop();
+      if (brace !== '{') continue;
+      const rule = before.trim();
+      open.push(rule);
+      const real = open.some((each) => each.includes('(hover: hover) and (pointer: fine)'));
+      if (rule.includes(':hover') && !real) found.push(rule);
+    }
+    return found;
+  };
+
+  it.each(files.map((file) => [file.pathname.split('/components/')[1], file] as const))(
+    '%s changes on hover only with a mouse',
+    (_, file) => {
+      const source = readFileSync(file, 'utf8');
+      const css = file.pathname.endsWith('.css')
+        ? source
+        : (source.match(/<style[^>]*>([\s\S]*)<\/style>/)?.[1] ?? '');
+      expect(loose(css)).toEqual([]);
+    }
+  );
+});

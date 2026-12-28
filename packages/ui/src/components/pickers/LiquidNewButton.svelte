@@ -5,7 +5,7 @@
   import { tempo } from '../../tokens/springs';
   import Spinner from '../content/Spinner.svelte';
   import { Spring, motionLevel, springTiming } from '../overlays/motion.svelte';
-  import { lift as raise } from '../../motion/index';
+  import { lift as raise, press } from '../../motion/index';
   import type { LiquidNewButtonProps } from './types';
 
   let {
@@ -374,7 +374,9 @@
     onpointerenter={() => onIntent?.()}
     onfocus={() => onIntent?.()}
     data-lift="control"
+    data-press="tint"
     {@attach raise('control')}
+    {@attach press('tint')}
   >
     <span class="skin skin--surface" aria-hidden="true" style:opacity={drawn ? 1 : 0}></span>
     <span class="skin skin--accent" aria-hidden="true" style:opacity={tint}></span>
@@ -477,6 +479,7 @@
   }
 
   .trigger {
+    --lift-rise: 0px;
     position: relative;
     z-index: 2;
     display: inline-grid;
@@ -499,6 +502,13 @@
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
+  }
+  .trigger::before {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .trigger[aria-expanded='true']:not(:active)::before {
+    opacity: 0;
   }
   .trigger:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -531,6 +541,7 @@
 
   .face {
     position: relative;
+    z-index: 1;
     grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
@@ -629,9 +640,13 @@
     cursor: pointer;
     outline: none;
   }
-  .option:hover,
   .option:focus {
     background: var(--float-hover);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .option:hover {
+      background: var(--float-hover);
+    }
   }
   .option:active {
     background: var(--float-press);

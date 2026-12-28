@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Box, Database, Globe } from 'lucide-svelte';
-  import { Field, Radio } from '@orchardlabs/ui';
+  import { Button, Field, Radio } from '@orchardlabs/ui';
   import { ComponentDoc, State, StateGrid } from '$lib';
   import { show } from '../pseudo';
 
@@ -23,6 +23,13 @@
       icon: Database
     }
   ];
+  let source = $state('git');
+  let sources = $state.raw([
+    { value: 'git', label: 'Repository' },
+    { value: 'image', label: 'Image', description: 'Runs one you have built' },
+    { value: 'upload', label: 'Upload' }
+  ]);
+
   const toned = [
     {
       value: 'web',
@@ -128,6 +135,23 @@
     </State>
     <State label="Cards with a tone, one disabled">
       <Radio label="Kind, toned" variant="cards" options={toned} value="worker" class="w-full" />
+    </State>
+    <State label="Cards that change">
+      <div class="grid w-full gap-2">
+        <Radio
+          label="Source"
+          variant="cards"
+          columns={3}
+          options={sources}
+          bind:value={source}
+          class="w-full"
+        />
+        <div class="flex">
+          <Button size="sm" onclick={() => (sources = [...sources.slice(1), sources[0]])}
+            >Reorder</Button
+          >
+        </div>
+      </div>
     </State>
   </StateGrid>
 
