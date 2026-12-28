@@ -21,7 +21,7 @@
   const tip = new Tooltip({
     open: () => opened || pinned,
     onOpenChange: (next) => (opened = next),
-    openDelay: () => (asked, nextDelay(delay)),
+    openDelay: () => nextDelay(asked < 0 ? 0 : delay),
     closeDelay: 0,
     disableHoverableContent: true,
     floatingConfig: () => ({
