@@ -23,6 +23,7 @@ const TYPING = 400;
 export class GitSource {
 	connections = $state<GitConnection[]>([]);
 	loaded = $state(false);
+	failed = $state(false);
 	connectionId = $state('');
 	repos = $state<GitRepo[]>([]);
 	loadingRepos = $state(false);
@@ -73,9 +74,10 @@ export class GitSource {
 		if (this.connections[0]) this.pickConnection(this.connections[0].id);
 		try {
 			this.connections = await fetchGitConnections();
+			this.failed = false;
 			if (!this.connection && this.connections[0]) this.pickConnection(this.connections[0].id);
 		} catch {
-			if (!this.loaded) this.connections = [];
+			this.failed = this.connections.length === 0;
 		} finally {
 			this.loaded = true;
 		}
@@ -121,10 +123,10 @@ export class GitSource {
 		this.#forget();
 		this.url = text;
 		this.selected = null;
+		this.#onSelect(null);
 		this.#timer = setTimeout(() => {
 			const path = this.connection && repoPathOn(this.connection, this.url);
 			if (path) this.#loadBranches(path, null);
-			else this.#onSelect(null);
 		}, TYPING);
 	}
 
@@ -152,6 +154,8 @@ export class GitSource {
 		const run = this.#branchRun;
 		this.loadingBranches = this.connection.canList;
 		this.branches = [];
+		this.branch = '';
+		this.#onSelect(null);
 		const branches = this.connection.canList
 			? await fetchGitBranches(this.connection.id, path).catch(() => [])
 			: [];

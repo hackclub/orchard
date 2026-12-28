@@ -238,3 +238,136 @@ test('a repository cleared while it is being read fills nothing in', async ({ pa
 	late[1]();
 	await expect(found).toBeVisible();
 });
+
+async function post(page: Page) {
+	const sent: Record<string, unknown>[] = [];
+	await page.route('**/deployments/from-github', async (route) => {
+		sent.push(route.request().postDataJSON());
+		await route.fulfill({ status: 500, json: { message: 'Stopped here' } });
+	});
+	return sent;
+}
+const create = (page: Page) => page.getByRole('button', { name: 'Deploy', exact: true }).click();
+const settings = (page: Page) => page.getByRole('button', { name: /^Build and output settings/ });
+const HUB = {
+	...DETECTED,
+	dockerfiles: ['hub/Dockerfile'],
+	dockerfilePath: 'hub/Dockerfile',
+	stages: ['hub-stage'],
+	ports: [4100],
+	env: [{ key: 'FROM_HUB', value: '1' }]
+};
+const FOUND = {
+	...DETECTED,
+	buildType: 'railpack',
+	framework: 'nextjs',
+	dockerfilePath: null,
+	dockerfiles: [],
+	ports: [4200],
+	env: [{ key: 'FROM_LAB', value: '1' }]
+};
+
+async function openBoth(page: Page) {
+	const sent = await post(page);
+	await openForm(page, [LAB]);
+	await page.route('**/apiv1/github/repositories/*/*/detect**', (route) =>
+		route.fulfill({ json: HUB })
+	);
+	await page.route('**/apiv1/users/me/git-connections/*/detect**', (route) =>
+		route.fulfill({ json: FOUND })
+	);
+	return sent;
+}
+
+test('each source keeps its own repository and build settings', async ({ page }) => {
+	const sent = await openBoth(page);
+	const repository = field(page, 'Repository');
+	await repository.locator('.repo button').first().click();
+	const first = page.getByRole('option').first();
+	const label = (await first.innerText()).trim();
+	await first.click();
+	await expect(repository).toContainText(label);
+	await expect(settings(page)).toContainText('hub/Dockerfile');
+
+	await pick(page, 'Git');
+	await expect(settings(page)).not.toContainText('hub/Dockerfile');
+	await choose(page, 'team/kitchen');
+	await expect(field(page, 'Build with')).toContainText('Next.js');
+	await create(page);
+	await expect.poll(() => sent.length).toBe(1);
+	expect(sent[0]).toMatchObject({
+		repoUrl: 'https://lab.example.test/team/kitchen',
+		branch: 'main',
+		gitConnectionId: 'lab',
+		buildType: 'railpack',
+		framework: 'nextjs',
+		ports: [{ containerPort: 4200 }],
+		env: [{ key: 'FROM_LAB' }]
+	});
+	expect(sent[0]).not.toHaveProperty('dockerfilePath');
+
+	await pick(page, 'GitHub');
+	await expect(repository).toContainText(label);
+	await expect(settings(page)).toContainText('hub/Dockerfile');
+	await create(page);
+	await expect.poll(() => sent.length).toBe(2);
+	expect(sent[1]).toMatchObject({
+		repoUrl: expect.stringMatching(new RegExp(`^https://github\\.com/.*${label}\\.git$`)),
+		buildType: 'dockerfile',
+		dockerfilePath: 'hub/Dockerfile',
+		ports: [{ containerPort: 4100 }],
+		env: [{ key: 'FROM_HUB' }]
+	});
+	for (const name of ['gitConnectionId', 'externalRepoId', 'framework'])
+		expect(sent[1]).not.toHaveProperty(name);
+});
+
+test('a Git repository is never created as a GitHub one', async ({ page }) => {
+	const sent = await openBoth(page);
+	await pick(page, 'Git');
+	await choose(page, 'team/kitchen');
+	await expect(field(page, 'Build with')).toContainText('Next.js');
+	await pick(page, 'GitHub');
+	await expect(field(page, 'Repository')).toContainText('Choose a repository');
+	await expect(field(page, 'Branch').locator('button').first()).toBeDisabled();
+	await expect(field(page, 'Build with')).toContainText('Dockerfile');
+	await create(page);
+	await expect(page.getByRole('alert').filter({ hasText: 'Choose a repository' })).toBeVisible();
+	expect(sent).toEqual([]);
+});
+
+test('a repository still being read cannot be created as the one before it', async ({ page }) => {
+	const late: (() => void)[] = [];
+	const sent = await post(page);
+	await openForm(page, [LAB], async (_route, url) => {
+		if (url.pathname.endsWith('/branches') && url.searchParams.get('repo') === 'team/storefront')
+			await new Promise<void>((done) => late.push(done));
+	});
+	await pick(page, 'Git');
+	await choose(page, 'team/kitchen');
+	await expect(field(page, 'Branch')).toContainText('main');
+	await choose(page, 'team/storefront');
+	await expect.poll(() => late.length).toBe(1);
+	await create(page);
+	const refused = page.getByRole('alert').filter({ hasText: 'Choose a repository and branch' });
+	await expect(refused).toBeVisible();
+	expect(sent).toEqual([]);
+	late[0]();
+	await expect(field(page, 'Branch')).toContainText('main');
+	await create(page);
+	await expect.poll(() => sent.length).toBe(1);
+	expect(sent[0]).toMatchObject({ repoUrl: 'https://lab.example.test/team/storefront' });
+});
+
+test('providers that fail to load can be tried again', async ({ page }) => {
+	await openForm(page, [LAB]);
+	await page.route('**/apiv1/users/me/git-connections', (route) =>
+		route.fulfill({ status: 500, json: { message: 'Down' } })
+	);
+	await pick(page, 'Git');
+	await expect(page.getByText("Couldn't load your git providers")).toBeVisible();
+	await expect(page.getByText('No git providers linked')).toHaveCount(0);
+	await page.unroute('**/apiv1/users/me/git-connections');
+	await page.getByRole('button', { name: 'Try again' }).click();
+	await expect(owner(page)).toContainText('GitLab');
+});
